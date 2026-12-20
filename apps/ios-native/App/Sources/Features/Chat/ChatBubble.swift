@@ -406,6 +406,8 @@ private struct ChatPictureViewer: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(DuskSession.self) private var session
   @State private var image: UIImage?
+  @State private var failed = false
+  @State private var attempt = 0
   @State private var zoom: CGFloat = 1
   @State private var drag: CGFloat = 0
 
@@ -430,6 +432,30 @@ private struct ChatPictureViewer: View {
               else { withAnimation(.interpolatingSpring(stiffness: 380, damping: 34)) { drag = 0 } }
             })
           .accessibilityLabel(name)
+      } else if failed {
+        VStack(spacing: 6) {
+          Text("Couldn't open this picture")
+            .font(DuskFont.title)
+          Text("Your bot's computer didn't send it. Check that it's online, then try again.")
+            .font(DuskFont.geist(15, relativeTo: .subheadline))
+            .foregroundStyle(.white.opacity(0.7))
+            .multilineTextAlignment(.center)
+          Button {
+            failed = false
+            attempt += 1
+          } label: {
+            Text("Try again")
+              .font(DuskFont.geist(15, .medium, relativeTo: .subheadline))
+              .padding(.horizontal, 18)
+              .frame(minHeight: DuskMetric.touch)
+              .background(.white.opacity(0.14), in: .capsule)
+          }
+          .buttonStyle(PressStyle())
+          .padding(.top, 12)
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 32)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
       } else {
         ProgressView().tint(.white).frame(maxWidth: .infinity, maxHeight: .infinity)
       }
@@ -444,7 +470,10 @@ private struct ChatPictureViewer: View {
       .padding(.leading, 16)
       .accessibilityLabel("Close")
     }
-    .task { image = await ChatPictureCache.shared.image(basename, client: session.client) }
+    .task(id: attempt) {
+      image = await ChatPictureCache.shared.image(basename, client: session.client)
+      failed = image == nil
+    }
   }
 }
 

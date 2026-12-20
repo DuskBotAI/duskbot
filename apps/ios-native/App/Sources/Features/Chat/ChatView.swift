@@ -99,6 +99,10 @@ struct ChatView: View {
             ChatSkeleton()
               .transition(.opacity)
           }
+          if transcript.rows.isEmpty && !session.chat.isLoading && session.chat.error != nil {
+            ChatHistoryProblem { Task { await session.chat.loadHistoryIfMissing() } }
+              .transition(.opacity)
+          }
           if showLine {
             ChatWorkingLine(look: look, seed: "\(botId)|\(session.chat.threadId ?? "")")
               .padding(.top, DuskMetric.groupGap)
@@ -648,6 +652,36 @@ private struct LongTurnActivity: View {
 
 /// What a chat opened for the first time shows while its history comes: three quiet bubble shapes at the bottom, one
 /// on each side, breathing slowly. Reduce Motion holds them still.
+/// A thread whose history did not arrive: a title, one plain sentence and Try again, in place of an empty chat.
+private struct ChatHistoryProblem: View {
+  let retry: () -> Void
+
+  var body: some View {
+    VStack(spacing: 6) {
+      Text("Couldn't load this chat")
+        .font(DuskFont.title)
+        .foregroundStyle(DuskColor.ink)
+      Text("Your bot's computer didn't answer. Check that it's online, then try again.")
+        .font(DuskFont.geist(15, relativeTo: .subheadline))
+        .foregroundStyle(DuskColor.inkSecondary)
+        .multilineTextAlignment(.center)
+      Button(action: retry) {
+        Text("Try again")
+          .font(DuskFont.geist(15, .medium, relativeTo: .subheadline))
+          .foregroundStyle(DuskColor.ink)
+          .padding(.horizontal, 18)
+          .frame(minHeight: DuskMetric.touch)
+          .background(DuskColor.tonal, in: .capsule)
+      }
+      .buttonStyle(PressStyle())
+      .padding(.top, 12)
+    }
+    .frame(maxWidth: .infinity)
+    .padding(.horizontal, 32)
+    .padding(.top, 96)
+  }
+}
+
 private struct ChatSkeleton: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var dim = false

@@ -1,5 +1,8 @@
 import DuskKit
+import OSLog
 import SwiftUI
+
+private let profileLog = Logger(subsystem: "bot.dusk.mobile", category: "profile")
 
 /// What the profile reads beyond the bot itself (routines, notes, skills, voices, instructions) and how it saves.
 @MainActor @Observable
@@ -47,6 +50,7 @@ final class ProfileModel {
 
   func loadRoutines() async {
     guard let client else { routinesFailed = true; return }
+    routinesFailed = false
     do throws(DuskError) {
       routines = try await client.routines().filter { $0.botId == botId }
       routinesFailed = false
@@ -87,6 +91,7 @@ final class ProfileModel {
 
   func loadMemory() async {
     guard let client else { memoryFailed = true; return }
+    memoryFailed = false
     do throws(DuskError) {
       memory = try await client.memoryDocs(botId: botId)
       memoryFailed = false
@@ -143,6 +148,7 @@ final class ProfileModel {
 
   func loadSkills() async {
     guard let client else { skillsFailed = true; return }
+    skillsFailed = false
     do throws(DuskError) {
       skills = try await client.skills(botId: botId)
       skillsFailed = false
@@ -180,8 +186,9 @@ final class ProfileModel {
       await loadSkills()
       return nil
     } catch {
-      if case .http(_, _, let message) = error, let message, !message.isEmpty { return message }
-      return "Couldn't add a skill from that link."
+      profileLog.error("add skill failed: \(String(describing: error), privacy: .public)")
+      if case .http(400..<500, _, _) = error { return "There's no skill at that link. Check it points to a skill, then try again." }
+      return "Couldn't add a skill from that link. Try again."
     }
   }
 

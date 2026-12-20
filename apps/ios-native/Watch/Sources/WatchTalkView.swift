@@ -21,6 +21,15 @@ struct WatchTalkView: View {
     }
   }
 
+  /// A card with its own buttons (a problem's fix, an approval, a question's answers) sits where the call keys float,
+  /// so they step aside until it clears.
+  private var showsCardButtons: Bool {
+    switch talk.phase {
+    case .failed, .asking: true
+    default: false
+    }
+  }
+
   private var mode: DialMode {
     if talk.isListening || talk.mic.isOn { return .listening }
     if talk.isSpeaking { return .speaking }
@@ -49,6 +58,7 @@ struct WatchTalkView: View {
           head
           if !talk.said.isEmpty, compact {
             Text(talk.said)
+              .hiddenWhenDimmed()
               .font(.footnote)
               .foregroundStyle(WatchColor.inkSecondary)
               .lineLimit(3)
@@ -92,6 +102,7 @@ struct WatchTalkView: View {
         WatchCallKeys.Speaker()
       }
     }
+    .toolbar(showsCardButtons ? .hidden : .visible, for: .bottomBar)
     .task(id: botId) {
       await talk.open(botId: botId, listen: true, script: WatchLaunch.takeSay())
     }
@@ -134,6 +145,7 @@ struct WatchTalkView: View {
         .padding(.top, 2)
       if !talk.said.isEmpty {
         Text(talk.said)
+              .hiddenWhenDimmed()
           .font(.footnote)
           .foregroundStyle(WatchColor.inkSecondary)
           .lineLimit(3)
@@ -210,6 +222,7 @@ struct WatchTalkView: View {
 
   private var reply: some View {
     Text(Self.markdown(talk.reply))
+      .hiddenWhenDimmed()
       .font(.body.weight(.medium))
       .foregroundStyle(WatchColor.ink)
       .frame(maxWidth: .infinity, alignment: .leading)

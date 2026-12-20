@@ -47,6 +47,7 @@ struct ProfileDetailsTab: View {
         }
       } else if model.routinesFailed {
         ProfileNoteRow(text: "Your computer didn't answer. Check it's online, then try again.")
+        ProfileActionRow(title: "Try again") { Task { await model.loadRoutines() } }
       } else {
         ProgressView().frame(maxWidth: .infinity).profileRowPadding()
       }

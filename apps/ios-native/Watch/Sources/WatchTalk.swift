@@ -101,7 +101,11 @@ final class WatchTalk {
   }
 
   private(set) var phase: Phase = .idle {
-    didSet { if phase != oldValue { talkLog.info("phase \(String(describing: self.phase), privacy: .public)") } }
+    didSet {
+      guard phase != oldValue else { return }
+      talkLog.info("phase \(String(describing: self.phase), privacy: .public)")
+      if case .failed = phase { Haptic.play(.failure) }
+    }
   }
   private(set) var botId: String?
   /// What the person said this turn, shown under the dial.
@@ -299,7 +303,6 @@ final class WatchTalk {
     guard aiAllowed else {
       mic.stop()
       phase = .failed(.notAllowed)
-      Haptic.play(.failure)
       return
     }
     mic.stop()
@@ -440,7 +443,6 @@ final class WatchTalk {
     if let sendId, !retrying, case .failed = chat.sendStates[sendId] {
       if phase == .waiting || phase == .sending {
         phase = .failed(.notSent(sendId))
-        Haptic.play(.failure)
         keepResending(sendId)
       }
       return

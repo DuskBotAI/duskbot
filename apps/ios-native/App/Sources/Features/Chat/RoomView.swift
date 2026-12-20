@@ -1,5 +1,8 @@
 import DuskKit
+import OSLog
 import SwiftUI
+
+private let roomLog = Logger(subsystem: "bot.dusk.mobile", category: "room")
 
 /// A room: several bots in one conversation. Each reply shows who wrote it; a message goes to the room and its bots
 /// answer in turn. The members sheet lists who is in it.
@@ -184,7 +187,6 @@ struct RoomView: View {
           .padding(.horizontal, 16)
           .padding(.vertical, 11)
           .background(DuskColor.ink.opacity(0.05), in: .rect(cornerRadius: 22, style: .continuous))
-          .submitLabel(.send)
         Button {
           send()
         } label: {
@@ -292,7 +294,7 @@ struct RoomView: View {
   }
 
   private var caret: Int {
-    guard let selection, case .selection(let range) = selection.indices else { return draft.count }
+    guard let selection, case .selection(let range) = selection.indices, range.upperBound <= draft.endIndex else { return draft.count }
     return draft.distance(from: draft.startIndex, to: range.upperBound)
   }
 
@@ -366,7 +368,8 @@ struct RoomView: View {
         await load()
       } catch {
         draft = kept
-        problem = if case .http(409, _, let message?) = error { message } else { "That didn't send. Check your connection and try again." }
+        roomLog.error("room send failed: \(String(describing: error), privacy: .public)")
+        problem = if case .http(409, _, _) = error { "The room is busy for a moment. Try again in a few seconds." } else { "That didn't send. Check your connection and try again." }
       }
     }
   }

@@ -298,7 +298,9 @@ public enum PairingLink {
   }
 
   /// Resolves a typed 12-character code through `GET {linkService}/v1/lookups/<id>` (protocol.md 1.3).
-  public static func lookup(code: String, linkService: URL = URL(string: "https://link.dusk.bot")!, session: URLSession = .dusk) async throws(DuskError) -> PairingPayload {
+  public static let defaultLinkService = URL(string: "https://link.dusk.bot")!
+
+  public static func lookup(code: String, linkService: URL = defaultLinkService, session: URLSession = .dusk) async throws(DuskError) -> PairingPayload {
     let (lookupId, _) = codeKeys(code)
     let client = try APIClient(baseURL: linkService, token: nil, session: session)
     let answer: JSONObject

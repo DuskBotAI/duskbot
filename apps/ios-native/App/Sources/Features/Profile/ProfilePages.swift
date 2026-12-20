@@ -186,8 +186,11 @@ struct ProfileModelPage: View {
         ProfileGroup {
           if store.isLoading {
             ProgressView().frame(maxWidth: .infinity).profileRowPadding()
+          } else if store.error == nil {
+            ProfileNoteRow(text: "No AI is connected on this computer yet.")
           } else {
-            ProfileNoteRow(text: store.error == nil ? "No AI is connected on this computer yet." : "Your computer didn't answer. Check it's online, then try again.")
+            ProfileNoteRow(text: "Your computer didn't answer. Check it's online, then try again.")
+            ProfileActionRow(title: "Try again") { Task { await store.load(fresh: true) } }
           }
         }
       } else {
@@ -384,7 +387,12 @@ private struct ProfileNotesPage: View {
     let notes = model.notes
     ProfileScroll {
       ProfileProblem(text: model.problem)
-      if model.memory == nil {
+      if model.memory == nil && model.memoryFailed {
+        ProfileGroup {
+          ProfileNoteRow(text: "Couldn't read its notes. Your computer didn't answer. Check it's online, then try again.")
+          ProfileActionRow(title: "Try again") { Task { await model.loadMemory() } }
+        }
+      } else if model.memory == nil {
         ProfileGroup { ProgressView().frame(maxWidth: .infinity).profileRowPadding() }
       } else if notes.isEmpty {
         ProfileGroup { ProfileNoteRow(text: "Nothing yet. \(model.bot?.name ?? "It") writes notes here as it learns how you work.") }
@@ -446,6 +454,7 @@ private struct ProfileSkillsPage: View {
           }
         } else if model.skillsFailed {
           ProfileNoteRow(text: "Your computer didn't answer. Check it's online, then try again.")
+          ProfileActionRow(title: "Try again") { Task { await model.loadSkills() } }
         } else {
           ProgressView().frame(maxWidth: .infinity).profileRowPadding()
         }

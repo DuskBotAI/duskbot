@@ -106,6 +106,7 @@ private struct WatchBubble: View {
 
   var body: some View {
     Text(WatchTalkView.markdown(row.text))
+      .hiddenWhenDimmed()
       .font(.footnote)
       .foregroundStyle(row.isUser ? WatchColor.onFill : WatchColor.ink)
       .padding(.horizontal, 10)

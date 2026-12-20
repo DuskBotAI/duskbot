@@ -95,7 +95,7 @@ struct BotStatusView: View {
           .font(.system(size: 18, weight: .medium))
       }
     }
-    .accessibilityLabel(bot.map { "\($0.name), \($0.state.words ?? "talk")" } ?? "Talk to your bot")
+    .accessibilityLabel(bot.map { bot in bot.state.words.map { "\(bot.name), \($0)" } ?? "Talk to \(bot.name)" } ?? "Talk to your bot")
   }
 
   // MARK: rectangular
@@ -117,11 +117,15 @@ struct BotStatusView: View {
               .widgetAccentable()
           }
         }
-        Text(bot.line)
-          .font(.footnote)
-          .foregroundStyle(.secondary)
-          .lineLimit(2)
-        if let others = othersLine(besides: bot) {
+        let others = othersLine(besides: bot)
+        if bot.line != bot.state.words {
+          Text(bot.line)
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .lineLimit(others == nil ? 2 : 1)
+            .privacySensitive()
+        }
+        if let others {
           Text(others)
             .font(.caption2)
             .foregroundStyle(.tertiary)

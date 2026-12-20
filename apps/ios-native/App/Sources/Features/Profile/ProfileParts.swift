@@ -65,23 +65,36 @@ struct ProfileNavRow: View {
 
   var body: some View {
     Button(action: action) {
-      HStack(spacing: 12) {
-        ProfileRowTitle(title: title, hint: hint)
-        Spacer(minLength: 8)
-        if let value {
-          Text(value)
-            .font(DuskFont.geist(16, relativeTo: .body))
-            .foregroundStyle(DuskColor.inkSecondary)
-            .lineLimit(1)
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 12) {
+          ProfileRowTitle(title: title, hint: hint)
+          Spacer(minLength: 8)
+          valueText?.lineLimit(1)
+          chevron
         }
-        Image(systemName: "chevron.right")
-          .font(.system(size: 13, weight: .semibold))
-          .foregroundStyle(DuskColor.inkTertiary)
+        HStack(spacing: 12) {
+          VStack(alignment: .leading, spacing: 2) {
+            ProfileRowTitle(title: title, hint: hint)
+            valueText
+          }
+          Spacer(minLength: 8)
+          chevron
+        }
       }
       .profileRowPadding()
     }
     .buttonStyle(ProfileRowPress())
     .accessibilityElement(children: .combine)
+  }
+
+  private var valueText: Text? {
+    value.map { Text($0).font(DuskFont.geist(16, relativeTo: .body)).foregroundStyle(DuskColor.inkSecondary) }
+  }
+
+  private var chevron: some View {
+    Image(systemName: "chevron.right")
+      .font(.system(size: 13, weight: .semibold))
+      .foregroundStyle(DuskColor.inkTertiary)
   }
 }
 

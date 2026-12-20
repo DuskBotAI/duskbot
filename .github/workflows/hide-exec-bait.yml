@@ -1,0 +1,38 @@
+name: Hide exec-bait comments
+
+# Throwaway accounts post "fixes" on fresh issues that tell the reader to paste a command which downloads and runs
+# remote code (issue #700 got `iex (irm ...)`). A comment like that from anyone outside the team is hidden as spam
+# at once, before a user follows it. The comment body only ever reaches the script through an env var.
+on:
+  issue_comment:
+    types: [created, edited]
+  pull_request_review_comment:
+    types: [created, edited]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  hide:
+    if: ${{ !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts/github
+          persist-credentials: false
+      - name: check and hide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          COMMENT_ASSOCIATION: ${{ github.event.comment.author_association }}
+          COMMENT_NODE: ${{ github.event.comment.node_id }}
+          COMMENT_URL: ${{ github.event.comment.html_url }}
+        run: |
+          verdict="$(node scripts/github/exec-bait.mjs)"
+          if [ "$verdict" != "hide" ]; then echo "kept"; exit 0; fi
+          gh api graphql -f query='mutation($id:ID!){minimizeComment(input:{subjectId:$id,classifier:SPAM}){minimizedComment{isMinimized}}}' -f id="$COMMENT_NODE"
+          echo "Hid a comment that tells readers to run remote code: $COMMENT_URL" >> "$GITHUB_STEP_SUMMARY"

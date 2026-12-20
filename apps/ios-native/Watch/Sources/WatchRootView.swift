@@ -29,8 +29,8 @@ struct WatchRootView: View {
       WatchNotice(title: "Not connected", message: "Open dusk bot on your iPhone to connect.")
     case .refused:
       WatchNotice(title: "Signed out", message: "Open dusk bot on your iPhone to connect this watch again.")
-    case .unreachable(let error) where !session.home.loaded:
-      WatchNotice(title: "Can't reach your bots", message: error.userMessage, fix: "Try again") {
+    case .unreachable where !session.home.loaded:
+      WatchNotice(title: "Can't reach your bots", message: "Your computer didn't answer. Check that it's online, then try again.", fix: "Try again") {
         Task { await session.retry() }
       }
     case .connecting where !session.home.loaded:
@@ -48,13 +48,15 @@ struct WatchRootView: View {
 /// Every bot, most urgent first: needs you, working, a new reply, then the rest by recent activity.
 private struct WatchBotList: View {
   @Environment(DuskSession.self) private var session
+  /// The live stream has stayed closed past the few seconds a normal connect takes.
+  @State private var streamLate = false
 
   var body: some View {
     let bots = WatchStatus.sorted(session.home.visibleBots, home: session.home)
     List {
       if case .unreachable = session.phase {
         WatchOfflineRow()
-      } else if session.phase == .connected && !session.isLive {
+      } else if session.phase == .connected && !session.isLive && streamLate {
         WatchOfflineRow()
       }
       ForEach(bots) { bot in
@@ -62,6 +64,12 @@ private struct WatchBotList: View {
           WatchBotRow(bot: bot, line: WatchStatus.line(bot, session: session), state: WatchStatus.state(bot))
         }
       }
+    }
+    .task(id: session.isLive) {
+      streamLate = false
+      guard !session.isLive else { return }
+      try? await Task.sleep(for: .seconds(4))
+      streamLate = !Task.isCancelled && !session.isLive
     }
   }
 }
@@ -211,6 +219,7 @@ struct WatchNotice: View {
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
+      .scenePadding(.horizontal)
     }
   }
 }

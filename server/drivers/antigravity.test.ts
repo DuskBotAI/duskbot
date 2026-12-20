@@ -1314,7 +1314,7 @@ describe("Antigravity driver over shared ACP", () => {
     expect(error).toMatchObject({ message: ANTIGRAVITY_INELIGIBLE_ACCOUNT });
   });
 
-  it("keeps a signed-in account signed in while a CLI update has its binary out of place", async () => {
+  it("keeps a signed-in account signed in while a CLI update has its binary out of place, and fails a missing install at once", async () => {
     ensureDirs();
     const fake = fakeRuntime();
     const instanceId = "antigravity-cli-update";
@@ -1336,13 +1336,18 @@ describe("Antigravity driver over shared ACP", () => {
       return recorder!.events.filter((event) => event.turnId === turnId);
     };
     try {
-      setAntigravityReplacedBinaryWait(50);
+      setAntigravityReplacedBinaryWait(5_000);
       renameSync(fake.executable, moved);
+      const startedMissing = Date.now();
       const missing = await turn("thread-update-missing");
+      expect(Date.now() - startedMissing).toBeLessThan(4_000);
       expect(missing.at(-1)).toMatchObject({ type: "turn.completed", ok: false, stopReason: "setup_required" });
       expect(missing.find((event) => event.type === "runtime.error")).not.toMatchObject({ message: expect.stringMatching(/Sign in with Google/u) });
 
+      renameSync(moved, fake.executable);
+      expect((await turn("thread-update-before")).at(-1)).toMatchObject({ type: "turn.completed", ok: true });
       setAntigravityReplacedBinaryWait(1_000);
+      renameSync(fake.executable, moved);
       const swapped = turn("thread-update-swapped");
       setTimeout(() => renameSync(moved, fake.executable), 200);
       expect((await swapped).at(-1)).toMatchObject({ type: "turn.completed", ok: true });

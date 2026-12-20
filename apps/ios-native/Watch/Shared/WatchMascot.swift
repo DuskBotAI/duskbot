@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 
 /// What a bot's face is doing on the wrist.
 nonisolated enum WatchFace: Equatable, Sendable {
@@ -32,6 +33,7 @@ struct WatchMascot: View {
   var gaze: (x: Int, y: Int) = (0, 0)
   var lid: Double = 0
   @Environment(\.displayScale) private var displayScale
+  @Environment(\.widgetRenderingMode) private var renderingMode
 
   init(body: String?, color: String?, faceColor: String?, face: WatchFace = .rest, size: CGFloat, gaze: (x: Int, y: Int) = (0, 0), lid: Double = 0) {
     self.body_ = body
@@ -53,6 +55,7 @@ struct WatchMascot: View {
     let (l, r) = sprite.eyes(eye, eye, gaze.x, gaze.y)
     let ink = WatchColor.mascot(color)
     let eyes = WatchColor.mascotEyes(faceColor)
+    let tinted = renderingMode != .fullColor
     Canvas { context, _ in
       context.translateBy(x: left, y: top)
       var bodyPath = Path()
@@ -61,7 +64,9 @@ struct WatchMascot: View {
       context.fill(bodyPath, with: .color(ink))
       var eyePath = Path()
       Self.add(l + r, to: &eyePath, unit: unit)
-      context.fill(eyePath, with: .color(eyes))
+      // a tinted face paints every opaque pixel one colour, so the eyes are cut out of the body instead
+      if tinted { context.blendMode = .destinationOut }
+      context.fill(eyePath, with: .color(tinted ? .black : eyes))
     }
     .frame(width: size, height: size)
     .accessibilityHidden(true)

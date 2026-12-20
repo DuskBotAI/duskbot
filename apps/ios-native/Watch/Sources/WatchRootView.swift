@@ -109,6 +109,7 @@ private struct WatchBotRow: View {
           .font(.body.weight(bot.unread ? .semibold : .regular))
           .lineLimit(1)
         Text(line)
+          .hiddenWhenDimmed(line != state.words)
           .font(.footnote)
           .foregroundStyle(lineTint)
           .lineLimit(2)
@@ -221,5 +222,23 @@ struct WatchNotice: View {
       .frame(maxWidth: .infinity, alignment: .leading)
       .scenePadding(.horizontal)
     }
+  }
+}
+
+extension View {
+  /// Message text: hidden while the wrist is down and the screen dims, as watchOS does for private content.
+  func hiddenWhenDimmed(_ isMessage: Bool = true) -> some View {
+    modifier(HiddenWhenDimmed(isMessage: isMessage))
+  }
+}
+
+private struct HiddenWhenDimmed: ViewModifier {
+  let isMessage: Bool
+  @Environment(\.isLuminanceReduced) private var dimmed
+
+  func body(content: Content) -> some View {
+    content
+      .privacySensitive(isMessage)
+      .redacted(reason: isMessage && dimmed ? .privacy : [])
   }
 }

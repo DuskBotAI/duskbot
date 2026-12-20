@@ -1,5 +1,8 @@
 import DuskKit
+import OSLog
 import SwiftUI
+
+private let createBotLog = Logger(subsystem: "bot.dusk.mobile", category: "create-bot")
 
 /// "New bot": a name, a body and a colour, then Create opens its chat.
 struct CreateBotSheet: View {
@@ -137,10 +140,9 @@ struct CreateBotSheet: View {
         open(bot.id)
       } catch {
         Haptics.play(.error)
+        createBotLog.error("create bot failed: \(String(describing: error), privacy: .public)")
         if error.code == "bot_limit" {
-          if case .http(_, _, let message) = error, let message, !message.isEmpty { problem = message } else {
-            problem = "You've reached your plan's bot limit. To create more, upgrade this Cloud."
-          }
+          problem = "You've reached your plan's bot limit. To create more, upgrade your plan."
         } else {
           problem = "Could not create this bot. Try again."
         }

@@ -102,7 +102,7 @@ final class FirstRunFlow {
     case .typedCode(let code):
       classifying = true
       Task {
-        let resolved = try? await PairingLink.lookup(code: code)
+        let resolved = try? await PairingLink.lookup(code: code, linkService: session.linkService)
         confirm(resolved.map(LinkConfirmation.init(pairing:)) ?? parsed.confirmation, link: link)
         classifying = false
       }

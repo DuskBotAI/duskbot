@@ -3,6 +3,15 @@ import Testing
 @testable import DuskKit
 
 @Suite(.serialized) struct PairingAndStreamTests {
+  @Test func `a typed code is looked up on the configured link service, never the production one`() async throws {
+    StubProtocol.reset(host: "link.fixture.test", [:])
+    await #expect(throws: DuskError.pairing(.unknownCode)) {
+      _ = try await PairingLink.lookup(code: "K7QF2M9XPL4D", linkService: URL(string: "https://link.fixture.test")!, session: StubProtocol.session())
+    }
+    #expect(StubProtocol.seen(host: "link.fixture.test").contains { $0.url.path.hasPrefix("/v1/lookups/") })
+    #expect(StubProtocol.seen(host: "link.dusk.bot").isEmpty)
+  }
+
   @Test func `legacy and cloud pairing post /api/pair, read the session and adopt the device`() async throws {
     StubProtocol.reset(host: "d0123.dusk.bot", [
       "POST /api/pair": (200, "{\"token\":\"dusk_sess_legacy\",\"device\":{\"id\":\"d1\",\"name\":\"Sid's iPhone\"},\"serverName\":\"my cloud\"}"),

@@ -15,6 +15,17 @@ enum LaunchOptions {
     #endif
   }
 
+  /// Where pairing codes are looked up: `-duskLinkURL <url>`, else the `-duskURL` test server, so a debug run never
+  /// sends codes to the production link service.
+  static var linkService: URL? {
+    #if DEBUG || DUSK_PERF
+    if let address = UserDefaults.standard.string(forKey: "duskLinkURL"), let url = URL(string: address) { return url }
+    return direct?.url
+    #else
+    return nil
+    #endif
+  }
+
   /// `-duskAccountOrigin http://127.0.0.1:PORT`: a local account service in place of dusk.bot.
   static var accountOrigin: URL? {
     #if DEBUG

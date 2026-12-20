@@ -49,6 +49,7 @@ final class AppModel {
     let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.0.0"
     session = DuskSession(deviceName: UIDevice.current.name, appVersion: version, accountOrigin: LaunchOptions.accountOrigin)
     session.showCachedHome(directURL: LaunchOptions.direct?.url)
+    if let linkService = LaunchOptions.linkService { session.linkService = linkService }
   }
 
   @ObservationIgnored private var launching: Task<Void, Never>?

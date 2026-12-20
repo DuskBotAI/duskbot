@@ -21,6 +21,8 @@ public final class DuskSession {
   }
 
   public private(set) var phase: Phase = .connecting
+  /// Where typed pairing codes are looked up. Debug runs against a test server point this away from production.
+  @ObservationIgnored public var linkService = PairingLink.defaultLinkService
   /// The active place.
   public private(set) var place: PlaceRecord?
   /// Every saved place.
@@ -339,7 +341,7 @@ public final class DuskSession {
     let payload: PairingPayload
     switch try PairingLink.parse(input) {
     case .pairing(let parsed): payload = parsed
-    case .typedCode(let code): payload = try await PairingLink.lookup(code: code)
+    case .typedCode(let code): payload = try await PairingLink.lookup(code: code, linkService: linkService)
     case .storeLink: throw .pairing(.notAPairingLink("store"))
     case .signIn: throw .pairing(.notAPairingLink("signin"))
     case .open: throw .pairing(.notAPairingLink("open"))

@@ -1,5 +1,8 @@
 import DuskKit
+import OSLog
 import SwiftUI
+
+private let roomLog = Logger(subsystem: "bot.dusk.mobile", category: "room")
 
 /// A room: several bots in one conversation. Each reply shows who wrote it; a message goes to the room and its bots
 /// answer in turn. The members sheet lists who is in it.
@@ -365,7 +368,8 @@ struct RoomView: View {
         await load()
       } catch {
         draft = kept
-        problem = if case .http(409, _, let message?) = error { message } else { "That didn't send. Check your connection and try again." }
+        roomLog.error("room send failed: \(String(describing: error), privacy: .public)")
+        problem = if case .http(409, _, _) = error { "The room is busy for a moment. Try again in a few seconds." } else { "That didn't send. Check your connection and try again." }
       }
     }
   }

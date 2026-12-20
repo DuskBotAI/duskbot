@@ -201,7 +201,7 @@ public final class ChatStore {
   }
 
   /// Fetches the open thread's history when an earlier open could not (the place answers again).
-  func loadHistoryIfMissing() async {
+  public func loadHistoryIfMissing() async {
     guard historyMissing, !isLoading, let client, let botId, let threadId else { return }
     await fetchHistory(client: client, botId: botId, thread: threadId, token: openToken)
   }

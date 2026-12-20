@@ -184,7 +184,6 @@ struct RoomView: View {
           .padding(.horizontal, 16)
           .padding(.vertical, 11)
           .background(DuskColor.ink.opacity(0.05), in: .rect(cornerRadius: 22, style: .continuous))
-          .submitLabel(.send)
         Button {
           send()
         } label: {
@@ -292,7 +291,7 @@ struct RoomView: View {
   }
 
   private var caret: Int {
-    guard let selection, case .selection(let range) = selection.indices else { return draft.count }
+    guard let selection, case .selection(let range) = selection.indices, range.upperBound <= draft.endIndex else { return draft.count }
     return draft.distance(from: draft.startIndex, to: range.upperBound)
   }
 

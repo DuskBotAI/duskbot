@@ -157,7 +157,7 @@ private struct ProfileTabs: View {
             .font(DuskFont.geist(15, .medium, relativeTo: .subheadline))
             .foregroundStyle(tab == item ? DuskColor.ink : DuskColor.ink.opacity(0.62))
             .padding(.horizontal, 10)
-            .frame(height: 40)
+            .frame(minHeight: 40)
             .background {
               if tab == item {
                 Capsule().fill(DuskColor.ink.opacity(0.08)).matchedGeometryEffect(id: "pill", in: pill)
@@ -170,6 +170,7 @@ private struct ProfileTabs: View {
       }
     }
     .animation(.spring(response: 0.32, dampingFraction: 0.86), value: tab)
+    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     .frame(maxWidth: .infinity)
   }
 }

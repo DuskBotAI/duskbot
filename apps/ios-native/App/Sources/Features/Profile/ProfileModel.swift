@@ -47,6 +47,7 @@ final class ProfileModel {
 
   func loadRoutines() async {
     guard let client else { routinesFailed = true; return }
+    routinesFailed = false
     do throws(DuskError) {
       routines = try await client.routines().filter { $0.botId == botId }
       routinesFailed = false
@@ -87,6 +88,7 @@ final class ProfileModel {
 
   func loadMemory() async {
     guard let client else { memoryFailed = true; return }
+    memoryFailed = false
     do throws(DuskError) {
       memory = try await client.memoryDocs(botId: botId)
       memoryFailed = false
@@ -143,6 +145,7 @@ final class ProfileModel {
 
   func loadSkills() async {
     guard let client else { skillsFailed = true; return }
+    skillsFailed = false
     do throws(DuskError) {
       skills = try await client.skills(botId: botId)
       skillsFailed = false

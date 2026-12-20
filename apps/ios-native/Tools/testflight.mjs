@@ -14,7 +14,7 @@ const API = "https://api.appstoreconnect.apple.com";
 const APP_ID = "6834725640";
 const CERT_ID = "XF67DLXJYQ"; // Apple Distribution, key and certificate in ~/.config/duskbot/apple
 const TARGETS = [
-  { id: "bot.dusk.mobile", name: "dusk bot", caps: ["PUSH_NOTIFICATIONS", "APPLE_ID_AUTH", "ASSOCIATED_DOMAINS", "APP_GROUPS"] } // plus Communication Notifications and the app group itself: developer.apple.com only (no API),
+  { id: "bot.dusk.mobile", name: "dusk bot", caps: ["PUSH_NOTIFICATIONS", "APPLE_ID_AUTH", "ASSOCIATED_DOMAINS", "APP_GROUPS"] }, // the app group itself and Communication Notifications have no API: Xcode account signing creates them
   { id: "bot.dusk.mobile.widgets", name: "dusk bot Widgets", caps: [] },
   { id: "bot.dusk.mobile.share", name: "dusk bot Share", caps: ["APP_GROUPS"] },
   { id: "bot.dusk.mobile.notifications", name: "dusk bot Notifications", caps: [] },
@@ -91,7 +91,62 @@ async function status() {
   for (const b of data) console.log(`build ${b.attributes.version}: ${b.attributes.processingState}${b.attributes.expired ? " (expired)" : ""}, uploaded ${b.attributes.uploadedDate}`);
 }
 
+/** the demo account and contact from dusk.env, the notes from store/app-store.json (same as asc.mjs, never printed) */
+function reviewDetail(notes) {
+  const email = env("DUSK_REVIEW_EMAIL"), code = env("DUSK_REVIEW_CODE"), phone = env("APP_REVIEW_CONTACT_PHONE");
+  if (!email || !code || !phone) throw new Error("dusk.env needs DUSK_REVIEW_EMAIL, DUSK_REVIEW_CODE and APP_REVIEW_CONTACT_PHONE");
+  return { notes: notes.replaceAll("[REVIEW EMAIL]", email).replaceAll("[REVIEW CODE, 8 digits, fixed for this account; no email is sent]", code), demoAccountRequired: true, demoAccountName: email, demoAccountPassword: code,
+    contactFirstName: env("APP_REVIEW_CONTACT_FIRST_NAME") || "Siddharth", contactLastName: env("APP_REVIEW_CONTACT_LAST_NAME") || "Meena",
+    contactEmail: env("APP_REVIEW_CONTACT_EMAIL") || "hello@dusk.bot", contactPhone: phone };
+}
+
+/** internal "dusk team" + external "duo testers" get the build, the tester is invited, Beta App Review gets the build */
+async function beta(buildNumber, email) {
+  if (!buildNumber || !email) throw new Error("beta needs <build number> <tester email>");
+  const want = JSON.parse(readFileSync(new URL("../../mobile/store/app-store.json", import.meta.url), "utf8"));
+  const review = reviewDetail(want.reviewNotes);
+  const { data: builds } = await call("GET", `/v1/builds?filter[app]=${APP_ID}&filter[version]=${buildNumber}&limit=1`);
+  const build = builds[0];
+  if (!build || build.attributes.processingState !== "VALID") throw new Error(`build ${buildNumber} is ${build?.attributes.processingState ?? "not there yet"}`);
+  // what testers read, and where feedback goes
+  const listing = { feedbackEmail: review.contactEmail, description: want.version.description.slice(0, 3900), marketingUrl: want.version.marketingUrl, privacyPolicyUrl: want.appInfo.privacyPolicyUrl };
+  const { data: locs } = await call("GET", `/v1/apps/${APP_ID}/betaAppLocalizations?limit=50`);
+  const en = locs.find((l) => l.attributes.locale === "en-US");
+  if (en) await call("PATCH", `/v1/betaAppLocalizations/${en.id}`, { data: { type: "betaAppLocalizations", id: en.id, attributes: listing } });
+  else await call("POST", "/v1/betaAppLocalizations", { data: { type: "betaAppLocalizations", attributes: { locale: "en-US", ...listing }, relationships: { app: { data: { type: "apps", id: APP_ID } } } } });
+  await call("PATCH", `/v1/betaAppReviewDetails/${APP_ID}`, { data: { type: "betaAppReviewDetails", id: APP_ID, attributes: review } });
+  // what to test, per build
+  const testNotes = "The new native dusk bot app for iPhone with its Apple Watch app. Pair it or sign in, open a bot, send a message, and try the share sheet, widgets and the watch app. Please also try it on an iPhone Duo (open and closed). Feedback to hello@dusk.bot.";
+  const { data: bl } = await call("GET", `/v1/builds/${build.id}/betaBuildLocalizations`);
+  const bEn = bl.find((l) => l.attributes.locale === "en-US");
+  if (bEn) await call("PATCH", `/v1/betaBuildLocalizations/${bEn.id}`, { data: { type: "betaBuildLocalizations", id: bEn.id, attributes: { whatsNew: testNotes } } });
+  else await call("POST", "/v1/betaBuildLocalizations", { data: { type: "betaBuildLocalizations", attributes: { locale: "en-US", whatsNew: testNotes }, relationships: { build: { data: { type: "builds", id: build.id } } } } });
+  console.log("beta listing, review contact, demo account and test notes set");
+  const { data: groups } = await call("GET", `/v1/apps/${APP_ID}/betaGroups?limit=50`);
+  const team = groups.find((g) => g.attributes.isInternalGroup && g.attributes.name === "dusk team");
+  if (!team) throw new Error('no internal group "dusk team"');
+  await call("POST", `/v1/betaGroups/${team.id}/relationships/builds`, { data: [{ type: "builds", id: build.id }] }).catch((e) => console.log(`dusk team: ${e.message}`));
+  let duo = groups.find((g) => !g.attributes.isInternalGroup && g.attributes.name === "duo testers");
+  if (!duo) ({ data: duo } = await call("POST", "/v1/betaGroups", { data: { type: "betaGroups", attributes: { name: "duo testers", isInternalGroup: false, publicLinkEnabled: false, feedbackEnabled: true }, relationships: { app: { data: { type: "apps", id: APP_ID } } } } }));
+  await call("POST", `/v1/betaGroups/${duo.id}/relationships/builds`, { data: [{ type: "builds", id: build.id }] });
+  const { data: found } = await call("GET", `/v1/betaTesters?filter[email]=${encodeURIComponent(email)}&limit=5`);
+  if (found.length) await call("POST", `/v1/betaGroups/${duo.id}/relationships/betaTesters`, { data: [{ type: "betaTesters", id: found[0].id }] });
+  else await call("POST", "/v1/betaTesters", { data: { type: "betaTesters", attributes: { email }, relationships: { betaGroups: { data: [{ type: "betaGroups", id: duo.id }] } } } });
+  console.log(`"duo testers" has build ${buildNumber} and ${email}`);
+  const sub = await call("POST", "/v1/betaAppReviewSubmissions", { data: { type: "betaAppReviewSubmissions", relationships: { build: { data: { type: "builds", id: build.id } } } } })
+    .then((r) => r.data.attributes.betaReviewState).catch((e) => `not submitted: ${e.message}`);
+  console.log(`beta app review: ${sub}`);
+}
+
+async function betaState(buildNumber) {
+  const { data: builds } = await call("GET", `/v1/builds?filter[app]=${APP_ID}&filter[version]=${buildNumber}&limit=1`);
+  const id = builds[0].id;
+  const d = (await call("GET", `/v1/builds/${id}/buildBetaDetail`)).data.attributes;
+  const r = await call("GET", `/v1/builds/${id}/betaAppReviewSubmission`).then((x) => x.data.attributes.betaReviewState).catch(() => "none");
+  console.log(`build ${buildNumber}: processing ${builds[0].attributes.processingState}, internal ${d.internalBuildState}, external ${d.externalBuildState}, beta review ${r}`);
+}
+
 const [verb, ...rest] = process.argv.slice(2);
-const run = { ids, profiles: () => profiles(rest[0]), status, get: async () => console.log(JSON.stringify(await call("GET", rest[0]), null, 1)) }[verb];
-if (!run) { console.error("usage: testflight.mjs ids | profiles <outdir> | status | get <path>"); process.exit(2); }
+const run = { ids, profiles: () => profiles(rest[0]), status, beta: () => beta(rest[0], rest[1]), state: () => betaState(rest[0]), get: async () => console.log(JSON.stringify(await call("GET", rest[0]), null, 1)) }[verb];
+if (!run) { console.error("usage: testflight.mjs ids | profiles <outdir> | status | beta <build> <email> | state <build> | get <path>"); process.exit(2); }
 run().catch((error) => { console.error(`error: ${error.message}`); process.exit(1); });

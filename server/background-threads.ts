@@ -99,24 +99,34 @@ export function createBackgroundReports(deps: BackgroundReportDeps) {
     return true;
   };
 
-  const flush = () => { for (const [key, line] of held) if (write(line)) held.delete(key); };
+  const flush = () => { for (const [key, line] of held) if (write(line)) held.delete(key); dropAfterTurns(); };
   const hold = (line: Held) => { held.set(`${line.kind}:${line.messageId}`, line); flush(); };
 
   /** The person dropped a card's copy (wrote past it, or it closed) once the thread that asked had stopped working: the
    * card it copies is dropped too, so that thread no longer waits on them where they can't see it. */
-  const dropSource = (copy: Message) => {
+  const dropSource = (copy: Message, copyThread: string) => {
     const sourceThread = copy.automation?.executionThreadId, copyOf = copy.automation?.copyOf;
     if (!sourceThread || !copyOf || !copy.card?.dismissed || liveCardKind(copy.card) !== null) return;
     const owner = apart(sourceThread);
     const source = owner && store.messagesFor(sourceThread).find((line) => line.id === copyOf);
-    if (!owner || !source?.card || liveCardKind(source.card) === null || deps.busy(owner.bot.id, sourceThread)) return;
+    if (!owner || !source?.card || liveCardKind(source.card) === null) return;
+    if (deps.busy(owner.bot.id, sourceThread)) { droppedWhileBusy.set(copy.id, copyThread); return; }
     store.patchMessage(sourceThread, source.id, { card: { ...copy.card } });
+  };
+  const droppedWhileBusy = new Map<string, string>();
+  const dropAfterTurns = () => {
+    const waiting = [...droppedWhileBusy];
+    droppedWhileBusy.clear();
+    for (const [copyId, copyThread] of waiting) {
+      const copy = store.messagesFor(copyThread).find((line) => line.id === copyId);
+      if (copy) dropSource(copy, copyThread);
+    }
   };
 
   store.onChange((change) => {
     if (change.type !== "message" && change.type !== "message.patch") return;
     const { message, threadId } = change;
-    if (change.type === "message.patch" && message.kind === "options") dropSource(message);
+    if (change.type === "message.patch" && message.kind === "options") dropSource(message, threadId);
     if (message.automation) return;
     const owner = apart(threadId);
     if (!owner) return;

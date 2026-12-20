@@ -119,6 +119,22 @@ describe("a thread a bot works in apart", () => {
     expect(source()).toMatchObject({ answered: "unavailable", dismissed: true });
   });
 
+  it("drops the card once the thread that asked settles, when its copy was dropped mid-turn", () => {
+    const busy = new Set(["work"]);
+    const f = fixture([{ threadId: "main" }, teammateWork], { busy });
+    const question = { title: "Your bot has a question", subtitle: "Which repo?", options: ["web", "api"], requestId: "q2", requestType: "question" as const };
+    const asked = f.store.appendMessage("work", { role: "bot", kind: "options", card: question } as Omit<Message, "id" | "at">);
+    const copy = f.lines("main")[0]!;
+    f.store.patchMessage("main", copy.id, { card: { ...copy.card!, answered: "unavailable", dismissed: true } });
+    const source = () => f.lines("work").find((line) => line.id === asked.id)!.card;
+    expect(source()).toEqual(question);
+    f.reports.flush();
+    expect(source()).toEqual(question);
+    busy.clear();
+    f.reports.flush();
+    expect(source()).toMatchObject({ answered: "unavailable", dismissed: true });
+  });
+
   it("lands a webhook's post as it arrives", () => {
     const f = fixture([{ threadId: "main" }, { threadId: "updates", title: "Updates", background: true }]);
     f.store.appendMessage("updates", { role: "bot", kind: "text", text: "Deploy finished", webhookPost: true } as Omit<Message, "id" | "at">);

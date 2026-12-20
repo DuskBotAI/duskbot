@@ -65,9 +65,9 @@ describe("Chrome's command line", () => {
     expect(fitPage({ width: 1600, height: 1000 }, null)).toEqual({ width: 1600, height: 1000 });
   });
 
-  it("turns the sandbox off only on an explicit opt-out, and reopens restored tabs without a start page", () => {
+  it("turns the sandbox off only on an explicit opt-out, reopens restored tabs without a start page, and restores session cookies even on a start page", () => {
     expect(chromeArgs({ userDataDir: "/p", mode: "headless", host: "container", sandbox: false })).toContain("--no-sandbox");
-    expect(chromeArgs({ userDataDir: "/p", mode: "headless", host: "desktop" }).at(-1)).toBe("about:blank");
+    expect(chromeArgs({ userDataDir: "/p", mode: "headless", host: "desktop" }).slice(-2)).toEqual(["--restore-last-session", "about:blank"]);
     expect(chromeArgs({ userDataDir: "/p", mode: "headless", host: "desktop", startUrl: null }).at(-1)).toBe("--restore-last-session");
     expect(chromeArgs({ userDataDir: "/p", mode: "headless", host: "desktop", locale: "en-GB; rm -rf" })).not.toContain("--lang=en-GB; rm -rf");
   });

@@ -69,6 +69,7 @@ suite("sign-ins across browser restarts on real Chrome", () => {
     const answer = await real.call(target, "agent_browser_status");
     expect(answer.isError).toBeFalsy();
     expect(real.text(answer)).toContain("stopped unexpectedly");
+    expect(real.text(answer)).toContain("check its fields before you submit it");
     expect(await cookies()).toMatchObject({ remembered: "yes" });
   }, hostTimeout(120_000));
 });

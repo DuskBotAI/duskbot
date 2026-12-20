@@ -280,7 +280,7 @@ private extension View {
     font(DuskFont.pill)
       .foregroundStyle(DuskColor.ink)
       .padding(.horizontal, 12)
-      .frame(height: 32)
+      .frame(minHeight: 32)
       .glassEffect(.regular, in: .capsule)
   }
 }

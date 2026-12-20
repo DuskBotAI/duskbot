@@ -37,7 +37,7 @@ struct ChatWorkingLine: View {
       .opacity(wordsShown ? 1 : 0)
       .animation(ChatMotion.lineLabelIn, value: wordsShown)
     }
-    .frame(height: 36)
+    .frame(minHeight: 36)
     .padding(.leading, 8)
     .frame(maxWidth: .infinity, alignment: .leading)
     .accessibilityElement(children: .ignore)

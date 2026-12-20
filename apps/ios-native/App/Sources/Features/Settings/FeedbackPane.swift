@@ -1,7 +1,10 @@
 import DuskKit
+import OSLog
 import PhotosUI
 import SwiftUI
 import UIKit
+
+private let feedbackLog = Logger(subsystem: "bot.dusk.mobile", category: "feedback")
 
 /// Feedback this phone sent, kept on the phone only (the newest 50).
 enum SentFeedback {
@@ -183,6 +186,7 @@ struct FeedbackPane: View {
         Haptics.play(.success)
         sent = true
       } catch {
+        feedbackLog.error("feedback send failed: \(String(describing: error), privacy: .public)")
         problem = Self.message(error)
       }
     }
@@ -193,7 +197,8 @@ struct FeedbackPane: View {
     case .http(404, _, _): "This server is too old to take feedback. Update it and try again, or report it at github.com/DuskBotAI/duskbot/issues."
     case .http(413, _, _): "That's too much to send at once. Try fewer or smaller pictures."
     case .http(429, _, _): "You've sent a lot of feedback this hour. Try again later."
-    case .http(400, _, let message?), .http(502, _, let message?): message
+    case .http(400, _, _): "Some of that couldn't be sent. Check the message and pictures, then try again."
+    case .http(502, _, _): "The feedback service didn't answer. Try again in a minute."
     default: "That didn't send. Check your connection and try again."
     }
   }

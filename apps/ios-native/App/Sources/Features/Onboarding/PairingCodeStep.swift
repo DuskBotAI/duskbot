@@ -4,6 +4,7 @@ import UIKit
 /// Enter the code / Paste the link (design-spec 2.5).
 struct PairingCodeStep: View {
   enum Mode { case code, paste }
+  @ScaledMetric(relativeTo: .title3) private var codeSize: CGFloat = 19
 
   let mode: Mode
   var flow = FirstRunFlow.shared
@@ -55,7 +56,7 @@ struct PairingCodeStep: View {
 
   private var codeField: some View {
     TextField("XXXX-XXXX-XXXX", text: Binding(get: { text }, set: { text = Self.format($0, previous: text) }))
-      .font(.system(size: 19, design: .monospaced))
+      .font(.system(size: min(codeSize, 30), design: .monospaced))
       .tracking(1.9)
       .multilineTextAlignment(.center)
       .textInputAutocapitalization(.characters)

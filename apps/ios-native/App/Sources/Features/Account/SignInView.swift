@@ -4,6 +4,7 @@ import SwiftUI
 
 /// Sign in (design-spec 2.2): Apple and Google first, then the email code. Ends on the cloud and computer picker.
 struct SignInView: View {
+  @ScaledMetric(relativeTo: .title2) private var codeSize: CGFloat = 21
   var flow = FirstRunFlow.shared
   @Environment(DuskSession.self) private var session
   /// Shown from Settings: dismiss when signed in instead of moving on to the picker.
@@ -138,7 +139,7 @@ struct SignInView: View {
       AnyView(VStack(spacing: 16) {
         FirstRunField(label: "Code", invalid: failure != nil, focused: focus == .code) {
           TextField("00000000", text: Binding(get: { code }, set: { code = String($0.filter(\.isNumber).prefix(8)) }))
-            .font(.system(size: 21, design: .monospaced))
+            .font(.system(size: min(codeSize, 40), design: .monospaced))
             .tracking(3.4)
             .multilineTextAlignment(.center)
             .keyboardType(.numberPad)

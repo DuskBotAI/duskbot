@@ -48,6 +48,18 @@ suite("sign-ins across browser restarts on real Chrome", () => {
     expect(await cookies()).toMatchObject({ remembered: "yes", visit: "one" });
   }, hostTimeout(120_000));
 
+  it("keeps a sign-in's session cookie through a restart that comes back on one blank tab", async () => {
+    const url = fx.page("/restart-signed-in", `<!doctype html><meta charset="utf-8"><title>Account</title><p>Signed in</p>`);
+    expect((await real.call(target, "agent_browser_open", { url })).isError).toBeFalsy();
+    await real.peek(target, `(document.cookie = "portal_session=two; path=/", document.cookie)`);
+    expect(await cookies()).toMatchObject({ portal_session: "two" });
+
+    expect((await real.call(target, "restart_browser")).isError).toBeFalsy();
+    const status = real.text(await real.call(target, "agent_browser_status"));
+    expect(status).not.toContain("/restart-signed-in");
+    expect(await cookies()).toMatchObject({ remembered: "yes", portal_session: "two" });
+  }, hostTimeout(120_000));
+
   it("keeps the profile after Chrome crashes: written sign-ins stay and the next call starts it again", async () => {
     const pid = profile().run?.opened.pid;
     expect(pid).toBeGreaterThan(0);

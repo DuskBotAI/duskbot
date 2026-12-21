@@ -106,23 +106,50 @@ pub async fn check(auth: &GmailAuth, endpoints: &SheetsEndpoints) -> Result<()> 
     google::reachable(request, API, &session).await
 }
 
-/// Reads rows from a Google Sheet with the person's Google sign-in.
-pub async fn read(auth: &GmailAuth, request: &SheetRequest<'_>, endpoints: &SheetsEndpoints) -> Result<SheetRows> {
+/// One tab of a sheet, opened with the person's Google sign-in.
+struct Opened {
+    token: String,
+    account: String,
+    base: String,
+    title: String,
+    tabs: Vec<Tab>,
+    chosen: usize,
+}
+
+impl Opened {
+    fn tab(&self) -> &str {
+        &self.tabs[self.chosen].title
+    }
+
+    fn range_url(&self, range: Option<&str>) -> String {
+        let range = match range.map(str::trim).filter(|r| !r.is_empty()) {
+            Some(cells) => format!("{}!{cells}", quoted(self.tab())),
+            None => quoted(self.tab()),
+        };
+        let encoded: String = url::form_urlencoded::byte_serialize(range.as_bytes()).collect();
+        format!("{}/values/{}", self.base, encoded.replace('+', "%20"))
+    }
+}
+
+async fn open(auth: &GmailAuth, link: &str, tab: Option<&str>, edit: bool, endpoints: &SheetsEndpoints) -> Result<Opened> {
     let credential = match auth {
         GmailAuth::OAuth(credential) => credential,
         GmailAuth::AppPassword(_) => {
-            bail!("Reading Google Sheets needs the Google sign-in. Reconnect Gmail in Connectors with Google sign-in instead of an app password.")
+            bail!("Google Sheets needs the Google sign-in. In Settings > Connectors, open Google and choose Connect with Google instead of an app password.")
         }
     };
+    if edit && !credential.can_edit_sheets() {
+        bail!("Reconnect Google in Connectors and allow Silas to edit Google Sheets.");
+    }
     if !credential.can_read_sheets() {
         bail!("Reconnect Google in Connectors and allow Silas to read Google Sheets.");
     }
-    let id = spreadsheet_id(request.link).ok_or_else(|| anyhow!("That is not a Google Sheets link. Expected https://docs.google.com/spreadsheets/d/…"))?;
+    let id = spreadsheet_id(link).ok_or_else(|| anyhow!("That is not a Google Sheets link. Expected https://docs.google.com/spreadsheets/d/…"))?;
     let token = gmail::access_token(credential, &endpoints.google).await?;
-    let account = if credential.email.is_empty() { "Your Google account" } else { credential.email.as_str() };
+    let account = if credential.email.is_empty() { "Your Google account".to_owned() } else { credential.email.clone() };
     let base = format!("{}{id}", endpoints.api);
 
-    let meta = get(&base, &[("fields", "properties.title,sheets.properties(sheetId,title)")], &token, account).await?;
+    let meta = get(&base, &[("fields", "properties.title,sheets.properties(sheetId,title)")], &token, &account).await?;
     let tabs: Vec<Tab> = meta
         .get("sheets")
         .and_then(Value::as_array)
@@ -136,19 +163,25 @@ pub async fn read(auth: &GmailAuth, request: &SheetRequest<'_>, endpoints: &Shee
                 .collect()
         })
         .unwrap_or_default();
-    let chosen = match request.tab {
+    let chosen = match tab {
         Some(name) => tabs
             .iter()
-            .find(|t| t.title.eq_ignore_ascii_case(name.trim()))
+            .position(|t| t.title.eq_ignore_ascii_case(name.trim()))
             .ok_or_else(|| anyhow!("This sheet has no tab named \"{name}\". Its tabs: {}.", tabs.iter().map(|t| t.title.as_str()).collect::<Vec<_>>().join(", ")))?,
-        None => gid(request.link).and_then(|g| tabs.iter().find(|t| t.id == g)).or(tabs.first()).ok_or_else(|| anyhow!("This sheet has no tabs."))?,
+        None => match gid(link).and_then(|g| tabs.iter().position(|t| t.id == g)) {
+            Some(at) => at,
+            None if tabs.is_empty() => bail!("This sheet has no tabs."),
+            None => 0,
+        },
     };
-    let range = match request.range.map(str::trim).filter(|r| !r.is_empty()) {
-        Some(cells) => format!("{}!{cells}", quoted(&chosen.title)),
-        None => quoted(&chosen.title),
-    };
-    let encoded: String = url::form_urlencoded::byte_serialize(range.as_bytes()).collect();
-    let values = get(&format!("{base}/values/{}", encoded.replace('+', "%20")), &[("majorDimension", "ROWS")], &token, account).await?;
+    let title = meta.pointer("/properties/title").and_then(Value::as_str).unwrap_or("").to_owned();
+    Ok(Opened { token, account, base, title, tabs, chosen })
+}
+
+/// Reads rows from a Google Sheet with the person's Google sign-in.
+pub async fn read(auth: &GmailAuth, request: &SheetRequest<'_>, endpoints: &SheetsEndpoints) -> Result<SheetRows> {
+    let sheet = open(auth, request.link, request.tab, false, endpoints).await?;
+    let values = get(&sheet.range_url(request.range), &[("majorDimension", "ROWS")], &sheet.token, &sheet.account).await?;
     let all = values.get("values").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
     let limit = request.max_rows.max(1);
     let rows = all
@@ -157,11 +190,65 @@ pub async fn read(auth: &GmailAuth, request: &SheetRequest<'_>, endpoints: &Shee
         .map(|row| row.as_array().map(|cells| cells.iter().map(cell).collect()).unwrap_or_default())
         .collect();
     Ok(SheetRows {
-        title: meta.pointer("/properties/title").and_then(Value::as_str).unwrap_or("").to_owned(),
-        tabs: tabs.iter().map(|t| t.title.clone()).collect(),
-        tab: chosen.title.clone(),
+        tabs: sheet.tabs.iter().map(|t| t.title.clone()).collect(),
+        tab: sheet.tab().to_owned(),
+        title: sheet.title,
         rows,
         more: all.len() > limit,
+    })
+}
+
+/// How a write lands: after the last row of the table, or over the cells of a range.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WriteMode {
+    Append,
+    Overwrite,
+}
+
+/// Rows to write to one tab of a sheet.
+#[derive(Clone, Debug)]
+pub struct SheetWrite<'a> {
+    pub link: &'a str,
+    pub tab: Option<&'a str>,
+    pub range: Option<&'a str>,
+    pub rows: Vec<Vec<String>>,
+    pub mode: WriteMode,
+}
+
+/// Longest write in cells, so a runaway call cannot fill a sheet.
+pub const MAX_WRITE_CELLS: usize = 10_000;
+
+/// Writes rows to a Google Sheet as if typed, so formulas and dates work. Returns a line saying
+/// what changed.
+pub async fn write(auth: &GmailAuth, request: &SheetWrite<'_>, endpoints: &SheetsEndpoints) -> Result<String> {
+    let cells: usize = request.rows.iter().map(Vec::len).sum();
+    if cells == 0 {
+        bail!("Give at least one row with one cell to write.");
+    }
+    if cells > MAX_WRITE_CELLS {
+        bail!("That is {cells} cells; write at most {MAX_WRITE_CELLS} at a time.");
+    }
+    if request.mode == WriteMode::Overwrite && request.range.is_none_or(|r| r.trim().is_empty()) {
+        bail!("Say which cells to overwrite with a range such as A2:D2.");
+    }
+    let sheet = open(auth, request.link, request.tab, true, endpoints).await?;
+    let url = sheet.range_url(request.range);
+    let body = serde_json::json!({"majorDimension": "ROWS", "values": request.rows});
+    let builder = match request.mode {
+        WriteMode::Append => http_client()
+            .post(format!("{url}:append"))
+            .query(&[("valueInputOption", "USER_ENTERED"), ("insertDataOption", "INSERT_ROWS")]),
+        WriteMode::Overwrite => http_client().put(&url).query(&[("valueInputOption", "USER_ENTERED")]),
+    };
+    let session = google::Session { token: sheet.token.clone(), account: sheet.account.clone() };
+    let not_found = "cannot edit this sheet. Check the link, or ask its owner to give you edit access.";
+    let answer = google::send(builder.json(&body), API, &session, not_found).await?;
+    let updated = answer.pointer("/updates/updatedRange").or_else(|| answer.get("updatedRange")).and_then(Value::as_str).unwrap_or(sheet.tab());
+    let rows = request.rows.len();
+    let what = if rows == 1 { "1 row".to_owned() } else { format!("{rows} rows") };
+    Ok(match request.mode {
+        WriteMode::Append => format!("Added {what} to \"{}\" at {updated}.", sheet.title),
+        WriteMode::Overwrite => format!("Wrote {what} to \"{}\" at {updated}.", sheet.title),
     })
 }
 
@@ -272,4 +359,44 @@ mod tests {
         assert!(off.contains("turned off") && off.contains("apis/library/sheets.googleapis.com"), "{off}");
     }
 
+
+    async fn writable() -> SheetsEndpoints {
+        let base = test_http::serve(|req| match (req.method.as_str(), req.target.as_str()) {
+            (_, "/token") => (200, json!({"access_token": "tok"}).to_string()),
+            ("GET", t) if t.starts_with("/sheets/abc?") => (
+                200,
+                json!({"properties": {"title": "Jobs"}, "sheets": [{"properties": {"sheetId": 0, "title": "Applied"}}]}).to_string(),
+            ),
+            ("POST", "/sheets/abc/values/%27Applied%27:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS") => {
+                assert!(req.body.contains(r#""values":[["Acme","Analyst"]]"#), "{}", req.body);
+                (200, json!({"updates": {"updatedRange": "Applied!A7:B7"}}).to_string())
+            }
+            ("PUT", "/sheets/abc/values/%27Applied%27%21C2?valueInputOption=USER_ENTERED") => (200, json!({"updatedRange": "Applied!C2"}).to_string()),
+            ("GET", t) if t.starts_with("/sheets/viewonly?") => (200, json!({"properties": {"title": "Theirs"}, "sheets": [{"properties": {"sheetId": 0, "title": "A"}}]}).to_string()),
+            ("POST", _) => (403, json!({"error": {"message": "The caller does not have permission"}}).to_string()),
+            _ => (500, String::new()),
+        })
+        .await;
+        SheetsEndpoints { google: Endpoints { authorize: String::new(), token: format!("{base}/token"), api: String::new() }, api: format!("{base}/sheets/") }
+    }
+
+    #[tokio::test]
+    async fn appends_rows_and_overwrites_a_range() {
+        let endpoints = writable().await;
+        let auth = signed_in(gmail::SHEETS_EDIT_SCOPE);
+        let row = |cells: &[&str]| cells.iter().map(|c| c.to_string()).collect::<Vec<_>>();
+        let append = SheetWrite { link: "abc", tab: None, range: None, rows: vec![row(&["Acme", "Analyst"])], mode: WriteMode::Append };
+        assert_eq!(write(&auth, &append, &endpoints).await.unwrap(), "Added 1 row to \"Jobs\" at Applied!A7:B7.");
+        let overwrite = SheetWrite { range: Some("C2"), rows: vec![row(&["Interview"])], mode: WriteMode::Overwrite, ..append.clone() };
+        assert_eq!(write(&auth, &overwrite, &endpoints).await.unwrap(), "Wrote 1 row to \"Jobs\" at Applied!C2.");
+
+        let no_range = SheetWrite { range: None, ..overwrite.clone() };
+        assert!(write(&auth, &no_range, &endpoints).await.unwrap_err().to_string().contains("which cells"));
+        let empty = SheetWrite { rows: vec![], ..append.clone() };
+        assert!(write(&auth, &empty, &endpoints).await.is_err());
+        let theirs = SheetWrite { link: "viewonly", ..append.clone() };
+        assert!(write(&auth, &theirs, &endpoints).await.unwrap_err().to_string().contains("me@gmail.com cannot edit this sheet"));
+        let read_only = write(&signed_in(gmail::SHEETS_SCOPE), &append, &endpoints).await.unwrap_err().to_string();
+        assert!(read_only.contains("allow Silas to edit Google Sheets"), "{read_only}");
+    }
 }

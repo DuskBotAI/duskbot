@@ -50,6 +50,11 @@ struct ChatView: View {
   @State private var overflowing = false
   /// The keyboard is rising or falling.
   @State private var keyboardMoving = false
+  /// What the live turn last said about the bot working.
+  @State private var turnSaysWorking = false
+  /// A send waits for its reply until then: the line stays even before the live link reports the turn (it may still be
+  /// connecting right after launch).
+  @State private var replyDueUntil = Date.distantPast
   /// A landed reply keeps the working line away until then; a turn still running after it brings the line back.
   @State private var lineAwayUntil = Date.distantPast
   /// The words of a send on their way from the composer to their bubble.
@@ -143,6 +148,7 @@ struct ChatView: View {
     .scrollEdgeEffectStyle(.soft, for: [.top, .bottom])
     .onScrollPhaseChange { _, phase in
       userScrolling = phase == .tracking || phase == .interacting || phase == .decelerating
+      scroll.atRest = phase == .idle
       if userScrolling { readerScrolled = true }
     }
     .onScrollGeometryChange(for: ChatScrollGeometry.self) { ChatScrollGeometry($0) } action: { old, now in
@@ -168,9 +174,9 @@ struct ChatView: View {
         }
       } else if userScrolling && following {
         following = false
-      } else if following && !userScrolling && now.overflows && !old.overflows {
-        // the bottom anchor holds only a column that already overflowed: the first page, or a column outgrowing the
-        // screen, is put at its end once
+      } else if following && scroll.atRest && now.overflows {
+        // the bottom anchor holds only a column that already overflowed: a first page, or a column the bars or the
+        // text size made taller than the screen, is put at its end
         pinToEnd()
       }
     }
@@ -251,10 +257,7 @@ struct ChatView: View {
     }
     .background { LongTurnActivity(botId: botId) }
     .background {
-      LiveTurnWatch(onReply: apply) { working in
-        if working && Date() < lineAwayUntil { return }
-        setLine(working)
-      }
+      LiveTurnWatch(onReply: apply, onWorking: turnWorking)
     }
     .task(id: "\(botId)|\(threadId ?? "")") {
       opened = false
@@ -281,11 +284,15 @@ struct ChatView: View {
       focus.finding = false
     }
     .onChange(of: scenePhase) { _, phase in
-      if phase == .background { saveReadMark(thread: session.chat.threadId) }
+      if phase == .background {
+        saveReadMark(thread: session.chat.threadId)
+        session.chat.remember()
+      }
     }
     .onAppear(perform: showHeldRows)
     .onDisappear {
       saveReadMark(thread: session.chat.threadId)
+      session.chat.remember()
       actions.stopSpeaking()
       call?.hangUp()
     }
@@ -447,6 +454,7 @@ struct ChatView: View {
   /// The reply takes the working line's place in the frame it lands: the line goes at once, never fading on under the
   /// new bubble, and comes back after a moment only if the bot is still at work.
   private func replyTakesLine() {
+    replyDueUntil = .distantPast
     lineAwayUntil = Date().addingTimeInterval(1.5)
     showLine = false
     lineRoom = false
@@ -494,7 +502,26 @@ struct ChatView: View {
       let words = ChatAttachmentTags.strip(text)
       if !near || !flight.board(words, row: id) { flight.drop(words) }
     }
-    riseColumn(scrollDown: !near, commit)
+    replyDueUntil = Date().addingTimeInterval(Self.replyGrace)
+    riseColumn(scrollDown: !near) {
+      commit()
+      showLine = true
+      lineRoom = true
+    }
+    Task {
+      try? await Task.sleep(for: .seconds(Self.replyGrace))
+      if Date() >= replyDueUntil, !turnSaysWorking { setLine(false) }
+    }
+  }
+
+  /// How long a send holds the working line with no turn reported, before the line goes.
+  static let replyGrace: TimeInterval = 8
+
+  private func turnWorking(_ working: Bool) {
+    turnSaysWorking = working
+    if working && Date() < lineAwayUntil { return }
+    if !working && Date() < replyDueUntil { return }
+    setLine(working)
   }
 
   /// The working line comes in under the last row with the column rising to make its room; on leaving it fades, then
@@ -612,6 +639,8 @@ final class ChatScrollBox {
   var visibleIds: [String] = []
   /// When the keyboard's current move ends.
   var keyboardUntil: CFTimeInterval = 0
+  /// Nothing moves the column: no finger, no fling, no animated scroll.
+  var atRest = true
 }
 
 /// How far the transcript sits from its end.

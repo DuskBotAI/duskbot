@@ -212,7 +212,9 @@ public final class ChatStore {
   }
 
   /// Keeps the open thread's rows for the next time it opens, for the few threads opened last.
-  func remember() {
+  /// Keeps the open thread as it is now, in memory and in the place's cache, so it opens with its latest rows next time,
+  /// offline included.
+  public func remember() {
     guard let threadId, !messages.isEmpty else { return }
     recent[threadId] = MessagesPage(messages: messages.filter { !$0.id.hasPrefix(Self.localPrefix) }, hasMore: hasMore, activeLeafId: activeLeafId)
     cache?.saveThread(threadId, page: recent[threadId]!)

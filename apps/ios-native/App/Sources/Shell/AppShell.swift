@@ -25,9 +25,7 @@ struct AppShell: View {
       }
     }
     .sheet(isPresented: $navigator.showSettings) { SettingsSheet().sheetZoom("settings", in: reduceMotion ? nil : sheetZoom).perfProbe("settings") }
-    .sheet(item: Binding(get: { navigator.profileBotId.map(ProfileSheetItem.init) }, set: { navigator.profileBotId = $0?.id })) { item in
-      BotProfileSheet(botId: item.id)
-    }
+    .background(ProfilePresenter(botId: navigator.profileBotId, session: session, navigator: navigator))
     .fullScreenCover(item: Binding(get: { navigator.computerBotId.map(ProfileSheetItem.init) }, set: { navigator.computerBotId = $0?.id })) { item in
       if let bot = session.home.bot(item.id) {
         ComputerViewer(bot: bot) { navigator.computerBotId = nil }
@@ -287,3 +285,61 @@ private final class Runner {
   }
 }
 #endif
+
+/// Presents a bot's profile as a UIKit sheet. A SwiftUI sheet opened while the composer has the keyboard waits for the
+/// keyboard to finish falling before it rises (iOS 27.2); a UIKit presentation rises while the keyboard falls.
+private struct ProfilePresenter: UIViewControllerRepresentable {
+  let botId: String?
+  let session: DuskSession
+  let navigator: Navigator
+
+  func makeUIViewController(context: Context) -> Presenter { Presenter() }
+
+  func updateUIViewController(_ presenter: Presenter, context: Context) {
+    let navigator = navigator
+    let session = session
+    presenter.onClosed = { if navigator.profileBotId != nil { navigator.profileBotId = nil } }
+    presenter.show(botId) { id in
+      AnyView(BotProfileSheet(botId: id).environment(session).environment(navigator))
+    }
+  }
+
+  final class Presenter: UIViewController, UISheetPresentationControllerDelegate {
+    var onClosed: (() -> Void)?
+    private var shownId: String?
+    private weak var sheet: ProfileHost?
+
+    func show(_ id: String?, content: (String) -> AnyView) {
+      guard id != shownId else { return }
+      shownId = id
+      if let sheet, sheet.presentingViewController != nil { sheet.dismiss(animated: true) }
+      sheet = nil
+      guard let id, let window = view.window, var top = window.rootViewController else { return }
+      while let next = top.presentedViewController, !next.isBeingDismissed { top = next }
+      let host = ProfileHost(rootView: content(id))
+      host.view.backgroundColor = UIColor(DuskColor.profilePage)
+      host.sheetPresentationController?.detents = [.large()]
+      host.sheetPresentationController?.delegate = self
+      host.onGone = { [weak self] in self?.closed(host) }
+      sheet = host
+      top.present(host, animated: true)
+    }
+
+    private func closed(_ host: ProfileHost) {
+      guard sheet === host || sheet == nil else { return }
+      shownId = nil
+      sheet = nil
+      onClosed?()
+    }
+  }
+
+  /// Tells the presenter when it has gone, however it went: a swipe down, Close, or the presenter itself.
+  final class ProfileHost: UIHostingController<AnyView> {
+    var onGone: (() -> Void)?
+
+    override func viewDidDisappear(_ animated: Bool) {
+      super.viewDidDisappear(animated)
+      if isBeingDismissed || presentingViewController == nil { onGone?() }
+    }
+  }
+}

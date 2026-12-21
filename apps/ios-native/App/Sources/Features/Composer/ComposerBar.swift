@@ -224,11 +224,9 @@ struct ComposerBar: View {
           startDictation()
         } label: {
           Image(systemName: "mic.fill")
-            .font(.system(size: 14, weight: .regular))
-            .foregroundStyle(DuskColor.inkTertiary)
+            .font(.system(size: 16, weight: .regular))
+            .foregroundStyle(DuskColor.inkSecondary)
             .frame(width: ComposerMetric.disc, height: ComposerMetric.disc)
-            .background(DuskColor.ink.opacity(0.06), in: .circle)
-            .overlay(Circle().strokeBorder(DuskColor.ink.opacity(0.08), lineWidth: 0.5))
         }
         .buttonStyle(ComposerPressStyle())
         .accessibilityLabel("Start dictation")
@@ -251,7 +249,7 @@ struct ComposerBar: View {
     Image(systemName: talking ? "waveform.circle.fill" : "waveform")
       .font(.system(size: talking ? 22 : 17, weight: .medium))
       .contentTransition(.symbolEffect(.replace))
-      .foregroundStyle(talking ? (talkCancels ? DuskColor.inkTertiary : identity) : DuskColor.inkTertiary)
+      .foregroundStyle(talking ? (talkCancels ? DuskColor.inkTertiary : identity) : DuskColor.inkSecondary)
       .frame(width: ComposerMetric.disc, height: ComposerMetric.disc)
       .scaleEffect(talking && !reduceMotion ? 1.12 : 1)
       .animation(reduceMotion ? ComposerMotion.reduced : ComposerMotion.morph, value: talking)
@@ -333,12 +331,11 @@ struct ComposerBar: View {
     )
     .frame(maxWidth: .infinity)
     .frame(height: fieldHeight)
-    .onGeometryChange(for: CGPoint.self) { proxy in
-      let frame = proxy.frame(in: .global)
-      return CGPoint(x: frame.minX, y: frame.minY + ComposerTextView.verticalInset)
-    } action: { flight?.fieldOrigin = $0 }
+    .onGeometryChange(for: CGRect.self) { proxy in
+      proxy.frame(in: .global).insetBy(dx: 0, dy: ComposerTextView.verticalInset)
+    } action: { flight?.field = $0 }
     .overlay(alignment: .leading) {
-      if model.text.isEmpty, dictation.volatile.isEmpty, flight?.riding == nil {
+      if model.text.isEmpty, dictation.volatile.isEmpty, flight?.trips.isEmpty != false {
         Text(placeholder)
           .font(DuskFont.bubble)
           .foregroundStyle(DuskColor.placeholder)
@@ -432,9 +429,8 @@ struct ComposerBar: View {
     let files = model.uploaded
     let mode = followUp ?? (store.isWorking ? .queue : nil)
     let replyTo = reply.target?.id
-    if mode == nil, files.isEmpty, !reduceMotion, fieldHeight <= ComposerTextView.minHeight + 1, let botId = store.botId,
-       !text.contains("\n"), !UserBubble.isEmojiOnly(text) {
-      flight?.launch(text: text, fill: ChatBotLook(bot: session.home.bot(botId)).fill)
+    if mode == nil, files.isEmpty, !reduceMotion, let botId = store.botId, !UserBubble.isEmojiOnly(text) {
+      flight?.launch(text: text, fill: ChatBotLook(bot: session.home.bot(botId)).fill, folds: UserBubble.folds(text))
     }
     model.clear()
     reply.target = nil
@@ -533,7 +529,6 @@ private struct PillSurface: ViewModifier {
       content
         .background(DuskColor.composer, in: shape)
         .overlay(shape.strokeBorder(DuskColor.ink.opacity(0.12), lineWidth: 0.5))
-        .shadow(color: Color(red: 20 / 255, green: 20 / 255, blue: 28 / 255).opacity(0.14), radius: 4, y: 2)
     }
   }
 }

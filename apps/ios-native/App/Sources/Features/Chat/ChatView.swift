@@ -50,6 +50,11 @@ struct ChatView: View {
   @State private var overflowing = false
   /// The keyboard is rising or falling.
   @State private var keyboardMoving = false
+  /// What the live turn last said about the bot working.
+  @State private var turnSaysWorking = false
+  /// A send waits for its reply until then: the line stays even before the live link reports the turn (it may still be
+  /// connecting right after launch).
+  @State private var replyDueUntil = Date.distantPast
   /// A landed reply keeps the working line away until then; a turn still running after it brings the line back.
   @State private var lineAwayUntil = Date.distantPast
   /// The words of a send on their way from the composer to their bubble.
@@ -132,6 +137,7 @@ struct ChatView: View {
       .padding(.bottom, Self.bottomPadding)
     }
     .contentMargins(.bottom, jumpShown ? Self.jumpRoom : 0, for: .scrollContent)
+    .readableScrollColumn()
     .animation(ChatMotion.jumpIn, value: jumpShown)
     .scrollPosition($position)
     .defaultScrollAnchor(.bottom, for: .initialOffset)
@@ -142,6 +148,7 @@ struct ChatView: View {
     .scrollEdgeEffectStyle(.soft, for: [.top, .bottom])
     .onScrollPhaseChange { _, phase in
       userScrolling = phase == .tracking || phase == .interacting || phase == .decelerating
+      scroll.atRest = phase == .idle
       if userScrolling { readerScrolled = true }
     }
     .onScrollGeometryChange(for: ChatScrollGeometry.self) { ChatScrollGeometry($0) } action: { old, now in
@@ -154,7 +161,9 @@ struct ChatView: View {
       if let from = liftFrom.offsetY {
         if now.offsetY != from {
           liftFrom.offsetY = nil
-          flight.shift(min(now.offsetY - from, now.visibleHeight))
+          // the column moves by what it gained at its end, never more: a move larger than that is not this change's
+          let grew = max(0, now.contentHeight - liftFrom.contentHeight)
+          flight.shift(min(now.offsetY - from, grew, now.visibleHeight))
         }
         return
       }
@@ -165,9 +174,9 @@ struct ChatView: View {
         }
       } else if userScrolling && following {
         following = false
-      } else if following && !userScrolling && now.overflows && !old.overflows {
-        // the bottom anchor holds only a column that already overflowed: the first page, or a column outgrowing the
-        // screen, is put at its end once
+      } else if following && scroll.atRest && now.overflows {
+        // the bottom anchor holds only a column that already overflowed: a first page, or a column the bars or the
+        // text size made taller than the screen, is put at its end
         pinToEnd()
       }
     }
@@ -197,6 +206,7 @@ struct ChatView: View {
         }
       }
       .animation(ChatMotion.callSwap, value: call == nil)
+      .readableColumn()
     }
     .overlay { SendFlightMirror() }
     .onChange(of: callBotId) { _, id in
@@ -247,10 +257,7 @@ struct ChatView: View {
     }
     .background { LongTurnActivity(botId: botId) }
     .background {
-      LiveTurnWatch(onReply: apply) { working in
-        if working && Date() < lineAwayUntil { return }
-        setLine(working)
-      }
+      LiveTurnWatch(onReply: apply, onWorking: turnWorking)
     }
     .task(id: "\(botId)|\(threadId ?? "")") {
       opened = false
@@ -277,11 +284,15 @@ struct ChatView: View {
       focus.finding = false
     }
     .onChange(of: scenePhase) { _, phase in
-      if phase == .background { saveReadMark(thread: session.chat.threadId) }
+      if phase == .background {
+        saveReadMark(thread: session.chat.threadId)
+        session.chat.remember()
+      }
     }
     .onAppear(perform: showHeldRows)
     .onDisappear {
       saveReadMark(thread: session.chat.threadId)
+      session.chat.remember()
       actions.stopSpeaking()
       call?.hangUp()
     }
@@ -443,6 +454,7 @@ struct ChatView: View {
   /// The reply takes the working line's place in the frame it lands: the line goes at once, never fading on under the
   /// new bubble, and comes back after a moment only if the bot is still at work.
   private func replyTakesLine() {
+    replyDueUntil = .distantPast
     lineAwayUntil = Date().addingTimeInterval(1.5)
     showLine = false
     lineRoom = false
@@ -467,7 +479,10 @@ struct ChatView: View {
     }
     // the window keeps its oldest row, so the column grows by the new rows alone and its move is the lift
     if firstShownId == nil, transcript.rows.indices.contains(shownStart) { firstShownId = transcript.rows[shownStart].id }
-    if liftFrom.offsetY == nil { liftFrom.offsetY = scroll.geometry.offsetY }
+    if liftFrom.offsetY == nil {
+      liftFrom.offsetY = scroll.geometry.offsetY
+      liftFrom.contentHeight = scroll.geometry.contentHeight
+    }
     let mark = liftFrom.next()
     flight.beginChange()
     following = true
@@ -487,7 +502,26 @@ struct ChatView: View {
       let words = ChatAttachmentTags.strip(text)
       if !near || !flight.board(words, row: id) { flight.drop(words) }
     }
-    riseColumn(scrollDown: !near, commit)
+    replyDueUntil = Date().addingTimeInterval(Self.replyGrace)
+    riseColumn(scrollDown: !near) {
+      commit()
+      showLine = true
+      lineRoom = true
+    }
+    Task {
+      try? await Task.sleep(for: .seconds(Self.replyGrace))
+      if Date() >= replyDueUntil, !turnSaysWorking { setLine(false) }
+    }
+  }
+
+  /// How long a send holds the working line with no turn reported, before the line goes.
+  static let replyGrace: TimeInterval = 8
+
+  private func turnWorking(_ working: Bool) {
+    turnSaysWorking = working
+    if working && Date() < lineAwayUntil { return }
+    if !working && Date() < replyDueUntil { return }
+    setLine(working)
   }
 
   /// The working line comes in under the last row with the column rising to make its room; on leaving it fades, then
@@ -585,6 +619,7 @@ struct ChatView: View {
 /// clearing of an older one never drops a newer one's.
 final class LiftMark {
   var offsetY: CGFloat?
+  var contentHeight: CGFloat = 0
   private var mark = 0
 
   func next() -> Int {
@@ -604,6 +639,8 @@ final class ChatScrollBox {
   var visibleIds: [String] = []
   /// When the keyboard's current move ends.
   var keyboardUntil: CFTimeInterval = 0
+  /// Nothing moves the column: no finger, no fling, no animated scroll.
+  var atRest = true
 }
 
 /// How far the transcript sits from its end.
@@ -626,7 +663,7 @@ struct ChatScrollGeometry: Equatable {
     contentHeight = geo.contentSize.height
     offsetY = geo.contentOffset.y
     insetTop = insets.top
-    width = geo.containerSize.width
+    width = geo.containerSize.width - insets.leading - insets.trailing
     fromBottom = max(0, (geo.contentSize.height - (geo.visibleRect.maxY - insets.bottom)).rounded())
   }
 }
@@ -641,10 +678,10 @@ private struct LiveTurnWatch: View {
   var body: some View {
     let streaming = session.chat.streamingReply?.text.isEmpty == false
     // a send from this phone brings the line at once, as the phone web app does: the person is looking for the bot to
-    // pick it up; offline, the send waits and so does the line
+    // pick it up; offline, the line says the send is waiting for the connection
     let sending = session.phase == .connected && session.chat.sendStates.values.contains(.sending)
     // the reply is being written until it is stored, so the line holds through the whole write
-    let working = session.chat.isWorking || streaming || sending
+    let working = session.chat.isWorking || streaming || sending || session.chat.waitsForNetwork(live: session.isLive)
     Color.clear
       .onChange(of: streaming) { onReply() }
       .onChange(of: working, initial: true) { _, now in onWorking(now) }

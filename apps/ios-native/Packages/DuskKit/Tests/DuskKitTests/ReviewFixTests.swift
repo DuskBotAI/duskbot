@@ -213,3 +213,16 @@ import Testing
     await channel.close()
   }
 }
+
+@MainActor
+@Suite struct NetworkWaitTests {
+  @Test func `a send that could not reach the place waits for the connection only while the live link is down`() async {
+    let chat = ChatStore(live: LiveTurnsStore())
+    chat.present(botId: "b1", threadId: "t1", page: MessagesPage(messages: [row("m1")], hasMore: false, activeLeafId: "m1"))
+    #expect(!chat.waitsForNetwork(live: false))
+    await chat.send("sent offline")
+    #expect(chat.messages.last?.id.hasPrefix(ChatStore.localPrefix) == true)
+    #expect(chat.waitsForNetwork(live: false))
+    #expect(!chat.waitsForNetwork(live: true))
+  }
+}

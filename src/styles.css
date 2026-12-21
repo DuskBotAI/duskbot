@@ -1451,6 +1451,8 @@ a.link-pill:focus-visible {
   opacity: 0;
   animation: m-sending .2s ease-out 1.2s forwards;
 }
+/* the bot row under it, or the top bar, already says what the message waits for */
+[data-wait-said] [data-chat-bubble][data-sending]::after { content: none; }
 
 .chat-code-actions > button:focus-visible {
   outline: none;
@@ -2010,6 +2012,11 @@ body {
 .glass-scroller-content {
   padding-top: var(--glass-top, 0px);
   padding-bottom: calc(var(--glass-bottom, 0px) + var(--glass-bottom-reach, 0px));
+}
+/* at phone width the connection status sits under the title (TopBarNotice `long`): a chat keeps its room above the first
+   row at all times, so the status never covers a row and nothing moves when it comes or goes */
+@media (max-width: 767.98px) {
+  .chat-column.glass-scroller-content { padding-top: calc(var(--glass-top, 0px) + 3rem); }
 }
 /* A scrolling list fades its own content out at an edge only while more of it lies past that edge, on an eased curve
    so a row is clear again within a few pixels: rows and their hover and selected fills melt into whatever is behind

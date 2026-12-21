@@ -81,14 +81,34 @@ it("a server connected by hand shows the server icon and its address in the tool
   expect(button()!.title).toBe("Office · Online · https://office.example.test");
 });
 
-it("offline once the network goes, said in words as well as the dot", async () => {
+it("offline once the network has been gone past a blip and the live stream with it, said in words as well as the dot", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  store.state = { ...store.state, connected: false };
   await mount();
   await act(async () => { window.dispatchEvent(new Event("offline")); });
+  expect(button()!.getAttribute("data-place-status")).toBe("online");
+  await act(async () => { await vi.advanceTimersByTimeAsync(RECONNECTING_AFTER_MS); });
   expect(button()!.getAttribute("data-place-status")).toBe("offline");
   expect(button()!.getAttribute("aria-label")).toBe("Switch server: This computer · Offline");
   expect(button()!.querySelector("[data-place-dot]")?.className).toContain("bg-danger");
   await act(async () => { window.dispatchEvent(new Event("online")); });
+  expect(button()!.getAttribute("data-place-status")).toBe("reconnecting");
+  expect(button()!.getAttribute("aria-label")).toBe("Switch server: This computer · Reconnecting");
+  expect(button()!.querySelector("[data-place-dot]")?.className).toContain("bg-ink-tertiary");
+  store.state = { ...store.state, connected: true };
+  await act(async () => { root!.render(createElement(SidebarPlaceButton)); });
   expect(button()!.getAttribute("data-place-status")).toBe("online");
+  vi.useRealTimers();
+});
+
+it("a live stream that is up reads online even while the browser says the network is gone", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  await mount();
+  await act(async () => { window.dispatchEvent(new Event("offline")); });
+  await act(async () => { await vi.advanceTimersByTimeAsync(RECONNECTING_AFTER_MS * 2); });
+  expect(button()!.getAttribute("data-place-status")).toBe("online");
+  await act(async () => { window.dispatchEvent(new Event("online")); });
+  vi.useRealTimers();
 });
 
 it("a Cloud waking reads as waking, never offline, while its live stream is down; online once it answers", async () => {
@@ -102,7 +122,9 @@ it("a Cloud waking reads as waking, never offline, while its live stream is down
   expect(button()!.getAttribute("aria-label")).toBe("Switch server: My Cloud · Waking…");
   expect(button()!.querySelector("[data-place-dot]")?.className).toContain("bg-ink-tertiary");
   act(() => noteCloudAnswered());
-  expect(button()!.getAttribute("data-place-status")).toBe("offline");
+  expect(button()!.getAttribute("data-place-status")).toBe("online");
+  await act(async () => { await vi.advanceTimersByTimeAsync(RECONNECTING_AFTER_MS); });
+  expect(button()!.getAttribute("data-place-status")).toBe("reconnecting");
   store.state = { ...store.state, connected: true };
   await act(async () => { root!.render(createElement(SidebarPlaceButton)); });
   expect(button()!.getAttribute("data-place-status")).toBe("online");
@@ -156,13 +178,19 @@ it("⌘K finds it as switch place, or by typing workspace, and opens the same na
 });
 
 it("the green dot goes once the list of places has been opened, and stays gone; a red one still shows", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   await mount();
   expect(button()!.querySelector("[data-place-dot]")).not.toBeNull();
   await act(async () => { button()!.click(); await Promise.resolve(); });
   expect(button()!.querySelector("[data-place-dot]")).toBeNull();
+  store.state = { ...store.state, connected: false };
+  await act(async () => { root!.render(createElement(SidebarPlaceButton)); });
   await act(async () => { window.dispatchEvent(new Event("offline")); });
+  await act(async () => { await vi.advanceTimersByTimeAsync(RECONNECTING_AFTER_MS); });
   expect(button()!.querySelector("[data-place-dot]")?.className).toContain("bg-danger");
   await act(async () => { window.dispatchEvent(new Event("online")); });
+  store.state = { ...store.state, connected: true };
+  vi.useRealTimers();
   await act(async () => root?.unmount()); root = null;
   await mount();
   const storage = (() => { try { return typeof localStorage?.getItem === "function"; } catch { return false; } })();

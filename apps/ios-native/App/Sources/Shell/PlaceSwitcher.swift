@@ -695,7 +695,8 @@ struct PlaceStatusAction: View {
           .frame(minHeight: 30)
           .contentTransition(.opacity)
       }
-      .buttonStyle(.glassProminent)
+      .buttonStyle(.borderedProminent)
+      .buttonBorderShape(.capsule)
       .tint(DuskColor.ink)
       .disabled(trying)
     }

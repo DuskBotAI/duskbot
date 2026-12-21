@@ -24,39 +24,42 @@ struct ChatCallBar: View {
 
   var body: some View {
     GlassEffectContainer(spacing: 8) {
-      HStack(spacing: 10) {
-        CallStage(tape: call.tape, bot: call.bot, live: call.isLive, size: CallMetric.barAvatar)
-          .frame(width: stalled ? CallMetric.barAvatar + 4 : CallMetric.barStage, alignment: .trailing)
-          .clipped()
-        words
-          .frame(maxWidth: .infinity, alignment: .leading)
-        CallKey(symbol: call.muted ? "mic.slash.fill" : "mic.fill", label: call.muted ? "Unmute" : "Mute", on: call.muted,
-                size: DuskMetric.touch) {
-          call.toggleMute()
+      HStack(spacing: 8) {
+        HStack(spacing: 10) {
+          CallStage(tape: call.tape, bot: call.bot, live: call.isLive, size: CallMetric.barAvatar)
+            .frame(width: stalled ? CallMetric.barAvatar + 4 : CallMetric.barStage, alignment: .trailing)
+            .clipped()
+          words
+            .frame(maxWidth: .infinity, alignment: .leading)
+          CallKey(symbol: call.muted ? "mic.slash.fill" : "mic.fill", label: call.muted ? "Unmute" : "Mute", on: call.muted,
+                  size: DuskMetric.touch) {
+            call.toggleMute()
+          }
+          CallKey(symbol: call.speakerOn ? "speaker.wave.2.fill" : "speaker.fill", label: "Speaker", on: call.speakerOn,
+                  size: DuskMetric.touch) {
+            call.toggleSpeaker()
+          }
+          .accessibilityAddTraits(call.speakerOn ? .isSelected : [])
         }
-        CallKey(symbol: call.speakerOn ? "speaker.wave.2.fill" : "speaker.fill", label: "Speaker", on: call.speakerOn,
-                size: DuskMetric.touch) {
-          call.toggleSpeaker()
-        }
-        .accessibilityAddTraits(call.speakerOn ? .isSelected : [])
+        .padding(.leading, 12)
+        .padding(.trailing, 6)
+        .frame(minHeight: CallMetric.barHeight)
+        .glassEffect(.regular, in: .capsule)
+        .glassEffectID("call", in: glass)
         Button {
           call.hangUp()
         } label: {
           Image(systemName: "phone.down.fill")
             .font(.system(size: 17, weight: .semibold))
             .foregroundStyle(DuskColor.onFill)
-            .frame(width: CallMetric.barHangUp, height: DuskMetric.touch)
+            .frame(width: CallMetric.barHangUp, height: CallMetric.barHeight)
             .contentShape(.capsule)
         }
         .buttonStyle(CallPressStyle())
         .glassEffect(.regular.tint(DuskColor.danger).interactive(), in: .capsule)
+        .glassEffectID("hangUp", in: glass)
         .accessibilityLabel("Hang up on \(call.name)")
       }
-      .padding(.leading, 12)
-      .padding(.trailing, 6)
-      .frame(minHeight: CallMetric.barHeight)
-      .glassEffect(.regular, in: .capsule)
-      .glassEffectID("call", in: glass)
     }
     .padding(.horizontal, CallMetric.barSide)
     .disabled(call.phase == .ended)
@@ -164,7 +167,7 @@ struct CallAvatar: View {
   }
 }
 
-/// A round glass call key; on is a filled ink disc.
+/// A round call key on the bar's glass; on is a filled ink disc.
 private struct CallKey: View {
   let symbol: String
   let label: String
@@ -179,10 +182,11 @@ private struct CallKey: View {
         .contentTransition(.symbolEffect(.replace))
         .foregroundStyle(on ? DuskColor.app : DuskColor.ink)
         .frame(width: size, height: size)
+        .background { Circle().fill(DuskColor.ink).opacity(on ? 1 : 0) }
         .contentShape(.circle)
     }
-    .buttonStyle(.plain)
-    .glassEffect(on ? .regular.tint(DuskColor.ink).interactive() : .regular.interactive(), in: .circle)
+    .buttonStyle(CallPressStyle())
+    .animation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.15), value: on)
     .accessibilityLabel(label)
   }
 }

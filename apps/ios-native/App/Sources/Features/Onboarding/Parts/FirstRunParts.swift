@@ -30,8 +30,8 @@ enum FirstRunMotion {
 
 // MARK: buttons
 
-/// PRIMARY: 52 capsule of ink-tinted Liquid Glass, app-coloured label. One per screen. The system material answers the
-/// press and follows Reduce Transparency and Increase Contrast.
+/// PRIMARY: 52 capsule of solid ink, app-coloured label (design-spec 2.0). One per screen. It sits on the page, not over
+/// content, so it takes no glass and no shadow.
 struct PrimaryFirstRunStyle: ButtonStyle {
   @Environment(\.isEnabled) private var enabled
 
@@ -40,13 +40,14 @@ struct PrimaryFirstRunStyle: ButtonStyle {
       .font(FirstRunType.button)
       .foregroundStyle(enabled ? DuskColor.app : DuskColor.inkTertiary)
       .frame(maxWidth: .infinity, minHeight: 52)
+      .background(enabled ? DuskColor.ink : DuskColor.ink.opacity(0.08), in: Capsule())
       .contentShape(Capsule())
-      .glassEffect(enabled ? .regular.tint(DuskColor.ink).interactive() : .regular, in: Capsule())
+      .firstRunPress(configuration.isPressed)
       .animation(.easeOut(duration: 0.16), value: enabled)
   }
 }
 
-/// TONAL: 52 capsule of clear Liquid Glass, ink label.
+/// TONAL: 52 capsule of ink 5%, ink label.
 struct TonalFirstRunStyle: ButtonStyle {
   @Environment(\.isEnabled) private var enabled
 
@@ -55,9 +56,26 @@ struct TonalFirstRunStyle: ButtonStyle {
       .font(FirstRunType.button)
       .foregroundStyle(enabled ? DuskColor.ink : DuskColor.inkTertiary)
       .frame(maxWidth: .infinity, minHeight: 52)
+      .background(DuskColor.tonal, in: Capsule())
       .contentShape(Capsule())
-      .glassEffect(.regular.interactive(enabled), in: Capsule())
+      .firstRunPress(configuration.isPressed)
   }
+}
+
+private struct FirstRunPress: ViewModifier {
+  let pressed: Bool
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  func body(content: Content) -> some View {
+    content
+      .scaleEffect(pressed && !reduceMotion ? 0.96 : 1)
+      .opacity(pressed && reduceMotion ? 0.8 : 1)
+      .animation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.16), value: pressed)
+  }
+}
+
+private extension View {
+  func firstRunPress(_ pressed: Bool) -> some View { modifier(FirstRunPress(pressed: pressed)) }
 }
 
 /// QUIET: 44 tall, no fill, secondary 15 semibold.
@@ -266,7 +284,7 @@ struct FirstRunScreen<Art: View, Content: View, Actions: View>: View {
   private var inlineActions: Bool { typeSize.isAccessibilitySize }
 
   private var actionStack: some View {
-    GlassEffectContainer { VStack(spacing: 8) { actions } }
+    VStack(spacing: 8) { actions }
   }
 
   struct TopButton {

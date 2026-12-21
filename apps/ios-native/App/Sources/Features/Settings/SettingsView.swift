@@ -207,6 +207,7 @@ struct SettingsView: View {
             Label { Text("Add another account").foregroundStyle(DuskColor.ink) } icon: {
               Image(systemName: "plus").foregroundStyle(DuskColor.ink)
             }
+            .labelStyle(.row)
           }
         }
       } else {
@@ -322,8 +323,9 @@ struct SettingsView: View {
       }
       Button { sheet = .link } label: {
         Label { Text("Add a computer or server").foregroundStyle(DuskColor.ink) } icon: {
-          Image(systemName: "plus").font(.system(size: 17, weight: .medium)).foregroundStyle(DuskColor.ink)
+          Image(systemName: "plus").font(.body.weight(.medium)).foregroundStyle(DuskColor.ink)
         }
+        .labelStyle(.row)
       }
     } header: {
       SettingsSectionTitle(all.contains { $0.kind == .cloud } ? "Computers and clouds" : "Computers")

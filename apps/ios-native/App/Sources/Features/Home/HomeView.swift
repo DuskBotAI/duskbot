@@ -352,7 +352,6 @@ struct HomeView: View {
       ToolbarSpacer(.fixed, placement: .topBarTrailing)
       if !model.search.isActive {
         ToolbarItem(placement: .topBarTrailing) { searchButton }
-        ToolbarSpacer(.fixed, placement: .topBarTrailing)
       }
       if let sheetZoom {
         ToolbarItem(placement: .topBarTrailing) { newChatButton }
@@ -409,9 +408,13 @@ private struct HomeAccountFace: View {
 
   var body: some View {
     let profile = account.profile
-    let initials = account.isSignedIn ? AccountAvatar.initials(name: profile?.name, email: account.email, fallback: fallback) : nil
-    AccountAvatar(initials: initials, size: 32, account: profile)
-    .frame(width: 32, height: 32)
+    if account.isSignedIn {
+      let initials = AccountAvatar.initials(name: profile?.name, email: account.email, fallback: fallback)
+      AccountAvatar(initials: initials, size: 32, account: profile)
+        .frame(width: 32, height: 32)
+    } else {
+      Image(systemName: "person")
+    }
   }
 }
 

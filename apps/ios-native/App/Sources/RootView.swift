@@ -9,7 +9,10 @@ struct RootView: View {
   @State private var unreachable: DuskError?
   /// A link started from first run: first run stays up until it lands, so an empty Home never shows in between.
   @State private var holdOnboarding = false
+  /// The quiet moment after the place stopped answering has passed, so a problem may show.
+  @State private var downLongEnough = false
   private let flow = FirstRunFlow.shared
+  private var grace: ConnectionGrace { .shared }
 
   private var shownError: DuskError? {
     switch session.phase {
@@ -25,9 +28,9 @@ struct RootView: View {
     Group {
       if unpaired || (holdOnboarding && flow.linking) {
         OnboardingView()
-      } else if !session.home.loaded, let error = shownError {
+      } else if !session.home.loaded, downLongEnough, let error = shownError {
         UnreachableView(error: error)
-      } else if !session.home.loaded, session.phase == .connecting {
+      } else if !session.home.loaded, session.phase == .connecting || shownError != nil {
         ProgressView()
           .frame(maxWidth: .infinity, maxHeight: .infinity)
           .background(DuskColor.app)
@@ -37,6 +40,13 @@ struct RootView: View {
     }
     .onChange(of: flow.linking, initial: true) { _, linking in
       holdOnboarding = linking && unpaired
+    }
+    .onChange(of: session.placeIsDown, initial: true) { _, down in grace.update(down: down) }
+    .task(id: grace.downSince) {
+      downLongEnough = false
+      guard let since = grace.downSince else { return }
+      try? await Task.sleep(for: .seconds(max(0, ConnectionGrace.quiet - Date().timeIntervalSince(since))))
+      if !Task.isCancelled { downLongEnough = true }
     }
     .onChange(of: session.phase, initial: true) { _, phase in
       switch phase {

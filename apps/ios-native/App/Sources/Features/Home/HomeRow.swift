@@ -62,17 +62,19 @@ struct HomeRow: View {
           Text(bot.name)
             .font(bot.unread ? DuskFont.geist(16, .semibold) : DuskFont.rowName)
             .foregroundStyle(DuskColor.ink)
-            .lineLimit(1)
+            .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
             .frame(maxWidth: .infinity, alignment: .leading)
-          if at > 0 {
-            Text(ListTime.string(at))
-              .font(bot.unread ? DuskFont.geist(13, .medium, relativeTo: .footnote) : DuskFont.rowTime)
-              .monospacedDigit()
-              .lineLimit(1)
-              .foregroundStyle(bot.unread ? DuskColor.ink : DuskColor.inkTertiary)
-          }
-          if bot.unread {
-            Circle().fill(DuskColor.ink).frame(width: 10, height: 10)
+          HStack(alignment: .firstTextBaseline, spacing: 8) {
+            if at > 0 {
+              Text(ListTime.string(at))
+                .font(bot.unread ? DuskFont.geist(13, .medium, relativeTo: .footnote) : DuskFont.rowTime)
+                .monospacedDigit()
+                .lineLimit(1)
+                .foregroundStyle(bot.unread ? DuskColor.ink : DuskColor.inkTertiary)
+            }
+            if bot.unread {
+              Circle().fill(DuskColor.ink).frame(width: 10, height: 10)
+            }
           }
         }
         ZStack(alignment: .leading) {

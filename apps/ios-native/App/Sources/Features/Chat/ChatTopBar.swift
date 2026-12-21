@@ -221,11 +221,10 @@ private struct NamePillLabel: View {
   }
 }
 
-/// What the bot is doing, for the header: its step while it works, that it waits on the person, or that its computer
-/// is out of reach. Nothing while it is simply idle.
+/// What the bot is doing, for the header: its step while it works, that it waits on the person, or that it is away.
+/// Nothing while it is simply idle; the place being out of reach is the pill's to say.
 enum ChatPresence {
   static func status(session: DuskSession) -> String? {
-    if case .unreachable = session.phase { return "Away" }
     let chat = session.chat
     if chat.isWorking {
       if let line = StatusWords.line(for: chat.turn), line.specific || chat.turn?.label != nil { return line.text }
@@ -239,39 +238,47 @@ enum ChatPresence {
   }
 }
 
-/// "Not connected" with a retry key, or "Connecting…", 8 under the bar; reconnecting is not shown in a chat.
+/// The open place's connection, 8 under the bar, on the same clock as Home: nothing at first, then one quiet line
+/// while the phone looks for the place, then "Not connected" with its retry key. Live updates that drop and come
+/// back say nothing here unless they stay gone.
 private struct ConnectionPill: View {
   @Environment(DuskSession.self) private var session
+  private var grace: ConnectionGrace { .shared }
 
   var body: some View {
     Group {
-      switch session.phase {
-      case .unreachable:
-        Button {
-          Haptics.play(.light)
-          Task { await session.retry() }
-        } label: {
-          HStack(spacing: 6) {
-            Image(systemName: "wifi.slash").font(.system(size: 12, weight: .semibold))
-            Text("Not connected")
-            Image(systemName: "arrow.counterclockwise").font(.system(size: 12, weight: .semibold))
+      if grace.downSince != nil {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+          let stage = grace.stage(at: context.date, gaveUp: session.placeGaveUp)
+          Group {
+            switch stage {
+            case .stuck:
+              Button {
+                Haptics.play(.light)
+                Task { await session.retry() }
+              } label: {
+                HStack(spacing: 6) {
+                  Image(systemName: "wifi.slash").font(.system(size: 12, weight: .semibold))
+                  Text("Not connected")
+                  Image(systemName: "arrow.counterclockwise").font(.system(size: 12, weight: .semibold))
+                }
+                .pillShape()
+              }
+              .buttonStyle(.plain)
+              .accessibilityHint("Try again")
+            case .waiting where session.phase != .connected:
+              Text(grace.waitingWords)
+                .foregroundStyle(DuskColor.inkSecondary)
+                .pillShape()
+            case .waiting, .fine:
+              EmptyView()
+            }
           }
-          .pillShape()
+          .transition(.opacity.combined(with: .offset(y: -6)))
+          .animation(.timingCurve(0.25, 0.85, 0.3, 1, duration: 0.28), value: stage)
         }
-        .buttonStyle(.plain)
-        .accessibilityHint("Try again")
-      case .connecting where session.home.loaded:
-        HStack(spacing: 6) {
-          ProgressView().controlSize(.mini)
-          Text("Connecting…")
-        }
-        .pillShape()
-      default:
-        EmptyView()
       }
     }
-    .transition(.opacity.combined(with: .offset(y: -6)))
-    .animation(.timingCurve(0.25, 0.85, 0.3, 1, duration: 0.28), value: session.phase)
   }
 }
 

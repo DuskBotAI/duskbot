@@ -762,7 +762,7 @@ impl Connector for TrackerConnector {
     async fn call(&self, call: &ToolCall) -> Result<String> {
         let tracked = tracker::workspace_tracker(&self.folder).await?;
         match call.name.as_str() {
-            "read" => Ok(tracked.summary()),
+            "read" => Ok(tracked.report()),
             "check" => {
                 let field = |k| optional_text(call, k).unwrap_or("").to_owned();
                 let job = jobs::Job {

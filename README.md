@@ -200,9 +200,12 @@ bot's browser is a separate webview with no access to those commands.
 Every new version ships through the in-app updater. There is no separate installer per feature:
 the installers on the releases page are only for a first install.
 
-To release, set the version in `Cargo.toml` (`workspace.package.version`), `app/package.json` and
-`app/src-tauri/tauri.conf.json` and merge it into `personal-bot`. A version with no published
-release yet is released automatically (a `silas-v<version>` tag does the same).
+Every merge into `personal-bot` that changes Silas is released, and the release numbers itself:
+it uses the version in `app/src-tauri/tauri.conf.json` if no release has used that number or a
+newer one, and otherwise one patch past the newest release. Pull requests don't need to bump the
+version, and two that pick the same number both ship. Raise the version in the source only to start
+a new minor or major line (`node silas/scripts/release-version.mjs stamp <version>` sets it in all
+three files). A `silas-v<version>` tag releases that exact version.
 `.github/workflows/silas-release.yml` tests on Linux and Windows, builds the Windows, macOS and
 Linux installers with their update signatures and `latest.json`, attaches them to the release and
 publishes it. Running copies of Silas then offer it in Settings > Updates. Publishing waits only

@@ -191,6 +191,8 @@ pub(crate) struct Turn {
     bot: Bot,
     chat_id: String,
     own_chat: bool,
+    /// Another bot asked this one: nothing streams into the chat, and it can't ask a bot in turn.
+    asked: bool,
     pub(crate) request: AgentRequest,
 }
 
@@ -210,6 +212,7 @@ pub(crate) fn turn(state: &AppState, bot: &Bot, chat: &Chat, openai_default: &st
         bot: bot.clone(),
         chat_id: chat.id.clone(),
         own_chat: !chat.is_group && chat.bot_id.as_deref() == Some(&bot.id),
+        asked: false,
         request: AgentRequest {
             connection: bot.connection.clone(),
             instructions: system_prompt(&bot.instructions, &user_name, &notes, &skills, access),
@@ -242,9 +245,11 @@ fn emit_tool(app: &AppHandle, chat_id: &str, bot_id: &str, event: AgentEvent) {
 }
 
 pub(crate) async fn run_turn(app: &AppHandle, state: &Arc<AppState>, turn: Turn) -> Result<TurnReply> {
-    let Turn { bot, chat_id, own_chat, mut request } = turn;
+    let Turn { bot, chat_id, own_chat, asked, mut request } = turn;
     request.instructions = with_note(&request.instructions, &state.tool_lessons.note(&bot.id));
-    let _ = app.emit("reply:delta", ReplyDelta { chat_id: &chat_id, bot_id: &bot.id, text: "" });
+    if !asked {
+        let _ = app.emit("reply:delta", ReplyDelta { chat_id: &chat_id, bot_id: &bot.id, text: "" });
+    }
     if bot.connection.provider.is_plan() {
         let emitter = app.clone();
         let (id, bot_id) = (chat_id.clone(), bot.id.clone());
@@ -256,7 +261,9 @@ pub(crate) async fn run_turn(app: &AppHandle, state: &Arc<AppState>, turn: Turn)
             openai_default_model: request.openai_default_model,
         };
         let reply = silas_ai::reply(request, move |delta| {
-            let _ = emitter.emit("reply:delta", ReplyDelta { chat_id: &id, bot_id: &bot_id, text: delta });
+            if !asked {
+                let _ = emitter.emit("reply:delta", ReplyDelta { chat_id: &id, bot_id: &bot_id, text: delta });
+            }
         })
         .await?;
         return Ok(TurnReply { text: reply.text, actions: reply.actions, connected_task: reply.connected_task });
@@ -284,10 +291,32 @@ pub(crate) async fn run_turn(app: &AppHandle, state: &Arc<AppState>, turn: Turn)
             None
         }
     };
-    let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id, bot, own_chat, browser, application, connectors };
-    let outcome = agent::run(request, &host, &approver, move |event| emit_tool(&emitter, &id, &bot_id, event)).await?;
+    let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id, bot, own_chat, browser, application, connectors, can_ask_bots: !asked };
+    let outcome = agent::run(request, &host, &approver, move |event| {
+        if !asked {
+            emit_tool(&emitter, &id, &bot_id, event);
+        }
+    })
+    .await?;
     state.tool_lessons.learn(&host.bot.id, &outcome.steps);
     Ok(TurnReply { text: outcome.text, actions: Vec::new(), connected_task: outcome.connected_task })
+}
+
+/// Runs one turn of `target` on a question from `asker`, outside any chat's history, and returns its answer.
+pub(crate) async fn ask_bot(app: &AppHandle, state: &Arc<AppState>, chat_id: &str, asker: &Bot, target: &Bot, question: &str) -> Result<String> {
+    let user_name = state.user_name();
+    let person = if user_name.is_empty() { "the person".to_owned() } else { user_name };
+    let asking = format!(
+        "{asker} is another of {person}'s bots. {asker} asks you:\n\n{question}\n\nAnswer {asker} directly and briefly, with any links, names or numbers it needs. {person} is not reading this.",
+        asker = asker.name
+    );
+    let chat = Chat { id: chat_id.to_owned(), messages: vec![new_message("user", asking)], ..Chat::default() };
+    let openai_default = state.ws().openai_default_model.clone();
+    let mut next = turn(state, target, &chat, &openai_default);
+    next.asked = true;
+    let answer = run_turn(app, state, next).await?.text;
+    ensure!(!answer.trim().is_empty(), "{} gave no answer.", target.name);
+    Ok(answer)
 }
 
 #[tauri::command]

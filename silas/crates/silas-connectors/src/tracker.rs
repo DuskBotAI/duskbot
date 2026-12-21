@@ -59,6 +59,8 @@ pub struct Tracker {
     links: HashSet<String>,
     postings: HashSet<String>,
     excluded: Option<Box<Tracker>>,
+    /// When the local copy was written, for a tracker read from a copy of a Google Sheet.
+    pub copied: Option<SystemTime>,
 }
 
 impl Tracker {
@@ -77,6 +79,16 @@ impl Tracker {
     pub fn summary(&self) -> String {
         let blocked = if self.blocked > 0 { format!(" {} blocked vacancy rows also indexed.", self.blocked) } else { String::new() };
         format!("Tracker connected. {} application rows.{blocked}", self.count)
+    }
+
+    /// The summary for a bot, which says when a local copy may be behind the live tracker.
+    pub fn report(&self) -> String {
+        let Some(at) = self.copied else { return self.summary() };
+        let date = chrono::DateTime::<chrono::Local>::from(at).format("%-d %B %Y");
+        format!(
+            "{} These rows are a local copy saved on {date}: applications after that are only in the live tracker. Search memory for its link, or ask the bot that keeps it.",
+            self.summary()
+        )
     }
 }
 
@@ -182,6 +194,7 @@ pub async fn workspace_tracker(folder: &Path) -> Result<Tracker> {
         let rows = json_rows(applications.get("rows").unwrap_or(&Value::Null)).ok_or_else(|| anyhow!("Invalid applications.json rows."))?;
         let headers = json_rows(&Value::Array(vec![applications.get("headers").cloned().unwrap_or(Value::Array(vec![]))])).unwrap_or_default();
         let mut applied = tracker_index(&[headers, rows].concat())?;
+        applied.copied = std::fs::metadata(workspace.root.join("applications.json")).and_then(|m| m.modified()).ok();
         let Some(vacancies) = workspace.snapshot("vacancy-tracker.json")? else { return Ok(applied) };
         let headers: Vec<String> = vacancies.get("headers").and_then(Value::as_array).map(|h| h.iter().map(cell_text).collect()).unwrap_or_default();
         let columns: Option<Vec<usize>> = ["Employer", "Role", "Job ref", "URL", "Block re-apply"].iter().map(|h| headers.iter().position(|x| x == h)).collect();
@@ -366,6 +379,7 @@ mod tests {
         assert_eq!(kept, ["Lead"]);
         assert_eq!((tracker.count, tracker.blocked), (1, 1));
         assert_eq!(tracker.summary(), "Tracker connected. 1 application rows. 1 blocked vacancy rows also indexed.");
+        assert!(tracker.report().contains("local copy saved on"), "{}", tracker.report());
     }
 
     #[tokio::test]

@@ -1,43 +1,58 @@
 name: Silas release
 
-# A push to personal-bot that changes the app version releases it, so the update banner sees it
-# without a manual run. "Run workflow" in the Actions tab only lists workflows on the default branch.
+# Every push to personal-bot that changes Silas is released, so the update banner sees it without a
+# manual run. The version numbers itself: the one in the source if no release used it yet, otherwise
+# one patch past the newest release, so pull requests that pick the same number never collide.
+# "Run workflow" in the Actions tab only lists workflows on the default branch.
 on:
   push:
     branches: [personal-bot]
     tags: ["silas-v*"]
     paths:
-      - silas/app/src-tauri/tauri.conf.json
+      - "silas/**"
+      - "!silas/**/*.md"
+      - "!silas/docs/**"
       - .github/workflows/silas-release.yml
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# One release at a time, so the next one numbers itself after the last.
 concurrency:
-  group: silas-release-${{ github.ref }}
+  group: silas-release
   cancel-in-progress: false
 
 jobs:
   version:
-    name: Check for a new version
+    name: Pick the version
     runs-on: ubuntu-latest
     outputs:
       new: ${{ steps.check.outputs.new }}
+      version: ${{ steps.check.outputs.version }}
     steps:
       - uses: actions/checkout@v7
       - id: check
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          tag="silas-v$(node -p "require('./silas/app/src-tauri/tauri.conf.json').version")"
-          published="$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq ".[] | select(.tag_name == \"$tag\" and .draft == false) | .id" | head -n 1)"
-          if [ -n "$published" ]; then
-            echo "$tag is already released."
-            echo "new=false" >> "$GITHUB_OUTPUT"
+          released() {
+            gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq ".[] | select(.tag_name == \"silas-v$1\" and .draft == false) | .id" | head -n 1
+          }
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            version="${GITHUB_REF_NAME#silas-v}"
+            if [ -n "$(released "$version")" ]; then
+              echo "silas-v$version is already released."
+              echo "new=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
           else
-            echo "new=true" >> "$GITHUB_OUTPUT"
+            used="$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq '.[].tag_name' | grep '^silas-v' || true)"
+            version="$(node silas/scripts/release-version.mjs next $used)"
           fi
+          echo "Releasing Silas $version."
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "new=true" >> "$GITHUB_OUTPUT"
 
   test:
     needs: version
@@ -46,26 +61,20 @@ jobs:
 
   draft:
     name: Draft release
-    needs: test
+    needs: [version, test]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     outputs:
       release-id: ${{ steps.release.outputs.id }}
     steps:
-      - uses: actions/checkout@v7
-
-      - name: Read the version and check the tag
+      - name: Name the tag
         id: version
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
         run: |
-          version="$(node -p "require('./silas/app/src-tauri/tauri.conf.json').version")"
-          tag="silas-v${version}"
-          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "$tag" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in silas/app/src-tauri/tauri.conf.json."
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=silas-v$VERSION" >> "$GITHUB_OUTPUT"
 
       # One draft for the whole matrix: parallel tauri-action jobs that each create it race into duplicates.
       - name: Find or create the draft release
@@ -90,7 +99,7 @@ jobs:
 
   build:
     name: Build (${{ matrix.name }})
-    needs: draft
+    needs: [version, draft]
     permissions:
       contents: write
     strategy:
@@ -138,6 +147,9 @@ jobs:
       - name: Install front-end dependencies
         working-directory: silas
         run: pnpm install --frozen-lockfile
+
+      - name: Stamp the version
+        run: node silas/scripts/release-version.mjs stamp ${{ needs.version.outputs.version }}
 
       - uses: tauri-apps/tauri-action@v1
         env:

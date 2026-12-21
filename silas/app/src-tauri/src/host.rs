@@ -61,7 +61,7 @@ pub fn tool_specs(app_actions: bool, application: ApplicationBrowser) -> Vec<Too
         ),
         spec(
             "memory_search",
-            "Search your memory notes by words. Returns matching notes with their ids.",
+            "Search memory notes by words: yours and the ones the person's other bots saved, which name the bot that saved them. Returns matching notes with their ids.",
             Risk::Safe,
             json!({ "query": text("Words to look for.") }),
             &["query"],
@@ -178,6 +178,17 @@ pub fn missing_library_file(library: &[PathBuf], wanted: &str) -> String {
     text
 }
 
+/// Another bot by name, ignoring case.
+pub fn find_bot<'a>(bots: &'a [Bot], wanted: &str) -> Option<&'a Bot> {
+    let wanted = wanted.trim().trim_start_matches('@');
+    bots.iter().find(|b| b.name.eq_ignore_ascii_case(wanted))
+}
+
+pub fn missing_bot(bots: &[Bot], wanted: &str) -> String {
+    let names = bots.iter().map(|b| b.name.clone()).collect();
+    format!("There is no other bot called {wanted}. The person's other bots are: {}.", listed(names))
+}
+
 /// Names the skills the bot has, so the model stops asking for one that doesn't exist.
 pub fn missing_skill(skills: &[Skill], wanted: &str) -> String {
     if skills.is_empty() {
@@ -205,6 +216,8 @@ pub struct AppToolHost {
     pub application: ApplicationBrowser,
     /// Tools of the connectors this bot may use.
     pub connectors: Option<ConnectorHub>,
+    /// Offers `ask_bot`; off for a bot that is itself answering another bot.
+    pub can_ask_bots: bool,
 }
 
 impl AppToolHost {
@@ -238,6 +251,49 @@ impl AppToolHost {
             Some(note) if note.bot_id == self.bot.id => Ok(note),
             _ => bail!("There is no memory note with id {id}."),
         }
+    }
+
+    fn other_bots(&self) -> Vec<Bot> {
+        self.state.ws().bots.iter().filter(|b| b.id != self.bot.id).cloned().collect()
+    }
+
+    fn ask_bot_spec(&self) -> Option<ToolSpec> {
+        let others = self.other_bots();
+        if !self.can_ask_bots || others.is_empty() {
+            return None;
+        }
+        let names = others.iter().map(|b| if b.title.is_empty() { b.name.clone() } else { format!("{} ({})", b.name, b.title) }).collect::<Vec<_>>().join(", ");
+        Some(spec(
+            "ask_bot",
+            &format!("Ask another of the person's bots something it knows or can look up (a link, a list, a status) and get its answer back. The other bots: {names}."),
+            Risk::Safe,
+            json!({ "bot": { "type": "string", "description": "The other bot's name." }, "question": { "type": "string", "description": "What to ask, with the context it needs." } }),
+            &["bot", "question"],
+        ))
+    }
+
+    async fn ask_bot(&self, arguments: &Value) -> Result<String> {
+        ensure!(self.can_ask_bots, "You are answering another bot, so you can't ask one in turn.");
+        let wanted = required(arguments, "bot")?;
+        let question = required(arguments, "question")?;
+        let others = self.other_bots();
+        let target = find_bot(&others, &wanted).with_context(|| missing_bot(&others, &wanted))?;
+        let answer = crate::commands::replies::ask_bot(&self.app, &self.state, &self.chat_id, &self.bot, target, &question).await?;
+        Ok(format!("{} answered:\n\n{}", target.name, answer.trim()))
+    }
+
+    fn memory_search(&self, arguments: &Value) -> Result<String> {
+        let found = self.state.store.memory_search_all(&required(arguments, "query")?, MEMORY_SEARCH_LIMIT)?;
+        if found.is_empty() {
+            return Ok("No matching notes.".into());
+        }
+        let ws = self.state.ws();
+        let owner = |note: &MemoryNote| match ws.bots.iter().find(|b| b.id == note.bot_id) {
+            _ if note.bot_id == self.bot.id => String::new(),
+            Some(bot) => format!(" (saved by {})", bot.name),
+            None => " (saved by a removed bot)".to_owned(),
+        };
+        Ok(found.iter().map(|note| format!("{}{}", note_line(note), owner(note))).collect::<Vec<_>>().join("\n"))
     }
 
     fn list_chats(&self) -> String {
@@ -276,6 +332,7 @@ impl AppToolHost {
 impl ToolHost for AppToolHost {
     fn specs(&self) -> Vec<ToolSpec> {
         let mut specs = all_specs(self.app_actions(), self.application, self.browser.as_ref().map(|b| b.tools.as_ref()), self.connectors.as_ref());
+        specs.extend(self.ask_bot_spec());
         specs.extend(crate::commands::rooms::tool_specs(self));
         specs
     }
@@ -293,10 +350,8 @@ impl ToolHost for AppToolHost {
         let arguments = &call.arguments;
         match call.name.as_str() {
             "memory_save" => self.memory_save(arguments),
-            "memory_search" => {
-                let found = self.state.store.memory_search(&self.bot.id, &required(arguments, "query")?, MEMORY_SEARCH_LIMIT)?;
-                Ok(if found.is_empty() { "No matching notes.".into() } else { found.iter().map(note_line).collect::<Vec<_>>().join("\n") })
-            }
+            "memory_search" => self.memory_search(arguments),
+            "ask_bot" => self.ask_bot(arguments).await,
             "memory_forget" => {
                 let note = self.owned_note(&required(arguments, "id")?)?;
                 self.state.store.memory_delete(&note.id)?;
@@ -381,6 +436,15 @@ mod tests {
         );
         let embedded = tool_specs(true, ApplicationBrowser::Embedded);
         assert_eq!(names(&embedded, Risk::Risky), ["create_chat", "rename_chat", "save_routine", "open_browser"]);
+    }
+
+    #[test]
+    fn another_bot_is_found_by_name_and_a_wrong_name_lists_the_real_ones() {
+        let bot = |name: &str| Bot { name: name.into(), ..Bot::default() };
+        let bots = [bot("Tracky"), bot("Atlas")];
+        assert_eq!(find_bot(&bots, "@tracky").map(|b| b.name.as_str()), Some("Tracky"));
+        assert!(find_bot(&bots, "Job Hunt").is_none());
+        assert_eq!(missing_bot(&bots, "Job Hunt"), "There is no other bot called Job Hunt. The person's other bots are: Tracky, Atlas.");
     }
 
     #[test]

@@ -45,6 +45,7 @@ pub const READ_SCOPE: &str = "https://www.googleapis.com/auth/gmail.readonly";
 /// Needed to create drafts and send; credentials granted before it existed must sign in again.
 pub const COMPOSE_SCOPE: &str = "https://www.googleapis.com/auth/gmail.compose";
 pub const SHEETS_SCOPE: &str = "https://www.googleapis.com/auth/spreadsheets.readonly";
+pub const SHEETS_EDIT_SCOPE: &str = "https://www.googleapis.com/auth/spreadsheets";
 pub const DRIVE_SCOPE: &str = "https://www.googleapis.com/auth/drive.readonly";
 pub const CALENDAR_SCOPE: &str = "https://www.googleapis.com/auth/calendar.events";
 
@@ -53,7 +54,7 @@ pub const CALENDAR_SCOPE: &str = "https://www.googleapis.com/auth/calendar.event
 pub const GOOGLE_SCOPES: [(&str, &str); 5] = [
     (READ_SCOPE, "Gmail"),
     (COMPOSE_SCOPE, "Gmail drafts and sending"),
-    (SHEETS_SCOPE, "Google Sheets"),
+    (SHEETS_EDIT_SCOPE, "Google Sheets editing"),
     (DRIVE_SCOPE, "Google Drive and Docs"),
     (CALENDAR_SCOPE, "Google Calendar"),
 ];
@@ -64,7 +65,8 @@ fn covers(granted: &str, wanted: &str) -> bool {
         || match wanted {
             READ_SCOPE => matches!(granted, "https://www.googleapis.com/auth/gmail.modify" | "https://mail.google.com/"),
             COMPOSE_SCOPE => matches!(granted, "https://www.googleapis.com/auth/gmail.modify" | "https://mail.google.com/"),
-            SHEETS_SCOPE => matches!(granted, "https://www.googleapis.com/auth/spreadsheets" | "https://www.googleapis.com/auth/drive"),
+            SHEETS_SCOPE => matches!(granted, SHEETS_EDIT_SCOPE | "https://www.googleapis.com/auth/drive"),
+            SHEETS_EDIT_SCOPE => granted == "https://www.googleapis.com/auth/drive",
             DRIVE_SCOPE => granted == "https://www.googleapis.com/auth/drive",
             CALENDAR_SCOPE => granted == "https://www.googleapis.com/auth/calendar",
             _ => false,
@@ -187,6 +189,10 @@ impl OAuthCredential {
         self.allows(SHEETS_SCOPE)
     }
 
+    pub fn can_edit_sheets(&self) -> bool {
+        self.allows(SHEETS_EDIT_SCOPE)
+    }
+
     pub fn can_compose(&self) -> bool {
         self.allows(COMPOSE_SCOPE)
     }
@@ -257,10 +263,23 @@ impl Default for Endpoints {
 
 async fn exchange(endpoints: &Endpoints, params: &[(&str, &str)]) -> Result<Value> {
     let response = http_client().post(&endpoints.token).form(params).timeout(Duration::from_secs(30)).send().await?;
-    if !response.status().is_success() {
-        bail!("Google authorization failed (HTTP {}). Reconnect Gmail in Personal settings.", response.status().as_u16());
+    let status = response.status().as_u16();
+    if (200..300).contains(&status) {
+        return Ok(response.json().await?);
     }
-    Ok(response.json().await?)
+    let body: Value = response.json().await.unwrap_or(Value::Null);
+    Err(refused(status, &body))
+}
+
+/// Google answers `invalid_grant` when the saved sign-in was revoked or ran out; an OAuth app left
+/// in Testing has its refresh tokens expire after 7 days.
+fn refused(status: u16, body: &Value) -> anyhow::Error {
+    if body.get("error").and_then(Value::as_str) == Some("invalid_grant") {
+        return anyhow!(
+            "Google signed Silas out, so the saved sign-in no longer works. In Settings > Connectors, open Google and choose Connect with Google again."
+        );
+    }
+    anyhow!("Google sign-in failed (HTTP {status}). In Settings > Connectors, open Google and choose Connect with Google again.")
 }
 
 pub(crate) async fn gmail_post(endpoints: &Endpoints, route: &str, token: &str, body: &Value) -> Result<Value> {
@@ -409,7 +428,7 @@ impl Authorization {
                     Ok(credential)
                 }
                 Err(e) => {
-                    respond(&mut socket, 400, "Connection failed. Open Personal settings for details.").await;
+                    respond(&mut socket, 400, "Connection failed. Open Settings > Connectors in Silas for details.").await;
                     Err(e)
                 }
             };
@@ -596,6 +615,9 @@ mod tests {
                     if req.body.contains("code=bad") {
                         return (400, "{}".into());
                     }
+                    if req.body.contains("code=revoked") {
+                        return (400, json!({"error": "invalid_grant"}).to_string());
+                    }
                     (200, json!({"access_token":"access-1","refresh_token":"refresh-1"}).to_string())
                 }
                 "/token" => (200, json!({"access_token":"access-2"}).to_string()),
@@ -649,7 +671,13 @@ mod tests {
         let state = failing.state.clone();
         let finished = tokio::spawn(failing.finish());
         assert_eq!(browser_visit(&format!("{redirect}?state={state}&code=bad")).await.0, 400);
-        assert!(finished.await.unwrap().unwrap_err().to_string().contains("Google authorization failed (HTTP 400)"));
+        assert!(finished.await.unwrap().unwrap_err().to_string().contains("Google sign-in failed (HTTP 400)"));
+
+        let revoked = connect_with(&client, endpoints.clone()).await.unwrap();
+        let (redirect, state) = (revoked.redirect.clone(), revoked.state.clone());
+        let finished = tokio::spawn(revoked.finish());
+        browser_visit(&format!("{redirect}?state={state}&code=revoked")).await;
+        assert!(finished.await.unwrap().unwrap_err().to_string().contains("Google signed Silas out"));
 
         let found = search_confirmations_with(&GmailAuth::OAuth(credential), &endpoints).await.unwrap();
         assert_eq!(found.messages.len(), 10);

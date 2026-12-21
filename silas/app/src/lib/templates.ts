@@ -7,7 +7,7 @@ export interface TemplateSkill {
 }
 
 export interface SuggestedConnector {
-  /** A built-in connector id ("gmail", "sheets", "drive", "calendar", "jobs", "tracker") or a catalog entry id. */
+  /** A built-in connector id ("google", "jobs", "tracker") or a catalog entry id. */
   id: string;
   why: string;
 }
@@ -51,8 +51,7 @@ export const TEMPLATES: BotTemplate[] = [
     connectors: [
       { id: "jobs", why: "Scans Ashby, Greenhouse and Lever boards" },
       { id: "tracker", why: "Reads your application tracker" },
-      { id: "sheets", why: "Reads a tracker you keep in Google Sheets" },
-      { id: "gmail", why: "Finds application confirmations" },
+      { id: "google", why: "Finds application confirmations in Gmail and keeps a tracker in Google Sheets" },
     ],
   },
   {
@@ -109,7 +108,7 @@ export const TEMPLATES: BotTemplate[] = [
         body: "Keep it under 120 words. Answer the question first. Match the sender's formality. Save it as a draft.",
       },
     ],
-    connectors: [{ id: "gmail", why: "Reads mail and saves drafts" }],
+    connectors: [{ id: "google", why: "Reads Gmail and saves drafts" }],
   },
   {
     id: "planner",

@@ -249,19 +249,6 @@ const catalog: CatalogEntry[] = [
     docsUrl: "https://github.com/brave/brave-search-mcp-server",
     requires: NODE,
   },
-  {
-    id: "google-drive",
-    name: "Google Drive",
-    description: "Search and read Google Drive files and Google Sheets with your own Google OAuth client.",
-    transport: stdio("npx", ["-y", "@isaacphi/mcp-gdrive"], ["CLIENT_ID", "CLIENT_SECRET"]),
-    keys: [
-      key("CLIENT_ID", "OAuth client ID (Desktop app)", "https://console.cloud.google.com/apis/credentials/oauthclient"),
-      key("CLIENT_SECRET", "OAuth client secret", "https://console.cloud.google.com/apis/credentials"),
-      key("credentials_folder", "Folder for the sign-in token", "", false),
-    ],
-    docsUrl: "https://github.com/isaacphi/mcp-gdrive",
-    requires: NODE,
-  },
 ];
 
 function connector(view: Partial<ConnectorView> & Pick<ConnectorView, "id" | "name" | "kind">): ConnectorView {
@@ -281,10 +268,7 @@ function connector(view: Partial<ConnectorView> & Pick<ConnectorView, "id" | "na
 }
 
 const connectors: ConnectorView[] = [
-  connector({ id: "gmail", kind: "builtin", preset: "gmail", name: "Gmail", description: "Search and read your mail, write drafts, and send with your approval.", status: { state: "ok", message: "Connected as avery@example.com." }, toolCount: 5 }),
-  connector({ id: "drive", kind: "builtin", preset: "drive", name: "Google Drive", description: "Find Drive files and read Docs, Slides and text files, with your Google sign-in.", status: { state: "ok", message: "Reads Drive files and Docs avery@example.com can open." }, toolCount: 2 }),
-  connector({ id: "calendar", kind: "builtin", preset: "calendar", name: "Google Calendar", description: "See your events and add new ones with your approval, with your Google sign-in.", status: { state: "ok", message: "Reads and adds events on avery@example.com's calendar." }, toolCount: 2 }),
-  connector({ id: "sheets", kind: "builtin", preset: "sheets", name: "Google Sheets", description: "Read Google Sheets you can open, with your Gmail Google sign-in.", status: { state: "ok", message: "Reads sheets avery@example.com can open." }, toolCount: 1 }),
+  connector({ id: "google", kind: "builtin", preset: "google", name: "Google", description: "One Google sign-in for Gmail, Drive, Docs, Sheets and Calendar: search, read and draft mail, find and read Drive files and Docs, read and edit Sheets, and see and add events. Sending, sheet edits and new events ask for your approval.", status: { state: "ok", message: "Connected as avery@example.com for Gmail, Drive, Docs, Sheets and Calendar." }, toolCount: 11 }),
   connector({ id: "jobs", kind: "builtin", preset: "jobs", name: "Job boards", description: "Scan Ashby, Greenhouse and Lever boards from your tracker folder.", botIds: ["bot-rivet"], status: { state: "ok", message: "31 boards in your tracker folder" }, toolCount: 2 }),
   connector({ id: "tracker", kind: "builtin", preset: "tracker", name: "Job tracker", description: "Read your application tracker, a CSV file or a Google Sheet.", status: { state: "unknown", message: "Choose a tracker folder" }, toolCount: 1 }),
   connector({
@@ -325,17 +309,20 @@ const connectors: ConnectorView[] = [
 
 const t = (name: string, description: string, risk: "safe" | "risky"): Omit<ConnectorTool, "enabled" | "riskOverride"> => ({ name, description, risk });
 const connectorTools: Record<string, Omit<ConnectorTool, "enabled" | "riskOverride">[]> = {
-  gmail: [
-    t("search", "Search your mail with Gmail search words, newest first.", "safe"),
-    t("read_message", "Read one message: sender, subject, date and text.", "safe"),
-    t("list_labels", "List your labels and how many unread messages each has.", "safe"),
-    t("create_draft", "Write a draft reply or a new message. Nothing is sent.", "safe"),
-    t("send", "Send a message from your address.", "risky"),
+  google: [
+    t("gmail_search", "Search your mail with Gmail search words, newest first.", "safe"),
+    t("gmail_read_message", "Read one message: sender, subject, date and text.", "safe"),
+    t("gmail_list_labels", "List your labels and how many unread messages each has.", "safe"),
+    t("gmail_create_draft", "Write a draft reply or a new message. Nothing is sent.", "safe"),
+    t("gmail_send", "Send a message from your address.", "risky"),
+    t("drive_search", "Search Google Drive for files you can open.", "safe"),
+    t("drive_read", "Read a Doc, Slides or text file from Drive.", "safe"),
+    t("sheets_read", "Read rows from a Google Sheet you can open.", "safe"),
+    t("sheets_write", "Add rows to a Google Sheet, or overwrite a range.", "risky"),
+    t("calendar_list_events", "List events on your calendar.", "safe"),
+    t("calendar_create_event", "Add an event to your calendar.", "risky"),
   ],
   jobs: [t("scan_boards", "Scan the boards in your tracker folder for new roles.", "safe"), t("shortlist", "Rank scanned roles against your filters.", "safe")],
-  drive: [t("search", "Search Google Drive for files you can open.", "safe"), t("read", "Read a Doc, Slides or text file from Drive.", "safe")],
-  calendar: [t("list_events", "List events on your calendar.", "safe"), t("create_event", "Add an event to your calendar.", "risky")],
-  sheets: [t("read", "Read rows from a Google Sheet you can open.", "safe")],
   tracker: [t("read", "Read the rows of your application tracker.", "safe")],
   "mcp-github": [
     t("search_repositories", "Search GitHub repositories.", "safe"),
@@ -1056,7 +1043,7 @@ mockIPC(
       case "browser_hand_back":
         return setPane(args.botId, { userHasControl: false });
       case "gmail_connect":
-        return { ok: true, message: "Gmail connected." };
+        return { ok: true, message: "Google connected as avery@example.com for Gmail, Drive, Docs, Sheets and Calendar." };
       case "jobs_scan":
         return { ok: true, message: "Found 12 new roles across 31 boards." };
       case "routines_list":

@@ -4380,7 +4380,7 @@ dependencies = [
 
 [[package]]
 name = "silas-ai"
-version = "0.19.7"
+version = "0.19.8"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -4396,7 +4396,7 @@ dependencies = [
 
 [[package]]
 name = "silas-app"
-version = "0.19.7"
+version = "0.19.8"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -4440,7 +4440,7 @@ dependencies = [
 
 [[package]]
 name = "silas-browser"
-version = "0.19.7"
+version = "0.19.8"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -4460,7 +4460,7 @@ dependencies = [
 
 [[package]]
 name = "silas-connectors"
-version = "0.19.7"
+version = "0.19.8"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -4495,7 +4495,7 @@ dependencies = [
 
 [[package]]
 name = "silas-core"
-version = "0.19.7"
+version = "0.19.8"
 dependencies = [
  "anyhow",
  "chrono",

@@ -232,13 +232,10 @@ extension DuskSession {
   }
 }
 
-/// The card Home shows while the place isn't answering (design-spec 2.14 Problem card): nothing at first, then one
-/// quiet pill, the card once stuck, the wake-slow card after 90s for a sleeping cloud.
+/// The card Home shows once the place is stuck (design-spec 2.14 Problem card), the wake-slow card after 90s for a
+/// sleeping cloud. Until then the place pill's own glyph is the only sign.
 struct ConnectionProblemCard: View {
   @Environment(DuskSession.self) private var session
-  @Environment(\.colorSchemeContrast) private var contrast
-  @Environment(\.accessibilityReduceTransparency) private var systemReduceTransparency
-  @AppStorage(GlassPrefs.key) private var reduceGlass = ""
   @State private var trying = false
   private var grace: ConnectionGrace { .shared }
 
@@ -256,15 +253,7 @@ struct ConnectionProblemCard: View {
             case .stuck:
               card(slowWake: slowWake)
                 .transition(.opacity.combined(with: .offset(y: -6)))
-            case .waiting:
-              Text(grace.waitingWords)
-                .font(DuskFont.pill)
-                .foregroundStyle(DuskColor.inkSecondary)
-                .padding(.horizontal, 12)
-                .frame(minHeight: 32)
-                .surface(Capsule(), solid: GlassPrefs.reduced(reduceGlass, system: systemReduceTransparency), outline: contrast == .increased)
-                .transition(.opacity)
-            case .fine:
+            case .waiting, .fine:
               EmptyView()
             }
           }
@@ -282,8 +271,8 @@ struct ConnectionProblemCard: View {
           .font(DuskFont.geist(15, .semibold, relativeTo: .subheadline))
           .foregroundStyle(DuskColor.ink)
         Text(slowWake ? "It usually wakes in under a minute. Try again, or check back in a moment."
-             : (isCloud ? "Your dusk cloud isn't answering, so new messages won't show up here yet."
-                : "Check that it's on and online. New messages won't show up here until it answers."))
+             : (isCloud ? "Your dusk cloud isn't answering, so new messages can't arrive yet."
+                : "Check that it's on and online, and new messages will arrive once it answers."))
           .font(DuskFont.geist(14, relativeTo: .footnote))
           .foregroundStyle(DuskColor.inkSecondary)
         Button {

@@ -238,8 +238,9 @@ enum ChatPresence {
   }
 }
 
-/// The open place's connection, 8 under the bar, on the same clock as Home: nothing at first, then one quiet line,
-/// then "Not connected" with its retry key.
+/// The open place's connection, 8 under the bar, on the same clock as Home: nothing at first, then one quiet line
+/// while the phone looks for the place, then "Not connected" with its retry key. Live updates that drop and come
+/// back say nothing here unless they stay gone.
 private struct ConnectionPill: View {
   @Environment(DuskSession.self) private var session
   private var grace: ConnectionGrace { .shared }
@@ -265,11 +266,11 @@ private struct ConnectionPill: View {
               }
               .buttonStyle(.plain)
               .accessibilityHint("Try again")
-            case .waiting:
+            case .waiting where session.phase != .connected:
               Text(grace.waitingWords)
                 .foregroundStyle(DuskColor.inkSecondary)
                 .pillShape()
-            case .fine:
+            case .waiting, .fine:
               EmptyView()
             }
           }

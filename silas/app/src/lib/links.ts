@@ -10,12 +10,13 @@ export async function openExternal(url: string) {
   }
 }
 
-export function externalLinks(node: HTMLElement) {
+/** Opens clicked links with `open`, or in the computer's browser without one. */
+export function externalLinks(node: HTMLElement, open?: (url: string) => Promise<void>) {
   const onClick = (event: MouseEvent) => {
     const anchor = (event.target as HTMLElement).closest("a");
     if (!anchor || !node.contains(anchor)) return;
     event.preventDefault();
-    void openExternal(anchor.href);
+    void (open ?? openExternal)(anchor.href);
   };
   node.addEventListener("click", onClick);
   return { destroy: () => node.removeEventListener("click", onClick) };

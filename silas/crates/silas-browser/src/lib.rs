@@ -11,7 +11,7 @@ pub use cdp_driver::{CdpDriver, CdpLaunch};
 pub use control::{Control, ControlState};
 pub use driver::PageDriver;
 
-pub use launch::{browser_candidates, find_browser, open_account_site, AccountBrowser};
+pub use launch::{browser_candidates, find_browser};
 pub use session::{Contact, PageJob, Session, Status};
 
 /// Sites the person can sign in to once in the app's own browser profile.

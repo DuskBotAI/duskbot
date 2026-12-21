@@ -11,7 +11,6 @@
     title,
     note,
     blocked = null,
-    choice = null,
     onDecide,
   }: {
     tool: string;
@@ -23,12 +22,8 @@
     note?: string;
     /** Why Approve is unavailable. */
     blocked?: string | null;
-    /** A pick shown above the buttons; its value goes to onDecide. */
-    choice?: { label: string; options: { value: string; label: string }[]; value: string } | null;
-    onDecide: (approve: boolean, choice?: string) => Promise<void>;
+    onDecide: (approve: boolean) => Promise<void>;
   } = $props();
-
-  let picked = $derived(choice?.value ?? "");
 
   let busy = $state(false);
 
@@ -38,7 +33,7 @@
   async function decide(approve: boolean) {
     busy = true;
     try {
-      await onDecide(approve, choice ? picked : undefined);
+      await onDecide(approve);
     } finally {
       busy = false;
     }
@@ -72,16 +67,6 @@
     <p class="note warn-text">{blocked}</p>
   {:else if note ?? copy.note}
     <p class="note">{note ?? copy.note}</p>
-  {/if}
-  {#if choice}
-    <label class="choice">
-      <span>{choice.label}</span>
-      <select class="input" bind:value={picked} disabled={busy}>
-        {#each choice.options as option (option.value)}
-          <option value={option.value}>{option.label}</option>
-        {/each}
-      </select>
-    </label>
   {/if}
   <footer>
     {#if tool !== "use_connector"}<code title="Tool name">{tool}</code>{/if}
@@ -219,16 +204,5 @@
       opacity: 0;
       transform: translateY(8px) scale(0.98);
     }
-  }
-  .choice {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: 10px;
-    font-size: 13px;
-  }
-  .choice select {
-    flex: 1;
-    max-width: 280px;
   }
 </style>

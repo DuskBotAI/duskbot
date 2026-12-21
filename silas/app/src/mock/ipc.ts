@@ -129,7 +129,6 @@ const workspace: Workspace = {
   reducedMotion: false,
   seenHints: [],
   externalBrowser: false,
-  siteBrowser: "chrome",
   signUpEmail: "",
   saveTypedPasswords: true,
 };
@@ -691,7 +690,6 @@ mockIPC(
         if (s.jobFolder !== undefined) workspace.jobFolder = s.jobFolder;
         if (s.seenHint) workspace.seenHints.push(s.seenHint);
         if (s.externalBrowser !== undefined) workspace.externalBrowser = s.externalBrowser;
-        if (s.siteBrowser !== undefined) workspace.siteBrowser = s.siteBrowser;
         if (s.signUpEmail !== undefined) {
           const email = s.signUpEmail.trim();
           if (email && !email.includes("@")) throw "Enter an email address, such as you@example.com.";
@@ -819,11 +817,10 @@ mockIPC(
         const c = chat(args.chatId);
         const action = (pendingActions.get(c.id) ?? []).find((a) => a.id === args.actionId);
         if (args.approve && action?.kind === "rename_chat" && action.title) c.title = action.title;
-        if (args.browser) workspace.siteBrowser = args.browser;
-        const opened = action?.kind === "use_connector" ? `Opened LinkedIn in ${args.browser ?? workspace.siteBrowser}.` : `Renamed this chat to “${action?.title}”.`;
+        const opened = action?.kind === "use_connector" ? "Opened LinkedIn in the browser beside this chat. Sign in there once; it stays signed in." : `Renamed this chat to “${action?.title}”.`;
         const message = msg("app", args.approve ? opened : "Declined the proposed change.", Date.now());
         c.messages.push(message);
-        return { workspace, message, openChatId: null, openPane: args.approve && args.browser === "silas" };
+        return { workspace, message, openChatId: null, openPane: args.approve && action?.kind === "use_connector" };
       }
       case "attachment_add":
       case "attachment_paste": {
@@ -1023,7 +1020,10 @@ mockIPC(
       case "browser_read_jobs":
         return null;
       case "browser_pane_bounds":
+      case "reply_notify":
         return null;
+      case "browser_pane_jobs":
+        return "Shortlist these jobs from the page I have open:\n1. Software Engineer · Acme · Sydney NSW\n   https://www.seek.com.au/job/1\n";
       case "browser_state":
         return pane(args.botId);
       case "browser_navigate": {

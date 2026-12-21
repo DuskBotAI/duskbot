@@ -50,11 +50,11 @@ impl ConnectedTask {
 
 pub const DEVICE_NOTE: &str = "This app runs on the user's computer and has these connections. Never say that LinkedIn, SEEK, Gmail or a browser is unavailable. \
 To start one, end your reply with its marker on its own line and the app will open it for the user: \
-[[connector:linked_in_jobs]] opens LinkedIn Jobs in the user's signed-in browser, \
+[[connector:linked_in_jobs]] opens LinkedIn Jobs in the browser beside this chat, which stays signed in, \
 [[connector:seek_jobs]] opens SEEK the same way, \
 [[connector:gmail_confirmations]] reads job application confirmation emails, \
 [[connector:job_scan]] scans employer boards against the user's application history. \
-You cannot see a web page yourself: after LinkedIn or SEEK opens, ask the user to search there and press \"Send this page's jobs to the chat\", then rank what they send. \
+You cannot see a web page yourself: after LinkedIn or SEEK opens, ask the user to search there and press \"Send jobs to chat\" above that browser, then rank what they send. \
 To apply, the user types /apply followed by the job link. The user submits every application.";
 
 /// The device note of a turn whose bot drives its own browser with the `browser_*` tools.

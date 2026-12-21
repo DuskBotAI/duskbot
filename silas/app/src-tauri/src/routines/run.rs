@@ -33,7 +33,7 @@ pub struct Finished {
     pub note: Note,
 }
 
-fn clip(text: &str, limit: usize) -> String {
+pub(crate) fn clip(text: &str, limit: usize) -> String {
     let line = text.split_whitespace().collect::<Vec<_>>().join(" ");
     let mut chars = line.chars();
     let mut clipped: String = chars.by_ref().take(limit).collect();
@@ -65,7 +65,7 @@ pub fn finish(store: &Store, routine: &Routine, run_id: &str, result: &Result<St
     Ok(Finished { run, note })
 }
 
-fn notify(app: &AppHandle, note: &Note) {
+pub(crate) fn notify(app: &AppHandle, note: &Note) {
     if let Err(error) = app.notification().builder().title(&note.title).body(&note.body).show() {
         eprintln!("Could not show a notification: {error}");
     }

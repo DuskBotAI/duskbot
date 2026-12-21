@@ -57,50 +57,6 @@ pub fn find_browser(chrome_only: bool) -> Option<PathBuf> {
     browser_candidates(chrome_only).into_iter().find(|p| p.is_file())
 }
 
-/// An installed browser an account site can open in.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum AccountBrowser {
-    Chrome,
-    Edge,
-}
-
-impl AccountBrowser {
-    pub fn name(self) -> &'static str {
-        match self {
-            Self::Chrome => "Chrome",
-            Self::Edge => "Microsoft Edge",
-        }
-    }
-
-    fn is_edge(path: &Path) -> bool {
-        path.to_string_lossy().to_ascii_lowercase().contains("edge")
-    }
-
-    pub fn find(self) -> Option<PathBuf> {
-        match self {
-            Self::Chrome => find_browser(true),
-            Self::Edge => browser_candidates(false).into_iter().find(|p| Self::is_edge(p) && p.is_file()),
-        }
-    }
-}
-
-/// Opens a site in `browser` with the app's own profile so the person can sign in once; no
-/// remote debugging is enabled.
-pub fn open_account_site(url: &str, browser: AccountBrowser, profile_dir: &Path) -> Result<()> {
-    let exe = browser.find().ok_or_else(|| anyhow!("{} is not installed.", browser.name()))?;
-    std::fs::create_dir_all(profile_dir)?;
-    let mut profile = OsString::from("--user-data-dir=");
-    profile.push(profile_dir);
-    std::process::Command::new(exe)
-        .arg(profile)
-        .args(["--no-first-run", "--no-default-browser-check", url])
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .spawn()?;
-    Ok(())
-}
-
 /// The debugging port announced by a browser on stderr, only for the loopback address.
 pub(crate) fn devtools_port(line: &str) -> Option<u16> {
     let rest = line.strip_prefix("DevTools listening on ws://127.0.0.1:")?;

@@ -456,8 +456,8 @@
             <strong>{bot.name}’s browser</strong>
           {/if}
           <p class="note">
-            {bot.name} browses in a pane beside the chat with its own sign-ins. Clicks that submit, pay or send, and
-            signing in with a saved login, wait for your approval. Take over at any time.
+            {bot.name} browses in a pane beside the chat. Sign in to a site there once and every bot stays signed in.
+            Clicks that submit, pay or send, and signing in with a saved login, wait for your approval. Take over at any time.
           </p>
         </div>
         <div class="row">

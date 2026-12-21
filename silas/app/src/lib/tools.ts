@@ -1,5 +1,5 @@
 import { fileName } from "./format";
-import type { ProposedAction, SiteBrowser } from "./types";
+import type { ProposedAction } from "./types";
 import type { IconName } from "../components/Icon.svelte";
 
 export interface ToolCopy {
@@ -227,19 +227,6 @@ export function argumentFields(args: Record<string, unknown>): { label: string; 
 }
 
 /** A change proposed by a subscription reply, named as the tool that does the same thing. */
-/** Where LinkedIn and SEEK can open, in the order the person picks from. */
-export const SITE_BROWSERS: { value: SiteBrowser; label: string }[] = [
-  { value: "silas", label: "Silas browser (beside the chat)" },
-  { value: "chrome", label: "Chrome" },
-  { value: "edge", label: "Microsoft Edge" },
-  { value: "system", label: "My default browser" },
-];
-
-/** True for an action that opens LinkedIn or SEEK, which can open in a browser the person picks. */
-export function opensJobSite(action: ProposedAction): boolean {
-  return action.task === "linked_in_jobs" || action.task === "seek_jobs";
-}
-
 export function actionAsTool(action: ProposedAction): { tool: string; args: Record<string, unknown> } {
   switch (action.kind) {
     case "create_chat":

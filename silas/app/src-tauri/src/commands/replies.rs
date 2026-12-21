@@ -8,7 +8,6 @@ use serde_json::json;
 use silas_ai::agent::{self, AgentEvent, AgentRequest};
 use silas_ai::{Action, ConnectedTask, ReplyRequest, ToolCall};
 use silas_core::model::{Attachment, Bot, Chat, Message, Provider, Routine};
-use silas_browser::AccountBrowser;
 use silas_core::skills;
 use silas_connectors::builtin::JobsConnector;
 use silas_connectors::framework::Connector;
@@ -20,7 +19,6 @@ use crate::approval::AppApprover;
 use crate::attachments;
 use crate::dto::{message_view, AttachmentView, MessageView, ProposedAction, ReplyDelta, ReplyDone, ReplyError, ToolEvent, WorkspaceView};
 use crate::host::{AppToolHost, ApplicationBrowser};
-use crate::local_settings::{LocalSettings, SiteBrowser};
 use crate::prompt::{system_prompt, SkillAccess};
 use crate::tool_lessons::with_note;
 use crate::state::{find_chat, lock, new_id, new_message, text, AppState, Pending, PendingAction, Res, Shared};
@@ -408,6 +406,14 @@ pub async fn reply_stop(shared: State<'_, Shared>, chat_id: String) -> Res<()> {
     Ok(())
 }
 
+/// Shows an OS notification that a bot replied while the person was elsewhere.
+#[tauri::command]
+pub async fn reply_notify(app: AppHandle, title: String, body: String) -> Res<()> {
+    let note = crate::routines::run::Note { title: crate::routines::run::clip(&title, 80), body: crate::routines::run::clip(&body, 200) };
+    crate::routines::run::notify(&app, &note);
+    Ok(())
+}
+
 #[tauri::command]
 pub async fn approval_resolve(shared: State<'_, Shared>, request_id: String, approve: bool) -> Res<()> {
     shared.get()?.approvals.resolve(&request_id, approve).map_err(text)
@@ -430,7 +436,6 @@ pub async fn actions_resolve(
     chat_id: String,
     action_id: String,
     approve: bool,
-    browser: Option<SiteBrowser>,
 ) -> Res<ActionOutcome> {
     let state = shared.get()?;
     let action = {
@@ -450,14 +455,10 @@ pub async fn actions_resolve(
     }
     match action.pending {
         Pending::Connector(task @ (ConnectedTask::LinkedInJobs | ConnectedTask::SeekJobs)) => {
-            let choice = match browser {
-                Some(choice) => remember_site_browser(&state, choice).map_err(text)?,
-                None => lock(&state.local).site_browser,
-            };
             let site = silas_browser::ACCOUNT_SITES[usize::from(task == ConnectedTask::SeekJobs)];
-            let opened = open_site(&app, &state, &chat_id, site, choice).await.map_err(text)?;
+            let opened = open_site(&app, &state, &chat_id, site).await.map_err(text)?;
             let message = state.append(&chat_id, new_message("app", opened)).map_err(text)?;
-            Ok(ActionOutcome { open_pane: choice == SiteBrowser::Silas, ..outcome(&state, Some(message), None) })
+            Ok(ActionOutcome { open_pane: true, ..outcome(&state, Some(message), None) })
         }
         Pending::Connector(task) => {
             let folder = state.ws().job_folder.clone();
@@ -477,40 +478,13 @@ pub async fn actions_resolve(
     }
 }
 
-fn remember_site_browser(state: &AppState, choice: SiteBrowser) -> Result<SiteBrowser> {
-    let mut local = lock(&state.local);
-    if local.site_browser != choice {
-        let next = LocalSettings { site_browser: choice, ..local.clone() };
-        next.save(&state.data_dir)?;
-        *local = next;
-    }
-    Ok(choice)
-}
-
-/// Opens LinkedIn or SEEK where the person chose and says where it opened.
-async fn open_site(app: &AppHandle, state: &AppState, chat_id: &str, (site, url): (&str, &str), choice: SiteBrowser) -> Result<String> {
-    let profile = |name: &str| state.data_dir.join(name);
-    match choice {
-        SiteBrowser::Silas => {
-            let bot_id = state.ws().chats.iter().find(|c| c.id == chat_id).and_then(|c| c.bot_id.clone());
-            let bot_id = bot_id.context("Only a bot's own chat has a browser pane.")?;
-            let driver = state.embedded.get(app, &state.data_dir, &state.store, &bot_id).driver;
-            driver.open(url::Url::parse(url)?).await?;
-            Ok(format!("Opened {site} in the browser beside this chat. Sign in there once; it stays signed in."))
-        }
-        SiteBrowser::Chrome => {
-            silas_browser::open_account_site(url, AccountBrowser::Chrome, &profile("browser-profile"))?;
-            Ok(format!("Opened {site} in Chrome. Sign in there once; the app reuses that profile."))
-        }
-        SiteBrowser::Edge => {
-            silas_browser::open_account_site(url, AccountBrowser::Edge, &profile("browser-profile-edge"))?;
-            Ok(format!("Opened {site} in Microsoft Edge. Sign in there once; the app reuses that profile."))
-        }
-        SiteBrowser::System => {
-            app.opener().open_url(url, None::<&str>)?;
-            Ok(format!("Opened {site} in your default browser."))
-        }
-    }
+/// Opens LinkedIn or SEEK in the browser beside the chat and says so.
+async fn open_site(app: &AppHandle, state: &AppState, chat_id: &str, (site, url): (&str, &str)) -> Result<String> {
+    let bot_id = state.ws().chats.iter().find(|c| c.id == chat_id).and_then(|c| c.bot_id.clone());
+    let bot_id = bot_id.context("Only a bot's own chat has a browser pane.")?;
+    let driver = state.embedded.get(app, &state.data_dir, &state.store, &bot_id).driver;
+    driver.open(url::Url::parse(url)?).await?;
+    Ok(format!("Opened {site} in the browser beside this chat. Sign in there once; it stays signed in."))
 }
 
 fn apply_model_action(state: &AppState, chat_id: &str, action: Action) -> Result<(Message, Option<String>)> {

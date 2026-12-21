@@ -1,6 +1,7 @@
 <script lang="ts">
   import { externalLinks } from "../lib/links";
   import { renderMarkdown, renderPlain } from "../lib/markdown";
+  import { app } from "../lib/state.svelte";
 
   let { text, plain = false }: { text: string; plain?: boolean } = $props();
 
@@ -25,7 +26,7 @@
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div class="md selectable" use:externalLinks onclick={onClick}>
+<div class="md selectable" use:externalLinks={(url) => app.openLink(url)} onclick={onClick}>
   {@html html}
 </div>
 

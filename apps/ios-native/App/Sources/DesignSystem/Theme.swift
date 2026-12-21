@@ -178,3 +178,20 @@ extension DuskColor {
   /// ink 5%: tonal cards and fields.
   static let tonal = dynamic(0x1C1C1C, 0xF5F5F5, alpha: (0.05, 0.06))
 }
+
+/// A list row's icon and title side by side at every text size: a long title wraps beside the icon instead of under
+/// it, which the system label does at accessibility sizes.
+struct RowLabelStyle: LabelStyle {
+  @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 24
+
+  func makeBody(configuration: Configuration) -> some View {
+    HStack(alignment: .firstTextBaseline, spacing: 14) {
+      configuration.icon.frame(width: iconWidth)
+      configuration.title
+    }
+  }
+}
+
+extension LabelStyle where Self == RowLabelStyle {
+  static var row: RowLabelStyle { RowLabelStyle() }
+}

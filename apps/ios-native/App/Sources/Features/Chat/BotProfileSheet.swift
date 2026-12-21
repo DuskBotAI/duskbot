@@ -76,6 +76,7 @@ struct BotProfileSheet: View {
       .padding(.top, 4)
       .padding(.bottom, 32)
     }
+    .scrollEdgeEffectStyle(.soft, for: .top)
     .animation(.easeOut(duration: 0.2), value: model.problem)
   }
 

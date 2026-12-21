@@ -429,8 +429,9 @@ struct ComposerBar: View {
     let files = model.uploaded
     let mode = followUp ?? (store.isWorking ? .queue : nil)
     let replyTo = reply.target?.id
-    if mode == nil, files.isEmpty, !reduceMotion, let botId = store.botId, !UserBubble.isEmojiOnly(text) {
-      flight?.launch(text: text, fill: ChatBotLook(bot: session.home.bot(botId)).fill, folds: UserBubble.folds(text))
+    let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    if mode == nil, files.isEmpty, !reduceMotion, let botId = store.botId, !UserBubble.isEmojiOnly(words) {
+      flight?.launch(text: words, fill: ChatBotLook(bot: session.home.bot(botId)).fill, folds: UserBubble.folds(words))
     }
     model.clear()
     reply.target = nil

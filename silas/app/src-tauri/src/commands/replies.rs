@@ -19,6 +19,7 @@ use tauri_plugin_opener::OpenerExt;
 use crate::approval::AppApprover;
 use crate::attachments;
 use crate::dto::{message_view, AttachmentView, MessageView, ProposedAction, ReplyDelta, ReplyDone, ReplyError, ToolEvent, WorkspaceView};
+use crate::documents::FileTools;
 use crate::host::{AppToolHost, ApplicationBrowser};
 use crate::local_settings::{LocalSettings, SiteBrowser};
 use crate::prompt::{system_prompt, SkillAccess};
@@ -199,13 +200,19 @@ pub(crate) struct TurnReply {
     pub(crate) text: String,
     actions: Vec<Action>,
     connected_task: Option<ConnectedTask>,
+    /// Documents the bot made this turn, attached to its reply.
+    pub(crate) files: Vec<Attachment>,
 }
 
 pub(crate) fn turn(state: &AppState, bot: &Bot, chat: &Chat, openai_default: &str) -> Turn {
     let notes = state.store.memory_list(&bot.id).unwrap_or_default();
     let user_name = state.user_name();
-    let skills = skills::list(&state.data_dir, &bot.id).unwrap_or_default();
-    let access = if bot.connection.provider.is_plan() { SkillAccess::Inline } else { SkillAccess::Tools };
+    let own = skills::list(&state.data_dir, &bot.id).unwrap_or_default();
+    let (skills, access) = if bot.connection.provider.is_plan() {
+        (own, SkillAccess::Inline)
+    } else {
+        (crate::documents::with_builtin_skills(own), SkillAccess::Tools)
+    };
     Turn {
         bot: bot.clone(),
         chat_id: chat.id.clone(),
@@ -259,7 +266,7 @@ pub(crate) async fn run_turn(app: &AppHandle, state: &Arc<AppState>, turn: Turn)
             let _ = emitter.emit("reply:delta", ReplyDelta { chat_id: &id, bot_id: &bot_id, text: delta });
         })
         .await?;
-        return Ok(TurnReply { text: reply.text, actions: reply.actions, connected_task: reply.connected_task });
+        return Ok(TurnReply { text: reply.text, actions: reply.actions, connected_task: reply.connected_task, files: Vec::new() });
     }
     let approver = AppApprover {
         approvals: state.approvals.clone(),
@@ -284,10 +291,12 @@ pub(crate) async fn run_turn(app: &AppHandle, state: &Arc<AppState>, turn: Turn)
             None
         }
     };
-    let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id, bot, own_chat, browser, application, connectors };
+    let files = crate::documents::for_turn(app, state);
+    let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id, bot, own_chat, browser, application, connectors, files };
     let outcome = agent::run(request, &host, &approver, move |event| emit_tool(&emitter, &id, &bot_id, event)).await?;
     state.tool_lessons.learn(&host.bot.id, &outcome.steps);
-    Ok(TurnReply { text: outcome.text, actions: Vec::new(), connected_task: outcome.connected_task })
+    let files = host.files.as_ref().map(FileTools::take_made).unwrap_or_default();
+    Ok(TurnReply { text: outcome.text, actions: Vec::new(), connected_task: outcome.connected_task, files })
 }
 
 #[tauri::command]
@@ -342,8 +351,9 @@ pub async fn message_send(
 
 fn finish_bot_reply(app: &AppHandle, state: &AppState, chat_id: &str, bot_id: &str, reply: TurnReply) {
     let mut message = None;
-    if !reply.text.trim().is_empty() {
-        match state.append(chat_id, new_message("assistant", reply.text)) {
+    if !reply.text.trim().is_empty() || !reply.files.is_empty() {
+        let reply_message = Message { attachments: reply.files, ..new_message("assistant", reply.text) };
+        match state.append(chat_id, reply_message) {
             Ok(saved) => message = Some(view(state, chat_id, &saved)),
             Err(error) => return emit_error(app, chat_id, format!("The reply arrived but could not be saved: {error:#}")),
         }

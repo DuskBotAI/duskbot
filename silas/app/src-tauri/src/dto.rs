@@ -215,6 +215,9 @@ pub struct WorkspaceView {
     pub sign_up_email: String,
     pub save_typed_passwords: bool,
     pub site_browser: SiteBrowser,
+    pub bot_files: bool,
+    /// Empty when bots use the person's Documents folder.
+    pub files_folder: String,
 }
 
 impl From<&Workspace> for WorkspaceView {
@@ -232,6 +235,8 @@ impl From<&Workspace> for WorkspaceView {
             sign_up_email: String::new(),
             save_typed_passwords: true,
             site_browser: SiteBrowser::default(),
+            bot_files: true,
+            files_folder: String::new(),
         }
     }
 }

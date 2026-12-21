@@ -2,7 +2,7 @@ use std::sync::{Arc, Mutex};
 
 use anyhow::Result;
 use silas_ai::{Approver, ToolCall, ToolSpec};
-use silas_core::model::{Autonomy, Bot};
+use silas_core::model::{Autonomy, Bot, Message};
 use tauri::{AppHandle, Emitter, State};
 
 use crate::approval::AppApprover;
@@ -99,9 +99,9 @@ async fn run_step(
         (current.has_next() || matches!(step, Step::Task { pass: rooms::Pass::Ask, .. }), rows, note)
     };
     let answered = match reply {
-        Ok(reply) if !reply.text.trim().is_empty() => {
+        Ok(reply) if !reply.text.trim().is_empty() || !reply.files.is_empty() => {
             let stored = format!("{}{}", speaker_prefix(&bot.name), reply.text.trim_start());
-            match state.append(chat_id, new_message("assistant", stored)) {
+            match state.append(chat_id, Message { attachments: reply.files, ..new_message("assistant", stored) }) {
                 Ok(saved) => {
                     let message = Some(view(state, chat_id, &saved));
                     emit_done(app, ReplyDone { chat_id: chat_id.to_owned(), bot_id: Some(bot.id.clone()), message, actions: Vec::new(), more: true });

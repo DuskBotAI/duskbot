@@ -4,6 +4,8 @@
   import { theme, type ThemeChoice } from "../../lib/theme.svelte";
   import { onMount } from "svelte";
   import { api, errorText } from "../../lib/api";
+  import { pickFolder } from "../../lib/links";
+  import type { AppSettings } from "../../lib/types";
 
   const themes: { id: ThemeChoice; label: string }[] = [
     { id: "system", label: "System" },
@@ -24,6 +26,19 @@
     }
   });
 
+  async function setFiles(settings: AppSettings) {
+    try {
+      app.setWorkspace(await api.settingsUpdate(settings));
+    } catch (error) {
+      app.toast(errorText(error), "warn");
+    }
+  }
+
+  async function chooseFilesFolder() {
+    const folder = await pickFolder("Folder for your bots' files");
+    if (folder) await setFiles({ filesFolder: folder });
+  }
+
   async function saveName() {
     savingName = true;
     try {
@@ -38,7 +53,7 @@
 </script>
 
 <h2>You</h2>
-<p class="lede">This device’s profile, what your bots call you, and how Silas looks and moves.</p>
+<p class="lede">This device’s profile, what your bots call you, the files they can use, and how Silas looks and moves.</p>
 
 <section class="panel">
   <div class="me">
@@ -62,6 +77,23 @@
     </div>
   </div>
   {#if nameNote}<p class="note" class:warn-text={!nameNote.ok} class:ok-text={nameNote.ok}>{nameNote.text}</p>{/if}
+</section>
+
+<section class="panel">
+  <label class="toggle">
+    <span>
+      <strong>Bots can use your files</strong>
+      <small>Bots with an API or Ollama connection can read files in this folder and save new ones there, such as tailored resumes as Word and PDF. They never replace a file that is already there.</small>
+    </span>
+    <input type="checkbox" class="switch" checked={app.workspace.botFiles} onchange={(e) => setFiles({ botFiles: e.currentTarget.checked })} />
+  </label>
+  {#if app.workspace.botFiles}
+    <div class="files-folder">
+      <span class="path">{app.workspace.filesFolder || "Your Documents folder"}</span>
+      {#if app.workspace.filesFolder}<button class="btn small" onclick={() => setFiles({ filesFolder: "" })}>Use Documents</button>{/if}
+      <button class="btn small" onclick={chooseFilesFolder}>Change</button>
+    </div>
+  {/if}
 </section>
 
 <section class="panel">
@@ -106,6 +138,28 @@
 </section>
 
 <style>
+  .files-folder {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 8px 10px 8px 12px;
+    border-radius: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .files-folder .path {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--mono);
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .name-row {
     display: flex;
     flex: none;

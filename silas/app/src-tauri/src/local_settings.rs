@@ -30,11 +30,22 @@ pub struct LocalSettings {
     pub save_typed_passwords: bool,
     /// Where LinkedIn and SEEK open.
     pub site_browser: SiteBrowser,
+    /// Bots may list, read and save files in the files folder and make Word and PDF documents there.
+    pub bot_files: bool,
+    /// The folder bots' file tools work in; empty means the person's Documents folder.
+    pub files_folder: String,
 }
 
 impl Default for LocalSettings {
     fn default() -> Self {
-        Self { external_browser: false, sign_up_email: String::new(), save_typed_passwords: true, site_browser: SiteBrowser::Chrome }
+        Self {
+            external_browser: false,
+            sign_up_email: String::new(),
+            save_typed_passwords: true,
+            site_browser: SiteBrowser::Chrome,
+            bot_files: true,
+            files_folder: String::new(),
+        }
     }
 }
 
@@ -67,12 +78,15 @@ mod tests {
             sign_up_email: "jobs@example.test".into(),
             save_typed_passwords: false,
             site_browser: SiteBrowser::System,
+            bot_files: false,
+            files_folder: "D:/Resumes".into(),
         };
         changed.save(dir.path()).unwrap();
         assert_eq!(LocalSettings::load(dir.path()), changed);
         std::fs::write(file(dir.path()), r#"{"externalBrowser":true}"#).unwrap();
         assert!(LocalSettings::load(dir.path()).save_typed_passwords);
         assert_eq!(LocalSettings::load(dir.path()).site_browser, SiteBrowser::Chrome);
+        assert!(LocalSettings::load(dir.path()).bot_files);
         std::fs::write(file(dir.path()), r#"{"siteBrowser":"edge"}"#).unwrap();
         assert_eq!(LocalSettings::load(dir.path()).site_browser, SiteBrowser::Edge);
         std::fs::write(file(dir.path()), "{broken").unwrap();

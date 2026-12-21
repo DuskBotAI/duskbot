@@ -117,6 +117,10 @@ export interface Workspace {
   saveTypedPasswords: boolean;
   /** Where LinkedIn and SEEK open when a bot connects to them. */
   siteBrowser: SiteBrowser;
+  /** Bots may read and save files and make Word and PDF documents in the files folder. */
+  botFiles: boolean;
+  /** The files folder; empty means the Documents folder. */
+  filesFolder: string;
 }
 
 /** silas: the bot's browser pane; chrome, edge: that browser with the app's profile; system: the default browser. */
@@ -448,6 +452,8 @@ export interface AppSettings {
   signUpEmail?: string;
   saveTypedPasswords?: boolean;
   siteBrowser?: SiteBrowser;
+  botFiles?: boolean;
+  filesFolder?: string;
 }
 
 /** A login typed in, or made by, a bot's browser that was saved to the vault. */

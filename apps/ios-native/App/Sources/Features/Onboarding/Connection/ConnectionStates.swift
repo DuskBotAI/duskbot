@@ -175,49 +175,102 @@ struct OtherPlacesList: View {
   }
 }
 
-/// The card Home shows while the place isn't answering (design-spec 2.14 Problem card): nothing for 2.5s, then a
-/// "Reconnecting" pill, the card once stuck for 15s, the wake-slow card after 90s for a sleeping cloud.
-struct ConnectionProblemCard: View {
-  @Environment(DuskSession.self) private var session
-  @Environment(\.colorSchemeContrast) private var contrast
-  @Environment(\.accessibilityReduceTransparency) private var systemReduceTransparency
-  @AppStorage(GlassPrefs.key) private var reduceGlass = ""
-  @State private var downSince: Date?
-  @State private var trying = false
+/// How long the open place has been out of reach, timed once for Home and the chat so moving between them never
+/// restarts the wait: nothing shows for the first moments, then one quiet line, then the problem with its fix.
+@MainActor @Observable
+final class ConnectionGrace {
+  static let shared = ConnectionGrace()
 
-  private var down: Bool {
-    switch session.phase {
-    case .connected: !session.isLive
+  enum Stage: Equatable {
+    case fine
+    /// Still trying: one quiet line.
+    case waiting
+    /// Not coming back by itself soon: the problem and its fix.
+    case stuck
+  }
+
+  static let quiet: TimeInterval = 2.5
+  static let stuckAfter: TimeInterval = 15
+
+  private(set) var downSince: Date?
+  /// The place answered at least once since launch, so a wait now is a reconnect rather than the first connect.
+  private(set) var answeredOnce = false
+
+  func update(down: Bool) {
+    if down {
+      if downSince == nil { downSince = .now }
+    } else {
+      downSince = nil
+      answeredOnce = true
+    }
+  }
+
+  /// A walk that gave up is stuck as soon as the quiet moment passes; a slow one only after `stuckAfter`.
+  func stage(at date: Date, gaveUp: Bool) -> Stage {
+    guard let downSince else { return .fine }
+    let elapsed = date.timeIntervalSince(downSince)
+    if elapsed < Self.quiet { return .fine }
+    return gaveUp || elapsed >= Self.stuckAfter ? .stuck : .waiting
+  }
+
+  var waitingWords: String { answeredOnce ? "Reconnecting…" : "Connecting…" }
+}
+
+extension DuskSession {
+  /// The open place isn't answering, or its live updates have dropped.
+  var placeIsDown: Bool {
+    switch phase {
+    case .connected: !isLive
     case .unreachable, .connecting: true
     default: false
     }
   }
 
+  var placeGaveUp: Bool {
+    if case .unreachable = phase { return true }
+    return false
+  }
+}
+
+/// The card Home shows while the place isn't answering (design-spec 2.14 Problem card): nothing at first, then one
+/// quiet pill, the card once stuck, the wake-slow card after 90s for a sleeping cloud.
+struct ConnectionProblemCard: View {
+  @Environment(DuskSession.self) private var session
+  @Environment(\.colorSchemeContrast) private var contrast
+  @Environment(\.accessibilityReduceTransparency) private var systemReduceTransparency
+  @AppStorage(GlassPrefs.key) private var reduceGlass = ""
+  @State private var trying = false
+  private var grace: ConnectionGrace { .shared }
+
   private var isCloud: Bool { session.place?.transport == "https" || session.cloudPower != nil }
   private var name: String { session.place?.label ?? (isCloud ? "your dusk cloud" : "your computer") }
 
   var body: some View {
-    TimelineView(.periodic(from: .now, by: 1)) { context in
-      let elapsed = downSince.map { context.date.timeIntervalSince($0) } ?? 0
-      Group {
-        if downSince != nil && elapsed >= 15 {
-          card(slowWake: session.cloudPower != nil && elapsed >= 90)
-            .transition(.opacity.combined(with: .offset(y: -6)))
-        } else if downSince != nil && elapsed >= 2.5 {
-          Text("Reconnecting")
-            .font(DuskFont.pill)
-            .foregroundStyle(DuskColor.inkSecondary)
-            .padding(.horizontal, 12)
-            .frame(minHeight: 32)
-            .surface(Capsule(), solid: GlassPrefs.reduced(reduceGlass, system: systemReduceTransparency), outline: contrast == .increased)
-            .transition(.opacity)
+    Group {
+      if grace.downSince != nil {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+          let stage = grace.stage(at: context.date, gaveUp: session.placeGaveUp)
+          let slowWake = session.cloudPower != nil && context.date.timeIntervalSince(grace.downSince ?? context.date) >= 90
+          Group {
+            switch stage {
+            case .stuck:
+              card(slowWake: slowWake)
+                .transition(.opacity.combined(with: .offset(y: -6)))
+            case .waiting:
+              Text(grace.waitingWords)
+                .font(DuskFont.pill)
+                .foregroundStyle(DuskColor.inkSecondary)
+                .padding(.horizontal, 12)
+                .frame(minHeight: 32)
+                .surface(Capsule(), solid: GlassPrefs.reduced(reduceGlass, system: systemReduceTransparency), outline: contrast == .increased)
+                .transition(.opacity)
+            case .fine:
+              EmptyView()
+            }
+          }
+          .animation(FirstRunMotion.step, value: stage)
         }
       }
-      .animation(FirstRunMotion.step, value: elapsed >= 15)
-      .animation(.easeOut(duration: 0.22), value: elapsed >= 2.5)
-    }
-    .onChange(of: down, initial: true) { _, isDown in
-      downSince = isDown ? (downSince ?? Date()) : nil
     }
   }
 
@@ -246,7 +299,8 @@ struct ConnectionProblemCard: View {
             .padding(.horizontal, 4)
             .frame(minHeight: 28)
         }
-        .buttonStyle(.glassProminent)
+        .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.capsule)
         .tint(DuskColor.ink)
         .disabled(trying)
         .padding(.top, 6)

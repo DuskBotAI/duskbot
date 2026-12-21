@@ -58,6 +58,8 @@ export interface HomeLifecycleState {
   /** why the power policy or the rails last kept a home up (or a sleeping one asleep), for the operator */
   stayReason?: string | null;
   wakeStartedAt: number | null;
+  /** when a pass first read the woken machine as running: the provider's share of the wake, in the `awake` audit */
+  wakeUpAt?: number | null;
   /** a client reached the machine's public port and met the provider's pause page while this service read it as running:
    *  not an awake home until a pass confirms it, and the next pass resumes it */
   pausedSeenAt?: number | null;

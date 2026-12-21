@@ -14,13 +14,13 @@ const cleanup: Array<() => void> = [];
 afterEach(() => { for (const fn of cleanup.splice(0).reverse()) fn(); });
 const dedicatedPlan: DesktopPlan = { kind: "dedicated", placement: "dedicated", spec: { vcpu: 2, ramGb: 4, diskGb: 40 }, botComputers: null };
 const poolPlan: DesktopPlan = { kind: "shared_s", placement: "pool", spec: { vcpu: 2, ramGb: 4, diskGb: 20 }, botComputers: 1 };
-function fixture(options: { poolRam?: number; maxAttempts?: number; managed?: ManagedCloudFactory; upkeepStepWaitMs?: number } = {}) {
+function fixture(options: { poolRam?: number; maxAttempts?: number; managed?: ManagedCloudFactory; upkeepStepWaitMs?: number; wakeLookMs?: { fast: number; fastForMs: number; calm: number; patienceMs: number } } = {}) {
   const dataDir = mkdtempSync(join(tmpdir(), "dusk-cloud-service-")); cleanup.push(() => rmSync(dataDir, { recursive: true, force: true }));
   let at = 1_790_000_000_000;
   const dedicated = createFakeCloudProvider(), driver = createFakePoolDriver({ hosts: [{ id: "pool1", region: "eu", domain: "pool.example.test", draining: false, capacity: { vcpu: 16, ramGb: options.poolRam ?? 32, diskGb: 200, slots: 10 } }] }), pool = createPoolProvider({ driver });
   const workspaces = { register: vi.fn(() => "workspace-1"), lastReportAt: vi.fn(() => at - 1000), remove: vi.fn() };
   const home = { healthy: vi.fn(async () => true), pair: vi.fn(async () => ({ code: "ABCD-EFGH-JKLM", expiresAt: at + 300_000 })) };
-  const deps = { dataDir, providers: { dedicated, pool }, workspaces, home, sealer: createSealer(Buffer.alloc(32, 3)), config: { adminOrigin: "https://admin.example.test", dashboardUrl: "https://dash.example.test", image: "ghcr.io/example/duskbot-cloud-home:1.2.3", maxAttempts: options.maxAttempts, upkeepStepWaitMs: options.upkeepStepWaitMs, poolQuota: (_kind: DesktopPlan["kind"], spec: DesktopPlan["spec"], botComputers: number | null) => ({ ...spec, netMbps: 100, pids: 1000, botComputers }) }, now: () => at };
+  const deps = { dataDir, providers: { dedicated, pool }, workspaces, home, sealer: createSealer(Buffer.alloc(32, 3)), config: { adminOrigin: "https://admin.example.test", dashboardUrl: "https://dash.example.test", image: "ghcr.io/example/duskbot-cloud-home:1.2.3", maxAttempts: options.maxAttempts, upkeepStepWaitMs: options.upkeepStepWaitMs, wakeLookMs: options.wakeLookMs, poolQuota: (_kind: DesktopPlan["kind"], spec: DesktopPlan["spec"], botComputers: number | null) => ({ ...spec, netMbps: 100, pids: 1000, botComputers }) }, now: () => at };
   const service = createCloudsService(options.managed ? { ...deps, managed: options.managed } : deps); cleanup.push(() => service.close());
   function order(plan = dedicatedPlan, accountId = "a") { return service.order({ ...plan, accountId, name: "My desktop", color: "blue", region: "eu" }); }
   async function ready(c: StoredCloud) { for (let n = 0; n < 20 && c.status === "provisioning"; n++) await service.reconcile(); expect(c.status).toBe("running"); }
@@ -198,6 +198,30 @@ it("looks after dusk cloud machines a few at a time, so one slow step does not h
   while (seen.length < list.length || gates.length) { gates.shift()?.(); await new Promise(resolve => setTimeout(resolve, 0)); }
   await pass;
   expect(most).toBe(4); expect(new Set(seen)).toEqual(new Set(list.map(c => c.id))); expect(seen).toHaveLength(7);
+});
+it("follows a waking dusk cloud on its own, never by running the whole fleet's pass, then runs one pass once it is up", async () => {
+  const kinds = ["shared_s", "shared_m", "dedicated"] as const;
+  const steps = new Map<string, number>(); let passes = 0, looksToUp = 6;
+  const backend = { kinds, fresh: () => ({}), retryAt: () => null, view: () => ({}), resizing: () => false, close() {},
+    afterPass: async () => { passes++; },
+    reconcile: async (c: StoredCloud) => {
+      steps.set(c.id, (steps.get(c.id) ?? 0) + 1);
+      if (c.id === waking.id && c.wantPower === "on" && c.status === "sleeping" && --looksToUp === 0) c.status = "running";
+    } } as unknown as ManagedCloud;
+  const f = fixture({ managed: { kinds, create: () => backend }, wakeLookMs: { fast: 5, fastForMs: 60_000, calm: 5, patienceMs: 60_000 } });
+  const others = ["b", "c", "d"].map(account => f.order(poolPlan, account)), waking = f.order(poolPlan);
+  for (const c of [...others, waking]) { f.service.activate(c.id, "sub", poolPlan); c.status = "sleeping"; c.wantPower = "off"; }
+  await f.service.reconcile();
+  steps.clear(); passes = 0;
+  waking.wantPower = "on";
+  await f.service.power("a", waking.id, "on");
+  for (let n = 0; n < 100 && waking.status !== "running"; n++) await new Promise(resolve => setTimeout(resolve, 5));
+  expect(waking.status).toBe("running");
+  const passesWhileWaking = passes;
+  await new Promise(resolve => setTimeout(resolve, 30));
+  expect(passesWhileWaking).toBeLessThanOrEqual(2);
+  expect(passes).toBe(passesWhileWaking + 1);
+  expect(Math.max(...others.map(c => steps.get(c.id) ?? 0))).toBeLessThanOrEqual(passes);
 });
 it("wakes a dusk cloud while another one's step waits minutes (an archive's snapshot), during and after that pass", async () => {
   const kinds = ["shared_s", "shared_m", "dedicated"] as const;

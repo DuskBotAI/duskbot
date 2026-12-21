@@ -114,6 +114,8 @@ class AppStore {
   newBotOpen = $state(false);
   browserDialog = $state<{ chatId: string; url: string } | null>(null);
   toasts = $state<Toast[]>([]);
+  /** Chats with a reply the person hasn't looked at yet. */
+  unread = $state<Record<string, true>>({});
 
   systemReducedMotion = $state(false);
 
@@ -423,15 +425,22 @@ class AppStore {
   /** Tells the person a reply arrived when they aren't looking at its chat: an OS notification
    * while Silas is in the background, a toast while another chat is open. */
   private announceReply(chatId: string, botId: string | null, text: string) {
-    if (remote.active) return;
     const away = document.hidden || !document.hasFocus();
     if (!away && this.activeChat?.id === chatId) return;
+    this.unread[chatId] = true;
+    if (remote.active) return;
     const chat = this.chat(chatId);
     const bot = this.workspace.bots.find((b) => b.id === (botId ?? chat?.botId));
     const who = bot?.name ?? "Silas";
     const title = chat?.title ? `${who} replied in “${chat.title}”` : `${who} replied`;
     if (away) void api.replyNotify(title, text).catch(() => {});
     else this.toast(title);
+  }
+
+  /** Marks the open chat read while the person is looking at it. */
+  markSeen() {
+    const id = this.activeChat?.id;
+    if (id && this.unread[id] && !document.hidden && document.hasFocus()) delete this.unread[id];
   }
 
   /** Opens a web link in the open bot's browser beside the chat; elsewhere, in the device's browser. */

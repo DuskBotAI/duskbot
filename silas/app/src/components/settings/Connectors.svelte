@@ -167,7 +167,7 @@
     <label class="toggle">
       <span>
         <strong>Open LinkedIn and SEEK in</strong>
-        <small>Where a bot opens LinkedIn or SEEK when it connects to them. You can also change it on each request.</small>
+        <small>For bots on a Claude or ChatGPT plan, which can’t drive a browser. Other bots search LinkedIn and SEEK themselves in Silas’s browser beside the chat, which keeps your sign-ins for every bot.</small>
       </span>
       <select class="input site-browser" value={app.workspace.siteBrowser} onchange={(e) => app.setSiteBrowser(e.currentTarget.value as SiteBrowser)}>
         {#each SITE_BROWSERS as option (option.value)}

@@ -33,6 +33,19 @@ impl ConnectedTask {
             Self::SeekJobs => "Open SEEK Jobs on this device",
         }
     }
+
+    pub fn is_job_site(self) -> bool {
+        self.site_url().is_some()
+    }
+
+    /// The job site this task opens.
+    pub fn site_url(self) -> Option<&'static str> {
+        match self {
+            Self::LinkedInJobs => Some("https://www.linkedin.com/jobs/"),
+            Self::SeekJobs => Some("https://www.seek.com.au/"),
+            _ => None,
+        }
+    }
 }
 
 pub const DEVICE_NOTE: &str = "This app runs on the user's computer and has these connections. Never say that LinkedIn, SEEK, Gmail or a browser is unavailable. \
@@ -43,6 +56,18 @@ To start one, end your reply with its marker on its own line and the app will op
 [[connector:job_scan]] scans employer boards against the user's application history. \
 You cannot see a web page yourself: after LinkedIn or SEEK opens, ask the user to search there and press \"Send this page's jobs to the chat\", then rank what they send. \
 To apply, the user types /apply followed by the job link. The user submits every application.";
+
+/// The device note of a turn whose bot drives its own browser with the `browser_*` tools.
+pub const BROWSER_NOTE: &str = "This app runs on the user's computer. You have your own web browser, shown beside this chat, which you drive with the browser_* tools. \
+Do web searches and job-site searches (SEEK, LinkedIn, employer sites) yourself in it: open the site or a search address with browser_open, \
+fill the search fields with browser_type and browser_select, read the results with browser_list_jobs, browser_snapshot or browser_read, and open each job to check it. \
+It is one page that you keep reusing: never ask the user to open a page, run a search or send you results, and never say you cannot control the browser. \
+It stays signed in between chats, and every bot shares its sign-ins. \
+When a page asks to sign in and browser_sign_in has no saved login, or shows a captcha, ask the user to take over the browser beside the chat, finish that step and hand it back, then carry on. \
+For the other connections, end your reply with a marker on its own line and the app will start it: \
+[[connector:gmail_confirmations]] reads job application confirmation emails, \
+[[connector:job_scan]] scans employer boards against the user's application history. \
+The user submits every application.";
 
 /// Removes a connector marker from a reply and returns the task it names.
 pub fn connector_request(text: &mut String) -> Option<ConnectedTask> {

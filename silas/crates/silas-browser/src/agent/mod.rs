@@ -11,7 +11,7 @@ use silas_ai::tools::{Risk, ToolCall, ToolHost, ToolSpec};
 use silas_connectors::vault::{self, Login};
 use url::Url;
 
-use crate::{control::Control, driver::PageDriver};
+use crate::{control::Control, driver::PageDriver, session::PageJob};
 
 const PAGE_SCRIPTS: &str = concat!(include_str!("../page.js"), "\n", include_str!("elements.js"), "\n", include_str!("tools.js"));
 
@@ -77,6 +77,8 @@ pub fn specs() -> Vec<ToolSpec> {
             object(json!({}), &[]), Safe),
         spec("browser_read", "The readable text of the page, or of one element.",
             object(json!({"ref": reference()}), &[]), Safe),
+        spec("browser_list_jobs", "The job cards on the current page, such as a SEEK or LinkedIn search results page: title, details and link of up to 25 jobs. Scroll or go to the next results page for more.",
+            object(json!({}), &[]), Safe),
         spec("browser_find", "Find elements and text on the page that contain some text.",
             object(json!({"text": {"type": "string"}}), &["text"]), Safe),
         spec("browser_click", "Click an element. Refuses buttons and links that submit, apply, pay, buy, order, send, delete or sign out; those need browser_click_sensitive.",
@@ -276,6 +278,16 @@ impl BrowserTools {
                 let body = if body.is_empty() { "(No text.)" } else { body };
                 let text = bounded(&format!("{}\n\n{body}", header(&reply["page"])), READ_LIMIT, "[The rest of the text is not shown.]");
                 Ok(with_note(text, &reply))
+            }
+            "browser_list_jobs" => {
+                let reply = self.run("list_jobs", json!({})).await?;
+                let jobs: Vec<PageJob> = serde_json::from_value(reply["jobs"].clone()).unwrap_or_default();
+                let body = if jobs.is_empty() {
+                    "No job cards found on this page. Use browser_snapshot or browser_read to see what it shows.".to_owned()
+                } else {
+                    jobs.iter().enumerate().map(|(n, job)| format!("{}. {} · {}\n   {}", n + 1, job.title, job.details, job.link)).collect::<Vec<_>>().join("\n")
+                };
+                Ok(with_note(format!("{}\n\n{body}", header(&reply["page"])), &reply))
             }
             "browser_find" => {
                 let reply = self.run("find", json!({"text": text_arg(args, "text")?})).await?;

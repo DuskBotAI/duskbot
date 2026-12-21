@@ -31,6 +31,7 @@ use crate::vault_gate::{self, Remembered, VaultGate};
 const MAIN_WINDOW: &str = "main";
 const LABEL_PREFIX: &str = "bot-browser-";
 const BLANK: &str = "about:blank";
+const SHARED_PROFILE: &str = "shared";
 const EVAL_TIMEOUT: Duration = Duration::from_secs(30);
 const STEP_TIMEOUT: Duration = Duration::from_secs(10);
 const LOAD_TIMEOUT: Duration = Duration::from_secs(30);
@@ -73,6 +74,31 @@ struct Page {
     attention: Option<String>,
     /// Finished loads so far; navigation waits for it to move.
     loads: u64,
+}
+
+/// The one browser profile every bot's pane uses, so a site signed in once is signed in for all
+/// bots. The first time, the most recently used per-bot profile becomes it, keeping its sign-ins.
+fn shared_profile(data_dir: &Path) -> PathBuf {
+    let root = data_dir.join("browser");
+    let shared = root.join(SHARED_PROFILE);
+    if !shared.exists() {
+        if let Some(latest) = latest_profile(&root) {
+            if let Err(error) = std::fs::rename(&latest, &shared) {
+                eprintln!("Could not keep the sign-ins of {}: {error}", latest.display());
+            }
+        }
+    }
+    shared
+}
+
+fn latest_profile(root: &Path) -> Option<PathBuf> {
+    std::fs::read_dir(root)
+        .ok()?
+        .flatten()
+        .filter(|entry| entry.file_type().is_ok_and(|t| t.is_dir()) && entry.file_name() != SHARED_PROFILE)
+        .filter_map(|entry| Some((entry.metadata().ok()?.modified().ok()?, entry.path())))
+        .max_by_key(|(modified, _)| *modified)
+        .map(|(_, path)| path)
 }
 
 pub fn webview_label(bot_id: &str) -> String {
@@ -139,7 +165,7 @@ impl EmbeddedDriver {
             bot_id: bot_id.to_owned(),
             data_dir: data_dir.to_owned(),
             store,
-            profile_dir: data_dir.join("browser").join(webview_label(bot_id).trim_start_matches(LABEL_PREFIX)),
+            profile_dir: shared_profile(data_dir),
             control: Arc::new(Control::new()),
             page: watch::Sender::new(Page { url: BLANK.into(), ..Page::default() }),
             placement: Mutex::default(),
@@ -278,7 +304,7 @@ impl EmbeddedDriver {
         #[cfg(not(target_os = "macos"))]
         let builder = builder.data_directory(self.profile_dir.clone());
         #[cfg(target_os = "macos")]
-        let builder = builder.data_store_identifier(store_identifier(&self.bot_id));
+        let builder = builder.data_store_identifier(store_identifier(SHARED_PROFILE));
         Ok(builder)
     }
 
@@ -582,6 +608,24 @@ mod tests {
         assert_eq!(address("staff engineer remote").unwrap().as_str(), "https://duckduckgo.com/?q=staff+engineer+remote");
         assert!(address("file:///etc/passwd").is_err());
         assert!(address("  ").is_err());
+    }
+
+    #[test]
+    fn every_bot_shares_one_profile_that_keeps_the_latest_sign_ins() {
+        let dir = tempfile::tempdir().unwrap();
+        assert_eq!(shared_profile(dir.path()), dir.path().join("browser/shared"));
+        let root = dir.path().join("browser");
+        std::fs::create_dir_all(root.join("old-bot/EBWebView")).unwrap();
+        std::thread::sleep(Duration::from_millis(20));
+        std::fs::create_dir_all(root.join("recent-bot/EBWebView")).unwrap();
+        std::fs::write(root.join("recent-bot/EBWebView/Cookies"), "seek").unwrap();
+        let shared = shared_profile(dir.path());
+        assert_eq!(std::fs::read_to_string(shared.join("EBWebView/Cookies")).unwrap(), "seek");
+        assert!(root.join("old-bot").exists());
+        assert!(!root.join("recent-bot").exists());
+        std::fs::create_dir_all(root.join("newer-bot")).unwrap();
+        assert_eq!(shared_profile(dir.path()), shared);
+        assert!(root.join("newer-bot").exists());
     }
 
     #[test]

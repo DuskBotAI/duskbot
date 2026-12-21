@@ -91,6 +91,13 @@ fn page(path: &str) -> String {
         "/captcha" => CAPTCHA.into(),
         "/sign-up" => SIGN_UP.into(),
         "/results" => format!("<!doctype html><title>Results</title><p>Results for {}</p>", query.replace('+', " ")),
+        "/jobs" => format!(
+            r#"<!doctype html><title>Jobs</title><p>{}</p><ul>
+<li><article><h3><a href="/job/81234567?type=standard">Software Engineer</a></h3><div>Acme</div><div>Sydney NSW</div><div>2d ago</div></article></li>
+<li><article><h3><a href="/job/81234568">Graduate Developer</a></h3><div>Bright Co</div><div>Melbourne VIC</div></article></li>
+<li><a href="/career-advice">Career advice</a></li></ul>"#,
+            query.replace('+', " ")
+        ),
         _ => format!("<!doctype html><title>Page</title><p>Route {route}</p>"),
     }
 }
@@ -274,6 +281,24 @@ async fn typing_with_submit_sends_the_search_form() {
     assert!(typed.contains("pressed Enter") && typed.contains("Title: Results"), "{typed}");
     let read = browser.call("browser_read", json!({})).await;
     assert!(read.contains("Results for q=rust jobs"), "{read}");
+    browser.driver.close().await;
+}
+
+#[tokio::test]
+async fn a_bot_searches_and_reads_the_job_list_in_one_page() {
+    let Some(browser) = Browser::start("jobs").await else { return };
+    let snapshot = browser.open("/search").await;
+    browser.eval("document.querySelector('form').action = '/jobs'").await;
+    let typed = browser.call("browser_type", json!({"ref": reference(&snapshot, "Search jobs"), "text": "software engineer", "submit": true})).await;
+    assert!(typed.contains("Title: Jobs"), "{typed}");
+    let jobs = browser.call("browser_list_jobs", json!({})).await;
+    let base = &browser.base;
+    assert!(jobs.contains(&format!("1. Software Engineer · Acme · Sydney NSW · 2d ago\n   {base}/job/81234567")), "{jobs}");
+    assert!(jobs.contains(&format!("2. Graduate Developer · Bright Co · Melbourne VIC\n   {base}/job/81234568")), "{jobs}");
+    assert!(!jobs.contains("Career advice"), "{jobs}");
+    let none = browser.open("/form").await;
+    assert!(none.contains("Title: Application"), "{none}");
+    assert!(browser.call("browser_list_jobs", json!({})).await.contains("No job cards found"));
     browser.driver.close().await;
 }
 

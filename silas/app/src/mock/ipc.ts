@@ -131,6 +131,8 @@ const workspace: Workspace = {
   externalBrowser: false,
   signUpEmail: "",
   saveTypedPasswords: true,
+  botFiles: true,
+  filesFolder: "",
 };
 
 let profile = params.has("onboarding") ? null : { displayName: "Avery" };
@@ -696,6 +698,8 @@ mockIPC(
           workspace.signUpEmail = email;
         }
         if (s.saveTypedPasswords !== undefined) workspace.saveTypedPasswords = s.saveTypedPasswords;
+        if (s.botFiles !== undefined) workspace.botFiles = s.botFiles;
+        if (s.filesFolder !== undefined) workspace.filesFolder = s.filesFolder;
         return workspace;
       }
       case "bot_create": {

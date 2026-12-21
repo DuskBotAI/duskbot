@@ -115,6 +115,10 @@ export interface Workspace {
   signUpEmail: string;
   /** Logins typed in a bot's browser are saved to the vault. */
   saveTypedPasswords: boolean;
+  /** Bots may read and save files and make Word and PDF documents in the files folder. */
+  botFiles: boolean;
+  /** The files folder; empty means the Documents folder. */
+  filesFolder: string;
 }
 
 export interface Profile {
@@ -442,6 +446,8 @@ export interface AppSettings {
   externalBrowser?: boolean;
   signUpEmail?: string;
   saveTypedPasswords?: boolean;
+  botFiles?: boolean;
+  filesFolder?: string;
 }
 
 /** A login typed in, or made by, a bot's browser that was saved to the vault. */

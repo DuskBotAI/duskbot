@@ -75,6 +75,8 @@ class AppStore {
     externalBrowser: false,
     signUpEmail: "",
     saveTypedPasswords: true,
+    botFiles: true,
+    filesFolder: "",
   });
   providers = $state<ProviderStatus[]>([]);
 

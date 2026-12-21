@@ -5,6 +5,7 @@ mod attachments;
 mod browser;
 mod commands;
 mod connections;
+mod documents;
 mod dto;
 mod host;
 mod local_settings;

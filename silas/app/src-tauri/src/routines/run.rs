@@ -257,8 +257,11 @@ async fn turn(app: &AppHandle, state: &Arc<AppState>, routine: &Routine, bot: &B
 
     let notes = state.store.memory_list(&bot.id).unwrap_or_default();
     let user_name = state.user_name();
-    let skills = skills::list(&state.data_dir, &bot.id).unwrap_or_default();
     let plan = bot.connection.provider.is_plan();
+    let mut skills = skills::list(&state.data_dir, &bot.id).unwrap_or_default();
+    if !plan {
+        skills = crate::documents::with_builtin_skills(skills);
+    }
     let instructions = system_prompt(&bot.instructions, &user_name, &notes, &skills, if plan { SkillAccess::Inline } else { SkillAccess::Tools });
     let history = history(state, chat_id, routine);
     let openai_default_model = state.ws().openai_default_model.clone();
@@ -301,7 +304,7 @@ async fn turn(app: &AppHandle, state: &Arc<AppState>, routine: &Routine, bot: &B
     let application = if lock(&state.local).external_browser { ApplicationBrowser::External } else { ApplicationBrowser::Embedded };
     let job_folder = state.ws().job_folder.clone();
     let connectors = state.connections.hub_for(&state.store, &job_folder, &bot.id).await.map_err(|error| eprintln!("Connectors are unavailable this run: {error:#}")).ok();
-    let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id: chat_id.to_owned(), bot: bot.clone(), own_chat: true, browser, application, connectors };
+    let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id: chat_id.to_owned(), bot: bot.clone(), own_chat: true, browser, application, connectors, files: crate::documents::for_turn(app, state) };
     let (emitter, id, bot_id) = (app.clone(), chat_id.to_owned(), bot.id.clone());
     let outcome = agent::run(request, &host, &approver, move |event| emit_event(&emitter, &id, &bot_id, event)).await?;
     state.tool_lessons.learn(&bot.id, &outcome.steps);

@@ -13,11 +13,21 @@ pub struct LocalSettings {
     pub sign_up_email: String,
     /// Logins the person types in a bot's browser are saved to the vault.
     pub save_typed_passwords: bool,
+    /// Bots may list, read and save files in the files folder and make Word and PDF documents there.
+    pub bot_files: bool,
+    /// The folder bots' file tools work in; empty means the person's Documents folder.
+    pub files_folder: String,
 }
 
 impl Default for LocalSettings {
     fn default() -> Self {
-        Self { external_browser: false, sign_up_email: String::new(), save_typed_passwords: true }
+        Self {
+            external_browser: false,
+            sign_up_email: String::new(),
+            save_typed_passwords: true,
+            bot_files: true,
+            files_folder: String::new(),
+        }
     }
 }
 
@@ -49,6 +59,8 @@ mod tests {
             external_browser: true,
             sign_up_email: "jobs@example.test".into(),
             save_typed_passwords: false,
+            bot_files: false,
+            files_folder: "D:/Resumes".into(),
         };
         changed.save(dir.path()).unwrap();
         assert_eq!(LocalSettings::load(dir.path()), changed);
@@ -56,6 +68,7 @@ mod tests {
         assert!(LocalSettings::load(dir.path()).save_typed_passwords);
         std::fs::write(file(dir.path()), r#"{"siteBrowser":"system"}"#).unwrap();
         assert_eq!(LocalSettings::load(dir.path()), LocalSettings::default());
+        assert!(LocalSettings::load(dir.path()).bot_files);
         std::fs::write(file(dir.path()), "{broken").unwrap();
         assert_eq!(LocalSettings::load(dir.path()), LocalSettings::default());
     }

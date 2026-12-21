@@ -279,24 +279,29 @@ final class FrameSettle: NSObject {
   }
 }
 
-/// The mirrors of the bubbles in the air, drawn over the whole chat (the composer included).
+/// The mirrors of the bubbles in the air, drawn over the chat and the composer they leave from, and cut at the top bar:
+/// a tall bubble (a long message at a large text size) slides under the bar like the rows do.
 struct SendFlightMirror: View {
   @Environment(SendFlight.self) private var flight
 
   var body: some View {
-    GeometryReader { proxy in
-      let space = proxy.frame(in: .global)
-      ZStack(alignment: .bottomLeading) {
-        let lift = flight.lift.value
-        ForEach(flight.trips) { trip in
-          let corner = trip.corner(lift: lift)
-          MirrorBubble(trip: trip)
-            .offset(x: corner.x - space.minX, y: corner.y - space.maxY)
+    GeometryReader { bars in
+      let ceiling = bars.frame(in: .global).minY
+      GeometryReader { proxy in
+        let space = proxy.frame(in: .global)
+        ZStack(alignment: .bottomLeading) {
+          let lift = flight.lift.value
+          ForEach(flight.trips) { trip in
+            let corner = trip.corner(lift: lift)
+            MirrorBubble(trip: trip)
+              .offset(x: corner.x - space.minX, y: corner.y - space.maxY)
+          }
         }
+        .frame(width: space.width, height: space.height, alignment: .bottomLeading)
+        .mask(alignment: .bottom) { Rectangle().frame(height: max(0, space.maxY - ceiling)) }
       }
-      .frame(width: space.width, height: space.height, alignment: .bottomLeading)
+      .ignoresSafeArea()
     }
-    .ignoresSafeArea()
     .allowsHitTesting(false)
     .accessibilityHidden(true)
   }

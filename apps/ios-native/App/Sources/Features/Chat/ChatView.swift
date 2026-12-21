@@ -43,6 +43,9 @@ struct ChatView: View {
   /// Where the column sat when a change went in; the first move after it becomes the lift. Kept out of observation:
   /// it is read in the scroll callback of the same frame.
   @State private var liftFrom = LiftMark()
+  /// The working line's room at the end of the column: there while the line shows and while it leaves, gone once it
+  /// has left, so a chat at rest ends at its last message.
+  @State private var lineRoom = false
   /// A landed reply keeps the working line away until then; a turn still running after it brings the line back.
   @State private var lineAwayUntil = Date.distantPast
   /// The words of a send on their way from the composer to their bubble.
@@ -84,6 +87,7 @@ struct ChatView: View {
             if row.id == pinnedId { ChatPinMark() }
             ChatRowView(row: row, look: look)
               .equatable()
+              .modifier(RowLift(row: row.id))
           }
           if transcript.rows.isEmpty && session.chat.isLoading {
             ChatSkeleton()
@@ -95,7 +99,7 @@ struct ChatView: View {
           }
           // the line's slot stays at the end whether it shows or not, as the phone web app keeps it, so the line coming
           // and going never moves a row
-          if showLine || !transcript.rows.isEmpty {
+          if showLine || lineRoom {
             ZStack(alignment: .leading) {
               if showLine {
                 ChatWorkingLine(look: look, seed: "\(botId)|\(session.chat.threadId ?? "")")
@@ -105,9 +109,9 @@ struct ChatView: View {
             .frame(maxWidth: .infinity, minHeight: ChatWorkingLine.height, alignment: .leading)
             .padding(.top, DuskMetric.groupGap)
             .padding(.horizontal, DuskMetric.sideInset)
+            .modifier(RowLift(row: nil))
           }
         }
-        .modifier(ColumnLift())
         .scrollTargetLayout()
       }
       .environment(\.chatTimeReveal, timeReveal)
@@ -244,6 +248,7 @@ struct ChatView: View {
       }
     }
     .task(id: "\(botId)|\(threadId ?? "")") {
+      opened = false
       await session.chat.open(botId: botId, threadId: threadId)
       session.reportPresence()
       apply()
@@ -371,7 +376,7 @@ struct ChatView: View {
     if change.sent, let sent = change.rows.last(where: { $0.isUser && $0.arrives }) {
       Haptics.play(.light)
       send(sent.id, text: sent.message?.text) { transcript.commit(change) }
-    } else if change.landed {
+    } else if change.landed && opened {
       // the reply takes the working line's place in one step, then the column rises to show it, as a send does
       riseColumn {
         replyTakesLine()
@@ -392,7 +397,7 @@ struct ChatView: View {
         withTransaction(quiet) { openPage = Self.rowsPerPage }
       }
     }
-    if change.landed {
+    if change.landed && opened {
       Haptics.play(.soft)
       if actions.speakNextReply, let landed = transcript.rows.last(where: { !$0.isUser })?.message {
         actions.speakNextReply = false
@@ -407,6 +412,7 @@ struct ChatView: View {
   private func replyTakesLine() {
     lineAwayUntil = Date().addingTimeInterval(1.5)
     showLine = false
+    lineRoom = false
     Task {
       try? await Task.sleep(for: ChatMotion.lineBackAfterReply)
       if session.chat.isWorking && !showLine { setLine(true) }
@@ -451,10 +457,20 @@ struct ChatView: View {
     riseColumn(scrollDown: !near, commit)
   }
 
-  /// The working line comes into its slot under the last row, and fades out on leaving; the slot never changes height.
+  /// The working line comes in under the last row with the column rising to make its room; on leaving it fades, then
+  /// the column settles back down to the last message.
   private func setLine(_ on: Bool) {
     guard on != showLine else { return }
-    withAnimation(on ? nil : ChatWorkingLine.exit(reduceMotion: reduceMotion)) { showLine = on }
+    if on {
+      riseColumn {
+        showLine = true
+        lineRoom = true
+      }
+    } else {
+      withAnimation(ChatWorkingLine.exit(reduceMotion: reduceMotion)) { showLine = false } completion: {
+        if !showLine { riseColumn { lineRoom = false } }
+      }
+    }
   }
 
   /// Opens a thread left mid-way at the row the reader last had at the bottom of the screen.

@@ -16,9 +16,10 @@ nonisolated struct ChatSpring: Equatable {
 
   var settled: Bool { abs(value) < 0.1 && abs(velocity) < 2 }
 
-  /// Advances by `dt` seconds; a long frame counts as 2.5 frames at most, so a hitch never skips the move.
+  /// Advances by `dt` seconds; a long frame counts as one 60Hz frame, so the heavy frame that lays out a send slows
+  /// the ride for a moment instead of skipping its start.
   mutating func step(_ dt: CFTimeInterval) {
-    var left = CGFloat(min(dt, 2.5 / 60))
+    var left = CGFloat(min(dt, 1 / 60))
     while left > 0 {
       let h = min(left, 1 / 240)
       velocity += (-Self.stiffness * value - Self.damping * velocity) / Self.mass * h
@@ -215,17 +216,18 @@ private final class DisplayTicker: NSObject {
   }
 }
 
-/// Draws the transcript at its lift. Only this modifier reads the lift, so a frame of the move redraws no row.
-struct ColumnLift: ViewModifier {
+/// Draws a transcript row at the column's lift; a row a trip is riding to is left where it rests, so its place can be
+/// measured without the lift in it. Only this modifier reads the lift, so a frame of the move redraws no row.
+struct RowLift: ViewModifier {
+  let row: String?
   @Environment(SendFlight.self) private var flight
 
   func body(content: Content) -> some View {
-    content.offset(y: flight.lift.value)
+    content.offset(y: row.map { flight.riders.contains($0) } == true ? 0 : flight.lift.value)
   }
 }
 
-/// The riding bubble: hidden and held at its resting place (the column's lift is taken back off it) while the mirror
-/// carries its words, and reporting that place.
+/// The riding bubble: hidden while the mirror carries its words, and reporting where it rests.
 struct SendFlightRide: ViewModifier {
   let row: String?
   @Environment(SendFlight.self) private var flight: SendFlight?
@@ -233,18 +235,12 @@ struct SendFlightRide: ViewModifier {
   func body(content: Content) -> some View {
     if let flight, let row, flight.riders.contains(row) {
       content
-        .modifier(RiderHold(flight: flight))
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { flight.arrived(row, at: $0) }
         .opacity(0)
     } else {
       content
     }
   }
-}
-
-private struct RiderHold: ViewModifier {
-  let flight: SendFlight
-  func body(content: Content) -> some View { content.offset(y: -flight.lift.value) }
 }
 
 /// Runs work once the screen draws at its own pace again: after a frame that came on time, or after four frames at

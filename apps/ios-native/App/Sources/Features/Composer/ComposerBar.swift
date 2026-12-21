@@ -249,7 +249,7 @@ struct ComposerBar: View {
     Image(systemName: talking ? "waveform.circle.fill" : "waveform")
       .font(.system(size: talking ? 22 : 17, weight: .medium))
       .contentTransition(.symbolEffect(.replace))
-      .foregroundStyle(talking ? (talkCancels ? DuskColor.inkTertiary : identity) : DuskColor.inkTertiary)
+      .foregroundStyle(talking ? (talkCancels ? DuskColor.inkTertiary : identity) : DuskColor.inkSecondary)
       .frame(width: ComposerMetric.disc, height: ComposerMetric.disc)
       .scaleEffect(talking && !reduceMotion ? 1.12 : 1)
       .animation(reduceMotion ? ComposerMotion.reduced : ComposerMotion.morph, value: talking)

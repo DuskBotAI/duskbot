@@ -76,8 +76,7 @@ import { lifeDraw } from "@/lib/reply-life";
 import { lastNonReceipt } from "@/lib/receipts";
 import { routineStartName } from "./RoutineStartLine"; import { SILENT_LINE } from "../../shared/routine-run.ts"; import { routineToRun, useRoutineRetry } from "@/lib/routine-retry"; import { useTurnLive } from "@/state/turn-status"; import { useLiveReplyActive } from "@/state/live-reply"; import { useTurnNow } from "./NowCard";
 import { followSentTurn, sentTurn, useSentTurn } from "@/state/sent-turn";
-import { waitsForNetwork } from "@/state/network-wait";
-import { useChatSaysWait, useCloudSendWait } from "./LiveConnectionStrip";
+import { waitsForNetwork } from "@/state/network-wait"; import { useBotRowWait } from "./LiveConnectionStrip";
 import { useOffline } from "@/mobile/network";
 import { forgetLateRow, isLateRow, isSettledRow, noteLateRow, noteSettledRow, useStopPress, type StopPress } from "@/lib/stop-turn";
 import { sendCancelTool } from "@/lib/cancel-tool";
@@ -1150,11 +1149,7 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
   // a send from this window is the turn's start here: its row shows with the bubble, before the server answers the send
   const sent = useSentTurn(bot.threadId);
   useEffect(() => { if (bot.threadId) followSentTurn(bot.threadId, Boolean(bot.busy)); }, [bot.threadId, bot.busy]);
-  const networkWait = waitsForNetwork(messages, useOffline());
-  // a send held for its Cloud to wake: the bot row says the wake, not that the bot is thinking
-  const cloudSend = useCloudSendWait();
-  const cloudWait = !networkWait && waitsForNetwork(messages, cloudSend !== null);
-  useChatSaysWait(networkWait || cloudWait);
+  const networkWait = waitsForNetwork(messages, useOffline()), cloudWait = useBotRowWait(messages, networkWait);
   const turnBusy = Boolean(bot.busy) || sent?.phase === "sending";
   const turnStartedAt = sent?.at ?? bot.turnStartedAt;
   const phoneAppLine = phoneApp();
@@ -1186,7 +1181,7 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
   const importing = useNotesWork(bot.id);
   const compactionLanded = personNoteLanded(messages[latestVisibleIndex], turnStartedAt); const greetingWritten = useGreetingPending(bot.threadId, latestVisibleIndex >= 0);
   const compacting = Boolean(bot.busy && bot.tasks?.find((task) => task.threadId === bot.threadId)?.compacting); // a summary the person waits on is the working line
-  const presenceVisible = (!stopCut || compacting) && !compactionLanded && (greetingWritten || hold.typing || (waiting && mountDue) || teammatesWorking || Boolean(importing) || networkWait || cloudWait || compacting);
+  const presenceVisible = (!stopCut || compacting) && !compactionLanded && (greetingWritten || hold.typing || (waiting && mountDue) || teammatesWorking || Boolean(importing) || networkWait || cloudWait !== null || compacting);
   // while the turn runs its notices are the working row's to say, not the chat's too; once it ends, what it left is one
   // card above the composer
   const trailing = useTrailingRows(messages, !bot.busy);
@@ -1370,7 +1365,6 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
 
       <div
         ref={scrollRef}
-        data-wait-said={networkWait || cloudWait ? "" : undefined}
         // grok insets its transcript and composer 16px from the pane's edges
         className="glass-scroller h-full overflow-x-hidden overflow-y-auto overscroll-y-contain px-4 [overflow-anchor:none]"
         // the composer sits on plain canvas, so a row scrolled into view stops clear of it
@@ -1459,7 +1453,7 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
             wordsAtOnce
             simple
             className={cn(!statusSlot && presenceUnderBubble && SIMPLE_STACKED)}
-            label={networkWait ? t("mobile.chat.waitingForConnection") : cloudWait ? t(cloudSend === "slow" ? "cloudAsleep.wakingSlow" : "cloudAsleep.wakingUp") : compacting ? t("chat.compacting") : teammatesWorking ? t("chat.teammatesWorking") : importing && !turnBusy ? importing : undefined}
+            label={networkWait ? t("mobile.chat.waitingForConnection") : cloudWait ?? (compacting ? t("chat.compacting") : teammatesWorking ? t("chat.teammatesWorking") : importing && !turnBusy ? importing : undefined)}
             visible={presenceVisible}
             {...now}
             // advanced mode lists the running turn's steps in the chat itself, so the line unfolds nothing

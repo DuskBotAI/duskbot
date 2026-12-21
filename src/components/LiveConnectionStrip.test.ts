@@ -87,6 +87,7 @@ it("stays quiet while the chat on screen says the wait in its bot row", async ()
   act(() => chat.render(createElement(Chat, { saying: true })));
   await act(async () => { await vi.advanceTimersByTimeAsync(RECONNECTING_AFTER_MS * 2); });
   expect(said()).toBe("");
+  expect(document.documentElement.hasAttribute("data-wait-said"), "the bubble's own Sending… gives way to the row").toBe(true);
   act(() => chat.render(createElement(Chat, { saying: false })));
   expect(said()).toContain(t("liveConnection.reconnecting"));
   act(() => chat.unmount());

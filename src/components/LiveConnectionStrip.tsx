@@ -3,6 +3,8 @@ import { CloudOff, Loader2 } from "../icons";
 import { cloudAsleep, cloudSendSlow, cloudSendWaiting, cloudWakeSlow, cloudWaking, onCloudPower, onCloudWaking } from "@/lib/cloud-power";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
+import { waitsForNetwork } from "@/state/network-wait";
+import type { Message } from "@/state/store";
 import { TOP_BAR_PILL, TopBarNotice } from "./TopBarNotice";
 
 /** A live stream down for less than this, or a device offline for less than this, says nothing anywhere. */
@@ -57,10 +59,21 @@ export function useConnectionState({ connected, hydrated }: { connected: boolean
 
 const chatSaysWait = new Set<symbol>();
 const chatSaysWaitListeners = new Set<() => void>();
+let waitSaidBy = 0;
+
+/** A message on its way says nothing under its bubble while the bot row or the top bar says why it waits. */
+function useWaitSaid(saying: boolean): void {
+  useEffect(() => {
+    if (!saying) return;
+    if (waitSaidBy++ === 0) document.documentElement.setAttribute("data-wait-said", "");
+    return () => { if (--waitSaidBy === 0) document.documentElement.removeAttribute("data-wait-said"); };
+  }, [saying]);
+}
 
 /** The chat on screen says the wait in its bot row (a send waiting for its Cloud or the network), so the top bar stays
  * quiet: one place says it. */
 export function useChatSaysWait(saying: boolean): void {
+  useWaitSaid(saying);
   useEffect(() => {
     if (!saying) return;
     const claim = Symbol("chat-says-wait");
@@ -71,6 +84,14 @@ export function useChatSaysWait(saying: boolean): void {
       for (const listener of chatSaysWaitListeners) listener();
     };
   }, [saying]);
+}
+
+/** What the bot row says while the person's last message waits for its Cloud to wake, or null when it doesn't. */
+export function useBotRowWait(messages: readonly Pick<Message, "id" | "role">[], networkWait: boolean): string | null {
+  const send = useCloudSendWait();
+  const waiting = !networkWait && waitsForNetwork(messages, send !== null);
+  useChatSaysWait(networkWait || waiting);
+  return waiting ? t(send === "slow" ? "cloudAsleep.wakingSlow" : "cloudAsleep.wakingUp") : null;
 }
 
 function useChatSayingWait(): boolean {
@@ -102,12 +123,7 @@ export function LiveConnectionStrip({ connected, hydrated }: { connected: boolea
   const chatSays = useChatSayingWait();
   const waking = useWakingWords();
   const shown = state === "online" || chatSays ? null : state;
-  // a message on its way says nothing under its bubble while this says why it waits
-  useEffect(() => {
-    if (!shown) return;
-    document.documentElement.setAttribute("data-wait-said", "");
-    return () => document.documentElement.removeAttribute("data-wait-said");
-  }, [shown]);
+  useWaitSaid(shown !== null);
   return <TopBarNotice long noticeKey={shown ? "connection" : null}>
     {shown && <div role="status" data-live-connection={shown} className={cn(TOP_BAR_PILL, "pr-3.5 font-normal text-ink-secondary")}>
       {shown === "offline"

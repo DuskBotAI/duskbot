@@ -77,7 +77,7 @@ pub fn tool_specs(app_actions: bool, application: ApplicationBrowser) -> Vec<Too
         spec("list_chats", "List your chats with this person: titles and message counts.", Risk::Safe, json!({}), &[]),
         spec(
             "read_library_file",
-            "Read a text file from your library (files the person added for you).",
+            "Read a file from your library (files the person added for you). Text, CSV, PDF, Word and Excel files come back as text.",
             Risk::Safe,
             json!({ "file": text("The file's name or full path.") }),
             &["file"],

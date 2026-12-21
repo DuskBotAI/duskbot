@@ -115,12 +115,7 @@ export interface Workspace {
   signUpEmail: string;
   /** Logins typed in a bot's browser are saved to the vault. */
   saveTypedPasswords: boolean;
-  /** Where LinkedIn and SEEK open when a bot connects to them. */
-  siteBrowser: SiteBrowser;
 }
-
-/** silas: the bot's browser pane; chrome, edge: that browser with the app's profile; system: the default browser. */
-export type SiteBrowser = "silas" | "chrome" | "edge" | "system";
 
 export interface Profile {
   displayName: string;
@@ -447,7 +442,6 @@ export interface AppSettings {
   externalBrowser?: boolean;
   signUpEmail?: string;
   saveTypedPasswords?: boolean;
-  siteBrowser?: SiteBrowser;
 }
 
 /** A login typed in, or made by, a bot's browser that was saved to the vault. */

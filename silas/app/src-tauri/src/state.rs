@@ -96,7 +96,6 @@ impl AppState {
             external_browser: local.external_browser,
             sign_up_email: local.sign_up_email,
             save_typed_passwords: local.save_typed_passwords,
-            site_browser: local.site_browser,
             ..WorkspaceView::from(workspace)
         }
     }

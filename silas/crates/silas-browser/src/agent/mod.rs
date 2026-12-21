@@ -199,6 +199,12 @@ impl BrowserTools {
         specs()
     }
 
+    /// The job cards on the open page, for the person to send to the chat.
+    pub async fn page_jobs(&self) -> Result<Vec<PageJob>> {
+        let reply = self.run("list_jobs", json!({})).await?;
+        Ok(serde_json::from_value(reply["jobs"].clone()).unwrap_or_default())
+    }
+
     pub async fn call(&self, call: &ToolCall) -> Result<String> {
         if self.control.user_has_control() {
             return Ok(USER_HAS_CONTROL.to_owned());

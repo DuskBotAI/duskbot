@@ -9,7 +9,15 @@
 
   let onboarding = $state<boolean | null>(null);
 
+  $effect(() => {
+    void app.activeChat?.id;
+    app.markSeen();
+  });
+
   onMount(async () => {
+    const seen = () => app.markSeen();
+    window.addEventListener("focus", seen);
+    document.addEventListener("visibilitychange", seen);
     await app.boot();
     onboarding = !app.profile || loadProgress() !== null;
   });

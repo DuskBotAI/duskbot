@@ -67,7 +67,7 @@ pub async fn run(app: &AppHandle, command: &str, a: &Value) -> Res<Value> {
         "group_send" => out(replies::group_send(app, s(), arg(a, "chatId")?, arg(a, "text")?, arg(a, "attachments")?).await),
         "reply_stop" => out(replies::reply_stop(s(), arg(a, "chatId")?).await),
         "actions_resolve" => out(
-            replies::actions_resolve(app, s(), arg(a, "chatId")?, arg(a, "actionId")?, arg(a, "approve")?, arg(a, "browser")?).await,
+            replies::actions_resolve(app, s(), arg(a, "chatId")?, arg(a, "actionId")?, arg(a, "approve")?).await,
         ),
         "approval_resolve" => out(replies::approval_resolve(s(), arg(a, "requestId")?, arg(a, "approve")?).await),
         "attachment_paste" => out(replies::attachment_paste(s(), arg(a, "name")?, arg(a, "data")?).await),

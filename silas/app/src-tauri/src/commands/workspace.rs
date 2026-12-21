@@ -11,7 +11,6 @@ use silas_core::{import, paths, profile};
 use tauri::State;
 
 use crate::dto::{MigrationView, ProfileView, WorkspaceView};
-use crate::local_settings::SiteBrowser;
 use crate::state::{lock, new_id, text, AppState, Res, Shared};
 
 #[tauri::command]
@@ -63,7 +62,6 @@ pub struct Settings {
     external_browser: Option<bool>,
     sign_up_email: Option<String>,
     save_typed_passwords: Option<bool>,
-    site_browser: Option<SiteBrowser>,
 }
 
 #[tauri::command]
@@ -83,7 +81,7 @@ pub async fn settings_update(shared: State<'_, Shared>, settings: Settings) -> R
         }
         ws.job_folder = folder;
     }
-    if settings.external_browser.is_some() || settings.sign_up_email.is_some() || settings.save_typed_passwords.is_some() || settings.site_browser.is_some() {
+    if settings.external_browser.is_some() || settings.sign_up_email.is_some() || settings.save_typed_passwords.is_some() {
         let mut local = lock(&state.local);
         let mut next = local.clone();
         if let Some(external_browser) = settings.external_browser {
@@ -98,9 +96,6 @@ pub async fn settings_update(shared: State<'_, Shared>, settings: Settings) -> R
         }
         if let Some(save) = settings.save_typed_passwords {
             next.save_typed_passwords = save;
-        }
-        if let Some(browser) = settings.site_browser {
-            next.site_browser = browser;
         }
         next.save(&state.data_dir).map_err(text)?;
         *local = next;

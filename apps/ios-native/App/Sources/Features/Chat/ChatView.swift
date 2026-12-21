@@ -39,19 +39,10 @@ struct ChatView: View {
   @State private var pinnedId: String?
   /// The transcript's visible height between the bars.
   @State private var viewport: CGFloat = 0
-  /// A send's lift is running; the column's end anchor waits for it.
-  @State private var pinning = false
-  /// How far the column is drawn below where it sits, easing to zero after a send's jump.
-  @State private var lift: CGFloat = 0
   @State private var timeReveal: CGFloat = 0
-  /// Where the column sat when a send went in; the first move after it becomes the lift.
-  @State private var liftFrom: CGFloat?
-  /// The sent row riding in from the field: it carries its own offset, so the lift is not drawn on it.
-  @State private var flyingRowId: String?
-  /// A change to the rows that arrived while a send was riding in; it is applied once the send lands.
-  @State private var heldUpdate = false
-  /// The working line's state asked for while a send was moving; it takes effect once the send lands.
-  @State private var heldLine: Bool?
+  /// Where the column sat when a change went in; the first move after it becomes the lift. Kept out of observation:
+  /// it is read in the scroll callback of the same frame.
+  @State private var liftFrom = LiftMark()
   /// A landed reply keeps the working line away until then; a turn still running after it brings the line back.
   @State private var lineAwayUntil = Date.distantPast
   /// The words of a send on their way from the composer to their bubble.
@@ -93,7 +84,6 @@ struct ChatView: View {
             if row.id == pinnedId { ChatPinMark() }
             ChatRowView(row: row, look: look)
               .equatable()
-              .offset(y: row.id == flyingRowId ? 0 : lift)
           }
           if transcript.rows.isEmpty && session.chat.isLoading {
             ChatSkeleton()
@@ -103,16 +93,21 @@ struct ChatView: View {
             ChatHistoryProblem { Task { await session.chat.loadHistoryIfMissing() } }
               .transition(.opacity)
           }
-          if showLine {
-            ChatWorkingLine(look: look, seed: "\(botId)|\(session.chat.threadId ?? "")")
-              .padding(.top, DuskMetric.groupGap)
-              .padding(.horizontal, DuskMetric.sideInset)
-              // the line steps down under a reply that starts above it instead of gliding through its first words
-              .animation(nil, value: transcript.rows.last?.id)
-              .transition(.chatLineExit)
-              .offset(y: lift)
+          // the line's slot stays at the end whether it shows or not, as the phone web app keeps it, so the line coming
+          // and going never moves a row
+          if showLine || !transcript.rows.isEmpty {
+            ZStack(alignment: .leading) {
+              if showLine {
+                ChatWorkingLine(look: look, seed: "\(botId)|\(session.chat.threadId ?? "")")
+                  .transition(.chatLineExit)
+              }
+            }
+            .frame(maxWidth: .infinity, minHeight: ChatWorkingLine.height, alignment: .leading)
+            .padding(.top, DuskMetric.groupGap)
+            .padding(.horizontal, DuskMetric.sideInset)
           }
         }
+        .modifier(ColumnLift())
         .scrollTargetLayout()
       }
       .environment(\.chatTimeReveal, timeReveal)
@@ -143,15 +138,17 @@ struct ChatView: View {
     }
     .onScrollGeometryChange(for: ChatScrollGeometry.self) { ChatScrollGeometry($0) } action: { old, now in
       scroll.geometry = now
+      if now.width > 0 { flight.columnWidth = now.width }
       if abs(now.visibleHeight - viewport) > 0.5 { viewport = now.visibleHeight }
-      // the column moved to keep a send in view: the rows are drawn back where they were, then eased up
-      if let from = liftFrom, now.offsetY != from {
-        liftFrom = nil
-        var quiet = Transaction()
-        quiet.disablesAnimations = true
-        withTransaction(quiet) { lift = now.offsetY - from }
+      // the column moved to keep a change in view: the rows are drawn back where they were, then eased up; a reader
+      // brought down from far up rises the last screen of the way
+      if let from = liftFrom.offsetY {
+        if now.offsetY != from {
+          liftFrom.offsetY = nil
+          flight.shift(min(now.offsetY - from, now.visibleHeight))
+        }
+        return
       }
-      if pinning { return }
       if now.fromBottom <= 4 {
         if !following {
           following = true
@@ -243,10 +240,6 @@ struct ChatView: View {
     .background {
       LiveTurnWatch(onReply: apply) { working in
         if working && Date() < lineAwayUntil { return }
-        if pinning {
-          heldLine = working
-          return
-        }
         setLine(working)
       }
     }
@@ -265,6 +258,7 @@ struct ChatView: View {
     .onChange(of: session.chat.activeLeafId) { apply() }
     .onChange(of: session.chat.threadId) { old, _ in
       saveReadMark(thread: old)
+      flight.settle()
       pinnedId = nil
       firstShownId = nil
       openPage = 12
@@ -351,14 +345,14 @@ struct ChatView: View {
   /// Puts the newest row at the bottom edge. Only while the rows overflow: with a column shorter than the screen the
   /// edge scroll lands past the end (iOS 27.2), and the rows already sit under the top bar.
   private func pinToEnd() {
-    guard scroll.geometry.overflows, !pinning else { return }
+    guard scroll.geometry.overflows else { return }
     var quiet = Transaction()
     quiet.disablesAnimations = true
     withTransaction(quiet) { position.scrollTo(edge: .bottom) }
     // a held chat measures its rows during the push, and a scroll asked for in that pass is dropped (it opened at the
     // top); ask once more on the next turn, still before the first frame shows
     DispatchQueue.main.async {
-      guard following, !userScrolling, !pinning, scroll.geometry.fromBottom > 4 else { return }
+      guard following, !userScrolling, scroll.geometry.fromBottom > 4 else { return }
       withTransaction(quiet) { position.scrollTo(edge: .bottom) }
     }
   }
@@ -368,23 +362,18 @@ struct ChatView: View {
     if session.chat.botId == botId { apply() }
   }
 
-  /// Rebuilds the rows and commits them with the motion the change calls for: a send enters on the send curve with the
-  /// column following, a landed reply grows in whole on its spring, anything else lands without motion.
+  /// Rebuilds the rows and commits them with the motion the change calls for: a send rides in from the field with the
+  /// column rising to make room, a landed reply grows in as the column rises, anything else lands without motion. A
+  /// change that comes while another is still moving adds to that move.
   private func apply() {
-    // like Telegram, nothing else moves the column while a send rides in: what arrives meanwhile lands after it
-    if pinning {
-      heldUpdate = true
-      return
-    }
-    heldUpdate = false
     let name = session.home.bot(botId)?.name ?? ""
     let change = transcript.rebuild(chat: session.chat, botName: name)
     if change.sent, let sent = change.rows.last(where: { $0.isUser && $0.arrives }) {
-      pin(sent.id, text: sent.message?.text) { transcript.commit(change) }
       Haptics.play(.light)
+      send(sent.id, text: sent.message?.text) { transcript.commit(change) }
     } else if change.landed {
-      // the reply takes the working line's place in one step, then the column glides up to show it, as a send does
-      glideColumn {
+      // the reply takes the working line's place in one step, then the column rises to show it, as a send does
+      riseColumn {
         replyTakesLine()
         transcript.commit(change)
       }
@@ -420,75 +409,49 @@ struct ChatView: View {
     showLine = false
     Task {
       try? await Task.sleep(for: ChatMotion.lineBackAfterReply)
-      if session.chat.isWorking && !showLine && !pinning { glideColumn { showLine = true } }
+      if session.chat.isWorking && !showLine { setLine(true) }
     }
   }
 
-  /// Changes the end of the column in one step with nothing animating, then draws the rows back where they were and
-  /// glides them up to their new place: how a reply lands and the working line comes back, so the column never jumps.
-  private func glideColumn(_ change: () -> Void) {
+  /// Changes the end of the column in one step with nothing animating; the column keeps its end in view, and the rows
+  /// are drawn back where they were and rise to their new place on the transcript's spring, so the column never jumps.
+  private func riseColumn(scrollDown: Bool = false, _ change: () -> Void) {
     var quiet = Transaction()
     quiet.disablesAnimations = true
-    guard !reduceMotion, following, !pinning else {
-      withTransaction(quiet) { change() }
+    guard !reduceMotion, following || scrollDown else {
+      if reduceMotion { flight.settle() }
+      withTransaction(quiet) {
+        change()
+        if scrollDown { position.scrollTo(edge: .bottom) }
+      }
       return
     }
+    // the window keeps its oldest row, so the column grows by the new rows alone and its move is the lift
     if firstShownId == nil, transcript.rows.indices.contains(shownStart) { firstShownId = transcript.rows[shownStart].id }
-    pinning = true
-    liftFrom = scroll.geometry.offsetY
-    withTransaction(quiet) { change() }
-    FrameSettle.after {
-      liftFrom = nil
-      withAnimation(ChatMotion.replyGlide) { lift = 0 } completion: { landed() }
-    }
-  }
-
-  /// A send moves the way Telegram moves one: in one step, with nothing animating, the row goes in at the end and the
-  /// column keeps its end in view; every other row is then drawn back down by the distance the column moved and eased up
-  /// on the send curve, a render offset only, while the sent bubble rides in from the field on the same clock.
-  private func pin(_ id: String, text: String?, commit: () -> Void) {
-    // a reader scrolled up is brought down to the send without a ride
-    let near = following || scroll.geometry.fromBottom <= 20
-    pinning = true
-    flyingRowId = near ? (text.map { flight.board(ChatAttachmentTags.strip($0), row: id) } == true ? id : nil) : nil
-    // the window keeps its oldest row, so the column grows by the sent row alone and its move is the lift
-    if firstShownId == nil, transcript.rows.indices.contains(shownStart) { firstShownId = transcript.rows[shownStart].id }
-    liftFrom = reduceMotion ? nil : scroll.geometry.offsetY
+    if liftFrom.offsetY == nil { liftFrom.offsetY = scroll.geometry.offsetY }
+    let mark = liftFrom.next()
+    flight.beginChange()
     following = true
-    var quiet = Transaction()
-    quiet.disablesAnimations = true
     withTransaction(quiet) {
-      commit()
-      if !near { position.scrollTo(edge: .bottom) }
+      change()
+      if scrollDown { position.scrollTo(edge: .bottom) }
     }
-    // the sent row is drawn at its start first (a view made inside an animation takes that animation's end value),
-    // and the ride waits for the frames that draw the new layout, so its first steps are never skipped
-    FrameSettle.after {
-      liftFrom = nil
-      flight.go()
-      withAnimation(ChatMotion.sendY) { lift = 0 } completion: { landed() }
-    }
+    // a change that did not move the column (it still fits the screen) leaves no lift to wait for
+    FrameSettle.after { liftFrom.clear(mark) }
   }
 
-  /// A send has ridden in: what was held while it moved lands now.
-  private func landed() {
-    pinning = false
-    flyingRowId = nil
-    if heldUpdate { apply() }
-    if let line = heldLine, !pinning {
-      heldLine = nil
-      setLine(line)
-    }
+  /// A send leaves the composer: its words ride from the field to the sent bubble while the column rises to make room,
+  /// both on the transcript's spring. A reader scrolled up is brought down to it.
+  private func send(_ id: String, text: String?, commit: () -> Void) {
+    let near = following || scroll.geometry.fromBottom <= 20
+    if near, let text { _ = flight.board(ChatAttachmentTags.strip(text), row: id) }
+    riseColumn(scrollDown: !near, commit)
   }
 
-  /// The working line comes in under the last row with the column gliding up to make its room, and fades out on leaving.
+  /// The working line comes into its slot under the last row, and fades out on leaving; the slot never changes height.
   private func setLine(_ on: Bool) {
     guard on != showLine else { return }
-    if on {
-      glideColumn { showLine = true }
-    } else {
-      withAnimation(ChatMotion.lineExit) { showLine = false }
-    }
+    withAnimation(on ? nil : ChatWorkingLine.exit(reduceMotion: reduceMotion)) { showLine = on }
   }
 
   /// Opens a thread left mid-way at the row the reader last had at the bottom of the screen.
@@ -566,6 +529,22 @@ struct ChatView: View {
   }
 }
 
+/// Where the column sat before a change, until the scroll that change causes arrives. Each change takes a mark, so the
+/// clearing of an older one never drops a newer one's.
+final class LiftMark {
+  var offsetY: CGFloat?
+  private var mark = 0
+
+  func next() -> Int {
+    mark += 1
+    return mark
+  }
+
+  func clear(_ mark: Int) {
+    if mark == self.mark { offsetY = nil }
+  }
+}
+
 /// The latest scroll geometry, kept out of observation so scrolling never redraws the screen.
 final class ChatScrollBox {
   var geometry = ChatScrollGeometry()
@@ -580,6 +559,7 @@ struct ChatScrollGeometry: Equatable {
   var contentHeight: CGFloat = 0
   var offsetY: CGFloat = 0
   var insetTop: CGFloat = 0
+  var width: CGFloat = 0
 
   var overflows: Bool { contentHeight > visibleHeight + 1 }
 
@@ -592,6 +572,7 @@ struct ChatScrollGeometry: Equatable {
     contentHeight = geo.contentSize.height
     offsetY = geo.contentOffset.y
     insetTop = insets.top
+    width = geo.containerSize.width
     fromBottom = max(0, (geo.contentSize.height - (geo.visibleRect.maxY - insets.bottom)).rounded())
   }
 }
@@ -605,8 +586,11 @@ private struct LiveTurnWatch: View {
 
   var body: some View {
     let streaming = session.chat.streamingReply?.text.isEmpty == false
+    // a send from this phone brings the line at once, as the phone web app does: the person is looking for the bot to
+    // pick it up; offline, the send waits and so does the line
+    let sending = session.phase == .connected && session.chat.sendStates.values.contains(.sending)
     // the reply is being written until it is stored, so the line holds through the whole write
-    let working = session.chat.isWorking || streaming
+    let working = session.chat.isWorking || streaming || sending
     Color.clear
       .onChange(of: streaming) { onReply() }
       .onChange(of: working, initial: true) { _, now in onWorking(now) }

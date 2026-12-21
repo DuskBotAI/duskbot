@@ -333,12 +333,11 @@ struct ComposerBar: View {
     )
     .frame(maxWidth: .infinity)
     .frame(height: fieldHeight)
-    .onGeometryChange(for: CGPoint.self) { proxy in
-      let frame = proxy.frame(in: .global)
-      return CGPoint(x: frame.minX, y: frame.minY + ComposerTextView.verticalInset)
-    } action: { flight?.fieldOrigin = $0 }
+    .onGeometryChange(for: CGRect.self) { proxy in
+      proxy.frame(in: .global).insetBy(dx: 0, dy: ComposerTextView.verticalInset)
+    } action: { flight?.field = $0 }
     .overlay(alignment: .leading) {
-      if model.text.isEmpty, dictation.volatile.isEmpty, flight?.riding == nil {
+      if model.text.isEmpty, dictation.volatile.isEmpty, flight?.trips.isEmpty != false {
         Text(placeholder)
           .font(DuskFont.bubble)
           .foregroundStyle(DuskColor.placeholder)
@@ -432,9 +431,8 @@ struct ComposerBar: View {
     let files = model.uploaded
     let mode = followUp ?? (store.isWorking ? .queue : nil)
     let replyTo = reply.target?.id
-    if mode == nil, files.isEmpty, !reduceMotion, fieldHeight <= ComposerTextView.minHeight + 1, let botId = store.botId,
-       !text.contains("\n"), !UserBubble.isEmojiOnly(text) {
-      flight?.launch(text: text, fill: ChatBotLook(bot: session.home.bot(botId)).fill)
+    if mode == nil, files.isEmpty, !reduceMotion, let botId = store.botId, !UserBubble.isEmojiOnly(text) {
+      flight?.launch(text: text, fill: ChatBotLook(bot: session.home.bot(botId)).fill, folds: UserBubble.folds(text))
     }
     model.clear()
     reply.target = nil

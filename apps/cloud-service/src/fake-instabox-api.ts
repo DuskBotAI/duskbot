@@ -25,6 +25,9 @@ export async function startFakeInstaboxApi(options: { now?: () => number; key?: 
   const queued = new Map<string, () => void>();
   let queueStarts = false;
   let failNext = 0, limitNext = 0, busyNext = 0, startsBlockedUntil = 0, coldResume = false, refuseResume: string | null = null, stuckResume: string | null = null, workspacePaused: string | null = null, growNeedsStop = false, usedGiB = 0, snapshotListReads = 0;
+  // downloads cut part way: after this many bytes, the connection drops (InstaBox drops a download idle for 60 s)
+  const cuts: number[] = [];
+  let noEtag = false;
   const unlisted = new Map<string, { reads: number; operationId: string }>();
   const alphabet = "abcdefghijklmnopqrstuvwxyz234567";
   const ident = (prefix: string) => `${prefix}_${Array.from(randomBytes(26), b => alphabet[b % alphabet.length]).join("")}`;
@@ -212,7 +215,20 @@ export async function startFakeInstaboxApi(options: { now?: () => number; key?: 
       if (target === INSTABOX_SETUP_STATUS && m.files.has("/data/home/.omb-setup.sh") && !m.files.has(target) && ++m.setupPolls >= (options.setupPolls ?? 1)) m.files.set(target, Buffer.from("0\n"));
       const data = m.files.get(target);
       if (!data) return error(res, 404, "not_found");
-      res.writeHead(200, { "content-type": "application/octet-stream", "content-length": String(data.length) }); res.end(data); return;
+      // a cut download continues with `Range: bytes=START-`, served only for the version `If-Range` names
+      const etag = noEtag ? null : `"${data.length}-${sha256(data).slice(0, 16)}"`, range = /^bytes=(\d+)-(\d*)$/.exec(String(req.headers.range ?? ""));
+      const whole = !range || (req.headers["if-range"] !== undefined && req.headers["if-range"] !== etag);
+      const head: Record<string, string> = { "content-type": "application/octet-stream", "accept-ranges": "bytes", ...(etag ? { etag } : {}) };
+      let part = data, status = 200;
+      if (!whole) {
+        const start = Number(range[1]), end = range[2] ? Math.min(Number(range[2]), data.length - 1) : data.length - 1;
+        if (start >= data.length) { res.writeHead(416, { "content-type": "application/json", "content-range": `bytes */${data.length}` }); res.end(JSON.stringify({ error: { code: "bad_request" } })); return; }
+        part = data.subarray(start, end + 1); status = 206; head["content-range"] = `bytes ${start}-${end}/${data.length}`;
+      }
+      res.writeHead(status, { ...head, "content-length": String(part.length) });
+      const cut = cuts.shift();
+      if (cut === undefined || cut >= part.length) { res.end(part); return; }
+      res.write(part.subarray(0, cut), () => setTimeout(() => res.destroy(), 5)); return;
     }
     const lease = /^activity-leases\/([A-Za-z0-9_.-]+)$/.exec(action);
     if (lease && method === "PUT") { if (m.state !== "running") return error(res, 409, "machine_not_running"); m.leases.set(lease[1]!, now() + body.ttlSeconds * 1000); return send(res, 200, { id: lease[1], machineId: m.id, expiresAt: iso(now() + body.ttlSeconds * 1000) }); }
@@ -260,6 +276,10 @@ export async function startFakeInstaboxApi(options: { now?: () => number; key?: 
     slowSnapshots(listReads: number) { snapshotListReads = listReads; },
     /** GiB of data on every machine's /data, for shrinks */
     diskUsed(gib: number) { usedGiB = gib; },
+    /** the next downloads each drop their connection after this many bytes, one per entry */
+    cutDownloads(...afterBytes: number[]) { cuts.push(...afterBytes); },
+    /** downloads carry no ETag (a file whose times have no sub-second part), so a cut one cannot continue */
+    noEtag(on = true) { noEtag = on; },
     onExec(fn: typeof handler) { handler = fn; },
     /** what the next computer checks print (home.ts COMPUTER_CHECK_SCRIPT), then "ok" */
     computerAnswers(...lines: string[]) { computerAnswers.push(...lines); },

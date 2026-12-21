@@ -2,14 +2,15 @@ import type { StoredCloud } from "../../dashboard/server/clouds/types.ts";
 import { outageEntry } from "./audit.ts";
 import type { Audit, AuditEntry } from "./audit.ts";
 import { DISK_LINE } from "./home.ts";
+import { SNAPSHOT_READ_MAX_MS } from "./instabox.ts";
 import type { MachineImage, MachineProvider } from "./provider.ts";
 
 export const DISK_UPKEEP_MS = 10 * 60_000;
 /** checks in a row that cleaned what they could and left a disk under pressure before the operator is emailed */
 export const DISK_ALERT_CHECKS = 3;
-/** a backup makes its snapshot tar (an exec of up to 10 min) and then reads it (up to 30 min, instabox.ts snapshotTar):
+/** a backup makes its snapshot tar (an exec of up to 10 min) and then reads it (up to 2 hours, instabox.ts snapshotTar):
  *  within this of its last try the tar may still be wanted */
-export const SNAPSHOT_BUSY_MS = 45 * 60_000;
+export const SNAPSHOT_BUSY_MS = 10 * 60_000 + SNAPSHOT_READ_MAX_MS + 5 * 60_000;
 
 export interface DiskUse { pct: number; freeKb: number }
 export interface DiskCheck {

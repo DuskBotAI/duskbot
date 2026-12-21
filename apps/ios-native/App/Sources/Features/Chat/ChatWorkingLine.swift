@@ -2,8 +2,23 @@ import DuskKit
 import SwiftUI
 
 /// The working line at the end of the transcript (design-spec 2.8): the bot's own mascot acting out what it does, and
-/// a few plain words that change slowly with a blur crossfade under a slow shimmer. No seconds counter.
+/// a few plain words that change slowly with a blur crossfade under a slow shimmer. No seconds counter. It comes as
+/// the phone web app's line does: mascot and "Thinking" together from the send, the row growing from its leading edge,
+/// the mascot popping in and the words rising just after.
 struct ChatWorkingLine: View {
+  static let height: CGFloat = 36
+  /// The phone web app's line (chat.css turn-status-in, turn-mark-pop, turn-label-rise, turn-status-out), on its
+  /// --dusk-ease-out.
+  private static let ease = (0.22, 1.0, 0.36, 1.0)
+  private static func curve(_ duration: Double) -> Animation { .timingCurve(ease.0, ease.1, ease.2, ease.3, duration: duration) }
+  static let rowIn = curve(0.26)
+  static let markIn = curve(0.36)
+  static let wordsIn = curve(0.26).delay(0.04)
+  static let rowFrom: CGFloat = 0.96
+  static let markFrom: CGFloat = 0.8
+  static let wordsRise: CGFloat = 3
+  static func exit(reduceMotion: Bool) -> Animation { reduceMotion ? .easeOut(duration: 0.16) : curve(0.14) }
+
   let look: ChatBotLook
   let seed: String
   @Environment(DuskSession.self) private var session
@@ -11,7 +26,6 @@ struct ChatWorkingLine: View {
   @State private var clock: ChatPhraseClock
   @State private var phrase: ChatPhraseClock.Phrase
   @State private var arrived = false
-  @State private var wordsShown = false
 
   init(look: ChatBotLook, seed: String) {
     self.look = look
@@ -22,36 +36,31 @@ struct ChatWorkingLine: View {
   }
 
   var body: some View {
+    let still = arrived || reduceMotion
     HStack(spacing: 8.5) {
       WorkingMascotView(body: look.body, color: look.ink, eyes: look.eyes, mood: phrase.mood, size: 24, seed: seed)
-        .offset(y: arrived || reduceMotion ? 0 : 3.6)
+        .scaleEffect(still ? 1 : Self.markFrom)
         .opacity(arrived ? 1 : 0)
-        .animation(ChatMotion.lineMascotIn, value: arrived)
+        .animation(reduceMotion ? .easeOut(duration: 0.16) : Self.markIn, value: arrived)
       ZStack(alignment: .leading) {
         ShimmerText(text: phrase.text)
           .id(phrase.text)
           .transition(.chatWordSwap)
       }
       .animation(reduceMotion ? .easeOut(duration: 0.16) : ChatMotion.wordSwap, value: phrase.text)
-      .offset(y: wordsShown || reduceMotion ? 0 : 3)
-      .opacity(wordsShown ? 1 : 0)
-      .animation(ChatMotion.lineLabelIn, value: wordsShown)
+      .offset(y: still ? 0 : Self.wordsRise)
+      .opacity(arrived ? 1 : 0)
+      .animation(reduceMotion ? .easeOut(duration: 0.16) : Self.wordsIn, value: arrived)
     }
-    .frame(minHeight: 36)
+    .frame(minHeight: Self.height)
     .padding(.leading, 8)
+    .scaleEffect(still ? 1 : Self.rowFrom, anchor: .leading)
+    .animation(reduceMotion ? nil : Self.rowIn, value: arrived)
     .frame(maxWidth: .infinity, alignment: .leading)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(phrase.text)
     .accessibilityAddTraits(.updatesFrequently)
     .onAppear { arrived = true }
-    .task {
-      // the mascot comes alone; its words follow once the bot has had a moment, as on the desktop
-      let started = session.chat.botId.flatMap { session.home.bot($0)?.raw["turnStartedAt"]?.doubleValue }
-      let elapsed = started.map { max(0, Date().timeIntervalSince1970 - $0 / 1000) } ?? 0
-      let quiet = clock.quietDelay(sinceStart: elapsed)
-      if quiet > 0 { try? await Task.sleep(for: .seconds(quiet)) }
-      wordsShown = true
-    }
     .task(id: TurnKey(turn: session.chat.turn)) {
       while !Task.isCancelled {
         let next = clock.update(turn: session.chat.turn)
@@ -84,10 +93,10 @@ extension AnyTransition {
     .modifier(active: WordBlur(radius: ChatMotion.wordBlur, opacity: 0), identity: WordBlur(radius: 0, opacity: 1))
   }
 
-  /// The line leaves to 0.97 and transparent about its leading middle.
+  /// The line leaves to 0.92 and transparent about its leading middle.
   static var chatLineExit: AnyTransition {
     .asymmetric(insertion: .identity,
-                removal: .modifier(active: LineExit(scale: 0.97, opacity: 0), identity: LineExit(scale: 1, opacity: 1)))
+                removal: .modifier(active: LineExit(scale: 0.92, opacity: 0), identity: LineExit(scale: 1, opacity: 1)))
   }
 }
 

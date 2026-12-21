@@ -13,6 +13,7 @@ struct ChatRowView: View, Equatable {
   }
   @Environment(DuskSession.self) private var session
   @Environment(\.chatTimeReveal) private var reveal
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
     Group {
@@ -46,8 +47,9 @@ struct ChatRowView: View, Equatable {
       }
     }
     .padding(.top, row.opensGroup ? DuskMetric.groupGap : DuskMetric.inGroupGap)
-    // a sent row rides in with the column's lift, or flies from the field; a landed reply fades in as the column glides
-    .modifier(ArrivalFade(active: row.lands))
+    // a sent row rides in with the column's lift, or flies from the field; a landed reply fades in as the column rises;
+    // with Reduce Motion a sent row fades in where it lands
+    .modifier(ArrivalFade(active: row.lands || (row.arrives && reduceMotion)))
     .transition(.identity)
   }
 }
@@ -137,7 +139,7 @@ struct UserBubble: View {
   var body: some View {
     let text = ChatAttachmentTags.strip(message.text ?? "")
     let attachments = ChatAttachmentTags.names(message.text ?? "")
-    let long = text.count > 600 || text.reduce(0) { $1 == "\n" ? $0 + 1 : $0 } >= 8
+    let long = Self.folds(text)
     let emojiOnly = attachments.isEmpty && Self.isEmojiOnly(text)
     let sending = sendState == .sending && slow
     VStack(alignment: .trailing, spacing: 2) {
@@ -215,6 +217,11 @@ struct UserBubble: View {
       try? await Task.sleep(for: ChatMotion.sendingAfter)
       if !Task.isCancelled { slow = true }
     }
+  }
+
+  /// A message this long shows folded at 160pt until it is opened.
+  static func folds(_ text: String) -> Bool {
+    text.count > 600 || text.reduce(0) { $1 == "\n" ? $0 + 1 : $0 } >= 8
   }
 
   /// One to three emoji and nothing else: drawn large with no bubble.

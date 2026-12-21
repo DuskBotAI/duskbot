@@ -1,124 +1,245 @@
 import DuskKit
+import QuartzCore
 import SwiftUI
 
-/// A send that leaves the composer (the method Telegram ships): the column jumps to where the sent row ends, pinned at
-/// the top, and its rows are drawn back down by a lift that eases to zero; the sent bubble starts where its words sat
-/// in the field and rides the same vertical curve home, with x settling sooner on its own curve. Everything after the
-/// jump is a render offset, so nothing is laid out again while it moves. The composer sits over the transcript, so a
-/// mirror of the bubble, drawn over everything, carries the words for the whole trip.
+/// One spring the transcript moves on: an offset in points and its speed, pulled to zero. Every move a send, a landed
+/// reply or the column makes is an offset on one of these, so a new move adds to what is in flight instead of
+/// restarting it.
+nonisolated struct ChatSpring: Equatable {
+  /// Near critical (damping ratio 0.87): it settles in about 0.45s with no overshoot you can see.
+  static let stiffness: CGFloat = 380
+  static let damping: CGFloat = 34
+  static let mass: CGFloat = 1
+
+  var value: CGFloat = 0
+  var velocity: CGFloat = 0
+
+  var settled: Bool { abs(value) < 0.1 && abs(velocity) < 2 }
+
+  /// Advances by `dt` seconds; a long frame counts as 2.5 frames at most, so a hitch never skips the move.
+  mutating func step(_ dt: CFTimeInterval) {
+    var left = CGFloat(min(dt, 2.5 / 60))
+    while left > 0 {
+      let h = min(left, 1 / 240)
+      velocity += (-Self.stiffness * value - Self.damping * velocity) / Self.mass * h
+      value += velocity * h
+      left -= h
+    }
+    if settled { self = ChatSpring() }
+  }
+}
+
+/// A send as iMessage moves one: the words leave the field as they sat in it, the bubble forms round them, and they ride
+/// one spring to their place while the column rises on the same spring to make room. The composer draws over the
+/// transcript, so a mirror of the bubble, drawn over everything, carries the words; the transcript's own bubble shows
+/// in the frame the mirror lands on it.
 @MainActor @Observable
 final class SendFlight {
-  struct Trip: Equatable {
+  struct Trip: Identifiable, Equatable {
+    let id = UUID()
     let text: String
     let fill: Color
-    /// Where the first glyph sat in the field, in global space.
-    let from: CGPoint
-    let at = Date()
+    /// A message long enough to fold: the mirror folds it the same way.
+    let folds: Bool
+    /// Where the bubble's bottom leading corner starts: round the words where they sat in the field, in global space.
+    let start: CGPoint
+    let at: CFTimeInterval
+    /// The widest the bubble may be, so the mirror wraps its words as the bubble will.
+    let maxWidth: CGFloat
+    var row: String?
+    /// The bubble's place in global space with the column's lift taken off, reported by the bubble once it is laid out.
+    var home: CGRect?
+    /// The change whose layout first placed the bubble.
+    fileprivate var placedIn = 0
+    /// The mirror's offset from where the row is drawn (its home plus the column's lift), eased to zero; the trip lands
+    /// on the row, wherever the lift has it.
+    var x = ChatSpring()
+    var y = ChatSpring()
+    /// How far the ride has come, 0 to 1, read from the vertical offset; the bubble grows into its place on it.
+    var progress: CGFloat = 0
+    /// The fill forming round the words and the ink turning white, on its own short clock from the tap.
+    var bloom: CGFloat = 0
+    fileprivate var span: CGFloat = 0
+
+    func corner(lift: CGFloat) -> CGPoint {
+      guard let home else { return start }
+      return CGPoint(x: home.minX + x.value, y: home.maxY + lift + y.value)
+    }
   }
 
-  /// The field's text origin and the composer's top edge in global space, kept current by the composer.
-  @ObservationIgnored var fieldOrigin: CGPoint?
+  /// The field's text frame in global space and the transcript's width, kept current by the composer and the chat.
+  @ObservationIgnored var field: CGRect?
   @ObservationIgnored var composerTop: CGFloat = .infinity
-  /// The trip in the air, drawn by the bubble and its mirror from the same progress.
-  private(set) var riding: Trip?
-  @ObservationIgnored private var boarded = false
-  /// The transcript row riding in; only that bubble is moved.
-  private(set) var rider: String?
-  /// The bubble's resting frame in global space, reported by the bubble once it is laid out.
-  var home: CGRect?
-  /// The trip's clock, 0 to 1 over its 300ms in linear time; the curves and the bloom are read from it, so one change a
-  /// frame moves the bubble, its mirror and its fill together.
-  var t: CGFloat = 1
-  /// The fill forming round the words and the ink turning white. It starts at the tap, on its own clock, so the moment
-  /// the transcript takes to place the row reads as the bubble forming rather than as a pause.
-  var bloom: CGFloat = 1
+  @ObservationIgnored var columnWidth: CGFloat = 0
+  private(set) var trips: [Trip] = []
+  /// Rows a trip is riding to: they stay hidden, and still, until the mirror lands.
+  private(set) var riders: Set<String> = []
+  /// How far the transcript is drawn below where it sits, after the column jumped to keep its end in view.
+  private(set) var lift = ChatSpring()
+  @ObservationIgnored private var ticker: DisplayTicker?
+  /// Counts the transcript's changes, so a jump is told apart from the layout it came with.
+  @ObservationIgnored private var change = 0
 
-  static let maxLength = 600
+  static let maxLength = 4000
+  /// The fill forms in 140ms from the tap, so the moment the transcript takes to place the row reads as the bubble forming.
+  static let bloomDuration: CFTimeInterval = 0.14
+  static let growFrom: CGFloat = 0.96
 
-  func launch(text: String, fill: Color) {
-    guard let fieldOrigin, !text.isEmpty, text.count <= Self.maxLength else { return }
+  var isMoving: Bool { !trips.isEmpty || lift.value != 0 }
+
+  func launch(text: String, fill: Color, folds: Bool) {
+    guard let field, !text.isEmpty, text.count <= Self.maxLength else { return }
+    let start = CGPoint(x: field.minX - DuskMetric.bubblePadH, y: field.maxY + DuskMetric.bubblePadV)
+    let room = (columnWidth > 0 ? columnWidth : field.width) - 2 * DuskMetric.sideInset - DuskMetric.userBubbleRoom
     // the mirror takes the words' place in the field in the same frame the field empties
-    let trip = Trip(text: text, fill: fill, from: fieldOrigin)
-    riding = trip
-    home = nil
-    t = 0
-    bloom = 0
-    DispatchQueue.main.async { [weak self] in
-      withAnimation(.easeOut(duration: ChatMotion.sendBloom)) { self?.bloom = 1 }
-    }
-    // a send that never reaches the transcript lets its words go
-    Task { [weak self] in
-      try? await Task.sleep(for: .seconds(1))
-      if let self, self.riding?.at == trip.at, !self.boarded { self.riding = nil }
-    }
+    trips.append(Trip(text: text, fill: fill, folds: folds, start: start, at: CACurrentMediaTime(),
+                      maxWidth: max(80, room - 2 * DuskMetric.bubblePadH)))
+    run()
   }
 
-  /// The sent row about to be drawn takes the trip, once.
+  /// The sent row about to be drawn takes the oldest trip still waiting for one with the same words.
   func board(_ text: String, row: String) -> Bool {
-    guard let trip = riding, !boarded, trip.text == text else { return false }
-    boarded = true
-    rider = row
+    guard let index = trips.firstIndex(where: { $0.row == nil && $0.text == text }) else { return false }
+    trips[index].row = row
+    riders.insert(row)
     return true
   }
 
-  /// Starts the ride in the caller's transaction, beside the column's lift, so the two run on one clock.
-  func go() {
-    guard riding != nil else { return }
-    withAnimation(.linear(duration: ChatMotion.sendDuration)) { t = 1 } completion: { [weak self] in
-      self?.riding = nil
-      self?.home = nil
-      self?.boarded = false
-      self?.rider = nil
+  /// The transcript is about to change; the jump it causes, if any, comes with `shift`.
+  func beginChange() {
+    change += 1
+  }
+
+  /// The riding bubble's place; the first one starts the ride from where the words left the field.
+  func arrived(_ row: String, at frame: CGRect) {
+    guard let index = trips.firstIndex(where: { $0.row == row }), trips[index].home != frame else { return }
+    if trips[index].home == nil {
+      trips[index].x.value = trips[index].start.x - frame.minX
+      trips[index].y.value = trips[index].start.y - frame.maxY - lift.value
+      trips[index].span = abs(trips[index].y.value)
+      trips[index].placedIn = change
     }
+    trips[index].home = frame
+    run()
   }
 
-  /// Where the trip's clock puts x and y.
-  static func progress(_ t: CGFloat) -> (x: CGFloat, y: CGFloat) {
-    let clamped = min(1, max(0, t))
-    return (CGFloat(ChatMotion.sendXCurve.value(at: clamped)), CGFloat(ChatMotion.sendYCurve.value(at: clamped)))
+  /// The column jumped `distance` to keep its end in view: every row is drawn back where it was and rises on the
+  /// spring, so a second send while the first is still moving adds to the move instead of cutting it. A bubble first
+  /// placed by this same change was measured after the jump: its ride keeps starting where its words left the field.
+  func shift(_ distance: CGFloat) {
+    guard distance != 0 else { return }
+    lift.value += distance
+    for index in trips.indices where trips[index].home != nil && trips[index].placedIn == change {
+      trips[index].y.value -= distance
+      trips[index].span = max(trips[index].span, abs(trips[index].y.value))
+    }
+    run()
   }
 
+  /// Lands everything at once (Reduce Motion, a thread change).
+  func settle() {
+    trips = []
+    riders = []
+    lift = ChatSpring()
+    ticker?.stop()
+    ticker = nil
+  }
+
+  private func run() {
+    guard ticker == nil else { return }
+    ticker = DisplayTicker { [weak self] dt, now in self?.tick(dt, now: now) ?? false }
+  }
+
+  /// One frame: returns whether anything is still moving.
+  private func tick(_ dt: CFTimeInterval, now: CFTimeInterval) -> Bool {
+    if lift.value != 0 || lift.velocity != 0 { lift.step(dt) }
+    var next = trips
+    for index in next.indices {
+      next[index].bloom = Self.bloomCurve.value(at: min(1, (now - next[index].at) / Self.bloomDuration))
+      guard next[index].home != nil else { continue }
+      next[index].x.step(dt)
+      next[index].y.step(dt)
+      let span = next[index].span
+      next[index].progress = span > 0 ? max(0, min(1, 1 - abs(next[index].y.value) / span)) : 1
+    }
+    // a trip lands once it has come home; one whose row never came lets its words go
+    let landed = next.filter { trip in
+      if trip.home != nil { return trip.x.value == 0 && trip.y.value == 0 && trip.bloom >= 1 }
+      return now - trip.at > (trip.row == nil ? 1 : 1.5)
+    }
+    if !landed.isEmpty {
+      let gone = Set(landed.map(\.id))
+      next.removeAll { gone.contains($0.id) }
+      riders.subtract(landed.compactMap(\.row))
+    }
+    if next != trips { trips = next }
+    let moving = !trips.isEmpty || lift.value != 0
+    if !moving { ticker = nil }
+    return moving
+  }
+
+  private static let bloomCurve = UnitCurve.easeOut
 }
 
-/// Moves the sent bubble from the field to its place on the flight's progress and reports where it rests.
+/// A display link that calls back every frame until the callback says it is done.
+@MainActor
+private final class DisplayTicker: NSObject {
+  private var link: CADisplayLink?
+  private var last: CFTimeInterval?
+  private let onFrame: (CFTimeInterval, CFTimeInterval) -> Bool
+
+  init(onFrame: @escaping (CFTimeInterval, CFTimeInterval) -> Bool) {
+    self.onFrame = onFrame
+    super.init()
+    let link = CADisplayLink(target: self, selector: #selector(frame))
+    link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
+    link.add(to: .main, forMode: .common)
+    self.link = link
+  }
+
+  func stop() {
+    link?.invalidate()
+    link = nil
+  }
+
+  @objc private func frame(_ link: CADisplayLink) {
+    let now = link.targetTimestamp
+    let dt = last.map { now - $0 } ?? (link.targetTimestamp - link.timestamp)
+    last = now
+    if !onFrame(dt, now) { stop() }
+  }
+}
+
+/// Draws the transcript at its lift. Only this modifier reads the lift, so a frame of the move redraws no row.
+struct ColumnLift: ViewModifier {
+  @Environment(SendFlight.self) private var flight
+
+  func body(content: Content) -> some View {
+    content.offset(y: flight.lift.value)
+  }
+}
+
+/// The riding bubble: hidden and held at its resting place (the column's lift is taken back off it) while the mirror
+/// carries its words, and reporting that place.
 struct SendFlightRide: ViewModifier {
   let row: String?
   @Environment(SendFlight.self) private var flight: SendFlight?
 
   func body(content: Content) -> some View {
-    if let flight, let trip = flight.riding, let row, flight.rider == row {
+    if let flight, let row, flight.riders.contains(row) {
       content
-        .modifier(SendFlightOffset(from: trip.from, t: flight.t))
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { if flight.home != $0 { flight.home = $0 } }
+        .modifier(RiderHold(flight: flight))
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { flight.arrived(row, at: $0) }
+        .opacity(0)
     } else {
       content
     }
   }
 }
 
-private struct SendFlightOffset: ViewModifier, Animatable {
-  let from: CGPoint
-  var t: CGFloat
-
-  var animatableData: CGFloat {
-    get { t }
-    set { t = newValue }
-  }
-
-  func body(content: Content) -> some View {
-    let start = SendFlight.bubbleOrigin(for: from)
-    let (x, y) = SendFlight.progress(t)
-    let grow = ChatMotion.sendGrowFrom + (1 - ChatMotion.sendGrowFrom) * y
-    return content.visualEffect { [start, x, y, grow] effect, proxy in
-      // the frame is where the bubble rests: the lift is not drawn on the riding row
-      let frame = proxy.frame(in: .global)
-      return effect
-        .scaleEffect(grow, anchor: .bottomTrailing)
-        .offset(x: (start.x - frame.minX) * (1 - x), y: (start.y - frame.minY) * (1 - y))
-        // the mirror carries the words the whole way; this bubble shows in the frame the trip ends, where the two meet
-        .opacity(0)
-    }
-  }
+private struct RiderHold: ViewModifier {
+  let flight: SendFlight
+  func body(content: Content) -> some View { content.offset(y: -flight.lift.value) }
 }
 
 /// Runs work once the screen draws at its own pace again: after a frame that came on time, or after four frames at
@@ -154,27 +275,22 @@ final class FrameSettle: NSObject {
   }
 }
 
-extension SendFlight {
-  static func bubbleOrigin(for textOrigin: CGPoint) -> CGPoint {
-    CGPoint(x: textOrigin.x - DuskMetric.bubblePadH, y: textOrigin.y - DuskMetric.bubblePadV)
-  }
-}
-
-/// The bubble's mirror, drawn over the whole chat for the whole trip (as Telegram draws its ghost): the transcript's own
-/// bubble stays hidden until the trip ends, when the two sit on the same frame, so nothing is handed over mid-flight.
+/// The mirrors of the bubbles in the air, drawn over the whole chat (the composer included).
 struct SendFlightMirror: View {
   @Environment(SendFlight.self) private var flight
 
   var body: some View {
     GeometryReader { proxy in
-      let space = proxy.frame(in: .global).origin
-      if let trip = flight.riding {
-        let start = SendFlight.bubbleOrigin(for: trip.from)
-        MirrorBubble(text: trip.text, fill: trip.fill, size: flight.home?.size, start: start,
-                     home: flight.home?.origin ?? start, t: flight.t, bloom: flight.bloom)
-          .offset(x: -space.x, y: -space.y)
-          .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+      let space = proxy.frame(in: .global)
+      ZStack(alignment: .bottomLeading) {
+        let lift = flight.lift.value
+        ForEach(flight.trips) { trip in
+          let corner = trip.corner(lift: lift)
+          MirrorBubble(trip: trip)
+            .offset(x: corner.x - space.minX, y: corner.y - space.maxY)
+        }
       }
+      .frame(width: space.width, height: space.height, alignment: .bottomLeading)
     }
     .ignoresSafeArea()
     .allowsHitTesting(false)
@@ -182,44 +298,52 @@ struct SendFlightMirror: View {
   }
 }
 
-private struct MirrorBubble: View, Animatable {
-  let text: String
-  let fill: Color
-  let size: CGSize?
-  let start: CGPoint
-  let home: CGPoint
-  var t: CGFloat
-  var bloom: CGFloat
+private struct MirrorBubble: View {
+  let trip: SendFlight.Trip
   @Environment(\.colorScheme) private var scheme
 
-  var animatableData: AnimatablePair<CGFloat, CGFloat> {
-    get { AnimatablePair(t, bloom) }
-    set {
-      t = newValue.first
-      bloom = newValue.second
-    }
-  }
-
   var body: some View {
-    let (x, y) = SendFlight.progress(t)
-    let words = Text(text)
+    let words = Text(trip.text)
       .font(DuskFont.bubble)
       .lineSpacing(DuskFont.lineSpacing(DuskFont.bubbleLeading, size: DuskFont.bubbleSize))
+      .fixedSize(horizontal: false, vertical: true)
     let shape = RoundedRectangle(cornerRadius: DuskMetric.bubbleRadius, style: .continuous)
-    ZStack(alignment: .topLeading) {
-      words.foregroundStyle(DuskColor.ink).opacity(1 - bloom)
-      words.foregroundStyle(DuskColor.onFill).opacity(bloom)
+    let bloom = trip.bloom
+    WrapWidth(width: trip.home.map { $0.width - 2 * DuskMetric.bubblePadH } ?? trip.maxWidth) {
+      ZStack(alignment: .topLeading) {
+        words.foregroundStyle(DuskColor.ink).opacity(1 - bloom)
+        words.foregroundStyle(DuskColor.onFill).opacity(bloom)
+      }
     }
-    .fixedSize(horizontal: size == nil, vertical: true)
+    .frame(maxHeight: trip.folds ? 160 : nil, alignment: .top)
+    .mask {
+      if trip.folds {
+        LinearGradient(stops: [.init(color: .black, location: 0.6), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom)
+      } else {
+        Rectangle()
+      }
+    }
     .padding(.vertical, DuskMetric.bubblePadV)
     .padding(.horizontal, DuskMetric.bubblePadH)
-    .frame(width: size?.width, height: size?.height, alignment: .topLeading)
+    .frame(width: trip.home?.width, height: trip.home?.height, alignment: .topLeading)
     .background {
-      shape.fill(fill)
+      shape.fill(trip.fill)
         .overlay { shape.fill(LinearGradient(colors: [.white.opacity(scheme == .dark ? 0.01 : 0.06), .clear], startPoint: .top, endPoint: .bottom)) }
         .opacity(bloom)
     }
-    .scaleEffect(ChatMotion.sendGrowFrom + (1 - ChatMotion.sendGrowFrom) * y, anchor: .bottomTrailing)
-    .offset(x: start.x + (home.x - start.x) * x, y: start.y + (home.y - start.y) * y)
+    .scaleEffect(SendFlight.growFrom + (1 - SendFlight.growFrom) * trip.progress, anchor: .bottomTrailing)
+  }
+}
+
+/// Lays its content out at most `width` wide and takes the content's own size, the way a bubble wraps its words.
+private struct WrapWidth: Layout {
+  var width: CGFloat
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    subviews.first?.sizeThatFits(ProposedViewSize(width: width, height: nil)) ?? .zero
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(width: width, height: nil))
   }
 }

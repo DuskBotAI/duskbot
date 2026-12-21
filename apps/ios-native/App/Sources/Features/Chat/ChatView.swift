@@ -223,7 +223,7 @@ struct ChatView: View {
       AIConsentSheet()
     }
     .background(DuskColor.app)
-    .modifier(ChatSheets(bar: ChatBar(look: look, crumb: crumb, onProfile: onOpenProfile, onConversations: { sheet = .conversations },
+    .modifier(ChatSheets(bar: ChatBar(look: look, crumb: crumb, onProfile: onOpenProfile.map(openOverKeyboard), onConversations: { sheet = .conversations },
                                       onComputer: onOpenComputer, more: moreActions(botName: look.name)),
                          botId: botId, sheet: $sheet, actions: actions, focus: focus, startNew: startConversation, land: land))
     .environment(focus)
@@ -284,6 +284,15 @@ struct ChatView: View {
       // the keyboard keeps the newest row in view only for a reader already there, never pulls one reading back down
       guard following else { return }
       pinToEnd()
+    }
+  }
+
+  /// The profile opened while the field has the keyboard: the field lets go in the same tap, so the keyboard falls while
+  /// the sheet rises.
+  private func openOverKeyboard(_ open: @escaping () -> Void) -> () -> Void {
+    {
+      UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+      open()
     }
   }
 

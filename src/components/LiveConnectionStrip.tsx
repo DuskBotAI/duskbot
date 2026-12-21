@@ -124,12 +124,15 @@ export function LiveConnectionStrip({ connected, hydrated }: { connected: boolea
   const waking = useWakingWords();
   const shown = state === "online" || chatSays ? null : state;
   useWaitSaid(shown !== null);
+  const words = shown === "waking" ? waking : shown ? t(shown === "offline" ? "liveConnection.offline" : "liveConnection.reconnecting") : "";
+  const short = shown === "waking" ? t("liveConnection.wakingShort") : t(shown === "offline" ? "liveConnection.offlineShort" : "liveConnection.reconnectingShort");
   return <TopBarNotice long noticeKey={shown ? "connection" : null}>
-    {shown && <div role="status" data-live-connection={shown} className={cn(TOP_BAR_PILL, "pr-3.5 font-normal text-ink-secondary")}>
+    {shown && <div role="status" data-live-connection={shown} title={words} className={cn(TOP_BAR_PILL, "pr-3.5 font-normal text-ink-secondary")}>
       {shown === "offline"
         ? <CloudOff size={14} aria-hidden="true" className="shrink-0" />
         : <Loader2 size={14} aria-hidden="true" className="shrink-0 animate-spin text-ink-tertiary motion-reduce:animate-none" />}
-      <span className="min-w-0 truncate">{shown === "waking" ? waking : t(shown === "offline" ? "liveConnection.offline" : "liveConnection.reconnecting")}</span>
+      <span data-connection-words="short" className="min-w-0 truncate @min-[80rem]/topnotice:hidden">{short}</span>
+      <span data-connection-words="full" className="hidden min-w-0 truncate @min-[80rem]/topnotice:inline">{words}</span>
     </div>}
   </TopBarNotice>;
 }

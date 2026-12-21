@@ -2013,6 +2013,11 @@ body {
   padding-top: var(--glass-top, 0px);
   padding-bottom: calc(var(--glass-bottom, 0px) + var(--glass-bottom-reach, 0px));
 }
+/* at phone width the connection status sits under the title (TopBarNotice `long`): a chat keeps its room above the first
+   row at all times, so the status never covers a row and nothing moves when it comes or goes */
+@media (max-width: 767.98px) {
+  .chat-column.glass-scroller-content { padding-top: calc(var(--glass-top, 0px) + 3rem); }
+}
 /* A scrolling list fades its own content out at an edge only while more of it lies past that edge, on an eased curve
    so a row is clear again within a few pixels: rows and their hover and selected fills melt into whatever is behind
    the list, with no band of colour laid over them. Put `scroll-fade-list` on the element that scrolls. */

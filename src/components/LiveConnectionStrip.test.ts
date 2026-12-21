@@ -22,7 +22,8 @@ afterEach(() => {
 });
 const draw = (connected: boolean, hydrated = true) => act(() => root.render(createElement(LiveConnectionStrip, { connected, hydrated })));
 /** what the top bar says: the pill lives in a portal, and one leaving keeps its words until it has faded */
-const said = () => document.querySelector("[data-live-connection]")?.textContent ?? "";
+const said = () => document.querySelector("[data-live-connection] [data-connection-words=full]")?.textContent ?? "";
+const short = () => document.querySelector("[data-live-connection] [data-connection-words=short]")?.textContent ?? "";
 const gone = async () => {
   vi.useRealTimers();
   await vi.waitFor(() => expect(said()).toBe(""), { timeout: 2_000 });
@@ -52,6 +53,8 @@ it("says the device is offline once it has been gone past the grace, never for a
   expect(said()).toBe("");
   await act(async () => { await vi.advanceTimersByTimeAsync(RECONNECTING_AFTER_MS); });
   expect(said()).toContain(t("liveConnection.offline"));
+  expect(short(), "the short form where the bar has no room for the sentence").toBe(t("liveConnection.offlineShort"));
+  expect(document.querySelector("[data-live-connection]")?.getAttribute("title")).toBe(t("liveConnection.offline"));
   act(() => { window.dispatchEvent(new Event("online")); });
   expect(said()).toContain(t("liveConnection.reconnecting"));
   draw(true);

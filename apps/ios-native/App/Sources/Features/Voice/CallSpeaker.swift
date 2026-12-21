@@ -139,7 +139,7 @@ final class CallSpeaker: NSObject {
   private func say(_ sentence: String) async {
     let utterance = BestVoice.utterance(sentence, language: language)
     utterance.rate = BotVoicePrefs.utteranceRate(speed)
-    if silent { utterance.volume = 0 }
+    if silent { utterance.volume = 0 } else { VoiceHintRow.phoneVoiceUsed = true }
     synthesizer.speak(utterance)
     await withCheckedContinuation { utteranceDone = $0 }
   }

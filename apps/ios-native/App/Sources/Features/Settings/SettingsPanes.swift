@@ -428,19 +428,26 @@ struct PlaceDemoPane: View {
 
 // MARK: voice
 
-/// Shown only while the phone's voice for the person's language is a compact one: replies read aloud sound much more
-/// natural with an enhanced or premium voice, which the system downloads from Spoken Content.
+/// Shown only once this phone has read a reply aloud in its own voice and that voice is a compact one: replies sound
+/// much more natural with an enhanced or premium voice, which the system downloads from Spoken Content.
 struct VoiceHintRow: View {
   @Environment(\.openURL) private var openURL
+  @AppStorage(Self.usedKey) private var used = false
   @State private var needed = BestVoice.needsBetterVoice
+
+  static let usedKey = "dusk.voice.phoneVoiceUsed"
+  static var phoneVoiceUsed: Bool {
+    get { UserDefaults.standard.bool(forKey: usedKey) }
+    set { if newValue != phoneVoiceUsed { UserDefaults.standard.set(newValue, forKey: usedKey) } }
+  }
 
   var body: some View {
     Group {
-      if needed {
+      if used && needed {
         Button {
           if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
         } label: {
-          SettingsRowLabel(title: "Download a better voice in Settings > Accessibility > Spoken content")
+          SettingsRowLabel(title: "A more natural voice", detail: "Download one in Settings › Accessibility › Spoken content.")
         }
         .accessibilityHint("Opens Settings")
       }

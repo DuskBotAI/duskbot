@@ -542,6 +542,7 @@ struct PlaceSheet: View {
             Label { Text("Link another computer").foregroundStyle(DuskColor.ink) } icon: {
               Image(systemName: "plus").foregroundStyle(DuskColor.ink)
             }
+            .labelStyle(.row)
           }
           if let place = session.place {
             NavigationLink {
@@ -550,6 +551,7 @@ struct PlaceSheet: View {
               Label { Text("Settings for this place").foregroundStyle(DuskColor.ink) } icon: {
                 Image(systemName: "slider.horizontal.3").foregroundStyle(DuskColor.ink)
               }
+              .labelStyle(.row)
             }
           }
         }
@@ -695,7 +697,8 @@ struct PlaceStatusAction: View {
           .frame(minHeight: 30)
           .contentTransition(.opacity)
       }
-      .buttonStyle(.glassProminent)
+      .buttonStyle(.borderedProminent)
+      .buttonBorderShape(.capsule)
       .tint(DuskColor.ink)
       .disabled(trying)
     }

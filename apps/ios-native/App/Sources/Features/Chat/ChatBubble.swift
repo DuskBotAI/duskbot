@@ -132,6 +132,7 @@ struct UserBubble: View {
   let sendState: SendState?
   @Environment(DuskSession.self) private var session
   @Environment(ChatReplyState.self) private var reply
+  @Environment(SendFlight.self) private var flight: SendFlight?
   @Environment(\.colorScheme) private var scheme
   @State private var expanded = false
   @State private var slow = false
@@ -189,6 +190,8 @@ struct UserBubble: View {
         .foregroundStyle(DuskColor.inkSecondary)
         .buttonStyle(.plain)
         .frame(minHeight: 32)
+        // it comes with its bubble, not ahead of it
+        .opacity(flight?.riders.contains(ChatTranscript.rowId(message)) == true ? 0 : 1)
       }
       if sending {
         Text("Sending…")

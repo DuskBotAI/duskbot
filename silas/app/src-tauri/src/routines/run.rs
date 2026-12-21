@@ -304,7 +304,7 @@ async fn turn(app: &AppHandle, state: &Arc<AppState>, routine: &Routine, bot: &B
     let application = if lock(&state.local).external_browser { ApplicationBrowser::External } else { ApplicationBrowser::Embedded };
     let job_folder = state.ws().job_folder.clone();
     let connectors = state.connections.hub_for(&state.store, &job_folder, &bot.id).await.map_err(|error| eprintln!("Connectors are unavailable this run: {error:#}")).ok();
-    let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id: chat_id.to_owned(), bot: bot.clone(), own_chat: true, browser, application, connectors, files: crate::documents::for_turn(app, state) };
+    let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id: chat_id.to_owned(), bot: bot.clone(), own_chat: true, browser, application, connectors, files: crate::documents::for_turn(app, state), can_ask_bots: true };
     let (emitter, id, bot_id) = (app.clone(), chat_id.to_owned(), bot.id.clone());
     let outcome = agent::run(request, &host, &approver, move |event| emit_event(&emitter, &id, &bot_id, event)).await?;
     state.tool_lessons.learn(&bot.id, &outcome.steps);

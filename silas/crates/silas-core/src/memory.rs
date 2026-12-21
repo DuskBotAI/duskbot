@@ -152,6 +152,20 @@ impl Store {
         query: &str,
         limit: usize,
     ) -> Result<Vec<MemoryNote>> {
+        self.search_notes(Some(bot_id), query, limit)
+    }
+
+    /// Like `memory_search`, over the notes of every bot.
+    pub fn memory_search_all(&self, query: &str, limit: usize) -> Result<Vec<MemoryNote>> {
+        self.search_notes(None, query, limit)
+    }
+
+    fn search_notes(
+        &self,
+        bot_id: Option<&str>,
+        query: &str,
+        limit: usize,
+    ) -> Result<Vec<MemoryNote>> {
         if limit == 0 {
             return Ok(Vec::new());
         }
@@ -162,7 +176,7 @@ impl Store {
             return collect_notes(
                 &connection,
                 &format!(
-                    "SELECT {NOTE_COLUMNS} FROM memory_notes n WHERE n.bot_id = ?1
+                    "SELECT {NOTE_COLUMNS} FROM memory_notes n WHERE {OWNER}
                      ORDER BY n.updated_at DESC, n.seq DESC LIMIT ?2"
                 ),
                 params![bot_id, limit],
@@ -175,6 +189,9 @@ impl Store {
         }
     }
 }
+
+/// `?1` is the owning bot's id, or NULL for every bot.
+const OWNER: &str = "(?1 IS NULL OR n.bot_id = ?1)";
 
 fn query_terms(query: &str) -> Vec<String> {
     let mut terms: Vec<String> = Vec::new();
@@ -195,7 +212,7 @@ fn query_terms(query: &str) -> Vec<String> {
 
 fn search_fts(
     connection: &Connection,
-    bot_id: &str,
+    bot_id: Option<&str>,
     terms: &[String],
     limit: i64,
 ) -> Result<Vec<MemoryNote>> {
@@ -208,16 +225,16 @@ fn search_fts(
         connection,
         &format!(
             "SELECT {NOTE_COLUMNS} FROM memory_fts JOIN memory_notes n ON n.seq = memory_fts.rowid
-             WHERE memory_fts MATCH ?1 AND n.bot_id = ?2
-             ORDER BY bm25(memory_fts, 2.0, 1.0), n.updated_at DESC LIMIT ?3"
+             WHERE {OWNER} AND memory_fts MATCH ?3
+             ORDER BY bm25(memory_fts, 2.0, 1.0), n.updated_at DESC LIMIT ?2"
         ),
-        params![expression, bot_id, limit],
+        params![bot_id, limit, expression],
     )
 }
 
 fn search_like(
     connection: &Connection,
-    bot_id: &str,
+    bot_id: Option<&str>,
     terms: &[String],
     limit: i64,
 ) -> Result<Vec<MemoryNote>> {
@@ -228,7 +245,7 @@ fn search_like(
         })
         .collect::<Vec<_>>()
         .join(" OR ");
-    let mut values: Vec<rusqlite::types::Value> = vec![bot_id.to_owned().into(), limit.into()];
+    let mut values: Vec<rusqlite::types::Value> = vec![bot_id.map(str::to_owned).into(), limit.into()];
     values.extend(
         terms
             .iter()
@@ -237,7 +254,7 @@ fn search_like(
     collect_notes(
         connection,
         &format!(
-            "SELECT {NOTE_COLUMNS} FROM memory_notes n WHERE n.bot_id = ?1 AND ({conditions})
+            "SELECT {NOTE_COLUMNS} FROM memory_notes n WHERE {OWNER} AND ({conditions})
              ORDER BY n.updated_at DESC, n.seq DESC LIMIT ?2"
         ),
         params_from_iter(values),
@@ -491,6 +508,9 @@ mod tests {
         assert_eq!(store.memory_search("b1", "lisbon", 2)?.len(), 2);
         assert_eq!(store.memory_search("b1", "lisbon", 0)?.len(), 0);
         assert!(store.memory_search("b1", "tokyo", 10)?.is_empty());
+        assert_eq!(store.memory_search_all("lisbon", 10)?.len(), 4);
+        assert_eq!(store.memory_search_all("other", 10)?[0].bot_id, "b2");
+        assert_eq!(store.memory_search_all("", 10)?.len(), 4);
 
         let either = store.memory_search("b1", "river OR may", 10)?;
         let mut either = titles(&either);

@@ -43,7 +43,6 @@ import type {
   RoutineView,
   SchedulePreview,
   SearchHit,
-  SiteBrowser,
   Skill,
   ToolEvent,
   TotpCode,
@@ -87,8 +86,10 @@ export const api = {
   messageSend: (chatId: string, text: string, attachments: string[] = []) => invoke<Message>("message_send", { chatId, text, attachments }),
   groupSend: (chatId: string, text: string, attachments: string[] = []) => invoke<Message>("group_send", { chatId, text, attachments }),
   replyStop: (chatId: string) => invoke<void>("reply_stop", { chatId }),
-  actionsResolve: (chatId: string, actionId: string, approve: boolean, browser?: SiteBrowser) =>
-    invoke<ActionOutcome>("actions_resolve", { chatId, actionId, approve, browser: browser ?? null }),
+  actionsResolve: (chatId: string, actionId: string, approve: boolean) =>
+    invoke<ActionOutcome>("actions_resolve", { chatId, actionId, approve }),
+  /** Shows an OS notification that a reply arrived. */
+  replyNotify: (title: string, body: string) => invoke<void>("reply_notify", { title, body }),
   /** Answers an `approval:request`; the waiting tool call then runs or is declined. */
   approvalResolve: (requestId: string, approve: boolean) => invoke<void>("approval_resolve", { requestId, approve }),
   /** Copies a picked file into the app and holds it for the next message. */
@@ -162,6 +163,8 @@ export const api = {
   /** Posts the job links on the open page into the chat as a `reply:done` event. */
   browserReadJobs: (chatId: string) => invoke<void>("browser_read_jobs", { chatId }),
   browserPaneBounds: (botId: string, bounds: PaneBounds) => invoke<void>("browser_pane_bounds", { botId, ...bounds }),
+  /** The jobs on the bot's open page as a chat message; empty when it shows none. */
+  browserPaneJobs: (botId: string) => invoke<string>("browser_pane_jobs", { botId }),
   browserState: (botId: string) => invoke<PaneState>("browser_state", { botId }),
   /** Opens an address, or searches for words, in the bot's browser pane. */
   browserNavigate: (botId: string, url: string) => invoke<void>("browser_navigate", { botId, url }),

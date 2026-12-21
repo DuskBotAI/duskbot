@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
-  import { api } from "../lib/api";
+  import { api, errorText } from "../lib/api";
   import { app } from "../lib/state.svelte";
   import type { Bot, Chat, PaneBounds } from "../lib/types";
   import Icon from "./Icon.svelte";
@@ -83,12 +83,22 @@
     void app.paneCommand(() => api.browserNavigate(bot.id, target));
   }
 
+  async function sendJobs(target: Chat) {
+    try {
+      const jobs = await api.browserPaneJobs(bot.id);
+      if (!jobs) app.toast("No job cards on this page. Open a SEEK or LinkedIn search results page.", "warn");
+      else await app.send(target, jobs);
+    } catch (error) {
+      app.toast(errorText(error), "warn");
+    }
+  }
+
   const takeOver = () => app.paneCommand(() => api.browserTakeOver(bot.id));
   const handBack = () => app.paneCommand(() => api.browserHandBack(bot.id));
 
   const attentionText: Record<string, string> = {
     captcha: "This page shows a captcha. Take over, complete it, then hand the browser back.",
-    sign_in: "This page asks you to sign in. Take over to sign in yourself, or save a login in the Vault.",
+    sign_in: "This page asks you to sign in. Take over and sign in once: Silas remembers it for every bot.",
   };
 </script>
 
@@ -115,6 +125,9 @@
         aria-label="Address"
       />
     </form>
+    {#if chat && url}
+      <button class="btn small ghost" title="Send the jobs on this page to the chat" onclick={() => sendJobs(chat)}>Send jobs to chat</button>
+    {/if}
     <button class="icon-btn" title="Close browser" aria-label="Close browser" onclick={() => (app.paneOpen = false)}>
       <Icon name="x" size={16} />
     </button>
@@ -149,7 +162,7 @@
         <span class="globe"><Icon name="globe" size={22} /></span>
         <strong>{bot.name}’s browser</strong>
         <p class="note">
-          Pages open here when {bot.name} browses for you, with its own sign-ins. Type an address above, or ask {bot.name}
+          Pages open here when {bot.name} browses for you. Sites you sign in to here stay signed in for every bot. Type an address above, or ask {bot.name}
           to open one. You can take over at any time.
         </p>
       </div>

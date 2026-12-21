@@ -155,7 +155,9 @@ struct ChatView: View {
       if let from = liftFrom.offsetY {
         if now.offsetY != from {
           liftFrom.offsetY = nil
-          flight.shift(min(now.offsetY - from, now.visibleHeight))
+          // the column moves by what it gained at its end, never more: a move larger than that is not this change's
+          let grew = max(0, now.contentHeight - liftFrom.contentHeight)
+          flight.shift(min(now.offsetY - from, grew, now.visibleHeight))
         }
         return
       }
@@ -469,7 +471,10 @@ struct ChatView: View {
     }
     // the window keeps its oldest row, so the column grows by the new rows alone and its move is the lift
     if firstShownId == nil, transcript.rows.indices.contains(shownStart) { firstShownId = transcript.rows[shownStart].id }
-    if liftFrom.offsetY == nil { liftFrom.offsetY = scroll.geometry.offsetY }
+    if liftFrom.offsetY == nil {
+      liftFrom.offsetY = scroll.geometry.offsetY
+      liftFrom.contentHeight = scroll.geometry.contentHeight
+    }
     let mark = liftFrom.next()
     flight.beginChange()
     following = true
@@ -587,6 +592,7 @@ struct ChatView: View {
 /// clearing of an older one never drops a newer one's.
 final class LiftMark {
   var offsetY: CGFloat?
+  var contentHeight: CGFloat = 0
   private var mark = 0
 
   func next() -> Int {

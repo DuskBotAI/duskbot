@@ -75,6 +75,10 @@ public final class ChatStore {
   @ObservationIgnored private var recentOrder: [String] = []
   @ObservationIgnored private var outgoing: [String: (botId: String, message: OutgoingMessage, attachments: [OutgoingAttachment])] = [:]
   @ObservationIgnored private var openToken = 0
+  /// A confirmed send whose stored parent has not reached this phone yet (a queued send answers after a reply this
+  /// phone has not received) walks through the parent its optimistic row had until the stored one arrives; walking to
+  /// the missing parent would end the branch at the send and drop every row above it.
+  @ObservationIgnored private var heldParents: [String: String] = [:]
   @ObservationIgnored weak var home: HomeStore?
   /// The place's cached transcripts; set by the session when it picks a place.
   @ObservationIgnored var cache: DiskCache?
@@ -96,7 +100,7 @@ public final class ChatStore {
     }
     // the filter reads each row's raw fields and runs a regex over its text; a send rebuilds the rows several times in
     // its first frames, so each row's answer is kept until that row changes
-    return activeBranch(messages, leafId: activeLeafId).filter { message in
+    return activeBranch(walkable(messages), leafId: activeLeafId).filter { message in
       if let known = hiddenMemo[message.id], known.message == message { return !known.hidden }
       let hidden = ChatRowFilter.isHidden(message, botId: bot)
       hiddenMemo[message.id] = (message, hidden)
@@ -149,6 +153,7 @@ public final class ChatStore {
     remember()
     self.botId = botId
     self.threadId = thread
+    heldParents = [:]
     // a thread seen earlier shows its last rows at once while the place answers
     if let thread, let held = recent[thread] ?? cache?.loadThread(thread) {
       load(page: held)
@@ -455,12 +460,31 @@ public final class ChatStore {
       outgoing[sendId] = nil
       let localId = Self.localPrefix + sendId
       if let index = messages.firstIndex(where: { $0.id == localId }) {
+        if let parent = stored.parentId, let known = messages[index].parentId, parent != known,
+           !messages.contains(where: { $0.id == parent }) {
+          heldParents[stored.id] = known
+        }
         if messages.contains(where: { $0.id == stored.id }) { messages.remove(at: index) } else { messages[index] = stored }
+        // rows sent after this one point at its optimistic id
+        for child in messages.indices where messages[child].parentId == localId { messages[child].parentId = stored.id }
+        for (row, parent) in heldParents where parent == localId { heldParents[row] = stored.id }
         if activeLeafId == localId { activeLeafId = newestDescendant(of: stored.id) }
         return
       }
     }
     upsert(stored)
+  }
+
+  /// The rows with each held parent standing in while the stored one is missing.
+  private func walkable(_ rows: [WireMessage]) -> [WireMessage] {
+    guard !heldParents.isEmpty else { return rows }
+    let loaded = Set(rows.map(\.id))
+    return rows.map { row in
+      guard let held = heldParents[row.id], let stored = row.parentId, !loaded.contains(stored) else { return row }
+      var walked = row
+      walked.parentId = held
+      return walked
+    }
   }
 
   /// The newest row under `id` following the newest child at each step (a reply that landed before its question was

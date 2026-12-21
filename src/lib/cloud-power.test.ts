@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { asleepAnswer, cloudAsleep, cloudPaused, markCloudAsleep, markCloudAwake, onCloudPower, noteCloudPageActivity, resetCloudPowerForTests, sleepingFrame, IDLE_PAGE_MS } from "./cloud-power";
+import { asleepAnswer, cloudAsleep, cloudPaused, cloudWakeSlow, cloudWaking, markCloudAsleep, markCloudAwake, noteCloudAnswered, noteCloudWaking, onCloudPower, onCloudWaking, noteCloudPageActivity, resetCloudPowerForTests, sleepingFrame, CLOUD_WAKE_SHOWN_MS, CLOUD_WAKE_SLOW_MS, IDLE_PAGE_MS } from "./cloud-power";
 
 beforeEach(() => noteCloudPageActivity(0));
 afterEach(() => { vi.unstubAllGlobals(); resetCloudPowerForTests(); });
@@ -107,5 +107,45 @@ describe("never asleep to the person", () => {
     page.emit("visibilitychange");
     expect(cloudAsleep()).toBe(false);
     expect(fetch).toHaveBeenCalledOnce();
+  });
+});
+
+describe("a wake under way reads as waking until the home answers", () => {
+  const waking = (headers: Record<string, string> = { "x-dusk-cloud-power": "waking" }) => new Response("{}", { status: 503, headers });
+
+  it("a page in use that meets its home asleep says it is waking past the wake request, until the home answers", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("fetch", vi.fn(async () => waking()));
+    noteCloudPageActivity();
+    const heard = vi.fn();
+    onCloudWaking(heard);
+    markCloudAsleep(new Target() as unknown as Window, new Visibility() as unknown as Document);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(cloudAsleep()).toBe(false);
+    expect(cloudWaking()).toBe(true);
+    expect(cloudWakeSlow()).toBe(false);
+    await vi.advanceTimersByTimeAsync(CLOUD_WAKE_SLOW_MS);
+    expect(cloudWakeSlow()).toBe(true);
+    noteCloudAnswered();
+    expect(cloudWaking()).toBe(false);
+    expect(heard.mock.calls.map(([on]) => on)).toEqual([true, true, false]);
+    vi.useRealTimers();
+  });
+
+  it("the home itself answering the wake request ends it at once", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}")));
+    noteCloudPageActivity();
+    markCloudAsleep(new Target() as unknown as Window, new Visibility() as unknown as Document);
+    expect(cloudWaking()).toBe(true);
+    await vi.waitFor(() => expect(cloudWaking()).toBe(false));
+  });
+
+  it("a wake met at the edge reads as waking too, and gives way to the reconnecting line after CLOUD_WAKE_SHOWN_MS", async () => {
+    vi.useFakeTimers();
+    noteCloudWaking();
+    expect(cloudWaking()).toBe(true);
+    await vi.advanceTimersByTimeAsync(CLOUD_WAKE_SHOWN_MS);
+    expect(cloudWaking()).toBe(false);
+    vi.useRealTimers();
   });
 });

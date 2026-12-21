@@ -1,6 +1,6 @@
 // The renderer's JSON request helper. A Cloud home that went to sleep is never woken by a background poll
 // (src/lib/cloud-power.ts), and a page out of sight sends none at all.
-import { asleepAnswer, BACKGROUND_HEADERS, cloudAsleep, goneAnswer, markCloudAsleep, markCloudAwake, markCloudGone, pageHidden, pageShown, providerPausedAnswer, wakingAnswer } from "../lib/cloud-power";
+import { asleepAnswer, BACKGROUND_HEADERS, cloudAsleep, goneAnswer, markCloudAsleep, markCloudAwake, markCloudGone, noteCloudAnswered, noteCloudWaking, pageHidden, pageShown, providerPausedAnswer, wakingAnswer } from "../lib/cloud-power";
 import { lacksAdminScope } from "../lib/admin-scope";
 import { isBotLimitRefusal, showBotLimit } from "../lib/bot-limit";
 import { noteRefusedRequest } from "../lib/session-ended";
@@ -81,7 +81,12 @@ export async function api<T = any>(path: string, init?: ApiInit): Promise<T> {
 export async function answerOf<T = any>(res: Response): Promise<T> {
   if (asleepAnswer(res)) markCloudAsleep();
   if (goneAnswer(res)) markCloudGone();
-  if (wakingAnswer(res) || await providerPausedAnswer(res)) { await res.body?.cancel().catch(() => {}); throw new ApiError("My Cloud is waking up", 503, { error: "waking" }); }
+  if (wakingAnswer(res) || await providerPausedAnswer(res)) {
+    noteCloudWaking();
+    await res.body?.cancel().catch(() => {});
+    throw new ApiError("My Cloud is waking up", 503, { error: "waking" });
+  }
+  if (res.status < 500 && !asleepAnswer(res) && !goneAnswer(res)) noteCloudAnswered();
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
     const error = body?.error;

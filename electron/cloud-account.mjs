@@ -1249,6 +1249,7 @@ export function cloudMenuSublabel(state, date) {
   if (state?.status !== "connected") return null;
   const trial = state.trial;
   if (state.entitlement?.plan === "pro" && state.entitlement.status === "active") {
+    if (state.waking || state.machine?.power?.state === "waking") return "Waking…";
     if (trial?.state === "active" || trial?.state === "ending") return `Free trial until ${date(trial.endsAt)}`;
     return state.machine?.power?.sleeps ? "Sleeps when idle" : "Always on";
   }

@@ -1451,6 +1451,8 @@ a.link-pill:focus-visible {
   opacity: 0;
   animation: m-sending .2s ease-out 1.2s forwards;
 }
+/* the bot row under it, or the top bar, already says what the message waits for */
+[data-wait-said] [data-chat-bubble][data-sending]::after { content: none; }
 
 .chat-code-actions > button:focus-visible {
   outline: none;

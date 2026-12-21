@@ -26,7 +26,7 @@ export const CLOUD_WAKE_SLOW_MS = 60_000;
 type Listener = (asleep: boolean) => void;
 const listeners = new Set<Listener>();
 let asleep = false, waking = false, sendsHeld = 0, paused = false;
-let wakeSince: number | null = null, wakeTimers: ReturnType<typeof setTimeout>[] = [];
+let wakeSince: number | null = null, sendsSince: number | null = null, sendSlowTimer: ReturnType<typeof setTimeout> | null = null, wakeTimers: ReturnType<typeof setTimeout>[] = [];
 let detach: (() => void) | null = null;
 let lastActive = Date.now();
 const now = () => Date.now();
@@ -72,17 +72,31 @@ export function cloudSendWaiting(): boolean {
   return sendsHeld > 0;
 }
 
+/** A send has waited for its Cloud past CLOUD_WAKE_SLOW_MS. */
+export function cloudSendSlow(): boolean {
+  return sendsSince !== null && now() - sendsSince >= CLOUD_WAKE_SLOW_MS;
+}
+
 /** Keeps the page saying the Cloud is waking while a send waits for it; the returned function ends this hold. */
 export function holdCloudWaking(): () => void {
-  sendsHeld++;
+  if (sendsHeld++ === 0) {
+    sendsSince = now();
+    sendSlowTimer = setTimeout(notifyWaking, CLOUD_WAKE_SLOW_MS);
+  }
   notifyWaking();
   let ended = false;
   return () => {
     if (ended) return;
     ended = true;
-    sendsHeld--;
+    if (--sendsHeld === 0) endSendsHeld();
     notifyWaking();
   };
+}
+
+function endSendsHeld() {
+  if (sendSlowTimer) clearTimeout(sendSlowTimer);
+  sendSlowTimer = null;
+  sendsSince = null;
 }
 
 function notifyWaking() {
@@ -257,6 +271,7 @@ export function resetCloudPowerForTests(): void {
   clearWakeTimers();
   lastActive = 0;
   sendsHeld = 0;
+  endSendsHeld();
   listeners.clear();
   wakingListeners.clear();
 }

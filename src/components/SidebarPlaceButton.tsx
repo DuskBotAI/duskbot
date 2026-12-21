@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { cloudAsleep, cloudPaused, cloudWaking, onCloudPower, onCloudWaking } from "@/lib/cloud-power";
+import { cloudPaused, onCloudPower } from "@/lib/cloud-power";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { useStore } from "@/state/store";
@@ -8,11 +8,11 @@ import { useStore } from "@/state/store";
 import { endCloudHowTo, openServerMenu, useWorkspacePlace } from "./DesktopWorkspaceSwitcher";
 import { Icon, type IconName } from "./Icon";
 import { SidebarPopoverMenu, type SidebarMenuItem } from "./SidebarPopoverMenu";
-import { RECONNECTING_AFTER_MS } from "./LiveConnectionStrip";
+import { useConnectionState } from "./LiveConnectionStrip";
 import { SIMPLE_TOP_BUTTON } from "./SidebarSimpleTop";
 
 export type PlaceKind = "computer" | "cloud" | "server";
-export type PlaceStatus = "online" | "waking" | "asleep" | "offline";
+export type PlaceStatus = "online" | "waking" | "reconnecting" | "asleep" | "offline";
 
 export function placeKind(current: { local: boolean; home?: boolean; role?: string } | null, { cloudHome = false, team = false } = {}): PlaceKind {
   if (current?.local !== false) return cloudHome && !current ? "cloud" : "computer";
@@ -20,8 +20,8 @@ export function placeKind(current: { local: boolean; home?: boolean; role?: stri
 }
 
 const ICON = { computer: "laptop", cloud: "cloud", server: "server" } as const;
-const DOT = { online: "bg-success", waking: "bg-ink-tertiary", asleep: "bg-ink-tertiary", offline: "bg-danger" } as const;
-const WORD = { online: "slack.state.online", waking: "place.cloudDesktop.waking", asleep: "runsOn.status.asleep", offline: "runsOn.status.offline" } as const;
+const DOT = { online: "bg-success", waking: "bg-ink-tertiary", reconnecting: "bg-ink-tertiary", asleep: "bg-ink-tertiary", offline: "bg-danger" } as const;
+const WORD = { online: "slack.state.online", waking: "place.cloudDesktop.waking", reconnecting: "mobile.home.reconnecting", asleep: "runsOn.status.asleep", offline: "runsOn.status.offline" } as const;
 
 const DOT_SEEN = "dusk-place-dot-seen";
 /** The green "online" dot shows until the person has opened the list of places once; a grey or red one always shows. */
@@ -35,28 +35,12 @@ function markPlaceDotSeen(): void {
 export function usePlaceStatus(waking: boolean): PlaceStatus {
   const { state } = useStore();
   const [paused, setPaused] = useState(cloudPaused);
-  const [pageWaking, setPageWaking] = useState(cloudWaking);
-  const [late, setLate] = useState(false);
-  const [network, setNetwork] = useState(() => typeof navigator === "undefined" || navigator.onLine !== false);
   useEffect(() => onCloudPower(() => setPaused(cloudPaused())), []);
-  useEffect(() => onCloudWaking(setPageWaking), []);
-  useEffect(() => {
-    const on = () => setNetwork(true), off = () => setNetwork(false);
-    window.addEventListener("online", on);
-    window.addEventListener("offline", off);
-    return () => { window.removeEventListener("online", on); window.removeEventListener("offline", off); };
-  }, []);
-  const down = state.hydrated === true && !state.connected;
-  useEffect(() => {
-    setLate(false);
-    if (!down) return;
-    const timer = setTimeout(() => setLate(true), RECONNECTING_AFTER_MS);
-    return () => clearTimeout(timer);
-  }, [down]);
+  const connection = useConnectionState({ connected: state.connected, hydrated: state.hydrated === true });
   // only the owner's own pause reads as asleep; a sleep we chose to save cost reads live until something wakes it
   if (paused) return "asleep";
-  if (waking || pageWaking) return "waking";
-  return !network || (down && late && !cloudAsleep()) ? "offline" : "online";
+  if (waking) return "waking";
+  return connection;
 }
 
 export function switchPlaceCommand(): (() => void) | null {

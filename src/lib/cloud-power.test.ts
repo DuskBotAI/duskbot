@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { asleepAnswer, cloudAsleep, cloudPaused, cloudWakeSlow, cloudWaking, markCloudAsleep, markCloudAwake, noteCloudAnswered, noteCloudWaking, onCloudPower, onCloudWaking, noteCloudPageActivity, resetCloudPowerForTests, sleepingFrame, CLOUD_WAKE_SHOWN_MS, CLOUD_WAKE_SLOW_MS, IDLE_PAGE_MS } from "./cloud-power";
+import { asleepAnswer, cloudAsleep, cloudSendSlow, cloudSendWaiting, holdCloudWaking, cloudPaused, cloudWakeSlow, cloudWaking, markCloudAsleep, markCloudAwake, noteCloudAnswered, noteCloudWaking, onCloudPower, onCloudWaking, noteCloudPageActivity, resetCloudPowerForTests, sleepingFrame, CLOUD_WAKE_SHOWN_MS, CLOUD_WAKE_SLOW_MS, IDLE_PAGE_MS } from "./cloud-power";
 
 beforeEach(() => noteCloudPageActivity(0));
 afterEach(() => { vi.unstubAllGlobals(); resetCloudPowerForTests(); });
@@ -146,6 +146,26 @@ describe("a wake under way reads as waking until the home answers", () => {
     expect(cloudWaking()).toBe(true);
     await vi.advanceTimersByTimeAsync(CLOUD_WAKE_SHOWN_MS);
     expect(cloudWaking()).toBe(false);
+    vi.useRealTimers();
+  });
+
+  it("a send held for its Cloud says so, and reads slow once it has waited past CLOUD_WAKE_SLOW_MS, until the last hold ends", async () => {
+    vi.useFakeTimers();
+    const heard = vi.fn();
+    onCloudWaking(heard);
+    const first = holdCloudWaking();
+    await vi.advanceTimersByTimeAsync(CLOUD_WAKE_SLOW_MS / 2);
+    const second = holdCloudWaking();
+    expect(cloudSendWaiting()).toBe(true);
+    expect(cloudSendSlow()).toBe(false);
+    await vi.advanceTimersByTimeAsync(CLOUD_WAKE_SLOW_MS / 2);
+    expect(cloudSendSlow()).toBe(true);
+    expect(heard).toHaveBeenCalledTimes(3);
+    first();
+    expect(cloudSendSlow()).toBe(true);
+    second();
+    expect(cloudSendWaiting()).toBe(false);
+    expect(cloudSendSlow()).toBe(false);
     vi.useRealTimers();
   });
 });

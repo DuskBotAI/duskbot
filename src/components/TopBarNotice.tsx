@@ -21,16 +21,19 @@ function noticeMotion(reduced: boolean) {
   };
 }
 
-export function TopBarNotice({ noticeKey, children }: { noticeKey: string | null; children?: ReactNode }) {
+/** `long`: a notice of a full sentence moves beside the chat's title only once the bar has room for all of it. */
+export function TopBarNotice({ noticeKey, long = false, children }: { noticeKey: string | null; long?: boolean; children?: ReactNode }) {
   const { noDragStyle } = useCaptionChrome();
   const reduced = useMotionReduced();
   const motionProps = noticeMotion(reduced);
   return createPortal(
     <div data-topbar-notice-frame="" className="topbar-notice-frame pointer-events-none fixed z-[28] @container/topnotice">
-      <div className="flex justify-center px-5 pt-[66px] @min-[57rem]/topnotice:justify-start @min-[57rem]/topnotice:pt-2.5">
+      <div className={long ? "flex justify-center px-5 pt-[66px] @min-[76rem]/topnotice:justify-start @min-[76rem]/topnotice:pt-2.5"
+        : "flex justify-center px-5 pt-[66px] @min-[57rem]/topnotice:justify-start @min-[57rem]/topnotice:pt-2.5"}>
         <AnimatePresence>
           {noticeKey && <MotionDiv key={noticeKey} {...motionProps}
-            className="pointer-events-auto flex min-w-0 max-w-full origin-left @max-[57rem]/topnotice:origin-top @min-[57rem]/topnotice:max-w-[calc(50%-170px)]"
+            className={long ? "pointer-events-auto flex min-w-0 max-w-full origin-left @max-[76rem]/topnotice:origin-top @min-[76rem]/topnotice:max-w-[calc(50%-170px)]"
+              : "pointer-events-auto flex min-w-0 max-w-full origin-left @max-[57rem]/topnotice:origin-top @min-[57rem]/topnotice:max-w-[calc(50%-170px)]"}
             style={noDragStyle}>
             {children}
           </MotionDiv>}

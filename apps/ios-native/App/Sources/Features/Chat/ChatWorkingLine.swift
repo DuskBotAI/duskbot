@@ -18,6 +18,7 @@ struct ChatWorkingLine: View {
   static let markFrom: CGFloat = 0.8
   static let wordsRise: CGFloat = 3
   static func exit(reduceMotion: Bool) -> Animation { reduceMotion ? .easeOut(duration: 0.16) : curve(0.14) }
+  static let networkWait = ChatPhraseClock.Phrase(text: "Waiting for connection", mood: .waiting)
 
   let look: ChatBotLook
   let seed: String
@@ -37,17 +38,18 @@ struct ChatWorkingLine: View {
 
   var body: some View {
     let still = arrived || reduceMotion
+    let shown = session.chat.waitsForNetwork(live: session.isLive) ? Self.networkWait : phrase
     HStack(spacing: 8.5) {
-      WorkingMascotView(body: look.body, color: look.ink, eyes: look.eyes, mood: phrase.mood, size: 24, seed: seed)
+      WorkingMascotView(body: look.body, color: look.ink, eyes: look.eyes, mood: shown.mood, size: 24, seed: seed)
         .scaleEffect(still ? 1 : Self.markFrom)
         .opacity(arrived ? 1 : 0)
         .animation(reduceMotion ? .easeOut(duration: 0.16) : Self.markIn, value: arrived)
       ZStack(alignment: .leading) {
-        ShimmerText(text: phrase.text)
-          .id(phrase.text)
+        ShimmerText(text: shown.text)
+          .id(shown.text)
           .transition(.chatWordSwap)
       }
-      .animation(reduceMotion ? .easeOut(duration: 0.16) : ChatMotion.wordSwap, value: phrase.text)
+      .animation(reduceMotion ? .easeOut(duration: 0.16) : ChatMotion.wordSwap, value: shown.text)
       .offset(y: still ? 0 : Self.wordsRise)
       .opacity(arrived ? 1 : 0)
       .animation(reduceMotion ? .easeOut(duration: 0.16) : Self.wordsIn, value: arrived)
@@ -58,7 +60,7 @@ struct ChatWorkingLine: View {
     .animation(reduceMotion ? nil : Self.rowIn, value: arrived)
     .frame(maxWidth: .infinity, alignment: .leading)
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(phrase.text)
+    .accessibilityLabel(shown.text)
     .accessibilityAddTraits(.updatesFrequently)
     .onAppear { arrived = true }
     .task(id: TurnKey(turn: session.chat.turn)) {

@@ -641,10 +641,10 @@ private struct LiveTurnWatch: View {
   var body: some View {
     let streaming = session.chat.streamingReply?.text.isEmpty == false
     // a send from this phone brings the line at once, as the phone web app does: the person is looking for the bot to
-    // pick it up; offline, the send waits and so does the line
+    // pick it up; offline, the line says the send is waiting for the connection
     let sending = session.phase == .connected && session.chat.sendStates.values.contains(.sending)
     // the reply is being written until it is stored, so the line holds through the whole write
-    let working = session.chat.isWorking || streaming || sending
+    let working = session.chat.isWorking || streaming || sending || session.chat.waitsForNetwork(live: session.isLive)
     Color.clear
       .onChange(of: streaming) { onReply() }
       .onChange(of: working, initial: true) { _, now in onWorking(now) }

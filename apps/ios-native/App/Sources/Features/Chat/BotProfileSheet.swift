@@ -64,21 +64,27 @@ struct BotProfileSheet: View {
           .padding(.bottom, 18)
         VStack(alignment: .leading, spacing: 22) {
           ProfileProblem(text: model.problem)
-          switch tab {
-          case .details: ProfileDetailsTab(model: model, push: { path.append($0) }, openThread: openThread)
-          case .computer: ProfileComputerTab(model: model, open: openComputer)
-          case .advanced: ProfileAdvancedTab(model: model, push: { path.append($0) })
+          ZStack(alignment: .top) {
+            ForEach(ProfileTab.allCases) { page in
+              VStack(alignment: .leading, spacing: 22) { pageContent(page, model) }
+                .keptAlive(shown: page == tab)
+            }
           }
         }
         .padding(.horizontal, 16)
-        .id(tab)
-        .transition(.opacity.combined(with: .offset(y: 6)))
       }
       .padding(.top, 4)
       .padding(.bottom, 32)
     }
-    .animation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.25), value: tab)
     .animation(.easeOut(duration: 0.2), value: model.problem)
+  }
+
+  @ViewBuilder private func pageContent(_ page: ProfileTab, _ model: ProfileModel) -> some View {
+    switch page {
+    case .details: ProfileDetailsTab(model: model, push: { path.append($0) }, openThread: openThread)
+    case .computer: ProfileComputerTab(model: model, open: openComputer)
+    case .advanced: ProfileAdvancedTab(model: model, push: { path.append($0) })
+    }
   }
 
   private func openThread(_ threadId: String) {
@@ -92,6 +98,19 @@ struct BotProfileSheet: View {
       navigator.profileBotId = nil
       DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { navigator.computerBotId = botId }
     }
+  }
+}
+
+private extension View {
+  /// A page that stays built while another is shown, so switching never reloads it: hidden it takes no room and
+  /// cannot be touched; shown it fades up from 35% where it stands, so no frame between pages is blank.
+  func keptAlive(shown: Bool) -> some View {
+    frame(maxWidth: .infinity, alignment: .leading)
+      .frame(height: shown ? nil : 0, alignment: .top)
+      .clipped()
+      .animation(shown ? .timingCurve(0.22, 1, 0.36, 1, duration: 0.22) : nil) { $0.opacity(shown ? 1 : 0.35) }
+      .allowsHitTesting(shown)
+      .accessibilityHidden(!shown)
   }
 }
 
@@ -169,7 +188,7 @@ private struct ProfileTabs: View {
         .accessibilityAddTraits(tab == item ? .isSelected : [])
       }
     }
-    .animation(.spring(response: 0.32, dampingFraction: 0.86), value: tab)
+    .animation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.35), value: tab)
     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     .frame(maxWidth: .infinity)
   }

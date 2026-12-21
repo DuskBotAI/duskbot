@@ -46,6 +46,10 @@ struct ChatView: View {
   /// The working line's room at the end of the column: there while the line shows and while it leaves, gone once it
   /// has left, so a chat at rest ends at its last message.
   @State private var lineRoom = false
+  /// The rows are taller than the screen between the bars.
+  @State private var overflowing = false
+  /// The keyboard is rising or falling.
+  @State private var keyboardMoving = false
   /// A landed reply keeps the working line away until then; a turn still running after it brings the line back.
   @State private var lineAwayUntil = Date.distantPast
   /// The words of a send on their way from the composer to their bubble.
@@ -132,7 +136,7 @@ struct ChatView: View {
     .scrollPosition($position)
     .defaultScrollAnchor(.bottom, for: .initialOffset)
     .defaultScrollAnchor(.top, for: .alignment)
-    .defaultScrollAnchor(following ? .bottom : nil, for: .sizeChanges)
+    .defaultScrollAnchor(endAnchor, for: .sizeChanges)
     .onScrollTargetVisibilityChange(idType: String.self, threshold: 0.5) { ids in scroll.visibleIds = ids }
     .scrollDismissesKeyboard(.interactively)
     .scrollEdgeEffectStyle(.soft, for: [.top, .bottom])
@@ -142,6 +146,7 @@ struct ChatView: View {
     }
     .onScrollGeometryChange(for: ChatScrollGeometry.self) { ChatScrollGeometry($0) } action: { old, now in
       scroll.geometry = now
+      if now.overflows != overflowing { overflowing = now.overflows }
       if now.width > 0 { flight.columnWidth = now.width }
       if abs(now.visibleHeight - viewport) > 0.5 { viewport = now.visibleHeight }
       // the column moved to keep a change in view: the rows are drawn back where they were, then eased up; a reader
@@ -280,11 +285,7 @@ struct ChatView: View {
       actions.stopSpeaking()
       call?.hangUp()
     }
-    .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
-      // the keyboard keeps the newest row in view only for a reader already there, never pulls one reading back down
-      guard following else { return }
-      pinToEnd()
-    }
+    .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification), perform: keyboardMoves)
   }
 
   /// The profile opened while the field has the keyboard: the field lets go in the same tap, so the keyboard falls while
@@ -356,10 +357,33 @@ struct ChatView: View {
     }
   }
 
+  /// The column's bottom anchor carries a following reader's last row with the keyboard on its own curve; a jump to the
+  /// end in the middle of that move is what made a short chat drop and catch up, so none is made until it ends.
+  private func keyboardMoves(_ note: Notification) {
+    let duration = note.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double ?? 0.35
+    scroll.keyboardUntil = CACurrentMediaTime() + duration + 0.1
+    keyboardMoving = true
+    Task {
+      try? await Task.sleep(for: .seconds(duration + 0.1))
+      guard CACurrentMediaTime() >= scroll.keyboardUntil else { return }
+      keyboardMoving = false
+      // a short chat the keyboard made too tall for the screen shows its last row once the keyboard has settled
+      guard following, !userScrolling, scroll.geometry.overflows, scroll.geometry.fromBottom > 4 else { return }
+      withAnimation(reduceMotion ? nil : ChatSpring.animation) { position.scrollTo(edge: .bottom) }
+    }
+  }
+
+  /// A following reader's column keeps its end in view as it changes size, except a short chat while the keyboard
+  /// moves: anchored to the end it would be drawn past its top and spring back at the first touch.
+  private var endAnchor: UnitPoint? {
+    guard following else { return nil }
+    return keyboardMoving && !overflowing ? nil : .bottom
+  }
+
   /// Puts the newest row at the bottom edge. Only while the rows overflow: with a column shorter than the screen the
   /// edge scroll lands past the end (iOS 27.2), and the rows already sit under the top bar.
   private func pinToEnd() {
-    guard scroll.geometry.overflows else { return }
+    guard scroll.geometry.overflows, CACurrentMediaTime() > scroll.keyboardUntil else { return }
     var quiet = Transaction()
     quiet.disablesAnimations = true
     withTransaction(quiet) { position.scrollTo(edge: .bottom) }
@@ -578,6 +602,8 @@ final class ChatScrollBox {
   var geometry = ChatScrollGeometry()
   /// Row ids at least half on screen.
   var visibleIds: [String] = []
+  /// When the keyboard's current move ends.
+  var keyboardUntil: CFTimeInterval = 0
 }
 
 /// How far the transcript sits from its end.

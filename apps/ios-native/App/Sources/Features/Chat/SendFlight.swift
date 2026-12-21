@@ -16,6 +16,9 @@ nonisolated struct ChatSpring: Equatable {
 
   var settled: Bool { abs(value) < 0.1 && abs(velocity) < 2 }
 
+  /// The same spring for a move SwiftUI animates itself.
+  static let animation = Animation.interpolatingSpring(mass: mass, stiffness: stiffness, damping: damping)
+
   /// Advances by `dt` seconds; a long frame counts as one 60Hz frame, so the heavy frame that lays out a send slows
   /// the ride for a moment instead of skipping its start.
   mutating func step(_ dt: CFTimeInterval) {

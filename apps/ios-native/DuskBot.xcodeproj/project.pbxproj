@@ -79,6 +79,7 @@
 		80E4483B569010D9085514CB /* HomeSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BE744F55530FB4CEA7745A9 /* HomeSearch.swift */; };
 		81D126184E454F98E5756852 /* SystemInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8E60CE2CB4BACCDE75976B5 /* SystemInbox.swift */; };
 		8268F9B95213578280D3E216 /* MascotView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1563C739845AA381C1B6641B /* MascotView.swift */; };
+		85D414DF5ADF4C9A048C4F60 /* ReadableColumn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 136960EB7CA33AA7E83E9818 /* ReadableColumn.swift */; };
 		88A9F9241CCAECAD512FEF22 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFFAF377FFBDFFA2D372290B /* ChatView.swift */; };
 		89F416E65502525AC7103D8B /* DuskNotifications.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 70F8CF6D3F9D7D0817DD58A8 /* DuskNotifications.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		8B39E2B24658DA3C5311013D /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 392237E0B109F69BA55A3BCD /* HomeView.swift */; };
@@ -251,6 +252,7 @@
 		0FDADBDCEF2CC9DEACB82E1B /* GeistMono-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "GeistMono-SemiBold.ttf"; sourceTree = "<group>"; };
 		11B201F2979EA505D303BF81 /* NotificationService.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NotificationService.entitlements; sourceTree = "<group>"; };
 		12343F092E4B4CC513D0F381 /* VoiceCall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceCall.swift; sourceTree = "<group>"; };
+		136960EB7CA33AA7E83E9818 /* ReadableColumn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadableColumn.swift; sourceTree = "<group>"; };
 		1563C739845AA381C1B6641B /* MascotView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MascotView.swift; sourceTree = "<group>"; };
 		170BFC9AB20A75F0D7E42428 /* AttachmentPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttachmentPicker.swift; sourceTree = "<group>"; };
 		181A1DD7A87FEA2F758B0A5D /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
@@ -725,6 +727,7 @@
 				3CF7951B02E07679F7133147 /* MascotGlance.swift */,
 				2AB5BFFABFFE9B80D095A722 /* MascotSprite.swift */,
 				1563C739845AA381C1B6641B /* MascotView.swift */,
+				136960EB7CA33AA7E83E9818 /* ReadableColumn.swift */,
 				960B14F66882086B20FFC149 /* Theme.swift */,
 			);
 			path = DesignSystem;
@@ -1182,6 +1185,7 @@
 				CC7D35F0DEEAF3BF47B638B0 /* ProfileTabs.swift in Sources */,
 				719097B29A6F1D0269902444 /* PushCenter.swift in Sources */,
 				714ACE643E478EE1B4B5DF40 /* PushPresentation.swift in Sources */,
+				85D414DF5ADF4C9A048C4F60 /* ReadableColumn.swift in Sources */,
 				5B853FAAEA539FA6F81491CF /* RecentPhotos.swift in Sources */,
 				CC6F522660D99C524084BCD8 /* RoomView.swift in Sources */,
 				2327EE4151A9D3BD22C50050 /* RootView.swift in Sources */,

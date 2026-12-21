@@ -143,6 +143,8 @@ struct UserBubble: View {
     let long = Self.folds(text)
     let emojiOnly = attachments.isEmpty && Self.isEmojiOnly(text)
     let sending = sendState == .sending && slow
+    // the outbox sends it again when the live link comes back; the working line says it is waiting
+    let waiting = if case .failed(let error) = sendState { error.isTransient && !session.isLive } else { false }
     VStack(alignment: .trailing, spacing: 2) {
       HStack(spacing: 0) {
         Spacer(minLength: DuskMetric.userBubbleRoom)
@@ -199,7 +201,7 @@ struct UserBubble: View {
           .foregroundStyle(DuskColor.inkSecondary)
           .transition(.opacity)
       }
-      if case .failed = sendState, let sendId = message.sendId {
+      if case .failed = sendState, !waiting, let sendId = message.sendId {
         HStack(spacing: 10) {
           Label("Message not sent", systemImage: "exclamationmark.circle")
             .font(DuskFont.geist(13, .medium))
@@ -215,6 +217,7 @@ struct UserBubble: View {
         .padding(.top, 4)
       }
     }
+    .animation(.easeOut(duration: 0.22), value: waiting)
     .task(id: sendState == .sending) {
       guard sendState == .sending else { slow = false; return }
       try? await Task.sleep(for: ChatMotion.sendingAfter)

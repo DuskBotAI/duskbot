@@ -132,6 +132,7 @@ struct ChatView: View {
       .padding(.bottom, Self.bottomPadding)
     }
     .contentMargins(.bottom, jumpShown ? Self.jumpRoom : 0, for: .scrollContent)
+    .readableScrollColumn()
     .animation(ChatMotion.jumpIn, value: jumpShown)
     .scrollPosition($position)
     .defaultScrollAnchor(.bottom, for: .initialOffset)
@@ -197,6 +198,7 @@ struct ChatView: View {
         }
       }
       .animation(ChatMotion.callSwap, value: call == nil)
+      .readableColumn()
     }
     .overlay { SendFlightMirror() }
     .onChange(of: callBotId) { _, id in
@@ -626,7 +628,7 @@ struct ChatScrollGeometry: Equatable {
     contentHeight = geo.contentSize.height
     offsetY = geo.contentOffset.y
     insetTop = insets.top
-    width = geo.containerSize.width
+    width = geo.containerSize.width - insets.leading - insets.trailing
     fromBottom = max(0, (geo.contentSize.height - (geo.visibleRect.maxY - insets.bottom)).rounded())
   }
 }
@@ -641,10 +643,10 @@ private struct LiveTurnWatch: View {
   var body: some View {
     let streaming = session.chat.streamingReply?.text.isEmpty == false
     // a send from this phone brings the line at once, as the phone web app does: the person is looking for the bot to
-    // pick it up; offline, the send waits and so does the line
+    // pick it up; offline, the line says the send is waiting for the connection
     let sending = session.phase == .connected && session.chat.sendStates.values.contains(.sending)
     // the reply is being written until it is stored, so the line holds through the whole write
-    let working = session.chat.isWorking || streaming || sending
+    let working = session.chat.isWorking || streaming || sending || session.chat.waitsForNetwork(live: session.isLive)
     Color.clear
       .onChange(of: streaming) { onReply() }
       .onChange(of: working, initial: true) { _, now in onWorking(now) }

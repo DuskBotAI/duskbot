@@ -329,6 +329,14 @@ public final class ChatStore {
     return message.sendId
   }
 
+  /// The newest row is a send from this phone the place has not taken yet, and the live link is down, so the send waits
+  /// for the connection to come back (network-wait.ts).
+  public func waitsForNetwork(live: Bool) -> Bool {
+    guard !live, let last = messages.last, last.role == "user", last.id.hasPrefix(Self.localPrefix) else { return false }
+    if let sendId = last.sendId, case .queued = sendStates[sendId] { return false }
+    return true
+  }
+
   /// Sends text with files the place already holds; the tags follow the words, blank lines between.
   @discardableResult
   public func send(_ text: String, uploaded: [UploadedAttachment], followUp: FollowUp? = nil, replyToId: String? = nil) async -> String? {

@@ -1168,7 +1168,7 @@ export function createLifecycle(deps: LifecycleDeps) {
       noteHealthy(memory(c)); b.wakeFailureNoted = false;
       const entitleAt = now();
       await entitle(c, true);
-      const timing = b.wakeStartedAt === null ? { ms: null } : { ms: now() - b.wakeStartedAt, upMs: (b.wakeUpAt ?? now()) - b.wakeStartedAt, startMs, entitleMs: now() - entitleAt };
+      const timing: Record<string, number | null> = b.wakeStartedAt === null ? { ms: null } : { ms: now() - b.wakeStartedAt, upMs: (b.wakeUpAt ?? now()) - b.wakeStartedAt, startMs, entitleMs: now() - entitleAt };
       log(c, "awake", "reconciler", "healthy", { ...timing, ...(b.wakeAgain ? { again: b.wakeAgain } : {}) });
       b.wakeAgain = 0;
       c.status = "running"; c.powerSince = now(); b.wakeStartedAt = null; b.wakeUpAt = null; b.pausedSeenAt = null; providerResumed(c); b.sleptAt = null; b.sleepReason = null; b.lastPowerAt = now(); b.leaseAt = now();

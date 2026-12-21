@@ -130,7 +130,7 @@ async function beta(buildNumber, email) {
   if (!duo) ({ data: duo } = await call("POST", "/v1/betaGroups", { data: { type: "betaGroups", attributes: { name: "duo testers", isInternalGroup: false, publicLinkEnabled: false, feedbackEnabled: true }, relationships: { app: { data: { type: "apps", id: APP_ID } } } } }));
   await call("POST", `/v1/betaGroups/${duo.id}/relationships/builds`, { data: [{ type: "builds", id: build.id }] });
   const { data: found } = await call("GET", `/v1/betaTesters?filter[email]=${encodeURIComponent(email)}&limit=5`);
-  if (found.length) await call("POST", `/v1/betaGroups/${duo.id}/relationships/betaTesters`, { data: [{ type: "betaTesters", id: found[0].id }] });
+  if (found.length) await call("POST", `/v1/betaGroups/${duo.id}/relationships/betaTesters`, { data: [{ type: "betaTesters", id: found[0].id }] }).catch((e) => { if (!/ 409 /.test(e.message)) throw e; });
   else await call("POST", "/v1/betaTesters", { data: { type: "betaTesters", attributes: { email }, relationships: { betaGroups: { data: [{ type: "betaGroups", id: duo.id }] } } } });
   console.log(`"duo testers" has build ${buildNumber} and ${email}`);
   const sub = await call("POST", "/v1/betaAppReviewSubmissions", { data: { type: "betaAppReviewSubmissions", relationships: { build: { data: { type: "builds", id: build.id } } } } })

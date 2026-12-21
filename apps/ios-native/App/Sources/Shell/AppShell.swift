@@ -300,7 +300,7 @@ private struct ProfilePresenter: UIViewControllerRepresentable {
     let session = session
     presenter.onClosed = { if navigator.profileBotId != nil { navigator.profileBotId = nil } }
     presenter.show(botId) { id in
-      AnyView(BotProfileSheet(botId: id).environment(session).environment(navigator))
+      AnyView(BotProfileSheet(botId: id).environment(session).environment(navigator).duskPhonePrefs())
     }
   }
 

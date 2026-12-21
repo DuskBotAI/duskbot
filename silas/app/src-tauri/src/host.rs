@@ -17,6 +17,7 @@ use crate::browser::BotBrowser;
 use crate::commands::connectors::{open_browser, session};
 use crate::attachments;
 use crate::commands::replies::apply_action;
+use crate::documents::FileTools;
 use crate::dto::BrowserEvent;
 use crate::state::AppState;
 use crate::vault_gate::VaultGate;
@@ -216,6 +217,8 @@ pub struct AppToolHost {
     pub application: ApplicationBrowser,
     /// Tools of the connectors this bot may use.
     pub connectors: Option<ConnectorHub>,
+    /// The person's files folder, when bots may use it.
+    pub files: Option<FileTools>,
     /// Offers `ask_bot`; off for a bot that is itself answering another bot.
     pub can_ask_bots: bool,
 }
@@ -332,6 +335,7 @@ impl AppToolHost {
 impl ToolHost for AppToolHost {
     fn specs(&self) -> Vec<ToolSpec> {
         let mut specs = all_specs(self.app_actions(), self.application, self.browser.as_ref().map(|b| b.tools.as_ref()), self.connectors.as_ref());
+        specs.extend(self.files.as_ref().map(FileTools::specs).unwrap_or_default());
         specs.extend(self.ask_bot_spec());
         specs.extend(crate::commands::rooms::tool_specs(self));
         specs
@@ -347,6 +351,11 @@ impl ToolHost for AppToolHost {
         if let Some(hub) = self.connectors.as_ref().filter(|hub| hub.specs().iter().any(|spec| spec.name == call.name)) {
             return hub.call(call).await;
         }
+        if let Some(files) = self.files.as_ref().filter(|_| crate::documents::TOOLS.contains(&call.name.as_str())) {
+            if let Some(result) = files.call(call).await {
+                return result;
+            }
+        }
         let arguments = &call.arguments;
         match call.name.as_str() {
             "memory_save" => self.memory_save(arguments),
@@ -359,7 +368,7 @@ impl ToolHost for AppToolHost {
             }
             "load_skill" => {
                 let wanted = required(arguments, "name")?;
-                let all = skills::list(&self.state.data_dir, &self.bot.id)?;
+                let all = crate::documents::with_builtin_skills(skills::list(&self.state.data_dir, &self.bot.id)?);
                 let skill = find_skill(&all, &wanted).with_context(|| missing_skill(&all, &wanted))?;
                 Ok(format!("# {}\n\n{}", skill.name, skill.body.trim()))
             }

@@ -122,7 +122,12 @@
           </span>
           <div class="content">
             {#if chat.isGroup && speaker}<span class="speaker">{app.bot(speaker)?.name ?? "Bot"}</span>{/if}
-            <Markdown text={message.text} />
+            {#if message.text.trim()}<Markdown text={message.text} />{/if}
+            {#if message.attachments?.length}
+              <div class="files made">
+                {#each message.attachments as file (file.id)}<AttachmentChip {file} />{/each}
+              </div>
+            {/if}
           </div>
         </div>
       {/if}
@@ -245,6 +250,11 @@
     justify-content: flex-end;
     gap: 8px;
     margin-bottom: 6px;
+  }
+
+  .files.made {
+    justify-content: flex-start;
+    margin: 8px 0 0;
   }
 
   .bubble {

@@ -74,6 +74,11 @@ it("sleeps an idle home after the handshake, wakes it for its owner, and wakes i
   await f.settle(c, c => c.status === "running");
   expect(f.api.machines.get(c.serverId!)!.processesPreserved).toBe(true);
   expect(f.audit.entries(c.id).map(e => e.action)).toEqual(expect.arrayContaining(["sleep", "wake", "awake"]));
+  // the wake's time split into the provider's resume, the home's start command and the entitlement push
+  const awake = f.audit.entries(c.id).filter(e => e.action === "awake").at(-1)!.detail as Record<string, number>;
+  expect(awake).toMatchObject({ ms: expect.any(Number), upMs: expect.any(Number), startMs: expect.any(Number), entitleMs: expect.any(Number) });
+  expect(awake.upMs + awake.startMs + awake.entitleMs).toBeLessThanOrEqual(awake.ms);
+  expect(c.managed!.wakeUpAt).toBeNull();
   // a routine three hours out, far past a start's break-even: asleep now, awake within the lead and this home's spread before it
   f.advance(5 * 60_000); const due = f.now() + 3 * 60 * 60_000; f.power.nextDueAt = due;
   await f.settle(c, c => c.status === "sleeping", 60, 5 * 60_000);

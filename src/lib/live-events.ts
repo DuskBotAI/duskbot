@@ -1,6 +1,6 @@
 // EventSource hides SSE comment keepalives, so liveness comes from the server's visible `ping` frame.
 import type { ServerFrame } from "../../shared/wire";
-import { asleepAnswer, BACKGROUND_HEADERS, cloudAsleep, cloudGone, goneAnswer, markCloudAsleep, markCloudGone, noteCloudAwake, onCloudGone, onCloudPower, sleepingFrame } from "./cloud-power";
+import { asleepAnswer, BACKGROUND_HEADERS, cloudAsleep, cloudGone, goneAnswer, markCloudAsleep, markCloudGone, noteCloudAnswered, noteCloudAwake, onCloudGone, onCloudPower, sleepingFrame } from "./cloud-power";
 import { recordBotTextMessage, recordRuntimeEvent } from "./voice-latency-probe";
 import { noteTurnEvent } from "@/state/turn-status";
 import { noteContextEvent } from "@/state/thread-context";
@@ -383,6 +383,7 @@ export function openLiveEvents(
       lastHeardAt = platform.now();
       handlers.onOpen?.();
       lastLiveAt = Date.now();
+      noteCloudAnswered();
       for (const listener of openListeners) listener();
     };
     current.onerror = () => connectionLost(current);

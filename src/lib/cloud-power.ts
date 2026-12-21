@@ -17,10 +17,16 @@ const WAKE_PATH = "/api/cloud/wake";
 export type PageWakeIntent = "type" | "click";
 /** A page with no touch, key press or return to it for this long is left alone, so its home can sleep. */
 export const IDLE_PAGE_MS = 10 * 60_000;
+/** A wake asked for or met keeps the page saying so until the home answers, for at most this long; past it the page goes
+ * back to saying the connection is lost. Matches the send's own wait (CLOUD_WAKE_SEND_MS). */
+export const CLOUD_WAKE_SHOWN_MS = 3 * 60_000;
+/** Past this the waking line says it is taking longer than usual. */
+export const CLOUD_WAKE_SLOW_MS = 60_000;
 
 type Listener = (asleep: boolean) => void;
 const listeners = new Set<Listener>();
 let asleep = false, waking = false, sendsHeld = 0, paused = false;
+let wakeSince: number | null = null, wakeTimers: ReturnType<typeof setTimeout>[] = [];
 let detach: (() => void) | null = null;
 let lastActive = Date.now();
 const now = () => Date.now();
@@ -56,6 +62,11 @@ export function cloudWaking(): boolean {
   return waking || sendsHeld > 0;
 }
 
+/** The wake has run past CLOUD_WAKE_SLOW_MS without the home answering. */
+export function cloudWakeSlow(): boolean {
+  return waking && wakeSince !== null && now() - wakeSince >= CLOUD_WAKE_SLOW_MS;
+}
+
 /** A send is waiting for the Cloud to wake. */
 export function cloudSendWaiting(): boolean {
   return sendsHeld > 0;
@@ -89,6 +100,27 @@ function setWaking(next: boolean) {
   notifyWaking();
 }
 
+function clearWakeTimers() {
+  for (const timer of wakeTimers) clearTimeout(timer);
+  wakeTimers = [];
+}
+
+/** The Cloud is starting: said until the home answers (noteCloudAnswered) or CLOUD_WAKE_SHOWN_MS passes. */
+export function noteCloudWaking(): void {
+  if (waking) return;
+  wakeSince = now();
+  clearWakeTimers();
+  wakeTimers = [setTimeout(notifyWaking, CLOUD_WAKE_SLOW_MS), setTimeout(noteCloudAnswered, CLOUD_WAKE_SHOWN_MS)];
+  setWaking(true);
+}
+
+/** The home answered (its live stream opened, a request came back from it): a wake under way is over. */
+export function noteCloudAnswered(): void {
+  clearWakeTimers();
+  wakeSince = null;
+  setWaking(false);
+}
+
 function set(next: boolean) {
   if (asleep === next) return;
   asleep = next;
@@ -101,9 +133,10 @@ function set(next: boolean) {
  * "asleep". */
 export function markCloudAwake(intent: PageWakeIntent = "click"): void {
   if (!asleep) return;
-  setWaking(true);
+  noteCloudWaking();
+  // the edge answers "waking" while it starts the machine; any other answer came from the home itself, which is up
   void fetch(WAKE_PATH, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ intent }) })
-    .catch(() => {}).finally(() => setWaking(false));
+    .then((response) => { void response.body?.cancel().catch(() => {}); if (!wakingAnswer(response) && response.status < 500) noteCloudAnswered(); }, () => {});
   detach?.();
   detach = null;
   set(false);
@@ -111,6 +144,7 @@ export function markCloudAwake(intent: PageWakeIntent = "click"): void {
 
 /** The Cloud answered a background read, so something else woke it: back to normal without counting as use. */
 export function noteCloudAwake(): void {
+  noteCloudAnswered();
   if (!asleep) return;
   detach?.();
   detach = null;
@@ -219,6 +253,8 @@ export function resetCloudPowerForTests(): void {
   paused = false;
   gone = false;
   waking = false;
+  wakeSince = null;
+  clearWakeTimers();
   lastActive = 0;
   sendsHeld = 0;
   listeners.clear();

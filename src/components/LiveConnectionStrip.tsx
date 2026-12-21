@@ -1,17 +1,19 @@
 import { useEffect, useState } from "react";
 import { CloudOff, Loader2 } from "../icons";
-import { cloudAsleep, onCloudPower } from "@/lib/cloud-power";
+import { cloudAsleep, cloudWaking, onCloudPower, onCloudWaking } from "@/lib/cloud-power";
 import { t } from "@/lib/i18n";
 
 export const RECONNECTING_AFTER_MS = 4_000;
 
 /** The live stream is down: replies and other people's messages wait until it is back. A blip shorter than a few
- * seconds says nothing; a Cloud asleep has its own strip. */
+ * seconds says nothing; a Cloud asleep or waking has its own strip. */
 export function LiveConnectionStrip({ connected, hydrated }: { connected: boolean; hydrated: boolean }) {
   const [late, setLate] = useState(false);
   const [online, setOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine !== false);
   const [asleep, setAsleep] = useState(cloudAsleep);
+  const [waking, setWaking] = useState(cloudWaking);
   useEffect(() => onCloudPower(setAsleep), []);
+  useEffect(() => onCloudWaking(setWaking), []);
   useEffect(() => {
     const on = () => setOnline(true), off = () => setOnline(false);
     window.addEventListener("online", on);
@@ -27,7 +29,7 @@ export function LiveConnectionStrip({ connected, hydrated }: { connected: boolea
     const timer = setTimeout(() => setLate(true), RECONNECTING_AFTER_MS);
     return () => clearTimeout(timer);
   }, [connected]);
-  if (asleep || !hydrated) return null;
+  if (asleep || waking || !hydrated) return null;
   // navigator.onLine is wrong behind some VPNs and network setups: a live stream proves the connection
   const notice = connected ? null : !online ? "offline" : late ? "reconnecting" : null;
   if (!notice) return null;

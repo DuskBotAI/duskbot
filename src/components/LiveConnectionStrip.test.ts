@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { LiveConnectionStrip, RECONNECTING_AFTER_MS } from "./LiveConnectionStrip";
 import { t } from "@/lib/i18n";
+import { noteCloudAnswered, noteCloudWaking, resetCloudPowerForTests } from "@/lib/cloud-power";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -16,6 +17,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   act(() => root.unmount());
+  resetCloudPowerForTests();
   vi.useRealTimers();
 });
 const draw = (connected: boolean, hydrated = true) => act(() => root.render(createElement(LiveConnectionStrip, { connected, hydrated })));
@@ -41,4 +43,13 @@ it("trusts a live stream over a browser that thinks it is offline", () => {
   draw(true);
   act(() => { window.dispatchEvent(new Event("offline")); });
   expect(container.textContent).toBe("");
+});
+
+it("never says reconnecting while its Cloud is waking: the waking line says so instead", async () => {
+  draw(false);
+  act(() => noteCloudWaking());
+  await act(async () => { await vi.advanceTimersByTimeAsync(RECONNECTING_AFTER_MS * 5); });
+  expect(container.textContent).toBe("");
+  act(() => noteCloudAnswered());
+  expect(container.textContent).toContain(t("liveConnection.reconnecting"));
 });

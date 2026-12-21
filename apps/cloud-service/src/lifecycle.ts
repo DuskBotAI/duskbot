@@ -1116,7 +1116,7 @@ export function createLifecycle(deps: LifecycleDeps) {
         // over 20 minutes for one wake). each such start is logged with the provider's word, and the operator hears once
         const again = asking ? (b.wakeAgain ?? 0) + 1 : 0;
         if (again === 3) opsAlert(c, "wake_stuck", s.detail ?? "stopped", `cloud ${c.id}: its machine still reads as stopped after its wake and 3 more starts (${s.detail ?? "stopped"})`);
-        b.wakeStartedAt = now(); b.wakeFailureNoted = false; c.wantPower = "on"; b.wakeAgain = again;
+        b.wakeStartedAt = now(); b.wakeUpAt = null; b.wakeFailureNoted = false; c.wantPower = "on"; b.wakeAgain = again;
         log(c, "wake", intent ? "owner" : "reconciler", due ? "routine_due" : "asked", again ? { again, provider: s.detail ?? null } : undefined);
         b.wokeFor = !intent && due ? "routine" : "person";
         deps.save(c); return;
@@ -1132,6 +1132,7 @@ export function createLifecycle(deps: LifecycleDeps) {
       return;
     }
     if (!up) return;
+    if (b.wakeStartedAt !== null && b.wakeUpAt == null) b.wakeUpAt = now();
     if (egress.paused(c)) return sleepNow(c, "egress", "reconciler");
     if (!c.origin || !b.upstream) publish(c, b.upstream ?? c.origin ?? await provider.origin(c.serverId));
     if (b.pausedSeenAt != null && b.wakeStartedAt === null && c.status === "running") {
@@ -1145,7 +1146,9 @@ export function createLifecycle(deps: LifecycleDeps) {
       if (b.wakeStartedAt !== null && c.status !== "running") await deps.updates?.wake(c, woken).catch(error => console.warn(`managed: cloud ${c.id}: the update on wake failed; it wakes on its version: ${(error as Error).message}`));
       if (relayExits(homeVersion(c))) await deps.updates?.asideRelay(c);
       // a resume that kept memory finds the home running (the start command says so); a cold boot starts it
+      const startAt = now();
       const started = await provider.run(c.serverId, image.startCommand(c.origin!, homeOrigin(c)), START_COMMAND_SECONDS);
+      const startMs = now() - startAt;
       let up = started.ok && await deps.home.healthy(homeOrigin(c), secret(c));
       // InstaBox's guest agent resets the clock after a resume, but not always (seen 2026-11-25): a home left hours
       // behind refuses every signed request as stale, health included, while it runs fine
@@ -1163,10 +1166,12 @@ export function createLifecycle(deps: LifecycleDeps) {
         throw new RetryableCloudError("Cloud home not answering after a wake.");
       }
       noteHealthy(memory(c)); b.wakeFailureNoted = false;
+      const entitleAt = now();
       await entitle(c, true);
-      log(c, "awake", "reconciler", "healthy", { ms: b.wakeStartedAt === null ? null : now() - b.wakeStartedAt, ...(b.wakeAgain ? { again: b.wakeAgain } : {}) });
+      const timing: Record<string, number | null> = b.wakeStartedAt === null ? { ms: null } : { ms: now() - b.wakeStartedAt, upMs: (b.wakeUpAt ?? now()) - b.wakeStartedAt, startMs, entitleMs: now() - entitleAt };
+      log(c, "awake", "reconciler", "healthy", { ...timing, ...(b.wakeAgain ? { again: b.wakeAgain } : {}) });
       b.wakeAgain = 0;
-      c.status = "running"; c.powerSince = now(); b.wakeStartedAt = null; b.pausedSeenAt = null; providerResumed(c); b.sleptAt = null; b.sleepReason = null; b.lastPowerAt = now(); b.leaseAt = now();
+      c.status = "running"; c.powerSince = now(); b.wakeStartedAt = null; b.wakeUpAt = null; b.pausedSeenAt = null; providerResumed(c); b.sleptAt = null; b.sleepReason = null; b.lastPowerAt = now(); b.leaseAt = now();
       await provider.lease(c.serverId, settings.leaseSeconds);
       deps.save(c);
       await deps.computer?.check(c, "wake", now());

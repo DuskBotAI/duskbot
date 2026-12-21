@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { RailState } from "../../electron/cloud-rail.mjs";
 import { setLocale } from "@/lib/i18n";
 import { refreshPlaces } from "@/lib/places";
+import { noteCloudAnswered, noteCloudWaking, resetCloudPowerForTests } from "@/lib/cloud-power";
 
 const store = vi.hoisted(() => ({ state: {} as Record<string, unknown>, dispatch: (() => {}) as (action: unknown) => void }));
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
@@ -14,6 +15,7 @@ vi.mock("@/state/store", async (importOriginal) => ({
   api: vi.fn(async () => ({ hits: [] })),
 }));
 const { SidebarPlaceButton, placeKind, switchPlaceCommand } = await import("./SidebarPlaceButton");
+const { RECONNECTING_AFTER_MS } = await import("./LiveConnectionStrip");
 const { CommandPalette } = await import("./CommandPalette");
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -87,6 +89,25 @@ it("offline once the network goes, said in words as well as the dot", async () =
   expect(button()!.querySelector("[data-place-dot]")?.className).toContain("bg-danger");
   await act(async () => { window.dispatchEvent(new Event("online")); });
   expect(button()!.getAttribute("data-place-status")).toBe("online");
+});
+
+it("a Cloud waking reads as waking, never offline, while its live stream is down; online once it answers", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  current = { local: false, name: "My Cloud", origin: "https://home.example.test", home: true };
+  store.state = { ...store.state, connected: false };
+  await mount();
+  act(() => noteCloudWaking());
+  await act(async () => { await vi.advanceTimersByTimeAsync(RECONNECTING_AFTER_MS * 5); });
+  expect(button()!.getAttribute("data-place-status")).toBe("waking");
+  expect(button()!.getAttribute("aria-label")).toBe("Switch server: My Cloud · Waking…");
+  expect(button()!.querySelector("[data-place-dot]")?.className).toContain("bg-ink-tertiary");
+  act(() => noteCloudAnswered());
+  expect(button()!.getAttribute("data-place-status")).toBe("offline");
+  store.state = { ...store.state, connected: true };
+  await act(async () => { root!.render(createElement(SidebarPlaceButton)); });
+  expect(button()!.getAttribute("data-place-status")).toBe("online");
+  resetCloudPowerForTests();
+  vi.useRealTimers();
 });
 
 it("says so when main can't open the list", async () => {

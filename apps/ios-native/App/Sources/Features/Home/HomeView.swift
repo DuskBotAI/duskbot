@@ -49,6 +49,7 @@ struct HomeView: View {
     .listStyle(.plain)
     .scrollContentBackground(.hidden)
     .scrollDismissesKeyboard(.interactively)
+    .readableScrollColumn()
     .environment(\.editMode, .constant(model.reordering ? .active : .inactive))
     .environment(\.defaultMinListRowHeight, 0)
     .background(DuskColor.app)

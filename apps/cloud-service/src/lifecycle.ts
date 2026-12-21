@@ -11,7 +11,7 @@ import { nextRun, plannedRuns, runnableFrom } from "./power/schedule.ts";
 import { StartCapError, type StartKind, type StartLedger } from "./starts.ts";
 import type { SpendInit, SpendLedger } from "./spend.ts";
 import { linkKeys } from "../../dashboard/server/clouds/bootstrap.ts";
-import { ProviderBusyError, ProviderError, ProviderLimitError, ProviderPausedError, type MachineProvider, type MachineImage } from "./provider.ts";
+import { ProviderBusyError, ProviderError, ProviderLimitError, ProviderPausedError, readFailure, type MachineProvider, type MachineImage } from "./provider.ts";
 import type { ReleaseKey } from "./release-signing.ts";
 import { homeBackupKey, homeVolumeScan, skippedPath, tarWithout, type BackupStore } from "./backups.ts";
 import { SNAPSHOT_DONE_COMMAND, STREAM_SKIPPED } from "./home.ts";
@@ -472,7 +472,7 @@ export function createLifecycle(deps: LifecycleDeps) {
     } catch (error) {
       b.backupProblem = at.step; b.backupFailures = (b.backupFailures ?? 0) + 1; deps.save(c);
       log(c, "backup_failed", "reconciler", at.step, { error: (error as Error).name, read: at.read, failures: b.backupFailures });
-      console.warn(`managed: the backup of ${c.id} broke off (${at.step}, ${at.read} bytes read): ${(error as Error).message}`);
+      console.warn(`managed: the backup of ${c.id} broke off (${at.step}, ${at.read} bytes read): ${readFailure(error)}`);
       throw error;
     }
   }
@@ -493,6 +493,11 @@ export function createLifecycle(deps: LifecycleDeps) {
     at.step = "snapshot_read";
     // the read leaves through the machine's own link: never slowed by its owner's upload limit, never counted as their upload
     const readDone = await egress.backupWindow(c);
+    // a read can take up to 2 hours (instabox.ts snapshotReadMs), past the lease a wake gave, and a final backup's wake
+    // gives none: the machine's own idle pause must not cut it, so the lease is held while it reads
+    let leasedAt = -Infinity;
+    const hold = () => { if (now() - leasedAt >= 20 * MINUTE) { leasedAt = now(); void provider.lease(serverId, settings.leaseSeconds).catch(() => {}); } };
+    hold();
     let stream: ReadableStream<Uint8Array>, moved = 0;
     try { stream = await provider.snapshotTar(snapshot.id, image.homeVolume); }
     catch (error) { await readDone(0); throw error; }
@@ -507,7 +512,7 @@ export function createLifecycle(deps: LifecycleDeps) {
       for (;;) {
         const { done, value } = await reader.read();
         if (done) return;
-        moved += value.length; at.read = moved;
+        moved += value.length; at.read = moved; hold();
         yield value;
       }
     }

@@ -124,3 +124,10 @@ export interface MachineImage {
 
 /** a body read a piece at a time, `bytes` long in all */
 export interface UploadStream { stream: AsyncIterable<Uint8Array>; bytes: number }
+
+/** why a read was cut, for the log: fetch's "terminated" says nothing until its cause is read */
+export function readFailure(error: unknown): string {
+  const e = error as { message?: unknown; cause?: { code?: unknown; message?: unknown } } | null;
+  const cause = e?.cause ? String(e.cause.code ?? e.cause.message ?? "") : "";
+  return `${String(e?.message ?? error)}${cause ? ` (${cause})` : ""}`;
+}

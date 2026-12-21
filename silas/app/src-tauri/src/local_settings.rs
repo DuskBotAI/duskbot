@@ -3,21 +3,6 @@ use std::path::{Path, PathBuf};
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
 
-/// Where LinkedIn and SEEK open when a bot asks to connect to them.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum SiteBrowser {
-    /// The bot's own browser pane beside the chat.
-    Silas,
-    /// Chrome with the app's own profile.
-    #[default]
-    Chrome,
-    /// Edge with the app's own profile.
-    Edge,
-    /// The computer's default browser, with the person's own sign-ins.
-    System,
-}
-
 /// Settings of this device's app that the workspace model does not carry.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -28,8 +13,6 @@ pub struct LocalSettings {
     pub sign_up_email: String,
     /// Logins the person types in a bot's browser are saved to the vault.
     pub save_typed_passwords: bool,
-    /// Where LinkedIn and SEEK open.
-    pub site_browser: SiteBrowser,
     /// Bots may list, read and save files in the files folder and make Word and PDF documents there.
     pub bot_files: bool,
     /// The folder bots' file tools work in; empty means the person's Documents folder.
@@ -42,7 +25,6 @@ impl Default for LocalSettings {
             external_browser: false,
             sign_up_email: String::new(),
             save_typed_passwords: true,
-            site_browser: SiteBrowser::Chrome,
             bot_files: true,
             files_folder: String::new(),
         }
@@ -77,7 +59,6 @@ mod tests {
             external_browser: true,
             sign_up_email: "jobs@example.test".into(),
             save_typed_passwords: false,
-            site_browser: SiteBrowser::System,
             bot_files: false,
             files_folder: "D:/Resumes".into(),
         };
@@ -85,10 +66,9 @@ mod tests {
         assert_eq!(LocalSettings::load(dir.path()), changed);
         std::fs::write(file(dir.path()), r#"{"externalBrowser":true}"#).unwrap();
         assert!(LocalSettings::load(dir.path()).save_typed_passwords);
-        assert_eq!(LocalSettings::load(dir.path()).site_browser, SiteBrowser::Chrome);
+        std::fs::write(file(dir.path()), r#"{"siteBrowser":"system"}"#).unwrap();
+        assert_eq!(LocalSettings::load(dir.path()), LocalSettings::default());
         assert!(LocalSettings::load(dir.path()).bot_files);
-        std::fs::write(file(dir.path()), r#"{"siteBrowser":"edge"}"#).unwrap();
-        assert_eq!(LocalSettings::load(dir.path()).site_browser, SiteBrowser::Edge);
         std::fs::write(file(dir.path()), "{broken").unwrap();
         assert_eq!(LocalSettings::load(dir.path()), LocalSettings::default());
     }

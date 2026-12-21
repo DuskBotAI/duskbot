@@ -2,7 +2,6 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::local_settings::SiteBrowser;
 use silas_ai::ConnectedTask;
 use silas_core::memory::MemoryNote;
 use silas_core::model::{Attachment, Autonomy, Bot, BotConnection, Chat, Message, MigrationRecord, Provider, Routine, Workspace};
@@ -214,7 +213,6 @@ pub struct WorkspaceView {
     pub external_browser: bool,
     pub sign_up_email: String,
     pub save_typed_passwords: bool,
-    pub site_browser: SiteBrowser,
     pub bot_files: bool,
     /// Empty when bots use the person's Documents folder.
     pub files_folder: String,
@@ -234,7 +232,6 @@ impl From<&Workspace> for WorkspaceView {
             external_browser: false,
             sign_up_email: String::new(),
             save_typed_passwords: true,
-            site_browser: SiteBrowser::default(),
             bot_files: true,
             files_folder: String::new(),
         }

@@ -34,6 +34,16 @@ pub async fn browser_pane_bounds(
     driver.place(PaneBounds { x, y, width, height, visible }).await.map_err(text)
 }
 
+/// The jobs on the bot's open page as a message asking it to shortlist them; empty for none.
+#[tauri::command]
+pub async fn browser_pane_jobs(app: AppHandle, shared: State<'_, Shared>, bot_id: String) -> Res<String> {
+    let state = shared.get()?;
+    embedded(&app, &state, &bot_id)?;
+    let tools = state.embedded.get(&app, &state.data_dir, &state.store, &bot_id).tools;
+    let jobs = tools.page_jobs().await.map_err(text)?;
+    Ok(silas_browser::job_list(&jobs))
+}
+
 #[tauri::command]
 pub async fn browser_state(app: AppHandle, shared: State<'_, Shared>, bot_id: String) -> Res<BrowserState> {
     let state = shared.get()?;

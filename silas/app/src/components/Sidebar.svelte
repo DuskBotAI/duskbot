@@ -199,7 +199,7 @@
             <span class="title">{botDisplayName(bot)}</span>
             <span class="sub" class:live={working}>{botSubtitle(bot)}</span>
           </span>
-          <span class="time">{botTime(bot)}</span>
+          <span class="time">{botTime(bot)}{#if app.botChats(bot.id).some((c) => app.unread[c.id])}<span class="unread" aria-label="New reply"></span>{/if}</span>
         </button>
       {/each}
     {:else}
@@ -226,7 +226,7 @@
             <span class="title">{displayChatTitle(chat)}</span>
             <span class="sub">{ownerLabel(chat)}</span>
           </span>
-          <span class="time">{timeLabel(chatActivity(chat))}</span>
+          <span class="time">{timeLabel(chatActivity(chat))}{#if app.unread[chat.id]}<span class="unread" aria-label="New reply"></span>{/if}</span>
         </button>
       {/each}
     {/if}
@@ -475,6 +475,16 @@
     font-size: 11px;
     color: var(--faint);
     white-space: nowrap;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+  .unread {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
   }
 
   .empty {

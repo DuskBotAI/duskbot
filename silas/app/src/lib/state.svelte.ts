@@ -2,6 +2,8 @@ import { untrack } from "svelte";
 import { api, errorText, events } from "./api";
 import { assignAvatars } from "./avatars";
 import { chatActivity } from "./format";
+import { openExternal } from "./links";
+import { remote } from "./remote";
 import type {
   ApprovalRequest,
   AttachmentView,
@@ -13,7 +15,6 @@ import type {
   PaneState,
   Profile,
   ProposedAction,
-  SiteBrowser,
   ProviderId,
   ProviderStatus,
   Skill,
@@ -74,7 +75,6 @@ class AppStore {
     externalBrowser: false,
     signUpEmail: "",
     saveTypedPasswords: true,
-    siteBrowser: "chrome",
     botFiles: true,
     filesFolder: "",
   });
@@ -116,6 +116,8 @@ class AppStore {
   newBotOpen = $state(false);
   browserDialog = $state<{ chatId: string; url: string } | null>(null);
   toasts = $state<Toast[]>([]);
+  /** Chats with a reply the person hasn't looked at yet. */
+  unread = $state<Record<string, true>>({});
 
   systemReducedMotion = $state(false);
 
@@ -186,8 +188,9 @@ class AppStore {
         current.partial += text;
       }
     });
-    events.onReplyDone(({ chatId, message, actions, more }) => {
+    events.onReplyDone(({ chatId, botId, message, actions, more }) => {
       if (message) this.appendMessage(chatId, message);
+      if (message && !more) this.announceReply(chatId, botId, message.text);
       if (actions.length) this.actions[chatId] = [...(this.actions[chatId] ?? []), ...actions];
       if (more) {
         this.replies[chatId] = { botId: null, partial: "", startedAt: Date.now() };
@@ -421,6 +424,35 @@ class AppStore {
     };
   }
 
+  /** Tells the person a reply arrived when they aren't looking at its chat: an OS notification
+   * while Silas is in the background, a toast while another chat is open. */
+  private announceReply(chatId: string, botId: string | null, text: string) {
+    const away = document.hidden || !document.hasFocus();
+    if (!away && this.activeChat?.id === chatId) return;
+    this.unread[chatId] = true;
+    if (remote.active) return;
+    const chat = this.chat(chatId);
+    const bot = this.workspace.bots.find((b) => b.id === (botId ?? chat?.botId));
+    const who = bot?.name ?? "Silas";
+    const title = chat?.title ? `${who} replied in “${chat.title}”` : `${who} replied`;
+    if (away) void api.replyNotify(title, text).catch(() => {});
+    else this.toast(title);
+  }
+
+  /** Marks the open chat read while the person is looking at it. */
+  markSeen() {
+    const id = this.activeChat?.id;
+    if (id && this.unread[id] && !document.hidden && document.hasFocus()) delete this.unread[id];
+  }
+
+  /** Opens a web link in the open bot's browser beside the chat; elsewhere, in the device's browser. */
+  async openLink(url: string) {
+    const bot = this.panelBot;
+    if (!bot || remote.active || this.workspace.externalBrowser || !/^https?:\/\//i.test(url)) return openExternal(url);
+    this.openPane();
+    await this.paneCommand(() => api.browserNavigate(bot.id, url));
+  }
+
   /** Runs a browser pane command; its result arrives as `browser:state` events. */
   async paneCommand(command: () => Promise<unknown>) {
     try {
@@ -441,14 +473,6 @@ class AppStore {
     } catch (error) {
       this.toast(errorText(error), "warn");
       return false;
-    }
-  }
-
-  async setSiteBrowser(value: SiteBrowser) {
-    try {
-      this.setWorkspace(await api.settingsUpdate({ siteBrowser: value }));
-    } catch (error) {
-      this.toast(errorText(error), "warn");
     }
   }
 
@@ -513,9 +537,9 @@ class AppStore {
     }
   }
 
-  async resolveAction(chatId: string, action: ProposedAction, approve: boolean, browser?: SiteBrowser) {
+  async resolveAction(chatId: string, action: ProposedAction, approve: boolean) {
     try {
-      const outcome = await api.actionsResolve(chatId, action.id, approve, browser);
+      const outcome = await api.actionsResolve(chatId, action.id, approve);
       this.setWorkspace(outcome.workspace);
       this.actions[chatId] = (this.actions[chatId] ?? []).filter((a) => a.id !== action.id);
       if (outcome.message) this.appendMessage(chatId, outcome.message);

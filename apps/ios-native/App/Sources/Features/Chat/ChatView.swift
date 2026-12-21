@@ -444,7 +444,10 @@ struct ChatView: View {
   /// both on the transcript's spring. A reader scrolled up is brought down to it.
   private func send(_ id: String, text: String?, commit: () -> Void) {
     let near = following || scroll.geometry.fromBottom <= 20
-    if near, let text { _ = flight.board(ChatAttachmentTags.strip(text), row: id) }
+    if let text {
+      let words = ChatAttachmentTags.strip(text)
+      if !near || !flight.board(words, row: id) { flight.drop(words) }
+    }
     riseColumn(scrollDown: !near, commit)
   }
 

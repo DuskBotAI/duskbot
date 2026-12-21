@@ -110,6 +110,11 @@ final class SendFlight {
     change += 1
   }
 
+  /// A send that will not ride (its reader was scrolled far up) lets its words go at once.
+  func drop(_ text: String) {
+    trips.removeAll { $0.row == nil && $0.text == text }
+  }
+
   /// The riding bubble's place; the first one starts the ride from where the words left the field.
   func arrived(_ row: String, at frame: CGRect) {
     guard let index = trips.firstIndex(where: { $0.row == row }), trips[index].home != frame else { return }

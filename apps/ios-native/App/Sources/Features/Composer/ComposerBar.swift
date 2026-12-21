@@ -224,11 +224,9 @@ struct ComposerBar: View {
           startDictation()
         } label: {
           Image(systemName: "mic.fill")
-            .font(.system(size: 14, weight: .regular))
-            .foregroundStyle(DuskColor.inkTertiary)
+            .font(.system(size: 16, weight: .regular))
+            .foregroundStyle(DuskColor.inkSecondary)
             .frame(width: ComposerMetric.disc, height: ComposerMetric.disc)
-            .background(DuskColor.ink.opacity(0.06), in: .circle)
-            .overlay(Circle().strokeBorder(DuskColor.ink.opacity(0.08), lineWidth: 0.5))
         }
         .buttonStyle(ComposerPressStyle())
         .accessibilityLabel("Start dictation")
@@ -531,7 +529,6 @@ private struct PillSurface: ViewModifier {
       content
         .background(DuskColor.composer, in: shape)
         .overlay(shape.strokeBorder(DuskColor.ink.opacity(0.12), lineWidth: 0.5))
-        .shadow(color: Color(red: 20 / 255, green: 20 / 255, blue: 28 / 255).opacity(0.14), radius: 4, y: 2)
     }
   }
 }

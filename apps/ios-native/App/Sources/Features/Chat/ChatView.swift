@@ -63,6 +63,7 @@ struct ChatView: View {
   /// the top, a jump to a message or the read mark asks for them.
   @State private var openPage = 12
   @State private var applied = AppliedRows()
+  @State private var firstPageFill = FirstPageFill()
 
   /// Rows added to the stack per step back through the history.
   static let rowsPerPage = 30
@@ -266,6 +267,7 @@ struct ChatView: View {
       flight.settle()
       firstShownId = nil
       openPage = 12
+      firstPageFill.cancel()
       restoredThread = nil
       following = true
       focus.finding = false
@@ -434,6 +436,7 @@ struct ChatView: View {
     }
     DuskPerf.mark("chat.apply rows=\(transcript.rows.count)")
     if change.sent { DuskPerf.mark("send.row") }
+    fillFirstPageWhenStill()
     if change.landed && opened {
       Haptics.play(.soft)
       if actions.speakNextReply, let landed = transcript.rows.last(where: { !$0.isUser })?.message {
@@ -598,6 +601,33 @@ struct ChatView: View {
     return max(0, rows.count - openPage)
   }
 
+  private var firstPageStart: Int { max(0, transcript.rows.count - Self.rowsPerPage) }
+
+  /// The rest of the first page joins once the chat has sat still at its end: the pass that lays those rows out holds
+  /// the main thread, so it stays clear of a tap on the field, a scroll, the keyboard and a send.
+  private func fillFirstPageWhenStill() {
+    firstPageFill.stillTicks = 0
+    guard firstPageFill.task == nil, shownStart > firstPageStart else { return }
+    firstPageFill.task = Task {
+      defer { firstPageFill.task = nil }
+      while firstPageFill.stillTicks < FirstPageFill.ticksToWait {
+        try? await Task.sleep(for: .milliseconds(50))
+        if Task.isCancelled { return }
+        let still = following && !userScrolling && !keyboardMoving && scroll.atRest
+        firstPageFill.stillTicks = still ? firstPageFill.stillTicks + 1 : 0
+      }
+      let start = firstPageStart
+      guard shownStart > start else { return }
+      var quiet = Transaction()
+      quiet.disablesAnimations = true
+      withTransaction(quiet) {
+        openPage = Self.rowsPerPage
+        if firstShownId != nil { firstShownId = transcript.rows[start].id }
+      }
+      DuskPerf.mark("chat.firstPage rows=\(transcript.rows.count - start)")
+    }
+  }
+
   /// Shows the next page of held rows, or loads the page before the oldest one; while reading back, the row that was
   /// on top stays where it was.
   private func showOlder() {
@@ -640,6 +670,19 @@ final class AppliedRows {
 
   func matches(_ chat: ChatStore) -> Bool {
     messages == chat.messages && leafId == chat.activeLeafId
+  }
+}
+
+/// The wait for a still chat before the rest of its first page joins.
+final class FirstPageFill {
+  static let ticksToWait = 30
+  var task: Task<Void, Never>?
+  var stillTicks = 0
+
+  func cancel() {
+    task?.cancel()
+    task = nil
+    stillTicks = 0
   }
 }
 

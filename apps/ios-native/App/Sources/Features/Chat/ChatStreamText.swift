@@ -1,3 +1,4 @@
+import DuskKit
 import SwiftUI
 
 /// One paragraph of a bot's words as a single `Text`: bold, italic, links and code spans from its inline markdown, code
@@ -12,7 +13,7 @@ struct InlineParagraph: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
-    let attributed = Self.styled(source)
+    let attributed = Self.styled(source, live: live)
     Group {
       if live && !reduceMotion {
         let now = Date.timeIntervalSinceReferenceDate
@@ -35,10 +36,11 @@ struct InlineParagraph: View {
     .fixedSize(horizontal: false, vertical: true)
   }
 
-  /// Inline markdown with the chat's own weights: strong on the semibold face, code spans in Geist Mono.
-  static func styled(_ source: String) -> AttributedString {
-    let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
-    var text = (try? AttributedString(markdown: source, options: options)) ?? AttributedString(source)
+  /// Inline markdown with the chat's own weights: strong on the semibold face, code spans in Geist Mono. Kept per text,
+  /// except a streaming paragraph's, whose text changes with every run.
+  static func styled(_ source: String, live: Bool = false) -> AttributedString {
+    if let hit = styledTexts[source] { return hit }
+    var text = InlineMarkdown.parsed(source, keep: !live)
     for run in text.runs {
       guard let intent = run.inlinePresentationIntent else { continue }
       if intent.contains(.code) {
@@ -48,8 +50,11 @@ struct InlineParagraph: View {
         text[run.range].font = DuskFont.geist(DuskFont.bubbleSize, .semibold)
       }
     }
+    if !live { styledTexts[source] = text }
     return text
   }
+
+  private static var styledTexts = RecentValues<AttributedString>(limit: 600)
 }
 
 /// When each run of a streaming paragraph arrived, by its end in characters.

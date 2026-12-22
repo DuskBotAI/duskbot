@@ -157,6 +157,11 @@ public final class ChatStore {
     // a thread seen earlier shows its last rows at once while the place answers
     if let thread, let held = recent[thread] ?? cache?.loadThread(thread) {
       load(page: held)
+      if let prepare {
+        let rows = Array(held.messages.suffix(30))
+        // detached: the main thread is about to build the screen these rows go on, and the parse runs beside it
+        Task.detached(priority: .userInitiated) { await prepare(rows) }
+      }
       DuskPerf.mark("chat.held rows=\(held.messages.count)")
     } else {
       messages = []

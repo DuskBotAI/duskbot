@@ -7,6 +7,8 @@ import UniformTypeIdentifiers
 /// a hardware keyboard. Pasting a picture hands it to `onPasteImages` instead of the text.
 struct ComposerTextView: UIViewRepresentable {
   @Binding var text: String
+  /// The draft as it is now. `text` reads the value of the last view update, which a send may already have replaced.
+  var draft: () -> String
   /// Words dictation has not settled yet, drawn lighter after the text.
   var volatile: String
   var isEditable: Bool
@@ -136,16 +138,55 @@ struct ComposerTextView: UIViewRepresentable {
       DispatchQueue.main.async { work() }
     }
 
+    /// Keys that land while the field still shows text the app already replaced (a send cleared it). They are typed
+    /// into the new draft after the key event: text rewritten inside the text system's own edit can lose its caret
+    /// when that edit returns (iOS 27.2).
+    private var held: String?
+
+    func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
+      guard !rewriting, textView.markedTextRange == nil, held != nil || parent.draft() != sync.draft else { return true }
+      if held == nil {
+        DispatchQueue.main.async { [weak self, weak textView] in
+          guard let self, let textView else { return }
+          self.typeHeld(into: textView)
+        }
+      }
+      var keys = held ?? ""
+      if text.isEmpty, range.length > 0 { _ = keys.popLast() } else { keys += text }
+      held = keys
+      return false
+    }
+
+    private func typeHeld(into textView: UITextView) {
+      guard let keys = held else { return }
+      held = nil
+      if let shown = sync.bind(parent.draft(), tail: parent.volatile, composing: false) {
+        rewriting = true
+        textView.attributedText = ComposerTextView.styled(sync.draft, volatile: sync.tail)
+        textView.typingAttributes = ComposerTextView.attributes(ink: UIColor(DuskColor.ink))
+        textView.selectedRange = NSRange(location: (shown as NSString).length, length: 0)
+        rewriting = false
+      }
+      if !keys.isEmpty { textView.insertText(keys) }
+      if textView.text != sync.field { textViewDidChange(textView) }
+      measure(textView)
+    }
+
     func textViewDidChange(_ textView: UITextView) {
       guard !rewriting else { return }
-      let edit = sync.edited(textView.text, current: parent.text)
+      let edit = sync.edited(textView.text, current: parent.draft())
       if let caret = edit.caret {
         rewriting = true
         textView.unmarkText()
         textView.attributedText = ComposerTextView.styled(edit.draft, volatile: "")
         textView.typingAttributes = ComposerTextView.attributes(ink: UIColor(DuskColor.ink))
-        textView.selectedRange = NSRange(location: caret, length: 0)
+        let place = NSRange(location: caret, length: 0)
+        textView.selectedRange = place
         rewriting = false
+        // the same caret loss as `held`, for edits that reach the field before the delegate can hold them
+        DispatchQueue.main.async { [weak textView, draft = edit.draft] in
+          if let textView, textView.text == draft { textView.selectedRange = place }
+        }
       }
       parent.text = edit.draft
       measure(textView)

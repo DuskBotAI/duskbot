@@ -310,6 +310,7 @@ struct ComposerBar: View {
   private func field(_ model: ComposerModel) -> some View {
     ComposerTextView(
       text: Binding(get: { model.text }, set: { model.text = $0 }),
+      draft: { model.text },
       volatile: volatileTail(model),
       isEditable: !dictation.isActive,
       caret: identity,

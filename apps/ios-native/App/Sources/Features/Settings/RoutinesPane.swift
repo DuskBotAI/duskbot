@@ -174,7 +174,7 @@ struct RoutinesPane: View {
       if let bot = session.home.bots.first {
         Button("Ask \(bot.name)") {
           navigator.showSettings = false
-          DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { navigator.openChat(bot.id) }
+          TopPresenter.whenSettled { navigator.openChat(bot.id) }
         }
         .buttonStyle(.bordered)
         .contentShape(.rect.inset(by: -(DuskMetric.touch - 30) / 2))
@@ -226,7 +226,7 @@ struct RoutineDetailPane: View {
             ProfileNavRow(title: "Open results") {
               navigator.showSettings = false
               let thread = model.list?.runs(of: id).first(where: { $0.threadId != nil })?.threadId
-              DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { navigator.openChat(bot.id, threadId: thread) }
+              TopPresenter.whenSettled { navigator.openChat(bot.id, threadId: thread) }
             }
           }
         }

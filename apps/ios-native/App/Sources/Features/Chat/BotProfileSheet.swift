@@ -89,7 +89,7 @@ struct BotProfileSheet: View {
     guard session.home.bot(botId)?.opensBrowser(cloudHome: session.identity?.cloudHome == true) == true else { return nil }
     return {
       navigator.profileBotId = nil
-      DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { navigator.computerBotId = botId }
+      TopPresenter.whenSettled { navigator.computerBotId = botId }
     }
   }
 }

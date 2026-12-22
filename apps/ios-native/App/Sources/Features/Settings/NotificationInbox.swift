@@ -153,7 +153,7 @@ struct NotificationInboxPage: View {
     }
     navigator.showSettings = false
     let thread = entry.threadId
-    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { navigator.openChat(botId, threadId: thread) }
+    TopPresenter.whenSettled { navigator.openChat(botId, threadId: thread) }
   }
 
   private var days: [(title: String, entries: [WireNotification])] {

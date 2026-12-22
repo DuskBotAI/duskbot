@@ -546,3 +546,12 @@ test("a person who already has dusk cloud is never offered Add dusk cloud…", (
   const items = env.workspaceMenuTemplate(state, { onSwitch() {}, onConnect() {}, onForget() {}, onAddCloud() {}, myCloudId: "cloud" });
   assert.equal(items.some(item => item.id === "workspace-add-cloud"), false);
 });
+
+test("another Cloud of the person's own whose plan ended keeps its saved place while the list still has it, address or not", () => {
+  const saved = { environments: [{ id: "a", kind: "remote", name: "Client A", origin: "https://client-a.example.test", cloud: { id: "c-a", role: "owner" } }], activeId: "a" };
+  const ended = env.reconcileOwnClouds(saved, [{ id: "c-a", role: "owner", name: "Client A", origin: null, status: "ended" }], () => "x");
+  assert.deepEqual(ended.environments.map((entry) => entry.id), ["a"], "its files are kept until its day: the place stays");
+  assert.equal(ended.activeId, "a");
+  const gone = env.reconcileOwnClouds(saved, [], () => "x");
+  assert.deepEqual(gone.environments, [], "one the list no longer has is gone");
+});

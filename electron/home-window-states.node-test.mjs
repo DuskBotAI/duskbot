@@ -251,3 +251,39 @@ test("the sign-in screen only for a sign-in that ended: one still good never say
   await failing.home.show();
   await assert.rejects(failing.home.signIn(), /didn't start/, "a browser sign-in that didn't start says so on the screen");
 });
+
+// A Cloud whose plan ended is archived after a while: the list still names it, ended, with the day its files go, but no address.
+const ARCHIVED = { ...ENDED_HOME, origin: null };
+test("My Cloud ended and archived (no address in the list): its ended screen, never its old address dialled, and it opens again once bought back", async () => {
+  const w = world({ state: { ...connected({ status: "stopped", origin: undefined }), clouds: [ARCHIVED] }, cloud: { down: true } });
+  await w.home.show();
+  assert.deepEqual(w.home.view(), { screen: "ended", name: "My Cloud", deleteAt: 1_900_000_000_000, removable: true, tier: "pro" });
+  assert.deepEqual([w.fetched, w.timers.length], [[], 0]);
+  w.cloud.down = false;
+  w.state = { ...connected(), clouds: [{ ...ENDED_HOME, status: "ready", deleteAfter: undefined, removable: undefined }] };
+  await w.home.changed();
+  assert.equal(w.went.at(-1)?.[1], CLOUD, "bought back at the same address: it opens by itself");
+  // the edge calling an archived Cloud gone is never "deleted" while the list keeps its files
+  const edge = world({ state: { ...connected({ status: "stopped", origin: undefined }), clouds: [ARCHIVED] }, cloud: { health: 410 } });
+  await edge.home.show();
+  assert.equal(edge.home.view().screen, "ended");
+});
+
+test("a computer that moved to a Cloud of the person's that ended and was archived, while My Cloud is now another: that Cloud's ended screen, never can't reach", async () => {
+  const other = { ...CLIENT_A, id: "c-new", name: "New Cloud", origin: CLIENT, primary: true };
+  const w = world({ state: { ...connected({ status: "ready", origin: CLIENT }), clouds: [other, { ...ARCHIVED, primary: false }] }, cloud: { down: true } });
+  await w.home.show();
+  await w.later(60_000);
+  assert.deepEqual(w.home.view(), { screen: "ended", name: "My Cloud", deleteAt: 1_900_000_000_000, tier: "pro" });
+  assert.deepEqual([w.fetched, w.timers.length], [[], 0], "its old address is never dialled, and nothing retries");
+});
+
+test("another Cloud of their own ended and archived: its ended screen while the list has no address, and it opens by itself once reopened there", async () => {
+  const w = world({ state: { ...connected(), clouds: [{ ...CLIENT_A, status: "ended", origin: null, deleteAfter: 1_900_000_000_000 }] }, remembered: { cloud: "c-a", name: "Client A", origin: CLIENT } });
+  await w.home.show();
+  assert.deepEqual(w.home.view(), { screen: "ended", name: "Client A", deleteAt: 1_900_000_000_000, tier: "pro" });
+  assert.deepEqual([w.fetched, w.ownPairs], [[], []]);
+  w.state = { ...connected(), clouds: [CLIENT_A] };
+  await w.home.changed();
+  assert.equal(w.went.at(-1)?.[1], CLIENT);
+});

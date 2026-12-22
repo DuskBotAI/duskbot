@@ -257,7 +257,7 @@ function withOwnCloud(state, cloud, makeId) {
 }
 
 /** The person's other own Clouds the verified session lists (cloud-list.mjs ownCloudPlaces), as saved places: one the
- * session no longer lists is gone. Null (an Admin without the list, or no verified word) changes nothing. */
+ * session no longer lists is gone; one it lists with no address (ended, its files kept) keeps its place. Null (an Admin without the list, or no verified word) changes nothing. */
 function reconcileOwnClouds(state, clouds, makeId, homeOrigin = null) {
   if (!Array.isArray(clouds)) return state;
   const wanted = new Map();
@@ -265,7 +265,8 @@ function reconcileOwnClouds(state, clouds, makeId, homeOrigin = null) {
     const owner = cleanCloud(cloud), origin = normalizeOrigin(cloud?.origin);
     if (owner && origin && !wanted.has(origin)) wanted.set(origin, cloud);
   }
-  const kept = state.environments.filter((entry) => !entry.cloud || wanted.get(entry.origin)?.id === entry.cloud.id);
+  const addressless = new Set(clouds.filter((cloud) => cleanCloud(cloud) && !normalizeOrigin(cloud?.origin)).map((cloud) => cloud.id));
+  const kept = state.environments.filter((entry) => !entry.cloud || wanted.get(entry.origin)?.id === entry.cloud.id || addressless.has(entry.cloud.id));
   let next = kept.length === state.environments.length ? state : { ...state, environments: kept };
   for (const cloud of wanted.values()) next = withOwnCloud(next, cloud, makeId);
   return next === state ? state : withActiveKept(next, homeOrigin);

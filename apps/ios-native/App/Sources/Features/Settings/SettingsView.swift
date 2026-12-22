@@ -89,6 +89,7 @@ struct SettingsView: View {
     .navigationDestination(isPresented: $showAvatar) { AvatarPane() }
     .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search settings")
     .animation(.easeOut(duration: 0.16), value: query.isEmpty)
+    .barMinimizesOverTheList()
     .sheet(item: $sheet) { which in
       switch which {
       case .signIn: SettingsSignInSheet()
@@ -621,3 +622,17 @@ struct SettingsSignInSheet: View {
     SignInView(onSignedIn: { dismiss() }, onClose: { dismiss() })
   }
 }
+private extension View {
+  /// iOS 27 minimizes a navigation bar that holds a search drawer as the list scrolls. When the safe area follows the
+  /// bar, the scroll edge effect leaves the minimized field and the list jumps as the bar opens again on the way back
+  /// from a pushed pane.
+  @ViewBuilder
+  func barMinimizesOverTheList() -> some View {
+    if #available(iOS 27, *) {
+      toolbarMinimizationSafeAreaAdjustment(.disabled, for: .navigationBar)
+    } else {
+      self
+    }
+  }
+}
+

@@ -49,7 +49,7 @@ enum PlaceKind: Equatable {
 
 /// How a place is doing right now. `unknown` is a saved place this phone has no live word on.
 enum PlaceState: String, Equatable {
-  case online, connecting, waking, asleep, offline, unknown
+  case online, connecting, waking, asleep, paused, offline, unknown
 
   var word: String? {
     switch self {
@@ -57,6 +57,7 @@ enum PlaceState: String, Equatable {
     case .connecting: "Connecting"
     case .waking: "Waking up"
     case .asleep: "Asleep"
+    case .paused: "Paused"
     case .offline: "Not connected"
     case .unknown: nil
     }
@@ -132,7 +133,7 @@ final class PlaceWatch {
 
   func kind(of place: PlaceRecord, in session: DuskSession) -> PlaceKind {
     if place.id == session.place?.id, let override = PlaceDebug.kind { return override }
-    if place.transport == "https" || (place.id == session.place?.id && session.cloudPower != nil) { return .cloud }
+    if place.transport == "https" || place.cloud != nil || (place.id == session.place?.id && session.cloudPower != nil) { return .cloud }
     if let computer = session.account.places?.computers.first(where: { $0.environmentId == place.environmentId }) {
       return PlaceKind(accountKind: computer.kind)
     }
@@ -145,12 +146,14 @@ final class PlaceWatch {
       if wakingSince != nil || session.cloudPower == "waking" { return .waking }
       if let override = PlaceDebug.state, !debugWoke { return override }
       if session.cloudPower == "asleep" { return .asleep }
+      if session.paused != nil { return .paused }
       switch session.phase {
       case .connected: return session.isLive ? .online : .connecting
       case .connecting: return .connecting
       default: return .offline
       }
     }
+    if session.pausedPlaces[place.id] != nil { return .paused }
     if let computer = session.account.places?.computers.first(where: { $0.environmentId == place.environmentId }) {
       return PlaceState(rawValue: computer.presence) ?? .offline
     }
@@ -278,7 +281,7 @@ struct StatusDot: View {
       case .connecting:
         Circle().strokeBorder(DuskColor.ink.opacity(0.4), style: StrokeStyle(lineWidth: 1.5, dash: [1.6, 1.9]))
           .frame(width: size, height: size)
-      case .offline, .unknown:
+      case .paused, .offline, .unknown:
         Circle().strokeBorder(DuskColor.ink.opacity(0.34), lineWidth: 1.5).frame(width: size, height: size)
       }
     }
@@ -673,6 +676,14 @@ struct PlaceStatusAction: View {
           await session.retry()
           trying = false
         }
+      }
+    case .paused:
+      if let paused = session.paused {
+        Text(paused.keptLine)
+          .font(DuskFont.geist(15, relativeTo: .subheadline))
+          .foregroundStyle(DuskColor.inkSecondary)
+          .fixedSize(horizontal: false, vertical: true)
+          .padding(.vertical, 6)
       }
     case .online, .connecting, .unknown:
       EmptyView()

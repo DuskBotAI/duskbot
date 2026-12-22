@@ -134,6 +134,10 @@ final class Navigator {
     showSettings = true
   }
 
+  /// The place sheet from Home's place pill, kept here so the iPhone Duo folding or opening (which rebuilds Home's bar)
+  /// leaves it open.
+  var showPlace = false
+
   /// The bot whose browser is open full screen.
   var computerBotId: String?
 

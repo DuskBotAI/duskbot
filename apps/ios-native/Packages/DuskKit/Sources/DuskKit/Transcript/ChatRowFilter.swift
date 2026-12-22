@@ -84,10 +84,17 @@ public enum ChatRowFilter {
     /(?i)the\s+user\s+aborted\s+a\s+request\.?/,
   ]
 
+  nonisolated(unsafe) static let providerWrapper = /(?i)provider returned a(?: streaming)? completion error:\s*/
+  nonisolated(unsafe) static let peerLineHead = /(?i)\[(?:From @([^·\]]+?) \(bot\) · (message|assignment) · |(Message from|Delegated by|Thread opened by) @([^,\]]+), another bot in this dusk bot workspace)[^\]]*\]\s*/
+  nonisolated(unsafe) static let routineStartHead = /\[(?:Scheduled routine|Routine) ("(?:[^"\\]|\\.)*"), do this now:\]/
+  nonisolated(unsafe) static let systemMarker = /(?i)<SYSTEM_(?:MESSAGE|NOTIFICATION)>/
+  nonisolated(unsafe) static let systemBlock = /(?is)(?:(?:The following is a|Notice: This is a)\s*)?<SYSTEM_(MESSAGE|NOTIFICATION)>.*?<\/SYSTEM_\1>/
+  nonisolated(unsafe) static let earlierTurnRecap = /(?m)[ \t]*\[What [^\]\n]{1,80} did in an earlier turn:(?:[^\n]*\](?=\s|$)|[^\n]*$)[ \t]*\n?/
+
   /// `isClientCancellation`: the whole text is a client abort sentence, optionally behind the harness wrapper.
   static func isClientCancellation(_ text: String) -> Bool {
     var body = text.trimmingCharacters(in: .whitespacesAndNewlines)
-    if let wrapper = body.prefixMatch(of: /(?i)provider returned a(?: streaming)? completion error:\s*/) {
+    if let wrapper = body.prefixMatch(of: providerWrapper) {
       body = String(body[wrapper.range.upperBound...])
     }
     body = body.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -155,7 +162,7 @@ public enum ChatRowFilter {
     guard m.isUser else { return false }
     if m.raw["peerAsk"]?["name"]?.stringValue != nil { return true }
     let text = m.text ?? ""
-    return text.prefixMatch(of: /(?i)\[(?:From @([^·\]]+?) \(bot\) · (message|assignment) · |(Message from|Delegated by|Thread opened by) @([^,\]]+), another bot in this dusk bot workspace)[^\]]*\]\s*/) != nil
+    return text.prefixMatch(of: peerLineHead) != nil
   }
 
   /// `peerRequest`: a room request from another bot.
@@ -168,18 +175,18 @@ public enum ChatRowFilter {
   static func routineStartName(_ m: WireMessage) -> String? {
     guard m.isUser else { return nil }
     if let name = m.raw["routineStart"]?["name"]?.stringValue { return name }
-    guard let text = m.text, let head = text.prefixMatch(of: /\[(?:Scheduled routine|Routine) ("(?:[^"\\]|\\.)*"), do this now:\]/) else { return nil }
+    guard let text = m.text, let head = text.prefixMatch(of: routineStartHead) else { return nil }
     return (try? JSONDecoder().decode(String.self, from: Data(head.1.utf8)))
   }
 
   /// `isPureLeakedBotText`: nothing left of a bot reply once leaked harness blocks and earlier-turn recaps go.
   static func isPureLeakedBotText(_ text: String?) -> Bool {
     guard let text, !text.isEmpty else { return false }
-    let hasMarkers = text.firstMatch(of: /(?i)<SYSTEM_(?:MESSAGE|NOTIFICATION)>/) != nil
+    let hasMarkers = text.firstMatch(of: systemMarker) != nil
     let recap = text.contains(" did in an earlier turn:")
     guard hasMarkers || recap else { return false }
-    var stripped = text.replacing(/(?is)(?:(?:The following is a|Notice: This is a)\s*)?<SYSTEM_(MESSAGE|NOTIFICATION)>.*?<\/SYSTEM_\1>/, with: "")
-    stripped = stripped.replacing(/(?m)[ \t]*\[What [^\]\n]{1,80} did in an earlier turn:(?:[^\n]*\](?=\s|$)|[^\n]*$)[ \t]*\n?/, with: "")
+    var stripped = text.replacing(systemBlock, with: "")
+    stripped = stripped.replacing(earlierTurnRecap, with: "")
     return stripped.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
   }
 }

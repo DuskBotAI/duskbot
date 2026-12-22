@@ -59,8 +59,10 @@ struct ChatView: View {
   @State private var flight = SendFlight()
   /// The thread whose read mark was already applied on open.
   @State private var restoredThread: String?
-  /// Rows the first layout of a chat holds: a screenful, so the push lands at once; the rest of the page follows.
+  /// Rows the first layout of a chat holds: a screenful, so the push lands at once; older ones join as the reader nears
+  /// the top, a jump to a message or the read mark asks for them.
   @State private var openPage = 12
+  @State private var touches = TouchPresence()
 
   /// Rows added to the stack per step back through the history.
   static let rowsPerPage = 30
@@ -245,6 +247,7 @@ struct ChatView: View {
     .background {
       LiveTurnWatch(onReply: apply, onWorking: turnWorking)
     }
+    .background { TouchPresenceProbe(presence: touches) }
     .task(id: "\(botId)|\(threadId ?? "")") {
       opened = false
       await session.chat.open(botId: botId, threadId: threadId)
@@ -429,14 +432,6 @@ struct ChatView: View {
     }
     DuskPerf.mark("chat.apply rows=\(transcript.rows.count)")
     if change.sent { DuskPerf.mark("send.row") }
-    if openPage < Self.rowsPerPage, !transcript.rows.isEmpty {
-      Task {
-        try? await Task.sleep(for: .milliseconds(400))
-        var quiet = Transaction()
-        quiet.disablesAnimations = true
-        withTransaction(quiet) { openPage = Self.rowsPerPage }
-      }
-    }
     if change.landed && opened {
       Haptics.play(.soft)
       if actions.speakNextReply, let landed = transcript.rows.last(where: { !$0.isUser })?.message {
@@ -614,12 +609,80 @@ struct ChatView: View {
         await session.chat.loadOlder()
         apply()
       }
+      // the rows join in one layout pass that holds the main thread: never under a finger or a moving keyboard
+      while touches.down || keyboardMoving {
+        try? await Task.sleep(for: .milliseconds(50))
+      }
       guard let anchor, let index = transcript.rows.firstIndex(where: { $0.id == anchor }) else { return }
       firstShownId = transcript.rows[max(0, index - Self.rowsPerPage)].id
       if !following {
         var quiet = Transaction()
         quiet.disablesAnimations = true
         withTransaction(quiet) { position.scrollTo(id: anchor, anchor: .top) }
+      }
+    }
+  }
+}
+
+/// Whether a finger is on the window, kept out of observation: a touch never redraws the screen.
+final class TouchPresence {
+  var down = false
+}
+
+/// Counts the fingers on the window the chat sits in, never taking part in any gesture.
+private struct TouchPresenceProbe: UIViewRepresentable {
+  let presence: TouchPresence
+
+  func makeUIView(context: Context) -> Probe {
+    let probe = Probe()
+    probe.watcher.presence = presence
+    return probe
+  }
+
+  func updateUIView(_ probe: Probe, context: Context) {}
+
+  final class Probe: UIView {
+    let watcher = Watcher()
+
+    override func didMoveToWindow() {
+      super.didMoveToWindow()
+      watcher.view?.removeGestureRecognizer(watcher)
+      window?.addGestureRecognizer(watcher)
+    }
+  }
+
+  final class Watcher: UIGestureRecognizer {
+    weak var presence: TouchPresence?
+    private var fingers = 0
+
+    init() {
+      super.init(target: nil, action: nil)
+      cancelsTouchesInView = false
+      delaysTouchesBegan = false
+      delaysTouchesEnded = false
+    }
+
+    override func canPrevent(_ other: UIGestureRecognizer) -> Bool { false }
+    override func canBePrevented(by other: UIGestureRecognizer) -> Bool { false }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+      fingers += touches.count
+      presence?.down = true
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) { lift(touches) }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) { lift(touches) }
+
+    override func reset() {
+      fingers = 0
+      presence?.down = false
+    }
+
+    private func lift(_ touches: Set<UITouch>) {
+      fingers = max(0, fingers - touches.count)
+      if fingers == 0 {
+        presence?.down = false
+        state = .failed
       }
     }
   }

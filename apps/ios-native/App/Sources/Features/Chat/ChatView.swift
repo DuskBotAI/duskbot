@@ -96,6 +96,7 @@ struct ChatView: View {
         }
         .scrollTargetLayout()
         .modifier(TimeRevealShift())
+        .modifier(ColumnLift())
         if transcript.rows.isEmpty && session.chat.isLoading {
           ChatSkeleton()
             .transition(.opacity)
@@ -116,9 +117,9 @@ struct ChatView: View {
           .frame(maxWidth: .infinity, minHeight: ChatWorkingLine.height, alignment: .leading)
           .padding(.top, DuskMetric.groupGap)
           .padding(.horizontal, DuskMetric.sideInset)
+          .modifier(ColumnLift())
         }
       }
-      .modifier(ColumnLift())
       .environment(timeReveal)
       .gesture(HorizontalPan(leftward: true) { phase in
         switch phase {

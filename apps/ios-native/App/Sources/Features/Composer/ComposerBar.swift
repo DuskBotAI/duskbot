@@ -39,6 +39,8 @@ struct ComposerBar: View {
   @State private var talkCancels = false
   @State private var talkFrom: CGPoint?
   @State private var talkHold: Task<Void, Never>?
+  /// The press on the voice key began with nothing to send, so it may become a call or a hold.
+  @State private var pressIsVoice = false
 
   init(store: ChatStore, attach: AttachPanelModel, onCall: (() -> Void)? = nil) {
     self.store = store
@@ -264,11 +266,15 @@ struct ComposerBar: View {
   private func voicePress(_ phase: PressTracker.Phase) {
     switch phase {
     case .began(let point):
+      // UIKit hands the touch to the voice key that is still on screen even when the draft already has text and the
+      // send disc is one render away
+      pressIsVoice = action == .none
+      guard pressIsVoice else { return }
       talkFrom = point
       Haptics.prepare(.medium, .light)
       talkHold = Task {
         try? await Task.sleep(for: .milliseconds(ComposerMotion.holdMs))
-        guard !Task.isCancelled else { return }
+        guard !Task.isCancelled, action == .none else { return }
         Haptics.play(.medium)
         talking = true
         talkCancels = false
@@ -288,8 +294,10 @@ struct ComposerBar: View {
         talking = false
         talkCancels = false
         Task { await finishTalking(send: send) }
-      } else {
+      } else if pressIsVoice, action == .none {
         startCall()
+      } else if action == .send, actionEnabled {
+        perform(nil)
       }
     case .cancelled:
       talkHold?.cancel()
@@ -310,6 +318,7 @@ struct ComposerBar: View {
   private func field(_ model: ComposerModel) -> some View {
     ComposerTextView(
       text: Binding(get: { model.text }, set: { model.text = $0 }),
+      draft: { model.text },
       volatile: volatileTail(model),
       isEditable: !dictation.isActive,
       caret: identity,
@@ -354,7 +363,9 @@ struct ComposerBar: View {
   /// Sends the draft, after "Before you chat" when this place has no Allow yet; Not now leaves the draft as it was.
   private func send(_ followUp: FollowUp?, speakReply: Bool = false) {
     guard model.canSend, !dictation.isActive, store.botId != nil else { return }
-    consent.run(allowed: AIConsentStore.shared.allows(session)) {
+    let allowed = AIConsentStore.shared.allows(session)
+    if !allowed { isFocused = false }
+    consent.run(allowed: allowed) {
       if speakReply { actions.speakNextReply = true }
       sendNow(followUp)
     }

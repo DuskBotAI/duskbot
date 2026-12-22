@@ -331,12 +331,11 @@ struct PlaceButton: View {
   enum Variant: String { case name = "a", speaks = "b", menu = "c" }
 
   @Environment(DuskSession.self) private var session
-  @Environment(\.sheetZoom) private var sheetZoom
+  @Environment(Navigator.self) private var navigator
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.colorSchemeContrast) private var contrast
   @Environment(\.accessibilityReduceTransparency) private var systemReduceTransparency
   @AppStorage(GlassPrefs.key) private var reduceGlass = ""
-  @State private var open = false
   @State private var linking = false
   var variant = PlaceDebug.variant
   private var watch: PlaceWatch { .shared }
@@ -350,7 +349,7 @@ struct PlaceButton: View {
         menu(facts)
       } else {
         Button {
-          open = true
+          navigator.showPlace = true
         } label: {
           label(facts)
         }
@@ -359,9 +358,6 @@ struct PlaceButton: View {
     }
     .accessibilityLabel(facts.state.word.map { "\(facts.name), \($0)" } ?? facts.name)
     .accessibilityHint("Shows how it's doing and lets you switch places")
-    .sheet(isPresented: $open) {
-      PlaceSheet().sheetZoom("place", in: reduceMotion || variant == .menu ? nil : sheetZoom)
-    }
     .sheet(isPresented: $linking) { LinkAnotherComputerSheet() }
     .task(id: session.place?.id) { await watch.learn(session) }
     .task(id: session.phase) { await watch.learn(session) }
@@ -439,7 +435,7 @@ struct PlaceButton: View {
       }
       Section {
         Button("Link another computer", systemImage: "plus") { linking = true }
-        Button("Place settings", systemImage: "slider.horizontal.3") { open = true }
+        Button("Place settings", systemImage: "slider.horizontal.3") { navigator.showPlace = true }
       }
     } label: {
       namePill(facts)
@@ -556,12 +552,13 @@ struct PlaceSheet: View {
         }
       }
       .contentMargins(.top, 16, for: .scrollContent)
+      .scrollContentBackground(.hidden)
+      .readableColumn()
       .toolbar(.hidden, for: .navigationBar)
       .animation(DuskMotion.contentMove, value: problem?.id)
     }
     .presentationDetents([.medium, .large])
-    .presentationDragIndicator(.hidden)
-    .presentationBackground(Color(uiColor: .systemGroupedBackground))
+    .presentationDragIndicator(.visible)
     .sheet(isPresented: $linking) { LinkAnotherComputerSheet() }
     .task { await watch.watch(session) }
     .duskPhonePrefs()

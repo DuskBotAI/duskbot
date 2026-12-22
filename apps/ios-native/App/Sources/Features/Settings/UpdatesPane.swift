@@ -105,6 +105,13 @@ struct WhatsNewPane: View {
   @Environment(\.openURL) private var openURL
   @State private var releases: [ReleaseNotes]?
   @State private var showAll = false
+  @Environment(\.dynamicTypeSize) private var typeSize
+
+  private var itemLayout: AnyLayout {
+    typeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+      : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 10))
+  }
 
   var body: some View {
     ProfileScroll {
@@ -115,20 +122,21 @@ struct WhatsNewPane: View {
         ForEach(showAll ? releases : Array(releases.prefix(3))) { release in
           ProfileGroup(label: label(release), footnote: release.date.flatMap(Self.date)) {
             ForEach(Array(release.items.enumerated()), id: \.offset) { _, item in
-              HStack(alignment: .firstTextBaseline, spacing: 10) {
+              itemLayout {
                 Text(Self.kind(item.kind))
                   .font(DuskFont.geist(12, .medium, relativeTo: .caption))
                   .foregroundStyle(DuskColor.inkSecondary)
+                  .fixedSize()
                   .padding(.horizontal, 7)
                   .padding(.vertical, 2)
                   .background(DuskColor.ink.opacity(0.06), in: .capsule)
-                  .frame(width: 58, alignment: .leading)
+                  .frame(minWidth: typeSize.isAccessibilitySize ? nil : 58, alignment: .leading)
                 Text(item.text)
                   .font(DuskFont.geist(15, relativeTo: .subheadline))
                   .foregroundStyle(DuskColor.ink)
                   .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
               }
+              .frame(maxWidth: .infinity, alignment: .leading)
               .profileRowPadding()
             }
           }

@@ -34,7 +34,9 @@ struct HomeView: View {
   var body: some View {
     let layout = model.layout(session.home)
     List {
-      ConnectionProblemCard().homeRow()
+      if !chatBeside {
+        ConnectionProblemCard().homeRow()
+      }
       if model.search.isActive {
         HomeSearchResults()
       } else if model.reordering {
@@ -103,6 +105,9 @@ struct HomeView: View {
     }
   }
 
+  /// A chat is open beside the list, so the connection speaks there, next to what the person is doing, and only there.
+  private var chatBeside: Bool { navigator.isSplit && navigator.selectedBotId != nil }
+
   // MARK: list
 
   @ViewBuilder
@@ -133,7 +138,9 @@ struct HomeView: View {
     if !session.home.groups.isEmpty {
       HomeHeading(title: "Rooms").homeRow()
       ForEach(session.home.groups.sorted { Self.roomActivity($0) > Self.roomActivity($1) }) { group in
-        Button { navigator.openRoom(group.id) } label: { RoomRow(group: group, bots: session.home.bots) }
+        Button { navigator.openRoom(group.id) } label: {
+          RoomRow(group: group, bots: session.home.bots, selected: navigator.isSplit && navigator.selectedRoomId == group.id)
+        }
           .buttonStyle(RowPressStyle())
           .homeRow()
       }

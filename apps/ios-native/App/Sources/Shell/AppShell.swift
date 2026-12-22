@@ -24,13 +24,17 @@ struct AppShell: View {
         StackShell()
       }
     }
+    .environment(\.chatBlocks, navigator)
     .sheet(isPresented: $navigator.showSettings) { SettingsSheet().sheetZoom("settings", in: reduceMotion ? nil : sheetZoom).perfProbe("settings") }
+    .sheet(isPresented: $navigator.showPlace) { PlaceSheet().sheetZoom("place", in: reduceMotion || PlaceDebug.variant == .menu ? nil : sheetZoom) }
     .background(ProfilePresenter(botId: navigator.profileBotId, session: session, navigator: navigator))
     .fullScreenCover(item: Binding(get: { navigator.computerBotId.map(ProfileSheetItem.init) }, set: { navigator.computerBotId = $0?.id })) { item in
       if let bot = session.home.bot(item.id) {
         ComputerViewer(bot: bot) { navigator.computerBotId = nil }
       }
     }
+    .modifier(ChatPresentationsHost())
+    .modifier(ChatViewersHost(navigator: navigator))
     .environment(navigator)
     .environment(model)
     .environment(\.sheetZoom, sheetZoom)
@@ -132,11 +136,16 @@ private struct SplitShell: View {
           ChatView(botId: botId, threadId: navigator.selectedThreadId, onOpenProfile: { navigator.profileBotId = botId }, onOpenComputer: computerOpener(botId, session: session, navigator: navigator))
             .id(botId)
             .transition(.opacity)
+        } else if let groupId = navigator.selectedRoomId {
+          RoomView(groupId: groupId)
+            .id(groupId)
+            .transition(.opacity)
         } else {
           ChatPlaceholder()
         }
       }
       .animation(DuskMotion.outB(0.22), value: navigator.selectedBotId)
+      .animation(DuskMotion.outB(0.22), value: navigator.selectedRoomId)
     }
     .arrangementViewStyle(.split)
   }
@@ -298,10 +307,11 @@ private struct ProfilePresenter: UIViewControllerRepresentable {
     presenter.show(botId, session: session, navigator: navigator)
   }
 
+  /// The iPhone Duo folding or opening makes SwiftUI build a new presenter while the sheet stays up, so the presenter
+  /// keeps no record of its own: it finds the profile already on screen and takes it over.
   final class Presenter: UIViewController {
     var onClosed: (() -> Void)?
     private var wanted: ProfileSheetRoot?
-    private var shownId: String?
     private weak var sheet: ProfileHost?
 
     func show(_ id: String?, session: DuskSession, navigator: Navigator) {
@@ -317,24 +327,36 @@ private struct ProfilePresenter: UIViewControllerRepresentable {
     }
 
     private func sync() {
-      guard wanted?.botId != shownId else { return }
-      if let sheet, sheet.presentingViewController != nil { sheet.dismiss(animated: true) }
+      guard let window = view.window, let root = window.rootViewController else { return }
+      var chain = [root]
+      while let next = chain.last?.presentedViewController { chain.append(next) }
+      let shown = chain.compactMap { $0 as? ProfileHost }.filter { !$0.isBeingDismissed }
+      let kept = shown.first { $0.rootView.botId == wanted?.botId }
+      for host in shown where host !== kept { host.dismiss(animated: true) }
+      if let kept {
+        if sheet !== kept { adopt(kept) }
+        return
+      }
       sheet = nil
-      shownId = nil
-      guard let wanted, let window = view.window, var top = window.rootViewController else { return }
+      guard let wanted, var top = chain.first else { return }
       while let next = top.presentedViewController, !next.isBeingDismissed { top = next }
       let host = ProfileHost(rootView: wanted)
       host.view.backgroundColor = UIColor(DuskColor.profilePage)
       host.sheetPresentationController?.detents = [.large()]
-      host.onGone = { [weak self] in self?.closed(host) }
-      sheet = host
+      adopt(host)
       top.present(host, animated: true)
-      shownId = wanted.botId
+    }
+
+    private func adopt(_ host: ProfileHost) {
+      host.onGone = { [weak self, weak host] in
+        guard let self, let host else { return }
+        self.closed(host)
+      }
+      sheet = host
     }
 
     private func closed(_ host: ProfileHost) {
       guard sheet === host || sheet == nil else { return }
-      shownId = nil
       wanted = nil
       sheet = nil
       onClosed?()

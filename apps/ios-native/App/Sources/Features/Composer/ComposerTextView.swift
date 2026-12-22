@@ -1,3 +1,4 @@
+import DuskKit
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
@@ -6,6 +7,8 @@ import UniformTypeIdentifiers
 /// a hardware keyboard. Pasting a picture hands it to `onPasteImages` instead of the text.
 struct ComposerTextView: UIViewRepresentable {
   @Binding var text: String
+  /// The draft as it is now. `text` reads the value of the last view update, which a send may already have replaced.
+  var draft: () -> String
   /// Words dictation has not settled yet, drawn lighter after the text.
   var volatile: String
   var isEditable: Bool
@@ -57,28 +60,16 @@ struct ComposerTextView: UIViewRepresentable {
     view.accessibilityLabel = accessibilityLabel
     if view.isEditable != isEditable {
       view.isEditable = isEditable
-      if !isEditable { view.resignFirstResponder() }
+      if !isEditable { Coordinator.outsideUpdate { [weak view] in if view?.isEditable == false { view?.resignFirstResponder() } } }
     }
     let coordinator = context.coordinator
-    let shown = volatile.isEmpty ? text : text + volatile
-    // only a change made outside the field (a send clearing it, dictation, a draft) is written back: the binding can
-    // lag the field by a keystroke, and writing that older text moves the caret into the middle of what was typed
-    let moved = text != coordinator.seen
-    coordinator.seen = text
-    let external = (moved && text != coordinator.typed) || coordinator.shownVolatile != volatile
-    if view.markedTextRange == nil, external, view.text != shown || coordinator.shownVolatile != volatile {
-      coordinator.shownVolatile = volatile
-      coordinator.typed = text
+    if let shown = coordinator.sync.bind(text, tail: volatile, composing: view.markedTextRange != nil) {
       view.attributedText = Self.styled(text, volatile: volatile)
       view.typingAttributes = Self.attributes(ink: UIColor(DuskColor.ink))
       if !volatile.isEmpty { view.scrollRangeToVisible(NSRange(location: (shown as NSString).length, length: 0)) }
-      context.coordinator.measure(view)
+      coordinator.measure(view)
     }
-    if isFocused, !view.isFirstResponder, view.window != nil, isEditable {
-      view.becomeFirstResponder()
-    } else if !isFocused, view.isFirstResponder {
-      view.resignFirstResponder()
-    }
+    coordinator.follow(isFocused, field: view)
   }
 
   static func font() -> UIFont {
@@ -106,19 +97,100 @@ struct ComposerTextView: UIViewRepresentable {
 
   final class Coordinator: NSObject, UITextViewDelegate {
     var parent: ComposerTextView
-    var shownVolatile = ""
-    /// The text as the field last reported it.
-    var typed: String?
-    /// The binding's value at the last update.
-    var seen: String?
+    var sync = ComposerFieldSync()
+    private var rewriting = false
+    /// The focus the binding last asked for. The field moves only when the ask changes: a tap focuses the field before
+    /// the binding hears of it, and an update in between still carries the old ask.
+    private var asked: Bool?
+    private var askPending = false
 
     init(_ parent: ComposerTextView) {
       self.parent = parent
     }
 
+    func follow(_ focused: Bool, field: UITextView) {
+      if asked != focused {
+        asked = focused
+        askPending = true
+      }
+      guard askPending else { return }
+      Self.outsideUpdate { [weak self, weak field] in
+        guard let self, let field else { return }
+        self.applyAsk(to: field)
+      }
+    }
+
+    private func applyAsk(to field: UITextView) {
+      guard askPending, let asked else { return }
+      if asked {
+        guard field.window != nil, field.isEditable else { return }
+        if !field.isFirstResponder { field.becomeFirstResponder() }
+      } else if field.isFirstResponder {
+        field.resignFirstResponder()
+      }
+      askPending = false
+    }
+
+    /// A first responder change asks the hosting view whether it can take the focus, which reads SwiftUI's view graph:
+    /// made inside `updateUIView` that read is a graph cycle, and during the keyboard's first rise it can spin forever
+    /// (iOS 27.2).
+    static func outsideUpdate(_ work: @escaping @MainActor () -> Void) {
+      DispatchQueue.main.async { work() }
+    }
+
+    /// Keys that land while the field still shows text the app already replaced (a send cleared it). They are typed
+    /// into the new draft after the key event: text rewritten inside the text system's own edit can lose its caret
+    /// when that edit returns (iOS 27.2).
+    private var held: String?
+
+    func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
+      guard !rewriting, textView.markedTextRange == nil, held != nil || parent.draft() != sync.draft else { return true }
+      if held == nil {
+        DispatchQueue.main.async { [weak self, weak textView] in
+          guard let self, let textView else { return }
+          self.typeHeld(into: textView)
+        }
+      }
+      var keys = held ?? ""
+      if text.isEmpty, range.length > 0 { _ = keys.popLast() } else { keys += text }
+      held = keys
+      return false
+    }
+
+    private func typeHeld(into textView: UITextView) {
+      guard let keys = held else { return }
+      held = nil
+      if let shown = sync.bind(parent.draft(), tail: parent.volatile, composing: false) {
+        rewriting = true
+        textView.attributedText = ComposerTextView.styled(sync.draft, volatile: sync.tail)
+        textView.typingAttributes = ComposerTextView.attributes(ink: UIColor(DuskColor.ink))
+        textView.selectedRange = NSRange(location: (shown as NSString).length, length: 0)
+        rewriting = false
+      }
+      if !keys.isEmpty { textView.insertText(keys) }
+      if textView.text != sync.field { textViewDidChange(textView) }
+      measure(textView)
+    }
+
     func textViewDidChange(_ textView: UITextView) {
-      typed = textView.text
-      parent.text = textView.text
+      guard !rewriting else { return }
+      let edit = sync.edited(textView.text, current: parent.draft())
+      if let caret = edit.caret {
+        rewriting = true
+        textView.unmarkText()
+        textView.attributedText = ComposerTextView.styled(edit.draft, volatile: "")
+        textView.typingAttributes = ComposerTextView.attributes(ink: UIColor(DuskColor.ink))
+        let place = NSRange(location: caret, length: 0)
+        textView.selectedRange = place
+        rewriting = false
+        // the same caret loss as `held`, for edits that reach the field before the delegate can hold them
+        DispatchQueue.main.async { [weak textView, draft = edit.draft] in
+          if let textView, textView.text == draft { textView.selectedRange = place }
+        }
+      }
+      sync.writing = true
+      parent.text = edit.draft
+      sync.writing = false
       measure(textView)
     }
 

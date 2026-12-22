@@ -16,6 +16,7 @@ struct SettingsSheet: View {
           }
         }
     }
+    .readableNavigationColumn()
     .duskPhonePrefs()
   }
 }
@@ -78,6 +79,7 @@ struct SettingsView: View {
       }
       if !searching { footer }
     }
+    .readableForm()
     .onScrollGeometryChange(for: CGFloat.self) { geometry in
       max(0, -(geometry.contentOffset.y + geometry.contentInsets.top))
     } action: { _, overscroll in
@@ -88,6 +90,7 @@ struct SettingsView: View {
     .navigationDestination(isPresented: $showAvatar) { AvatarPane() }
     .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search settings")
     .animation(.easeOut(duration: 0.16), value: query.isEmpty)
+    .barMinimizesOverTheList()
     .sheet(item: $sheet) { which in
       switch which {
       case .signIn: SettingsSignInSheet()
@@ -182,7 +185,7 @@ struct SettingsView: View {
       identityCard
       if account.isSignedIn && visible(.plan) {
         NavigationLink { PlanPane() } label: {
-          LabeledContent("Plan and billing", value: account.plan?.name ?? "")
+          titled("Plan and billing", value: account.plan?.name ?? "")
         }
       }
       if account.isSignedIn {
@@ -212,7 +215,7 @@ struct SettingsView: View {
         }
       } else {
         Button { sheet = .signIn } label: {
-          SettingsRowLabel(title: "Sign in to dusk cloud", detail: "Only needed for dusk cloud")
+          SettingsRowLabel(title: "Log in to dusk cloud", detail: "Only needed for dusk cloud")
         }
       }
     }
@@ -315,7 +318,7 @@ struct SettingsView: View {
         NavigationLink {
           if place.isDemo { PlaceDemoPane(facts: place) } else { PlaceDetailPane(placeId: place.id) }
         } label: {
-          placeRow(place)
+          placeRow(place, sharesName: all.contains { $0.id != place.id && $0.name.localizedCaseInsensitiveCompare(place.name) == .orderedSame })
         }
         .accessibilityLabel(place.name)
         .accessibilityValue(place.isActive ? "\(place.state.word ?? ""), open now" : (place.state.word ?? ""))
@@ -336,19 +339,29 @@ struct SettingsView: View {
     }
   }
 
-  private func placeRow(_ place: PlaceFacts) -> some View {
-    HStack(spacing: 12) {
+  private func placeRow(_ place: PlaceFacts, sharesName: Bool) -> some View {
+    let line = place.isActive ? "\(place.state.word ?? place.kind.label), open now" : place.line
+    let address = sharesName ? self.address(of: place.id) : nil
+    return HStack(spacing: 12) {
       PlaceGlyph(kind: place.kind, state: place.state, size: 17)
         .frame(width: 30)
       VStack(alignment: .leading, spacing: 2) {
         Text(place.name).foregroundStyle(DuskColor.ink).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
-        Text(place.isActive ? "\(place.state.word ?? place.kind.label), open now" : place.line)
+        Text(address.map { "\(line), \($0)" } ?? line)
           .font(DuskFont.geist(14, relativeTo: .footnote))
           .foregroundStyle(DuskColor.inkSecondary)
           .contentTransition(.opacity)
       }
     }
     .padding(.vertical, 2)
+  }
+
+  /// Where this phone reaches a saved place directly, to tell two places of the same name apart; nil for one reached
+  /// only through the relay.
+  private func address(of placeId: String) -> String? {
+    guard let url = session.places.first(where: { $0.id == placeId })?.via.lazy.compactMap(\.directURL).first,
+          let host = url.host() else { return nil }
+    return url.port.map { "\(host):\($0)" } ?? host
   }
 
   /// A place row's long-press actions.
@@ -371,6 +384,15 @@ struct SettingsView: View {
     Button("Copy name", systemImage: "doc.on.doc") { UIPasteboard.general.string = place.name }
   }
 
+  /// A row's title over its value at accessibility text sizes. A one-word title too wide for the row shrinks a little
+  /// instead of breaking mid-word; longer titles wrap between words.
+  @ViewBuilder private func titled(_ title: String, value: String) -> some View {
+    let label = Text(title)
+      .lineLimit(typeSize.isAccessibilitySize && !title.contains(" ") ? 1 : nil)
+      .minimumScaleFactor(0.8)
+    if value.isEmpty { label } else { LabeledContent { Text(value) } label: { label } }
+  }
+
   /// Side by side, or stacked at accessibility text sizes so nothing truncates.
   private func rowLayout<Content: View>(spacing: CGFloat, @ViewBuilder _ content: () -> Content) -> some View {
     let layout = typeSize.isAccessibilitySize
@@ -386,7 +408,7 @@ struct SettingsView: View {
       Section {
         if visible(.notifications) {
           NavigationLink { NotificationInboxPage() } label: {
-            LabeledContent("Notifications", value: session.inbox.unreadCount > 0 ? "\(session.inbox.unreadCount)" : "")
+            titled("Notifications", value: session.inbox.unreadCount > 0 ? "\(session.inbox.unreadCount)" : "")
           }
           .accessibilityValue(session.inbox.unreadCount > 0 ? "\(session.inbox.unreadCount) unread" : "")
         }
@@ -432,7 +454,7 @@ struct SettingsView: View {
     if visible(.models) || visible(.sharing) || (session.place != nil && [.routines, .connectors, .vault, .advanced].contains(where: visible)) {
       Section {
         if visible(.models) {
-          NavigationLink { ModelsPane() } label: { LabeledContent("Models", value: modelsValue) }
+          NavigationLink { ModelsPane() } label: { titled("Models", value: modelsValue) }
         }
         if session.place != nil {
           if visible(.routines) { NavigationLink("Routines") { RoutinesPane() } }
@@ -618,5 +640,19 @@ struct SettingsSignInSheet: View {
 
   var body: some View {
     SignInView(onSignedIn: { dismiss() }, onClose: { dismiss() })
+  }
+}
+
+private extension View {
+  /// iOS 27 minimizes a navigation bar that holds a search drawer as the list scrolls. When the safe area follows the
+  /// bar, the scroll edge effect leaves the minimized field and the list jumps as the bar opens again on the way back
+  /// from a pushed pane.
+  @ViewBuilder
+  func barMinimizesOverTheList() -> some View {
+    if #available(iOS 27, *) {
+      toolbarMinimizationSafeAreaAdjustment(.disabled, for: .navigationBar)
+    } else {
+      self
+    }
   }
 }

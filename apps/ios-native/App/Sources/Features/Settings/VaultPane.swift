@@ -13,16 +13,17 @@ struct VaultPane: View {
     ProfileScroll {
       if let items {
         if items.isEmpty {
-          VStack(spacing: 8) {
+          VStack(alignment: .leading, spacing: 8) {
             Text("Your vault is empty")
               .font(DuskFont.geist(17, .medium))
               .foregroundStyle(DuskColor.ink)
             Text("Save a login once and your bots can sign in for you. They also ask here when they need one.")
               .font(DuskFont.geist(15, relativeTo: .subheadline))
               .foregroundStyle(DuskColor.inkSecondary)
-              .multilineTextAlignment(.center)
+              .fixedSize(horizontal: false, vertical: true)
           }
-          .frame(maxWidth: .infinity)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .padding(.horizontal, 16)
           .padding(.vertical, 40)
         } else {
           let logins = items.filter { $0.kind == .login }

@@ -176,7 +176,7 @@ public final class HomeStore {
   func apply(_ frame: ServerFrame) -> Bool {
     switch frame {
     case .bot(let bot):
-      if let index = bots.firstIndex(where: { $0.id == bot.id }) { bots[index] = bot } else { bots.append(bot) }
+      upsert(bot)
       recomputeFolderOrder()
     case .botDeleted(let botId):
       bots.removeAll { $0.id == botId }
@@ -203,6 +203,11 @@ public final class HomeStore {
 
   func replace(_ bot: WireBot) {
     if let index = bots.firstIndex(where: { $0.id == bot.id }) { bots[index] = bot }
+  }
+
+  /// Takes a bot's newer copy, or puts a new bot first, where the place lists a bot it just made.
+  private func upsert(_ bot: WireBot) {
+    if let index = bots.firstIndex(where: { $0.id == bot.id }) { bots[index] = bot } else { bots.insert(bot, at: 0) }
   }
 
   // MARK: actions
@@ -270,7 +275,7 @@ public final class HomeStore {
 
   /// Adds a bot the place just made, or takes its newer copy.
   public func add(_ made: WireBot) {
-    if bot(made.id) == nil { bots.append(made) } else { replace(made) }
+    upsert(made)
   }
 
   /// A new bot set up like this one, added to the list at once.
@@ -287,7 +292,7 @@ public final class HomeStore {
     }
     if let soul = try? await client.soul(botId: botId), !soul.isEmpty { profile["soul"] = .string(soul) }
     let copy = (try? await client.patchBot(botId: made.id, profile)) ?? made
-    if bot(copy.id) == nil { bots.append(copy) } else { replace(copy) }
+    upsert(copy)
     return copy
   }
 

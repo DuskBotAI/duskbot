@@ -240,6 +240,7 @@ private struct TableBlockView: View {
   let rows: [[String]]
   var fullScreen = false
   @State private var expanded = false
+  @Environment(\.chatBlocks) private var chatBlocks
 
   var body: some View {
     if fullScreen {
@@ -249,7 +250,7 @@ private struct TableBlockView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(DuskColor.menu, in: .rect(cornerRadius: DuskMetric.codeRadius))
         .overlay(alignment: .topTrailing) {
-          Button { expanded = true } label: {
+          Button { expand() } label: {
             SwiftUI.Image(systemName: "arrow.up.left.and.arrow.down.right")
               .font(.system(size: 12, weight: .medium))
               .foregroundStyle(DuskColor.inkSecondary)
@@ -261,10 +262,12 @@ private struct TableBlockView: View {
           .buttonStyle(.plain)
           .accessibilityLabel("Open table full screen")
         }
-        .fullScreenCover(isPresented: $expanded) {
-          BlockViewer(title: "Table", copy: Self.plain(header: header, rows: rows)) { TableBlockView(header: header, rows: rows, fullScreen: true) }
-        }
+        .fullScreenCover(isPresented: $expanded) { ChatBlockViewer(block: .table(header: header, rows: rows)) }
     }
+  }
+
+  private func expand() {
+    if let chatBlocks { chatBlocks.block = .table(header: header, rows: rows) } else { expanded = true }
   }
 
   static func plain(header: [String], rows: [[String]]) -> String {
@@ -340,6 +343,7 @@ private struct CodeBlockView: View {
   let language: String?
   @State private var copied = false
   @State private var expanded = false
+  @Environment(\.chatBlocks) private var chatBlocks
 
   var body: some View {
     let radius: CGFloat = language == nil ? 8 : DuskMetric.codeRadius
@@ -383,7 +387,7 @@ private struct CodeBlockView: View {
       .buttonStyle(.plain)
       .accessibilityLabel(copied ? "Copied" : "Copy code")
       .overlay(alignment: .trailing) {
-        Button { expanded = true } label: {
+        Button { expand() } label: {
           SwiftUI.Image(systemName: "arrow.up.left.and.arrow.down.right")
             .font(.system(size: 12, weight: .medium))
             .foregroundStyle(DuskColor.inkSecondary)
@@ -397,7 +401,33 @@ private struct CodeBlockView: View {
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .background(DuskColor.menu, in: .rect(cornerRadius: radius))
-    .fullScreenCover(isPresented: $expanded) {
+    .fullScreenCover(isPresented: $expanded) { ChatBlockViewer(block: .code(code, language: language)) }
+  }
+
+  private func expand() {
+    if let chatBlocks { chatBlocks.block = .code(code, language: language) } else { expanded = true }
+  }
+}
+
+/// A code block or table a message holds, opened over the whole screen.
+enum ChatBlock: Identifiable {
+  case code(String, language: String?)
+  case table(header: [String], rows: [[String]])
+
+  var id: String {
+    switch self {
+    case .code(let code, let language): "code \(language ?? "") \(code.hashValue)"
+    case .table(let header, let rows): "table \(header.hashValue) \(rows.hashValue)"
+    }
+  }
+}
+
+struct ChatBlockViewer: View {
+  let block: ChatBlock
+
+  var body: some View {
+    switch block {
+    case .code(let code, let language):
       BlockViewer(title: language ?? "Code", copy: code) {
         ScrollView([.horizontal, .vertical]) {
           SwiftUI.Text(verbatim: code)
@@ -408,7 +438,12 @@ private struct CodeBlockView: View {
             .textSelection(.enabled)
             .padding(20)
         }
+        .mask { Rectangle().ignoresSafeArea(edges: .vertical) }
         .environment(\.layoutDirection, .leftToRight)
+      }
+    case .table(let header, let rows):
+      BlockViewer(title: "Table", copy: TableBlockView.plain(header: header, rows: rows)) {
+        TableBlockView(header: header, rows: rows, fullScreen: true)
       }
     }
   }

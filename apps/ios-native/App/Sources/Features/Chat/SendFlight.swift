@@ -83,6 +83,9 @@ final class SendFlight {
   private(set) var inAir = false
   /// Rows a trip is riding to: they stay hidden, and still, until the mirror lands.
   private(set) var riders: Set<String> = []
+  /// Rows that keep their place on the screen while the column's lift settles: a reply that lands above a row already
+  /// at the end, and the rows below it.
+  private(set) var holds: Set<String> = []
   /// How far the transcript is drawn below where it sits, after the column jumped to keep its end in view.
   private(set) var lift = ChatSpring()
   @ObservationIgnored private var ticker: DisplayTicker?
@@ -116,6 +119,11 @@ final class SendFlight {
   /// The transcript is about to change; the jump it causes, if any, comes with `shift`.
   func beginChange() {
     change += 1
+    if !holds.isEmpty { holds = [] }
+  }
+
+  func hold(_ rows: Set<String>) {
+    if holds != rows { holds = rows }
   }
 
   /// A send that will not ride (its reader was scrolled far up) lets its words go at once.
@@ -153,6 +161,7 @@ final class SendFlight {
   func settle() {
     trips = []
     riders = []
+    holds = []
     lift = ChatSpring()
     ticker?.stop()
     ticker = nil
@@ -166,6 +175,7 @@ final class SendFlight {
   /// One frame: returns whether anything is still moving.
   private func tick(_ dt: CFTimeInterval, now: CFTimeInterval) -> Bool {
     if lift.value != 0 || lift.velocity != 0 { lift.step(dt) }
+    if lift.value == 0, !holds.isEmpty { holds = [] }
     var next = trips
     for index in next.indices {
       next[index].bloom = Self.bloomCurve.value(at: min(1, (now - next[index].at) / Self.bloomDuration))
@@ -239,7 +249,7 @@ struct RowLift: ViewModifier {
   @Environment(SendFlight.self) private var flight
 
   func body(content: Content) -> some View {
-    content.modifier(HoldAgainstLift(active: flight.riders.contains(row)))
+    content.modifier(HoldAgainstLift(active: flight.riders.contains(row) || flight.holds.contains(row)))
   }
 }
 

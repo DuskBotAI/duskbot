@@ -633,7 +633,7 @@ private struct MessageMenu: View {
     Button("Reply to message", systemImage: "arrowshape.turn.up.left") { reply.target = message }
     Button("Copy message", systemImage: "doc.on.doc") { UIPasteboard.general.string = text }
     if !text.isEmpty {
-      Button("Select text", systemImage: "selection.pin.in.out") { actions.selecting = SelectableText(text: text) }
+      Button("Select text", systemImage: "selection.pin.in.out") { TopPresenter.whenSettled { actions.selecting = SelectableText(text: text) } }
       ShareLink(item: text) { Label("Share", systemImage: "square.and.arrow.up") }
     }
     Section {
@@ -647,7 +647,7 @@ private struct MessageMenu: View {
         Button("Regenerate response", systemImage: "arrow.clockwise") { actions.regenerate(message, chat: session.chat) }
       }
       if session.chat.canEdit(message) {
-        Button("Edit message", systemImage: "pencil") { actions.editing = message }
+        Button("Edit message", systemImage: "pencil") { TopPresenter.whenSettled { actions.editing = message } }
       }
       if message.kind == "text", !message.id.hasPrefix(ChatStore.localPrefix), !message.id.hasPrefix("live-") {
         let pinned = session.chat.pinnedMessageId == message.id
@@ -669,7 +669,7 @@ private struct MessageMenu: View {
     }
     if session.chat.canTruncate(from: message) {
       Section {
-        Button("Delete from here down", systemImage: "trash", role: .destructive) { actions.truncating = message }
+        Button("Delete from here down", systemImage: "trash", role: .destructive) { TopPresenter.whenSettled { actions.truncating = message } }
       }
     }
   }
@@ -695,7 +695,9 @@ struct SelectTextSheet: View {
           .textSelection(.enabled)
           .frame(maxWidth: .infinity, alignment: .leading)
           .padding(20)
+          .readableColumn()
       }
+      .background(DuskColor.profilePage.ignoresSafeArea())
       .navigationTitle("Select text")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
@@ -705,6 +707,7 @@ struct SelectTextSheet: View {
       }
     }
     .presentationDetents([.medium, .large])
+    .presentationBackground(DuskColor.profilePage)
   }
 }
 
@@ -718,12 +721,14 @@ private struct SwipeToReply: ViewModifier {
   let onReply: () -> Void
   @State private var offset: CGFloat = 0
   @State private var armed = false
+  @State private var size: CGSize?
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   func body(content: Content) -> some View {
     let arm = isUser ? ChatMotion.replyArmOutgoing : ChatMotion.replyArmIncoming
     let progress = min(1, offset / arm)
     content
+      .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
       .offset(x: offset)
       .background(alignment: .leading) {
         Image(systemName: "arrowshape.turn.up.left.fill")
@@ -737,7 +742,7 @@ private struct SwipeToReply: ViewModifier {
           .animation(.easeOut(duration: 0.16), value: armed)
           .accessibilityHidden(true)
       }
-      .gesture(HorizontalPan { phase in
+      .gesture(HorizontalPan(startsWithin: size) { phase in
         switch phase {
         case .changed(let dx):
           let raw = max(0, dx)
@@ -763,22 +768,30 @@ private struct SwipeToReply: ViewModifier {
 
 /// A sideways pan (toward the trailing side, or toward the leading side with `leftward`) that only begins when the
 /// finger moves mostly sideways, so vertical scrolling keeps working. Its distance is in reading direction: positive
-/// toward the trailing side in either language.
+/// toward the trailing side in either language. With `startsWithin`, only a touch that lands inside that size of the
+/// view it is attached to can start it: SwiftUI hands a recognizer touches from a little outside a view's shape.
 struct HorizontalPan: UIGestureRecognizerRepresentable {
   enum Phase { case changed(CGFloat), ended }
   var leftward = false
+  var startsWithin: CGSize?
   let onChange: (Phase) -> Void
 
-  func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator(leftward: leftward) }
+  func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator {
+    Coordinator(leftward: leftward, converter: converter)
+  }
 
-  func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
-    let pan = UIPanGestureRecognizer()
+  func updateUIGestureRecognizer(_ recognizer: ContentSidewaysPan, context: Context) {
+    context.coordinator.region = startsWithin
+  }
+
+  func makeUIGestureRecognizer(context: Context) -> ContentSidewaysPan {
+    let pan = ContentSidewaysPan()
     pan.delegate = context.coordinator
     pan.maximumNumberOfTouches = 1
     return pan
   }
 
-  func handleUIGestureRecognizerAction(_ recognizer: UIPanGestureRecognizer, context: Context) {
+  func handleUIGestureRecognizerAction(_ recognizer: ContentSidewaysPan, context: Context) {
     switch recognizer.state {
     case .changed: onChange(.changed(Coordinator.reading(recognizer.translation(in: recognizer.view).x, in: recognizer.view)))
     case .ended, .cancelled, .failed: onChange(.ended)
@@ -790,14 +803,21 @@ struct HorizontalPan: UIGestureRecognizerRepresentable {
     /// A touch that lands this close to the leading edge belongs to the system's swipe back.
     static let backEdge: CGFloat = 28
     let leftward: Bool
+    let converter: CoordinateSpaceConverter
+    var region: CGSize?
 
-    init(leftward: Bool) { self.leftward = leftward }
+    init(leftward: Bool, converter: CoordinateSpaceConverter) {
+      self.leftward = leftward
+      self.converter = converter
+    }
 
     func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
       guard let window = touch.window else { return true }
       let x = touch.location(in: window).x
       let fromLeading = window.effectiveUserInterfaceLayoutDirection == .rightToLeft ? window.bounds.width - x : x
-      return fromLeading >= Self.backEdge
+      guard fromLeading >= Self.backEdge else { return false }
+      guard let region else { return true }
+      return CGRect(origin: .zero, size: region).contains(converter.convert(globalPoint: touch.location(in: nil)))
     }
 
     func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
@@ -825,6 +845,7 @@ private struct ReactionChips: View {
   let message: WireMessage
   @Environment(DuskSession.self) private var session
   @Environment(ChatActions.self) private var actions
+  @ScaledMetric(relativeTo: .caption) private var emojiSize: CGFloat = 14
 
   var body: some View {
     let counts = Self.counts(message)
@@ -838,7 +859,7 @@ private struct ReactionChips: View {
             actions.react(message, emoji: entry.emoji, chat: session.chat)
           } label: {
             HStack(spacing: 4) {
-              Text(entry.emoji).font(.system(size: 14))
+              Text(entry.emoji).font(.system(size: emojiSize))
               if entry.count > 1 {
                 Text("\(entry.count)")
                   .font(DuskFont.geist(12, .medium, relativeTo: .caption))
@@ -848,7 +869,7 @@ private struct ReactionChips: View {
             }
             .padding(.horizontal, 8)
             .frame(minHeight: 28)
-            .background(DuskColor.ink.opacity(mine ? 0.1 : 0.04), in: .capsule)
+            .background(DuskColor.ink.opacity(mine ? 0.1 : 0.06), in: .capsule)
             .frame(minHeight: 36)
             .contentShape(.rect.inset(by: -(DuskMetric.touch - 36) / 2))
           }

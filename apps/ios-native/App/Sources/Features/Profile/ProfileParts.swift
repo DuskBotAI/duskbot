@@ -277,6 +277,7 @@ extension View {
   /// A pushed profile page: the grey page with its groups 22pt apart.
   func profilePage(_ title: String) -> some View {
     background(DuskColor.profilePage.ignoresSafeArea())
+      .columnGround(DuskColor.profilePage)
       .navigationTitle(title)
       .navigationBarTitleDisplayMode(.inline)
   }
@@ -292,6 +293,7 @@ struct ProfileScroll<Content: View>: View {
         .padding(.horizontal, 16)
         .padding(.top, 12)
         .padding(.bottom, 32)
+        .readableColumn()
     }
     .scrollDismissesKeyboard(.interactively)
     .scrollEdgeEffectStyle(.soft, for: .top)

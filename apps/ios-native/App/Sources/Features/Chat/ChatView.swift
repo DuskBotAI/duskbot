@@ -17,9 +17,7 @@ struct ChatView: View {
   @Environment(\.scenePhase) private var scenePhase
   @State private var transcript = ChatTranscript()
   @State private var reply = ChatReplyState()
-  @State private var actions = ChatActions()
   @State private var focus = ChatFocus()
-  @State private var sheet: ChatSheet?
   @State private var attach = AttachPanelModel()
   @State private var position = ScrollPosition()
   @State private var following = true
@@ -27,8 +25,9 @@ struct ChatView: View {
   @State private var showLine = false
   @State private var scroll = ChatScrollBox()
   @State private var callBotId: String?
-  /// Sends and calls waiting on "Before you chat".
-  @State private var consent = ConsentHold()
+  private var presented: ChatPresentations { navigator.presentations(for: botId) }
+  private var actions: ChatActions { presented.actions }
+  private var consent: ConsentHold { presented.consent }
   /// The call running in this chat; its bar takes the composer's place.
   private var call: VoiceCall? {
     get { navigator.call?.botId == botId ? navigator.call : nil }
@@ -233,27 +232,15 @@ struct ChatView: View {
       }
     }
     .systemInbox(botId: botId) { callBotId = botId }
-    .sheet(isPresented: $consent.asking, onDismiss: { consent.answered(allowed: AIConsentStore.shared.allows(session)) }) {
-      AIConsentSheet()
-    }
     .background(DuskColor.app)
     .modifier(ChatSheets(bar: ChatBar(look: look, crumb: crumb, statusQuiet: showLine || turnSaysWorking, onProfile: onOpenProfile.map(openOverKeyboard),
-                                      onConversations: { sheet = .conversations }, onComputer: onOpenComputer, more: moreActions(botName: look.name)),
-                         botId: botId, sheet: $sheet, actions: actions, focus: focus, startNew: startConversation, land: land))
+                                      onConversations: openOverKeyboard { presented.sheet = .conversations }, onComputer: onOpenComputer, more: moreActions(botName: look.name)),
+                         focus: focus, land: land))
     .environment(focus)
     .environment(reply)
     .environment(flight)
     .environment(actions)
     .environment(consent)
-    .alert("Couldn't start a new chat", isPresented: Binding(get: { actions.failedBranch != nil }, set: { if !$0 { actions.failedBranch = nil } }),
-           presenting: actions.failedBranch) { message in
-      Button("Try again") {
-        Task { await actions.continueInNewChat(from: message, chat: session.chat, botName: look.name) }
-      }
-      Button("Cancel", role: .cancel) {}
-    } message: { _ in
-      Text("Your bot's computer didn't answer. Check that it's online, then try again.")
-    }
     .background { LongTurnActivity(botId: botId) }
     .background {
       LiveTurnWatch(onReply: apply, onWorking: turnWorking)
@@ -287,7 +274,10 @@ struct ChatView: View {
         session.chat.remember()
       }
     }
-    .onAppear(perform: showHeldRows)
+    .onAppear {
+      presented.startConversation = startConversation
+      showHeldRows()
+    }
     .onDisappear {
       saveReadMark(thread: session.chat.threadId)
       session.chat.remember()
@@ -317,7 +307,7 @@ struct ChatView: View {
     ChatMoreActions(
       find: { withAnimation(.easeOut(duration: 0.2)) { focus.finding = true } },
       transcript: { session.chat.botId == botId ? ChatTranscriptText.markdown(session.chat, botName: botName) : nil },
-      model: { sheet = .model },
+      model: { presented.sheet = .model },
       newConversation: startConversation,
       botId: botId,
       stop: {
@@ -370,6 +360,11 @@ struct ChatView: View {
   /// The column's bottom anchor carries a following reader's last row with the keyboard on its own curve; a jump to the
   /// end in the middle of that move is what made a short chat drop and catch up, so none is made until it ends.
   private func keyboardMoves(_ note: Notification) {
+    // with a menu open over the focused field the keyboard repeats its frame change several times a second without
+    // moving (iOS 27.2); answering each redraws the bar, which rebuilds the open menu under the finger
+    let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
+    guard frame == nil || frame != scroll.keyboardFrame else { return }
+    scroll.keyboardFrame = frame
     let duration = note.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double ?? 0.35
     scroll.keyboardUntil = CACurrentMediaTime() + duration + 0.1
     keyboardMoving = true
@@ -421,8 +416,10 @@ struct ChatView: View {
       send(sent.id, text: sent.message?.text) { transcript.commit(change) }
     } else if change.landed && opened {
       // the reply takes the working line's place in one step, then the column rises to show it, as a send does
+      let kept = Self.keptBelow(change.rows, shown: transcript.rows)
       riseColumn {
-        replyTakesLine()
+        replyTakesLine(keepRoom: !kept.isEmpty)
+        flight.hold(kept)
         transcript.commit(change)
       }
     } else {
@@ -451,15 +448,20 @@ struct ChatView: View {
   }
 
   /// The reply takes the working line's place in the frame it lands: the line goes at once, never fading on under the
-  /// new bubble, and comes back after a moment only if the bot is still at work.
-  private func replyTakesLine() {
+  /// new bubble, and comes back after a moment only if the bot is still at work. A reply landing above a queued send
+  /// keeps the line's room, so the send does not move.
+  private func replyTakesLine(keepRoom: Bool = false) {
     replyDueUntil = .distantPast
     lineAwayUntil = Date().addingTimeInterval(1.5)
     showLine = false
-    lineRoom = false
+    if !keepRoom { lineRoom = false }
     Task {
       try? await Task.sleep(for: ChatMotion.lineBackAfterReply)
-      if session.chat.isWorking && !showLine { setLine(true) }
+      if session.chat.isWorking && !showLine {
+        setLine(true)
+      } else if !showLine && lineRoom {
+        riseColumn { lineRoom = false }
+      }
     }
   }
 
@@ -511,6 +513,15 @@ struct ChatView: View {
       try? await Task.sleep(for: .seconds(Self.replyGrace))
       if Date() >= replyDueUntil, !turnSaysWorking { setLine(false) }
     }
+  }
+
+  /// A reply that lands above a row already shown (a queued send waiting below it) keeps that row where it is: the new
+  /// rows from the first one above it down stay put while the rows above rise to make room.
+  static func keptBelow(_ rows: [ChatRow], shown: [ChatRow]) -> Set<String> {
+    let before = Set(shown.map(\.id))
+    guard let last = rows.lastIndex(where: { before.contains($0.id) }),
+          let first = rows[..<last].firstIndex(where: { !before.contains($0.id) }) else { return [] }
+    return Set(rows[first...].map(\.id))
   }
 
   /// How long a send holds the working line with no turn reported, before the line goes.
@@ -638,6 +649,8 @@ final class ChatScrollBox {
   var visibleIds: [String] = []
   /// When the keyboard's current move ends.
   var keyboardUntil: CFTimeInterval = 0
+  /// Where the keyboard's last move ended.
+  var keyboardFrame: CGRect?
   /// Nothing moves the column: no finger, no fling, no animated scroll.
   var atRest = true
 }
@@ -856,40 +869,64 @@ enum ChatSheet: String, Identifiable {
   var id: String { rawValue }
 }
 
-/// The chat's sheets and its refused-save alert: conversations, model, editing a message.
+/// The chat's bar, and the message a search or a link asked to land on.
 private struct ChatSheets: ViewModifier {
   let bar: ChatBar
-  let botId: String
-  @Binding var sheet: ChatSheet?
-  let actions: ChatActions
   let focus: ChatFocus
-  let startNew: () -> Void
   let land: (String) -> Void
-  @Environment(DuskSession.self) private var session
-  @Environment(Navigator.self) private var navigator
 
   func body(content: Content) -> some View {
     content
       .modifier(bar)
       .onChange(of: focus.request) { _, id in if let id { land(id) } }
-      .sheet(item: $sheet) { which in
-        switch which {
-        case .conversations:
-          ConversationsSheet(botId: botId, open: { navigator.openChat(botId, threadId: $0) }, startNew: startNew)
-        case .model:
-          ChatModelSheet(botId: botId)
+  }
+}
+
+/// The open chat's sheets and alerts, presented from above the narrow and wide layouts so the iPhone Duo folding or
+/// opening never closes them: "Before you chat", conversations, model, editing and selecting a message, and the
+/// refused-save and new-chat alerts.
+struct ChatPresentationsHost: ViewModifier {
+  @Environment(DuskSession.self) private var session
+  @Environment(Navigator.self) private var navigator
+
+  func body(content: Content) -> some View {
+    let presented = navigator.openBotId.map { navigator.presentations(for: $0) }
+    let actions = presented?.actions
+    content
+      .sheet(isPresented: Binding(get: { presented?.consent.asking == true }, set: { if !$0 { presented?.consent.asking = false } }),
+             onDismiss: { presented?.consent.answered(allowed: AIConsentStore.shared.allows(session)) }) {
+        AIConsentSheet()
+      }
+      .sheet(item: Binding(get: { presented?.sheet }, set: { presented?.sheet = $0 })) { which in
+        if let presented {
+          switch which {
+          case .conversations:
+            ConversationsSheet(botId: presented.botId, open: { navigator.openChat(presented.botId, threadId: $0) }, startNew: presented.startConversation)
+          case .model:
+            ChatModelSheet(botId: presented.botId)
+          }
         }
       }
-      .sheet(item: Binding(get: { actions.editing }, set: { actions.editing = $0 })) { message in
-        EditMessageSheet(message: message) { text in actions.edit(message, text: text, chat: session.chat) }
+      .sheet(item: Binding(get: { actions?.editing }, set: { actions?.editing = $0 })) { message in
+        EditMessageSheet(message: message) { text in actions?.edit(message, text: text, chat: session.chat) }
       }
-      .sheet(item: Binding(get: { actions.selecting }, set: { actions.selecting = $0 })) { SelectTextSheet(text: $0.text) }
-      .alert(actions.problem?.title ?? "", isPresented: Binding(get: { actions.problem != nil }, set: { if !$0 { actions.problem = nil } }),
-             presenting: actions.problem) { problem in
+      .sheet(item: Binding(get: { actions?.selecting }, set: { actions?.selecting = $0 })) { SelectTextSheet(text: $0.text) }
+      .alert(actions?.problem?.title ?? "", isPresented: Binding(get: { actions?.problem != nil }, set: { if !$0 { actions?.problem = nil } }),
+             presenting: actions?.problem) { problem in
         Button("Try again") { problem.retry() }
         Button("Cancel", role: .cancel) {}
       } message: { problem in
         Text(problem.sentence)
+      }
+      .alert("Couldn't start a new chat", isPresented: Binding(get: { actions?.failedBranch != nil }, set: { if !$0 { actions?.failedBranch = nil } }),
+             presenting: actions?.failedBranch) { message in
+        Button("Try again") {
+          guard let actions, let botId = presented?.botId else { return }
+          Task { await actions.continueInNewChat(from: message, chat: session.chat, botName: session.home.bot(botId)?.name ?? "") }
+        }
+        Button("Cancel", role: .cancel) {}
+      } message: { _ in
+        Text("Your bot's computer didn't answer. Check that it's online, then try again.")
       }
   }
 }

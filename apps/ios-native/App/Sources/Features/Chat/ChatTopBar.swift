@@ -8,8 +8,9 @@ struct ChatMoreActions {
   var transcript: () -> String?
   var model: () -> Void
   var newConversation: () -> Void
-  /// Set while the bot works: stops it.
-  var stop: (() -> Void)?
+  let botId: String
+  /// Offered while this chat's bot works.
+  var stop: () -> Void
 }
 
 /// The chat's bar (design-spec 2.8) is the system navigation bar's, so opening and closing a chat crossfades it with
@@ -19,6 +20,8 @@ struct ChatBarItems: ToolbarContent {
   let look: ChatBotLook
   /// The open conversation's name, for a bot with two or more.
   let crumb: String?
+  /// The working line is saying what the bot does, so the pill does not say it too.
+  let statusQuiet: Bool
   let onProfile: (() -> Void)?
   let onConversations: () -> Void
   let onComputer: (() -> Void)?
@@ -26,7 +29,7 @@ struct ChatBarItems: ToolbarContent {
 
   var body: some ToolbarContent {
     ToolbarItem(placement: .principal) {
-      ChatNamePill(look: look, crumb: crumb, onProfile: onProfile, onConversations: onConversations)
+      ChatNamePill(look: look, crumb: crumb, statusQuiet: statusQuiet, onProfile: onProfile, onConversations: onConversations)
     }
     .sharedBackgroundVisibility(.hidden)
     ToolbarItem(placement: .topBarTrailing) {
@@ -49,11 +52,12 @@ struct ChatBarItems: ToolbarContent {
 /// Find in chat, Copy chat, Share chat, Model and New conversation.
 private struct ChatMoreMenu: View {
   let actions: ChatMoreActions
+  @Environment(DuskSession.self) private var session
 
   var body: some View {
     Menu {
-      if let stop = actions.stop {
-        Button("Stop", systemImage: "stop.circle") { stop() }
+      if session.chat.botId == actions.botId && session.chat.isWorking {
+        Button("Stop", systemImage: "stop.circle") { actions.stop() }
         Divider()
       }
       Button("Find in chat", systemImage: "magnifyingglass") { actions.find() }
@@ -79,6 +83,7 @@ private struct ChatMoreMenu: View {
 struct ChatBar: ViewModifier {
   let look: ChatBotLook
   let crumb: String?
+  let statusQuiet: Bool
   let onProfile: (() -> Void)?
   let onConversations: () -> Void
   let onComputer: (() -> Void)?
@@ -87,7 +92,7 @@ struct ChatBar: ViewModifier {
   func body(content: Content) -> some View {
     content
       .toolbar {
-        ChatBarItems(look: look, crumb: crumb, onProfile: onProfile, onConversations: onConversations, onComputer: onComputer, more: more)
+        ChatBarItems(look: look, crumb: crumb, statusQuiet: statusQuiet, onProfile: onProfile, onConversations: onConversations, onComputer: onComputer, more: more)
       }
       .navigationBarTitleDisplayMode(.inline)
       .keepsSwipeBack()
@@ -109,13 +114,15 @@ enum ChatTranscriptText {
 /// tells push which thread is on screen.
 struct ChatTopBar: View {
   let botName: String
+  /// The working line is showing, so the connection's waiting words are left to it.
+  let lineSpeaks: Bool
   @Environment(DuskSession.self) private var session
   @Environment(ChatFocus.self) private var focus
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
     VStack(spacing: 8) {
-      ConnectionPill()
+      ConnectionPill(lineSpeaks: lineSpeaks)
         .frame(maxWidth: .infinity)
       if focus.finding {
         ChatFindBar()
@@ -133,6 +140,7 @@ struct ChatTopBar: View {
 private struct ChatNamePill: View {
   let look: ChatBotLook
   let crumb: String?
+  let statusQuiet: Bool
   let onProfile: (() -> Void)?
   let onConversations: () -> Void
   @Environment(DuskSession.self) private var session
@@ -141,7 +149,7 @@ private struct ChatNamePill: View {
   @AppStorage(GlassPrefs.key) private var reduceGlass = ""
 
   var body: some View {
-    let status = ChatPresence.status(session: session)
+    let status = statusQuiet && session.chat.isWorking ? nil : ChatPresence.status(session: session)
     HStack(spacing: 0) {
       Button {
         Haptics.play(.light)
@@ -242,6 +250,7 @@ enum ChatPresence {
 /// while the phone looks for the place, then "Not connected" with its retry key. Live updates that drop and come
 /// back say nothing here unless they stay gone.
 private struct ConnectionPill: View {
+  let lineSpeaks: Bool
   @Environment(DuskSession.self) private var session
   private var grace: ConnectionGrace { .shared }
 
@@ -266,7 +275,7 @@ private struct ConnectionPill: View {
               }
               .buttonStyle(.plain)
               .accessibilityHint("Try again")
-            case .waiting where session.phase != .connected:
+            case .waiting where session.phase != .connected && !(lineSpeaks && session.chat.waitsForNetwork(live: session.isLive)):
               Text(grace.waitingWords)
                 .foregroundStyle(DuskColor.inkSecondary)
                 .pillShape()

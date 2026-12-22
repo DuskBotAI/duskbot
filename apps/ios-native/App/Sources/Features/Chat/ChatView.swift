@@ -38,11 +38,7 @@ struct ChatView: View {
   @State private var firstShownId: String?
   @State private var opened = false
   @State private var readerScrolled = false
-  /// The row a send pinned to the top; the column keeps room under it for the reply.
-  @State private var pinnedId: String?
-  /// The transcript's visible height between the bars.
-  @State private var viewport: CGFloat = 0
-  @State private var timeReveal: CGFloat = 0
+  @State private var timeReveal = TimeReveal()
   /// Where the column sat when a change went in; the first move after it becomes the lift. Kept out of observation:
   /// it is read in the scroll callback of the same frame.
   @State private var liftFrom = LiftMark()
@@ -90,50 +86,51 @@ struct ChatView: View {
       let shown = transcript.rows[shownStart...]
       // the column measures every row it holds, so a streaming reply grows from exact heights instead of lazy
       // estimates that shift it; older rows join it a page at a time as the reader nears the top
-      ChatColumn(room: max(0, viewport - Self.bottomPadding)) {
+      VStack(spacing: 0) {
+        if (session.chat.hasMore || shown.count < transcript.rows.count) && !transcript.rows.isEmpty {
+          OlderRowsSentinel(loading: session.chat.isLoadingOlder) { showOlder() }
+        }
         VStack(spacing: 0) {
-          if (session.chat.hasMore || shown.count < transcript.rows.count) && !transcript.rows.isEmpty {
-            OlderRowsSentinel(loading: session.chat.isLoadingOlder) { showOlder() }
-          }
           ForEach(shown) { row in
-            if row.id == pinnedId { ChatPinMark() }
             ChatRowView(row: row, look: look)
               .equatable()
               .modifier(RowLift(row: row.id))
           }
-          if transcript.rows.isEmpty && session.chat.isLoading {
-            ChatSkeleton()
-              .transition(.opacity)
-          }
-          if transcript.rows.isEmpty && !session.chat.isLoading && session.chat.error != nil {
-            ChatHistoryProblem { Task { await session.chat.loadHistoryIfMissing() } }
-              .transition(.opacity)
-          }
-          // the line's slot stays at the end whether it shows or not, as the phone web app keeps it, so the line coming
-          // and going never moves a row
-          if showLine || lineRoom {
-            ZStack(alignment: .leading) {
-              if showLine {
-                ChatWorkingLine(look: look, seed: "\(botId)|\(session.chat.threadId ?? "")")
-                  .transition(.chatLineExit)
-              }
-            }
-            .frame(maxWidth: .infinity, minHeight: ChatWorkingLine.height, alignment: .leading)
-            .padding(.top, DuskMetric.groupGap)
-            .padding(.horizontal, DuskMetric.sideInset)
-            .modifier(RowLift(row: nil))
-          }
         }
         .scrollTargetLayout()
+        .modifier(TimeRevealShift())
+        .modifier(ColumnLift())
+        if transcript.rows.isEmpty && session.chat.isLoading {
+          ChatSkeleton()
+            .transition(.opacity)
+        }
+        if transcript.rows.isEmpty && !session.chat.isLoading && session.chat.error != nil {
+          ChatHistoryProblem { Task { await session.chat.loadHistoryIfMissing() } }
+            .transition(.opacity)
+        }
+        // the line's slot stays at the end whether it shows or not, as the phone web app keeps it, so the line coming
+        // and going never moves a row
+        if showLine || lineRoom {
+          ZStack(alignment: .leading) {
+            if showLine {
+              ChatWorkingLine(look: look, seed: "\(botId)|\(session.chat.threadId ?? "")")
+                .transition(.chatLineExit)
+            }
+          }
+          .frame(maxWidth: .infinity, minHeight: ChatWorkingLine.height, alignment: .leading)
+          .padding(.top, DuskMetric.groupGap)
+          .padding(.horizontal, DuskMetric.sideInset)
+          .modifier(ColumnLift())
+        }
       }
-      .environment(\.chatTimeReveal, timeReveal)
+      .environment(timeReveal)
       .gesture(HorizontalPan(leftward: true) { phase in
         switch phase {
         case .changed(let dx):
           let pull = max(0, -dx)
-          timeReveal = pull <= ChatMotion.timeReveal ? pull : ChatMotion.timeReveal + (pull - ChatMotion.timeReveal) * 0.15
+          timeReveal.pull = pull <= ChatMotion.timeReveal ? pull : ChatMotion.timeReveal + (pull - ChatMotion.timeReveal) * 0.15
         case .ended:
-          withAnimation(reduceMotion ? .easeOut(duration: 0.16) : ChatMotion.replyRelease) { timeReveal = 0 }
+          withAnimation(reduceMotion ? .easeOut(duration: 0.16) : ChatMotion.replyRelease) { timeReveal.pull = 0 }
         }
       })
       .padding(.top, Self.topPadding)
@@ -158,7 +155,6 @@ struct ChatView: View {
       scroll.geometry = now
       if now.overflows != overflowing { overflowing = now.overflows }
       if now.width > 0 { flight.columnWidth = now.width }
-      if abs(now.visibleHeight - viewport) > 0.5 { viewport = now.visibleHeight }
       // the column moved to keep a change in view: the rows are drawn back where they were, then eased up; a reader
       // brought down from far up rises the last screen of the way
       if let from = liftFrom.offsetY {
@@ -197,7 +193,7 @@ struct ChatView: View {
       JumpToLatest(visible: jumpShown) { jumpToLatest() }
         .padding(.bottom, 8)
     }
-    .safeAreaBar(edge: .top) { ChatTopBar(botName: look.name) }
+    .safeAreaBar(edge: .top) { ChatTopBar(botName: look.name, lineSpeaks: showLine || turnSaysWorking) }
     .safeAreaBar(edge: .bottom) {
       ZStack {
         if let call {
@@ -241,8 +237,8 @@ struct ChatView: View {
       AIConsentSheet()
     }
     .background(DuskColor.app)
-    .modifier(ChatSheets(bar: ChatBar(look: look, crumb: crumb, onProfile: onOpenProfile.map(openOverKeyboard), onConversations: { sheet = .conversations },
-                                      onComputer: onOpenComputer, more: moreActions(botName: look.name)),
+    .modifier(ChatSheets(bar: ChatBar(look: look, crumb: crumb, statusQuiet: showLine || turnSaysWorking, onProfile: onOpenProfile.map(openOverKeyboard),
+                                      onConversations: { sheet = .conversations }, onComputer: onOpenComputer, more: moreActions(botName: look.name)),
                          botId: botId, sheet: $sheet, actions: actions, focus: focus, startNew: startConversation, land: land))
     .environment(focus)
     .environment(reply)
@@ -279,7 +275,6 @@ struct ChatView: View {
     .onChange(of: session.chat.threadId) { old, _ in
       saveReadMark(thread: old)
       flight.settle()
-      pinnedId = nil
       firstShownId = nil
       openPage = 12
       restoredThread = nil
@@ -324,10 +319,11 @@ struct ChatView: View {
       transcript: { session.chat.botId == botId ? ChatTranscriptText.markdown(session.chat, botName: botName) : nil },
       model: { sheet = .model },
       newConversation: startConversation,
-      stop: session.chat.botId == botId && session.chat.isWorking ? {
+      botId: botId,
+      stop: {
         Haptics.play(.medium)
         Task { try? await session.chat.stop() }
-      } : nil
+      }
     )
   }
 
@@ -728,8 +724,6 @@ private struct LongTurnActivity: View {
   }
 }
 
-/// What a chat opened for the first time shows while its history comes: three quiet bubble shapes at the bottom, one
-/// on each side, breathing slowly. Reduce Motion holds them still.
 /// A thread whose history did not arrive: a title, one plain sentence and Try again, in place of an empty chat.
 private struct ChatHistoryProblem: View {
   let retry: () -> Void
@@ -760,6 +754,8 @@ private struct ChatHistoryProblem: View {
   }
 }
 
+/// What a chat opened for the first time shows while its history comes: three quiet bubble shapes at the bottom, one
+/// on each side, breathing slowly. Reduce Motion holds them still.
 private struct ChatSkeleton: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var dim = false
@@ -887,6 +883,7 @@ private struct ChatSheets: ViewModifier {
       .sheet(item: Binding(get: { actions.editing }, set: { actions.editing = $0 })) { message in
         EditMessageSheet(message: message) { text in actions.edit(message, text: text, chat: session.chat) }
       }
+      .sheet(item: Binding(get: { actions.selecting }, set: { actions.selecting = $0 })) { SelectTextSheet(text: $0.text) }
       .alert(actions.problem?.title ?? "", isPresented: Binding(get: { actions.problem != nil }, set: { if !$0 { actions.problem = nil } }),
              presenting: actions.problem) { problem in
         Button("Try again") { problem.retry() }

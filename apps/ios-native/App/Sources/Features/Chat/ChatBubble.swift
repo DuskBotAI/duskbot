@@ -12,7 +12,6 @@ struct ChatRowView: View, Equatable {
     a.row == b.row && a.look == b.look
   }
   @Environment(DuskSession.self) private var session
-  @Environment(\.chatTimeReveal) private var reveal
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
@@ -32,25 +31,47 @@ struct ChatRowView: View, Equatable {
       }
     }
     .padding(.horizontal, DuskMetric.sideInset)
-    .offset(x: -reveal)
-    .background(alignment: .trailing) {
-      if reveal > 0, let message = row.message {
-        Text(Date(timeIntervalSince1970: Double(message.at) / 1000).formatted(date: .omitted, time: .shortened))
-          .font(DuskFont.geist(12, relativeTo: .caption))
-          .monospacedDigit()
-          .foregroundStyle(DuskColor.inkTertiary)
-          .fixedSize()
-          .padding(.trailing, DuskMetric.sideInset)
-          .offset(x: ChatMotion.timeReveal - reveal)
-          .opacity(Double(min(1, reveal / ChatMotion.timeReveal)))
-          .accessibilityHidden(true)
-      }
-    }
+    .background(alignment: .trailing) { RowTime(at: row.message?.at) }
     .padding(.top, row.opensGroup ? DuskMetric.groupGap : DuskMetric.inGroupGap)
     // a sent row rides in with the column's lift, or flies from the field; a landed reply fades in as the column rises;
     // with Reduce Motion a sent row fades in where it lands
     .modifier(ArrivalFade(active: row.lands || (row.arrives && reduceMotion)))
     .transition(.identity)
+  }
+}
+
+/// How far the transcript is pulled left to show each message's time, 0 at rest.
+@MainActor @Observable
+final class TimeReveal {
+  var pull: CGFloat = 0
+}
+
+struct TimeRevealShift: ViewModifier {
+  @Environment(TimeReveal.self) private var reveal
+
+  func body(content: Content) -> some View {
+    content.offset(x: -reveal.pull)
+  }
+}
+
+/// A row's time, waiting past the trailing edge until the transcript is pulled left.
+private struct RowTime: View {
+  let at: EpochMillis?
+  @Environment(TimeReveal.self) private var reveal
+
+  var body: some View {
+    let pull = reveal.pull
+    if pull > 0, let at {
+      Text(Date(timeIntervalSince1970: Double(at) / 1000).formatted(date: .omitted, time: .shortened))
+        .font(DuskFont.geist(12, relativeTo: .caption))
+        .monospacedDigit()
+        .foregroundStyle(DuskColor.inkTertiary)
+        .fixedSize()
+        .padding(.trailing, DuskMetric.sideInset)
+        .offset(x: ChatMotion.timeReveal)
+        .opacity(Double(min(1, pull / ChatMotion.timeReveal)))
+        .accessibilityHidden(true)
+    }
   }
 }
 
@@ -116,10 +137,6 @@ private struct BotBubbleShape: ViewModifier {
             RoundedRectangle(cornerRadius: DuskMetric.bubbleRadius, style: .continuous)
               .fill(LinearGradient(colors: [.white.opacity(scheme == .dark ? 0.03 : 0.16), .clear], startPoint: .top, endPoint: .bottom))
           }
-          .overlay {
-            RoundedRectangle(cornerRadius: DuskMetric.bubbleRadius, style: .continuous)
-              .strokeBorder(DuskColor.ink.opacity(scheme == .dark ? 0.04 : 0.06), lineWidth: 0.5)
-          }
       }
       .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: DuskMetric.bubbleRadius, style: .continuous))
   }
@@ -134,6 +151,7 @@ struct UserBubble: View {
   @Environment(ChatReplyState.self) private var reply
   @Environment(SendFlight.self) private var flight: SendFlight?
   @Environment(\.colorScheme) private var scheme
+  @ScaledMetric(relativeTo: .body) private var emojiSize: CGFloat = 40
   @State private var expanded = false
   @State private var slow = false
 
@@ -151,8 +169,8 @@ struct UserBubble: View {
         Group {
           if emojiOnly {
             Text(text)
-              .font(.system(size: 40))
-              .lineSpacing(48 - 40 * 1.19)
+              .font(.system(size: emojiSize))
+              .lineSpacing(emojiSize * (48 / 40 - 1.19))
           } else {
             BubbleContent(text: text, attachments: attachments, media: ChatMedia.sizes(message), isUser: true, message: message)
               .frame(maxHeight: long && !expanded ? 160 : nil, alignment: .top)
@@ -185,13 +203,16 @@ struct UserBubble: View {
       }
       ReactionChips(message: message)
       if long {
-        Button(expanded ? "Show less" : "Show full message") {
+        Button {
           withAnimation(.timingCurve(0.25, 0.85, 0.3, 1, duration: 0.308)) { expanded.toggle() }
+        } label: {
+          Text(expanded ? "Show less" : "Show full message")
+            .font(DuskFont.caption)
+            .foregroundStyle(DuskColor.inkSecondary)
+            .frame(minHeight: 32)
+            .contentShape(.rect.inset(by: -(DuskMetric.touch - 32) / 2))
         }
-        .font(DuskFont.caption)
-        .foregroundStyle(DuskColor.inkSecondary)
         .buttonStyle(.plain)
-        .frame(minHeight: 32)
         // it comes with its bubble, not ahead of it
         .opacity(flight?.riders.contains(ChatTranscript.rowId(message)) == true ? 0 : 1)
       }
@@ -206,13 +227,16 @@ struct UserBubble: View {
           Label("Message not sent", systemImage: "exclamationmark.circle")
             .font(DuskFont.geist(13, .medium))
             .foregroundStyle(DuskColor.danger)
-          Button("Try again") { Task { await session.chat.retry(sendId: sendId) } }
-            .font(DuskFont.geist(13, .medium))
-            .foregroundStyle(DuskColor.ink)
-            .buttonStyle(.plain)
-            .padding(.horizontal, 12)
-            .frame(minHeight: 32)
-            .background(DuskColor.ink.opacity(0.06), in: .capsule)
+          Button { Task { await session.chat.retry(sendId: sendId) } } label: {
+            Text("Try again")
+              .font(DuskFont.geist(13, .medium))
+              .foregroundStyle(DuskColor.ink)
+              .padding(.horizontal, 12)
+              .frame(minHeight: 32)
+              .background(DuskColor.ink.opacity(0.06), in: .capsule)
+              .contentShape(.rect.inset(by: -(DuskMetric.touch - 32) / 2))
+          }
+          .buttonStyle(.plain)
         }
         .padding(.top, 4)
       }
@@ -530,7 +554,8 @@ private struct ChatNoticeView: View {
 
 // MARK: hold menu
 
-/// The system context menu with the bubble lifted as its preview (design-spec 2.11).
+/// The system context menu with the bubble lifted as its preview (design-spec 2.11). The menu is its own view, so its
+/// items are worked out when it opens, not each time the row draws.
 private struct MessageHold: ViewModifier {
   let message: WireMessage
   let text: String
@@ -540,20 +565,15 @@ private struct MessageHold: ViewModifier {
   @Environment(ChatReplyState.self) private var reply
   @Environment(ChatActions.self) private var actions
   @Environment(DuskSession.self) private var session
-  @State private var selecting = false
-  @State private var confirmingTruncate = false
-  @State private var truncateFailed = false
   @State private var size = CGSize.zero
 
   func body(content: Content) -> some View {
-    let link = Self.firstLink(in: text)
-    let botName = session.chat.botId.flatMap { session.home.bot($0)?.name } ?? ""
     Group {
       if let preview {
         content
           .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
           .contextMenu {
-            menu(link: link, botName: botName)
+            MessageMenu(message: message, text: text, isUser: isUser)
           } preview: {
             preview()
               .environment(session)
@@ -563,27 +583,37 @@ private struct MessageHold: ViewModifier {
               .clipped()
           }
       } else {
-        content.contextMenu { menu(link: link, botName: botName) }
+        content.contextMenu { MessageMenu(message: message, text: text, isUser: isUser) }
       }
     }
-      .confirmationDialog("Delete from here down?", isPresented: $confirmingTruncate, titleVisibility: .visible) {
-        Button("Delete", role: .destructive) { truncate() }
-      } message: {
-        Text("This message and everything after it leave the chat, and the bot won't see them when it next replies.")
-      }
-      .alert("Couldn't delete these messages", isPresented: $truncateFailed) {
-        Button("Try again") { truncate() }
-        Button("Cancel", role: .cancel) {}
-      } message: {
-        Text("The server didn't answer. Check it's online, then try again.")
-      }
-      .accessibilityAction(named: "Reply to message") { reply.target = message }
-      .accessibilityAction(named: "Copy message") { UIPasteboard.general.string = text }
-      .sheet(isPresented: $selecting) { SelectTextSheet(text: text) }
+    // iOS 26 draws a confirmation dialog as a popover pointing at the view it is attached to
+    .confirmationDialog("Delete from here down?", isPresented: truncating, titleVisibility: .visible) {
+      Button("Delete", role: .destructive) { actions.truncate(from: message, chat: session.chat) }
+    } message: {
+      Text("This message and everything after it leave the chat, and the bot won't see them when it next replies.")
+    }
+    .accessibilityAction(named: "Reply to message") { reply.target = message }
+    .accessibilityAction(named: "Copy message") { UIPasteboard.general.string = text }
   }
 
-  @ViewBuilder
-  private func menu(link: URL?, botName: String) -> some View {
+  private var truncating: Binding<Bool> {
+    Binding(get: { actions.truncating?.id == message.id }, set: { if !$0, actions.truncating?.id == message.id { actions.truncating = nil } })
+  }
+
+  /// A long reply's lifted copy stops here, so the whole menu fits under it on a phone.
+  static let previewHeight: CGFloat = 280
+}
+
+private struct MessageMenu: View {
+  let message: WireMessage
+  let text: String
+  let isUser: Bool
+  @Environment(ChatReplyState.self) private var reply
+  @Environment(ChatActions.self) private var actions
+  @Environment(DuskSession.self) private var session
+
+  var body: some View {
+    let link = Self.firstLink(in: text)
     if !isUser, message.kind == "text", !message.id.hasPrefix(ChatStore.localPrefix), !message.id.hasPrefix("live-") {
       let own = session.chat.ownReaction(message)
       ControlGroup {
@@ -603,7 +633,7 @@ private struct MessageHold: ViewModifier {
     Button("Reply to message", systemImage: "arrowshape.turn.up.left") { reply.target = message }
     Button("Copy message", systemImage: "doc.on.doc") { UIPasteboard.general.string = text }
     if !text.isEmpty {
-      Button("Select text", systemImage: "selection.pin.in.out") { selecting = true }
+      Button("Select text", systemImage: "selection.pin.in.out") { actions.selecting = SelectableText(text: text) }
       ShareLink(item: text) { Label("Share", systemImage: "square.and.arrow.up") }
     }
     Section {
@@ -626,6 +656,7 @@ private struct MessageHold: ViewModifier {
         }
       }
       Button("Continue in new chat", systemImage: "arrow.triangle.branch") {
+        let botName = session.chat.botId.flatMap { session.home.bot($0)?.name } ?? ""
         Task { await actions.continueInNewChat(from: message, chat: session.chat, botName: botName) }
       }
     }
@@ -638,25 +669,10 @@ private struct MessageHold: ViewModifier {
     }
     if session.chat.canTruncate(from: message) {
       Section {
-        Button("Delete from here down", systemImage: "trash", role: .destructive) { confirmingTruncate = true }
+        Button("Delete from here down", systemImage: "trash", role: .destructive) { actions.truncating = message }
       }
     }
   }
-
-  private func truncate() {
-    Task {
-      do throws(DuskError) {
-        try await session.chat.truncate(from: message)
-        Haptics.play(.success)
-      } catch {
-        Haptics.play(.error)
-        truncateFailed = true
-      }
-    }
-  }
-
-  /// A long reply's lifted copy stops here, so the whole menu fits under it on a phone.
-  static let previewHeight: CGFloat = 280
 
   static func firstLink(in text: String) -> URL? {
     guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue) else { return nil }
@@ -665,7 +681,7 @@ private struct MessageHold: ViewModifier {
   }
 }
 
-private struct SelectTextSheet: View {
+struct SelectTextSheet: View {
   let text: String
   @Environment(\.dismiss) private var dismiss
 
@@ -745,13 +761,9 @@ private struct SwipeToReply: ViewModifier {
   }
 }
 
-extension EnvironmentValues {
-  /// How far the transcript is pulled left to show each message's time, 0 at rest.
-  @Entry var chatTimeReveal: CGFloat = 0
-}
-
-/// A sideways pan (rightward, or leftward with `leftward`) that only begins when the finger moves mostly sideways, so
-/// vertical scrolling keeps working.
+/// A sideways pan (toward the trailing side, or toward the leading side with `leftward`) that only begins when the
+/// finger moves mostly sideways, so vertical scrolling keeps working. Its distance is in reading direction: positive
+/// toward the trailing side in either language.
 struct HorizontalPan: UIGestureRecognizerRepresentable {
   enum Phase { case changed(CGFloat), ended }
   var leftward = false
@@ -768,7 +780,7 @@ struct HorizontalPan: UIGestureRecognizerRepresentable {
 
   func handleUIGestureRecognizerAction(_ recognizer: UIPanGestureRecognizer, context: Context) {
     switch recognizer.state {
-    case .changed: onChange(.changed(recognizer.translation(in: recognizer.view).x))
+    case .changed: onChange(.changed(Coordinator.reading(recognizer.translation(in: recognizer.view).x, in: recognizer.view)))
     case .ended, .cancelled, .failed: onChange(.ended)
     default: break
     }
@@ -791,7 +803,12 @@ struct HorizontalPan: UIGestureRecognizerRepresentable {
     func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
       guard let pan = recognizer as? UIPanGestureRecognizer, let view = pan.view else { return false }
       let v = pan.velocity(in: view)
-      return (leftward ? v.x < 0 : v.x > 0) && abs(v.x) > 2 * abs(v.y)
+      let x = Self.reading(v.x, in: view)
+      return (leftward ? x < 0 : x > 0) && abs(v.x) > 2 * abs(v.y)
+    }
+
+    static func reading(_ x: CGFloat, in view: UIView?) -> CGFloat {
+      view?.effectiveUserInterfaceLayoutDirection == .rightToLeft ? -x : x
     }
 
     func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
@@ -832,9 +849,8 @@ private struct ReactionChips: View {
             .padding(.horizontal, 8)
             .frame(minHeight: 28)
             .background(DuskColor.ink.opacity(mine ? 0.1 : 0.04), in: .capsule)
-            .overlay { Capsule().strokeBorder(DuskColor.ink.opacity(mine ? 0.24 : 0.08), lineWidth: 0.5) }
             .frame(minHeight: 36)
-            .contentShape(.capsule)
+            .contentShape(.rect.inset(by: -(DuskMetric.touch - 36) / 2))
           }
           .buttonStyle(.plain)
           .accessibilityLabel("\(Reactions.label(entry.emoji)), \(entry.count)")

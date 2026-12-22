@@ -96,6 +96,39 @@ describe("diff backend", () => {
     expect(m.db.items.get("b")).toMatchObject({ n: 4 });
   });
 
+  it("writes a named row without copying or stringifying the rest of a large store, and keeps what was written", async () => {
+    const m = memory(), size = 2_000;
+    const backend = createDiffBackend({ loaded: m.loaded(), writer: m.writer, layouts, log: () => {} });
+    const store = backend.open("shop", initial, valid);
+    for (let i = 0; i < size; i++) store.state.items.push({ id: `r${i}`, n: 0 });
+    store.commit();
+    await backend.settled();
+    const strings = JSON.stringify, Maps = globalThis.Map, Sets = globalThis.Set;
+    let stringified = 0, copies = 0;
+    JSON.stringify = ((...args: Parameters<typeof strings>) => { stringified++; return strings(...args); }) as typeof JSON.stringify;
+    globalThis.Map = class<K, V> extends Maps<K, V> { constructor(entries?: Iterable<readonly [K, V]> | null) { super(entries); if (this.size >= size) copies++; } } as MapConstructor;
+    globalThis.Set = class<T> extends Sets<T> { constructor(values?: Iterable<T> | null) { super(values); if (this.size >= size) copies++; } } as SetConstructor;
+    try {
+      for (let k = 0; k < 20; k++) {
+        const row = store.state.items[k * 7]!;
+        row.n = k + 1;
+        store.changedRow("items", row);
+        await backend.settled();
+      }
+    } finally { JSON.stringify = strings; globalThis.Map = Maps; globalThis.Set = Sets; }
+    expect(copies).toBe(0);
+    expect(stringified).toBe(20);
+    expect(m.db.items.get("r7")).toMatchObject({ n: 2 });
+    expect(backend.written("shop", "items", "r133")).toEqual({ id: "r133", n: 20 });
+    expect(backend.written("shop", "items", "r1999")).toEqual({ id: "r1999", n: 0 });
+
+    // a whole diff after named writes finds nothing more to write
+    const before = m.batches.length;
+    store.changed();
+    await backend.settled();
+    expect(m.batches.slice(before).flatMap(batch => batch.collections.get("items")?.upserts ?? [])).toEqual([]);
+  });
+
   it("retries a failed write with everything changed since, and settles only once it lands", async () => {
     const m = memory();
     const backend = createDiffBackend({ loaded: m.loaded(), writer: m.writer, layouts, log: () => {} });

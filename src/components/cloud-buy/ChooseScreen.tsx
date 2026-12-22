@@ -72,7 +72,7 @@ export function ChooseScreen({ offer, current = null, own = null, busy, signedOu
       <p className="text-[13px] leading-[18px] text-ink-tertiary">{t("pro.name")}</p>
       <h2 id="cloud-add-title" tabIndex={-1} className="text-[21px] font-medium leading-[27px] tracking-[-0.014em] text-ink outline-none! [text-wrap:balance]">{t("cloudBuy.headline")}</h2>
     </header>
-    {notice && <p role="status" className="-mt-2 text-[13px] leading-[18px] text-ink">{notice}</p>}
+    {(notice ?? refusedLine(offer)) && <p role="status" className="-mt-2 text-[13px] leading-[18px] text-ink">{notice ?? refusedLine(offer)}</p>}
     <div role="radiogroup" aria-label={t("cloudBuy.choose")}
       className={cn("grid grid-cols-[repeat(auto-fit,minmax(176px,1fr))] gap-2.5", cards.some(card => card.tier === "pro") && "pt-7")}>
       {cards.map((card, index) => <PlanCard key={card.tier} card={card} on={card.tier === pick?.tier} land={LANDSCAPES[index % LANDSCAPES.length]!}
@@ -133,4 +133,8 @@ function PlanCard({ card, on, land, lines, onPick }: {
       </span>
     </span>
   </label>;
+}
+
+function refusedLine(offer: CloudOffer): string | null {
+  return offer.trialRefused === "card_used" ? t("cloudBuy.trialRefused.cardUsed") : offer.trialRefused === "prepaid" ? t("cloudBuy.trialRefused.prepaid") : null;
 }

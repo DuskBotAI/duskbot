@@ -2,7 +2,7 @@ import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "@fontsource-variable/inter";
 
-const CSS = String.raw`
+export const DOC_EDITOR_CSS = String.raw`
 .de-root {
   --de-ink: #171717;
   --de-ink-2: #525252;
@@ -63,7 +63,7 @@ const CSS = String.raw`
 
 .de-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) min(720px, 100%) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 720px) minmax(0, 1fr);
   column-gap: 32px;
   padding: 0 24px;
 }
@@ -95,6 +95,20 @@ const CSS = String.raw`
 .de-btn:disabled { opacity: 0.4; cursor: default; }
 .de-btn:focus-visible { outline: 2px solid var(--color-focus, #767676); outline-offset: 1px; }
 .de-btn-wide { padding: 0 8px 0 10px; min-width: 104px; justify-content: space-between; }
+.de-more, .de-m0, .de-m1, .de-m2 { display: none; }
+@media (max-width: 859px) {
+  .de-dock .de-t2 { display: none; }
+  .de-more { display: block; }
+  .de-m2 { display: flex; }
+}
+@media (max-width: 559px) {
+  .de-dock .de-t1 { display: none; }
+  .de-m1 { display: flex; }
+}
+@media (max-width: 479px) {
+  .de-dock .de-t0 { display: none; }
+  .de-m0 { display: flex; }
+}
 
 .de-menu {
   z-index: 30; min-width: 220px; max-height: 340px; overflow-y: auto; padding: 4px;
@@ -238,6 +252,21 @@ const CSS = String.raw`
 .de-status-state > span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 6px; animation: de-roll var(--de-roll-t) var(--de-ease); }
 @keyframes de-roll { from { translate: 0 10px; opacity: 0; } }
 .de-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.de-status-extra { display: inline-flex; align-items: center; gap: 6px; min-width: 0; margin-inline-end: auto; padding-inline-start: 16px; }
+.de-status-extra > span:not([role]) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.de-link {
+  border: 0; padding: 2px 4px; margin: -2px -4px; border-radius: 6px; background: none; cursor: pointer; color: var(--de-ink); font: 500 12.5px/16px var(--de-sans);
+  transition: background-color var(--de-quick) var(--de-ease);
+}
+@media (hover: hover) { .de-link:hover:not(:disabled) { background: color-mix(in srgb, var(--de-ink) 7%, transparent); } }
+.de-link:disabled { color: var(--de-ink-3); cursor: default; }
+.de-guest-input {
+  width: 160px; height: 26px; padding: 0 8px; border: 0; border-radius: 8px; color: var(--de-ink); font: 400 12.5px/16px var(--de-sans);
+  background: color-mix(in srgb, var(--de-ink) 6%, transparent); outline: none;
+}
+.de-swatches { display: inline-flex; gap: 2px; }
+.de-swatch { width: 18px; height: 18px; padding: 0; border: 4px solid transparent; border-radius: 50%; cursor: pointer; background-clip: content-box; box-sizing: border-box; }
+.de-swatch[aria-checked="true"] { border-width: 2px; box-shadow: inset 0 0 0 2px var(--de-ground); }
 .de-dot[data-tone="good"] { background: #30a46c; }
 .de-dot[data-tone="warn"] { background: #d6a100; }
 
@@ -280,7 +309,7 @@ export function useDocEditorStyles(): void {
   injected = true;
   const style = document.createElement("style");
   style.dataset.docEditor = "";
-  style.textContent = CSS;
+  style.textContent = DOC_EDITOR_CSS;
   document.head.append(style);
 }
 

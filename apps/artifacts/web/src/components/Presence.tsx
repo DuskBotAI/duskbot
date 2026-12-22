@@ -1,13 +1,13 @@
 import { usePresence } from "../seams";
 import { Avatar, cn } from "./ui";
 
-type Peer = { id: string; name: string; color: string; avatarUrl?: string; bot?: boolean };
+type Peer = { id: string; name: string; color: string; avatarUrl?: string; bot?: boolean; guest?: boolean };
 
 export function PeerStack({ peers, size = 24, max = 3, className }: { peers: Peer[]; size?: number; max?: number; className?: string }) {
   if (!peers.length) return null;
   const shown = peers.slice(0, max);
   const more = peers.length - shown.length;
-  const names = peers.map((p) => (p.bot ? `${p.name} (bot)` : p.name)).join(", ");
+  const names = peers.map((p) => (p.bot ? `${p.name} (bot)` : p.guest ? `${p.name} (guest)` : p.name)).join(", ");
   return (
     <span role="img" aria-label={`Here now: ${names}`} title={`Here now: ${names}`} className={cn("inline-flex items-center", className)}>
       {shown.map((p, i) => (

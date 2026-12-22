@@ -49,6 +49,9 @@ export const STORE_LAYOUTS: Record<string, StoreLayout> = {
   clouds: {
     clouds: { collection: "clouds", key: byId, indexes: [...byAccount, { keys: { status: 1 } }] },
   },
+  "artifacts-servers": {
+    grants: { collection: "artifact_server_grants", key: byId, indexes: [...byAccount, { keys: { hash: 1 }, unique: true }] },
+  },
   pages: {
     pages: { collection: "pages", key: byId, indexes: byAccount },
   },

@@ -95,7 +95,7 @@ class Updater:
         self.db = STATE / "host.sqlite"
         with self.connection() as conn:
             conn.execute("CREATE TABLE IF NOT EXISTS updater (id INTEGER PRIMARY KEY, automatic INTEGER, phase TEXT, message TEXT)")
-            conn.execute("INSERT OR IGNORE INTO updater VALUES (1, 0, 'idle', '')")
+            conn.execute("INSERT OR IGNORE INTO updater VALUES (1, 1, 'idle', '')")
             conn.execute("UPDATE updater SET phase='failed', message='Updater restarted during an upgrade. Check docker compose ps and the running version.' WHERE phase='updating'")
         self.checked = 0
         self.problem = None

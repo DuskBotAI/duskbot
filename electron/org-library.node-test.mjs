@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {
-  createOrgLibrary, libraryCapability, libraryRouteLimits, parseLibraryPointer, parseLibraryReportEntries, parseLibraryStateMessage, parseOrgLibraryCatalog, sha256Hex,
+  createOrgLibrary, LIBRARY_FORMAT_SUPPORTED, libraryCapability, libraryRouteLimits, parseLibraryPointer, parseLibraryReportEntries, parseLibraryStateMessage, parseOrgLibraryCatalog, sha256Hex,
 } from "./org-library.mjs";
 import { createManagedDesktopClient, createManagedDesktopRelay } from "./managed-desktop.mjs";
 
@@ -90,6 +90,13 @@ async function fixture(t, { catalog = standard(), relayOk = true } = {}) {
   f.fetched = prefix => f.requests.filter(request => request.route.startsWith(prefix));
   return f;
 }
+
+test("the desktop library reads exactly the package format the server writes", async () => {
+  // The Electron side cannot import the server's TypeScript constant at runtime, so it keeps its own copy. The copy
+  // must not drift: a newer package format the desktop cannot parse has to be refused, not misread.
+  const { PACKAGE_VERSION } = await import("../shared/package-format.ts");
+  assert.equal(LIBRARY_FORMAT_SUPPORTED, PACKAGE_VERSION, "electron/org-library.mjs LIBRARY_FORMAT_SUPPORTED must track shared/package-format.ts PACKAGE_VERSION");
+});
 
 test("the catalog parser ignores unknown fields, drops a bad entry, and keeps Off and newer-format entries listed", () => {
   const extra = { ...entry(TEAM), future: { anything: true }, release: { ...release(teamBytes), mirror: "https://elsewhere.invalid" } };

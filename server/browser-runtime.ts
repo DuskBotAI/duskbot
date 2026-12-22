@@ -513,7 +513,7 @@ export class BrowserRuntime {
       await this.agentRestart(session, () => this.closeBrowser(session, spec));
       await this.steps?.note(ctx, { tool: BROWSER_RESTART_TOOL, ok: true });
       beforeDispatch?.();
-      return { content: [{ type: "text", text: "Browser restarted. Open pages were closed; open the page you need again and check whether the interrupted action already happened before repeating it." }] };
+      return { content: [{ type: "text", text: "Browser restarted. Open pages were closed, and anything typed into their forms is gone; open the page you need again, fill its form again and check whether the interrupted action already happened before repeating it." }] };
     }
     // Uncertainty survives client replacement: nothing new reaches the engine until it is resolved.
     const toolName = toolNameOf(params);

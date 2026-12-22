@@ -36,6 +36,8 @@
 //   FAKE_CODEX_STARTUP_LOG  append {pid, at, event: "initialize" | "turn/start"} per launch
 //   FAKE_CODEX_START_ERROR  JSON-RPC error rejecting thread/start
 //   FAKE_CODEX_REJECT_PERMISSIONS  "1": refuse a named `permissions` profile, as an app-server without profiles does
+//   FAKE_CODEX_IN_BOX       "1": run as codex-cli 0.177 does in the bot box, whose seccomp refuses its bubblewrap: a
+//                           profile without full disk reads fails thread/start while reading AGENTS.md
 //   FAKE_CODEX_MCP_FAILED  MCP server whose startup fails (`mcpServer/startupStatus/updated`) as thread/start begins
 //   FAKE_CODEX_RESTORED_USAGE  report 100/50/10 tokens used before turn/start, as a resumed thread can
 //   FAKE_CODEX_STEER_ERROR  JSON-RPC error rejecting turn/steer
@@ -51,6 +53,7 @@
 //   FAKE_CODEX_TEXT_MODE  `codex exec`: ok (default) | fail | exit | hang | tool | noisy
 //   FAKE_CODEX_TEXT_REFUSE  `codex exec`: comma-separated models answered with the 400 a ChatGPT account gets for gpt-5.4-mini
 //   FAKE_CODEX_LUNA  "1": model/list also offers gpt-6-luna
+//   FAKE_CODEX_MODELS_FILE  while this file exists, model/list also offers the comma-separated ids in it (a model new upstream)
 //   FAKE_CODEX_REFUSE_MODELS  comma-separated models whose turns fail as a ChatGPT account's do for a model it can't use
 //   FAKE_CODEX_TURN_MODELS  file each turn/start appends its model to, one line per turn, across relaunches
 // `logout` leaves <CODEX_HOME>/fake-logged-out, and `login status` then answers "Not logged in" until it is removed.
@@ -546,6 +549,10 @@ process.stdin.on("data", (chunk) => {
                   ? [{ id: "gpt-6-luna", displayName: "GPT-6 Luna", hidden: false, isDefault: false }]
                   : []),
                 ...(updated ? [{ id: "gpt-6.1-sol", displayName: "GPT-6.1 Sol", hidden: false, isDefault: false }] : []),
+                ...(process.env.FAKE_CODEX_MODELS_FILE && existsSync(process.env.FAKE_CODEX_MODELS_FILE)
+                  ? readFileSync(process.env.FAKE_CODEX_MODELS_FILE, "utf8").split(",").map((id) => id.trim()).filter(Boolean)
+                    .map((id) => ({ id, displayName: id, hidden: false, isDefault: false }))
+                  : []),
               ],
               nextCursor: "page-2",
             },
@@ -659,6 +666,8 @@ process.stdin.on("data", (chunk) => {
         }
         if (process.env.FAKE_CODEX_START_ERROR) {
           out({ jsonrpc: "2.0", id: msg.id, error: JSON.parse(process.env.FAKE_CODEX_START_ERROR) });
+        } else if (process.env.FAKE_CODEX_IN_BOX === "1" && threadProfile(msg.params ?? {}) && Object.values(msg.params.config.permissions[threadProfile(msg.params)!].filesystem ?? {}).includes("none")) {
+          out({ jsonrpc: "2.0", id: msg.id, error: { code: -32603, message: "error creating thread: failed to load AGENTS.md instructions for environment `local`: fs sandbox helper failed with status exit status: 1: bwrap: Failed to make / slave: Operation not permitted" } });
         } else if (msg.params?.permissions && (!experimentalApi || mode === "config-profile-unsupported" || process.env.FAKE_CODEX_REJECT_PERMISSIONS === "1")) {
           out({ jsonrpc: "2.0", id: msg.id, error: { code: -32602, message: "experimental API required for permissions" } });
         } else if (undefaultedProfile(msg.params)) {

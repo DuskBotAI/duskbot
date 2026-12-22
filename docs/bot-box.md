@@ -55,6 +55,10 @@ could and could not do (`server/bot-box/self-check.ts`). The Admin reads the res
 mutation (`--mutate=bind-data,share-pid,share-net,env-all,tmp-shared`) removes one protection and must fail exactly the
 checks it guards.
 
+Codex's own sandbox (bubblewrap) cannot start inside a box: the seccomp filter refuses `mount`, so a nested bwrap
+stops at "Failed to make / slave" (codex-cli 0.177 reads `AGENTS.md` through it, so the thread fails to start). In a
+box, Codex's Ask and Auto keep their approval policy and run with Codex's sandbox off; the box is the sandbox.
+
 ## What it does not do yet
 
 - The engines' subscription logins (`~/.claude`, `~/.codex`) are in the box, because the engine needs them. API keys

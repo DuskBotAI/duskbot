@@ -203,6 +203,15 @@ when its socket gives no 200 to `/_ping` or when it started before the installed
 start limit and make `docker.service` want it. Audit actions: `computer_healed`, `computer_down`, `computer_ok`; one
 operator alert per incident.
 
+The root disk (docker's images and volumes, a fixed 16 GiB) and `/data` are measured every 10 minutes while a home runs,
+and while a woken home does not answer (`src/disk-upkeep.ts`, the inline `DISK_UPKEEP_SCRIPT` in `src/home.ts`). Only
+when the root disk is at or above 90% used or under 1 GiB free does it free what can be had again, safest first,
+measuring after each step and stopping under the line: docker's build cache, dangling images, the journal down to 200 MB, apt's cache,
+tags of the bot computers' image other than the installed package's. A backup's leftover snapshot tar and its scratch
+older than 30 minutes are removed whatever the disks hold, only when no backup tried in the last 45 minutes. Never
+containers, volumes or the home's data. The last result is `managed.disk` on the cloud record. Audit actions: `disk_cleaned`, `disk_full`, `disk_ok`; one
+operator alert when a disk stays pressed after 3 cleanups, one when it has room again.
+
 ## Settings
 
 `DUSK_MANAGED=1`, `INSTABOX_API_KEY`, `DUSK_CLOUD_SEAL_KEY`, `DUSK_ENTITLEMENT_SIGNING_KEY`, `DUSK_MANAGED_PUBLIC_DOMAIN`,

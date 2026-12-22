@@ -21,16 +21,17 @@ export function buildSpeechHelper() {
     execFileSync(
       "swiftc",
       ["-O", "-target", `${arch}-apple-macos12`, path.join(resourcesDir, "speech-helper.swift"), "-o", slice],
-      { stdio: "inherit", timeout: 120_000 },
+      { stdio: "inherit", timeout: 120_000, windowsHide: true },
     );
     return slice;
   });
   execFileSync("lipo", ["-create", ...slices, "-output", speechHelperBinary], {
     stdio: "inherit",
     timeout: 60_000,
+    windowsHide: true,
   });
   for (const slice of slices) rmSync(slice, { force: true });
-  const archs = execFileSync("lipo", ["-archs", speechHelperBinary], { timeout: 60_000 }).toString();
+  const archs = execFileSync("lipo", ["-archs", speechHelperBinary], { timeout: 60_000, windowsHide: true }).toString();
   if (!archs.includes("arm64") || !archs.includes("x86_64")) {
     throw new Error(`speech helper is not universal: ${archs.trim()}`);
   }
@@ -48,7 +49,7 @@ export function buildSpeechHelper() {
       path.join(projectDir, "build", "entitlements.mac.plist"),
       speechHelperBundle,
     ],
-    { stdio: "inherit", timeout: 30_000 },
+    { stdio: "inherit", timeout: 30_000, windowsHide: true },
   );
 }
 

@@ -12,8 +12,8 @@ describe("boxBrowserRoute", () => {
     expect(boxBrowserRoute({ mountedForTurn: false, inTurn: true, ownCloudBox: true, teamComputer: false })).toBe("own-box");
     expect(boxBrowserRoute({ mountedForTurn: false, inTurn: false, ownCloudBox: true, teamComputer: false })).toBe("own-box");
   });
-  it("refuses a team computer turn that holds no screen lease", () => {
-    expect(boxBrowserRoute({ mountedForTurn: false, inTurn: true, ownCloudBox: false, teamComputer: true })).toBe("refuse");
+  it("gives a team computer turn that holds no screen lease no browser, so the turn goes on instead of failing", () => {
+    expect(boxBrowserRoute({ mountedForTurn: false, inTurn: true, ownCloudBox: false, teamComputer: true })).toBe("none");
     expect(boxBrowserRoute({ mountedForTurn: false, inTurn: false, ownCloudBox: false, teamComputer: true })).toBe("shared-box");
   });
 });
@@ -25,7 +25,7 @@ describe("browserCallComputerResource", () => {
       .toBe("computer:vps:this-server:computer_x:screen:bot-1");
     expect(browserCallComputerResource({ ownBoxResource: own, ownCloudBox: true, teamComputer: false })).toBe(own);
   });
-  it("holds no computer for a host browser, and none for a team computer turn that is refused anyway", () => {
+  it("holds no computer for a host browser, and none for a team computer turn that gets no browser", () => {
     expect(browserCallComputerResource({ ownBoxResource: own, ownCloudBox: false, teamComputer: false })).toBeUndefined();
     expect(browserCallComputerResource({ ownBoxResource: own, ownCloudBox: false, teamComputer: true })).toBeUndefined();
   });

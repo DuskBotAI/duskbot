@@ -111,6 +111,7 @@ export function BotRoutines({ bot, defaultRunOn, label = true }: { bot: Bot; def
           actions={actions}
           focusEdit={false}
           onEdit={() => setEditing(shown.automation.id)}
+          onDuplicated={(copy) => { setOpenId(copy.id); setEditing(null); }}
         />
       </div>
       {shown.routine && (
@@ -160,6 +161,7 @@ export function BotRoutines({ bot, defaultRunOn, label = true }: { bot: Bot; def
             onOpen={() => { setOpenId(automation.id); setEditing(null); }}
             onClose={() => { setOpenId(null); setEditing(null); }}
             onEdit={(on) => setEditing(on ? automation.id : null)}
+            onDuplicated={(copy) => { setOpenId(copy.id); setEditing(null); }}
           />
         ))}
         {followUps.map((item) => <FollowUpRow key={`${item.kind}:${item.id}`} item={item} color={bot.color} onCancel={() => cancelFollowUp(item)} />)}
@@ -209,7 +211,7 @@ function RoutinesLoadFailed() {
   );
 }
 
-function AutomationRow({ bot, automation, routine, open, editing, phone, onOpen, onClose, onEdit }: {
+function AutomationRow({ bot, automation, routine, open, editing, phone, onOpen, onClose, onEdit, onDuplicated }: {
   bot: Bot;
   automation: Automation;
   routine?: Routine;
@@ -219,6 +221,7 @@ function AutomationRow({ bot, automation, routine, open, editing, phone, onOpen,
   onOpen: () => void;
   onClose: () => void;
   onEdit: (on: boolean) => void;
+  onDuplicated: (copy: Routine) => void;
 }) {
   const { dispatch } = useStore();
   const actions = useAllAutomationActions();
@@ -268,7 +271,7 @@ function AutomationRow({ bot, automation, routine, open, editing, phone, onOpen,
             <GrokDialog key="routine" data-panel-modal="routine" title={name} onClose={() => { setBackFromForm(false); onClose(); }}>
               {editing && routine
                 ? <RoutineForm bot={bot} routine={routine} onDone={() => { setBackFromForm(true); onEdit(false); }} {...routineFormMore(automation, routine, actions)} />
-                : <AutomationDetail id={detailId} bot={bot} automation={automation} routine={routine} actions={actions} focusEdit={backFromForm} onEdit={() => onEdit(true)} />}
+                : <AutomationDetail id={detailId} bot={bot} automation={automation} routine={routine} actions={actions} focusEdit={backFromForm} onEdit={() => onEdit(true)} onDuplicated={(copy) => { setBackFromForm(false); onDuplicated(copy); }} />}
             </GrokDialog>
           )}</AnimatePresence>
           {editing && automation.kind !== "schedule" && <ForeignEditor automation={automation} onClose={() => onEdit(false)} />}
@@ -290,7 +293,7 @@ function ForeignEditor({ automation, onClose }: { automation: Automation; onClos
   );
 }
 
-function AutomationDetail({ id, bot, automation, routine, actions, focusEdit, onEdit }: {
+function AutomationDetail({ id, bot, automation, routine, actions, focusEdit, onEdit, onDuplicated }: {
   id: string;
   bot: Bot;
   automation: Automation;
@@ -298,6 +301,7 @@ function AutomationDetail({ id, bot, automation, routine, actions, focusEdit, on
   actions: ReturnType<typeof useAllAutomationActions>;
   focusEdit: boolean;
   onEdit: () => void;
+  onDuplicated: (copy: Routine) => void;
 }) {
   const { state, dispatch } = useStore();
   const [confirming, setConfirming] = useState(false);
@@ -456,6 +460,11 @@ function AutomationDetail({ id, bot, automation, routine, actions, focusEdit, on
               {upperFirst(actions.busy === `run:${automation.id}` ? t("automations.starting") : t("automations.runNow"))}
             </button>
             <button type="button" data-routine-action="edit" autoFocus={focusEdit} onClick={onEdit} className={buttonCls}>{upperFirst(t("automations.edit"))}</button>
+            {routine && (
+              <button type="button" data-routine-action="duplicate" disabled={busy} onClick={() => void actions.duplicate(routine).then((copy) => { if (copy) onDuplicated(copy); })} className={buttonCls}>
+                {upperFirst(t("automations.duplicate"))}
+              </button>
+            )}
             <button type="button" data-routine-action="delete" disabled={busy} onClick={() => setConfirming(true)} className={buttonCls}>{upperFirst(t("common.delete"))}</button>
           </>
         )}

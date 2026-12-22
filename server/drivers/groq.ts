@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { ModelCatalog, ProviderDriver } from "../contracts.ts";
 import { createOpenAIChatRuntime } from "./openai-chat.ts";
+import { requireHttpsOrLoopback } from "../provider-key-check.ts";
 
 const DEFAULT_URL = "https://api.groq.com/openai/v1";
 // Production text models: https://console.groq.com/docs/models
@@ -21,11 +22,7 @@ type GroqConfig = z.output<typeof configSchema>;
 function decodeConfig(raw: unknown): GroqConfig {
   const config = configSchema.parse(raw ?? {});
   config.url = config.url.replace(/\/+$/, "");
-  const url = new URL(config.url);
-  if (url.protocol !== "https:" && !(url.protocol === "http:" &&
-    ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname))) {
-    throw new Error("Groq requires HTTPS, except for a local test endpoint.");
-  }
+  requireHttpsOrLoopback(config.url, "Groq");
   return config;
 }
 

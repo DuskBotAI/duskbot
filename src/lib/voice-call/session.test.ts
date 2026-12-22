@@ -17,7 +17,7 @@ function harness(opts: { vocabulary?: VocabTerm[]; heard?: string[]; micError?: 
   const mic = { setMuted: vi.fn(), close: vi.fn() };
   const player = {
     speaking: false,
-    begin: vi.fn(() => ({ push: vi.fn(), end: vi.fn(async () => {}), prepare: vi.fn(async (t: string) => [t]), identify: vi.fn(), cancel: vi.fn(), fail: vi.fn() })),
+    begin: vi.fn(() => { player.speaking = true; return { push: vi.fn(), end: vi.fn(async () => {}), prepare: vi.fn(async (t: string) => [t]), identify: vi.fn(), cancel: vi.fn(), fail: vi.fn() }; }),
     say: vi.fn(async () => {}),
     stop: vi.fn(() => { player.speaking = false; }),
     duck: vi.fn(),
@@ -29,6 +29,7 @@ function harness(opts: { vocabulary?: VocabTerm[]; heard?: string[]; micError?: 
   let said: ((text: string) => void) | null = null;
   const languages: { voice?: string; listener?: string } = {};
   let render: ((text: string, signal: AbortSignal) => Promise<ArrayBuffer>) | null = null;
+  let idle: (() => void) | null = null;
   const listener = { active: false, failed: false, start: vi.fn(() => { listener.active = true; }), stop: vi.fn(() => { listener.active = false; }) };
   const fetchImpl = vi.fn(async (url: string, init?: RequestInit) => {
     requests.push(`${init?.method ?? "GET"} ${url}`);
@@ -53,9 +54,10 @@ function harness(opts: { vocabulary?: VocabTerm[]; heard?: string[]; micError?: 
       feed = onFrame;
       return mic;
     },
-    player: (renderClip, _prepare, _events, voice) => {
+    player: (renderClip, _prepare, events, voice) => {
       system = voice;
       render = renderClip;
+      idle = events?.onIdle ?? null;
       return player as unknown as CallPlayer;
     },
     now: () => clock,
@@ -89,7 +91,7 @@ function harness(opts: { vocabulary?: VocabTerm[]; heard?: string[]; micError?: 
   const settle = async () => {
     for (let i = 0; i < 10; i += 1) await vi.advanceTimersByTimeAsync(0);
   };
-  return { session, actions, player, mic, frames, settle, requests, chimes, listener, languages, render: (text: string) => render!(text, new AbortController().signal), systemVoice: () => system, saySystem: (text: string) => said?.(text), advance: async (ms: number) => { clock += ms; await vi.advanceTimersByTimeAsync(ms); } };
+  return { session, actions, player, mic, frames, settle, requests, chimes, listener, languages, render: (text: string) => render!(text, new AbortController().signal), playerIdle: () => idle?.(), systemVoice: () => system, saySystem: (text: string) => said?.(text), advance: async (ms: number) => { clock += ms; await vi.advanceTimersByTimeAsync(ms); } };
 }
 
 beforeEach(() => vi.useFakeTimers());
@@ -303,10 +305,44 @@ describe("VoiceCallSession", () => {
     const { session, player } = harness();
     session.skipSteps(["old"]);
     await session.start();
-    session.update({ busy: true, approval: null, question: null, step: { id: "old", spoken: "Searching the web" } });
+    session.update({ busy: true, approval: null, question: null, step: { id: "old", tool: "WebSearch" } });
     expect(player.say).not.toHaveBeenCalled();
-    session.update({ busy: true, approval: null, question: null, step: { id: "new", spoken: "Checking your calendar" } });
-    expect(player.say).toHaveBeenCalledWith("Checking your calendar");
+    session.update({ busy: true, approval: null, question: null, step: { id: "new", tool: "mcp__composio__COMPOSIO_SEARCH_TOOLS" } });
+    expect(player.say).toHaveBeenCalledWith("One sec, I'm checking");
+  });
+
+  it("speaks human lines while a bot works, six seconds apart and never the same twice in a row", async () => {
+    const { session, player, advance } = harness();
+    await session.start();
+    const step = (id: string, tool: string) => session.update({ busy: true, approval: null, question: null, step: { id, tool } });
+    step("s1", "Bash");
+    step("s2", "Read");
+    await advance(6_500);
+    step("s3", "mcp__composio__COMPOSIO_SEARCH_TOOLS");
+    await advance(6_500);
+    step("s4", "WebSearch");
+    await advance(6_500);
+    step("s5", "WebSearch");
+    await advance(6_500);
+    step("s6", "mcp__agents__ask_bot");
+    const said = player.say.mock.calls.map((call) => (call as unknown[])[0]);
+    expect(said).toEqual(["One sec, I'm checking", "Still checking, hang on", "Checking online, one sec", "One sec, I'm checking", "Checking with the team"]);
+    for (let i = 1; i < said.length; i += 1) expect(said[i]).not.toBe(said[i - 1]);
+    expect(said.join(" ")).not.toMatch(/running|COMPOSIO|mcp|Bash/i);
+  });
+
+  it("says each step plainly in Detailed, and nothing in Off", async () => {
+    const detailed = harness();
+    await detailed.session.start();
+    detailed.session.update({ busy: true, approval: null, question: null, step: { id: "a", tool: "mcp__composio__COMPOSIO_SEARCH_TOOLS" }, progress: "detailed" });
+    await detailed.advance(6_500);
+    detailed.session.update({ busy: true, approval: null, question: null, step: { id: "b", tool: "Read" }, progress: "detailed" });
+    expect(detailed.player.say.mock.calls.map((call) => (call as unknown[])[0])).toEqual(["Working on it", "reading a file"]);
+
+    const off = harness();
+    await off.session.start();
+    off.session.update({ busy: true, approval: null, question: null, step: { id: "a", tool: "Bash" }, progress: "off" });
+    expect(off.player.say).not.toHaveBeenCalled();
   });
 
   it("hears nothing while muted", async () => {
@@ -421,6 +457,29 @@ describe("VoiceCallSession", () => {
       await advance(1_200);
       expect(actions.sent.map(([text]) => text)).toEqual(["привет"]);
       expect(requests.some((line) => line.includes("/api/voice/local/transcribe"))).toBe(false);
+    });
+
+    it("keeps the computer's recognizer running while a reply waits for the person to finish", async () => {
+      const { session, actions, listener, player, playerIdle, saySystem, frames, settle, advance } = harness({ language: "ru", listener: true });
+      await session.start();
+      await advance(1_600);
+      await frames(QUIET, 15);
+      await frames(VOICE, 8);
+      (session as unknown as { replyStream(): unknown }).replyStream();
+      const gate = (player.begin.mock.calls.at(-1) as unknown as [(text: string, index: number) => Promise<void>])[0];
+      let played = false;
+      void gate("Ответ.", 0).then(() => { played = true; });
+      await settle();
+      expect(played).toBe(false);
+      expect(listener.active).toBe(true);
+      saySystem("мой вопрос");
+      await advance(1_200);
+      expect(actions.sent.map(([text]) => text)).toEqual(["мой вопрос"]);
+      expect(played).toBe(true);
+      expect(listener.active).toBe(false);
+      player.speaking = false;
+      playerIdle();
+      expect(listener.active).toBe(true);
     });
 
     it("speaks Russian with the computer's Russian voice, not the English built-in one", async () => {

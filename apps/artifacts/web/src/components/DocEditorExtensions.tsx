@@ -22,7 +22,7 @@ export function renderCaret(user: Record<string, unknown>): HTMLElement {
   caret.style.setProperty("--de-c", safeColor(user.color));
   const flag = document.createElement("span");
   flag.className = "de-caret-flag";
-  flag.textContent = typeof user.name === "string" ? user.name : "";
+  flag.textContent = typeof user.name === "string" ? `${user.name}${user.guest === true ? " (guest)" : ""}` : "";
   caret.append(flag);
   return caret;
 }

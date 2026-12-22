@@ -88,8 +88,22 @@ export function createHumanCheckWatch(deps: HumanCheckWatchDeps) {
   return { watch, watching: (messageId: string) => watching.has(messageId) };
 }
 
-/** A reload as a person presses it, answered before the page goes so the eval is not cut off. */
-export const RELOAD_PAGE = `(() => { setTimeout(() => location.reload(), 0); return "reloading"; })()`;
+/** Fields the page's own markup did not fill: a reload empties them, so a page holding one is never reloaded. */
+const TYPED_INPUT = `[...document.querySelectorAll("input, textarea, select")].some((field) => {
+  if (field.disabled || field.type === "hidden" || field.type === "submit" || field.type === "button" || field.type === "reset" || field.type === "image") return false;
+  if (field.type === "checkbox" || field.type === "radio") return field.checked !== field.defaultChecked;
+  if (field.type === "file") return field.files.length > 0;
+  if (field.tagName === "SELECT") {
+    const options = [...field.options];
+    const first = !field.multiple && !options.some((option) => option.defaultSelected);
+    return options.some((option, index) => option.selected !== (option.defaultSelected || (first && index === 0)));
+  }
+  return field.value !== field.defaultValue;
+})`;
+
+/** A reload as a person presses it, answered before the page goes so the eval is not cut off; "kept" when the page holds
+ * input someone typed. */
+export const RELOAD_PAGE = `(() => { if (${TYPED_INPUT}) return "kept"; setTimeout(() => location.reload(), 0); return "reloading"; })()`;
 
 /** The page behind a check card: the bot's browser, or the front page of its own VPS desktop's Chromium; null elsewhere. */
 export async function readHumanCheckPage(ref: HumanCheckRef, deps: {
@@ -100,9 +114,13 @@ export async function readHumanCheckPage(ref: HumanCheckRef, deps: {
   return parseHumanCheckPage(await evalAtCheck(ref, HUMAN_CHECK_PAGE, deps));
 }
 
-/** Reloads the page behind a check, where it can be reached; false elsewhere. */
+/** Reloads the page behind a check, where it can be reached and holds no typed input; false otherwise. */
 export async function reloadHumanCheckPage(ref: HumanCheckRef, deps: Parameters<typeof readHumanCheckPage>[1]): Promise<boolean> {
-  return (await evalAtCheck(ref, RELOAD_PAGE, deps).catch(() => null)) !== null;
+  let answer = await evalAtCheck(ref, RELOAD_PAGE, deps).catch(() => null);
+  for (let depth = 0; depth < 2 && typeof answer === "string" && answer.startsWith("\""); depth++) {
+    try { answer = JSON.parse(answer); } catch { return false; }
+  }
+  return answer === "reloading";
 }
 
 async function evalAtCheck(ref: HumanCheckRef, expression: string, deps: Parameters<typeof readHumanCheckPage>[1]): Promise<unknown> {

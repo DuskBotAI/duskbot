@@ -39,7 +39,8 @@ export function onThisNetwork(url: string): boolean {
     const [a, b] = host.split(".").map(Number);
     return a === 10 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31);
   }
-  return /^f[cd][0-9a-f]{2}:/i.test(host);
+  // security: only fd00::/8 is assigned unique-local space (rfc 4193); fc00::/8 is unassigned, so it needs https
+  return /^fd[0-9a-f]{2}:/i.test(host);
 }
 
 const VISION_NAME = /vision|(?:^|[^a-z])vl|llava|bakllava|pixtral|moondream|minicpm-v|gemma-?3|llama-?4|llama3\.2-vision|qwen.*vl|internvl|gpt-4o|gpt-4\.1|gpt-[5-9]|claude|gemini|grok-4|kimi-k2\.5|mistral-(?:small|medium)/i;
@@ -165,6 +166,14 @@ export function advertisedContextWindow(row: Record<string, unknown>): number | 
   return valid.length ? Math.min(...valid) : undefined;
 }
 
+/** Whether a /models row says the model reads pictures: OpenRouter's architecture.input_modalities, the same list at the
+ * top level, or models.dev's modalities.input. Undefined when the row does not say. */
+export function advertisedImageInput(row: Record<string, unknown>): boolean | undefined {
+  const field = (value: unknown, key: string) => value && typeof value === "object" ? (value as Record<string, unknown>)[key] : undefined;
+  const inputs = [field(row.architecture, "input_modalities"), row.input_modalities, field(row.modalities, "input")].find(Array.isArray);
+  return inputs ? inputs.includes("image") : undefined;
+}
+
 function isOpenRouterUrl(url: string): boolean {
   try {
     const host = new URL(url).hostname.toLowerCase();
@@ -249,6 +258,7 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
       : `no API key: set ${config.apiKeyEnv} or add it to the instance config`;
     const seeded = config.catalog === "openai" ? OPENAI_MODELS : seedFor(config.url);
     let listed: string[] | null = null;
+    const imageInputs = new Map<string, boolean>();
     let problem: ModelsProblem | undefined;
     let catalog: ModelCatalog = config.managedModels
       ? { default: config.managedModels[0], options: config.managedModels.map(id => ({ id, label: id, custom: true })) }
@@ -274,6 +284,7 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
         if (nativeUrl) {
           try {
             const native = await fetch(nativeUrl, {
+              redirect: "error",
               headers: { authorization: `Bearer ${apiKey}` },
               signal: AbortSignal.timeout(8_000),
             });
@@ -303,6 +314,7 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
           }
         }
         const response = await fetch(`${config.url}/models`, {
+          redirect: "error",
           headers: { authorization: `Bearer ${apiKey}` },
           signal: AbortSignal.timeout(8_000),
         });
@@ -329,6 +341,8 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
           seen.add(id);
           const label = typeof row.name === "string" && row.name.trim() ? row.name : id;
           const contextWindow = advertisedContextWindow(row);
+          const sees = advertisedImageInput(row);
+          if (sees !== undefined) imageInputs.set(id, sees);
           options.push({
             id,
             label: openRouter ? freeLabel(label, row) : label,
@@ -387,7 +401,7 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
       apiUrl: config.url,
       tools: config.tools,
       computerUse: true,
-      imageInput: (model) => compatSeesImages(model, onThisNetwork(config.url)),
+      imageInput: (model) => imageInputs.get(model) ?? compatSeesImages(model, onThisNetwork(config.url)),
       nudgeAnnouncedAction: true,
       models: () => catalog,
       refreshModels: fetchModels,

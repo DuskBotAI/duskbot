@@ -1,6 +1,6 @@
 // EventSource hides SSE comment keepalives, so liveness comes from the server's visible `ping` frame.
 import type { ServerFrame } from "../../shared/wire";
-import { asleepAnswer, BACKGROUND_HEADERS, cloudAsleep, cloudGone, goneAnswer, markCloudAsleep, markCloudGone, noteCloudAwake, onCloudGone, onCloudPower, sleepingFrame } from "./cloud-power";
+import { asleepAnswer, BACKGROUND_HEADERS, cloudAsleep, cloudGone, goneAnswer, markCloudAsleep, markCloudGone, noteCloudAnswered, noteCloudAwake, onCloudGone, onCloudPower, sleepingFrame } from "./cloud-power";
 import { recordBotTextMessage, recordRuntimeEvent } from "./voice-latency-probe";
 import { noteTurnEvent } from "@/state/turn-status";
 import { noteContextEvent } from "@/state/thread-context";
@@ -56,6 +56,8 @@ export interface LiveEventsPlatform {
   isVisible: () => boolean;
   isOnline: () => boolean;
   now: () => number;
+  /** 0 to 1; a reconnect waits between half and all of its backoff step by it (Math.random when not given) */
+  random?: () => number;
   /** A background read that never wakes a sleeping Cloud: true when it answers, so it was woken elsewhere. */
   cloudAnswers?: () => Promise<boolean>;
   /** A read that tells a deleted dusk cloud from one that is only unreachable: true when the edge says it is gone. */
@@ -238,6 +240,7 @@ function browserPlatform(overrides: Partial<LiveEventsPlatform>): LiveEventsPlat
       overrides.isVisible ?? (() => !browserDocument || browserDocument.visibilityState === "visible"),
     isOnline: overrides.isOnline ?? (() => globalThis.navigator?.onLine !== false),
     now: overrides.now ?? Date.now,
+    random: overrides.random,
     cloudAnswers: overrides.cloudAnswers ?? (() => fetch("/api/health", { cache: "no-store", headers: BACKGROUND_HEADERS, signal: AbortSignal.timeout(LIVE_EVENTS_ANSWER_WAIT_MS) })
       .then((response) => { void response.body?.cancel().catch(() => {}); return response.ok && !asleepAnswer(response); }, () => false)),
     placeGone: overrides.placeGone ?? (() => fetch("/api/health", { cache: "no-store", headers: BACKGROUND_HEADERS })
@@ -329,7 +332,8 @@ export function openLiveEvents(
     // A Cloud home that went to sleep: reconnecting would wake it. The person's next action does (src/lib/cloud-power.ts).
     if (stopped || retryTimer !== null || !platform.isOnline() || !platform.isVisible() || cloudAsleep() || cloudGone()) return;
     const exponent = Math.min(retryAttempt, 20);
-    const delay = Math.min(retryMaxMs, retryMinMs * 2 ** exponent);
+    // between half and all of the step, so phones that lost the same place do not all dial it in the same instant
+    const delay = Math.round(Math.min(retryMaxMs, retryMinMs * 2 ** exponent) * (0.5 + (platform.random ?? Math.random)() / 2));
     retryAttempt += 1;
     retryTimer = setTimeout(() => {
       retryTimer = null;
@@ -379,6 +383,7 @@ export function openLiveEvents(
       lastHeardAt = platform.now();
       handlers.onOpen?.();
       lastLiveAt = Date.now();
+      noteCloudAnswered();
       for (const listener of openListeners) listener();
     };
     current.onerror = () => connectionLost(current);

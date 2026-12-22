@@ -6,18 +6,17 @@
 //
 //   DUSK_UI_E2E=1 pnpm exec vitest run scripts/testing/chat-gallery.e2e.test.ts
 //   DUSK_GALLERY_ONLY=cards-pending DUSK_GALLERY_SKINS=grok  narrows the run.
-import { spawn, type ChildProcess } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlDusk, type VerificationServer } from "../control-dusk.ts";
-import { waitForExit } from "../../server/testing/cleanup.ts";
 import { ensureUiBrowser } from "./control-dusk-ui.ts";
 import { encodePng } from "./png.ts";
 import { fixtureApi, mountPreview, REPO_ROOT, type MountedPreview } from "./preview-fixture.ts";
 import { GALLERY_IMAGE, GALLERY_WIDE_IMAGE, SCENARIOS } from "./chat-gallery/fixtures.ts";
 import type { LayoutIssue } from "./chat-gallery/layout-audit.ts";
-import { connect } from "./chat-gallery/cdp.ts";
+import { openGalleryTab, type GalleryTab } from "./chat-gallery/cdp.ts";
+import { runLanes, uiLanes } from "./ui-lanes.ts";
 import { NOTICES } from "../../src/lib/notices.ts";
 
 const enabled = process.env.DUSK_UI_E2E === "1";
@@ -43,11 +42,15 @@ const wide = encodePng(480, 120, (x, y) => [200, 100 + (x % 100), 80 + (y % 40)]
 (enabled ? it : it.skip)("draws every chat card without overlap, clipping or a stray field look", async () => {
   let fixture: VerificationServer | undefined;
   let preview: MountedPreview | undefined;
-  let chrome: ChildProcess | undefined;
-  let cdp: Awaited<ReturnType<typeof connect>> | undefined;
   const evidence = process.env.DUSK_GALLERY_DIR || join(process.env.DUSK_UI_EVIDENCE_DIR || join(REPO_ROOT, ".dusk-scratch", "verify-evidence"), "chat-gallery");
   mkdirSync(evidence, { recursive: true });
   const report: Array<{ shot: string; probe?: unknown; caught?: unknown[]; issues: LayoutIssue[] }> = [];
+  const tabs: GalleryTab[] = [];
+  const errors: string[] = [];
+  // arrivals are about motion and order, not colour: one skin is enough
+  const shots = VIEWPORTS.flatMap((viewport) => SCENARIOS.filter((one) => !ONLY || ONLY.includes(one.id)).flatMap((scenario) => SKINS.flatMap((skin) => MODES
+    .filter((mode) => mode === "still" || skin === SKINS[0])
+    .map((mode) => ({ shot: `${scenario.id}-${viewport.id}-${skin}${mode === "still" ? "" : `-${mode}`}`, viewport, scenario, skin, mode })))));
   try {
     const tools = await ensureUiBrowser();
     if (!tools.chrome) throw new Error("the gallery needs the pinned Chrome for Testing");
@@ -68,97 +71,73 @@ const wide = encodePng(480, 120, (x, y) => [200, 100 + (x % 100), 80 + (y % 40)]
         res.end(name === GALLERY_IMAGE ? photo : wide);
       } }],
     });
-    const profile = join(fixture.info.dataDir, "chrome");
-    mkdirSync(profile, { recursive: true });
-    const mouse = "--blink-settings=primaryPointerType=4,availablePointerTypes=4,primaryHoverType=2,availableHoverTypes=2";
-    chrome = spawn(tools.chrome, ["--headless=new", "--no-sandbox", "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--password-store=basic", "--use-mock-keychain", "--hide-scrollbars", mouse, "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank"], {
-      env: { PATH: process.env.PATH, HOME: fixture.info.dataDir, USERPROFILE: fixture.info.dataDir, ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}) }, stdio: "ignore",
-    });
-    const portFile = join(profile, "DevToolsActivePort");
-    await expect.poll(() => existsSync(portFile), { timeout: 30_000 }).toBe(true);
-    const [port, endpoint] = readFileSync(portFile, "utf8").trim().split("\n");
-    cdp = await connect(`ws://127.0.0.1:${port}${endpoint}`);
-    const target = await cdp.request("Target.createTarget", { url: "about:blank" });
-    const { sessionId } = await cdp.request("Target.attachToTarget", { targetId: target.targetId, flatten: true });
-    const request = (method: string, params: unknown = {}) => cdp!.request(method, params, sessionId);
-    const evaluate = async (expression: string) => {
-      const response = await request("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
-      if (response.exceptionDetails) throw new Error(response.exceptionDetails.exception?.description || response.exceptionDetails.text);
-      return response.result.value;
-    };
-    await request("Page.enable");
-    await request("Runtime.enable");
-    await request("Page.addScriptToEvaluateOnNewDocument", { source: `try { for (const notice of ${JSON.stringify(NOTICES)}) localStorage.setItem(notice, "1"); } catch {}` });
-    await request("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
-    // DUSK_GALLERY_STEADY=1 (the visual baseline): code blocks settle their highlighting and scroll at different moments
-    // run to run, so their text is left out of the picture; the block itself still shows
-    if (process.env.DUSK_GALLERY_STEADY === "1") await request("Page.addScriptToEvaluateOnNewDocument", { source: `addEventListener("DOMContentLoaded", () => { const style = document.createElement("style"); style.textContent = "pre, pre * { color: transparent !important; }"; document.head.append(style); });` });
-    const errors: string[] = [];
-    let current = "";
-    // a card that throws falls back to plain text inside MessageBoundary: React's error log is how the run sees it
-    cdp.on((method, params) => {
-      if (method === "Runtime.exceptionThrown") errors.push(`${current}: ${params.exceptionDetails?.exception?.description?.split("\n")[0] ?? params.exceptionDetails?.text}`);
-      if (method === "Runtime.consoleAPICalled" && params.type === "error") {
-        const text = params.args?.map((arg: any) => arg.value ?? arg.description ?? "").join(" ") ?? "";
-        if (/error occurred in|Maximum update depth|Each child in a list|Encountered two children/.test(text)) errors.push(`${current}: ${text.split("\n")[0]}`);
-      }
-    });
+    const { previewUrl } = preview;
+    const lanes = await Promise.all(Array.from({ length: Math.min(uiLanes(), shots.length) }, async (_, n) => {
+      const tab = await openGalleryTab(tools.chrome!, join(fixture!.info.dataDir, `chrome-${n}`), fixture!.info.dataDir, NOTICES);
+      tabs.push(tab);
+      // DUSK_GALLERY_STEADY=1 (the visual baseline): code blocks settle their highlighting and scroll at different moments
+      // run to run, so their text is left out of the picture; the block itself still shows
+      if (process.env.DUSK_GALLERY_STEADY === "1") await tab.request("Page.addScriptToEvaluateOnNewDocument", { source: `addEventListener("DOMContentLoaded", () => { const style = document.createElement("style"); style.textContent = "pre, pre * { color: transparent !important; }"; document.head.append(style); });` });
+      const lane = { ...tab, current: "", touch: false };
+      // a card that throws falls back to plain text inside MessageBoundary: React's error log is how the run sees it
+      tab.on((method, params) => {
+        if (method === "Runtime.exceptionThrown") errors.push(`${lane.current}: ${params.exceptionDetails?.exception?.description?.split("\n")[0] ?? params.exceptionDetails?.text}`);
+        if (method === "Runtime.consoleAPICalled" && params.type === "error") {
+          const text = params.args?.map((arg: any) => arg.value ?? arg.description ?? "").join(" ") ?? "";
+          if (/error occurred in|Maximum update depth|Each child in a list|Encountered two children/.test(text)) errors.push(`${lane.current}: ${text.split("\n")[0]}`);
+        }
+      });
+      return lane;
+    }));
 
-    for (const viewport of VIEWPORTS) {
-      // a phone is touched: pointer-coarse sizes apply. Touch emulation swaps the pointer for good, so phones run last.
-      if (viewport.touch) await request("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
-      for (const scenario of SCENARIOS.filter((one) => !ONLY || ONLY.includes(one.id))) {
-        for (const skin of SKINS) for (const mode of MODES) {
-          // arrivals are about motion and order, not colour: one skin is enough
-          if (mode !== "still" && skin !== SKINS[0]) continue;
-          const shot = `${scenario.id}-${viewport.id}-${skin}${mode === "still" ? "" : `-${mode}`}`;
-          current = shot;
-          await request("Emulation.setDeviceMetricsOverride", { width: viewport.width, height: viewport.height, deviceScaleFactor: 1, mobile: viewport.touch });
-          await request("Page.navigate", { url: `${preview.previewUrl}?scenario=${scenario.id}&skin=${skin}${mode === "arrive" ? "&arrive=1" : mode === "churn" ? "&churn=1" : ""}` });
-          // arrivals are checked while they land too: each step's rows must already sit clear of one another
-          const during: LayoutIssue[] = [];
-          const caught: unknown[] = [];
-          await expect.poll(async () => {
-            if (mode === "arrive") {
-              const found = await evaluate(`window.__galleryAudit({ touch: false, scopeSelector: "[data-none]" })`) as LayoutIssue[];
-              during.push(...found);
-              // DUSK_GALLERY_CATCH=1: a picture of the first frame an arrival check flags
-              if (found.length && process.env.DUSK_GALLERY_CATCH === "1" && !caught.length) writeFileSync(join(evidence, `${shot}-caught.png`), Buffer.from((await request("Page.captureScreenshot", { format: "png" })).data, "base64"));
-              if (found.length && process.env.DUSK_GALLERY_PROBE) caught.push(await evaluate(process.env.DUSK_GALLERY_PROBE));
-            }
-            return evaluate(`Boolean(document.querySelector('[data-gallery-ready="${scenario.id}"] [data-simple-rows]'))`);
-          }, { timeout: 120_000, interval: 300 }).toBe(true);
-          await evaluate(`document.fonts.ready.then(() => new Promise((done) => setTimeout(done, 600)))`);
-          // the whole transcript in one frame: the window grows to the transcript's height
-          const tall = await evaluate(`(() => { const s = document.querySelector('.glass-scroller'); return s ? Math.ceil(s.scrollHeight + (innerHeight - s.clientHeight)) : innerHeight; })()`);
-          await request("Emulation.setDeviceMetricsOverride", { width: viewport.width, height: Math.min(Math.max(viewport.height, tall), 12_000), deviceScaleFactor: 1, mobile: viewport.touch });
-          await evaluate(`new Promise((done) => setTimeout(done, 400))`);
-          const issues: LayoutIssue[] = await evaluate(`window.__galleryAudit({ touch: ${viewport.touch}, focus: ${skin === SKINS[0]} })`);
-          const { data } = await request("Page.captureScreenshot", { format: "png" });
-          writeFileSync(join(evidence, `${shot}.png`), Buffer.from(data, "base64"));
-          // a link's hover card, on a pointer: the first link in the transcript, hovered until its preview is up
-          if (!viewport.touch && mode === "still") {
-            const spot = await evaluate(`(() => { const link = document.querySelector('.glass-scroller a[href^="http"]'); if (!link) return null; link.scrollIntoView({ block: "center" }); const r = link.getBoundingClientRect(); return { x: r.left + Math.min(12, r.width / 2), y: r.top + r.height / 2 }; })()`);
-            if (spot) {
-              await request("Input.dispatchMouseEvent", { type: "mouseMoved", x: spot.x, y: spot.y });
-              await evaluate(`new Promise((done) => setTimeout(done, 1200))`);
-              if (await evaluate(`Boolean(document.querySelector(".link-preview"))`)) writeFileSync(join(evidence, `${shot}-link-hover.png`), Buffer.from((await request("Page.captureScreenshot", { format: "png" })).data, "base64"));
-              await request("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1 });
-            }
-          }
-          // DUSK_GALLERY_PROBE: an expression to read in each shot while chasing a finding (saved beside its issues)
-          const probe = process.env.DUSK_GALLERY_PROBE ? await evaluate(process.env.DUSK_GALLERY_PROBE) : undefined;
-          report.push({ shot, ...(probe === undefined ? {} : { probe }), ...(caught.length ? { caught } : {}), issues: [...issues, ...during.map((issue) => ({ ...issue, detail: `while arriving: ${issue.detail}` }))] });
+    await runLanes(shots, lanes, async (lane, { shot, viewport, scenario, skin, mode }, index) => {
+      const { request, evaluate } = lane;
+      // a phone is touched: pointer-coarse sizes apply. Touch emulation swaps the pointer for good, and phones come last.
+      if (viewport.touch && !lane.touch) { await request("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 }); lane.touch = true; }
+      lane.current = shot;
+      await request("Emulation.setDeviceMetricsOverride", { width: viewport.width, height: viewport.height, deviceScaleFactor: 1, mobile: viewport.touch });
+      await request("Page.navigate", { url: `${previewUrl}?scenario=${scenario.id}&skin=${skin}${mode === "arrive" ? "&arrive=1" : mode === "churn" ? "&churn=1" : ""}` });
+      // arrivals are checked while they land too: each step's rows must already sit clear of one another
+      const during: LayoutIssue[] = [];
+      const caught: unknown[] = [];
+      await expect.poll(async () => {
+        if (mode === "arrive") {
+          const found = await evaluate(`window.__galleryAudit({ touch: false, scopeSelector: "[data-none]" })`) as LayoutIssue[];
+          during.push(...found);
+          // DUSK_GALLERY_CATCH=1: a picture of the first frame an arrival check flags
+          if (found.length && process.env.DUSK_GALLERY_CATCH === "1" && !caught.length) writeFileSync(join(evidence, `${shot}-caught.png`), Buffer.from((await request("Page.captureScreenshot", { format: "png" })).data, "base64"));
+          if (found.length && process.env.DUSK_GALLERY_PROBE) caught.push(await evaluate(process.env.DUSK_GALLERY_PROBE));
+        }
+        return evaluate(`Boolean(document.querySelector('[data-gallery-ready="${scenario.id}"] [data-simple-rows]'))`);
+      }, { timeout: 120_000, interval: 300 }).toBe(true);
+      await evaluate(`document.fonts.ready.then(() => new Promise((done) => setTimeout(done, 600)))`);
+      // the whole transcript in one frame: the window grows to the transcript's height
+      const tall = await evaluate(`(() => { const s = document.querySelector('.glass-scroller'); return s ? Math.ceil(s.scrollHeight + (innerHeight - s.clientHeight)) : innerHeight; })()`);
+      await request("Emulation.setDeviceMetricsOverride", { width: viewport.width, height: Math.min(Math.max(viewport.height, tall), 12_000), deviceScaleFactor: 1, mobile: viewport.touch });
+      await evaluate(`new Promise((done) => setTimeout(done, 400))`);
+      const issues: LayoutIssue[] = await evaluate(`window.__galleryAudit({ touch: ${viewport.touch}, focus: ${skin === SKINS[0]} })`);
+      const { data } = await request("Page.captureScreenshot", { format: "png" });
+      writeFileSync(join(evidence, `${shot}.png`), Buffer.from(data, "base64"));
+      // a link's hover card, on a pointer: the first link in the transcript, hovered until its preview is up
+      if (!viewport.touch && mode === "still") {
+        const spot = await evaluate(`(() => { const link = document.querySelector('.glass-scroller a[href^="http"]'); if (!link) return null; link.scrollIntoView({ block: "center" }); const r = link.getBoundingClientRect(); return { x: r.left + Math.min(12, r.width / 2), y: r.top + r.height / 2 }; })()`);
+        if (spot) {
+          await request("Input.dispatchMouseEvent", { type: "mouseMoved", x: spot.x, y: spot.y });
+          await evaluate(`new Promise((done) => setTimeout(done, 1200))`);
+          if (await evaluate(`Boolean(document.querySelector(".link-preview"))`)) writeFileSync(join(evidence, `${shot}-link-hover.png`), Buffer.from((await request("Page.captureScreenshot", { format: "png" })).data, "base64"));
+          await request("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1 });
         }
       }
-    }
-    writeFileSync(join(evidence, "report.json"), JSON.stringify(report, null, 2));
+      // DUSK_GALLERY_PROBE: an expression to read in each shot while chasing a finding (saved beside its issues)
+      const probe = process.env.DUSK_GALLERY_PROBE ? await evaluate(process.env.DUSK_GALLERY_PROBE) : undefined;
+      report[index] = { shot, ...(probe === undefined ? {} : { probe }), ...(caught.length ? { caught } : {}), issues: [...issues, ...during.map((issue) => ({ ...issue, detail: `while arriving: ${issue.detail}` }))] };
+    });
+    writeFileSync(join(evidence, "report.json"), JSON.stringify(report.filter(Boolean), null, 2));
     const hard = report.flatMap(({ shot, issues }) => issues.filter((issue) => issue.hard).map((issue) => `${shot}: ${issue.kind} ${issue.where}: ${issue.detail}`));
     expect(errors).toEqual([]);
     expect(hard).toEqual([]);
   } finally {
-    cdp?.close();
-    if (chrome && chrome.exitCode === null) { chrome.kill(); await waitForExit(chrome).catch(() => undefined); }
+    await Promise.all(tabs.map((tab) => tab.close()));
     await preview?.close();
     await fixture?.close();
   }

@@ -6,13 +6,13 @@ import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
 import { artifactsHomeHeaders } from "../../../../server/artifacts/access.ts";
-import { ARTIFACT_TOKEN } from "../../../../shared/artifacts.ts";
+import { ARTIFACT_TOKEN, ARTIFACT_TOKEN_REQUEST } from "../../../../shared/artifacts.ts";
 import { generateEntitlementSigner, parseEntitlementSigner } from "../../../../shared/entitlement.ts";
 import type { StoredCloud } from "../clouds/types.ts";
 import { artifactInviteEmail, emailConfig } from "../email/templates.ts";
 import { verifyBotToken } from "../../../artifacts/server/auth/tokens.ts";
 import { createArtifactsLinkRoutes } from "./routes.ts";
-import { INVITE_MAILS_PER_ADDRESS, artifactsLinkFromEnv, createArtifactsLink, type ArtifactsInviteMail } from "./service.ts";
+import { INVITE_MAILS_PER_ADDRESS, SERVER_GRANTS_PER_ACCOUNT, artifactsLinkFromEnv, createArtifactsLink, type ArtifactsInviteMail } from "./service.ts";
 
 const SECRET = "i".repeat(40), HOME_SECRET = "h".repeat(43), ART = "https://artifacts.test", ID = `a${"b".repeat(21)}`;
 const signerEnv = generateEntitlementSigner("art-test").env;
@@ -75,10 +75,24 @@ describe("artifacts link: bot tokens", () => {
     expect(verifyBotToken(body.token, [{ kid: "art-test", key: createPublicKey(signer.privateKey) }])).toMatchObject({ ok: true, payload: { sub: "acct-1" } });
     expect(verifyBotToken(body.token, [{ kid: "other", key: createPublicKey(signer.privateKey) }])).toEqual({ ok: false, reason: "unknown_kid" });
     const payload = payloadOf(body.token);
+    // an app that does not declare share_artifact gets a token that cannot change sharing
     expect(payload).toMatchObject({ v: 1, kid: "art-test", sub: "acct-1", aud: "artifacts", scope: ["bot:write"], src: "desktop" });
     expect(payload.exp - payload.iat).toBe(3600);
     expect(body.expiresAt).toBe(payload.exp * 1000);
     expect((await f.go("/api/cloud/desktop/services/artifacts", { method: "POST", headers: { authorization: "Bearer omc_nope" } })).status).toBe(401);
+  });
+
+  it("adds bot:share only for a harness that declares share_artifact", async () => {
+    const f = await setup();
+    const desktop = await f.go("/api/cloud/desktop/services/artifacts", { method: "POST", headers: { authorization: `Bearer omc_${"o".repeat(43)}`, "content-type": "application/json" }, body: JSON.stringify(ARTIFACT_TOKEN_REQUEST) });
+    expect(payloadOf((await desktop.json() as { token: string }).token).scope).toEqual(["bot:write", "bot:share"]);
+    const garbled = await f.go("/api/cloud/desktop/services/artifacts", { method: "POST", headers: { authorization: `Bearer omc_${"o".repeat(43)}` }, body: "{not json" });
+    expect(payloadOf((await garbled.json() as { token: string }).token).scope).toEqual(["bot:write"]);
+    const body = JSON.stringify(ARTIFACT_TOKEN_REQUEST);
+    const home = await f.go("/api/cloud/artifacts/token", { method: "POST", headers: artifactsHomeHeaders({ machineId: "cl_1", secret: HOME_SECRET }, body), body });
+    expect(payloadOf((await home.json() as { token: string }).token)).toMatchObject({ sub: "acct-home", scope: ["bot:write", "bot:share"] });
+    const old = await f.go("/api/cloud/artifacts/token", { method: "POST", headers: artifactsHomeHeaders({ machineId: "cl_1", secret: HOME_SECRET }, "{}"), body: "{}" });
+    expect(payloadOf((await old.json() as { token: string }).token).scope).toEqual(["bot:write"]);
   });
 
   it("gives a Cloud home a token for its account only with a fresh signed request, never twice for one nonce", async () => {
@@ -109,6 +123,17 @@ describe("artifacts link: web sign-in handoff", () => {
     const res = await f.go(`/v1/artifacts/handoff?state=${state}&next=/a/${ID}`);
     expect(res.status).toBe(302);
     expect(res.headers.get("location")).toBe(`https://dusk.test/dashboard/sign-in?next=${encodeURIComponent(`/artifacts?artifact=${ID}`)}`);
+  });
+
+  it("asked to switch, shows a signed-in browser its account on the sign-in page instead of minting a code", async () => {
+    const f = await setup();
+    const back = `https://dusk.test/dashboard/sign-in?next=${encodeURIComponent(`/artifacts?artifact=${ID}`)}`;
+    const signedIn = await f.go(`/v1/artifacts/handoff?state=${state}&next=/a/${ID}&switch=1`, { headers: { cookie: "signed=in" } });
+    expect(signedIn.status).toBe(302);
+    expect(signedIn.headers.get("location")).toBe(`${back}&switch=1`);
+    const signedOut = await f.go(`/v1/artifacts/handoff?state=${state}&next=/a/${ID}&switch=1`);
+    expect(signedOut.headers.get("location")).toBe(back);
+    expect((await f.go(`/v1/artifacts/handoff?state=${state}&next=//evil.test&switch=1`, { headers: { cookie: "signed=in" } })).status).toBe(400);
   });
 
   it("refuses a next that isn't an artifacts path, and a missing state", async () => {
@@ -239,6 +264,71 @@ describe("artifacts link: sharing with dusk bot accounts", () => {
   });
 });
 
+describe("artifacts link: self-hosted servers", () => {
+  const APP = { authorization: `Bearer omc_${"o".repeat(43)}`, "content-type": "application/json" };
+  const linkServer = (f: Awaited<ReturnType<typeof setup>>, server = "srv_0123456789abcdef", headers: Record<string, string> = APP) =>
+    f.go("/api/cloud/desktop/services/artifacts/server", { method: "POST", headers, body: JSON.stringify({ server, name: "My VPS" }) });
+  const mint = (f: Awaited<ReturnType<typeof setup>>, grant: string) =>
+    f.go("/api/cloud/artifacts/server-token", { method: "POST", headers: { authorization: `Bearer ${grant}`, "content-type": "application/json" }, body: JSON.stringify(ARTIFACT_TOKEN_REQUEST) });
+
+  it("gives a signed-in app a grant for its server, which the server trades for its own account's token", async () => {
+    const f = await setup();
+    const res = await linkServer(f);
+    expect(res.status).toBe(200);
+    const body = await res.json() as { cloudContractVersion: number; grant: string; account: string };
+    expect(body).toMatchObject({ cloudContractVersion: 1, account: "acct-1" });
+    expect(body.grant).toMatch(/^dusk_ag_[A-Za-z0-9_-]{43}$/);
+    const token = await mint(f, body.grant);
+    expect(token.status).toBe(200);
+    const answer = await token.json() as { url: string; token: string };
+    expect(answer.url).toBe(ART);
+    expect(verifyBotToken(answer.token, [{ kid: "art-test", key: createPublicKey(signer.privateKey) }])).toMatchObject({ ok: true, payload: { sub: "acct-1" } });
+    expect(payloadOf(answer.token)).toMatchObject({ scope: ["bot:write", "bot:share"], src: expect.stringMatching(/^server:sg_/) });
+  });
+
+  it("refuses without the app's sign-in, a bad server key, and a grant it does not hold", async () => {
+    const f = await setup();
+    expect((await linkServer(f, "srv_0123456789abcdef", { "content-type": "application/json" })).status).toBe(401);
+    expect((await linkServer(f, "short")).status).toBe(400);
+    expect((await mint(f, `dusk_ag_${"x".repeat(43)}`)).status).toBe(401);
+    expect((await mint(f, "not-a-grant")).status).toBe(401);
+  });
+
+  it("linking the same server again replaces its grant; each account keeps its newest servers", async () => {
+    const f = await setup();
+    const first = (await (await linkServer(f)).json() as { grant: string }).grant;
+    const second = (await (await linkServer(f)).json() as { grant: string }).grant;
+    expect((await mint(f, first)).status).toBe(401);
+    expect((await mint(f, second)).status).toBe(200);
+    const grants: string[] = [];
+    for (let i = 0; i < SERVER_GRANTS_PER_ACCOUNT + 2; i++) {
+      f.tick(1000);
+      grants.push((await (await linkServer(f, `srv_more_${String(i).padStart(8, "0")}`)).json() as { grant: string }).grant);
+    }
+    expect((await mint(f, grants.at(-1)!)).status).toBe(200);
+    expect((await mint(f, grants[0]!)).status).toBe(401);
+  });
+
+  it("a deleted account's servers lose their grants", async () => {
+    const f = await setup();
+    const grant = (await (await linkServer(f)).json() as { grant: string }).grant;
+    await f.link.accountDeleted("acct-1");
+    expect((await mint(f, grant)).status).toBe(401);
+  });
+
+  it("keeps the grants across a restart, as digests only", async () => {
+    const dir = dataDir();
+    const f = await setup({ dataDir: dir });
+    const grant = (await (await linkServer(f)).json() as { grant: string }).grant;
+    f.link.close();
+    const { readFileSync } = await import("node:fs");
+    expect(readFileSync(join(dir, "artifacts-servers.json"), "utf8")).not.toContain(grant.slice(8));
+    await new Promise<void>((resolve) => server ? server.close(() => resolve()) : resolve()); server = null;
+    const again = await setup({ dataDir: dir });
+    expect((await mint(again, grant)).status).toBe(200);
+  });
+});
+
 describe("artifacts link: account deletion", () => {
   const recorder = (answers: Array<number | "down">) => {
     const calls: Array<{ url: string; auth: string | null }> = [];
@@ -292,5 +382,24 @@ describe("artifacts link: account deletion", () => {
     await f.link.accountDeleted("acct-1");
     expect(f.link.pendingDeletions()).toHaveLength(0);
     expect(r.calls).toHaveLength(2);
+  });
+});
+
+describe("artifacts link: health", () => {
+  it("reads the artifacts service's health with the secret, and a service that fails or does not answer is unhealthy", async () => {
+    const calls: Array<{ url: string; auth: string | null }> = [];
+    const answers: Array<Response | "down"> = [
+      new Response(JSON.stringify({ ok: false, problems: ["scanner_stuck: the oldest due scan has waited 20 min"], queue: { pending: 3, overdue: 3, oldestOverdueMs: 1_200_000, dead: 0 } }), { status: 200 }),
+      new Response("nope", { status: 401 }), "down"];
+    const f = await setup({ fetch: (async (url: string, init: RequestInit) => {
+      calls.push({ url, auth: new Headers(init.headers).get("authorization") });
+      const next = answers.shift()!;
+      if (next === "down") throw new Error("connection refused");
+      return next;
+    }) as never });
+    expect(await f.link.moderationHealth()).toMatchObject({ ok: false, problems: ["scanner_stuck: the oldest due scan has waited 20 min"], queue: { pending: 3 } });
+    expect(calls[0]).toEqual({ url: `${ART}/v1/internal/moderation/health`, auth: `Bearer ${SECRET}` });
+    expect(await f.link.moderationHealth()).toEqual({ ok: false, problems: ["artifacts: the service answered 401"] });
+    expect(await f.link.moderationHealth()).toEqual({ ok: false, problems: ["artifacts: the service did not answer"] });
   });
 });

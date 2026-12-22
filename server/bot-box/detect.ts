@@ -55,7 +55,7 @@ export function probeBwrap(bwrap: string): boolean {
       "--unshare-user", "--unshare-pid", "--unshare-net", "--unshare-ipc", "--unshare-uts", "--die-with-parent",
       "--ro-bind", "/usr", "/usr", "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64",
       "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "/bin/true",
-    ], { timeout: 5_000, stdio: "ignore" });
+    ], { timeout: 5_000, stdio: "ignore", windowsHide: true });
     return result.status === 0;
   } catch {
     return false;

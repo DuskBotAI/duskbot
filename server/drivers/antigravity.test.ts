@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -41,11 +41,14 @@ import {
   resolveAntigravityReleaseAsset,
   type AntigravityReleaseAsset,
 } from "./antigravity-release.ts";
-import { installAntigravityRuntime, resolveAntigravityRuntime, setAntigravityVersionProbe } from "./antigravity-runtime.ts";
+import { installAntigravityRuntime, resolveAntigravityRuntime, setAntigravityReplacedBinaryWait, setAntigravityVersionProbe } from "./antigravity-runtime.ts";
 import * as antigravityTemp from "./antigravity-temp.ts";
 import { VERIFICATION_TEMP_KEY, antigravityTempDir, sweepAntigravityTemp } from "./antigravity-temp.ts";
 import {
   ANTIGRAVITY_INELIGIBLE_ACCOUNT,
+  ANTIGRAVITY_VERIFY_ACCOUNT,
+  antigravityAccountCheck,
+  describeAntigravityFailure,
   ANTIGRAVITY_INTERNAL_ERROR,
   ANTIGRAVITY_MOMENTARY_AUTH,
   antigravityAuthenticateRetry,
@@ -1279,7 +1282,6 @@ describe("Antigravity driver over shared ACP", () => {
       "Internal error: failed to get user's project: INELIGIBLE_ACCOUNT (session/new)",
       "Internal error: OnboardUser operation failed: UNSUPPORTED_LOCATION (session/prompt)",
       "Internal error: RESTRICTED_AGE (session/new)",
-      "Please verify your account in your browser to continue: https://accounts.google.com/x",
       "[Auth Error] Failed to select license g1-pro (Project: p): denied",
     ]) expect(antigravityAccountIneligible(text)).toBe(true);
     for (const text of [
@@ -1310,6 +1312,86 @@ describe("Antigravity driver over shared ACP", () => {
     expect(done).toMatchObject({ ok: false });
     const error = recorder.events.find((event) => event.type === "runtime.error" && event.turnId === turnId);
     expect(error).toMatchObject({ message: ANTIGRAVITY_INELIGIBLE_ACCOUNT });
+  });
+
+  it("keeps a signed-in account signed in while a CLI update has its binary out of place, and fails a missing install at once", async () => {
+    ensureDirs();
+    const fake = fakeRuntime();
+    const instanceId = "antigravity-cli-update";
+    const tokenDirectory = join(antigravityProfileDirectory(instanceId), "antigravity-acp");
+    mkdirSync(tokenDirectory, { recursive: true });
+    writeFileSync(join(tokenDirectory, "antigravity-oauth-token"), JSON.stringify({ token: { access_token: "ok" } }), { mode: 0o600 });
+    instance = await AntigravityDriver.create({
+      instanceId,
+      displayName: "Antigravity",
+      environment: { FAKE_ACP_AUTH_METHOD: "oauth-personal", FAKE_ACP_MODES: "default" },
+      enabled: true,
+      config: { cli: fake.executable, fullAuto: false },
+    });
+    recorder = recordEvents(instance.adapter);
+    const moved = `${fake.executable}.old`;
+    const turn = async (threadId: string) => {
+      const { turnId } = await instance!.adapter.sendTurn({ threadId, text: "hello", approvalMode: "ask", cwd: fake.directory });
+      await recorder!.until((event) => event.type === "turn.completed" && event.turnId === turnId);
+      return recorder!.events.filter((event) => event.turnId === turnId);
+    };
+    try {
+      setAntigravityReplacedBinaryWait(5_000);
+      renameSync(fake.executable, moved);
+      const startedMissing = Date.now();
+      const missing = await turn("thread-update-missing");
+      expect(Date.now() - startedMissing).toBeLessThan(4_000);
+      expect(missing.at(-1)).toMatchObject({ type: "turn.completed", ok: false, stopReason: "setup_required" });
+      expect(missing.find((event) => event.type === "runtime.error")).not.toMatchObject({ message: expect.stringMatching(/Sign in with Google/u) });
+
+      renameSync(moved, fake.executable);
+      expect((await turn("thread-update-before")).at(-1)).toMatchObject({ type: "turn.completed", ok: true });
+      setAntigravityReplacedBinaryWait(1_000);
+      renameSync(fake.executable, moved);
+      const swapped = turn("thread-update-swapped");
+      setTimeout(() => renameSync(moved, fake.executable), 200);
+      expect((await swapped).at(-1)).toMatchObject({ type: "turn.completed", ok: true });
+    } finally {
+      setAntigravityReplacedBinaryWait(2_000);
+      if (existsSync(moved)) renameSync(moved, fake.executable);
+    }
+  });
+
+  it("tells Google's verify-your-account hold from an ineligible account, and keeps only Google's own link", () => {
+    expect(antigravityAccountIneligible("Please verify your account in your browser to continue: https://accounts.google.com/x")).toBe(false);
+    expect(antigravityAccountCheck("Please verify your account in your browser to continue: https://accounts.google.com/signin/continue?sarp=1&authuser=a%40b.c."))
+      .toEqual({ url: "https://accounts.google.com/signin/continue" });
+    expect(antigravityAccountCheck("Verify your account to continue.")).toEqual({});
+    expect(antigravityAccountCheck("VALIDATION_REQUIRED: verify at https://accounts.google.com.evil.test/x")).toEqual({});
+    expect(antigravityAccountCheck("VALIDATION_REQUIRED: verify at https://support.google.com/x")).toEqual({});
+    expect(antigravityAccountCheck("VALIDATION_REQUIRED: verify at http://accounts.google.com/x")).toEqual({});
+    expect(antigravityAccountCheck("VALIDATION_REQUIRED: verify at https://accounts.google.com/signin/contin…")).toEqual({});
+    expect(antigravityAccountCheck("Internal error: model not found")).toBeUndefined();
+    expect(describeAntigravityFailure("Internal error: Verification Required (session/prompt)")).toBe(ANTIGRAVITY_VERIFY_ACCOUNT);
+  });
+
+  it("ends a turn Google holds for verification with Google's link, not the ineligible sentence", async () => {
+    ensureDirs();
+    const fake = fakeRuntime();
+    const instanceId = "antigravity-verify";
+    const tokenDirectory = join(antigravityProfileDirectory(instanceId), "antigravity-acp");
+    mkdirSync(tokenDirectory, { recursive: true });
+    writeFileSync(join(tokenDirectory, "antigravity-oauth-token"), JSON.stringify({ token: { access_token: "ok" } }), { mode: 0o600 });
+    const failure = join(fake.directory, "failure.json");
+    writeFileSync(failure, JSON.stringify({ code: -32603, message: "Internal error",
+      data: { details: "Please verify your account in your browser to continue: https://accounts.google.com/signin/continue?sarp=1" } }));
+    instance = await AntigravityDriver.create({
+      instanceId,
+      displayName: "Antigravity",
+      environment: { FAKE_ACP_AUTH_METHOD: "oauth-personal", FAKE_ACP_MODES: "default", FAKE_ACP_RPC_FAILURE_FILE: failure },
+      enabled: true,
+      config: { cli: fake.executable, fullAuto: false },
+    });
+    recorder = recordEvents(instance.adapter);
+    const { turnId } = await instance.adapter.sendTurn({ threadId: "thread-verify", text: "hello", approvalMode: "ask", cwd: fake.directory });
+    await recorder.until((event) => event.type === "turn.completed" && event.turnId === turnId);
+    const error = recorder.events.find((event) => event.type === "runtime.error" && event.turnId === turnId);
+    expect(error).toMatchObject({ message: ANTIGRAVITY_VERIFY_ACCOUNT, accountCheck: { url: "https://accounts.google.com/signin/continue" } });
   });
 
   it("tells a momentary sign-in failure from a lost login", () => {

@@ -43,7 +43,7 @@ export function freePort() {
 }
 
 const run = (file, args) => new Promise((resolve) => {
-  execFile(file, args, { timeout: 3_000 }, (error, stdout) => resolve(error && !stdout ? "" : String(stdout)));
+  execFile(file, args, { timeout: 3_000, windowsHide: true }, (error, stdout) => resolve(error && !stdout ? "" : String(stdout)));
 });
 
 /** The folder every process of this install runs from: the .app bundle on macOS, the executable's folder elsewhere. */

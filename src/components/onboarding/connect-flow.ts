@@ -20,7 +20,7 @@ export type ConnectState =
   | { stage: "preparing"; since: number }
   | { stage: "installing"; since: number; downloadBytes: number | null; progress?: InstallProgress | null }
   | { stage: "opening"; since: number }
-  | { stage: "waiting"; since: number; kind: WaitKind; flowId: string; link: string | null; code: string | null; opened: boolean; problem?: string | null }
+  | { stage: "waiting"; since: number; kind: WaitKind; flowId: string; link: string | null; code: string | null; opened: boolean; manualOpen?: boolean; problem?: string | null }
   | { stage: "confirming"; since: number }
   | { stage: "connected"; reused: boolean }
   | { stage: "failed"; at: ConnectStageName; reason: FailReason; message: string | null; link: string | null; installReason?: InstallFailReason | null };
@@ -464,12 +464,13 @@ export class ConnectFlow {
             : deviceSignInLink(provider, auth.authorizationUrl, code ?? undefined);
       const kind: WaitKind = pasteBack ? "redirect" : viaLoopback ? (method === "browser" ? "callback" : "browser")
         : method === "browser-pkce" ? "browser" : method === "paste-code" ? "paste" : method === "browser" ? "callback" : "device";
+      const manualOpen = instance.driverKind === "antigravityAgent" && kind === "paste" && Boolean(link);
       // a device code shows first: the person copies it, then opens the page with one press (Copy code and open)
-      const opened = link && !code ? await this.deps.open(link).catch(() => false) : false;
+      const opened = link && !code && !manualOpen ? await this.deps.open(link).catch(() => false) : false;
       if (signal.aborted) return;
-      this.deps.trail("connect.open", { tile: target.tile, instance: instance.instanceId, opened, again: false });
+      if (!manualOpen) this.deps.trail("connect.open", { tile: target.tile, instance: instance.instanceId, opened, again: false });
       this.flowId = auth.flowId;
-      this.set({ stage: "waiting", since: this.now(), kind, flowId: auth.flowId, link, code, opened }, run);
+      this.set({ stage: "waiting", since: this.now(), kind, flowId: auth.flowId, link, code, opened, ...(manualOpen ? { manualOpen: true } : {}) }, run);
       const waitingOn = instance;
       await this.within("waiting", signal, (stageSignal) => this.wait(run, stageSignal, waitingOn, auth.flowId!, kind, provider, target));
       this.closeRelay();

@@ -105,10 +105,13 @@ export function dodoCart(cart: Cart, products: Record<string, string>, config: B
   const [base, ...addons] = keys;
   return [{ productId: products[base.key], quantity: 1, addons: addons.map(({ key, quantity }) => ({ addonId: products[key], quantity })) }];
 }
+/** the plans a free trial may run on: a dedicated machine is paid from its first day */
+export function trialCovers(cart: Pick<Cart, "desktop">) { return cart.desktop.kind !== "none" && cart.desktop.kind !== "dedicated"; }
 /** when a change from `from` to `to` takes effect and how the provider bills it. A smaller plan waits for the next
  *  billing date (the bigger one is paid to then); a bigger one starts now, charged for the time left */
 export function changeTiming(from: Cart, to: Cart, trial: boolean, config: BillingConfig = BILLING_CONFIG): { timing: Exclude<ChangeTiming, "undo">; mode: ChangeMode } {
-  if (trial) return { timing: "trial", mode: "trial" };
+  // a plan the free trial doesn't cover ends the trial: its full price is charged now
+  if (trial) return trialCovers(to) ? { timing: "trial", mode: "trial" } : { timing: "now", mode: "end_trial" };
   const perMonth = (cart: Cart) => quote({ ...cart, interval: from.interval }, config).monthlyEquivalentCents;
   // yearly to monthly on the same plan keeps the year already paid; a bigger plan still starts now, the unused year credited
   const later = perMonth(to) < perMonth(from) || from.interval === "year" && to.interval === "month" && perMonth(to) === perMonth(from);

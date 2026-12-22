@@ -9,7 +9,9 @@ import bundledCatalog from "./dusk-models.json" with { type: "json" };
 /** Served from the site (apps/site/public/landing/releases/models.json), so a model can be added without a release. */
 export const DUSK_MODELS_URL = "https://dusk.bot/releases/models.json";
 export const DUSK_MODELS_URL_ENV = "DUSK_MODEL_CATALOG_URL";
-export const DUSK_MODELS_REFRESH_MS = 30 * 60_000;
+export const DUSK_MODELS_REFRESH_MS = 5 * 60_000;
+/** Each wait is this share longer or shorter at random, so servers that started together do not ask together. */
+const REFRESH_JITTER = 0.2;
 const FETCH_TIMEOUT_MS = 10_000;
 const MAX_BYTES = 256 * 1024;
 const MAX_MODELS = 200;
@@ -31,10 +33,36 @@ export interface CuratedEngine {
   models: CuratedModel[];
 }
 
+/** dusk.bot's hold on Codex updates, read by every server within one catalog refresh. */
+export interface CodexUpdatePolicy {
+  /** false: no server installs or switches Codex. */
+  auto: boolean;
+  /** No newer release than this is installed. */
+  max?: string;
+  /** A copy below this is lifted without waiting out the soak. */
+  min?: string;
+  /** Never installed; a server running one of these switches off it, back to the build before or the person's own. */
+  blocked: string[];
+}
+
 export interface DuskModelsDocument {
   schema: 1;
   updatedAt: string;
   engines: Record<string, CuratedEngine>;
+  codex?: CodexUpdatePolicy;
+}
+
+const RELEASE = /^\d+\.\d+\.\d+$/;
+
+function parseCodexPolicy(raw: unknown): CodexUpdatePolicy | undefined {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+  const policy = raw as { auto?: unknown; max?: unknown; min?: unknown; blocked?: unknown };
+  return {
+    auto: policy.auto !== false,
+    ...(typeof policy.max === "string" && RELEASE.test(policy.max) ? { max: policy.max } : {}),
+    ...(typeof policy.min === "string" && RELEASE.test(policy.min) ? { min: policy.min } : {}),
+    blocked: Array.isArray(policy.blocked) ? policy.blocked.filter((value): value is string => typeof value === "string" && RELEASE.test(value)).slice(0, 100) : [],
+  };
 }
 
 export type DuskModelsRefresh = "disabled" | "fresh" | "updated" | "unchanged" | "failed";
@@ -42,7 +70,7 @@ export type DuskModelsRefresh = "disabled" | "fresh" | "updated" | "unchanged" |
 /** A document from any source (bundled, cache, dusk.bot), or null when it is not one. Bad rows are left out. */
 export function parseDuskModels(raw: unknown): DuskModelsDocument | null {
   if (!raw || typeof raw !== "object") return null;
-  const doc = raw as { schema?: unknown; updatedAt?: unknown; engines?: unknown };
+  const doc = raw as { schema?: unknown; updatedAt?: unknown; engines?: unknown; codex?: unknown };
   if (doc.schema !== 1 || typeof doc.updatedAt !== "string" || Number.isNaN(Date.parse(doc.updatedAt))) return null;
   if (!doc.engines || typeof doc.engines !== "object" || Array.isArray(doc.engines)) return null;
   const engines: Record<string, CuratedEngine> = {};
@@ -70,7 +98,8 @@ export function parseDuskModels(raw: unknown): DuskModelsDocument | null {
       models,
     };
   }
-  return { schema: 1, updatedAt: new Date(Date.parse(doc.updatedAt)).toISOString(), engines };
+  const codex = parseCodexPolicy(doc.codex);
+  return { schema: 1, updatedAt: new Date(Date.parse(doc.updatedAt)).toISOString(), engines, ...(codex ? { codex } : {}) };
 }
 
 const isVersion = (token: string) => /^\d+(\.\d+)*$/.test(token);
@@ -136,11 +165,15 @@ export interface DuskModelCatalogOptions {
   now?: () => number;
   bundled?: unknown;
   log?: (message: string) => void;
+  random?: () => number;
 }
 
 interface CacheFile {
   fetchedAt: number;
   doc: DuskModelsDocument;
+  /** The validators of the answer the doc came from, sent back so an unchanged list costs a 304. */
+  etag?: string;
+  lastModified?: string;
 }
 
 const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]"]);
@@ -152,7 +185,7 @@ export class DuskModelCatalog {
   private memo: DuskModelsDocument | undefined;
   private readonly curatedMemo = new WeakMap<ModelCatalog, { doc: DuskModelsDocument; key: string; refused: string; out: ModelCatalog }>();
   private inflight: Promise<DuskModelsRefresh> | undefined;
-  private timer: ReturnType<typeof setInterval> | undefined;
+  private timer: ReturnType<typeof setTimeout> | undefined;
   private failingWith: string | null = null;
 
   constructor(options: DuskModelCatalogOptions) {
@@ -184,9 +217,15 @@ export class DuskModelCatalog {
 
   private readCache(): CacheFile | null {
     try {
-      const raw = JSON.parse(readFileSync(this.cachePath, "utf8")) as { fetchedAt?: unknown; doc?: unknown };
+      const raw = JSON.parse(readFileSync(this.cachePath, "utf8")) as { fetchedAt?: unknown; doc?: unknown; etag?: unknown; lastModified?: unknown };
       const doc = parseDuskModels(raw.doc);
-      return doc && typeof raw.fetchedAt === "number" ? { fetchedAt: raw.fetchedAt, doc } : null;
+      if (!doc || typeof raw.fetchedAt !== "number") return null;
+      return {
+        fetchedAt: raw.fetchedAt,
+        doc,
+        ...(typeof raw.etag === "string" && raw.etag.length <= 200 ? { etag: raw.etag } : {}),
+        ...(typeof raw.lastModified === "string" && raw.lastModified.length <= 100 ? { lastModified: raw.lastModified } : {}),
+      };
     } catch {
       return null;
     }
@@ -211,30 +250,38 @@ export class DuskModelCatalog {
     return out;
   }
 
-  /** Skipped while the last fetch is under DUSK_MODELS_REFRESH_MS old, unless `force`. Never throws. */
-  refresh(options: { force?: boolean } = {}): Promise<DuskModelsRefresh> {
+  /** Skipped while the last fetch is under `maxAgeMs` (DUSK_MODELS_REFRESH_MS) old, unless `force`; one at a time. Never throws. */
+  refresh(options: { force?: boolean; maxAgeMs?: number } = {}): Promise<DuskModelsRefresh> {
     if (this.env[CATALOG_DISABLE_ENV] === "1") return Promise.resolve("disabled");
-    this.inflight ??= this.fetchAndStore(Boolean(options.force)).finally(() => { this.inflight = undefined; });
+    this.inflight ??= this.fetchAndStore(options.force ? 0 : options.maxAgeMs ?? DUSK_MODELS_REFRESH_MS).finally(() => { this.inflight = undefined; });
     return this.inflight;
   }
 
-  /** Fetches now and every few hours; `later` runs after each later attempt (start-up reads the engines' lists itself). */
+  /** Fetches now and about every DUSK_MODELS_REFRESH_MS; `later` runs after each later attempt (start-up reads the engines' lists itself). */
   start(later?: () => Promise<void>): void {
     if (this.timer) return;
     void this.refresh();
-    this.timer = setInterval(() => { void this.refresh().then(() => later?.()).catch(() => {}); }, DUSK_MODELS_REFRESH_MS);
-    this.timer.unref?.();
+    const random = this.options.random ?? Math.random;
+    const schedule = () => {
+      const wait = Math.round(DUSK_MODELS_REFRESH_MS * (1 + REFRESH_JITTER * (random() * 2 - 1)));
+      this.timer = setTimeout(() => {
+        // The jitter can land a check a little early; anything fetched under a minute ago still counts as fresh.
+        void this.refresh({ maxAgeMs: 60_000 }).then(() => later?.()).catch(() => {}).finally(() => { if (this.timer) schedule(); });
+      }, wait);
+      this.timer.unref?.();
+    };
+    schedule();
   }
 
   stop(): void {
-    if (this.timer) clearInterval(this.timer);
+    if (this.timer) clearTimeout(this.timer);
     this.timer = undefined;
   }
 
-  private async fetchAndStore(force: boolean): Promise<DuskModelsRefresh> {
+  private async fetchAndStore(maxAgeMs: number): Promise<DuskModelsRefresh> {
     const cached = this.readCache();
     const age = cached ? this.now - cached.fetchedAt : Infinity;
-    if (!force && age >= 0 && age < DUSK_MODELS_REFRESH_MS) return "fresh";
+    if (maxAgeMs > 0 && age >= 0 && age < maxAgeMs) return "fresh";
     const url = this.url;
     if (!url) {
       this.log(`${DUSK_MODELS_URL_ENV} must be an https address`);
@@ -242,11 +289,24 @@ export class DuskModelCatalog {
     }
     try {
       const response = await (this.options.fetch ?? fetch)(url, {
-        headers: { accept: "application/json", "user-agent": "dusk bot" },
+        headers: {
+          accept: "application/json",
+          "user-agent": "dusk bot",
+          ...(cached?.etag ? { "if-none-match": cached.etag } : {}),
+          ...(cached?.lastModified ? { "if-modified-since": cached.lastModified } : {}),
+        },
         // Only the address above, never one it redirects to.
         redirect: "error",
         signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
       });
+      if (response.status === 304 && cached) {
+        void response.body?.cancel().catch(() => {});
+        mkdirSync(dirname(this.cachePath), { recursive: true });
+        writeFileAtomic(this.cachePath, JSON.stringify({ ...cached, fetchedAt: this.now } satisfies CacheFile), { durable: false });
+        if (this.failingWith !== null) this.log("refreshed the model list from dusk.bot again");
+        this.failingWith = null;
+        return "unchanged";
+      }
       if (response.status !== 200) {
         void response.body?.cancel().catch(() => {});
         throw new Error(`HTTP ${response.status}`);
@@ -258,7 +318,14 @@ export class DuskModelCatalog {
       if (!doc) throw new Error("not a model catalog");
       const before = this.get();
       mkdirSync(dirname(this.cachePath), { recursive: true });
-      writeFileAtomic(this.cachePath, JSON.stringify({ fetchedAt: this.now, doc } satisfies CacheFile), { durable: false });
+      const etag = response.headers.get("etag");
+      const lastModified = response.headers.get("last-modified");
+      writeFileAtomic(this.cachePath, JSON.stringify({
+        fetchedAt: this.now,
+        doc,
+        ...(etag && etag.length <= 200 ? { etag } : {}),
+        ...(lastModified && lastModified.length <= 100 ? { lastModified } : {}),
+      } satisfies CacheFile), { durable: false });
       this.memo = undefined;
       if (this.failingWith !== null) this.log("refreshed the model list from dusk.bot again");
       this.failingWith = null;

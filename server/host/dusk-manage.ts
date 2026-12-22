@@ -20,7 +20,7 @@ export const MANAGED_BOT_FIELDS = [
 
 /** Security: app settings with no key, sign-in, safety, audit, computer or billing in them. */
 export const MANAGED_APP_FIELDS = [
-  "defaultModelSelection", "newBots", "automaticRecovery", "cacheKeepWarm", "language", "computerName", "talkingStyle", "rooms", "context", "memory", "features",
+  "defaultModelSelection", "newBots", "automaticRecovery", "cacheKeepWarm", "language", "computerName", "talkingStyle", "spokenProgress", "rooms", "context", "memory", "features",
 ] as const;
 const FEATURE_FIELDS: ReadonlySet<string> = new Set([
   "skillAuthoring", "showToolCalls", "browser", "llmThreadTitles", "quickUpdates", "smartSetupChoices", "autoRecall", "skillsLibrary",

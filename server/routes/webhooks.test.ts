@@ -23,12 +23,14 @@ function folder(): string {
   folders.push(made);
   return made;
 }
-const manager = (file: string) => new WebhookManager({ file, botState: () => "ready", enqueue: () => ({ id: "run-1" }), roomMember: () => ({ ok: true }),
-  roomPost: async (trigger) => ({ posted: true, attachments: 0, threadId: `${trigger.groupId}-thread` }) });
+type Routines = Record<string, { botId: string; groupId?: string }>;
+const manager = (file: string, routines: Routines = {}) => new WebhookManager({ file, botState: () => "ready", enqueue: () => ({ id: "run-1" }), roomMember: () => ({ ok: true }),
+  roomPost: async (trigger) => ({ posted: true, attachments: 0, threadId: `${trigger.groupId}-thread` }),
+  routinePrompt: (id) => routines[id] ? { name: id, prompt: "Check it" } : null });
 
-async function serve(seen: (botId: string) => boolean = () => true, file = join(folder(), "webhooks.json"), seesRoom: (groupId: string) => boolean = () => true) {
-  const webhooks = manager(file);
-  const routes = [createWebhookRoutes({ webhooks, ingress: () => ({ available: true, baseUrl: "http://127.0.0.1:8800" }), visible: () => ({ everything: false, bot: seen, group: seesRoom }) })];
+async function serve(seen: (botId: string) => boolean = () => true, file = join(folder(), "webhooks.json"), seesRoom: (groupId: string) => boolean = () => true, routines: Routines = {}) {
+  const webhooks = manager(file, routines);
+  const routes = [createWebhookRoutes({ webhooks, ingress: () => ({ available: true, baseUrl: "http://127.0.0.1:8800" }), visible: () => ({ everything: false, bot: seen, group: seesRoom }), routine: (id) => routines[id] ?? null })];
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const handled = await dispatchRoutes(routes, { req, res, url, path: url.pathname, method: req.method ?? "GET", auth: { kind: "loopback", scopes: ["admin", "client"] }, json, readBody });
@@ -75,6 +77,77 @@ describe("a webhook's address for the person", () => {
     // The address a person copied before still works: reading never replaced it.
     expect(legacy.webhooks.authorize(old.webhook.endpointId, old.secret)).toBe(true);
     expect(legacy.webhooks.currentSecret(old.webhook.id, false)?.secret).toBeNull();
+  });
+
+  it("refuses to change or remove a webhook whose bot or room the viewer cannot see", async () => {
+    const hidden = await serve((botId) => botId !== "bot-hidden");
+    const theirs = hidden.webhooks.create({ name: "Hidden", prompt: "Summarize it", botId: "bot-hidden" });
+    const before = hidden.webhooks.list().find((hook) => hook.id === theirs.webhook.id);
+
+    expect(await hidden.call("PATCH", `/api/webhooks/${theirs.webhook.id}`, { name: "Renamed" })).toEqual({ status: 404, body: { error: "no such webhook" } });
+    expect(await hidden.call("POST", `/api/webhooks/${theirs.webhook.id}/rotate`)).toEqual({ status: 404, body: { error: "no such webhook" } });
+    expect(await hidden.call("POST", `/api/webhooks/${theirs.webhook.id}/signing`, { scheme: "standard" })).toEqual({ status: 404, body: { error: "no such webhook" } });
+    expect(await hidden.call("DELETE", `/api/webhooks/${theirs.webhook.id}`)).toEqual({ status: 404, body: { error: "no such webhook" } });
+
+    // Nothing about it changed: the name, the secret and the signing scheme are as they were.
+    const after = hidden.webhooks.list().find((hook) => hook.id === theirs.webhook.id);
+    expect(after).toBeDefined();
+    expect(after!.name).toBe(before!.name);
+    expect(hidden.webhooks.currentSecret(theirs.webhook.id, false)?.secret).toBe(theirs.secret);
+    expect(hidden.webhooks.authorize(theirs.webhook.endpointId, theirs.secret)).toBe(true);
+  });
+
+  it("refuses to make a webhook for a bot or room the viewer cannot see, as for a missing one", async () => {
+    const hidden = await serve((botId) => botId !== "bot-hidden", undefined, (groupId) => groupId !== "room-private");
+
+    expect(await hidden.call("POST", "/api/webhooks", { name: "Sneaky", prompt: "", botId: "bot-hidden" })).toEqual({ status: 404, body: { error: "no such webhook" } });
+    expect(await hidden.call("POST", "/api/webhooks", { name: "Sneaky", prompt: "", botId: " bot-hidden " })).toEqual({ status: 404, body: { error: "no such webhook" } });
+    expect(await hidden.call("POST", "/api/webhooks", { name: "Sneaky", prompt: "", botId: "bot-a", delivery: "post", groupId: "room-private" })).toEqual({ status: 404, body: { error: "no such webhook" } });
+    expect(hidden.webhooks.list()).toEqual([]);
+
+    // A bot and room the viewer sees still work.
+    expect((await hidden.call("POST", "/api/webhooks", { name: "Mine", prompt: "", botId: "bot-a", delivery: "post", groupId: "room-open" })).status).toBe(201);
+    expect(hidden.webhooks.list().map((hook) => hook.name)).toEqual(["Mine"]);
+  });
+
+  it("refuses to make a webhook that runs a routine the viewer cannot see, answering as for a missing one", async () => {
+    const routines: Routines = { "routine-mine": { botId: "bot-a" }, "routine-hidden-bot": { botId: "bot-hidden" }, "routine-private-room": { botId: "bot-a", groupId: "room-private" } };
+    const hidden = await serve((botId) => botId !== "bot-hidden", undefined, (groupId) => groupId !== "room-private", routines);
+
+    // The viewer's own bot is named, so only the routine gives it away; a missing routine reads the same.
+    for (const routineId of ["routine-hidden-bot", "routine-private-room", "routine-missing"]) {
+      expect(await hidden.call("POST", "/api/webhooks", { name: "Sneaky", prompt: "", botId: "bot-a", routineId })).toEqual({ status: 404, body: { error: "no such webhook" } });
+    }
+    expect(hidden.webhooks.list()).toEqual([]);
+    expect(hidden.webhooks.forRoutine("routine-hidden-bot")).toBeNull();
+
+    // A routine the viewer sees still gets its address.
+    const made = await hidden.call("POST", "/api/webhooks", { name: "Mine", prompt: "", botId: "bot-a", routineId: "routine-mine" });
+    expect(made.status).toBe(201);
+    expect(made.body.webhook).toMatchObject({ routineId: "routine-mine", botId: "bot-a" });
+  });
+
+  it("never lets an edit point a webhook at a routine", async () => {
+    const hidden = await serve((botId) => botId !== "bot-hidden", undefined, () => true, { "routine-hidden-bot": { botId: "bot-hidden" } });
+    const mine = hidden.webhooks.create({ name: "Mine", prompt: "", botId: "bot-a" });
+    await hidden.call("PATCH", `/api/webhooks/${mine.webhook.id}`, { name: "Renamed", routineId: "routine-hidden-bot" });
+    expect(hidden.webhooks.list().find((hook) => hook.id === mine.webhook.id)?.routineId).toBeUndefined();
+    expect(hidden.webhooks.forRoutine("routine-hidden-bot")).toBeNull();
+  });
+
+  it("refuses to move a webhook to a bot or room the viewer cannot see, and leaves it where it was", async () => {
+    const hidden = await serve((botId) => botId !== "bot-hidden", undefined, (groupId) => groupId !== "room-private");
+    const mine = hidden.webhooks.create({ name: "Mine", prompt: "", botId: "bot-a", delivery: "post", groupId: "room-open" });
+
+    expect(await hidden.call("PATCH", `/api/webhooks/${mine.webhook.id}`, { botId: "bot-hidden" })).toEqual({ status: 404, body: { error: "no such webhook" } });
+    expect(await hidden.call("PATCH", `/api/webhooks/${mine.webhook.id}`, { groupId: "room-private" })).toEqual({ status: 404, body: { error: "no such webhook" } });
+    expect(await hidden.call("PATCH", `/api/webhooks/${mine.webhook.id}`, { botId: "bot-b", groupId: "room-private" })).toEqual({ status: 404, body: { error: "no such webhook" } });
+    expect(hidden.webhooks.list().find((hook) => hook.id === mine.webhook.id)).toMatchObject({ botId: "bot-a", groupId: "room-open" });
+
+    // A seen bot, a seen room, or leaving the room altogether are still allowed.
+    expect((await hidden.call("PATCH", `/api/webhooks/${mine.webhook.id}`, { botId: "bot-b" })).body.webhook).toMatchObject({ botId: "bot-b", groupId: "room-open" });
+    expect((await hidden.call("PATCH", `/api/webhooks/${mine.webhook.id}`, { groupId: null })).body.webhook.groupId).toBeUndefined();
+    expect((await hidden.call("PATCH", `/api/webhooks/${mine.webhook.id}`, { name: "Renamed" })).body.webhook.name).toBe("Renamed");
   });
 
   it("shows a room webhook, and what it posted, only to someone who sees the room as well as the bot", async () => {

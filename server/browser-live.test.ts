@@ -647,8 +647,10 @@ describe("authenticated browser viewer relay", () => {
     runtime = new BrowserRuntime({ closeBrowser }); live = new BrowserLive({ runtime });
     const a = await open();
     const b = await open({ session: "profile-b" });
+    // only the clock is faked: a loaded runner can take longer than 10 ms between two real calls
+    vi.useFakeTimers({ toFake: ["Date"] });
     expect(await runtime.closeIfIdle("profile-a", 10)).toBe(false);
-    await new Promise((resolve) => setTimeout(resolve, 15));
+    vi.advanceTimersByTime(15);
     expect(await runtime.closeIfIdle("profile-a", 10)).toBe(true);
     expect(closeBrowser).toHaveBeenCalledWith("profile-a", expect.objectContaining({ command: "/trusted/agent-browser" }));
     expect(heard).toEqual([{ retryable: false, asleep: true, message: expect.stringContaining("sat unused") }]);
@@ -662,12 +664,13 @@ describe("authenticated browser viewer relay", () => {
     runtime = new BrowserRuntime({ closeBrowser: async () => true }); live = new BrowserLive({ runtime });
     const a = await open();
     await a.action({ type: "take" });
-    await new Promise((resolve) => setTimeout(resolve, 15));
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.advanceTimersByTime(15);
     expect(await runtime.closeIfIdle("profile-a", 10)).toBe(false);
     await a.action({ type: "input_mouse", eventType: "mouseMoved", x: 5, y: 5 });
     await a.action({ type: "release" });
     expect(await runtime.closeIfIdle("profile-a", 10)).toBe(false);
-    await new Promise((resolve) => setTimeout(resolve, 15));
+    vi.advanceTimersByTime(15);
     expect(await runtime.closeIfIdle("profile-a", 10)).toBe(true);
     expect(a.res.writableEnded).toBe(true);
   });

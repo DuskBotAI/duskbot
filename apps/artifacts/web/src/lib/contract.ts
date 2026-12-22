@@ -23,6 +23,7 @@ export type { ArtifactMember as Member } from "../../../../../shared/artifacts";
 export interface Account { id: string; name: string; email: string; avatarUrl?: string }
 
 /** GET /v1/me. `csrf` goes back as `x-dusk-art-csrf` on every mutation; `shareGate.until` is null when the account's age is unknown. */
-export interface MeResponse { account: Account | null; csrf?: string; shareGate?: { until: number | null } | null; admin?: boolean }
+/** `linkEdit`: whether this service lets a doc's link edit (absent from an older service: it does not) */
+export interface MeResponse { account: Account | null; csrf?: string; shareGate?: { until: number | null } | null; admin?: boolean; linkEdit?: boolean }
 
 export type ListTab = "all" | "mine" | "shared" | "bots";

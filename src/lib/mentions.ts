@@ -1,12 +1,15 @@
 import { t } from "./i18n";
 import { MAUS_COLORS, type MausColor } from "./mascot";
+import type { BotAvatarProps } from "@/components/Avatar";
 import { isMentionBoundary, isMentionNameContinuation } from "../../shared/mention-boundary";
 import { personTagAt, personTagNames } from "../../shared/person-mention";
 import { devsTagAt } from "../../shared/devs-mention";
 
 /** A name the @ list offers: a bot's, or (`person`) a teammate's on a Team Cloud. */
-export type MentionPeer = { name: string; hidden?: boolean; color?: MausColor; person?: true };
-export type MentionRange = { start: number; end: number; color?: string; you?: true; person?: true };
+export type MentionPeer = { name: string; hidden?: boolean; color?: MausColor; person?: true }
+  & Omit<Partial<BotAvatarProps["bot"]>, "name" | "color">;
+export type MentionBot = MentionPeer & { color: MausColor };
+export type MentionRange = { start: number; end: number; bot?: MentionBot; you?: true; person?: true };
 export type MentionPerson = { profileName?: string | null };
 
 export function sameMentionPerson(a?: MentionPerson, b?: MentionPerson): boolean {
@@ -74,23 +77,28 @@ export function mentionRanges(text: string, peers: readonly MentionPeer[], every
     }
     const length = all ? 8 : peer?.name.length ?? devsTagAt(rest, botNames);
     if (length === undefined) continue;
-    // Only palette values enter CSS.
-    const color = !all && peer?.color && Object.hasOwn(MAUS_COLORS, peer.color) ? MAUS_COLORS[peer.color] : undefined;
-    ranges.push({ start: at, end: at + length + 1, ...(color ? { color } : {}), ...(!all && peer?.person ? { person: true as const } : {}) });
+    // Only palette names reach the data-bot-color attribute.
+    const bot = !all && peer && !peer.person && isMentionBot(peer) ? peer : undefined;
+    ranges.push({ start: at, end: at + length + 1, ...(bot ? { bot } : {}), ...(!all && peer?.person ? { person: true as const } : {}) });
     at += length;
   }
   return ranges;
 }
 
-export function mentionClassName(range: Pick<MentionRange, "you" | "person">): string {
-  return range.you ? "mention-highlight mention-you" : range.person ? "mention-highlight mention-person" : "mention-highlight";
+function isMentionBot(peer: MentionPeer): peer is MentionBot {
+  return Boolean(peer.color && Object.hasOwn(MAUS_COLORS, peer.color));
+}
+
+export function mentionClassName(range: Pick<MentionRange, "you" | "person" | "bot">): string {
+  return range.you ? "mention-highlight mention-you" : range.person ? "mention-highlight mention-person"
+    : range.bot ? "mention-highlight bot-identity" : "mention-highlight";
 }
 
 type MarkdownNode = {
   type: string;
   value?: string;
   children?: MarkdownNode[];
-  data?: { hName: string; hProperties: { className: string; style?: string } };
+  data?: { hName: string; hProperties: { className: string; dataBotColor?: string; dataMentionBot?: string } };
 };
 
 export function remarkMentions({ peers, everyone = false, person }: { peers: readonly MentionPeer[]; everyone?: boolean; person?: MentionPerson }) {
@@ -108,7 +116,7 @@ export function remarkMentions({ peers, everyone = false, person }: { peers: rea
           if (range.start > end) result.push({ type: "text", value: text.slice(end, range.start) });
           result.push({ type: "mention", data: { hName: "span", hProperties: {
             className: mentionClassName(range),
-            ...(range.color ? { style: `--mention-color:${range.color}` } : {}),
+            ...(range.bot ? { dataBotColor: range.bot.color, dataMentionBot: range.bot.name } : {}),
           } },
             children: [{ type: "text", value: text.slice(range.start, range.end) }] });
           end = range.end;

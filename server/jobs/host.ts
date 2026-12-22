@@ -111,7 +111,7 @@ export function describeJob(job: JobRecord): string {
 /** Process group usage from `ps`, on macOS and Linux alike. */
 export function psUsage(pids: readonly number[]): Promise<Map<number, JobUsage>> {
   return new Promise((done) => {
-    execFile("ps", ["-A", "-o", "pgid=,rss=,time="], { timeout: 10_000, maxBuffer: 8 * 1024 * 1024 }, (error, stdout) => {
+    execFile("ps", ["-A", "-o", "pgid=,rss=,time="], { timeout: 10_000, maxBuffer: 8 * 1024 * 1024, windowsHide: true }, (error, stdout) => {
       const wanted = new Set(pids), usage = new Map<number, JobUsage>();
       if (error) return done(usage);
       for (const line of stdout.split("\n")) {
@@ -141,7 +141,7 @@ export function cpuTimeMs(time: string): number {
 /** When a process started, as `ps` tells it: with the pid, what tells an earlier server's job from a reused pid. */
 export function processStamp(pid: number): string | null {
   try {
-    return execFileSync("ps", ["-o", "lstart=", "-p", String(pid)], { encoding: "utf8", timeout: 5_000 }).trim() || null;
+    return execFileSync("ps", ["-o", "lstart=", "-p", String(pid)], { encoding: "utf8", timeout: 5_000, windowsHide: true }).trim() || null;
   } catch {
     return null;
   }

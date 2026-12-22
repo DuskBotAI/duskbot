@@ -1,6 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { foreignClientError, isClientSource } from "./fingerprint.ts";
-import { stackFrames } from "../../../../electron/error-report.mjs";
 import type { ClientSource } from "./fingerprint.ts";
 import type { Incidents } from "./index.ts";
 
@@ -51,7 +50,7 @@ export function createIncidentRoutes(options: IncidentRouteOptions) {
     const path = text(input.path, 120) || text(input.page, 120);
     const claimed = text(input.source, 20);
     const source: ClientSource = isClientSource(claimed) ? claimed : path.startsWith("/admin") ? "admin" : "web";
-    if (foreignClientError({ message, frames: stackFrames(`${name}\n${stack}`) })) {
+    if (foreignClientError({ source, message, stack })) {
       res.writeHead(204, { "cache-control": "no-store" });
       res.end();
       return;

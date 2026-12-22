@@ -5,7 +5,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { makeTar, tarEntries } from "./backups.ts";
-import { COMPUTER_CHECK_MARK, INSTABOX_RESTORE_FILE, INSTABOX_SETUP_STATUS, INSTABOX_SNAPSHOT_FILE } from "./home.ts";
+import { COMPUTER_CHECK_MARK, DISK_UPKEEP_MARK, HOME_CONTROL as CONTROL_FILE, INSTABOX_RESTORE_FILE, INSTABOX_SETUP_STATUS, INSTABOX_SNAPSHOT_FILE } from "./home.ts";
 
 export interface FakeMachine {
   id: string; name: string; state: string; ready: boolean; metadata: Record<string, string>; vcpus: number; memMiB: number; template: string | null; snapshotId: string | null;
@@ -25,6 +25,9 @@ export async function startFakeInstaboxApi(options: { now?: () => number; key?: 
   const queued = new Map<string, () => void>();
   let queueStarts = false;
   let failNext = 0, limitNext = 0, busyNext = 0, startsBlockedUntil = 0, coldResume = false, refuseResume: string | null = null, stuckResume: string | null = null, workspacePaused: string | null = null, growNeedsStop = false, usedGiB = 0, snapshotListReads = 0;
+  // downloads cut part way: after this many bytes, the connection drops (InstaBox drops a download idle for 60 s)
+  const cuts: number[] = [];
+  let noEtag = false;
   const unlisted = new Map<string, { reads: number; operationId: string }>();
   const alphabet = "abcdefghijklmnopqrstuvwxyz234567";
   const ident = (prefix: string) => `${prefix}_${Array.from(randomBytes(26), b => alphabet[b % alphabet.length]).join("")}`;
@@ -39,12 +42,21 @@ export async function startFakeInstaboxApi(options: { now?: () => number; key?: 
 
   let handler: (input: FakeExec) => { exitCode: number; stdout: string } | null = () => null;
   const computerAnswers: string[] = [];
+  const diskAnswers: string[] = [];
   function machineExec({ machine, cmd }: FakeExec): { exitCode: number; stdout: string } {
     const custom = handler({ machine, cmd });
     if (custom) return custom;
     if (cmd.includes("setsid nohup bash -c")) { machine.setupPolls = 0; return { exitCode: 0, stdout: "launched\n" }; }
     if (cmd === "sync") return { exitCode: 0, stdout: "" };
+    // home.ts controlRefresh: the machine's omb-home, kept as the sha256 it would hash to
+    const control = /^want=([a-f0-9]{64}); have=/.exec(cmd);
+    if (control) {
+      if (machine.files.get(CONTROL_FILE)?.toString() === control[1]) return { exitCode: 0, stdout: "control current\n" };
+      machine.files.set(CONTROL_FILE, Buffer.from(control[1]!));
+      return { exitCode: 0, stdout: "control updated\n" };
+    }
     if (cmd.includes(COMPUTER_CHECK_MARK)) return { exitCode: 0, stdout: `${computerAnswers.shift() ?? "ok"}\n` };
+    if (cmd.includes(DISK_UPKEEP_MARK)) return { exitCode: 0, stdout: `${diskAnswers.shift() ?? "disk root 40 9000000 data 20 16000000 freed 0"}\n` };
     if (cmd.includes("omb-home install")) return { exitCode: 0, stdout: "installed\n" };
     if (cmd.includes("omb-home start")) { machine.memory.add("home"); return { exitCode: 0, stdout: "started\n" }; }
     if (cmd.includes("omb-home snapshot-done")) { machine.files.delete(INSTABOX_SNAPSHOT_FILE); return { exitCode: 0, stdout: "removed\n" }; }
@@ -203,7 +215,20 @@ export async function startFakeInstaboxApi(options: { now?: () => number; key?: 
       if (target === INSTABOX_SETUP_STATUS && m.files.has("/data/home/.omb-setup.sh") && !m.files.has(target) && ++m.setupPolls >= (options.setupPolls ?? 1)) m.files.set(target, Buffer.from("0\n"));
       const data = m.files.get(target);
       if (!data) return error(res, 404, "not_found");
-      res.writeHead(200, { "content-type": "application/octet-stream", "content-length": String(data.length) }); res.end(data); return;
+      // a cut download continues with `Range: bytes=START-`, served only for the version `If-Range` names
+      const etag = noEtag ? null : `"${data.length}-${sha256(data).slice(0, 16)}"`, range = /^bytes=(\d+)-(\d*)$/.exec(String(req.headers.range ?? ""));
+      const whole = !range || (req.headers["if-range"] !== undefined && req.headers["if-range"] !== etag);
+      const head: Record<string, string> = { "content-type": "application/octet-stream", "accept-ranges": "bytes", ...(etag ? { etag } : {}) };
+      let part = data, status = 200;
+      if (!whole) {
+        const start = Number(range[1]), end = range[2] ? Math.min(Number(range[2]), data.length - 1) : data.length - 1;
+        if (start >= data.length) { res.writeHead(416, { "content-type": "application/json", "content-range": `bytes */${data.length}` }); res.end(JSON.stringify({ error: { code: "bad_request" } })); return; }
+        part = data.subarray(start, end + 1); status = 206; head["content-range"] = `bytes ${start}-${end}/${data.length}`;
+      }
+      res.writeHead(status, { ...head, "content-length": String(part.length) });
+      const cut = cuts.shift();
+      if (cut === undefined || cut >= part.length) { res.end(part); return; }
+      res.write(part.subarray(0, cut), () => setTimeout(() => res.destroy(), 5)); return;
     }
     const lease = /^activity-leases\/([A-Za-z0-9_.-]+)$/.exec(action);
     if (lease && method === "PUT") { if (m.state !== "running") return error(res, 409, "machine_not_running"); m.leases.set(lease[1]!, now() + body.ttlSeconds * 1000); return send(res, 200, { id: lease[1], machineId: m.id, expiresAt: iso(now() + body.ttlSeconds * 1000) }); }
@@ -251,9 +276,15 @@ export async function startFakeInstaboxApi(options: { now?: () => number; key?: 
     slowSnapshots(listReads: number) { snapshotListReads = listReads; },
     /** GiB of data on every machine's /data, for shrinks */
     diskUsed(gib: number) { usedGiB = gib; },
+    /** the next downloads each drop their connection after this many bytes, one per entry */
+    cutDownloads(...afterBytes: number[]) { cuts.push(...afterBytes); },
+    /** downloads carry no ETag (a file whose times have no sub-second part), so a cut one cannot continue */
+    noEtag(on = true) { noEtag = on; },
     onExec(fn: typeof handler) { handler = fn; },
     /** what the next computer checks print (home.ts COMPUTER_CHECK_SCRIPT), then "ok" */
     computerAnswers(...lines: string[]) { computerAnswers.push(...lines); },
+    /** what the next disk upkeeps print (home.ts DISK_UPKEEP_SCRIPT), then both disks well under the line */
+    diskAnswers(...lines: string[]) { diskAnswers.push(...lines); },
     /** what the machine has uploaded this month, as the meter reads it */
     egress(machineId: string, bytes: number) { egress.set(machineId, bytes); },
     /** the machine is lost without anyone deleting it through the API */

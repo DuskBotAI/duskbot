@@ -1,11 +1,16 @@
 import type { DailyUsageReport, DailyUsageSeries } from "../shared/spend.ts";
-import type { UsageRow } from "./usage-ledger.ts";
 
 const DAY_MS = 24 * 60 * 60_000;
 export const MAX_DAILY_DAYS = 90;
 export const DAILY_SERIES = 5;
 
-const positive = (value: unknown): number => (typeof value === "number" && Number.isFinite(value) && value > 0 ? value : 0);
+export interface DailyEntry {
+  at: number;
+  botId: string;
+  botName: string;
+  usd: number;
+  tokens: number;
+}
 
 /** The viewer's day for an instant: `offsetMinutes` is what `Date.getTimezoneOffset()` gives (minutes west of UTC). */
 export function dayKey(at: number, offsetMinutes: number): string {
@@ -26,7 +31,7 @@ export function clampOffset(value: unknown): number {
   return Number.isFinite(offset) && Math.abs(offset) <= 14 * 60 ? offset : 0;
 }
 
-export function dailyUsage(rows: readonly UsageRow[], options: {
+export function dailyUsage(entries: readonly DailyEntry[], options: {
   now: number;
   days: number;
   offsetMinutes: number;
@@ -38,21 +43,18 @@ export function dailyUsage(rows: readonly UsageRow[], options: {
   const top = options.top ?? DAILY_SERIES;
   const start = dailyStart(now, count, offsetMinutes);
   const days = Array.from({ length: count }, (_, index) => dayKey(start + index * DAY_MS + 12 * 60 * 60_000, offsetMinutes));
-  const slot = new Map(days.map((day, index) => [day, index]));
-  const inRange = rows.flatMap((row) => {
-    const at = Date.parse(row.at);
-    const index = Number.isFinite(at) && at <= now ? slot.get(dayKey(at, offsetMinutes)) : undefined;
-    return index === undefined ? [] : [{ row, index }];
+  const inRange = entries.flatMap((entry) => {
+    const index = Math.floor((entry.at - start) / DAY_MS);
+    return entry.at <= now && index >= 0 && index < count ? [{ entry, index }] : [];
   });
-  const basis = inRange.some(({ row }) => positive(row.costUsd) > 0) ? "usd" : "tokens";
-  const amount = (row: UsageRow) => (basis === "usd" ? positive(row.costUsd) : positive(row.input) + positive(row.output));
+  const basis = inRange.some(({ entry }) => entry.usd > 0) ? "usd" : "tokens";
 
   const bots = new Map<string, { name: string; values: number[]; total: number }>();
-  for (const { row, index } of inRange) {
-    const value = amount(row);
+  for (const { entry, index } of inRange) {
+    const value = basis === "usd" ? entry.usd : entry.tokens;
     if (value <= 0) continue;
-    let bot = bots.get(row.botId);
-    if (!bot) bots.set(row.botId, bot = { name: options.botName?.(row.botId) ?? (row.botName || row.botId), values: days.map(() => 0), total: 0 });
+    let bot = bots.get(entry.botId);
+    if (!bot) bots.set(entry.botId, bot = { name: options.botName?.(entry.botId) ?? entry.botName, values: days.map(() => 0), total: 0 });
     bot.values[index]! += value;
     bot.total += value;
   }

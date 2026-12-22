@@ -6,8 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const fixture = vi.hoisted(() => ({
   instances: [] as Array<Record<string, unknown>>,
-  hidden: [] as Array<{ instanceId: string; displayName: string }>,
-  calls: [] as Array<{ path: string; body?: unknown }>,
+  hidden: [] as Array<{ instanceId: string; displayName: string; removable?: boolean }>,
+  calls: [] as Array<{ path: string; body?: unknown; method?: string }>,
   refresh: vi.fn(),
   dispatch: vi.fn(),
   apiReply: null as ((path: string, body?: unknown) => unknown) | null,
@@ -17,7 +17,7 @@ vi.mock("@/state/store", async (original) => ({
   useStore: () => ({ state: { instances: fixture.instances, bots: [] }, dispatch: fixture.dispatch, refreshInstances: fixture.refresh, refreshModels: vi.fn() }),
   api: async (path: string, init?: RequestInit) => {
     const body = init?.body ? JSON.parse(String(init.body)) : undefined;
-    fixture.calls.push({ path, ...(body !== undefined ? { body } : {}) });
+    fixture.calls.push({ path, ...(body !== undefined ? { body } : {}), ...(init?.method === "DELETE" ? { method: "DELETE" } : {}) });
     if (fixture.apiReply) {
       const custom = fixture.apiReply(path, body);
       if (custom !== undefined) return custom;
@@ -64,6 +64,22 @@ describe("disconnected providers in Settings", () => {
     flushSync(() => host.querySelector<HTMLButtonElement>('[data-unhide-engine="hermes"]')!.click());
     await settle();
     expect(fixture.calls).toContainEqual({ path: "/api/instances/hermes", body: { hidden: false } });
+    expect(fixture.refresh).toHaveBeenCalled();
+  });
+
+  it("removes a disconnected provider the person added, after asking; a built-in one can only come back", async () => {
+    fixture.hidden = [{ instanceId: "hermes", displayName: "Hermes" }, { instanceId: "openai-compat-lab", displayName: "Lab", removable: true }];
+    flushSync(() => root.render(createElement(HiddenEngines)));
+    await settle();
+    expect(host.querySelector('[data-remove-engine="hermes"]')).toBeNull();
+    flushSync(() => host.querySelector<HTMLButtonElement>('[data-remove-engine="openai-compat-lab"]')!.click());
+    await settle();
+    expect(fixture.calls.some((call) => call.method === "DELETE")).toBe(false);
+    const confirm = [...document.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent === "Remove" && !button.hasAttribute("data-remove-engine"))!;
+    flushSync(() => confirm.click());
+    await settle();
+    expect(fixture.calls).toContainEqual({ path: "/api/instances/openai-compat-lab", method: "DELETE" });
+    expect(host.textContent).not.toContain("Lab");
     expect(fixture.refresh).toHaveBeenCalled();
   });
 });
@@ -165,6 +181,7 @@ describe("a provider's own page in Settings", () => {
     };
     fixture.instances = [primary];
     const openExternal = vi.fn(async () => {});
+    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
     const previousDesktop = (window as unknown as { duskDesktop?: unknown }).duskDesktop;
     (window as unknown as { duskDesktop?: unknown }).duskDesktop = { openExternal };
     fixture.apiReply = (path) => {
@@ -222,11 +239,22 @@ describe("a provider's own page in Settings", () => {
       await settle();
 
       expect(fixture.calls).toContainEqual({ path: "/api/instances/antigravity-college/auth/start" });
-      expect(openExternal).toHaveBeenCalledWith("https://accounts.google.com/o/oauth2/auth?client_id=test");
+      expect(openExternal).not.toHaveBeenCalled();
       expect(host.textContent).toContain("Sign in to College");
-      expect(host.textContent).toContain("Open Google sign-in again");
+      expect(host.textContent).toContain("Open in browser");
+      expect(host.textContent).toContain("Copy link");
       expect(host.textContent).not.toContain("Sign in to Claude");
       expect(host.textContent).not.toContain("Found on this computer");
+
+      flushSync(() => host.querySelector<HTMLButtonElement>("[data-antigravity-copy-link]")!.click());
+      await settle();
+      expect(writeText).toHaveBeenCalledWith("https://accounts.google.com/o/oauth2/auth?client_id=test");
+      expect(host.querySelector("[data-antigravity-copy-link]")?.textContent).toBe("Copied");
+      expect(openExternal).not.toHaveBeenCalled();
+
+      flushSync(() => host.querySelector<HTMLButtonElement>("[data-antigravity-open]")!.click());
+      await settle();
+      expect(openExternal).toHaveBeenCalledWith("https://accounts.google.com/o/oauth2/auth?client_id=test");
     } finally {
       (window as unknown as { duskDesktop?: unknown }).duskDesktop = previousDesktop;
     }

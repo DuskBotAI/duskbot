@@ -9,11 +9,12 @@ export type FailureKind = FailedReplyReason | "claude_update" | "place" | "resta
 
 /** The named kinds a person tells failures apart by. Every FailureKind is one of these, and each has one plain
  * sentence and one button; a usage limit is a notice, never an error. */
-export type ErrorKind = "signed_out" | "key_rejected" | "out_of_credit" | "usage_limit" | "plan" | "busy" | "no_reply" | "model" | "region" | "chat_full"
+export type ErrorKind = "signed_out" | "account_check" | "key_rejected" | "out_of_credit" | "usage_limit" | "plan" | "busy" | "no_reply" | "model" | "region" | "chat_full"
   | "ai_setup" | "folder" | "no_ai" | "computer" | "repeating" | "interrupted" | "refused" | "other";
 
 export const ERROR_KIND_OF: Readonly<Record<FailureKind, ErrorKind>> = {
   signed_out: "signed_out",
+  account_check: "account_check",
   key_rejected: "key_rejected",
   credits: "out_of_credit",
   plan_limit: "plan",
@@ -52,6 +53,7 @@ export type FailureHeal = "retry" | "backup" | "wait";
 export type FailureAction =
   | "retry"
   | "sign_in"
+  | "verify_account"
   | "connect_ai"
   | "switch_ai"
   | "update_engine"
@@ -78,6 +80,7 @@ export interface FailurePlan {
 
 export const FAILURE_PLANS: Readonly<Record<ErrorKind, FailurePlan>> = {
   signed_out: { heal: ["backup"], action: "sign_in", after: "retry", line: "Your AI is signed out. Sign in again to keep going." },
+  account_check: { heal: ["backup"], action: "verify_account", after: "retry", line: "Google needs you to verify this account. Open Google's page, finish the steps, then try again." },
   key_rejected: { heal: ["backup"], action: "update_key", after: "retry", line: "Your AI's provider turned down its API key. Update the key to keep going." },
   plan: { heal: [], action: "open_plan", line: "Your plan has reached its limit for this. See your plan to keep going." },
   folder: { heal: [], action: "open_folder", after: "retry", line: "This bot's folder was moved or deleted. Pick a folder to keep going." },

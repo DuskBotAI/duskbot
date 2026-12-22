@@ -74,6 +74,12 @@ export function missingTargetMessage(target: RoutineTarget): string {
   return target === "room-goal" ? "The assigned room or coordinator no longer exists" : "The assigned bot no longer exists";
 }
 
+/** An edit that points a routine at a bot or room, or turns it on, needs that target to exist; pausing or rewording one
+ * whose target is gone does not, so a deleted bot's leftover routine never blocks the edits that tidy it up. */
+export function editNeedsTarget(before: Pick<Routine, "target" | "botId" | "groupId" | "enabled">, after: Pick<Routine, "target" | "botId" | "groupId" | "enabled">): boolean {
+  return after.target !== before.target || after.botId !== before.botId || after.groupId !== before.groupId || (after.enabled && !before.enabled);
+}
+
 /** The routine runs when a usage limit resets: a continuation of the person's own work, not an automation. */
 export function limitResetRoutineOf(routines: Pick<RoutineManager, "listRoutines"> | null | undefined, routineId: string | undefined): boolean {
   return Boolean(routineId && routines?.listRoutines().some((routine) => routine.id === routineId && routine.schedule.type === "limit_reset"));

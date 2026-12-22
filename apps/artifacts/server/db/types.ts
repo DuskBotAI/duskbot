@@ -13,8 +13,11 @@ export interface ArtifactRecord {
   share: ArtifactMeta["share"];
   /** the last version number claimed; content is the newest version at or below it */
   head: number;
-  /** every stored version's bytes together */
+  /** every stored version's bytes together, apart from the ones guest activity caused (`guestBytes`) */
   bytes: number;
+  /** the bytes of versions cut because of guests on an editable link ("guest" and "guard"); never counted against the
+   * owner's storage, and bounded per artifact by GUEST_HISTORY */
+  guestBytes?: number;
   createdBy: Actor;
   lastEditedBy: Actor;
   createdAt: Date;
@@ -39,12 +42,23 @@ export interface MemberRecord {
   signupMailedAt?: Date | null;
 }
 
+export type VersionClass = "guest" | "guard";
+
 export interface VersionRecord {
   _id: string;
   artifactId: string;
   n: number;
   via: ArtifactVersionMeta["via"];
-  author: { accountId: string; botName?: string };
+  /** `guest`: a guest wrote it on an editable link (`accountId` is then the owner's, who holds the storage) */
+  author: { accountId: string; botName?: string; guest?: string };
+  guests?: string[];
+  /**
+   * Which history a version is pruned in: absent for a member's version (any version holding a member's change since
+   * the last); "guest" for a snapshot of changes only guests made through an editable link, pruned among themselves;
+   * "guard" for members' work kept just before a guest's write would delete it, never pruned. Security: guest activity
+   * can never push a member's version out of the history.
+   */
+  class?: VersionClass;
   note?: string;
   name?: string;
   /** an app version: its source object; a doc version: the prefix holding pm.json and doc.md */
@@ -106,6 +120,7 @@ export interface ArtifactsRepo {
   /** true when this call moved the artifact from `from` to `to`; false when it was not in `from` */
   moveState(id: string, from: ArtifactState, to: ArtifactState): Promise<boolean>;
   addBytes(id: string, bytes: number): Promise<void>;
+  addGuestBytes(id: string, bytes: number): Promise<void>;
   incViews(id: string): Promise<void>;
   deleteArtifact(id: string): Promise<void>;
   listOwned(ownerId: string, query: ListQuery & { states: ArtifactState[]; createdByBot?: boolean }): Promise<ArtifactRecord[]>;
@@ -118,8 +133,8 @@ export interface ArtifactsRepo {
   getVersion(artifactId: string, n: number): Promise<VersionRecord | null>;
   latestVersion(artifactId: string, atMost: number): Promise<VersionRecord | null>;
   listVersions(artifactId: string, query: { before?: number; limit: number }): Promise<VersionRecord[]>;
-  /** unnamed versions beyond the newest `keep`, never one numbered in `spare` */
-  versionsBeyond(artifactId: string, keep: number, limit: number, spare?: number[]): Promise<VersionRecord[]>;
+  /** the unnamed versions of one class (`member`: no class) past the newest `keep`, newest first, sparing `spare` */
+  versionsBeyond(artifactId: string, keep: number, limit: number, spare?: number[], cls?: VersionClass | "member"): Promise<VersionRecord[]>;
   deleteVersions(ids: string[]): Promise<void>;
   versionsOf(artifactId: string): Promise<VersionRecord[]>;
 

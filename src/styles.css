@@ -41,11 +41,59 @@
 /* Inline mentions keep the surrounding font metrics, including in the
    textarea mirror. No padding/border/font-weight changes that shift the caret. */
 .mention-highlight {
-  --mention-color: var(--color-ink-secondary);
-
-  /* quiet like grok: every mention the same ink and weight, no fill, underline or per-bot colour */
   color: var(--color-ink);
   font-weight: 500;
+}
+/* a bot mention as a chip, tinted with its own ink: the bot's identity colour, or the bubble's text on a coloured bubble */
+.mention-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  position: relative;
+  max-width: 100%;
+  margin-inline: -0.25em -0.4em;
+  padding: 0 0.4em 0 0.25em;
+  border-radius: 0.45em;
+  background-color: transparent;
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.375;
+  vertical-align: bottom;
+  text-align: start;
+  white-space: nowrap;
+}
+button.mention-chip {
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+button.mention-chip:is(:hover, :focus-visible) {
+  background-color: color-mix(in srgb, currentColor 16%, transparent);
+}
+button.mention-chip:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+/* the composer's mirror: a bot's face over the unseen "@" of its mention, the text itself unmoved */
+.mention-at {
+  position: relative;
+  color: transparent;
+}
+/* centred on the "@" and no wider than it, so the face stays inside the mirror's box, which is the field's own */
+.mention-at-face {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+/* kept in the text, unseen, so a copy of the message still reads "@Name" */
+.mention-chip-at {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 .mention-highlight.mention-you {
   color: var(--color-ink);
@@ -55,9 +103,9 @@
   color: var(--color-ink);
   background-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
 }
-/* a web address, in the composer, a sent message or a reply: the text's own colour until the pointer is over it, then
-   a soft pill in the skin's link colour. The pill's ends are side shadows, not padding, so the composer's mirror keeps
-   every glyph exactly under the field's caret. */
+/* a web address, in the composer, a sent message or a reply: the skin's link colour, and a soft pill of it while the
+   pointer is over it. The pill's ends are side shadows, not padding, so the composer's mirror keeps every glyph exactly
+   under the field's caret. */
 :root {
   --link-pill-wash: 14%;
 }
@@ -66,7 +114,7 @@
 }
 .link-pill {
   --link-pill-bg: transparent;
-  color: inherit;
+  color: var(--color-accent-text);
   background-color: var(--link-pill-bg);
   box-shadow: -0.2em 0 0 var(--link-pill-bg), 0.2em 0 0 var(--link-pill-bg);
   border-radius: 0.375em;
@@ -81,6 +129,12 @@
 a.link-pill:focus-visible {
   outline: none;
   text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* a coloured bubble can be the link colour itself, so its link keeps the bubble's text colour and is underlined */
+.user-bubble-colored .link-pill {
+  color: inherit;
+  text-decoration: underline 1px color-mix(in srgb, currentColor 40%, transparent);
   text-underline-offset: 3px;
 }
 .user-bubble-colored a.link-pill:is(:hover, :focus-visible) {
@@ -99,6 +153,9 @@ a.link-pill:focus-visible {
      would apply that zoom a second time to the copy */
   -webkit-text-size-adjust: none;
   text-size-adjust: none;
+  /* transition-property defaults to all, so the reduced-motion transition-duration on every element would make each
+     copied size a transition, and the size sync reads its start value back */
+  transition-property: none;
 }
 /* a command with its argument still empty is one line: the hint after it trails off instead of wrapping under it */
 .mention-editor-mirror[data-command-hint] {
@@ -140,6 +197,7 @@ a.link-pill:focus-visible {
   .mention-editor textarea { font-size: 16px; }
 }
 @media (forced-colors: active) {
+  .mention-at-face { display: none; }
   .mention-editor-mirror { display: none; }
   .mention-editor textarea { color: CanvasText; caret-color: CanvasText; }
 }
@@ -1393,6 +1451,8 @@ a.link-pill:focus-visible {
   opacity: 0;
   animation: m-sending .2s ease-out 1.2s forwards;
 }
+/* the bot row under it, or the top bar, already says what the message waits for */
+[data-wait-said] [data-chat-bubble][data-sending]::after { content: none; }
 
 .chat-code-actions > button:focus-visible {
   outline: none;
@@ -1952,6 +2012,11 @@ body {
 .glass-scroller-content {
   padding-top: var(--glass-top, 0px);
   padding-bottom: calc(var(--glass-bottom, 0px) + var(--glass-bottom-reach, 0px));
+}
+/* at phone width the connection status sits under the title (TopBarNotice `long`): a chat keeps its room above the first
+   row at all times, so the status never covers a row and nothing moves when it comes or goes */
+@media (max-width: 767.98px) {
+  .chat-column.glass-scroller-content { padding-top: calc(var(--glass-top, 0px) + 3rem); }
 }
 /* A scrolling list fades its own content out at an edge only while more of it lies past that edge, on an eased curve
    so a row is clear again within a few pixels: rows and their hover and selected fills melt into whatever is behind

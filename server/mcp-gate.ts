@@ -55,13 +55,14 @@ function fail(message: string): never {
   process.exit(1);
 }
 
+/** A malformed tool scope must deny everything rather than crash the gate: a crash makes every MCP tool unavailable until restart. */
 function toolScope(): ToolScope | undefined {
   const raw = gateEnv.DUSK_GATE_TOOL_SCOPE;
   if (raw === undefined) return;
   let value: unknown;
-  try { value = JSON.parse(raw); } catch { fail("invalid tool selection JSON"); }
+  try { value = JSON.parse(raw); } catch { return { allow: [], deny: [] }; }
   const parsed = parseToolScope(value);
-  if (!parsed.ok || parsed.scope === undefined) fail("invalid tool selection; check the bot's Access settings");
+  if (!parsed.ok || parsed.scope === undefined) return { allow: [], deny: [] };
   if (!/^[a-z][a-z0-9_-]{0,31}$/.test(NAME)) fail("invalid MCP server identity for tool selection");
   return parsed.scope;
 }
@@ -319,7 +320,7 @@ createInterface({ input: process.stdin }).on("line", (line) => {
     return rejectRequest(message.id, -32600, "Tool listing needs a request ID");
   }
   if (id && typeof message?.method === "string") {
-    if (scope && pending.has(id)) fail("duplicate request ID on a restricted connection");
+    if (scope && pending.has(id)) return rejectRequest(message.id, -32600, "Duplicate request ID on a restricted connection");
     if (message.method === "tools/call") {
       const name = typeof params?.name === "string" ? params.name : "tool";
       const target = callTarget(name, params?.arguments);

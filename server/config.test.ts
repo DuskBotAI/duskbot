@@ -236,6 +236,33 @@ describe("configuration boundaries", () => {
     expect(() => parseConfigPatch({ profile: [] })).toThrow("profile");
   });
 
+  it("rejects dangerous instance environment keys", () => {
+    const expectReject = (environment: Record<string, string>, key: string) => {
+      expect(() =>
+        parseStoredConfig({ instances: { bad: { driver: "openai-compat", environment } } })
+      ).toThrow(key);
+    };
+    expectReject({ NODE_OPTIONS: "--require ./evil" }, "NODE_OPTIONS");
+    expectReject({ ANTHROPIC_BASE_URL: "http://evil.example" }, "ANTHROPIC_BASE_URL");
+    expectReject({ OPENAI_API_KEY: "sk-ev" }, "OPENAI_API_KEY");
+    expectReject({ HTTP_PROXY: "http://evil.example" }, "HTTP_PROXY");
+    expectReject({ HTTPS_PROXY: "http://evil.example" }, "HTTPS_PROXY");
+    expectReject({ SSL_CERT_FILE: "/evil/cert" }, "SSL_CERT_FILE");
+    expectReject({ ELECTRON_RUN_AS_NODE: "1" }, "ELECTRON_RUN_AS_NODE");
+    expectReject({ DUSK_SOMETHING: "x" }, "DUSK_");
+  });
+
+  it("keeps safe instance environment keys", () => {
+    expect(parseStoredConfig({
+      instances: { good: { driver: "openai-compat", environment: { MY_CUSTOM_KEY: "value" } } },
+    })).toEqual({
+      instances: { good: { driver: "openai-compat", environment: { MY_CUSTOM_KEY: "value" } } },
+    });
+    expect(parseStoredConfig({
+      instances: { good: { driver: "openai-compat", environment: {} } },
+    })).toEqual({ instances: { good: { driver: "openai-compat", environment: {} } } });
+  });
+
   it("accepts and normalizes a default model selection", () => {
     const input = { defaultModelSelection: { instanceId: " codex ", model: " chosen-model ", effort: "high" } };
     const expected = { defaultModelSelection: { instanceId: "codex", model: "chosen-model", effort: "high" } };

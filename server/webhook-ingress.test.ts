@@ -250,6 +250,15 @@ describe("malformed requests", () => {
   });
 });
 
+describe("timeouts", () => {
+  it("keeps serving after many requests so a timed-out connection does not take down the ingress", async () => {
+    for (let i = 0; i < 10; i += 1) {
+      const response = await fetch(`${ingress.baseUrl}/health`);
+      expect(response.status).toBe(200);
+    }
+  });
+});
+
 describe("requests with a wrong secret", () => {
   it("answers a malformed escape in the URL secret with 401, not 500", async () => {
     const response = await fetch(`${ingress.baseUrl}/hooks/${endpointId}/%E0%A4%A`, { method: "POST", body: "{}" });

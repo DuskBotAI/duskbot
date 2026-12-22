@@ -267,11 +267,46 @@ const instanceConfigSchema = z.object({
     z.object({ kind: z.literal("custom"), dataUrl: z.string() }).strict()
       .refine((icon) => providerIconError(icon) === null, { message: "Invalid provider icon" }),
   ]).optional(),
-  environment: z.record(z.string(), z.string()).optional(),
+  environment: z.record(z.string(), z.string()).optional().superRefine((environment, ctx) => {
+    if (!environment) return;
+    for (const [key] of Object.entries(environment)) {
+      if (isDangerousEnvironmentKey(key)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Instance environment rejects ${key}: it can hijack how an engine CLI runs or where it sends credentials.`,
+          path: ["environment", key],
+        });
+      }
+    }
+  }),
   enabled: z.boolean().optional(), hidden: z.boolean().optional(), chosen: z.boolean().optional(),
   access: z.enum(["subscription", "custom", "api"]).optional(),
   config: z.json().optional(),
 });
+
+/** Environment names a user-supplied instance environment must never set: they redirect engines, disable TLS,
+ * inject Node flags, or otherwise hijack how a driver child process runs and where it sends credentials. */
+const DANGEROUS_ENV_KEYS = [
+  "NODE_OPTIONS",
+  "NODE_TLS_REJECT_UNAUTHORIZED",
+  "SSL_CERT_FILE",
+  "SSL_CERT_DIR",
+  "HTTP_PROXY",
+  "HTTPS_PROXY",
+  "http_proxy",
+  "https_proxy",
+  "ALL_PROXY",
+  "all_proxy",
+  "NO_PROXY",
+  "no_proxy",
+  "ELECTRON_RUN_AS_NODE",
+];
+const DANGEROUS_ENV_PREFIXES = ["ANTHROPIC_", "OPENAI_", "GROQ_", "MISTRAL_", "COHERE_", "GOOGLE_", "XAI_", "DUSK_"];
+
+function isDangerousEnvironmentKey(key: string): boolean {
+  if (DANGEROUS_ENV_KEYS.includes(key)) return true;
+  return DANGEROUS_ENV_PREFIXES.some((prefix) => key.startsWith(prefix));
+}
 const instanceConfigMapSchema = z.record(z.string(), instanceConfigSchema);
 const defaultModelSelectionSchema = z.object({
   instanceId: z.string().trim().min(1).max(200),

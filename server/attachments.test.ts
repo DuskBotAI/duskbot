@@ -69,6 +69,7 @@ const {
   refuseDamagedDocument,
   saveImage,
   saveImageUpload,
+  saveNamedAttachment,
   validateAttachmentUploadId,
 } = await import("./attachments.ts");
 
@@ -246,6 +247,32 @@ describe("saveAudio", () => {
     expect(() => saveAudio(Buffer.from("note"), "audio/mpeg")).toThrow(/disk full/);
     expect(readdirSync(ATTACHMENTS_DIR).every((name) => !name.endsWith(".partial"))).toBe(true);
     expect(() => saveAudio(Buffer.from("note"), "audio/mpeg")).not.toThrow();
+  });
+});
+
+describe("saveNamedAttachment", () => {
+  const CHUNKS = [Buffer.from("chunk-one"), Buffer.from("chunk-two")];
+  const asyncChunks = async function* () {
+    for (const chunk of CHUNKS) yield chunk;
+  };
+
+  it("persists bytes under a safe name", async () => {
+    const saved = await saveNamedAttachment("safe-name.png", asyncChunks());
+    expect(saved.stored).toBe(true);
+    expect(readAttachment("safe-name.png")?.bytes.toString()).toBe("chunk-onechunk-two");
+  });
+
+  it.each([
+    "../escape.png",
+    "/tmp/x.png",
+    "..\\escape.png",
+    "a/b/c.png",
+    "noextension",
+    "a..png",
+    "a" + "x".repeat(81) + ".png",
+  ])("rejects a traversal or unsafe name %s", async (name) => {
+    await expect(saveNamedAttachment(name, asyncChunks())).rejects.toThrow(/name must match/);
+    expect(readAttachment(name)).toBeFalsy();
   });
 });
 

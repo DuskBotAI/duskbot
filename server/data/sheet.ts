@@ -158,7 +158,9 @@ export class DataSheetStore {
     const stored = this.load();
     const max = this.deps.cardsMax ?? DATA_LIMITS.sheetCardsMax;
     while (stored.cards.length > max) {
-      const index = Math.max(0, stored.cards.slice(0, -1).findIndex((card) => !card.pinned));
+      const unpinnedIndex = stored.cards.slice(0, -1).findIndex((card) => !card.pinned);
+      if (unpinnedIndex === -1) return; // never prune a pinned card
+      const index = Math.max(0, unpinnedIndex);
       const [card] = stored.cards.splice(index, 1);
       await this.dropResultOf(card!);
     }

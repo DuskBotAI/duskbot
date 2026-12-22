@@ -19,6 +19,9 @@ import { boxUploadsDir } from "./bot-box/plan.ts";
 import { ZIP_LIMITS } from "./attached-zip.ts";
 import { readZipDirectory } from "./zip-archive.ts";
 
+/** Same validation as cloud-chat-merge's ATTACHMENT_NAME: a bare safe name with a short extension, no traversal, no absolute path. */
+const ATTACHMENT_NAME = /^[A-Za-z0-9-]{1,80}\.[A-Za-z0-9]{1,10}$/;
+
 export { FILE_MAX_BYTES } from "../shared/upload-limits.ts";
 export const ATTACHMENTS_DIR = join(DATA_DIR, "attachments");
 
@@ -603,6 +606,7 @@ export async function saveFile(
  * upload (507 when it is full), written under a partial name cleanup knows, never over a file already here, and never
  * leaving a partial file behind. `stored`: false when the same file was here already. */
 export async function saveNamedAttachment(name: string, chunks: AsyncIterable<Uint8Array>, expectedBytes?: number): Promise<{ stored: boolean }> {
+  if (!ATTACHMENT_NAME.test(name)) throw statusError(400, `attachment name must match ${ATTACHMENT_NAME}`);
   if (expectedBytes !== undefined && expectedBytes > FILE_MAX_BYTES) throw statusError(413, `attachments are limited to ${FILE_MAX_BYTES} bytes`);
   ensureAttachmentsDir();
   const path = join(ATTACHMENTS_DIR, name);

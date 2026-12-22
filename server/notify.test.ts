@@ -25,6 +25,13 @@ describe("buildNotification", () => {
       .toBe("Scout couldn't start");
   });
 
+  it("never pings with a reply the chat hides", () => {
+    expect(buildNotification("done", bot, "thread-1", "NOTHING NEW")).toBeNull();
+    expect(buildNotification("done", bot, "thread-1", "**Nothing new.**")).toBeNull();
+    expect(buildNotification("mention", bot, "thread-1", "(pass)")).toBeNull();
+    expect(buildNotification("done", bot, "thread-1", "Nothing new from Acme, but Bob wrote twice.")?.body).toBe("Nothing new from Acme, but Bob wrote twice.");
+  });
+
   it("keeps an archived bot's finished work quiet, but still asks for what needs the person", () => {
     expect(buildNotification("done", { ...bot, hidden: true }, "thread-1", "pushed the branch")).toBeNull();
     expect(buildNotification("approval", { ...bot, hidden: true }, "thread-1", "rm -rf ./build")?.kind).toBe("approval");

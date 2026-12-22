@@ -96,3 +96,31 @@ it("records a snapshot the provider refused (busy, down) as a failed backup too"
   expect(c.managed!.backupProblem).toBe("snapshot_failed");
   expect(c.managed!.backupFailures).toBe(1);
 });
+
+it("continues a backup read the provider cut part way where it stopped, and keeps the backup (2026-12-20)", async () => {
+  // InstaBox drops a download that moves no bytes for 60 s; each read of a 4.9 GB home broke off after 1 to 4.8 GB with
+  // "terminated" and started over from zero, four times, until the home was archived without its final backup
+  const f = await homeFixture();
+  const { c } = await f.paid();
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  f.api.machines.get(c.serverId!)!.volume.set("data/notes/big.bin", randomBytes(3 * 1024 * 1024));
+  f.api.cutDownloads(512 * 1024, 1024 * 1024);
+  f.advance(11 * MINUTE);
+  expect(await f.service.managed!.backupNow!(c)).toBe(true);
+  expect(f.audit.entries(c.id).filter(e => e.action === "backup_failed")).toEqual([]);
+  expect(c.managed!.backupProblem).toBeNull();
+  expect(c.managed!.backups.at(-1)!.verifiedAt).not.toBeNull();
+  // one read and two continuations, each from the byte it got to (a dropped socket loses what was in flight), only for
+  // the same version of the tar
+  const reads = f.api.requests.filter(r => r.method === "GET" && decodeURIComponent(r.path).includes(INSTABOX_SNAPSHOT_FILE));
+  expect(reads).toHaveLength(3);
+  expect(reads[0]!.headers.range).toBeUndefined();
+  const from = reads.slice(1).map(r => Number(/^bytes=(\d+)-$/.exec(String(r.headers.range))?.[1]));
+  expect(from[0]).toBeGreaterThan(0); expect(from[0]).toBeLessThanOrEqual(512 * 1024);
+  expect(from[1]).toBeGreaterThan(from[0]!); expect(from[1]).toBeLessThanOrEqual(from[0]! + 1024 * 1024);
+  expect(reads.slice(1).every(r => typeof r.headers["if-range"] === "string")).toBe(true);
+  expect(warn.mock.calls.filter(call => String(call[0]).includes("was cut at"))).toHaveLength(2);
+  // the machine's lease is held for the read, so its own idle pause cannot end a long one
+  const first = f.api.requests.indexOf(reads[0]!);
+  expect(f.api.requests.slice(first - 3, first).some(r => r.method === "PUT" && r.path.includes("/activity-leases/"))).toBe(true);
+});

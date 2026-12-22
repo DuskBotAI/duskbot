@@ -14,7 +14,7 @@ import { boundedJson, RetryableCloudError } from "../../dashboard/server/clouds/
 import type { ProviderServer } from "../../dashboard/server/clouds/types.ts";
 import { INSTABOX_HOME_VOLUME, INSTABOX_SETUP_FILE, INSTABOX_SETUP_LOG, INSTABOX_SETUP_STATUS, INSTABOX_SNAPSHOT_FILE, INSTABOX_USER_HOME, SNAPSHOT_COMMAND, SNAPSHOT_DONE_COMMAND } from "./home.ts";
 import type { ProviderCostProfile } from "./power/cost.ts";
-import { ProviderBusyError, ProviderError, ProviderLimitError, ProviderPausedError, type MachineCreateInput, type MachineProvider, type MachineRecord, type MachineState, type UploadStream, type WorkspaceCost } from "./provider.ts";
+import { ProviderBusyError, ProviderError, ProviderLimitError, ProviderPausedError, type MachineCreateInput, type MachineProvider, type MachineRecord, type MachineState, readFailure, type UploadStream, type WorkspaceCost } from "./provider.ts";
 
 export const INSTABOX_SIZES = [
   { vcpu: 2, memMiB: 4096 }, { vcpu: 4, memMiB: 8192 }, { vcpu: 8, memMiB: 16384 }, { vcpu: 16, memMiB: 32768 }, { vcpu: 32, memMiB: 65536 },
@@ -141,6 +141,14 @@ export interface InstaboxProviderOptions {
 }
 
 
+/** a backup read's time limit for the whole tar, its continuations included: 30 minutes, or longer for a tar that needs it
+ *  at 1 MiB/s, up to 2 hours. A fixed 30 minutes stopped every read of a 6 GB home at about 5.5 GB (2026-12-19) */
+export const SNAPSHOT_READ_MAX_MS = 2 * 3_600_000;
+export function snapshotReadMs(bytes: number): number {
+  return Math.min(SNAPSHOT_READ_MAX_MS, Math.max(30 * 60_000, Math.ceil(bytes / (1024 * 1024)) * 1000));
+}
+/** times a cut backup read is continued before the backup counts as broken off */
+export const SNAPSHOT_READ_RESUMES = 8;
 /** an upload's time limit: 30 minutes, or longer for a body that needs it at 2 MiB/s (a large home's restore) */
 export function uploadTimeoutMs(bytes: number): number {
   return Math.max(30 * 60_000, Math.ceil(bytes / (2 * 1024 * 1024)) * 1000);
@@ -435,23 +443,51 @@ export function createInstaboxProvider(options: InstaboxProviderOptions): Machin
     async snapshotTar(snapshotId, path) {
       const live = LIVE_SNAPSHOT.exec(snapshotId);
       if (!live || path !== INSTABOX_HOME_VOLUME) throw new Error("Invalid snapshot read.");
-      const serverId = `m_${live[1]}`;
+      const serverId = `m_${live[1]}`, file = `/v1/machines/${serverId}/files/content?path=${encodeURIComponent(INSTABOX_SNAPSHOT_FILE)}`;
       // the tar holds the home's secrets in clear and takes the size of the volume on the home's own disk: removed from
       // the machine once read, when the read stops part way (a backup past its size, the backup disk low, an error), and
       // when it never starts. A refused backup left a 6 GB tar on a 20 GB home until its next try (2026-12-10)
       let removed = false;
       const remove = () => { if (!removed) { removed = true; void exec(serverId, SNAPSHOT_DONE_COMMAND, 60).catch(() => {}); } };
+      const started = Date.now();
       let response: Response;
-      try { response = await send("GET", `/v1/machines/${serverId}/files/content?path=${encodeURIComponent(INSTABOX_SNAPSHOT_FILE)}`, { timeoutMs: 30 * 60_000 }); }
+      try { response = await send("GET", file, { timeoutMs: snapshotReadMs(0) }); }
       catch (error) { remove(); throw error; }
       if (response.status === 429 || response.status >= 500) { await response.body?.cancel(); remove(); throw new RetryableCloudError(); }
       if (!response.ok || !response.body) { await response.body?.cancel(); remove(); throw new InstaboxError(response.status, "snapshot_read_failed"); }
-      const reader = response.body.getReader();
+      // InstaBox drops a download that moves no bytes for 60 s, and a long one crosses the internet: a cut read continues
+      // where it stopped, for this version of the tar only (`If-Range`), within one time limit for the whole tar. Read again
+      // from zero, a 4.9 GB home broke off four times in a row at 1 to 4.8 GB and lost its final backup (2026-12-20)
+      const etag = response.headers.get("etag"), length = Number(response.headers.get("content-length") ?? NaN);
+      const total = Number.isSafeInteger(length) && length >= 0 ? length : null, deadline = started + snapshotReadMs(total ?? 0);
+      let reader = response.body.getReader(), offset = 0, resumes = 0;
+      async function resume(cut: unknown): Promise<void> {
+        for (;;) {
+          if (etag === null || total === null || resumes >= SNAPSHOT_READ_RESUMES || Date.now() >= deadline) { remove(); throw cut; }
+          resumes++;
+          console.warn(`instabox: the snapshot read of ${serverId} was cut at ${offset} of ${total} bytes (${readFailure(cut)}); continuing (${resumes} of ${SNAPSHOT_READ_RESUMES})`);
+          await sleep(Math.min(30_000, pollMs * 2 ** (resumes - 1)));
+          let next: Response;
+          try { next = await send("GET", file, { headers: { range: `bytes=${offset}-`, "if-range": etag }, timeoutMs: Math.max(1, deadline - Date.now()) }); }
+          catch (error) { cut = error; continue; }
+          const part = /^bytes (\d+)-\d+\/(\d+)$/.exec(next.headers.get("content-range") ?? "");
+          if (next.status === 206 && next.body && part && Number(part[1]) === offset && Number(part[2]) === total) { reader = next.body.getReader(); return; }
+          await next.body?.cancel();
+          if (next.status === 429 || next.status >= 500) { cut = new RetryableCloudError(); continue; }
+          // a whole file (200) is another version of the tar: its rest cannot follow what was read
+          remove(); throw new InstaboxError(next.status, "snapshot_read_failed");
+        }
+      }
       return new ReadableStream<Uint8Array>({
         async pull(controller) {
-          let piece: Awaited<ReturnType<typeof reader.read>>;
-          try { piece = await reader.read(); } catch (error) { remove(); throw error; }
-          if (piece.done) { remove(); controller.close(); } else controller.enqueue(piece.value);
+          for (;;) {
+            let piece: Awaited<ReturnType<typeof reader.read>>;
+            try { piece = await reader.read(); }
+            catch (error) { await reader.cancel().catch(() => {}); await resume(error); continue; }
+            if (piece.done && total !== null && offset < total) { await resume(new Error("short read")); continue; }
+            if (piece.done) { remove(); controller.close(); return; }
+            offset += piece.value.length; controller.enqueue(piece.value); return;
+          }
         },
         async cancel(reason) { remove(); await reader.cancel(reason).catch(() => {}); },
       });

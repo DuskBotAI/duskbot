@@ -5,7 +5,7 @@
 // Admin's session's, read by main. Who can see a team's private chats is said by the team's own page, in the chat (T2's
 // TeamPrivateChatsLine), not here.
 import environments from "./environments.cjs";
-import { listedColors, ownCloudPlaces } from "./cloud-list.mjs";
+import { keptOwnClouds, listedColors, ownCloudPlaces } from "./cloud-list.mjs";
 
 const idOf = (value) => (typeof value === "string" && value ? value : null);
 
@@ -74,7 +74,7 @@ export function createHomePlaces({ store, environments: read, persist, makeId, h
       if (state?.status !== "connected") return;
       const teams = Array.isArray(state.teams) ? state.teams : [];
       const { state: withTeams, left } = environments.reconcileTeams(read(), teams, makeId, homeOrigin());
-      const clouds = Array.isArray(state.clouds) ? ownCloudPlaces(state.clouds) : null;
+      const clouds = Array.isArray(state.clouds) ? [...ownCloudPlaces(state.clouds), ...keptOwnClouds(state.clouds)] : null;
       const owned = environments.reconcileOwnClouds(withTeams, clouds, makeId, homeOrigin());
       const next = clouds ? environments.withListedColors(owned, listedColors(state.clouds), homeOrigin()) : owned;
       if (next !== read()) persist(next);

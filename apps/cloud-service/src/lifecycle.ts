@@ -11,7 +11,7 @@ import { nextRun, plannedRuns, runnableFrom } from "./power/schedule.ts";
 import { StartCapError, type StartKind, type StartLedger } from "./starts.ts";
 import type { SpendInit, SpendLedger } from "./spend.ts";
 import { linkKeys } from "../../dashboard/server/clouds/bootstrap.ts";
-import { ProviderBusyError, ProviderError, ProviderLimitError, ProviderPausedError, type MachineProvider, type MachineImage } from "./provider.ts";
+import { ProviderBusyError, ProviderError, ProviderLimitError, ProviderPausedError, readFailure, type MachineProvider, type MachineImage } from "./provider.ts";
 import type { ReleaseKey } from "./release-signing.ts";
 import { homeBackupKey, homeVolumeScan, skippedPath, tarWithout, type BackupStore } from "./backups.ts";
 import { SNAPSHOT_DONE_COMMAND, STREAM_SKIPPED } from "./home.ts";
@@ -363,6 +363,10 @@ export function createLifecycle(deps: LifecycleDeps) {
     b.upstream = upstream;
     c.origin = settings.publicDomain ? `https://${label(c)}.${settings.publicDomain}` : upstream;
   }
+  function publicOrigin(c: StoredCloud): string | null {
+    const kept = c.managed?.label;
+    return settings.publicDomain && kept ? `https://${kept}.${settings.publicDomain}` : null;
+  }
   /** a hosted home serves no client without a fresh entitlement: pushed when it comes up, refreshed hourly. A refused
    *  refresh is logged with its cause when the cause changes and tried again on a growing interval, not every power read */
   async function entitle(c: StoredCloud, force: boolean) {
@@ -472,7 +476,7 @@ export function createLifecycle(deps: LifecycleDeps) {
     } catch (error) {
       b.backupProblem = at.step; b.backupFailures = (b.backupFailures ?? 0) + 1; deps.save(c);
       log(c, "backup_failed", "reconciler", at.step, { error: (error as Error).name, read: at.read, failures: b.backupFailures });
-      console.warn(`managed: the backup of ${c.id} broke off (${at.step}, ${at.read} bytes read): ${(error as Error).message}`);
+      console.warn(`managed: the backup of ${c.id} broke off (${at.step}, ${at.read} bytes read): ${readFailure(error)}`);
       throw error;
     }
   }
@@ -493,6 +497,11 @@ export function createLifecycle(deps: LifecycleDeps) {
     at.step = "snapshot_read";
     // the read leaves through the machine's own link: never slowed by its owner's upload limit, never counted as their upload
     const readDone = await egress.backupWindow(c);
+    // a read can take up to 2 hours (instabox.ts snapshotReadMs), past the lease a wake gave, and a final backup's wake
+    // gives none: the machine's own idle pause must not cut it, so the lease is held while it reads
+    let leasedAt = -Infinity;
+    const hold = () => { if (now() - leasedAt >= 20 * MINUTE) { leasedAt = now(); void provider.lease(serverId, settings.leaseSeconds).catch(() => {}); } };
+    hold();
     let stream: ReadableStream<Uint8Array>, moved = 0;
     try { stream = await provider.snapshotTar(snapshot.id, image.homeVolume); }
     catch (error) { await readDone(0); throw error; }
@@ -507,7 +516,7 @@ export function createLifecycle(deps: LifecycleDeps) {
       for (;;) {
         const { done, value } = await reader.read();
         if (done) return;
-        moved += value.length; at.read = moved;
+        moved += value.length; at.read = moved; hold();
         yield value;
       }
     }
@@ -1111,7 +1120,7 @@ export function createLifecycle(deps: LifecycleDeps) {
         // over 20 minutes for one wake). each such start is logged with the provider's word, and the operator hears once
         const again = asking ? (b.wakeAgain ?? 0) + 1 : 0;
         if (again === 3) opsAlert(c, "wake_stuck", s.detail ?? "stopped", `cloud ${c.id}: its machine still reads as stopped after its wake and 3 more starts (${s.detail ?? "stopped"})`);
-        b.wakeStartedAt = now(); b.wakeFailureNoted = false; c.wantPower = "on"; b.wakeAgain = again;
+        b.wakeStartedAt = now(); b.wakeUpAt = null; b.wakeFailureNoted = false; c.wantPower = "on"; b.wakeAgain = again;
         log(c, "wake", intent ? "owner" : "reconciler", due ? "routine_due" : "asked", again ? { again, provider: s.detail ?? null } : undefined);
         b.wokeFor = !intent && due ? "routine" : "person";
         deps.save(c); return;
@@ -1127,6 +1136,7 @@ export function createLifecycle(deps: LifecycleDeps) {
       return;
     }
     if (!up) return;
+    if (b.wakeStartedAt !== null && b.wakeUpAt == null) b.wakeUpAt = now();
     if (egress.paused(c)) return sleepNow(c, "egress", "reconciler");
     if (!c.origin || !b.upstream) publish(c, b.upstream ?? c.origin ?? await provider.origin(c.serverId));
     if (b.pausedSeenAt != null && b.wakeStartedAt === null && c.status === "running") {
@@ -1140,7 +1150,9 @@ export function createLifecycle(deps: LifecycleDeps) {
       if (b.wakeStartedAt !== null && c.status !== "running") await deps.updates?.wake(c, woken).catch(error => console.warn(`managed: cloud ${c.id}: the update on wake failed; it wakes on its version: ${(error as Error).message}`));
       if (relayExits(homeVersion(c))) await deps.updates?.asideRelay(c);
       // a resume that kept memory finds the home running (the start command says so); a cold boot starts it
+      const startAt = now();
       const started = await provider.run(c.serverId, image.startCommand(c.origin!, homeOrigin(c)), START_COMMAND_SECONDS);
+      const startMs = now() - startAt;
       let up = started.ok && await deps.home.healthy(homeOrigin(c), secret(c));
       // InstaBox's guest agent resets the clock after a resume, but not always (seen 2026-11-25): a home left hours
       // behind refuses every signed request as stale, health included, while it runs fine
@@ -1158,10 +1170,12 @@ export function createLifecycle(deps: LifecycleDeps) {
         throw new RetryableCloudError("Cloud home not answering after a wake.");
       }
       noteHealthy(memory(c)); b.wakeFailureNoted = false;
+      const entitleAt = now();
       await entitle(c, true);
-      log(c, "awake", "reconciler", "healthy", { ms: b.wakeStartedAt === null ? null : now() - b.wakeStartedAt, ...(b.wakeAgain ? { again: b.wakeAgain } : {}) });
+      const timing: Record<string, number | null> = b.wakeStartedAt === null ? { ms: null } : { ms: now() - b.wakeStartedAt, upMs: (b.wakeUpAt ?? now()) - b.wakeStartedAt, startMs, entitleMs: now() - entitleAt };
+      log(c, "awake", "reconciler", "healthy", { ...timing, ...(b.wakeAgain ? { again: b.wakeAgain } : {}) });
       b.wakeAgain = 0;
-      c.status = "running"; c.powerSince = now(); b.wakeStartedAt = null; b.pausedSeenAt = null; providerResumed(c); b.sleptAt = null; b.sleepReason = null; b.lastPowerAt = now(); b.leaseAt = now();
+      c.status = "running"; c.powerSince = now(); b.wakeStartedAt = null; b.wakeUpAt = null; b.pausedSeenAt = null; providerResumed(c); b.sleptAt = null; b.sleepReason = null; b.lastPowerAt = now(); b.leaseAt = now();
       await provider.lease(c.serverId, settings.leaseSeconds);
       deps.save(c);
       await deps.computer?.check(c, "wake", now());
@@ -1261,6 +1275,7 @@ export function createLifecycle(deps: LifecycleDeps) {
   }
   return {
     redeemClaim,
+    publicOrigin,
     /** the edge's lookup: the machine's own hosted URL behind a public label */
     upstreamFor(value: string): string | null { return edgeCloud(value)?.managed?.upstream ?? null; },
     cloudOfLabel(value: string): string | undefined { return edgeCloud(value)?.id; },

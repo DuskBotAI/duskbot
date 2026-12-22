@@ -1,3 +1,4 @@
+import { languageOf } from "../../electron/voice-providers.mjs";
 // The API key stays on the harness: the renderer gets only voice metadata and audio bytes.
 import type { FishTtsModel } from "../config.ts";
 
@@ -205,9 +206,11 @@ export async function synthesize(
   return { bytes: new Uint8Array(await res.arrayBuffer()), mime: "audio/mpeg" };
 }
 
-export async function transcribe(audio: Uint8Array, mime: string, key: string): Promise<string> {
+export async function transcribe(audio: Uint8Array, mime: string, key: string, language?: string): Promise<string> {
   const form = new FormData();
   form.append("audio", new Blob([audio as Uint8Array<ArrayBuffer>], { type: mime }), "speech.wav");
+  const spoken = languageOf(language);
+  if (spoken && spoken.length === 2) form.append("language", spoken);
   form.append("ignore_timestamps", "true");
   form.append("diarize", "false");
   form.append("tag_audio_events", "false");

@@ -26,6 +26,14 @@ describe("hearing speech on the server", () => {
     expect(describeVoice({}).listen).toEqual({ ready: false });
   });
 
+  it("passes the spoken language through to Fish and Cartesia", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ text: "bonjour" }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await transcribe({ provider: "fish", key: "f" }, new Uint8Array([1]), "audio/wav", "fr-FR");
+    await transcribe({ provider: "cartesia", key: "c" }, new Uint8Array([1]), "audio/wav", "fr-FR");
+    expect(fetchMock.mock.calls.map(c => ((c as unknown as [string, RequestInit])[1].body as FormData).get("language"))).toEqual(["fr", "fr"]);
+  });
+
   it("sends the clip to Groq Whisper through the shared request code", async () => {
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ text: " hi " }), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);

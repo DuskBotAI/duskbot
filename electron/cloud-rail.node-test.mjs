@@ -399,3 +399,16 @@ test("a place's circle fires only for the Admin's payment problem: no inbox coun
   const places = railPlaces({ saved: saved("home"), mine: HOME, state: session(), waiting: () => true });
   assert.deepEqual(places.filter(place => place.attention).map(place => place.id), []);
 });
+
+test("a Cloud whose plan ended and has no address any more is still its circle, marked ended, with Remove from list", () => {
+  const archived = (over) => entry({ status: "ended", origin: null, deleteAfter: 1_900_000_000_000, removable: true, ...over });
+  const mine = session({ machine: { status: "stopped" }, clouds: parseCloudList([archived({ id: "c-home", name: "My Cloud", color: null, primary: true }), archived()]) });
+  const places = railPlaces({ saved: saved(), home: null, mine: null, state: mine });
+  const home = places.find((place) => place.id === "home"), other = places.find((place) => place.id === "a");
+  assert.equal(home?.ended, true, "My Cloud stays, said ended, never a place that opens as if it ran");
+  assert.deepEqual([home.removable, home.cloudId], [true, "c-home"]);
+  assert.equal(other?.ended, true, "another Cloud of theirs too");
+  assert.deepEqual([other.removable, other.cloudId], [true, "c-a"]);
+  const removed = railPlaces({ saved: saved(), home: null, mine: null, state: session({ machine: { status: "stopped" }, clouds: parseCloudList([entry()]) }) });
+  assert.equal(removed.some((place) => place.id === "home"), false, "removed from the list: no circle");
+});

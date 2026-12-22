@@ -76,7 +76,7 @@ import { lifeDraw } from "@/lib/reply-life";
 import { lastNonReceipt } from "@/lib/receipts";
 import { routineStartName } from "./RoutineStartLine"; import { SILENT_LINE } from "../../shared/routine-run.ts"; import { routineToRun, useRoutineRetry } from "@/lib/routine-retry"; import { useTurnLive } from "@/state/turn-status"; import { useLiveReplyActive } from "@/state/live-reply"; import { useTurnNow } from "./NowCard";
 import { followSentTurn, sentTurn, useSentTurn } from "@/state/sent-turn";
-import { waitsForNetwork } from "@/state/network-wait";
+import { waitsForNetwork } from "@/state/network-wait"; import { useBotRowWait } from "./LiveConnectionStrip";
 import { useOffline } from "@/mobile/network";
 import { forgetLateRow, isLateRow, isSettledRow, noteLateRow, noteSettledRow, useStopPress, type StopPress } from "@/lib/stop-turn";
 import { sendCancelTool } from "@/lib/cancel-tool";
@@ -1149,7 +1149,7 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
   // a send from this window is the turn's start here: its row shows with the bubble, before the server answers the send
   const sent = useSentTurn(bot.threadId);
   useEffect(() => { if (bot.threadId) followSentTurn(bot.threadId, Boolean(bot.busy)); }, [bot.threadId, bot.busy]);
-  const networkWait = waitsForNetwork(messages, useOffline());
+  const networkWait = waitsForNetwork(messages, useOffline()), cloudWait = useBotRowWait(messages, networkWait);
   const turnBusy = Boolean(bot.busy) || sent?.phase === "sending";
   const turnStartedAt = sent?.at ?? bot.turnStartedAt;
   const phoneAppLine = phoneApp();
@@ -1181,7 +1181,7 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
   const importing = useNotesWork(bot.id);
   const compactionLanded = personNoteLanded(messages[latestVisibleIndex], turnStartedAt); const greetingWritten = useGreetingPending(bot.threadId, latestVisibleIndex >= 0);
   const compacting = Boolean(bot.busy && bot.tasks?.find((task) => task.threadId === bot.threadId)?.compacting); // a summary the person waits on is the working line
-  const presenceVisible = (!stopCut || compacting) && !compactionLanded && (greetingWritten || hold.typing || (waiting && mountDue) || teammatesWorking || Boolean(importing) || networkWait || compacting);
+  const presenceVisible = (!stopCut || compacting) && !compactionLanded && (greetingWritten || hold.typing || (waiting && mountDue) || teammatesWorking || Boolean(importing) || networkWait || cloudWait !== null || compacting);
   // while the turn runs its notices are the working row's to say, not the chat's too; once it ends, what it left is one
   // card above the composer
   const trailing = useTrailingRows(messages, !bot.busy);
@@ -1453,12 +1453,12 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
             wordsAtOnce
             simple
             className={cn(!statusSlot && presenceUnderBubble && SIMPLE_STACKED)}
-            label={networkWait ? t("mobile.chat.waitingForConnection") : compacting ? t("chat.compacting") : teammatesWorking ? t("chat.teammatesWorking") : importing && !turnBusy ? importing : undefined}
+            label={networkWait ? t("mobile.chat.waitingForConnection") : cloudWait ?? (compacting ? t("chat.compacting") : teammatesWorking ? t("chat.teammatesWorking") : importing && !turnBusy ? importing : undefined)}
             visible={presenceVisible}
             {...now}
             // advanced mode lists the running turn's steps in the chat itself, so the line unfolds nothing
             card={undefined}
-            phrases={networkWait || compacting || teammatesWorking || (importing && !turnBusy) ? undefined : writing ? typingPhrases : turnLabel ? [turnLabel] : now.phrases}
+            phrases={networkWait || cloudWait || compacting || teammatesWorking || (importing && !turnBusy) ? undefined : writing ? typingPhrases : turnLabel ? [turnLabel] : now.phrases}
             phase={writing ? TYPING_PHASE : turnLabel ? `label:${turnLabel}` : now.phase}
             seed={presenceSeed}
             since={busySince ?? (turnBusy ? turnStartedAt ?? null : null)}

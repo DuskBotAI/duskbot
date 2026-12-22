@@ -41,7 +41,6 @@ import { useRoomPanelShown } from "@/lib/room-panel";
 import { WorkspaceBackupRecovery } from "@/components/WorkspaceBackupSettings";
 import { AppNotices } from "@/components/AppNotices";
 import { EgressFallbackNotice } from "@/components/EgressFallbackNotice";
-import { CloudAsleepStrip } from "@/components/CloudAsleepStrip";
 import { useCloudLastSeen, useHeldSend } from "@/lib/cloud-last-seen";
 import { LiveConnectionStrip } from "@/components/LiveConnectionStrip";
 import { ConfigFileStrip } from "@/components/ConfigFileStrip";
@@ -329,7 +328,6 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
   const framed = windowFramed(capabilities);
   const pastLights = narrowPastLights(capabilities);
   const strips = <>
-    <CloudAsleepStrip />
     <LiveConnectionStrip connected={state.connected} hydrated={state.hydrated === true} />
     <ConfigFileStrip />
     <CloudSendStrip cloudHome={state.config?.cloudHome === true} />

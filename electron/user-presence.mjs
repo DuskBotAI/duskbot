@@ -33,7 +33,7 @@ export function linuxPkexecCheck({ spawn = nodeSpawn, exists = fs.existsSync, en
     const finish = (outcome) => { if (!settled) { settled = true; clearTimeout(timer); resolve(outcome); } };
     try {
       // --disable-internal-agent: with no graphical agent pkexec would otherwise wait on a terminal nobody sees.
-      child = spawn(pkexec, ["--disable-internal-agent", program], { stdio: ["ignore", "ignore", "pipe"], env });
+      child = spawn(pkexec, ["--disable-internal-agent", program], { stdio: ["ignore", "ignore", "pipe"], env, windowsHide: true });
     } catch {
       resolve("unavailable");
       return;

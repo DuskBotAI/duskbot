@@ -386,7 +386,7 @@ function Editor({ initial, onArtifact }: { initial: Extract<Load, { state: "read
         : <Button tone="primary" size="sm" onClick={() => void copyErrorsForBot(artifact.title, viewing, errors)}>Copy for your bot</Button>}
       failSecondary={!panelMode}
     />
-  ) : atHead ? <DocEditor id={artifact.id} role={artifact.role} title={artifact.title} /> : <div className="h-full overflow-y-auto"><DocPage markdown={shown} /></div>;
+  ) : atHead ? <div className="h-full overflow-y-auto"><DocEditor id={artifact.id} role={artifact.role} title={artifact.title} /></div> : <div className="h-full overflow-y-auto"><DocPage markdown={shown} /></div>;
 
   const copySource = async () => {
     if (isApp || !atHead) return shown ?? "";

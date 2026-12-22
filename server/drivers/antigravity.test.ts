@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -41,7 +41,7 @@ import {
   resolveAntigravityReleaseAsset,
   type AntigravityReleaseAsset,
 } from "./antigravity-release.ts";
-import { installAntigravityRuntime, resolveAntigravityRuntime, setAntigravityVersionProbe } from "./antigravity-runtime.ts";
+import { installAntigravityRuntime, resolveAntigravityRuntime, setAntigravityReplacedBinaryWait, setAntigravityVersionProbe } from "./antigravity-runtime.ts";
 import * as antigravityTemp from "./antigravity-temp.ts";
 import { VERIFICATION_TEMP_KEY, antigravityTempDir, sweepAntigravityTemp } from "./antigravity-temp.ts";
 import {
@@ -1312,6 +1312,49 @@ describe("Antigravity driver over shared ACP", () => {
     expect(done).toMatchObject({ ok: false });
     const error = recorder.events.find((event) => event.type === "runtime.error" && event.turnId === turnId);
     expect(error).toMatchObject({ message: ANTIGRAVITY_INELIGIBLE_ACCOUNT });
+  });
+
+  it("keeps a signed-in account signed in while a CLI update has its binary out of place, and fails a missing install at once", async () => {
+    ensureDirs();
+    const fake = fakeRuntime();
+    const instanceId = "antigravity-cli-update";
+    const tokenDirectory = join(antigravityProfileDirectory(instanceId), "antigravity-acp");
+    mkdirSync(tokenDirectory, { recursive: true });
+    writeFileSync(join(tokenDirectory, "antigravity-oauth-token"), JSON.stringify({ token: { access_token: "ok" } }), { mode: 0o600 });
+    instance = await AntigravityDriver.create({
+      instanceId,
+      displayName: "Antigravity",
+      environment: { FAKE_ACP_AUTH_METHOD: "oauth-personal", FAKE_ACP_MODES: "default" },
+      enabled: true,
+      config: { cli: fake.executable, fullAuto: false },
+    });
+    recorder = recordEvents(instance.adapter);
+    const moved = `${fake.executable}.old`;
+    const turn = async (threadId: string) => {
+      const { turnId } = await instance!.adapter.sendTurn({ threadId, text: "hello", approvalMode: "ask", cwd: fake.directory });
+      await recorder!.until((event) => event.type === "turn.completed" && event.turnId === turnId);
+      return recorder!.events.filter((event) => event.turnId === turnId);
+    };
+    try {
+      setAntigravityReplacedBinaryWait(5_000);
+      renameSync(fake.executable, moved);
+      const startedMissing = Date.now();
+      const missing = await turn("thread-update-missing");
+      expect(Date.now() - startedMissing).toBeLessThan(4_000);
+      expect(missing.at(-1)).toMatchObject({ type: "turn.completed", ok: false, stopReason: "setup_required" });
+      expect(missing.find((event) => event.type === "runtime.error")).not.toMatchObject({ message: expect.stringMatching(/Sign in with Google/u) });
+
+      renameSync(moved, fake.executable);
+      expect((await turn("thread-update-before")).at(-1)).toMatchObject({ type: "turn.completed", ok: true });
+      setAntigravityReplacedBinaryWait(1_000);
+      renameSync(fake.executable, moved);
+      const swapped = turn("thread-update-swapped");
+      setTimeout(() => renameSync(moved, fake.executable), 200);
+      expect((await swapped).at(-1)).toMatchObject({ type: "turn.completed", ok: true });
+    } finally {
+      setAntigravityReplacedBinaryWait(2_000);
+      if (existsSync(moved)) renameSync(moved, fake.executable);
+    }
   });
 
   it("tells Google's verify-your-account hold from an ineligible account, and keeps only Google's own link", () => {

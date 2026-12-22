@@ -31,13 +31,20 @@ export function foreignStack(stack: string, origin: string): boolean {
   return files.length > 0 && files.every(file => !file.startsWith(`${origin}/`));
 }
 
+/** an abort is always asked for (a page left, a poll stopped, a request replaced), so it never is a failure anyone saw */
+const isAbort = (error: unknown) => typeof error === "object" && error !== null && (error as { name?: unknown }).name === "AbortError";
+
+/** only the kind of a value that is not an error, never its contents */
+const kindOf = (value: unknown) => value === null ? "null" : typeof value !== "object" ? typeof value : (value as object).constructor?.name || "object";
+
 /** uncaught errors and rejections (a React render error with no boundary arrives as one) go to POST /v1/errors */
 export function reportPageErrors(target: Pick<Window, "addEventListener"> = window, send: typeof fetch = fetch, path = () => location.pathname,
   agent = () => (typeof navigator === "undefined" ? "" : navigator.userAgent), origin = () => (typeof location === "undefined" ? "" : location.origin)) {
   let left = MAX_PER_LOAD;
   const seen = new Set<string>();
   const report = (error: unknown) => {
-    const err = error instanceof Error ? error : new Error(typeof error === "string" ? error : "non-error rejection");
+    if (isAbort(error)) return;
+    const err = error instanceof Error ? error : Object.assign(new Error(typeof error === "string" ? error : `non-error rejection (${kindOf(error)})`), { stack: "" });
     const stack = (err.stack ?? "").split("\n").slice(1, 31).join("\n");
     if (foreignStack(stack, origin())) return;
     const key = `${err.name}|${err.message}|${stack.split("\n")[0] ?? ""}`;

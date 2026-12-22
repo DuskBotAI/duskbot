@@ -21,6 +21,24 @@ describe("readRunReply", () => {
     expect(readRunReply(text)).toEqual({ quiet: true });
   });
 
+  it.each([
+    "Still no reply from Priya on the contract.\nNOTHING NEW",
+    "No payment yet for invoice 1042.\nNOTHING NEW",
+    "Still waiting on the refund since Dec 12.\nNOTHING NEW",
+    "No reply on the $4,200 quote.\nNOTHING NEW",
+  ])("delivers %j: a no or still line with a figure, date or name is a finding", (text) => {
+    expect(readRunReply(text)).toEqual({ quiet: false, text: text.replace("\nNOTHING NEW", "") });
+  });
+
+  it.each(["Still nothing new.\nNOTHING NEW", "No new mail in Gmail.\nNOTHING NEW", "Same as this morning.\nNOTHING NEW"])("keeps %j quiet", (text) => {
+    expect(readRunReply(text)).toEqual({ quiet: true });
+  });
+
+  it("reads a reply that opens on NOTHING NEW like one that ends on it", () => {
+    expect(readRunReply("NOTHING NEW\n\nChecked the inbox: no new invoices since this morning.")).toEqual({ quiet: true });
+    expect(readRunReply("NOTHING NEW\nAcme's invoice #4411 is 3 days overdue.")).toEqual({ quiet: false, text: "Acme's invoice #4411 is 3 days overdue." });
+  });
+
   it("reports anything else, including a sentence that only mentions nothing new", () => {
     expect(readRunReply("Acme replied about the order.")).toEqual({ quiet: false, text: "Acme replied about the order." });
     expect(readRunReply("There is nothing new from Acme, but Bob wrote twice.")).toMatchObject({ quiet: false });

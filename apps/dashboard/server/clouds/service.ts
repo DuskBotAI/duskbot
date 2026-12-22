@@ -39,6 +39,8 @@ export interface CloudsConfig {
   /** how long a pass waits on one dusk cloud's step; a slower one (an archive's snapshot can take 10 min) finishes on
    *  its own while later passes go on without that cloud, so wakes and power reads never wait for it */
   upkeepStepWaitMs?: number;
+  /** how often a waking dusk cloud is looked at, first quickly and then calmly, until it answers or the wake gives up */
+  wakeLookMs?: { fast: number; fastForMs: number; calm: number; patienceMs: number };
 }
 export interface CloudWorkspaces {
   register(input: { accountId: string; name: string; publicKey: string }): string;
@@ -75,6 +77,7 @@ interface State { v: 1; clouds: StoredCloud[] }
  *  enough to stay gentle on the shared box (each backup streams through a small buffer) and on the provider's start limits */
 const UPKEEP_CONCURRENCY = 4;
 const UPKEEP_STEP_WAIT_MS = 20_000;
+const WAKE_LOOK = { fast: 1_000, fastForMs: 90_000, calm: 3_000, patienceMs: 10 * 60_000 };
 const PAIR_RETRY_MS = [15_000, 30_000, 60_000, 120_000], PAIR_SLOW_RETRY_MS = [3_000, 15_000, 30_000, 60_000, 120_000];
 const failureOf = (error: unknown) => error instanceof Error ? `${error.name}: ${error.message}`.replace(/\s+/g, " ").slice(0, 300) : String(error).slice(0, 300);
 const KIND_DISK_RANK: Record<DesktopPlan["kind"], number> = { shared_s: 1, shared_m: 2, dedicated: 3 };
@@ -109,11 +112,16 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
   const powerChanges = new Map<string, number[]>();
   const statusOf = new Map(store.state.clouds.map(c => [c.id, c.status]));
   let pending = Promise.resolve(), reconciling: Promise<void> | null = null, closed = false;
-  const detached = new Set<string>(), stepping = new Set<string>();
-  async function stepCloud(c: StoredCloud) {
-    if (closed || c.nextAttemptAt > now() || stepping.has(c.id)) return;
-    stepping.add(c.id);
-    try { await reconcileCloud(c); } catch (error) { retry(c, error); } finally { stepping.delete(c.id); }
+  const detached = new Set<string>(), stepping = new Map<string, Promise<void>>();
+  function stepCloud(c: StoredCloud): Promise<void> {
+    const running = stepping.get(c.id);
+    if (running) return running;
+    if (closed || c.nextAttemptAt > now()) return Promise.resolve();
+    const run = (async () => {
+      try { await reconcileCloud(c); } catch (error) { retry(c, error); } finally { stepping.delete(c.id); }
+    })();
+    stepping.set(c.id, run);
+    return run;
   }
   function exclusive<T>(fn: () => Promise<T>): Promise<T> { const result = pending.then(fn); pending = result.then(() => {}, () => {}); return result; }
   function save(c: StoredCloud) {
@@ -201,18 +209,23 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
     c.desiredSpec = { ...plan.spec, diskGb };
   }
   function kick() { void service.reconcile().catch(() => {}); }
-  // a wake is a few provider steps (resume, ready, start, health): followed every second, not every 15 s, until it answers
+  // a wake is a few provider steps (resume, ready, start, health): its own cloud is stepped every second, never a whole
+  // fleet pass, which ran back to back and looked at the waking cloud once per pass (seen 2026-12-21: 3 to 22 s lost)
   const hurried = new Map<string, number>();
   function hurry(cloudId: string) {
+    const look = config.wakeLookMs ?? WAKE_LOOK;
     // a wall-clock deadline: the service's own clock may be a test's
-    if (hurried.has(cloudId)) { hurried.set(cloudId, Date.now() + 90_000); return; }
-    hurried.set(cloudId, Date.now() + 90_000);
+    const started = Date.now(), wasHurried = hurried.has(cloudId);
+    hurried.set(cloudId, started + look.patienceMs);
+    if (wasHurried) return;
     const step = () => {
       const c = get(cloudId), until = hurried.get(cloudId) ?? 0;
-      if (closed || !c || (c.status === "running" && c.wantPower === "on" && !managed?.resizing(c)) || Date.now() > until) { hurried.delete(cloudId); return; }
+      if (closed || !c || Date.now() > until) { hurried.delete(cloudId); return; }
+      if (c.status === "running" && c.wantPower === "on" && !managed?.resizing(c)) { hurried.delete(cloudId); kick(); return; }
       c.nextAttemptAt = Math.min(c.nextAttemptAt, now());
-      const own = reconciling !== null && Boolean(c.backend) && !stepping.has(c.id) && !detached.has(c.id);
-      void (own ? stepCloud(c) : service.reconcile()).catch(() => {}).finally(() => { const t = setTimeout(step, 1_000); t.unref(); });
+      const own = Boolean(c.backend) && !detached.has(c.id);
+      const next = () => { const t = setTimeout(step, Date.now() - started < look.fastForMs ? look.fast : look.calm); t.unref(); };
+      void (own ? stepCloud(c) : c.backend ? Promise.resolve() : service.reconcile()).catch(() => {}).finally(next);
     };
     step();
   }

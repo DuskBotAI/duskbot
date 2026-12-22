@@ -158,7 +158,7 @@ export function assetIn(sums, name) {
  * whether the running app is signed with a Developer ID (the only kind Squirrel.Mac will update): `codesign -dv` on the
  * bundle names a Developer ID Application authority and a team
  */
-export function developerIdSigned(bundle, run = (file, args) => new Promise((resolve) => execFile(file, args, { timeout: 15_000 }, (_error, stdout, stderr) => resolve(`${stdout}\n${stderr}`)))) {
+export function developerIdSigned(bundle, run = (file, args) => new Promise((resolve) => execFile(file, args, { timeout: 15_000, windowsHide: true }, (_error, stdout, stderr) => resolve(`${stdout}\n${stderr}`)))) {
   return run("/usr/bin/codesign", ["-dv", "--verbose=4", bundle]).then((out) => /^Authority=Developer ID Application: /m.test(out) && /^TeamIdentifier=[A-Z0-9]{10}$/m.test(out), () => false);
 }
 

@@ -2,6 +2,108 @@
   "v": 1,
   "releases": [
     {
+      "version": "0.2.49",
+      "date": "2026-12-22",
+      "title": "Paused clouds that say so, steadier browser sign-ins, and fixes",
+      "items": [
+        {
+          "text": "A dusk cloud whose plan ended says it is paused and shows the date your bots and chats are kept until. Before, the app could say it can't reach it.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "cloud",
+          "pr": 719
+        },
+        {
+          "text": "A paused dusk cloud keeps its place in the desktop's list and opens by itself once its plan is back.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "cloud",
+          "pr": 721
+        },
+        {
+          "text": "The bots' browser keeps you signed in to sites after it restarts.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "key",
+          "issue": 700,
+          "pr": 702
+        },
+        {
+          "text": "A human check on a page no longer reloads it and empties a form the bot had filled in.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check",
+          "issue": 698,
+          "pr": 702
+        },
+        {
+          "text": "A waking dusk cloud says it is waking until it answers, and a message you send meanwhile waits and sends itself.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "cloud",
+          "pr": 710
+        },
+        {
+          "text": "Short connection drops no longer flicker through the desktop app.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "bolt",
+          "pr": 710
+        },
+        {
+          "text": "A dusk cloud backup that gets cut off continues where it stopped.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "cloud",
+          "pr": 706
+        },
+        {
+          "text": "Fixed dusk bot not starting on some Windows PCs, and console windows flashing on Windows.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check",
+          "pr": 705
+        },
+        {
+          "text": "Voice hears languages other than English correctly with Cartesia and Fish Audio.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "chat",
+          "issue": 701,
+          "pr": 705
+        },
+        {
+          "text": "Quiet routine replies stay out of the starred chat and send no notification.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "bell",
+          "pr": 705
+        },
+        {
+          "text": "A \"Waiting for you\" status clears once the question is answered.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check",
+          "pr": 705
+        },
+        {
+          "text": "Antigravity stays signed in after its CLI updates.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "key",
+          "pr": 705
+        },
+        {
+          "text": "Quitting with VPS Link set up no longer freezes the app.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check",
+          "issue": 525,
+          "pr": 528
+        }
+      ]
+    },
+    {
       "version": "0.2.48",
       "date": "2026-12-18",
       "title": "Fairer free trials and a webhook fix",

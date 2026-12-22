@@ -1,3 +1,4 @@
+import "./lib/old-browsers";
 import "../../../electron/legacy-names.mjs";
 import { lazy, StrictMode, Suspense, useEffect, type ComponentType, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
@@ -7,7 +8,7 @@ import { navigate, useLocation, withBase } from "./lib/router";
 import { initTheme } from "./lib/theme";
 import { planIntent, planQuery } from "./lib/site";
 import { reportPageErrors } from "./lib/page-errors";
-import { reloadForStaleChunk } from "./lib/stale-chunk";
+import { reloadForStaleChunk, watchStaleChunks } from "./lib/stale-chunk";
 import { trackPage } from "./lib/analytics";
 import { Button, ButtonLink } from "./ui/kit";
 import { Shell } from "./ui/Shell";
@@ -75,6 +76,7 @@ function prefetchPages() {
 stashHandoff();
 stashAppReturn();
 initTheme();
+watchStaleChunks();
 reportPageErrors();
 stashClaim();
 stashDeleteToken();

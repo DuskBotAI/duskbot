@@ -45,6 +45,7 @@ export const KNOWN = Object.freeze([
   { re: /^http 503 POST \/v1\/channels\/<id>\/to-vps$/, note: "server_away: a phone wrote to a computer that is asleep or offline; the phone shows it, by design" },
   { re: /step failed \(attempt <n>\): RetryableCloudError: Cloud provider temporarily unavailable\./, note: "InstaBox errors thrown without a cause (apps/cloud-service/src/instabox.ts): handed to fix/cloud-freeze-backup" },
   { re: /direct path did not connect \(connect ENETUNREACH/, note: "this network has no ipv4 route to the server (nat64): expected" },
+  { re: /persistence: .*dropped .*a write has run/, note: "mongod-dusk's 1 GB WiredTiger cache is smaller than its 1.2 GB data and indexes: the account collections are evicted and re-read (2026-12-20: workspaces 19 MB, 751 MB read into cache), so a transaction takes seconds. Fix: raise cacheSizeGB" },
 ]);
 
 export function parseArgs(argv) {

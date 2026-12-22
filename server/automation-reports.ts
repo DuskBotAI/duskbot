@@ -23,23 +23,34 @@ const NEEDS_INPUT = /^\s*needs input:\s*/i;
 
 export type RunReply = { quiet: true } | { quiet: false; text: string; question?: string };
 
-// "Checked 14 emails." or "No new invoices." above the token narrates the check; any other line is a finding.
-const CHECK_NARRATION = /^(?:[-*>\d.)\s]*)(?:i\s+)?(?:checked|looked|scanned|reviewed|went through|searched|read|ran)\b|^(?:[-*>\s]*)(?:no|nothing|none|all quiet|still|same as|everything)\b/i;
+// "Checked 14 emails." or "No new invoices." above the token narrates the check; any other line is a finding. A "no" or
+// "still" line with a figure or a date ("No payment for invoice 1042", "Still waiting since Dec 12") is a finding, and so is
+// a "still" line naming someone ("Still no reply from Priya").
+const CHECKED = /^(?:[-*>\d.)\s]*)(?:i\s+)?(?:checked|looked|scanned|reviewed|went through|searched|read|ran)\b/i;
+const QUIET = /^(?:[-*>\s]*)(?:no|nothing|none|all quiet|still|same as|everything)\b/i;
+const STILL = /^(?:[-*>\s]*)still\b/i;
+const FIGURE_OR_DATE = /\d|[$€£¥₹]|\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i;
+const NAMES_SOMEONE = /\s(?!I\b)\p{Lu}\p{Ll}/u;
+const narratesCheck = (line: string) => CHECKED.test(line)
+  || (QUIET.test(line) && !FIGURE_OR_DATE.test(line) && !(STILL.test(line) && NAMES_SOMEONE.test(line)));
 
-/** A reply ending on NOTHING NEW after a real finding: the finding without the token, or null when nothing above it is
- * more than a note of what was checked (Hermes Agent: never combine [SILENT] with content). */
-export function findingBeforeSilence(lines: readonly string[]): string | null {
-  const above = lines.slice(0, -1).map((line) => line.trim()).filter((line) => line && !SILENT_LINE.test(line));
-  return above.some((line) => !CHECK_NARRATION.test(line)) ? lines.slice(0, -1).join("\n").trim() : null;
+const silentEdge = (lines: readonly string[]) => SILENT_LINE.test(lines[0] ?? "") || SILENT_LINE.test(lines.at(-1) ?? "");
+
+/** A reply opening or ending on NOTHING NEW beside a real finding: the finding without the token, or null when nothing
+ * else in it is more than a note of what was checked (Hermes Agent: never combine [SILENT] with content). */
+export function findingBesideSilence(lines: readonly string[]): string | null {
+  const rest = lines.filter((line, at) => !((at === 0 || at === lines.length - 1) && SILENT_LINE.test(line)));
+  const said = rest.map((line) => line.trim()).filter((line) => line && !SILENT_LINE.test(line));
+  return said.some((line) => !narratesCheck(line)) ? rest.join("\n").trim() : null;
 }
 
-/** What a run's last reply says to the person. Its last line being NOTHING NEW keeps the run quiet, unless a finding
- * stands above it. */
+/** What a run's last reply says to the person. Its first or last line being NOTHING NEW keeps the run quiet, unless a
+ * finding stands beside it. */
 export function readRunReply(text: string, attached = false): RunReply {
   let lines = text.trim().split(/\r?\n/);
   if (!text.trim() && !attached) return { quiet: true };
-  if (SILENT_LINE.test(lines.at(-1) ?? "")) {
-    const finding = findingBeforeSilence(lines);
+  if (silentEdge(lines)) {
+    const finding = findingBesideSilence(lines);
     if (finding === null) return { quiet: true };
     console.warn("automation: a reply ended on NOTHING NEW after a finding; the finding is delivered");
     text = finding;
@@ -135,6 +146,7 @@ export function createAutomationReports(deps: AutomationReportDeps) {
   let resumed = false;
   let flushing = false;
   const background = deps.mainThread ? createBackgroundReports({ store, mainThread: deps.mainThread, mayReport: (threadId) => deps.apartMayReport?.(threadId) ?? true, busy: deps.busy, wrote: deps.wrote, notify: deps.notify,
+    reportText: (message) => { const reply = readRunReply(message.text ?? "", Boolean(message.attachments?.length)); return reply.quiet ? null : reply.text; },
     waitingCardText: (message, threadId) => waitingCardText(message, deps.threadLanguage?.(threadId)) }) : null;
 
   const destination = (run: RoutineRun): { bot: BotRecord; threadId: string; room?: true } | null => {
@@ -311,7 +323,7 @@ export function createAutomationReports(deps: AutomationReportDeps) {
       const said = turnId ? store.activePath(run.threadId).findLast((message) => message.role === "bot" && message.kind === "text" && message.turnId === turnId) : replyOf(run);
       const reply = read(said);
       if (!reply.quiet) {
-        if (said?.text && (reply.question !== undefined || SILENT_LINE.test(said.text.trim().split(/\r?\n/).at(-1) ?? ""))) store.patchMessage(run.threadId, said.id, { text: reply.text });
+        if (said?.text && (reply.question !== undefined || silentEdge(said.text.trim().split(/\r?\n/)))) store.patchMessage(run.threadId, said.id, { text: reply.text });
         return false;
       }
       if (said) store.patchMessage(run.threadId, said.id, { quietRun: true });

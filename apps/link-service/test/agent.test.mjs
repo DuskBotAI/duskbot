@@ -26,6 +26,26 @@ async function bounded(promise) {
   }
 }
 
+describe("a reply post the relay moved past", () => {
+  it("asks to be told, and is not sent again once the relay says it came after its gap was skipped", async () => {
+    const posts = [], lines = [];
+    const agent = createTunnelAgent({ ...credentials, log: (line) => lines.push(line), fetchImpl: async (_url, init) => {
+      if (init.method !== "POST") return pendingFetch(init.signal);
+      posts.push(JSON.parse(init.body));
+      return Response.json({ error: "late", code: "gap_skipped" }, { status: 409 });
+    } });
+    const running = agent.run();
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 900));
+      expect(posts.map(({ seq, tellLate }) => [seq, tellLate])).toEqual([[0, true]]);
+      expect(lines).toContain("link: post 0 reached the relay after it had moved past it; what it carried is lost");
+    } finally {
+      agent.stop();
+      await running;
+    }
+  });
+});
+
 describe("tunnel agent shutdown", () => {
   it("a successful reply post wakes a failed poll's retry delay", async () => {
     let retrying, release, resumed;

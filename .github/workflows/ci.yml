@@ -105,6 +105,11 @@ jobs:
       - name: phone app production build
         if: steps.scope.outputs.build == 'true'
         run: pnpm mobile:build
+      # The phone bundle's own gate: it fails a bundle that carries material copied from another product, which the
+      # packaging workflows only notice once a release is being cut.
+      - name: phone app release gate
+        if: steps.scope.outputs.build == 'true'
+        run: pnpm mobile:gate
 
   vitest:
     # Admit the expensive runner fan-out only after the quick checks pass.
@@ -427,9 +432,16 @@ jobs:
     # docs/verification/chat-ui.md run by a machine. It downloads the pinned
     # agent-browser release (digest verified) and its Chrome, drives the real
     # <App/> against the isolated fake-engine fixture, and keeps the screenshot.
-    name: renderer smoke (control-dusk ui, Ubuntu 24.04)
+    # Four legs run side by side; the galleries and the dead-click guard each
+    # spread their work over several Chromes (DUSK_UI_LANES).
+    name: renderer smoke (control-dusk ui, Ubuntu 24.04, ${{ matrix.part }})
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [recipes, galleries, dead-clicks-cards, dead-clicks-app]
     runs-on: ubuntu-24.04
-    timeout-minutes: 100
+    # each step has its own cap, so a hang fails that step and frees the runner
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -446,14 +458,27 @@ jobs:
         # This is Chrome's own documented fix for 23.10+; a developer machine
         # needs nothing, and the sandbox itself stays on.
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Install the pinned agent-browser and its Chrome for Testing
+        timeout-minutes: 5
+        run: node --input-type=module -e "const { ensureUiBrowser } = await import('./scripts/testing/control-dusk-ui.ts'); const tools = await ensureUiBrowser(process.env, console.log); if (!tools.chrome) throw new Error('no Chrome for Testing was installed'); console.log(tools.chrome); process.exit(0)"
       - name: Drive the real renderer through control-dusk ui
+        if: matrix.part == 'recipes'
         env:
           DUSK_UI_E2E: "1"
           DUSK_UI_EVIDENCE_DIR: .dusk-scratch/verify-evidence
+        timeout-minutes: 12
         run: pnpm exec vitest run scripts/testing/control-dusk-ui.e2e.test.ts scripts/testing/bot-tools-ui.e2e.test.ts scripts/testing/thinking-timer-ui.e2e.test.ts scripts/testing/team-share-ui.e2e.test.ts scripts/testing/org-library-ui.e2e.test.ts scripts/testing/presets-ui.e2e.test.ts scripts/testing/browser-evidence.e2e.test.ts scripts/testing/browser-fill.e2e.test.ts scripts/testing/rich-table-composer-ui.e2e.test.ts scripts/testing/computer-panel-focus-ui.e2e.test.ts scripts/testing/mobile-code-blocks-ui.e2e.test.ts scripts/testing/panel-startup.e2e.test.ts
+      - name: Check the phone app's layout as the browser draws it
+        # its own verdict even when a step above failed
+        if: ${{ !cancelled() && matrix.part == 'recipes' }}
+        # apps/mobile/store/layout-check.ts: the phone app on the store fixture at 440 x 956, light and dark; message
+        # widths, the composer's and top bar's controls, nothing over the composer or off the side. About 70 seconds.
+        env:
+          DUSK_CDP_CHROME: /usr/bin/google-chrome
+        timeout-minutes: 10
+        run: pnpm test:phone-layout
       - name: Draw every chat card in the gallery and check its layout
-        # its own verdict even when a recipe above failed
-        if: ${{ !cancelled() }}
+        if: matrix.part == 'galleries'
         # scripts/testing/chat-gallery.e2e.test.ts: each card kind and state (chat-gallery/fixtures.ts) in the real chat, at
         # desktop and phone widths, settled, arriving and re-keyed. A row painting over another, text cut off or out of
         # the window, a second field look, a native checkbox or a control with no focus look fails it.
@@ -461,48 +486,44 @@ jobs:
           DUSK_UI_E2E: "1"
           DUSK_UI_EVIDENCE_DIR: .dusk-scratch/verify-evidence
           DUSK_GALLERY_SKINS: grok,grok-dark,midnight
-        timeout-minutes: 20
+          DUSK_UI_LANES: "4"
+        timeout-minutes: 10
         run: pnpm exec vitest run scripts/testing/chat-gallery.e2e.test.ts
       - name: Open every settings page, panel tab, dialog and first-run step and check its layout
         # scripts/testing/surface-gallery.e2e.test.ts: the same layout check over the real app's other surfaces
-        if: ${{ !cancelled() }}
+        # its own verdict even when a step above failed
+        if: ${{ !cancelled() && matrix.part == 'galleries' }}
         env:
           DUSK_UI_E2E: "1"
           DUSK_UI_EVIDENCE_DIR: .dusk-scratch/verify-evidence
-        timeout-minutes: 30
+          DUSK_UI_LANES: "4"
+        timeout-minutes: 10
         run: pnpm exec vitest run scripts/testing/surface-gallery.e2e.test.ts
       - name: Press every control in the chat cards and the app, and fail on one that does nothing
-        # its own verdict even when a step above failed
-        if: ${{ !cancelled() }}
+        if: startsWith(matrix.part, 'dead-clicks')
         # scripts/testing/dead-clicks.e2e.test.ts: every button, link, tab and menu item in each gallery card and across
         # the real app (the bot panel, menus, sheets, settings sections and dialogs a press opens) is pressed once; one
         # with no page change, navigation, request, desktop message, focus move, scroll or copy within a second fails it.
         env:
           DUSK_UI_E2E: "1"
           DUSK_UI_EVIDENCE_DIR: .dusk-scratch/verify-evidence
-        # it ran past 30 minutes on a hosted runner once advanced mode added its cards and settings
-        timeout-minutes: 40
+          DUSK_DEAD_CLICKS_ONLY: ${{ matrix.part == 'dead-clicks-app' && 'app' || 'gallery' }}
+          # a press must show its effect within a second, so the heavier app leaves the runner a core of headroom
+          DUSK_UI_LANES: ${{ matrix.part == 'dead-clicks-app' && '3' || '4' }}
+        timeout-minutes: 15
         run: pnpm exec vitest run scripts/testing/dead-clicks.e2e.test.ts
-      - name: Check the phone app's layout as the browser draws it
-        # its own verdict even when a step above failed
-        if: ${{ !cancelled() }}
-        # apps/mobile/store/layout-check.ts: the phone app on the store fixture at 440 x 956, light and dark; message
-        # widths, the composer's and top bar's controls, nothing over the composer or off the side. About 70 seconds.
-        env:
-          DUSK_CDP_CHROME: /usr/bin/google-chrome
-        timeout-minutes: 10
-        run: pnpm test:phone-layout
       - name: Upload the renderer screenshot
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
-          name: control-dusk-ui-chat-screenshot
+          name: control-dusk-ui-${{ matrix.part }}
           path: |
             .dusk-scratch/verify-evidence/chat-ui.png
             .dusk-scratch/verify-evidence/thinking-timer-anchored.png
             .dusk-scratch/verify-evidence/share-team-dialog.png
             .dusk-scratch/verify-evidence/mobile-code-blocks/
             .dusk-scratch/verify-evidence/chat-gallery/
+            .dusk-scratch/verify-evidence/dead-clicks/report.json
           if-no-files-found: warn
           retention-days: 7
 

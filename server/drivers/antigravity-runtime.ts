@@ -326,6 +326,33 @@ export async function resolveAntigravityRuntime(
     : "Antigravity is not installed. Install the official Google runtime to continue.");
 }
 
+let replacedBinaryWaitMs = 2_000;
+
+export function setAntigravityReplacedBinaryWait(ms: number): void {
+  replacedBinaryWaitMs = ms;
+}
+
+const resolvedThisRun = new Set<string>();
+
+/** An Antigravity CLI update on Windows replaces agy.exe in place, so for a moment nothing runs at its path: one more
+ * look after a short wait finds the new binary. Only a binary that ran earlier is waited for; a missing install fails at once. */
+export async function resolveAntigravityRuntimeAfterUpdate(
+  binaryPath?: string,
+  env: NodeJS.ProcessEnv = process.env,
+  baseDir = DATA_DIR,
+): Promise<AntigravityRuntime> {
+  const key = `${baseDir}\0${binaryPath ?? ""}`;
+  try {
+    const runtime = await resolveAntigravityRuntime(binaryPath, env, baseDir);
+    resolvedThisRun.add(key);
+    return runtime;
+  } catch (error) {
+    if (!(error instanceof AntigravitySetupError) || !resolvedThisRun.has(key)) throw error;
+    await new Promise((settle) => setTimeout(settle, replacedBinaryWaitMs));
+    return resolveAntigravityRuntime(binaryPath, env, baseDir);
+  }
+}
+
 async function unlockDirectoryTree(directory: string): Promise<void> {
   if (process.platform === "win32") return;
   try {

@@ -14,7 +14,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createCloudRelay, createDirectHub, frameGuard } from "../../../link-service/agent.mjs";
 import { cloudConnector, cloudRegister } from "../../../../electron/vps-link-direct.mjs";
 import { createTunnelProxy } from "../../../../electron/vps-link-protocol.mjs";
-import { CAP_BYTES_PER_S } from "../src/fair-use.js";
+import { CAP_BYTES_PER_S, burstFor } from "../src/fair-use.js";
 import { REPORT_BYTES } from "../src/protocol.js";
 
 const ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
@@ -80,7 +80,7 @@ const run = process.env.RELAY_E2E ? describe : describe.skip;
 run("the cloud relay end to end under wrangler dev", () => {
   let relay, port, persist, url, server, hub, cloud, proxy;
   const id = b32(10), key = randomBytes(32).toString("base64url");
-  const BIG = 110 * 1000 * 1000;
+  const BURST = burstFor(CAP_BYTES_PER_S), BIG = BURST + 30 * 1000 * 1000;
 
   beforeAll(async () => {
     port = await freePort();
@@ -149,7 +149,7 @@ run("the cloud relay end to end under wrangler dev", () => {
     const seconds = (Date.now() - started) / 1000;
     expect(got).toMatchObject({ status: 200, bytes: BIG });
     // the burst goes at once, the rest at about 25 Mbit/s (the 2 s report cadence lets a little more through)
-    expect(seconds).toBeGreaterThan(((BIG - 40 * 1024 * 1024) / CAP_BYTES_PER_S) * 0.8);
+    expect(seconds).toBeGreaterThan(((BIG - BURST) / CAP_BYTES_PER_S) * 0.8);
     console.log(`relay e2e: ${BIG / 1e6} MB in ${seconds.toFixed(1)} s = ${((BIG * 8) / seconds / 1e6).toFixed(1)} Mbit/s`);
   }, 120_000);
 

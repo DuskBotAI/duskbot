@@ -157,7 +157,7 @@ export function startSpeech(target, options = {}) {
         "--finish-file",
         finishPath,
       ],
-      { stdio: "ignore" },
+      { stdio: "ignore", windowsHide: true },
     );
   } catch {
     rmSync(sessionDir, { recursive: true, force: true });

@@ -17,7 +17,7 @@ export function clampMss(socket, { mss = SAFE_MSS, platform = process.platform, 
   return new Promise((resolve) => {
     let child, out = "";
     // the bare fd: a stream here would get a socket of its own in this process, which reads what the server sends
-    try { child = spawnImpl(PERL, ["-e", SCRIPT, String(mss), readBack ? "1" : ""], { stdio: ["ignore", readBack ? "pipe" : "ignore", "ignore", socket._handle.fd] }); }
+    try { child = spawnImpl(PERL, ["-e", SCRIPT, String(mss), readBack ? "1" : ""], { stdio: ["ignore", readBack ? "pipe" : "ignore", "ignore", socket._handle.fd], windowsHide: true }); }
     catch { resolve(false); return; }
     child.stdout?.on("data", (chunk) => { out += chunk; });
     child.once("error", () => resolve(false));

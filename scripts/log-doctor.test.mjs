@@ -21,16 +21,35 @@ describe("scripts/log-doctor.mjs", () => {
     expect(signature("local ui: could not answer file (Invalid InterceptionId.)")).toBe("local ui: could not answer file (Invalid InterceptionId.)");
   });
 
+  it("the customer health watch's lines group by signal and event, whatever the cloud and the numbers", () => {
+    const same = (a, b) => expect(signature(a)).toBe(signature(b));
+    same("health: problem replies /clouds/c6b4a64262b15c15cc92cb100: 47 of 52 replies failed in the last 6 hours (90%), mostly rate limit on their AI account (47, http_429, on api). (their own AI account; not healed)",
+      "health: problem replies /clouds/ceead4ba35e89a0cfa224fb6f: 12 of 20 replies failed in the last 6 hours (60%), mostly rate limit on their AI account (12, http_429, on api). (their own AI account; not healed)");
+    same("health: heal_failed backups /clouds/c6b4a64262b15c15cc92cb100: backup could not run (unavailable)", "health: heal_failed backups /clouds/ceead4ba35e89a0cfa224fb6f: backup could not run (unavailable)");
+    same("health: recovered disk /clouds/c6b4a64262b15c15cc92cb100: disk 71% full (71 of 100 gb).", "health: recovered disk /clouds/ceead4ba35e89a0cfa224fb6f: disk 40% full (80 of 200 gb).");
+    expect(signature("health: problem backups /clouds/c1: x")).not.toBe(signature("health: problem disk /clouds/c1: x"));
+    expect(levelOf("health: heal_failed backups /clouds/c1: backup could not run (unavailable)")).toBe("error");
+    expect(levelOf("health: problem replies /clouds/c1: 47 of 52 replies failed in the last 6 hours")).toBe("error");
+  });
+
   it("errors, warnings and the rest, from the words a line uses", () => {
     expect(levelOf("two places: this computer was not told where the other bots live (fetch failed)")).toBe("error");
     expect(levelOf("vps link: tunnel retrying (the relay closed the stream)")).toBe("warn");
     expect(levelOf("startup: ready 262ms")).toBe("info");
+    // no network on this computer is worth a look when it repeats, not an error of ours
+    expect(levelOf("two places: My Cloud did not say which bots it has (net::ERR_INTERNET_DISCONNECTED)")).toBe("warn");
+    expect(levelOf("home egress: could not link https://x.dusk.bot (getaddrinfo ENOTFOUND x.dusk.bot); trying again quietly")).toBe("warn");
     expect(levelOf("dashboard service listening", "error")).toBe("warn");
   });
 
   it("reads each log's own format, with its time", () => {
     expect(parseBracketed("[2026-11-13T21:13:45.365Z] two places: x")).toEqual({ at: Date.parse("2026-11-13T21:13:45.365Z"), text: "two places: x" });
     expect(parseProzessor("2026-11-12T04:03:22.644Z ERR persistence: waiting")).toMatchObject({ text: "persistence: waiting", hint: "error" });
+    const request = (fields) => `2026-12-11T15:07:00.125Z OUT ${JSON.stringify({ ts: "2026-12-11T15:07:00.124Z", ev: "cloud.req", src: "cloud", cid: "eb7829201d8dfc06", method: "POST", path: "/api/cloud/desktop/pairing", run: "5ad39baf", ...fields })}`;
+    expect(parseProzessor(request({ status: 200, ms: 520 }))).toBeNull();
+    expect(parseProzessor(request({ status: 503, ms: 12 }))).toMatchObject({ at: Date.parse("2026-12-11T15:07:00.125Z"), text: "trail cloud.req: POST /api/cloud/desktop/pairing answered 503", hint: "error" });
+    expect(parseProzessor(request({ status: 200, ms: 5200 })).text).toBe("trail cloud.req: slow POST /api/cloud/desktop/pairing (over 3 s, via ?)");
+    expect(parseProzessor('2026-12-11T15:07:00.125Z OUT {"ts":"cut off')).toMatchObject({ text: '{"ts":"cut off' });
     const nginx = parseNginxError('2026/11/14 05:49:55 [error] 994496#994496: *376478 connect() failed (111: Connection refused) while connecting to upstream, client: 1.2.3.4, server: link.apps.siddz.com, request: "GET /v1/tunnels/wd7bya4ia4/to-app?x=1 HTTP/2.0", upstream: "http://127.0.0.1:3101/"');
     expect(nginx.text).toBe("nginx error: connect() failed (111: Connection refused) while connecting to upstream, server: link.apps.siddz.com GET /v1/tunnels/wd7bya4ia4/to-app");
     expect(nginx.at).toBe(Date.parse("2026-11-14T05:49:55Z"));
@@ -38,6 +57,10 @@ describe("scripts/log-doctor.mjs", () => {
     expect(access).toEqual({ at: Date.parse("2026-11-12T23:38:37Z"), text: "http 502 GET /v1/health (uptime check)", hint: "error" });
     expect(parseNginxAccess('1.2.3.4 - - [13/Nov/2026:23:17:00 +0530] "GET / HTTP/2.0" 502 1 "-" "dusk-loadtest/1 (qa)"')).toBeNull();
     expect(parseNginxAccess('1.2.3.4 - - [13/Nov/2026:23:17:00 +0530] "GET / HTTP/2.0" 200 1 "-" "x"')).toBeNull();
+    // the box's access log is shared with other sites: their answers are not dusk's
+    expect(parseNginxAccess('1.2.3.4 - - [10/Dec/2026:00:21:53 +0530] "GET /api/generations/showcase-collection?tag=a HTTP/2.0" 500 21 "-" "node"')).toBeNull();
+    expect(parseNginxAccess('1.2.3.4 - - [11/Dec/2026:04:13:45 +0530] "POST /api/telemetry HTTP/2.0" 500 21 "https://make.design/signup" "Mozilla"')).toBeNull();
+    expect(parseNginxAccess('1.2.3.4 - - [11/Dec/2026:04:13:45 +0530] "GET /api/cloud/desktop/session HTTP/2.0" 502 21 "https://dusk.bot/app" "Mozilla"')).toMatchObject({ text: "http 502 GET /api/cloud/desktop/session" });
     expect(parseJournal(JSON.stringify({ MESSAGE: "docker gate: refused", _SYSTEMD_UNIT: "omb-docker-gate.service", __REALTIME_TIMESTAMP: "1763000000000000" })))
       .toEqual({ at: 1763000000000, text: "docker gate: refused", unit: "omb-docker-gate" });
   });
@@ -57,6 +80,13 @@ describe("scripts/log-doctor.mjs", () => {
     expect(trailLine({ ...end, stop: "api_error" }).text).toBe("trail bot.turn.end: api_error");
     expect(trailLine({ ...end, stop: "quota" }).text).toBe("trail bot.turn.end: quota");
     expect(signature(trailLine({ ...end, stop: "auth_required" }).text)).not.toBe(signature(trailLine({ ...end, stop: "quota" }).text));
+  });
+
+  it("names the cause of the account service's dropped answers and leaves its other persistence lines unexplained", () => {
+    const known = (text) => rank(group([{ at: 1, source: "contabo:dusk-account-prod", text }], { samples: 1 }))[0].known;
+    expect(known("persistence: a response was dropped because its changes were not written (a write has run 10838 ms; waiting on state, clouds, auth)")).toMatch(/cacheSizeGB/);
+    expect(known("persistence: 32 more responses were dropped in the 30 s after (a write has run 9427 ms; waiting on state, clouds, auth, slack-edge)")).toMatch(/cacheSizeGB/);
+    expect(known("persistence: a response was dropped because its changes were not written (cannot write auth: MongoServerError code 11000; waiting on auth)")).toBeNull();
   });
 
   it("groups by source and signature, ranks errors and counts first, says what is known, and marks what is new", () => {
@@ -113,6 +143,15 @@ describe("scripts/log-doctor.mjs", () => {
     ].join("\n"));
     expect(contabo.map((line) => line.source)).toEqual(["contabo:dusk-account", "contabo:dusk-account", "contabo:nginx-error", "contabo:nginx-access"]);
     expect(group(contabo)).toHaveLength(3);
+  });
+
+  it("reads every nginx rotation that reaches into the window, not only the last two files", async () => {
+    const since = Date.parse("2026-12-04T00:00:00Z");
+    let command = "";
+    await readContabo(since, async (_host, asked) => { command = asked; return ""; });
+    expect(command).toContain(`find /var/log/nginx -maxdepth 1 -name 'access.log*' -newermt @${since / 1000}`);
+    expect(command).toContain(`find /var/log/nginx -maxdepth 1 -name 'error.log*' -newermt @${since / 1000}`);
+    expect(command).toMatch(/nice -n 19 zcat -f/);
   });
 
   it("reads a log too long to spread into one push (two weeks of a busy service)", async () => {

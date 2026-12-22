@@ -276,6 +276,23 @@ describe("hiding a provider", () => {
     expect((await call("GET", "/api/instances/hidden")).instances).toEqual([]);
   });
 
+  it("marks a disconnected provider the person added as removable, and removes it", async () => {
+    const cfg = { instances: { a: { driver: "fake" }, hermes: { driver: "fake", displayName: "Hermes", hidden: true },
+      "openai-compat-lab": { driver: "openai-compat", displayName: "Lab", hidden: true, config: { url: "http://127.0.0.1:11434/v1" } } } };
+    const { call } = await serve({
+      cfg: cfg as unknown as AppConfig,
+      store: { bots: [{ id: "pen", modelSelection: { instanceId: "a", model: "m" } }], tasks: () => [] } as never,
+      persistProviderInstance: async (_id: string, instances: Record<string, unknown>) => { (cfg as { instances: unknown }).instances = instances; },
+    });
+    expect((await call("GET", "/api/instances/hidden")).instances).toEqual([
+      { instanceId: "hermes", driverKind: "fake", displayName: "Hermes" },
+      { instanceId: "openai-compat-lab", driverKind: "openai-compat", displayName: "Lab", removable: true },
+    ]);
+    await call("DELETE", "/api/instances/openai-compat-lab");
+    expect(cfg.instances).not.toHaveProperty("openai-compat-lab");
+    expect((await call("GET", "/api/instances/hidden")).instances).toEqual([{ instanceId: "hermes", driverKind: "fake", displayName: "Hermes" }]);
+  });
+
   it("disconnects a provider in use by moving what uses it off first, and Use it marks one chosen", async () => {
     const persisted: Array<Record<string, { driver: string; hidden?: boolean; chosen?: boolean }>> = [];
     const cfg = { instances: { a: { driver: "fake" }, grok: { driver: "fake", displayName: "Grok" } } };
@@ -334,5 +351,17 @@ describe("engine install route", () => {
     expect(reported).toEqual([["a", "conflict"]]);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("install: a failed (conflict): Antigravity runtime verification failed"));
     warn.mockRestore();
+  });
+});
+
+describe("model list refresh on demand", () => {
+  it("answers at once and asks the registry for HTTP lists over a minute old and CLI lists over two, at most every 30 seconds", async () => {
+    const { base, registry } = await serve();
+    const freshen = vi.spyOn(registry, "freshenModelLists").mockResolvedValue(false);
+    const post = (headers: Record<string, string>) => fetch(`${base}/api/instances/refresh-models`, { method: "POST", headers, body: "{}" });
+    expect((await post({ "content-type": "application/json" })).status).toBe(202);
+    expect(freshen).toHaveBeenCalledWith({ httpMaxAgeMs: 60_000, cliMaxAgeMs: 120_000, minGapMs: 30_000 });
+    expect((await post({ "content-type": "text/plain" })).status).toBe(415);
+    expect(freshen).toHaveBeenCalledTimes(1);
   });
 });

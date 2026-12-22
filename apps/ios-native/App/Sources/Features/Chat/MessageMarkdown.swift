@@ -69,9 +69,19 @@ nonisolated enum MarkdownBlocks {
     return blocks
   }
 
+  /// Splits each text into blocks and parses the inline markdown of its paragraphs and table cells.
   @concurrent static func prewarm(_ texts: [String]) async {
-    for text in texts where parsed.object(forKey: text as NSString) == nil {
-      _ = of(text)
+    for text in texts {
+      for block in of(text) {
+        switch block.kind {
+        case .prose where block.isPlainParagraph:
+          _ = InlineMarkdown.parsed(block.source)
+        case .table(let header, let rows):
+          for cell in header + rows.joined() { _ = InlineMarkdown.parsed(cell) }
+        default:
+          break
+        }
+      }
     }
   }
 }
@@ -229,7 +239,7 @@ private struct MarkdownBlockView: View, Equatable {
     case .code(let language, let code):
       CodeBlockView(code: code, language: language)
     case .table(let header, let rows):
-      TableBlockView(header: header, rows: rows)
+      TableBlockView(header: header, rows: rows, live: live)
     }
   }
 }
@@ -238,6 +248,7 @@ private struct MarkdownBlockView: View, Equatable {
 private struct TableBlockView: View {
   let header: [String]
   let rows: [[String]]
+  var live = false
   var fullScreen = false
   @State private var expanded = false
   @Environment(\.chatBlocks) private var chatBlocks
@@ -296,17 +307,13 @@ private struct TableBlockView: View {
   }
 
   private func cell(_ source: String, strong: Bool) -> some View {
-    SwiftUI.Text(Self.inline(source))
+    SwiftUI.Text(InlineMarkdown.parsed(source, keep: !live))
       .font(DuskFont.geist(14, strong ? .semibold : .regular, relativeTo: .subheadline))
       .foregroundStyle(strong ? DuskColor.ink : DuskColor.ink.opacity(0.88))
       .fixedSize(horizontal: true, vertical: false)
       .frame(maxWidth: fullScreen ? 420 : 280, alignment: .leading)
       .padding(.horizontal, 12)
       .padding(.vertical, 8)
-  }
-
-  private static func inline(_ source: String) -> AttributedString {
-    (try? AttributedString(markdown: source, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(source)
   }
 }
 

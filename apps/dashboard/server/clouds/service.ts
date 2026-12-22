@@ -39,6 +39,8 @@ export interface CloudsConfig {
   /** how long a pass waits on one dusk cloud's step; a slower one (an archive's snapshot can take 10 min) finishes on
    *  its own while later passes go on without that cloud, so wakes and power reads never wait for it */
   upkeepStepWaitMs?: number;
+  /** how often a waking dusk cloud is looked at, first quickly and then calmly, until it answers or the wake gives up */
+  wakeLookMs?: { fast: number; fastForMs: number; calm: number; patienceMs: number };
 }
 export interface CloudWorkspaces {
   register(input: { accountId: string; name: string; publicKey: string }): string;
@@ -75,11 +77,10 @@ interface State { v: 1; clouds: StoredCloud[] }
  *  enough to stay gentle on the shared box (each backup streams through a small buffer) and on the provider's start limits */
 const UPKEEP_CONCURRENCY = 4;
 const UPKEEP_STEP_WAIT_MS = 20_000;
+const WAKE_LOOK = { fast: 1_000, fastForMs: 90_000, calm: 3_000, patienceMs: 10 * 60_000 };
 const PAIR_RETRY_MS = [15_000, 30_000, 60_000, 120_000], PAIR_SLOW_RETRY_MS = [3_000, 15_000, 30_000, 60_000, 120_000];
-/** InstaBox bills /data while a machine sleeps and creates every size with 20 GiB (GET /v1/usage machineSpecs, 2026-11-24);
- *  a managed home gets that whatever its plan, and one set up larger keeps its disk */
-const MANAGED_DISK_GB = 20;
 const failureOf = (error: unknown) => error instanceof Error ? `${error.name}: ${error.message}`.replace(/\s+/g, " ").slice(0, 300) : String(error).slice(0, 300);
+const KIND_DISK_RANK: Record<DesktopPlan["kind"], number> = { shared_s: 1, shared_m: 2, dedicated: 3 };
 const sameSpec = (a: MachineSpec, b: MachineSpec) => a.vcpu === b.vcpu && a.ramGb === b.ramGb && a.diskGb === b.diskGb;
 const sameQuota = (a: SlotQuota | undefined, b: SlotQuota) => a && (Object.keys(b) as Array<keyof SlotQuota>).every(k => a[k] === b[k]);
 
@@ -111,11 +112,16 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
   const powerChanges = new Map<string, number[]>();
   const statusOf = new Map(store.state.clouds.map(c => [c.id, c.status]));
   let pending = Promise.resolve(), reconciling: Promise<void> | null = null, closed = false;
-  const detached = new Set<string>(), stepping = new Set<string>();
-  async function stepCloud(c: StoredCloud) {
-    if (closed || c.nextAttemptAt > now() || stepping.has(c.id)) return;
-    stepping.add(c.id);
-    try { await reconcileCloud(c); } catch (error) { retry(c, error); } finally { stepping.delete(c.id); }
+  const detached = new Set<string>(), stepping = new Map<string, Promise<void>>();
+  function stepCloud(c: StoredCloud): Promise<void> {
+    const running = stepping.get(c.id);
+    if (running) return running;
+    if (closed || c.nextAttemptAt > now()) return Promise.resolve();
+    const run = (async () => {
+      try { await reconcileCloud(c); } catch (error) { retry(c, error); } finally { stepping.delete(c.id); }
+    })();
+    stepping.set(c.id, run);
+    return run;
   }
   function exclusive<T>(fn: () => Promise<T>): Promise<T> { const result = pending.then(fn); pending = result.then(() => {}, () => {}); return result; }
   function save(c: StoredCloud) {
@@ -184,25 +190,42 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
   function requireOwned(accountId: string, id: string) { const cloud = get(id); if (!cloud || cloud.accountId !== accountId) throw new CloudError(404, "not_found"); return cloud; }
   /** a managed cloud is one backend machine of any kind, so it can move between placements; the others cannot */
   function movable(c: StoredCloud, plan: DesktopPlan) { return c.placement === plan.placement || c.backend === "managed" && !!managed?.kinds.includes(plan.kind); }
-  function applyPlan(c: StoredCloud, plan: DesktopPlan) {
+  /** a new cloud gets the disk its plan sells; a bought plan (a change or a revive) grows a smaller one to it; a disk never
+   *  shrinks, and the same plan applied again (a replayed activation) leaves it as it is */
+  /** the disk a cloud's current plan sold; a cloud made before it was kept is ranked by its kind */
+  function soldBefore(c: StoredCloud, plan: DesktopPlan): number {
+    if (c.soldDiskGb !== undefined) return c.soldDiskGb;
+    if (c.kind === plan.kind) return plan.spec.diskGb;
+    return KIND_DISK_RANK[c.kind] < KIND_DISK_RANK[plan.kind] ? 0 : Number.POSITIVE_INFINITY;
+  }
+  /** a new cloud gets its plan's disk; a change grows it only to a plan that sells a bigger one; a disk never shrinks */
+  function applyPlan(c: StoredCloud, plan: DesktopPlan, disk: "change" | "keep") {
     if (!movable(c, plan)) throw new CloudError(409, "placement_change_unavailable");
+    const kept = Math.max(c.spec.diskGb, c.desiredSpec.diskGb);
+    const diskGb = c.status === "checkout" ? plan.spec.diskGb
+      : disk === "change" && plan.spec.diskGb > soldBefore(c, plan) ? Math.max(kept, plan.spec.diskGb) : kept;
     c.placement = plan.placement; c.kind = plan.kind; c.botComputers = plan.botComputers;
-    const disk = managed?.kinds.includes(plan.kind) ? MANAGED_DISK_GB : plan.spec.diskGb;
-    c.desiredSpec = { ...plan.spec, diskGb: managed?.kinds.includes(plan.kind) && c.status === "checkout" ? disk : Math.max(c.spec.diskGb, disk) };
+    if (c.status === "checkout" || disk === "change") c.soldDiskGb = plan.spec.diskGb;
+    c.desiredSpec = { ...plan.spec, diskGb };
   }
   function kick() { void service.reconcile().catch(() => {}); }
-  // a wake is a few provider steps (resume, ready, start, health): followed every second, not every 15 s, until it answers
+  // a wake is a few provider steps (resume, ready, start, health): its own cloud is stepped every second, never a whole
+  // fleet pass, which ran back to back and looked at the waking cloud once per pass (seen 2026-12-21: 3 to 22 s lost)
   const hurried = new Map<string, number>();
   function hurry(cloudId: string) {
+    const look = config.wakeLookMs ?? WAKE_LOOK;
     // a wall-clock deadline: the service's own clock may be a test's
-    if (hurried.has(cloudId)) { hurried.set(cloudId, Date.now() + 90_000); return; }
-    hurried.set(cloudId, Date.now() + 90_000);
+    const started = Date.now(), wasHurried = hurried.has(cloudId);
+    hurried.set(cloudId, started + look.patienceMs);
+    if (wasHurried) return;
     const step = () => {
       const c = get(cloudId), until = hurried.get(cloudId) ?? 0;
-      if (closed || !c || (c.status === "running" && c.wantPower === "on" && !managed?.resizing(c)) || Date.now() > until) { hurried.delete(cloudId); return; }
+      if (closed || !c || Date.now() > until) { hurried.delete(cloudId); return; }
+      if (c.status === "running" && c.wantPower === "on" && !managed?.resizing(c)) { hurried.delete(cloudId); kick(); return; }
       c.nextAttemptAt = Math.min(c.nextAttemptAt, now());
-      const own = reconciling !== null && Boolean(c.backend) && !stepping.has(c.id) && !detached.has(c.id);
-      void (own ? stepCloud(c) : service.reconcile()).catch(() => {}).finally(() => { const t = setTimeout(step, 1_000); t.unref(); });
+      const own = Boolean(c.backend) && !detached.has(c.id);
+      const next = () => { const t = setTimeout(step, Date.now() - started < look.fastForMs ? look.fast : look.calm); t.unref(); };
+      void (own ? stepCloud(c) : c.backend ? Promise.resolve() : service.reconcile()).catch(() => {}).finally(next);
     };
     step();
   }
@@ -389,7 +412,7 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
       const c = requireCloud(id);
       if (c.status === "destroyed" || c.status === "destroying" || c.ended) return;
       if (c.subscriptionId && c.subscriptionId !== subscriptionId) throw new CloudError(409, "unavailable");
-      applyPlan(c, plan); c.subscriptionId = subscriptionId;
+      applyPlan(c, plan, "keep"); c.subscriptionId = subscriptionId;
       if (c.status !== "checkout") { save(c); return; }
       if (managed?.kinds.includes(plan.kind)) { c.backend = "managed"; c.managed = managed.fresh(); }
       const keys = linkKeys();
@@ -399,7 +422,7 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
     },
     changePlan(id, plan, options) {
       const c = requireCloud(id); if (c.status === "destroyed" || c.status === "destroying" || c.ended) throw new CloudError(409, "unavailable");
-      applyPlan(c, plan); c.nextAttemptAt = 0; save(c);
+      applyPlan(c, plan, "change"); c.nextAttemptAt = 0; save(c);
       if (options?.now && c.backend && managed?.resizing(c)) { managed.resizeNow(c); hurry(c.id); }
     },
     setPaymentProblem(id, problem) { const c = requireCloud(id); if (problem && c.review) return; c.paymentProblem = problem; save(c); },
@@ -436,7 +459,7 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
     revive(id, subscriptionId, plan) {
       const c = get(id);
       if (!c || !service.revivable(id, plan)) return false;
-      applyPlan(c, plan);
+      applyPlan(c, plan, "change");
       c.subscriptionId = subscriptionId; delete c.ended; delete c.endedAt; delete c.endsAt; delete c.reopenedUntil;
       c.destroyAt = null; c.wantPower = "on"; c.paymentProblem = false; c.hidden = false; c.revivedAt = now();
       c.attempts = 0; c.nextAttemptAt = 0; c.error = null;

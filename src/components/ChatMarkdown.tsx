@@ -17,7 +17,7 @@ import { repairMarkdownTables } from "../lib/markdown-tables";
 import { TRANSCRIPT_WINDOW_SIZE } from "../lib/transcript-window";
 import { closeUnclosedFileLinks, originalOffset } from "../../shared/markdown-unclosed-destinations";
 import { windowsPathDestinations } from "../../shared/markdown-windows-paths";
-import { GITHUB_REF_CLASS, isUseMyComputerUrl, UseMyComputerLink, usePageOpener, withPageOpen } from "./ChatLinks";
+import { GITHUB_REF_CLASS, isUseMyComputerUrl, LinkWithFavicon, UseMyComputerLink, usePageOpener, withPageOpen } from "./ChatLinks";
 import { githubRefFromProps, remarkGithubRefs } from "@/lib/github-refs";
 import { GITHUB_REF_ICONS, LinkHoverCard } from "@/components/LinkHoverCard";
 import { useThreadLinkMenu } from "@/components/ThreadLinkMenu";
@@ -26,10 +26,8 @@ import { knownImageSize, rememberRenderedSize, renderedSize } from "@/lib/image-
 import { MarkdownImagePreview, MessageFolderFiles, OutsideWorkspaceFile, saveFailureText, useLocalFileSave, type MessageAttachmentContext } from "./AttachmentPreview";
 import { ThreadLink, ThreadRefsContext, threadLinkFromProps, type ThreadRefsValue } from "./ThreadRefs";
 import { MarkdownTable } from "./MarkdownTable";
+import { MentionChip } from "./MentionText";
 import { CodeBlock, CodePlate, codeHash } from "./CodeBlock";
-import { Icon } from "./Icon";
-import { appLogo } from "./connect-apps/logos";
-import { linkBrand, PLATED_LOGOS } from "@/lib/link-brand"; import { siteIconUrl } from "@/lib/site-icon";
 export { CodeBlock, HIGHLIGHT_CACHE_MAX, HIGHLIGHT_CACHE_MAX_CHARS, HIGHLIGHT_MAX_CHARS, type CodeBlockProps } from "./CodeBlock";
 import { FilePreviewButton } from "./FilePreviewButton";
 import { MermaidViewer } from "./MermaidViewer";
@@ -563,6 +561,7 @@ interface MessageScope {
   threads: ThreadRefsValue["threads"];
   currentBotId?: string;
   delivered?: DeliveredFiles;
+  mentionPeers?: readonly MentionPeer[];
 }
 
 export type DeliveredFiles = Readonly<Record<string, string>>;
@@ -606,18 +605,6 @@ function MarkdownImage(props: ComponentProps<"img"> & ExtraProps) {
   );
 }
 
-/** A public site's host, the only kind whose mark is worth asking for: never a bare name, an address or a local one. */
-export function faviconHost(href: string): string | null {
-  let host: string;
-  try {
-    host = new URL(href).hostname.toLowerCase();
-  } catch {
-    return null;
-  }
-  if (!host.includes(".") || /^[\d.]+$/.test(host) || host.includes(":")) return null;
-  return /\.(local|localhost|internal|lan|home|corp|test|example|invalid)$/.test(host) ? null : host;
-}
-
 /** A bare address reads as grok shows it: host and path, without the scheme, query or a trailing slash. */
 export function bareUrlLabel(href: string, children: ReactNode): ReactNode {
   const text = typeof children === "string" ? children : Array.isArray(children) && children.length === 1 && typeof children[0] === "string" ? children[0] : null;
@@ -629,26 +616,6 @@ export function bareUrlLabel(href: string, children: ReactNode): ReactNode {
   } catch {
     return children;
   }
-}
-
-function LinkWithFavicon({ href, children: given }: { href: string; children?: ReactNode }) {
-  const children = bareUrlLabel(href, given);
-  const icon = siteIconUrl(faviconHost(href));
-  const brand = linkBrand(href);
-  const logo = brand ? appLogo(brand) : undefined;
-  const [failed, setFailed] = useState(false);
-  return (
-    <span className="chat-link-lead">
-      <span aria-hidden="true" data-copy-skip="" className="chat-link-favicon" data-brand={logo ? brand! : undefined} data-plated={logo && PLATED_LOGOS.has(brand!) ? "" : undefined}>
-        {logo
-          ? <img src={logo.src} alt="" width={18} height={18} draggable={false} />
-          : icon && !failed
-          ? <img src={icon} alt="" width={14} height={14} loading="lazy" draggable={false} onError={() => setFailed(true)} />
-          : <Icon name="globe" size={16} />}
-      </span>
-      <span className="chat-link-text">{children}</span>
-    </span>
-  );
 }
 
 function MarkdownLink({ href, children, ...rest }: { href?: string; children?: ReactNode }) {
@@ -678,18 +645,24 @@ function MarkdownLink({ href, children, ...rest }: { href?: string; children?: R
   const Icon = github ? GITHUB_REF_ICONS[github.kind] : null;
   return (
     <LinkHoverCard href={href} github={github}>
-      {(hoverAnchor) => { const anchor = withPageOpen(href, openPage, linkMenu.onContextMenu ? { ...hoverAnchor, onContextMenu: linkMenu.onContextMenu } : hoverAnchor); return <>{linkMenu.menu}{Icon ? (
+      {(hoverAnchor) => { const anchor = withPageOpen(href, openPage, linkMenu.onContextMenu ? { ...hoverAnchor, onContextMenu: linkMenu.onContextMenu } : hoverAnchor, { botId: currentBotId, threadId: message?.threadId }); return <>{linkMenu.menu}{Icon ? (
         <a {...anchor} href={href} target="_blank" rel="noreferrer" dir="ltr" data-github-ref={github!.kind} className={GITHUB_REF_CLASS}>
           <Icon size={13} aria-hidden="true" className="shrink-0 self-center text-ink-tertiary" />
           <span>{children}</span>
         </a>
       ) : (
         <a {...anchor} href={href} target="_blank" rel="noreferrer" dir="auto" className="chat-link link-pill">
-          <LinkWithFavicon href={href}>{children}</LinkWithFavicon>
+          <LinkWithFavicon href={href}>{bareUrlLabel(href, children)}</LinkWithFavicon>
         </a>
       )}</>; }}
     </LinkHoverCard>
   );
+}
+
+function MarkdownMention({ name, children }: { name: string; children: ReactNode }) {
+  const { mentionPeers = NO_MENTION_PEERS } = useContext(MessageScopeContext);
+  const bot = mentionPeers.find((peer) => !peer.person && peer.color && peer.name === name);
+  return bot?.color ? <MentionChip bot={{ ...bot, color: bot.color }} /> : children;
 }
 
 const MARKDOWN_COMPONENTS: Components = {
@@ -705,6 +678,8 @@ const MARKDOWN_COMPONENTS: Components = {
     const link = threadLinkFromProps(props as Record<string, unknown>);
     if (link) return <ThreadLink target={link.target} ambiguous={link.ambiguous}>{props.children}</ThreadLink>;
     const { node: _node, children, ...rest } = props;
+    const mentioned = (props as Record<string, unknown>)["data-mention-bot"];
+    if (typeof mentioned === "string") return <MarkdownMention name={mentioned}><span {...rest}>{children}</span></MarkdownMention>;
     return <span {...rest}>{children}</span>;
   },
   a: MarkdownLink,
@@ -845,7 +820,7 @@ function ChatMarkdownComponent({ text, message, mentionPeers = NO_MENTION_PEERS,
   };
   const markdown = reveal ? draw() : markdownCache.render(text, variant, draw);
   return (
-    <MessageScopeContext.Provider value={{ message, imageOffsets, threads, currentBotId, delivered }}>
+    <MessageScopeContext.Provider value={{ message, imageOffsets, threads, currentBotId, delivered, mentionPeers }}>
       <div className="chat-md min-w-0 [&>:where(:not(:first-child))]:mt-2" data-revealing={reveal ? "" : undefined} style={reveal ? { "--rv-step": `${reveal.step}ms` } as CSSProperties : undefined}>{markdown}</div>
     </MessageScopeContext.Provider>
   );

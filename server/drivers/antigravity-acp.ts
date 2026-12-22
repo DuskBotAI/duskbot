@@ -182,13 +182,14 @@ export async function removeAntigravityProfile(instanceId: string, baseDir = DAT
     });
 }
 
+export function antigravityTokenPaths(instanceId: string, baseDir = DATA_DIR): Pick<AntigravityProfile, "tokenPath" | "legacyTokenPath"> {
+  const acpDirectory = join(antigravityProfileDirectory(instanceId, baseDir), ANTIGRAVITY_APP_DATA_DIR);
+  return { tokenPath: join(acpDirectory, ANTIGRAVITY_CLI_TOKEN_FILE), legacyTokenPath: join(acpDirectory, ANTIGRAVITY_LEGACY_TOKEN_FILE) };
+}
+
 /** Signing out forgets only this account's stored Google sign-in; its profile stays for the next sign-in. */
 export async function removeAntigravitySignIn(instanceId: string, baseDir = DATA_DIR): Promise<void> {
-  const acpDirectory = join(antigravityProfileDirectory(instanceId, baseDir), ANTIGRAVITY_APP_DATA_DIR);
-  await forgetAntigravitySignIn({
-    tokenPath: join(acpDirectory, ANTIGRAVITY_CLI_TOKEN_FILE),
-    legacyTokenPath: join(acpDirectory, ANTIGRAVITY_LEGACY_TOKEN_FILE),
-  });
+  await forgetAntigravitySignIn(antigravityTokenPaths(instanceId, baseDir));
 }
 
 function resolveLinuxCaBundle(baseEnv: NodeJS.ProcessEnv, platform: NodeJS.Platform): string | undefined {

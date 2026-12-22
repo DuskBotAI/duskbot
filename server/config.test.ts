@@ -877,6 +877,23 @@ describe("a config.json saved with a byte order mark", () => {
     }
   });
 
+  it("keeps the dictation choices that follow the person, whole, and refuses anything else in them", () => {
+    const path = join(DATA_DIR, "config.json");
+    mkdirSync(DATA_DIR, { recursive: true });
+    writeFileSync(path, "{}");
+    try {
+      const voiceInput = { engine: "openai", language: "en-GB", models: { openai: "gpt-4o-transcribe" }, realtime: false, compatBaseUrl: "", cleanup: { on: true, instanceId: "claude", model: "haiku" }, at: 1_700_000_000_000 };
+      saveConfig(parseConfigPatch({ voiceInput }));
+      expect(loadConfig().voiceInput).toEqual(voiceInput);
+      saveConfig({ voiceInput: { ...voiceInput, models: {}, at: 1_700_000_000_001 } });
+      expect(loadConfig().voiceInput, "a newer choice replaces the whole").toEqual({ ...voiceInput, models: {}, at: 1_700_000_000_001 });
+      expect(() => parseConfigPatch({ voiceInput: { ...voiceInput, openaiKey: "sk-x" } })).toThrow();
+      expect(() => parseConfigPatch({ voiceInput: { ...voiceInput, whisperCpp: { binary: "/x", model: "/y" } } })).toThrow();
+    } finally {
+      rmSync(path, { force: true });
+    }
+  });
+
   it("keeps the browser's allow-list when the owner flips its local-sites switch", () => {
     const path = join(DATA_DIR, "config.json");
     mkdirSync(DATA_DIR, { recursive: true });

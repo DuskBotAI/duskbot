@@ -581,12 +581,12 @@ export function SkillsSection({ bot }: { bot: Bot }) {
                         className="ml-1.5 rounded bg-control px-1 py-px font-mono text-[10px] uppercase tracking-wide text-ink-secondary"
                         title={skill.origin === "imported" ? t("skills.origin.importedHint") : skill.origin === "native" ? t("skills.origin.nativeHint") : undefined}
                       >
-                        {skill.origin === "imported" ? t("skills.origin.imported") : skill.origin === "native" ? t("skills.origin.native") : skill.origin === "library" ? "Library" : "Private"}
+                        {skill.origin === "imported" ? t("skills.origin.imported") : skill.origin === "native" ? t("skills.origin.native") : skill.origin === "library" ? t("skills.origin.library") : t("skills.origin.private")}
                       </span>
                     )}
                     <div className="mt-0.5 line-clamp-2 text-[12px] text-ink-secondary">{skill.description}</div>
                     <div className="mt-0.5 text-[11px] text-ink-secondary">
-                      {skill.archived ? "Archived: not used lately. Switch it on to bring it back." : "Used when the bot decides it's relevant"}
+                      {skill.archived ? t("skills.archived.hint") : t("skills.used.hint")}
                     </div>
                   </button>
                   {skill.origin !== "native" && (

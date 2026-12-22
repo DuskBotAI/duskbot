@@ -43,6 +43,8 @@ export interface TurnProgressFields {
    * sentence case, no trailing punctuation, at most STATUS_LABEL_MAX characters. It stands until the bot sets another or
    * the turn ends. */
   label?: string;
+  /** The artifact a create_artifact or update_artifact call is writing, as far as its input has streamed. */
+  artifact?: import("./artifacts.ts").ArtifactDraft;
 }
 
 export const STATUS_LABEL_MAX = 40;
@@ -67,10 +69,13 @@ export function progressFile(path: unknown): string | undefined {
   return name.length > 60 ? `${name.slice(0, 57)}…` : name;
 }
 
+const artifactKey = (a: import("./artifacts.ts").ArtifactDraft | undefined) =>
+  a ? [a.action, a.id ?? "", a.title ?? "", a.kind ?? "", a.lines ?? "", a.section ?? "", a.note ?? ""].join("~") : "";
+
 /** Two reports that read the same on screen share a key, so only a visible change is worth a frame. */
 export function progressKey(event: Omit<TurnProgressFields, "type" | "activity"> & { activity: string; turnId?: string }): string {
   const size = progressSize(event.bytes);
   const quiet = event.quiet ? `${event.quiet.kind}${event.quiet.kind === "output" ? `@${event.quiet.at}` : ""}` : "";
   return [event.turnId ?? "", event.itemId ?? "", event.activity, event.tool ?? "", event.file ?? "", size ? `${size.count}${size.unit}` : "",
-    event.target ?? "", event.detail ?? "", quiet, (event.tail ?? []).join("\n"), event.label ?? ""].join("|");
+    event.target ?? "", event.detail ?? "", quiet, (event.tail ?? []).join("\n"), event.label ?? "", artifactKey(event.artifact)].join("|");
 }

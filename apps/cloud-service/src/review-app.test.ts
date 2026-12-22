@@ -99,6 +99,8 @@ it("deleting the account with a paid plan deletes the managed cloud at once, and
   const f = await fixture();
   const owner = await f.login("owner@example.test");
   const { cloud, subscriptionId } = await f.buy(owner);
+  // made before the deletion: the deletion cancels the subscription at the fake provider, which then knows it no more
+  const expiry = f.billing.fake!.expire(subscriptionId);
   const res = await f.page("/v1/account/delete", { email: "owner@example.test", cancelBilling: true, destroyDesktopsNow: false }, owner);
   expect(res.status).toBe(200);
   await f.settle(6);
@@ -106,7 +108,7 @@ it("deleting the account with a paid plan deletes the managed cloud at once, and
   expect(cloud.status, "the deleted account's cloud is gone right away").toBe("destroyed");
   expect(f.api.deletes().length, "its machine is deleted at the provider").toBeGreaterThanOrEqual(1);
   // Dodo ends the cancelled subscription later; that changes nothing for a deleted account
-  console.info(`[review] expiry webhook after account deletion answered ${JSON.stringify(await deliver(f, f.billing.fake!.expire(subscriptionId)))}`);
+  console.info(`[review] expiry webhook after account deletion answered ${JSON.stringify(await deliver(f, expiry))}`);
   await f.settle(6);
   expect(cloud.status).toBe("destroyed");
 });

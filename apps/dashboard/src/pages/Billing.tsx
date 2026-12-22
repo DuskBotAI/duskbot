@@ -23,7 +23,7 @@ import { AnimatePresence, EASE_OUT, m } from "../ui/motion";
 import { Digits } from "../ui/Digits";
 import { CancelFlow, CONTACT } from "./cancel-flow";
 import { BUSY, CHECKOUT_PLAN_KEY, IntervalToggle, LicenseSheet, OfferLine, offerAction, PlanSheet, planName, planSelection, priceText, sharedRegions, switchedToast, teamSelection, useInterval, Working, type PaidPlan } from "./plan-sheet";
-import { CHECKOUT_SOON, checkoutDone, trialAction } from "./cloud-offer";
+import { CHECKOUT_SOON, checkoutDone, trialAction, trialFor } from "./cloud-offer";
 import { PaymentNotice } from "./payment-notice";
 import { members, quiet } from "./plan-billing";
 
@@ -199,7 +199,7 @@ function useDirectPlan(catalog: PlanCatalog | null, interval: BillingInterval) {
         track({ name: "plan_chosen", props: { plan: id, period: sel.interval } });
         if (catalog.checkoutOpen === false) { setError({ id, text: CHECKOUT_SOON }); return; }
         try { sessionStorage.setItem(CHECKOUT_PLAN_KEY, id); } catch {}
-        if (await checkout({ source: "dash_billing", kind: "plan", selection: sel, bundle: null })) { toast(checkoutDone(catalog)); navigate("/cloud"); }
+        if (await checkout({ source: "dash_billing", kind: "plan", selection: sel, bundle: null })) { toast(checkoutDone(catalog, sel.desktop)); navigate("/cloud"); }
         else setError({ id, text: "checkout didn't open. try again." });
       }
     } catch (e) { setCharge(null); setError({ id, text: (e as Error).message }); } finally { setBusy(null); }
@@ -291,8 +291,9 @@ export function BillingPage() {
     if (waiting && waiting.bundle === id) return <PlanCard key={id} id={id} i={i} catalog={catalog} interval={interval} current={false} action={`yours from ${shortDate(waiting.at)}`} onChoose={null} disabled />;
     // a running plan switches to team itself, its cloud resized in place
     if (id === "team" && !current(id) && (movable || owned)) return <PlanCard key={id} id={id} i={i} catalog={catalog} interval={interval} current={false} action={direct.label(id, `switch to ${name}`)} onChoose={() => void direct.choose("team")} disabled={direct.busy !== null} busy={direct.busy === id} note={direct.note(id)} />;
-    const label = current(id) ? "your plan" : !owned && trialAction(catalog) || `${onCloud ? "switch to" : "get"} ${name}`;
-    return <PlanCard key={id} id={id} i={i} catalog={catalog} interval={interval} current={current(id)} action={current(id) ? label : direct.label(id, label)} onChoose={() => void direct.choose(id)} disabled={current(id) || direct.busy !== null} busy={direct.busy === id} note={current(id) ? null : direct.note(id)} trial={!current(id) && !owned ? catalog.trialDays : undefined} />;
+    const desk = bundleOf(catalog, id)?.desktop;
+    const label = current(id) ? "your plan" : !owned && trialAction(catalog, desk) || `${onCloud ? "switch to" : "get"} ${name}`;
+    return <PlanCard key={id} id={id} i={i} catalog={catalog} interval={interval} current={current(id)} action={current(id) ? label : direct.label(id, label)} onChoose={() => void direct.choose(id)} disabled={current(id) || direct.busy !== null} busy={direct.busy === id} note={current(id) ? null : direct.note(id)} trial={!current(id) && !owned ? trialFor(catalog, desk) : undefined} />;
   };
 
   return (

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { ModelCatalog, ProviderDriver } from "../contracts.ts";
 import { createOpenAIChatRuntime } from "./openai-chat.ts";
+import { requireHttpsOrLoopback } from "../provider-key-check.ts";
 
 const DEFAULT_URL = "https://api.mistral.ai/v1";
 const DEFAULT_MODELS: ModelCatalog = {
@@ -20,11 +21,7 @@ type MistralConfig = z.output<typeof configSchema>;
 function decodeConfig(raw: unknown): MistralConfig {
   const config = configSchema.parse(raw ?? {});
   config.url = config.url.replace(/\/+$/, "");
-  const url = new URL(config.url);
-  if (url.protocol !== "https:" && !(url.protocol === "http:" &&
-    ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname))) {
-    throw new Error("Mistral requires HTTPS, except for a local test endpoint.");
-  }
+  requireHttpsOrLoopback(config.url, "Mistral");
   return config;
 }
 

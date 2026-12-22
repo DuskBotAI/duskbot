@@ -16,10 +16,11 @@ class FakeApiError extends Error {
 }
 
 let members: Member[] = [];
+let membersDelay = 0;
 const respond = (method: string, ...args: unknown[]) => {
   calls.push([method, ...args]);
   if (failNext?.method === method) { const e = failNext.error; failNext = null; return Promise.reject(e); }
-  if (method === "members") return Promise.resolve({ members });
+  if (method === "members") return membersDelay ? new Promise((resolve) => setTimeout(() => resolve({ members }), membersDelay)) : Promise.resolve({ members });
   if (method === "invite") return Promise.resolve({ status: "not_a_user", email: args[1] });
   if (method === "signupInvite") {
     const member: Member = { id: String(args[1]), email: String(args[1]), role: args[2] as Member["role"], accepted: false };
@@ -34,7 +35,8 @@ vi.mock("../lib/client", () => ({
 }));
 vi.mock("../lib/toast", () => ({ toast: vi.fn() }));
 
-const { ShareDialog } = await import("./ShareDialog");
+const { ShareDialog, forgetKnownMembers } = await import("./ShareDialog");
+const { SessionContext } = await import("../lib/session");
 const { VersionSwitcher } = await import("./VersionSwitcher");
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -53,6 +55,8 @@ const byLabel = (host: ParentNode, start: string) => button(host, (b) => (b.getA
 
 
 beforeEach(() => {
+  forgetKnownMembers();
+  membersDelay = 0;
   calls.length = 0;
   failNext = null;
   members = [
@@ -68,11 +72,15 @@ const artifact: ArtifactMeta = {
   createdAt: 1, updatedAt: 2, viewCount: 0, url: "/a/aplan00000000000000000",
 };
 
-function share(over: Partial<Parameters<typeof ShareDialog>[0]> = {}) {
+/** `linkEdit`: whether the service lets a doc's link edit (its /v1/me says so) */
+const withSession = (dialog: ReturnType<typeof createElement>, linkEdit: boolean) =>
+  createElement(SessionContext.Provider, { value: { state: "ready", account: { id: "u", name: "Sid", email: "sid@example.test" }, linkEdit } }, dialog);
+
+function share(over: Partial<Parameters<typeof ShareDialog>[0]> = {}, linkEdit = true) {
   const onShareChange = vi.fn();
-  const host = mount(createElement(ShareDialog, {
+  const host = mount(withSession(createElement(ShareDialog, {
     open: true, onClose: vi.fn(), artifact, owner: { name: "Sid", email: "sid@example.test" }, shareGate: null, onShareChange, ...over,
-  }));
+  }), linkEdit));
   return { host, onShareChange };
 }
 
@@ -154,6 +162,39 @@ describe("the share dialog", () => {
     await flush();
     expect(host.querySelector("[aria-label^='People with the link']")).toBeNull();
     expect(host.textContent).toContain("Anyone with the link can view this.");
+  });
+
+  it("lets the owner choose view or edit for a doc's link, and says plainly what edit means", async () => {
+    const linked = { ...artifact, share: { level: "link" as const, linkRole: "view" as const, pinnedVersion: null } };
+    const { host, onShareChange } = share({ artifact: linked });
+    await flush();
+    expect(byLabel(host, "What people with the link can do").getAttribute("aria-label")).toBe("What people with the link can do: Can view");
+    await pick(host, "What people with the link can do", "Can edit");
+    expect(calls).toContainEqual(["share", artifact.id, { level: "link", linkRole: "edit", pinnedVersion: null }]);
+    expect(onShareChange).toHaveBeenCalledWith({ level: "link", linkRole: "edit", pinnedVersion: null });
+    act(() => root!.render(withSession(createElement(ShareDialog, { open: true, onClose: vi.fn(), artifact: { ...linked, share: { ...linked.share, linkRole: "edit" } },
+      owner: { name: "Sid", email: "sid@example.test" }, shareGate: null, onShareChange }), true)));
+    expect(host.querySelector("[data-link-note]")?.textContent).toBe("Anyone with the link can change this document without signing in. You can restore any earlier version.");
+  });
+
+  it("shows no edit choice at all when the service does not let links edit", async () => {
+    const { host } = share({ artifact: { ...artifact, share: { level: "link", linkRole: "view", pinnedVersion: null } } }, false);
+    await flush();
+    expect(host.querySelector("[aria-label^='What people with the link can do']")).toBeNull();
+    expect(host.querySelector("[data-link-note]")?.getAttribute("data-link-note")).toBe("view");
+  });
+
+  it("offers no editing link for an app, and moving off the link turns editing off", async () => {
+    const app = { ...artifact, kind: "app" as const, format: "html" as const, share: { level: "link" as const, linkRole: "view" as const, pinnedVersion: null } };
+    const { host } = share({ artifact: app });
+    await flush();
+    expect(host.querySelector("[aria-label^='What people with the link can do']")).toBeNull();
+    act(() => root!.unmount());
+    root = null;
+    const doc = share({ artifact: { ...artifact, share: { level: "link", linkRole: "edit", pinnedVersion: null } } });
+    await flush();
+    await pick(doc.host, "General access", "Public");
+    expect(calls).toContainEqual(["share", artifact.id, { level: "public", linkRole: "view", pinnedVersion: null }]);
   });
 
   it("explains a new account's wait instead of opening the link, and keeps the old level", async () => {
@@ -245,5 +286,59 @@ describe("the version switcher", () => {
     expect(onRestore).toHaveBeenCalledWith(11);
     await wait(220);
     expect(host.querySelector("[data-version]")).toBeNull();
+  });
+});
+
+describe("the share dialog opening", () => {
+  const placeholders = (host: HTMLElement) => host.querySelectorAll("li[aria-hidden=true]").length;
+  const people = (host: HTMLElement) => host.querySelectorAll("li[data-member]").length;
+
+  it("shows no placeholder while a quick answer is on its way, then the people", async () => {
+    membersDelay = 120;
+    const { host } = share();
+    await wait(60);
+    expect(placeholders(host)).toBe(0);
+    await wait(120);
+    expect(people(host)).toBe(2);
+    expect(placeholders(host)).toBe(0);
+  });
+
+  it("never shows placeholder rows, even when the answer is slow: the people come in once, with no rows to swap out", async () => {
+    membersDelay = 700;
+    const { host } = share();
+    await wait(400);
+    expect(placeholders(host)).toBe(0);
+    expect(people(host)).toBe(0);
+    await wait(400);
+    expect(people(host)).toBe(2);
+    expect(placeholders(host)).toBe(0);
+  });
+
+  it("an owner's closed dialog loads who has access, so its first open shows the list at once at its settled height", async () => {
+    membersDelay = 120;
+    share({ open: false, prefetch: true });
+    await wait(200);
+    act(() => root?.unmount()); root = null; document.body.innerHTML = "";
+    membersDelay = 2_000;
+    const opened = share();
+    expect(people(opened.host)).toBe(2);
+    expect(placeholders(opened.host)).toBe(0);
+  });
+
+  it("a private artifact is complete at once, and a second open shows the last list while it refreshes", async () => {
+    const privateOne = { ...artifact, id: "aprivate00000000000000", share: { level: "private" as const, linkRole: "view" as const, pinnedVersion: null } };
+    membersDelay = 2_000;
+    const first = share({ artifact: privateOne });
+    expect(first.host.querySelector("ul")!.getAttribute("aria-busy")).toBe("false");
+    act(() => root?.unmount()); root = null; document.body.innerHTML = "";
+    membersDelay = 0;
+    const loaded = share();
+    await flush();
+    expect(people(loaded.host)).toBe(2);
+    act(() => root?.unmount()); root = null; document.body.innerHTML = "";
+    membersDelay = 2_000;
+    const again = share();
+    expect(people(again.host)).toBe(2);
+    expect(placeholders(again.host)).toBe(0);
   });
 });

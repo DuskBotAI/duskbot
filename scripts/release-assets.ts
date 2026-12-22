@@ -2,7 +2,8 @@
 // Android APK, the server and CLI package and the Docker tag in the same release. release.yml's assemble job,
 // publish-downloads.sh and release-all.ts check against it. Run it on a folder of release files to check the set, pack
 // the CLI, carry the newest APK forward and write SHA256SUMS and latest.json (signed when DUSK_RELEASE_SIGNING_KEY is
-// set, else marked as a dry run):
+// set, else marked as a dry run), after the block map of every file the apps update from (electron/app-update-blocks.mjs),
+// so the maps are cut from the final, signed bytes and SHA256SUMS vouches for them too:
 //
 //   node scripts/release-assets.ts 0.2.32 --dir release/gh [--pack-cli] [--apk FILE | --carry-apk] [--dry-run] [--json]
 //
@@ -17,12 +18,14 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
+import { blockMap, blocksName } from "../electron/app-update-blocks.mjs";
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const SOURCE_REPO = "DuskBotAI/duskbot";
 export const DOWNLOADS_REPO = "DuskBotAI/duskbot-releases";
 export const SERVER_IMAGE = "ghcr.io/duskbotai/duskbot";
 
-export type AssetKind = "mac" | "windows" | "linux" | "android" | "cli" | "checksums" | "manifest";
+export type AssetKind = "mac" | "windows" | "linux" | "android" | "cli" | "checksums" | "manifest" | "blocks";
 export interface Asset {
   name: string;
   kind: AssetKind;
@@ -57,9 +60,24 @@ export function releaseAssets(version: string): Asset[] {
     { name: "DuskBot.apk", kind: "android", label: "Android phone", stable: true, public: true },
     { name: "duskbot.tgz", kind: "cli", label: "Server and CLI (Node 24+, any OS)", stable: true, public: true },
     { name: `duskbot-${v}.tgz`, kind: "cli", label: "Server and CLI", public: true },
+    ...updateFiles(v).map((name): Asset => ({ name: blocksName(name), kind: "blocks", label: "Block map for delta updates", public: true })),
     { name: "SHA256SUMS", kind: "checksums", label: "Checksums", public: true },
     { name: "latest.json", kind: "manifest", label: "Signed update manifest", public: true },
   ];
+}
+
+/** the files the apps update themselves from, each with a block map beside it */
+export const updateFiles = (v: string) => [`DuskBot-${v}-arm64.zip`, `DuskBot-${v}-x64.zip`, `DuskBot-${v}-setup.exe`, `DuskBot-${v}-x86_64.AppImage`];
+
+/** writes `<file>.blocks` beside each of `version`'s update files in `dir`; returns the maps written */
+export async function writeBlockMaps(dir: string, version: string): Promise<string[]> {
+  const written: string[] = [];
+  for (const name of updateFiles(version)) {
+    if (!existsSync(join(dir, name))) continue;
+    writeFileSync(join(dir, blocksName(name)), await blockMap(join(dir, name)));
+    written.push(blocksName(name));
+  }
+  return written;
 }
 
 export interface Check { present: Asset[]; missing: Asset[]; extra: string[] }
@@ -159,6 +177,7 @@ async function main() {
   const apk = existsSync(join(dir, "DuskBot.apk"))
     ? apkVersion(join(dir, "DuskBot.apk"), { version: values["apk-version"], code: values["apk-code"] ? Number(values["apk-code"]) : undefined })
     : undefined;
+  for (const name of await writeBlockMaps(dir, version)) log(`wrote ${name}`);
   const { sha256sums, releaseManifest } = await import("./release-manifest.ts");
   const sums = sha256sums(dir);
   writeFileSync(join(dir, "SHA256SUMS"), sums);

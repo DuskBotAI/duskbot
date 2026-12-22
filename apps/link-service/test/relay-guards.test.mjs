@@ -27,7 +27,8 @@ function grant({ who = acct, iat = time, exp = time + 5 * 60_000, kid = "test-1"
 }
 
 async function start(options = {}, keep = false) {
-  if (!keep) { time = Date.now(); dir = mkdtempSync(join(tmpdir(), "dusk-relay-guards-")); }
+  // noon utc of today: the per-day counts never straddle midnight, whenever the suite runs
+  if (!keep) { time = Math.floor(Date.now() / 86_400_000) * 86_400_000 + 12 * 3_600_000; dir = mkdtempSync(join(tmpdir(), "dusk-relay-guards-")); }
   waits = [];
   // a held post's wait passes on the test clock at once
   service = createLinkService({ base: "http://link.test", dataDir: dir, scriptPath: join(root, "install.sh"), agentPath: join(root, "agent.mjs"), trustProxy: true, now: () => time,

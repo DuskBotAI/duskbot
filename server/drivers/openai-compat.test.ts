@@ -1370,6 +1370,26 @@ describe("how long a turn waits for a reply", () => {
   });
 });
 
+describe("the key on the wire", () => {
+  it("never follows a redirect that would carry the key to another address", async () => {
+    const calls: Array<{ url: string; init: RequestInit | undefined }> = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      calls.push({ url: String(url), init });
+      return Response.json({ data: [] });
+    }));
+    const inst = await OpenAICompatDriver.create({
+      instanceId: "openai-compat-redirect", displayName: "Other", enabled: true,
+      config: OpenAICompatDriver.decodeConfig({ url: "https://gateway.example.test/v1", key: "secret-fixture" }),
+      environment: {},
+    });
+    await vi.waitFor(() => expect(calls.length).toBeGreaterThan(0));
+    const withKey = calls.filter((call) => (call.init?.headers as Record<string, string> | undefined)?.authorization);
+    expect(withKey.length).toBeGreaterThan(0);
+    for (const call of withKey) expect(call.init?.redirect).toBe("error");
+    await inst.dispose();
+  });
+});
+
 describe("onThisNetwork", () => {
   it("counts loopback, RFC1918 and unique-local IPv6 literals as this network", () => {
     expect(onThisNetwork("http://localhost:11434")).toBe(true);

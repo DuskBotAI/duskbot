@@ -4,6 +4,7 @@
 // Nothing is written into a chat while a turn runs or settles there: a line waits for the next flush.
 // Security invariant: the line is an automation line, so the chat's session reads it as information only
 // (automationContextText) and nothing counts it as the person's words; it never marks the chat it lands in as outside.
+import { liveCardKind } from "../shared/live-approval.ts";
 import type { AutomationLine } from "../shared/routine-run.ts";
 import type { BotRecord, Message, Store, TaskRecord } from "./store.ts";
 
@@ -17,6 +18,8 @@ export interface BackgroundReportDeps {
   /** After a line this conversation's session did not write: it reaches the next turn. */
   wrote(bot: BotRecord, threadId: string): void;
   notify(kind: "done" | "question", bot: BotRecord, threadId: string, detail: string): void;
+  /** What a turn's last line tells the person, or null when it says nothing to them (a NOTHING NEW reply). */
+  reportText(message: Message): string | null;
   /** Security invariant: false where the line would bring words from outside, or from a guest, into the starred chat of a
    * Cloud home, which must stay the owner's alone; the thread then keeps its result to itself. */
   mayReport(threadId: string): boolean;
@@ -83,23 +86,47 @@ export function createBackgroundReports(deps: BackgroundReportDeps) {
       deps.notify("question", target.bot, target.threadId, named ?? source.card!.title);
       return true;
     }
+    const text = deps.reportText(source);
+    if (text === null) return true;
     store.appendMessage(target.threadId, {
-      role: "bot", kind: "text", text: source.text?.trim() ?? "", ...speaker,
+      role: "bot", kind: "text", text, ...speaker,
       ...(source.attachments?.length ? { attachments: source.attachments } : {}),
       automation: lineOf(owner.bot, owner.task, source),
     });
     deps.wrote(target.bot, target.threadId);
     if (!target.room) store.patchTask(target.bot.id, target.threadId, { unread: true });
-    deps.notify("done", target.bot, target.threadId, source.text?.trim() ?? "");
+    deps.notify("done", target.bot, target.threadId, text);
     return true;
   };
 
-  const flush = () => { for (const [key, line] of held) if (write(line)) held.delete(key); };
+  const flush = () => { for (const [key, line] of held) if (write(line)) held.delete(key); dropAfterTurns(); };
   const hold = (line: Held) => { held.set(`${line.kind}:${line.messageId}`, line); flush(); };
+
+  /** The person dropped a card's copy (wrote past it, or it closed) once the thread that asked had stopped working: the
+   * card it copies is dropped too, so that thread no longer waits on them where they can't see it. */
+  const dropSource = (copy: Message, copyThread: string) => {
+    const sourceThread = copy.automation?.executionThreadId, copyOf = copy.automation?.copyOf;
+    if (!sourceThread || !copyOf || !copy.card?.dismissed || liveCardKind(copy.card) !== null) return;
+    const owner = apart(sourceThread);
+    const source = owner && store.messagesFor(sourceThread).find((line) => line.id === copyOf);
+    if (!owner || !source?.card || liveCardKind(source.card) === null) return;
+    if (deps.busy(owner.bot.id, sourceThread)) { droppedWhileBusy.set(copy.id, copyThread); return; }
+    store.patchMessage(sourceThread, source.id, { card: { ...copy.card } });
+  };
+  const droppedWhileBusy = new Map<string, string>();
+  const dropAfterTurns = () => {
+    const waiting = [...droppedWhileBusy];
+    droppedWhileBusy.clear();
+    for (const [copyId, copyThread] of waiting) {
+      const copy = store.messagesFor(copyThread).find((line) => line.id === copyId);
+      if (copy) dropSource(copy, copyThread);
+    }
+  };
 
   store.onChange((change) => {
     if (change.type !== "message" && change.type !== "message.patch") return;
     const { message, threadId } = change;
+    if (change.type === "message.patch" && message.kind === "options") dropSource(message, threadId);
     if (message.automation) return;
     const owner = apart(threadId);
     if (!owner) return;

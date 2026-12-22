@@ -102,9 +102,11 @@ export class Browser {
     });
   }
 
-  /** A fresh page with every frame, worker and request reported, including out-of-process frames. */
-  async newPage(): Promise<Page> {
-    const { targetId } = await this.send("Target.createTarget", { url: "about:blank" }) as { targetId: string };
+  /** A fresh page with every frame, worker and request reported, including out-of-process frames. `isolated`: in its own
+   * browser context, with cookies and storage no other page shares, as a second person on another computer. */
+  async newPage(options: { isolated?: boolean } = {}): Promise<Page> {
+    const context = options.isolated ? (await this.send("Target.createBrowserContext", { disposeOnDetach: true }) as { browserContextId: string }).browserContextId : undefined;
+    const { targetId } = await this.send("Target.createTarget", { url: "about:blank", ...(context ? { browserContextId: context } : {}) }) as { targetId: string };
     const { sessionId } = await this.send("Target.attachToTarget", { targetId, flatten: true }) as { sessionId: string };
     const page = new Page(this, sessionId, targetId);
     await page.instrument(sessionId);
@@ -113,8 +115,12 @@ export class Browser {
 
   async close(): Promise<void> {
     try { await this.send("Browser.close"); } catch { /* already gone */ }
+    const exited = this.child.exitCode !== null || this.child.signalCode !== null
+      ? Promise.resolve()
+      : new Promise<void>((resolve) => this.child.once("exit", () => resolve()));
     this.child.kill("SIGKILL");
-    rmSync(this.profile, { recursive: true, force: true });
+    await exited;
+    rmSync(this.profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 }
 
@@ -172,6 +178,23 @@ export class Page {
       }
     }
     return lines;
+  }
+
+  /** Every URL a frame of this page committed to, the top included. */
+  navigations(): string[] {
+    return this.browser.events
+      .filter((event) => event.method === "Page.frameNavigated" && event.sessionId && this.sessions.has(event.sessionId))
+      .map((event) => String((event.params.frame as { url: string }).url));
+  }
+
+  /** Requests the browser let out: Network.requestWillBeSent also fires for one CSP or the sandbox stopped (Chromium
+   * 159), which then ends in Network.loadingFailed with a blockedReason. */
+  requestsLetOut(): string[] {
+    const mine = this.browser.events.filter((event) => event.sessionId && this.sessions.has(event.sessionId));
+    const blocked = new Set(mine.filter((event) => event.method === "Network.loadingFailed" && event.params.blockedReason).map((event) => String(event.params.requestId)));
+    return mine
+      .filter((event) => event.method === "Network.requestWillBeSent" && !blocked.has(String(event.params.requestId)))
+      .map((event) => String((event.params.request as { url: string }).url));
   }
 
   requestUrls(): string[] {

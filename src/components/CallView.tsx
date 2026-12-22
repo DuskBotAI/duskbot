@@ -11,6 +11,7 @@ import { useMenuMotion } from "./MenuMotion";
 import { currentCall, deferCallCleanup, endCall, startCall, takeCallAsk, useCallAsk, useOnCall } from "@/lib/call";
 import { CALL_MODES, callModeHint, effectiveCallMode, setCallMode, useCallMode, type CallMode } from "@/lib/call-mode";
 import { NO, YES } from "../../shared/call-consent";
+import { spokenProgressLine, spokenProgressOf } from "../../shared/spoken-progress";
 import { dismissStartPrompt, hangUpLiveCall, isLiveCallRunning, startLiveCall, useLiveMedia } from "@/lib/live-call-media";
 import { activeLocale, t } from "@/lib/i18n";
 import { speaker } from "@/lib/tts";
@@ -29,6 +30,7 @@ import { callCapabilityHelp, type CallCapabilityHelp } from "@/lib/call-capabili
 import { browserListener, phoneListener, serverListeningReady, listensHere, speechBridge } from "@/lib/speech";
 import { VoiceSetupDialog } from "./lazy-screens";
 import { useLocalVoiceCall } from "@/lib/voice-call/availability";
+import { progressWords } from "@/lib/voice-call/session";
 import { CALL_TONE, VoiceCall } from "./VoiceCallBar";
 import { openBotSettings } from "./bot-panel/panel-link";
 import { MENU_SHEET } from "./menu-recipe";
@@ -473,7 +475,9 @@ export function CallOverlay({ bot }: { bot: Bot }) {
 }
 
 function Call({ bot }: { bot: Bot }) {
-  const { dispatch } = useStore();
+  const { state: { config }, dispatch } = useStore();
+  const progress = spokenProgressOf(config?.spokenProgress);
+  const lastStepLine = useRef<string | null>(null);
   const speech = useSpeech();
   const initialPhase: Phase = bot.busy ? "working" : "listening";
   const [phase, setPhase] = useState<Phase>(initialPhase);
@@ -735,12 +739,15 @@ function Call({ bot }: { bot: Bot }) {
 
     if (reply?.text) {
       void sayThenListen(reply.text);
-    } else if (chip?.tool?.spoken && phase === "working") {
-      void say(chip.tool.spoken).then((stillMine) => {
+    } else if (chip?.tool && phase === "working") {
+      const line = spokenProgressLine(chip.tool.name, progress, lastStepLine.current, progressWords);
+      if (!line) return;
+      lastStepLine.current = line;
+      void say(line).then((stillMine) => {
         if (stillMine && phaseRef.current === "speaking") move("working");
       });
     }
-  }, [messages, approval, question, phase, bot.busy, bot.name, hush, listen, move, say, sayThenListen]);
+  }, [messages, approval, question, phase, bot.busy, bot.name, hush, listen, move, say, sayThenListen, progress]);
 
   useEffect(() => {
     if (bot.busy) {

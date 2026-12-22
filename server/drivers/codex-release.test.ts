@@ -58,6 +58,24 @@ describe("Codex stable releases", () => {
     expect(await createCodexReleaseAgeReader(noHeader)()).toEqual({ version: "0.172.0", publishedAt: null });
   });
 
+  it("carries the registry's integrity, asks the tarball's date once per version, and reads again after its ttl", async () => {
+    const integrity = `sha512-${"D".repeat(86)}==`;
+    const tarball = "https://registry.npmjs.org/@openai/codex/-/codex-0.177.3.tgz";
+    let heads = 0;
+    let gets = 0;
+    let now = 0;
+    const fetcher = vi.fn<typeof fetch>(async (_url, init) => {
+      if (init?.method === "HEAD") { heads++; return new Response(null, { headers: { "last-modified": "Fri, 11 Dec 2026 23:31:13 GMT" } }); }
+      gets++;
+      return new Response(JSON.stringify({ version: "0.177.3", dist: { tarball, integrity } }));
+    });
+    const read = createCodexReleaseAgeReader(fetcher, () => now, 0);
+    expect(await read()).toEqual({ version: "0.177.3", publishedAt: Date.UTC(2026, 11, 11, 23, 31, 13), integrity });
+    now = 1;
+    await read();
+    expect([gets, heads]).toEqual([2, 1]);
+  });
+
   it.each([{}, { version: "0.172.0-alpha.1" }, { version: "0.172.0+build" }])("has no release for malformed or prerelease metadata: %j", async (body) => {
     expect(await createCodexReleaseAgeReader(vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify(body))))()).toBeNull();
   });

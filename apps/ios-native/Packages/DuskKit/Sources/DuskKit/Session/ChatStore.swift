@@ -154,14 +154,31 @@ public final class ChatStore {
     self.botId = botId
     self.threadId = thread
     heldParents = [:]
-    // a thread seen earlier shows its last rows at once while the place answers
-    if let thread, let held = recent[thread] ?? cache?.loadThread(thread) {
+    // a thread seen earlier shows its last rows at once while the place answers: from memory here, from the place's
+    // cache as soon as the read started here finishes, which is before the screen asks for them in the usual case
+    heldRead = nil
+    var reading: Task<Void, Never>?
+    if let thread, let held = recent[thread] {
       load(page: held)
       DuskPerf.mark("chat.held rows=\(held.messages.count)")
     } else {
       messages = []
       activeLeafId = nil
       hasMore = false
+      if let thread, let cache {
+        let read = HeldRead(token: token, thread: thread)
+        heldRead = read
+        let prepare = prepare
+        let done = Task.detached(priority: .userInitiated) {
+          let rows = HeldRows.read(cache, thread: thread, botId: botId)
+          read.finish(rows)
+          if let rows, let prepare { await prepare(Array(rows.page.messages.suffix(30))) }
+        }
+        reading = Task {
+          await done.value
+          self.takeHeldRows(from: read)
+        }
+      }
     }
     error = nil
     historyMissing = false
@@ -172,8 +189,16 @@ public final class ChatStore {
     } else {
       isLoading = false
       historyMissing = thread != nil
-      showHeld()
-      task = Task {}
+      if let reading {
+        task = Task {
+          await reading.value
+          guard token == self.openToken else { return }
+          self.showHeld()
+        }
+      } else {
+        showHeld()
+        task = Task {}
+      }
     }
     opening = (botId, thread, token, Date(), task)
     return task
@@ -188,6 +213,7 @@ public final class ChatStore {
       let page = MessagesPage(messages: bot.messages ?? [], hasMore: bot.hasMore ?? false, activeLeafId: bot.activeLeafId)
       if let prepare { await prepare(Array(page.messages.suffix(30))) }
       guard token == openToken else { return }
+      heldRead = nil
       home?.replace(bot)
       let local = messages.filter { $0.id.hasPrefix(Self.localPrefix) }
       load(page: page)
@@ -201,8 +227,39 @@ public final class ChatStore {
       guard token == openToken else { return }
       self.error = error
       historyMissing = true
+      takeHeldRows()
       showHeld()
     }
+  }
+
+  /// Puts the cached rows of the thread being opened in place now: read off the main thread since the tap, or read here
+  /// if that read has not finished. The screen asks while it is built, so its first frame has them.
+  public func takeHeldRows() {
+    if let heldRead { takeHeldRows(from: heldRead) }
+  }
+
+  @ObservationIgnored private var heldRead: HeldRead?
+
+  private func takeHeldRows(from read: HeldRead) {
+    guard read === heldRead, read.token == openToken, let botId else { return }
+    heldRead = nil
+    let rows: HeldRows?
+    switch read.state {
+    case .done(let done): rows = done
+    case .reading: rows = cache.flatMap { HeldRows.read($0, thread: read.thread, botId: botId) }
+    }
+    guard let rows else { return }
+    let local = messages.filter { $0.id.hasPrefix(Self.localPrefix) }
+    load(page: rows.page)
+    for message in local where !messages.contains(where: { $0.sendId == message.sendId }) { messages.append(message) }
+    if hiddenMemoBot != botId {
+      hiddenMemo = [:]
+      hiddenMemoBot = botId
+    }
+    for message in rows.page.messages {
+      if let hidden = rows.hidden[message.id] { hiddenMemo[message.id] = (message, hidden) }
+    }
+    DuskPerf.mark("chat.held rows=\(rows.page.messages.count)")
   }
 
   /// Fetches the open thread's history when an earlier open could not (the place answers again).
@@ -325,10 +382,12 @@ public final class ChatStore {
     load(page: page)
   }
 
+  /// Assigns only what changed, so a fetched page equal to the held one redraws nothing.
   private func load(page: MessagesPage) {
-    messages = page.messages
-    hasMore = page.hasMore
-    activeLeafId = page.activeLeafId ?? page.messages.last?.id
+    if messages != page.messages { messages = page.messages }
+    if hasMore != page.hasMore { hasMore = page.hasMore }
+    let leaf = page.activeLeafId ?? page.messages.last?.id
+    if activeLeafId != leaf { activeLeafId = leaf }
   }
 
   // MARK: send
@@ -789,5 +848,41 @@ public final class LiveTurnsStore {
     for task in orphanTasks.values { task.cancel() }
     orphanTasks = [:]
     replies = replies.filter { $0.value.cut }
+  }
+}
+
+/// A thread's cached rows with each row's hidden answer, worked out off the main thread.
+struct HeldRows: Sendable {
+  var page: MessagesPage
+  var hidden: [String: Bool]
+
+  static func read(_ cache: DiskCache, thread: String, botId: String) -> HeldRows? {
+    guard let page = cache.loadThread(thread) else { return nil }
+    var hidden: [String: Bool] = [:]
+    for message in page.messages { hidden[message.id] = ChatRowFilter.isHidden(message, botId: botId) }
+    return HeldRows(page: page, hidden: hidden)
+  }
+}
+
+/// One open's read of its thread's cached rows.
+final class HeldRead: Sendable {
+  enum State: Sendable {
+    case reading
+    case done(HeldRows?)
+  }
+
+  let token: Int
+  let thread: String
+  private let result = Locked(State.reading)
+
+  init(token: Int, thread: String) {
+    self.token = token
+    self.thread = thread
+  }
+
+  var state: State { result.value }
+
+  func finish(_ rows: HeldRows?) {
+    result.withLock { $0 = .done(rows) }
   }
 }

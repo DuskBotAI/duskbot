@@ -46,6 +46,7 @@ const OAUTH: readonly Row[] = [
   ["honeycomb", "Honeycomb", "https://mcp.honeycomb.io/mcp", "honeycomb.io", "developer monitoring", "Traces, queries and SLOs"],
   ["buildkite", "Buildkite", "https://mcp.buildkite.com/mcp", "buildkite.com", "developer", "Pipelines, builds and jobs"],
   ["railway", "Railway", "https://mcp.railway.com/mcp", "railway.com", "developer hosting", "Projects, services and deploys"],
+  ["floo", "Floo", "https://api.getfloo.com/mcp", "getfloo.com", "developer hosting", "Hosted web apps with Postgres, auth, jobs and storage"],
   ["mercury", "Mercury", "https://mcp.mercury.com/mcp", "mercury.com", "banking", "Accounts, balances and transactions"],
   ["ramp", "Ramp", "https://mcp.ramp.com/mcp", "ramp.com", "finance", "Cards, spend and reimbursements"],
   ["todoist", "Todoist", "https://ai.todoist.net/mcp", "todoist.com", "productivity task", "Tasks, projects and due dates"],
@@ -85,6 +86,7 @@ const OPEN: readonly Row[] = [
   ["deepwiki", "DeepWiki", "https://mcp.deepwiki.com/mcp", "deepwiki.com", "developer research", "Ask about any public GitHub repository"],
   ["microsoftlearn", "Microsoft Learn", "https://learn.microsoft.com/api/mcp", "learn.microsoft.com", "developer research", "Search Microsoft's official docs and code samples"],
   ["cloudflaredocs", "Cloudflare Docs", "https://docs.mcp.cloudflare.com/mcp", "developers.cloudflare.com", "developer", "Search Cloudflare's developer docs"],
+  ["keenable", "Keenable", "https://api.keenable.ai/mcp-public", "keenable.ai", "search", "Web search and any page as clean markdown"],
 ];
 
 const app = (auth: "oauth" | "none") => ([id, label, url, domain, category, description]: Row): DirectoryApp => ({

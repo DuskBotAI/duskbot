@@ -4,7 +4,7 @@ import type { RequestAuth } from "../request-auth.ts";
 import {
   flushUsageLedger,
   parseUsageRange,
-  readUsage,
+  readUsageAsync,
   summarizeUsage,
   usageCsv,
   USAGE_GROUPINGS,
@@ -61,7 +61,7 @@ export function createUsageRoutes(deps: UsageRouteDeps): RouteHandler {
     const range = parseUsageRange(url.searchParams.get("from"), url.searchParams.get("to"));
     if (!range) return json(res, 400, { error: "from and to must be YYYY-MM-DD, from no later than to, at most a year apart" });
     await flushUsageLedger(deps.dataDir);
-    const rows = readUsage(deps.dataDir, range);
+    const rows = await readUsageAsync(deps.dataDir, range);
     const prices = deps.prices();
     if (path === "/api/usage.csv") {
       const stamp = (date: Date) => date.toISOString().slice(0, 10);

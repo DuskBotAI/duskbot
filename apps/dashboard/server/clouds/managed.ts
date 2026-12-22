@@ -4,6 +4,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { CloudDesktopView } from "../../../../shared/billing-api.ts";
 import type { DesktopPlan, HomeClient, ManagedCloudState, StoredCloud } from "./types.ts";
+import type { WorkspaceCost } from "../../../cloud-service/src/provider.ts";
 
 /** What the clouds service lends its managed backend. */
 export interface ManagedCloudContext {
@@ -92,6 +93,8 @@ export interface ManagedCloud {
   exportWake?(cloud: StoredCloud): { state: "waking" | "awake" } | { refused: "not_paused" | "spent" };
   /** what the provider measured for the cloud's current machine, this month or from `from` until now */
   usage?(cloud: StoredCloud, from?: number): Promise<{ runningSeconds: number; vcpuSeconds: number; memGiBSeconds: number; diskGiBSeconds: number; egressBytes: number } | null>;
+  /** the provider workspace's bill so far this period, every machine in it included (preview's share one workspace) */
+  workspaceCost?(): Promise<WorkspaceCost | null>;
   /** the backend's own routes (machine claims, the edge's route lookup); true when answered */
   handle?(req: IncomingMessage, res: ServerResponse, url: URL, context: ManagedCloudRoutesContext): Promise<boolean>;
   close(): void;

@@ -22,7 +22,7 @@ const MESSAGE_MAX = 300;
 const isAbort = (error) => error?.name === "AbortError" || error?.name === "TimeoutError";
 
 /** The language part of a BCP 47 tag ("pt-BR" -> "pt"), for services that take ISO 639 codes. */
-const languageOf = (tag) => {
+export const languageOf = (tag) => {
   const primary = typeof tag === "string" ? tag.trim().split(/[-_]/)[0].toLowerCase() : "";
   return /^[a-z]{2,3}$/.test(primary) ? primary : "";
 };

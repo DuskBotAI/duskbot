@@ -14,6 +14,9 @@ import { openMongoRepo } from "./db/mongo.ts";
 import { createLive } from "./live/hocuspocus.ts";
 import { memoryDocRepo, mongoDocRepo } from "./live/persistence.ts";
 import type { CreateUsercontentHandler } from "./mounts.ts";
+import { watchDocStores } from "./moderation/hooks.ts";
+import { threadRunner } from "./moderation/runner.ts";
+import { createMongoModerationStore } from "./moderation/store.ts";
 
 const config = configFromEnv(process.env, { staticDir: decodeURIComponent(new URL("../web/dist", import.meta.url).pathname) });
 const version = (JSON.parse(readFileSync(new URL("../../../package.json", import.meta.url), "utf8")) as { version: string }).version;
@@ -36,15 +39,12 @@ let app: ArtifactsApp | null = null;
 const live = createLive({
   verifyLiveToken: token => app!.verifyLiveToken(token),
   // a token minted before a share change, takedown or member removal must not outlive it
-  currentRole: async grant => {
-    const record = await repo.getArtifact(grant.artifactId);
-    if (!record) return "none";
-    const account = grant.accountId ? await repo.getAccount(grant.accountId) : null;
-    return (await app!.service.roleOf(record, { accountId: grant.accountId, email: account?.email || null, kind: grant.accountId ? "person" : "anon", ipHash: "" })).role;
-  },
+  currentRole: grant => app!.liveAccess(grant),
+  clientKey: req => app!.liveClientKey(req),
+  signedIn: req => app!.liveSignedIn(req),
   allowedOrigins: [config.publicUrl],
-  repo: "db" in repo ? mongoDocRepo(repo.db as Db) : memoryDocRepo(),
-  sink: { cutDocVersion: (id, version) => app!.service.cutDocVersion(id, version) },
+  repo: watchDocStores("db" in repo ? mongoDocRepo(repo.db as Db) : memoryDocRepo(), name => app?.moderation.docStored(name)),
+  sink: { cutDocVersion: (id, version) => app!.service.cutDocVersion(id, version), latestVector: id => app!.service.latestVector(id) },
   log,
 });
 let usercontent = null;
@@ -54,10 +54,14 @@ if (config.dev && existsSync(usercontentModule)) {
   usercontent = createUsercontentHandler?.({ env: process.env, origin: config.usercontentOrigin, mode: config.usercontentMode }) ?? null;
 }
 
+const moderationStore = "db" in repo ? await createMongoModerationStore(repo.db as Db) : undefined;
 app = createArtifactsApp({ config, repo, objects, docs: () => live.docStore, accounts, mail, usercontent, version, log, onError: error => reporter.capture(error),
-  live: { closeArtifact: id => live.closeArtifact(id), purgeArtifact: id => live.purgeArtifact(id), upgrade: (req, socket, head) => { if (!live.handleUpgrade(req, socket, head)) socket.destroy(); } } });
+  moderation: { store: moderationStore, runner: threadRunner() },
+  live: { closeArtifact: id => live.closeArtifact(id), refreshArtifact: id => live.refreshArtifact(id), purgeArtifact: id => live.purgeArtifact(id), upgrade: (req, socket, head) => { if (!live.handleUpgrade(req, socket, head)) socket.destroy(); } } });
 const server = createServer((req, res) => app!.handle(req, res));
 server.on("upgrade", (req, socket, head) => app!.upgrade(req, socket, head));
+app.moderation.start();
+console.log(`artifacts: automatic check ${config.moderation ? `on, auto-hold ${config.autoHold ? "on" : "off"}` : "off (DUSK_ARTIFACTS_MODERATION=0)"}`);
 const sweep = setInterval(() => void app!.sweep().catch(error => log(`sweep failed: ${(error as Error).message}`)), 60 * 60_000);
 sweep.unref();
 
@@ -67,6 +71,7 @@ async function stop(why: string) {
   stopping = true;
   console.log(`artifacts service stopping (${why})`);
   clearInterval(sweep);
+  await app?.moderation.close().catch(() => {});
   const how = await gracefulStop({ server, closeApp: () => void live.destroy(), closeDatabase: () => repo.close(), hardMs: 4_500, log });
   process.exit(how === "clean" ? 0 : 1);
 }

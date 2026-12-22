@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { resolveCompanionEntry } from "./companion-entry.mjs";
 import { companionExit } from "./companion-exit.mjs";
+import { withoutNodePreloads } from "./node-options.mjs";
 import { createStderrTail } from "./process-exit.mjs";
 import { UTILITY_NAMES } from "./utility-names.mjs";
 import {
@@ -161,7 +162,7 @@ async function start({ resourcesPath, harnessPort, mutationToken, hostedUrl = nu
   };
 
   // Never inherit an endpoint from the launch environment: main passes one only after verifying the connector.
-  const childEnvironment = { ...process.env };
+  const childEnvironment = { ...withoutNodePreloads(process.env) };
   delete childEnvironment.DUSK_COMPANION_HOSTED_URL;
   delete childEnvironment.DUSK_COMPANION_INTERNAL_ORIGIN;
   delete childEnvironment.DUSK_PHONE_SECRET_PUBLIC_KEY;

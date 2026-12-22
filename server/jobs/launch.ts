@@ -106,8 +106,8 @@ export function createJobLauncher(deps: LaunchDeps) {
     let child;
     try {
       child = boxed
-        ? spawn(boxed.command, boxed.args, { env: boxed.env, stdio: [...stdio], detached: true })
-        : spawn(existsSync("/usr/bin/nice") ? "/usr/bin/nice" : "nice", args, { cwd: job.cwd, env: { ...childEnv, HOME: env.HOME ?? home }, stdio: ["ignore", "pipe", "pipe"], detached: true });
+        ? spawn(boxed.command, boxed.args, { env: boxed.env, stdio: [...stdio], detached: true, windowsHide: true })
+        : spawn(existsSync("/usr/bin/nice") ? "/usr/bin/nice" : "nice", args, { cwd: job.cwd, env: { ...childEnv, HOME: env.HOME ?? home }, stdio: ["ignore", "pipe", "pipe"], detached: true, windowsHide: true });
     } finally {
       for (const fd of boxed?.extraFds ?? []) try { closeSync(fd); } catch {}
     }

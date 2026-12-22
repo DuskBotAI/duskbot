@@ -12,6 +12,10 @@ ipcRenderer.on("package:install", (_event, url) => {
   for (const listener of packageInstallListeners) listener(url);
 });
 
+// ipcRenderer warns past ten listeners on one channel, and more than ten screens follow the account at once
+const cloudStateListeners = new Set();
+ipcRenderer.on("cloud-account:state-changed", (_event, state) => { for (const listener of cloudStateListeners) listener(state); });
+
 let pendingChatLink = null;
 const chatLinkListeners = new Set();
 ipcRenderer.on("chat:open", (_event, link) => {
@@ -290,6 +294,8 @@ const bridge = {
     organization: (name, color) => isLocalPage || navigator.userActivation?.isActive === true
       ? ipcRenderer.invoke("cloud-add:organization", String(name), color === null ? null : String(color)) : Promise.reject(new Error("Choose Create organization.")),
   },
+  /** Links the person's own servers to this app's dusk account for artifacts now; only the count comes back. */
+  artifactsLink: { now: () => ipcRenderer.invoke("artifacts-server-link:now") },
   getCapabilities: () => ipcRenderer.invoke("desktop:capabilities"),
   onCapabilitiesChanged: (cb) => {
     const handler = (_event, capabilities) => cb(capabilities);
@@ -593,6 +599,11 @@ const bridge = {
     signOut: () => ipcRenderer.invoke("cloud-account:signOut"),
     openDashboard: () => ipcRenderer.invoke("cloud-account:openDashboard"),
     openPage: (page, workspaceId) => ipcRenderer.invoke("cloud-account:openPage", String(page), workspaceId === undefined ? undefined : String(workspaceId)),
+    // an artifact docked beside the chat: which one, at which version, and the room the page leaves for it
+    artifactsPanel: { open: (id, version, theme, force) => ipcRenderer.invoke("artifacts-panel:open", String(id), Number(version) || 0, theme === "dark" ? "dark" : "light", force === true),
+      place: rect => ipcRenderer.invoke("artifacts-panel:place", rect && typeof rect === "object" ? { x: Number(rect.x) || 0, y: Number(rect.y) || 0, width: Number(rect.width) || 0, height: Number(rect.height) || 0 } : null),
+      hide: () => ipcRenderer.invoke("artifacts-panel:hide"), focus: () => ipcRenderer.invoke("artifacts-panel:focus"),
+      onEvent: callback => { const listener = (_event, value) => callback(value && typeof value === "object" ? value : {}); ipcRenderer.on("artifacts-panel:event", listener); return () => ipcRenderer.removeListener("artifacts-panel:event", listener); } },
     offer: () => ipcRenderer.invoke("cloud-account:offer"),
     // an account step in the browser: { kind: "signin" | "upgrade" | "billing", plan?, source?, move? } (shared/account-api.ts)
     continueInBrowser: intent => ipcRenderer.invoke("cloud-account:continueInBrowser", intent && typeof intent === "object"
@@ -615,9 +626,8 @@ const bridge = {
     holdSignIns: () => ipcRenderer.invoke("cloud-account:holdSignIns"),
     carriedAis: () => ipcRenderer.invoke("cloud-account:carriedAis"),
     onState: cb => {
-      const handler = (_event, state) => cb(state);
-      ipcRenderer.on("cloud-account:state-changed", handler);
-      return () => ipcRenderer.removeListener("cloud-account:state-changed", handler);
+      cloudStateListeners.add(cb);
+      return () => cloudStateListeners.delete(cb);
     },
     files: {
       state: () => ipcRenderer.invoke("files:state"),
@@ -939,6 +949,8 @@ const bridge = {
       waiting: Array.isArray(report?.waiting) ? report.waiting.slice(0, 200).map(String) : [],
       settled: Array.isArray(report?.settled) ? report.settled.slice(0, 200).map(String) : [],
     }),
+    withdraw: (ids) => ipcRenderer.send("desktop-notifications:withdraw", Array.isArray(ids) ? ids.slice(0, 200).map(String) : []),
+    presence: () => ipcRenderer.invoke("desktop-notifications:presence"),
     onOpen: (cb) => {
       notificationOpenListeners.add(cb);
       if (pendingNotificationOpen) {

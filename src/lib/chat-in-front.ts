@@ -20,8 +20,17 @@ export function appAway(): boolean {
   return away;
 }
 
+let appSaysAway = false;
+
+/** The app reports its own pauses through `setAppAway`. On iOS a native text field holding the keyboard (the glass
+ * composer) takes focus from the web view while the chat stays on screen, so the page's focus says nothing there. */
+export function setAppSaysAway(value: boolean): void {
+  appSaysAway = value;
+  noteChatInFront();
+}
+
 export function chatInFront(doc: Pick<Document, "hasFocus"> = document): boolean {
-  return !covered && !away && doc.hasFocus();
+  return !covered && !away && (appSaysAway || doc.hasFocus());
 }
 
 /** Back in a chat sooner than this after it was last in front, its New line is not drawn. */

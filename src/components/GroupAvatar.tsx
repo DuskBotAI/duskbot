@@ -116,7 +116,9 @@ export function useGroupYou(): GroupYou | null {
     });
     return () => { active = false; };
   }, []);
-  const account = useActiveAccount() ?? useMobileAccount()?.account ?? null;
+  const active = useActiveAccount();
+  const mobile = useMobileAccount();
+  const account = active ?? mobile?.account ?? null;
   const profile = profileForSession(state.config?.profile, session);
   const nameless = !profile?.name?.trim() && !profile?.email?.trim() && !account?.name?.trim() && !account?.email?.trim();
   useEffect(() => {

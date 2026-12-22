@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { createLinkService } from "../src/app.mjs";
-import { activityMessage, createPushRelay, pushCategory, pushMessage } from "../src/push-relay.mjs";
+import { activityMessage, apnsCollapseId, createPushRelay, pushCategory, pushMessage } from "../src/push-relay.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const rsa = generateKeyPairSync("rsa", { modulusLength: 2048 });
@@ -43,7 +43,7 @@ afterEach(async () => { if (server) await new Promise((resolve) => server.close(
 describe("push relay", () => {
   it("says which services it delivers and refuses one it has no keys for", async () => {
     await start(createPushRelay({ env: {}, fetch: fakeFetch(), readFile }));
-    expect(await (await fetch(`${base}/v1/push`)).json()).toEqual({ services: [], badges: true });
+    expect(await (await fetch(`${base}/v1/push`)).json()).toEqual({ services: [], badges: true, reads: true });
     const answer = await post({ service: "fcm", token: "fixture-token", message });
     expect(answer.status).toBe(503);
     expect((await answer.json()).code).toBe("not_configured");
@@ -95,7 +95,8 @@ describe("push relay", () => {
     expect(requests[0].origin).toBe("https://api.sandbox.push.apple.com");
     expect(requests[0].headers[":path"]).toBe("/3/device/abcdef0123456789");
     expect(requests[0].headers["apns-topic"]).toBe("com.example.omb");
-    expect(requests[0].headers["apns-collapse-id"]).toBeUndefined();
+    // a retry of the same message (a timeout, a dropped connection) replaces the first on the phone, never shows twice
+    expect(requests[0].headers["apns-collapse-id"]).toBe("n1");
     expect(requests[0].body).toEqual({
       aps: { alert: { title: "Nova", body: "New message" }, sound: "default", "thread-id": "t1", "mutable-content": 1, category: "dusk.message" },
       dusk: { id: "n1", kind: "mention", botId: "b1", threadId: "t1" },
@@ -125,6 +126,28 @@ describe("push relay", () => {
     expect(requests).toHaveLength(1);
   });
 
+  it("sends an iPhone a read as a background push that shows nothing, and an Android read only to an app that draws its own", async () => {
+    const requests = [];
+    const http2Connect = (origin) => {
+      const session = Object.assign(new EventEmitter(), { closed: false, destroyed: false, unref() {}, close() {}, destroy() {} });
+      session.request = (headers) => {
+        const stream = Object.assign(new EventEmitter(), { setEncoding() {}, close() {} });
+        stream.end = (body) => { requests.push({ origin, headers, body: JSON.parse(body) }); queueMicrotask(() => { stream.emit("response", { ":status": 200 }); stream.emit("end"); }); };
+        return stream;
+      };
+      return session;
+    };
+    await start(createPushRelay({ env: { DUSK_APNS_KEY_FILE: "/keys/apns.p8", DUSK_APNS_KEY_ID: "key", DUSK_APNS_TEAM_ID: "team", DUSK_APNS_TOPIC: "com.example.omb", DUSK_FCM_SERVICE_ACCOUNT_FILE: "/keys/account.json" }, http2Connect, readFile, fetch: fakeFetch() }));
+    const read = { ...message, kind: "read", badge: 1, ids: "n0,n1" };
+    expect(await (await post({ service: "apns", token: "abcdef0123456789", message: read })).json()).toEqual({ outcome: "sent" });
+    expect(requests[0].headers).toMatchObject({ "apns-push-type": "background", "apns-priority": "5", "apns-topic": "com.example.omb" });
+    expect(requests[0].headers["apns-collapse-id"]).toBeUndefined();
+    expect(requests[0].body).toEqual({ aps: { "content-available": 1 }, dusk: { id: "n1", kind: "read", botId: "b1", threadId: "t1", ids: "n0,n1" } });
+    expect((await post({ service: "apns", token: "abcdef0123456789", message: { ...read, ids: "n0,bad id" } })).status).toBe(400);
+    expect((await post({ service: "fcm", token: "fixture-token", message: read })).status).toBe(400);
+    expect(await (await post({ service: "fcm", token: "fixture-token", draws: true, message: read })).json()).toEqual({ outcome: "sent" });
+  });
+
   it("drops an APNs connection that stopped answering and sends on a new one, so later pushes do not wait on it", async () => {
     const sessions = [];
     const http2Connect = () => {
@@ -147,6 +170,76 @@ describe("push relay", () => {
     expect(sessions).toHaveLength(2);
   });
 
+  it("tries once more a push whose connection another push's timeout dropped, instead of failing it", async () => {
+    const sessions = [], collapse = [];
+    const http2Connect = () => {
+      const streams = [];
+      const session = Object.assign(new EventEmitter(), { closed: false, destroyed: false, unref() {}, close() {}, destroy() { session.destroyed = true; for (const stream of streams) stream.emit("close"); } });
+      const answers = sessions.length > 0;
+      session.request = (headers) => {
+        collapse.push(headers["apns-collapse-id"]);
+        const stream = Object.assign(new EventEmitter(), { setEncoding() {}, close() {} });
+        stream.end = () => { if (answers) queueMicrotask(() => { stream.emit("response", { ":status": 200 }); stream.emit("end"); stream.emit("close"); }); };
+        streams.push(stream);
+        return stream;
+      };
+      sessions.push(session);
+      return session;
+    };
+    const lines = [];
+    await start(createPushRelay({ env: { DUSK_APNS_KEY_FILE: "/keys/apns.p8", DUSK_APNS_KEY_ID: "key", DUSK_APNS_TEAM_ID: "team", DUSK_APNS_TOPIC: "com.example.omb" }, http2Connect, readFile, serviceTimeoutMs: 200, log: (line) => lines.push(line) }));
+    const first = post({ service: "apns", token: "abcdef0123456789", message });
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    const second = post({ service: "apns", token: "abcdef0123456789", message: { ...message, id: "n2" } });
+    expect(await (await first).json()).toEqual({ outcome: "sent" });
+    expect(await (await second).json()).toEqual({ outcome: "sent" });
+    expect(lines.filter((line) => line.includes("failed"))).toEqual([]);
+    // each retry carries its message's own collapse id, so the phone shows each message once
+    expect(collapse.filter((id) => id === "n1").length).toBeGreaterThan(1);
+    expect(new Set(collapse)).toEqual(new Set(["n1", "n2"]));
+  });
+
+  it("says why a push failed, never the device token, and refuses what sending again cannot fix", async () => {
+    const lines = [];
+    let answer = { status: 503, body: { error: { status: "UNAVAILABLE", message: "fixture-token is busy" } } }, exchange = { status: 200, body: { access_token: "access", expires_in: 3600 } };
+    const fetchImpl = async (url) => {
+      if (String(url) === "https://oauth.example/token") return Response.json(exchange.body, { status: exchange.status });
+      return Response.json(answer.body, { status: answer.status });
+    };
+    const env = { DUSK_FCM_SERVICE_ACCOUNT_FILE: "/keys/account.json", DUSK_FCM_HOST: "https://fcm.example" };
+    await start(createPushRelay({ env, fetch: fetchImpl, readFile, log: (line) => lines.push(line) }));
+    expect(await (await post({ service: "fcm", token: "fixture-token", message })).json()).toEqual({ outcome: "failed" });
+    answer = { status: 403, body: { error: { status: "PERMISSION_DENIED", details: [{ "@type": "type.googleapis.com/google.firebase.fcm.v1.FcmError", errorCode: "SENDER_ID_MISMATCH" }] } } };
+    expect(await (await post({ service: "fcm", token: "fixture-token", message })).json()).toEqual({ outcome: "refused" });
+    expect(lines).toEqual([
+      "push relay: an FCM push failed (http 503 UNAVAILABLE)",
+      "push relay: FCM refused a push (http 403 SENDER_ID_MISMATCH); trying it again would not help",
+    ]);
+    server.close(); server = undefined;
+    lines.length = 0;
+    exchange = { status: 400, body: { error: "invalid_grant", error_description: "fixture-token" } };
+    await start(createPushRelay({ env, fetch: fetchImpl, readFile, log: (line) => lines.push(line) }));
+    expect(await (await post({ service: "fcm", token: "fixture-token", message })).json()).toEqual({ outcome: "failed" });
+    expect(lines).toEqual(["push relay: an FCM push failed (token exchange http 400 invalid_grant)"]);
+    expect(lines.join("\n")).not.toContain("fixture-token");
+  });
+
+  it("refuses an APNs push the relay's own keys cannot send, and says why", async () => {
+    const http2Connect = () => {
+      const session = Object.assign(new EventEmitter(), { closed: false, destroyed: false, unref() {}, close() {}, destroy() {} });
+      session.request = () => {
+        const stream = Object.assign(new EventEmitter(), { setEncoding() {}, close() {} });
+        stream.end = () => queueMicrotask(() => { stream.emit("response", { ":status": 403 }); stream.emit("data", JSON.stringify({ reason: "InvalidProviderToken" })); stream.emit("end"); stream.emit("close"); });
+        return stream;
+      };
+      return session;
+    };
+    const lines = [];
+    await start(createPushRelay({ env: { DUSK_APNS_KEY_FILE: "/keys/apns.p8", DUSK_APNS_KEY_ID: "key", DUSK_APNS_TEAM_ID: "team", DUSK_APNS_TOPIC: "com.example.omb" }, http2Connect, readFile, log: (line) => lines.push(line) }));
+    expect(await (await post({ service: "apns", token: "abcdef0123456789", message })).json()).toEqual({ outcome: "refused" });
+    expect(lines).toEqual(["push relay: APNs refused a push (http 403 InvalidProviderToken); trying it again would not help"]);
+  });
+
   it("refuses bad input and limits pushes per device token", async () => {
     await start(createPushRelay({ env: { DUSK_FCM_SERVICE_ACCOUNT_FILE: "/keys/account.json", DUSK_FCM_HOST: "https://fcm.example" }, fetch: fakeFetch(), readFile }));
     expect((await post({ service: "sms", token: "fixture-token", message })).status).toBe(400);
@@ -155,6 +248,14 @@ describe("push relay", () => {
     for (let i = 0; i < 60; i++) expect((await post({ service: "fcm", token: "fixture-token", message })).status).toBe(200);
     expect((await post({ service: "fcm", token: "fixture-token", message })).status).toBe(429);
     expect((await post({ service: "fcm", token: "other-token", message })).status).toBe(200);
+  });
+
+  it("keeps a collapse id inside APNs' 64 bytes", () => {
+    expect(apnsCollapseId("n1")).toBe("n1");
+    const long = apnsCollapseId("x".repeat(128));
+    expect(long).toHaveLength(64);
+    expect(long).toBe(apnsCollapseId("x".repeat(128)));
+    expect(long).not.toBe(apnsCollapseId("y".repeat(128)));
   });
 
   it("cleans the bot's name for a lock screen", () => {

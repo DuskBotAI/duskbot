@@ -14,7 +14,7 @@ import { boundedJson, RetryableCloudError } from "../../dashboard/server/clouds/
 import type { ProviderServer } from "../../dashboard/server/clouds/types.ts";
 import { INSTABOX_HOME_VOLUME, INSTABOX_SETUP_FILE, INSTABOX_SETUP_LOG, INSTABOX_SETUP_STATUS, INSTABOX_SNAPSHOT_FILE, INSTABOX_USER_HOME, SNAPSHOT_COMMAND, SNAPSHOT_DONE_COMMAND } from "./home.ts";
 import type { ProviderCostProfile } from "./power/cost.ts";
-import { ProviderBusyError, ProviderError, ProviderLimitError, ProviderPausedError, type MachineCreateInput, type MachineProvider, type MachineRecord, type MachineState } from "./provider.ts";
+import { ProviderBusyError, ProviderError, ProviderLimitError, ProviderPausedError, type MachineCreateInput, type MachineProvider, type MachineRecord, type MachineState, readFailure, type UploadStream, type WorkspaceCost } from "./provider.ts";
 
 export const INSTABOX_SIZES = [
   { vcpu: 2, memMiB: 4096 }, { vcpu: 4, memMiB: 8192 }, { vcpu: 8, memMiB: 16384 }, { vcpu: 16, memMiB: 32768 }, { vcpu: 32, memMiB: 65536 },
@@ -109,6 +109,18 @@ function serverOf(m: RawMachine): ProviderServer {
   return { id: m.id, state, ipv4: null, serverType: `${m.vcpus}x${m.memMiB}`, diskGb: m.diskGiB };
 }
 
+/** GET /v1/usage's `cost` (read 2026-12-11): dollars as floats, rated hourly */
+export function workspaceCostOf(cost: unknown): WorkspaceCost | null {
+  if (!cost || typeof cost !== "object") return null;
+  const c = cost as Record<string, unknown>;
+  const usd = (v: unknown) => typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.round(v * 10_000) / 100 : null;
+  const periodStart = time(c.periodStart), periodEnd = time(c.periodEnd), ratedUntil = time(c.ratedUntil), costCents = usd(c.costUSD);
+  if (periodStart === null || periodEnd === null || periodEnd <= periodStart || costCents === null) return null;
+  return { periodStart, periodEnd, ratedUntil: Math.min(periodEnd, Math.max(periodStart, ratedUntil ?? periodStart)), costCents,
+    computeCents: (usd(c.vcpuUSD) ?? 0) + (usd(c.memUSD) ?? 0), storageCents: usd(c.storageUSD) ?? 0, egressCents: usd(c.egressUSD) ?? 0,
+    egressGiB: typeof c.egressGiB === "number" && Number.isFinite(c.egressGiB) ? c.egressGiB : 0, allowanceCents: usd(c.allowanceUSD) ?? 0 };
+}
+
 export interface InstaboxProviderOptions {
   apiKey: string;
   /** https://api.instabox.sh */
@@ -129,6 +141,19 @@ export interface InstaboxProviderOptions {
 }
 
 
+/** a backup read's time limit for the whole tar, its continuations included: 30 minutes, or longer for a tar that needs it
+ *  at 1 MiB/s, up to 2 hours. A fixed 30 minutes stopped every read of a 6 GB home at about 5.5 GB (2026-12-19) */
+export const SNAPSHOT_READ_MAX_MS = 2 * 3_600_000;
+export function snapshotReadMs(bytes: number): number {
+  return Math.min(SNAPSHOT_READ_MAX_MS, Math.max(30 * 60_000, Math.ceil(bytes / (1024 * 1024)) * 1000));
+}
+/** times a cut backup read is continued before the backup counts as broken off */
+export const SNAPSHOT_READ_RESUMES = 8;
+/** an upload's time limit: 30 minutes, or longer for a body that needs it at 2 MiB/s (a large home's restore) */
+export function uploadTimeoutMs(bytes: number): number {
+  return Math.max(30 * 60_000, Math.ceil(bytes / (2 * 1024 * 1024)) * 1000);
+}
+
 export function createInstaboxProvider(options: InstaboxProviderOptions): MachineProvider {
   const fetcher = options.fetch ?? fetch, key = options.apiKey;
   if (!key || /[\r\n\s]/.test(key)) throw new Error("Invalid INSTABOX_API_KEY.");
@@ -145,15 +170,17 @@ export function createInstaboxProvider(options: InstaboxProviderOptions): Machin
   const safeCode = (value: unknown) => typeof value === "string" && /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(value) && !value.includes(key) ? value : "failed";
   const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
-  type Init = { body?: unknown; raw?: Uint8Array; headers?: Record<string, string>; missingOk?: boolean; timeoutMs?: number; idempotent?: string | true; limit?: number };
+  type Init = { body?: unknown; raw?: Uint8Array; stream?: UploadStream; headers?: Record<string, string>; missingOk?: boolean; timeoutMs?: number; idempotent?: string | true; limit?: number };
   async function send(method: string, path: string, init: Init): Promise<Response> {
     const headers: Record<string, string> = { "x-api-key": key, accept: "application/json", ...init.headers };
     if (init.body !== undefined) headers["content-type"] = "application/json";
-    if (init.raw) headers["content-type"] = "application/octet-stream";
+    if (init.raw || init.stream) headers["content-type"] = "application/octet-stream";
+    // a known length, so the body goes as a plain request of that size, never chunked
+    if (init.stream) headers["content-length"] = String(init.stream.bytes);
     if (init.idempotent) headers["idempotency-key"] = init.idempotent === true ? `dusk-${randomUUID()}` : init.idempotent;
     try {
       return await fetcher(`${base}${path}`, { method, redirect: "error", signal: AbortSignal.timeout(init.timeoutMs ?? 30_000), headers,
-        ...(init.raw ? { body: init.raw } : init.body === undefined ? {} : { body: JSON.stringify(init.body) }) });
+        ...(init.stream ? { body: ReadableStream.from(init.stream.stream), duplex: "half" } : init.raw ? { body: init.raw } : init.body === undefined ? {} : { body: JSON.stringify(init.body) }) } as RequestInit);
     } catch { throw new RetryableCloudError(); }
   }
   async function failure(response: Response, limit: number): Promise<never> {
@@ -219,10 +246,10 @@ export function createInstaboxProvider(options: InstaboxProviderOptions): Machin
     const data = await call("POST", `/v1/machines/${id}/exec`, { body: { cmd, timeoutSeconds: Math.min(600, Math.max(1, Math.round(timeoutSeconds))) }, timeoutMs: (timeoutSeconds + 30) * 1000, limit: 3_145_728 });
     return { exitCode: typeof data?.exitCode === "number" ? data.exitCode : null, stdout: typeof data?.stdout === "string" ? data.stdout : "", timedOut: data?.timedOut === true };
   }
-  async function upload(id: string, path: string, body: Uint8Array) {
+  async function upload(id: string, path: string, body: Uint8Array | UploadStream) {
     if (!path.startsWith(`${INSTABOX_USER_HOME}/`) || !/^[A-Za-z0-9._/-]{1,200}$/.test(path) || path.includes("..")) throw new Error("Invalid upload path.");
     checkId(id);
-    await call("PUT", `/v1/machines/${id}/files?path=${encodeURIComponent(path)}&parents=true&mode=0600`, { raw: body, timeoutMs: 30 * 60_000 });
+    await call("PUT", `/v1/machines/${id}/files?path=${encodeURIComponent(path)}&parents=true&mode=0600`, { ...(body instanceof Uint8Array ? { raw: body } : { stream: body }), timeoutMs: uploadTimeoutMs(body instanceof Uint8Array ? body.length : body.bytes) });
   }
   async function publish(id: string): Promise<string> {
     const known = origins.get(id);
@@ -408,20 +435,62 @@ export function createInstaboxProvider(options: InstaboxProviderOptions): Machin
     async latestSnapshot(serverId) {
       const m = await get(serverId);
       if (!m || !awake(m)) return null;
-      const made = await exec(serverId, SNAPSHOT_COMMAND, 600);
-      if (made.exitCode !== 0 || !/^snapshot \d+/m.test(made.stdout)) throw new RetryableCloudError("InstaBox live snapshot failed.");
+      const made = await exec(serverId, SNAPSHOT_COMMAND, 600), size = /^snapshot (\d+)/m.exec(made.stdout);
+      if (made.exitCode !== 0 || !size) throw new RetryableCloudError("InstaBox live snapshot failed.");
       const at = Date.now();
-      return { id: `live-${serverId.slice(2)}-${at}`, at };
+      return { id: `live-${serverId.slice(2)}-${at}`, at, bytes: Number(size[1]) };
     },
     async snapshotTar(snapshotId, path) {
       const live = LIVE_SNAPSHOT.exec(snapshotId);
       if (!live || path !== INSTABOX_HOME_VOLUME) throw new Error("Invalid snapshot read.");
-      const serverId = `m_${live[1]}`;
-      const response = await send("GET", `/v1/machines/${serverId}/files/content?path=${encodeURIComponent(INSTABOX_SNAPSHOT_FILE)}`, { timeoutMs: 30 * 60_000 });
-      if (response.status === 429 || response.status >= 500) { await response.body?.cancel(); throw new RetryableCloudError(); }
-      if (!response.ok || !response.body) { await response.body?.cancel(); throw new InstaboxError(response.status, "snapshot_read_failed"); }
-      // the tar holds the home's secrets in clear: removed from the machine once read
-      return response.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({ flush() { void exec(serverId, SNAPSHOT_DONE_COMMAND, 60).catch(() => {}); } }));
+      const serverId = `m_${live[1]}`, file = `/v1/machines/${serverId}/files/content?path=${encodeURIComponent(INSTABOX_SNAPSHOT_FILE)}`;
+      // the tar holds the home's secrets in clear and takes the size of the volume on the home's own disk: removed from
+      // the machine once read, when the read stops part way (a backup past its size, the backup disk low, an error), and
+      // when it never starts. A refused backup left a 6 GB tar on a 20 GB home until its next try (2026-12-10)
+      let removed = false;
+      const remove = () => { if (!removed) { removed = true; void exec(serverId, SNAPSHOT_DONE_COMMAND, 60).catch(() => {}); } };
+      const started = Date.now();
+      let response: Response;
+      try { response = await send("GET", file, { timeoutMs: snapshotReadMs(0) }); }
+      catch (error) { remove(); throw error; }
+      if (response.status === 429 || response.status >= 500) { await response.body?.cancel(); remove(); throw new RetryableCloudError(); }
+      if (!response.ok || !response.body) { await response.body?.cancel(); remove(); throw new InstaboxError(response.status, "snapshot_read_failed"); }
+      // InstaBox drops a download that moves no bytes for 60 s, and a long one crosses the internet: a cut read continues
+      // where it stopped, for this version of the tar only (`If-Range`), within one time limit for the whole tar. Read again
+      // from zero, a 4.9 GB home broke off four times in a row at 1 to 4.8 GB and lost its final backup (2026-12-20)
+      const etag = response.headers.get("etag"), length = Number(response.headers.get("content-length") ?? NaN);
+      const total = Number.isSafeInteger(length) && length >= 0 ? length : null, deadline = started + snapshotReadMs(total ?? 0);
+      let reader = response.body.getReader(), offset = 0, resumes = 0;
+      async function resume(cut: unknown): Promise<void> {
+        for (;;) {
+          if (etag === null || total === null || resumes >= SNAPSHOT_READ_RESUMES || Date.now() >= deadline) { remove(); throw cut; }
+          resumes++;
+          console.warn(`instabox: the snapshot read of ${serverId} was cut at ${offset} of ${total} bytes (${readFailure(cut)}); continuing (${resumes} of ${SNAPSHOT_READ_RESUMES})`);
+          await sleep(Math.min(30_000, pollMs * 2 ** (resumes - 1)));
+          let next: Response;
+          try { next = await send("GET", file, { headers: { range: `bytes=${offset}-`, "if-range": etag }, timeoutMs: Math.max(1, deadline - Date.now()) }); }
+          catch (error) { cut = error; continue; }
+          const part = /^bytes (\d+)-\d+\/(\d+)$/.exec(next.headers.get("content-range") ?? "");
+          if (next.status === 206 && next.body && part && Number(part[1]) === offset && Number(part[2]) === total) { reader = next.body.getReader(); return; }
+          await next.body?.cancel();
+          if (next.status === 429 || next.status >= 500) { cut = new RetryableCloudError(); continue; }
+          // a whole file (200) is another version of the tar: its rest cannot follow what was read
+          remove(); throw new InstaboxError(next.status, "snapshot_read_failed");
+        }
+      }
+      return new ReadableStream<Uint8Array>({
+        async pull(controller) {
+          for (;;) {
+            let piece: Awaited<ReturnType<typeof reader.read>>;
+            try { piece = await reader.read(); }
+            catch (error) { await reader.cancel().catch(() => {}); await resume(error); continue; }
+            if (piece.done && total !== null && offset < total) { await resume(new Error("short read")); continue; }
+            if (piece.done) { remove(); controller.close(); return; }
+            offset += piece.value.length; controller.enqueue(piece.value); return;
+          }
+        },
+        async cancel(reason) { remove(); await reader.cancel(reason).catch(() => {}); },
+      });
     },
     upload,
     async deletion(operationId) {
@@ -446,6 +515,10 @@ export function createInstaboxProvider(options: InstaboxProviderOptions): Machin
       const n = (v: unknown) => typeof v === "number" && Number.isFinite(v) ? v : 0;
       return { from: time(data.from) ?? 0, to: time(data.to) ?? 0, runningSeconds: n(data.runningSeconds), vcpuSeconds: n(data.vcpuSeconds), memGiBSeconds: n(data.memGiBSeconds),
         diskGiBSeconds: n(data.diskGiBSeconds), egressBytes: n(data.egressBytes) };
+    },
+    async workspaceCost() {
+      const data = await call("GET", "/v1/usage");
+      return workspaceCostOf(data?.cost);
     },
     async archive(serverId, name) {
       if (!SNAPSHOT_NAME.test(name)) throw new Error("Invalid InstaBox snapshot name.");

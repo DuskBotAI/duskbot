@@ -1,6 +1,9 @@
+import { rmSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { queuedBehindPersonText, settledWaitingChip, turnWaitedOnPerson, UnansweredApprovals } from "./waiting-on-person.ts";
+import { DATA_DIR } from "./config.ts";
+import { Store } from "./store.ts";
+import { queuedBehindPersonText, settledWaitingChip, turnAsksPerson, turnWaitedOnPerson, UnansweredApprovals } from "./waiting-on-person.ts";
 
 describe("the waiting-on-you chip once its card settles", () => {
   it.each([
@@ -26,6 +29,21 @@ describe("an answer the person gives", () => {
     expect(turnWaitedOnPerson({ activity: "waiting-on-you", busy: false })).toBe(false);
     expect(turnWaitedOnPerson({ activity: "idle", busy: false })).toBe(false);
     expect(turnWaitedOnPerson(undefined)).toBe(false);
+  });
+});
+
+describe("a card that opens in a conversation", () => {
+  it("makes a running turn wait on the person, and never marks a conversation with no turn running busy", () => {
+    rmSync(DATA_DIR, { recursive: true, force: true });
+    const store = new Store(() => ({ instanceId: "claude", model: "claude-sonnet-5" }));
+    const bot = store.createBot({ name: "Mira" });
+    const thread = store.createTask(bot.id, "Work", false)!.threadId;
+    turnAsksPerson(store, bot.id, thread);
+    expect(store.taskByThread(bot.id, thread)?.busy).toBeFalsy();
+    expect(store.bot(bot.id)?.busy).toBeFalsy();
+    store.setTaskActivity(bot.id, thread, "working");
+    turnAsksPerson(store, bot.id, thread);
+    expect(store.taskByThread(bot.id, thread)).toMatchObject({ activity: "waiting-on-you", busy: true });
   });
 });
 

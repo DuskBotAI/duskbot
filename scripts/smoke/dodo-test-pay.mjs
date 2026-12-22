@@ -54,20 +54,45 @@ export async function payDodoTestCheckout(checkoutUrl, { shot = null, log = () =
     // the card fields live in the payment processor's own cross-origin frame
     await until(() => browser.evaluate(`Boolean([...document.querySelectorAll("iframe")].find((f) => /hs\\.dodopayments\\.com/.test(f.src) && f.getClientRects().length))`), { what: "the card frame", timeout: 90_000 });
     await snap("payment");
-    const card = await browser.frame("hs.dodopayments.com", 60_000);
+    // the processor shows a wallet button in a frame of its own first: the card form is the frame with inputs
+    const card = await browser.frame("hs.dodopayments.com", 60_000, `[...document.querySelectorAll("input")].filter((e) => e.getClientRects().length).length >= 3`);
     const fields = await until(() => card.evaluate(`(() => { const inputs = [...document.querySelectorAll("input")].filter((e) => e.getClientRects().length).map((e) => ({ name: e.name, id: e.id, placeholder: e.placeholder, auto: e.autocomplete }));
       return inputs.length >= 3 ? inputs : false; })()`), { what: "the card inputs", timeout: 60_000 });
     log(`card inputs: ${fields.map((f) => f.auto || f.name || f.placeholder).join(", ")}`);
+    // a field inside the processor's cross-origin frame takes keys only once clicked: click it where it is on screen
+    const frameBox = () => browser.evaluate(`(() => { const f = [...document.querySelectorAll("iframe")].filter((e) => /hs\\.dodopayments\\.com/.test(e.src) && e.getClientRects().length)
+      .sort((a, b) => b.getBoundingClientRect().height - a.getBoundingClientRect().height)[0]; const r = f.getBoundingClientRect(); return { x: r.left, y: r.top }; })()`);
+    const clickField = async (match) => {
+      const box = await card.evaluate(`(() => { const el = [...document.querySelectorAll("input")].filter((e) => e.getClientRects().length).find((e) => ${match}); if (!el) return null; el.scrollIntoView({ block: "center" }); const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+      if (!box) return false;
+      await sleep(150);
+      const at = await card.evaluate(`(() => { const el = [...document.querySelectorAll("input")].filter((e) => e.getClientRects().length).find((e) => ${match}); const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+      const origin = await frameBox(), x = origin.x + at.x, y = origin.y + at.y;
+      for (const type of ["mousePressed", "mouseReleased"]) await card.send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
+      await sleep(250); return true;
+    };
+    const valueOf = (match) => card.evaluate(`[...document.querySelectorAll("input")].filter((e) => e.getClientRects().length).find((e) => ${match})?.value ?? ""`);
+    // the form re-renders while it settles and can drop what was typed: a field is typed again until it keeps its value
     const typeIn = async (match, text) => {
-      const ok = await card.evaluate(`(() => { const el = [...document.querySelectorAll("input")].filter((e) => e.getClientRects().length).find((e) => ${match}); if (!el) return false; el.focus(); return true; })()`);
-      if (!ok) throw new Error(`no card field for ${match}`);
       walkthrough.did(`types the test card's ${text === TEST_CARD.number ? "number (4242 ...)" : text === TEST_CARD.expiry ? "expiry" : "CVC"}`, "browser");
-      await card.send("Input.insertText", { text });
-      await sleep(400);
+      for (let tries = 0; tries < 4; tries++) {
+        if (!await clickField(match)) throw new Error(`no card field for ${match}`);
+        if (await valueOf(match)) await card.send("Input.dispatchKeyEvent", { type: "rawKeyDown", key: "a", code: "KeyA", modifiers: process.platform === "darwin" ? 4 : 2, windowsVirtualKeyCode: 65 }).then(() => card.send("Input.dispatchKeyEvent", { type: "keyUp", key: "a", code: "KeyA" }));
+        await card.send("Input.insertText", { text });
+        await sleep(600);
+        if ((await valueOf(match)).replace(/\D/g, "") === text.replace(/\D/g, "")) return;
+      }
+      throw new Error(`the card form kept dropping ${match}`);
     };
     await typeIn(`/cc-number/.test(e.autocomplete) || /card ?number|1234/i.test(e.placeholder + e.name)`, TEST_CARD.number);
     await typeIn(`/cc-exp/.test(e.autocomplete) || /mm|expiry/i.test(e.placeholder + e.name)`, TEST_CARD.expiry);
     await typeIn(`/cc-csc/.test(e.autocomplete) || /cvc|cvv/i.test(e.placeholder + e.name)`, TEST_CARD.cvc);
+    // the one-page checkout asks the billing postal code inside the card form
+    if (await clickField(`/postal|zip/i.test(e.autocomplete + e.placeholder + e.name) && !e.value`)) { await card.send("Input.insertText", { text: "560001" }); await sleep(400); }
+    await sleep(800);
+    for (const [match, text] of [[`/cc-number/.test(e.autocomplete) || /card ?number|1234/i.test(e.placeholder + e.name)`, TEST_CARD.number], [`/cc-exp/.test(e.autocomplete) || /mm|expiry/i.test(e.placeholder + e.name)`, TEST_CARD.expiry], [`/cc-csc/.test(e.autocomplete) || /cvc|cvv/i.test(e.placeholder + e.name)`, TEST_CARD.cvc]]) {
+      if ((await valueOf(match)).replace(/\D/g, "") !== text.replace(/\D/g, "")) await typeIn(match, text);
+    }
     await snap("card");
     await sleep(800);
     // "pay now" may sit in the page or in the card frame

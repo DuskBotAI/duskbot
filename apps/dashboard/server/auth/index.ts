@@ -16,6 +16,8 @@ import { emailConfig } from "../email/templates.ts";
 import type { EmailConfig } from "../email/templates.ts";
 import { createProviderRegistry, type ProviderConfigs, type ProviderProfile } from "./providers.ts";
 import { clientIp, rateIp } from "../client-ip.ts";
+import { bestEffort } from "../persistence/backend.ts";
+import { markRoutine } from "../request-trail.ts";
 
 /** sign-in limits an hour, set so a real person never meets them; the per-code tries (EMAIL_CODE_TRIES), the resend
  *  wait and the overall mail cap are what stop abuse */
@@ -245,7 +247,7 @@ export function createAuth(options: AuthOptions) {
     let changed = false;
     if (now() - found.session.lastSeenAt >= 60_000) { found.session.lastSeenAt = now(); changed = true; }
     if (found.session.expiresAt - now() < 30 * day) { found.session.expiresAt = now() + 90 * day; changed = true; }
-    if (changed) store.changedRow("sessions", found.session);
+    if (changed) bestEffort(() => store.changedRow("sessions", found.session));
     for (const hook of appSeenHooks) hook(found.session);
     return found;
   }
@@ -664,13 +666,14 @@ export function createAuth(options: AuthOptions) {
     device.fallbackNoted = true; saveDevices();
     console.log(`desktop sign-in: approve page shown (${why}, ${device.device.platform} ${device.device.appVersion ?? "dev"})`);
   }
-  /** whether this browser should take the sign-in to the app's listener. the browser the app opened is on its computer; an
-   *  emailed link may be opened anywhere, so it hops only from the same network (an address family change proves nothing) */
+  /** whether this browser should take the sign-in to the app's listener. the browser the app opened is on its computer, but
+   *  anyone can start a sign-in and send its link (or have it mailed), so it hops only from the network that started it; a
+   *  stranger's link sends no grant to this computer's 127.0.0.1 without a click (an address family change proves nothing) */
   function hopFor(device: DeviceAuthorization, req: IncomingMessage): true | undefined {
     if (!device.loopback) { noteFallback(device, "the app has no listener"); return undefined; }
-    if (device.emailed && device.network) {
+    if (device.network) {
       const here = ip(req);
-      if (hmac(here) !== device.network && here.includes(":") === Boolean(device.v6)) { noteFallback(device, "the emailed link opened on another network"); return undefined; }
+      if (hmac(here) !== device.network && here.includes(":") === Boolean(device.v6)) { noteFallback(device, device.emailed ? "the emailed link opened on another network" : "the link opened on another network"); return undefined; }
     }
     return true;
   }
@@ -903,6 +906,7 @@ export function createAuth(options: AuthOptions) {
       const known = error as { status?: number; code?: string; message?: string };
       if (path === R.appToken) { json({ error: "invalid_grant" }, 400); return true; }
       const status = known.status ?? 500, code = known.code ?? "failed";
+      if (code === "authorization_pending") markRoutine(res);
       json({ error: path.startsWith("/api/cloud/") ? code : known.status ? known.message : "Request failed.", ...(path.startsWith("/api/cloud/") ? {} : { code }), ...(error instanceof AuthError ? error.fields : {}) }, status);
     }
     return true;

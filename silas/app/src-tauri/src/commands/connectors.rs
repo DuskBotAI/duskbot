@@ -341,10 +341,10 @@ async fn view(state: &AppState, config: &ConnectorConfig, connector: Option<&Arc
         StatusView { state: "off", message: "Turned off".into() }
     } else if !missing.is_empty() {
         StatusView { state: "error", message: format!("Add the {} key.", missing.join(", ")) }
+    } else if let (ConnectorKind::Builtin, Some(connector)) = (config.kind, connector) {
+        StatusView::of(&state.connections.check(connector, WARM_TIMEOUT).await)
     } else if let Some(status) = state.connections.last_status(&config.id) {
         StatusView::of(&status)
-    } else if let (ConnectorKind::Builtin, Some(connector)) = (config.kind, connector) {
-        StatusView::of(&connector.status().await)
     } else {
         StatusView { state: "unknown", message: "Not checked yet".into() }
     };

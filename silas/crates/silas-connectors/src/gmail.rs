@@ -289,7 +289,14 @@ fn refused(status: u16, body: &Value) -> anyhow::Error {
             "Google signed Silas out, so the saved sign-in no longer works. In Settings > Connectors, open Google and choose Connect with Google again."
         );
     }
-    anyhow!("Google sign-in failed (HTTP {status}). In Settings > Connectors, open Google and choose Connect with Google again.")
+    let code = body.get("error").and_then(Value::as_str).unwrap_or("");
+    let detail = body.get("error_description").and_then(Value::as_str).unwrap_or("");
+    let reason = match (code, detail) {
+        ("", "") => String::new(),
+        (code, "") => format!(": {code}"),
+        (code, detail) => format!(": {code}, {detail}"),
+    };
+    anyhow!("Google sign-in failed (HTTP {status}{reason}). In Settings > Connectors, open Google and choose Connect with Google again.")
 }
 
 pub(crate) async fn gmail_post(endpoints: &Endpoints, route: &str, token: &str, body: &Value) -> Result<Value> {
@@ -552,7 +559,21 @@ pub async fn access_token(credential: &OAuthCredential, endpoints: &Endpoints) -
         ],
     )
     .await?;
+    if let Some(fresh) = token.get("refresh_token").and_then(Value::as_str).filter(|t| !t.is_empty() && *t != credential.google_token) {
+        keep_rotated(&Keychain, credential, fresh)?;
+    }
     token.get("access_token").and_then(Value::as_str).map(str::to_owned).ok_or_else(|| anyhow!("Google did not return an access token."))
+}
+
+/// Google may answer a refresh with a new refresh token that replaces the saved one.
+fn keep_rotated(store: &impl SecretStore, credential: &OAuthCredential, fresh: &str) -> Result<()> {
+    if let Some(GmailAuth::OAuth(mut saved)) = stored_in(store)? {
+        if saved.google_token == credential.google_token {
+            saved.google_token = fresh.to_owned();
+            store_in(store, &GmailAuth::OAuth(saved))?;
+        }
+    }
+    Ok(())
 }
 
 /// Subjects and senders of recent application confirmations (up to 100, past year).
@@ -698,6 +719,19 @@ mod tests {
         store_in(&store, &auth).unwrap();
         assert_eq!(stored_in(&store).unwrap(), Some(auth.clone()));
         assert!(store_in(&Forgetful, &auth).unwrap_err().to_string().contains("did not keep"));
+    }
+
+    #[test]
+    fn a_rotated_refresh_token_replaces_the_saved_one_and_errors_name_googles_reason() {
+        let old = OAuthCredential { google_token: "old".into(), email: "me@gmail.com".into(), ..OAuthCredential::default() };
+        let store = MemoryStore::default();
+        store_in(&store, &GmailAuth::OAuth(old.clone())).unwrap();
+        keep_rotated(&store, &old, "new").unwrap();
+        assert!(matches!(stored_in(&store).unwrap(), Some(GmailAuth::OAuth(c)) if c.google_token == "new" && c.email == "me@gmail.com"));
+        keep_rotated(&store, &old, "other").unwrap();
+        assert!(matches!(stored_in(&store).unwrap(), Some(GmailAuth::OAuth(c)) if c.google_token == "new"), "a newer sign-in is never overwritten");
+        let error = refused(401, &json!({"error": "invalid_client", "error_description": "Unauthorized"})).to_string();
+        assert!(error.contains("HTTP 401: invalid_client, Unauthorized"), "{error}");
     }
 
     #[test]

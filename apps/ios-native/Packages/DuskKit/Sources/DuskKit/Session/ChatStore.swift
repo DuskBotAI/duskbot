@@ -403,7 +403,7 @@ public final class ChatStore {
       } catch {
         if !error.isTransient || tries >= Outbox.maxTries {
           outbox.release(entry.sendId)
-          if entry.threadId == threadId { sendStates[entry.sendId] = .failed(error); outgoing[entry.sendId] = (entry.ownerId, entry.message, []) }
+          if entry.threadId == threadId, !isStored(entry.sendId) { sendStates[entry.sendId] = .failed(error); outgoing[entry.sendId] = (entry.ownerId, entry.message, []) }
           continue
         }
         return
@@ -440,6 +440,7 @@ public final class ChatStore {
         dropLocal(sendId: sendId)
       }
     } catch {
+      guard outgoing[sendId] != nil else { return }
       sendStates[sendId] = .failed(error)
       if !error.isTransient && error != .cancelled { outbox?.release(sendId) }
     }
@@ -514,6 +515,10 @@ public final class ChatStore {
     var seen: Set<String> = [id]
     while let child = messages.last(where: { $0.parentId == leaf }), seen.insert(child.id).inserted { leaf = child.id }
     return leaf
+  }
+
+  private func isStored(_ sendId: String) -> Bool {
+    messages.contains { $0.sendId == sendId && !$0.id.hasPrefix(Self.localPrefix) }
   }
 
   /// The place already holds the message: whatever this phone still thinks of the send is over.

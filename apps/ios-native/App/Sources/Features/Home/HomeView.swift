@@ -138,7 +138,9 @@ struct HomeView: View {
     if !session.home.groups.isEmpty {
       HomeHeading(title: "Rooms").homeRow()
       ForEach(session.home.groups.sorted { Self.roomActivity($0) > Self.roomActivity($1) }) { group in
-        Button { navigator.openRoom(group.id) } label: { RoomRow(group: group, bots: session.home.bots) }
+        Button { navigator.openRoom(group.id) } label: {
+          RoomRow(group: group, bots: session.home.bots, selected: navigator.isSplit && navigator.selectedRoomId == group.id)
+        }
           .buttonStyle(RowPressStyle())
           .homeRow()
       }

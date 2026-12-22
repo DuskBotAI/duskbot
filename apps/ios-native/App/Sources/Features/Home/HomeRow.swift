@@ -220,6 +220,7 @@ private extension AnyTransition {
 struct RoomRow: View {
   let group: WireGroup
   let bots: [WireBot]
+  var selected = false
 
   var body: some View {
     let members = group.memberIds.compactMap { id in bots.first { $0.id == id } }
@@ -250,7 +251,9 @@ struct RoomRow: View {
       }
     }
     .padding(12)
+    .background(selected ? DuskColor.rowPressed : .clear, in: .rect(cornerRadius: 18))
     .contentShape(.rect)
+    .accessibilityAddTraits(selected ? .isSelected : [])
   }
 
   private func preview(_ members: [WireBot]) -> String {

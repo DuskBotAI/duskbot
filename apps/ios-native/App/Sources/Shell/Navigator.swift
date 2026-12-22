@@ -8,6 +8,8 @@ final class Navigator {
   var path: [Route] = []
   /// The chat beside the list on a wide screen.
   var selectedBotId: String?
+  /// The room beside the list on a wide screen, in the chat's place.
+  var selectedRoomId: String?
   /// List and chat sit side by side.
   private(set) var isSplit = false
 
@@ -55,6 +57,7 @@ final class Navigator {
     if isSplit {
       if selectedBotId != botId { willOpen?(botId) }
       selectedBotId = botId
+      selectedRoomId = nil
       selectedThreadId = threadId
     } else if openBotId != botId || threadId != nil {
       if openBotId != botId { willOpen?(botId) }
@@ -67,8 +70,14 @@ final class Navigator {
     }
   }
 
-  /// Opens a room over the list, in place of an open chat or room.
+  /// Opens a room where a chat would open: beside the list on a wide screen, over it on a narrow one.
   func openRoom(_ groupId: String) {
+    if isSplit {
+      selectedBotId = nil
+      selectedThreadId = nil
+      selectedRoomId = groupId
+      return
+    }
     let route = Route.room(groupId: groupId)
     if path.last != nil { path[path.count - 1] = route } else { path.append(route) }
   }
@@ -102,6 +111,7 @@ final class Navigator {
     path = []
     selectedBotId = nil
     selectedThreadId = nil
+    selectedRoomId = nil
     profileBotId = nil
     computerBotId = nil
     leavingCall = nil
@@ -131,13 +141,22 @@ final class Navigator {
   func setSplit(_ split: Bool) {
     guard split != isSplit else { return }
     if split {
-      if let last = path.lastIndex(where: { if case .chat = $0 { true } else { false } }), case .chat(let botId, let threadId) = path[last] {
+      switch path.last {
+      case .chat(let botId, let threadId)?:
         selectedBotId = botId
         selectedThreadId = threadId
-        path.remove(at: last)
+        path.removeLast()
+      case .room(let groupId)?:
+        selectedRoomId = groupId
+        path.removeLast()
+      case nil:
+        break
       }
     } else if let selectedBotId {
       path.append(.chat(botId: selectedBotId, threadId: selectedThreadId))
+    } else if let selectedRoomId {
+      path.append(.room(groupId: selectedRoomId))
+      self.selectedRoomId = nil
     }
     isSplit = split
   }

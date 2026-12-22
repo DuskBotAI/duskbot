@@ -133,11 +133,16 @@ private struct SplitShell: View {
           ChatView(botId: botId, threadId: navigator.selectedThreadId, onOpenProfile: { navigator.profileBotId = botId }, onOpenComputer: computerOpener(botId, session: session, navigator: navigator))
             .id(botId)
             .transition(.opacity)
+        } else if let groupId = navigator.selectedRoomId {
+          RoomView(groupId: groupId)
+            .id(groupId)
+            .transition(.opacity)
         } else {
           ChatPlaceholder()
         }
       }
       .animation(DuskMotion.outB(0.22), value: navigator.selectedBotId)
+      .animation(DuskMotion.outB(0.22), value: navigator.selectedRoomId)
     }
     .arrangementViewStyle(.split)
   }

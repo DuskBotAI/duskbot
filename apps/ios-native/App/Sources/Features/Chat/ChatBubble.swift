@@ -718,12 +718,14 @@ private struct SwipeToReply: ViewModifier {
   let onReply: () -> Void
   @State private var offset: CGFloat = 0
   @State private var armed = false
+  @State private var size: CGSize?
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   func body(content: Content) -> some View {
     let arm = isUser ? ChatMotion.replyArmOutgoing : ChatMotion.replyArmIncoming
     let progress = min(1, offset / arm)
     content
+      .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
       .offset(x: offset)
       .background(alignment: .leading) {
         Image(systemName: "arrowshape.turn.up.left.fill")
@@ -737,7 +739,7 @@ private struct SwipeToReply: ViewModifier {
           .animation(.easeOut(duration: 0.16), value: armed)
           .accessibilityHidden(true)
       }
-      .gesture(HorizontalPan { phase in
+      .gesture(HorizontalPan(startsWithin: size) { phase in
         switch phase {
         case .changed(let dx):
           let raw = max(0, dx)
@@ -763,13 +765,21 @@ private struct SwipeToReply: ViewModifier {
 
 /// A sideways pan (toward the trailing side, or toward the leading side with `leftward`) that only begins when the
 /// finger moves mostly sideways, so vertical scrolling keeps working. Its distance is in reading direction: positive
-/// toward the trailing side in either language.
+/// toward the trailing side in either language. With `startsWithin`, only a touch that lands inside that size of the
+/// view it is attached to can start it: SwiftUI hands a recognizer touches from a little outside a view's shape.
 struct HorizontalPan: UIGestureRecognizerRepresentable {
   enum Phase { case changed(CGFloat), ended }
   var leftward = false
+  var startsWithin: CGSize?
   let onChange: (Phase) -> Void
 
-  func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator(leftward: leftward) }
+  func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator {
+    Coordinator(leftward: leftward, converter: converter)
+  }
+
+  func updateUIGestureRecognizer(_ recognizer: ContentSidewaysPan, context: Context) {
+    context.coordinator.region = startsWithin
+  }
 
   func makeUIGestureRecognizer(context: Context) -> ContentSidewaysPan {
     let pan = ContentSidewaysPan()
@@ -790,14 +800,21 @@ struct HorizontalPan: UIGestureRecognizerRepresentable {
     /// A touch that lands this close to the leading edge belongs to the system's swipe back.
     static let backEdge: CGFloat = 28
     let leftward: Bool
+    let converter: CoordinateSpaceConverter
+    var region: CGSize?
 
-    init(leftward: Bool) { self.leftward = leftward }
+    init(leftward: Bool, converter: CoordinateSpaceConverter) {
+      self.leftward = leftward
+      self.converter = converter
+    }
 
     func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
       guard let window = touch.window else { return true }
       let x = touch.location(in: window).x
       let fromLeading = window.effectiveUserInterfaceLayoutDirection == .rightToLeft ? window.bounds.width - x : x
-      return fromLeading >= Self.backEdge
+      guard fromLeading >= Self.backEdge else { return false }
+      guard let region else { return true }
+      return CGRect(origin: .zero, size: region).contains(converter.convert(globalPoint: touch.location(in: nil)))
     }
 
     func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {

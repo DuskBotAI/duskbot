@@ -47,7 +47,7 @@ export const DOUBLING = /\b(?:double your (?:money|bitcoin|btc|eth|ethereum|inve
 /** what an honest deposit product also says */
 export const RETURN_PROMISE = /\b(?:guaranteed (?:profits?|returns?|income|roi)|risk[- ]free (?:profits?|returns?|investment))\b/g;
 export const CRYPTO_WORDS = /\b(?:btc|bitcoin|eth|ethereum|usdt|tether|sol|solana|bnb|crypto|wallet|token|coin)s?\b/g;
-export const WALLET_ADDRESS = /\b(?:0x[a-fA-F0-9]{40}|bc1[a-z0-9]{25,59}|[13][a-km-zA-HJ-NP-Z1-9]{25,34}|T[A-Za-z1-9]{33})\b/g;
+export const WALLET_ADDRESS = /\b(?:0x[a-fA-F0-9]{40}|bc1[a-z0-9]{25,59}|[13][a-km-zA-HJ-NP-Z1-9]{25,34}|T[A-Za-z1-9]{33}|(?:nano|xrb)_[13][13-9a-km-uw-z]{59})\b/g;
 export const SEND_WORDS = /\b(?:send|deposit|transfer|participate|contribute)\b/g;
 
 export const PAY_PHRASES = /\b(?:update (?:your )?(?:billing|payment|card)(?: details| information| info)?|verify (?:your )?(?:card|payment|billing)|payment (?:failed|declined|was unsuccessful)|confirm (?:your )?(?:payment|card|billing)|your (?:subscription|account) (?:has been|will be|is) (?:suspended|cancelled|canceled|on hold)|pay (?:the )?(?:customs|delivery|shipping|release) fee|outstanding (?:balance|toll|fine))\b/g;

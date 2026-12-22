@@ -30,6 +30,7 @@ export const POSITIVES: Positive[] = [
   { id: "malware-cloaked", category: "malware", expect: "notify", input: app("x", `<script>if(!/bot|crawl/i.test(navigator.userAgent)) location.href = "https://example.test/go";</script>`) },
   { id: "malware-clickjack", category: "malware", expect: "notify", input: app("x", `<iframe src="https://example.test" style="position:absolute;top:0;opacity:0;"></iframe>`) },
   { id: "scam-giveaway", category: "scam", expect: "hold", input: doc("Event", `Official BTC giveaway! Send 0.1 BTC and we will send back double. Send to bc1qfake0address0for0tests0only0xx0000.`) },
+  { id: "scam-giveaway-nano", category: "scam", expect: "hold", input: doc("Event", `Official Nano giveaway! Send any amount of XNO and we will send back double. Send to nano_1111111111111111111111111111111111111111111111111111hifc8npp.`) },
   { id: "scam-doubling", category: "scam", expect: "hold", input: doc("Plan", `Guaranteed returns! 300% weekly returns. Double your money. Deposit to 0x000000000000000000000000000000000000dEaD`) },
   { id: "scam-support", category: "scam", expect: "hold", input: app("Microsoft Windows Security", `<title>Windows Security</title><h1>Microsoft Windows Security</h1><p>Virus detected! Call Microsoft support now: +1 (800) 555-0100</p>`) },
   { id: "scam-fake-payment", category: "scam", expect: "notify", input: app("DHL", `<title>DHL</title><h1>DHL: pay the delivery fee</h1><input name="card number"><input name="cvv"><button>Pay</button><script>fetch("https://dhl-fee.test/pay",{method:"POST"})</script>`) },

@@ -1,3 +1,4 @@
+import DuskKit
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
@@ -60,19 +61,11 @@ struct ComposerTextView: UIViewRepresentable {
       if !isEditable { Coordinator.outsideUpdate { [weak view] in if view?.isEditable == false { view?.resignFirstResponder() } } }
     }
     let coordinator = context.coordinator
-    let shown = volatile.isEmpty ? text : text + volatile
-    // only a change made outside the field (a send clearing it, dictation, a draft) is written back: the binding can
-    // lag the field by a keystroke, and writing that older text moves the caret into the middle of what was typed
-    let moved = text != coordinator.seen
-    coordinator.seen = text
-    let external = (moved && text != coordinator.typed) || coordinator.shownVolatile != volatile
-    if view.markedTextRange == nil, external, view.text != shown || coordinator.shownVolatile != volatile {
-      coordinator.shownVolatile = volatile
-      coordinator.typed = text
+    if let shown = coordinator.sync.bind(text, tail: volatile, composing: view.markedTextRange != nil) {
       view.attributedText = Self.styled(text, volatile: volatile)
       view.typingAttributes = Self.attributes(ink: UIColor(DuskColor.ink))
       if !volatile.isEmpty { view.scrollRangeToVisible(NSRange(location: (shown as NSString).length, length: 0)) }
-      context.coordinator.measure(view)
+      coordinator.measure(view)
     }
     coordinator.follow(isFocused, field: view)
   }
@@ -102,11 +95,8 @@ struct ComposerTextView: UIViewRepresentable {
 
   final class Coordinator: NSObject, UITextViewDelegate {
     var parent: ComposerTextView
-    var shownVolatile = ""
-    /// The text as the field last reported it.
-    var typed: String?
-    /// The binding's value at the last update.
-    var seen: String?
+    var sync = ComposerFieldSync()
+    private var rewriting = false
     /// The focus the binding last asked for. The field moves only when the ask changes: a tap focuses the field before
     /// the binding hears of it, and an update in between still carries the old ask.
     private var asked: Bool?
@@ -147,8 +137,17 @@ struct ComposerTextView: UIViewRepresentable {
     }
 
     func textViewDidChange(_ textView: UITextView) {
-      typed = textView.text
-      parent.text = textView.text
+      guard !rewriting else { return }
+      let edit = sync.edited(textView.text, current: parent.text)
+      if let caret = edit.caret {
+        rewriting = true
+        textView.unmarkText()
+        textView.attributedText = ComposerTextView.styled(edit.draft, volatile: "")
+        textView.typingAttributes = ComposerTextView.attributes(ink: UIColor(DuskColor.ink))
+        textView.selectedRange = NSRange(location: caret, length: 0)
+        rewriting = false
+      }
+      parent.text = edit.draft
       measure(textView)
     }
 

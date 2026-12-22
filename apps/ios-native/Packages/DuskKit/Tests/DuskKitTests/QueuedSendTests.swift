@@ -42,4 +42,37 @@ import Testing
     chat.apply(.message(threadId: "t1", message: WireMessage(id: "u3", role: "user", text: "three", at: 4, parentId: "u2", sendId: first)))
     #expect(chat.visibleMessages.map(\.text) == ["one", "first reply", "two", "three", "four"])
   }
+
+  @Test func `the reply a queued send waits behind shows above it at once and the send keeps its row`() async throws {
+    let chat = try await openChat()
+    let sendId = try #require(await chat.send("three"))
+    let local = ChatStore.localPrefix + sendId
+
+    chat.apply(.message(threadId: "t1", message: WireMessage(id: "r2", role: "bot", text: "second reply", at: 4, parentId: "u2")))
+    #expect(chat.visibleMessages.map(\.text) == ["one", "first reply", "two", "second reply", "three"])
+    #expect(chat.visibleMessages.last?.id == local)
+
+    // the turn's digest lands under the reply, then the place stores the send under it
+    chat.apply(.message(threadId: "t1", message: WireMessage(id: "d2", role: "bot", kind: "digest", text: "[digest]", at: 5, parentId: "r2")))
+    #expect(chat.visibleMessages.last?.id == local)
+    chat.apply(.message(threadId: "t1", message: WireMessage(id: "u3", role: "user", text: "three", at: 6, parentId: "d2", sendId: sendId)))
+    #expect(chat.visibleMessages.filter { $0.kind != "digest" }.map(\.text) == ["one", "first reply", "two", "second reply", "three"])
+    #expect(chat.visibleMessages.last?.sendId == sendId)
+  }
+
+  @Test func `a bot row under the queued send's parent leaves a send that is not queued where it is`() async throws {
+    StubProtocol.reset(host: host, [
+      "POST /api/bots/b1/tasks/t1": (200, """
+        {"bot":{"id":"b1","name":"Nova","threadId":"t1","tasks":[],"messages":[
+          {"id":"u1","role":"user","kind":"text","text":"one","at":1}]}}
+        """),
+      "POST /api/bots/b1/messages": (500, #"{"error":"down"}"#),
+    ])
+    let chat = ChatStore(live: LiveTurnsStore())
+    chat.client = try APIClient(baseURL: URL(string: "https://\(host)")!, token: "dusk_sess_x", session: StubProtocol.session())
+    await chat.open(botId: "b1", threadId: "t1")
+    let sendId = try #require(await chat.send("two"))
+    chat.apply(.message(threadId: "t1", message: WireMessage(id: "r1", role: "bot", text: "first reply", at: 2, parentId: "u1")))
+    #expect(chat.messages.first { $0.sendId == sendId }?.parentId == "u1")
+  }
 }

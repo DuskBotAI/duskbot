@@ -541,8 +541,19 @@ public final class ChatStore {
       return
     }
     messages.append(message)
+    if !message.isUser { queueBehind(message) }
     if activeLeafId == nil || message.parentId == activeLeafId || message.parentId == nil {
       activeLeafId = message.id
+    }
+  }
+
+  /// A queued send is stored after the turn it waits behind: a bot row from that turn goes above it at once, so the
+  /// reply shows the moment it lands and the send stays the same row below it.
+  private func queueBehind(_ message: WireMessage) {
+    guard let parent = message.parentId else { return }
+    for index in messages.indices where messages[index].parentId == parent && messages[index].id.hasPrefix(Self.localPrefix) {
+      guard let sendId = messages[index].sendId, case .queued = sendStates[sendId] else { continue }
+      messages[index].parentId = message.id
     }
   }
 

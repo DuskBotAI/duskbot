@@ -22,13 +22,15 @@ public struct PlaceRecord: Sendable, Hashable, Codable, Identifiable {
   public var scopes: [String]
   public var addedAt: EpochMillis
   public var lastUsedAt: EpochMillis
+  /// The account dusk cloud this place is, once known.
+  public var cloud: PlaceCloud?
 
   /// The session may change place settings (`settingsWrite`).
   public var canWriteSettings: Bool { scopes.contains("admin") }
   /// Paired through a companion: no computer control, no routines (pair.ts:330-333).
   public var isCompanionPairing: Bool { transport == "companion" }
 
-  public init(id: String, environmentId: String, label: String, transport: String, via: [MobileTransport], relay: RelayRoute? = nil, deviceId: String? = nil, scopes: [String], addedAt: EpochMillis, lastUsedAt: EpochMillis) {
+  public init(id: String, environmentId: String, label: String, transport: String, via: [MobileTransport], relay: RelayRoute? = nil, deviceId: String? = nil, scopes: [String], addedAt: EpochMillis, lastUsedAt: EpochMillis, cloud: PlaceCloud? = nil) {
     self.id = id
     self.environmentId = environmentId
     self.label = label
@@ -39,6 +41,7 @@ public struct PlaceRecord: Sendable, Hashable, Codable, Identifiable {
     self.scopes = scopes
     self.addedAt = addedAt
     self.lastUsedAt = lastUsedAt
+    self.cloud = cloud
   }
 }
 

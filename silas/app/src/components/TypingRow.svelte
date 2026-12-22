@@ -1,72 +1,97 @@
 <script lang="ts">
   import { app } from "../lib/state.svelte";
+  import { statusWord } from "../lib/statusWords";
+  import { toolCopy } from "../lib/tools";
   import BotAvatar from "./BotAvatar.svelte";
 
   let { chatId, botId }: { chatId: string; botId: string | null } = $props();
+
+  let now = $state(Date.now());
+  const startedAt = $derived(app.replies[chatId]?.startedAt ?? now);
+  const seconds = $derived(Math.floor((now - startedAt) / 1000));
   const name = $derived(app.bot(botId)?.name ?? "The bot");
-  const working = $derived(app.chatMotion(chatId) === "working");
-  const doing = $derived(working ? "working" : "thinking");
+  const tool = $derived((app.tools[chatId] ?? []).filter((row) => row.phase === "started").at(-1));
+  const step = $derived(tool ? toolCopy(tool.name, tool.arguments).running : `${name} is thinking`);
+  const word = $derived(statusWord(startedAt, now));
+
+  $effect(() => {
+    const timer = setInterval(() => (now = Date.now()), 400);
+    return () => clearInterval(timer);
+  });
 </script>
 
-<div class="typing" role="status" aria-label="{name} is {doing}">
-  <BotAvatar index={app.avatars.get(botId ?? "") ?? 0} size={46} motion={doing} />
-  <span class="bubble">
-    <i></i><i></i><i></i>
+<div class="typing">
+  <span class="sr-only" role="status">{tool ? `${name}: ${step}` : step}</span>
+  <BotAvatar index={app.avatars.get(botId ?? "") ?? 0} size={46} motion={tool ? "working" : "thinking"} />
+  <span class="lines" aria-hidden="true">
+    {#key word}<span class="word">{word}…</span>{/key}
+    <span class="step">{step}{#if seconds >= 5}<span class="time">{seconds}s</span>{/if}</span>
   </span>
-  <span class="label">{name} is {doing}…</span>
 </div>
 
 <style>
   .typing {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-left: -2px;
+    gap: 9px;
+    margin-left: -5px;
     animation: arrive 0.38s var(--ease);
   }
 
-  .bubble {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    height: 32px;
-    padding: 0 14px;
-    border-radius: 16px 16px 16px 6px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
-  i {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--muted);
-    animation: dot 1.2s ease-in-out infinite;
+  .lines {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
   }
 
-  i:nth-child(2) {
-    animation-delay: 0.16s;
+  .word {
+    align-self: flex-start;
+    font-family: var(--serif);
+    font-size: 17px;
+    line-height: 1.35;
+    color: transparent;
+    background: linear-gradient(100deg, var(--muted) 35%, var(--text) 50%, var(--muted) 65%) 0 0 / 250% 100%;
+    background-clip: text;
+    animation:
+      swap 0.4s var(--ease),
+      gleam 2.4s linear infinite;
   }
 
-  i:nth-child(3) {
-    animation-delay: 0.32s;
-  }
-
-  .label {
+  .step {
     font-size: 12px;
     color: var(--faint);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  @keyframes dot {
-    0%,
-    60%,
-    100% {
-      transform: translateY(0);
-      opacity: 0.45;
+  .time {
+    margin-left: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @keyframes swap {
+    from {
+      opacity: 0;
+      transform: translateY(7px);
     }
-    25% {
-      transform: translateY(-4px);
-      opacity: 1;
+  }
+
+  @keyframes gleam {
+    from {
+      background-position: 110% 0;
+    }
+    to {
+      background-position: -60% 0;
     }
   }
 

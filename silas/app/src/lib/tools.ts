@@ -34,6 +34,15 @@ function host(url: string): string {
   }
 }
 
+/** Connector tools arrive as `server__tool_name`. */
+function readable(name: string): string {
+  const [server, ...rest] = name.split("__");
+  const words = (text: string) => text.replace(/[_-]+/g, " ").trim();
+  if (!rest.length) return words(name);
+  const label = words(server);
+  return `${label.charAt(0).toUpperCase()}${label.slice(1)}: ${words(rest.join(" "))}`;
+}
+
 export function toolCopy(name: string, args: Args): ToolCopy {
   switch (name) {
     case "memory_save": {
@@ -196,8 +205,10 @@ export function toolCopy(name: string, args: Args): ToolCopy {
         running: "Preparing a connected task",
         done: "Offered a connected task",
       };
-    default:
-      return { icon: "sliders", ask: `Use the tool ${name}`, running: `Using ${name}`, done: `Used ${name}` };
+    default: {
+      const plain = readable(name);
+      return { icon: "sliders", ask: `Use ${plain}`, running: `Using ${plain}`, done: `Used ${plain}` };
+    }
   }
 }
 

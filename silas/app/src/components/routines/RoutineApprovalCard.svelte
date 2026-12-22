@@ -73,7 +73,6 @@
   <SchedulePreviewBox {preview} pending={!preview} compact />
   {#if failure}<p class="note warn-text">{failure}</p>{/if}
   <footer>
-    <code title="Tool name">save_routine</code>
     <span class="grow"></span>
     <button class="btn small ghost" disabled={busy} onclick={decline}>Decline</button>
     <button class="btn small" disabled={busy} onclick={() => save(false)}>Save paused</button>
@@ -124,9 +123,6 @@
     font-weight: 600;
   }
 
-  .eyebrow {
-    letter-spacing: 0.08em;
-  }
 
   .prompt {
     margin: 0;
@@ -146,12 +142,6 @@
     display: flex;
     align-items: center;
     gap: 8px;
-  }
-
-  code {
-    font-family: var(--mono);
-    font-size: 11.5px;
-    color: var(--faint);
   }
 
   .grow {

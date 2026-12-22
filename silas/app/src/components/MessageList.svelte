@@ -45,6 +45,9 @@
     }
     return { byMessage, loose };
   });
+  const typing = $derived(!!reply && !reply.partial && !approvals.length);
+  /** The typing row already names the step in progress, so this turn's list waits until it ends. */
+  const thisTurn = $derived(typing ? lastId : undefined);
   const chatBot = $derived(app.bot(chat.botId));
   const actionsBlocked = $derived(
     !chatBot || chatBot.connection.provider === "ollama" || !chatBot.connection.workspaceActions
@@ -133,10 +136,10 @@
         </div>
       {/if}
       {@const after = rowsAfter.byMessage.get(message.id)}
-      {#if after}<ToolActivity rows={after} />{/if}
+      {#if after && message.id !== thisTurn}<ToolActivity rows={after} />{/if}
     {/each}
 
-    {#if rowsAfter.loose.length}<ToolActivity rows={rowsAfter.loose} />{/if}
+    {#if rowsAfter.loose.length && !typing}<ToolActivity rows={rowsAfter.loose} />{/if}
 
     {#if reply}
       {#if reply.partial}
@@ -147,7 +150,7 @@
             <Markdown text={reply.partial} />
           </div>
         </div>
-      {:else if !approvals.length}
+      {:else if typing}
         <TypingRow chatId={chat.id} botId={reply.botId ?? (chat.isGroup ? (chat.memberIds[0] ?? null) : chat.botId)} />
       {/if}
     {/if}

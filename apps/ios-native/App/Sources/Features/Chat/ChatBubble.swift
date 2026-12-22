@@ -848,7 +848,7 @@ private struct ReactionChips: View {
             }
             .padding(.horizontal, 8)
             .frame(minHeight: 28)
-            .background(DuskColor.ink.opacity(mine ? 0.1 : 0.04), in: .capsule)
+            .background(DuskColor.ink.opacity(mine ? 0.1 : 0.06), in: .capsule)
             .frame(minHeight: 36)
             .contentShape(.rect.inset(by: -(DuskMetric.touch - 36) / 2))
           }

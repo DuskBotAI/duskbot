@@ -695,7 +695,9 @@ struct SelectTextSheet: View {
           .textSelection(.enabled)
           .frame(maxWidth: .infinity, alignment: .leading)
           .padding(20)
+          .readableColumn()
       }
+      .background(DuskColor.profilePage.ignoresSafeArea())
       .navigationTitle("Select text")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
@@ -705,6 +707,7 @@ struct SelectTextSheet: View {
       }
     }
     .presentationDetents([.medium, .large])
+    .presentationBackground(DuskColor.profilePage)
   }
 }
 

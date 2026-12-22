@@ -105,9 +105,6 @@ private struct StackShell: View {
           }
         }
     }
-    .onChange(of: navigator.path) { old, new in
-      if new.count < old.count { Haptics.play(.light) }
-    }
   }
 }
 

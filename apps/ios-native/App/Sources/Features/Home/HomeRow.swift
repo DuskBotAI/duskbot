@@ -103,6 +103,10 @@ struct HomeRow: View {
 struct PinnedTile: View {
   let bot: WireBot
   @Environment(\.chatZoom) private var zoom
+  @Environment(Navigator.self) private var navigator
+
+  /// Its chat is open beside the list.
+  private var selected: Bool { navigator.isSplit && navigator.selectedBotId == bot.id }
 
   var body: some View {
     VStack(spacing: 8) {
@@ -126,10 +130,16 @@ struct PinnedTile: View {
         .frame(width: 84)
     }
     .frame(width: 84)
+    .background {
+      RoundedRectangle(cornerRadius: 18, style: .continuous)
+        .fill(selected ? DuskColor.rowPressed : .clear)
+        .padding(.horizontal, -8)
+        .padding(.vertical, -6)
+    }
     .contentShape(.rect)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(bot.unread ? "\(bot.name), unread" : bot.name)
-    .accessibilityAddTraits(.isButton)
+    .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
   }
 }
 

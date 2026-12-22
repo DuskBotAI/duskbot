@@ -362,6 +362,7 @@ private struct CodeBlockView: View {
             .padding(.bottom, 12)
             .textSelection(.enabled)
         }
+        .environment(\.layoutDirection, .leftToRight)
       }
       Button {
         UIPasteboard.general.string = code
@@ -407,6 +408,7 @@ private struct CodeBlockView: View {
             .textSelection(.enabled)
             .padding(20)
         }
+        .environment(\.layoutDirection, .leftToRight)
       }
     }
   }

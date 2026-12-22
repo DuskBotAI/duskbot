@@ -761,8 +761,9 @@ private struct SwipeToReply: ViewModifier {
   }
 }
 
-/// A sideways pan (rightward, or leftward with `leftward`) that only begins when the finger moves mostly sideways, so
-/// vertical scrolling keeps working.
+/// A sideways pan (toward the trailing side, or toward the leading side with `leftward`) that only begins when the
+/// finger moves mostly sideways, so vertical scrolling keeps working. Its distance is in reading direction: positive
+/// toward the trailing side in either language.
 struct HorizontalPan: UIGestureRecognizerRepresentable {
   enum Phase { case changed(CGFloat), ended }
   var leftward = false
@@ -779,7 +780,7 @@ struct HorizontalPan: UIGestureRecognizerRepresentable {
 
   func handleUIGestureRecognizerAction(_ recognizer: UIPanGestureRecognizer, context: Context) {
     switch recognizer.state {
-    case .changed: onChange(.changed(recognizer.translation(in: recognizer.view).x))
+    case .changed: onChange(.changed(Coordinator.reading(recognizer.translation(in: recognizer.view).x, in: recognizer.view)))
     case .ended, .cancelled, .failed: onChange(.ended)
     default: break
     }
@@ -802,7 +803,12 @@ struct HorizontalPan: UIGestureRecognizerRepresentable {
     func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
       guard let pan = recognizer as? UIPanGestureRecognizer, let view = pan.view else { return false }
       let v = pan.velocity(in: view)
-      return (leftward ? v.x < 0 : v.x > 0) && abs(v.x) > 2 * abs(v.y)
+      let x = Self.reading(v.x, in: view)
+      return (leftward ? x < 0 : x > 0) && abs(v.x) > 2 * abs(v.y)
+    }
+
+    static func reading(_ x: CGFloat, in view: UIView?) -> CGFloat {
+      view?.effectiveUserInterfaceLayoutDirection == .rightToLeft ? -x : x
     }
 
     func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {

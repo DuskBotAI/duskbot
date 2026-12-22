@@ -20,6 +20,7 @@ struct ComposerBar: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.openURL) private var openURL
   @Environment(\.colorSchemeContrast) private var contrast
+  @Environment(\.layoutDirection) private var layoutDirection
   @Environment(\.accessibilityReduceTransparency) private var systemReduceTransparency
   @AppStorage(GlassPrefs.key) private var reduceGlass = ""
   @Namespace private var glass
@@ -368,7 +369,8 @@ struct ComposerBar: View {
     let replyTo = reply.target?.id
     let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
     if files.isEmpty, !reduceMotion, let botId = store.botId, !UserBubble.isEmojiOnly(words) {
-      flight?.launch(text: words, fill: ChatBotLook(bot: session.home.bot(botId)).fill, folds: UserBubble.folds(words))
+      flight?.launch(text: words, fill: ChatBotLook(bot: session.home.bot(botId)).fill, folds: UserBubble.folds(words),
+                      rtl: layoutDirection == .rightToLeft)
     }
     model.clear()
     reply.target = nil

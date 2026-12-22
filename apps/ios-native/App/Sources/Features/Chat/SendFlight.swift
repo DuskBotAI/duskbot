@@ -45,6 +45,8 @@ final class SendFlight {
     let fill: Color
     /// A message long enough to fold: the mirror folds it the same way.
     let folds: Bool
+    /// The words read right to left: the bubble sits on the left and is placed by its bottom right corner.
+    let rtl: Bool
     /// Where the bubble's bottom leading corner starts: round the words where they sat in the field, in global space.
     let start: CGPoint
     let at: CFTimeInterval
@@ -67,7 +69,7 @@ final class SendFlight {
 
     func corner(lift: CGFloat) -> CGPoint {
       guard let home else { return start }
-      return CGPoint(x: home.minX + x.value, y: home.maxY + lift + y.value)
+      return CGPoint(x: (rtl ? home.maxX : home.minX) + x.value, y: home.maxY + lift + y.value)
     }
   }
 
@@ -92,12 +94,13 @@ final class SendFlight {
   static let bloomDuration: CFTimeInterval = 0.14
   static let growFrom: CGFloat = 0.96
 
-  func launch(text: String, fill: Color, folds: Bool) {
+  func launch(text: String, fill: Color, folds: Bool, rtl: Bool) {
     guard let field, !text.isEmpty, text.count <= Self.maxLength else { return }
-    let start = CGPoint(x: field.minX - DuskMetric.bubblePadH, y: field.maxY + DuskMetric.bubblePadV)
+    let start = CGPoint(x: rtl ? field.maxX + DuskMetric.bubblePadH : field.minX - DuskMetric.bubblePadH,
+                        y: field.maxY + DuskMetric.bubblePadV)
     let room = (columnWidth > 0 ? columnWidth : field.width) - 2 * DuskMetric.sideInset - DuskMetric.userBubbleRoom
     // the mirror takes the words' place in the field in the same frame the field empties
-    trips.append(Trip(text: text, fill: fill, folds: folds, start: start, at: CACurrentMediaTime(),
+    trips.append(Trip(text: text, fill: fill, folds: folds, rtl: rtl, start: start, at: CACurrentMediaTime(),
                       maxWidth: max(80, room - 2 * DuskMetric.bubblePadH)))
     run()
   }
@@ -124,7 +127,7 @@ final class SendFlight {
   func arrived(_ row: String, at frame: CGRect) {
     guard let index = trips.firstIndex(where: { $0.row == row }), trips[index].home != frame else { return }
     if trips[index].home == nil {
-      trips[index].x.value = trips[index].start.x - frame.minX
+      trips[index].x.value = trips[index].start.x - (trips[index].rtl ? frame.maxX : frame.minX)
       trips[index].y.value = trips[index].start.y - frame.maxY - lift.value
       trips[index].span = abs(trips[index].y.value)
       trips[index].placedIn = change
@@ -308,15 +311,18 @@ struct SendFlightMirror: View {
       let ceiling = bars.frame(in: .global).minY
       GeometryReader { proxy in
         let space = proxy.frame(in: .global)
-        ZStack(alignment: .bottomLeading) {
+        ZStack {
           let lift = flight.lift.value
           ForEach(flight.trips) { trip in
             let corner = trip.corner(lift: lift)
             MirrorBubble(trip: trip)
-              .offset(x: corner.x - space.minX, y: corner.y - space.maxY)
+              .frame(width: space.width, height: space.height, alignment: trip.rtl ? .bottomTrailing : .bottomLeading)
+              .offset(x: corner.x - (trip.rtl ? space.maxX : space.minX), y: corner.y - space.maxY)
           }
         }
-        .frame(width: space.width, height: space.height, alignment: .bottomLeading)
+        .frame(width: space.width, height: space.height)
+        // every place here is measured on the screen, so the layer is laid out left to right in any language
+        .environment(\.layoutDirection, .leftToRight)
         .mask(alignment: .bottom) { Rectangle().frame(height: max(0, space.maxY - ceiling)) }
       }
       .ignoresSafeArea()
@@ -342,6 +348,7 @@ private struct MirrorBubble: View {
         words.foregroundStyle(DuskColor.ink).opacity(1 - bloom)
         words.foregroundStyle(DuskColor.onFill).opacity(bloom)
       }
+      .environment(\.layoutDirection, trip.rtl ? .rightToLeft : .leftToRight)
     }
     .frame(maxHeight: trip.folds ? 160 : nil, alignment: .top)
     .mask {
@@ -359,7 +366,7 @@ private struct MirrorBubble: View {
         .overlay { shape.fill(LinearGradient(colors: [.white.opacity(scheme == .dark ? 0.01 : 0.06), .clear], startPoint: .top, endPoint: .bottom)) }
         .opacity(bloom)
     }
-    .scaleEffect(SendFlight.growFrom + (1 - SendFlight.growFrom) * trip.progress, anchor: .bottomTrailing)
+    .scaleEffect(SendFlight.growFrom + (1 - SendFlight.growFrom) * trip.progress, anchor: trip.rtl ? .bottomLeading : .bottomTrailing)
   }
 }
 

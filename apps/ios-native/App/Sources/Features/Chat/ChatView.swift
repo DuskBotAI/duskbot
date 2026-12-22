@@ -234,7 +234,7 @@ struct ChatView: View {
     .systemInbox(botId: botId) { callBotId = botId }
     .background(DuskColor.app)
     .modifier(ChatSheets(bar: ChatBar(look: look, crumb: crumb, statusQuiet: showLine || turnSaysWorking, onProfile: onOpenProfile.map(openOverKeyboard),
-                                      onConversations: { presented.sheet = .conversations }, onComputer: onOpenComputer, more: moreActions(botName: look.name)),
+                                      onConversations: openOverKeyboard { presented.sheet = .conversations }, onComputer: onOpenComputer, more: moreActions(botName: look.name)),
                          focus: focus, land: land))
     .environment(focus)
     .environment(reply)

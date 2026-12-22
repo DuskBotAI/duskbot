@@ -363,7 +363,9 @@ struct ComposerBar: View {
   /// Sends the draft, after "Before you chat" when this place has no Allow yet; Not now leaves the draft as it was.
   private func send(_ followUp: FollowUp?, speakReply: Bool = false) {
     guard model.canSend, !dictation.isActive, store.botId != nil else { return }
-    consent.run(allowed: AIConsentStore.shared.allows(session)) {
+    let allowed = AIConsentStore.shared.allows(session)
+    if !allowed { isFocused = false }
+    consent.run(allowed: allowed) {
       if speakReply { actions.speakNextReply = true }
       sendNow(followUp)
     }

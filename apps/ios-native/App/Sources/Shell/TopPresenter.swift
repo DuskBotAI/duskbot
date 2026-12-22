@@ -17,7 +17,8 @@ enum TopPresenter {
   }
 
   /// Runs `action` once no sheet, cover or menu is opening or closing: a sheet, alert or dialog picked from a menu, or
-  /// one opened as another closes.
+  /// one opened as another closes. The keyboard goes down first: UIKit sometimes leaves it up over a sheet presented
+  /// while a text field keeps the focus (iOS 27.2).
   static func whenSettled(_ action: @escaping @MainActor () -> Void) {
     SettleGate.shared.enqueue(action)
   }
@@ -67,6 +68,7 @@ private final class SettleGate: NSObject {
     self.link = nil
     let ready = waiting
     waiting = []
+    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     for action in ready { action() }
   }
 

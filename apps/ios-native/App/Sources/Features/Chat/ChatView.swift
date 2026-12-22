@@ -63,6 +63,7 @@ struct ChatView: View {
   /// the top, a jump to a message or the read mark asks for them.
   @State private var openPage = 12
   @State private var touches = TouchPresence()
+  @State private var applied = AppliedRows()
 
   /// Rows added to the stack per step back through the history.
   static let rowsPerPage = 30
@@ -252,7 +253,7 @@ struct ChatView: View {
       opened = false
       await session.chat.open(botId: botId, threadId: threadId)
       session.reportPresence()
-      apply()
+      if applied.matches(session.chat) { restoreReadMark() } else { apply() }
       opened = true
       if let id = navigator.focusMessageId {
         navigator.focusMessageId = nil
@@ -405,7 +406,9 @@ struct ChatView: View {
 
   /// Rows the store already holds for this chat (prefetched on the tap) go into the first frame of the push.
   private func showHeldRows() {
-    if session.chat.botId == botId { apply() }
+    guard session.chat.botId == botId else { return }
+    session.chat.takeHeldRows()
+    apply()
   }
 
   /// Rebuilds the rows and commits them with the motion the change calls for: a send rides in from the field with the
@@ -413,6 +416,7 @@ struct ChatView: View {
   /// change that comes while another is still moving adds to that move.
   private func apply() {
     let name = session.home.bot(botId)?.name ?? ""
+    applied.note(session.chat)
     let change = transcript.rebuild(chat: session.chat, botName: name)
     if change.sent, let sent = change.rows.last(where: { $0.isUser && $0.arrives }) {
       Haptics.play(.light)
@@ -621,6 +625,22 @@ struct ChatView: View {
         withTransaction(quiet) { position.scrollTo(id: anchor, anchor: .top) }
       }
     }
+  }
+}
+
+/// The store's rows the transcript was last built from, so an open whose fetched page matches the held one is not built
+/// twice.
+final class AppliedRows {
+  private var messages: [WireMessage]?
+  private var leafId: String?
+
+  func note(_ chat: ChatStore) {
+    messages = chat.messages
+    leafId = chat.activeLeafId
+  }
+
+  func matches(_ chat: ChatStore) -> Bool {
+    messages == chat.messages && leafId == chat.activeLeafId
   }
 }
 

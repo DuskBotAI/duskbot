@@ -744,7 +744,8 @@ public final class LiveTurnsStore {
 
   func apply(_ event: RuntimeEvent) {
     let threadId = event.threadId
-    turns[threadId] = TurnLive.next(turns[threadId], event)
+    let turn = TurnLive.next(turns[threadId], event)
+    if turn != turns[threadId] { turns[threadId] = turn }
     let reply = LiveReply.next(replies[threadId], event)
     if reply != replies[threadId] { replies[threadId] = reply }
     if event.type == "content.delta" || event.type == "turn.started" { orphanTasks.removeValue(forKey: threadId)?.cancel() }

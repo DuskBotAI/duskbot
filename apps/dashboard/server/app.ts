@@ -136,6 +136,7 @@ const random = (bytes: number) => randomBytes(bytes).toString("base64url");
 const hourMs = 60 * 60_000;
 const sections = ["machine", "computers", "bots", "activity", "devices", "plans", "apps"] as const;
 const COMMAND_REDELIVER_MS = 10_000;
+const CLEANUP_EVERY_MS = 5_000;
 const MUTATIONS = ["POST", "PUT", "PATCH", "DELETE"];
 
 /** cloudflare's edge injects its web analytics beacon into every page it serves; only that script and where it reports */
@@ -535,16 +536,19 @@ export function createDashboardApp(options: DashboardAppOptions) {
   function fail(status: number, code: string, message: string): never { throw new RequestError(status, code, message); }
   function saveCommands() { state.commands = [...commands.values()].flat(); store.changed(); }
   const commandView = ({ workspaceId: _workspace, purgeAt: _purge, ...view }: StoredCommand): CommandView => view;
+  let cleanedAt = -Infinity;
   function cleanup() {
     const time = now();
+    if (time - cleanedAt < CLEANUP_EVERY_MS) return;
+    cleanedAt = time;
     for (const [key, limit] of limits) if (limit.until <= time) limits.delete(key);
     for (const [signature, expiry] of replays) if (expiry < time) replays.delete(signature);
     for (const [id, until] of watching) if (until <= time) watching.delete(id);
     for (const [id, ring] of pulses) if ((ring.last()?.t ?? 0) < time - 5 * PULSE_WINDOW_MS) pulses.delete(id);
-    const workspaces = state.workspaces.filter(ws => ws.ownerAccountId !== null || time - ws.connectedAt < 24 * hourMs);
-    if (workspaces.length !== state.workspaces.length) {
-      for (const ws of state.workspaces) if (!workspaces.includes(ws)) forget(ws);
-      state.workspaces = workspaces;
+    const unclaimedTooLong = (ws: StoredWorkspace) => ws.ownerAccountId === null && time - ws.connectedAt >= 24 * hourMs;
+    if (state.workspaces.some(unclaimedTooLong)) {
+      for (const ws of state.workspaces) if (unclaimedTooLong(ws)) forget(ws);
+      state.workspaces = state.workspaces.filter(ws => !unclaimedTooLong(ws));
       store.changed();
     }
     let expired = false, purged = false;
@@ -553,14 +557,20 @@ export function createDashboardApp(options: DashboardAppOptions) {
         if ((command.status === "queued" || command.status === "sent") && command.expiresAt <= time) { command.status = "expired"; command.doneAt = time; expired = true; }
         if (command.status !== "sent") deliveredAt.delete(command.id);
       }
+      if (!queue.some(command => command.purgeAt <= time)) continue;
       const kept = queue.filter(command => command.purgeAt > time);
-      if (kept.length !== queue.length) { purged = true; if (kept.length) commands.set(id, kept); else commands.delete(id); }
+      purged = true;
+      if (kept.length) commands.set(id, kept); else commands.delete(id);
     }
     if (purged) saveCommands(); else if (expired) store.changed();
   }
+  function liveLimit(key: string) {
+    const current = limits.get(key);
+    return current && current.until > now() ? current : { count: 0, until: now() + hourMs };
+  }
   function rate(req: IncomingMessage, kind: string, max: number) {
     const key = `${kind}:${rateIp(clientIp(req, options.trustProxy ?? false))}`;
-    const current = limits.get(key) ?? { count: 0, until: now() + hourMs };
+    const current = liveLimit(key);
     if (++current.count > max) fail(429, "rate_limited", "Try again later.");
     limits.set(key, current);
   }
@@ -580,7 +590,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
   }
   /** a limit on a key of its own (a workspace, not an address) */
   function limitKey(key: string, max: number, message = "Try again later.") {
-    const current = limits.get(key) ?? { count: 0, until: now() + hourMs };
+    const current = liveLimit(key);
     if (++current.count > max) fail(429, "rate_limited", message);
     limits.set(key, current);
   }
@@ -693,9 +703,18 @@ export function createDashboardApp(options: DashboardAppOptions) {
     if (!valid) fail(401, "bad_signature", "Signature is invalid.");
     replays.set(signature, time + SIGNATURE_SKEW_MS);
   }
+  // workspaces change only by push or by a new array, so an index rebuilt on either is never stale
+  let workspaceIndex = new Map<string, StoredWorkspace>(), indexed: StoredWorkspace[] | null = null, indexedLength = -1;
+  function workspaceById(id: string) {
+    if (indexed !== state.workspaces || indexedLength !== state.workspaces.length) {
+      workspaceIndex = new Map(state.workspaces.map(ws => [ws.id, ws]));
+      indexed = state.workspaces; indexedLength = state.workspaces.length;
+    }
+    return workspaceIndex.get(id);
+  }
   function signed(req: IncomingMessage, body: Buffer): StoredWorkspace {
     const id = req.headers["x-dusk-workspace"];
-    const ws = typeof id === "string" ? state.workspaces.find(item => item.id === id) : undefined;
+    const ws = typeof id === "string" ? workspaceById(id) : undefined;
     if (!ws) fail(401, "unknown_workspace", "Workspace is unknown.");
     verifySignature(req, body, ws.publicKey);
     seen.set(ws.id, now());

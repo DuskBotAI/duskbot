@@ -124,6 +124,7 @@ struct AIConsentSheet: View {
         .padding(.top, 4)
       }
       .scrollBounceBehavior(.basedOnSize)
+      .readableScrollColumn()
       .onGeometryChange(for: Bool.self) { $0.size.height > 560 } action: { tall = $0 }
       .safeAreaInset(edge: .bottom, spacing: 0) {
         VStack(spacing: 8) {
@@ -154,6 +155,7 @@ struct AIConsentSheet: View {
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 12)
+        .readableColumn()
       }
       .navigationTitle("Before you chat")
       .navigationBarTitleDisplayMode(.inline)

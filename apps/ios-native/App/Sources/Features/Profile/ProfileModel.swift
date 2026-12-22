@@ -201,7 +201,7 @@ final class ProfileModel {
 
   func loadSoul() async {
     guard let client else { return }
-    soul = (try? await client.soul(botId: botId)) ?? soul ?? ""
+    if let loaded = try? await client.soul(botId: botId) { soul = loaded }
   }
 
   // MARK: conversations

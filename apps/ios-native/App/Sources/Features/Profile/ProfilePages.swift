@@ -308,9 +308,15 @@ private struct ProfileNameRolePage: View {
 private struct ProfileInstructionsPage: View {
   let model: ProfileModel
   @Environment(\.dismiss) private var dismiss
-  @State private var draft = ""
-  @State private var loaded = false
+  @State private var draft: String
+  @State private var loaded: Bool
   private static let limit = 20_000
+
+  init(model: ProfileModel) {
+    self.model = model
+    _draft = State(initialValue: model.soul ?? "")
+    _loaded = State(initialValue: model.soul != nil)
+  }
 
   var body: some View {
     ProfileScroll {
@@ -338,8 +344,8 @@ private struct ProfileInstructionsPage: View {
     }
     .task {
       if model.soul == nil { await model.loadSoul() }
-      if !loaded {
-        draft = model.soul ?? ""
+      if !loaded, let soul = model.soul {
+        draft = soul
         loaded = true
       }
     }

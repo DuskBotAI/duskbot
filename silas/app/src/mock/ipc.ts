@@ -679,6 +679,7 @@ mockIPC(
     const args = (raw ?? {}) as Record<string, any>;
     switch (cmd) {
       case "workspace_load":
+        if (params.has("slow")) await new Promise((done) => setTimeout(done, Number(params.get("slow")) || 20_000));
         return workspace;
       case "profile_get":
         return profile;

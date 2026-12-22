@@ -131,7 +131,7 @@
   <div class="toggle">
     <span>
       <strong>Setup</strong>
-      <small>Walk through connecting an AI, a first bot from a template and importing chats again.</small>
+      <small>See the welcome screen again, then connect an AI, make a bot from a template and bring in chats.</small>
     </span>
     <button class="btn small" onclick={restartOnboarding}>Run setup again</button>
   </div>

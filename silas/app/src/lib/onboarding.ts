@@ -2,8 +2,8 @@ import type { ProviderId } from "./types";
 
 export type OnboardingStep = "welcome" | "connect" | "bot" | "import" | "done";
 
+/** The numbered steps; the welcome screen comes before them. */
 export const STEPS: { id: OnboardingStep; label: string }[] = [
-  { id: "welcome", label: "Welcome" },
   { id: "connect", label: "Connect an AI" },
   { id: "bot", label: "First bot" },
   { id: "import", label: "Bring your chats" },
@@ -25,7 +25,7 @@ export function loadProgress(): OnboardingProgress | null {
     const raw = localStorage.getItem(KEY);
     if (!raw) return null;
     const value = JSON.parse(raw) as OnboardingProgress;
-    return STEPS.some((s) => s.id === value.step) ? value : null;
+    return value.step === "welcome" || STEPS.some((s) => s.id === value.step) ? value : null;
   } catch {
     return null;
   }
@@ -47,8 +47,8 @@ export function clearProgress() {
   }
 }
 
-/** Asks the next launch to show setup again, starting after the welcome step. */
+/** Asks the next launch to show setup again, from the welcome screen. */
 export function restartOnboarding() {
-  saveProgress({ step: "connect", connected: null, botId: null, templateId: null, imported: null });
+  saveProgress({ step: "welcome", connected: null, botId: null, templateId: null, imported: null });
   location.reload();
 }

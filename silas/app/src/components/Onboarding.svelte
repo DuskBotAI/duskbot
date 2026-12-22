@@ -8,10 +8,10 @@
   import { clearProgress, loadProgress, saveProgress, STEPS, type OnboardingProgress, type OnboardingStep } from "../lib/onboarding";
   import { TEMPLATES, type BotTemplate, type SuggestedConnector } from "../lib/templates";
   import type { Bot, CatalogEntry, CheckOutcome, ConnectorView, MigrationPreview, ProviderId } from "../lib/types";
-  import Brand from "./Brand.svelte";
   import BotAvatar from "./BotAvatar.svelte";
   import Icon from "./Icon.svelte";
   import Skeleton from "./Skeleton.svelte";
+  import Welcome from "./Welcome.svelte";
 
   let { onDone }: { onDone: () => void } = $props();
 
@@ -19,12 +19,9 @@
 
   const resumed = loadProgress();
   let progress = $state<OnboardingProgress>(
-    resumed ?? { step: app.profile ? "connect" : "welcome", connected: null, botId: null, templateId: null, imported: null },
+    resumed ?? { step: "welcome", connected: null, botId: null, templateId: null, imported: null },
   );
-  if (app.profile && progress.step === "welcome") progress.step = "connect";
 
-  let name = $state("");
-  let nameError = $state<string | null>(null);
   let path = $state<Path>("plan");
   let planProvider = $state<ProviderId>("chat_gpt_plan");
   let apiProvider = $state<ProviderId>("open_ai");
@@ -61,10 +58,6 @@
   const connected = $derived(progress.connected);
   const createdBot = $derived<Bot | null>(app.bot(progress.botId));
   const createdTemplate = $derived(TEMPLATES.find((t) => t.id === progress.templateId) ?? null);
-  const validName = $derived.by(() => {
-    const trimmed = name.trim();
-    return trimmed.length > 0 && [...trimmed].length <= 60 && ![...trimmed].some((char) => char < " " || char === "\u007f");
-  });
   const apiProviders = PROVIDERS.filter((p) => p.kind === "api");
 
   $effect(() => {
@@ -93,18 +86,9 @@
     heading?.focus({ preventScroll: true });
   }
 
-  async function createProfile(event: SubmitEvent) {
-    event.preventDefault();
-    if (!validName) return;
-    busy = true;
-    try {
-      app.profile = await api.profileCreate(name);
-      await go("connect");
-    } catch (error) {
-      nameError = errorText(error);
-    } finally {
-      busy = false;
-    }
+  async function begin(picked: BotTemplate | null) {
+    if (picked) pickTemplate(picked);
+    await go("connect");
   }
 
   function connect(provider: ProviderId, model: string) {
@@ -417,6 +401,9 @@
   }
 </script>
 
+{#if step === "welcome"}
+  <Welcome onStart={begin} onSkip={() => finish()} {finishing} {failure} />
+{:else}
 <div class="stage">
   <div class="orbit" aria-hidden="true">
     {#each Array.from({ length: 9 }, (_, i) => i) as i (i)}
@@ -434,36 +421,14 @@
           </li>
         {/each}
       </ol>
-      {#if step !== "welcome" && step !== "done"}
+      {#if step !== "done"}
         <button class="btn ghost small" onclick={() => finish()} disabled={finishing}>Skip setup</button>
       {/if}
     </header>
 
     {#key step}
       <div class="pane">
-        {#if step === "welcome"}
-          <form class="body" onsubmit={createProfile}>
-            <Brand size={60} live />
-            <h1 tabindex="-1" use:focusHeading>Welcome to Silas</h1>
-            <p class="lede">Bots that live on your desktop, work in their own browser and ask before anything risky. No account needed: pick a display name for this device.</p>
-            <label class="field">
-              <span>Display name</span>
-              <!-- svelte-ignore a11y_autofocus -->
-              <input
-                class="input"
-                bind:value={name}
-                oninput={() => (nameError = null)}
-                maxlength="60"
-                placeholder="Your name"
-                autocomplete="nickname"
-                autofocus
-              />
-            </label>
-            {#if nameError}<p class="note warn-text">{nameError}</p>{/if}
-            <button class="btn primary block" type="submit" disabled={!validName || busy}>Get started</button>
-            <p class="note center">Takes about a minute. Every step after this one can be skipped.</p>
-          </form>
-        {:else if step === "connect"}
+        {#if step === "connect"}
           <section class="body">
             <h1 tabindex="-1" use:focusHeading>Connect an AI</h1>
             <p class="lede">Use a subscription you already pay for, paste an API key, or keep everything on this computer.</p>
@@ -761,6 +726,7 @@
     {/key}
   </main>
 </div>
+{/if}
 
 <style>
   .stage {
@@ -910,10 +876,6 @@
     margin: -4px 0 4px;
     color: var(--muted);
     font-size: 14px;
-  }
-
-  .center {
-    text-align: center;
   }
 
   .paths {

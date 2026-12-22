@@ -1,9 +1,14 @@
 <script lang="ts">
-  let { size = 28, live = false }: { size?: number; live?: boolean } = $props();
+  let {
+    size = 28,
+    live = false,
+    tile = true,
+    look = null,
+  }: { size?: number; live?: boolean; tile?: boolean; look?: { x: number; y: number } | null } = $props();
   const id = Math.random().toString(36).slice(2);
 </script>
 
-<svg class="brand" class:live width={size} height={size} viewBox="0 0 1024 1024" aria-hidden="true">
+<svg class="brand" class:live={live && !look} width={size} height={size} viewBox={tile ? "0 0 1024 1024" : "182 182 660 660"} aria-hidden="true">
   <defs>
     <linearGradient id="tile-{id}" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#26334d" />
@@ -31,13 +36,15 @@
       <stop offset="1" stop-color="#a9c4f2" />
     </linearGradient>
   </defs>
-  <rect x="48" y="48" width="928" height="928" rx="216" fill="url(#tile-{id})" />
-  <rect x="48" y="48" width="928" height="928" rx="216" fill="url(#glow-{id})" />
-  <rect x="51" y="51" width="922" height="922" rx="213" fill="none" stroke="url(#edge-{id})" stroke-width="6" />
+  {#if tile}
+    <rect x="48" y="48" width="928" height="928" rx="216" fill="url(#tile-{id})" />
+    <rect x="48" y="48" width="928" height="928" rx="216" fill="url(#glow-{id})" />
+    <rect x="51" y="51" width="922" height="922" rx="213" fill="none" stroke="url(#edge-{id})" stroke-width="6" />
+  {/if}
   <circle cx="512" cy="512" r="330" fill="url(#moon-{id})" />
   <path d="M722 257 A330 330 0 1 1 257 722 A372 372 0 0 0 722 257 Z" fill="#46587c" opacity="0.28" />
   <path d="M260 504 C260 398 366 356 512 356 C658 356 764 398 764 504 C764 616 658 662 512 662 C366 662 260 616 260 504 Z" fill="url(#visor-{id})" />
-  <g class="eyes">
+  <g class="eyes" style:transform={look ? `translate(${look.x * 62}px, ${look.y * 34}px)` : undefined}>
     <rect x="372" y="436" width="78" height="138" rx="39" fill="url(#eye-{id})" />
     <rect x="574" y="436" width="78" height="138" rx="39" fill="url(#eye-{id})" />
   </g>
@@ -47,6 +54,10 @@
   .brand {
     flex: none;
     display: block;
+  }
+
+  .eyes {
+    transition: transform 0.6s var(--ease);
   }
 
   .live .eyes {

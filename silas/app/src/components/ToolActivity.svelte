@@ -171,7 +171,7 @@
   }
 
   .failed .state {
-    background: rgba(255, 143, 126, 0.12);
+    background: var(--danger-soft);
     color: var(--danger);
   }
 
@@ -231,9 +231,7 @@
   .caption {
     margin-top: 4px;
     font-size: 11px;
-    font-weight: 650;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
+    font-weight: 600;
     color: var(--faint);
   }
 

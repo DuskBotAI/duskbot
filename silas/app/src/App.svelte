@@ -61,7 +61,7 @@
         {/each}
       </aside>
       <section>
-        <Brand size={48} />
+        <Brand size={56} live />
         <p class="muted">Opening your workspace…</p>
       </section>
     </div>

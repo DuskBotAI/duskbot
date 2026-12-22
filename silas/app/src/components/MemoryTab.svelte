@@ -240,7 +240,7 @@
 
   .del.armed {
     color: var(--danger);
-    background: rgba(255, 143, 126, 0.12);
+    background: var(--danger-soft);
   }
 
   .editor {

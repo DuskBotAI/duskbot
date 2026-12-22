@@ -41,8 +41,10 @@
 
   h1 {
     margin: 10px 0 0;
-    font-size: 26px;
-    letter-spacing: -0.02em;
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 29px;
+    letter-spacing: -0.005em;
   }
 
   p {

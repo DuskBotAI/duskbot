@@ -2,16 +2,18 @@
   import { app } from "../lib/state.svelte";
   import BotAvatar from "./BotAvatar.svelte";
 
-  let { botId }: { botId: string | null } = $props();
+  let { chatId, botId }: { chatId: string; botId: string | null } = $props();
   const name = $derived(app.bot(botId)?.name ?? "The bot");
+  const working = $derived(app.chatMotion(chatId) === "working");
+  const doing = $derived(working ? "working" : "thinking");
 </script>
 
-<div class="typing" role="status" aria-label="{name} is thinking">
-  <BotAvatar index={app.avatars.get(botId ?? "") ?? 0} size={32} motion="working" />
+<div class="typing" role="status" aria-label="{name} is {doing}">
+  <BotAvatar index={app.avatars.get(botId ?? "") ?? 0} size={40} motion={doing} />
   <span class="bubble">
     <i></i><i></i><i></i>
   </span>
-  <span class="label">{name} is thinking…</span>
+  <span class="label">{name} is {doing}…</span>
 </div>
 
 <style>

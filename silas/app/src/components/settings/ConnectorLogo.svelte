@@ -28,7 +28,7 @@
     background: color-mix(in srgb, var(--tint) 12%, var(--bg));
     border: 1px solid color-mix(in srgb, var(--tint) 22%, var(--border));
     color: var(--tint);
-    font-weight: 700;
+    font-weight: 600;
     font-size: calc(var(--size) * 0.42);
   }
 </style>

@@ -87,8 +87,6 @@
     font-size: 11.5px;
     color: var(--faint);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
   }
 
   ul {

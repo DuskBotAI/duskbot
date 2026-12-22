@@ -32,7 +32,7 @@
 </script>
 
 <main class="pair">
-  <Brand size={52} />
+  <Brand size={56} live />
   <h1>Connect to Silas</h1>
   <p class="muted">
     On your computer, open Silas, then Settings → Phones. Scan the QR code there, or type its 6-digit code here.
@@ -71,7 +71,9 @@
 
   h1 {
     margin: 6px 0 0;
-    font-size: 24px;
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 28px;
   }
 
   p {
@@ -101,7 +103,7 @@
   }
 
   .failure {
-    color: var(--danger, #f87171);
+    color: var(--danger);
   }
 
   .note {

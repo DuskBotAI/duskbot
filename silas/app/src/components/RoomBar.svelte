@@ -19,7 +19,7 @@
 
 {#if status}
   <div class="bar" role="status">
-    {#if bot}<BotAvatar index={app.avatars.get(bot.id) ?? 0} size={22} motion="working" ring={false} />{/if}
+    {#if bot}<BotAvatar index={app.avatars.get(bot.id) ?? 0} size={22} motion={app.chatMotion(chatId, bot.id)} ring={false} />{/if}
     <span class="who">{bot ? `${bot.name} is on it` : "The room is working"}</span>
     <span class="steps" aria-label="{status.handoffs} of {status.limit} handoffs used">
       {#each { length: status.limit } as _, i (i)}<i class:used={i < status.handoffs}></i>{/each}

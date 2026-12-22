@@ -210,7 +210,7 @@
   }
 
   .search:focus-within {
-    border-color: rgba(91, 228, 155, 0.6);
+    border-color: var(--accent-line);
   }
 
   .search input {
@@ -286,7 +286,7 @@
     border-radius: 10px;
     background: var(--bg);
     border: 1px solid var(--border);
-    font-weight: 650;
+    font-weight: 600;
     font-size: 14px;
     color: var(--soft);
   }

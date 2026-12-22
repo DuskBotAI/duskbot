@@ -136,7 +136,7 @@
   }
 
   .picker button.on {
-    border-color: rgba(91, 228, 155, 0.55);
+    border-color: var(--accent-line);
     background: var(--accent-soft);
   }
 

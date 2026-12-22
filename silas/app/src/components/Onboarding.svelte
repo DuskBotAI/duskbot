@@ -443,7 +443,7 @@
       <div class="pane">
         {#if step === "welcome"}
           <form class="body" onsubmit={createProfile}>
-            <Brand size={52} />
+            <Brand size={60} live />
             <h1 tabindex="-1" use:focusHeading>Welcome to Silas</h1>
             <p class="lede">Bots that live on your desktop, work in their own browser and ask before anything risky. No account needed: pick a display name for this device.</p>
             <label class="field">
@@ -772,7 +772,7 @@
     padding: 20px;
     background:
       radial-gradient(60% 55% at 50% 45%, var(--accent-soft), transparent 70%),
-      radial-gradient(40% 40% at 85% 10%, rgba(96, 185, 255, 0.06), transparent 70%), var(--bg);
+      radial-gradient(40% 40% at 85% 10%, var(--moonlight), transparent 70%), var(--bg);
   }
 
   .orbit {
@@ -864,7 +864,7 @@
     display: grid;
     place-items: center;
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 600;
     border: 1px solid var(--border-strong);
     transition:
       background 0.2s,
@@ -895,8 +895,10 @@
 
   h1 {
     margin: 2px 0 0;
-    font-size: 26px;
-    letter-spacing: -0.02em;
+    font-family: var(--serif);
+    font-size: 29px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
     line-height: 1.15;
   }
 
@@ -1057,12 +1059,12 @@
   }
 
   .state.ready {
-    background: var(--accent);
+    background: var(--ok);
   }
 
   .state.access,
   .state.add {
-    background: #60b9ff;
+    background: var(--info);
   }
 
   .state.setup {
@@ -1116,7 +1118,7 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--accent);
+    background: var(--ok);
   }
 
   .chip.on .saved-dot {
@@ -1170,7 +1172,7 @@
   }
 
   .outcome.ok {
-    color: var(--accent);
+    color: var(--ok);
   }
 
   .outcome.pending {
@@ -1240,7 +1242,7 @@
     width: 34px;
     height: 34px;
     border-radius: 10px;
-    font-weight: 700;
+    font-weight: 600;
     color: #fff;
   }
 

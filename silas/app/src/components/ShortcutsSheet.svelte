@@ -89,8 +89,6 @@
   h3 {
     margin: 0 0 6px;
     font-size: 11px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
     color: var(--muted);
   }
 

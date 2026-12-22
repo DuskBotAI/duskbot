@@ -264,7 +264,7 @@
 
   .s3 .bars i:nth-child(-n + 3),
   .s4 .bars i {
-    background: var(--accent);
+    background: var(--ok);
   }
 
   .label {

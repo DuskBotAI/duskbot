@@ -71,12 +71,12 @@
   }
 
   .chip:hover:not(:disabled) {
-    border-color: #3d4353;
+    border-color: var(--hover-border);
     color: var(--text);
   }
 
   .chip.on {
-    border-color: rgba(91, 228, 155, 0.55);
+    border-color: var(--accent-line);
     background: var(--accent-soft);
     color: var(--text);
   }
@@ -86,7 +86,7 @@
   }
 
   .chip.none {
-    border-color: rgba(243, 187, 121, 0.45);
+    border-color: var(--warn-line);
     background: var(--warn-soft);
     color: var(--text);
   }

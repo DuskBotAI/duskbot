@@ -193,7 +193,7 @@
     border-radius: 99px;
     border: 1px solid var(--border-strong);
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 600;
   }
 
   .grow {

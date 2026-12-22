@@ -552,7 +552,7 @@
     align-items: center;
     gap: 6px;
     font-size: 17px;
-    font-weight: 650;
+    font-weight: 600;
     padding: 0 6px;
     border-radius: 8px;
   }
@@ -597,7 +597,7 @@
     padding: 6px 0 5px;
     border-radius: 9px;
     font-size: 10.5px;
-    font-weight: 550;
+    font-weight: 500;
     color: var(--muted);
     min-width: 0;
   }
@@ -628,7 +628,11 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
-    padding: 18px 16px 20px;
+    padding: 20px 18px 22px;
+  }
+
+  .body > :global(*) {
+    flex-shrink: 0;
   }
 
   .label-row {
@@ -659,7 +663,7 @@
     padding: 9px 12px;
     border-radius: 12px;
     background: var(--warn-soft);
-    border: 1px solid rgba(243, 187, 121, 0.25);
+    border: 1px solid var(--warn-line);
     color: var(--warn);
     font-size: 12.5px;
     text-align: left;
@@ -693,7 +697,7 @@
 
   .pill {
     font-size: 11px;
-    font-weight: 650;
+    font-weight: 600;
     padding: 2px 9px;
     border-radius: 99px;
     background: var(--surface-2);
@@ -703,8 +707,8 @@
   .pill.running,
   .pill.starting,
   .pill.finished {
-    background: var(--accent-soft);
-    color: var(--accent);
+    background: var(--ok-soft);
+    color: var(--ok);
   }
 
   .pill.needs_you {
@@ -713,7 +717,7 @@
   }
 
   .pill.failed {
-    background: rgba(255, 143, 126, 0.12);
+    background: var(--danger-soft);
     color: var(--danger);
   }
 
@@ -766,7 +770,7 @@
   }
 
   .chip.on {
-    border-color: rgba(91, 228, 155, 0.5);
+    border-color: var(--accent-line);
     color: var(--accent);
     background: var(--accent-soft);
   }
@@ -828,8 +832,6 @@
   h4 {
     margin: 4px 0 -4px;
     font-size: 11.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
     color: var(--faint);
   }
 
@@ -865,7 +867,7 @@
   }
 
   .autonomy button.on {
-    border-color: rgba(91, 228, 155, 0.45);
+    border-color: var(--accent-line);
     background: var(--accent-soft);
   }
 

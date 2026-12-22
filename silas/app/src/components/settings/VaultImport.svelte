@@ -100,7 +100,7 @@
   }
 
   .drop:hover {
-    border-color: rgba(91, 228, 155, 0.5);
+    border-color: var(--accent-line);
   }
 
   .drop strong {
@@ -157,7 +157,7 @@
   }
 
   .stat.ok strong {
-    color: var(--accent);
+    color: var(--ok);
   }
 
   .stat.warn strong {

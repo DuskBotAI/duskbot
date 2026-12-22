@@ -118,7 +118,7 @@
     padding: 3px 9px;
     border-radius: 999px;
     font-size: 12.5px;
-    font-weight: 550;
+    font-weight: 500;
   }
 
   .badge.new {

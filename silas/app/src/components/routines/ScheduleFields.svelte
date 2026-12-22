@@ -191,7 +191,7 @@
     height: 28px;
     border-radius: 8px;
     font-size: 12.5px;
-    font-weight: 550;
+    font-weight: 500;
     color: var(--muted);
   }
 
@@ -212,12 +212,12 @@
     border-radius: 9px;
     border: 1px solid var(--border-strong);
     font-size: 12px;
-    font-weight: 550;
+    font-weight: 500;
     color: var(--muted);
   }
 
   .day.on {
-    border-color: rgba(91, 228, 155, 0.45);
+    border-color: var(--accent-line);
     background: var(--accent-soft);
     color: var(--accent);
   }

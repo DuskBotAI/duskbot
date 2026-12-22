@@ -1,48 +1,61 @@
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
+@import "@fontsource-variable/gelasio";
 
 :root {
-  --bg: #0b0c0f;
-  --rail: #0f1115;
-  --surface: #161920;
-  --surface-2: #1b1f27;
-  --raised: #222632;
-  --user: #1e232d;
-  --border: #242833;
-  --border-strong: #323745;
-  --text: #f2f4f8;
-  --soft: #c9ceda;
-  --muted: #8f97a8;
-  --faint: #5d6474;
-  --accent: #5be49b;
-  --accent-soft: rgba(91, 228, 155, 0.12);
-  --accent-ink: #05140c;
-  --warn: #f3bb79;
-  --warn-soft: rgba(243, 187, 121, 0.12);
-  --danger: #ff8f7e;
-  --focus: 0 0 0 2px var(--bg), 0 0 0 4px rgba(91, 228, 155, 0.55);
-  --ring: rgba(91, 228, 155, 0.8);
-  --accent-hover: #74ecac;
-  --hover-border: #3d4353;
-  --scroll-thumb: #262a34;
-  --scroll-thumb-hover: #343a47;
-  --scrim: rgba(5, 6, 8, 0.45);
-  --glass: rgba(18, 21, 27, 0.92);
-  --well: rgba(11, 12, 15, 0.55);
-  --skeleton: #1d2129;
-  --skeleton-shine: #272c37;
-  --prose: #e7eaf0;
-  --code-bg: #0e1014;
-  --header-glass: rgba(11, 12, 15, 0.7);
-  --glass-soft: rgba(22, 25, 32, 0.6);
-  --scrim-strong: rgba(4, 5, 7, 0.6);
-  --lift-shadow: rgba(0, 0, 0, 0.8);
+  --bg: #0e131c;
+  --rail: #0b0f17;
+  --surface: #151c28;
+  --surface-2: #1a2231;
+  --raised: #222c3e;
+  --user: #1c2535;
+  --border: #1f2838;
+  --border-strong: #2c374b;
+  --text: #e8ecf2;
+  --soft: #c3ccd9;
+  --muted: #98a3b5;
+  --faint: #75819a;
+  --accent: #cbd5e3;
+  --accent-soft: rgba(150, 180, 232, 0.11);
+  --accent-ink: #121924;
+  --accent-line: rgba(203, 213, 227, 0.42);
+  --accent-hairline: rgba(203, 213, 227, 0.2);
+  --brand: #dde3ec;
+  --moonlight: rgba(122, 150, 205, 0.075);
+  --ok: #86c5b4;
+  --ok-soft: rgba(134, 197, 180, 0.12);
+  --info: #94b4f0;
+  --info-soft: rgba(148, 180, 240, 0.1);
+  --warn: #e6bd87;
+  --warn-soft: rgba(230, 189, 135, 0.11);
+  --danger: #f0958a;
+  --danger-soft: rgba(240, 149, 138, 0.11);
+  --danger-line: rgba(240, 149, 138, 0.3);
+  --warn-line: rgba(230, 189, 135, 0.3);
+  --focus: 0 0 0 2px var(--bg), 0 0 0 4px rgba(203, 213, 227, 0.5);
+  --ring: rgba(203, 213, 227, 0.7);
+  --accent-hover: #e2e8f1;
+  --hover-border: #3b4860;
+  --scroll-thumb: #263145;
+  --scroll-thumb-hover: #35435b;
+  --scrim: rgba(5, 8, 14, 0.5);
+  --glass: rgba(20, 27, 39, 0.94);
+  --well: rgba(11, 15, 23, 0.6);
+  --skeleton: #1a2231;
+  --skeleton-shine: #253046;
+  --prose: #dfe4ec;
+  --code-bg: #0a0e16;
+  --header-glass: rgba(14, 19, 28, 0.72);
+  --glass-soft: rgba(21, 28, 40, 0.6);
+  --scrim-strong: rgba(4, 7, 12, 0.64);
+  --lift-shadow: rgba(2, 4, 9, 0.8);
   --r-sm: 8px;
   --r-md: 12px;
   --r-lg: 18px;
   --r-xl: 24px;
-  --shadow: 0 18px 50px -20px rgba(0, 0, 0, 0.75), 0 2px 6px rgba(0, 0, 0, 0.35);
+  --shadow: 0 20px 56px -22px rgba(1, 4, 10, 0.85), 0 2px 6px rgba(1, 4, 10, 0.3);
   --font: "Geist Variable", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --serif: "Gelasio Variable", Georgia, "Times New Roman", serif;
   --mono: "Geist Mono Variable", "Cascadia Code", "SFMono-Regular", Consolas, monospace;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --sidebar-w: 276px;
@@ -59,28 +72,39 @@
 }
 
 :root[data-theme="light"] {
-  --bg: #f6f7f9;
-  --rail: #eef0f4;
+  --bg: #f5f7fa;
+  --rail: #ebeff4;
   --surface: #ffffff;
-  --surface-2: #eff1f5;
-  --raised: #e4e8ee;
-  --user: #e8edf3;
-  --border: #e0e4ea;
-  --border-strong: #c9cfd9;
-  --text: #13161b;
-  --soft: #363c48;
-  --muted: #59606d;
-  --faint: #8b919d;
-  --accent: #0e7a45;
-  --accent-soft: rgba(14, 122, 69, 0.1);
+  --surface-2: #edf1f6;
+  --raised: #e1e7ef;
+  --user: #e4eaf2;
+  --border: #dfe5ed;
+  --border-strong: #c6cfdb;
+  --text: #141c2a;
+  --soft: #344055;
+  --muted: #566278;
+  --faint: #6d788c;
+  --accent: #26385a;
+  --accent-soft: rgba(38, 56, 90, 0.08);
   --accent-ink: #ffffff;
+  --accent-line: rgba(38, 56, 90, 0.45);
+  --accent-hairline: rgba(38, 56, 90, 0.2);
+  --brand: #1a2740;
+  --moonlight: rgba(92, 124, 184, 0.09);
+  --ok: #24705d;
+  --ok-soft: rgba(36, 112, 93, 0.1);
+  --info: #2f5db0;
+  --info-soft: rgba(47, 93, 176, 0.09);
   --warn: #8f5208;
   --warn-soft: rgba(196, 120, 20, 0.12);
   --danger: #bb3523;
-  --focus: 0 0 0 2px var(--bg), 0 0 0 4px rgba(14, 122, 69, 0.5);
-  --ring: rgba(14, 122, 69, 0.75);
-  --accent-hover: #0b6a3b;
-  --hover-border: #b3bac6;
+  --danger-soft: rgba(187, 53, 35, 0.08);
+  --danger-line: rgba(187, 53, 35, 0.28);
+  --warn-line: rgba(143, 82, 8, 0.28);
+  --focus: 0 0 0 2px var(--bg), 0 0 0 4px rgba(38, 56, 90, 0.45);
+  --ring: rgba(38, 56, 90, 0.7);
+  --accent-hover: #1a2944;
+  --hover-border: #aebaca;
   --scroll-thumb: #cdd2da;
   --scroll-thumb-hover: #b5bcc7;
   --scrim: rgba(30, 36, 46, 0.28);
@@ -100,7 +124,7 @@
 }
 
 :root[data-theme="light"] ::selection {
-  background: rgba(14, 122, 69, 0.2);
+  background: rgba(38, 56, 90, 0.18);
 }
 
 * {
@@ -123,7 +147,7 @@ body {
 }
 
 ::selection {
-  background: rgba(91, 228, 155, 0.28);
+  background: rgba(148, 180, 240, 0.28);
 }
 
 button,
@@ -196,7 +220,7 @@ a:hover {
   border: 1px solid var(--border-strong);
   background: var(--surface-2);
   font-size: 13px;
-  font-weight: 550;
+  font-weight: 500;
   white-space: nowrap;
   transition:
     background 0.15s,
@@ -321,17 +345,15 @@ textarea.input {
 select.input {
   appearance: none;
   padding-right: 34px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238f97a8' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2398a3b5' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 12px center;
 }
 
 .eyebrow {
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-weight: 650;
-  color: var(--accent);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
 }
 
 .muted {
@@ -345,7 +367,7 @@ select.input {
 }
 
 .ok-text {
-  color: var(--accent);
+  color: var(--ok);
 }
 
 .warn-text {
@@ -368,6 +390,7 @@ select.input {
 
 .check input {
   appearance: none;
+  flex: none;
   width: 18px;
   height: 18px;
   margin: 0;

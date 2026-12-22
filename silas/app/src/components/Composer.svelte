@@ -278,7 +278,7 @@
     border-color: var(--hover-border);
     box-shadow:
       0 10px 40px -18px var(--lift-shadow),
-      0 0 0 4px rgba(91, 228, 155, 0.06);
+      0 0 0 4px var(--accent-soft);
   }
 
   textarea {
@@ -403,7 +403,7 @@
 
   .key {
     color: var(--warn);
-    border-color: rgba(243, 187, 121, 0.35);
+    border-color: var(--warn-line);
   }
 
   .grow {

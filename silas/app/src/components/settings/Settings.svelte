@@ -109,7 +109,7 @@
     height: 40px;
     padding: 0 12px;
     font-size: 13px;
-    font-weight: 550;
+    font-weight: 500;
     color: var(--muted);
     white-space: nowrap;
   }

@@ -84,7 +84,7 @@
   }
 
   .dot.ok {
-    background: var(--accent);
+    background: var(--ok);
   }
 
   .dot.failed {
@@ -132,12 +132,12 @@
   }
 
   .pill.ok {
-    background: var(--accent-soft);
-    color: var(--accent);
+    background: var(--ok-soft);
+    color: var(--ok);
   }
 
   .pill.failed {
-    background: rgba(255, 143, 126, 0.12);
+    background: var(--danger-soft);
     color: var(--danger);
   }
 
@@ -151,7 +151,7 @@
     align-items: center;
     gap: 2px;
     font-size: 12.5px;
-    font-weight: 550;
+    font-weight: 500;
     color: var(--accent);
   }
 

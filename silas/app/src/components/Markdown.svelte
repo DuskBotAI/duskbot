@@ -79,7 +79,7 @@
 
   .md :global(strong) {
     color: var(--text);
-    font-weight: 650;
+    font-weight: 600;
   }
 
   .md :global(ul),
@@ -113,7 +113,7 @@
   .md :global(a) {
     color: var(--accent);
     text-decoration: underline;
-    text-decoration-color: rgba(91, 228, 155, 0.35);
+    text-decoration-color: var(--accent-line);
     text-underline-offset: 3px;
   }
 

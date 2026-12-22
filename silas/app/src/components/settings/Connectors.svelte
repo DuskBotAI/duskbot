@@ -240,15 +240,15 @@
     border-radius: 5px;
     background: var(--raised);
     font-size: 10.5px;
-    font-weight: 650;
+    font-weight: 600;
     letter-spacing: 0.04em;
     color: var(--muted);
   }
 
   .badge.done {
     margin-left: auto;
-    background: var(--accent-soft);
-    color: var(--accent);
+    background: var(--ok-soft);
+    color: var(--ok);
     letter-spacing: 0;
   }
 
@@ -350,6 +350,10 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+  }
+
+  .title .lede {
+    margin: 4px 0 0;
   }
 
   .head {

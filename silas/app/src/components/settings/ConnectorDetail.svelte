@@ -419,8 +419,8 @@
   }
 
   .risk button.on.safe {
-    background: var(--accent-soft);
-    color: var(--accent);
+    background: var(--ok-soft);
+    color: var(--ok);
   }
 
   .risk button.on.risky {

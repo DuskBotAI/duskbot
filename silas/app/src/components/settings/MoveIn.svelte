@@ -195,7 +195,7 @@
     width: 38px;
     height: 38px;
     border-radius: 12px;
-    font-weight: 800;
+    font-weight: 600;
   }
 
   .dusk {
@@ -221,7 +221,7 @@
   }
 
   .source.on {
-    border-color: rgba(91, 228, 155, 0.55);
+    border-color: var(--accent-line);
     background: var(--accent-soft);
   }
 

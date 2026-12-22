@@ -91,8 +91,8 @@
     margin-left: 42px;
     padding: 14px 16px;
     border-radius: 16px;
-    border: 1px solid rgba(91, 228, 155, 0.28);
-    background: linear-gradient(180deg, rgba(91, 228, 155, 0.06), rgba(91, 228, 155, 0.015)), var(--surface);
+    border: 1px solid var(--accent-hairline);
+    background: linear-gradient(180deg, var(--accent-soft), transparent), var(--surface);
     animation: pop 0.3s var(--ease);
   }
 
@@ -121,7 +121,7 @@
   h3 {
     margin: 2px 0 0;
     font-size: 14.5px;
-    font-weight: 650;
+    font-weight: 600;
   }
 
   .eyebrow {

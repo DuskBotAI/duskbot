@@ -94,10 +94,12 @@ struct UnreachableView: View {
   }
 }
 
-/// A dusk cloud paused for payment (design-spec 2.14 Paused). No buy button in the native apps (App Store 3.1.1).
+/// A dusk cloud paused for its plan (design-spec 2.14 Paused). No buy button in the native apps (App Store 3.1.1). Looks
+/// again when the app comes back to the front, so a cloud bought back meanwhile opens.
 struct PausedPlaceView: View {
-  let keptUntil: Date
+  let paused: PausedCloud
   @Environment(DuskSession.self) private var session
+  @Environment(\.scenePhase) private var scenePhase
   @State private var linkingAnother = false
   @State private var confirmRemove = false
 
@@ -105,7 +107,7 @@ struct PausedPlaceView: View {
     FirstRunScreen(
       art: { PixelArtView(art: .cloud, size: 84) },
       title: "Your cloud is paused",
-      message: "Your bots and their chats are kept until \(keptUntil.formatted(date: .long, time: .omitted))."
+      message: paused.keptLine
     ) {
       OtherPlacesList().padding(.top, 24)
     } actions: {
@@ -114,6 +116,19 @@ struct PausedPlaceView: View {
     }
     .confirmRemovePlace(isPresented: $confirmRemove)
     .sheet(isPresented: $linkingAnother) { LinkAnotherComputerSheet() }
+    .onChange(of: scenePhase) { _, phase in
+      if phase == .active { Task { await session.retry() } }
+    }
+  }
+}
+
+extension PausedCloud {
+  /// How long its bots and chats are kept: "December 20", with the year once it isn't this one.
+  var keptLine: String {
+    guard let keptUntil else { return "Your bots and their chats are kept for now." }
+    let thisYear = Calendar.current.isDate(keptUntil, equalTo: .now, toGranularity: .year)
+    let day = keptUntil.formatted(thisYear ? .dateTime.month(.wide).day() : .dateTime.month(.wide).day().year())
+    return "Your bots and their chats are kept until \(day)."
   }
 }
 
@@ -252,7 +267,7 @@ struct ConnectionProblemCard: View {
     Group {
       if grace.downSince != nil {
         TimelineView(.periodic(from: .now, by: 1)) { context in
-          let stage = grace.stage(at: context.date, gaveUp: session.placeGaveUp)
+          let stage = session.checkingPaused ? .fine : grace.stage(at: context.date, gaveUp: session.placeGaveUp)
           let slowWake = session.cloudPower != nil && context.date.timeIntervalSince(grace.downSince ?? context.date) >= 90
           Group {
             switch stage {

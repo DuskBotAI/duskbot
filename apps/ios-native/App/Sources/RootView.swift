@@ -2,7 +2,7 @@ import DuskKit
 import SwiftUI
 
 /// Onboarding when no place is paired, the app shell when one is. A retry from the unreachable screen stays on it until
-/// the place answers.
+/// the place answers. A dusk cloud paused for its plan says so in place of either.
 struct RootView: View {
   @Environment(DuskSession.self) private var session
   /// The last unreachable answer, kept on screen while a retry is connecting.
@@ -26,9 +26,11 @@ struct RootView: View {
 
   var body: some View {
     Group {
-      if unpaired || (holdOnboarding && flow.linking) {
+      if let paused = session.paused, !(holdOnboarding && flow.linking) {
+        PausedPlaceView(paused: paused)
+      } else if unpaired || (holdOnboarding && flow.linking) {
         OnboardingView()
-      } else if !session.home.loaded, downLongEnough, let error = shownError {
+      } else if !session.home.loaded, downLongEnough, !session.checkingPaused, let error = shownError {
         UnreachableView(error: error)
       } else if !session.home.loaded, session.phase == .connecting || shownError != nil {
         ProgressView()

@@ -70,7 +70,8 @@ final class StubProtocol: URLProtocol, @unchecked Sendable {
                      body: body.flatMap { try? JSONDecoder().decode(JSONValue.self, from: $0) }))
     }
     let key = "\(url.host() ?? "") \(request.httpMethod ?? "GET") \(url.path)"
-    let (status, text) = Self.routes.withLock { $0[key] } ?? (404, "{\"error\":\"not_found\"}")
+    let bearer = request.value(forHTTPHeaderField: "Authorization").map { key + " " + $0 }
+    let (status, text) = Self.routes.withLock { routes in bearer.flatMap { routes[$0] } ?? routes[key] } ?? (404, "{\"error\":\"not_found\"}")
     if let wait = Self.delays.withLock({ $0[key] }) {
       let seconds = Double(wait.components.seconds) + Double(wait.components.attoseconds) / 1e18
       DispatchQueue.global().asyncAfter(deadline: .now() + seconds) { self.answer(url: url, status: status, text: text) }

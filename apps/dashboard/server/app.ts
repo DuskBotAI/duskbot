@@ -412,7 +412,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
     inviteMail: message => send(message.to, artifactInviteEmail(emailCfg, { from: message.from, title: message.title,
       link: `${pagesUrl}/sign-in?next=${encodeURIComponent(`/artifacts?artifact=${message.artifactId}`)}` })),
     plan: id => { const owner = auth.account(id); return owner && billing.appRoutes && billing.service.appState(owner).entitlement.status === "active" ? "paid" : "free"; },
-    sessionLive: (sessionId, accountId) => auth.directory().sessions.some(item => item.id === sessionId && item.accountId === accountId && item.expiresAt > now()), now, fetch: options.fetch });
+    sessionLive: (sessionId, accountId) => auth.sessionLive(sessionId, accountId), now, fetch: options.fetch });
   const artifactsRoutes = createArtifactsLinkRoutes(artifactsLink, { pageBase, pagesUrl, fromBearer: req => auth.appSession(req)?.account ?? null, fromCookie: req => auth.webSession(req)?.account ?? null,
     webSessionOf: req => auth.webSession(req)?.session.id ?? null });
   auth.onAccountDeleted(id => { void artifactsLink?.accountDeleted(id); });
@@ -539,13 +539,13 @@ export function createDashboardApp(options: DashboardAppOptions) {
   let cleanedAt = -Infinity;
   function cleanup() {
     const time = now();
-    if (time - cleanedAt < CLEANUP_EVERY_MS) return;
+    if (time >= cleanedAt && time - cleanedAt < CLEANUP_EVERY_MS) return;
     cleanedAt = time;
     for (const [key, limit] of limits) if (limit.until <= time) limits.delete(key);
     for (const [signature, expiry] of replays) if (expiry < time) replays.delete(signature);
     for (const [id, until] of watching) if (until <= time) watching.delete(id);
     for (const [id, ring] of pulses) if ((ring.last()?.t ?? 0) < time - 5 * PULSE_WINDOW_MS) pulses.delete(id);
-    const unclaimedTooLong = (ws: StoredWorkspace) => ws.ownerAccountId === null && time - ws.connectedAt >= 24 * hourMs;
+    const unclaimedTooLong = (ws: StoredWorkspace) => ws.ownerAccountId === null && !(time - ws.connectedAt < 24 * hourMs);
     if (state.workspaces.some(unclaimedTooLong)) {
       for (const ws of state.workspaces) if (unclaimedTooLong(ws)) forget(ws);
       state.workspaces = state.workspaces.filter(ws => !unclaimedTooLong(ws));

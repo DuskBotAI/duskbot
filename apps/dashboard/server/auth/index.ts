@@ -203,7 +203,7 @@ export function createAuth(options: AuthOptions) {
     for (const [key, until] of expiredDevices) if (until <= time) expiredDevices.delete(key);
     for (const [key, item] of limits) if (item.until <= time) limits.delete(key);
     for (const [key, timeSent] of sentAt) if (timeSent + EMAIL_RESEND_SECONDS * 1000 <= time) sentAt.delete(key);
-    if (time - sessionsSweptAt >= SESSION_SWEEP_MS) { sessionsSweptAt = time; dropSessions(item => item.expiresAt <= time); }
+    if (time < sessionsSweptAt || time - sessionsSweptAt >= SESSION_SWEEP_MS) { sessionsSweptAt = time; dropSessions(item => item.expiresAt <= time); }
   }
   /** removes sessions, and with them every handoff web session whose app session is gone (security: no orphan outlives it) */
   function dropSessions(drop: (session: Session) => boolean) {
@@ -244,7 +244,7 @@ export function createAuth(options: AuthOptions) {
     sweep();
     const session = sessionByToken(hash(token)), time = now();
     if (!session || (session.kind === "web") !== web) return null;
-    if (!alive(session, time)) { dropSessions(item => item.expiresAt <= time); return null; }
+    if (!alive(session, time)) { dropSessions(item => item === session || item.expiresAt <= time); return null; }
     const owner = account(session.accountId);
     return owner ? { account: owner, session } : null;
   }
@@ -968,6 +968,7 @@ export function createAuth(options: AuthOptions) {
     /** an app's bearer session was used (its periodic session refresh is the heartbeat) */
     onAppSeen(fn: (session: Session) => void) { appSeenHooks.push(fn); },
     /** the operator's read of every account, identity and session; callers never change them */
+    sessionLive(sessionId: string, accountId: string) { indexSessions(); const session = byId.get(sessionId); return !!session && session.accountId === accountId && alive(session, now()); },
     directory: (): { readonly accounts: readonly Account[]; readonly identities: readonly Identity[]; readonly sessions: readonly Session[] } => state,
     consumeEnrollGrant(token: string) {
       sweep();

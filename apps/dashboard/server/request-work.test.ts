@@ -36,13 +36,13 @@ describe("work per request against a large store", () => {
 
   async function fixture() {
     const dir = mkdtempSync(join(tmpdir(), "dusk-request-work-")); cleanup.push(() => rmSync(dir, { recursive: true, force: true }));
-    const time = Date.UTC(2026, 11, 1, 12);
+    let time = Date.UTC(2026, 11, 1, 12);
     const accounts = Array.from({ length: STORE }, (_, i) => ({ id: `acct_${i}`, email: `person${i}@example.com`, name: null, createdAt: time - 30 * DAY }));
     const appTokens: string[] = [];
     const sessions = accounts.map((account, i) => {
       const token = `omc_${randomBytes(32).toString("base64url")}`;
       if (i < REQUESTS) appTokens.push(token);
-      return { id: `ses_${i}`, accountId: account.id, tokenHash: sha(token), kind: "desktop", name: "Mac", platform: "darwin", appVersion: "0.2.31", createdAt: time - DAY, lastSeenAt: time, expiresAt: time + 60 * DAY };
+      return { id: `ses_${i}`, accountId: account.id, tokenHash: sha(token), kind: "desktop", name: "Mac", platform: "darwin", appVersion: "0.2.31", createdAt: time - DAY, lastSeenAt: time, expiresAt: i === 0 ? time + 2_000 : time + 60 * DAY };
     });
 
     const keys: Array<{ id: string; key: KeyObject }> = [];
@@ -73,15 +73,23 @@ describe("work per request against a large store", () => {
       return fetch(`${url}${path}`, { headers: { "x-dusk-workspace": id, "x-dusk-time": String(at), "x-dusk-signature": signature } });
     };
     const session = (k: number) => fetch(`${url}/api/cloud/desktop/session`, { headers: { authorization: `Bearer ${appTokens[k]}` } });
-    return { wait, session, sessions: () => counted(opened.get("auth")!, "sessions"), workspaces: () => counted(opened.get("state")!, "workspaces") };
+    return { wait, session, advance: (ms: number) => { time += ms; }, sessions: () => counted(opened.get("auth")!, "sessions"), workspaces: () => counted(opened.get("state")!, "workspaces") };
   }
 
   it("answers app session reads without walking or copying every session per read", async () => {
     const { session, sessions } = await fixture();
     expect((await session(0)).status).toBe(200);
     const count = sessions();
-    for (let k = 0; k < REQUESTS; k++) expect((await session(k)).status).toBe(200);
+    for (let k = 1; k < REQUESTS; k++) expect((await session(k)).status).toBe(200);
     expect(count.walks).toBeLessThanOrEqual(3);
+  });
+
+  it("refuses a session that expired since the last sweep", async () => {
+    const { session, advance } = await fixture();
+    expect((await session(1)).status).toBe(200);
+    advance(3_000);
+    expect((await session(0)).status).toBe(401);
+    expect((await session(1)).status).toBe(200);
   });
 
   it("answers workspace waits without walking or copying every workspace per wait", async () => {

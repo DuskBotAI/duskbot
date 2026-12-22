@@ -57,7 +57,7 @@ struct ComposerTextView: UIViewRepresentable {
     view.accessibilityLabel = accessibilityLabel
     if view.isEditable != isEditable {
       view.isEditable = isEditable
-      if !isEditable { view.resignFirstResponder() }
+      if !isEditable { Coordinator.outsideUpdate { [weak view] in if view?.isEditable == false { view?.resignFirstResponder() } } }
     }
     let coordinator = context.coordinator
     let shown = volatile.isEmpty ? text : text + volatile
@@ -74,11 +74,7 @@ struct ComposerTextView: UIViewRepresentable {
       if !volatile.isEmpty { view.scrollRangeToVisible(NSRange(location: (shown as NSString).length, length: 0)) }
       context.coordinator.measure(view)
     }
-    if isFocused, !view.isFirstResponder, view.window != nil, isEditable {
-      view.becomeFirstResponder()
-    } else if !isFocused, view.isFirstResponder {
-      view.resignFirstResponder()
-    }
+    coordinator.follow(isFocused, field: view)
   }
 
   static func font() -> UIFont {
@@ -111,9 +107,43 @@ struct ComposerTextView: UIViewRepresentable {
     var typed: String?
     /// The binding's value at the last update.
     var seen: String?
+    /// The focus the binding last asked for. The field moves only when the ask changes: a tap focuses the field before
+    /// the binding hears of it, and an update in between still carries the old ask.
+    private var asked: Bool?
+    private var askPending = false
 
     init(_ parent: ComposerTextView) {
       self.parent = parent
+    }
+
+    func follow(_ focused: Bool, field: UITextView) {
+      if asked != focused {
+        asked = focused
+        askPending = true
+      }
+      guard askPending else { return }
+      Self.outsideUpdate { [weak self, weak field] in
+        guard let self, let field else { return }
+        self.applyAsk(to: field)
+      }
+    }
+
+    private func applyAsk(to field: UITextView) {
+      guard askPending, let asked else { return }
+      if asked {
+        guard field.window != nil, field.isEditable else { return }
+        if !field.isFirstResponder { field.becomeFirstResponder() }
+      } else if field.isFirstResponder {
+        field.resignFirstResponder()
+      }
+      askPending = false
+    }
+
+    /// A first responder change asks the hosting view whether it can take the focus, which reads SwiftUI's view graph:
+    /// made inside `updateUIView` that read is a graph cycle, and during the keyboard's first rise it can spin forever
+    /// (iOS 27.2).
+    static func outsideUpdate(_ work: @escaping @MainActor () -> Void) {
+      DispatchQueue.main.async { work() }
     }
 
     func textViewDidChange(_ textView: UITextView) {

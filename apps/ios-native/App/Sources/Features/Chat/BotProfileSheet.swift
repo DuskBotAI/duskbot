@@ -4,11 +4,10 @@ import SwiftUI
 /// A bot's profile from its chat, as the old phone panel laid it out: the avatar with its pencil and the name, then
 /// Details, Computer and Advanced, each page a column of grouped rows that push their own pages.
 struct BotProfileSheet: View {
-  let botId: String
+  let model: ProfileModel
   @Environment(DuskSession.self) private var session
   @Environment(Navigator.self) private var navigator
   @Environment(\.dismiss) private var dismiss
-  @State private var model: ProfileModel?
   @State private var tab: ProfileTab = .details
   @State private var path: [ProfileRoute] = []
   @State private var renaming = false
@@ -16,29 +15,20 @@ struct BotProfileSheet: View {
 
   var body: some View {
     NavigationStack(path: $path) {
-      Group {
-        if let model {
-          content(model)
-        } else {
-          Color.clear
+      content(model)
+        .background(DuskColor.profilePage.ignoresSafeArea())
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+          ToolbarItemGroup(placement: .topBarTrailing) {
+            ProfileShareMenu(model: model)
+            Button("Close", systemImage: "xmark") { dismiss() }
+          }
         }
-      }
-      .background(DuskColor.profilePage.ignoresSafeArea())
-      .navigationBarTitleDisplayMode(.inline)
-      .toolbar {
-        ToolbarItemGroup(placement: .topBarTrailing) {
-          if let model { ProfileShareMenu(model: model) }
-          Button("Close", systemImage: "xmark") { dismiss() }
+        .navigationDestination(for: ProfileRoute.self) { route in
+          ProfilePageView(route: route, model: model, push: { path.append($0) })
         }
-      }
-      .navigationDestination(for: ProfileRoute.self) { route in
-        if let model { ProfilePageView(route: route, model: model, push: { path.append($0) }) }
-      }
     }
-    .presentationDetents([.large])
-    .presentationBackground(DuskColor.profilePage)
     .task {
-      if model == nil { model = ProfileModel(botId: botId, session: session) }
       if session.models.instances.isEmpty { await session.models.load() }
     }
     .alert("Name", isPresented: $renaming) {
@@ -47,7 +37,7 @@ struct BotProfileSheet: View {
       Button("Cancel", role: .cancel) {}
       Button("Save") {
         let name = nameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !name.isEmpty, name != model?.bot?.name { model?.patch(["name": .string(String(name.prefix(60)))]) }
+        if !name.isEmpty, name != model.bot?.name { model.patch(["name": .string(String(name.prefix(60)))]) }
       }
     }
   }
@@ -90,10 +80,11 @@ struct BotProfileSheet: View {
 
   private func openThread(_ threadId: String) {
     dismiss()
-    navigator.openChat(botId, threadId: threadId)
+    navigator.openChat(model.botId, threadId: threadId)
   }
 
   private var openComputer: (() -> Void)? {
+    let botId = model.botId
     guard session.home.bot(botId)?.opensBrowser(cloudHome: session.identity?.cloudHome == true) == true else { return nil }
     return {
       navigator.profileBotId = nil

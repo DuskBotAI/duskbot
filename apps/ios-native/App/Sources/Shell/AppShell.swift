@@ -294,49 +294,74 @@ private struct ProfilePresenter: UIViewControllerRepresentable {
 
   func updateUIViewController(_ presenter: Presenter, context: Context) {
     let navigator = navigator
-    let session = session
     presenter.onClosed = { if navigator.profileBotId != nil { navigator.profileBotId = nil } }
-    presenter.show(botId) { id in
-      AnyView(BotProfileSheet(botId: id).environment(session).environment(navigator).duskPhonePrefs())
-    }
+    presenter.show(botId, session: session, navigator: navigator)
   }
 
-  final class Presenter: UIViewController, UISheetPresentationControllerDelegate {
+  final class Presenter: UIViewController {
     var onClosed: (() -> Void)?
+    private var wanted: ProfileSheetRoot?
     private var shownId: String?
     private weak var sheet: ProfileHost?
 
-    func show(_ id: String?, content: (String) -> AnyView) {
-      guard id != shownId else { return }
-      shownId = id
+    func show(_ id: String?, session: DuskSession, navigator: Navigator) {
+      if wanted?.botId != id {
+        wanted = id.map { ProfileSheetRoot(model: ProfileModel(botId: $0, session: session), session: session, navigator: navigator) }
+      }
+      sync()
+    }
+
+    override func viewIsAppearing(_ animated: Bool) {
+      super.viewIsAppearing(animated)
+      sync()
+    }
+
+    private func sync() {
+      guard wanted?.botId != shownId else { return }
       if let sheet, sheet.presentingViewController != nil { sheet.dismiss(animated: true) }
       sheet = nil
-      guard let id, let window = view.window, var top = window.rootViewController else { return }
+      shownId = nil
+      guard let wanted, let window = view.window, var top = window.rootViewController else { return }
       while let next = top.presentedViewController, !next.isBeingDismissed { top = next }
-      let host = ProfileHost(rootView: content(id))
+      let host = ProfileHost(rootView: wanted)
       host.view.backgroundColor = UIColor(DuskColor.profilePage)
       host.sheetPresentationController?.detents = [.large()]
-      host.sheetPresentationController?.delegate = self
       host.onGone = { [weak self] in self?.closed(host) }
       sheet = host
       top.present(host, animated: true)
+      shownId = wanted.botId
     }
 
     private func closed(_ host: ProfileHost) {
       guard sheet === host || sheet == nil else { return }
       shownId = nil
+      wanted = nil
       sheet = nil
       onClosed?()
     }
   }
 
   /// Tells the presenter when it has gone, however it went: a swipe down, Close, or the presenter itself.
-  final class ProfileHost: UIHostingController<AnyView> {
+  final class ProfileHost: UIHostingController<ProfileSheetRoot> {
     var onGone: (() -> Void)?
 
     override func viewDidDisappear(_ animated: Bool) {
       super.viewDidDisappear(animated)
       if isBeingDismissed || presentingViewController == nil { onGone?() }
     }
+  }
+}
+
+/// The profile with what a UIKit-presented sheet does not inherit from the app's views: the session, the navigator and
+/// the phone's text size and appearance choices.
+private struct ProfileSheetRoot: View {
+  let model: ProfileModel
+  let session: DuskSession
+  let navigator: Navigator
+
+  var botId: String { model.botId }
+
+  var body: some View {
+    BotProfileSheet(model: model).environment(session).environment(navigator).duskPhonePrefs()
   }
 }

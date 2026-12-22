@@ -185,7 +185,7 @@ struct SettingsView: View {
       identityCard
       if account.isSignedIn && visible(.plan) {
         NavigationLink { PlanPane() } label: {
-          LabeledContent("Plan and billing", value: account.plan?.name ?? "")
+          titled("Plan and billing", value: account.plan?.name ?? "")
         }
       }
       if account.isSignedIn {
@@ -384,6 +384,15 @@ struct SettingsView: View {
     Button("Copy name", systemImage: "doc.on.doc") { UIPasteboard.general.string = place.name }
   }
 
+  /// A row's title over its value at accessibility text sizes. A one-word title too wide for the row shrinks a little
+  /// instead of breaking mid-word; longer titles wrap between words.
+  @ViewBuilder private func titled(_ title: String, value: String) -> some View {
+    let label = Text(title)
+      .lineLimit(typeSize.isAccessibilitySize && !title.contains(" ") ? 1 : nil)
+      .minimumScaleFactor(0.8)
+    if value.isEmpty { label } else { LabeledContent { Text(value) } label: { label } }
+  }
+
   /// Side by side, or stacked at accessibility text sizes so nothing truncates.
   private func rowLayout<Content: View>(spacing: CGFloat, @ViewBuilder _ content: () -> Content) -> some View {
     let layout = typeSize.isAccessibilitySize
@@ -399,7 +408,7 @@ struct SettingsView: View {
       Section {
         if visible(.notifications) {
           NavigationLink { NotificationInboxPage() } label: {
-            LabeledContent("Notifications", value: session.inbox.unreadCount > 0 ? "\(session.inbox.unreadCount)" : "")
+            titled("Notifications", value: session.inbox.unreadCount > 0 ? "\(session.inbox.unreadCount)" : "")
           }
           .accessibilityValue(session.inbox.unreadCount > 0 ? "\(session.inbox.unreadCount) unread" : "")
         }
@@ -445,7 +454,7 @@ struct SettingsView: View {
     if visible(.models) || visible(.sharing) || (session.place != nil && [.routines, .connectors, .vault, .advanced].contains(where: visible)) {
       Section {
         if visible(.models) {
-          NavigationLink { ModelsPane() } label: { LabeledContent("Models", value: modelsValue) }
+          NavigationLink { ModelsPane() } label: { titled("Models", value: modelsValue) }
         }
         if session.place != nil {
           if visible(.routines) { NavigationLink("Routines") { RoutinesPane() } }

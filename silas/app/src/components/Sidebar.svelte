@@ -196,7 +196,7 @@
         {@const selected = app.view === "chats" && app.scope === "bots" && app.selectedBotId === bot.id}
         {@const working = botWorking(bot)}
         <button class="row lift" class:selected onclick={() => app.selectBot(bot.id)}>
-          <BotAvatar index={app.avatars.get(bot.id) ?? 0} size={34} motion={app.botMotion(bot.id)} />
+          <BotAvatar index={app.avatars.get(bot.id) ?? 0} size={40} motion={app.botMotion(bot.id)} />
           <span class="text">
             <span class="title">{botDisplayName(bot)}</span>
             <span class="sub" class:live={working}>{botSubtitle(bot)}</span>
@@ -220,9 +220,9 @@
       {#each chatRows as chat (chat.id)}
         <button class="row lift" class:selected={activeId === chat.id} onclick={() => app.openChat(chat)}>
           {#if chat.isGroup}
-            <GroupAvatar memberIds={chat.memberIds} size={34} />
+            <GroupAvatar memberIds={chat.memberIds} size={40} />
           {:else}
-            <BotAvatar index={app.avatars.get(chat.botId ?? "") ?? 0} size={34} motion={app.replies[chat.id] ? app.chatMotion(chat.id) : "still"} />
+            <BotAvatar index={app.avatars.get(chat.botId ?? "") ?? 0} size={40} motion={app.replies[chat.id] ? app.chatMotion(chat.id) : "still"} />
           {/if}
           <span class="text">
             <span class="title">{displayChatTitle(chat)}</span>

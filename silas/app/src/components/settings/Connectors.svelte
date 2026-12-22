@@ -108,7 +108,7 @@
             {#if view.botIds.length > 0}
               <span class="stack">
                 {#each view.botIds.slice(0, 3) as id (id)}
-                  <BotAvatar index={app.avatars.get(id) ?? 0} size={18} motion="still" ring={false} />
+                  <BotAvatar index={app.avatars.get(id) ?? 0} size={18} motion="still" />
                 {/each}
               </span>
             {:else}

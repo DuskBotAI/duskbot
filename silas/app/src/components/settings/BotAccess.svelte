@@ -35,7 +35,7 @@
   {#each app.workspace.bots as bot (bot.id)}
     {@const on = botIds.includes(bot.id)}
     <button type="button" class="chip" class:on aria-pressed={on} {disabled} onclick={() => toggle(bot.id)}>
-      <BotAvatar index={app.avatars.get(bot.id) ?? 0} size={18} motion="still" ring={false} />
+      <BotAvatar index={app.avatars.get(bot.id) ?? 0} size={18} motion="still" />
       {bot.name}
       {#if on}<Icon name="check" size={12} stroke={2.6} />{/if}
     </button>

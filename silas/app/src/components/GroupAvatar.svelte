@@ -14,7 +14,7 @@
   {:else}
     {#each shown as index, i (i)}
       <span class="slot s{i} n{shown.length}">
-        <BotAvatar {index} size={shown.length === 1 ? size : small} motion="still" ring={false} />
+        <BotAvatar {index} size={shown.length === 1 ? size : small} motion="still" />
       </span>
     {/each}
   {/if}
@@ -32,8 +32,6 @@
   .slot {
     position: absolute;
     display: grid;
-    border-radius: 50%;
-    box-shadow: 0 0 0 2px var(--rail);
   }
 
   .slot.n1 {

@@ -9,7 +9,7 @@
 </script>
 
 <div class="typing" role="status" aria-label="{name} is {doing}">
-  <BotAvatar index={app.avatars.get(botId ?? "") ?? 0} size={40} motion={doing} />
+  <BotAvatar index={app.avatars.get(botId ?? "") ?? 0} size={46} motion={doing} />
   <span class="bubble">
     <i></i><i></i><i></i>
   </span>

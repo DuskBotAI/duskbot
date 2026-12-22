@@ -246,7 +246,7 @@
 
   <div class="identity">
     {#key bot.id}
-      <span class="pop"><BotAvatar index={app.avatars.get(bot.id) ?? 0} size={58} /></span>
+      <span class="pop"><BotAvatar index={app.avatars.get(bot.id) ?? 0} size={72} /></span>
     {/key}
     {#if renaming !== null}
       <!-- svelte-ignore a11y_autofocus -->

@@ -137,7 +137,7 @@
             {:else}
               <span class="stack">
                 {#each ids.slice(0, 3) as id (id)}
-                  <BotAvatar index={app.avatars.get(id) ?? 0} size={22} motion="still" ring={false} />
+                  <BotAvatar index={app.avatars.get(id) ?? 0} size={22} motion="still" />
                 {/each}
               </span>
               <span class="count">{ids.length === 1 ? botsById.get(ids[0])?.name ?? "1 bot" : `${ids.length} bots`}</span>
@@ -164,7 +164,7 @@
         <li>
           <span class="when">{timeLabel(use.at)}</span>
           {#if use.botId}
-            <BotAvatar index={app.avatars.get(use.botId) ?? 0} size={20} motion="still" ring={false} />
+            <BotAvatar index={app.avatars.get(use.botId) ?? 0} size={20} motion="still" />
           {:else}
             <span class="you"><Icon name="users" size={11} /></span>
           {/if}

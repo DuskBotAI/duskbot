@@ -119,7 +119,7 @@
         {@const speaker = speakerOf(message)}
         <div class="bot" class:enter={message.at > openedAt}>
           <span class="gutter">
-            {#if speaker}<BotAvatar index={avatarFor(speaker)} size={28} motion={message.id !== lastId || reply ? "still" : approvals.length ? "waiting" : message.at > openedAt ? "done" : "idle"} />{/if}
+            {#if speaker}<BotAvatar index={avatarFor(speaker)} size={36} motion={message.id !== lastId || reply ? "still" : approvals.length ? "waiting" : message.at > openedAt ? "done" : "idle"} />{/if}
           </span>
           <div class="content">
             {#if chat.isGroup && speaker}<span class="speaker">{app.bot(speaker)?.name ?? "Bot"}</span>{/if}
@@ -141,7 +141,7 @@
     {#if reply}
       {#if reply.partial}
         <div class="bot enter">
-          <span class="gutter"><BotAvatar index={avatarFor(reply.botId)} size={28} motion={app.chatMotion(chat.id)} /></span>
+          <span class="gutter"><BotAvatar index={avatarFor(reply.botId)} size={36} motion={app.chatMotion(chat.id)} /></span>
           <div class="content streaming">
             {#if chat.isGroup && reply.botId}<span class="speaker">{app.bot(reply.botId)?.name}</span>{/if}
             <Markdown text={reply.partial} />
@@ -273,12 +273,12 @@
 
   .bot {
     display: grid;
-    grid-template-columns: 28px minmax(0, 1fr);
+    grid-template-columns: 36px minmax(0, 1fr);
     gap: 14px;
   }
 
   .gutter {
-    padding-top: 1px;
+    margin-top: -5px;
   }
 
   .content {

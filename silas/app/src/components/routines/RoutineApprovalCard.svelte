@@ -88,7 +88,7 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    margin-left: 42px;
+    margin-left: 50px;
     padding: 14px 16px;
     border-radius: 16px;
     border: 1px solid var(--accent-hairline);

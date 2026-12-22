@@ -27,10 +27,10 @@
       title={long && !open ? row.text : undefined}
     >
       <span class="pair">
-        <BotAvatar index={app.avatars.get(row.from.id) ?? 0} size={18} motion="still" ring={false} />
+        <BotAvatar index={app.avatars.get(row.from.id) ?? 0} size={18} motion="still" />
         <span class="name">{row.from.name}</span>
         <span class="arrow" aria-label={row.kind === "ask" ? "asked" : "handed to"}>{row.kind === "ask" ? "asked" : "→"}</span>
-        <BotAvatar index={app.avatars.get(row.to.id) ?? 0} size={18} motion="still" ring={false} />
+        <BotAvatar index={app.avatars.get(row.to.id) ?? 0} size={18} motion="still" />
         <span class="name">{row.to.name}</span>
       </span>
       <span class="task" class:open>{row.text}</span>
@@ -41,7 +41,7 @@
 
 <style>
   .handoff {
-    margin: -8px 0 -8px 42px;
+    margin: -8px 0 -8px 50px;
   }
 
   .line {

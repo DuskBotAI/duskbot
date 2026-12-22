@@ -93,7 +93,7 @@
 
 <style>
   .activity {
-    margin-left: 42px;
+    margin-left: 50px;
     display: flex;
     flex-direction: column;
     gap: 2px;

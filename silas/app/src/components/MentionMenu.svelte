@@ -105,7 +105,7 @@
         onclick={() => pick(option)}
       >
         {#if option.id}
-          <BotAvatar index={app.avatars.get(option.id) ?? 0} size={22} motion="still" ring={false} />
+          <BotAvatar index={app.avatars.get(option.id) ?? 0} size={22} motion="still" />
         {:else}
           <span class="all"><Icon name="users" size={13} /></span>
         {/if}

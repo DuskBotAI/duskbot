@@ -69,7 +69,7 @@
   <div class="picker" role="listbox" aria-label="Bots">
     {#each app.workspace.bots as b (b.id)}
       <button role="option" aria-selected={bot?.id === b.id} class:on={bot?.id === b.id} onclick={() => (app.settingsBotId = b.id)}>
-        <BotAvatar index={app.avatars.get(b.id) ?? 0} size={26} motion="still" ring={false} />
+        <BotAvatar index={app.avatars.get(b.id) ?? 0} size={26} motion="still" />
         <span>{b.name}</span>
       </button>
     {/each}

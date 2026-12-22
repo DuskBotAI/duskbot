@@ -420,7 +420,7 @@
 <div class="stage">
   <div class="orbit" aria-hidden="true">
     {#each Array.from({ length: 9 }, (_, i) => i) as i (i)}
-      <span class="planet" style:--i={i}><BotAvatar index={i} size={46} ring={false} /></span>
+      <span class="planet" style:--i={i}><BotAvatar index={i} size={46} /></span>
     {/each}
   </div>
 

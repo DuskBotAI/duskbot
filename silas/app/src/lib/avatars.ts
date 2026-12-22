@@ -4,8 +4,6 @@ export const PORTRAITS = 9;
 
 export type BotMotion = "still" | "idle" | "thinking" | "working" | "talking" | "waiting" | "done";
 
-export const AURAS = ["#a9bddf", "#60b9ff", "#b48eff", "#fbbf6c", "#f886a8", "#4ce0d2"];
-
 /**
  * Bots keep creation order. Probing within each sheet of nine keeps every existing
  * portrait in place when a bot is renamed or another one is added.
@@ -31,8 +29,4 @@ function fnv1a(text: string): number {
     hash = Math.imul(hash, 16777619) >>> 0;
   }
   return hash >>> 0;
-}
-
-export function auraFor(index: number): string {
-  return AURAS[index % AURAS.length];
 }

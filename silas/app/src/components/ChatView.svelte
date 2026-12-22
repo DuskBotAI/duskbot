@@ -143,7 +143,7 @@
       </button>
     {/if}
     {#if bot}
-      <BotAvatar index={avatar} size={36} motion={chat ? app.chatMotion(chat.id) : "idle"} />
+      <BotAvatar index={avatar} size={44} motion={chat ? app.chatMotion(chat.id) : "idle"} />
       <div class="who">
         <h2 title={botDisplayName(bot)}>{botDisplayName(bot)}</h2>
         <div class="switch-wrap">
@@ -242,7 +242,7 @@
   {#if empty && bot}
     <div class="hero">
       <div class="hero-inner">
-        <BotAvatar index={avatar} size={76} motion={chat ? app.chatMotion(chat.id) : "idle"} />
+        <BotAvatar index={avatar} size={96} motion={chat ? app.chatMotion(chat.id) : "idle"} />
         <h1>What can {bot.name} help with?</h1>
         <p class="line">{connectionLine}</p>
         <div class="hero-composer">

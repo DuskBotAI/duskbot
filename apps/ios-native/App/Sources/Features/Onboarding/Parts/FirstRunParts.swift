@@ -344,7 +344,7 @@ struct FirstRunScreen<Art: View, Content: View, Actions: View>: View {
       .padding(.horizontal, 16)
       .frame(height: 60)
     }
-    .safeAreaInset(edge: .bottom, spacing: 0) {
+    .safeAreaBar(edge: .bottom, spacing: 0) {
       if !inlineActions {
         actionStack
           .padding(.horizontal, 24)

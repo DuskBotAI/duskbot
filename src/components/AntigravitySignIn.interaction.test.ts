@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const fixture = vi.hoisted(() => ({
   values: [] as unknown[], index: 0,
-  api: vi.fn(), refreshInstances: vi.fn(), refreshModels: vi.fn(), openExternal: vi.fn(),
+  api: vi.fn(), refreshInstances: vi.fn(), refreshModels: vi.fn(), openExternal: vi.fn(), copyText: vi.fn(),
 }));
 vi.mock("react", async (original) => ({
   ...await original<typeof import("react")>(),
@@ -22,7 +22,14 @@ vi.mock("@/state/store", async (original) => ({
 const { ApiError } = await import("@/state/store");
 const { ManagedEngineSetup } = await import("./EngineSetup");
 
-type Node = ReactElement<{ children?: ReactNode; onClick?: () => void; onSubmit?: (event: { preventDefault: () => void }) => void }>;
+type Node = ReactElement<{
+  children?: ReactNode;
+  onClick?: () => void;
+  onSubmit?: (event: { preventDefault: () => void }) => void;
+  "data-antigravity-open"?: string;
+  "data-antigravity-copy-link"?: string;
+  "data-antigravity-cancel"?: string;
+}>;
 function nodes(tree: ReactNode): Node[] {
   return Children.toArray(tree).flatMap((child) => isValidElement(child) ? [child as Node, ...nodes((child as Node).props.children)] : []);
 }
@@ -36,11 +43,23 @@ function render() {
   return nodes(ManagedEngineSetup({ instance: engine as never, signInOnly: true }));
 }
 const flush = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
-const [, ERROR, FLOW, CODE] = [0, 1, 2, 3];
+const [, ERROR, FLOW, CODE, COPY_STATUS] = [0, 1, 2, 3, 4];
 const link = (state: string) => `https://accounts.google.com/o/oauth2/auth?response_type=code&state=${state}`;
 
 async function signIn() {
   render().find((node) => node.type === "button")!.props.onClick!();
+  await flush();
+}
+async function openInBrowser() {
+  render().find((node) => node.type === "button" && node.props["data-antigravity-open"] !== undefined)!.props.onClick!();
+  await flush();
+}
+async function copyLink() {
+  render().find((node) => node.type === "button" && node.props["data-antigravity-copy-link"] !== undefined)!.props.onClick!();
+  await flush();
+}
+async function cancelSignIn() {
+  render().find((node) => node.type === "button" && node.props["data-antigravity-cancel"] !== undefined)!.props.onClick!();
   await flush();
 }
 async function paste(code: string) {
@@ -54,9 +73,27 @@ beforeEach(() => {
   fixture.values = [];
   fixture.refreshInstances.mockResolvedValue(undefined);
   fixture.refreshModels.mockResolvedValue(undefined);
-  vi.stubGlobal("window", { setTimeout, clearTimeout, setInterval, clearInterval, duskDesktop: { openExternal: fixture.openExternal } });
+  fixture.copyText.mockResolvedValue(true);
+  vi.stubGlobal("window", { setTimeout, clearTimeout, setInterval, clearInterval, duskDesktop: { openExternal: fixture.openExternal, copyText: fixture.copyText } });
 });
 afterEach(() => vi.unstubAllGlobals());
+
+it("offers Open in browser and Copy link instead of auto-opening the default browser", async () => {
+  fixture.api.mockResolvedValueOnce({ auth: { phase: "waiting", flowId: "one", authorizationUrl: link("one"), expiresAt: null } });
+  await signIn();
+  expect(fixture.openExternal).not.toHaveBeenCalled();
+  expect(fixture.values[FLOW]).toMatchObject({ flowId: "one", authorizationUrl: link("one") });
+
+  await copyLink();
+  expect(fixture.copyText).toHaveBeenCalledWith(link("one"));
+  expect(fixture.values[COPY_STATUS]).toBe("copied");
+  expect(fixture.openExternal).not.toHaveBeenCalled();
+
+  await openInBrowser();
+  expect(fixture.openExternal).toHaveBeenCalledTimes(1);
+  expect(fixture.openExternal).toHaveBeenCalledWith(link("one"));
+  expect(fixture.api).toHaveBeenCalledTimes(1);
+});
 
 it("drops a sign-in the server ended, so one press starts a new one and the old code is not sent again", async () => {
   fixture.api.mockResolvedValueOnce({ auth: { phase: "waiting", flowId: "one", authorizationUrl: link("one"), expiresAt: null } });
@@ -70,8 +107,10 @@ it("drops a sign-in the server ended, so one press starts a new one and the old 
 
   fixture.api.mockResolvedValueOnce({ auth: { phase: "waiting", flowId: "two", authorizationUrl: link("two"), expiresAt: null } });
   await signIn();
-  expect(fixture.openExternal).toHaveBeenLastCalledWith(link("two"));
+  expect(fixture.openExternal).not.toHaveBeenCalled();
   expect(fixture.values[FLOW]).toMatchObject({ flowId: "two" });
+  await openInBrowser();
+  expect(fixture.openExternal).toHaveBeenLastCalledWith(link("two"));
 });
 
 it("keeps the sign-in open after a paste turned away before use (400)", async () => {
@@ -83,14 +122,28 @@ it("keeps the sign-in open after a paste turned away before use (400)", async ()
   expect(render().some((node) => node.type === "form")).toBe(true);
 });
 
-it("opening Google again on the same sign-in keeps what was typed; a new sign-in clears it", async () => {
+it("opening Google in the browser keeps what was typed; cancelling and starting a new sign-in clears it", async () => {
   fixture.api.mockResolvedValueOnce({ auth: { phase: "waiting", flowId: "one", authorizationUrl: link("one"), expiresAt: null } });
   await signIn();
   fixture.values[CODE] = "4/0A-half";
-  fixture.api.mockResolvedValueOnce({ auth: { phase: "waiting", flowId: "one", authorizationUrl: link("one"), expiresAt: null } });
-  await signIn();
+  await openInBrowser();
   expect(fixture.values[CODE]).toBe("4/0A-half");
+  fixture.api.mockResolvedValueOnce({ ok: true });
+  await cancelSignIn();
+  expect(fixture.api).toHaveBeenLastCalledWith("/api/instances/antigravity/auth/cancel", { method: "POST", body: JSON.stringify({ flowId: "one" }) });
+  expect(fixture.values[FLOW]).toBeNull();
+  expect(fixture.values[CODE]).toBe("");
   fixture.api.mockResolvedValueOnce({ auth: { phase: "waiting", flowId: "two", authorizationUrl: link("two"), expiresAt: null } });
   await signIn();
   expect(fixture.values[CODE]).toBe("");
+});
+
+it("says so when the browser did not open, and keeps the link to copy", async () => {
+  fixture.api.mockResolvedValueOnce({ auth: { phase: "waiting", flowId: "one", authorizationUrl: link("one"), expiresAt: null } });
+  await signIn();
+  fixture.openExternal.mockRejectedValueOnce(new Error("no handler for https"));
+  await openInBrowser();
+  expect(fixture.values[ERROR]).toMatchObject({ from: "signin", text: "Couldn't open your browser. Copy the link and open it there." });
+  expect(fixture.values[FLOW]).toMatchObject({ flowId: "one" });
+  expect(render().some((node) => node.props["data-antigravity-copy-link"] !== undefined)).toBe(true);
 });

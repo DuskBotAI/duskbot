@@ -5,8 +5,7 @@ import { openFeedback } from "@/lib/feedback-sheet";
 import { t } from "@/lib/i18n";
 import { useStore } from "@/state/store";
 
-import { CloudRoomCard } from "./CloudRoomCard";
-import { CloudUsageCard } from "./CloudUsageMeter";
+import { SidebarCloudCards } from "./CloudDiskCard";
 import { SidebarPopoverMenu, type SidebarMenuItem } from "./SidebarPopoverMenu";
 
 /** The phone's bottom bar: a round button for the tools that are rows in the desktop sidebar, and a search pill. */
@@ -24,8 +23,7 @@ export function SidebarPhoneBar({ query, onQuery }: { query: string; onQuery: (q
   ];
   return (
     <div data-sidebar-phone-bar className="px-3 pb-3 pt-1">
-      <CloudRoomCard />
-      <CloudUsageCard />
+      <SidebarCloudCards />
       <div className="flex items-center gap-2 not-first:mt-2">
         <SidebarPopoverMenu
           items={items}

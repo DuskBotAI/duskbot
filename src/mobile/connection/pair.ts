@@ -1,15 +1,15 @@
 import { observePairing } from "@/lib/product-analytics";
-import { appLinkFromUniversal, parseSignInLink, DEFAULT_MOBILE_RELAY, MOBILE_LOOKUP_SALT, pairingFromPayload, parseMobilePayload, parseMobilePairingLink, type MobileRedeemRequest, type MobileRedeemResponse, type MobileCapabilities, type MobileConnectionRecord, type MobilePairingPayload, type MobileTransport, type SignInService } from "../../../shared/mobile-link";
+import { appLinkFromUniversal, parseSignInLink, DEFAULT_MOBILE_RELAY, MOBILE_LINK_VERSION, MOBILE_LOOKUP_SALT, mobileLinkVersionOf, pairingFromPayload, parseMobilePayload, parseMobilePairingLink, type MobileRedeemRequest, type MobileRedeemResponse, type MobileCapabilities, type MobileConnectionRecord, type MobilePairingPayload, type MobileTransport, type SignInService } from "../../../shared/mobile-link";
 import { randomUuid } from "@/lib/random-uuid";
 import { cleanPhoneSignInCode } from "../../../shared/account-api";
 import type { MobilePlatform } from "../platform";
-import { createRelaySecrets, hex, hkdf, sha256hex, subtle, unbase64, unseal, UnsupportedCryptoError, utf8, type RelaySecrets } from "../transport/link-crypto";
+import { createRelaySecrets, hex, parseRelaySecrets, hkdf, sha256hex, subtle, unbase64, unseal, UnsupportedCryptoError, utf8, type RelaySecrets } from "../transport/link-crypto";
 import { open as openRelay } from "../transport/relay";
 import { raceRoutes, routeHeadStart, routeOrder, routeTimeout, type RouteOutcome } from "./route-order";
 
 export type TypedPairing = MobilePairingPayload;
 export type TypedCode = { kind: "code"; code: string };
-type PairErrorCode = "expired" | "unknown" | "store-qr" | "used" | "sign-in" | "limited" | "unreachable" | "mismatch" | "refused" | "relay-unavailable" | "invalid" | "unsupported";
+type PairErrorCode = "expired" | "unknown" | "store-qr" | "used" | "sign-in" | "limited" | "unreachable" | "mismatch" | "refused" | "relay-unavailable" | "invalid" | "newer-app" | "unsupported";
 
 // the desktop's clock stamps a grant's end; a phone a little ahead of it still tries, and the desktop decides
 const CLOCK_SKEW_MS = 10 * 60_000;
@@ -70,6 +70,14 @@ export function readScanned(input: string): Scanned | null {
   const parsed = parseTypedPairing(input);
   if (!parsed) return null;
   return "kind" in parsed ? parsed : { kind: "pair", payload: parsed };
+}
+
+/** Whether a link carries a version this phone does not know: it must refuse rather than guess (docs/development.md,
+ * "Changing a shared version constant"), and it can say the link is from a newer app instead of a broken one. */
+export function pairingLinkIsNewer(input: string): boolean {
+  const value = appLinkFromUniversal(input) ?? input.trim();
+  const version = mobileLinkVersionOf(value);
+  return version !== null && version > MOBILE_LINK_VERSION;
 }
 
 export function parseTypedPairing(input: string): MobilePairingPayload | TypedCode | null {
@@ -249,7 +257,8 @@ export async function relaySecrets(platform: MobilePlatform, id: string): Promis
   if (existing) return existing;
   const request = (async () => {
     const saved = await platform.secrets.get(`relay.${id}`);
-    if (saved) return JSON.parse(saved) as RelaySecrets;
+    const kept = saved ? parseRelaySecrets(saved) : null;
+    if (kept) return kept;
     const keys = await createRelaySecrets();
     await platform.secrets.set(`relay.${id}`, JSON.stringify(keys));
     return keys;

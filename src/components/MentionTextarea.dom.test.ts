@@ -205,3 +205,64 @@ it("re-syncs the field height and mirror size on dusk:text-scale, and stops list
   removeListener.mockRestore();
   scrollHeight.mockRestore();
 });
+
+it("disables CSS transitions on the mirror so global reduced-motion durations cannot animate copied metrics", () => {
+  const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../styles.css"), "utf8");
+  const mirror = /\.mention-editor-mirror\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+  expect(mirror).toMatch(/transition(?:-property)?:\s*none/);
+});
+
+it("keeps mirror font metrics stable across remounts, typing and paste when computed lengths lag during a transition", async () => {
+  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+  const realGetComputedStyle = globalThis.getComputedStyle;
+  let settledFontSize = "16px";
+  let settledLineHeight = "24px";
+  vi.stubGlobal("getComputedStyle", vi.fn((element: Element, pseudoElt?: string | null) => {
+    const computed = realGetComputedStyle(element, pseudoElt);
+    const read = (property: string): string | null => {
+      if (element.tagName === "TEXTAREA") {
+        if (property === "font-size") return "14px";
+        if (property === "line-height") return "20px";
+        return null;
+      }
+      if (element instanceof HTMLElement && element.classList.contains("mention-editor-mirror")) {
+        if (property === "font-size") return settledFontSize;
+        if (property === "line-height") return settledLineHeight;
+      }
+      return null;
+    };
+    return new Proxy(computed, {
+      get(target, prop) {
+        if (prop === "getPropertyValue") return (name: string) => read(name) ?? target.getPropertyValue(name);
+        if (prop === "fontSize") return read("font-size") ?? target.fontSize;
+        if (prop === "lineHeight") return read("line-height") ?? target.lineHeight;
+        const value = Reflect.get(target, prop, target);
+        return typeof value === "function" ? value.bind(target) : value;
+      },
+    });
+  }));
+  const root = createRoot(document.body.appendChild(document.createElement("div")));
+  const inputRef = createRef<HTMLTextAreaElement>();
+  const renderStep = async (key: string, value: string) => {
+    await act(async () => {
+      root.render(createElement(MentionTextarea, { key, inputRef, peers: [], value, onChange: () => {} }));
+    });
+    const mirror = document.querySelector<HTMLElement>(".mention-editor-mirror")!;
+    // Simulate a 0.01ms CSS transition finishing between keystrokes.
+    settledFontSize = mirror.style.fontSize || settledFontSize;
+    settledLineHeight = mirror.style.lineHeight || settledLineHeight;
+    expect([mirror.style.fontSize, mirror.style.lineHeight]).toEqual(["14px", "20px"]);
+  };
+
+  await renderStep("bot-1", "");
+  for (const typed of ["ы", "ыв", "ыва", "ывап", "ывапр", "ывапро"]) await renderStep("bot-1", typed);
+  await renderStep("bot-1", "ывапро pasted short");
+  await renderStep("bot-1", "ывапро pasted short\nline 2\nline 3");
+  await renderStep("bot-1", "");
+  // Remount for a switched bot (fresh mirror starts at inherited 16px / 24px).
+  settledFontSize = "16px";
+  settledLineHeight = "24px";
+  await renderStep("bot-2", "");
+  for (const typed of ["а", "ак", "аки"]) await renderStep("bot-2", typed);
+  await act(async () => root.unmount());
+});

@@ -345,7 +345,7 @@ done
 # ---------------------------------------------------------------- notarize, staple, rebuild the dmg around the stapled app
 notarize() {
   local file="$1" log="$2" out id status
-  out="$(xcrun notarytool submit "$file" "${NOTARY_AUTH[@]}" --wait --timeout 2h --output-format json 2>&1)" || true
+  out="$(xcrun notarytool submit "$file" "${NOTARY_AUTH[@]}" --no-s3-acceleration --wait --timeout 2h --output-format json 2>&1)" || true
   id="$(printf '%s' "$out" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s.slice(s.indexOf("{"))).id||"")}catch{console.log("")}})')"
   status="$(printf '%s' "$out" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s.slice(s.indexOf("{"))).status||"")}catch{console.log("")}})')"
   if [ -n "$id" ]; then xcrun notarytool log "$id" "${NOTARY_AUTH[@]}" "$log" >/dev/null 2>&1 || true; fi

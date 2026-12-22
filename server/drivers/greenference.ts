@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { ModelCatalog, ProviderDriver } from "../contracts.ts";
 import { createOpenAIChatRuntime } from "./openai-chat.ts";
+import { requireHttpsOrLoopback } from "../provider-key-check.ts";
 
 // Chat Completions: https://greenference.com/docs/chat-completions
 const DEFAULT_URL = "https://llm.eu.greenference.com/v1";
@@ -27,11 +28,7 @@ type GreenferenceConfig = z.output<typeof configSchema>;
 function decodeConfig(raw: unknown): GreenferenceConfig {
   const config = configSchema.parse(raw ?? {});
   config.url = config.url.replace(/\/+$/, "");
-  const url = new URL(config.url);
-  if (url.protocol !== "https:" && !(url.protocol === "http:" &&
-    ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname))) {
-    throw new Error("Greenference requires HTTPS, except for a local test endpoint.");
-  }
+  requireHttpsOrLoopback(config.url, "Greenference");
   return config;
 }
 

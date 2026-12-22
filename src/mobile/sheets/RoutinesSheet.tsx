@@ -7,6 +7,7 @@ import { systemDialogs } from "@/lib/system-dialog";
 import { routineDateTime, routineNextLabel, routineRunLabel, routineRunTime } from "@/lib/routine-display";
 import { upperFirst } from "@/lib/lower-first";
 import { scheduleLabel } from "@/lib/schedule-label";
+import { duplicateRoutineInput } from "@/lib/routine-duplicate";
 import type { Routine, RoutineRun } from "@/lib/routines";
 import { api, useStore } from "@/state/store";
 import { botOpensTo } from "@/state/thread-navigation";
@@ -49,7 +50,7 @@ export function RoutinesSheet({ sheet, open, onClose, onOpenChat }: SheetPagePro
   }, [open, load, state.routinesLoadState]);
   useEffect(() => { if (open) { setSelectedId(null); setArmed(null); setError(null); setNotice(false); } }, [open, sheet.botId]);
   useEffect(() => { if (!armed) return; const timer = window.setTimeout(() => setArmed(null), 3000); return () => window.clearTimeout(timer); }, [armed]);
-  const work = async (routine: Routine, action: "toggle" | "run" | "delete") => {
+  const work = async (routine: Routine, action: "toggle" | "run" | "duplicate" | "delete") => {
     if (pending.current.has(routine.id)) return;
     if (action === "delete") {
       const dialogs = systemDialogs();
@@ -81,6 +82,10 @@ export function RoutinesSheet({ sheet, open, onClose, onOpenChat }: SheetPagePro
         noteRoutineRun(run.id, run.status);
         dispatch({ type: "routineRunPatched", run });
         setNotice(true);
+      } else if (action === "duplicate") {
+        const { routine: copy } = await api<{ routine: Routine }>("/api/routines", { method: "POST", body: JSON.stringify(duplicateRoutineInput(routine)) });
+        dispatch({ type: "routinePatched", routine: copy });
+        setSelectedId(copy.id);
       } else {
         await api(path, { method: "DELETE" });
         dispatch({ type: "routineDeleted", routineId: routine.id });
@@ -131,6 +136,7 @@ export function RoutinesSheet({ sheet, open, onClose, onOpenChat }: SheetPagePro
               <button type="button" disabled={busy.includes(shown.id)} onClick={() => void work(shown, "run")} className="mobile-press flex h-12 items-center justify-center gap-2 rounded-full bg-ink text-[16px] font-semibold text-app disabled:opacity-40">{busy.includes(shown.id) && <WorkingDots size={4} />}{t("mobile.routines.run")}</button>
               {notice && <p role="status" className="text-[14px] text-ink-secondary">{t("mobile.routines.started")}</p>}
               <button type="button" disabled={!selectedBot} onClick={() => { if (selectedBot) { onClose(); onOpenChat(selectedBot.id); dispatch({ type: "switchTask", botId: selectedBot.id, threadId: botOpensTo(selectedBot) }); } }} className="mobile-press h-12 rounded-full bg-ink/[0.05] text-[16px] font-semibold text-ink disabled:opacity-40">{t("mobile.routines.results")}</button>
+              <button type="button" data-routine-action="duplicate" disabled={busy.includes(shown.id)} onClick={() => void work(shown, "duplicate")} className="mobile-press h-12 rounded-full bg-ink/[0.05] text-[16px] font-semibold text-ink disabled:opacity-40">{t("mobile.routines.duplicate")}</button>
               <section><h2 className="pb-2 text-[14px] font-medium text-ink-secondary">{t("mobile.routines.runs")}</h2>
                 {runs.length ? <ul>{runs.map((run) => <li key={run.id} className="flex min-h-14 items-center justify-between gap-3 py-2"><span className="text-[16px] font-semibold text-ink">{routineRunLabel(run)}</span><time dateTime={new Date(routineRunTime(run)).toISOString()} className="text-right text-[14px] text-ink-secondary">{routineDateTime(routineRunTime(run))}</time></li>)}</ul> : <p className="py-3 text-[14px] text-ink-secondary">{t("mobile.routines.noRuns")}</p>}
               </section>

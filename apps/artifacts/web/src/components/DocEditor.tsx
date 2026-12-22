@@ -4,11 +4,12 @@ import CollaborationCaret from "@tiptap/extension-collaboration-caret";
 import Typography from "@tiptap/extension-typography";
 import { Placeholder } from "@tiptap/extensions";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { Role } from "../../../../../shared/artifacts.ts";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { GUEST_NAME_MAX, LIVE_PEER_COLORS, type Role } from "../../../../../shared/artifacts.ts";
 import { wordCount } from "../../../../../shared/artifacts-doc-markdown.ts";
 import { DOC_FRAGMENT, DOC_IMAGE_MAX_BYTES, docExtensions, isSafeImageSrc } from "../../../../../shared/artifacts-doc-schema.ts";
-import { useLiveSession, useLiveState, type LiveSnapshot } from "../lib/live.ts";
+import { api } from "../lib/client.ts";
+import { guestIdentity, takeUnsavedNotice, useLiveSession, useLiveState, usePresence, type LiveSession, type LiveSnapshot } from "../lib/live.ts";
 import { ChangeBars, CodeHighlight, renderCaret, renderSelection, SlashCommands } from "./DocEditorExtensions.tsx";
 import { DocEditorSlash } from "./DocEditorSlash.tsx";
 import { printTitleCss, useDocEditorStyles } from "./DocEditorStyles.tsx";
@@ -27,6 +28,7 @@ const SHAPE = [56, 100, 94, 72, null, 38, 100, 88];
 
 const IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/gif", "image/webp"]);
 const IMAGE_NOTICE = "Images can be PNG, JPEG, GIF or WebP up to 1 MB";
+const UNSAVED_NOTICE = "Your last changes weren't saved. This is the saved document.";
 
 function readImage(file: File): Promise<string | null> {
   if (!IMAGE_TYPES.has(file.type) || file.size > DOC_IMAGE_MAX_BYTES) return Promise.resolve(null);
@@ -49,11 +51,15 @@ export function DocEditor({ id, role, title }: DocEditorProps) {
   const live = useLiveState(id);
   const [notice, setNotice] = useState<string | null>(null);
   const noticeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const notify = useCallback((msg: string) => {
+  const notify = useCallback((msg: string, ms = 3500) => {
     setNotice(msg);
     clearTimeout(noticeTimer.current);
-    noticeTimer.current = setTimeout(() => setNotice(null), 3500);
+    noticeTimer.current = setTimeout(() => setNotice(null), ms);
   }, []);
+
+  useEffect(() => {
+    if (takeUnsavedNotice(id)) notify(UNSAVED_NOTICE, 10_000);
+  }, [id, notify]);
 
   const insertFiles = useRef<(files: File[], at?: number) => boolean>(() => false);
   const editor = useEditor(
@@ -99,7 +105,8 @@ export function DocEditor({ id, role, title }: DocEditorProps) {
   const fileInput = useRef<HTMLInputElement>(null);
   const pickImage = useCallback(() => fileInput.current?.click(), []);
 
-  const canEdit = (role === "editor" || role === "owner") && live.writable && !live.full && live.status !== "denied";
+  // the server decides who writes (members, and anyone with a link that edits); this page follows what it said
+  const canEdit = live.writable && !live.full && !live.slow && live.status !== "denied";
   useEffect(() => {
     if (editor && editor.isEditable !== (canEdit && live.synced)) editor.setEditable(canEdit && live.synced, false);
   }, [editor, canEdit, live.synced]);
@@ -122,6 +129,20 @@ export function DocEditor({ id, role, title }: DocEditorProps) {
     const t = setTimeout(() => setLate(true), CONNECT_WAIT_MS);
     return () => clearTimeout(t);
   }, [live.synced]);
+
+  if (live.status === "denied" && live.denial === "slow") {
+    return (
+      <div className="de-root">
+        <div className="de-notice" role="alert">
+          <h2>You're typing too fast for a shared link</h2>
+          <p>Wait a moment, then try again.</p>
+          <button type="button" className="de-primary" onClick={() => session.retry()}>
+            Try again
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (live.status === "denied" && live.denial === "busy") {
     return (
@@ -173,7 +194,9 @@ export function DocEditor({ id, role, title }: DocEditorProps) {
               {SHAPE.map((w, i) => (w === null ? <i key={i} /> : <span key={i} style={{ width: `${w}%` }} />))}
             </div>
           )}
-          {editor && live.synced ? <DocEditorStatus editor={editor} live={live} canEdit={canEdit} notice={notice} /> : null}
+          {editor && live.synced ? <DocEditorStatus editor={editor} live={live} canEdit={canEdit} notice={notice} extra={
+            role === "owner" ? <LinkEditLine id={id} live={live} /> : live.me?.guest && canEdit ? <GuestName session={session} live={live} /> : null
+          } /> : null}
         </div>
         <aside className="de-rail" aria-label="Outline">
           {editor ? <DocEditorOutline editor={editor} /> : null}
@@ -250,8 +273,11 @@ function DocEditorOutline({ editor }: { editor: Editor }) {
   );
 }
 
+const SLOW_LINE = "You're typing too fast for a shared link. Wait a moment.";
+
 function statusLine(live: LiveSnapshot, canEdit: boolean): { text: string; tone?: "good" | "warn" } {
   if (live.full) return { text: "This document is at its size limit", tone: "warn" };
+  if (live.slow) return { text: SLOW_LINE, tone: "warn" };
   if (live.status === "offline") return { text: canEdit ? "Offline · will sync" : "Offline", tone: "warn" };
   if (live.status === "connecting") return { text: live.synced ? "Reconnecting…" : "Connecting…" };
   if (!canEdit) return { text: "View only" };
@@ -259,7 +285,78 @@ function statusLine(live: LiveSnapshot, canEdit: boolean): { text: string; tone?
   return { text: "Saved", tone: "good" };
 }
 
-function DocEditorStatus({ editor, live, canEdit, notice }: { editor: Editor; live: LiveSnapshot; canEdit: boolean; notice: string | null }) {
+/** The owner's view of an editable link: how many guests are in now, and one click to stop them editing. */
+function LinkEditLine({ id, live }: { id: string; live: LiveSnapshot }) {
+  const guests = usePresence(id).filter((p) => p.guest && !p.self).length;
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  if (!live.linkEdit) return null;
+  const stop = async () => {
+    setBusy(true);
+    setFailed(false);
+    try {
+      await api.share(id, { level: "link", linkRole: "view", pinnedVersion: null });
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <span className="de-status-extra" data-link-edit>
+      <span>{failed ? "Couldn't turn off link editing" : guests ? `${guests} ${guests === 1 ? "guest" : "guests"} can edit now` : "Anyone with the link can edit"}</span>
+      <button type="button" className="de-link" disabled={busy} aria-busy={busy || undefined} onClick={() => void stop()}>
+        {failed ? "Try again" : "Turn off"}
+      </button>
+    </span>
+  );
+}
+
+const COLOR_NAMES = ["Red", "Orange", "Yellow", "Green", "Teal", "Blue", "Purple", "Pink"];
+
+/** Who a guest is to everyone else in the document, and the way to change it. */
+function GuestName({ session, live }: { session: LiveSession; live: LiveSnapshot }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [color, setColor] = useState(live.me?.color ?? guestIdentity().color);
+  const me = live.me;
+  if (!me) return null;
+  const save = () => {
+    const done = session.renameGuest({ name: draft, color });
+    if (done) setEditing(false);
+  };
+  if (!editing) {
+    return (
+      <span className="de-status-extra" data-guest-name>
+        <i className="de-dot" style={{ background: me.color }} aria-hidden />
+        <span>Editing as {me.name} (guest)</span>
+        <button type="button" className="de-link" onClick={() => { setDraft(me.name); setColor(me.color); setEditing(true); }}>Change</button>
+      </span>
+    );
+  }
+  return (
+    <form className="de-status-extra" data-guest-name-form onSubmit={(e) => { e.preventDefault(); save(); }}>
+      <label className="sr-only" htmlFor="de-guest-name">Your name in this document</label>
+      <input
+        id="de-guest-name"
+        className="de-guest-input"
+        autoFocus
+        value={draft}
+        maxLength={GUEST_NAME_MAX}
+        onChange={(e) => setDraft(e.target.value)}
+        onKeyDown={(e) => { if (e.key === "Escape") setEditing(false); }}
+      />
+      <span role="radiogroup" aria-label="Your colour" className="de-swatches">
+        {LIVE_PEER_COLORS.map((c, i) => (
+          <button key={c} type="button" role="radio" aria-checked={c === color} aria-label={COLOR_NAMES[i]} className="de-swatch" style={{ background: c }} onClick={() => setColor(c)} />
+        ))}
+      </span>
+      <button type="submit" className="de-link" disabled={!draft.trim()}>Save</button>
+    </form>
+  );
+}
+
+function DocEditorStatus({ editor, live, canEdit, notice, extra }: { editor: Editor; live: LiveSnapshot; canEdit: boolean; notice: string | null; extra?: ReactNode }) {
   const [words, setWords] = useState(0);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -283,6 +380,7 @@ function DocEditorStatus({ editor, live, canEdit, notice }: { editor: Editor; li
           {line.text}
         </span>
       </span>
+      {extra}
       <span>{words.toLocaleString()} {words === 1 ? "word" : "words"}</span>
     </div>
   );

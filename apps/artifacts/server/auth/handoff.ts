@@ -27,12 +27,13 @@ export function signInErrorUrl(reason: SignInFailure, next: string): string {
  * Step one of the sign-in handoff: a state bound to this browser by a cookie, and the account service URL to send it to.
  * The account service sends the browser back to exactly `{publicUrl}/auth/callback` with a one-time code and the state.
  */
-export function startHandoff(input: { next: unknown; accountUrl: string; stateCookie: string; secure: boolean }): { location: string; cookie: string } {
+export function startHandoff(input: { next: unknown; accountUrl: string; stateCookie: string; secure: boolean; switchAccount?: boolean }): { location: string; cookie: string } {
   const state = randomBytes(24).toString("base64url");
   const next = safeNext(input.next);
   const location = new URL("/v1/artifacts/handoff", input.accountUrl);
   location.searchParams.set("state", state);
   location.searchParams.set("next", next);
+  if (input.switchAccount) location.searchParams.set("switch", "1");
   const cookie = `${input.stateCookie}=${state}.${Buffer.from(next).toString("base64url")}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${STATE_MAX_AGE_S}${input.secure ? "; Secure" : ""}`;
   return { location: location.href, cookie };
 }

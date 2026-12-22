@@ -5,6 +5,7 @@ import { CloudError, paidCloud, reopenedUntil } from "../clouds/service.ts";
 import type { AccountRef } from "./types.ts";
 import type { BillingContext } from "./index.ts";
 import { BillingError } from "./service.ts";
+import { trialCovers } from "./pricing.ts";
 import { body, cloudName, color, invalid, json, object, optionalText, rawBody, survey, text } from "./http.ts";
 import { AI_STASH_TTL_MS, parseAiSignIns } from "../clouds/ai-stash.ts";
 
@@ -30,12 +31,14 @@ export function createAdminRoutes(ctx: BillingContext) {
       if (kind === "none") throw new Error("Bundle desktop missing.");
       const desktop = config.desktops[kind], spec = bundle.cart.desktop.spec ?? desktop.machine;
       const license = bundle.cart.license.kind === "team" ? config.licenses.team : null;
-      return { tier: bundle.id, label: bundle.label, price: { currency: "USD", interval: "month", amount: bundle.monthlyCents }, ...(trialDays ? { trialDays } : {}),
+      return { tier: bundle.id, label: bundle.label, price: { currency: "USD", interval: "month", amount: bundle.monthlyCents }, ...(trialDays && trialCovers(bundle.cart) ? { trialDays } : {}),
         allowances: { cpus: spec.vcpu, memoryMb: spec.ramGb * 1024, diskGb: spec.diskGb, maxDiskGb: kind === "dedicated" ? config.dedicated.diskGb.max : spec.diskGb,
           computers: desktop.botComputers ?? 0, ...config.appAllowances[kind], ...(desktop.priority ? {} : { sleeps: true as const }),
           ...(license ? { seats: license.maxMembers, includedSeats: license.includedMembers, ...(license.extraMemberCents ? { extraSeatCents: license.extraMemberCents } : {}) } : {}) } };
     }) };
   }
+  /** why the trial this account just tried was ended before it ran, so the offer can say it */
+  function trialNote(account: AccountRef) { const refused = service.trialRefusal(account); return refused ? { trialRefused: refused } : {}; }
   function openCheckout(account: AccountRef) { return ctx.store.state.checkouts.find(c => c.accountId === account.id && c.kind === "cart" && c.status === "open" && c.openUntil > now()); }
   /** the account's clouds, less the ones a checkout reserved: unpaid they are never shown, paid they show as setting up */
   const listed = (account: AccountRef) => clouds.list(account.id).filter(paidCloud);
@@ -101,7 +104,7 @@ export function createAdminRoutes(ctx: BillingContext) {
     const openPlan = open?.cart ? service.quote(open.cart).bundle : null;
     return { entitlement: active ? state.entitlement : { plan: "free", status: "inactive", expiresAt: null, version: state.entitlement.version },
       ...(summary ? { cloud: summary } : {}), teams, clouds: list.map(c => cloudEntry(account, c)).sort((a, b) => Number(b.primary) - Number(a.primary)), canAdd: !blocked, ...(blocked ? { addBlocked: blocked } : {}),
-      ...(!active ? { offer: { plans: publicConfig(service.trialDays(account)).plans, recommended: "pro", ...(open && openPlan ? { checkout: { plan: openPlan, openUntil: open.openUntil } } : {}) } } : {}), license: service.licenseCheck(account) };
+      ...(!active ? { offer: { plans: publicConfig(service.trialDays(account)).plans, recommended: "pro", ...trialNote(account), ...(open && openPlan ? { checkout: { plan: openPlan, openUntil: open.openUntil } } : {}) } } : {}), license: service.licenseCheck(account) };
   }
   async function handle(req: IncomingMessage, res: ServerResponse, url: URL): Promise<boolean> {
     const path = url.pathname, method = req.method ?? "GET";

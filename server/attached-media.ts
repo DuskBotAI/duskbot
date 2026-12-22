@@ -47,7 +47,7 @@ export async function heifAsJpeg(path: string, cacheDir: string, converters: Con
     const command = converter(path, partial);
     if (!command) continue;
     try {
-      await run(command[0], command[1], { timeout: 30_000 });
+      await run(command[0], command[1], { timeout: 30_000, windowsHide: true });
       if (!(await stat(partial).catch(() => null))?.size) continue;
       await rename(partial, out);
       return out;

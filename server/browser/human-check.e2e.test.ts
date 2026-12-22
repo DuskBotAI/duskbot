@@ -2,7 +2,7 @@
 // check, and settles once the page behind it loads, without anyone pressing Done.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { createHumanCheckWatch, HUMAN_CHECK_PAGE, humanCheckState, parseHumanCheckPage, type HumanCheckRef } from "../host/human-check-watch.ts";
+import { createHumanCheckWatch, HUMAN_CHECK_PAGE, humanCheckState, parseHumanCheckPage, reloadHumanCheckPage, type HumanCheckRef } from "../host/human-check-watch.ts";
 import { hostTimeout } from "../testing/host-timeout.ts";
 import { FixtureServer } from "./cdp/testing/fixtures.ts";
 import { CHROME } from "./cdp/testing/real-chrome.ts";
@@ -63,5 +63,35 @@ suite("a human check that clears while its card waits, on real Chrome", () => {
     expect(states[0]).toBe("check");
     expect(states.slice(-2)).toEqual(["clear", "clear"]);
     expect(Date.now() - started).toBeLessThan(10_000);
+  }, hostTimeout(60_000));
+  it("never reloads a page behind a check while it holds what the bot typed, and reloads it once it holds nothing", async () => {
+    const target: BrowserTarget = { session: "human-check-form", key: "bot:human-check-form" };
+    const form = fx.page("/apply", `<!doctype html><meta charset="utf-8"><title>Apply</title><form><input id="name" value="">
+      <textarea id="cover"></textarea><select id="city"><option>Pune</option><option>Delhi</option></select>
+      <input type="checkbox" id="terms"></form><script>window.loadedOnce = (window.loadedOnce ?? 0) + 1; sessionStorage.loads = Number(sessionStorage.loads ?? 0) + 1;</script>`);
+    await real.call(target, "agent_browser_open", { url: form });
+    const engine = real.service.loginDeps(target).engine;
+    const deps = { boxChrome: async () => null, browserEval: async (_ref: HumanCheckRef, expression: string) => (await engine(["eval", expression]))?.result };
+    const ref: HumanCheckRef = { botId: "b1", threadId: "t1", messageId: "m2", site: "127.0.0.1", place: "browser" };
+    const loads = async () => Number(await real.peek(target, "sessionStorage.loads"));
+
+    const kept = async () => {
+      expect(await reloadHumanCheckPage(ref, deps)).toBe(false);
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      expect(await loads()).toBe(1);
+    };
+    await real.call(target, "agent_browser_fill", { selector: "#cover", text: "Five years of TypeScript" });
+    await kept();
+    expect(await real.peek(target, `document.querySelector("#cover").value`)).toBe("Five years of TypeScript");
+    await real.call(target, "agent_browser_fill", { selector: "#cover", text: "" });
+    await real.call(target, "agent_browser_select", { selector: "#city", values: ["Delhi"] });
+    await kept();
+    await real.call(target, "agent_browser_select", { selector: "#city", values: ["Pune"] });
+    await real.call(target, "agent_browser_check", { selector: "#terms" });
+    await kept();
+    await real.call(target, "agent_browser_check", { selector: "#terms", checked: false });
+    expect(await reloadHumanCheckPage(ref, deps)).toBe(true);
+    for (let tries = 0; tries < 50 && await loads().catch(() => 1) < 2; tries++) await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(await loads()).toBe(2);
   }, hostTimeout(60_000));
 });

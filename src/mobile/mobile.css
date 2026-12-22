@@ -78,6 +78,10 @@ html[data-mobile-app][data-skin="grok-dark"] { --color-menu: #2a2a2d; }
   will-change: transform;
 }
 .dusk-mobile [data-mobile-chat] { padding-bottom: max(var(--m-safe-bottom), var(--m-kb)); }
+/* a chat shorter than the screen rests at its foot, its newest message just above the composer, as a messenger's does;
+   once it fills the screen the margin is gone and it scrolls as before */
+.dusk-mobile [data-mobile-chat] .glass-scroller:has(> div > [role=log]) { display: flex; flex-direction: column; }
+.dusk-mobile [data-mobile-chat] .glass-scroller:has(> div > [role=log]) > div { flex-shrink: 0; margin-top: auto; }
 
 /* the shared chat header row keeps its height as the spacer under the shell's floating nav */
 .dusk-mobile [data-mobile-chat] :is([data-chathead-row], [data-roomhead-row]) { visibility: hidden; }
@@ -460,13 +464,14 @@ html[data-mobile-app="android"] .dusk-mobile [data-mobile-chat] .voice-call-pill
 /* a press scales; the narrow layout's dim on top of it read as the button flashing lighter */
 .dusk-mobile [data-mobile-chat] [data-composer-actions] button:active { opacity: 1; }
 
-/* under the composer the transcript dims into the home indicator; it rides the keyboard with the dock */
+/* the transcript dims into the composer and nothing shows below it: the ground is solid from the pill's middle down to
+   the home indicator or the keyboard; it rides the keyboard with the dock */
 .dusk-mobile [data-mobile-chat] [data-grok-inset]::before {
   content: "";
   position: absolute;
   inset: -20px 0 calc(-1 * var(--m-safe-bottom)) 0;
   pointer-events: none;
-  background: linear-gradient(to top, var(--color-app) var(--m-safe-bottom), transparent);
+  background: linear-gradient(to top, var(--color-app) calc(50% + var(--m-safe-bottom) - 10px), transparent);
 }
 
 /* send wears the bot's own button, as on the desktop; the round button holds its spot as the field fills, only its glyph
@@ -595,3 +600,57 @@ html[data-native-glass-composer] .dusk-mobile [data-mobile-chat] [data-tour="com
 }
 .m-swipe-reply[data-armed] { background-color: var(--color-ink); color: var(--color-app); }
 .m-swipe-reply > svg { width: 18px; height: 18px; }
+
+/* the working line's mark grows in from nothing, and the jump to the latest grows in from below and leaves the way it
+   came; the jump runs on transitions, so a flick back while it leaves turns it around from where it is */
+@keyframes phone-waiting-in { from { opacity: 0; transform: scale(0); } } /* taste-ok: the waiting mark is measured growing from nothing */
+@media (prefers-reduced-motion: no-preference) {
+  .dusk-mobile [data-working-line].turn-status-in .turn-status-mark { animation: phone-waiting-in var(--phone-waiting-in) var(--phone-waiting-ease) backwards; }
+  .dusk-mobile [data-mobile-chat] .chat-jump {
+    animation: none;
+    transform: translateZ(0) translateY(0) scale(1);
+    transition: opacity var(--phone-jump-in) var(--phone-jump-ease), transform var(--phone-jump-in) var(--phone-jump-ease);
+  }
+  @starting-style {
+    .dusk-mobile [data-mobile-chat] .chat-jump { opacity: 0; transform: translateZ(0) translateY(var(--phone-jump-drop)) scale(var(--phone-jump-scale)); }
+  }
+  .dusk-mobile [data-mobile-chat] .chat-jump[data-leaving] {
+    opacity: 0;
+    transform: translateZ(0) translateY(var(--phone-jump-drop)) scale(var(--phone-jump-scale));
+    transition-duration: var(--phone-jump-out);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dusk-mobile [data-mobile-chat] .chat-jump[data-leaving] { opacity: 0; transition: opacity var(--phone-jump-out) ease-out; }
+}
+html[data-native-glass-composer] .dusk-mobile [data-mobile-chat] .chat-jump[data-leaving] { opacity: 0; transition: none; }
+
+/* iPhone Duo (the app sets data-foldable from UIHingeInteraction). Its status and navigation bars stand on a side edge,
+   so the shell keeps out of the side safe areas. The inner screen shows the chat list beside the open chat (data-split),
+   the list in the desktop sidebar's tone with the open chat's row marked; sheets keep to a readable width there. */
+html[data-foldable] {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  background: var(--color-app);
+}
+html[data-foldable] body { overscroll-behavior: none; background: var(--color-app); }
+html[data-foldable] .dusk-mobile {
+  --m-shell-w: calc(100vw - var(--m-safe-left) - var(--m-safe-right));
+  --m-shell-x: var(--m-safe-left);
+  width: var(--m-shell-w);
+  margin-left: var(--m-shell-x);
+}
+html[data-foldable] .dusk-mobile .mobile-sheet-layer > .mobile-sheet { width: var(--m-shell-w); margin-left: var(--m-shell-x); }
+html[data-foldable] .dusk-mobile .mobile-sheet-layer > .mobile-sheet.absolute { right: auto; left: var(--m-shell-x); margin-left: 0; }
+@media (min-width: 700px) {
+  html[data-foldable] .dusk-mobile .mobile-sheet-layer > .mobile-sheet {
+    width: min(var(--m-shell-w), 600px);
+    margin-left: calc(var(--m-shell-x) + (var(--m-shell-w) - min(var(--m-shell-w), 600px)) / 2);
+  }
+  html[data-foldable] .dusk-mobile .mobile-sheet-layer > .mobile-sheet.absolute {
+    left: calc(var(--m-shell-x) + (var(--m-shell-w) - min(var(--m-shell-w), 600px)) / 2);
+    margin-left: 0;
+  }
+}
+html[data-split] .dusk-mobile [data-split-list] { width: clamp(300px, 36%, 360px); --color-app: var(--color-panel); }
+html[data-split] .dusk-mobile [data-split-list] .mobile-row[aria-current="page"] { background: var(--color-raised); }

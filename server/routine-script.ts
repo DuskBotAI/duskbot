@@ -118,7 +118,7 @@ function boxedScript(command: string, env: Record<string, string>, box: { wrap: 
   const boxed = wrapped;
   return collect(() => {
     try {
-      const child = spawn(boxed.command, boxed.args, { env: boxed.env, stdio: ["ignore", "pipe", "pipe", ...boxed.extraFds], detached: true });
+      const child = spawn(boxed.command, boxed.args, { env: boxed.env, stdio: ["ignore", "pipe", "pipe", ...boxed.extraFds], detached: true, windowsHide: true });
       child.once("exit", boxed.release);
       return child;
     } finally {

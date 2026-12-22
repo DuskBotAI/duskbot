@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import type { SkillsLibrarySkillWire } from "../../shared/wire.ts";
 import type { AppConfig } from "../config.ts";
-import { setImportedSkillEnabled } from "../imported-skills.ts";
+import { readImportedSkills, setImportedSkillEnabled } from "../imported-skills.ts";
 import { botSkillTemplateSchema } from "../new-bot-defaults.ts";
 import { skillCurator } from "../skill-curator.ts";
 import { fetchSkillFromSource } from "../skill-fetch.ts";
@@ -20,6 +20,19 @@ export interface BotSkillsRouteDeps {
   listBotSkills(bot: BotRecord, threadId?: string): SkillListing[];
   readBotSkillFile(bot: BotRecord, name: string): string | null;
   stagedSkillListing(staged: StagedSkillWrite): Omit<StagedSkillWrite, "files" | "baseSha256" | "baseAppliedStageId">;
+}
+
+/** Removes a bot's own skill. One of the same name brought in from this computer then shows in its place: it is
+ * switched off for this bot, so removing the skill takes it out of the bot's turns as the person meant. */
+export function removeOwnSkill(botId: string, name: string): ReturnType<typeof removeSkill> {
+  const result = removeSkill(botId, name);
+  if ("error" in result) return result;
+  try {
+    if (readImportedSkills()[name]) setImportedSkillEnabled(botId, name, false);
+  } catch (error) {
+    console.warn(`skills: removed ${name} from ${botId}, but could not switch off the copy from this computer: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  return result;
 }
 
 export function createBotSkillsRoutes(deps: BotSkillsRouteDeps): RouteHandler {
@@ -100,7 +113,7 @@ export function createBotSkillsRoutes(deps: BotSkillsRouteDeps): RouteHandler {
       return json(res, 200, { skill: result });
     }
     if (m && method === "DELETE") {
-      const result = removeSkill(m[1]!, m[2]!);
+      const result = removeOwnSkill(m[1]!, m[2]!);
       if ("error" in result) return json(res, 404, { error: result.error });
       return json(res, 200, { ok: true });
     }

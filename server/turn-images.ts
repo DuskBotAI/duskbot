@@ -30,7 +30,7 @@ const UNREADABLE = "unreadable" as const;
 /** Engines' words for a picture they cannot decode or a model that takes no pictures (Gemini, Claude, OpenAI, OpenRouter,
  * Ollama, vLLM, llama.cpp and other OpenAI-compatible servers). */
 export function engineRefusedImage(message: string | undefined): boolean {
-  return /unable to process input image|could not process image|does not represent a valid image|image_parse_error|invalid image (?:data|format|file)|image (?:is )?(?:corrupt|invalid|could not be (?:decoded|processed|read))|image_url is (?:only supported|not supported)|(?:does not|doesn't|do not) support (?:image|vision|multimodal)|support image input|unknown variant `?image_url|not (?:a )?multimodal|images? (?:input )?(?:is |are )?not supported/i
+  return /unable to process input image|could not process image|does not represent a valid image|image_parse_error|invalid image (?:data|format|file)|image (?:is )?(?:corrupt|invalid|could not be (?:decoded|processed|read))|image_url is (?:only supported|not supported)|(?:does not|doesn't|do not) support (?:image|vision|multimodal)|(?:does not|doesn't|do not|cannot|can't) accept images?\b|support image input|unknown variant `?image_url|not (?:a )?multimodal|images? (?:input )?(?:is |are )?not supported/i
     .test(message ?? "");
 }
 

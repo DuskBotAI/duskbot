@@ -1,3 +1,5 @@
+import type { MessageRef } from "../../shared/references.ts";
+import { checkRefs, type ReferenceSources } from "../references.ts";
 import { z } from "zod";
 import type { ResolvedSender, WireGroup } from "../../shared/wire.ts";
 import { admit } from "../admission.ts";
@@ -84,8 +86,10 @@ export interface ChannelRouteDeps {
     sendId: string | undefined,
     channelMode: "chat" | "goal",
     queueId: undefined,
-    options: { via?: "api"; sender?: ResolvedSender; trigger?: UsageTrigger; threadId?: string; mentions?: string[] },
+    options: { via?: "api"; sender?: ResolvedSender; trigger?: UsageTrigger; threadId?: string; mentions?: string[]; refs?: MessageRef[] },
   ): Message;
+  /** What a message sent in `threadId` may point at with @, as `auth` may read it. */
+  referenceSources?(auth: RequestAuth, threadId: string, documentOwners: readonly string[]): ReferenceSources;
   applyRoomHoldsFromMessage(groupId: string, text: string, mentions?: readonly string[]): void;
   cancelGroupTurnOperations(groupId: string, threadId: string): void;
   drainQueuedChannelSends(): void;
@@ -94,6 +98,8 @@ export interface ChannelRouteDeps {
   /** Stops the threads and jobs a room's turns in this thread opened. */
   stopRoomWorkers(threadId: string): Promise<unknown>;
   revokeInternalCapabilitiesForThread(threadId: string): void;
+  /** Frees a room thread within the Stop grace even if its engine never confirms the stop. */
+  stopGrace?(threadId: string): void;
   stagedSkillCleanupsForThread(threadId: string): Array<{ botId: string; stagedId: string }>;
   rejectDeletedThreadSkillStages(cleanups: Array<{ botId: string; stagedId: string }>): void;
 }
@@ -344,6 +350,13 @@ export function createChannelRoutes(deps: ChannelRouteDeps): RouteHandler {
       if (!ownsThread) {
         return json(res, 409, { error: "the channel switched tasks before it could receive the message" });
       }
+      const referring = body.refs !== undefined && body.refs !== null;
+      if (referring && channelMode === "goal") return json(res, 400, { error: "a goal is a plain typed message" });
+      const sources = referring ? deps.referenceSources?.(auth, threadId, group.memberIds) : undefined;
+      if (referring && !sources) return json(res, 400, { error: "this server cannot point at chats, documents or files" });
+      const referred = sources ? await checkRefs(body.refs, sources) : null;
+      if (referred && !referred.ok) return json(res, referred.status, { error: referred.error });
+      const refs = referred?.ok ? referred.refs : undefined;
       const sendId = parseSendId(body.sendId);
       const replyTo = resolveReplyTarget(threadId, body.replyToId);
       // A bot's shell is a loopback caller too: with no paired session and no browser origin the message
@@ -407,10 +420,11 @@ export function createChannelRoutes(deps: ChannelRouteDeps): RouteHandler {
               sender: messageSender(auth),
               trigger,
               mentions,
+              refs,
             });
             return { ok: true as const, queued: true as const, queueId: queued.id, threadId };
           }
-          const message = startGroupTurn(current.id, text, replyTo, sendId, channelMode, undefined, { via, sender: messageSender(auth), trigger, threadId, mentions });
+          const message = startGroupTurn(current.id, text, replyTo, sendId, channelMode, undefined, { via, sender: messageSender(auth), trigger, threadId, mentions, refs });
           return { ok: true as const, threadId, message };
         },
       );
@@ -600,7 +614,7 @@ export function createChannelRoutes(deps: ChannelRouteDeps): RouteHandler {
         };
       });
       // Abort every queued operation before the first provider round trip, so none begins while Stop awaits.
-      for (const { threadId } of interruptTargets) cancelGroupTurnOperations(group.id, threadId);
+      for (const { threadId } of interruptTargets) { cancelGroupTurnOperations(group.id, threadId); deps.stopGrace?.(threadId); }
       for (const { threadId, instance } of interruptTargets) {
         revokeInternalCapabilitiesForThread(threadId);
         await instance?.adapter.interruptTurn(threadId).catch(() => {});

@@ -16,3 +16,20 @@ test('a path too long for the disk is a 404, and the site keeps answering', asyn
   assert.equal(server.exitCode, null);
   assert.equal((await fetch(`${base}/healthz`)).status, 200);
 });
+
+test('the model list carries a tag, and asking again with it answers 304 with no body', async (t) => {
+  const port = 20000 + Math.floor(Math.random() * 20000);
+  const server = spawn(process.execPath, ['server.js', 'landing'], { cwd: new URL('.', import.meta.url), env: { ...process.env, PORT: String(port), MONGODB_URI: '' }, stdio: ['ignore', 'pipe', 'pipe'] });
+  t.after(() => server.kill());
+  await new Promise((resolve) => { let said = ''; server.stdout.on('data', (chunk) => { said += chunk; if (said.includes(`127.0.0.1:${port}`)) resolve(); }); });
+  const url = `http://127.0.0.1:${port}/releases/models.json`;
+  const first = await fetch(url);
+  assert.equal(first.status, 200);
+  const etag = first.headers.get('etag');
+  assert.match(etag ?? '', /^W\/"[0-9a-f]{8}"$/);
+  assert.equal(first.headers.get('cache-control'), 'no-cache');
+  const again = await fetch(url, { headers: { 'if-none-match': etag } });
+  assert.equal(again.status, 304);
+  assert.equal(await again.text(), '');
+  assert.equal((await fetch(url, { headers: { 'if-none-match': 'W/"00000000"' } })).status, 200);
+});

@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { Check, ExternalLink, LoaderCircle } from "../../icons";
+import { Check, Copy, ExternalLink, LoaderCircle, X } from "../../icons";
 import { openSignInPage } from "@/lib/app-links";
 import { cloudAsleep, cloudWaking } from "@/lib/cloud-power";
 import { useCopyFeedback } from "@/lib/copy-text";
@@ -200,6 +200,25 @@ function CodeStep({ code, site, link, onOpen, cancel, guide, seconds, onTrouble,
   </>;
 }
 
+function CopyLinkButton({ link, prominent = false }: { link: string; prominent?: boolean }) {
+  const { state, copy } = useCopyFeedback(link);
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      data-connect-copy-link=""
+      className={prominent ? SECONDARY : `${QUIET} inline-flex items-center gap-1.5`}
+    >
+      {state === "copied"
+        ? <Check size={13} className="text-success" aria-hidden="true" />
+        : state === "failed"
+          ? <X size={13} className="text-danger" aria-hidden="true" />
+          : <Copy size={13} aria-hidden="true" />}
+      {t(state === "copied" ? "engineSetup.copied" : state === "failed" ? "common.copyFailed" : "connect.copyLink")}
+    </button>
+  );
+}
+
 /** The pressed AI's connect, stage by stage: honest progress, a deadline on each step, and a way out of every one. */
 export function ConnectPanel({ flow, name, driverKind, onTrouble }: {
   flow: ConnectFlowHandle;
@@ -249,14 +268,25 @@ export function ConnectPanel({ flow, name, driverKind, onTrouble }: {
       break;
     case "waiting":
       if (state.kind === "paste" || state.kind === "redirect") {
+        const manual = Boolean(state.manualOpen && state.link);
+        const guideKey = state.kind === "redirect"
+          ? "connect.guide.redirect"
+          : manual && !state.opened
+            ? "connect.guide.pasteChoice"
+            : state.opened || !state.link
+              ? "connect.guide.paste"
+              : "connect.guide.pasteNotOpened";
         body = <>
           <PasteSlot name={name} onSubmit={flow.submit} address={state.kind === "redirect"} problem={state.problem ?? null}
-            guide={t(state.kind === "redirect" ? "connect.guide.redirect" : state.opened || !state.link ? "connect.guide.paste" : "connect.guide.pasteNotOpened", { site })} />
+            guide={t(guideKey, { site })} />
           <WaitHelp guide="" seconds={seconds} />
-          <div className="flex items-center gap-1">
-            {state.link && (state.opened || state.kind === "redirect"
-              ? <button type="button" onClick={() => void flow.openAgain()} className={QUIET}>{t("connect.openAgain")}</button>
-              : <button type="button" onClick={() => void flow.openAgain()} data-connect-open="" className={SECONDARY}><ExternalLink size={13} aria-hidden="true" />{t("connect.openSite", { site })}</button>)}
+          <div className="flex flex-wrap items-center justify-center gap-1.5">
+            {state.link && (manual
+              ? <button type="button" onClick={() => void flow.openAgain()} data-connect-open="" className="ui-button ui-button-pill ui-button-primary min-h-8 gap-1.5 px-3 text-[13px]"><ExternalLink size={13} aria-hidden="true" />{t("connect.openInBrowser")}</button>
+              : state.opened || state.kind === "redirect"
+                ? <button type="button" onClick={() => void flow.openAgain()} className={QUIET}>{t("connect.openAgain")}</button>
+                : <button type="button" onClick={() => void flow.openAgain()} data-connect-open="" className={SECONDARY}><ExternalLink size={13} aria-hidden="true" />{t("connect.openSite", { site })}</button>)}
+            {state.link && <CopyLinkButton link={state.link} prominent={manual} />}
             {cancel}
           </div>
           <OtherWay seconds={seconds} onTrouble={onTrouble} />

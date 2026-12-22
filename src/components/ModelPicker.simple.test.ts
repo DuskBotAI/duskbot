@@ -357,6 +357,13 @@ describe("the model picker in Simple mode", () => {
     expect(menu(open(bot()).html)).not.toContain("data-simple-sign-in");
   });
 
+  it("closes the menu once a thinking level is picked, wherever the level control sits", () => {
+    const opened = open(bot());
+    thinking(opened).onPick("high");
+    expect(fixture.dispatch).toHaveBeenLastCalledWith(expect.objectContaining({ selection: expect.objectContaining({ effort: "high" }) }));
+    expect(render(bot()).html).not.toContain("data-model-picker-content");
+  });
+
   it("offers every level the engine reports in the provider's own names, presses the chosen one, and goes back to Default", () => {
     const opened = open(bot("xhigh"));
     expect(thinking(opened).levels).toEqual(["low", "medium", "high", "xhigh", "max"]);
@@ -978,9 +985,8 @@ describe("a thread's picker and its bot's model", () => {
     const opened = open(forBot);
     pane(opened)!.props.onPick(instance("claude"), "claude-sonnet-5-5");
     expect(fixture.dispatch).toHaveBeenLastCalledWith(expect.objectContaining({ type: "setModel", updateBotDefault: true }));
-    // Sonnet 5.5 has effort levels, so the menu stays open for them; the chip closes it.
-    expect(render(forBot).html).not.toContain("data-thread-models-notice");
-    const closed = open(forBot);
+    const closed = render(forBot);
+    expect(closed.html).not.toContain("data-model-picker-content");
     expect(closed.html).toContain("data-thread-models-notice");
     expect(closed.html).toContain("menu-surface");
     expect(closed.html).toContain("1 thread uses its own model.");

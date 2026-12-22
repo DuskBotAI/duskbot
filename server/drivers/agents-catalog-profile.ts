@@ -40,7 +40,7 @@ export interface CatalogProfile {
   pageReader?: boolean;
   /** The engine has no file tools (an OpenAI-compatible API engine): read_skill is mounted. Absent means off. */
   skillReader?: boolean;
-  /** Artifacts are on for this server (DUSK_ARTIFACTS): create_artifact, update_artifact and list_artifacts are mounted.
+  /** Artifacts are on for this server (DUSK_ARTIFACTS): create_artifact, update_artifact, list_artifacts and share_artifact are mounted.
    * Absent means off. */
   artifacts?: boolean;
 }

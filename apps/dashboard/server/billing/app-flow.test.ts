@@ -355,8 +355,8 @@ it("with DUSK_TRIAL_DAYS a first plan starts free, runs its cloud through the tr
   vi.stubEnv("DUSK_TRIAL_DAYS", "3");
   const f = await fixture(); await f.client.start(); await f.signIn();
   const publicConfig = await f.request("/api/public/config");
-  expect(parsePublicOffer(publicConfig.data)?.plans.map(plan => plan.trialDays)).toEqual([3, 3, 3]);
-  expect(parseCloudOffer((await f.session()).offer)?.plans.map(plan => plan.trialDays)).toEqual([3, 3, 3]);
+  expect(parsePublicOffer(publicConfig.data)?.plans.map(plan => plan.trialDays)).toEqual([3, 3, undefined]);
+  expect(parseCloudOffer((await f.session()).offer)?.plans.map(plan => plan.trialDays)).toEqual([3, 3, undefined]);
   expect((await f.request("/v1/billing/catalog")).data.trialDays).toBe(3);
   expect((await f.client.checkout("starter", "app_card")).outcome).toBe("opened");
   expect(f.snapshot().checkouts[0].trialDays).toBe(3);

@@ -74,6 +74,11 @@ it("sleeps an idle home after the handshake, wakes it for its owner, and wakes i
   await f.settle(c, c => c.status === "running");
   expect(f.api.machines.get(c.serverId!)!.processesPreserved).toBe(true);
   expect(f.audit.entries(c.id).map(e => e.action)).toEqual(expect.arrayContaining(["sleep", "wake", "awake"]));
+  // the wake's time split into the provider's resume, the home's start command and the entitlement push
+  const awake = f.audit.entries(c.id).filter(e => e.action === "awake").at(-1)!.detail as Record<string, number>;
+  expect(awake).toMatchObject({ ms: expect.any(Number), upMs: expect.any(Number), startMs: expect.any(Number), entitleMs: expect.any(Number) });
+  expect(awake.upMs + awake.startMs + awake.entitleMs).toBeLessThanOrEqual(awake.ms);
+  expect(c.managed!.wakeUpAt).toBeNull();
   // a routine three hours out, far past a start's break-even: asleep now, awake within the lead and this home's spread before it
   f.advance(5 * 60_000); const due = f.now() + 3 * 60 * 60_000; f.power.nextDueAt = due;
   await f.settle(c, c => c.status === "sleeping", 60, 5 * 60_000);
@@ -468,7 +473,7 @@ it("a delete whose answer was lost is never mistaken for a lost machine, and can
   expect(f.notices.map(n => n.kind)).not.toContain("recovered");
 });
 
-it("a plan upgrade resizes the machine in place: its disk kept, booted on the new size, started", async () => {
+it("a plan upgrade resizes the machine in place: its data kept, its disk grown to the plan's, booted on the new size, started", async () => {
   const f = await homeFixture();
   const { c } = await f.paid();
   const machine = f.api.machines.get(c.serverId!)!;
@@ -480,12 +485,23 @@ it("a plan upgrade resizes the machine in place: its disk kept, booted on the ne
   expect(machine.vcpus).toBe(2);
   f.service.managed!.resizeNow(c);
   for (let n = 0; n < 20 && !(c.status === "running" && !f.service.managed!.resizing(c)); n++) { c.nextAttemptAt = 0; await f.service.reconcile(); }
-  expect(c).toMatchObject({ status: "running", spec: { vcpu: 4, ramGb: 8, diskGb: 20 } });
+  expect(c).toMatchObject({ status: "running", spec: { vcpu: 4, ramGb: 8, diskGb: 80 } });
   expect(c.serverId).toBe(machine.id);
-  expect([machine.vcpus, machine.memMiB]).toEqual([4, 8192]);
+  expect([machine.vcpus, machine.memMiB, machine.diskGiB]).toEqual([4, 8192, 80]);
   expect(machine.volume.get(`data/${CLOUD_HOME.dataName}/kept.json`)!.toString()).toBe("kept");
   expect(f.audit.entries(c.id).map(e => e.action)).toContain("resize");
   expect(f.service.managed!.resizing(c)).toBe(false);
+});
+
+it("a new pro home is made with the 60 GiB disk its plan sells, a new plus home with 20", async () => {
+  const f = await homeFixture();
+  const { c: plus } = await f.paid("acct_plus");
+  const { c: pro } = await f.paid("acct_pro", { kind: "shared_m", placement: "pool", spec: { vcpu: 4, ramGb: 8, diskGb: 60 }, botComputers: 5 });
+  for (const [c, disk, size] of [[plus, 20, [2, 4096]], [pro, 60, [4, 8192]]] as const) {
+    expect(c).toMatchObject({ status: "running", spec: { diskGb: disk } });
+    const machine = f.api.machines.get(c.serverId!)!;
+    expect([machine.vcpus, machine.memMiB, machine.diskGiB]).toEqual([...size, disk]);
+  }
 });
 
 it("a replaced machine that answers again is saved as a snapshot, then its machine and disk are deleted", async () => {

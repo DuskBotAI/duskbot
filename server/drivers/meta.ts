@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { ModelCatalog, ProviderDriver } from "../contracts.ts";
 import { createOpenAIChatRuntime } from "./openai-chat.ts";
+import { requireHttpsOrLoopback } from "../provider-key-check.ts";
 
 // Meta Model API: Muse Spark and Muse Wonder over the OpenAI chat contract.
 // https://dev.meta.ai/docs/protocols/chat-completions
@@ -25,11 +26,7 @@ type MetaConfig = z.output<typeof configSchema>;
 function decodeConfig(raw: unknown): MetaConfig {
   const config = configSchema.parse(raw ?? {});
   config.url = config.url.replace(/\/+$/, "");
-  const url = new URL(config.url);
-  if (url.protocol !== "https:" && !(url.protocol === "http:" &&
-    ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname))) {
-    throw new Error("Meta requires HTTPS, except for a local test endpoint.");
-  }
+  requireHttpsOrLoopback(config.url, "Meta");
   return config;
 }
 

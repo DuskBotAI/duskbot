@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appLinkFromUniversal, cleanPairSignIn, pairSignIn, MOBILE_LINK_VERSION, mobileLinkUrl, mobileOpenLink, parseMobileOpenLink, parseMobilePairingLink, parseSignInLink, universalPairLink, universalSignInLink, type MobileLinkPayload } from "./mobile-link.ts";
+import { appLinkFromUniversal, cleanPairSignIn, pairSignIn, MOBILE_LINK_VERSION, mobileLinkUrl, mobileLinkVersionOf, mobileOpenLink, parseMobileOpenLink, parseMobilePairingLink, parseSignInLink, universalPairLink, universalSignInLink, type MobileLinkPayload } from "./mobile-link.ts";
 import { phonePairingLink } from "./pairing-link.ts";
 
 const token = `omb_pair_${"a".repeat(43)}`;
@@ -36,6 +36,14 @@ describe("mobile pairing link adapter", () => {
     expect(parseMobilePairingLink("duskbot://pair?token=short&address=https://a.b")).toBeNull();
     expect(parseMobilePairingLink(`duskbot://pair?token=${token}`)).toBeNull();
     expect(parseMobilePairingLink("duskbot://pair?m=notjson")).toBeNull();
+  });
+
+  it("says a link from a newer app apart from a broken one, so the phone asks to be updated", () => {
+    // A reader handed a version newer than it knows must refuse, and must be able to say why.
+    const newer = { ...payload, v: MOBILE_LINK_VERSION + 1 } as unknown as MobileLinkPayload;
+    expect(mobileLinkVersionOf(mobileLinkUrl(newer))).toBe(MOBILE_LINK_VERSION + 1);
+    expect(mobileLinkVersionOf(mobileLinkUrl(payload))).toBe(MOBILE_LINK_VERSION);
+    expect(mobileLinkVersionOf("duskbot://pair?m=notjson")).toBeNull();
   });
 
   it("reads a universal link as the app link it stands for", () => {

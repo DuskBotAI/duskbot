@@ -31,7 +31,9 @@ it("carries a multi-step plan through to the end while each turn closes a step",
     await expect.poll(async () => (await rows(bot.activeTaskId)).some((row) => row.text === replies.at(-1)), { timeout: 60_000 }).toBe(true);
     const all = await rows(bot.activeTaskId);
     expect(all.filter((row) => row.role === "user" && row.kind === "text")).toHaveLength(1);
-    expect(all.filter((row) => row.tool?.name.startsWith("recovery: "))).toHaveLength(STEPS.length - 1);
+    // each carry-on is a turn of its own, with no "Continuing:" row in the chat
+    expect(all.filter((row) => row.tool?.name.startsWith("recovery: "))).toEqual([]);
+    for (const reply of replies) expect(all.filter((row) => row.text === reply)).toHaveLength(1);
     // the note names what is still open
     expect(readFileSync(prompts, "utf8")).toContain("Still open: 1. Compare hotels; 2. Check visa rules");
   } finally {

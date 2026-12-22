@@ -1,9 +1,14 @@
-import { afterEach, expect, it } from "vitest";
+import { execFileSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { closeSync, existsSync, fstatSync, mkdtempSync, openSync, readFileSync, readSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, expect, it, vi } from "vitest";
 import { RetryableCloudError } from "../../dashboard/server/clouds/http.ts";
 import { makeTar, tarEntries } from "./backups.ts";
 import { startFakeInstaboxApi, type FakeInstaboxApi } from "./fake-instabox-api.ts";
-import { createInstaboxProvider, instaboxCostProfile, instaboxHourlyCents, instaboxSize, instaboxUsageCents, InstaboxError } from "./instabox.ts";
-import { HOME_IMAGE as INSTABOX_IMAGE, homeControlScript, INSTABOX_BOOT_FILE, INSTABOX_SETUP_FILE } from "./home.ts";
+import { createInstaboxProvider, SNAPSHOT_READ_MAX_MS, SNAPSHOT_READ_RESUMES, snapshotReadMs, uploadTimeoutMs, instaboxCostProfile, instaboxHourlyCents, instaboxSize, instaboxUsageCents, InstaboxError, workspaceCostOf } from "./instabox.ts";
+import { HOME_IMAGE as INSTABOX_IMAGE, homeControlScript, INSTABOX_BOOT_FILE, INSTABOX_SETUP_FILE, INSTABOX_SNAPSHOT_FILE, SNAPSHOT_DONE_COMMAND, snapshotDoneCommand, controlRefresh } from "./home.ts";
 import { ProviderBusyError, ProviderLimitError } from "./provider.ts";
 
 const apis: FakeInstaboxApi[] = [];
@@ -100,6 +105,8 @@ it("reads a live backup of the volume and removes it from the machine once read;
   const stream = await provider.snapshotTar(snap!.id, INSTABOX_IMAGE.homeVolume);
   const chunks: Uint8Array[] = [];
   for await (const chunk of stream as unknown as AsyncIterable<Uint8Array>) chunks.push(chunk);
+  // its size is the tar's, known before a byte of it is read
+  expect(snap!.bytes).toBe(Buffer.concat(chunks).length);
   const names = tarEntries(Buffer.concat(chunks)).map(e => e.name);
   expect(names).toEqual(expect.arrayContaining(["data/.omb-cloud-home.json", "data/.openmausbot/bots.json"]));
   await new Promise(r => setTimeout(r, 50));
@@ -107,6 +114,103 @@ it("reads a live backup of the volume and removes it from the machine once read;
   await provider.power(server.id, "off");
   expect(await provider.latestSnapshot(server.id)).toBeNull();
   await expect(provider.snapshotTar("live-x", "data")).rejects.toThrow("Invalid");
+});
+
+it("removes the live backup from the machine when its read fails or stops part way, not only when it is read whole", async () => {
+  const { api, provider } = await fixture();
+  const server = await provider.create(input);
+  const m = api.machines.get(server.id)!;
+  m.volume.set("data/.omb-cloud-home.json", Buffer.from(JSON.stringify({ version: 1, machine: CLOUD })));
+  m.volume.set("data/.openmausbot/big.bin", Buffer.alloc(4 * 1024 * 1024, 1));
+  const settle = () => new Promise(r => setTimeout(r, 50));
+  // the read answered 503: retried later, and the tar does not wait on the home's disk for it
+  let snap = await provider.latestSnapshot(server.id);
+  expect(m.files.has(INSTABOX_SNAPSHOT_FILE)).toBe(true);
+  api.failNext(1);
+  await expect(provider.snapshotTar(snap!.id, INSTABOX_IMAGE.homeVolume)).rejects.toThrow();
+  await settle();
+  expect(m.files.has(INSTABOX_SNAPSHOT_FILE)).toBe(false);
+  // a read cancelled after its first piece
+  snap = await provider.latestSnapshot(server.id);
+  const reader = (await provider.snapshotTar(snap!.id, INSTABOX_IMAGE.homeVolume)).getReader();
+  await reader.read(); await reader.cancel();
+  await settle();
+  expect(m.files.has(INSTABOX_SNAPSHOT_FILE)).toBe(false);
+});
+
+it("continues a cut snapshot read where it stopped, byte for byte, only for the same tar and only so many times", async () => {
+  const { api, provider } = await fixture();
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const server = await provider.create(input);
+  const m = api.machines.get(server.id)!;
+  m.volume.set("data/.omb-cloud-home.json", Buffer.from(JSON.stringify({ version: 1, machine: CLOUD })));
+  m.volume.set("data/.openmausbot/big.bin", randomBytes(2 * 1024 * 1024));
+  const settle = () => new Promise(r => setTimeout(r, 50));
+  const readAll = async (stream: ReadableStream<Uint8Array>) => { const chunks: Uint8Array[] = []; for await (const c of stream as unknown as AsyncIterable<Uint8Array>) chunks.push(c); return Buffer.concat(chunks); };
+  // cut three times: the tar arrives whole and exact, then leaves the machine
+  let snap = await provider.latestSnapshot(server.id);
+  const tar = Buffer.from(m.files.get(INSTABOX_SNAPSHOT_FILE)!);
+  api.cutDownloads(300_000, 400_000, 500_000);
+  expect((await readAll(await provider.snapshotTar(snap!.id, INSTABOX_IMAGE.homeVolume))).equals(tar)).toBe(true);
+  await settle();
+  expect(m.files.has(INSTABOX_SNAPSHOT_FILE)).toBe(false);
+  expect(warn.mock.calls.filter(call => /was cut at \d+ of \d+ bytes \(terminated \(UND_ERR_SOCKET\)\)/.test(String(call[0])))).toHaveLength(3);
+
+  // the tar was made again in between: its rest cannot follow the old one's start
+  snap = await provider.latestSnapshot(server.id);
+  api.cutDownloads(300_000);
+  let reader = (await provider.snapshotTar(snap!.id, INSTABOX_IMAGE.homeVolume)).getReader();
+  await reader.read();
+  m.files.set(INSTABOX_SNAPSHOT_FILE, Buffer.concat([m.files.get(INSTABOX_SNAPSHOT_FILE)!, Buffer.alloc(512)]));
+  await expect((async () => { for (;;) if ((await reader.read()).done) return; })()).rejects.toThrow(InstaboxError);
+  await settle();
+  expect(m.files.has(INSTABOX_SNAPSHOT_FILE)).toBe(false);
+
+  // no ETag to hold the version to: the cut is the read's end
+  api.noEtag();
+  snap = await provider.latestSnapshot(server.id);
+  api.cutDownloads(300_000);
+  await expect(readAll(await provider.snapshotTar(snap!.id, INSTABOX_IMAGE.homeVolume))).rejects.toThrow("terminated");
+  await settle();
+  expect(m.files.has(INSTABOX_SNAPSHOT_FILE)).toBe(false);
+  api.noEtag(false);
+
+  // cut more often than it may continue: broken off, the tar removed
+  snap = await provider.latestSnapshot(server.id);
+  api.cutDownloads(...Array(SNAPSHOT_READ_RESUMES + 1).fill(10_000));
+  reader = (await provider.snapshotTar(snap!.id, INSTABOX_IMAGE.homeVolume)).getReader();
+  await expect((async () => { for (;;) if ((await reader.read()).done) return; })()).rejects.toThrow("terminated");
+  await settle();
+  expect(m.files.has(INSTABOX_SNAPSHOT_FILE)).toBe(false);
+  const reads = api.requests.filter(r => r.method === "GET" && decodeURIComponent(r.path).includes(INSTABOX_SNAPSHOT_FILE));
+  expect(reads.slice(-(SNAPSHOT_READ_RESUMES + 1)).map(r => r.headers.range === undefined)).toEqual([true, ...Array(SNAPSHOT_READ_RESUMES).fill(false)]);
+});
+
+it("gives a backup read the time a big tar needs at 1 MiB/s, from 30 minutes up to 2 hours", () => {
+  expect(snapshotReadMs(0)).toBe(30 * 60_000);
+  expect(snapshotReadMs(6_148_618_240)).toBe(5_864_000);
+  expect(snapshotReadMs(20 * 1024 ** 3)).toBe(SNAPSHOT_READ_MAX_MS);
+});
+
+it("empties the tar before removing it only when it is a plain file, never through a link put in its place", () => {
+  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), "dusk-snapdone-")));
+  try {
+    const target = join(dir, "precious"), file = join(dir, ".omb-snapshot.tar");
+    writeFileSync(target, "keep me");
+    symlinkSync(target, file);
+    execFileSync("sh", ["-c", snapshotDoneCommand(file, "true")]);
+    expect(readFileSync(target, "utf8")).toBe("keep me");
+    rmSync(file); writeFileSync(file, "tar bytes".repeat(100_000));
+    // a reader the stopped backup left holding it open (InstaBox's `cat`): its space is given back all the same
+    const held = openSync(file, "r");
+    try {
+      execFileSync("sh", ["-c", snapshotDoneCommand(file, `rm -f '${file}'`)]);
+      expect(fstatSync(held).size).toBe(0);
+      expect(existsSync(file)).toBe(false);
+    } finally { closeSync(held); }
+    // the real command empties as the machine user, and only the removal runs as root
+    expect(SNAPSHOT_DONE_COMMAND).toMatch(/^if \[ -f '[^']+' \] && \[ ! -L '[^']+' \]; then : > '[^']+'; fi; sudo -n \S+ snapshot-done$/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 it("restores a backup made on another host into the volume", async () => {
@@ -218,4 +322,42 @@ it("gives a new machine the disk that was sold and keeps it in step with plan ch
   api.diskUsed(100);
   await provider.resize(team.id, { vcpu: 4, ramGb: 8, diskGb: 60 });
   expect([machine.vcpus, machine.diskGiB, machine.state]).toEqual([4, 160, "running"]);
+});
+
+it("gives a large upload time in step with its size", () => {
+  expect(uploadTimeoutMs(10 * 1024 * 1024)).toBe(30 * 60_000);
+  expect(uploadTimeoutMs(18 * 1024 ** 3)).toBe(Math.ceil(18 * 1024 / 2) * 1000);
+});
+
+// git bash is handed C:/Users/..., and the 20 KB command goes in a file rather than through a Windows command line
+const forBash = (path: string) => (process.platform === "win32" ? path.replaceAll("\\", "/") : path);
+
+it("replaces an older omb-home in place, checked by its sha256, and leaves a run of the old one reading the old file", () => {
+  // the native realpath: the JS one keeps Windows 8.3 short names (RUNNER~1)
+  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), "dusk-control-")));
+  try {
+    const path = forBash(join(dir, "omb-home")), options = { releaseKeys: [], requireSigned: false };
+    writeFileSync(path, "#!/bin/bash\necho old\n");
+    const running = openSync(path, "r");
+    const { command, sha256 } = controlRefresh(options, { path, sudo: "", owner: "" });
+    const script = join(dir, "refresh.sh"); writeFileSync(script, command);
+    const refresh = () => execFileSync("bash", [forBash(script)], { encoding: "utf8" });
+    expect(refresh()).toBe("control updated\n");
+    expect(readFileSync(path, "utf8")).toBe(homeControlScript(options));
+    expect(execFileSync("sha256sum", [path], { encoding: "utf8" }).slice(0, 64)).toBe(sha256);
+    const old = Buffer.alloc(20); readSync(running, old, 0, 20, 0); closeSync(running);
+    expect(old.toString()).toContain("echo old");
+    expect(refresh()).toBe("control current\n");
+    expect(existsSync(`${path}.new`)).toBe(false);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+it("reads the workspace's bill so far from /v1/usage, in cents", () => {
+  const cost = { periodStart: "2026-12-01T00:00:00Z", periodEnd: "2027-01-01T00:00:00Z", ratedUntil: "2026-12-10T23:00:00Z", costUSD: 60.751055,
+    vcpuUSD: 24.049615, memUSD: 27.055817, storageUSD: 9.645623, egressUSD: 0, egressGiB: 0, allowanceUSD: 85.41 };
+  expect(workspaceCostOf(cost)).toEqual({ periodStart: Date.parse(cost.periodStart), periodEnd: Date.parse(cost.periodEnd), ratedUntil: Date.parse(cost.ratedUntil),
+    costCents: 6075.11, computeCents: 2404.96 + 2705.58, storageCents: 964.56, egressCents: 0, egressGiB: 0, allowanceCents: 8541 });
+  expect(workspaceCostOf(null)).toBeNull();
+  expect(workspaceCostOf({ ...cost, costUSD: "60" })).toBeNull();
+  expect(workspaceCostOf({ ...cost, periodEnd: cost.periodStart })).toBeNull();
 });

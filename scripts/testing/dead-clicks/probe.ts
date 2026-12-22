@@ -58,6 +58,8 @@ export function installDeadClickProbe(): void {
   wrap(WebSocket.prototype, "send", "requests");
   wrap(navigator, "sendBeacon" as never, "requests");
   wrap(w, "open" as never, "opened");
+  // a native confirm, alert or prompt is something a person sees; the runner dismisses it
+  for (const dialog of ["confirm", "alert", "prompt"]) wrap(w, dialog as never, "opened");
   wrap(HTMLMediaElement.prototype, "play", "played");
   wrap(HTMLAnchorElement.prototype, "click", "opened");
   wrap(HTMLFormElement.prototype, "requestSubmit", "requests");

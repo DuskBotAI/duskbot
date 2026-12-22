@@ -64,3 +64,5 @@ export declare function createPieceSession(options: {
 }): PieceSession;
 
 export declare function encodeWav16(pcm: Int16Array, sampleRate?: number): Uint8Array;
+/** The language part of a BCP 47 tag ("pt-BR" -> "pt"), or "" when it has none. */
+export declare function languageOf(tag: string | undefined): string;

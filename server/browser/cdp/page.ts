@@ -189,7 +189,7 @@ export class CdpPage implements ActionContext, WaitContext {
 
   #usable(): void {
     if (this.closed) throw new DriverError("closed", "This tab is closed.");
-    if (this.#crashed) throw new DriverError("closed", "This tab's page crashed. Reload it or open it again.");
+    if (this.#crashed) throw new DriverError("closed", "This tab's page crashed, and anything typed into it is gone. Reload it or open it again, then fill its form again.");
   }
 
   #noDialog(): void {

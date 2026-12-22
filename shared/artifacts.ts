@@ -5,8 +5,28 @@ export const ARTIFACT_ID = /^a[a-z0-9]{21}$/;
 export type ArtifactKind = "app" | "doc";
 export type ArtifactFormat = "html" | "jsx" | "pm";
 export type ShareLevel = "private" | "invited" | "link" | "public";
+/** The levels a bot may set, and only when the person asked for it in their own words (see BOT_SHARE_SCOPE). */
+export const BOT_SHARE_LEVELS = ["private", "link", "public"] as const;
+export type BotShareLevel = typeof BOT_SHARE_LEVELS[number];
+/** The bot token scope that lets a bot change its own account's artifacts' sharing; every bot token also needs bot:write. */
+export const BOT_SHARE_SCOPE = "bot:share";
+/** The token request body a harness that has share_artifact sends (the desktop's and a Cloud home's): its token then
+ * carries BOT_SHARE_SCOPE. A request without it, from an older build, gets bot:write alone. */
+export const ARTIFACT_TOKEN_REQUEST = { capabilities: ["share"] } as const;
+/** Whether a token request body declares share_artifact. */
+export function requestsShare(body: unknown): boolean {
+  const capabilities = body && typeof body === "object" ? (body as { capabilities?: unknown }).capabilities : undefined;
+  return Array.isArray(capabilities) && capabilities.includes("share");
+}
 export type Role = "none" | "viewer" | "commenter" | "editor" | "owner";
 export type ArtifactState = "active" | "trashed" | "under_review" | "taken_down";
+/**
+ * What anyone with the link may do. "edit" is for docs shared by link only: anyone with the link types into the live
+ * document without signing in. It never widens the REST role (`accessRole` stays viewer), so sharing, members, title,
+ * history, restore and delete stay with the owner and invited editors. A reader that knows only "view" and "comment"
+ * should treat any other value as "view".
+ */
+export type LinkRole = "view" | "comment" | "edit";
 
 /** Every limit the service enforces. */
 export const ARTIFACT_LIMITS = {
@@ -29,7 +49,7 @@ export interface ArtifactMeta {
   format: ArtifactFormat;
   state: ArtifactState;
   head: number;
-  share: { level: ShareLevel; linkRole: "view" | "comment"; pinnedVersion: number | null };
+  share: { level: ShareLevel; linkRole: LinkRole; pinnedVersion: number | null };
   /** The viewer's role on this artifact. */
   role: Role;
   /** null when the viewer may not see who made it (anonymous and public viewers). */
@@ -44,7 +64,14 @@ export interface ArtifactMeta {
 export interface ArtifactVersionMeta {
   n: number;
   via: "bot" | "editor" | "restore" | "snapshot";
-  author: { name: string; bot?: string };
+  /** `guest`: the name is one a person without a dusk bot account gave themselves on an editable link */
+  author: { name: string; bot?: string; guest?: true };
+  /** the names guests gave themselves, when people without an account edited in this version (owner and members only) */
+  guests?: string[];
+  /** kept automatically just before a guest's change removed members' work; `collapsed`: how many earlier ones in a row
+   * this one stands for in the list (`?all=1` lists each) */
+  guard?: true;
+  collapsed?: number;
   note?: string;
   name?: string;
   bytes: number;
@@ -60,9 +87,37 @@ export interface ChatArtifactCard {
   version: number;
   url: string;
   change: "created" | "updated";
+  /** An update's what-changed line, the bot's own `note` (at most 200 characters). */
+  note?: string;
   lines?: string[];
   share: ShareLevel;
   updatedAt: number;
+}
+
+/**
+ * An artifact the bot is writing right now, read from its create_artifact or update_artifact call while the engine
+ * streams the call's input (turn.progress `artifact`). Live only: never stored. Every field is the model's own words
+ * so far, cut to fit; the card it becomes says what was saved.
+ */
+export interface ArtifactDraft {
+  action: "create" | "update";
+  /** The id an update names, once the input has said it. */
+  id?: string;
+  title?: string;
+  kind?: ArtifactKind;
+  /** Lines of content written so far. */
+  lines?: number;
+  /** A doc's heading the content has reached, at most 60 characters. */
+  section?: string;
+  /** An update's what-changed line, at most 120 characters. */
+  note?: string;
+}
+
+const ARTIFACT_TOOL = /(?:^|__|_|:|\.)(create|update)_artifact$/;
+/** "create" or "update" for an engine's name of the artifact write tools ("mcp__agents__create_artifact"), else null. */
+export function artifactWriteAction(toolName: string | undefined): ArtifactDraft["action"] | null {
+  const match = toolName ? ARTIFACT_TOOL.exec(toolName) : null;
+  return match ? (match[1] as ArtifactDraft["action"]) : null;
 }
 
 export const ARTIFACT_ROUTES = {
@@ -91,6 +146,9 @@ export const ARTIFACT_ROUTES = {
   view: "/v1/artifacts/:id/view",
   botCreate: "/v1/bot/artifacts",
   botOne: "/v1/bot/artifacts/:id",
+  /** PUT (bot token with bot:share, the artifact's owner account) `{ level: BotShareLevel, personAsked: true, botName? }`:
+   * `{ artifact: ArtifactMeta, share }`. The harness sends it only for the person's own request in that conversation. */
+  botShare: "/v1/bot/artifacts/:id/share",
   internalDeleted: "/v1/internal/accounts/:id/deleted",
   takedown: "/v1/admin/artifacts/:id/takedown",
 } as const;
@@ -147,8 +205,9 @@ export const ARTIFACT_TOKEN = /^dusk_ar_[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{86}$/;
 /**
  * The role a viewer has on an artifact. The owner keeps owner when the artifact is trashed or taken down (the UI shows
  * a notice); everyone else gets none then. Under review, only members keep their role. Otherwise a member gets their
- * role, and a link or public share gives viewer only: anyone reached by a link reads, never writes or comments, and
- * `linkRole` stays "view" (the service refuses "comment").
+ * role, and a link or public share gives viewer only: anyone reached by a link never gets a REST role above viewer,
+ * whatever `linkRole` says (the service refuses "comment"). A link that edits is `linkEdits`, granted on the live
+ * document alone.
  */
 export function accessRole(
   a: { ownerId: string; state: ArtifactState; share: ArtifactMeta["share"] },
@@ -159,4 +218,37 @@ export function accessRole(
   if (viewer.accountId !== null && viewer.memberRole) return viewer.memberRole;
   if (a.state === "under_review") return "none";
   return a.share.level === "link" || a.share.level === "public" ? "viewer" : "none";
+}
+
+/**
+ * Security: whether anyone the link reaches may write the live document. Only an active doc shared by link (never
+ * public, never an app, whose source runs as code for every visitor) with `linkRole` "edit"; the service also needs
+ * public viewing on. Checked on the server for every live connection and again while it writes.
+ */
+export function linkEdits(a: { kind: ArtifactKind; state: ArtifactState; share: { level: ShareLevel; linkRole: LinkRole } }): boolean {
+  return a.kind === "doc" && a.state === "active" && a.share.level === "link" && a.share.linkRole === "edit";
+}
+
+/** The caret colours of the live document; a guest picks one of these and anything else is replaced. */
+export const LIVE_PEER_COLORS = ["#E5484D", "#F76B15", "#D6A100", "#30A46C", "#12A594", "#0090FF", "#6E56CF", "#D6409F"] as const;
+export const GUEST_NAME_MAX = 32;
+
+/**
+ * A guest's picked name as others see it, or null when nothing usable is left. Security: no control, format or
+ * direction characters (a name cannot reorder the text around it or hide a suffix), and no brackets, so the "(guest)"
+ * marker the apps add from the server's flag is the only one a guest's name can carry; collapsed spaces, a length cap.
+ */
+export function cleanGuestName(value: unknown): string | null {
+  if (typeof value !== "string" || value.length > 1000) return null;
+  const kept = Array.from(value.normalize("NFKC")).filter((ch) => !hiddenInName(ch.codePointAt(0)!) && !BRACKETS.has(ch)).join("");
+  const name = kept.replace(/\s+/g, " ").trim();
+  return name ? Array.from(name).slice(0, GUEST_NAME_MAX).join("").trim() : null;
+}
+
+const BRACKETS = new Set(Array.from("()[]{}<>⟨⟩«»‹›「」『』【】〔〕（）［］｛｝＜＞"));
+
+function hiddenInName(c: number): boolean {
+  return c < 0x20 || (c >= 0x7f && c <= 0x9f) || c === 0xad || c === 0x61c || c === 0x115f || c === 0x1160 || c === 0x180e
+    || (c >= 0x200b && c <= 0x200f) || (c >= 0x202a && c <= 0x202e) || (c >= 0x2060 && c <= 0x206f) || c === 0x3164
+    || (c >= 0xfe00 && c <= 0xfe0f) || c === 0xfeff || c === 0xffa0 || (c >= 0xe0000 && c <= 0xe007f);
 }

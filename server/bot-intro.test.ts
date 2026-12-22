@@ -45,7 +45,8 @@ describe("a new bot's intro words", () => {
     expect(prompt).toContain("You run on this Mac.");
     expect(prompt).toContain("picked you from the ready-made bots: \"Writer and editor\" (writing)");
     expect(prompt).toContain("Before this they were talking to Ledger, 3 minutes ago.");
-    expect(prompt).toContain("to Ledger: \"can u check the vat thing\"");
+    // their lines set only how the hello is written: what they asked other bots never reaches it
+    expect(prompt).not.toContain("vat thing");
     expect(prompt).toContain("They write short, with no emoji");
     expect(prompt).toContain("in Sentence case (capital letters where they belong, your name included) whatever case they type in");
     expect(prompt).toContain("chosen style (casual)");

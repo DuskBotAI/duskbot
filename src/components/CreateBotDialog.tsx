@@ -49,7 +49,7 @@ export function CreateBotDialog() {
 function CreateBotForm({ section, onClose }: { section?: string; onClose: () => void }) {
   const { state, dispatch } = useStore();
   const [name, setName] = useState("");
-  const sameName = state.bots.find((bot) => bot.name.trim().toLowerCase() === name.trim().toLowerCase() && name.trim())?.name;
+
   // the dialog opens on a shape and colour of its own choosing, a new one each time
   const [body, setBody] = useState<DuskBodyId>(() => pick(DUSK_BODY_IDS));
   const [color, setColor] = useState<MausColor>(() => pick(PICKER_COLORS));
@@ -63,6 +63,8 @@ function CreateBotForm({ section, onClose }: { section?: string; onClose: () => 
   const pending = state.botCreationPending === true;
   // the dialog stays until the bot exists, and keeps the draft when it could not be made
   const [creating, setCreating] = useState(false);
+  // once Create is pressed the new bot joins the list while this closes: it is not a clash with itself
+  const sameName = creating ? undefined : state.bots.find((bot) => bot.name.trim().toLowerCase() === name.trim().toLowerCase() && name.trim())?.name;
   const [error, setError] = useState<string | null>(null);
   const started = useRef(false);
   // the defaults the bot is made from are read while the name is typed, so Create goes straight to making it

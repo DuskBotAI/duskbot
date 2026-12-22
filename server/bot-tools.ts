@@ -60,8 +60,8 @@ export function startBotTools(env: NodeJS.ProcessEnv, run: {
   spawn: (command: string, args: string[], log: number) => void;
   openLog: () => number;
 } = {
-  hasSystemd: () => existsSync("/run/systemd/system") && spawnSync("systemd-run", ["--version"], { stdio: "ignore", timeout: 5_000 }).status === 0,
-  spawn: (command, args, log) => spawn(command, args, { detached: true, stdio: ["ignore", log, log] }).unref(),
+  hasSystemd: () => existsSync("/run/systemd/system") && spawnSync("systemd-run", ["--version"], { stdio: "ignore", timeout: 5_000, windowsHide: true }).status === 0,
+  spawn: (command, args, log) => spawn(command, args, { detached: true, stdio: ["ignore", log, log], windowsHide: true }).unref(),
   openLog: () => openSync(BOT_TOOLS_LOG, "a", 0o600),
 }): string {
   if (env.DUSK_CLOUD_BOT_TOOLS === "0") return "bot tools: skipped (DUSK_CLOUD_BOT_TOOLS=0)";

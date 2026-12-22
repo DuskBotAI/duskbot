@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mobileLinkUrl, pairingFromPayload, type MobileLinkPayload, type MobilePairingPayload, type MobileRedeemResponse } from "../../../shared/mobile-link";
 import type { MobilePlatform } from "../platform";
 import { connectToWorkspace, createConnectionStore, PlaceGoneError } from "./connections";
-import { LINK_DEADLINE_MS, linkDeadline, PairError, pairError, parseTypedPairing, readScanned, redeemPairing, resolveTypedCode } from "./pair";
+import { LINK_DEADLINE_MS, linkDeadline, PairError, pairError, pairingLinkIsNewer, parseTypedPairing, readScanned, redeemPairing, relaySecrets, resolveTypedCode } from "./pair";
 import { MOBILE_LINK_VERSION, universalPairLink, universalSignInLink } from "../../../shared/mobile-link";
 import * as relay from "../transport/relay";
 import * as linkCrypto from "../transport/link-crypto";
@@ -176,6 +176,16 @@ function v2Answer(): MobileRedeemResponse {
 }
 
 describe("v2 pairing", () => {
+  it("says a link from a newer app apart from a broken one", () => {
+    const newer = { ...v2Payload(), v: MOBILE_LINK_VERSION + 1 } as unknown as MobileLinkPayload;
+    const link = mobileLinkUrl(newer);
+    // The phone refuses it, and can say why: the link is from a newer app, not a broken code.
+    expect(parseTypedPairing(link)).toBeNull();
+    expect(pairingLinkIsNewer(link)).toBe(true);
+    expect(pairingLinkIsNewer(mobileLinkUrl(v2Payload()))).toBe(false);
+    expect(pairingLinkIsNewer("not a link")).toBe(false);
+  });
+
   it("accepts the deep link and normalized hostless codes", () => {
     const source = v2Payload();
     expect(parseTypedPairing(mobileLinkUrl(source))).toEqual(pairingFromPayload(source));
@@ -717,5 +727,17 @@ describe("why a pairing failed", () => {
     const source = pairingFromPayload({ ...v2Payload(), via: [lan, { kind: "https", url: "https://workspace.test" }] });
     await expect(redeemPairing(source, fake.platform)).rejects.toMatchObject({ code: "unreachable" });
     await expect(redeemPairing(pairingFromPayload({ ...v2Payload(), via: [lan] }), fake.platform)).rejects.toMatchObject({ code: "unsupported" });
+  });
+});
+
+describe("relay keys", () => {
+  it("makes new keys when the saved ones are damaged, so linking this phone again can always work", async () => {
+    const { platform, secrets } = fakePlatform();
+    for (const damaged of ["not json", "null", "{\"priv\":1}"]) {
+      secrets.set("relay.place-1", damaged);
+      const keys = await relaySecrets(platform, "place-1");
+      expect(typeof keys.priv === "string" && typeof keys.pub === "string" && typeof keys.token === "string").toBe(true);
+      expect(JSON.parse(secrets.get("relay.place-1")!)).toEqual(keys);
+    }
   });
 });

@@ -36,7 +36,7 @@ if (process.env.DUSK_NO_TEST_BOTS !== "1") {
       if (up && (!desktopManaged || ownerToken)) {
         // the capability rides a pipe, never argv or env, which other processes on this computer can read
         const child = spawn(process.execPath, [script, "--first-run", "--url", url, ...(ownerToken ? ["--owner-stdin"] : [])],
-          { stdio: [ownerToken ? "pipe" : "ignore", "inherit", "inherit"], env: nodeEnv });
+          { stdio: [ownerToken ? "pipe" : "ignore", "inherit", "inherit"], env: nodeEnv, windowsHide: true });
         child.on("error", () => {});
         if (ownerToken) { child.stdin?.on("error", () => {}); child.stdin?.end(`${ownerToken}\n`); }
         return;

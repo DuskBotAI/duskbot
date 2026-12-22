@@ -652,6 +652,10 @@ describe("WebhookManager", () => {
     const { webhook, secret } = h.manager.create({ name: "Builds", prompt: "Review it", botId: "maus-1", eventTypes: ["push"] });
     expect(h.manager.receive(webhook.endpointId, secret, { payload: {}, eventName: "issues" })).toMatchObject({ ignored: true });
     expect(h.queued).toHaveLength(0);
+    const form = h.manager.create({ name: "Leads", prompt: "Welcome them", botId: "maus-1", eventTypes: ["form_response"] });
+    expect(h.manager.receive(form.webhook.endpointId, form.secret, { payload: {}, eventName: "FORM_RESPONSE" })).not.toMatchObject({ ignored: true });
+    expect(h.queued).toHaveLength(1);
+    h.queued.length = 0;
 
     h.setBot("missing");
     expect(() => h.manager.receive(webhook.endpointId, secret, { payload: {}, eventName: "push" })).toThrow("no longer exists");

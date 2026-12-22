@@ -14,6 +14,7 @@ final class StubProtocol: URLProtocol, @unchecked Sendable {
 
   static let routes = Mutex<[String: (Int, String)]>([:])
   static let seen = Mutex<[Seen]>([])
+  static let delays = Mutex<[String: Duration]>([:])
 
   /// Replaces one host's answers and forgets what it was asked; other hosts (suites running beside) are left alone.
   static func reset(host: String, _ table: [String: (Int, String)]) {
@@ -21,11 +22,17 @@ final class StubProtocol: URLProtocol, @unchecked Sendable {
       routes = routes.filter { !$0.key.hasPrefix(host + " ") }
       for (key, value) in table { routes[host + " " + key] = value }
     }
+    delays.withLock { delays in delays = delays.filter { !$0.key.hasPrefix(host + " ") } }
     seen.withLock { $0.removeAll { $0.url.host() == host } }
   }
 
   static func set(host: String, _ key: String, _ value: (Int, String)) {
     routes.withLock { $0[host + " " + key] = value }
+  }
+
+  /// Holds one route's answer back, so a test can act while the request is out.
+  static func delay(host: String, _ key: String, _ wait: Duration) {
+    delays.withLock { $0[host + " " + key] = wait }
   }
 
   static func seen(host: String) -> [Seen] {
@@ -64,6 +71,15 @@ final class StubProtocol: URLProtocol, @unchecked Sendable {
     }
     let key = "\(url.host() ?? "") \(request.httpMethod ?? "GET") \(url.path)"
     let (status, text) = Self.routes.withLock { $0[key] } ?? (404, "{\"error\":\"not_found\"}")
+    if let wait = Self.delays.withLock({ $0[key] }) {
+      let seconds = Double(wait.components.seconds) + Double(wait.components.attoseconds) / 1e18
+      DispatchQueue.global().asyncAfter(deadline: .now() + seconds) { self.answer(url: url, status: status, text: text) }
+      return
+    }
+    answer(url: url, status: status, text: text)
+  }
+
+  private func answer(url: URL, status: Int, text: String) {
     let stream = status == 299
     let response = HTTPURLResponse(url: url, statusCode: stream ? 200 : status, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": stream ? "text/event-stream" : "application/json"])!
     client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)

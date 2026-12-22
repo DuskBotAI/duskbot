@@ -130,7 +130,7 @@ struct WorkingDots: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
-    TimelineView(.periodic(from: .now, by: 0.2)) { context in
+    TimelineView(.animation(minimumInterval: 0.2, paused: reduceMotion)) { context in
       let tick = Int(context.date.timeIntervalSinceReferenceDate / 0.2)
       HStack(spacing: 4) {
         ForEach(0..<3, id: \.self) { index in

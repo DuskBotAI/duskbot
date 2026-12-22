@@ -212,8 +212,15 @@ struct ProfileAdvancedTab: View {
   let push: (ProfileRoute) -> Void
   @State private var confirmDeleteAll = false
   @State private var deletingAll = false
-  @State private var speed: Double = 1
+  @State private var speed: Double
   @State private var language: String?
+
+  init(model: ProfileModel, push: @escaping (ProfileRoute) -> Void) {
+    self.model = model
+    self.push = push
+    _speed = State(initialValue: BotVoicePrefs.speed(model.botId))
+    _language = State(initialValue: BotVoicePrefs.language(model.botId))
+  }
 
   var body: some View {
     let bot = model.bot

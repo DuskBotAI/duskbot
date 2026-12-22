@@ -35,6 +35,16 @@ public final class DuskSession {
   public private(set) var cloudPower: String?
   /// When `wakeCloud()` started on the active place; nil while no wake runs.
   public private(set) var wakingSince: Date?
+  /// Saved places that are a paused dusk cloud, by place id, as the accounts signed in here last said.
+  public private(set) var pausedPlaces: [String: PausedCloud] = [:]
+  /// The accounts are being asked whether the open place, which didn't answer, is a paused dusk cloud.
+  public private(set) var checkingPaused = false
+
+  /// The open place is a paused dusk cloud that isn't answering: say so in place of "can't reach".
+  public var paused: PausedCloud? {
+    guard phase != .connected, phase != .unpaired, let place else { return nil }
+    return pausedPlaces[place.id]
+  }
 
   public let home = HomeStore()
   public let live = LiveTurnsStore()
@@ -50,6 +60,8 @@ public final class DuskSession {
 
   @ObservationIgnored public let store: PlaceStore
   @ObservationIgnored public let device: DeviceDescription
+  /// Carries every place and account request (tests stub it).
+  @ObservationIgnored let network: URLSession
   @ObservationIgnored private var streamTask: Task<Void, Never>?
   @ObservationIgnored private var presenceTask: Task<Void, Never>?
   @ObservationIgnored private var cursor: String?
@@ -76,12 +88,13 @@ public final class DuskSession {
   /// `appVersion` is sent with pairings; the install id comes from `store`. On first launch after the Capacitor app,
   /// its saved places, sign-in and unsent messages move over first (`migrate: false` skips that, for tests).
   /// `accountOrigin` replaces the service's address (debug runs against a local account service).
-  public init(store: PlaceStore = PlaceStore(), deviceName: String, appVersion: String, migrate: Bool = true, accountService: AccountService? = nil, accountOrigin: URL? = nil) {
+  public init(store: PlaceStore = PlaceStore(), deviceName: String, appVersion: String, migrate: Bool = true, accountService: AccountService? = nil, accountOrigin: URL? = nil, network: URLSession = .dusk) {
     self.store = store
+    self.network = network
     if migrate { migration = try? CapacitorMigration(store: store).runIfNeeded() }
     device = DeviceDescription(name: deviceName, platform: "ios", app: appVersion, install: store.installId)
     let service = accountService ?? (store.local("account.service") == "preview" ? .preview : .production)
-    account = AccountStore(client: AccountClient(service: service, device: AccountDevice(name: deviceName, appVersion: appVersion), secrets: store.secrets, origin: accountOrigin), store: store)
+    account = AccountStore(client: AccountClient(service: service, device: AccountDevice(name: deviceName, appVersion: appVersion), secrets: store.secrets, session: network, origin: accountOrigin), store: store)
     chat = ChatStore(live: live)
     chat.home = home
     models.home = home
@@ -149,8 +162,9 @@ public final class DuskSession {
     place = target
     useCache(scope: target.id)
     phase = .connecting
+    checkingPaused = false
     do throws(DuskError) {
-      let connector = Connector(store: store)
+      let connector = Connector(store: store, session: network)
       let connection = try await connector.connect(target)
       guard turn == generation else { return Self.close(connection.client) }
       place = connection.place
@@ -166,11 +180,49 @@ public final class DuskSession {
       }
     } catch {
       guard turn == generation else { return }
+      let asking = !account.accounts.isEmpty
+      if asking { checkingPaused = true }
       switch error {
       case .unauthorized, .gone: phase = .refused
       default: phase = .unreachable(error)
       }
+      guard asking else { return }
+      await refreshPausedClouds()
+      if turn == generation { checkingPaused = false }
     }
+  }
+
+  /// Asks every account signed in here which saved places are its paused dusk clouds, and remembers on each place the
+  /// cloud it matched. An account that doesn't answer keeps what it said last.
+  public func refreshPausedClouds() async {
+    let ids = account.accounts.map(\.id)
+    guard !ids.isEmpty else {
+      pausedPlaces = [:]
+      return
+    }
+    let client = account.client
+    var answers: [String: AccountPlaces] = [:]
+    await withTaskGroup(of: (String, AccountPlaces?).self) { group in
+      for id in ids { group.addTask { (id, try? await client.places(accountId: id)) } }
+      for await (id, places) in group { if let places { answers[id] = places } }
+    }
+    guard !answers.isEmpty else { return }
+    var next: [String: PausedCloud] = [:]
+    for record in store.places() {
+      guard let found = PausedCloud.cloud(of: record, in: answers) else {
+        if answers.count < ids.count, let kept = pausedPlaces[record.id] { next[record.id] = kept }
+        continue
+      }
+      if record.cloud != found.ref {
+        var learned = record
+        learned.cloud = found.ref
+        try? store.save(learned, token: nil)
+        if place?.id == record.id { place?.cloud = found.ref }
+      }
+      if let paused = PausedCloud(found.cloud) { next[record.id] = paused }
+    }
+    places = store.places()
+    pausedPlaces = next
   }
 
   /// The open chat and list belong to the place being left: its open thread is kept in its own cache first.
@@ -330,6 +382,7 @@ public final class DuskSession {
   public func watchPresence(every interval: Duration = .seconds(20)) async {
     while !Task.isCancelled, account.profile != nil {
       try? await account.loadPlaces()
+      await refreshPausedClouds()
       try? await Task.sleep(for: interval)
     }
   }
@@ -363,7 +416,11 @@ public final class DuskSession {
   public func pairCloud(_ cloud: AccountCloud, onWaking: (@Sendable () -> Void)? = nil) async throws(AccountError) {
     let grant = try await account.client.pairCloud(cloud, onWaking: onWaking)
     do throws(DuskError) {
-      let record = try await Pairing(store: store, device: device).pairLegacy(origin: grant.origin, code: grant.code, name: cloud.name)
+      var record = try await Pairing(store: store, device: device).pairLegacy(origin: grant.origin, code: grant.code, name: cloud.name)
+      if let owner = account.profile?.id {
+        record.cloud = PlaceCloud(id: cloud.id, accountId: owner)
+        try? store.save(record, token: nil)
+      }
       places = store.places()
       await connect(to: record)
     } catch {

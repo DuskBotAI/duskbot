@@ -825,6 +825,7 @@ private struct ReactionChips: View {
   let message: WireMessage
   @Environment(DuskSession.self) private var session
   @Environment(ChatActions.self) private var actions
+  @ScaledMetric(relativeTo: .caption) private var emojiSize: CGFloat = 14
 
   var body: some View {
     let counts = Self.counts(message)
@@ -838,7 +839,7 @@ private struct ReactionChips: View {
             actions.react(message, emoji: entry.emoji, chat: session.chat)
           } label: {
             HStack(spacing: 4) {
-              Text(entry.emoji).font(.system(size: 14))
+              Text(entry.emoji).font(.system(size: emojiSize))
               if entry.count > 1 {
                 Text("\(entry.count)")
                   .font(DuskFont.geist(12, .medium, relativeTo: .caption))

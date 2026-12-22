@@ -177,6 +177,7 @@ struct RoutinesPane: View {
           DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { navigator.openChat(bot.id) }
         }
         .buttonStyle(.bordered)
+        .contentShape(.rect.inset(by: -(DuskMetric.touch - 30) / 2))
         .tint(DuskColor.ink)
         .padding(.top, 6)
       }

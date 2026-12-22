@@ -77,7 +77,7 @@ struct RoomView: View {
           if group?.working == true {
             Button("Stop", systemImage: "stop.circle") { stop() }
           }
-          Button("Members", systemImage: "person.2") { showMembers = true }
+          Button("Members", systemImage: "person.2") { AfterMenu.present { showMembers = true } }
         } label: {
           Image(systemName: "ellipsis")
         }

@@ -633,7 +633,7 @@ private struct MessageMenu: View {
     Button("Reply to message", systemImage: "arrowshape.turn.up.left") { reply.target = message }
     Button("Copy message", systemImage: "doc.on.doc") { UIPasteboard.general.string = text }
     if !text.isEmpty {
-      Button("Select text", systemImage: "selection.pin.in.out") { actions.selecting = SelectableText(text: text) }
+      Button("Select text", systemImage: "selection.pin.in.out") { AfterMenu.present { actions.selecting = SelectableText(text: text) } }
       ShareLink(item: text) { Label("Share", systemImage: "square.and.arrow.up") }
     }
     Section {
@@ -647,7 +647,7 @@ private struct MessageMenu: View {
         Button("Regenerate response", systemImage: "arrow.clockwise") { actions.regenerate(message, chat: session.chat) }
       }
       if session.chat.canEdit(message) {
-        Button("Edit message", systemImage: "pencil") { actions.editing = message }
+        Button("Edit message", systemImage: "pencil") { AfterMenu.present { actions.editing = message } }
       }
       if message.kind == "text", !message.id.hasPrefix(ChatStore.localPrefix), !message.id.hasPrefix("live-") {
         let pinned = session.chat.pinnedMessageId == message.id
@@ -669,7 +669,7 @@ private struct MessageMenu: View {
     }
     if session.chat.canTruncate(from: message) {
       Section {
-        Button("Delete from here down", systemImage: "trash", role: .destructive) { actions.truncating = message }
+        Button("Delete from here down", systemImage: "trash", role: .destructive) { AfterMenu.present { actions.truncating = message } }
       }
     }
   }

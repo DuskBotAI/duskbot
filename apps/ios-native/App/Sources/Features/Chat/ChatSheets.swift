@@ -1,5 +1,6 @@
 import DuskKit
 import SwiftUI
+import UIKit
 
 /// Edit your message, then send it again: the bot answers the new words.
 struct EditMessageSheet: View {
@@ -79,5 +80,60 @@ struct ChatModelSheet: View {
       if model == nil { model = ProfileModel(botId: botId, session: session) }
       if session.models.instances.isEmpty { await session.models.load() }
     }
+  }
+}
+
+/// Starts a sheet, alert or dialog picked from a menu once the menu has gone and nothing else is being presented or
+/// dismissed. UIKit drops a presentation asked for while the menu's own dismissal, or another sheet's, still runs, and
+/// the menu is itself a presented controller on the window's root (iOS 27.2).
+@MainActor
+enum AfterMenu {
+  static func present(_ show: @escaping () -> Void) {
+    AfterMenuGate.shared.enqueue(show)
+  }
+}
+
+@MainActor
+private final class AfterMenuGate: NSObject {
+  static let shared = AfterMenuGate()
+
+  private enum State {
+    case idle
+    case waiting(show: () -> Void, frames: Int)
+  }
+
+  private var state = State.idle
+  private var link: CADisplayLink?
+  /// A root that never clears (the chat shown over another presentation) still gets its sheet after this many frames.
+  private static let mostFrames = 90
+
+  func enqueue(_ show: @escaping () -> Void) {
+    state = .waiting(show: show, frames: 0)
+    guard link == nil else { return }
+    let link = CADisplayLink(target: self, selector: #selector(tick))
+    link.add(to: .main, forMode: .common)
+    self.link = link
+  }
+
+  @objc private func tick(_ link: CADisplayLink) {
+    guard case .waiting(let show, let frames) = state else { return stop() }
+    guard Self.clear() || frames >= Self.mostFrames else {
+      state = .waiting(show: show, frames: frames + 1)
+      return
+    }
+    state = .idle
+    stop()
+    show()
+  }
+
+  private func stop() {
+    link?.invalidate()
+    link = nil
+  }
+
+  private static func clear() -> Bool {
+    let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+    guard let root = windows.first(where: \.isKeyWindow)?.rootViewController else { return true }
+    return root.presentedViewController == nil && root.transitionCoordinator == nil
   }
 }

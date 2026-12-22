@@ -69,7 +69,7 @@ private struct ChatMoreMenu: View {
         ShareLink(item: transcript) { Label("Share chat", systemImage: "square.and.arrow.up") }
       }
       Section {
-        Button("Model", systemImage: "cpu") { actions.model() }
+        Button("Model", systemImage: "cpu") { AfterMenu.present(actions.model) }
         Button("New conversation", systemImage: "square.and.pencil") { actions.newConversation() }
       }
     } label: {

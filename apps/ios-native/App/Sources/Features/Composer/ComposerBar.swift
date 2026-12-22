@@ -6,10 +6,6 @@ import SwiftUI
 /// Typing makes the send disc grow out of the pill in the bot's colour; dictating turns + into discard, the mic into a
 /// level strip and the disc into keep. Placed by the chat screen in `.safeAreaBar(edge: .bottom)`.
 struct ComposerBar: View {
-  /// Owner rule: the composer never shows Stop (design-spec section 0, item 4).
-  /// The action disc as tinted glass merging with the pill; off draws it as a crisp flat fill in the bot's colour.
-  static var glassActionDisc = false
-
   let store: ChatStore
   /// The attach panel over the pill, shared with the chat so a tap on the transcript can close it.
   let attach: AttachPanelModel
@@ -33,7 +29,6 @@ struct ComposerBar: View {
   @State private var fieldHeight = ComposerTextView.minHeight
   @State private var isFocused = false
   @State private var keyboardUp = false
-  @State private var actionPressed = false
   @State private var showsPhotos = false
   @State private var showsCamera = false
   @State private var showsFiles = false
@@ -50,7 +45,7 @@ struct ComposerBar: View {
     self.onCall = onCall
   }
 
-  private enum Action: Equatable {
+  fileprivate enum Action: Equatable {
     case none, send, keep, stop
   }
 
@@ -89,12 +84,7 @@ struct ComposerBar: View {
     GlassEffectContainer(spacing: ComposerMetric.actionGap - 2) {
       HStack(alignment: .bottom, spacing: ComposerMetric.actionGap) {
         addKey
-        ZStack(alignment: .bottomTrailing) {
-          pill
-          if action != .none, discIsGlass {
-            placedActionDisc
-          }
-        }
+        pill
       }
       // the panel floats over the transcript above the bar, so opening it never changes the bar's height
       .overlay(alignment: .top) {
@@ -117,10 +107,12 @@ struct ComposerBar: View {
         .offset(y: -ComposerMetric.actionGap)
       }
     }
-    // a flat disc sits above the glass layer, which would otherwise draw over it
+    // the disc sits above the glass layer, which would otherwise draw over it
     .overlay(alignment: .bottomTrailing) {
-      if action != .none, !discIsGlass {
-        placedActionDisc
+      if action != .none {
+        ActionDisc(action: action, enabled: actionEnabled, fill: identity, name: name, store: store, perform: perform)
+          .padding(ComposerMetric.inset)
+          .transition(reduceMotion ? .opacity : .scale(scale: 0.8).combined(with: .opacity))
       }
     }
     .padding(.horizontal, keyboardUp ? ComposerMetric.sideWithKeyboard : ComposerMetric.sideAtRest)
@@ -186,7 +178,6 @@ struct ComposerBar: View {
     .padding(ComposerMetric.inset)
     .frame(maxWidth: .infinity, minHeight: ComposerMetric.height, alignment: .bottomLeading)
     .modifier(PillSurface(glass: glass))
-    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { flight?.composerTop = $0 }
   }
 
   /// + in its own glass circle at the pill's leading side, the height of the pill at rest.
@@ -335,7 +326,7 @@ struct ComposerBar: View {
       proxy.frame(in: .global).insetBy(dx: 0, dy: ComposerTextView.verticalInset)
     } action: { flight?.field = $0 }
     .overlay(alignment: .leading) {
-      if model.text.isEmpty, dictation.volatile.isEmpty, flight?.trips.isEmpty != false {
+      if model.text.isEmpty, dictation.volatile.isEmpty, flight?.inAir != true {
         Text(placeholder)
           .font(DuskFont.bubble)
           .foregroundStyle(DuskColor.placeholder)
@@ -349,60 +340,6 @@ struct ComposerBar: View {
   }
 
   // MARK: action disc
-
-  private var discIsGlass: Bool {
-    GlassSurfaces.composer && Self.glassActionDisc && !GlassPrefs.reduced(reduceGlass, system: systemReduceTransparency)
-  }
-
-  private var placedActionDisc: some View {
-    actionDisc
-      .padding(ComposerMetric.inset)
-      .transition(reduceMotion ? .opacity : .scale(scale: 0.8).combined(with: .opacity))
-  }
-
-  private var actionDisc: some View {
-    let enabled = actionEnabled
-    return Image(systemName: actionSymbol)
-      .font(.system(size: 16, weight: .bold))
-      .foregroundStyle(.white)
-      .frame(width: ComposerMetric.disc, height: ComposerMetric.disc)
-      .modifier(ActionSurface(fill: identity, glass: glass, pressed: actionPressed, enabled: enabled))
-      .contentShape(Circle().inset(by: -(ComposerMetric.hitArea - ComposerMetric.disc) / 2))
-      .onTapGesture { perform(nil) }
-      .onLongPressGesture(minimumDuration: 0.45, maximumDistance: 12) {
-        perform(action == .send && store.isWorking ? .steer : nil)
-      } onPressingChanged: { pressing in
-        actionPressed = pressing
-        if pressing { Haptics.prepare(.medium) }
-      }
-      .disabled(!enabled)
-      .accessibilityElement()
-      .accessibilityAddTraits(.isButton)
-      .accessibilityLabel(actionLabel)
-      .accessibilityAction { perform(nil) }
-      .accessibilityActions {
-        if action == .send, store.isWorking {
-          Button("Add this to what \(name) is doing") { perform(.steer) }
-        }
-      }
-  }
-
-  private var actionSymbol: String {
-    switch action {
-    case .keep: "checkmark"
-    case .stop: "stop.fill"
-    case .send, .none: "arrow.up"
-    }
-  }
-
-  private var actionLabel: String {
-    switch action {
-    case .keep: return "Stop dictation"
-    case .stop: return "Stop"
-    case .send, .none:
-      return store.isWorking ? "Sends when \(name) is done" : "Send message"
-    }
-  }
 
   private func perform(_ followUp: FollowUp?) {
     switch action {
@@ -430,7 +367,7 @@ struct ComposerBar: View {
     let mode = followUp ?? (store.isWorking ? .queue : nil)
     let replyTo = reply.target?.id
     let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
-    if mode == nil, files.isEmpty, !reduceMotion, let botId = store.botId, !UserBubble.isEmojiOnly(words) {
+    if files.isEmpty, !reduceMotion, let botId = store.botId, !UserBubble.isEmojiOnly(words) {
       flight?.launch(text: words, fill: ChatBotLook(bot: session.home.bot(botId)).fill, folds: UserBubble.folds(words))
     }
     model.clear()
@@ -555,31 +492,61 @@ private struct PanelSurface: ViewModifier {
   }
 }
 
-/// The send, keep or stop disc: tinted glass that grows out of the pill, or a flat fill.
-private struct ActionSurface: ViewModifier {
-  var fill: Color
-  var glass: Namespace.ID
-  var pressed: Bool
-  var enabled: Bool
+/// The send, keep or stop disc in the bot's colour.
+private struct ActionDisc: View {
+  let action: ComposerBar.Action
+  let enabled: Bool
+  let fill: Color
+  let name: String
+  let store: ChatStore
+  let perform: (FollowUp?) -> Void
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  @Environment(\.accessibilityReduceTransparency) private var systemReduceTransparency
-  @AppStorage(GlassPrefs.key) private var reduceGlass = ""
+  @State private var pressed = false
 
-  func body(content: Content) -> some View {
-    Group {
-      if GlassSurfaces.composer, ComposerBar.glassActionDisc, !GlassPrefs.reduced(reduceGlass, system: systemReduceTransparency) {
-        content
-          .glassEffect(.regular.tint(fill).interactive(enabled), in: Circle())
-          .glassEffectID("action", in: glass)
-          .glassEffectTransition(.matchedGeometry)
-      } else {
-        content
-          .background(fill, in: Circle())
-          .scaleEffect(pressed && !reduceMotion ? 0.9 : 1)
-          .animation(pressed ? ComposerMotion.pressIn : ComposerMotion.pressOut, value: pressed)
+  var body: some View {
+    let working = action == .send && store.isWorking
+    Image(systemName: symbol)
+      .font(.system(size: 16, weight: .bold))
+      .foregroundStyle(.white)
+      .frame(width: ComposerMetric.disc, height: ComposerMetric.disc)
+      .background(fill, in: Circle())
+      .scaleEffect(pressed && !reduceMotion ? 0.9 : 1)
+      .animation(pressed ? ComposerMotion.pressIn : ComposerMotion.pressOut, value: pressed)
+      .opacity(enabled ? 1 : 0.4)
+      .contentShape(Circle().inset(by: -(ComposerMetric.hitArea - ComposerMetric.disc) / 2))
+      .onTapGesture { perform(nil) }
+      .onLongPressGesture(minimumDuration: 0.45, maximumDistance: 12) {
+        perform(action == .send && store.isWorking ? .steer : nil)
+      } onPressingChanged: { pressing in
+        pressed = pressing
+        if pressing { Haptics.prepare(.medium) }
       }
+      .disabled(!enabled)
+      .accessibilityElement()
+      .accessibilityAddTraits(.isButton)
+      .accessibilityLabel(label(working: working))
+      .accessibilityAction { perform(nil) }
+      .accessibilityActions {
+        if working {
+          Button("Add this to what \(name) is doing") { perform(.steer) }
+        }
+      }
+  }
+
+  private var symbol: String {
+    switch action {
+    case .keep: "checkmark"
+    case .stop: "stop.fill"
+    case .send, .none: "arrow.up"
     }
-    .opacity(enabled ? 1 : 0.4)
+  }
+
+  private func label(working: Bool) -> String {
+    switch action {
+    case .keep: "Stop dictation"
+    case .stop: "Stop"
+    case .send, .none: working ? "Sends when \(name) is done" : "Send message"
+    }
   }
 }
 

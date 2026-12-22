@@ -73,9 +73,12 @@ final class SendFlight {
 
   /// The field's text frame in global space and the transcript's width, kept current by the composer and the chat.
   @ObservationIgnored var field: CGRect?
-  @ObservationIgnored var composerTop: CGFloat = .infinity
   @ObservationIgnored var columnWidth: CGFloat = 0
-  private(set) var trips: [Trip] = []
+  private(set) var trips: [Trip] = [] {
+    didSet { if inAir == trips.isEmpty { inAir = !trips.isEmpty } }
+  }
+  /// Words are in the air; changes only when the first trip leaves or the last one lands, never per frame.
+  private(set) var inAir = false
   /// Rows a trip is riding to: they stay hidden, and still, until the mirror lands.
   private(set) var riders: Set<String> = []
   /// How far the transcript is drawn below where it sits, after the column jumped to keep its end in view.
@@ -88,8 +91,6 @@ final class SendFlight {
   /// The fill forms in 140ms from the tap, so the moment the transcript takes to place the row reads as the bubble forming.
   static let bloomDuration: CFTimeInterval = 0.14
   static let growFrom: CGFloat = 0.96
-
-  var isMoving: Bool { !trips.isEmpty || lift.value != 0 }
 
   func launch(text: String, fill: Color, folds: Bool) {
     guard let field, !text.isEmpty, text.count <= Self.maxLength else { return }
@@ -219,30 +220,48 @@ private final class DisplayTicker: NSObject {
   }
 }
 
-/// Draws a transcript row at the column's lift; a row a trip is riding to is left where it rests, so its place can be
-/// measured without the lift in it. Only this modifier reads the lift, so a frame of the move redraws no row.
-struct RowLift: ViewModifier {
-  let row: String?
+/// Draws the whole transcript at the column's lift in one offset, so a frame of the move redraws no row.
+struct ColumnLift: ViewModifier {
   @Environment(SendFlight.self) private var flight
 
   func body(content: Content) -> some View {
-    content.offset(y: row.map { flight.riders.contains($0) } == true ? 0 : flight.lift.value)
+    content.offset(y: flight.lift.value)
   }
 }
 
-/// The riding bubble: hidden while the mirror carries its words, and reporting where it rests.
+/// A row a trip is riding to is held where it rests, against the column's lift, so its place can be measured without
+/// the lift in it. Only a riding row reads the lift.
+struct RowLift: ViewModifier {
+  let row: String
+  @Environment(SendFlight.self) private var flight
+
+  func body(content: Content) -> some View {
+    content.modifier(HoldAgainstLift(active: flight.riders.contains(row)))
+  }
+}
+
+private struct HoldAgainstLift: ViewModifier {
+  let active: Bool
+  @Environment(SendFlight.self) private var flight
+
+  func body(content: Content) -> some View {
+    content.offset(y: active ? -flight.lift.value : 0)
+  }
+}
+
+/// The riding bubble: hidden while the mirror carries its words, and reporting where it rests. One identity whether it
+/// rides or not, so the bubble is never rebuilt on the frame the mirror lands.
 struct SendFlightRide: ViewModifier {
-  let row: String?
+  let row: String
   @Environment(SendFlight.self) private var flight: SendFlight?
 
   func body(content: Content) -> some View {
-    if let flight, let row, flight.riders.contains(row) {
-      content
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { flight.arrived(row, at: $0) }
-        .opacity(0)
-    } else {
-      content
-    }
+    let riding = flight?.riders.contains(row) == true
+    content
+      .onGeometryChange(for: CGRect?.self) { riding ? $0.frame(in: .global) : nil } action: { frame in
+        if let frame { flight?.arrived(row, at: frame) }
+      }
+      .opacity(riding ? 0 : 1)
   }
 }
 

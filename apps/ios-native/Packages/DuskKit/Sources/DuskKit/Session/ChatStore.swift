@@ -355,7 +355,7 @@ public final class ChatStore {
   }
 
   /// The newest row is a send from this phone the place has not taken yet, and the live link is down, so the send waits
-  /// for the connection to come back (network-wait.ts).
+  /// for the connection to come back.
   public func waitsForNetwork(live: Bool) -> Bool {
     guard !live, let last = messages.last, last.role == "user", last.id.hasPrefix(Self.localPrefix) else { return false }
     if let sendId = last.sendId, case .queued = sendStates[sendId] { return false }

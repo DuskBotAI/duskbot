@@ -771,14 +771,14 @@ struct HorizontalPan: UIGestureRecognizerRepresentable {
 
   func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator(leftward: leftward) }
 
-  func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
-    let pan = UIPanGestureRecognizer()
+  func makeUIGestureRecognizer(context: Context) -> ContentSidewaysPan {
+    let pan = ContentSidewaysPan()
     pan.delegate = context.coordinator
     pan.maximumNumberOfTouches = 1
     return pan
   }
 
-  func handleUIGestureRecognizerAction(_ recognizer: UIPanGestureRecognizer, context: Context) {
+  func handleUIGestureRecognizerAction(_ recognizer: ContentSidewaysPan, context: Context) {
     switch recognizer.state {
     case .changed: onChange(.changed(Coordinator.reading(recognizer.translation(in: recognizer.view).x, in: recognizer.view)))
     case .ended, .cancelled, .failed: onChange(.ended)

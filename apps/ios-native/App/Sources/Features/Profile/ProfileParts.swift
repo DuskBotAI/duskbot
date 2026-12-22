@@ -292,6 +292,7 @@ struct ProfileScroll<Content: View>: View {
         .padding(.horizontal, 16)
         .padding(.top, 12)
         .padding(.bottom, 32)
+        .readableColumn()
     }
     .scrollDismissesKeyboard(.interactively)
     .scrollEdgeEffectStyle(.soft, for: .top)

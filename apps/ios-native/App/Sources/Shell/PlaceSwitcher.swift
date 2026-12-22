@@ -556,12 +556,13 @@ struct PlaceSheet: View {
         }
       }
       .contentMargins(.top, 16, for: .scrollContent)
+      .scrollContentBackground(.hidden)
+      .readableColumn()
       .toolbar(.hidden, for: .navigationBar)
       .animation(DuskMotion.contentMove, value: problem?.id)
     }
     .presentationDetents([.medium, .large])
-    .presentationDragIndicator(.hidden)
-    .presentationBackground(Color(uiColor: .systemGroupedBackground))
+    .presentationDragIndicator(.visible)
     .sheet(isPresented: $linking) { LinkAnotherComputerSheet() }
     .task { await watch.watch(session) }
     .duskPhonePrefs()

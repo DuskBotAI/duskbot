@@ -65,6 +65,7 @@ struct BotProfileSheet: View {
       }
       .padding(.top, 4)
       .padding(.bottom, 32)
+      .readableColumn()
     }
     .scrollEdgeEffectStyle(.soft, for: .top)
     .animation(.easeOut(duration: 0.2), value: model.problem)
@@ -177,12 +178,14 @@ private struct ProfileTabs: View {
                 Capsule().fill(DuskColor.ink.opacity(0.08)).matchedGeometryEffect(id: "pill", in: pill)
               }
             }
-            .contentShape(.capsule)
+            .padding(.vertical, 2)
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(tab == item ? .isSelected : [])
       }
     }
+    .padding(.vertical, -2)
     .animation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.35), value: tab)
     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     .frame(maxWidth: .infinity)
@@ -198,12 +201,16 @@ private struct ProfileShareMenu: View {
   var body: some View {
     Menu {
       Button("Duplicate bot", systemImage: "plus.square.on.square") { duplicate() }
-      if let transcript {
+      if hasTranscript, let bot = model.bot {
         Button("Copy chat", systemImage: "doc.on.doc") {
-          UIPasteboard.general.string = transcript
+          guard let text = ChatTranscriptText.markdown(session.chat, botName: bot.name) else { return }
+          UIPasteboard.general.string = text
           Haptics.play(.success)
         }
-        ShareLink(item: transcript) { Label("Share chat", systemImage: "square.and.arrow.up") }
+        Button("Share chat", systemImage: "square.and.arrow.up") {
+          guard let text = ChatTranscriptText.markdown(session.chat, botName: bot.name) else { return }
+          TopPresenter.present(UIActivityViewController(activityItems: [text], applicationActivities: nil))
+        }
       }
     } label: {
       Image(systemName: "square.and.arrow.up")
@@ -211,10 +218,8 @@ private struct ProfileShareMenu: View {
     .accessibilityLabel("Share and more")
   }
 
-  private var transcript: String? {
-    guard session.chat.botId == model.botId, let bot = model.bot else { return nil }
-    return ChatTranscriptText.markdown(session.chat, botName: bot.name)
-  }
+  /// The words themselves are gathered only on a tap, never on a streamed token.
+  private var hasTranscript: Bool { session.chat.botId == model.botId && !session.chat.messages.isEmpty }
 
   private func duplicate() {
     Task {
@@ -228,3 +233,4 @@ private struct ProfileShareMenu: View {
     }
   }
 }
+

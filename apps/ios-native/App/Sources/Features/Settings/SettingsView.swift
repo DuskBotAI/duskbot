@@ -78,6 +78,7 @@ struct SettingsView: View {
       }
       if !searching { footer }
     }
+    .readableForm()
     .onScrollGeometryChange(for: CGFloat.self) { geometry in
       max(0, -(geometry.contentOffset.y + geometry.contentInsets.top))
     } action: { _, overscroll in

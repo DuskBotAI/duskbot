@@ -8,12 +8,19 @@ extension DuskMetric {
 
 extension View {
   /// Centres a scroll view's content in a column no wider than `DuskMetric.readableColumn`; the scroll view itself stays
-  /// full width, so it scrolls from anywhere and its edge effects reach the screen's edges.
+  /// full width, so it scrolls from anywhere and its edge effects reach the screen's edges. It measures the scroll view,
+  /// which in a sheet that is changing size relays out forever (iOS 27): sheets centre their content with
+  /// `readableColumn()` instead.
   func readableScrollColumn() -> some View { modifier(ReadableScrollColumn()) }
 
-  /// Centres a bar's content in the reading column.
+  /// Centres a bar's content, or a scroll view's content from inside it, in the reading column.
   func readableColumn() -> some View {
     frame(maxWidth: DuskMetric.readableColumn).frame(maxWidth: .infinity)
+  }
+
+  /// Centres a grouped form in the reading column, with the form's own ground around it.
+  func readableForm() -> some View {
+    readableColumn().background(Color(uiColor: .systemGroupedBackground))
   }
 }
 

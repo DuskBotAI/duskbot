@@ -85,6 +85,7 @@ struct TextSizePane: View {
         }
       }
     }
+    .readableForm()
     .navigationTitle("Text size")
     .navigationBarTitleDisplayMode(.inline)
   }
@@ -146,6 +147,7 @@ struct ModelsPane: View {
         }
       }
     }
+    .readableForm()
     .navigationTitle("Models")
     .navigationBarTitleDisplayMode(.inline)
     .task { await session.models.load() }
@@ -234,6 +236,7 @@ struct NotificationsPane: View {
         NotificationRows()
       }
     }
+    .readableForm()
     .navigationTitle("Notifications")
     .navigationBarTitleDisplayMode(.inline)
   }
@@ -352,6 +355,7 @@ struct PlaceDetailPane: View {
         }
       }
     }
+    .readableForm()
     .navigationBarTitleDisplayMode(.inline)
     .task { await watch.learn(session) }
     .alert("Rename", isPresented: $renaming) {
@@ -415,6 +419,7 @@ struct PlaceDemoPane: View {
 
   var body: some View {
     Form { Section { PlaceHeader(facts: facts) } }
+      .readableForm()
       .navigationTitle(facts.name)
       .navigationBarTitleDisplayMode(.inline)
   }

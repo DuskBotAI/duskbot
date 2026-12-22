@@ -372,7 +372,6 @@ struct HomeView: View {
 
   private var searchButton: some View {
     Button {
-      Haptics.play(.light)
       withAnimation(reduceMotion ? .easeOut(duration: 0.16) : DuskMotion.morph) { model.search.open() }
     } label: {
       Label("Search", systemImage: "magnifyingglass")

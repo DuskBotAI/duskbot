@@ -40,7 +40,6 @@ final class Navigator {
       leavingCall = .chat(botId: botId, threadId: threadId)
       return
     }
-    Haptics.play(.light)
     if isSplit {
       if selectedBotId != botId { willOpen?(botId) }
       selectedBotId = botId
@@ -58,7 +57,6 @@ final class Navigator {
 
   /// Opens a room over the list, in place of an open chat or room.
   func openRoom(_ groupId: String) {
-    Haptics.play(.light)
     let route = Route.room(groupId: groupId)
     if path.last != nil { path[path.count - 1] = route } else { path.append(route) }
   }

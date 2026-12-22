@@ -1,3 +1,4 @@
+import DuskKit
 import SwiftUI
 
 /// Where the app is: the pushed screens of the list column and, on a wide screen, the chat shown beside it.
@@ -32,6 +33,17 @@ final class Navigator {
 
   /// Hears a chat about to open, before its screen is built (the session starts loading it there).
   @ObservationIgnored var willOpen: ((String) -> Void)?
+
+  @ObservationIgnored private var presentations: [String: ChatPresentations] = [:]
+
+  /// What a bot's chat has open over it. Kept here, above the narrow and wide layouts, so the chat's screen being
+  /// rebuilt when the iPhone Duo folds or opens keeps its sheets, alerts and held sends.
+  func presentations(for botId: String) -> ChatPresentations {
+    if let held = presentations[botId] { return held }
+    let made = ChatPresentations(botId: botId)
+    presentations[botId] = made
+    return made
+  }
 
   /// Opens a chat. One chat at a time: a chat opened from another chat takes its place rather than stacking on it
   /// (every chat reads the one open thread of the session).
@@ -94,6 +106,7 @@ final class Navigator {
     computerBotId = nil
     leavingCall = nil
     callBotId = nil
+    presentations = [:]
   }
 
   /// Settings opens as a sheet over everything.
@@ -127,6 +140,21 @@ final class Navigator {
       path.append(.chat(botId: selectedBotId, threadId: selectedThreadId))
     }
     isSplit = split
+  }
+}
+
+/// A chat's sheets and alerts, and the sends waiting on "Before you chat".
+@Observable
+final class ChatPresentations {
+  let botId: String
+  var sheet: ChatSheet?
+  let consent = ConsentHold()
+  let actions = ChatActions()
+  /// Starts a new conversation the way the chat's own key does; the chat sets it each time its screen appears.
+  @ObservationIgnored var startConversation: () -> Void = {}
+
+  init(botId: String) {
+    self.botId = botId
   }
 }
 

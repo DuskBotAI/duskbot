@@ -11,23 +11,27 @@ final class AIConsentStore {
 
   enum Answer: Equatable { case allowed(providers: [String]), declined }
 
-  private var answers: [String: Answer] = [:]
+  private var revision = 0
+  /// Filled by reads, so it is not observed: observed, every view that reads an answer would invalidate itself.
+  @ObservationIgnored private var answers: [String: Answer?] = [:]
 
   private func key(_ placeId: String) -> String {
     "dusk.mobile.ai-consent.v1.\(AppModel.shared.session.account.profile?.id ?? "none").\(placeId)"
   }
 
   func answer(for placeId: String) -> Answer? {
+    _ = revision
     let key = key(placeId)
     if let cached = answers[key] { return cached }
-    guard let raw = UserDefaults.standard.data(forKey: key),
-          let object = try? JSONDecoder().decode(JSONObject.self, from: raw) else { return nil }
-    let answer: Answer? = switch object["answer"]?.stringValue {
-    case "declined": .declined
-    case "allowed": .allowed(providers: object["providers"]?.arrayValue?.compactMap(\.stringValue) ?? [])
-    default: nil
+    var answer: Answer?
+    if let raw = UserDefaults.standard.data(forKey: key), let object = try? JSONDecoder().decode(JSONObject.self, from: raw) {
+      answer = switch object["answer"]?.stringValue {
+      case "declined": .declined
+      case "allowed": .allowed(providers: object["providers"]?.arrayValue?.compactMap(\.stringValue) ?? [])
+      default: nil
+      }
     }
-    answers[key] = answer
+    answers[key] = .some(answer)
     return answer
   }
 
@@ -57,8 +61,9 @@ final class AIConsentStore {
     var object = object
     object["at"] = .number((Date().timeIntervalSince1970 * 1000).rounded())
     let key = key(placeId)
-    answers[key] = answer
+    answers[key] = .some(answer)
     UserDefaults.standard.set(try? JSONEncoder().encode(object), forKey: key)
+    revision += 1
     AppModel.shared.handOffToWatch()
   }
 
@@ -122,9 +127,9 @@ struct AIConsentSheet: View {
         }
         .padding(.horizontal, 20)
         .padding(.top, 4)
+        .readableColumn()
       }
       .scrollBounceBehavior(.basedOnSize)
-      .readableScrollColumn()
       .onGeometryChange(for: Bool.self) { $0.size.height > 560 } action: { tall = $0 }
       .safeAreaInset(edge: .bottom, spacing: 0) {
         VStack(spacing: 8) {

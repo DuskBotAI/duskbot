@@ -31,6 +31,7 @@ struct AppShell: View {
         ComputerViewer(bot: bot) { navigator.computerBotId = nil }
       }
     }
+    .modifier(ChatPresentationsHost())
     .environment(navigator)
     .environment(model)
     .environment(\.sheetZoom, sheetZoom)

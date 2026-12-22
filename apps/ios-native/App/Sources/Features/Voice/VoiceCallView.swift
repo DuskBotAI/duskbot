@@ -109,10 +109,15 @@ struct ChatCallBar: View {
         .foregroundStyle(DuskColor.ink)
         .lineLimit(2)
         .fixedSize(horizontal: false, vertical: true)
-      Button(fix, action: action)
-        .font(DuskFont.geist(13, .medium, relativeTo: .footnote))
-        .foregroundStyle(DuskColor.accentText)
-        .buttonStyle(CallPressStyle())
+      Button(action: action) {
+        Text(fix)
+          .padding(.vertical, 14)
+          .contentShape(.rect)
+          .padding(.vertical, -14)
+      }
+      .font(DuskFont.geist(13, .medium, relativeTo: .footnote))
+      .foregroundStyle(DuskColor.ink)
+      .buttonStyle(CallPressStyle())
     }
     .dynamicTypeSize(...DynamicTypeSize.xLarge)
     .accessibilityElement(children: .contain)

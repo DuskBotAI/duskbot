@@ -62,6 +62,7 @@ final class ProfileModel {
   func setRoutine(_ routine: BotRoutine, enabled: Bool) {
     guard let client, let index = routines?.firstIndex(where: { $0.id == routine.id }) else { return }
     routines?[index].enabled = enabled
+    Haptics.play(.selection)
     Task {
       do throws(DuskError) { try await client.setRoutine(id: routine.id, enabled: enabled) } catch {
         if let again = routines?.firstIndex(where: { $0.id == routine.id }) { routines?[again].enabled = !enabled }
@@ -201,7 +202,7 @@ final class ProfileModel {
 
   func loadSoul() async {
     guard let client else { return }
-    soul = (try? await client.soul(botId: botId)) ?? soul ?? ""
+    if let loaded = try? await client.soul(botId: botId) { soul = loaded }
   }
 
   // MARK: conversations

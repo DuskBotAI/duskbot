@@ -342,6 +342,7 @@ struct ConnectorDetailPane: View {
       do throws(DuskError) {
         try await client.disconnectConnector(card.slug, accountId: account.id)
         model.update(card.slug, try? await client.connectorStatus(card.slug))
+        Haptics.play(.success)
         note = "Disconnected."
       } catch {
         problem = "Couldn't disconnect it. Try again."

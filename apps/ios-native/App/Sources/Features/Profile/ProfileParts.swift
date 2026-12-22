@@ -106,7 +106,10 @@ struct ProfileSwitchRow: View {
   var disabled = false
 
   var body: some View {
-    Toggle(isOn: $isOn) { ProfileRowTitle(title: title, hint: hint) }
+    Toggle(isOn: Binding(get: { isOn }, set: { on in
+      Haptics.play(.selection)
+      isOn = on
+    })) { ProfileRowTitle(title: title, hint: hint) }
       .tint(DuskColor.switchOn)
       .disabled(disabled)
       .profileRowPadding()

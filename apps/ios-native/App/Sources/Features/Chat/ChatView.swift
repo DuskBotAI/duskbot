@@ -30,7 +30,10 @@ struct ChatView: View {
   /// Sends and calls waiting on "Before you chat".
   @State private var consent = ConsentHold()
   /// The call running in this chat; its bar takes the composer's place.
-  @State private var call: VoiceCall?
+  private var call: VoiceCall? {
+    get { navigator.call?.botId == botId ? navigator.call : nil }
+    nonmutating set { navigator.call = newValue }
+  }
   /// The oldest row in the stack; rows that arrive later are always added below it.
   @State private var firstShownId: String?
   @State private var opened = false
@@ -294,7 +297,7 @@ struct ChatView: View {
       saveReadMark(thread: session.chat.threadId)
       session.chat.remember()
       actions.stopSpeaking()
-      call?.hangUp()
+      navigator.chatDisappeared(botId)
     }
     .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification), perform: keyboardMoves)
   }

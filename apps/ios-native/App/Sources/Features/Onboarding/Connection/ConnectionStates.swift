@@ -196,6 +196,12 @@ final class ConnectionGrace {
   /// The place answered at least once since launch, so a wait now is a reconnect rather than the first connect.
   private(set) var answeredOnce = false
 
+  /// Another place opened: its wait starts now, as a first connect.
+  func restart(down: Bool) {
+    downSince = down ? .now : nil
+    answeredOnce = !down
+  }
+
   func update(down: Bool) {
     if down {
       if downSince == nil { downSince = .now }

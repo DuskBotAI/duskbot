@@ -350,7 +350,6 @@ struct PlaceButton: View {
         menu(facts)
       } else {
         Button {
-          Haptics.play(.light)
           open = true
         } label: {
           label(facts)

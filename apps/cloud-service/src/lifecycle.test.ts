@@ -369,6 +369,31 @@ it("a new subscription within retention revives the paused home with its data; o
   expect(f.service.revive(other.c.id, "sub_late", plan)).toBe(false);
 });
 
+it("a home bought back from its archive answers at the public address it had before, kept for its owner's apps while archived", async () => {
+  const f = await homeFixture({ settings: { publicDomain: "desktops.example.test" } });
+  const { c, sub } = await f.paid();
+  const saved = c.origin!;
+  expect(saved).toMatch(/^https:\/\/d[0-9a-f]{20}\.desktops\.example\.test$/);
+  sub.status = "ended"; sub.currentPeriodEnd = f.now(); sub.lastEventAt = f.now();
+  f.service.end(c.id, f.now() + 7 * DAY_MS);
+  await f.settle(c, x => x.managed!.archive?.serverId === null && x.serverId === null, 40, 15_000);
+  expect(c.origin).toBeNull();
+  expect(f.service.managed!.publicOrigin!(c)).toBe(saved);
+  const next: StoredSubscription = { ...sub, id: "sub_back", status: "active", currentPeriodStart: f.now(), currentPeriodEnd: f.now() + 30 * DAY_MS };
+  f.subscriptions.push(next);
+  expect(f.service.revive(c.id, next.id, plan)).toBe(true);
+  await f.settle(c, x => x.status === "running", 20, 1_000);
+  expect(f.audit.entries(c.id).map(e => e.action)).toContain("restore_archive");
+  expect(c.origin).toBe(saved);
+  expect(f.service.managed!.publicOrigin!(c)).toBe(saved);
+});
+
+it("keeps no public address for a home with no public domain", async () => {
+  const f = await homeFixture();
+  const { c } = await f.paid();
+  expect(f.service.managed!.publicOrigin!(c)).toBeNull();
+});
+
 it("a provider outage while running never marks the cloud failed", async () => {
   const f = await homeFixture();
   const { c } = await f.paid();

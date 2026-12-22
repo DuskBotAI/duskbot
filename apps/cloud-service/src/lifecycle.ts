@@ -363,6 +363,10 @@ export function createLifecycle(deps: LifecycleDeps) {
     b.upstream = upstream;
     c.origin = settings.publicDomain ? `https://${label(c)}.${settings.publicDomain}` : upstream;
   }
+  function publicOrigin(c: StoredCloud): string | null {
+    const kept = c.managed?.label;
+    return settings.publicDomain && kept ? `https://${kept}.${settings.publicDomain}` : null;
+  }
   /** a hosted home serves no client without a fresh entitlement: pushed when it comes up, refreshed hourly. A refused
    *  refresh is logged with its cause when the cause changes and tried again on a growing interval, not every power read */
   async function entitle(c: StoredCloud, force: boolean) {
@@ -1271,6 +1275,7 @@ export function createLifecycle(deps: LifecycleDeps) {
   }
   return {
     redeemClaim,
+    publicOrigin,
     /** the edge's lookup: the machine's own hosted URL behind a public label */
     upstreamFor(value: string): string | null { return edgeCloud(value)?.managed?.upstream ?? null; },
     cloudOfLabel(value: string): string | undefined { return edgeCloud(value)?.id; },

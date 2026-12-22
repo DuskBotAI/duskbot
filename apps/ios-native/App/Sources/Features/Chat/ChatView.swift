@@ -421,8 +421,10 @@ struct ChatView: View {
       send(sent.id, text: sent.message?.text) { transcript.commit(change) }
     } else if change.landed && opened {
       // the reply takes the working line's place in one step, then the column rises to show it, as a send does
+      let kept = Self.keptBelow(change.rows, shown: transcript.rows)
       riseColumn {
-        replyTakesLine()
+        replyTakesLine(keepRoom: !kept.isEmpty)
+        flight.hold(kept)
         transcript.commit(change)
       }
     } else {
@@ -451,15 +453,20 @@ struct ChatView: View {
   }
 
   /// The reply takes the working line's place in the frame it lands: the line goes at once, never fading on under the
-  /// new bubble, and comes back after a moment only if the bot is still at work.
-  private func replyTakesLine() {
+  /// new bubble, and comes back after a moment only if the bot is still at work. A reply landing above a queued send
+  /// keeps the line's room, so the send does not move.
+  private func replyTakesLine(keepRoom: Bool = false) {
     replyDueUntil = .distantPast
     lineAwayUntil = Date().addingTimeInterval(1.5)
     showLine = false
-    lineRoom = false
+    if !keepRoom { lineRoom = false }
     Task {
       try? await Task.sleep(for: ChatMotion.lineBackAfterReply)
-      if session.chat.isWorking && !showLine { setLine(true) }
+      if session.chat.isWorking && !showLine {
+        setLine(true)
+      } else if !showLine && lineRoom {
+        riseColumn { lineRoom = false }
+      }
     }
   }
 
@@ -511,6 +518,15 @@ struct ChatView: View {
       try? await Task.sleep(for: .seconds(Self.replyGrace))
       if Date() >= replyDueUntil, !turnSaysWorking { setLine(false) }
     }
+  }
+
+  /// A reply that lands above a row already shown (a queued send waiting below it) keeps that row where it is: the new
+  /// rows from the first one above it down stay put while the rows above rise to make room.
+  static func keptBelow(_ rows: [ChatRow], shown: [ChatRow]) -> Set<String> {
+    let before = Set(shown.map(\.id))
+    guard let last = rows.lastIndex(where: { before.contains($0.id) }),
+          let first = rows[..<last].firstIndex(where: { !before.contains($0.id) }) else { return [] }
+    return Set(rows[first...].map(\.id))
   }
 
   /// How long a send holds the working line with no turn reported, before the line goes.

@@ -724,6 +724,7 @@ function RenamePlacePage({ place, onSave, onCancel }: { place: Place; onSave: (n
 const DOT: Record<PlaceStatus, string> = {
   online: "bg-[var(--m-status-online,#34c759)] ring-[3px] ring-[var(--m-status-online-ring,rgb(52_199_89/0.18))]",
   asleep: "bg-ink/[0.28]",
+  paused: "bg-ink/[0.28]",
   offline: "border-[1.5px] border-ink/[0.34] bg-transparent",
 };
 const ROW = "flex min-h-[52px] w-full items-center gap-3 px-4 py-2 text-left";
@@ -731,7 +732,7 @@ const ROW_WITH_MENU = "flex min-h-[52px] min-w-0 flex-1 items-center gap-3 py-2 
 
 /** Every place on the account, each a status dot and its name. Until the list is in, skeleton rows of the same height
  * hold its place; the rows then fade in over them, so nothing below moves. */
-function PlacesList({ places, expected, opening, onChoose, onRename, onRemove }: {
+export function PlacesList({ places, expected, opening, onChoose, onRename, onRemove }: {
   places: Place[] | null;
   expected: number;
   opening: string | null;
@@ -769,7 +770,7 @@ function PlacesList({ places, expected, opening, onChoose, onRename, onRemove }:
   );
 }
 
-const STATUS_LABEL = { online: "mobile.settings.placeOnline", asleep: "mobile.settings.placeAsleep", offline: "mobile.settings.placeOffline" } as const;
+const STATUS_LABEL = { online: "mobile.settings.placeOnline", asleep: "mobile.settings.placeAsleep", offline: "mobile.settings.placeOffline", paused: "mobile.settings.placePaused" } as const;
 const PLACE_MENU_W = 220;
 const PLACE_MENU_H = 108;
 const PLACE_MENU_MARGIN = 12;

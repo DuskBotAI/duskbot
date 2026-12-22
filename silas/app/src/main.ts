@@ -13,6 +13,7 @@ async function start() {
     const token = storedToken();
     if (!token) {
       const { default: Pair } = await import("./components/Pair.svelte");
+      target.replaceChildren();
       mount(Pair, { target });
       return;
     }
@@ -20,6 +21,7 @@ async function start() {
     connect(token, () => app.resync());
   }
   const { default: App } = await import("./App.svelte");
+  target.replaceChildren();
   mount(App, { target });
 }
 

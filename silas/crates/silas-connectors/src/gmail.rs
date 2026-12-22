@@ -1,11 +1,14 @@
 use std::{
+    future::Future,
     path::{Path, PathBuf},
+    pin::Pin,
     sync::Arc,
     time::Duration,
 };
 
 use anyhow::{anyhow, bail, Context, Result};
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
+use futures_util::stream::{FuturesUnordered, StreamExt};
 use rand::RngCore;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -333,7 +336,7 @@ pub(crate) async fn gmail_get(endpoints: &Endpoints, route: &str, token: &str, e
 /// A Google sign-in in progress: open `url` in the browser, then await `finish`.
 pub struct Authorization {
     pub url: String,
-    listener: TcpListener,
+    requests: Requests,
     state: String,
     verifier: String,
     redirect: String,
@@ -395,12 +398,11 @@ fn finished_page(result: &Result<OAuthCredential>) -> (u16, String) {
 }
 
 /// Answers "Open Silas" from the finished page for a while, then frees the port.
-fn serve_back(listener: TcpListener, back: BackToSilas) {
+fn serve_back(mut requests: Requests, back: BackToSilas) {
     tokio::spawn(async move {
         let _ = tokio::time::timeout(BACK_FOR, async {
             loop {
-                let Ok((mut socket, _)) = listener.accept().await else { return };
-                let target = read_request_target(&mut socket).await.unwrap_or_default();
+                let Ok((mut socket, target)) = requests.next().await else { return };
                 if target == "/open" {
                     back();
                     respond(&mut socket, 204, "text/plain", "").await;
@@ -440,7 +442,7 @@ pub async fn connect_with_scopes(client: &GoogleClient, endpoints: Endpoints, sc
         .finish();
     Ok(Authorization {
         url: format!("{}?{query}", endpoints.authorize),
-        listener,
+        requests: Requests::new(listener),
         state,
         verifier,
         redirect,
@@ -461,6 +463,40 @@ async fn read_request_target(socket: &mut TcpStream) -> Option<String> {
     }
     let head = String::from_utf8_lossy(&data);
     head.lines().next()?.split(' ').nth(1).map(str::to_owned)
+}
+
+type PendingRequest = Pin<Box<dyn Future<Output = (TcpStream, Option<String>)> + Send + Sync>>;
+
+/// The requests of one sign-in's loopback address. Browsers open spare connections that stay
+/// silent, so every connection is read at once and a silent one never holds up a real request.
+struct Requests {
+    listener: TcpListener,
+    pending: FuturesUnordered<PendingRequest>,
+}
+
+impl Requests {
+    fn new(listener: TcpListener) -> Self {
+        Self { listener, pending: FuturesUnordered::new() }
+    }
+
+    async fn next(&mut self) -> std::io::Result<(TcpStream, String)> {
+        loop {
+            tokio::select! {
+                accepted = self.listener.accept() => {
+                    let (mut socket, _) = accepted?;
+                    self.pending.push(Box::pin(async move {
+                        let target = read_request_target(&mut socket).await;
+                        (socket, target)
+                    }));
+                }
+                Some((socket, target)) = self.pending.next() => {
+                    if let Some(target) = target {
+                        return Ok((socket, target));
+                    }
+                }
+            }
+        }
+    }
 }
 
 async fn respond(socket: &mut TcpStream, status: u16, kind: &str, body: &str) {
@@ -487,10 +523,9 @@ impl Authorization {
             .map_err(|_| anyhow!("Google sign-in timed out. Try connecting again."))?
     }
 
-    async fn wait(self, save: impl FnOnce(&OAuthCredential) -> Result<()> + Send, back: BackToSilas) -> Result<OAuthCredential> {
+    async fn wait(mut self, save: impl FnOnce(&OAuthCredential) -> Result<()> + Send, back: BackToSilas) -> Result<OAuthCredential> {
         loop {
-            let (mut socket, _) = self.listener.accept().await?;
-            let Some(target) = read_request_target(&mut socket).await else { continue };
+            let (mut socket, target) = self.requests.next().await?;
             let Ok(url) = url::Url::parse(&format!("http://localhost{target}")) else {
                 respond(&mut socket, 400, "text/plain", "").await;
                 continue;
@@ -508,7 +543,7 @@ impl Authorization {
             let result = result.and_then(|credential| save(&credential).map(|()| credential));
             let (status, page) = finished_page(&result);
             respond(&mut socket, status, "text/html", &page).await;
-            serve_back(self.listener, back);
+            serve_back(self.requests, back);
             return result;
         }
     }
@@ -809,7 +844,10 @@ mod tests {
             back.clone(),
         ));
 
-        assert_eq!(browser_visit(&format!("{redirect}?state=forged&code=x")).await.0, 400);
+        let address = redirect.trim_start_matches("http://").trim_end_matches("/oauth").to_owned();
+        let _silent = TcpStream::connect(&address).await.unwrap();
+        let answered = tokio::time::timeout(Duration::from_secs(5), browser_visit(&format!("{redirect}?state=forged&code=x"))).await;
+        assert_eq!(answered.expect("a silent browser connection must not hold up the sign-in").0, 400);
         let (status, body) = browser_visit(&format!("{redirect}?state={state}&code=good")).await;
         assert_eq!(status, 200);
         assert!(body.contains("Google is connected to Silas") && body.contains("me@gmail.com") && body.contains("Open Silas"), "{body}");

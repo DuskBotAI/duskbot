@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="182 182 660 660">
+  <defs>
+    <linearGradient id="moon" x1="0.2" y1="0" x2="0.75" y2="1">
+      <stop offset="0" stop-color="#ffffff" />
+      <stop offset="0.45" stop-color="#d5dde9" />
+      <stop offset="1" stop-color="#8291ab" />
+    </linearGradient>
+    <linearGradient id="visor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a0f18" />
+      <stop offset="1" stop-color="#1b263a" />
+    </linearGradient>
+    <linearGradient id="eye" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" />
+      <stop offset="1" stop-color="#a9c4f2" />
+    </linearGradient>
+  </defs>
+  <circle cx="512" cy="512" r="330" fill="url(#moon)" />
+  <path d="M722 257 A330 330 0 1 1 257 722 A372 372 0 0 0 722 257 Z" fill="#46587c" opacity="0.28" />
+  <path d="M260 504 C260 398 366 356 512 356 C658 356 764 398 764 504 C764 616 658 662 512 662 C366 662 260 616 260 504 Z" fill="url(#visor)" />
+  <g>
+    <rect x="372" y="436" width="78" height="138" rx="39" fill="url(#eye)" />
+    <rect x="574" y="436" width="78" height="138" rx="39" fill="url(#eye)" />
+  </g>
+</svg>

@@ -61,12 +61,16 @@ private struct ChatMoreMenu: View {
         Divider()
       }
       Button("Find in chat", systemImage: "magnifyingglass") { actions.find() }
-      if let transcript = actions.transcript() {
+      if hasTranscript {
         Button("Copy chat", systemImage: "doc.on.doc") {
+          guard let transcript = actions.transcript() else { return }
           UIPasteboard.general.string = transcript
           Haptics.play(.success)
         }
-        ShareLink(item: transcript) { Label("Share chat", systemImage: "square.and.arrow.up") }
+        Button("Share chat", systemImage: "square.and.arrow.up") {
+          guard let transcript = actions.transcript() else { return }
+          TopPresenter.present(UIActivityViewController(activityItems: [transcript], applicationActivities: nil))
+        }
       }
       Section {
         Button("Model", systemImage: "cpu") { AfterMenu.present(actions.model) }
@@ -77,6 +81,8 @@ private struct ChatMoreMenu: View {
     }
     .accessibilityLabel("More")
   }
+
+  private var hasTranscript: Bool { session.chat.botId == actions.botId && !session.chat.messages.isEmpty }
 }
 
 /// Puts the chat's items in the system bar, inline, with the swipe back kept.

@@ -363,6 +363,7 @@ struct PlaceDetailPane: View {
       }
     }
     .readableForm()
+    .navigationTitle(place?.label ?? "")
     .navigationBarTitleDisplayMode(.inline)
     .task { await watch.learn(session) }
     .alert("Rename", isPresented: $renaming) {

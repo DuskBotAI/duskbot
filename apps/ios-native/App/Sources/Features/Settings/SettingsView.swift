@@ -318,7 +318,7 @@ struct SettingsView: View {
         NavigationLink {
           if place.isDemo { PlaceDemoPane(facts: place) } else { PlaceDetailPane(placeId: place.id) }
         } label: {
-          placeRow(place)
+          placeRow(place, sharesName: all.contains { $0.id != place.id && $0.name.localizedCaseInsensitiveCompare(place.name) == .orderedSame })
         }
         .accessibilityLabel(place.name)
         .accessibilityValue(place.isActive ? "\(place.state.word ?? ""), open now" : (place.state.word ?? ""))
@@ -339,19 +339,29 @@ struct SettingsView: View {
     }
   }
 
-  private func placeRow(_ place: PlaceFacts) -> some View {
-    HStack(spacing: 12) {
+  private func placeRow(_ place: PlaceFacts, sharesName: Bool) -> some View {
+    let line = place.isActive ? "\(place.state.word ?? place.kind.label), open now" : place.line
+    let address = sharesName ? self.address(of: place.id) : nil
+    return HStack(spacing: 12) {
       PlaceGlyph(kind: place.kind, state: place.state, size: 17)
         .frame(width: 30)
       VStack(alignment: .leading, spacing: 2) {
         Text(place.name).foregroundStyle(DuskColor.ink).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
-        Text(place.isActive ? "\(place.state.word ?? place.kind.label), open now" : place.line)
+        Text(address.map { "\(line), \($0)" } ?? line)
           .font(DuskFont.geist(14, relativeTo: .footnote))
           .foregroundStyle(DuskColor.inkSecondary)
           .contentTransition(.opacity)
       }
     }
     .padding(.vertical, 2)
+  }
+
+  /// Where this phone reaches a saved place directly, to tell two places of the same name apart; nil for one reached
+  /// only through the relay.
+  private func address(of placeId: String) -> String? {
+    guard let url = session.places.first(where: { $0.id == placeId })?.via.lazy.compactMap(\.directURL).first,
+          let host = url.host() else { return nil }
+    return url.port.map { "\(host):\($0)" } ?? host
   }
 
   /// A place row's long-press actions.
@@ -623,6 +633,7 @@ struct SettingsSignInSheet: View {
     SignInView(onSignedIn: { dismiss() }, onClose: { dismiss() })
   }
 }
+
 private extension View {
   /// iOS 27 minimizes a navigation bar that holds a search drawer as the list scrolls. When the safe area follows the
   /// bar, the scroll edge effect leaves the minimized field and the list jumps as the bar opens again on the way back
@@ -636,4 +647,3 @@ private extension View {
     }
   }
 }
-

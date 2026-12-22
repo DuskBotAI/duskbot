@@ -24,6 +24,9 @@ final class Navigator {
 
   /// The bot whose chat has a voice call running; leaving that chat ends the call, so it is asked first.
   var callBotId: String?
+  /// The running voice call. It lives here, above the narrow and wide layouts, so the chat's screen being rebuilt when
+  /// the iPhone Duo folds or opens never ends it.
+  var call: VoiceCall?
   /// A chat waiting on "End the call?".
   var leavingCall: Route?
 
@@ -68,8 +71,24 @@ final class Navigator {
     openChat(botId, threadId: threadId)
   }
 
+  /// A chat's screen went away. Its call ends unless the same chat is on screen again once the layout settles (a fold
+  /// or unfold rebuilds the screen; a back swipe or another chat does not bring it back).
+  func chatDisappeared(_ botId: String) {
+    Task { @MainActor in
+      guard let call, call.botId == botId, openBotId != botId else { return }
+      endCall(call)
+    }
+  }
+
+  private func endCall(_ call: VoiceCall) {
+    call.hangUp()
+    if self.call === call { self.call = nil }
+    if callBotId == call.botId { callBotId = nil }
+  }
+
   /// The place changed: nothing open belongs to it.
   func reset() {
+    if let call { endCall(call) }
     path = []
     selectedBotId = nil
     selectedThreadId = nil

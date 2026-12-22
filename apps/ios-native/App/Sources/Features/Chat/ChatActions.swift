@@ -21,6 +21,10 @@ final class ChatActions {
   var editing: WireMessage?
   /// A save that was shown at once and then refused: the alert says so and offers to try again.
   var problem: ChatProblem?
+  /// The message "Delete from here down" is asking about.
+  var truncating: WireMessage?
+  /// The words open in "Select text".
+  var selecting: SelectableText?
 
   @ObservationIgnored private var speaker: CallSpeaker?
   @ObservationIgnored private var reading: Task<Void, Never>?
@@ -114,6 +118,20 @@ final class ChatActions {
     }
   }
 
+  func truncate(from message: WireMessage, chat: ChatStore) {
+    Task {
+      do throws(DuskError) {
+        try await chat.truncate(from: message)
+        Haptics.play(.success)
+      } catch {
+        problem = ChatProblem(title: "Couldn't delete these messages", sentence: "The server didn't answer. Check it's online, then try again.") { [weak self] in
+          self?.truncate(from: message, chat: chat)
+        }
+        Haptics.play(.error)
+      }
+    }
+  }
+
   private func fail(_ title: String, retry: @escaping () -> Void) {
     Haptics.play(.error)
     problem = ChatProblem(title: title, retry: retry)
@@ -156,6 +174,11 @@ final class ChatActions {
   }
 }
 
+
+struct SelectableText: Identifiable {
+  let id = UUID()
+  let text: String
+}
 
 /// A refused save in the chat: a title, one plain sentence and Try again.
 struct ChatProblem: Identifiable {

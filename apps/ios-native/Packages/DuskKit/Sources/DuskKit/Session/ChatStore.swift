@@ -211,16 +211,32 @@ public final class ChatStore {
     await fetchHistory(client: client, botId: botId, thread: threadId, token: openToken)
   }
 
-  /// Keeps the open thread's rows for the next time it opens, for the few threads opened last.
-  /// Keeps the open thread as it is now, in memory and in the place's cache, so it opens with its latest rows next time,
-  /// offline included.
+  /// Keeps the open thread as it is now, in memory for the few threads opened last and in the place's cache, so it opens
+  /// with its latest rows next time, offline included.
   public func remember() {
     guard let threadId, !messages.isEmpty else { return }
-    recent[threadId] = MessagesPage(messages: messages.filter { !$0.id.hasPrefix(Self.localPrefix) }, hasMore: hasMore, activeLeafId: activeLeafId)
-    cache?.saveThread(threadId, page: recent[threadId]!)
+    let page = storedPage()
+    recent[threadId] = page
+    cache?.saveThread(threadId, page: page)
     recentOrder.removeAll { $0 == threadId }
     recentOrder.append(threadId)
     while recentOrder.count > 8 { recent[recentOrder.removeFirst()] = nil }
+  }
+
+  private func storedPage() -> MessagesPage {
+    let rows = walkable(messages)
+    let byId = Dictionary(rows.map { ($0.id, $0) }, uniquingKeysWith: { $1 })
+    func storedAncestor(_ id: String?) -> String? {
+      var cursor = id
+      var seen = Set<String>()
+      while let current = cursor, current.hasPrefix(Self.localPrefix), seen.insert(current).inserted { cursor = byId[current]?.parentId }
+      return cursor
+    }
+    let stored = rows.filter { !$0.id.hasPrefix(Self.localPrefix) }.map { row in
+      let parent = storedAncestor(row.parentId)
+      return parent == row.raw["parentId"]?.stringValue ? row : row.with("parentId", parent.map(JSONValue.string))
+    }
+    return MessagesPage(messages: stored, hasMore: hasMore, activeLeafId: storedAncestor(activeLeafId))
   }
 
   /// Leaves the place this store was showing: its open thread is kept in that place's cache, then nothing of it stays
@@ -251,7 +267,9 @@ public final class ChatStore {
         outbox.release(entry.sendId)
         continue
       }
-      let local = WireMessage(id: Self.localPrefix + entry.sendId, role: "user", text: entry.text, at: entry.at, parentId: activeLeafId, sendId: entry.sendId)
+      let parent = activeLeafId.flatMap { leaf in messages.contains { $0.id == leaf } ? leaf : nil }
+        ?? messages.last { !$0.id.hasPrefix(Self.localPrefix) }?.id
+      let local = WireMessage(id: Self.localPrefix + entry.sendId, role: "user", text: entry.text, at: entry.at, parentId: parent, sendId: entry.sendId)
       messages.append(local)
       activeLeafId = local.id
       if sendStates[entry.sendId] == nil { sendStates[entry.sendId] = .failed(.network(code: -1, description: "not sent yet")) }
@@ -337,7 +355,7 @@ public final class ChatStore {
   }
 
   /// The newest row is a send from this phone the place has not taken yet, and the live link is down, so the send waits
-  /// for the connection to come back (network-wait.ts).
+  /// for the connection to come back.
   public func waitsForNetwork(live: Bool) -> Bool {
     guard !live, let last = messages.last, last.role == "user", last.id.hasPrefix(Self.localPrefix) else { return false }
     if let sendId = last.sendId, case .queued = sendStates[sendId] { return false }
@@ -385,7 +403,7 @@ public final class ChatStore {
       } catch {
         if !error.isTransient || tries >= Outbox.maxTries {
           outbox.release(entry.sendId)
-          if entry.threadId == threadId { sendStates[entry.sendId] = .failed(error); outgoing[entry.sendId] = (entry.ownerId, entry.message, []) }
+          if entry.threadId == threadId, !isStored(entry.sendId) { sendStates[entry.sendId] = .failed(error); outgoing[entry.sendId] = (entry.ownerId, entry.message, []) }
           continue
         }
         return
@@ -422,6 +440,7 @@ public final class ChatStore {
         dropLocal(sendId: sendId)
       }
     } catch {
+      guard outgoing[sendId] != nil else { return }
       sendStates[sendId] = .failed(error)
       if !error.isTransient && error != .cancelled { outbox?.release(sendId) }
     }
@@ -498,6 +517,10 @@ public final class ChatStore {
     return leaf
   }
 
+  private func isStored(_ sendId: String) -> Bool {
+    messages.contains { $0.sendId == sendId && !$0.id.hasPrefix(Self.localPrefix) }
+  }
+
   /// The place already holds the message: whatever this phone still thinks of the send is over.
   private func settle(_ sendId: String) {
     outbox?.release(sendId)
@@ -518,8 +541,19 @@ public final class ChatStore {
       return
     }
     messages.append(message)
+    if !message.isUser { queueBehind(message) }
     if activeLeafId == nil || message.parentId == activeLeafId || message.parentId == nil {
       activeLeafId = message.id
+    }
+  }
+
+  /// A queued send is stored after the turn it waits behind: a bot row from that turn goes above it at once, so the
+  /// reply shows the moment it lands and the send stays the same row below it.
+  private func queueBehind(_ message: WireMessage) {
+    guard let parent = message.parentId else { return }
+    for index in messages.indices where messages[index].parentId == parent && messages[index].id.hasPrefix(Self.localPrefix) {
+      guard let sendId = messages[index].sendId, case .queued = sendStates[sendId] else { continue }
+      messages[index].parentId = message.id
     }
   }
 
@@ -721,7 +755,8 @@ public final class LiveTurnsStore {
 
   func apply(_ event: RuntimeEvent) {
     let threadId = event.threadId
-    turns[threadId] = TurnLive.next(turns[threadId], event)
+    let turn = TurnLive.next(turns[threadId], event)
+    if turn != turns[threadId] { turns[threadId] = turn }
     let reply = LiveReply.next(replies[threadId], event)
     if reply != replies[threadId] { replies[threadId] = reply }
     if event.type == "content.delta" || event.type == "turn.started" { orphanTasks.removeValue(forKey: threadId)?.cancel() }

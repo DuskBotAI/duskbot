@@ -6,8 +6,15 @@ struct NotificationInboxPage: View {
   @Environment(DuskSession.self) private var session
   @Environment(Navigator.self) private var navigator
   @State private var problem: String?
+  @Environment(\.dynamicTypeSize) private var typeSize
 
   private var inbox: NotificationInbox { session.inbox }
+
+  private var titleLayout: AnyLayout {
+    typeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+      : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+  }
   private var push: PushCenter { .shared }
 
   var body: some View {
@@ -52,11 +59,13 @@ struct NotificationInboxPage: View {
       ProfileGroup {
         NavigationLink { NotificationsPane() } label: {
           HStack(spacing: 12) {
-            ProfileRowTitle(title: "Notification settings")
-            Spacer(minLength: 8)
-            Text(pushOn ? "On" : "Off")
-              .font(DuskFont.geist(16, relativeTo: .body))
-              .foregroundStyle(DuskColor.inkSecondary)
+            titleLayout {
+              ProfileRowTitle(title: "Notification settings")
+                .frame(maxWidth: .infinity, alignment: .leading)
+              Text(pushOn ? "On" : "Off")
+                .font(DuskFont.geist(16, relativeTo: .body))
+                .foregroundStyle(DuskColor.inkSecondary)
+            }
             Image(systemName: "chevron.right")
               .font(.system(size: 13, weight: .semibold))
               .foregroundStyle(DuskColor.inkTertiary)
@@ -101,16 +110,17 @@ struct NotificationInboxPage: View {
           .padding(.top, 7)
           .accessibilityHidden(true)
         VStack(alignment: .leading, spacing: 2) {
-          HStack(alignment: .firstTextBaseline, spacing: 8) {
+          titleLayout {
             Text(entry.title.isEmpty ? (entry.botName ?? "Notification") : entry.title)
               .font(DuskFont.geist(16, entry.read ? .medium : .semibold))
               .foregroundStyle(DuskColor.ink)
               .lineLimit(2)
-            Spacer(minLength: 8)
+              .frame(maxWidth: .infinity, alignment: .leading)
             Text(ListTime.string(entry.at))
               .font(DuskFont.geist(13, relativeTo: .footnote))
               .monospacedDigit()
               .foregroundStyle(DuskColor.inkTertiary)
+              .fixedSize()
           }
           if !entry.body.isEmpty {
             Text(entry.body)
@@ -143,7 +153,7 @@ struct NotificationInboxPage: View {
     }
     navigator.showSettings = false
     let thread = entry.threadId
-    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { navigator.openChat(botId, threadId: thread) }
+    TopPresenter.whenSettled { navigator.openChat(botId, threadId: thread) }
   }
 
   private var days: [(title: String, entries: [WireNotification])] {

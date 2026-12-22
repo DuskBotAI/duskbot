@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// The in-app text size override (design-spec 1.2), stored as `dusk.mobile.textSize`. Each choice maps onto the Dynamic
 /// Type step whose body size over 17 matches the web factor: small 15/17 = .88, large 19/17 = 1.12, larger 21/17 = 1.24.
@@ -51,11 +52,22 @@ enum AppearanceChoice: String, CaseIterable, Identifiable {
     }
   }
 
-  var scheme: ColorScheme? {
+  var style: UIUserInterfaceStyle {
     switch self {
-    case .system: nil
+    case .system: .unspecified
     case .light: .light
     case .dark: .dark
+    }
+  }
+
+  /// Sets the choice on every window rather than through `preferredColorScheme`: a sheet that is open keeps the scheme
+  /// it was given when the choice goes back to nil (iOS 26), and a window style reaches every sheet at once.
+  @MainActor static func apply(_ rawValue: String) {
+    let style = (AppearanceChoice(rawValue: rawValue) ?? .system).style
+    for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+      for window in scene.windows where window.overrideUserInterfaceStyle != style {
+        window.overrideUserInterfaceStyle = style
+      }
     }
   }
 }
@@ -69,7 +81,8 @@ struct DuskPhonePrefs: ViewModifier {
   func body(content: Content) -> some View {
     content
       .dynamicTypeSize((TextSizeChoice(rawValue: textSize) ?? .system).range)
-      .preferredColorScheme((AppearanceChoice(rawValue: appearance) ?? .system).scheme)
+      .onAppear { AppearanceChoice.apply(appearance) }
+      .onChange(of: appearance) { _, choice in AppearanceChoice.apply(choice) }
   }
 }
 

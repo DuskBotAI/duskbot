@@ -45,6 +45,8 @@ final class SendFlight {
     let fill: Color
     /// A message long enough to fold: the mirror folds it the same way.
     let folds: Bool
+    /// The words read right to left: the bubble sits on the left and is placed by its bottom right corner.
+    let rtl: Bool
     /// Where the bubble's bottom leading corner starts: round the words where they sat in the field, in global space.
     let start: CGPoint
     let at: CFTimeInterval
@@ -67,17 +69,23 @@ final class SendFlight {
 
     func corner(lift: CGFloat) -> CGPoint {
       guard let home else { return start }
-      return CGPoint(x: home.minX + x.value, y: home.maxY + lift + y.value)
+      return CGPoint(x: (rtl ? home.maxX : home.minX) + x.value, y: home.maxY + lift + y.value)
     }
   }
 
   /// The field's text frame in global space and the transcript's width, kept current by the composer and the chat.
   @ObservationIgnored var field: CGRect?
-  @ObservationIgnored var composerTop: CGFloat = .infinity
   @ObservationIgnored var columnWidth: CGFloat = 0
-  private(set) var trips: [Trip] = []
+  private(set) var trips: [Trip] = [] {
+    didSet { if inAir == trips.isEmpty { inAir = !trips.isEmpty } }
+  }
+  /// Words are in the air; changes only when the first trip leaves or the last one lands, never per frame.
+  private(set) var inAir = false
   /// Rows a trip is riding to: they stay hidden, and still, until the mirror lands.
   private(set) var riders: Set<String> = []
+  /// Rows that keep their place on the screen while the column's lift settles: a reply that lands above a row already
+  /// at the end, and the rows below it.
+  private(set) var holds: Set<String> = []
   /// How far the transcript is drawn below where it sits, after the column jumped to keep its end in view.
   private(set) var lift = ChatSpring()
   @ObservationIgnored private var ticker: DisplayTicker?
@@ -89,14 +97,13 @@ final class SendFlight {
   static let bloomDuration: CFTimeInterval = 0.14
   static let growFrom: CGFloat = 0.96
 
-  var isMoving: Bool { !trips.isEmpty || lift.value != 0 }
-
-  func launch(text: String, fill: Color, folds: Bool) {
+  func launch(text: String, fill: Color, folds: Bool, rtl: Bool) {
     guard let field, !text.isEmpty, text.count <= Self.maxLength else { return }
-    let start = CGPoint(x: field.minX - DuskMetric.bubblePadH, y: field.maxY + DuskMetric.bubblePadV)
+    let start = CGPoint(x: rtl ? field.maxX + DuskMetric.bubblePadH : field.minX - DuskMetric.bubblePadH,
+                        y: field.maxY + DuskMetric.bubblePadV)
     let room = (columnWidth > 0 ? columnWidth : field.width) - 2 * DuskMetric.sideInset - DuskMetric.userBubbleRoom
     // the mirror takes the words' place in the field in the same frame the field empties
-    trips.append(Trip(text: text, fill: fill, folds: folds, start: start, at: CACurrentMediaTime(),
+    trips.append(Trip(text: text, fill: fill, folds: folds, rtl: rtl, start: start, at: CACurrentMediaTime(),
                       maxWidth: max(80, room - 2 * DuskMetric.bubblePadH)))
     run()
   }
@@ -112,6 +119,11 @@ final class SendFlight {
   /// The transcript is about to change; the jump it causes, if any, comes with `shift`.
   func beginChange() {
     change += 1
+    if !holds.isEmpty { holds = [] }
+  }
+
+  func hold(_ rows: Set<String>) {
+    if holds != rows { holds = rows }
   }
 
   /// A send that will not ride (its reader was scrolled far up) lets its words go at once.
@@ -123,7 +135,7 @@ final class SendFlight {
   func arrived(_ row: String, at frame: CGRect) {
     guard let index = trips.firstIndex(where: { $0.row == row }), trips[index].home != frame else { return }
     if trips[index].home == nil {
-      trips[index].x.value = trips[index].start.x - frame.minX
+      trips[index].x.value = trips[index].start.x - (trips[index].rtl ? frame.maxX : frame.minX)
       trips[index].y.value = trips[index].start.y - frame.maxY - lift.value
       trips[index].span = abs(trips[index].y.value)
       trips[index].placedIn = change
@@ -149,6 +161,7 @@ final class SendFlight {
   func settle() {
     trips = []
     riders = []
+    holds = []
     lift = ChatSpring()
     ticker?.stop()
     ticker = nil
@@ -162,6 +175,7 @@ final class SendFlight {
   /// One frame: returns whether anything is still moving.
   private func tick(_ dt: CFTimeInterval, now: CFTimeInterval) -> Bool {
     if lift.value != 0 || lift.velocity != 0 { lift.step(dt) }
+    if lift.value == 0, !holds.isEmpty { holds = [] }
     var next = trips
     for index in next.indices {
       next[index].bloom = Self.bloomCurve.value(at: min(1, (now - next[index].at) / Self.bloomDuration))
@@ -219,30 +233,48 @@ private final class DisplayTicker: NSObject {
   }
 }
 
-/// Draws a transcript row at the column's lift; a row a trip is riding to is left where it rests, so its place can be
-/// measured without the lift in it. Only this modifier reads the lift, so a frame of the move redraws no row.
-struct RowLift: ViewModifier {
-  let row: String?
+/// Draws the whole transcript at the column's lift in one offset, so a frame of the move redraws no row.
+struct ColumnLift: ViewModifier {
   @Environment(SendFlight.self) private var flight
 
   func body(content: Content) -> some View {
-    content.offset(y: row.map { flight.riders.contains($0) } == true ? 0 : flight.lift.value)
+    content.offset(y: flight.lift.value)
   }
 }
 
-/// The riding bubble: hidden while the mirror carries its words, and reporting where it rests.
+/// A row a trip is riding to is held where it rests, against the column's lift, so its place can be measured without
+/// the lift in it. Only a riding row reads the lift.
+struct RowLift: ViewModifier {
+  let row: String
+  @Environment(SendFlight.self) private var flight
+
+  func body(content: Content) -> some View {
+    content.modifier(HoldAgainstLift(active: flight.riders.contains(row) || flight.holds.contains(row)))
+  }
+}
+
+private struct HoldAgainstLift: ViewModifier {
+  let active: Bool
+  @Environment(SendFlight.self) private var flight
+
+  func body(content: Content) -> some View {
+    content.offset(y: active ? -flight.lift.value : 0)
+  }
+}
+
+/// The riding bubble: hidden while the mirror carries its words, and reporting where it rests. One identity whether it
+/// rides or not, so the bubble is never rebuilt on the frame the mirror lands.
 struct SendFlightRide: ViewModifier {
-  let row: String?
+  let row: String
   @Environment(SendFlight.self) private var flight: SendFlight?
 
   func body(content: Content) -> some View {
-    if let flight, let row, flight.riders.contains(row) {
-      content
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { flight.arrived(row, at: $0) }
-        .opacity(0)
-    } else {
-      content
-    }
+    let riding = flight?.riders.contains(row) == true
+    content
+      .onGeometryChange(for: CGRect?.self) { riding ? $0.frame(in: .global) : nil } action: { frame in
+        if let frame { flight?.arrived(row, at: frame) }
+      }
+      .opacity(riding ? 0 : 1)
   }
 }
 
@@ -289,15 +321,18 @@ struct SendFlightMirror: View {
       let ceiling = bars.frame(in: .global).minY
       GeometryReader { proxy in
         let space = proxy.frame(in: .global)
-        ZStack(alignment: .bottomLeading) {
+        ZStack {
           let lift = flight.lift.value
           ForEach(flight.trips) { trip in
             let corner = trip.corner(lift: lift)
             MirrorBubble(trip: trip)
-              .offset(x: corner.x - space.minX, y: corner.y - space.maxY)
+              .frame(width: space.width, height: space.height, alignment: trip.rtl ? .bottomTrailing : .bottomLeading)
+              .offset(x: corner.x - (trip.rtl ? space.maxX : space.minX), y: corner.y - space.maxY)
           }
         }
-        .frame(width: space.width, height: space.height, alignment: .bottomLeading)
+        .frame(width: space.width, height: space.height)
+        // every place here is measured on the screen, so the layer is laid out left to right in any language
+        .environment(\.layoutDirection, .leftToRight)
         .mask(alignment: .bottom) { Rectangle().frame(height: max(0, space.maxY - ceiling)) }
       }
       .ignoresSafeArea()
@@ -323,6 +358,7 @@ private struct MirrorBubble: View {
         words.foregroundStyle(DuskColor.ink).opacity(1 - bloom)
         words.foregroundStyle(DuskColor.onFill).opacity(bloom)
       }
+      .environment(\.layoutDirection, trip.rtl ? .rightToLeft : .leftToRight)
     }
     .frame(maxHeight: trip.folds ? 160 : nil, alignment: .top)
     .mask {
@@ -340,7 +376,7 @@ private struct MirrorBubble: View {
         .overlay { shape.fill(LinearGradient(colors: [.white.opacity(scheme == .dark ? 0.01 : 0.06), .clear], startPoint: .top, endPoint: .bottom)) }
         .opacity(bloom)
     }
-    .scaleEffect(SendFlight.growFrom + (1 - SendFlight.growFrom) * trip.progress, anchor: .bottomTrailing)
+    .scaleEffect(SendFlight.growFrom + (1 - SendFlight.growFrom) * trip.progress, anchor: trip.rtl ? .bottomLeading : .bottomTrailing)
   }
 }
 

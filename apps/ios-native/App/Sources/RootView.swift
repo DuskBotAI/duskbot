@@ -42,6 +42,7 @@ struct RootView: View {
       holdOnboarding = linking && unpaired
     }
     .onChange(of: session.placeIsDown, initial: true) { _, down in grace.update(down: down) }
+    .onChange(of: session.place?.id) { grace.restart(down: session.placeIsDown) }
     .task(id: grace.downSince) {
       downLongEnough = false
       guard let since = grace.downSince else { return }

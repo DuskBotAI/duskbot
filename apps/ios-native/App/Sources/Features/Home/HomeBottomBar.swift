@@ -44,7 +44,9 @@ struct HomeBottomBar: View {
           .font(.system(size: 18))
           .foregroundStyle(DuskColor.inkTertiary)
           .frame(width: 36, height: 44)
+          .padding(.horizontal, 4)
           .contentShape(.rect)
+          .padding(.horizontal, -4)
       }
       .buttonStyle(.plain)
       .accessibilityLabel(search.query.isEmpty ? "Cancel" : "Clear search")

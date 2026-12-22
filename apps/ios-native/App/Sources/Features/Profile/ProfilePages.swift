@@ -99,6 +99,7 @@ struct ProfileAvatarPage: View {
                 .padding(4)
                 .overlay { Circle().strokeBorder(DuskColor.ink.opacity(chosen ? 0.7 : 0), lineWidth: 2) }
                 .frame(minWidth: 44, minHeight: 44)
+                .contentShape(.circle)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(color.capitalized)
@@ -308,9 +309,15 @@ private struct ProfileNameRolePage: View {
 private struct ProfileInstructionsPage: View {
   let model: ProfileModel
   @Environment(\.dismiss) private var dismiss
-  @State private var draft = ""
-  @State private var loaded = false
+  @State private var draft: String
+  @State private var loaded: Bool
   private static let limit = 20_000
+
+  init(model: ProfileModel) {
+    self.model = model
+    _draft = State(initialValue: model.soul ?? "")
+    _loaded = State(initialValue: model.soul != nil)
+  }
 
   var body: some View {
     ProfileScroll {
@@ -338,8 +345,8 @@ private struct ProfileInstructionsPage: View {
     }
     .task {
       if model.soul == nil { await model.loadSoul() }
-      if !loaded {
-        draft = model.soul ?? ""
+      if !loaded, let soul = model.soul {
+        draft = soul
         loaded = true
       }
     }
@@ -415,6 +422,9 @@ private struct ProfileNotesPage: View {
                     .font(.system(size: 14))
                     .foregroundStyle(DuskColor.inkTertiary)
                     .frame(width: 32, height: 32)
+                    .padding(6)
+                    .contentShape(.rect)
+                    .padding(-6)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Forget this note")
@@ -644,6 +654,9 @@ private struct ProfileBackupsPage: View {
         .font(.system(size: 13, weight: .semibold))
         .foregroundStyle(disabled ? DuskColor.placeholder : DuskColor.inkSecondary)
         .frame(width: 36, height: 36)
+        .padding(4)
+        .contentShape(.rect)
+        .padding(-4)
     }
     .buttonStyle(.plain)
     .disabled(disabled)

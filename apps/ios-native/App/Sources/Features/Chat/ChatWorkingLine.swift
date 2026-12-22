@@ -7,8 +7,6 @@ import SwiftUI
 /// the mascot popping in and the words rising just after.
 struct ChatWorkingLine: View {
   static let height: CGFloat = 36
-  /// The phone web app's line (chat.css turn-status-in, turn-mark-pop, turn-label-rise, turn-status-out), on its
-  /// --dusk-ease-out.
   private static let ease = (0.22, 1.0, 0.36, 1.0)
   private static func curve(_ duration: Double) -> Animation { .timingCurve(ease.0, ease.1, ease.2, ease.3, duration: duration) }
   static let rowIn = curve(0.26)

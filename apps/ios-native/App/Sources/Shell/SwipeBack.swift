@@ -37,12 +37,13 @@ private final class PopGate: NSObject, UIGestureRecognizerDelegate {
     return navigation.viewControllers.count > 1 && navigation.transitionCoordinator == nil
   }
 
-  /// A sideways pan inside the screen (swipe to reply on a bubble) waits until an edge swipe has been ruled out, so a
-  /// back swipe that starts on a bubble goes back instead of replying. Scrolling never waits.
-  func gestureRecognizer(_ gesture: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
-    other is UIPanGestureRecognizer && !(other.view is UIScrollView) && other !== gesture
+  func gestureRecognizer(_ gesture: UIGestureRecognizer, shouldRequireFailureOf other: UIGestureRecognizer) -> Bool {
+    !(gesture is UIScreenEdgePanGestureRecognizer) && other is ContentSidewaysPan
   }
 }
+
+/// A sideways drag that belongs to the content it starts on; the full-width back swipe goes only once it has failed.
+final class ContentSidewaysPan: UIPanGestureRecognizer {}
 
 extension View {
   /// Puts the navigation bar back in view when this screen reappears.

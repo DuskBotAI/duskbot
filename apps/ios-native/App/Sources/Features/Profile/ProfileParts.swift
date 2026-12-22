@@ -106,7 +106,10 @@ struct ProfileSwitchRow: View {
   var disabled = false
 
   var body: some View {
-    Toggle(isOn: $isOn) { ProfileRowTitle(title: title, hint: hint) }
+    Toggle(isOn: Binding(get: { isOn }, set: { on in
+      Haptics.play(.selection)
+      isOn = on
+    })) { ProfileRowTitle(title: title, hint: hint) }
       .tint(DuskColor.switchOn)
       .disabled(disabled)
       .profileRowPadding()
@@ -274,6 +277,7 @@ extension View {
   /// A pushed profile page: the grey page with its groups 22pt apart.
   func profilePage(_ title: String) -> some View {
     background(DuskColor.profilePage.ignoresSafeArea())
+      .columnGround(DuskColor.profilePage)
       .navigationTitle(title)
       .navigationBarTitleDisplayMode(.inline)
   }
@@ -289,6 +293,7 @@ struct ProfileScroll<Content: View>: View {
         .padding(.horizontal, 16)
         .padding(.top, 12)
         .padding(.bottom, 32)
+        .readableColumn()
     }
     .scrollDismissesKeyboard(.interactively)
     .scrollEdgeEffectStyle(.soft, for: .top)

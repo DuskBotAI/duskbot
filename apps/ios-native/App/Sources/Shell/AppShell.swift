@@ -24,13 +24,17 @@ struct AppShell: View {
         StackShell()
       }
     }
+    .environment(\.chatBlocks, navigator)
     .sheet(isPresented: $navigator.showSettings) { SettingsSheet().sheetZoom("settings", in: reduceMotion ? nil : sheetZoom).perfProbe("settings") }
+    .sheet(isPresented: $navigator.showPlace) { PlaceSheet().sheetZoom("place", in: reduceMotion || PlaceDebug.variant == .menu ? nil : sheetZoom) }
     .background(ProfilePresenter(botId: navigator.profileBotId, session: session, navigator: navigator))
     .fullScreenCover(item: Binding(get: { navigator.computerBotId.map(ProfileSheetItem.init) }, set: { navigator.computerBotId = $0?.id })) { item in
       if let bot = session.home.bot(item.id) {
         ComputerViewer(bot: bot) { navigator.computerBotId = nil }
       }
     }
+    .modifier(ChatPresentationsHost())
+    .modifier(ChatViewersHost(navigator: navigator))
     .environment(navigator)
     .environment(model)
     .environment(\.sheetZoom, sheetZoom)
@@ -105,9 +109,6 @@ private struct StackShell: View {
           }
         }
     }
-    .onChange(of: navigator.path) { old, new in
-      if new.count < old.count { Haptics.play(.light) }
-    }
   }
 }
 
@@ -135,11 +136,16 @@ private struct SplitShell: View {
           ChatView(botId: botId, threadId: navigator.selectedThreadId, onOpenProfile: { navigator.profileBotId = botId }, onOpenComputer: computerOpener(botId, session: session, navigator: navigator))
             .id(botId)
             .transition(.opacity)
+        } else if let groupId = navigator.selectedRoomId {
+          RoomView(groupId: groupId)
+            .id(groupId)
+            .transition(.opacity)
         } else {
           ChatPlaceholder()
         }
       }
       .animation(DuskMotion.outB(0.22), value: navigator.selectedBotId)
+      .animation(DuskMotion.outB(0.22), value: navigator.selectedRoomId)
     }
     .arrangementViewStyle(.split)
   }
@@ -297,49 +303,87 @@ private struct ProfilePresenter: UIViewControllerRepresentable {
 
   func updateUIViewController(_ presenter: Presenter, context: Context) {
     let navigator = navigator
-    let session = session
     presenter.onClosed = { if navigator.profileBotId != nil { navigator.profileBotId = nil } }
-    presenter.show(botId) { id in
-      AnyView(BotProfileSheet(botId: id).environment(session).environment(navigator).duskPhonePrefs())
-    }
+    presenter.show(botId, session: session, navigator: navigator)
   }
 
-  final class Presenter: UIViewController, UISheetPresentationControllerDelegate {
+  /// The iPhone Duo folding or opening makes SwiftUI build a new presenter while the sheet stays up, so the presenter
+  /// keeps no record of its own: it finds the profile already on screen and takes it over.
+  final class Presenter: UIViewController {
     var onClosed: (() -> Void)?
-    private var shownId: String?
+    private var wanted: ProfileSheetRoot?
     private weak var sheet: ProfileHost?
 
-    func show(_ id: String?, content: (String) -> AnyView) {
-      guard id != shownId else { return }
-      shownId = id
-      if let sheet, sheet.presentingViewController != nil { sheet.dismiss(animated: true) }
+    func show(_ id: String?, session: DuskSession, navigator: Navigator) {
+      if wanted?.botId != id {
+        wanted = id.map { ProfileSheetRoot(model: ProfileModel(botId: $0, session: session), session: session, navigator: navigator) }
+      }
+      sync()
+    }
+
+    override func viewIsAppearing(_ animated: Bool) {
+      super.viewIsAppearing(animated)
+      sync()
+    }
+
+    private func sync() {
+      guard let window = view.window, let root = window.rootViewController else { return }
+      var chain = [root]
+      while let next = chain.last?.presentedViewController { chain.append(next) }
+      let shown = chain.compactMap { $0 as? ProfileHost }.filter { !$0.isBeingDismissed }
+      let kept = shown.first { $0.rootView.botId == wanted?.botId }
+      for host in shown where host !== kept { host.dismiss(animated: true) }
+      if let kept {
+        if sheet !== kept { adopt(kept) }
+        return
+      }
       sheet = nil
-      guard let id, let window = view.window, var top = window.rootViewController else { return }
+      guard let wanted, var top = chain.first else { return }
       while let next = top.presentedViewController, !next.isBeingDismissed { top = next }
-      let host = ProfileHost(rootView: content(id))
+      let host = ProfileHost(rootView: wanted)
       host.view.backgroundColor = UIColor(DuskColor.profilePage)
       host.sheetPresentationController?.detents = [.large()]
-      host.sheetPresentationController?.delegate = self
-      host.onGone = { [weak self] in self?.closed(host) }
-      sheet = host
+      adopt(host)
       top.present(host, animated: true)
+    }
+
+    private func adopt(_ host: ProfileHost) {
+      host.onGone = { [weak self, weak host] in
+        guard let self, let host else { return }
+        self.closed(host)
+      }
+      sheet = host
     }
 
     private func closed(_ host: ProfileHost) {
       guard sheet === host || sheet == nil else { return }
-      shownId = nil
+      wanted = nil
       sheet = nil
       onClosed?()
     }
   }
 
   /// Tells the presenter when it has gone, however it went: a swipe down, Close, or the presenter itself.
-  final class ProfileHost: UIHostingController<AnyView> {
+  final class ProfileHost: UIHostingController<ProfileSheetRoot> {
     var onGone: (() -> Void)?
 
     override func viewDidDisappear(_ animated: Bool) {
       super.viewDidDisappear(animated)
       if isBeingDismissed || presentingViewController == nil { onGone?() }
     }
+  }
+}
+
+/// The profile with what a UIKit-presented sheet does not inherit from the app's views: the session, the navigator and
+/// the phone's text size and appearance choices.
+private struct ProfileSheetRoot: View {
+  let model: ProfileModel
+  let session: DuskSession
+  let navigator: Navigator
+
+  var botId: String { model.botId }
+
+  var body: some View {
+    BotProfileSheet(model: model).environment(session).environment(navigator).duskPhonePrefs()
   }
 }

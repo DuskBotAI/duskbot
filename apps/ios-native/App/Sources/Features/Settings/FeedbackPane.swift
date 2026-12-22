@@ -102,9 +102,10 @@ struct FeedbackPane: View {
                         .foregroundStyle(.white)
                         .frame(width: 22, height: 22)
                         .background(.black.opacity(0.6), in: .circle)
+                        .padding(4)
+                        .frame(minWidth: 44, minHeight: 44, alignment: .topTrailing)
+                        .contentShape(.rect)
                     }
-                    .padding(4)
-                    .frame(minWidth: 44, minHeight: 44, alignment: .topTrailing)
                     .accessibilityLabel("Remove image \(index + 1)")
                   }
                   .accessibilityLabel("Attached image \(index + 1)")

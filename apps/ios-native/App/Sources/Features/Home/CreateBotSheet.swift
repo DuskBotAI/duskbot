@@ -15,7 +15,9 @@ struct CreateBotSheet: View {
   @State private var creating = false
   @State private var problem: String?
   @FocusState private var nameFocused: Bool
+  @Environment(\.dynamicTypeSize) private var typeSize
 
+  private static let nameField = "name"
   static let colors = ["blue", "cyan", "teal", "green", "yellow", "orange", "coral", "red", "pink", "purple"]
 
   private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -25,67 +27,75 @@ struct CreateBotSheet: View {
 
   var body: some View {
     NavigationStack {
-      ProfileScroll {
-        ChatAvatar(look: look, size: 96)
-          .frame(maxWidth: .infinity)
-          .padding(.vertical, 8)
-          .animation(.spring(response: 0.3, dampingFraction: 0.8), value: look)
-          .accessibilityLabel("Bot preview")
-        ProfileGroup(label: "Name") {
-          TextField("e.g. juniper", text: $name)
-            .font(DuskFont.geist(16))
-            .foregroundStyle(DuskColor.ink)
-            .textInputAutocapitalization(.words)
-            .submitLabel(.done)
-            .focused($nameFocused)
-            .onChange(of: name) { _, now in if now.count > 80 { name = String(now.prefix(80)) } }
-            .onSubmit { nameFocused = false }
-            .profileRowPadding()
-            .accessibilityLabel("Name")
-        }
-        ProfileGroup(label: "Body") {
-          LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 8) {
-            ForEach(ProfileAvatarPage.bodies, id: \.self) { option in
-              let chosen = body_ == option
-              Button {
-                Haptics.play(.selection)
-                body_ = option
-              } label: {
-                ChatAvatar(look: ChatBotLook(name: look.name, color: color, body: option, faceColor: nil), size: 40)
-                  .frame(maxWidth: .infinity, minHeight: 56)
-                  .background(DuskColor.ink.opacity(chosen ? 0.08 : 0), in: .rect(cornerRadius: 12, style: .continuous))
-                  .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(DuskColor.ink.opacity(chosen ? 0.5 : 0), lineWidth: 1.5) }
-              }
-              .buttonStyle(.plain)
-              .accessibilityLabel(option.capitalized)
-              .accessibilityAddTraits(chosen ? .isSelected : [])
-            }
+      ScrollViewReader { proxy in
+        ProfileScroll {
+          ChatAvatar(look: look, size: 96)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8)
+            .animation(.spring(response: 0.3, dampingFraction: 0.8), value: look)
+            .accessibilityLabel("Bot preview")
+          ProfileGroup(label: "Name") {
+            TextField("e.g. juniper", text: $name)
+              .font(DuskFont.geist(16))
+              .foregroundStyle(DuskColor.ink)
+              .textInputAutocapitalization(.words)
+              .submitLabel(.done)
+              .focused($nameFocused)
+              .onChange(of: name) { _, now in if now.count > 80 { name = String(now.prefix(80)) } }
+              .onSubmit { nameFocused = false }
+              .profileRowPadding()
+              .accessibilityLabel("Name")
           }
-          .padding(12)
-        }
-        ProfileGroup(label: "Colour") {
-          LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 12) {
-            ForEach(Self.colors, id: \.self) { option in
-              let chosen = color == option
-              Button {
-                Haptics.play(.selection)
-                color = option
-              } label: {
-                Circle()
-                  .fill(MascotInk.body(option))
-                  .frame(width: 30, height: 30)
-                  .padding(4)
-                  .overlay { Circle().strokeBorder(DuskColor.ink.opacity(chosen ? 0.7 : 0), lineWidth: 2) }
-                  .frame(minWidth: 44, minHeight: 44)
+          .id(Self.nameField)
+          ProfileGroup(label: "Body") {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 8) {
+              ForEach(ProfileAvatarPage.bodies, id: \.self) { option in
+                let chosen = body_ == option
+                Button {
+                  Haptics.play(.selection)
+                  body_ = option
+                } label: {
+                  ChatAvatar(look: ChatBotLook(name: look.name, color: color, body: option, faceColor: nil), size: 40)
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .background(DuskColor.ink.opacity(chosen ? 0.08 : 0), in: .rect(cornerRadius: 12, style: .continuous))
+                    .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(DuskColor.ink.opacity(chosen ? 0.5 : 0), lineWidth: 1.5) }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(option.capitalized)
+                .accessibilityAddTraits(chosen ? .isSelected : [])
               }
-              .buttonStyle(.plain)
-              .accessibilityLabel(option.capitalized)
-              .accessibilityAddTraits(chosen ? .isSelected : [])
             }
+            .padding(12)
           }
-          .padding(12)
+          ProfileGroup(label: "Colour") {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 12) {
+              ForEach(Self.colors, id: \.self) { option in
+                let chosen = color == option
+                Button {
+                  Haptics.play(.selection)
+                  color = option
+                } label: {
+                  Circle()
+                    .fill(MascotInk.body(option))
+                    .frame(width: 30, height: 30)
+                    .padding(4)
+                    .overlay { Circle().strokeBorder(DuskColor.ink.opacity(chosen ? 0.7 : 0), lineWidth: 2) }
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(.circle)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(option.capitalized)
+                .accessibilityAddTraits(chosen ? .isSelected : [])
+              }
+            }
+            .padding(12)
+          }
+          ProfileProblem(text: problem)
         }
-        ProfileProblem(text: problem)
+        .onChange(of: nameFocused) { _, focused in
+          guard focused, typeSize.isAccessibilitySize else { return }
+          withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo(Self.nameField, anchor: .top) }
+        }
       }
       .safeAreaBar(edge: .bottom) { createButton }
       .profilePage("New bot")

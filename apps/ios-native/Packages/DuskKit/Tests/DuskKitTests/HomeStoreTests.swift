@@ -88,6 +88,17 @@ struct HomeStoreTests {
     #expect(home.bot("a") != nil)
   }
 
+  @Test func `a bot made while the list is open goes on top, as the place lists it after a relaunch`() throws {
+    let home = try store([bot("a"), bot("b")])
+    home.apply(.bot(try bot("c").decode(WireBot.self)))
+    #expect(home.bots.map(\.id) == ["c", "a", "b"])
+    home.add(try bot("d").decode(WireBot.self))
+    #expect(home.bots.map(\.id) == ["d", "c", "a", "b"])
+    home.apply(.bot(try bot("a", unread: true).decode(WireBot.self)))
+    home.add(try bot("d", unread: true).decode(WireBot.self))
+    #expect(home.bots.map(\.id) == ["d", "c", "a", "b"])
+  }
+
   @Test(arguments: [
     ("## Plan\n- [docs](https://x.y) are `ready`", "Plan docs are ready"),
     ("> quoted\n1. first   step", "quoted first step"),

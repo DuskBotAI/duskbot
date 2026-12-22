@@ -116,7 +116,6 @@ struct ConnectorsPane: View {
       HStack(spacing: 12) {
         ConnectorLogo(card: card, size: 32)
         ProfileRowTitle(title: card.label, hint: card.blurb.isEmpty ? nil : card.blurb)
-          .lineLimit(2)
         Spacer(minLength: 8)
         if model.isConnected(card.slug) {
           Label("Connected", systemImage: "checkmark.circle.fill")
@@ -342,6 +341,7 @@ struct ConnectorDetailPane: View {
       do throws(DuskError) {
         try await client.disconnectConnector(card.slug, accountId: account.id)
         model.update(card.slug, try? await client.connectorStatus(card.slug))
+        Haptics.play(.success)
         note = "Disconnected."
       } catch {
         problem = "Couldn't disconnect it. Try again."

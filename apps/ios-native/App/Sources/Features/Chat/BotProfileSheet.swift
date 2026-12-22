@@ -4,11 +4,10 @@ import SwiftUI
 /// A bot's profile from its chat, as the old phone panel laid it out: the avatar with its pencil and the name, then
 /// Details, Computer and Advanced, each page a column of grouped rows that push their own pages.
 struct BotProfileSheet: View {
-  let botId: String
+  let model: ProfileModel
   @Environment(DuskSession.self) private var session
   @Environment(Navigator.self) private var navigator
   @Environment(\.dismiss) private var dismiss
-  @State private var model: ProfileModel?
   @State private var tab: ProfileTab = .details
   @State private var path: [ProfileRoute] = []
   @State private var renaming = false
@@ -16,29 +15,20 @@ struct BotProfileSheet: View {
 
   var body: some View {
     NavigationStack(path: $path) {
-      Group {
-        if let model {
-          content(model)
-        } else {
-          Color.clear
+      content(model)
+        .background(DuskColor.profilePage.ignoresSafeArea())
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+          ToolbarItemGroup(placement: .topBarTrailing) {
+            ProfileShareMenu(model: model)
+            Button("Close", systemImage: "xmark") { dismiss() }
+          }
         }
-      }
-      .background(DuskColor.profilePage.ignoresSafeArea())
-      .navigationBarTitleDisplayMode(.inline)
-      .toolbar {
-        ToolbarItemGroup(placement: .topBarTrailing) {
-          if let model { ProfileShareMenu(model: model) }
-          Button("Close", systemImage: "xmark") { dismiss() }
+        .navigationDestination(for: ProfileRoute.self) { route in
+          ProfilePageView(route: route, model: model, push: { path.append($0) })
         }
-      }
-      .navigationDestination(for: ProfileRoute.self) { route in
-        if let model { ProfilePageView(route: route, model: model, push: { path.append($0) }) }
-      }
     }
-    .presentationDetents([.large])
-    .presentationBackground(DuskColor.profilePage)
     .task {
-      if model == nil { model = ProfileModel(botId: botId, session: session) }
       if session.models.instances.isEmpty { await session.models.load() }
     }
     .alert("Name", isPresented: $renaming) {
@@ -47,7 +37,7 @@ struct BotProfileSheet: View {
       Button("Cancel", role: .cancel) {}
       Button("Save") {
         let name = nameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !name.isEmpty, name != model?.bot?.name { model?.patch(["name": .string(String(name.prefix(60)))]) }
+        if !name.isEmpty, name != model.bot?.name { model.patch(["name": .string(String(name.prefix(60)))]) }
       }
     }
   }
@@ -75,6 +65,7 @@ struct BotProfileSheet: View {
       }
       .padding(.top, 4)
       .padding(.bottom, 32)
+      .readableColumn()
     }
     .scrollEdgeEffectStyle(.soft, for: .top)
     .animation(.easeOut(duration: 0.2), value: model.problem)
@@ -90,14 +81,15 @@ struct BotProfileSheet: View {
 
   private func openThread(_ threadId: String) {
     dismiss()
-    navigator.openChat(botId, threadId: threadId)
+    navigator.openChat(model.botId, threadId: threadId)
   }
 
   private var openComputer: (() -> Void)? {
+    let botId = model.botId
     guard session.home.bot(botId)?.opensBrowser(cloudHome: session.identity?.cloudHome == true) == true else { return nil }
     return {
       navigator.profileBotId = nil
-      DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { navigator.computerBotId = botId }
+      TopPresenter.whenSettled { navigator.computerBotId = botId }
     }
   }
 }
@@ -151,6 +143,9 @@ private struct ProfileHero: View {
           .foregroundStyle(DuskColor.ink)
           .lineLimit(2)
           .multilineTextAlignment(.center)
+          .padding(.vertical, 8)
+          .contentShape(.rect)
+          .padding(.vertical, -8)
       }
       .buttonStyle(.plain)
       .accessibilityHint("Rename")
@@ -183,12 +178,14 @@ private struct ProfileTabs: View {
                 Capsule().fill(DuskColor.ink.opacity(0.08)).matchedGeometryEffect(id: "pill", in: pill)
               }
             }
-            .contentShape(.capsule)
+            .padding(.vertical, 2)
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(tab == item ? .isSelected : [])
       }
     }
+    .padding(.vertical, -2)
     .animation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.35), value: tab)
     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     .frame(maxWidth: .infinity)
@@ -204,12 +201,16 @@ private struct ProfileShareMenu: View {
   var body: some View {
     Menu {
       Button("Duplicate bot", systemImage: "plus.square.on.square") { duplicate() }
-      if let transcript {
+      if hasTranscript, let bot = model.bot {
         Button("Copy chat", systemImage: "doc.on.doc") {
-          UIPasteboard.general.string = transcript
+          guard let text = ChatTranscriptText.markdown(session.chat, botName: bot.name) else { return }
+          UIPasteboard.general.string = text
           Haptics.play(.success)
         }
-        ShareLink(item: transcript) { Label("Share chat", systemImage: "square.and.arrow.up") }
+        Button("Share chat", systemImage: "square.and.arrow.up") {
+          guard let text = ChatTranscriptText.markdown(session.chat, botName: bot.name) else { return }
+          TopPresenter.present(UIActivityViewController(activityItems: [text], applicationActivities: nil))
+        }
       }
     } label: {
       Image(systemName: "square.and.arrow.up")
@@ -217,10 +218,8 @@ private struct ProfileShareMenu: View {
     .accessibilityLabel("Share and more")
   }
 
-  private var transcript: String? {
-    guard session.chat.botId == model.botId, let bot = model.bot else { return nil }
-    return ChatTranscriptText.markdown(session.chat, botName: bot.name)
-  }
+  /// The words themselves are gathered only on a tap, never on a streamed token.
+  private var hasTranscript: Bool { session.chat.botId == model.botId && !session.chat.messages.isEmpty }
 
   private func duplicate() {
     Task {
@@ -234,3 +233,4 @@ private struct ProfileShareMenu: View {
     }
   }
 }
+

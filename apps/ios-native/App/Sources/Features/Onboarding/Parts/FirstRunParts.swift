@@ -25,7 +25,8 @@ enum FirstRunMotion {
   /// `spring lively` k500 c18 paced.
   static let lively = Animation.interpolatingSpring(mass: 1, stiffness: 255.1, damping: 13.9)
   /// Step change: the content swap between first-run steps (dur base .22 paced).
-  static let step = Animation.timingCurve(0.25, 0.85, 0.3, 1, duration: 0.31)
+  static let step = Animation.timingCurve(0.25, 0.85, 0.3, 1, duration: stepDuration)
+  static let stepDuration = 0.31
 }
 
 // MARK: buttons
@@ -130,7 +131,7 @@ struct WorkingDots: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
-    TimelineView(.periodic(from: .now, by: 0.2)) { context in
+    TimelineView(.animation(minimumInterval: 0.2, paused: reduceMotion)) { context in
       let tick = Int(context.date.timeIntervalSinceReferenceDate / 0.2)
       HStack(spacing: 4) {
         ForEach(0..<3, id: \.self) { index in
@@ -278,6 +279,7 @@ struct FirstRunScreen<Art: View, Content: View, Actions: View>: View {
 
   @State private var keyboardUp = false
   @State private var viewportHeight: CGFloat = 0
+  private static var end: String { "end" }
   @Environment(\.dynamicTypeSize) private var typeSize
 
   /// At accessibility text sizes the actions would cover most of the screen, so they scroll with the content instead.
@@ -294,37 +296,50 @@ struct FirstRunScreen<Art: View, Content: View, Actions: View>: View {
   }
 
   var body: some View {
-    ScrollView {
-      VStack(spacing: 0) {
-        Spacer(minLength: 0)
-        if !(hideArtWithKeyboard && keyboardUp) {
-          art.padding(.bottom, 28).transition(.opacity)
-        }
-        Text(title)
-          .font(FirstRunType.headline)
-          .tracking(-0.65)
-          .foregroundStyle(DuskColor.ink)
-          .multilineTextAlignment(.center)
-          .accessibilityAddTraits(.isHeader)
-        if let message {
-          Text(message)
-            .font(FirstRunType.body)
-            .lineSpacing(5)
-            .foregroundStyle(DuskColor.inkSecondary)
+    ScrollViewReader { reader in
+      ScrollView {
+        VStack(spacing: 0) {
+          Spacer(minLength: 0)
+          if !(hideArtWithKeyboard && keyboardUp) {
+            art.padding(.bottom, 28).transition(.opacity)
+          }
+          Text(title)
+            .font(FirstRunType.headline)
+            .tracking(-0.65)
+            .foregroundStyle(DuskColor.ink)
             .multilineTextAlignment(.center)
-            .frame(maxWidth: 310)
-            .padding(.top, 10)
+            .accessibilityAddTraits(.isHeader)
+          if let message {
+            Text(message)
+              .font(FirstRunType.body)
+              .lineSpacing(5)
+              .foregroundStyle(DuskColor.inkSecondary)
+              .multilineTextAlignment(.center)
+              .frame(maxWidth: 310)
+              .padding(.top, 10)
+          }
+          content
+          Spacer(minLength: 0)
+          if inlineActions {
+            actionStack.padding(.vertical, 24)
+          }
+          Color.clear.frame(height: 0).id(Self.end)
         }
-        content
-        Spacer(minLength: 0)
-        if inlineActions {
-          actionStack.padding(.horizontal, -4).padding(.vertical, 24)
+        .padding(.horizontal, 28)
+        .frame(maxWidth: DuskMetric.readableColumn)
+        .frame(maxWidth: .infinity, minHeight: viewportHeight)
+      }
+      .onScrollGeometryChange(for: CGFloat.self) { $0.containerSize.height } action: { _, height in
+        viewportHeight = max(0, height)
+      }
+      .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height } action: { old, new in
+        guard old > 0, new > old else { return }
+        // a scroll asked for while the line that grew the column is still animating in is dropped (iOS 27.2)
+        DispatchQueue.main.asyncAfter(deadline: .now() + FirstRunMotion.stepDuration) {
+          withAnimation(FirstRunMotion.step) { reader.scrollTo(Self.end, anchor: .bottom) }
         }
       }
-      .padding(.horizontal, 28)
-      .frame(maxWidth: .infinity, minHeight: viewportHeight)
     }
-    .onGeometryChange(for: CGFloat.self) { $0.size.height - $0.safeAreaInsets.top - $0.safeAreaInsets.bottom } action: { viewportHeight = max(0, $0) }
     .scrollBounceBehavior(.basedOnSize)
     .scrollDismissesKeyboard(.interactively)
     .background(DuskColor.app.ignoresSafeArea())
@@ -344,12 +359,13 @@ struct FirstRunScreen<Art: View, Content: View, Actions: View>: View {
       .padding(.horizontal, 16)
       .frame(height: 60)
     }
-    .safeAreaInset(edge: .bottom, spacing: 0) {
+    .safeAreaBar(edge: .bottom, spacing: 0) {
       if !inlineActions {
         actionStack
-          .padding(.horizontal, 24)
+          .padding(.horizontal, 28)
           .padding(.top, 12)
           .padding(.bottom, 16)
+          .readableColumn()
           .background(DuskColor.app.opacity(keyboardUp ? 1 : 0))
       }
     }

@@ -11,7 +11,7 @@ pub struct Outcome<'a> {
 /// A complete HTML page with an "Open Silas" button that asks the app, through `/open` on the
 /// same loopback address, to bring its window to the front.
 pub fn render(outcome: &Outcome) -> String {
-    let (mark, tint) = if outcome.connected { ("&#10003;", "#3ddc84") } else { ("!", "#ffb454") };
+    let (mark, tint) = if outcome.connected { ("&#10003;", "#86c5b4") } else { ("!", "#e6bd87") };
     let lines: String = outcome.lines.iter().map(|line| format!("<p>{}</p>", escape(line))).collect();
     format!(
         r#"<!DOCTYPE html>
@@ -22,13 +22,13 @@ pub fn render(outcome: &Outcome) -> String {
 <title>{title} · Silas</title>
 <style>
   :root {{ color-scheme: dark; }}
-  body {{ margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0f1115; color: #e8eaed; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }}
-  main {{ width: min(440px, calc(100vw - 40px)); padding: 32px; border-radius: 20px; background: #171a21; border: 1px solid #262b35; text-align: center; }}
-  .mark {{ width: 56px; height: 56px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; font-weight: 700; color: #0f1115; background: {tint}; }}
+  body {{ margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0e131c; color: #e8ecf2; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }}
+  main {{ width: min(440px, calc(100vw - 40px)); padding: 32px; border-radius: 20px; background: #151c28; border: 1px solid #1f2838; text-align: center; }}
+  .mark {{ width: 56px; height: 56px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; font-weight: 700; color: #121924; background: {tint}; }}
   h1 {{ margin: 0 0 10px; font-size: 22px; }}
-  p {{ margin: 0 0 10px; color: #b6bcc6; }}
-  button {{ margin-top: 14px; height: 42px; padding: 0 22px; border: 0; border-radius: 12px; background: #3ddc84; color: #0f1115; font: inherit; font-weight: 650; cursor: pointer; }}
-  #note {{ margin-top: 14px; font-size: 13px; color: #8a919c; }}
+  p {{ margin: 0 0 10px; color: #98a3b5; }}
+  button {{ margin-top: 14px; height: 42px; padding: 0 22px; border: 0; border-radius: 12px; background: #cbd5e3; color: #121924; font: inherit; font-weight: 650; cursor: pointer; }}
+  #note {{ margin-top: 14px; font-size: 13px; color: #75819a; }}
 </style>
 </head>
 <body>

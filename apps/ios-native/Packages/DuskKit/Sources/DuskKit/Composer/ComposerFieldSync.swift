@@ -9,6 +9,9 @@ public struct ComposerFieldSync: Equatable, Sendable {
   /// The draft the field shows.
   public private(set) var draft: String
   public private(set) var tail: String
+  /// Set while the field writes its own edit into the app's draft. SwiftUI can update the view from inside that write,
+  /// still holding the draft from before it (iOS 27.2), so `bind` leaves the field alone until the write returns.
+  public var writing = false
 
   public init(draft: String = "", tail: String = "") {
     self.field = draft + tail
@@ -26,7 +29,7 @@ public struct ComposerFieldSync: Equatable, Sendable {
   /// The app's draft and dictation tail as the view sees them now. Returns the text to put in the field, or nil when the
   /// field already shows it. While the field is composing (marked text) the write waits: the next call or edit applies it.
   public mutating func bind(_ draft: String, tail: String, composing: Bool) -> String? {
-    guard draft != self.draft || tail != self.tail, !composing else { return nil }
+    guard !writing, draft != self.draft || tail != self.tail, !composing else { return nil }
     self.draft = draft
     self.tail = tail
     field = draft + tail

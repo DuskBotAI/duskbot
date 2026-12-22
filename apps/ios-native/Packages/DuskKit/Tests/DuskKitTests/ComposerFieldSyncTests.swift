@@ -9,24 +9,36 @@ private struct Composer {
   var draft = ""
   var composing = false
   var sent: [String] = []
+  /// Times the app wrote over the field. Each one can move the caret under the person's hand.
+  var rewrites = 0
 
   mutating func viewUpdate(tail: String = "") {
-    if let shown = sync.bind(draft, tail: tail, composing: composing) { field = shown }
+    if let shown = sync.bind(draft, tail: tail, composing: composing) {
+      field = shown
+      rewrites += 1
+    }
   }
 
-  mutating func fieldChanged(to text: String) {
+  /// `updateDuringWrite` runs a view update inside the write of the edit, before the draft holds it, as SwiftUI does
+  /// when other changes are pending.
+  mutating func fieldChanged(to text: String, updateDuringWrite: Bool = false) {
     field = text
     let edit = sync.edited(text, current: draft)
     if edit.caret != nil { field = edit.draft }
+    sync.writing = true
+    if updateDuringWrite { viewUpdate() }
     draft = edit.draft
+    sync.writing = false
   }
 
-  mutating func type(_ characters: String) {
-    for character in characters { fieldChanged(to: field + String(character)) }
+  mutating func type(_ characters: String, updateDuringWrite: Bool = false) {
+    for character in characters { fieldChanged(to: field + String(character), updateDuringWrite: updateDuringWrite) }
   }
 
-  mutating func send() {
+  /// `updateDuringClear` runs a view update inside the clear, before the draft is empty.
+  mutating func send(updateDuringClear: Bool = false) {
     sent.append(draft)
+    if updateDuringClear { viewUpdate() }
     draft = ""
   }
 }
@@ -154,6 +166,27 @@ private struct Composer {
     composer.draft = "second"
     composer.viewUpdate()
     #expect(composer.field == "second" && composer.sent == ["first"])
+  }
+
+  @Test func `a view update inside the field's own write leaves the field alone`() {
+    var composer = Composer()
+    composer.type("d", updateDuringWrite: true)
+    composer.viewUpdate()
+    composer.type("3", updateDuringWrite: true)
+    composer.viewUpdate()
+    #expect(composer.rewrites == 0)
+    #expect(composer.field == "d3" && composer.draft == "d3")
+  }
+
+  @Test func `a send after updates inside the writes still empties the field`() {
+    var composer = Composer()
+    composer.type("n", updateDuringWrite: true)
+    composer.send(updateDuringClear: true)
+    composer.viewUpdate()
+    #expect(composer.field == "" && composer.sent == ["n"])
+    composer.type("3", updateDuringWrite: true)
+    composer.viewUpdate()
+    #expect(composer.field == "3" && composer.draft == "3")
   }
 
   @Test func `typing never moves the caret or rewrites the field`() {

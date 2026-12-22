@@ -188,7 +188,9 @@ struct ComposerTextView: UIViewRepresentable {
           if let textView, textView.text == draft { textView.selectedRange = place }
         }
       }
+      sync.writing = true
       parent.text = edit.draft
+      sync.writing = false
       measure(textView)
     }
 

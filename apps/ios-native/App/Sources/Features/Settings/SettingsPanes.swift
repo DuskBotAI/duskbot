@@ -108,6 +108,13 @@ struct TextSizePane: View {
 /// The place's AI engines and their models, read-only: which engines answer now and each one's default model.
 struct ModelsPane: View {
   @Environment(DuskSession.self) private var session
+  @Environment(\.dynamicTypeSize) private var typeSize
+
+  private var headerLayout: AnyLayout {
+    typeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+      : AnyLayout(HStackLayout(spacing: 6))
+  }
 
   var body: some View {
     Form {
@@ -136,9 +143,9 @@ struct ModelsPane: View {
             }
           }
         } header: {
-          HStack(spacing: 6) {
+          headerLayout {
             SettingsSectionTitle(instance.displayName)
-            Spacer()
+              .frame(maxWidth: .infinity, alignment: .leading)
             Text(instance.isAvailable ? "Connected" : "Not connected")
               .font(.footnote)
               .foregroundStyle(instance.isAvailable ? DuskColor.success : DuskColor.inkTertiary)

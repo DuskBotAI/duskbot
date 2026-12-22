@@ -8,7 +8,8 @@ use silas_ai::Risk;
 use silas_browser::{Contact, Session, Status};
 use silas_connectors::catalog::{self, Preset};
 use silas_connectors::framework::{Connector, ConnectorStatus};
-use silas_connectors::gmail::{self, GmailAuth, GoogleClient};
+use silas_connectors::builtin::GoogleConnector;
+use silas_connectors::gmail::{self, GmailAuth, GoogleClient, OAuthCredential};
 use silas_connectors::imap::{self, AppPassword};
 use silas_connectors::mcp::{self, McpTransport};
 use silas_core::connectors::{ConnectorConfig, ConnectorKind, ToolOverride, ToolRisk};
@@ -145,8 +146,19 @@ pub fn google_client_source(app: AppHandle) -> Res<Option<String>> {
     Ok(known_google_client(&app)?.map(|(source, _)| source))
 }
 
+fn back_to_silas(app: &AppHandle) -> gmail::BackToSilas {
+    let app = app.clone();
+    Arc::new(move || {
+        if let Some(window) = app.get_webview_window("main") {
+            let _ = window.unminimize();
+            let _ = window.show();
+            let _ = window.set_focus();
+        }
+    })
+}
+
 #[tauri::command]
-pub async fn gmail_connect(app: AppHandle, request: GmailConnect) -> Res<CheckOutcome> {
+pub async fn gmail_connect(app: AppHandle, shared: State<'_, Shared>, request: GmailConnect) -> Res<CheckOutcome> {
     let auth = match request.mode.as_str() {
         "password" => {
             let password = AppPassword {
@@ -166,19 +178,29 @@ pub async fn gmail_connect(app: AppHandle, request: GmailConnect) -> Res<CheckOu
             };
             let authorization = gmail::connect_google(&client).await.map_err(text)?;
             app.opener().open_url(authorization.url.clone(), None::<&str>).map_err(|e| e.to_string())?;
-            match authorization.finish().await {
-                Ok(credential) => {
-                    if GoogleClient::built_in().as_ref() != Some(&client) {
-                        gmail::save_client(&client).map_err(text)?;
-                    }
-                    GmailAuth::OAuth(credential)
+            let built_in = GoogleClient::built_in().as_ref() == Some(&client);
+            let save = move |credential: &OAuthCredential| {
+                if !built_in {
+                    gmail::save_client(&client)?;
                 }
+                gmail::store(&GmailAuth::OAuth(credential.clone()))
+            };
+            let result = authorization.finish(save, back_to_silas(&app)).await;
+            shared.get()?.connections.forget(GoogleConnector::ID);
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.request_user_attention(Some(tauri::UserAttentionType::Informational));
+            }
+            match result {
+                Ok(credential) => GmailAuth::OAuth(credential),
                 Err(error) => return Ok(CheckOutcome::failed(text(error))),
             }
         }
         other => return Err(format!("Unknown Gmail connection {other}.")),
     };
-    gmail::store(&auth).map_err(text)?;
+    if matches!(auth, GmailAuth::AppPassword(_)) {
+        gmail::store(&auth).map_err(text)?;
+        shared.get()?.connections.forget(GoogleConnector::ID);
+    }
     let missing = match &auth {
         GmailAuth::OAuth(credential) => credential.missing(),
         GmailAuth::AppPassword(_) => Vec::new(),
@@ -319,10 +341,10 @@ async fn view(state: &AppState, config: &ConnectorConfig, connector: Option<&Arc
         StatusView { state: "off", message: "Turned off".into() }
     } else if !missing.is_empty() {
         StatusView { state: "error", message: format!("Add the {} key.", missing.join(", ")) }
+    } else if let (ConnectorKind::Builtin, Some(connector)) = (config.kind, connector) {
+        StatusView::of(&state.connections.check(connector, WARM_TIMEOUT).await)
     } else if let Some(status) = state.connections.last_status(&config.id) {
         StatusView::of(&status)
-    } else if let (ConnectorKind::Builtin, Some(connector)) = (config.kind, connector) {
-        StatusView::of(&connector.status().await)
     } else {
         StatusView { state: "unknown", message: "Not checked yet".into() }
     };

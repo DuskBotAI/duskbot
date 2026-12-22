@@ -1,5 +1,6 @@
 use std::{
     path::{Path, PathBuf},
+    sync::Arc,
     time::Duration,
 };
 
@@ -18,6 +19,7 @@ use crate::{
     imap::{self, AppPassword},
     jobs::http_client,
     secret::{Keychain, SecretStore},
+    sign_in_page::{self, Outcome},
 };
 
 /// The subject and sender of one email.
@@ -232,7 +234,15 @@ pub fn stored() -> Result<Option<GmailAuth>> {
 }
 
 pub fn store(auth: &GmailAuth) -> Result<()> {
-    Keychain.write(CREDENTIAL, &serde_json::to_string(auth)?)
+    store_in(&Keychain, auth)
+}
+
+fn store_in(store: &impl SecretStore, auth: &GmailAuth) -> Result<()> {
+    store.write(CREDENTIAL, &serde_json::to_string(auth)?)?;
+    if stored_in(store)?.as_ref() != Some(auth) {
+        bail!("The system keychain did not keep the Google sign-in, so Silas would lose it. Try Connect with Google again.");
+    }
+    Ok(())
 }
 
 pub fn forget() -> Result<()> {
@@ -279,7 +289,14 @@ fn refused(status: u16, body: &Value) -> anyhow::Error {
             "Google signed Silas out, so the saved sign-in no longer works. In Settings > Connectors, open Google and choose Connect with Google again."
         );
     }
-    anyhow!("Google sign-in failed (HTTP {status}). In Settings > Connectors, open Google and choose Connect with Google again.")
+    let code = body.get("error").and_then(Value::as_str).unwrap_or("");
+    let detail = body.get("error_description").and_then(Value::as_str).unwrap_or("");
+    let reason = match (code, detail) {
+        ("", "") => String::new(),
+        (code, "") => format!(": {code}"),
+        (code, detail) => format!(": {code}, {detail}"),
+    };
+    anyhow!("Google sign-in failed (HTTP {status}{reason}). In Settings > Connectors, open Google and choose Connect with Google again.")
 }
 
 pub(crate) async fn gmail_post(endpoints: &Endpoints, route: &str, token: &str, body: &Value) -> Result<Value> {
@@ -335,9 +352,65 @@ pub async fn connect(client: &GoogleClient) -> Result<Authorization> {
     connect_with(client, Endpoints::default()).await
 }
 
+/// Scopes that name the signed-in account, so the sign-in works even when Gmail is left unticked.
+pub const IDENTITY_SCOPES: [&str; 2] = ["openid", "email"];
+
 /// Starts one Google sign-in for every product in `GOOGLE_SCOPES`.
 pub async fn connect_google(client: &GoogleClient) -> Result<Authorization> {
-    connect_with_scopes(client, Endpoints::default(), &GOOGLE_SCOPES.map(|(scope, _)| scope)).await
+    let scopes: Vec<&str> = GOOGLE_SCOPES.iter().map(|(scope, _)| *scope).chain(IDENTITY_SCOPES).collect();
+    connect_with_scopes(client, Endpoints::default(), &scopes).await
+}
+
+/// Brings Silas's window to the front when the person chooses "Open Silas" on the sign-in page.
+pub type BackToSilas = Arc<dyn Fn() + Send + Sync>;
+
+/// How long "Open Silas" on the finished sign-in page keeps working.
+const BACK_FOR: Duration = Duration::from_secs(600);
+
+fn email_in_id_token(token: &Value) -> Option<String> {
+    let payload = token.get("id_token")?.as_str()?.split('.').nth(1)?;
+    let claims: Value = serde_json::from_slice(&URL_SAFE_NO_PAD.decode(payload.trim_end_matches('=')).ok()?).ok()?;
+    claims.get("email")?.as_str().filter(|e| !e.is_empty()).map(str::to_owned)
+}
+
+fn finished_page(result: &Result<OAuthCredential>) -> (u16, String) {
+    let (connected, title, lines) = match result {
+        Ok(credential) => {
+            let account = if credential.email.is_empty() { "your Google account".to_owned() } else { credential.email.clone() };
+            let mut lines = vec![format!("Silas saved the sign-in for {account}. Your bots can use Gmail, Drive, Docs, Sheets and Calendar.")];
+            let missing = credential.missing();
+            if !missing.is_empty() {
+                lines.push(format!(
+                    "Some boxes were left unticked, so Silas cannot use {} yet. To add them, choose Connect with Google again in Silas and tick every box.",
+                    missing.join(", ")
+                ));
+            }
+            lines.push("Go back to Silas to keep going.".to_owned());
+            (true, "Google is connected to Silas", lines)
+        }
+        Err(error) => (false, "Google is not connected yet", vec![error.to_string(), "Go back to Silas and choose Connect with Google to try again.".to_owned()]),
+    };
+    let status = if connected { 200 } else { 400 };
+    (status, sign_in_page::render(&Outcome { connected, title, lines: &lines }))
+}
+
+/// Answers "Open Silas" from the finished page for a while, then frees the port.
+fn serve_back(listener: TcpListener, back: BackToSilas) {
+    tokio::spawn(async move {
+        let _ = tokio::time::timeout(BACK_FOR, async {
+            loop {
+                let Ok((mut socket, _)) = listener.accept().await else { return };
+                let target = read_request_target(&mut socket).await.unwrap_or_default();
+                if target == "/open" {
+                    back();
+                    respond(&mut socket, 204, "text/plain", "").await;
+                } else {
+                    respond(&mut socket, 404, "text/plain", "").await;
+                }
+            }
+        })
+        .await;
+    });
 }
 
 pub async fn connect_with(client: &GoogleClient, endpoints: Endpoints) -> Result<Authorization> {
@@ -390,10 +463,15 @@ async fn read_request_target(socket: &mut TcpStream) -> Option<String> {
     head.lines().next()?.split(' ').nth(1).map(str::to_owned)
 }
 
-async fn respond(socket: &mut TcpStream, status: u16, body: &str) {
-    let reason = if status == 200 { "OK" } else { "Bad Request" };
+async fn respond(socket: &mut TcpStream, status: u16, kind: &str, body: &str) {
+    let reason = match status {
+        200 => "OK",
+        204 => "No Content",
+        404 => "Not Found",
+        _ => "Bad Request",
+    };
     let response = format!(
-        "HTTP/1.1 {status} {reason}\r\ncontent-type: text/plain; charset=utf-8\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+        "HTTP/1.1 {status} {reason}\r\ncontent-type: {kind}; charset=utf-8\r\ncache-control: no-store\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
         body.len()
     );
     let _ = socket.write_all(response.as_bytes()).await;
@@ -401,37 +479,37 @@ async fn respond(socket: &mut TcpStream, status: u16, body: &str) {
 }
 
 impl Authorization {
-    /// Waits up to five minutes for Google to redirect back, then returns the credential.
-    pub async fn finish(self) -> Result<OAuthCredential> {
-        tokio::time::timeout(Duration::from_secs(305), self.wait())
+    /// Waits up to five minutes for Google to redirect back, keeps the credential with `save`, and
+    /// only then tells the browser whether Google is connected.
+    pub async fn finish(self, save: impl FnOnce(&OAuthCredential) -> Result<()> + Send, back: BackToSilas) -> Result<OAuthCredential> {
+        tokio::time::timeout(Duration::from_secs(305), self.wait(save, back))
             .await
             .map_err(|_| anyhow!("Google sign-in timed out. Try connecting again."))?
     }
 
-    async fn wait(self) -> Result<OAuthCredential> {
+    async fn wait(self, save: impl FnOnce(&OAuthCredential) -> Result<()> + Send, back: BackToSilas) -> Result<OAuthCredential> {
         loop {
             let (mut socket, _) = self.listener.accept().await?;
             let Some(target) = read_request_target(&mut socket).await else { continue };
             let Ok(url) = url::Url::parse(&format!("http://localhost{target}")) else {
-                respond(&mut socket, 400, "").await;
+                respond(&mut socket, 400, "text/plain", "").await;
                 continue;
             };
             let param = |name: &str| url.query_pairs().find(|(k, _)| k == name).map(|(_, v)| v.into_owned());
             if url.path() != "/oauth" || param("state").as_deref() != Some(self.state.as_str()) {
-                respond(&mut socket, 400, "").await;
+                respond(&mut socket, 400, "text/plain", "").await;
                 continue;
             }
-            let code = param("code").unwrap_or_default();
-            return match self.complete(&code).await {
-                Ok(credential) => {
-                    respond(&mut socket, 200, "Google is connected. You can close this window.").await;
-                    Ok(credential)
-                }
-                Err(e) => {
-                    respond(&mut socket, 400, "Connection failed. Open Settings > Connectors in Silas for details.").await;
-                    Err(e)
-                }
+            let result = match param("error") {
+                Some(error) if error == "access_denied" => Err(anyhow!("The Google sign-in was cancelled, so nothing was connected.")),
+                Some(error) => Err(anyhow!("Google refused the sign-in ({error}).")),
+                None => self.complete(&param("code").unwrap_or_default()).await,
             };
+            let result = result.and_then(|credential| save(&credential).map(|()| credential));
+            let (status, page) = finished_page(&result);
+            respond(&mut socket, status, "text/html", &page).await;
+            serve_back(self.listener, back);
+            return result;
         }
     }
 
@@ -451,12 +529,19 @@ impl Authorization {
         let refresh = token.get("refresh_token").and_then(Value::as_str).filter(|t| !t.is_empty());
         let refresh = refresh.ok_or_else(|| anyhow!("Google did not grant offline access."))?;
         let access = token.get("access_token").and_then(Value::as_str).unwrap_or("");
-        let profile = gmail_get(&self.endpoints, "profile", access, |s| format!("Gmail returned HTTP {s}")).await?;
+        let email = match email_in_id_token(&token) {
+            Some(email) => email,
+            None => gmail_get(&self.endpoints, "profile", access, |s| format!("Gmail returned HTTP {s}"))
+                .await
+                .ok()
+                .and_then(|profile| profile.get("emailAddress").and_then(Value::as_str).map(str::to_owned))
+                .unwrap_or_default(),
+        };
         Ok(OAuthCredential {
             google_id: self.client.client_id.clone(),
             google_secret: self.client.client_secret.clone(),
             google_token: refresh.to_owned(),
-            email: profile.get("emailAddress").and_then(Value::as_str).unwrap_or("").to_owned(),
+            email,
             scope: token.get("scope").and_then(Value::as_str).unwrap_or("").to_owned(),
         })
     }
@@ -474,7 +559,21 @@ pub async fn access_token(credential: &OAuthCredential, endpoints: &Endpoints) -
         ],
     )
     .await?;
+    if let Some(fresh) = token.get("refresh_token").and_then(Value::as_str).filter(|t| !t.is_empty() && *t != credential.google_token) {
+        keep_rotated(&Keychain, credential, fresh)?;
+    }
     token.get("access_token").and_then(Value::as_str).map(str::to_owned).ok_or_else(|| anyhow!("Google did not return an access token."))
+}
+
+/// Google may answer a refresh with a new refresh token that replaces the saved one.
+fn keep_rotated(store: &impl SecretStore, credential: &OAuthCredential, fresh: &str) -> Result<()> {
+    if let Some(GmailAuth::OAuth(mut saved)) = stored_in(store)? {
+        if saved.google_token == credential.google_token {
+            saved.google_token = fresh.to_owned();
+            store_in(store, &GmailAuth::OAuth(saved))?;
+        }
+    }
+    Ok(())
 }
 
 /// Subjects and senders of recent application confirmations (up to 100, past year).
@@ -599,6 +698,42 @@ mod tests {
         assert!(!format!("{auth:?}").contains("abcd"));
     }
 
+    struct Forgetful;
+
+    impl SecretStore for Forgetful {
+        fn read(&self, _: &str) -> Result<Option<String>> {
+            Ok(None)
+        }
+        fn write(&self, _: &str, _: &str) -> Result<()> {
+            Ok(())
+        }
+        fn delete(&self, _: &str) -> Result<()> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn a_saved_sign_in_is_read_back_before_it_counts() {
+        let auth = GmailAuth::OAuth(OAuthCredential { google_token: "t".into(), email: "me@gmail.com".into(), ..OAuthCredential::default() });
+        let store = MemoryStore::default();
+        store_in(&store, &auth).unwrap();
+        assert_eq!(stored_in(&store).unwrap(), Some(auth.clone()));
+        assert!(store_in(&Forgetful, &auth).unwrap_err().to_string().contains("did not keep"));
+    }
+
+    #[test]
+    fn a_rotated_refresh_token_replaces_the_saved_one_and_errors_name_googles_reason() {
+        let old = OAuthCredential { google_token: "old".into(), email: "me@gmail.com".into(), ..OAuthCredential::default() };
+        let store = MemoryStore::default();
+        store_in(&store, &GmailAuth::OAuth(old.clone())).unwrap();
+        keep_rotated(&store, &old, "new").unwrap();
+        assert!(matches!(stored_in(&store).unwrap(), Some(GmailAuth::OAuth(c)) if c.google_token == "new" && c.email == "me@gmail.com"));
+        keep_rotated(&store, &old, "other").unwrap();
+        assert!(matches!(stored_in(&store).unwrap(), Some(GmailAuth::OAuth(c)) if c.google_token == "new"), "a newer sign-in is never overwritten");
+        let error = refused(401, &json!({"error": "invalid_client", "error_description": "Unauthorized"})).to_string();
+        assert!(error.contains("HTTP 401: invalid_client, Unauthorized"), "{error}");
+    }
+
     #[test]
     fn summaries_and_requests() {
         let found = MailSearch { messages: vec![MailMessage { subject: "Thanks for applying".into(), from: "a".into() }], more: true };
@@ -617,6 +752,11 @@ mod tests {
                     }
                     if req.body.contains("code=revoked") {
                         return (400, json!({"error": "invalid_grant"}).to_string());
+                    }
+                    if req.body.contains("code=identity") {
+                        let claims = URL_SAFE_NO_PAD.encode(json!({"email": "work@example.com"}).to_string());
+                        let id_token = format!("header.{claims}.signature");
+                        return (200, json!({"access_token":"access-1","refresh_token":"refresh-2","id_token":id_token}).to_string());
                     }
                     (200, json!({"access_token":"access-1","refresh_token":"refresh-1"}).to_string())
                 }
@@ -652,12 +792,32 @@ mod tests {
         let redirect = param("redirect_uri");
         assert!(redirect.starts_with("http://127.0.0.1:") && redirect.ends_with("/oauth"));
         let (state, challenge) = (param("state"), param("code_challenge"));
-        let finished = tokio::spawn(auth.finish());
+        let saved = Arc::new(Mutex::new(None));
+        let keep = saved.clone();
+        let opened = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let back: BackToSilas = {
+            let opened = opened.clone();
+            Arc::new(move || {
+                opened.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            })
+        };
+        let finished = tokio::spawn(auth.finish(
+            move |c| {
+                *keep.lock().unwrap() = Some(c.email.clone());
+                Ok(())
+            },
+            back.clone(),
+        ));
 
         assert_eq!(browser_visit(&format!("{redirect}?state=forged&code=x")).await.0, 400);
         let (status, body) = browser_visit(&format!("{redirect}?state={state}&code=good")).await;
-        assert_eq!((status, body.as_str()), (200, "Google is connected. You can close this window."));
+        assert_eq!(status, 200);
+        assert!(body.contains("Google is connected to Silas") && body.contains("me@gmail.com") && body.contains("Open Silas"), "{body}");
         let credential = finished.await.unwrap().unwrap();
+        assert_eq!(saved.lock().unwrap().as_deref(), Some("me@gmail.com"));
+        let open = reqwest::Client::builder().no_proxy().build().unwrap().post(redirect.replace("/oauth", "/open")).send().await.unwrap();
+        assert_eq!(open.status().as_u16(), 204);
+        assert_eq!(opened.load(std::sync::atomic::Ordering::SeqCst), 1);
         assert_eq!((credential.email.as_str(), credential.google_token.as_str()), ("me@gmail.com", "refresh-1"));
 
         let exchange = seen.lock().unwrap().iter().find(|l| l.contains("authorization_code")).cloned().unwrap();
@@ -669,13 +829,34 @@ mod tests {
         let failing = connect_with(&client, endpoints.clone()).await.unwrap();
         let redirect = failing.redirect.clone();
         let state = failing.state.clone();
-        let finished = tokio::spawn(failing.finish());
-        assert_eq!(browser_visit(&format!("{redirect}?state={state}&code=bad")).await.0, 400);
+        let finished = tokio::spawn(failing.finish(|_| Ok(()), back.clone()));
+        let (status, body) = browser_visit(&format!("{redirect}?state={state}&code=bad")).await;
+        assert_eq!(status, 400);
+        assert!(body.contains("Google is not connected yet") && body.contains("Google sign-in failed (HTTP 400)"), "{body}");
         assert!(finished.await.unwrap().unwrap_err().to_string().contains("Google sign-in failed (HTTP 400)"));
+
+        let unsaved = connect_with(&client, endpoints.clone()).await.unwrap();
+        let (redirect, state) = (unsaved.redirect.clone(), unsaved.state.clone());
+        let finished = tokio::spawn(unsaved.finish(|_| Err(anyhow!("The system keychain did not keep the Google sign-in")), back.clone()));
+        let (status, body) = browser_visit(&format!("{redirect}?state={state}&code=good")).await;
+        assert!(status == 400 && body.contains("did not keep"), "a sign-in Silas could not save is never shown as connected");
+        assert!(finished.await.unwrap().is_err());
+
+        let cancelled = connect_with(&client, endpoints.clone()).await.unwrap();
+        let (redirect, state) = (cancelled.redirect.clone(), cancelled.state.clone());
+        let finished = tokio::spawn(cancelled.finish(|_| Ok(()), back.clone()));
+        browser_visit(&format!("{redirect}?state={state}&error=access_denied")).await;
+        assert!(finished.await.unwrap().unwrap_err().to_string().contains("cancelled"));
+
+        let identity = connect_with(&client, endpoints.clone()).await.unwrap();
+        let (redirect, state) = (identity.redirect.clone(), identity.state.clone());
+        let finished = tokio::spawn(identity.finish(|_| Ok(()), back.clone()));
+        browser_visit(&format!("{redirect}?state={state}&code=identity")).await;
+        assert_eq!(finished.await.unwrap().unwrap().email, "work@example.com", "the account comes from Google's id token, not Gmail");
 
         let revoked = connect_with(&client, endpoints.clone()).await.unwrap();
         let (redirect, state) = (revoked.redirect.clone(), revoked.state.clone());
-        let finished = tokio::spawn(revoked.finish());
+        let finished = tokio::spawn(revoked.finish(|_| Ok(()), back));
         browser_visit(&format!("{redirect}?state={state}&code=revoked")).await;
         assert!(finished.await.unwrap().unwrap_err().to_string().contains("Google signed Silas out"));
 

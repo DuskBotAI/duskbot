@@ -215,7 +215,7 @@ struct SettingsView: View {
         }
       } else {
         Button { sheet = .signIn } label: {
-          SettingsRowLabel(title: "Sign in to dusk cloud", detail: "Only needed for dusk cloud")
+          SettingsRowLabel(title: "Log in to dusk cloud", detail: "Only needed for dusk cloud")
         }
       }
     }

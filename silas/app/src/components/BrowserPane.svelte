@@ -223,8 +223,8 @@
   }
 
   .address:focus-within {
-    border-color: rgba(91, 228, 155, 0.6);
-    box-shadow: 0 0 0 3px rgba(91, 228, 155, 0.12);
+    border-color: var(--accent-line);
+    box-shadow: 0 0 0 3px var(--accent-soft);
   }
 
   .address input {
@@ -261,7 +261,7 @@
   }
 
   .bar.you {
-    background: rgba(120, 160, 255, 0.1);
+    background: var(--info-soft);
     color: var(--soft);
   }
 
@@ -291,7 +291,7 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #8fb0ff;
+    background: var(--info);
     flex: none;
   }
 

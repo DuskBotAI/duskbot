@@ -154,7 +154,7 @@
   }
 
   .pane:focus-within {
-    border-color: rgba(91, 228, 155, 0.6);
+    border-color: var(--accent-line);
   }
 
   .pane-head {

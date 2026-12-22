@@ -73,7 +73,6 @@
   <SchedulePreviewBox {preview} pending={!preview} compact />
   {#if failure}<p class="note warn-text">{failure}</p>{/if}
   <footer>
-    <code title="Tool name">save_routine</code>
     <span class="grow"></span>
     <button class="btn small ghost" disabled={busy} onclick={decline}>Decline</button>
     <button class="btn small" disabled={busy} onclick={() => save(false)}>Save paused</button>
@@ -88,11 +87,11 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    margin-left: 42px;
+    margin-left: 50px;
     padding: 14px 16px;
     border-radius: 16px;
-    border: 1px solid rgba(91, 228, 155, 0.28);
-    background: linear-gradient(180deg, rgba(91, 228, 155, 0.06), rgba(91, 228, 155, 0.015)), var(--surface);
+    border: 1px solid var(--accent-hairline);
+    background: linear-gradient(180deg, var(--accent-soft), transparent), var(--surface);
     animation: pop 0.3s var(--ease);
   }
 
@@ -121,12 +120,9 @@
   h3 {
     margin: 2px 0 0;
     font-size: 14.5px;
-    font-weight: 650;
+    font-weight: 600;
   }
 
-  .eyebrow {
-    letter-spacing: 0.08em;
-  }
 
   .prompt {
     margin: 0;
@@ -146,12 +142,6 @@
     display: flex;
     align-items: center;
     gap: 8px;
-  }
-
-  code {
-    font-family: var(--mono);
-    font-size: 11.5px;
-    color: var(--faint);
   }
 
   .grow {

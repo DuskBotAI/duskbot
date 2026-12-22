@@ -220,7 +220,7 @@
     gap: 4px;
     align-self: flex-start;
     font-size: 12.5px;
-    font-weight: 550;
+    font-weight: 500;
     color: var(--muted);
   }
 

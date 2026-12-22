@@ -200,7 +200,7 @@
   .code {
     font-family: var(--mono);
     font-size: 28px;
-    font-weight: 650;
+    font-weight: 600;
     letter-spacing: 0.08em;
   }
 

@@ -1,6 +1,6 @@
 import { untrack } from "svelte";
 import { api, errorText, events } from "./api";
-import { assignAvatars } from "./avatars";
+import { assignAvatars, type BotMotion } from "./avatars";
 import { chatActivity } from "./format";
 import { openExternal } from "./links";
 import { remote } from "./remote";
@@ -219,6 +219,26 @@ class AppStore {
     events.onVaultSaved(({ site, user, updated }) => {
       this.toast(updated ? `Updated the saved password for ${user} on ${site}.` : `Saved the login for ${user} on ${site} to the vault.`);
     });
+  }
+
+  /** What the bot replying in a chat is doing, for its avatar. */
+  chatMotion(chatId: string, botId?: string | null): BotMotion {
+    const mine = (row: { botId: string }) => !botId || row.botId === botId;
+    if (this.approvals[chatId]?.some(mine)) return "waiting";
+    const reply = this.replies[chatId];
+    if (!reply || (botId && reply.botId && reply.botId !== botId)) return "idle";
+    if (this.tools[chatId]?.some((row) => row.phase === "started" && mine(row))) return "working";
+    return reply.partial ? "talking" : "thinking";
+  }
+
+  botMotion(botId: string): BotMotion {
+    for (const chatId of Object.keys({ ...this.replies, ...this.approvals })) {
+      const owner = this.replies[chatId]?.botId ?? this.chat(chatId)?.botId;
+      if (owner !== botId) continue;
+      const motion = this.chatMotion(chatId, botId);
+      if (motion !== "idle") return motion;
+    }
+    return "idle";
   }
 
   private toolEvent(event: ToolEvent) {

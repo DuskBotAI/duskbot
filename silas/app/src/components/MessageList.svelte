@@ -30,6 +30,7 @@
   const visible = $derived(chat.messages.filter((m) => isConversationMessage(m) || (chat.isGroup && isRoomRow(m))));
   const start = $derived(Math.max(0, visible.length - PAGE * pages));
   const shown = $derived(visible.slice(start));
+  const lastId = $derived(shown.at(-1)?.id);
   const reply = $derived(app.replies[chat.id]);
   const actions = $derived(app.actions[chat.id] ?? []);
   const approvals = $derived(app.approvals[chat.id] ?? []);
@@ -44,6 +45,9 @@
     }
     return { byMessage, loose };
   });
+  const typing = $derived(!!reply && !reply.partial && !approvals.length);
+  /** The typing row already names the step in progress, so this turn's list waits until it ends. */
+  const thisTurn = $derived(typing ? lastId : undefined);
   const chatBot = $derived(app.bot(chat.botId));
   const actionsBlocked = $derived(
     !chatBot || chatBot.connection.provider === "ollama" || !chatBot.connection.workspaceActions
@@ -118,7 +122,7 @@
         {@const speaker = speakerOf(message)}
         <div class="bot" class:enter={message.at > openedAt}>
           <span class="gutter">
-            {#if speaker}<BotAvatar index={avatarFor(speaker)} size={28} motion="still" />{/if}
+            {#if speaker}<BotAvatar index={avatarFor(speaker)} size={36} motion={message.id !== lastId || reply ? "still" : approvals.length ? "waiting" : message.at > openedAt ? "done" : "idle"} />{/if}
           </span>
           <div class="content">
             {#if chat.isGroup && speaker}<span class="speaker">{app.bot(speaker)?.name ?? "Bot"}</span>{/if}
@@ -132,22 +136,22 @@
         </div>
       {/if}
       {@const after = rowsAfter.byMessage.get(message.id)}
-      {#if after}<ToolActivity rows={after} />{/if}
+      {#if after && message.id !== thisTurn}<ToolActivity rows={after} />{/if}
     {/each}
 
-    {#if rowsAfter.loose.length}<ToolActivity rows={rowsAfter.loose} />{/if}
+    {#if rowsAfter.loose.length && !typing}<ToolActivity rows={rowsAfter.loose} />{/if}
 
     {#if reply}
       {#if reply.partial}
         <div class="bot enter">
-          <span class="gutter"><BotAvatar index={avatarFor(reply.botId)} size={28} motion="working" /></span>
+          <span class="gutter"><BotAvatar index={avatarFor(reply.botId)} size={36} motion={app.chatMotion(chat.id)} /></span>
           <div class="content streaming">
             {#if chat.isGroup && reply.botId}<span class="speaker">{app.bot(reply.botId)?.name}</span>{/if}
             <Markdown text={reply.partial} />
           </div>
         </div>
-      {:else if !approvals.length}
-        <TypingRow botId={reply.botId ?? (chat.isGroup ? (chat.memberIds[0] ?? null) : chat.botId)} />
+      {:else if typing}
+        <TypingRow chatId={chat.id} botId={reply.botId ?? (chat.isGroup ? (chat.memberIds[0] ?? null) : chat.botId)} />
       {/if}
     {/if}
 
@@ -212,7 +216,7 @@
   .column {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 22px;
     width: min(760px, 100%);
     margin: 0 auto;
     padding: 22px 28px 28px;
@@ -262,7 +266,7 @@
     padding: 10px 16px;
     border-radius: 20px 20px 6px 20px;
     background: var(--user);
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--border);
   }
 
   .bubble :global(.md) {
@@ -272,12 +276,12 @@
 
   .bot {
     display: grid;
-    grid-template-columns: 28px minmax(0, 1fr);
+    grid-template-columns: 36px minmax(0, 1fr);
     gap: 14px;
   }
 
   .gutter {
-    padding-top: 1px;
+    margin-top: -5px;
   }
 
   .content {
@@ -288,7 +292,7 @@
     display: block;
     margin-bottom: 3px;
     font-size: 12.5px;
-    font-weight: 650;
+    font-weight: 600;
     color: var(--soft);
   }
 
@@ -315,7 +319,7 @@
     padding: 10px 12px 10px 14px;
     border-radius: 14px;
     background: var(--warn-soft);
-    border: 1px solid rgba(243, 187, 121, 0.25);
+    border: 1px solid var(--warn-line);
     color: var(--warn);
     font-size: 13px;
   }

@@ -14,6 +14,9 @@ importers:
       '@fontsource-variable/geist-mono':
         specifier: ^5.3.0
         version: 5.3.1
+      '@fontsource-variable/gelasio':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@tauri-apps/api':
         specifier: ^2.13.0
         version: 2.13.0
@@ -59,6 +62,9 @@ packages:
 
   '@fontsource-variable/geist@5.3.1':
     resolution: {integrity: sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w==}
+
+  '@fontsource-variable/gelasio@5.3.1':
+    resolution: {integrity: sha512-by0WWsNXT5/QVA3tIf0T8hvdog4fMfVee/bEMmnhL+eyO27lnZW61Bxc+MI6HoTJM78w7aR8F/uSsOZ2l19jAg==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -550,6 +556,8 @@ snapshots:
   '@fontsource-variable/geist-mono@5.3.1': {}
 
   '@fontsource-variable/geist@5.3.1': {}
+
+  '@fontsource-variable/gelasio@5.3.1': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:

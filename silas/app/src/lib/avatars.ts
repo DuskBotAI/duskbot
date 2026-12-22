@@ -2,7 +2,7 @@ import type { Bot } from "./types";
 
 export const PORTRAITS = 9;
 
-export const AURAS = ["#5be49b", "#60b9ff", "#b48eff", "#fbbf6c", "#f886a8", "#4ce0d2"];
+export type BotMotion = "still" | "idle" | "thinking" | "working" | "talking" | "waiting" | "done";
 
 /**
  * Bots keep creation order. Probing within each sheet of nine keeps every existing
@@ -29,8 +29,4 @@ function fnv1a(text: string): number {
     hash = Math.imul(hash, 16777619) >>> 0;
   }
   return hash >>> 0;
-}
-
-export function auraFor(index: number): string {
-  return AURAS[index % AURAS.length];
 }

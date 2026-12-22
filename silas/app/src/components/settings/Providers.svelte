@@ -287,8 +287,8 @@
   }
 
   .tile.on {
-    border-color: rgba(91, 228, 155, 0.55);
-    background: linear-gradient(180deg, rgba(91, 228, 155, 0.07), transparent), var(--surface);
+    border-color: var(--accent-line);
+    background: linear-gradient(180deg, var(--accent-soft), transparent), var(--surface);
   }
 
   .tile-top {
@@ -319,8 +319,8 @@
   }
 
   i.lit {
-    background: var(--accent);
-    box-shadow: 0 0 8px rgba(91, 228, 155, 0.6);
+    background: var(--ok);
+    box-shadow: 0 0 0 3px var(--ok-soft);
   }
 
   .title {

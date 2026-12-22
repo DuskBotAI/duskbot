@@ -101,7 +101,7 @@
     align-items: center;
     gap: 5px;
     font-size: 12px;
-    font-weight: 550;
+    font-weight: 500;
     color: var(--muted);
   }
 

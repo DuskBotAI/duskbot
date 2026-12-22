@@ -143,7 +143,7 @@
       </button>
     {/if}
     {#if bot}
-      <BotAvatar index={avatar} size={36} motion={busy ? "working" : "idle"} />
+      <BotAvatar index={avatar} size={44} motion={chat ? app.chatMotion(chat.id) : "idle"} />
       <div class="who">
         <h2 title={botDisplayName(bot)}>{botDisplayName(bot)}</h2>
         <div class="switch-wrap">
@@ -242,7 +242,7 @@
   {#if empty && bot}
     <div class="hero">
       <div class="hero-inner">
-        <BotAvatar index={avatar} size={76} motion={busy ? "working" : "idle"} />
+        <BotAvatar index={avatar} size={96} motion={chat ? app.chatMotion(chat.id) : "idle"} />
         <h1>What can {bot.name} help with?</h1>
         <p class="line">{connectionLine}</p>
         <div class="hero-composer">
@@ -322,7 +322,7 @@
   h2 {
     margin: 0;
     font-size: 15.5px;
-    font-weight: 650;
+    font-weight: 600;
     letter-spacing: -0.005em;
     white-space: nowrap;
     overflow: hidden;
@@ -458,7 +458,7 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: var(--accent);
+    background: var(--ok);
   }
 
   .state.needs_you {
@@ -470,7 +470,7 @@
   }
 
   .state.you {
-    background: #8fb0ff;
+    background: var(--info);
   }
 
   .head :global(.btn.ghost.on) {
@@ -498,9 +498,10 @@
 
   .hero h1 {
     margin: 18px 0 4px;
-    font-size: 28px;
-    font-weight: 650;
-    letter-spacing: -0.025em;
+    font-family: var(--serif);
+    font-size: 31px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
     line-height: 1.2;
   }
 

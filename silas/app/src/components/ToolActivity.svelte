@@ -6,10 +6,10 @@
   let { rows }: { rows: ToolRow[] } = $props();
 
   let open = $state<Record<string, boolean>>({});
-  let folded = $state(false);
+  let expanded = $state(false);
 
-  const running = $derived(rows.some((r) => r.phase === "started"));
   const failures = $derived(rows.filter((r) => r.phase === "finished" && r.ok === false).length);
+  const active = $derived(rows.filter((r) => r.phase === "started").at(-1));
 
   function label(row: ToolRow): string {
     const copy = toolCopy(row.name, row.arguments);
@@ -31,24 +31,23 @@
   }
 
   const summary = $derived.by(() => {
-    if (running) return `Working · ${rows.length} ${rows.length === 1 ? "step" : "steps"}`;
+    if (active) return label(active);
     const parts = [`Used ${rows.length} tools`];
     if (failures) parts.push(`${failures} failed`);
     const declined = rows.filter((r) => r.phase === "declined").length;
     if (declined) parts.push(`${declined} declined`);
-    return parts.join(" · ");
+    return parts.join(", ");
   });
 </script>
 
 <div class="activity" aria-label="Tool activity">
   {#if rows.length > 1}
-    <button class="group" aria-expanded={!folded} onclick={() => (folded = !folded)}>
-      <Icon name="sliders" size={13} />
-      <span>{summary}</span>
-      <span class="chev" class:turned={!folded}><Icon name="chevron-right" size={13} /></span>
+    <button class="group" aria-expanded={expanded} onclick={() => (expanded = !expanded)}>
+      <span class:trouble={failures > 0}>{summary}</span>
+      <span class="chev" class:turned={expanded}><Icon name="chevron-right" size={13} /></span>
     </button>
   {/if}
-  {#if !folded || rows.length === 1}
+  {#if expanded || rows.length === 1}
     <ul class:nested={rows.length > 1}>
       {#each rows as row (row.id)}
         {@const details = argumentsText(row)}
@@ -93,7 +92,7 @@
 
 <style>
   .activity {
-    margin-left: 42px;
+    margin-left: 50px;
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -138,14 +137,14 @@
     display: flex;
     align-items: center;
     gap: 9px;
-    width: 100%;
-    min-height: 28px;
+    max-width: 100%;
+    min-height: 26px;
     padding: 3px 8px;
     margin-left: -8px;
     border-radius: 8px;
     text-align: left;
-    font-size: 13px;
-    color: var(--soft);
+    font-size: 12.5px;
+    color: var(--muted);
   }
 
   .row:hover {
@@ -157,31 +156,17 @@
     display: grid;
     place-items: center;
     flex: none;
-    width: 18px;
-    height: 18px;
-    border-radius: 99px;
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
-
-  .declined .state,
-  .stopped .state {
-    background: var(--surface-2);
-    color: var(--muted);
+    width: 14px;
+    height: 14px;
+    color: var(--faint);
   }
 
   .failed .state {
-    background: rgba(255, 143, 126, 0.12);
     color: var(--danger);
   }
 
-  .started .state {
-    background: none;
-  }
-
-  .declined .text,
-  .stopped .text {
-    color: var(--muted);
+  .trouble {
+    color: var(--warn);
   }
 
   .spinner {
@@ -194,7 +179,6 @@
   }
 
   .text {
-    flex: 1;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -231,9 +215,7 @@
   .caption {
     margin-top: 4px;
     font-size: 11px;
-    font-weight: 650;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
+    font-weight: 600;
     color: var(--faint);
   }
 

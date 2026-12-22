@@ -1,20 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <title>Silas</title>
   <defs>
-    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#15402b"/><stop offset="1" stop-color="#04100a"/></linearGradient>
-    <linearGradient id="head" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d0fab3"/><stop offset="1" stop-color="#8ee37c"/></linearGradient>
-    <linearGradient id="eye" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dffc0"/><stop offset="1" stop-color="#38c97f"/></linearGradient>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#26334d" />
+      <stop offset="1" stop-color="#0b101a" />
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.42" r="0.55">
+      <stop offset="0" stop-color="#5f7aac" stop-opacity="0.5" />
+      <stop offset="1" stop-color="#5f7aac" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cbd5e3" stop-opacity="0.5" />
+      <stop offset="0.45" stop-color="#cbd5e3" stop-opacity="0.06" />
+    </linearGradient>
+    <linearGradient id="moon" x1="0.2" y1="0" x2="0.75" y2="1">
+      <stop offset="0" stop-color="#ffffff" />
+      <stop offset="0.45" stop-color="#d5dde9" />
+      <stop offset="1" stop-color="#8291ab" />
+    </linearGradient>
+    <linearGradient id="visor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a0f18" />
+      <stop offset="1" stop-color="#1b263a" />
+    </linearGradient>
+    <linearGradient id="eye" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" />
+      <stop offset="1" stop-color="#a9c4f2" />
+    </linearGradient>
   </defs>
-  <rect x="48" y="48" width="928" height="928" rx="216" fill="url(#tile)"/>
-  <g transform="translate(0 22)">
-  <path d="M507 342 V176" stroke="#b6f39b" stroke-width="32" stroke-linecap="round"/>
-  <path d="M531 160 C600 196 650 250 672 318 L531 318 Z" fill="#5be49b"/>
-  <rect x="214" y="478" width="78" height="184" rx="39" fill="#5fc985"/>
-  <rect x="732" y="478" width="78" height="184" rx="39" fill="#5fc985"/>
-  <rect x="262" y="330" width="500" height="470" rx="160" fill="url(#head)"/>
-  <rect x="318" y="448" width="388" height="208" rx="104" fill="#071a10"/>
-  <rect x="392" y="498" width="70" height="108" rx="35" fill="url(#eye)"/>
-  <rect x="562" y="498" width="70" height="108" rx="35" fill="url(#eye)"/>
-  <path d="M454 718 Q512 748 570 718" stroke="#0b2618" stroke-width="24" fill="none" stroke-linecap="round"/>
+  <rect x="48" y="48" width="928" height="928" rx="216" fill="url(#tile)" />
+  <rect x="48" y="48" width="928" height="928" rx="216" fill="url(#glow)" />
+  <rect x="51" y="51" width="922" height="922" rx="213" fill="none" stroke="url(#edge)" stroke-width="6" />
+  <circle cx="512" cy="512" r="330" fill="url(#moon)" />
+  <path d="M722 257 A330 330 0 1 1 257 722 A372 372 0 0 0 722 257 Z" fill="#46587c" opacity="0.28" />
+  <path d="M260 504 C260 398 366 356 512 356 C658 356 764 398 764 504 C764 616 658 662 512 662 C366 662 260 616 260 504 Z" fill="url(#visor)" />
+  <g>
+    <rect x="372" y="436" width="78" height="138" rx="39" fill="url(#eye)" />
+    <rect x="574" y="436" width="78" height="138" rx="39" fill="url(#eye)" />
   </g>
 </svg>

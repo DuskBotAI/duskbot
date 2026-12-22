@@ -32,13 +32,13 @@
     gap: 8px;
     padding: 11px 13px;
     border-radius: var(--r-md);
-    border: 1px solid rgba(91, 228, 155, 0.22);
+    border: 1px solid var(--accent-hairline);
     background: var(--accent-soft);
   }
 
   .preview.bad {
-    border-color: rgba(255, 143, 126, 0.3);
-    background: rgba(255, 143, 126, 0.08);
+    border-color: var(--danger-line);
+    background: var(--danger-soft);
     color: var(--danger);
   }
 
@@ -98,7 +98,7 @@
     border-radius: 50%;
     background: var(--surface-2);
     font-size: 10.5px;
-    font-weight: 650;
+    font-weight: 600;
     color: var(--muted);
   }
 </style>

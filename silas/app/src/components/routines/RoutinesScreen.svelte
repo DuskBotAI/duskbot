@@ -227,12 +227,12 @@
     border-radius: 999px;
     border: 1px solid var(--border-strong);
     font-size: 12px;
-    font-weight: 550;
+    font-weight: 500;
     color: var(--muted);
   }
 
   .chip.on {
-    border-color: rgba(91, 228, 155, 0.45);
+    border-color: var(--accent-line);
     background: var(--accent-soft);
     color: var(--accent);
   }
@@ -353,7 +353,7 @@
     height: 38px;
     padding: 0 10px;
     font-size: 13px;
-    font-weight: 550;
+    font-weight: 500;
     color: var(--muted);
   }
 

@@ -19,8 +19,8 @@
   }
 
   .ok {
-    background: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-soft);
+    background: var(--ok);
+    box-shadow: 0 0 0 3px var(--ok-soft);
   }
 
   .error {

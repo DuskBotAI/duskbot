@@ -29,7 +29,7 @@
     {#each app.workspace.bots as bot (bot.id)}
       {@const member = chat.memberIds.includes(bot.id)}
       <li class:member>
-        <BotAvatar index={app.avatars.get(bot.id) ?? 0} size={26} motion="still" ring={false} />
+        <BotAvatar index={app.avatars.get(bot.id) ?? 0} size={26} motion="still" />
         <span class="who">
           <span class="name">{bot.name}</span>
           {#if bot.title}<span class="role">{bot.title}</span>{/if}
@@ -87,8 +87,6 @@
     font-size: 11.5px;
     color: var(--faint);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
   }
 
   ul {

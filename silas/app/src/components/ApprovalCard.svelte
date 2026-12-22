@@ -28,7 +28,9 @@
   let busy = $state(false);
 
   const copy = $derived(toolCopy(tool, args));
-  const fields = $derived(argumentFields(args));
+  const heading = $derived(title ?? copy.ask);
+  const fields = $derived(argumentFields(args).filter((field) => !heading.includes(field.value)));
+  const purpose = $derived(risk === "risky" ? " to change something" : risk ? " to read something" : "");
 
   async function decide(approve: boolean) {
     busy = true;
@@ -44,14 +46,9 @@
   <header>
     <span class="badge"><Icon name={copy.icon} size={15} /></span>
     <div class="head">
-      <span class="eyebrow">{botName ? `${botName} needs your approval` : "Needs your approval"}</span>
-      <h3>{title ?? copy.ask}</h3>
+      <span class="eyebrow">{botName ? `${botName} needs` : "Needs"} your approval{purpose}</span>
+      <h3 title={tool}>{heading}</h3>
     </div>
-    {#if risk}
-      <span class="risk" title={risk === "risky" ? "This step changes something" : "This step only reads"}>
-        {risk === "risky" ? "Makes a change" : "Read only"}
-      </span>
-    {/if}
   </header>
   {#if fields.length}
     <dl>
@@ -69,7 +66,6 @@
     <p class="note">{note ?? copy.note}</p>
   {/if}
   <footer>
-    {#if tool !== "use_connector"}<code title="Tool name">{tool}</code>{/if}
     <span class="grow"></span>
     <button class="btn small ghost" disabled={busy} onclick={() => decide(false)}>Decline</button>
     <button class="btn small primary" disabled={busy || !!blocked} onclick={() => decide(true)}>
@@ -80,17 +76,17 @@
 
 <style>
   .review {
-    margin-left: 42px;
+    margin-left: 50px;
     padding: 14px 16px;
     border-radius: 16px;
-    border: 1px solid rgba(91, 228, 155, 0.28);
-    background: linear-gradient(180deg, rgba(91, 228, 155, 0.06), rgba(91, 228, 155, 0.015)), var(--surface);
+    border: 1px solid var(--accent-hairline);
+    background: linear-gradient(180deg, var(--accent-soft), transparent), var(--surface);
     animation: pop 0.3s var(--ease);
   }
 
   .review.risky {
-    border-color: rgba(243, 187, 121, 0.32);
-    background: linear-gradient(180deg, rgba(243, 187, 121, 0.07), rgba(243, 187, 121, 0.015)), var(--surface);
+    border-color: var(--warn-line);
+    background: linear-gradient(180deg, var(--warn-soft), transparent), var(--surface);
   }
 
   header {
@@ -127,23 +123,7 @@
   }
 
   .eyebrow {
-    font-size: 10px;
-  }
-
-  .risk {
-    flex: none;
-    align-self: flex-start;
-    font-size: 11px;
-    font-weight: 650;
-    padding: 2px 9px;
-    border-radius: 99px;
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
-
-  .risky .risk {
-    background: var(--warn-soft);
-    color: var(--warn);
+    font-size: 11.5px;
   }
 
   dl {
@@ -187,12 +167,6 @@
     align-items: center;
     gap: 8px;
     margin-top: 12px;
-  }
-
-  code {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--faint);
   }
 
   .grow {

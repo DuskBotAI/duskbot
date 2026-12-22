@@ -98,7 +98,7 @@
     height: 100%;
     overflow: hidden;
     background:
-      radial-gradient(70% 40% at 50% -10%, rgba(91, 228, 155, 0.045), transparent 70%), var(--bg);
+      radial-gradient(70% 40% at 50% -10%, var(--moonlight), transparent 70%), var(--bg);
   }
 
   .panel {

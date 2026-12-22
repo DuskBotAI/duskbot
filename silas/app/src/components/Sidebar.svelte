@@ -59,6 +59,8 @@
 
   function botSubtitle(bot: Bot): string {
     const chats = app.botChats(bot.id);
+    const motion = app.botMotion(bot.id);
+    if (motion === "waiting") return "Needs your approval";
     if (chats.some((c) => app.replies[c.id])) return "Replying…";
     return lastLine(chats[0]) ?? providerLabel(bot.connection.provider);
   }
@@ -115,7 +117,7 @@
 <nav class="sidebar" aria-label="Bots and chats">
   <header class="top">
     <div class="brand">
-      <Brand size={26} />
+      <Brand size={28} live />
       <span class="word">Silas</span>
     </div>
     <button class="icon-btn" title={app.scope === "groups" ? "New group" : "New chat"} onclick={newChat}>
@@ -194,7 +196,7 @@
         {@const selected = app.view === "chats" && app.scope === "bots" && app.selectedBotId === bot.id}
         {@const working = botWorking(bot)}
         <button class="row lift" class:selected onclick={() => app.selectBot(bot.id)}>
-          <BotAvatar index={app.avatars.get(bot.id) ?? 0} size={34} motion={working ? "working" : "idle"} />
+          <BotAvatar index={app.avatars.get(bot.id) ?? 0} size={40} motion={app.botMotion(bot.id)} />
           <span class="text">
             <span class="title">{botDisplayName(bot)}</span>
             <span class="sub" class:live={working}>{botSubtitle(bot)}</span>
@@ -218,9 +220,9 @@
       {#each chatRows as chat (chat.id)}
         <button class="row lift" class:selected={activeId === chat.id} onclick={() => app.openChat(chat)}>
           {#if chat.isGroup}
-            <GroupAvatar memberIds={chat.memberIds} size={34} />
+            <GroupAvatar memberIds={chat.memberIds} size={40} />
           {:else}
-            <BotAvatar index={app.avatars.get(chat.botId ?? "") ?? 0} size={34} motion={app.replies[chat.id] ? "working" : "still"} />
+            <BotAvatar index={app.avatars.get(chat.botId ?? "") ?? 0} size={40} motion={app.replies[chat.id] ? app.chatMotion(chat.id) : "still"} />
           {/if}
           <span class="text">
             <span class="title">{displayChatTitle(chat)}</span>
@@ -274,26 +276,29 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 14px 12px 8px 16px;
+    padding: 18px 14px 12px 18px;
   }
 
   .brand {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 11px;
   }
 
   .word {
-    font-size: 17px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    font-family: var(--serif);
+    font-size: 21px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    line-height: 1;
+    color: var(--brand);
   }
 
   .actions {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;
-    padding: 6px 12px 10px;
+    padding: 6px 14px 12px;
   }
 
   .new-chat {
@@ -312,7 +317,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    margin: 0 12px 10px;
+    margin: 0 14px 12px;
     height: 36px;
     padding: 0 10px 0 11px;
     border-radius: 11px;
@@ -362,7 +367,7 @@
   .tabs {
     display: flex;
     gap: 2px;
-    margin: 0 12px 6px;
+    margin: 0 14px 8px;
     padding: 3px;
     border-radius: 11px;
     background: var(--bg);
@@ -374,7 +379,7 @@
     height: 27px;
     border-radius: 8px;
     font-size: 12.5px;
-    font-weight: 550;
+    font-weight: 500;
     color: var(--muted);
     transition:
       background 0.15s,
@@ -394,10 +399,10 @@
   .list {
     flex: 1;
     overflow-y: auto;
-    padding: 4px 8px 8px;
+    padding: 4px 10px 10px;
     display: flex;
     flex-direction: column;
-    gap: 1px;
+    gap: 2px;
   }
 
   .section {
@@ -405,8 +410,6 @@
     font-size: 11.5px;
     color: var(--faint);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
   }
 
   .row {
@@ -415,7 +418,7 @@
     align-items: center;
     gap: 11px;
     width: 100%;
-    min-height: 56px;
+    min-height: 60px;
     padding: 8px 10px 8px 12px;
     border-radius: 12px;
     text-align: left;
@@ -433,10 +436,10 @@
   .row.selected::before {
     content: "";
     position: absolute;
-    left: 1px;
-    top: 14px;
-    bottom: 14px;
-    width: 3px;
+    left: 0;
+    top: 18px;
+    bottom: 18px;
+    width: 2px;
     border-radius: 3px;
     background: var(--accent);
   }
@@ -546,16 +549,16 @@
     height: 28px;
     flex: none;
     border-radius: 50%;
-    background: linear-gradient(140deg, #2b3a33, #1a2420);
+    background: linear-gradient(140deg, var(--raised), var(--surface));
     color: var(--accent);
-    font-weight: 700;
+    font-weight: 600;
     font-size: 13px;
-    box-shadow: inset 0 0 0 1px rgba(91, 228, 155, 0.25);
+    box-shadow: inset 0 0 0 1px var(--accent-hairline);
   }
 
   .who {
     font-size: 13px;
-    font-weight: 550;
+    font-weight: 500;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

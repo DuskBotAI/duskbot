@@ -180,7 +180,7 @@
 
   .title {
     font-size: 15.5px;
-    font-weight: 650;
+    font-weight: 600;
     margin-left: -6px;
     padding: 0 6px;
     border-radius: 7px;
@@ -276,9 +276,10 @@
 
   h1 {
     margin: 18px 0 4px;
-    font-size: 28px;
-    font-weight: 650;
-    letter-spacing: -0.025em;
+    font-family: var(--serif);
+    font-size: 31px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
   }
 
   .line {

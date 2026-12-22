@@ -35,7 +35,7 @@
   {#each app.workspace.bots as bot (bot.id)}
     {@const on = botIds.includes(bot.id)}
     <button type="button" class="chip" class:on aria-pressed={on} {disabled} onclick={() => toggle(bot.id)}>
-      <BotAvatar index={app.avatars.get(bot.id) ?? 0} size={18} motion="still" ring={false} />
+      <BotAvatar index={app.avatars.get(bot.id) ?? 0} size={18} motion="still" />
       {bot.name}
       {#if on}<Icon name="check" size={12} stroke={2.6} />{/if}
     </button>
@@ -71,12 +71,12 @@
   }
 
   .chip:hover:not(:disabled) {
-    border-color: #3d4353;
+    border-color: var(--hover-border);
     color: var(--text);
   }
 
   .chip.on {
-    border-color: rgba(91, 228, 155, 0.55);
+    border-color: var(--accent-line);
     background: var(--accent-soft);
     color: var(--text);
   }
@@ -86,7 +86,7 @@
   }
 
   .chip.none {
-    border-color: rgba(243, 187, 121, 0.45);
+    border-color: var(--warn-line);
     background: var(--warn-soft);
     color: var(--text);
   }

@@ -65,6 +65,11 @@ export function createAdminRoutes(ctx: BillingContext) {
     const state = c.status === "running" ? (clouds.view(c).waking ? "waking" : "awake") : c.wantPower === "on" ? "waking" : "asleep";
     return { state, since: c.powerSince, sleeps: true as const };
   }
+  /** the address its owner's apps saved for it, also while an ended plan's archive leaves it no machine, so they find it paused */
+  function savedOrigin(c: StoredCloud): string | null {
+    if (c.origin || c.status === "destroyed" || c.status === "destroying" || !c.backend) return c.origin;
+    return clouds.managed?.publicOrigin?.(c) ?? null;
+  }
   function cloudEntry(account: AccountRef, c: StoredCloud) {
     const view = clouds.view(c), sub = service.subscriptions(account.id).find(s => s.id === c.subscriptionId);
     const isPrimary = primary(account)?.id === c.id, power = managedPower(c);
@@ -75,7 +80,7 @@ export function createAdminRoutes(ctx: BillingContext) {
     const status = ended ? "ended" : owing ? "payment_problem" : power ? "ready" : view.status === "provisioning" ? "setting_up" : view.status === "running" ? "ready" : ["sleeping", "suspended"].includes(view.status) ? "stopped" : view.status;
     const tier = sub?.bundle ?? config.bundles.find(b => b.cart.desktop.kind === c.kind)?.id ?? "custom";
     const runs = sub && sub.status !== "ended" && sub.status !== "pending" && sub.currentPeriodEnd !== null && sub.currentPeriodEnd > now();
-    return { id: c.id, name: c.name, color: c.color, role: "owner", tier, runsOn: "cloud", status, origin: c.origin, teamId: null, primary: isPrimary, managed: true,
+    return { id: c.id, name: c.name, color: c.color, role: "owner", tier, runsOn: "cloud", status, origin: status === "ended" || status === "payment_problem" ? savedOrigin(c) : c.origin, teamId: null, primary: isPrimary, managed: true,
       ...(c.backend ? { provider: "managed" } : {}), ...(power ? { power } : {}), ...entitlementOf(c),
       ...(status === "setting_up" ? { setup: { step: c.setupStep ?? "reserving", progress: ({ reserving: 0.15, storage: 0.4, starting: 0.65, checking: 0.9 })[c.setupStep ?? "reserving"] } } : {}),
       ...(view.lastReportAt === null ? {} : { lastSeenAt: view.lastReportAt }),
@@ -230,7 +235,7 @@ export function createAdminRoutes(ctx: BillingContext) {
       if (route === "moved-to") {
         const origin = text(data.origin);
         try { const url = new URL(origin); if (url.origin !== origin || url.protocol !== "https:" || url.username || url.password) invalid(); } catch { invalid(); }
-        const cloud = clouds.list(account.id).find(c => c.origin === origin || c.destroyedOrigin === origin);
+        const cloud = clouds.list(account.id).find(c => savedOrigin(c) === origin || c.destroyedOrigin === origin);
         return send({ state: !cloud ? "unknown" : cloud.status === "destroyed" ? "deleted" : ["destroying", "stopped", "error"].includes(cloud.status) ? "ended" : "live" });
       }
       throw new BillingError(404, "not_found");

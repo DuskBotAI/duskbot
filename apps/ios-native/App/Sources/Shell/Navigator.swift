@@ -157,8 +157,11 @@ final class Navigator {
       case .chat(let botId, let threadId)?:
         selectedBotId = botId
         selectedThreadId = threadId
+        selectedRoomId = nil
         path.removeLast()
       case .room(let groupId)?:
+        selectedBotId = nil
+        selectedThreadId = nil
         selectedRoomId = groupId
         path.removeLast()
       case nil:

@@ -99,6 +99,7 @@ struct ProfileAvatarPage: View {
                 .padding(4)
                 .overlay { Circle().strokeBorder(DuskColor.ink.opacity(chosen ? 0.7 : 0), lineWidth: 2) }
                 .frame(minWidth: 44, minHeight: 44)
+                .contentShape(.circle)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(color.capitalized)
@@ -421,6 +422,9 @@ private struct ProfileNotesPage: View {
                     .font(.system(size: 14))
                     .foregroundStyle(DuskColor.inkTertiary)
                     .frame(width: 32, height: 32)
+                    .padding(6)
+                    .contentShape(.rect)
+                    .padding(-6)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Forget this note")
@@ -650,6 +654,9 @@ private struct ProfileBackupsPage: View {
         .font(.system(size: 13, weight: .semibold))
         .foregroundStyle(disabled ? DuskColor.placeholder : DuskColor.inkSecondary)
         .frame(width: 36, height: 36)
+        .padding(4)
+        .contentShape(.rect)
+        .padding(-4)
     }
     .buttonStyle(.plain)
     .disabled(disabled)

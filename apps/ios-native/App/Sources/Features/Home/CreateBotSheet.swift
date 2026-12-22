@@ -77,6 +77,7 @@ struct CreateBotSheet: View {
                   .padding(4)
                   .overlay { Circle().strokeBorder(DuskColor.ink.opacity(chosen ? 0.7 : 0), lineWidth: 2) }
                   .frame(minWidth: 44, minHeight: 44)
+                  .contentShape(.circle)
               }
               .buttonStyle(.plain)
               .accessibilityLabel(option.capitalized)

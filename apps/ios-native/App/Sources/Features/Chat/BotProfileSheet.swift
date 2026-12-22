@@ -142,6 +142,9 @@ private struct ProfileHero: View {
           .foregroundStyle(DuskColor.ink)
           .lineLimit(2)
           .multilineTextAlignment(.center)
+          .padding(.vertical, 8)
+          .contentShape(.rect)
+          .padding(.vertical, -8)
       }
       .buttonStyle(.plain)
       .accessibilityHint("Rename")

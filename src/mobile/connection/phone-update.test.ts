@@ -32,4 +32,11 @@ describe("how this phone and its place fit", () => {
     // a server from before levels, or one that didn't answer, never locks anyone out
     for (const said of [null, {}, { capabilities: {} }]) expect(placeCompat(said)).toBe("ok");
   });
+
+  it("a place that speaks a newer API than this phone is ahead of it, and says so instead of guessing", async () => {
+    const { placeCompat } = await import("./phone-update");
+    const { SERVER_API_LEVEL } = await import("../../../shared/server-api");
+    expect(placeCompat({ capabilities: { api: SERVER_API_LEVEL + 1 } })).toBe("place_new");
+    expect(placeCompat({ capabilities: { api: SERVER_API_LEVEL } })).toBe("ok");
+  });
 });

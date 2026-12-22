@@ -34,7 +34,9 @@ struct HomeView: View {
   var body: some View {
     let layout = model.layout(session.home)
     List {
-      ConnectionProblemCard().homeRow()
+      if !chatBeside {
+        ConnectionProblemCard().homeRow()
+      }
       if model.search.isActive {
         HomeSearchResults()
       } else if model.reordering {
@@ -102,6 +104,9 @@ struct HomeView: View {
       await model.search.loadMessages()
     }
   }
+
+  /// A chat is open beside the list, so the connection speaks there, next to what the person is doing, and only there.
+  private var chatBeside: Bool { navigator.isSplit && navigator.selectedBotId != nil }
 
   // MARK: list
 

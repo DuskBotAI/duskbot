@@ -17,6 +17,8 @@ struct ComputerViewer: View {
   @State private var help = false
   @State private var askingUrl = false
   @State private var address = ""
+  /// Closer than the keys' 8pt gaps, so neighbouring keys share one glass pass without melting into each other.
+  private static let glassMergeDistance: CGFloat = 4
 
   var body: some View {
     GeometryReader { proxy in
@@ -77,22 +79,26 @@ struct ComputerViewer: View {
       ZStack {
         identity
           .padding(.horizontal, 112)
-        HStack(spacing: 10) {
-          GlassKey(symbol: "chevron.left", size: 20, label: "Back", action: leave)
-          Spacer(minLength: 0)
-          GlassKey(symbol: "questionmark", size: 17, label: "Using the computer") { help = true }
-          moreMenu(session)
+        GlassEffectContainer(spacing: Self.glassMergeDistance) {
+          HStack(spacing: 10) {
+            GlassKey(symbol: "chevron.left", size: 20, label: "Back", action: leave)
+            Spacer(minLength: 0)
+            GlassKey(symbol: "questionmark", size: 17, label: "Using the computer") { help = true }
+            moreMenu(session)
+          }
         }
       }
       .padding(.horizontal, 16)
       .padding(.top, 6)
       .padding(.bottom, 8)
       frame(session)
-      HStack(spacing: 10) {
-        clipboardMenu(session)
-        Spacer(minLength: 0)
-        ControlCapsule(session: session, compact: false, leave: leave)
-        GlassKey(symbol: "keyboard", size: 17, label: session.typing ? "Hide keyboard" : "Keyboard") { session.toggleKeyboard() }
+      GlassEffectContainer(spacing: Self.glassMergeDistance) {
+        HStack(spacing: 10) {
+          clipboardMenu(session)
+          Spacer(minLength: 0)
+          ControlCapsule(session: session, compact: false, leave: leave)
+          GlassKey(symbol: "keyboard", size: 17, label: session.typing ? "Hide keyboard" : "Keyboard") { session.toggleKeyboard() }
+        }
       }
       .padding(.horizontal, 16)
       .padding(.top, 8)
@@ -106,15 +112,17 @@ struct ComputerViewer: View {
       HStack(alignment: .top) {
         GlassKey(symbol: "chevron.left", size: 20, label: "Back", action: leave)
         Spacer(minLength: 0)
-        VStack(alignment: .trailing) {
-          HStack(spacing: 8) {
-            GlassKey(symbol: "questionmark", size: 17, label: "Using the computer") { help = true }
-            moreMenu(session)
-            clipboardMenu(session)
-            GlassKey(symbol: "keyboard", size: 17, label: session.typing ? "Hide keyboard" : "Keyboard") { session.toggleKeyboard() }
+        GlassEffectContainer(spacing: Self.glassMergeDistance) {
+          VStack(alignment: .trailing) {
+            HStack(spacing: 8) {
+              GlassKey(symbol: "questionmark", size: 17, label: "Using the computer") { help = true }
+              moreMenu(session)
+              clipboardMenu(session)
+              GlassKey(symbol: "keyboard", size: 17, label: session.typing ? "Hide keyboard" : "Keyboard") { session.toggleKeyboard() }
+            }
+            Spacer(minLength: 0)
+            ControlCapsule(session: session, compact: true, leave: leave)
           }
-          Spacer(minLength: 0)
-          ControlCapsule(session: session, compact: true, leave: leave)
         }
       }
       .padding(8)

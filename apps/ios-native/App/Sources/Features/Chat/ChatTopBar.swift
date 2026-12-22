@@ -73,7 +73,7 @@ private struct ChatMoreMenu: View {
         }
       }
       Section {
-        Button("Model", systemImage: "cpu") { AfterMenu.present(actions.model) }
+        Button("Model", systemImage: "cpu") { TopPresenter.whenSettled { actions.model() } }
         Button("New conversation", systemImage: "square.and.pencil") { actions.newConversation() }
       }
     } label: {

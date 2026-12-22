@@ -360,6 +360,11 @@ struct ChatView: View {
   /// The column's bottom anchor carries a following reader's last row with the keyboard on its own curve; a jump to the
   /// end in the middle of that move is what made a short chat drop and catch up, so none is made until it ends.
   private func keyboardMoves(_ note: Notification) {
+    // with a menu open over the focused field the keyboard repeats its frame change several times a second without
+    // moving (iOS 27.2); answering each redraws the bar, which rebuilds the open menu under the finger
+    let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
+    guard frame == nil || frame != scroll.keyboardFrame else { return }
+    scroll.keyboardFrame = frame
     let duration = note.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double ?? 0.35
     scroll.keyboardUntil = CACurrentMediaTime() + duration + 0.1
     keyboardMoving = true
@@ -644,6 +649,8 @@ final class ChatScrollBox {
   var visibleIds: [String] = []
   /// When the keyboard's current move ends.
   var keyboardUntil: CFTimeInterval = 0
+  /// Where the keyboard's last move ended.
+  var keyboardFrame: CGRect?
   /// Nothing moves the column: no finger, no fling, no animated scroll.
   var atRest = true
 }

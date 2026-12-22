@@ -223,6 +223,8 @@ pub fn dismiss(data_dir: &Path, version: &str) -> Result<()> {
 }
 
 pub const PROGRESS_EVENT: &str = "update:progress";
+/// Sent once the download is verified and the installer is about to run.
+pub const INSTALLING_EVENT: &str = "update:installing";
 
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -234,6 +236,43 @@ pub struct Progress {
 /// The `latest.json` that the release workflow attaches to the `silas-v<version>` release.
 fn manifest_url(repository: &str, version: &str) -> String {
     format!("https://github.com/{repository}/releases/download/{TAG_PREFIX}{version}/latest.json")
+}
+
+/// Runs the NSIS installer without a window while Silas stays open. The installer closes Silas only when it is ready
+/// to replace the files, then starts the new version, so this returns only when the installer ends without doing that.
+#[cfg(windows)]
+fn run_installer(dir: &Path, bytes: &[u8]) -> Result<()> {
+    use std::process::{Command, Stdio};
+    let _ = std::fs::remove_dir_all(dir);
+    std::fs::create_dir_all(dir).context("The update could not be saved")?;
+    let setup = dir.join("silas-setup.exe");
+    std::fs::write(&setup, bytes).context("The update could not be saved")?;
+    // Switches of Tauri's NSIS template: /S no window, /UPDATE keep shortcuts and data, /R start Silas afterwards.
+    let status = Command::new(&setup)
+        .args(["/S", "/UPDATE", "/R"])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .context("The update installer could not start")?;
+    if !status.success() {
+        bail!("The update installer stopped before it finished ({status})");
+    }
+    Ok(())
+}
+
+#[cfg(windows)]
+async fn apply(app: &AppHandle, _update: &tauri_plugin_updater::Update, bytes: Vec<u8>) -> Result<()> {
+    let dir = std::env::temp_dir().join("silas-update");
+    tauri::async_runtime::spawn_blocking(move || run_installer(&dir, &bytes)).await??;
+    app.exit(0);
+    Ok(())
+}
+
+#[cfg(not(windows))]
+async fn apply(app: &AppHandle, update: &tauri_plugin_updater::Update, bytes: Vec<u8>) -> Result<()> {
+    update.install(&bytes).context("The update could not be installed")?;
+    app.restart();
 }
 
 /// Downloads `version`, checks its signature against the key in `tauri.conf.json`, installs it and restarts Silas.
@@ -256,8 +295,8 @@ pub async fn install(app: &AppHandle, data_dir: &Path, version: &str) -> Result<
         .context("This version has no installer for this computer yet")?;
     let progress = app.clone();
     let mut downloaded = 0u64;
-    update
-        .download_and_install(
+    let bytes = update
+        .download(
             move |chunk, total| {
                 downloaded += chunk as u64;
                 let _ = progress.emit_to(crate::MAIN_WEBVIEW, PROGRESS_EVENT, Progress { downloaded, total });
@@ -265,8 +304,9 @@ pub async fn install(app: &AppHandle, data_dir: &Path, version: &str) -> Result<
             || {},
         )
         .await
-        .context("The update could not be installed")?;
-    app.restart();
+        .context("The update could not be downloaded")?;
+    let _ = app.emit_to(crate::MAIN_WEBVIEW, INSTALLING_EVENT, ());
+    apply(app, &update, bytes).await
 }
 
 #[cfg(test)]

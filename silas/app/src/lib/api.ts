@@ -236,4 +236,5 @@ export const events = {
     listen<UpdateInfo>("update:available", (e) => handler(e.payload)),
   onUpdateProgress: (handler: (event: UpdateProgress) => void): Promise<UnlistenFn> =>
     listen<UpdateProgress>("update:progress", (e) => handler(e.payload)),
+  onUpdateInstalling: (handler: () => void): Promise<UnlistenFn> => listen("update:installing", () => handler()),
 };

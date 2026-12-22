@@ -7,6 +7,8 @@ class UpdatesStore {
   overview = $state<UpdateOverview | null>(null);
   checking = $state(false);
   installing = $state<string | null>(null);
+  /** The download is done and the installer is running; Silas closes and reopens by itself. */
+  restarting = $state(false);
   progress = $state<UpdateProgress | null>(null);
   failure = $state<string | null>(null);
   percent = $derived(
@@ -22,6 +24,7 @@ class UpdatesStore {
       void this.refresh();
     });
     void events.onUpdateProgress((next) => (this.progress = next));
+    void events.onUpdateInstalling(() => (this.restarting = true));
     api
       .updateStatus()
       .then((found) => {
@@ -62,6 +65,7 @@ class UpdatesStore {
       this.failure = String(error);
     } finally {
       this.installing = null;
+      this.restarting = false;
     }
   }
 

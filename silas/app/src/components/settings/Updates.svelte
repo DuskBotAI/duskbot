@@ -53,7 +53,7 @@
 
   {#if installing}
     <div class="install">
-      <span>Installing Silas {latest?.version}{updates.percent === null ? "…" : ` · ${updates.percent}%`}</span>
+      <span>Downloading Silas {latest?.version}{updates.percent === null ? "…" : ` · ${updates.percent}%`}</span>
       <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={updates.percent ?? undefined}>
         <div class="fill" class:indeterminate={updates.percent === null} style:width={updates.percent === null ? null : `${updates.percent}%`}></div>
       </div>
@@ -81,7 +81,7 @@
   {#if latest && remote.active}
     <p class="note">Install it on the computer that runs Silas; this phone uses the new version once it restarts.</p>
   {:else if latest}
-    <p class="note">Silas downloads the update, checks its signature, installs it and restarts. Your bots and chats stay as they are.</p>
+    <p class="note">Silas downloads the update, checks its signature, installs it without a setup window, then restarts. Your bots and chats stay as they are.</p>
   {/if}
 </section>
 

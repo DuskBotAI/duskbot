@@ -438,6 +438,7 @@ struct ChatBlockViewer: View {
             .textSelection(.enabled)
             .padding(20)
         }
+        .mask { Rectangle().ignoresSafeArea(edges: .vertical) }
         .environment(\.layoutDirection, .leftToRight)
       }
     case .table(let header, let rows):

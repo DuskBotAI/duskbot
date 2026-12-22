@@ -211,16 +211,32 @@ public final class ChatStore {
     await fetchHistory(client: client, botId: botId, thread: threadId, token: openToken)
   }
 
-  /// Keeps the open thread's rows for the next time it opens, for the few threads opened last.
-  /// Keeps the open thread as it is now, in memory and in the place's cache, so it opens with its latest rows next time,
-  /// offline included.
+  /// Keeps the open thread as it is now, in memory for the few threads opened last and in the place's cache, so it opens
+  /// with its latest rows next time, offline included.
   public func remember() {
     guard let threadId, !messages.isEmpty else { return }
-    recent[threadId] = MessagesPage(messages: messages.filter { !$0.id.hasPrefix(Self.localPrefix) }, hasMore: hasMore, activeLeafId: activeLeafId)
-    cache?.saveThread(threadId, page: recent[threadId]!)
+    let page = storedPage()
+    recent[threadId] = page
+    cache?.saveThread(threadId, page: page)
     recentOrder.removeAll { $0 == threadId }
     recentOrder.append(threadId)
     while recentOrder.count > 8 { recent[recentOrder.removeFirst()] = nil }
+  }
+
+  private func storedPage() -> MessagesPage {
+    let rows = walkable(messages)
+    let byId = Dictionary(rows.map { ($0.id, $0) }, uniquingKeysWith: { $1 })
+    func storedAncestor(_ id: String?) -> String? {
+      var cursor = id
+      var seen = Set<String>()
+      while let current = cursor, current.hasPrefix(Self.localPrefix), seen.insert(current).inserted { cursor = byId[current]?.parentId }
+      return cursor
+    }
+    let stored = rows.filter { !$0.id.hasPrefix(Self.localPrefix) }.map { row in
+      let parent = storedAncestor(row.parentId)
+      return parent == row.raw["parentId"]?.stringValue ? row : row.with("parentId", parent.map(JSONValue.string))
+    }
+    return MessagesPage(messages: stored, hasMore: hasMore, activeLeafId: storedAncestor(activeLeafId))
   }
 
   /// Leaves the place this store was showing: its open thread is kept in that place's cache, then nothing of it stays
@@ -251,7 +267,9 @@ public final class ChatStore {
         outbox.release(entry.sendId)
         continue
       }
-      let local = WireMessage(id: Self.localPrefix + entry.sendId, role: "user", text: entry.text, at: entry.at, parentId: activeLeafId, sendId: entry.sendId)
+      let parent = activeLeafId.flatMap { leaf in messages.contains { $0.id == leaf } ? leaf : nil }
+        ?? messages.last { !$0.id.hasPrefix(Self.localPrefix) }?.id
+      let local = WireMessage(id: Self.localPrefix + entry.sendId, role: "user", text: entry.text, at: entry.at, parentId: parent, sendId: entry.sendId)
       messages.append(local)
       activeLeafId = local.id
       if sendStates[entry.sendId] == nil { sendStates[entry.sendId] = .failed(.network(code: -1, description: "not sent yet")) }

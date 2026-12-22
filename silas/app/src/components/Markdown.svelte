@@ -192,6 +192,7 @@
     text-align: left;
     border-bottom: 1px solid var(--border);
     vertical-align: top;
+    overflow-wrap: break-word;
   }
 
   .md :global(th) {

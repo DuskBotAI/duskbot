@@ -73,7 +73,6 @@
   <SchedulePreviewBox {preview} pending={!preview} compact />
   {#if failure}<p class="note warn-text">{failure}</p>{/if}
   <footer>
-    <span class="grow"></span>
     <button class="btn small ghost" disabled={busy} onclick={decline}>Decline</button>
     <button class="btn small" disabled={busy} onclick={() => save(false)}>Save paused</button>
     <button class="btn small primary" disabled={busy || !canEnable} onclick={() => save(true)}>
@@ -140,12 +139,10 @@
 
   footer {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     align-items: center;
     gap: 8px;
-  }
-
-  .grow {
-    flex: 1;
   }
 
   @keyframes pop {

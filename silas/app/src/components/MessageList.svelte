@@ -23,7 +23,10 @@
   const openedAt = Date.now();
 
   let scroller = $state<HTMLDivElement>();
+  let column = $state<HTMLDivElement>();
+  /** Only scrolling up lets go of the bottom: content can grow between a scroll and its event. */
   let stuck = true;
+  let lastTop = 0;
   let showLatest = $state(false);
   let pages = $state(1);
 
@@ -71,7 +74,9 @@
   function onScroll() {
     if (!scroller) return;
     const distance = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
-    stuck = distance < 48;
+    if (distance < 48) stuck = true;
+    else if (scroller.scrollTop < lastTop) stuck = false;
+    lastTop = scroller.scrollTop;
     showLatest = distance > scroller.clientHeight * 0.75;
   }
 
@@ -87,19 +92,20 @@
     scroller.scrollTop += scroller.scrollHeight - before;
   }
 
+  /** Cards keep growing after they appear, such as a schedule preview that loads, so follow size and not just new rows. */
   $effect(() => {
-    void shown.length;
-    void reply?.partial;
-    void actions.length;
-    void approvals.length;
-    void rows.length;
-    void error;
-    if (stuck) tick().then(() => toLatest(false));
+    if (!scroller || !column) return;
+    const observer = new ResizeObserver(() => {
+      if (stuck) toLatest(false);
+    });
+    observer.observe(column);
+    observer.observe(scroller);
+    return () => observer.disconnect();
   });
 </script>
 
 <div class="scroller" bind:this={scroller} onscroll={onScroll}>
-  <div class="column">
+  <div class="column" bind:this={column}>
     {#if start > 0}
       <button class="btn small older" onclick={older}>Show older messages ({start})</button>
     {/if}

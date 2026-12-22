@@ -146,7 +146,7 @@ struct HomeView: View {
       ForEach(bots) { bot in
         Button { navigator.openChat(bot.id) } label: { PinnedTile(bot: bot) }
           .buttonStyle(PressStyle())
-          .contextMenu { menu(bot) } preview: { MenuPreview(bot: bot, preview: model.previewLine(bot, live: session.live)) }
+          .contextMenu { menu(bot) } preview: { MenuPreview(bot: bot, session: session, model: model) }
       }
     }
     .padding(.horizontal, 4)
@@ -156,12 +156,7 @@ struct HomeView: View {
 
   private func row(_ bot: WireBot) -> some View {
     Button { navigator.openChat(bot.id) } label: {
-      HomeRow(
-        bot: bot,
-        preview: model.previewLine(bot, live: session.live),
-        at: session.home.lastActivity(bot),
-        selected: navigator.isSplit && navigator.selectedBotId == bot.id
-      )
+      LiveHomeRow(bot: bot, selected: navigator.isSplit && navigator.selectedBotId == bot.id)
     }
     .buttonStyle(RowPressStyle())
     .homeRow()
@@ -183,7 +178,7 @@ struct HomeView: View {
       Button { moveTarget = bot } label: { Label("Move to", systemImage: "folder") }
         .tint(Color(.systemGray))
     }
-    .contextMenu { menu(bot) } preview: { MenuPreview(bot: bot, preview: model.previewLine(bot, live: session.live)) }
+    .contextMenu { menu(bot) } preview: { MenuPreview(bot: bot, session: session, model: model) }
   }
 
   @ViewBuilder
@@ -191,6 +186,7 @@ struct HomeView: View {
     if !bot.isDefaultBot {
       Button(bot.pinned ? "Unpin" : "Pin", systemImage: bot.pinned ? "pin.slash" : "pin") { model.setPinned(bot, !bot.pinned) }
     }
+    Button("Move to", systemImage: "folder") { moveTarget = bot }
     Button(bot.unread ? "Mark as read" : "Mark as unread", systemImage: bot.unread ? "checkmark.message" : "message.badge") {
       model.setRead(bot, bot.unread)
     }
@@ -200,10 +196,14 @@ struct HomeView: View {
         Label("Open on desktop", systemImage: "desktopcomputer")
       }
     }
-    Button("Move to", systemImage: "folder") { moveTarget = bot }
     Button("Reorder chats", systemImage: "arrow.up.arrow.down") {
       model.search.close()
       withAnimation(DuskMotion.contentMove) { model.reordering = true }
+    }
+    if !bot.isDefaultBot {
+      Section {
+        Button("Delete", systemImage: "trash", role: .destructive) { deleteTarget = bot }
+      }
     }
   }
 
@@ -419,12 +419,28 @@ private struct HomeAccountFace: View {
   }
 }
 
+/// A row whose last line follows the bot's live turn. The live turn is read here, not in Home's body, so a streaming
+/// reply redraws this row alone.
+private struct LiveHomeRow: View {
+  let bot: WireBot
+  let selected: Bool
+  @Environment(DuskSession.self) private var session
+  @Environment(HomeModel.self) private var model
+
+  var body: some View {
+    HomeRow(bot: bot, preview: model.previewLine(bot, live: session.live), at: session.home.lastActivity(bot), selected: selected)
+  }
+}
+
 /// The card shown above the menu when a row or tile is held.
 private struct MenuPreview: View {
   let bot: WireBot
-  let preview: String
+  /// Passed in: a context menu preview is hosted outside the list and does not inherit its environment.
+  let session: DuskSession
+  let model: HomeModel
 
   var body: some View {
+    let preview = model.previewLine(bot, live: session.live)
     HStack(alignment: .top, spacing: 14) {
       BotSwatch(bot: bot, working: bot.busy)
       VStack(alignment: .leading, spacing: 4) {

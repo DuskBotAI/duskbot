@@ -16,6 +16,7 @@ struct SettingsSheet: View {
           }
         }
     }
+    .readableNavigationColumn()
     .duskPhonePrefs()
   }
 }

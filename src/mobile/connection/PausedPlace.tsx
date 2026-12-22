@@ -4,39 +4,45 @@ import { t } from "@/lib/i18n";
 import { pausedLine, type PausedKind } from "@/lib/paused-cloud";
 import type { MobileConnectionRecord } from "../../../shared/mobile-link";
 import { useMobileAccount } from "../account/AccountGate";
-import type { MobileCloud } from "../account/account-client";
 import { HEADLINE, LINE, PRIMARY, QUIET, Screen, TONAL } from "../onboarding/parts";
 import { usePlatform } from "../platform";
-import { recordOrigins } from "./places";
+import { savedCloud, type AccountClouds } from "./places";
 
 export type PausedPlaceCloud = { kind: PausedKind; deleteAt: number | null };
 
-/** What a saved place's own account says of it when it is a paused cloud of theirs: ended, unpaid or its trial over. */
-export function pausedOf(record: Pick<MobileConnectionRecord, "origin" | "via">, clouds: readonly MobileCloud[]): PausedPlaceCloud | null {
-  const origins = recordOrigins(record);
-  const cloud = clouds.find((entry) => entry.origin && origins.includes(entry.origin) && (entry.status === "ended" || entry.status === "payment_problem"));
-  if (!cloud) return null;
-  if (cloud.status === "ended") return { kind: "ended", deleteAt: cloud.deleteAfter ?? null };
-  return { kind: cloud.payment?.trial ? "trial" : "payment", deleteAt: cloud.payment?.fixBy ?? null };
+/** What the account a saved place belongs to says of it when it is a paused cloud: ended, unpaid or its trial over. */
+export function pausedOf(record: Parameters<typeof savedCloud>[0], lists: readonly AccountClouds[]): PausedPlaceCloud | null {
+  const cloud = savedCloud(record, lists);
+  if (cloud?.status === "ended") return { kind: "ended", deleteAt: cloud.deleteAfter ?? null };
+  if (cloud?.status === "payment_problem") return { kind: cloud.payment?.trial ? "trial" : "payment", deleteAt: cloud.payment?.fixBy ?? null };
+  return null;
 }
 
-/** The place that didn't answer, when the account in use says it is a paused cloud of theirs; null otherwise. */
-export function usePausedPlace(record: MobileConnectionRecord | null): PausedPlaceCloud | null {
+/** How long the screen waits for the accounts' first answer before it says the place can't be reached. */
+export const PAUSED_ASK_MS = 4_000;
+
+/** The place that didn't answer, when one of the accounts signed in on the phone says it is a paused cloud of theirs; null
+ * otherwise, and undefined while the first answer for this place is on its way. Asked again on every `attempt`, keeping the
+ * last answer meanwhile, so a cloud bought back stops reading paused. */
+export function usePausedPlace(record: MobileConnectionRecord | null, attempt = 0): PausedPlaceCloud | null | undefined {
   const account = useMobileAccount();
-  const accountId = account?.account?.id ?? null;
-  const [found, setFound] = useState<PausedPlaceCloud | null>(null);
+  const accountIds = (account?.accounts ?? []).map((one) => one.id).join(",");
+  const [found, setFound] = useState<{ id: string; paused: PausedPlaceCloud | null } | null>(null);
   const latest = useRef({ record, account });
   latest.current = { record, account };
-  const key = record && accountId ? `${record.id}:${accountId}` : null;
+  const recordId = record?.id ?? null;
   useEffect(() => {
-    setFound(null);
     const { record: place, account: client } = latest.current;
-    if (!key || !place || !client) return;
+    if (!recordId || !place || !client || !accountIds) return;
     let live = true;
-    void client.places().then((places) => { if (live) setFound(places ? pausedOf(place, places.clouds) : null); }, () => {});
-    return () => { live = false; };
-  }, [key]);
-  return found;
+    const late = setTimeout(() => setFound((current) => (current?.id === recordId ? current : { id: recordId, paused: null })), PAUSED_ASK_MS);
+    void Promise.all(accountIds.split(",").map((accountId) => client.places(accountId).then(
+      (places): AccountClouds[] => (places ? [{ accountId, clouds: places.clouds, teams: places.teams }] : []), (): AccountClouds[] => [])))
+      .then((lists) => { if (live) setFound({ id: recordId, paused: pausedOf(place, lists.flat()) }); });
+    return () => { live = false; clearTimeout(late); };
+  }, [recordId, accountIds, attempt]);
+  if (!recordId || !accountIds) return null;
+  return found?.id === recordId ? found.paused : undefined;
 }
 
 /**

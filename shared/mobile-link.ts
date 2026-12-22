@@ -335,6 +335,9 @@ export interface MobileConnectionRecord {
   identityPin?: string;
   /** The dusk bot account this place belongs to, as that account listed it while the phone was signed in to it. */
   account?: { id: string; email: string };
+  /** The dusk cloud this place is, by the id `account` lists it under: still known once the list stops giving its address
+   * (a cloud whose plan ended is archived without one). Absent on places saved before it was kept, and on computers. */
+  cloudId?: string;
   addedAt: number;
   lastUsedAt: number;
 }

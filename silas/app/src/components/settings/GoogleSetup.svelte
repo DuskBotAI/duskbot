@@ -14,6 +14,7 @@
   let address = $state("");
   let password = $state("");
   let busy = $state(false);
+  let waiting = $state(false);
   let result = $state<{ text: string; ok: boolean } | null>(null);
   /** "built-in" when this build carries Silas's own Google client, "saved" once Silas has the person's, a found client file's path, or null when it must ask. */
   let clientSource = $state<string | null>(null);
@@ -29,6 +30,7 @@
     try {
       const clientFile = chooseFile || !clientSource ? await pickFile("Google desktop client file", ["json"]) : null;
       if ((chooseFile || !clientSource) && !clientFile) return;
+      waiting = true;
       const outcome = await api.gmailConnect({ mode: "oauth", clientFile: clientFile ?? undefined });
       result = { text: outcome.message, ok: outcome.ok };
       if (outcome.ok) {
@@ -39,6 +41,7 @@
       result = { text: errorText(error), ok: false };
     } finally {
       busy = false;
+      waiting = false;
     }
   }
 
@@ -106,6 +109,7 @@
     <div class="row"><button class="btn primary" type="submit" disabled={busy || !address.trim() || !password}>Connect Gmail</button></div>
   </form>
 </details>
+{#if waiting}<p class="note">Your browser opened Google’s sign-in. Tick every box there; when the page says Google is connected, choose Open Silas or come back here.</p>{/if}
 {#if result}<p class="note" class:ok-text={result.ok} class:warn-text={!result.ok}>{result.text}</p>{/if}
 
 {#snippet ownClientSteps()}

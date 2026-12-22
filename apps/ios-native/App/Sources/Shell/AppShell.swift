@@ -24,6 +24,7 @@ struct AppShell: View {
         StackShell()
       }
     }
+    .environment(\.chatBlocks, navigator)
     .sheet(isPresented: $navigator.showSettings) { SettingsSheet().sheetZoom("settings", in: reduceMotion ? nil : sheetZoom).perfProbe("settings") }
     .background(ProfilePresenter(botId: navigator.profileBotId, session: session, navigator: navigator))
     .fullScreenCover(item: Binding(get: { navigator.computerBotId.map(ProfileSheetItem.init) }, set: { navigator.computerBotId = $0?.id })) { item in
@@ -32,6 +33,7 @@ struct AppShell: View {
       }
     }
     .modifier(ChatPresentationsHost())
+    .modifier(ChatViewersHost(navigator: navigator))
     .environment(navigator)
     .environment(model)
     .environment(\.sheetZoom, sheetZoom)

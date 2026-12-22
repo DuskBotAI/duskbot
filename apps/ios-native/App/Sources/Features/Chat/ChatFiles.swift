@@ -119,7 +119,7 @@ struct ChatFileChip: View {
   let file: ChatFile
   let isUser: Bool
   @Environment(DuskSession.self) private var session
-  @State private var text: ChatTextFile?
+  @Environment(Navigator.self) private var navigator
 
   var body: some View {
     let state = ChatFileStore.shared.state(file)
@@ -159,7 +159,6 @@ struct ChatFileChip: View {
       }
     }
     .animation(.easeOut(duration: 0.2), value: state)
-    .sheet(item: $text) { ChatTextFileSheet(file: $0) }
   }
 
   @ViewBuilder private func leading(_ state: ChatFileStore.State?) -> some View {
@@ -186,7 +185,7 @@ struct ChatFileChip: View {
         await ChatMediaPlayer.present(url, title: file.name, audio: audio)
       case .text(let markdown):
         if let words = ChatTextFile.read(url) {
-          text = ChatTextFile(name: file.name, url: url, text: words, markdown: markdown)
+          navigator.textFile = ChatTextFile(name: file.name, url: url, text: words, markdown: markdown)
         } else {
           ChatQuickLook.present(url)
         }
@@ -344,7 +343,7 @@ struct ChatTextFile: Identifiable {
 }
 
 /// Markdown drawn like a reply; plain text in the bubble face. Share and copy sit in the bar.
-private struct ChatTextFileSheet: View {
+struct ChatTextFileSheet: View {
   let file: ChatTextFile
   @Environment(\.dismiss) private var dismiss
   @State private var copied = false

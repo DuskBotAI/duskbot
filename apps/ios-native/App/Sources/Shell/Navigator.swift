@@ -33,6 +33,12 @@ final class Navigator {
   /// A chat waiting on "End the call?".
   var leavingCall: Route?
 
+  /// A message's file read as text, kept here so the iPhone Duo folding or opening (which rebuilds the message rows)
+  /// leaves it open.
+  var textFile: ChatTextFile?
+  /// A message's code block or table over the whole screen, kept here for the same reason.
+  var block: ChatBlock?
+
   /// Hears a chat about to open, before its screen is built (the session starts loading it there).
   @ObservationIgnored var willOpen: ((String) -> Void)?
 
@@ -116,6 +122,8 @@ final class Navigator {
     computerBotId = nil
     leavingCall = nil
     callBotId = nil
+    textFile = nil
+    block = nil
     presentations = [:]
   }
 
@@ -182,7 +190,20 @@ struct ProfileSheetItem: Identifiable {
   let id: String
 }
 
+/// A message's file text and full-screen blocks, presented from above the narrow and wide layouts.
+struct ChatViewersHost: ViewModifier {
+  @Bindable var navigator: Navigator
+
+  func body(content: Content) -> some View {
+    content
+      .sheet(item: $navigator.textFile) { ChatTextFileSheet(file: $0) }
+      .fullScreenCover(item: $navigator.block) { ChatBlockViewer(block: $0) }
+  }
+}
+
 extension EnvironmentValues {
+  /// Where a message's code block or table opens full screen; nil inside a sheet, which opens it over itself.
+  @Entry var chatBlocks: Navigator?
   /// Rows mark their avatar as the zoom source for the chat they open.
   @Entry var chatZoom: Namespace.ID?
   /// Buttons mark themselves as the source a sheet grows out of.

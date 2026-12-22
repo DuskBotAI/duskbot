@@ -352,7 +352,7 @@
     text-overflow: ellipsis;
   }
 
-  .title .lede {
+  .title p.lede {
     margin: 4px 0 0;
   }
 

@@ -1,0 +1,56 @@
+name: Temporary update check
+on:
+  push:
+    branches: [hrithik/project-thread-6v126c]
+permissions:
+  contents: read
+jobs:
+  update:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+      - shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          foreach ($v in "0.20.3","0.20.4") { gh release download "silas-v$v" -R $env:GITHUB_REPOSITORY -p "Silas_${v}_x64-setup.exe" -D $env:TEMP }
+          Start-Process "$env:TEMP\Silas_0.20.3_x64-setup.exe" -ArgumentList "/S" -Wait
+          $exe = "$env:LOCALAPPDATA\Silas\silas.exe"
+          "installed " + (Get-Item $exe).VersionInfo.FileVersion
+          $old = Start-Process $exe -PassThru; Start-Sleep 6
+          "old pid $($old.Id) exited=$($old.HasExited)"
+          $watch = [Diagnostics.Stopwatch]::StartNew()
+          $setup = Start-Process "$env:TEMP\Silas_0.20.4_x64-setup.exe" -ArgumentList "/S","/UPDATE","/R" -PassThru
+          $titles = @(); $closed = $null; $back = $null
+          while ($watch.Elapsed.TotalSeconds -lt 60 -and -not $back) {
+            Start-Sleep -Milliseconds 100
+            if (-not $closed -and $old.HasExited) { $closed = $watch.Elapsed.TotalSeconds }
+            $s = Get-Process -Id $setup.Id -ErrorAction SilentlyContinue
+            if ($s -and $s.MainWindowHandle -ne 0) { $titles += $s.MainWindowTitle }
+            if ($closed -and (Get-Process silas -ErrorAction SilentlyContinue | Where-Object Id -ne $old.Id)) { $back = $watch.Elapsed.TotalSeconds }
+          }
+          $setup.WaitForExit(20000) | Out-Null
+          $version = (Get-Item $exe).VersionInfo.FileVersion
+          "closed at $closed s, back at $back s, installer exit $($setup.ExitCode), version $version, installer windows: [$($titles -join ',')]"
+          if (-not $back -or $version -notlike "0.20.4*" -or $titles.Count) { exit 1 }
+      - name: The icon refresh hook compiles and runs
+        shell: pwsh
+        run: |
+          $dir = "$env:RUNNER_TEMP\hook"; mkdir $dir | Out-Null
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) { $env:PATH += ";C:\Program Files (x86)\NSIS" }
+          @"
+          Unicode true
+          !define MAINBINARYNAME silas
+          !include "$env:GITHUB_WORKSPACE\silas\app\src-tauri\windows\hooks.nsh"
+          OutFile "$dir\t.exe"
+          InstallDir "$env:LOCALAPPDATA\Silas"
+          RequestExecutionLevel user
+          SilentInstall silent
+          Section
+          !insertmacro NSIS_HOOK_POSTINSTALL
+          SectionEnd
+          "@ | Set-Content "$dir\t.nsi"
+          makensis -V2 "$dir\t.nsi"; if ($LASTEXITCODE) { exit 1 }
+          $p = Start-Process "$dir\t.exe" -Wait -PassThru; "hook exit $($p.ExitCode)"; exit $p.ExitCode

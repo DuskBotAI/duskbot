@@ -3,6 +3,7 @@
   import { app } from "./lib/state.svelte";
   import { loadProgress } from "./lib/onboarding";
   import { forgetToken, remote } from "./lib/remote";
+  import { updates } from "./lib/updates.svelte";
   import Brand from "./components/Brand.svelte";
   import Loading from "./components/Loading.svelte";
   import Onboarding from "./components/Onboarding.svelte";
@@ -16,6 +17,10 @@
   $effect(() => {
     void app.activeChat?.id;
     app.markSeen();
+  });
+
+  $effect(() => {
+    if (updates.restarting) return app.holdOverlay();
   });
 
   onMount(async () => {
@@ -61,12 +66,21 @@
   {:else}
     <Shell />
   {/if}
+  {#if updates.restarting}
+    <div class="installing"><Loading note={`Installing Silas ${updates.installing}, then reopening by itself`} /></div>
+  {/if}
 </div>
 
 <style>
   .root {
     position: relative;
     height: 100%;
+  }
+
+  .installing {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
   }
 
   .splash {

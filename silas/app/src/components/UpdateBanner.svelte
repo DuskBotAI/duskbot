@@ -16,7 +16,7 @@
     <Icon name="spark" size={15} />
     <button class="text" title="Open version and updates in Settings" onclick={() => app.openSettings("updates")}>
       {#if installing}
-        <span>Installing Silas {update.version}{updates.percent === null ? "…" : ` · ${updates.percent}%`}</span>
+        <span>Downloading Silas {update.version}{updates.percent === null ? "…" : ` · ${updates.percent}%`}</span>
         <span class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={updates.percent ?? undefined}>
           <span class="fill" class:indeterminate={updates.percent === null} style:width={updates.percent === null ? null : `${updates.percent}%`}></span>
         </span>

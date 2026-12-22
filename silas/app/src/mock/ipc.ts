@@ -1105,6 +1105,8 @@ mockIPC(
           void emit("update:progress", { downloaded, total });
           await new Promise((done) => setTimeout(done, 120));
         }
+        void emit("update:installing");
+        await new Promise((done) => setTimeout(done, 4000));
         throw "The mock can't restart. In the app, Silas restarts on the new version here.";
       }
       default:

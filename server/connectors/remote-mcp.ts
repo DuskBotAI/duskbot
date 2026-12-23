@@ -62,6 +62,7 @@ const OAUTH: readonly Row[] = [
   ["contentful", "Contentful", "https://mcp.contentful.com/mcp", "contentful.com", "content cms", "Entries, assets and content types"],
   ["wordpress", "WordPress.com", "https://public-api.wordpress.com/wpcom/v2/mcp/v1", "wordpress.com", "content blog", "Posts, pages and site stats on WordPress.com"],
   ["jotform", "Jotform", "https://mcp.jotform.com/mcp", "jotform.com", "forms", "Forms and their submissions"],
+  ["questionpunk", "QuestionPunk", "https://app.questionpunk.com/api/v1", "questionpunk.com", "forms", "Surveys, AI interviews and their responses"],
   ["otter", "Otter", "https://mcp.otter.ai/mcp", "otter.ai", "meeting notes", "Meeting transcripts and summaries from Otter"],
   ["tldv", "tl;dv", "https://mcp.tldv.io/mcp", "tldv.io", "meeting notes", "Meeting recordings, notes and highlights"],
   ["semrush", "Semrush", "https://mcp.semrush.com/v1/mcp", "semrush.com", "marketing seo", "Keyword, backlink and traffic data"],

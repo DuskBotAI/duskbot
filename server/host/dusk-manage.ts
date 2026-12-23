@@ -24,7 +24,7 @@ export const MANAGED_APP_FIELDS = [
 ] as const;
 const FEATURE_FIELDS: ReadonlySet<string> = new Set([
   "skillAuthoring", "showToolCalls", "browser", "llmThreadTitles", "quickUpdates", "smartSetupChoices", "autoRecall", "skillsLibrary",
-  "roomMemoryCapture", "parallelRoomJobs", "suggestions", "suggestionsPerDay", "routineWakeAgain",
+  "roomMemoryCapture", "parallelRoomJobs", "suggestions", "suggestionsPerDay", "routineWakeAgain", "routinePendingOnce",
 ]);
 
 const changes = z.record(z.string(), z.unknown());

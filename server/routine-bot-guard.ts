@@ -6,6 +6,7 @@
 import { createHash } from "node:crypto";
 
 import type { RoutineRequestDefinition } from "../shared/routine-request.ts";
+import type { AppConfig } from "./config.ts";
 import type { RoutineProbe } from "../shared/routines.ts";
 import { timeCritical } from "./routine-shape.ts";
 
@@ -173,8 +174,10 @@ function sameSteps(a: string, b: string): boolean {
 
 export interface OnceSibling { id: string; name: string; prompt: string; botId: string; enabled: boolean; schedule: { type: string; at?: number | null }; nextRunAt: number | null; sourceThreadId?: string }
 
-/** How many one-time routines one bot may have due within `PENDING_ONCE_DAYS`; past that a job is one repeating routine. */
+/** How many one-time routines one bot may have due within `PENDING_ONCE_DAYS`; past that a job is one repeating routine.
+ * `features.routinePendingOnce` (1 to 50) changes it. */
 export const MAX_PENDING_ONCE = 5;
+export const pendingOncePerBot = (cfg: Pick<AppConfig, "features">): number => cfg.features?.routinePendingOnce ?? MAX_PENDING_ONCE;
 /** Reminders further out than this (a renewal in six months) never hold one of those places. */
 export const PENDING_ONCE_DAYS = 7;
 const waitingOnce = (routine: OnceSibling, botId: string, now: number) =>
@@ -208,12 +211,12 @@ export function onceCapRefusal(waiting: ReadonlyArray<Pick<OnceSibling, "id" | "
 
 /** Why a bot's new routine from `threadId` is one it already has, or null: the same check of the same thing, one more
  * one-time run of a job it already set up, or a one-time routine due within PENDING_ONCE_DAYS past the most it may have waiting. */
-export function repeatRefusal(routines: readonly (ExistingRoutine & OnceSibling)[], botId: string, threadId: string, definition: RoutineRequestDefinition, now: number): string | null {
+export function repeatRefusal(routines: readonly (ExistingRoutine & OnceSibling)[], botId: string, threadId: string, definition: RoutineRequestDefinition, now: number, cap = MAX_PENDING_ONCE): string | null {
   const twin = duplicateOf(routines, botId, definition);
   if (twin) return duplicateRefusal(twin);
   const sibling = onceSiblingOf(routines, botId, threadId, definition, now);
   if (sibling) return onceSiblingRefusal(sibling);
   if (definition.schedule.type !== "once" || (definition.schedule.at ?? 0) > now + PENDING_ONCE_DAYS * DAY_MS) return null;
   const waiting = routines.filter((routine) => waitingOnce(routine, botId, now) && dueSoon(routine, now));
-  return waiting.length >= MAX_PENDING_ONCE ? onceCapRefusal(waiting) : null;
+  return waiting.length >= cap ? onceCapRefusal(waiting) : null;
 }

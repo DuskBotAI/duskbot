@@ -118,6 +118,8 @@ export interface RoutineRequestServiceOptions {
   /** Re-authorizes a cross-bot target at propose and confirm time: the card can outlive the target's section. */
   validateTarget?: (proposerBotId: string, target: { botId: string; name: string }, threadId: string) => string | null;
   engines?: LimitResetEngines;
+  /** Most one-time routines a bot may have due within a week; MAX_PENDING_ONCE unless set. */
+  pendingOnce?: () => number;
 }
 
 export interface ProposeRoutineRequestArgs {
@@ -413,6 +415,7 @@ function normalizedOperation(
   threadId: string, validated: ParsedRoutineProposal,
   now: number,
   engines?: LimitResetEngines,
+  pendingOnce?: number,
 ): RoutineRequestOperation {
   const ownEngine = engines?.botEngine(validated.forBot?.botId ?? botId);
   if (validated.action === "create") {
@@ -420,7 +423,7 @@ function normalizedOperation(
       action: "create",
       routine: guardAgainst(normalizeDefinition(validated.routine, now, ownEngine), manager.listRoutines().filter((one) => one.botId === (validated.forBot?.botId ?? botId)), now, namedTime(validated.routine.schedule)),
     };
-    if (validated.forBot) operation.forBot = validated.forBot; const repeat = repeatRefusal(manager.listRoutines(), validated.forBot?.botId ?? botId, threadId, operation.routine, now); if (repeat) throw new RoutineRequestError(repeat, 409);
+    if (validated.forBot) operation.forBot = validated.forBot; const repeat = repeatRefusal(manager.listRoutines(), validated.forBot?.botId ?? botId, threadId, operation.routine, now, pendingOnce); if (repeat) throw new RoutineRequestError(repeat, 409);
     return operation;
   }
   const id = routineId(validated.routineId);
@@ -936,6 +939,7 @@ export class RoutineRequestService {
   private readonly validateTarget?: RoutineRequestServiceOptions["validateTarget"];
   private readonly autoApply?: RoutineRequestServiceOptions["autoApply"];
   private readonly engines?: LimitResetEngines;
+  private readonly pendingOnce?: () => number;
 
   constructor(options: RoutineRequestServiceOptions) {
     this.store = options.store;
@@ -947,6 +951,7 @@ export class RoutineRequestService {
     this.validateTarget = options.validateTarget;
     this.autoApply = options.autoApply;
     this.engines = options.engines;
+    this.pendingOnce = options.pendingOnce;
   }
 
   /** Writes the card without applying it, the first half of submit(); no production path stops here since Triggers v2. */
@@ -971,7 +976,7 @@ export class RoutineRequestService {
     if (!parsedProposal.success) {
       throw new RoutineRequestError(schemaIssue(parsedProposal.error, "Invalid routine proposal"));
     }
-    const operation = normalizedOperation(this.routines, botId, threadId, parsedProposal.data, at, this.engines);
+    const operation = normalizedOperation(this.routines, botId, threadId, parsedProposal.data, at, this.engines, this.pendingOnce?.());
     if (operation.forBot && this.validateTarget) {
       const refusal = this.validateTarget(botId, operation.forBot, threadId);
       if (refusal) throw new RoutineRequestError(refusal, 403);

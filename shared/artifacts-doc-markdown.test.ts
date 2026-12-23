@@ -55,6 +55,17 @@ describe("markdown round trip", () => {
     expect(docToMarkdown(doc)).toContain("const a = 1;\n\nfunction b() {\n  return a;\n}");
   });
 
+  it("preserves consecutive blank lines inside a fenced code block", () => {
+    const md = "```python\ntext = '''first\n\n\nsecond'''\n```\n";
+    expect(docToMarkdown(markdownToDoc(md))).toBe(md);
+  });
+
+  it("exports one blank line between a table and the following paragraph while preserving code spacing", () => {
+    const tableAndParagraph = "| a   | b   |\n| --- | --- |\n| 1   | 2   |\n\ntext\n\n";
+    const doc = markdownToDoc(tableAndParagraph + "~~~\none\n\n\ntwo");
+    expect(docToMarkdown(doc)).toBe(tableAndParagraph + "```\none\n\n\ntwo\n```\n");
+  });
+
   it("reads a soft line break as a space", () => {
     expect(docText(markdownToDoc("one\ntwo"))).toBe("one two");
   });

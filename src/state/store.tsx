@@ -673,7 +673,7 @@ export type Action =
       replyToId?: string;
       threadId?: string;
       mode?: "chat" | "goal"; mentions?: string[]; refs?: import("../../shared/references").MessageRefInput[];
-      onError?: () => void;
+      onError?: (error?: unknown) => void;
       /** The server answered the send, or it failed: the composer lets go of its Send button. */
       onSettled?: () => void;
     }
@@ -707,7 +707,7 @@ export type Action =
       replyToId?: string;
       threadId?: string;
       dataContext?: import("../../shared/data-context").DataContext; pointed?: import("../../shared/app-frame/point").PointedElement[]; mode?: "chat" | "goal";
-      followUp?: import("../../shared/follow-up").FollowUp; mentions?: string[]; refs?: import("../../shared/references").MessageRefInput[]; onError?: () => void; voiceCall?: { callId: string };
+      followUp?: import("../../shared/follow-up").FollowUp; mentions?: string[]; refs?: import("../../shared/references").MessageRefInput[]; onError?: (error?: unknown) => void; voiceCall?: { callId: string };
       /** The server answered the send, or it failed: the composer lets go of its Send button. */
       onSettled?: () => void;
     }
@@ -2500,7 +2500,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                 rawDispatch({ type: "optimisticMessageRemoved", threadId, sendId });
               }
               showError(error);
-              action.onError?.();
+              action.onError?.(error);
             });
           break;
         }
@@ -2740,7 +2740,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                 rawDispatch({ type: "optimisticMessageRemoved", threadId, sendId });
               }
               showError(error);
-              action.onError?.();
+              action.onError?.(error);
             });
           break;
         }

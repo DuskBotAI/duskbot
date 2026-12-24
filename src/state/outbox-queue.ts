@@ -1,5 +1,6 @@
 // Unsent messages kept until the server has them: each goes again with its own sendId once the live stream is back,
 // and the server never delivers one sendId twice.
+import { ApiError } from "./api";
 import type { Action } from "./store";
 import type { OutboxSend, SendOutbox } from "./send-outbox";
 import { failedComposerSends, rememberFailedComposerSend } from "../lib/drafts";
@@ -26,7 +27,12 @@ function valid(value: unknown): value is Entry {
     && typeof one!.at === "number" && typeof one!.tries === "number";
 }
 
-export function replayAction(send: OutboxSend, onError?: () => void): Action {
+/** The server already knows this sendId: the person cancelled its queued send, or it belongs to a message. */
+function sendIdKnown(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 409 && /sendId/.test(`${error.detail ?? ""} ${error.message}`);
+}
+
+export function replayAction(send: OutboxSend, onError?: (error?: unknown) => void): Action {
   const extra = { ...(onError ? { onError } : {}), ...(send.replyToId ? { replyToId: send.replyToId } : {}), ...(send.mode ? { mode: send.mode } : {}), ...(send.mentions?.length ? { mentions: send.mentions } : {}) };
   return send.kind === "bot"
     ? { type: "send", botId: send.ownerId, threadId: send.threadId, text: send.text, sendId: send.sendId, ...extra }
@@ -93,7 +99,7 @@ export function createOutbox(prefs: OutboxPrefs, key: string, now: () => number 
     const entry = entries.find((one) => !inFlight.has(one.sendId));
     if (!entry || inFlight.size) { flushing = Boolean(entry && inFlight.size); return; }
     flushing = true;
-    dispatch(replayAction(entry, () => handOver(entry)));
+    dispatch(replayAction(entry, (error) => { if (!sendIdKnown(error)) handOver(entry); }));
     if (!inFlight.has(entry.sendId)) flushing = false;
   }
 

@@ -21,14 +21,14 @@ function memoryStorage() {
 /** a server that keeps one copy per sendId */
 function fakeServer() {
   const stored = new Map<string, string>();
-  const refuse = new Set<string>();
+  const refuse = new Map<string, string>();
   const flags = { reachable: false, storeButLoseAnswer: false };
   const request = vi.fn<typeof fetch>(async (path, init) => {
     if (path !== SEND) return new Response("{}");
     const { text, sendId, threadId } = JSON.parse(String(init?.body)) as { text: string; sendId: string; threadId: string };
     if (flags.storeButLoseAnswer) { if (!stored.has(sendId)) stored.set(sendId, text); throw new TypeError("Failed to fetch"); }
     if (!flags.reachable) throw new TypeError("Failed to fetch");
-    if (refuse.has(sendId)) return new Response(JSON.stringify({ error: "conflict" }), { status: 409 });
+    if (refuse.has(sendId)) return new Response(JSON.stringify({ error: refuse.get(sendId) }), { status: 409 });
     if (!stored.has(sendId)) stored.set(sendId, text);
     return new Response(JSON.stringify({ ok: true, threadId, message: { id: `m-${sendId}`, role: "user", kind: "text", text: stored.get(sendId), at: 1, sendId } }), { status: 202 });
   });
@@ -77,11 +77,31 @@ describe("a message the outbox gives up on", () => {
     expect(outbox.pending().map((one) => one.sendId)).toEqual([sendIdFor("hello")]);
 
     server.flags.reachable = true;
-    server.refuse.add(sendIdFor("hello"));
+    server.refuse.set(sendIdFor("hello"), "conflict");
     await outbox.flush(dispatch);
     await vi.advanceTimersByTimeAsync(1_000);
     expect(outbox.pending()).toEqual([]);
     expect(failedComposerSends(draftId)).toEqual([expect.objectContaining({ sendId: sendIdFor("hello"), text: "hello", requestText: "hello", threadId })]);
+    stop();
+  });
+
+  it.each([
+    ["the person cancelled its queued send", "this queued sendId was cancelled; send a new message to try again"],
+    ["its sendId already belongs to a message", "sendId already belongs to another message"],
+  ])("is let go, never handed back, when the server already knows it: %s", async (_why, answer) => {
+    const { threadId, draftId } = chat();
+    const outbox = createOutbox(memoryPrefs(), "k", () => Date.now());
+    await outbox.ready;
+    const stop = installSendOutbox(outbox);
+    const server = fakeServer();
+    const dispatch = mount(server.request);
+    await sendOffline(dispatch, threadId, "known");
+    server.flags.reachable = true;
+    server.refuse.set(sendIdFor("known"), answer);
+    await outbox.flush(dispatch);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(outbox.pending()).toEqual([]);
+    expect(failedComposerSends(draftId)).toEqual([]);
     stop();
   });
 
@@ -141,7 +161,7 @@ describe("a message the outbox gives up on", () => {
     const stop = installSendOutbox(reopened);
     expect(reopened.pending().map((one) => one.sendId)).toEqual([sendIdFor("closed")]);
     server.flags.reachable = true;
-    server.refuse.add(sendIdFor("closed"));
+    server.refuse.set(sendIdFor("closed"), "conflict");
     const dispatch = mount(server.request);
     await reopened.flush(dispatch);
     await vi.advanceTimersByTimeAsync(1_000);
@@ -179,7 +199,7 @@ describe("a message the outbox gives up on", () => {
     expect(outbox.pending().map((one) => one.sendId)).toEqual([sendIdFor("first"), sendIdFor("second")]);
 
     server.flags.reachable = true;
-    server.refuse.add(sendIdFor("first"));
+    server.refuse.set(sendIdFor("first"), "conflict");
     await outbox.flush(dispatch);
     await vi.advanceTimersByTimeAsync(2_000);
     expect(outbox.pending()).toEqual([]);

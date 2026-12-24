@@ -35,6 +35,7 @@ import type {
   ProviderStatus,
   RemoteStatus,
   SandboxStatus,
+  AppsStatus,
   ReplyDelta,
   ReplyDone,
   ReplyError,
@@ -211,6 +212,11 @@ export const api = {
   sandboxRemove: () => invoke<SandboxStatus>("sandbox_remove"),
   sandboxBotSet: (botId: string, on: boolean) => invoke<SandboxStatus>("sandbox_bot_set", { botId, on }),
 
+  appsStatus: () => invoke<AppsStatus>("apps_status"),
+  appsBotSet: (botId: string, on: boolean) => invoke<AppsStatus>("apps_bot_set", { botId, on }),
+  /** Takes one app away from a bot. */
+  appsForget: (botId: string, exe: string) => invoke<AppsStatus>("apps_forget", { botId, exe }),
+
   remoteStatus: () => invoke<RemoteStatus>("remote_status"),
   remoteSetEnabled: (enabled: boolean) => invoke<RemoteStatus>("remote_set_enabled", { enabled }),
   remoteNewCode: () => invoke<RemoteStatus>("remote_new_code"),
@@ -246,6 +252,7 @@ export const events = {
     listen<UpdateInfo>("update:available", (e) => handler(e.payload)),
   onUpdateProgress: (handler: (event: UpdateProgress) => void): Promise<UnlistenFn> =>
     listen<UpdateProgress>("update:progress", (e) => handler(e.payload)),
+  onAppsChanged: (handler: () => void): Promise<UnlistenFn> => listen("apps:changed", () => handler()),
   onSandboxChanged: (handler: () => void): Promise<UnlistenFn> => listen("sandbox:changed", () => handler()),
   onUpdateInstalling: (handler: () => void): Promise<UnlistenFn> => listen("update:installing", () => handler()),
 };

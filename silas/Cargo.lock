@@ -4427,6 +4427,7 @@ dependencies = [
  "silas-browser",
  "silas-connectors",
  "silas-core",
+ "silas-desktop",
  "silas-sandbox",
  "tauri",
  "tauri-build",
@@ -4513,6 +4514,18 @@ dependencies = [
  "serde_json",
  "tempfile",
  "uuid",
+]
+
+[[package]]
+name = "silas-desktop"
+version = "0.20.0"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "png",
+ "serde_json",
+ "tokio",
+ "windows 0.62.2",
 ]
 
 [[package]]

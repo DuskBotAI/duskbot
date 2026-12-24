@@ -165,7 +165,7 @@ export type RoutineDelivery = "brief";
  * removed every connected app and server, or the plan was cancelled. It turns back on once that changes. */
 export type RoutineHoldCause = "plan_cancelled" | "no_engine" | "no_connections";
 
-/** `cap`: it, or its bot, reached the weekly cap set on it; `failures`: its last runs failed the same way. */
+/** `cap`: it, or its bot, reached the weekly cap set on it; `failures`: its last runs failed in a row. */
 export type RoutinePause = { by: "cap"; capUsd: number; at: number } | { by: "failures"; error: string; at: number };
 export const ROUTINE_HOLD_CAUSES: readonly RoutineHoldCause[] = ["plan_cancelled", "no_engine", "no_connections"];
 

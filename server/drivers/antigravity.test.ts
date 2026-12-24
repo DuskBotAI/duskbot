@@ -1990,6 +1990,47 @@ describe("Antigravity driver over shared ACP", () => {
     expect(JSON.parse(readFileSync(dump, "utf8")).env.AGY_CLI_FORCE_FILE_TOKEN_STORAGE).toBe("1");
   });
 
+  it("refuses a second sign-in to a Google account another Antigravity provider already holds, and keeps a different one", async () => {
+    ensureDirs();
+    const fake = fakeRuntime();
+    const firstId = "antigravity-same-account-first";
+    const tokenDirectory = join(antigravityProfileDirectory(firstId), "antigravity-acp");
+    mkdirSync(tokenDirectory, { recursive: true });
+    writeFileSync(join(tokenDirectory, "antigravity-oauth-token"),
+      JSON.stringify({ token: { access_token: "a", refresh_token: "r" }, id_token_email: "Person@Example.test" }), { mode: 0o600 });
+    const create = (instanceId: string, displayName: string, email: string) => AntigravityDriver.create({
+      instanceId, displayName,
+      environment: { FAKE_ACP_AUTH_METHOD: "oauth-personal", FAKE_ACP_LOGIN_EMAIL: email },
+      enabled: true,
+      config: { cli: fake.executable, fullAuto: false },
+    });
+    instance = await create(firstId, "Work", "person@example.test");
+    const second = await create("antigravity-same-account-second", "Work again", "person@example.test");
+    try {
+      const started = await second.startAuthentication!();
+      await expect(second.completeAuthentication!(started.flowId!, "synthetic-code-same")).rejects.toMatchObject({
+        message: 'This Google account is already connected as "Work". Use that one, or sign in with a different Google account.',
+      });
+      expect((await second.snapshot()).authenticated).toBe(false);
+      expect((await instance.snapshot()).authenticated).toBe(true);
+    } finally {
+      await second.dispose();
+    }
+
+    const other = await create("antigravity-same-account-other", "Personal", "someone-else@example.test");
+    try {
+      const started = await other.startAuthentication!();
+      await other.completeAuthentication!(started.flowId!, "synthetic-code-other");
+      expect(await other.snapshot()).toMatchObject({ authenticated: true, account: { email: "someone-else@example.test" } });
+      // signing the same provider in again refreshes it, never counts as a second one
+      const again = await instance.startAuthentication!();
+      if (again.phase === "waiting") await instance.completeAuthentication!(again.flowId!, "synthetic-code-again");
+      expect((await instance.snapshot()).authenticated).toBe(true);
+    } finally {
+      await other.dispose();
+    }
+  });
+
   it("stays in default mode on Antigravity CLI 1.5+ sessions that do not advertise yolo or auto_edit", async () => {
     ensureDirs();
     const fake = fakeRuntime();

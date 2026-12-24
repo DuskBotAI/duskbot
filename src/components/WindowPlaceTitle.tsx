@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { t } from "@/lib/i18n";
 import { usePlaceLook } from "@/lib/place-look";
 import { useStore } from "@/state/store";
+import { openServerMenu } from "./DesktopWorkspaceSwitcher";
 import { PlaceMark } from "./PlaceMark";
 
 type WorkspaceState = Awaited<ReturnType<NonNullable<NonNullable<typeof window.duskDesktop>["workspaces"]>["state"]>>;
@@ -41,16 +42,32 @@ export function windowPlaceMark(place: WorkspaceState, team: string | undefined,
   };
 }
 
-/** The middle of the window frame's top bar: the place on screen, its mark as the rail draws it and its name, quiet. It
- * stays part of the bar's drag region. */
+/** The middle of the window frame's top bar: the place on screen, its mark as the rail draws it and its name, quiet. A
+ * framed window has no place button in its sidebar, so the name opens the Server menu, the way back to This computer;
+ * My Cloud alone as home has nothing to switch to and stays part of the bar's drag region. */
 export function WindowPlaceTitle() {
   const place = useWindowPlace();
   const look = usePlaceLook();
   const { state } = useStore();
+  const [open, setOpen] = useState(false);
   if (!place) return <span aria-hidden="true" />;
   const mark = windowPlaceMark(place, state.config?.team?.name, look?.color);
-  return <div data-window-place className="flex min-w-0 items-center justify-center gap-1.5 px-2 text-[12px] font-medium text-ink-secondary">
+  const body = <>
     <PlaceMark place={mark} size={16} />
     <span className="min-w-0 truncate">{mark.name}</span>
-  </div>;
+  </>;
+  const bridge = window.duskDesktop?.workspaces;
+  if (place.home || !bridge?.menu) {
+    return <div data-window-place className="flex min-w-0 items-center justify-center gap-1.5 px-2 text-[12px] font-medium text-ink-secondary">{body}</div>;
+  }
+  const openMenu = () => {
+    if (open) return;
+    setOpen(true);
+    void openServerMenu(bridge).catch(() => {}).finally(() => setOpen(false));
+  };
+  return <button type="button" data-window-place aria-haspopup="menu" aria-expanded={open}
+    aria-label={t("sidebar.switchServer", { name: mark.name })} title={place.origin ? `${mark.name} · ${place.origin}` : mark.name} onClick={openMenu}
+    className="flex h-[22px] min-w-0 items-center justify-center gap-1.5 rounded-md px-2 text-[12px] font-medium text-ink-secondary transition-colors hover:bg-ink/[0.07] hover:text-ink aria-expanded:bg-ink/[0.07] aria-expanded:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus">
+    {body}
+  </button>;
 }

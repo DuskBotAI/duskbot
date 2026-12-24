@@ -12,7 +12,7 @@ vi.mock("@/state/store", async (importOriginal) => {
   return {
     ...original,
     api: fixture.api,
-    useStore: () => ({ state: { ...original.initialState, bots: [shown, hidden], groups: [] }, dispatch: fixture.dispatch }),
+    useStore: () => ({ state: { ...original.initialState, bots: [shown, hidden, dusk], groups: [] }, dispatch: fixture.dispatch }),
   };
 });
 
@@ -21,6 +21,7 @@ import { CommandPalette, openCommandPalette } from "./CommandPalette";
 const base = { title: "", description: "", color: "blue", notifications: false, unread: false, busy: false, messages: [], section: "", modelSelection: { instanceId: "claude", model: "fake" } };
 const shown = { ...base, id: "nova", threadId: "nova-thread", name: "Nova" } as Bot;
 const hidden = { ...base, id: "basil", threadId: "basil-thread", name: "Basil", hidden: true } as Bot;
+const dusk = { ...base, id: "dusk", threadId: "dusk-thread", name: "Chief", defaultBot: {}, sidebarHidden: true, chiefOfStaff: true } as Bot;
 
 let root: Root;
 let host: HTMLDivElement;
@@ -56,6 +57,18 @@ describe("Command palette and archived bots", () => {
     flushSync(() => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })));
     await vi.waitFor(() => expect(fixture.dispatch).toHaveBeenCalledWith({ type: "botPatched", bot: { ...hidden, hidden: false } }));
     expect(fixture.api).toHaveBeenCalledWith("/api/bots/basil", { method: "PATCH", body: JSON.stringify({ hidden: false }) });
+  });
+
+  it("finds the viewer's Dusk switched off the sidebar, also while the app shows another computer, and switches it back on", async () => {
+    vi.stubGlobal("duskDesktop", { remoteClient: { active: true } });
+    fixture.api.mockImplementation(async (path: string) => (path.startsWith("/api/bots/") ? { bot: { ...dusk, sidebarHidden: false } } : { hits: [] }));
+    try {
+      const input = search("chi");
+      const row = [...document.querySelectorAll('[role="option"]')].find((option) => option.textContent?.includes("Chief"));
+      expect(row?.textContent).toContain("Archived. Pick it to bring it back.");
+      flushSync(() => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })));
+      await vi.waitFor(() => expect(fixture.api).toHaveBeenCalledWith("/api/bots/dusk", { method: "PATCH", body: JSON.stringify({ sidebarHidden: false }) }));
+    } finally { vi.unstubAllGlobals(); }
   });
 
   it("lists no hidden bots before anything is typed", () => {

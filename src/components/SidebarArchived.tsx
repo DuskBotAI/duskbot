@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
-import { backOnSidebar, offSidebar, useViewerEmail } from "@/lib/default-bot";
+import { offSidebar } from "@/lib/default-bot";
 import { friendlyError } from "@/lib/plain-error";
 import { api, openBot, useStore, visibleMessages, type Bot } from "@/state/store";
 
@@ -35,16 +35,17 @@ function saveOpen(open: boolean) {
   }
 }
 
-export function archivedSidebarBots(bots: readonly Bot[], viewer: string | null | undefined): Bot[] {
+/** The bots the Archived list, the Archived panel and search offer back: archived ones and the viewer's own Dusk switched
+ * off the sidebar. The sidebar's own Archived section lists archived bots only. */
+export function restorableBots(bots: readonly Bot[], viewer: string | null | undefined): Bot[] {
   return bots.filter((bot) => offSidebar(bot, viewer));
 }
 
 export function useUnarchiveBot() {
-  const { state, dispatch } = useStore();
+  const { dispatch } = useStore();
   return async (bot: Pick<Bot, "id">) => {
-    const known = state.bots.find((candidate) => candidate.id === bot.id) ?? { hidden: true };
     try {
-      const response = await api(`/api/bots/${bot.id}`, { method: "PATCH", body: JSON.stringify(backOnSidebar(known)) });
+      const response = await api(`/api/bots/${bot.id}`, { method: "PATCH", body: JSON.stringify({ hidden: false }) });
       dispatch({ type: "botPatched", bot: response.bot });
     } catch (cause) {
       dispatch({ type: "error", message: friendlyError(cause) });
@@ -115,7 +116,7 @@ export function SidebarArchivedSection({ bots }: { bots: readonly Bot[] }) {
   const [menu, setMenu] = useState<{ botId: string; x: number; y: number } | null>(null);
   const motion = useHeldMenuMotion(menu);
   const unarchive = useUnarchiveBot();
-  const archived = archivedSidebarBots(bots, useViewerEmail());
+  const archived = bots.filter((bot) => bot.hidden && !bot.movedTo);
   if (archived.length === 0) return null;
   const toggle = () => setOpen((was) => { saveOpen(!was); return !was; });
   const shown = motion.value;

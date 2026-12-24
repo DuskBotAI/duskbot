@@ -12,6 +12,7 @@ import { SNAPSHOT_PENDING_RETRY_MS } from "./instabox.ts";
 import { OWNER_SLEEP_GRACE_MS, WAKE_PATIENCE_MS } from "./lifecycle.ts";
 import { ProviderPendingError } from "./provider.ts";
 import { RetryableCloudError } from "../../dashboard/server/clouds/http.ts";
+import { tapConsole } from "../../dashboard/server/incidents/process.ts";
 import { pooledCostProfile } from "./power/pooled-profile.ts";
 import { DAY_MS, deletionVerdict, entitlementOf } from "./retention.ts";
 import { createSealer } from "../../dashboard/server/clouds/seal.ts";
@@ -312,7 +313,7 @@ it("a provider blip the next try gets past logs nothing; a streak of them logs o
   const f = await homeFixture();
   const { c } = await f.paid();
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-  const lines = () => warn.mock.calls.map(call => String(call[0])).filter(line => line.includes(c.id) && /step failed|steps again/.test(line));
+  const lines = () => warn.mock.calls.map(call => String(call[0])).filter(line => line.includes(c.id) && /step failed|works again/.test(line));
   const pass = async () => { f.advance(16 * 60_000); c.nextAttemptAt = 0; await f.service.reconcile(); };
   f.api.failNext(1);
   await pass();
@@ -327,8 +328,13 @@ it("a provider blip the next try gets past logs nothing; a streak of them logs o
   f.api.failNext(0);
   await pass();
   expect(c.attempts).toBe(0);
-  expect(lines().at(-1)).toBe(`clouds: cloud ${c.id} steps again after 6 failed attempts`);
+  expect(lines().at(-1)).toBe(`clouds: cloud ${c.id} works again after 6 failed attempts`);
   expect(lines()).toHaveLength(2);
+  // the incident tap files the streak's start, never its end
+  const report = vi.fn(), tapped = { error: () => {}, warn: () => {} };
+  tapConsole({ report }, tapped);
+  for (const line of lines()) tapped.warn(line);
+  expect(report.mock.calls.map(call => call[0].message)).toEqual([lines()[0]!.replace(/^clouds:\s*/, "")]);
   warn.mockRestore();
 });
 

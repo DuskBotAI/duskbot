@@ -10,7 +10,7 @@ export interface HomeGlassButton { kind: HomeGlassKind; frame: GlassFrame; label
 export interface HomeGlassState { dark: boolean; buttons: HomeGlassButton[] }
 
 const KINDS: readonly HomeGlassKind[] = ["search", "newBot"];
-const IDLE_EVERY = 15;
+const IDLE_POLL_MS = 500;
 const FRESH_FRAMES = 30;
 
 /** The list's own offset: it moves a third as far as a chat page sliding over it. */
@@ -45,32 +45,53 @@ export function useNativeHomeGlass(platform: MobilePlatform, rootRef: RefObject<
     if (!glass?.home || !root) return;
     const html = document.documentElement;
     let frame = 0;
-    let count = 0;
+    let idle = 0;
     let fresh = FRESH_FRAMES;
     let last = "";
-    const changed = new MutationObserver(() => { fresh = FRESH_FRAMES; });
-    changed.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style", "data-moving", "data-sheet-open", "aria-hidden"] });
-    const tick = () => {
-      frame = requestAnimationFrame(tick);
-      if (document.hidden) return;
-      count += 1;
-      if (fresh > 0) fresh -= 1;
-      else if (count % IDLE_EVERY !== 0) return;
+    /** Reads the buttons and hands them over when they changed; true when it sent something. */
+    const check = (): boolean => {
       const buttons = readHomeGlass(root);
       const state: HomeGlassState | null = buttons && {
         dark: darkGround(cssHex(getComputedStyle(root).getPropertyValue("--color-app"))) ?? root.dataset.scheme === "dark",
         buttons,
       };
       const key = JSON.stringify(state);
-      if (key === last) return;
+      if (key === last) return false;
       // under the launch screen the page's own buttons stay unseen and the glass waits: drawn over the page, it would
       // show on top of the splash while it fades
       if (state) html.dataset.nativeGlassHome = ""; else delete html.dataset.nativeGlassHome;
-      if (!launchScreenGone()) return;
+      if (!launchScreenGone()) return false;
       last = key;
       glass.home!(state);
+      return true;
     };
-    const stopLaunch = whenLaunchScreenGone(() => { fresh = FRESH_FRAMES; });
+    // frames only for a moment after a change: an endless loop keeps the web view drawing every frame, which is battery
+    const tick = () => {
+      frame = 0;
+      if (document.hidden) return;
+      check();
+      if (fresh > 0) { fresh -= 1; frame = requestAnimationFrame(tick); return; }
+      idle = window.setTimeout(poll, IDLE_POLL_MS);
+    };
+    const poll = () => {
+      idle = 0;
+      if (document.hidden) return;
+      if (check()) wake();
+      else idle = window.setTimeout(poll, IDLE_POLL_MS);
+    };
+    const wake = () => {
+      fresh = FRESH_FRAMES;
+      if (frame || document.hidden) return;
+      window.clearTimeout(idle);
+      idle = 0;
+      frame = requestAnimationFrame(tick);
+    };
+    const changed = new MutationObserver(wake);
+    changed.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style", "data-moving", "data-sheet-open", "aria-hidden"] });
+    const onVisible = () => { if (!document.hidden) wake(); };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("resize", wake);
+    const stopLaunch = whenLaunchScreenGone(wake);
     const stop = glass.onEvent((event) => {
       if (event.type !== "tap" || (event.target !== "search" && event.target !== "newBot")) return;
       root.querySelector<HTMLElement>(`[data-home-bar] [data-home-glass="${event.target}"]`)?.click();
@@ -78,7 +99,10 @@ export function useNativeHomeGlass(platform: MobilePlatform, rootRef: RefObject<
     frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame);
+      window.clearTimeout(idle);
       changed.disconnect();
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("resize", wake);
       stopLaunch();
       stop();
       delete html.dataset.nativeGlassHome;

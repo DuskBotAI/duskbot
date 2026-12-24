@@ -19,7 +19,7 @@ describe("desktop error reports", () => {
   });
 
   it("keeps the name of the app's own IPC channel a refusal came from, so the report can be traced", () => {
-    const send = vi.fn(async () => true);
+    const send = vi.fn(async (_report: { message: string }) => true);
     const report = createErrorReports({ send }, () => "/");
     report(new Error("Error invoking remote method 'cloud-account:state': Error: These controls are only available in the main desktop window"));
     report(new Error("Error invoking remote method 'a channel with words': Error: no"));

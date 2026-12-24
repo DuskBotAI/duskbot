@@ -37,6 +37,7 @@ import type {
   ReplyDelta,
   ReplyDone,
   ReplyError,
+  ReplyPickedUp,
   RoutineDraft,
   RoutineRun,
   RoutineSchedule,
@@ -214,6 +215,8 @@ export const events = {
     listen<ReplyDelta>("reply:delta", (e) => handler(e.payload)),
   onReplyDone: (handler: (event: ReplyDone) => void): Promise<UnlistenFn> =>
     listen<ReplyDone>("reply:done", (e) => handler(e.payload)),
+  onReplyPickedUp: (handler: (event: ReplyPickedUp) => void): Promise<UnlistenFn> =>
+    listen<ReplyPickedUp>("reply:picked_up", (e) => handler(e.payload)),
   onReplyError: (handler: (event: ReplyError) => void): Promise<UnlistenFn> =>
     listen<ReplyError>("reply:error", (e) => handler(e.payload)),
   onApprovalRequest: (handler: (event: ApprovalRequest) => void): Promise<UnlistenFn> =>

@@ -38,7 +38,7 @@
   const draft = $derived(app.drafts[draftKey] ?? "");
   const files = $derived(app.draftFiles[draftKey] ?? []);
   const botExport = $derived(/"format"\s*:\s*"(?:silas|grok)-bot-export"/.test(draft));
-  const canSend = $derived((!!draft.trim() || files.length > 0) && !busy && !sending && adding === 0);
+  const canSend = $derived((!!draft.trim() || files.length > 0) && !sending && adding === 0);
   const modelLabel = $derived.by(() => {
     if (!bot) return "";
     const c = bot.connection;
@@ -251,7 +251,8 @@
       <button class="send stop" aria-label="Stop reply" title="Stop" onclick={onStop}>
         <Icon name="stop" size={13} stroke={0} />
       </button>
-    {:else}
+    {/if}
+    {#if !busy || !onStop || draft.trim() || files.length}
       <button class="send" aria-label="Send" title="Send (Enter)" disabled={!canSend} onclick={submit}>
         <Icon name="arrow-up" size={17} stroke={2.4} />
       </button>

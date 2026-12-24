@@ -78,7 +78,7 @@
                 <span class="caption">{row.ok === false ? "Error" : "Result"}</span>
                 <pre class="selectable">{row.preview}</pre>
               {:else if row.phase === "declined"}
-                <p class="note">You declined this step, so it did not run.</p>
+                <p class="note">This step was declined, so it did not run.</p>
               {:else if row.phase === "started"}
                 <p class="note">Still running.</p>
               {/if}

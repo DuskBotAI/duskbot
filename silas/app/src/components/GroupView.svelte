@@ -23,7 +23,7 @@
   const empty = $derived(!chat.messages.some(isConversationMessage));
   const replying = $derived(app.replies[chat.id]?.botId ?? null);
   const lead = $derived(app.bot(leadOf(chat, rooms.of(chat.id))));
-  const placeholder = "Message the room · type @ to mention a bot";
+  const placeholder = $derived(busy ? "Message the room (read when it finishes)" : "Message the room · type @ to mention a bot");
 
   let heroHost = $state<HTMLDivElement>();
   let dockHost = $state<HTMLElement>();
@@ -58,6 +58,7 @@
   }
 
   async function retry() {
+    if (busy) return;
     delete app.errors[chat.id];
     delete app.failed[chat.id];
     app.replies[chat.id] ??= { botId: null, partial: "", startedAt: Date.now() };

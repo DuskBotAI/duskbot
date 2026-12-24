@@ -17,6 +17,7 @@ import type {
   ProposedAction,
   ProviderId,
   ProviderStatus,
+  ReplyPickedUp,
   Skill,
   ToolEvent,
   ToolPhase,
@@ -148,6 +149,12 @@ class AppStore {
 
   private toastSeq = 0;
   private approvedArguments = new Map<string, Record<string, unknown>>();
+  /** Messages known to be read, for workspace views and send results that were made before that. */
+  private readIds = new Set<string>();
+  /** Messages read before their send call returned: the message each belongs under, by id. */
+  private readEarly = new Map<string, { chatId: string; under: string | null }>();
+  private sending = new Map<string, number>();
+  private stops = new Map<string, number>();
 
   slot(): string {
     return this.scope === "bots" ? `bot:${this.selectedBotId ?? ""}` : this.scope;
@@ -199,6 +206,7 @@ class AppStore {
         this.endTurn(chatId);
       }
     });
+    events.onReplyPickedUp((event) => this.pickedUp(event));
     events.onReplyError(({ chatId, error }) => {
       delete this.replies[chatId];
       this.endTurn(chatId);
@@ -241,12 +249,44 @@ class AppStore {
     return "idle";
   }
 
+  private pickedUp({ chatId, said, messageIds }: ReplyPickedUp) {
+    const chat = this.chat(chatId);
+    if (chat && said) this.appendMessage(chatId, said);
+    messageIds.forEach((id, i) => {
+      this.readIds.add(id);
+      if (!chat || !this.sending.get(chatId) || chat.messages.some((m) => m.id === id)) return;
+      this.readEarly.set(id, { chatId, under: messageIds[i - 1] ?? this.lastRead(chatId) });
+    });
+    if (chat) this.settle(chat);
+    const error = this.errors[chatId];
+    if (error) this.toast(error, "warn");
+    delete this.errors[chatId];
+    delete this.failed[chatId];
+    const botId = this.replies[chatId]?.botId ?? chat?.botId ?? null;
+    this.replies[chatId] = { botId, partial: "", startedAt: Date.now() };
+  }
+
+  /** The id of the newest message the bot has read. */
+  private lastRead(chatId: string): string | null {
+    return this.chat(chatId)?.messages.filter((m) => !m.waiting).at(-1)?.id ?? null;
+  }
+
+  /** Unmarks messages that were read, or all of them once no reply will read them. */
+  private settle(chat: Chat, all = false) {
+    for (const message of chat.messages) {
+      if (message.waiting && (all || this.readIds.has(message.id))) message.waiting = false;
+    }
+  }
+
   private toolEvent(event: ToolEvent) {
+    if (this.approvals[event.chatId]?.some((r) => r.callId === event.id)) {
+      this.approvals[event.chatId] = this.approvals[event.chatId].filter((r) => r.callId !== event.id);
+    }
     this.tools[event.chatId] ??= [];
     const rows = this.tools[event.chatId];
     let row = rows.find((r) => r.id === event.id);
     if (!row) {
-      const messages = this.chat(event.chatId)?.messages ?? [];
+      const early = [...this.readEarly].filter(([, at]) => at.chatId === event.chatId).at(-1)?.[0];
       rows.push({
         id: event.id,
         botId: event.botId,
@@ -255,7 +295,7 @@ class AppStore {
         phase: event.phase,
         ok: null,
         preview: "",
-        after: messages[messages.length - 1]?.id ?? null,
+        after: early ?? this.lastRead(event.chatId),
       });
       row = rows[rows.length - 1];
     }
@@ -324,6 +364,7 @@ class AppStore {
   }
 
   setWorkspace(workspace: Workspace) {
+    for (const chat of workspace.chats) this.settle(chat);
     this.workspace = workspace;
   }
 
@@ -352,6 +393,7 @@ class AppStore {
   }
 
   upsertChat(chat: Chat) {
+    this.settle(chat);
     const index = this.workspace.chats.findIndex((c) => c.id === chat.id);
     if (index >= 0) this.workspace.chats[index] = chat;
     else this.workspace.chats.push(chat);
@@ -363,9 +405,23 @@ class AppStore {
     else this.workspace.bots.push(bot);
   }
 
+  /** Adds a message where the saved chat has it: the person's at the end, others above those still waiting. */
   appendMessage(chatId: string, message: Message) {
     const chat = this.chat(chatId);
-    if (chat && !chat.messages.some((m) => m.id === message.id)) chat.messages.push(message);
+    if (!chat || chat.messages.some((m) => m.id === message.id)) return;
+    const next = message.role === "user" ? -1 : chat.messages.findIndex((m) => m.waiting);
+    chat.messages.splice(next < 0 ? chat.messages.length : next, 0, message);
+  }
+
+  /** Adds the person's message once its send call returns, which can be after the bot read it. */
+  private addSent(chatId: string, message: Message, stopped: boolean) {
+    const early = this.readEarly.get(message.id);
+    this.readEarly.delete(message.id);
+    const sent = { ...message, waiting: !!message.waiting && !stopped && !this.readIds.has(message.id) };
+    const chat = this.chat(chatId);
+    const above = early ? (chat?.messages.findIndex((m) => m.id === early.under) ?? -1) : -1;
+    if (chat && above >= 0 && !chat.messages.some((m) => m.id === message.id)) chat.messages.splice(above + 1, 0, sent);
+    else this.appendMessage(chatId, sent);
   }
 
   selectScope(scope: Scope) {
@@ -534,16 +590,21 @@ class AppStore {
     delete this.errors[chat.id];
     delete this.failed[chat.id];
     const created = !this.replies[chat.id];
+    const stops = this.stops.get(chat.id);
+    this.sending.set(chat.id, (this.sending.get(chat.id) ?? 0) + 1);
     if (created) this.replies[chat.id] = { botId: chat.isGroup ? null : chat.botId, partial: "", startedAt: Date.now() };
     try {
       const ids = files.map((f) => f.id);
       const message = chat.isGroup ? await api.groupSend(chat.id, body, ids) : await api.messageSend(chat.id, body, ids);
-      this.appendMessage(chat.id, message);
+      this.addSent(chat.id, message, this.stops.get(chat.id) !== stops);
       return true;
     } catch (error) {
       if (created) delete this.replies[chat.id];
-      this.errors[chat.id] = errorText(error);
+      if (this.replies[chat.id]) this.toast(errorText(error), "warn");
+      else this.errors[chat.id] = errorText(error);
       return false;
+    } finally {
+      this.sending.set(chat.id, (this.sending.get(chat.id) ?? 1) - 1);
     }
   }
 
@@ -553,6 +614,9 @@ class AppStore {
     } finally {
       delete this.replies[chatId];
       this.endTurn(chatId);
+      this.stops.set(chatId, (this.stops.get(chatId) ?? 0) + 1);
+      const chat = this.chat(chatId);
+      if (chat) this.settle(chat, true);
       this.errors[chatId] = "Reply stopped.";
     }
   }

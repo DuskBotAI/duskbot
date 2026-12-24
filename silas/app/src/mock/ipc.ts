@@ -415,7 +415,7 @@ function browserTurn(c: Chat, text: string) {
   later(c.id, at, () => {
     setPane(botId, { botBusy: false });
     stream(c.id, botId, "I opened the posting and filled in your **name** and **email**. The résumé upload and the final submit are yours — review the form in the browser and submit when you’re happy.", (message) =>
-      void emit("reply:done", { chatId: c.id, botId, message, actions: [], more: false }),
+      finish(c, message),
     );
   });
 }
@@ -475,6 +475,47 @@ function tool(chatId: string, botId: string, event: Omit<ToolEvent, "chatId" | "
   void emit("agent:tool", { chatId, botId, ...event });
 }
 
+/** Messages sent to a bot's own chat while its reply runs; the entry exists as long as the reply does. */
+const inbox = new Map<string, Message[]>();
+
+/** Adds a message above those the running reply has not read. */
+function place(c: Chat, message: Message) {
+  const next = c.messages.findIndex((m) => m.waiting);
+  c.messages.splice(next < 0 ? c.messages.length : next, 0, message);
+}
+
+function pickUp(c: Chat, messages: Message[], said: Message | null = null) {
+  if (said) place(c, said);
+  for (const message of c.messages) if (messages.some((m) => m.id === message.id)) message.waiting = false;
+  void emit("reply:picked_up", { chatId: c.id, said, messageIds: messages.map((m) => m.id) });
+}
+
+function finish(c: Chat, message: Message, actions: ProposedAction[] = []) {
+  void emit("reply:done", { chatId: c.id, botId: c.botId, message, actions, more: false });
+  const left = inbox.get(c.id) ?? [];
+  inbox.delete(c.id);
+  if (!left.length) return;
+  pickUp(c, left);
+  answer(c, left[left.length - 1].text);
+}
+
+/** Between steps: drops the planned turn when the person wrote, and works on that instead. */
+function redirected(c: Chat, said = ""): boolean {
+  const botId = c.botId!;
+  const messages = inbox.get(c.id) ?? [];
+  if (!messages.length) return false;
+  stopTimers(c.id);
+  inbox.set(c.id, []);
+  pickUp(c, messages, said ? msg("assistant", said, Date.now()) : null);
+  const callId = id("call");
+  later(c.id, 900, () => tool(c.id, botId, { id: callId, name: "list_chats", phase: "started", arguments: {} }));
+  later(c.id, 2400, () => {
+    tool(c.id, botId, { id: callId, name: "list_chats", phase: "finished", ok: true, preview: "Launch week crew (group)" });
+    if (!redirected(c)) stream(c.id, botId, `Got it, I switched to that: “${messages[messages.length - 1].text}”`, (message) => finish(c, message));
+  });
+  return true;
+}
+
 /** A bot turn that uses safe tools on its own and asks before a change, like the agent loop does. */
 function agentTurn(c: Chat, text: string) {
   const botId = c.botId!;
@@ -489,7 +530,10 @@ function agentTurn(c: Chat, text: string) {
   steps.forEach(([name, args, preview], i) => {
     const callId = id("call");
     later(c.id, at, () => tool(c.id, botId, { id: callId, name, phase: "started", arguments: args }));
-    later(c.id, at + 650, () => tool(c.id, botId, { id: callId, name, phase: "finished", ok: true, preview }));
+    later(c.id, at + 650, () => {
+      tool(c.id, botId, { id: callId, name, phase: "finished", ok: true, preview });
+      redirected(c);
+    });
     at += 800 + i * 100;
   });
   const call = routine
@@ -502,7 +546,9 @@ function agentTurn(c: Chat, text: string) {
         },
       }
     : { tool: "rename_chat", arguments: { title: "Beta launch plan" } };
+  const intro = "I checked your notes and the launch checklist. One change needs your OK.";
   later(c.id, at, () => {
+    void emit("reply:delta", { chatId: c.id, botId, text: intro });
     const callId = id("call");
     const request: ApprovalRequest = { requestId: id("req"), callId, chatId: c.id, botId, tool: call.tool, arguments: call.arguments, risk: "risky" };
     approvals.set(request.requestId, {
@@ -510,9 +556,8 @@ function agentTurn(c: Chat, text: string) {
       resume: (approve) => {
         if (!approve) {
           tool(c.id, botId, { id: callId, name: call.tool, phase: "declined" });
-          stream(c.id, botId, "No problem — I left that alone. The plan above still stands.", (message) =>
-            void emit("reply:done", { chatId: c.id, botId, message, actions: [], more: false }),
-          );
+          if (redirected(c, intro)) return;
+          stream(c.id, botId, "No problem — I left that alone. The plan above still stands.", (message) => finish(c, message), 0, intro);
           return;
         }
         tool(c.id, botId, { id: callId, name: call.tool, phase: "started", arguments: call.arguments });
@@ -538,7 +583,9 @@ function agentTurn(c: Chat, text: string) {
               call.tool === "rename_chat"
                 ? "Done — this chat is now **Beta launch plan**, and I noted the Friday review habit in memory."
                 : "Done — the **Friday launch review** routine is saved. You’ll find it under Routines.",
-              (message) => void emit("reply:done", { chatId: c.id, botId, message, actions: [], more: false }),
+              (message) => finish(c, message),
+              0,
+              intro,
             );
           });
         });
@@ -608,8 +655,9 @@ function chat(chatId: string): Chat {
   return found;
 }
 
-function stream(chatId: string, botId: string, text: string, done: (message: Message) => void, delay = 0) {
-  const pieces = text.match(/[\s\S]{1,7}/g) ?? [];
+function stream(chatId: string, botId: string, added: string, done: (message: Message) => void, delay = 0, before = "") {
+  const text = before ? `${before}\n\n${added}` : added;
+  const pieces = text.slice(before.length).match(/[\s\S]{1,7}/g) ?? [];
   const handles: number[] = [];
   const start = delay + 900;
   handles.push(window.setTimeout(() => void emit("reply:delta", { chatId, botId, text: "" }), delay));
@@ -619,11 +667,36 @@ function stream(chatId: string, botId: string, text: string, done: (message: Mes
   handles.push(
     window.setTimeout(() => {
       const message = msg("assistant", text, Date.now(), chat(chatId).isGroup ? botId : null);
-      chat(chatId).messages.push(message);
+      place(chat(chatId), message);
       done(message);
     }, start + pieces.length * 28 + 60),
   );
   timers.set(chatId, [...(timers.get(chatId) ?? []), ...handles]);
+}
+
+function stopTimers(chatId: string) {
+  (timers.get(chatId) ?? []).forEach(clearTimeout);
+  timers.delete(chatId);
+}
+
+/** Starts the bot's reply to one message. */
+function answer(c: Chat, text: string) {
+  inbox.set(c.id, []);
+  const toolBot = c.botId && !workspace.bots.find((b) => b.id === c.botId)?.connection.provider.endsWith("_plan");
+  if (toolBot && /apply|browse|job page/i.test(text)) return browserTurn(c, text);
+  if (toolBot && /rename|routine|plan|remember/i.test(text)) return agentTurn(c, text);
+  const wantsAction = /legacy/i.test(text);
+  const wantsLinkedIn = /linkedin/i.test(text);
+  const said = wantsLinkedIn ? "I'll open LinkedIn Jobs for you." : wantsAction ? "Sure — I can rename this chat. Approve the change below." : STREAM_REPLY;
+  stream(c.id, c.botId!, said, (message) => {
+    const actions: ProposedAction[] = wantsLinkedIn
+      ? [{ id: id("act"), kind: "use_connector", task: "linked_in_jobs", label: "Open LinkedIn Jobs on this device", title: null, name: null, prompt: null, schedule: null }]
+      : wantsAction
+        ? [{ id: id("act"), kind: "rename_chat", task: null, label: "Rename this chat", title: "Launch week plan", name: null, prompt: null, schedule: null }]
+        : [];
+    pendingActions.set(c.id, actions);
+    finish(c, message, actions);
+  });
 }
 
 function search(query: string): SearchHit[] {
@@ -648,10 +721,9 @@ const roomMock = createRooms({
   later,
   tool,
   approvals,
-  stopTimers: (chatId) => {
-    (timers.get(chatId) ?? []).forEach(clearTimeout);
-    timers.delete(chatId);
-  },
+  stopTimers,
+  place,
+  pickUp,
 });
 
 const remote = {
@@ -744,27 +816,16 @@ mockIPC(
         user.attachments = ((args.attachments ?? []) as string[]).flatMap((a) => (staged.has(a) ? [staged.get(a)!] : []));
         if (text || user.attachments.length) c.messages.push(user);
         if (c.messages.length <= 1 && c.title === "New chat") c.title = text.slice(0, 56);
-        const toolBot = c.botId && !workspace.bots.find((b) => b.id === c.botId)?.connection.provider.endsWith("_plan");
-        if (toolBot && /apply|browse|job page/i.test(text)) {
-          browserTurn(c, text);
-          return user;
+        const queue = inbox.get(c.id);
+        if (queue && (text || user.attachments.length)) {
+          user.waiting = true;
+          queue.push(user);
+          const cards = [...approvals].filter(([, pending]) => pending.chatId === c.id);
+          for (const [key] of cards) approvals.delete(key);
+          window.setTimeout(() => cards.forEach(([, pending]) => pending.resume(false)), 700);
+          return { ...user };
         }
-        if (/rename|routine|plan|remember/i.test(text) && c.botId && !workspace.bots.find((b) => b.id === c.botId)?.connection.provider.endsWith("_plan")) {
-          agentTurn(c, text);
-          return user;
-        }
-        const wantsAction = /legacy/i.test(text);
-        const wantsLinkedIn = /linkedin/i.test(text);
-        const said = wantsLinkedIn ? "I'll open LinkedIn Jobs for you." : wantsAction ? "Sure — I can rename this chat. Approve the change below." : STREAM_REPLY;
-        stream(c.id, c.botId!, said, (message) => {
-          const actions: ProposedAction[] = wantsLinkedIn
-            ? [{ id: id("act"), kind: "use_connector", task: "linked_in_jobs", label: "Open LinkedIn Jobs on this device", title: null, name: null, prompt: null, schedule: null }]
-            : wantsAction
-              ? [{ id: id("act"), kind: "rename_chat", task: null, label: "Rename this chat", title: "Launch week plan", name: null, prompt: null, schedule: null }]
-              : [];
-          pendingActions.set(c.id, actions);
-          void emit("reply:done", { chatId: c.id, botId: c.botId, message, actions, more: false });
-        });
+        answer(c, text);
         return user;
       }
       case "group_send":
@@ -775,8 +836,9 @@ mockIPC(
       case "room_stop":
         return roomMock.command(cmd, args);
       case "reply_stop":
-        (timers.get(args.chatId) ?? []).forEach(clearTimeout);
-        timers.delete(args.chatId);
+        stopTimers(args.chatId);
+        inbox.delete(args.chatId);
+        for (const message of chat(args.chatId).messages) message.waiting = false;
         for (const [key, pending] of approvals) if (pending.chatId === args.chatId) approvals.delete(key);
         return null;
       case "approval_resolve": {

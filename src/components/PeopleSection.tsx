@@ -5,6 +5,7 @@ import { Link2 } from "../icons";
 import { api } from "@/state/store";
 import { t } from "@/lib/i18n";
 import { formatUsd, hasFiniteCost } from "@/lib/usage";
+import { localDay } from "@/lib/notices";
 import { readSessionState, type SessionState } from "../lib/session";
 import { canPairDevices } from "./ServerPairingCard";
 import { normalizeAccessEntry, withEntry, withoutEntry, type SignInLists } from "./SignInAccessCard";
@@ -80,8 +81,8 @@ function personName(person: Person): string {
 
 export function lastSeenLabel(lastSeenAt: number | null, now = Date.now()): string {
   if (lastSeenAt === null) return t("people.never");
-  if (now - lastSeenAt < 24 * 60 * 60_000) return t("people.today");
-  return new Date(lastSeenAt).toISOString().slice(0, 10);
+  const seen = localDay(lastSeenAt);
+  return seen === localDay(now) ? t("people.today") : seen;
 }
 
 /** Each person as a panel row: who, their role, last seen and this month's spend as one quiet line, and their actions. */

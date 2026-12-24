@@ -68,6 +68,23 @@ describe("Command palette and archived bots", () => {
     expect(fixture.api).not.toHaveBeenCalledWith("/api/bots/dusk", expect.anything());
   });
 
+  it("still finds a Dusk taken off the sidebar when the sidebar is on screen, where it has no row", async () => {
+    const sidebar = document.createElement("div");
+    sidebar.dataset.sidebarRoot = "";
+    sidebar.innerHTML = '<div data-sidebar-bot-row="someone-else"></div>';
+    document.body.append(sidebar);
+    try {
+      const input = search("chi");
+      const row = [...document.querySelectorAll('[role="option"]')].find((option) => option.textContent?.includes("Chief"));
+      expect(row?.textContent).not.toContain("Archived");
+      flushSync(() => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })));
+      await vi.waitFor(() => expect(fixture.dispatch).toHaveBeenCalledWith({ type: "select", id: "dusk" }));
+      expect(fixture.api).not.toHaveBeenCalledWith("/api/bots/dusk", expect.anything());
+    } finally {
+      sidebar.remove();
+    }
+  });
+
   it("lists no hidden bots before anything is typed", () => {
     flushSync(() => root.render(createElement(CommandPalette)));
     flushSync(() => openCommandPalette());

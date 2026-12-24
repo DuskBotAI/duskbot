@@ -219,6 +219,21 @@ import Testing
     #expect(place.notSentOnDisk.isEmpty)
   }
 
+  @Test func `a message refused while the app is open stays not sent after a relaunch`() async throws {
+    routes(["POST /api/bots/b1/messages": Self.refused])
+    let place = try Place()
+    defer { place.cache.remove() }
+    let chat = place.chat(client: try client())
+    await chat.open(botId: "b1", threadId: "t1")
+
+    let sendId = try #require(await chat.send("two"))
+    #expect(isNotSent(chat, sendId))
+    #expect(place.notSentOnDisk == [sendId])
+    #expect(place.outbox.entries().isEmpty)
+
+    try await retriesAfterRelaunch(place, sendId)
+  }
+
   @Test func `a not-sent message leaves its chat and the phone a week after it was written`() async throws {
     routes()
     let place = try Place()

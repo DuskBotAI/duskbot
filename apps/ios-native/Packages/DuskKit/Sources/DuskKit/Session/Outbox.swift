@@ -2,7 +2,7 @@ import Foundation
 
 /// One unsent message, in the Capacitor app's outbox shape (src/state/outbox-queue.ts), so a migrated outbox reads as is.
 public struct OutboxEntry: Sendable, Hashable, Codable {
-  /// `bot` (a bot's thread) or `group` (a room; kept but not sent by this client yet).
+  /// `bot` (a bot's thread) or `group` (a room; held for a day, not sent or shown by this client yet).
   public var kind: String
   /// The bot (or room) id.
   public var ownerId: String
@@ -39,10 +39,12 @@ public struct OutboxEntry: Sendable, Hashable, Codable {
 
 /// A place's unsent messages, kept across launches until the place has them (`outbox.<placeId>` in the place store).
 /// Older than a day, refused, or back without an answer six times, a message is handed back to the person: it moves to
-/// the place's not-sent list (`notsent.<placeId>`), keeps its `sendId` and stays there until a retry delivers it.
+/// the place's not-sent list (`notsent.<placeId>`), keeps its `sendId` and stays there until a retry delivers it or
+/// it is a week old. The list keeps its newest fifty.
 public struct Outbox: Sendable {
   public static let maxAge: TimeInterval = 24 * 3600
   public static let maxTries = 6
+  public static let notSentMaxAge: TimeInterval = 7 * 24 * 3600
   static let maxEntries = 50
 
   public let store: PlaceStore
@@ -73,17 +75,30 @@ public struct Outbox: Sendable {
     guard !stale.isEmpty else { return list }
     let fresh = list.filter { $0.at > cutoff }
     write(fresh, to: key)
-    addNotSent(stale)
+    addNotSent(stale, now: now)
     return fresh
   }
 
-  /// The messages handed back, oldest first, until a retry delivers them.
-  public func notSent() -> [OutboxEntry] { read(notSentKey) }
+  /// The messages handed back, oldest first, until a retry delivers them or they are a week old.
+  public func notSent(now: Date = Date()) -> [OutboxEntry] {
+    // a held message that turned a day old is on this list before anyone reads it
+    _ = entries(now: now)
+    let list = read(notSentKey)
+    let kept = Self.bounded(list, now: now)
+    if kept.count != list.count { write(kept, to: notSentKey) }
+    return kept
+  }
 
-  private func addNotSent(_ given: [OutboxEntry]) {
+  /// What a chat can show (`bot`), written within the week, the newest `maxEntries`.
+  private static func bounded(_ list: [OutboxEntry], now: Date) -> [OutboxEntry] {
+    let cutoff = EpochMillis((now.timeIntervalSince1970 - notSentMaxAge) * 1000)
+    return Array(list.filter { $0.kind == "bot" && $0.at > cutoff }.suffix(maxEntries))
+  }
+
+  private func addNotSent(_ given: [OutboxEntry], now: Date = Date()) {
     var list = read(notSentKey)
     for entry in given where !list.contains(where: { $0.sendId == entry.sendId }) { list.append(entry) }
-    write(list, to: notSentKey)
+    write(Self.bounded(list, now: now), to: notSentKey)
   }
 
   /// Keeps a message until `release`; holding the same `sendId` again changes nothing.

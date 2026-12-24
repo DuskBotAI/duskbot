@@ -455,8 +455,13 @@ public final class ChatStore {
     flushing = true
     defer { flushing = false }
     let handedBack = Set(outbox?.notSent().map(\.sendId) ?? [])
-    for (sendId, state) in sendStates where outgoing[sendId] != nil && !handedBack.contains(sendId) {
-      if case .failed = state { await deliver(sendId: sendId) }
+    for (sendId, state) in sendStates where outgoing[sendId] != nil {
+      guard case .failed(let error) = state else { continue }
+      if !handedBack.contains(sendId) {
+        await deliver(sendId: sendId)
+      } else if error.isTransient {
+        sendStates[sendId] = .failed(Self.handedBack)
+      }
     }
     guard let outbox else { return }
     for entry in outbox.entries() where entry.kind == "bot" && outgoing[entry.sendId] == nil {
@@ -472,8 +477,12 @@ public final class ChatStore {
         }
       } catch {
         if !error.isTransient || tries >= Outbox.maxTries {
+          if entry.threadId == threadId, entry.ownerId == botId, isStored(entry.sendId) {
+            settle(entry.sendId)
+            continue
+          }
           outbox.handBack(entry.sendId)
-          if entry.threadId == threadId, entry.ownerId == botId, !isStored(entry.sendId) {
+          if entry.threadId == threadId, entry.ownerId == botId {
             sendStates[entry.sendId] = .failed(Self.handedBack)
             outgoing[entry.sendId] = (entry.ownerId, entry.message, [])
           }

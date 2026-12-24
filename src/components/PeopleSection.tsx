@@ -80,8 +80,8 @@ function personName(person: Person): string {
 
 export function lastSeenLabel(lastSeenAt: number | null, now = Date.now()): string {
   if (lastSeenAt === null) return t("people.never");
-  if (now - lastSeenAt < 24 * 60 * 60_000) return t("people.today");
-  return new Date(lastSeenAt).toISOString().slice(0, 10);
+  const seenDay = new Date(lastSeenAt).toISOString().slice(0, 10);
+  return seenDay === new Date(now).toISOString().slice(0, 10) ? t("people.today") : seenDay;
 }
 
 /** Each person as a panel row: who, their role, last seen and this month's spend as one quiet line, and their actions. */

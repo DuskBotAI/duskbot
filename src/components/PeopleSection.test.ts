@@ -33,8 +33,12 @@ describe("people helpers", () => {
     expect(estimated[0]).toMatchObject({ costUsd: 1.5, estimated: true });
     expect(renderToStaticMarkup(createElement(PeopleTable, { people: estimated, busy: false, onRole() {}, onRemove() {}, onLink() {} }))).toContain("~$1.50");
     expect(lastSeenLabel(null)).toBe("Never");
-    expect(lastSeenLabel(Date.now() - 60_000)).toBe("Today");
     expect(lastSeenLabel(Date.parse("2026-09-01T12:00:00Z"), Date.parse("2026-09-10T12:00:00Z"))).toBe("2026-09-01");
+  });
+  it("changes Today to the last seen date at midnight UTC", () => {
+    const seen = Date.parse("2026-09-09T23:55:00Z");
+    expect(lastSeenLabel(seen, Date.parse("2026-09-09T23:59:59Z"))).toBe("Today");
+    expect(lastSeenLabel(seen, Date.parse("2026-09-10T00:00:00Z"))).toBe("2026-09-09");
   });
 });
 

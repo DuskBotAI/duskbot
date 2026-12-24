@@ -489,6 +489,14 @@ test("quiet: away (locked, or idle and not typing) and nothing running", async (
   assert.equal(await quietNow(signals({ idleMs: () => 11 * 60_000, busy: () => "dictation" }), now), false);
 });
 
+test("quiet: an own server that could not start holds no work, so a downloaded update installs at once", async () => {
+  const signals = (o = {}) => ({ locked: () => false, idleMs: () => 0, typedAt: () => 0, focused: () => true, work: async () => { throw new Error("no server"); }, busy: () => null, ...o });
+  const now = 100 * 60_000;
+  assert.equal(await quietNow(signals(), now), false, "the server only being unreachable is not enough");
+  assert.equal(await quietNow(signals({ serverFailed: () => true }), now), true);
+  assert.equal(await quietNow(signals({ serverFailed: () => true, busy: () => "dictation" }), now), false, "dictation still holds it");
+});
+
 test("quiet: once the own server runs the downloaded version, a focused but idle window no longer waits ten minutes", async () => {
   const signals = (o = {}) => ({ locked: () => false, idleMs: () => 0, typedAt: () => 0, work: async () => null, busy: () => null, ...o });
   const now = 100 * 60_000, idle = SKEWED_IDLE_MS + 1_000;

@@ -1,0 +1,26 @@
+// Claude Code fixes a session's tool definitions at its first request and renders them ahead of the cached system
+// prompt. Probed on Claude Code 2.1.314 and 2.1.334 with --resume: a server it had deferred stays deferred even when it is
+// marked alwaysLoad later, and one it loaded up front stays loaded when the mark goes; but a tool name it has never seen
+// from an always-loaded server is put into the definitions, so the next request rewrites the whole cached conversation.
+
+/** The MCP servers a turn may load up front instead of behind tool search. */
+export interface ClaudePreloads {
+  browser: boolean;
+  computer: boolean;
+}
+
+/** What the session a thread last launched was started with. */
+export interface SessionPreloads extends ClaudePreloads {
+  sessionId: string;
+}
+
+const NONE: ClaudePreloads = { browser: false, computer: false };
+
+/** A new session loads what the turn asks for; a resumed one keeps what it started with, so a turn never adds an
+ * up-front server to a conversation already cached. A resumed session whose start this process never saw loads
+ * nothing more up front: what it loaded then stays loaded by the engine. */
+export function sessionPreloads(started: SessionPreloads | undefined, sessionId: string, resumed: boolean, wanted: ClaudePreloads): ClaudePreloads {
+  if (!resumed) return { browser: wanted.browser, computer: wanted.computer };
+  if (started?.sessionId === sessionId) return { browser: started.browser, computer: started.computer };
+  return NONE;
+}

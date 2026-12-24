@@ -135,7 +135,9 @@ async function executableFile(path: string, bytes?: number): Promise<boolean> {
   }
 }
 
-async function inspectManagedRelease(directory: string, expectedReleaseId: string): Promise<AntigravityRuntime | null> {
+/** `selfUpdated`: the environment to probe a binary the CLI rewrote with, when resolving one to use; an install
+ * replaces such a file instead. */
+async function inspectManagedRelease(directory: string, expectedReleaseId: string, selfUpdated?: NodeJS.ProcessEnv): Promise<AntigravityRuntime | null> {
   try {
     if (await isSymlink(directory)) return null;
     const recordPath = join(directory, INSTALL_RECORD);
@@ -152,7 +154,7 @@ async function inspectManagedRelease(directory: string, expectedReleaseId: strin
     const executablePath = join(directory, record.executable.name);
     if (await isSymlink(executablePath)) return null;
     if (await executableFile(executablePath, record.executable.bytes)) return { executablePath, source: "managed", version: record.version };
-    return await selfUpdatedRelease(executablePath);
+    return selfUpdated ? await selfUpdatedRelease(executablePath, selfUpdated) : null;
   } catch {
     return null;
   }
@@ -161,9 +163,9 @@ async function inspectManagedRelease(directory: string, expectedReleaseId: strin
 /** The CLI's own updater rewrote the managed binary in place (Windows has no read-only lock on it), so its size no longer
  * matches the install record. It is still this install's Antigravity when it runs and reports an ACP-capable version;
  * a cut-short or foreign file does not, and reads as missing. */
-async function selfUpdatedRelease(executablePath: string): Promise<AntigravityRuntime | null> {
+async function selfUpdatedRelease(executablePath: string, env: NodeJS.ProcessEnv): Promise<AntigravityRuntime | null> {
   if (!(await executableFile(executablePath))) return null;
-  const version = await versionProbe(executablePath, process.env);
+  const version = await versionProbe(executablePath, env);
   if (!version || compareSemver(version, ANTIGRAVITY_MIN_ACP_VERSION) < 0) return null;
   if (!warnedSelfUpdated.has(executablePath)) {
     warnedSelfUpdated.add(executablePath);
@@ -172,7 +174,7 @@ async function selfUpdatedRelease(executablePath: string): Promise<AntigravityRu
   return { executablePath, source: "managed", version };
 }
 
-async function activeManagedRelease(baseDir = DATA_DIR): Promise<AntigravityRuntime | null> {
+async function activeManagedRelease(env: NodeJS.ProcessEnv, baseDir = DATA_DIR): Promise<AntigravityRuntime | null> {
   const root = runtimeRoot(baseDir);
   const versions = join(root, "versions");
   const activePath = join(root, ACTIVE_RECORD);
@@ -180,7 +182,7 @@ async function activeManagedRelease(baseDir = DATA_DIR): Promise<AntigravityRunt
   try {
     const active = JSON.parse(await readFile(activePath, "utf8")) as Partial<ActiveRecord>;
     if (typeof active.releaseId !== "string" || !RELEASE_ID_PATTERN.test(active.releaseId)) return null;
-    return inspectManagedRelease(join(versions, active.releaseId), active.releaseId);
+    return inspectManagedRelease(join(versions, active.releaseId), active.releaseId, env);
   } catch {
     return null;
   }
@@ -317,7 +319,7 @@ export async function resolveAntigravityRuntime(
     }
   }
 
-  const managed = await activeManagedRelease(baseDir);
+  const managed = await activeManagedRelease(env, baseDir);
   if (managed) return managed;
 
   for (const name of pathExecutableNames()) {

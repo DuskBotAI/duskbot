@@ -11,7 +11,7 @@ import { nextRun, plannedRuns, runnableFrom } from "./power/schedule.ts";
 import { StartCapError, type StartKind, type StartLedger } from "./starts.ts";
 import type { SpendInit, SpendLedger } from "./spend.ts";
 import { linkKeys } from "../../dashboard/server/clouds/bootstrap.ts";
-import { ProviderBusyError, ProviderError, ProviderLimitError, ProviderPausedError, readFailure, type MachineProvider, type MachineImage } from "./provider.ts";
+import { ProviderBusyError, ProviderError, ProviderLimitError, ProviderPausedError, ProviderPendingError, readFailure, type MachineProvider, type MachineImage } from "./provider.ts";
 import type { ReleaseKey } from "./release-signing.ts";
 import { homeBackupKey, homeVolumeScan, skippedPath, tarWithout, type BackupStore } from "./backups.ts";
 import { SNAPSHOT_DONE_COMMAND, STREAM_SKIPPED } from "./home.ts";
@@ -316,6 +316,14 @@ export function createLifecycle(deps: LifecycleDeps) {
     deps.starts?.record(c.id, kind);
     noteStart(m, now()); deps.save(c);
     return result;
+  }
+  /** a wake whose provider operation has run past the wake's patience: the operator hears once per operation */
+  const wakeStuckSeen = new Map<string, string>();
+  function wakeUnderWay(c: StoredCloud, operationId: string, detail: string) {
+    const b = state(c);
+    if (b.wakeStartedAt === null || now() - b.wakeStartedAt < WAKE_PATIENCE_MS || wakeStuckSeen.get(c.id) === operationId) return;
+    wakeStuckSeen.set(c.id, operationId);
+    opsAlert(c, "wake_stuck", detail, `cloud ${c.id}: its machine still reads as stopped ${Math.round((now() - b.wakeStartedAt) / MINUTE)} minutes after its wake, the provider's operation still under way (${detail})`);
   }
   /** the provider's own pause of the workspace refuses every machine alike: one outage for the whole fleet (the operator is
    *  mailed once when it opens and once when a resume works again), however many clouds meet it */
@@ -1104,6 +1112,9 @@ export function createLifecycle(deps: LifecycleDeps) {
       // the provider accepts a start before its machine stops reading as stopped: asking again would be a second start,
       // charged and counted against the month's reserve. one that never happened is asked again after the settle time
       if (b.wakeStartedAt !== null && now() - b.wakeStartedAt < WAKE_SETTLE_MS) return;
+      // InstaBox refuses any other change while an operation runs (operation_conflict, swallowed as busy): a start asked
+      // again would be no start at all, so the one under way is waited for (seen 2026-12-22: one resume over 7 minutes)
+      if (b.wakeStartedAt !== null && s.operationId) { wakeUnderWay(c, s.operationId, s.detail ?? "stopped"); return; }
       const m = memory(c), wanted = c.wantPower === "on";
       // a routine's pre-wake comes from the policy (its spread, the rails); a person's wake is never held for one
       const plan = wanted ? null : deps.sleepPolicy.wake({ now: now(), cloudId: c.id, nextDueAt: b.nextDueAt, upcoming: b.upcoming ?? null, memory: m, spend: spendView(c) });
@@ -1136,6 +1147,9 @@ export function createLifecycle(deps: LifecycleDeps) {
       return;
     }
     if (!up) return;
+    // the pause this service just asked for: InstaBox reads the machine as running until its suspend lands, and refuses
+    // the start command a woken home gets (operation_conflict) or runs it on a home about to pause
+    if (c.status !== "running" && c.wantPower === "off" && b.wakeStartedAt === null && b.sleptAt !== null && (s.operationId || now() - b.sleptAt < WAKE_SETTLE_MS)) return;
     if (b.wakeStartedAt !== null && b.wakeUpAt == null) b.wakeUpAt = now();
     if (egress.paused(c)) return sleepNow(c, "egress", "reconciler");
     if (!c.origin || !b.upstream) publish(c, b.upstream ?? c.origin ?? await provider.origin(c.serverId));
@@ -1419,6 +1433,8 @@ export function createLifecycle(deps: LifecycleDeps) {
       const b = state(c);
       // the rails held a start back, or the pool is full: waiting, not failing
       if (error instanceof StartHeldError || error instanceof StartCapError) return Math.max(now() + 5_000, error.retryAt);
+      // the provider still carries out what it accepted (a snapshot in its save queue): waiting, not failing
+      if (error instanceof ProviderPendingError) return now() + error.retryAfterMs;
       // the provider's own pause is no failure of this home: asked again every 2 minutes, never counted
       if (error instanceof ProviderPausedError) return now() + 2 * MINUTE;
       if (!(error instanceof ProviderLimitError)) {

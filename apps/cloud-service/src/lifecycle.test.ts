@@ -8,7 +8,9 @@ import { CLOCK_CHECK_MARK, clockCheckCommand, INSTABOX_BOOT_FILE, INSTABOX_PACKA
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { SNAPSHOT_PENDING_RETRY_MS } from "./instabox.ts";
 import { OWNER_SLEEP_GRACE_MS } from "./lifecycle.ts";
+import { ProviderPendingError } from "./provider.ts";
 import { pooledCostProfile } from "./power/pooled-profile.ts";
 import { DAY_MS, deletionVerdict, entitlementOf } from "./retention.ts";
 import { createSealer } from "../../dashboard/server/clouds/seal.ts";
@@ -269,10 +271,50 @@ it("a failed lifecycle step is logged with its cause, not only counted", async (
   const f = await homeFixture();
   const { c } = await f.paid();
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-  f.api.failNext(50);
+  vi.spyOn(f.provider, "machine").mockRejectedValue(new Error("unexpected answer"));
   c.nextAttemptAt = 0; await f.service.reconcile();
   expect(c.attempts).toBe(1);
-  expect(warn).toHaveBeenCalledWith(expect.stringMatching(new RegExp(`^clouds: cloud ${c.id} step failed \\(attempt 1\\): \\w*Error: .+`)));
+  expect(warn).toHaveBeenCalledWith(expect.stringMatching(new RegExp(`^clouds: cloud ${c.id} step failed \\(attempt 1\\): Error: unexpected answer`)));
+  warn.mockRestore();
+});
+
+it("an ended plan's archive still saving at the provider is looked at again later, never counted or logged as a failure", async () => {
+  const f = await homeFixture();
+  const { c, sub } = await f.paid();
+  sub.status = "ended"; sub.currentPeriodEnd = f.now(); sub.lastEventAt = f.now();
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const archive = vi.spyOn(f.provider, "archive").mockRejectedValueOnce(new ProviderPendingError("InstaBox snapshot still saving.", SNAPSHOT_PENDING_RETRY_MS));
+  for (let n = 0; n < 30 && !archive.mock.calls.length; n++) { f.advance(15_000); c.nextAttemptAt = 0; await f.service.reconcile(); }
+  expect(archive).toHaveBeenCalledTimes(1);
+  expect(c.attempts).toBe(0);
+  expect(c.nextAttemptAt - f.now()).toBe(SNAPSHOT_PENDING_RETRY_MS);
+  expect(warn.mock.calls.map(call => String(call[0])).filter(line => line.includes("step failed"))).toEqual([]);
+  await f.settle(c, x => x.managed!.archive?.serverId === null, 20, SNAPSHOT_PENDING_RETRY_MS);
+  expect(archive).toHaveBeenCalledTimes(2);
+  warn.mockRestore();
+});
+
+it("a provider blip the next try gets past logs nothing; a streak of them logs once when it starts and once when it ends", async () => {
+  const f = await homeFixture();
+  const { c } = await f.paid();
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const lines = () => warn.mock.calls.map(call => String(call[0])).filter(line => line.includes(c.id) && /step failed|steps again/.test(line));
+  const pass = async () => { f.advance(16 * 60_000); c.nextAttemptAt = 0; await f.service.reconcile(); };
+  f.api.failNext(1);
+  await pass();
+  expect(c.attempts).toBe(1);
+  await pass();
+  expect(c.attempts).toBe(0);
+  expect(lines()).toEqual([]);
+  f.api.failNext(1_000);
+  for (let n = 0; n < 6; n++) await pass();
+  expect(c.attempts).toBe(6);
+  expect(lines()).toEqual([`clouds: cloud ${c.id} step failed (attempt 3): RetryableCloudError: Cloud provider temporarily unavailable.`]);
+  f.api.failNext(0);
+  await pass();
+  expect(c.attempts).toBe(0);
+  expect(lines().at(-1)).toBe(`clouds: cloud ${c.id} steps again after 6 failed attempts`);
+  expect(lines()).toHaveLength(2);
   warn.mockRestore();
 });
 
@@ -764,9 +806,10 @@ it("asks the provider once per wake while the machine still reads as stopped rig
   for (let pass = 0; pass < 5; pass++) { f.advance(1_000); c.nextAttemptAt = 0; await f.service.reconcile(); }
   expect(starts() - before).toBe(1);
   expect(wakes() - wakesBefore).toBe(1);
-  // a start the provider never carried out is asked again, once, after the settle time
+  // past the settle time the provider still carries out that start (its operation under way): asking again would only be
+  // refused as a conflict, so it is not asked
   f.advance(2 * 60_000); c.nextAttemptAt = 0; await f.service.reconcile();
-  expect(starts() - before).toBe(2);
+  expect(starts() - before).toBe(1);
   f.api.queueStarts(false); f.api.finishStarts();
   await f.settle(c, c => c.status === "running");
 });

@@ -3,7 +3,7 @@ import { isTestAddress, MailDeliveryError, type Mailer, type MailMessage } from 
 
 /** which provider sends what: transactional mail (codes, receipts, cloud ready) through resend, which adds no tracking and
  *  no list-unsubscribe, so gmail files it in primary; everything else through brevo. each provider has a daily and a
- *  monthly cap counted here (mongodb in production, per service); at a cap, or when resend fails, the other one sends */
+ *  monthly cap counted here (mongodb in production, per service); at a cap, or when a provider fails, the other one sends */
 export type MailProviderId = "resend" | "brevo";
 export const MAIL_PROVIDERS: readonly MailProviderId[] = ["resend", "brevo"];
 export interface MailCaps { daily: number; monthly: number }
@@ -93,6 +93,12 @@ export async function mongoMailUsage(db: Db): Promise<MailUsageStore> {
 /** any refusal of resend's is worth brevo's try: no answer, limits (429), outages (5xx), a refused key (401, 403), and a
  *  400 or 422 too, since the two providers check a message differently */
 export const worthAnotherTry = (error: unknown) => error instanceof MailDeliveryError;
+/** brevo failing on its side (no answer, limits, outages, a refused key or ip) is worth resend's try for other mail; a 400
+ *  or 422 is about the message, and resend checks an address more strictly than brevo */
+export const failedOnItsSide = (error: unknown) => error instanceof MailDeliveryError
+  && (error.status === null || error.status === 401 || error.status === 403 || error.status === 429 || error.status >= 500);
+/** other mail takes resend only within this share of its caps, so codes keep the rest of resend's day */
+export const OTHER_MAIL_SHARE_OF_RESEND = 0.5;
 
 export interface RoutedMailer extends Mailer {
   /** this service's counts against each provider's caps, for admin ops */
@@ -110,19 +116,21 @@ export function createMailRouter(options: {
   // counting never stops an email: a store that can't answer lets the send through
   const quiet = <T,>(work: Promise<T>, fallback: T) => work.catch(() => fallback);
 
-  async function attempt(id: MailProviderId, message: MailMessage, day: string): Promise<"sent" | "capped"> {
-    if (!await quiet(options.usage.reserve(id, day, options.caps[id]), true)) return "capped";
+  async function attempt(id: MailProviderId, message: MailMessage, day: string, caps = options.caps[id]): Promise<"sent" | "capped"> {
+    if (!await quiet(options.usage.reserve(id, day, caps), true)) return "capped";
     try {
       await options.providers[id]!.send(message);
       return "sent";
     } catch (error) {
-      const reason = error instanceof MailDeliveryError ? error.reason : "failed";
-      await Promise.all([quiet(options.usage.release(id, day), undefined), quiet(options.usage.error(id, now(), reason), undefined)]);
-      throw error;
+      const failed = error instanceof MailDeliveryError ? error : new MailDeliveryError(null, "failed");
+      await Promise.all([quiet(options.usage.release(id, day), undefined), quiet(options.usage.error(id, now(), failed.reason), undefined)]);
+      throw new MailDeliveryError(failed.status, failed.reason, id);
     }
   }
+  const share = ({ daily, monthly }: MailCaps): MailCaps =>
+    ({ daily: Math.max(1, Math.floor(daily * OTHER_MAIL_SHARE_OF_RESEND)), monthly: Math.max(1, Math.floor(monthly * OTHER_MAIL_SHARE_OF_RESEND)) });
 
-  async function deliver(order: MailProviderId[], message: MailMessage, fallbackOnError: boolean) {
+  async function deliver(order: MailProviderId[], message: MailMessage, worthIt: (error: unknown) => boolean) {
     // harness addresses (@qa.dusk.test, qa*@dusk.bot) never reach a provider, whatever sends to them
     if (isTestAddress(message.to)) return;
     const day = dayOf(now()), [first, second] = order.filter(configured);
@@ -132,14 +140,15 @@ export function createMailRouter(options: {
       why = `${first} is at its cap`;
       if (!second) throw new MailDeliveryError(null, `${first} at its cap`);
     } catch (error) {
-      if (!second || !fallbackOnError || !worthAnotherTry(error)) throw error instanceof MailDeliveryError ? error : new MailDeliveryError(null, "failed");
+      if (!second || !worthIt(error)) throw error instanceof MailDeliveryError ? error : new MailDeliveryError(null, "failed");
       refused = error as MailDeliveryError;
       why = `${first} failed (${refused.reason})`;
     }
     await quiet(options.usage.fallback(first!, day), undefined);
     // the subject can carry what a person wrote (a bug report, an artifact title): the log says which kind of mail only
     const subject = message.transactional ? "a transactional mail" : "a notice";
-    const outcome = await attempt(second, message, day).catch((error: unknown) => { log(`mail: ${why}, and ${second} failed too for ${subject}`); throw error; });
+    const caps = second === "resend" && !message.transactional ? share(options.caps.resend) : options.caps[second];
+    const outcome = await attempt(second, message, day, caps).catch((error: unknown) => { log(`mail: ${why}, and ${second} failed too for ${subject}`); throw error; });
     if (outcome === "sent") { log(`mail: ${why}, so ${subject} went through ${second}`); return; }
     log(`mail: ${why}, and ${second} is at its cap for ${subject}`);
     // the first refusal says more than the second one's cap: a rejected address still answers as one
@@ -147,9 +156,10 @@ export function createMailRouter(options: {
   }
 
   return {
-    // transactional: resend, then brevo when resend is full or failing. everything else: brevo, then resend only at brevo's cap
-    send: message => message.transactional ? deliver(["resend", "brevo"], message, true) : deliver(["brevo", "resend"], message, false),
-    only: id => configured(id) ? { send: message => deliver([id], message, false) } : null,
+    // transactional: resend, then brevo when resend is full or failing. everything else: brevo, then resend (within its
+    // share) when brevo is full or failing on its side
+    send: message => message.transactional ? deliver(["resend", "brevo"], message, worthAnotherTry) : deliver(["brevo", "resend"], message, failedOnItsSide),
+    only: id => configured(id) ? { send: message => deliver([id], message, () => false) } : null,
     async usage() {
       const day = dayOf(now());
       const providers = await Promise.all(MAIL_PROVIDERS.map(async provider => ({ provider, configured: configured(provider), caps: options.caps[provider],

@@ -1,6 +1,6 @@
 // a woken home that takes a while to answer: looked at again every few seconds, never the doubling backoff that left a
 // person's wake waiting minutes once the first 90 s of hurried passes were over
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { WAKE_LOOK_MS, WAKE_PATIENCE_MS, WAKE_RETRY_MS } from "./lifecycle.ts";
 import { homeFixture } from "./test-fixture.ts";
 
@@ -72,14 +72,59 @@ it("a resume the provider takes but never runs is asked again as a start, which 
   expect(wakes.at(-1)?.detail).toMatchObject({ again: 1, provider: "suspended" });
   expect(f.audit.entries(c.id).filter(e => e.action === "wake_stuck")).toEqual([]);
 
-  // a machine no start brings up: one alert at the third start asked again
+  // a machine whose starts the provider takes and never carries out: one alert at the third start asked again
   await f.asleep(c);
   f.power.idle = false; f.power.busy = ["recent-activity"];
-  f.api.queueStarts(true);
+  f.api.stuckResume(c.serverId!, true);
   await f.service.power(c.accountId, c.id, "on");
   for (let n = 0; n < 6; n++) { f.advance(61_000); c.nextAttemptAt = 0; await f.service.reconcile(); }
   expect(f.audit.entries(c.id).filter(e => e.action === "wake_stuck")).toHaveLength(1);
   expect(f.audit.entries(c.id).filter(e => e.action === "wake").length).toBeGreaterThanOrEqual(5);
+});
+
+it("a wake whose resume the provider is still carrying out is waited for, never asked again, and alerted once only past the wake's patience", async () => {
+  const f = await homeFixture();
+  const { c } = await f.paid();
+  await f.asleep(c);
+  f.power.idle = false; f.power.busy = ["recent-activity"];
+  const starts = () => f.api.requests.filter(r => r.method === "POST" && /\/(start|resume)$/.test(r.path)).length, before = starts();
+  f.api.queueStarts(true);
+  await f.service.power(c.accountId, c.id, "on");
+  for (let n = 0; n < 6; n++) { f.advance(61_000); c.nextAttemptAt = 0; await f.service.reconcile(); }
+  expect(starts() - before, "the provider refuses another change while its operation runs").toBe(1);
+  expect(f.audit.entries(c.id).filter(e => e.action === "wake" && e.detail?.again)).toEqual([]);
+  expect(f.audit.entries(c.id).filter(e => e.action === "wake_stuck")).toEqual([]);
+  expect(c.attempts).toBe(0);
+  f.advance(WAKE_PATIENCE_MS);
+  for (let n = 0; n < 4; n++) { f.advance(61_000); c.nextAttemptAt = 0; await f.service.reconcile(); }
+  const stuck = f.audit.entries(c.id).filter(e => e.action === "wake_stuck");
+  expect(stuck).toHaveLength(1);
+  expect(stuck[0]!.reason).toMatch(/^suspended.op_/);
+  expect(starts() - before).toBe(1);
+  f.api.queueStarts(false); f.api.finishStarts();
+  for (let n = 0; n < 4 && c.status !== "running"; n++) { f.advance(3_000); c.nextAttemptAt = 0; await f.service.reconcile(); }
+  expect(c.status).toBe("running");
+});
+
+it("a home put to sleep is not taken for one that woke while the provider still reads it as running", async () => {
+  const f = await homeFixture();
+  const { c } = await f.paid();
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  f.api.queueSuspends(true);
+  await f.asleep(c);
+  expect(c.status).toBe("sleeping");
+  expect(f.api.machines.get(c.serverId!)!.state).toBe("running");
+  const execs = () => f.api.requests.filter(r => r.method === "POST" && r.path.endsWith("/exec")).length, before = execs();
+  for (let n = 0; n < 4; n++) { f.advance(5_000); c.nextAttemptAt = 0; await f.service.reconcile(); }
+  expect(c.status).toBe("sleeping");
+  expect(c.attempts).toBe(0);
+  expect(execs() - before, "no start command on a home whose pause is landing").toBe(0);
+  expect(warn.mock.calls.map(call => String(call[0])).filter(line => line.includes("step failed"))).toEqual([]);
+  f.api.queueSuspends(false); f.api.finishStarts();
+  c.nextAttemptAt = 0; await f.service.reconcile();
+  expect(f.api.machines.get(c.serverId!)!.state).toBe("suspended");
+  expect(c.status).toBe("sleeping");
+  warn.mockRestore();
 });
 
 it("a wake that a restart of the account service cut off is followed by the next service at once, not from its 15 s pass", async () => {

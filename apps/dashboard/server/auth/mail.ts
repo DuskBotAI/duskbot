@@ -1,30 +1,37 @@
 import { codeEmail, emailConfig, magicLinkEmail, recoveryEmail } from "../email/templates.ts";
 import type { EmailConfig } from "../email/templates.ts";
 import { createMailRouter, mailCapsFromEnv, memoryMailUsage, type MailUsageStore, type RoutedMailer } from "./mail-router.ts";
-/** transactional: a code, a receipt or "cloud ready" (templates.ts); it goes through resend first (auth/mail-router.ts) */
-export interface MailMessage { to: string; subject: string; text: string; html: string; transactional?: boolean }
+/** transactional: a code, a receipt or "cloud ready" (templates.ts); it goes through resend first (auth/mail-router.ts).
+ *  kind: the template's label ("welcome", "receipt"), for log lines, which never carry the subject */
+export interface MailMessage { to: string; subject: string; text: string; html: string; transactional?: boolean; kind?: string }
 export interface Mailer { send(message: MailMessage): Promise<void> }
 /** a provider refused or never answered. `status` is its http status (null: no answer); `reason` is a short, secret-free
- *  label for admin ops ("http 429 rate_limit_exceeded"); the message stays the same for every caller */
+ *  label for admin ops ("http 429 rate_limit_exceeded"); `provider` is set by the router (auth/mail-router.ts); the message
+ *  stays the same for every caller */
 export class MailDeliveryError extends Error {
   readonly status: number | null;
   readonly reason: string;
-  constructor(status: number | null, reason: string) { super("Email delivery failed."); this.status = status; this.reason = reason; }
+  readonly provider: "resend" | "brevo" | null;
+  constructor(status: number | null, reason: string, provider: "resend" | "brevo" | null = null) {
+    super("Email delivery failed."); this.status = status; this.reason = reason; this.provider = provider;
+  }
 }
-/** why a send failed, safe for a log line: a provider's short reason, else only the error's name (its message can hold the address) */
-export function mailFailure(error: unknown): string {
-  if (error instanceof MailDeliveryError) return error.reason;
-  return error instanceof Error ? error.name : "unknown";
+/** why a send failed, safe for a log line: the kind of mail, the provider and its short reason ("welcome, brevo http 403"),
+ *  else only the error's name (its message can hold the address) */
+export function mailFailure(error: unknown, message?: { kind?: string }): string {
+  const why = error instanceof MailDeliveryError ? `${error.provider ? `${error.provider} ` : ""}${error.reason}` : error instanceof Error ? error.name : "unknown";
+  return message?.kind ? `${message.kind}, ${why}` : why;
 }
 // the provider's error name or code and, from resend's message, only the field it names ("Invalid `to` field."), never the
-// rest of the message (which can echo the address or the key's name)
+// rest of the message (which can echo the address or the key's name). a body that isn't json is a page from something in
+// front of the api (a proxy or an outage page), not the provider's own refusal, and the reason says so
 async function failure(response: Response): Promise<MailDeliveryError> {
   let code = "", field = "";
   try {
     const body = await response.json() as { name?: unknown; code?: unknown; message?: unknown };
     code = String(body?.name ?? body?.code ?? "").replace(/[^a-z0-9_.-]/gi, "").slice(0, 40);
     field = typeof body?.message === "string" ? /`([a-z_]{1,20})`/i.exec(body.message)?.[1] ?? "" : "";
-  } catch { /* not json */ }
+  } catch { code = "not json"; }
   return new MailDeliveryError(response.status, `http ${response.status}${code ? ` ${code}` : ""}${field ? ` on ${field}` : ""}`);
 }
 const noAnswer = (error: unknown) => error instanceof MailDeliveryError ? error : new MailDeliveryError(null, `no answer (${error instanceof Error ? error.name : "error"})`);

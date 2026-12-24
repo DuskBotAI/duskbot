@@ -7,3 +7,4 @@ export interface AccountErrors {
   watch(app: { on(event: string, listener: (...args: any[]) => void): unknown }, proc?: NodeJS.Process, options?: { ending?: () => boolean; owned?: (details: { type?: string; name?: string }) => boolean; platform?: string; surface?: (contents: unknown) => string | null }): void;
 }
 export declare function createAccountErrors(options: { origin: string; enabled: () => boolean; platform: string; release?: string; version: string; fetch?: typeof fetch; now?: () => number }): AccountErrors;
+export function pageSurface(contents: unknown, mainContents: unknown): string | null;

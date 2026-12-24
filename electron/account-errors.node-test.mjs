@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
-import { createAccountErrors } from "./account-errors.mjs";
+import { createAccountErrors, pageSurface } from "./account-errors.mjs";
 
 function setup(on = true) {
   const calls = [];
@@ -121,4 +121,10 @@ test("chromium restarting its audio service (exit 1) is not a crash; an audio se
     "Utility process Audio Service crashed (exit 11)",
     "Utility process Network Service abnormal-exit (exit 1)",
   ]);
+});
+
+test("a page's surface is the main window, a panel, another window, an embedded page or nothing", () => {
+  const main = { getType: () => "window" };
+  assert.deepEqual([main, { getType: () => "browserView" }, { getType: () => "window" }, { getType: () => "webview" }, { getType: () => "offscreen" }, null].map(contents => pageSurface(contents, main)),
+    ["main window", "panel", "another window", "embedded", null, null]);
 });

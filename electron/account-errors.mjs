@@ -19,6 +19,10 @@ const text = (value, max) => typeof value === "string" ? value.slice(0, max) : "
 /** home folders, secrets, addresses and quoted text leave the device scrubbed, not only on the service */
 const cleanStack = stack => stackFrames(`Error\n${stack}`).reverse().map(frame => `    at ${frame.function} (${frame.filename}:${frame.lineno}:${frame.colno})`).join("\n");
 
+const CONTENTS_SURFACE = { window: "another window", browserView: "panel", webview: "embedded" };
+/** which of the app's pages a webContents is, in fixed words a crash report may carry */
+export const pageSurface = (contents, mainContents) => (contents && contents === mainContents ? "main window" : CONTENTS_SURFACE[contents?.getType?.()] ?? null);
+
 /** the desktop app's errors, main process and renderer, to the account service's POST /v1/errors */
 export function createAccountErrors({ origin, enabled, platform, release, version, fetch: fetcher = globalThis.fetch, now = Date.now }) {
   const endpoint = `${new URL(origin).origin}/v1/errors`;

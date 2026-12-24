@@ -658,7 +658,14 @@
   .settings-dialog[data-connect-ai] { width: 100%; max-height: none; }
   .settings-dialog[data-connect-ai] .settings-pane-header { padding-top: calc(var(--m-safe-top, env(safe-area-inset-top)) + 12px); }
   .settings-dialog[data-connect-ai] .settings-close { top: calc(var(--m-safe-top, env(safe-area-inset-top)) + 3px); inset-inline-end: 6px; width: 44px; height: 44px; }
-  .settings-dialog[data-connect-ai] .settings-scroll { padding-bottom: calc(16px + var(--m-safe-bottom, env(safe-area-inset-bottom))); }
+  /* the phone's keyboard overlays the page (Capacitor Keyboard resize "none"): the page makes room for it, or a key field
+     low on the grid and its Save stay under the keyboard with nothing left to scroll */
+  .settings-dialog[data-connect-ai] .settings-scroll { padding-bottom: calc(16px + max(var(--m-safe-bottom, env(safe-area-inset-bottom)), var(--m-kb, 0px))); }
+  .settings-dialog[data-connect-ai] [data-connect-ai-back] { width: 44px; height: 44px; }
+  .settings-dialog[data-connect-ai] [data-key-input] { height: 44px; padding-inline-end: 44px; line-height: 44px; }
+  .settings-dialog[data-connect-ai] [data-key-input] + button { inset-inline-end: 0; width: 44px; height: 44px; }
+  .settings-dialog[data-connect-ai] [data-key-save] { min-height: 44px; }
+  .settings-dialog[data-connect-ai] [data-key-row] a[target="_blank"] { padding-bottom: 28px; margin-bottom: -28px; }
   .settings-dialog:not([data-phone-view]) .settings-pane-header { padding-inline-end: 44px; }
   .settings-panel { height: 100%; }
   .settings-wipe { background-color: var(--settings-phone-page); }

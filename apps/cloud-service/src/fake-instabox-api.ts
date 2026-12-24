@@ -23,8 +23,10 @@ export async function startFakeInstaboxApi(options: { now?: () => number; key?: 
   const requests: Array<{ method: string; path: string; body: unknown; headers: Record<string, string | string[] | undefined> }> = [];
   const idem = new Map<string, unknown>();
   const queued = new Map<string, () => void>();
-  let queueStarts = false;
-  let failNext = 0, limitNext = 0, busyNext = 0, startsBlockedUntil = 0, coldResume = false, refuseResume: string | null = null, stuckResume: string | null = null, workspacePaused: string | null = null, growNeedsStop = false, usedGiB = 0, snapshotListReads = 0;
+  // the operation still under way on a machine: InstaBox runs one at a time and names it in the machine's `operationId`
+  const active = new Map<string, Record<string, unknown>>();
+  let queueStarts = false, queueSuspends = false;
+  let failNext = 0, limitNext = 0, busyNext = 0, startsBlockedUntil = 0, coldResume = false, refuseResume: string | null = null, stuckResume: string | null = null, stuckStarts = false, workspacePaused: string | null = null, growNeedsStop = false, usedGiB = 0, snapshotListReads = 0;
   // downloads cut part way: after this many bytes, the connection drops (InstaBox drops a download idle for 60 s)
   const cuts: number[] = [];
   let noEtag = false;
@@ -32,7 +34,7 @@ export async function startFakeInstaboxApi(options: { now?: () => number; key?: 
   const alphabet = "abcdefghijklmnopqrstuvwxyz234567";
   const ident = (prefix: string) => `${prefix}_${Array.from(randomBytes(26), b => alphabet[b % alphabet.length]).join("")}`;
   const iso = (t: number) => new Date(t).toISOString();
-  const view = (m: FakeMachine) => ({ id: m.id, name: m.name, state: m.state, desiredState: m.state, operationId: null, template: m.template ? { id: m.template, version: "fake" } : null,
+  const view = (m: FakeMachine) => ({ id: m.id, name: m.name, state: m.state, desiredState: m.state, operationId: (active.get(m.id)?.id as string | undefined) ?? null, template: m.template ? { id: m.template, version: "fake" } : null,
     spec: { vcpus: m.vcpus, memMiB: m.memMiB, persistentDiskGiB: m.diskGiB, rootDiskGiB: 16 }, storage: { sizeGiB: m.diskGiB, mountPath: "/data", persistent: true, synced: true },
     runtime: { ready: m.ready, ...(m.processesPreserved === null ? {} : { processesPreserved: m.processesPreserved }) }, autoSuspendAfterSeconds: m.autoSuspendAfterSeconds,
     metadata: m.metadata, guestUser: "user", createdAt: iso(m.createdAt), updatedAt: iso(m.updatedAt) });
@@ -176,9 +178,16 @@ export async function startFakeInstaboxApi(options: { now?: () => number; key?: 
       return send(res, 202, operation(m, "delete"));
     }
     const lifecycle = (type: string, allowed: string[], next: () => void) => {
+      // one operation at a time: the same change again answers the one under way, any other is refused
+      const running = active.get(m.id);
+      if (running) return running.type === type ? send(res, 202, running) : error(res, 409, "operation_conflict");
       if (!allowed.includes(m.state)) return error(res, 409, "operation_conflict");
       // accepted, but the machine still reads as it was until the operation runs (finishStarts)
-      if (queueStarts && (type === "start" || type === "resume")) { if (!queued.has(m.id)) queued.set(m.id, () => { next(); m.updatedAt = now(); }); return send(res, 202, operation(m, type)); }
+      if (queueStarts && (type === "start" || type === "resume") || queueSuspends && type === "suspend") {
+        const op = { ...operation(m, type), state: "running" }; operations.set(op.id as string, op); active.set(m.id, op);
+        queued.set(m.id, () => { active.delete(m.id); op.state = "succeeded"; next(); m.updatedAt = now(); });
+        return send(res, 202, op);
+      }
       next(); m.updatedAt = now();
       return send(res, 202, operation(m, type));
     };
@@ -189,6 +198,7 @@ export async function startFakeInstaboxApi(options: { now?: () => number; key?: 
       if (stuckResume === m.id) return send(res, 202, operation(m, "resume"));
       return lifecycle("resume", ["suspended"], () => { run(m); m.processesPreserved = !coldResume; if (coldResume) m.memory.clear(); m.leases.clear(); });
     }
+    if (action === "start" && method === "POST" && stuckResume === m.id && stuckStarts) return send(res, 202, operation(m, "start"));
     if (action === "start" && method === "POST") return lifecycle("start", ["stopped", "suspended", "error"], () => { const fresh = m.state !== "suspended" || coldResume; run(m); m.processesPreserved = !fresh; if (fresh) m.memory.clear(); });
     if (action === "stop" && method === "POST") return lifecycle("stop", ["running"], () => { settle(m); m.state = "stopped"; m.ready = false; m.memory.clear(); });
     if (action === "ports" && method === "GET") return send(res, 200, { enabled: true, ports: [...m.ports].map(([port, u]) => ({ port, url: u, machineId: m.id })) });
@@ -199,6 +209,7 @@ export async function startFakeInstaboxApi(options: { now?: () => number; key?: 
     }
     if (action === "exec" && method === "POST") {
       if (m.state !== "running") return error(res, 409, "machine_not_running");
+      if (active.has(m.id)) return error(res, 409, "operation_conflict");
       if (typeof body?.cmd === "string" && body.cmd.includes("dusk-setup") && body.cmd.includes("setsid")) m.setupPolls = 0;
       const result = machineExec({ machine: m, cmd: String(body?.cmd ?? "") });
       return send(res, 200, { stdout: result.stdout, stderr: "", exitCode: result.exitCode, timedOut: false, truncated: false });
@@ -264,16 +275,21 @@ export async function startFakeInstaboxApi(options: { now?: () => number; key?: 
     busyNext(count: number) { busyNext = count; },
     /** starts and resumes are accepted (202) but the machine keeps reading as stopped until finishStarts() */
     queueStarts(on = true) { queueStarts = on; },
+    /** pauses are accepted (202) but the machine keeps reading as running, its operation under way, until finishStarts() */
+    queueSuspends(on = true) { queueSuspends = on; },
     finishStarts() { for (const run of queued.values()) run(); queued.clear(); },
     /** resumes cannot restore memory: the machine boots fresh (`processesPreserved: false`) */
     coldResume(on = true) { coldResume = on; },
     /** this machine's resumes are refused with a cooldown */
     refuseResume(machineId: string | null) { refuseResume = machineId; },
-    stuckResume(machineId: string | null) { stuckResume = machineId; },
+    /** this machine's resumes (and its starts too, with `starts`) are accepted and never carried out */
+    stuckResume(machineId: string | null, starts = false) { stuckResume = machineId; stuckStarts = starts; },
     /** a running machine's disk grow answers grow_needs_stop */
     growNeedsStop(on = true) { growNeedsStop = on; },
     /** a snapshot save answers 202 with a running operation, and the snapshot stays out of every read for this many list reads */
     slowSnapshots(listReads: number) { snapshotListReads = listReads; },
+    /** a snapshot held out of the list by slowSnapshots is listed now, its save's operation succeeded */
+    listSnapshot(snapshotId: string) { const wait = unlisted.get(snapshotId); if (wait) { unlisted.delete(snapshotId); Object.assign(operations.get(wait.operationId)!, { state: "succeeded", updatedAt: iso(now()) }); } },
     /** GiB of data on every machine's /data, for shrinks */
     diskUsed(gib: number) { usedGiB = gib; },
     /** the next downloads each drop their connection after this many bytes, one per entry */

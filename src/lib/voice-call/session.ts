@@ -14,7 +14,7 @@ import { turnQuietMs } from "./turn-end";
 import { crestOf, levelDb, Vad } from "./vad";
 
 export type CallPhase = "connecting" | "listening" | "hearing" | "thinking" | "speaking" | "error";
-export type CallErrorKind = "microphone-blocked" | "microphone-missing" | "microphone-failed" | "voice-failed" | "unsupported";
+export type CallErrorKind = "microphone-blocked" | "microphone-missing" | "microphone-failed" | "voice-failed" | "service-failed" | "unsupported";
 
 export interface CallSnapshot {
   phase: CallPhase;
@@ -23,7 +23,8 @@ export interface CallSnapshot {
   heard: string;
   /** The sentence the bot is saying. */
   caption: string;
-  error: { kind: CallErrorKind; message?: string } | null;
+  /** `service`: the speech service picked in Settings > Voice, for `service-failed`. */
+  error: { kind: CallErrorKind; message?: string; service?: string } | null;
   startedAt: number | null;
   /** The last answered turn's timings. */
   lastTurn: TurnTiming | null;
@@ -72,7 +73,7 @@ export interface CallIo {
   /** Null where the computer has no voice of its own. */
   systemVoice: (speed: () => number, language?: string) => SystemVoice | null;
   /** Null where the computer has no recognizer of its own. */
-  systemListener: (onSaid: (text: string) => void, language?: string, vocabulary?: string[], onFailed?: (reason?: string) => void) => FallbackListener | null;
+  systemListener: (onSaid: (text: string) => void, language?: string, vocabulary?: string[], onFailed?: (reason?: string, service?: string) => void) => FallbackListener | null;
   /** How often to look again while the models are still on their way. */
   pollMs: number;
   chime: (kind: ChimeKind) => Promise<void>;
@@ -195,7 +196,7 @@ export class VoiceCallSession {
       },
       system ? { use: () => !this.speaksWithAccount() && !this.halves.speak, speak: (text, signal) => system.speak(text, signal) } : null,
     );
-    this.listener = this.io.systemListener((text) => this.heardBySystem(text), opts.language, vocabularyHints(this.vocabulary), (reason) => this.listenerFailed(reason));
+    this.listener = this.io.systemListener((text) => this.heardBySystem(text), opts.language, vocabularyHints(this.vocabulary), (reason, service) => this.listenerFailed(reason, service));
   }
 
   subscribe(fn: () => void): () => void {
@@ -259,8 +260,9 @@ export class VoiceCallSession {
   }
 
   /** With nothing else to hear the call, a recognizer that refused would leave it listening to nobody. */
-  private listenerFailed(reason?: string): void {
+  private listenerFailed(reason?: string, service?: string): void {
     if (this.closed || this.hearing !== "system") return;
+    if (service && reason?.startsWith("service-")) return this.set({ phase: "error", error: { kind: "service-failed", service } });
     this.set({ phase: "error", error: { kind: reason === "mic-denied" ? "microphone-blocked" : "microphone-failed" } });
   }
 

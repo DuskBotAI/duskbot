@@ -27,7 +27,7 @@ function harness(opts: { vocabulary?: VocabTerm[]; heard?: string[]; micError?: 
   let downloads = opts.model === "downloading" ? 3 : 0;
   let system: SystemVoice | null = null;
   let said: ((text: string) => void) | null = null;
-  let listenerFailed: ((reason?: string) => void) | undefined;
+  let listenerFailed: ((reason?: string, service?: string) => void) | undefined;
   const languages: { voice?: string; listener?: string } = {};
   let render: ((text: string, signal: AbortSignal) => Promise<ArrayBuffer>) | null = null;
   let idle: (() => void) | null = null;
@@ -93,7 +93,7 @@ function harness(opts: { vocabulary?: VocabTerm[]; heard?: string[]; micError?: 
   const settle = async () => {
     for (let i = 0; i < 10; i += 1) await vi.advanceTimersByTimeAsync(0);
   };
-  return { session, actions, player, mic, frames, settle, requests, chimes, listener, languages, render: (text: string) => render!(text, new AbortController().signal), playerIdle: () => idle?.(), systemVoice: () => system, saySystem: (text: string) => said?.(text), failListener: (reason?: string) => { listener.failed = true; listener.active = false; listenerFailed?.(reason); }, advance: async (ms: number) => { clock += ms; await vi.advanceTimersByTimeAsync(ms); } };
+  return { session, actions, player, mic, frames, settle, requests, chimes, listener, languages, render: (text: string) => render!(text, new AbortController().signal), playerIdle: () => idle?.(), systemVoice: () => system, saySystem: (text: string) => said?.(text), failListener: (reason?: string, service?: string) => { listener.failed = true; listener.active = false; listenerFailed?.(reason, service); }, advance: async (ms: number) => { clock += ms; await vi.advanceTimersByTimeAsync(ms); } };
 }
 
 beforeEach(() => vi.useFakeTimers());
@@ -577,6 +577,15 @@ describe("VoiceCallSession", () => {
       failed.failListener("recognizer-unavailable");
       expect(failed.session.state.phase).toBe("error");
       expect(failed.session.state.error?.kind).toBe("microphone-failed");
+    });
+
+    it("names the speech service, not the microphone, when the service was the call's only hearer and failed", async () => {
+      const { session, settle, failListener } = harness({ language: "ru", listener: true });
+      await session.start();
+      await settle();
+      failListener("service-bad-key", "ElevenLabs");
+      expect(session.state.phase).toBe("error");
+      expect(session.state.error).toEqual({ kind: "service-failed", service: "ElevenLabs" });
     });
 
     it("waits for the built-in hearer when only the stand-in recognizer refuses", async () => {

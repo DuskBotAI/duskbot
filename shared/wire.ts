@@ -25,7 +25,7 @@ import type { AutomationLine, RoutineRunCardData, RoutineStartLine } from "./rou
 import type { WidgetPayload } from "./widget.ts";
 import type { AppFromRef, AppPayload, AppPointedRef } from "./app.ts";
 import type { GroupGoalRunCardData } from "./group-goal-run.ts";
-import type { RuntimeEvent } from "./runtime-events.ts";
+import type { RuntimeEvent } from "./runtime-events.ts"; import type { ReplySoFarFrame } from "./reply-so-far.ts";
 import type { NotificationLogEntry, NotifyPhoneState } from "./notification.ts";
 import type { Routine, RoutineRun } from "./routines.ts";
 import type { WebhookAttempt, WebhookTrigger } from "./webhooks.ts";
@@ -998,20 +998,8 @@ export type BotQueuedMessages = Record<string, Array<{ queueId: string; text: st
 
 export type { SkillsLibrarySkillWire } from "./skills-library-wire.ts";
 
-/** Written as a stream opens, once per turn still running and before any replayed frame: the reply text streamed so far
- * as of the stream's cursor, which takes the place of the live bubble (the deltas that follow append to it as usual),
- * and the newest events that set the turn's status line, oldest first. Carries no `id`, so no cursor moves. */
-export type ReplySoFarFrame = {
-  kind: "reply.sofar";
-  threadId: string;
-  turnId?: string;
-  text: string;
-  status: RuntimeEvent[];
-};
-
 export type ServerFrame =
-  | ReplySoFarFrame
-  | { kind: "sections"; sections: string[] }
+  | ReplySoFarFrame | { kind: "sections"; sections: string[] }
   | { kind: "bot.queued"; queues: BotQueuedMessages }
   | { kind: "message"; threadId: string; message: WireMessage }
   | { kind: "message.patch"; threadId: string; message: WireMessage }

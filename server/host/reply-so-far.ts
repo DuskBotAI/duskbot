@@ -1,5 +1,5 @@
 import type { RuntimeEvent } from "../../shared/runtime-events.ts";
-import type { ReplySoFarFrame } from "../../shared/wire.ts";
+import type { ReplySoFarFrame } from "../../shared/reply-so-far.ts";
 import type { ReplayFrame } from "./sse-replay.ts";
 
 export const REPLY_SO_FAR_MAX_THREADS = 200;

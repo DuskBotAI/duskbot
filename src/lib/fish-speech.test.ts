@@ -155,6 +155,14 @@ describe("Fish Audio listener", () => {
     expect(contextsClosed).toBe(1);
   });
 
+  it("tells the server which language the person speaks, so the service does not guess or translate", async () => {
+    await fishSpeech.speechStart({ locale: "hi-IN" });
+    feed(loud, 5);
+    await fishSpeech.speechFinish();
+    await settle();
+    expect(sent.api.mock.calls[0]![0]).toBe("/api/tts/transcribe?language=hi-IN");
+  });
+
   it("ends a turn that heard no speech without sending anything", async () => {
     await fishSpeech.speechStart({ endpointMs: 850 });
     feed(quiet, 20);

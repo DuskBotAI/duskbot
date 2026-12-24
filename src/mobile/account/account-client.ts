@@ -32,8 +32,9 @@ export type MobileTeamCloud = { id: string; name: string; status: string; origin
 export type MobileComputer = { id: string; name: string; kind: "vps" | "mac" | "linux" | "windows"; presence: "online" | "asleep" | "offline"; environmentId: string | null };
 /** what the account has, beyond any computer this phone linked itself */
 export type AccountPlaces = { clouds: MobileCloud[]; teams: MobileTeamCloud[]; computers: MobileComputer[] };
-/** `asleep`: the computer is not online to answer; `unavailable`: it answered but made no pairing a phone can use */
-export type ComputerPairResult = { outcome: "paired"; link: string } | { outcome: "asleep" | "unavailable" | "limited" | "signed-out" | "failed" };
+/** `asleep`: the computer is not online to answer; `unreachable`: it is on, but has no way for a phone to reach it (phone
+ * access off, or its relay down); `unavailable`: the service no longer lists it */
+export type ComputerPairResult = { outcome: "paired"; link: string } | { outcome: "asleep" | "unreachable" | "unavailable" | "limited" | "signed-out" | "failed" };
 export type ComputerActionResult = { outcome: "ok" | "signed-out" | "not-found" | "invalid" | "failed" };
 export type CloudPairGrant = { origin: string; code: string; expiresAt: number };
 export type CloudPairResult = { outcome: "paired"; grant: CloudPairGrant } | { outcome: "asleep" | "unavailable" | "signed-out" | "failed" };
@@ -520,7 +521,8 @@ export function createMobileAccount({ platform, origin, fetch: requestFetch = gl
         if (error.status === 401) return { outcome: "signed-out" };
         if (error.status === 429) return { outcome: "limited" };
         if (error.status === 409 && error.code === "computer_offline") return { outcome: "asleep" };
-        if (error.status === 409 || error.status === 404) return { outcome: "unavailable" };
+        if (error.status === 409 && error.code === "computer_unreachable") return { outcome: "unreachable" };
+        if (error.status === 404) return { outcome: "unavailable" };
         return { outcome: "failed" };
       }
     },

@@ -94,7 +94,7 @@ describe("mail router", () => {
     expect(t.resend.length + t.brevo.length).toBe(2);
   });
 
-  it("passes other mail from brevo to resend only at brevo's cap, never on a brevo error", async () => {
+  it("passes other mail from brevo to resend at brevo's cap", async () => {
     const capped = setup({ caps: { brevo: { daily: 1, monthly: 10_000 } } });
     await capped.router.send(notice()); await capped.router.send(notice());
     expect(capped.brevo).toHaveLength(1);
@@ -103,9 +103,47 @@ describe("mail router", () => {
     // a subject can carry what a person wrote (a bug report's first words): the log names the kind of mail only
     expect(capped.log).toHaveBeenCalledWith("mail: brevo is at its cap, so a notice went through resend");
     expect(capped.log.mock.calls.flat().join("\n")).not.toContain("a note about your cloud");
-    const failing = setup({ brevoFails: () => new MailDeliveryError(500, "http 500") });
-    await expect(failing.router.send(notice())).rejects.toThrow("Email delivery failed.");
-    expect(failing.resend).toHaveLength(0);
+  });
+
+  it.each([null, 500, 503, 401, 403, 429])("passes other mail to resend when brevo fails on its side with %s", async status => {
+    const reason = status ? `http ${status}` : "no answer (TimeoutError)";
+    const t = setup({ brevoFails: () => new MailDeliveryError(status, reason) });
+    await t.router.send(notice());
+    expect(t.resend).toHaveLength(1);
+    const c = await t.counts();
+    expect(c.brevo!.today).toEqual({ sent: 0, fallbacks: 1 });
+    expect(c.brevo!.lastError).toEqual({ at: AT, reason });
+    expect(t.log).toHaveBeenCalledWith(`mail: brevo failed (${reason}), so a notice went through resend`);
+  });
+
+  it.each([400, 422])("keeps other mail off resend when brevo refuses the message itself with %s", async status => {
+    const t = setup({ brevoFails: () => new MailDeliveryError(status, `http ${status} invalid_parameter`) });
+    await expect(t.router.send(notice())).rejects.toMatchObject({ status, provider: "brevo" });
+    expect(t.resend).toHaveLength(0);
+  });
+
+  it("keeps half of resend's day and month for transactional mail when other mail passes to it", async () => {
+    const t = setup({ caps: { resend: { daily: 4, monthly: 3_000 } }, brevoFails: () => new MailDeliveryError(503, "http 503") });
+    await t.router.send(notice()); await t.router.send(notice());
+    await expect(t.router.send(notice())).rejects.toMatchObject({ status: 503, provider: "brevo" });
+    expect(t.log).toHaveBeenCalledWith("mail: brevo failed (http 503), and resend is at its cap for a notice");
+    await t.router.send(code()); await t.router.send(code());
+    expect(t.resend.map(m => m.transactional ?? false)).toEqual([false, false, true, true]);
+    const month = setup({ caps: { resend: { daily: 100, monthly: 2 } }, brevoFails: () => new MailDeliveryError(null, "no answer (TimeoutError)") });
+    await month.router.send(notice());
+    await expect(month.router.send(notice())).rejects.toMatchObject({ provider: "brevo" });
+    await month.router.send(code());
+    expect(month.resend).toHaveLength(2);
+  });
+
+  it("names the provider that failed last on the error", async () => {
+    const both = setup({ brevoFails: () => new MailDeliveryError(503, "http 503"), resendFails: () => new MailDeliveryError(null, "no answer (TypeError)") });
+    await expect(both.router.send(notice())).rejects.toMatchObject({ provider: "resend", reason: "no answer (TypeError)" });
+    expect(both.log).toHaveBeenCalledWith("mail: brevo failed (http 503), and resend failed too for a notice");
+    const one = setup({ only: "brevo", brevoFails: () => new MailDeliveryError(403, "http 403") });
+    await expect(one.router.send(notice())).rejects.toMatchObject({ provider: "brevo", reason: "http 403" });
+    const thrown = setup({ only: "brevo", brevoFails: () => new Error("person@example.test refused") });
+    await expect(thrown.router.send(notice())).rejects.toMatchObject({ provider: "brevo", reason: "failed" });
   });
 
   it("sends everything through the one provider configured, within its caps", async () => {

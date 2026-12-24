@@ -22,6 +22,7 @@ import {
   type ViewerGlassState,
 } from "./native-glass-overlays";
 import { kbTrace } from "./keyboard";
+import { idleFrameLoop } from "./frame-loop";
 
 export {
   isGlassDark,
@@ -653,6 +654,7 @@ export function sendClearing(answer: (flight: number, took: boolean) => void = (
 
 const FRESH_FRAMES = 30;
 const IDLE_EVERY = 15;
+const IDLE_POLL_MS = 250;
 const AVATAR_MS = 1000;
 /** The native side gets the whole state again this often even when nothing changed: chrome it lost (a page reload's
  * reset, a hide it missed) comes back within this long. */
@@ -671,6 +673,7 @@ function inTranscript(node: Node): boolean {
  * page's own path instead of following it frame by frame; only a finger dragging the page is followed. */
 export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTMLElement | null>, chatOpen: boolean): (path: SlidePath | null) => void {
   const slideRef = useRef<{ until: number; to: number } | null>(null);
+  const wakeRef = useRef<(() => void) | null>(null);
   const onSlide = useCallback((path: SlidePath | null) => {
     const glass = platform.glass;
     if (!glass) return;
@@ -687,6 +690,7 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
     }
     slideRef.current = { until: performance.now() + path.duration, to: path.points.at(-1) ?? 0 };
     glass.slide(path, slideStart());
+    wakeRef.current?.();
   }, [platform]);
 
   useEffect(() => {
@@ -698,7 +702,6 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
       glyphsAsked ??= glass.glyphs();
       void glyphsAsked.then((glyphs) => applyGlassGlyphs(html, glyphs), () => {});
     }
-    let frame = 0;
     let last: GlassState | null = null;
     let elements: HTMLElement[] = [];
     let field: HTMLTextAreaElement | null = null;
@@ -733,14 +736,14 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
     let fresh = FRESH_FRAMES;
     let count = 0;
     const changed = new MutationObserver((records) => {
-      if (records.some((record) => !inTranscript(record.target))) fresh = FRESH_FRAMES;
+      if (records.some((record) => !inTranscript(record.target))) wake();
     });
     changed.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
-    const skinChanged = new MutationObserver(() => { fresh = FRESH_FRAMES; });
+    const skinChanged = new MutationObserver(() => wake());
     const onVisible = () => {
       if (document.hidden) return;
-      fresh = FRESH_FRAMES;
       last = null;
+      wake();
       handoff.recheck();
     };
     skinChanged.observe(html, { attributes: true, attributeFilter: ["data-skin", "class", "style"] });
@@ -766,9 +769,8 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
         glass.setText(field.value, nextTextSeq(), nativeEdit);
       }
     };
-    const tick = () => {
-      frame = requestAnimationFrame(tick);
-      if (document.hidden) return;
+    /** One look at the page; true while it wants the next frame too, false once a slow poll will do. */
+    const step = (polled: boolean): boolean => {
       count += 1;
       emptyNativeAfterSend();
       // what the page itself put in its field (a draft, a cleared send, a picked mention) goes to the native field
@@ -780,8 +782,11 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
       if (!slide) slideRef.current = null;
       // a page the native side is sliding on its own needs no frames; only a finger dragging it does
       const dragged = !slide && pageMoving;
+      // typing goes over each frame; the layout under it only four times a second
+      const typing = nativeFocused || root.dataset.keyboard === "open";
+      const wanted = () => fresh > 0 || dragged || slide !== null || typing;
       if (fresh > 0) fresh -= 1;
-      else if (!dragged && count % IDLE_EVERY !== 0) return;
+      else if (!polled && !dragged && count % IDLE_EVERY !== 0) return wanted();
       const chatEl = chat();
       const navEl = nav();
       const shellEl = shell();
@@ -852,10 +857,15 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
         glass.update(next);
       }
       syncPageText();
+      return wanted();
     };
+    const loop = idleFrameLoop((polled) => step(polled), IDLE_POLL_MS);
+    const wake = () => { fresh = FRESH_FRAMES; loop.wake(); };
+    wakeRef.current = wake;
 
     const click = (el: Element | null | undefined) => (el instanceof HTMLElement ? el : null)?.click();
     const stop = glass.onEvent((event) => {
+      wake();
       switch (event.type) {
         case "tap": {
           if (event.target === "plus") click(shell()?.querySelector("[data-composer-plus]")?.closest("button") ?? shell()?.querySelector("[data-composer-plus]"));
@@ -939,7 +949,7 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
         case "composer": {
           if (event.text) noteComposerWords(event.text);
           handoff.ack(event);
-          fresh = FRESH_FRAMES;
+          wake();
           kbTrace("composer ack", { shown: event.shown ? 1 : 0, reason: event.reason ?? "" });
           break;
         }
@@ -953,13 +963,14 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
       target.blur();
       glass.focus();
     };
-    const onResize = () => { safeBottom = cssPx(root, "var(--m-safe-bottom)"); fresh = FRESH_FRAMES; };
+    const onResize = () => { safeBottom = cssPx(root, "var(--m-safe-bottom)"); wake(); };
     document.addEventListener("focus", onFocus, true);
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("resize", onResize);
-    frame = requestAnimationFrame(tick);
+    loop.wake();
     return () => {
-      cancelAnimationFrame(frame);
+      loop.stop();
+      if (wakeRef.current === wake) wakeRef.current = null;
       changed.disconnect();
       skinChanged.disconnect();
       stop();

@@ -2,9 +2,9 @@ import { useSyncExternalStore } from "react";
 
 import { api } from "@/state/api";
 import { chiefScope, type OwnedBot } from "../../shared/bot-owner";
-import { defaultBotPerson, viewersDefaultBot, type DefaultBotFields } from "../../shared/default-bot";
+import { hiddenFromSidebar, someoneElsesDefaultBot, viewersDefaultBot, type DefaultBotFields } from "../../shared/default-bot";
 
-export { DEFAULT_BOT_NAME } from "../../shared/default-bot";
+export { DEFAULT_BOT_NAME, hiddenFromSidebar, someoneElsesDefaultBot } from "../../shared/default-bot";
 
 let email: string | null | undefined;
 const listeners = new Set<() => void>();
@@ -28,14 +28,15 @@ export function useViewerEmail(): string | null | undefined {
   }, () => email, () => undefined);
 }
 
-/** Someone else's Dusk on a Team Cloud: an Admin may open it, but it is never in their sidebar. */
-export function someoneElsesDefaultBot(bot: DefaultBotFields, viewer: string | null | undefined): boolean {
-  const person = defaultBotPerson(bot);
-  return Boolean(bot.defaultBot && person && person !== (viewer ?? ""));
+/** Off the sidebar, and so offered back wherever archived bots are: archived, or the viewer's own Dusk switched off it. */
+export function offSidebar(bot: DefaultBotFields & { hidden?: boolean; movedTo?: unknown }, viewer: string | null | undefined): boolean {
+  if (bot.movedTo) return false;
+  return Boolean(bot.hidden) || (Boolean(bot.defaultBot && bot.sidebarHidden) && !someoneElsesDefaultBot(bot, viewer));
 }
 
-export function hiddenFromSidebar(bot: DefaultBotFields, viewer: string | null | undefined): boolean {
-  return Boolean(bot.sidebarHidden) || someoneElsesDefaultBot(bot, viewer);
+/** The patch that puts a bot `offSidebar` back in the sidebar: Dusk is never archived, only switched off it. */
+export function backOnSidebar(bot: { hidden?: boolean }): { hidden: false } | { sidebarHidden: false } {
+  return bot.hidden ? { hidden: false } : { sidebarHidden: false };
 }
 
 export function myDefaultBot<T extends DefaultBotFields>(bots: readonly T[], viewer: string | null | undefined): T | undefined {

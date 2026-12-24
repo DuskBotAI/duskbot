@@ -1,5 +1,5 @@
 import { isIP } from "node:net";
-import { request } from "node:http";
+import { Agent, request } from "node:http";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { createHash, createPublicKey, randomBytes, timingSafeEqual, verify } from "node:crypto";
 import { accessSync, constants, readFileSync, realpathSync, statSync } from "node:fs";
@@ -203,10 +203,13 @@ function pageBaseOf(value: string | undefined) {
 function siteProxy(upstream: string, onError: (error: Error, res: ServerResponse) => void = () => {}) {
   const target = new URL(upstream);
   if (target.protocol !== "http:" || !["127.0.0.1", "localhost"].includes(target.hostname)) throw new Error("The site upstream must be a loopback http address.");
+  // node's default agent keeps idle sockets for exactly the 5 s after which a node server closes them, so a reused one
+  // can meet the site's close (read ECONNRESET), more so while this loop is busy; a loopback connect costs nothing
+  const agent = new Agent({ keepAlive: false });
   return (req: IncomingMessage, res: ServerResponse) => new Promise<void>(resolve => {
     const headers = { ...req.headers };
     delete headers.connection; delete headers["keep-alive"]; delete headers.upgrade;
-    const out = request({ host: target.hostname, port: target.port || 80, method: req.method, path: req.url, headers, timeout: 20_000 }, answer => {
+    const out = request({ host: target.hostname, port: target.port || 80, method: req.method, path: req.url, headers, timeout: 20_000, agent }, answer => {
       res.writeHead(answer.statusCode ?? 502, answer.headers);
       answer.pipe(res);
       answer.on("end", () => resolve());
@@ -306,7 +309,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
   analytics.onUsageChange(id => { for (const ws of state.workspaces) if (ws.ownerAccountId === id) waits.get(ws.id)?.finish(); });
   analytics.carryOver(options.analytics?.notesCarryOver ?? null);
   const send = (to: string | null | undefined, message: Rendered) => {
-    if (to) void mailer.send({ to, ...message }).catch(error => console.warn(`account: an email failed (${mailFailure(error)})`));
+    if (to) void mailer.send({ to, ...message }).catch(error => console.warn(`account: an email failed (${mailFailure(error, message)})`));
   };
   const emailOf = (accountId: string) => auth.account(accountId)?.email;
   const sendTo = (accountId: string, kind: "required" | keyof NotificationPrefs, message: Rendered) => {

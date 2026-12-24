@@ -75,6 +75,19 @@ describe("the sidebar's Archived section", () => {
     await expect.poll(() => state.bots.find((entry) => entry.id === "gone")!.hidden).toBe(false);
   });
 
+  it("leaves a Dusk switched off the sidebar out of it, so with nothing archived the sidebar has no Archived section", () => {
+    localStorage.setItem(ARCHIVED_OPEN_KEY, "1");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { headers: { "content-type": "application/json" } })));
+    const dusk: Bot = { ...bot("dusk", "Chief", false), defaultBot: {}, sidebarHidden: true, chiefOfStaff: true };
+    state = { ...state, bots: [bot("kept", "Kept", false), dusk] };
+    draw();
+    expect(header()).toBeNull();
+    expect(renderToStaticMarkup(store(createElement(Sidebar, { open: true, onClose: () => {} })))).not.toContain('data-section="Archived"');
+    state = { ...state, bots: [...state.bots, bot("old", "Oldie", true)] };
+    draw();
+    expect([...document.querySelectorAll("[data-sidebar-archived-row]")].map((row) => row.getAttribute("data-sidebar-archived-row"))).toEqual(["old"]);
+  });
+
   it("is not drawn without archived bots, nor in the column of avatars", () => {
     state = { ...state, bots: [bot("kept", "Kept", false)] };
     draw();

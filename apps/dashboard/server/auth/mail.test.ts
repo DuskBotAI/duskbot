@@ -71,6 +71,14 @@ describe("account mail", () => {
     expect(await resendMailer({ apiKey: "fixture-key", from: "mail@example.test", fetch: echoed }).send(codeMessage("fixture@example.test", "01234567")).catch(e => e))
       .toMatchObject({ reason: "http 422 validation_error" });
   });
+  it("says when a refusal is not the provider's own json answer (a proxy or an outage page)", async () => {
+    const page = vi.fn<typeof fetch>().mockResolvedValue(new Response("<html>forbidden fixture@example.test</html>", { status: 403, headers: { "content-type": "text/html" } }));
+    expect(await brevoMailer({ apiKey: "fixture-key", from: "mail@example.test", fetch: page }).send(codeMessage("fixture@example.test", "01234567")).catch(e => e))
+      .toMatchObject({ status: 403, reason: "http 403 not json" });
+    const api = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ code: "permission_denied", message: "fixture@example.test" }, { status: 403 }));
+    expect(await brevoMailer({ apiKey: "fixture-key", from: "mail@example.test", fetch: api }).send(codeMessage("fixture@example.test", "01234567")).catch(e => e))
+      .toMatchObject({ status: 403, reason: "http 403 permission_denied" });
+  });
   it.each([400, 401, 429, 500])("hides Brevo failure details for status %s", async status => {
     const request = vi.fn<typeof fetch>().mockResolvedValue(new Response("sensitive provider details", { status }));
     await expect(brevoMailer({ apiKey: "fixture-key", from: "mail@example.test", fetch: request }).send(codeMessage("fixture@example.test", "01234567"))).rejects.toThrow("Email delivery failed.");
@@ -93,5 +101,12 @@ describe("mailFailure", () => {
     expect(mailFailure(new MailDeliveryError(422, "http 422 validation_error on to"))).toBe("http 422 validation_error on to");
     expect(mailFailure(new TypeError("fetch failed for person@example.test"))).toBe("TypeError");
     expect(mailFailure("nope")).toBe("unknown");
+  });
+  it("names the kind of mail and the provider that refused it", () => {
+    const refused = new MailDeliveryError(403, "http 403", "brevo");
+    expect(mailFailure(refused, { kind: "welcome" })).toBe("welcome, brevo http 403");
+    expect(mailFailure(refused)).toBe("brevo http 403");
+    expect(mailFailure(new MailDeliveryError(null, "resend and brevo at their caps"), { kind: "receipt" })).toBe("receipt, resend and brevo at their caps");
+    expect(mailFailure(new TypeError("x"), {})).toBe("TypeError");
   });
 });

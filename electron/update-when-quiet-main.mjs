@@ -19,10 +19,11 @@ async function answer(response) {
  *   cloudFetch(url: string, init?: RequestInit): Promise<Response>,
  *   asleep(origin: string): boolean,
  *   busy(): string | null,
+ *   serverFailed?(): boolean,
  * }} deps `local`: this computer's server, as its owner. `place`: the origin of My Cloud or a team while the window shows
  * it, where a Live call in this window runs; `asleep`: that Cloud sleeps, so no call runs there, and asking would wake it.
  */
-export function quietSignals({ focused = () => false, powerMonitor, window, lastInput, local, place, cloudFetch, asleep, busy }) {
+export function quietSignals({ focused = () => false, powerMonitor, window, lastInput, local, place, cloudFetch, asleep, busy, serverFailed = () => false }) {
   const timeout = () => AbortSignal.timeout(10_000);
   return {
     locked: () => powerMonitor.getSystemIdleState(1) === "locked",
@@ -35,6 +36,8 @@ export function quietSignals({ focused = () => false, powerMonitor, window, last
       return Boolean(win && !win.isDestroyed() && (win.isVisible() || win.isMinimized()));
     },
     busy,
+    /** This computer's own server could not start (its failure page shows). */
+    serverFailed,
     /** What runs on this computer's server (what the move waits for: a bot's turn, a routine run, a room, a hand-off, a
      * sign-in), or a Live call here or on the Cloud the window shows. */
     async work() {

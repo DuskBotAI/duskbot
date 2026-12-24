@@ -24,3 +24,13 @@ describe("the clouds step", () => {
     expect(linkedHere(mine, [{ origin: "http://10.0.0.2:8810", via: [{ kind: "https", url: "https://mine.dusk.bot" }] } as never])).toBe(true);
   });
 });
+
+describe("why a computer could not be opened", () => {
+  // a Mac that is on but has phone access off read "isn't running right now" while the list called it Online
+  it("says an online computer with no phone access is on, not that it isn't running", async () => {
+    const en = (await import("../../locales/en.json")).default as Record<string, string>;
+    const outcomes: Exclude<import("./account-client").ComputerPairResult["outcome"], "paired">[] = ["asleep", "unreachable", "unavailable", "limited", "signed-out", "failed"];
+    for (const outcome of outcomes) expect(en[`mobile.clouds.err.${outcome}`], outcome).toBeTruthy();
+    expect(en["mobile.clouds.err.unreachable"]).not.toMatch(/isn't running/);
+  });
+});

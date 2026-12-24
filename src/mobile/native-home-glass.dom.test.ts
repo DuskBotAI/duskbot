@@ -80,3 +80,42 @@ it("draws nothing natively until the launch screen has gone, while the page's ow
   window.requestAnimationFrame = raf;
   resetLaunchScreen();
 });
+
+it("stops asking for frames once Home is still, and starts again when it changes", async () => {
+  vi.useFakeTimers();
+  const { createElement, useRef } = await import("react");
+  const { flushSync } = await import("react-dom");
+  const { createRoot } = await import("react-dom/client");
+  const { useNativeHomeGlass } = await import("./native-home-glass");
+  const { noteLaunchScreenGone } = await import("./first-content");
+  noteLaunchScreenGone();
+  const { root, search, plus } = home();
+  document.elementFromPoint = (x: number) => (x < 330 ? search : plus);
+  const frames: FrameRequestCallback[] = [];
+  const raf = window.requestAnimationFrame;
+  window.requestAnimationFrame = (callback) => { frames.push(callback); return frames.length; };
+  const runFrames = (n: number) => { for (let i = 0; i < n && frames.length; i++) frames.shift()!(0); };
+  const home$ = vi.fn();
+  const platform = { glass: { home: home$, onEvent: () => () => {} } } as unknown as MobilePlatform;
+  function Probe() {
+    const ref = useRef<HTMLElement | null>(root);
+    useNativeHomeGlass(platform, ref);
+    return null;
+  }
+  const react = createRoot(document.createElement("div"));
+  flushSync(() => react.render(createElement(Probe)));
+  runFrames(200);
+  expect(frames, "no frame loop left running on a still Home").toHaveLength(0);
+  expect(home$).toHaveBeenCalledTimes(1);
+
+  plus.getBoundingClientRect = box(334, 60, 44, 44);
+  await vi.advanceTimersByTimeAsync(600);
+  expect(home$, "the slow poll still catches a move no event reported").toHaveBeenCalledTimes(2);
+
+  root.querySelector("[data-home-bar]")!.setAttribute("class", "moved");
+  await vi.advanceTimersByTimeAsync(0);
+  expect(frames.length, "a change starts frames again").toBe(1);
+  flushSync(() => react.unmount());
+  window.requestAnimationFrame = raf;
+  vi.useRealTimers();
+});

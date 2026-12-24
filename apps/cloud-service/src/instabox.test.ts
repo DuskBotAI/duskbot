@@ -7,9 +7,9 @@ import { afterEach, expect, it, vi } from "vitest";
 import { RetryableCloudError } from "../../dashboard/server/clouds/http.ts";
 import { makeTar, tarEntries } from "./backups.ts";
 import { startFakeInstaboxApi, type FakeInstaboxApi } from "./fake-instabox-api.ts";
-import { createInstaboxProvider, SNAPSHOT_READ_MAX_MS, SNAPSHOT_READ_RESUMES, snapshotReadMs, uploadTimeoutMs, instaboxCostProfile, instaboxHourlyCents, instaboxSize, instaboxUsageCents, InstaboxError, workspaceCostOf } from "./instabox.ts";
+import { createInstaboxProvider, SNAPSHOT_PENDING_RETRY_MS, SNAPSHOT_READ_MAX_MS, SNAPSHOT_READ_RESUMES, snapshotReadMs, uploadTimeoutMs, instaboxCostProfile, instaboxHourlyCents, instaboxSize, instaboxUsageCents, InstaboxError, workspaceCostOf } from "./instabox.ts";
 import { HOME_IMAGE as INSTABOX_IMAGE, homeControlScript, INSTABOX_BOOT_FILE, INSTABOX_SETUP_FILE, INSTABOX_SNAPSHOT_FILE, SNAPSHOT_DONE_COMMAND, snapshotDoneCommand, controlRefresh } from "./home.ts";
-import { ProviderBusyError, ProviderLimitError } from "./provider.ts";
+import { ProviderBusyError, ProviderLimitError, ProviderPendingError } from "./provider.ts";
 
 const apis: FakeInstaboxApi[] = [];
 afterEach(async () => { for (const api of apis.splice(0)) await api.close(); });
@@ -233,6 +233,23 @@ it("archives in one call when the save is accepted as an operation and the snaps
   expect(api.snapshots.get(snap!.id)!.name).toBe("dusk-slow-save");
   expect(api.requests.filter(r => r.method === "POST" && r.path.endsWith("/snapshots"))).toHaveLength(1);
   expect(await provider.archive(server.id, "dusk-slow-save")).toEqual(snap);
+});
+
+it("an archive whose save is still in the provider's queue past its wait is a wait to look at again, not a failure, and never saves twice", async () => {
+  const api = await startFakeInstaboxApi({ setupPolls: 1 }); apis.push(api);
+  const provider = createInstaboxProvider({ apiKey: api.key, baseUrl: api.baseUrl, scope: SCOPE, pollMs: 1, settleMs: 40 });
+  const server = await provider.create(input);
+  await provider.power(server.id, "off");
+  api.slowSnapshots(1_000_000);
+  const pending = await provider.archive(server.id, "dusk-queued-save").then(() => null, (error: unknown) => error);
+  expect(pending).toBeInstanceOf(ProviderPendingError);
+  expect(pending).toMatchObject({ retryAfterMs: SNAPSHOT_PENDING_RETRY_MS, message: "InstaBox snapshot still saving." });
+  api.slowSnapshots(0);
+  const listed = [...api.snapshots.values()].find(x => x.name === "dusk-queued-save")!;
+  // listed once the queue reached it: the next try finds it and asks for no second save
+  api.listSnapshot(listed.id);
+  expect((await provider.archive(server.id, "dusk-queued-save"))?.id).toBe(listed.id);
+  expect(api.requests.filter(r => r.method === "POST" && r.path.endsWith("/snapshots"))).toHaveLength(1);
 });
 
 it("treats limits, cooldowns and conflicts as waiting, deletes only with confirmation and a receipt, and never names the key", async () => {

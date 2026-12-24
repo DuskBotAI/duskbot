@@ -25,7 +25,7 @@ import type { AutomationLine, RoutineRunCardData, RoutineStartLine } from "./rou
 import type { WidgetPayload } from "./widget.ts";
 import type { AppFromRef, AppPayload, AppPointedRef } from "./app.ts";
 import type { GroupGoalRunCardData } from "./group-goal-run.ts";
-import type { RuntimeEvent } from "./runtime-events.ts";
+import type { RuntimeEvent } from "./runtime-events.ts"; import type { ReplySoFarFrame } from "./reply-so-far.ts";
 import type { NotificationLogEntry, NotifyPhoneState } from "./notification.ts";
 import type { Routine, RoutineRun } from "./routines.ts";
 import type { WebhookAttempt, WebhookTrigger } from "./webhooks.ts";
@@ -999,7 +999,7 @@ export type BotQueuedMessages = Record<string, Array<{ queueId: string; text: st
 export type { SkillsLibrarySkillWire } from "./skills-library-wire.ts";
 
 export type ServerFrame =
-  | { kind: "sections"; sections: string[] }
+  | ReplySoFarFrame | { kind: "sections"; sections: string[] }
   | { kind: "bot.queued"; queues: BotQueuedMessages }
   | { kind: "message"; threadId: string; message: WireMessage }
   | { kind: "message.patch"; threadId: string; message: WireMessage }

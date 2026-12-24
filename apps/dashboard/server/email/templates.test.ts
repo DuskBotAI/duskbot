@@ -8,6 +8,10 @@ const hrefs = (html: string) => [...html.matchAll(/href="([^"]*)"/g)].map(match 
 const BILLING = new Set(["05-payment-failed", "05a-payment-reminder", "05b-payment-final", "05d-trial-unpaid"]);
 
 describe("account emails", () => {
+  it("say what kind of mail they are, for a log line that holds no subject", () => {
+    for (const sample of all) expect(sample.email.kind, sample.id).toMatch(/^[a-z][a-z ]{1,23}$/);
+    expect(new Set(all.map(sample => sample.email.kind))).toContain("welcome");
+  });
   it.each(all.map(sample => [sample.id, sample.email] as const))("%s renders whole, in html and text", (_id, email) => {
     expect(email.subject.length).toBeGreaterThan(3);
     for (const part of [email.subject, email.html, email.text]) {

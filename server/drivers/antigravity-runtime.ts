@@ -151,11 +151,25 @@ async function inspectManagedRelease(directory: string, expectedReleaseId: strin
     }
     const executablePath = join(directory, record.executable.name);
     if (await isSymlink(executablePath)) return null;
-    if (!(await executableFile(executablePath, record.executable.bytes))) return null;
-    return { executablePath, source: "managed", version: record.version };
+    if (await executableFile(executablePath, record.executable.bytes)) return { executablePath, source: "managed", version: record.version };
+    return await selfUpdatedRelease(executablePath);
   } catch {
     return null;
   }
+}
+
+/** The CLI's own updater rewrote the managed binary in place (Windows has no read-only lock on it), so its size no longer
+ * matches the install record. It is still this install's Antigravity when it runs and reports an ACP-capable version;
+ * a cut-short or foreign file does not, and reads as missing. */
+async function selfUpdatedRelease(executablePath: string): Promise<AntigravityRuntime | null> {
+  if (!(await executableFile(executablePath))) return null;
+  const version = await versionProbe(executablePath, process.env);
+  if (!version || compareSemver(version, ANTIGRAVITY_MIN_ACP_VERSION) < 0) return null;
+  if (!warnedSelfUpdated.has(executablePath)) {
+    warnedSelfUpdated.add(executablePath);
+    console.warn(`antigravity: the managed runtime updated itself to ${version}; using it`);
+  }
+  return { executablePath, source: "managed", version };
 }
 
 async function activeManagedRelease(baseDir = DATA_DIR): Promise<AntigravityRuntime | null> {
@@ -205,6 +219,7 @@ export const ANTIGRAVITY_MIN_ACP_VERSION = "1.5.0";
 const VERSION_PROBE_MS = 60_000;
 const versionProbes = new Map<string, Promise<string | null>>();
 const warnedOld = new Set<string>();
+const warnedSelfUpdated = new Set<string>();
 const refusedAcp = new Set<string>();
 
 /** A CLI dusk bot did not install that turned `agy acp --login` away as an unknown command is skipped from now on,

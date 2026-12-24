@@ -888,7 +888,7 @@ async function gatherDiagnostics() {
 }
 
 /** Why the background server isn't up (a key of SERVER_FAILURES), once it failed. */
-let serverFailure = "timeout"; let lastServerExit = null; let localServerFailed = false;
+let serverFailure = "timeout"; let lastServerExit = null; let localServerFailed = false; const gaveUp = () => { if (!desktopShutdownStarted) localServerFailed = true; return false; };
 let serverRestarting = null;
 
 function showsLocalPage(win) {
@@ -1384,11 +1384,6 @@ async function startServerPackaged() {
     if (started.reason === "timeout") return gaveUp();
   }
   return gaveUp();
-}
-
-function gaveUp() {
-  if (!desktopShutdownStarted) localServerFailed = true;
-  return false;
 }
 
 async function startDevServer() {

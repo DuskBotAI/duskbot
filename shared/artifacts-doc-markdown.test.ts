@@ -64,6 +64,20 @@ describe("markdown round trip", () => {
     expect(docToMarkdown(markdownToDoc(out))).toBe(out);
   });
 
+  it("fences a code block that holds its own fence with a longer one, so it reads back whole", () => {
+    const code = "Write a fence like this:\n```js\nlet a = 1;\n```\nand ```` four inline";
+    const doc = { type: "doc", content: [
+      { type: "codeBlock", attrs: { language: "md" }, content: [{ type: "text", text: code }] },
+      { type: "paragraph", content: [{ type: "text", text: "after" }] },
+    ] };
+    const out = docToMarkdown(doc);
+    expect(out).toBe("`````md\n" + code + "\n`````\n\nafter\n");
+    const back = markdownToDoc(out);
+    expect(back.content?.[0]).toMatchObject({ type: "codeBlock", attrs: { language: "md" }, content: [{ type: "text", text: code }] });
+    expect(docToMarkdown(back)).toBe(out);
+    expect(docToMarkdown(markdownToDoc("```\nplain\n```\n"))).toBe("```\nplain\n```\n");
+  });
+
   it("reads a soft line break as a space", () => {
     expect(docText(markdownToDoc("one\ntwo"))).toBe("one two");
   });

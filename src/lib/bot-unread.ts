@@ -1,4 +1,6 @@
 
+import { hiddenFromSidebar } from "@/lib/default-bot";
+import type { DefaultBotFields } from "../../shared/default-bot";
 import { apartThread } from "../../shared/wire";
 
 type UnreadBot = {
@@ -26,6 +28,12 @@ export function openAsksOf(bot: Pick<UnreadBot, "tasks">): number {
 /** What one bot adds to the unread count: one while it shows unread, or each ask waiting in it when they are more. */
 export function botUnreadCount(bot: UnreadBot): number {
   return Math.max(botShowsUnread(bot) ? 1 : 0, openAsksOf(bot));
+}
+
+/** The count on the app's icon: only the bots and rooms the sidebar lists, so every one counted can be opened and read. */
+export function appUnreadCount(bots: ReadonlyArray<UnreadBot & DefaultBotFields & { hidden?: boolean }>, groups: ReadonlyArray<{ unread?: boolean }>, viewer: string | null | undefined): number {
+  return bots.filter((bot) => !bot.hidden && !hiddenFromSidebar(bot, viewer)).reduce((sum, bot) => sum + botUnreadCount(bot), 0) +
+    groups.filter((group) => group.unread).length;
 }
 
 const SHOWN_COUNT = /^\(\d+\) /;

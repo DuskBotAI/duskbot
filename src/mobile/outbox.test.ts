@@ -28,7 +28,7 @@ describe("outbox", () => {
     const second = createOutbox(prefs, "k", () => 3_000);
     const dispatched: Action[] = [];
     await second.flush((action) => { dispatched.push(action); if ("sendId" in action && action.sendId) second.hold(send(action.sendId)); });
-    expect(dispatched).toEqual([replayAction(send("a"))]);
+    expect(dispatched).toEqual([{ ...replayAction(send("a")), onError: expect.any(Function) }]);
     second.release("a");
     expect(dispatched.map((action) => "sendId" in action && action.sendId)).toEqual(["a", "b"]);
     second.release("b");

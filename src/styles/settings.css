@@ -665,7 +665,6 @@
   .settings-dialog[data-connect-ai] [data-key-input] { height: 44px; padding-inline-end: 44px; line-height: 44px; }
   .settings-dialog[data-connect-ai] [data-key-input] + button { inset-inline-end: 0; width: 44px; height: 44px; }
   .settings-dialog[data-connect-ai] [data-key-save] { min-height: 44px; }
-  .settings-dialog[data-connect-ai] [data-key-row] a[target="_blank"] { padding-bottom: 28px; margin-bottom: -28px; }
   .settings-dialog:not([data-phone-view]) .settings-pane-header { padding-inline-end: 44px; }
   .settings-panel { height: 100%; }
   .settings-wipe { background-color: var(--settings-phone-page); }

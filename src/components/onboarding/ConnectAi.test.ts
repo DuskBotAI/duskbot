@@ -329,5 +329,7 @@ describe("connecting an AI on the first screen", () => {
     expect(rule(".settings-dialog[data-connect-ai] [data-key-input]")).toContain("height: 44px");
     expect(rule(".settings-dialog[data-connect-ai] [data-key-input] + button")).toContain("height: 44px");
     expect(rule(".settings-dialog[data-connect-ai] [data-key-save]")).toContain("min-height: 44px");
+    expect(rule(".settings-dialog[data-connect-ai] [data-connect-ai-back]")).toContain("height: 44px");
+    expect(phone, "empty space under Get a key opens no browser").not.toMatch(/\[data-key-row\] a\[target="_blank"\]/);
   });
 });

@@ -33,4 +33,10 @@ describe("why a computer could not be opened", () => {
     for (const outcome of outcomes) expect(en[`mobile.clouds.err.${outcome}`], outcome).toBeTruthy();
     expect(en["mobile.clouds.err.unreachable"]).not.toMatch(/isn't running/);
   });
+
+  // also returned when phone access is on but the relay was slow, and for a self-hosted server with no app
+  it("tells no one with phone access on, or no app at all, to turn phone access on", async () => {
+    const en = (await import("../../locales/en.json")).default as Record<string, string>;
+    expect(en["mobile.clouds.err.unreachable"]).not.toMatch(/phone access/i);
+  });
 });

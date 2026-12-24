@@ -52,10 +52,13 @@ hash-checked (`scripts/mirror-voice-models.sh` puts them on dusk.bot).
   or else the computer's voice for that language. The bot is told to answer in the
   language it was spoken to in.
 - Wherever the computer's own recognizer would hear a call (Take turns, or standing in for the built-in hearer), a
-  speech service picked and set up in Settings > Voice (whisper.cpp, a key, On this computer) hears it instead, as it
-  hears dictation; the turn ends once words were heard and the voice has been quiet for the endpoint
-  (`src/lib/voice-call/hearing.ts`). A built-in voice that stops running mid-call hands the call to Take turns, and a
-  recognizer that refuses while it is the call's only hearer shows the microphone error with Try again.
+  speech service picked and set up in Settings > Voice hears it instead when that service transcribes one utterance at
+  a time (whisper.cpp, On this computer, or a key for a batch service); ElevenLabs realtime is never used for a call,
+  as it would stream every second the call listens. The turn ends once words were heard and the voice has been quiet
+  for the endpoint (`src/lib/voice-call/hearing.ts`). When the service fails mid-call, the rest of the call is heard
+  by the computer's own recognizer; with none to fall back on, the call says the service couldn't transcribe, with
+  Try again. A built-in voice that stops running mid-call hands the call to Take turns, and the computer's own
+  recognizer refusing while it is the call's only hearer shows the microphone error with Try again.
 - Voices come out near -16 LUFS: the built-in voice is normalised on the
   harness, and every played clip (read-aloud too) goes through a soft
   compressor and a -1.5 dBFS limiter. A quiet microphone turn is raised before

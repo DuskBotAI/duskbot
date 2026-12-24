@@ -16,11 +16,16 @@ export interface SessionPreloads extends ClaudePreloads {
 
 const NONE: ClaudePreloads = { browser: false, computer: false };
 
-/** A new session loads what the turn asks for; a resumed one keeps what it started with, so a turn never adds an
- * up-front server to a conversation already cached. A resumed session whose start this process never saw loads
- * nothing more up front: what it loaded then stays loaded by the engine. */
-export function sessionPreloads(started: SessionPreloads | undefined, sessionId: string, resumed: boolean, wanted: ClaudePreloads): ClaudePreloads {
-  if (!resumed) return { browser: wanted.browser, computer: wanted.computer };
-  if (started?.sessionId === sessionId) return { browser: started.browser, computer: started.computer };
-  return NONE;
+/** A new session loads what the turn asks for; a continued one (`continued`, its id) keeps what it started with, so a
+ * turn never adds an up-front server to a conversation already cached. A continued session whose start this process
+ * never saw loads nothing more up front: what it loaded then stays loaded by the engine. */
+export function sessionPreloads(
+  started: SessionPreloads | undefined,
+  continued: string | null,
+  fresh: string | null,
+  turn: { preloadBrowserTools?: boolean; preloadComputerTools?: boolean },
+): SessionPreloads {
+  if (continued === null) return { sessionId: fresh ?? "", browser: turn.preloadBrowserTools === true, computer: turn.preloadComputerTools === true };
+  if (started?.sessionId === continued) return started;
+  return { sessionId: continued, ...NONE };
 }

@@ -1026,11 +1026,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
         if (bridge) { mcpServers[name] = { ...bridge }; allowed.push(`mcp__${name}`); }
       }
       // Behind tool search the first screen or browser action costs a ToolSearch model step.
-      const warm = sessions.get(threadId);
-      const continuedSessionId = sessionId ?? (!turn.sessionReset && warm ? warm.sessionId : null);
-      const preloads = sessionPreloads(startedPreloads.get(threadId), continuedSessionId ?? newSessionId!, continuedSessionId !== null, {
-        browser: turn.preloadBrowserTools === true, computer: turn.preloadComputerTools === true,
-      });
+      const preloads = sessionPreloads(startedPreloads.get(threadId), sessionId ?? (turn.sessionReset ? null : sessions.get(threadId)?.sessionId ?? null), newSessionId, turn);
       if (turn.integrations?.localComputer) {
         const local = turn.integrations.localComputer;
         const preload = preloads.computer;
@@ -1298,7 +1294,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
         }
         if (sessionId) args.push("--resume", sessionId);
         else args.push("--session-id", newSessionId!);
-        startedPreloads.set(threadId, { sessionId: sessionId ?? newSessionId!, ...preloads });
+        startedPreloads.set(threadId, { ...preloads, sessionId: sessionId ?? newSessionId! });
       } catch (error) {
         cleanupUnownedLaunch();
         throw error;

@@ -17,9 +17,25 @@ export interface PurchaseRouteDeps {
   hold: Pick<OutboundHold, "confirmPurchase">;
   bot(id: string): OutboundHoldBot | undefined;
   messagesFor(threadId: string): readonly Message[];
-  /** The browser sessions this bot's turn on the thread drives, which a confirmation lets finish the purchase. The
-   * confirm call comes through the agents tools, whose capability is not the browser's, so the host looks them up. */
-  browserSessions(botId: string, threadId: string, generation: string | undefined): readonly string[];
+  /** Every live tool capability: confirm_purchase comes through the agents tools, so the browser sessions of the same
+   * turn are found on its browser capabilities. */
+  turnCapabilities(): Iterable<TurnCapability>;
+  /** The session the bot's own browser profile runs on this thread. */
+  ownBrowserSession(botId: string, threadId: string): string | undefined;
+}
+
+interface TurnCapability { kind: string; botId: string; threadId: string; generation: string; browserSession?: string }
+
+/** The browser sessions a bot's turn drives, which a confirmation lets finish the purchase: those its browser tools were
+ * minted for this turn (a My Chrome move included) and the one its own profile runs. */
+export function turnBrowserSessions(deps: Pick<PurchaseRouteDeps, "turnCapabilities" | "ownBrowserSession">, botId: string, threadId: string, generation: string | undefined): Set<string> {
+  const sessions = new Set<string>();
+  for (const capability of deps.turnCapabilities()) {
+    if (capability.kind === "browser" && capability.botId === botId && capability.threadId === threadId && capability.generation === generation && capability.browserSession) sessions.add(capability.browserSession);
+  }
+  const own = deps.ownBrowserSession(botId, threadId);
+  if (own) sessions.add(own);
+  return sessions;
 }
 
 export interface PurchaseRouteContext {
@@ -59,7 +75,7 @@ export function createPurchaseRoutes(deps: PurchaseRouteDeps) {
     const recorded = body.without_asking === true;
     const answer = await deps.hold.confirmPurchase({ bot, threadId: ctx.threadId, summary: parsed.value, recorded, active: ctx.active ?? (() => true) });
     if (!answer.ok) return void ctx.json(ctx.res, 409, { error: answer.text });
-    for (const session of new Set(deps.browserSessions(ctx.botId, ctx.threadId, ctx.generation))) purchaseGate.grant(session);
+    for (const session of turnBrowserSessions(deps, ctx.botId, ctx.threadId, ctx.generation)) purchaseGate.grant(session);
     computerPurchasePasses.grant(ctx.threadId);
     return void ctx.json(ctx.res, 200, {
       text: recorded

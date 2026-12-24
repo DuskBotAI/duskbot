@@ -3,33 +3,42 @@ import { describe, expect, it, vi } from "vitest";
 
 import { PURCHASE_REFUSAL, purchaseGate } from "../purchase-gate.ts";
 import type { Message } from "../store.ts";
-import { CONFIRM_PURCHASE_PATH, createPurchaseRoutes, personSaid } from "./purchases.ts";
+import { CONFIRM_PURCHASE_PATH, createPurchaseRoutes, personSaid, turnBrowserSessions } from "./purchases.ts";
 
 const summary = { merchant: "Acme", items: [{ name: "Kettle", quantity: 1 }], total: "$45.00" };
 const said = (text: string): Message => ({ id: `u${text.length}`, at: 1, role: "user", kind: "text", text }) as Message;
+const turn = [
+  { kind: "agents", botId: "b1", threadId: "t1", generation: "g1" },
+  { kind: "browser", botId: "b1", threadId: "t1", generation: "g1", browserSession: "route-s1" },
+  { kind: "browser", botId: "b1", threadId: "t1", generation: "g0", browserSession: "route-old" },
+  { kind: "browser", botId: "b2", threadId: "t1", generation: "g1", browserSession: "route-other" },
+];
 const checkout = { content: [{ type: "text", text: 'Page t1: "Checkout" at https://shop.example/checkout\n- button "Place order" [ref=e9]' }] };
 
 function call(body: unknown, messages: Message[], answer: { ok: true; approved: true } | { ok: false; text: string } = { ok: true, approved: true }) {
   const confirmPurchase = vi.fn(async () => answer);
-  const browserSessions = vi.fn((_botId: string, _threadId: string, _generation: string | undefined) => ["route-s1"]);
-  const route = createPurchaseRoutes({ hold: { confirmPurchase }, bot: () => ({ id: "b1", name: "Scout", color: "green" }) as never, messagesFor: () => messages, browserSessions });
+  const route = createPurchaseRoutes({ hold: { confirmPurchase }, bot: () => ({ id: "b1", name: "Scout", color: "green" }) as never, messagesFor: () => messages, turnCapabilities: () => turn, ownBrowserSession: () => "route-own" });
   const sent: Array<{ status: number; body: Record<string, unknown> }> = [];
   const json = ((_res: ServerResponse, status: number, payload: Record<string, unknown>) => { sent.push({ status, body: payload }); }) as never;
   const done = route({ method: "POST", path: CONFIRM_PURCHASE_PATH, res: {} as ServerResponse, json, botId: "b1", threadId: "t1", readBody: async () => body, generation: "g1" });
-  return { done, sent, confirmPurchase, browserSessions };
+  return { done, sent, confirmPurchase };
 }
 
 describe("confirm_purchase", () => {
   it("lets the browser take the purchase's last step once the person confirmed", async () => {
     purchaseGate.observe("route-s1", checkout);
     expect(purchaseGate.check("route-s1", "agent_browser_click", { ref: "e9" })).toBe(PURCHASE_REFUSAL);
-    const { done, sent, confirmPurchase, browserSessions } = call({ summary }, [said("buy the kettle")]);
+    const { done, sent, confirmPurchase } = call({ summary }, [said("buy the kettle")]);
     await done;
-    expect(browserSessions).toHaveBeenCalledWith("b1", "t1", "g1");
     expect(confirmPurchase).toHaveBeenCalledWith(expect.objectContaining({ recorded: false, summary: expect.objectContaining({ merchant: "Acme" }) }));
     expect(sent).toEqual([{ status: 200, body: { text: expect.stringMatching(/confirmed/) } }]);
     expect(purchaseGate.check("route-s1", "agent_browser_click", { ref: "e9" })).toBeNull();
     purchaseGate.forget("route-s1");
+  });
+
+  it("grants the browser sessions of the bot's own turn, never another turn's or bot's", () => {
+    const deps = { turnCapabilities: () => turn, ownBrowserSession: () => "route-own" };
+    expect([...turnBrowserSessions(deps, "b1", "t1", "g1")]).toEqual(["route-s1", "route-own"]);
   });
 
   it("a Cancel leaves the browser refusing", async () => {

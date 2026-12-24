@@ -288,7 +288,7 @@ export class JobSupervisor {
         continue;
       }
       live.cpu.push([at, used.cpuMs]);
-      while (live.cpu.length > 1 && at - live.cpu[0]![0] > CPU_WINDOW_MS) live.cpu.shift();
+      while (live.cpu.length > 1 && at - live.cpu[1]![0] >= CPU_WINDOW_MS) live.cpu.shift();
       const [firstAt, firstCpu] = live.cpu[0]!;
       if (at - firstAt >= CPU_WINDOW_MS && (used.cpuMs - firstCpu) / (at - firstAt) > this.limits.cpuShare) {
         this.endRun(job, live, "cpu: kept a whole CPU busy for 5 minutes");

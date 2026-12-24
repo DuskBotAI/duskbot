@@ -191,6 +191,7 @@ beforeAll(async () => {
   writeFileSync(
     join(home, ".duskbot", "config.json"),
     JSON.stringify({
+      features: { llmThreadTitles: false },
       instances: {
         claude: { driver: "claudeAgent", displayName: "Fixture Claude", config: { cli: FAKE_CLAUDE_CLI } },
         mentioner: {
@@ -782,28 +783,46 @@ describe("provenance on a peer-authored room message", () => {
 });
 
 describe("limits counted per turn on a bearer that outlives the turn", () => {
-  it("stops a turn at its third room post, and the next turn may post again", async () => {
+  it("stops a turn at its eighth room post by default, takes the configured cap, and the next turn may post again", async () => {
     const poster = await makeBot("Turn Poster", "Turn posts");
     const mate = await makeBot("Turn Mate", "Turn posts");
     const room = await makeRoom("Turn room", [poster.id, mate.id], "Turn posts");
-    const post = (token: string, message: string) => asTurn(token, "POST", "/api/internal/post-to-room", {
-      fromBotId: poster.id, fromThreadId: poster.threadId, groupId: room.id, message,
+    // a second room, so the per-minute ceiling one room keeps per sender never fires before the per-turn one
+    const spare = await makeRoom("Turn room two", [poster.id, mate.id], "Turn posts");
+    const post = (token: string, message: string, into = room) => asTurn(token, "POST", "/api/internal/post-to-room", {
+      fromBotId: poster.id, fromThreadId: poster.threadId, groupId: into.id, message,
     });
+    const postAnswered = async (token: string, count: number, label: string, into = room) => {
+      for (let at = 1; at <= count; at += 1) {
+        const posted = await post(token, `${label} post ${at}`, into);
+        expect(posted.status, JSON.stringify(posted.body)).toBe(201);
+        // the person answers each post, so the room's own ceiling never fires
+        expect(await personSays(into.id, `noted ${label} ${at}`)).toBe(202);
+      }
+    };
     const token = await startTurn(poster.id, poster.threadId);
-    for (const message of ["one", "two", "three"]) {
-      const posted = await post(token, `post ${message}`);
-      expect(posted.status, JSON.stringify(posted.body)).toBe(201);
-      // the person answers each post, so the room's own ceiling never fires
-      expect(await personSays(room.id, `noted ${message}`)).toBe(202);
+    expect((await api("GET", "/api/config")).body.rooms).toMatchObject({ postsPerTurn: 8 });
+    await postAnswered(token, 8, "default");
+    const ninth = await post(token, "default post 9");
+    expect(ninth.status).toBe(429);
+    expect(str(ninth.body.error)).toContain("already posted 8 times this turn");
+
+    expect((await api("PATCH", "/api/config", { rooms: { postsPerTurn: 2 } })).status).toBe(200);
+    try {
+      expect(await startTurn(poster.id, poster.threadId)).toBe(token);
+      await postAnswered(token, 2, "configured", spare);
+      const third = await post(token, "configured post 3", spare);
+      expect(third.status).toBe(429);
+      expect(str(third.body.error)).toContain("already posted 2 times this turn");
+      expect((await api("PATCH", "/api/config", { rooms: { postsPerTurn: 31 } })).status).toBe(400);
+    } finally {
+      expect((await api("PATCH", "/api/config", { rooms: { postsPerTurn: 8 } })).status).toBe(200);
     }
-    const fourth = await post(token, "post four");
-    expect(fourth.status).toBe(429);
-    expect(str(fourth.body.error)).toContain("already posted 3 times this turn");
 
     expect(await startTurn(poster.id, poster.threadId)).toBe(token);
-    const next = await post(token, "post four");
+    const next = await post(token, "after the cap", spare);
     expect(next.status, JSON.stringify(next.body)).toBe(201);
-  }, 40_000);
+  }, 120_000);
 
   it("refuses to read an assignment's status in the turn that handed it out, and answers in the next", async () => {
     const from = await makeBot("Turn Delegator", "Turn delegations");

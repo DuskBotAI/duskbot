@@ -1,6 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { phoneApp, storeApp } from "@/lib/store-app";
-import { macPermissionsBridge } from "@/lib/mac-permissions";
 
 
 import { cloudMoveStage, openCloudMove, runsOnHost, type CloudMoveStage, type RunsOnHost } from "@/lib/cloud-move";
@@ -9,7 +8,7 @@ import { cn } from "@/lib/cn";
 import { builtInBrowserEnabled } from "@/lib/feature-flags";
 import { writeComputerPanelView, type ComputerPanelView } from "@/lib/computer-panel-view";
 import { t } from "@/lib/i18n";
-import type { Place } from "@/lib/place";
+import { ownsCloudDesktop, type Place } from "@/lib/place";
 import { desktopShowsOtherServer, useOtherServerName } from "@/lib/other-server";
 import { placeHasIssue } from "@/lib/place-view";
 import { useStore, type Bot } from "@/state/store";
@@ -17,7 +16,7 @@ import { useDesktopCapabilities } from "../DesktopCapabilities";
 import { LocalComputerAutoWarning } from "../LocalComputerAutoWarning";
 import { usePlaceViews } from "../PlaceChip";
 import type { BotPatch, useBotSettingsDerived } from "../bot-settings/useBotSettingsDerived";
-import type { SimplePageId } from "./page-registry";
+import { BotServerField } from "../bot-settings/AccessSection";
 import type { InlineReport } from "../ComputerPanel";
 import { deviceWord } from "../vps-link/parts";
 import { Card, NoteRow, RadioRow } from "./rows";
@@ -26,6 +25,8 @@ import { mdPrimaryCls } from "../ui/GrokDialog";
 import { CloudDesktopListRow, useCloudDesktop, type CloudDesktopRow } from "./CloudDesktop";
 import { AsleepMascot, COMPUTER_FRAME_CLASS, COMPUTER_SCREEN_ASPECT, COMPUTER_WAKE_BUTTON_CLASS, ComputerWaking } from "./ComputerScreenMascot";
 import { queueComputerWake } from "./computer-wake-queue";
+import { computerLingering, LingeringScreen } from "./computer-linger";
+import { TabBoundary } from "./TabBoundary";
 import { LocalBrowserSection } from "./LocalBrowser";
 import "./computer-tab.css";
 
@@ -42,11 +43,6 @@ interface PlaceOption {
 }
 
 const PANEL_PLACE_LABEL = { cloud: "botPanel.place.cloud", vm: "botPanel.place.vm", browser: "botPanel.place.browser" } as const;
-
-const EXTRA_PLACE_LABEL: Record<Exclude<PlaceChoice, "auto" | "local" | "cloud" | "browser">, () => string> = {
-  vm: () => t("botPanel.place.vm"),
-  off: () => t("botPanel.place.off"),
-};
 
 export function useOpenComputer(bot: Pick<Bot, "id">) {
   const { dispatch } = useStore();
@@ -75,13 +71,14 @@ export function usePlaceChoices(bot: Bot) {
     ...(placeViews.local.policy ? [choice("local")] : []),
     ...(placeViews.browser.policy || current === "browser" ? [choice("browser")] : []),
     ...(placeViews.cloud.policy ? [choice("cloud")] : []),
-    ...(current === "vm" || current === "off" ? [{ value: current, label: EXTRA_PLACE_LABEL[current](), disabled: true }] : []),
+    ...(placeViews.vm.policy || current === "vm" ? [choice("vm")] : []),
+    ...(current === "off" ? [{ value: current, label: t("botPanel.place.off"), disabled: true }] : []),
   ];
   const liveSurface = bot.tasks?.find((task) => task.threadId === bot.threadId)?.surface;
   const usingNow = liveSurface && liveSurface !== current ? placeLabel(liveSurface) : null;
   const currentLabel = options.find((option) => option.value === current)?.label
-    ?? (current === "auto" || current === "vm" || current === "off" ? undefined : placeLabel(current));
-  return { options, current, currentLabel, usingNow };
+    ?? (current === "auto" || current === "off" ? undefined : placeLabel(current));
+  return { options, current, currentLabel, usingNow, liveSurface };
 }
 
 /** Choosing where a bot works, as the panel and its dialog both do: a place it cannot use, or Off, is never chosen; this
@@ -95,7 +92,7 @@ export function usePlacePicker(bot: Bot, derived: Derived) {
   const cloudDesktop = useCloudDesktop();
   const { patch, approvalMode } = derived;
   const choosePlace = (value: PlaceChoice) => {
-    if (value === current || value === "vm" || value === "off") return;
+    if (value === current || value === "off") return;
     if (value === "local" && approvalMode === "auto") {
       setLocalAutoWarning({ botId: bot.id, patch: { computer: "local", acknowledgeLocalAuto: true } });
       return;
@@ -142,6 +139,7 @@ export function WherePage({ bot, derived }: { bot: Bot; derived: Derived }) {
       </Card>
       {cloudDesktop && <Card><CloudDesktopListRow cloudDesktop={cloudDesktop} /></Card>}
       {usingNow && <p data-panel-using-now className="mx-1 text-[13px] text-ink-secondary">{t("botPanel.ui.computerSimpleUsingNow", { place: usingNow })}</p>}
+      <BotServerField bot={bot} />
       {warning}
     </>
   );
@@ -171,8 +169,8 @@ export function useOnScreen(element: HTMLElement | null, leaveMs = 0) {
 const PHONE_LEAVE_MS = 1_000;
 
 /** The screen while the panel's code loads: already the wake button, and a click is kept for the panel to act on. */
-export function AsleepScreen({ bot, off }: { bot: Bot; off: boolean }) {
-  const [queued, setQueued] = useState(false);
+export function AsleepScreen({ bot, off, waking = false }: { bot: Bot; off: boolean; waking?: boolean }) {
+  const [queued, setQueued] = useState(waking);
   const label = t(off ? "botPanel.ui.placeViewOffShort" : "botPanel.screen.resting");
   return (
     <div data-panel-screen="" data-stage={off ? "off" : queued ? "loading" : "asleep"} aria-busy={queued || undefined} className={COMPUTER_FRAME_CLASS} style={{ aspectRatio: String(COMPUTER_SCREEN_ASPECT) }}>
@@ -254,7 +252,7 @@ export function CloudCtaCard({ bot, group, stage, cloudDesktop }: { bot: Bot; gr
   const signedOut = cloudDesktop?.account ? cloudPlanView(cloudDesktop.account).kind === "signed-out" : false;
   const act = () => {
     if (step === "get") dispatch({ type: "openCloudAdd", source: "app_bot_panel", ...(signedOut ? { signIn: true as const } : {}) });
-    else if (step === "switch" && cloudDesktop?.openHome) void cloudDesktop.openHome();
+    else if (step === "switch" && cloudDesktop?.openHome) void cloudDesktop.openHome().catch(() => {});
     else openCloudMove("cloud");
   };
   const label = t(step === "get" ? "runsOn.getCloud" : step === "switch" ? "runsOn.switchCloud" : step === "moving" ? "runsOn.movingCloud" : "runsOn.moveDuskCloud");
@@ -272,18 +270,19 @@ export { hasDuskCloud } from "@/lib/cloud-move";
 
 /** One small disclosure for what a person rarely needs: the computer's own words for a problem, and its settings. */
 export function ComputerTab({ bot, derived, cloudFor }: {
-  bot: Bot; derived: Derived; onOpen: (page: SimplePageId) => void;
+  bot: Bot; derived: Derived;
   /** the bots the cloud card speaks for: this bot alone by default, a group chat's bots on one member, none on the rest */
   cloudFor?: readonly Bot[];
 }) {
   const { state } = useStore();
   const { capabilities } = useDesktopCapabilities();
   const picker = usePlacePicker(bot, derived);
-  const { current, warning, cloudDesktop } = picker;
+  const { current, liveSurface, warning, cloudDesktop } = picker;
   const otherServer = useOtherServerName();
   const [screenBox, setScreenBox] = useState<HTMLElement | null>(null);
   const onScreen = useOnScreen(screenBox, phoneApp() ? PHONE_LEAVE_MS : 0);
-  const [report, setReport] = useState<InlineReport | null>(null);
+  const [report, setReport] = useState<(InlineReport & { botId: string }) | null>(null);
+  const onReport = useCallback((next: InlineReport) => setReport({ ...next, botId: bot.id }), [bot.id]);
   const host = runsOnHost({ cloudHome: state.config?.cloudHome === true, otherServer, platform: capabilities.host?.platform ?? "other" });
   const screenOf = t(host.kind === "cloud" ? "computer.screenOfCloud" : "computer.screenOf", { name: bot.name });
   const stage = cloudDesktop ? cloudMoveStage(cloudDesktop.view, cloudDesktop.keep) : desktopShowsOtherServer() ? "elsewhere" : null;
@@ -294,10 +293,13 @@ export function ComputerTab({ bot, derived, cloudFor }: {
   const cloudLabel = stage === "preparing" || stage === "moving" ? t("runsOn.movingCloud")
     : stage === "moved" || stage === "open" ? t("runsOn.openCloud")
     : stage === "coming-back" ? t("runsOn.movingBack") : t("runsOn.moveDuskCloud");
-  const detail = report?.detail ?? null;
+  const shown = report?.botId === bot.id ? report : null;
+  const detail = shown?.detail ?? null;
+  // only dusk cloud offers to add a computer; anywhere else a bot with none shows its browser and the cloud card
+  const addComputer = host.kind === "cloud";
   // a bot leads with its browser on this computer, and on a server when its computer is that browser; the dusk cloud card follows it
   const cloudOffer = local && cloudBots.length > 0 && !storeApp() && <CloudCtaCard bot={cloudBots[0]!} group={cloudBots} stage={stage} cloudDesktop={cloudDesktop} />;
-  const ownScreen = current === "vm" || (!local && current !== "browser");
+  const ownScreen = current === "vm" || liveSurface === "vm" || ownsCloudDesktop(bot, state.config) || (!local && current !== "browser");
   const signInBrowser = state.signInFocus?.botId === bot.id && !state.signInFocus.consumed && state.signInFocus.place === "browser";
   const helpBrowser = state.computerControl[bot.id]?.help?.place === "browser";
   const [browserTakeover, setBrowserTakeover] = useState(signInBrowser);
@@ -309,26 +311,40 @@ export function ComputerTab({ bot, derived, cloudFor }: {
     wasHelpBrowser.current = helpBrowser;
   }, [helpBrowser]);
   const showBrowser = !ownScreen || helpBrowser || browserTakeover;
+  // opening the tab wakes the bot's own computer; one still lingering from a moment ago is already awake
+  const wakesOnOpen = ownScreen && current !== "off";
+  const wakeAsked = useRef<string | null>(null);
+  if (wakesOnOpen && wakeAsked.current !== bot.id) {
+    wakeAsked.current = bot.id;
+    if (!computerLingering(bot.id)) queueComputerWake(bot.id);
+  }
+  const browserOnly = !showBrowser && !addComputer && shown?.noComputer === true;
   const browserAfter = local ? cloudOffer : toCloud && <CloudDesktopCta bots={cloudBots} stage={stage} label={cloudLabel} />;
-  // a bot set to use this Mac asks for the Mac's permissions it lacks when the person starts its browser, never before
-  const askFirst = local && current === "local" ? macPermissionsBridge() : null;
 
   return (
     <div data-panel-tabpanel="computer">
-      {!showBrowser && !local && current !== "off" && bot.browser !== false && builtInBrowserEnabled(state.config)
+      {!showBrowser && !browserOnly && !local && current !== "off" && bot.browser !== false && builtInBrowserEnabled(state.config)
         && <div className="mb-3 empty:hidden"><LocalBrowserSection bot={bot} onlyWhileOpen /></div>}
-      {showBrowser ? <LocalBrowserSection bot={bot} askFirst={askFirst} after={browserAfter} onBrowserClosed={ownScreen ? () => setBrowserTakeover(false) : undefined} /> : <>
+      {showBrowser ? <LocalBrowserSection bot={bot} after={browserAfter} onBrowserClosed={ownScreen ? () => setBrowserTakeover(false) : undefined} /> : <>
+        {browserOnly && <LocalBrowserSection bot={bot} after={browserAfter} />}
+        {/* stays mounted with nothing drawn while browser-only, so a computer the bot gets later shows here */}
         <div ref={setScreenBox}>
-          <Suspense fallback={<AsleepScreen bot={bot} off={current === "off"} />}>
-            <ComputerPanel bot={bot} inline visible={onScreen} onReport={setReport} />
-          </Suspense>
+          <LingeringScreen botId={bot.id} releaseNow={state.computerControl[bot.id]?.held === true}>
+            <TabBoundary name={bot.name}>
+              <Suspense fallback={<AsleepScreen bot={bot} off={current === "off"} waking={wakesOnOpen} />}>
+                <ComputerPanel bot={bot} inline visible={onScreen} addComputer={addComputer} onReport={onReport} />
+              </Suspense>
+            </TabBoundary>
+          </LingeringScreen>
         </div>
-        <div className="mt-[5px] flex min-h-6 items-center justify-center">
-          <span data-panel-screen-of="" className="min-w-0 truncate text-[12px] leading-4 tracking-normal text-ink/[0.56]">{screenOf}</span>
-        </div>
-        {detail && <Card><NoteRow data-sheet-row="problem-detail">{detail}</NoteRow></Card>}
-        {toCloud && <CloudDesktopCta bots={cloudBots} stage={stage} label={cloudLabel} />}
-        {cloudOffer}
+        {!browserOnly && <>
+          <div className="mt-[5px] flex min-h-6 items-center justify-center">
+            <span data-panel-screen-of="" className="min-w-0 truncate text-[12px] leading-4 tracking-normal text-ink/[0.56]">{screenOf}</span>
+          </div>
+          {detail && <Card><NoteRow data-sheet-row="problem-detail">{detail}</NoteRow></Card>}
+          {toCloud && <CloudDesktopCta bots={cloudBots} stage={stage} label={cloudLabel} />}
+          {cloudOffer}
+        </>}
       </>}
       {cloudDesktop && stage === "manage" && <Card><CloudDesktopListRow cloudDesktop={cloudDesktop} /></Card>}
       {warning}

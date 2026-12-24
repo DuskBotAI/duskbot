@@ -9,7 +9,7 @@ import { accessFromVisibility, entryMatches, higherLevel, sharedLevel, type BotA
 import { botOwner, type OwnedBot } from "../shared/bot-owner.ts";
 import type { BotVisibility } from "../shared/wire.ts";
 import { audienceIncludes, type Audience } from "./audience.ts";
-import { SHARED_CHAT_TITLE } from "../shared/wire.ts";
+import { apartThread, SHARED_CHAT_TITLE } from "../shared/wire.ts";
 
 export type { BotVisibility };
 
@@ -444,7 +444,7 @@ function namedSharedChat(bot: Record<string, unknown>): Record<string, unknown> 
 function teamConversation(tasks: readonly unknown[]): string | undefined {
   const shared = tasks.filter((task): task is { threadId: string; archivedAt?: unknown } =>
     Boolean(task) && typeof (task as { threadId?: unknown }).threadId === "string" &&
-    (task as { private?: unknown }).private !== true && !(task as { routineRunId?: unknown }).routineRunId);
+    (task as { private?: unknown }).private !== true && !apartThread(task as { routineRunId?: unknown; background?: unknown }));
   return (shared.find((task) => task.archivedAt === undefined) ?? shared[0])?.threadId;
 }
 
@@ -613,7 +613,7 @@ export function webhookVisible(value: { botId?: unknown; groupId?: unknown }, vi
   return typeof value.groupId !== "string" || !value.groupId || visible.group(value.groupId);
 }
 
-export function routineVisible(value: { botId?: unknown; groupId?: unknown }, visible: VisibleSet): boolean {
+export function routineVisible(value: { botId?: unknown; groupId?: unknown }, visible: Pick<VisibleSet, "everything" | "bot" | "group">): boolean {
   if (visible.everything) return true;
   if (typeof value.groupId === "string" && value.groupId) return visible.group(value.groupId);
   return typeof value.botId === "string" && visible.bot(value.botId);

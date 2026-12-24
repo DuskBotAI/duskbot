@@ -1,4 +1,5 @@
 import { useEffect, useState, type SetStateAction } from "react";
+import { apartThread } from "../../shared/wire";
 
 const chosen = new Map<string, boolean>();
 const listeners = new Map<string, Set<() => void>>();
@@ -56,11 +57,11 @@ export function useSearchDisclosure(
 
 export function searchMatchesThreads(
   query: string,
-  tasks: ReadonlyArray<{ title: string; routineRunId?: string }> | undefined,
+  tasks: ReadonlyArray<{ title: string; routineRunId?: string; background?: true }> | undefined,
   folders: ReadonlyArray<{ name: string }> | undefined = [],
 ): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return false;
-  return Boolean(tasks?.some((task) => !task.routineRunId && task.title.toLowerCase().includes(q)))
+  return Boolean(tasks?.some((task) => !apartThread(task) && task.title.toLowerCase().includes(q)))
     || folders.some((folder) => folder.name.toLowerCase().includes(q));
 }

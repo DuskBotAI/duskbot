@@ -5,6 +5,7 @@ import type { PlannedRun } from "./power/schedule.ts";
 import type { HomeUpdateState } from "./home-update.ts";
 import type { EgressState } from "./egress.ts";
 import type { ComputerState } from "./computer-health.ts";
+import type { DiskState } from "./disk-upkeep.ts";
 
 /** one managed home's lifecycle record (lifecycle.ts) */
 export interface HomeLifecycleState {
@@ -32,6 +33,9 @@ export interface HomeLifecycleState {
   viewedAt?: number | null;
   /** the stuck holds the operator was last alerted about (one alert per incident), "" for none */
   stuckAlert?: string | null;
+  /** the home control script last put on (or found on) this machine, by sha256; `tryAt` the last failed try */
+  control?: { serverId: string; sha256: string } | null;
+  controlTryAt?: number | null;
   /** this UTC day's awake time and the part of it a bot worked (a turn or a run), from the power reads; `flagged`: a
    *  finished day awake over half of it without work, until the daily check alerts about it */
   awakeDay?: { day: string; at: number; awakeMs: number; workMs: number } | null;
@@ -46,12 +50,16 @@ export interface HomeLifecycleState {
   wakeBy?: "webhook" | "client" | null;
   /** the current wake's failure was counted already */
   wakeFailureNoted?: boolean;
+  /** starts asked again for one wake while the machine still read as stopped */
+  wakeAgain?: number;
   /** the entitlement refresh failing: its cause as one token (home-client `homeFailure`), since when, how many tries,
    *  when it goes again and whether the operator was alerted (one alert per incident) */
   entitleProblem?: { cause: string; since: number; tries: number; retryAt: number; alerted: boolean } | null;
   /** why the power policy or the rails last kept a home up (or a sleeping one asleep), for the operator */
   stayReason?: string | null;
   wakeStartedAt: number | null;
+  /** when a pass first read the woken machine as running: the provider's share of the wake, in the `awake` audit */
+  wakeUpAt?: number | null;
   /** a client reached the machine's public port and met the provider's pause page while this service read it as running:
    *  not an awake home until a pass confirms it, and the next pass resumes it */
   pausedSeenAt?: number | null;
@@ -61,6 +69,10 @@ export interface HomeLifecycleState {
   backups: Array<{ file: string; at: number; bytes: number; sha256: string; verifiedAt: number | null; snapshotAt: number }>;
   lastBackupTryAt: number | null;
   backupProblem: string | null;
+  /** backups in a row that broke off (a provider error, a read cut part way): each doubles the wait to the next */
+  backupFailures?: number;
+  /** the smallest tar a backup was found too large at, under the size limit then: a snapshot as big is not read again */
+  tooLarge?: { tar: number; max: number } | null;
   /** the billing record's end of the plan, as first seen: the retention clock */
   endedAt: number | null;
   notices: Array<{ kind: string; at: number }>;
@@ -119,6 +131,8 @@ export interface HomeLifecycleState {
   update?: HomeUpdateState;
   /** the bot computers' docker and docker gate as the reconciler last checked them (computer-health.ts) */
   computer?: ComputerState;
+  /** the root disk and /data as the reconciler last measured and cleaned them (disk-upkeep.ts) */
+  disk?: DiskState;
 }
 
 declare module "../../dashboard/server/clouds/types.ts" {

@@ -405,19 +405,18 @@ describe("activity-only escape hatch", () => {
     expect(tasks.map((task) => task.threadId)).toEqual(["approval", "working", "queued", "unread"]);
   });
 
-  it("offers a running routine's thread under its bot in both modes, also beside an open thread tree, and drops it once the run ends", () => {
+  it("never lists a routine's run under its bot, in both modes, also beside an open thread tree", () => {
     const runner: Bot = { ...bot, unread: false, threadId: "main", tasks: [
       { threadId: "main", title: "Main chat", createdAt: 1 },
       { threadId: "run", title: "Morning report", createdAt: 2, routineRunId: "run-1", busy: true, activity: "working" },
     ] };
-    const ended: Bot = { ...runner, tasks: runner.tasks!.map((task) => task.routineRunId ? { ...task, busy: false, activity: "idle" as const, unread: true } : task) };
-    // Searching "Main" opens the thread tree, which itself keeps routine runs out: the row is the only way in.
-    const rows = (candidate: Bot, query = "") => renderToStaticMarkup(createElement(BotListItem, rowProps("comfortable", candidate, query))).split('data-sidebar-activity-row="run"').length - 1;
-    for (const showThreads of [false, true]) for (const advanced of [false, true]) {
+    const markup = (query = "") => renderToStaticMarkup(createElement(BotListItem, rowProps("comfortable", runner, query)));
+    for (const advanced of [false, true]) {
       fixture.advanced = advanced;
-      expect(rows(runner)).toBe(1);
-      expect(rows(ended)).toBe(0);
-      if (showThreads) expect(rows(runner, "Main")).toBe(1);
+      for (const query of ["", "Main"]) {
+        expect(markup(query)).not.toContain("data-sidebar-activity-row");
+        expect(markup(query)).not.toContain("Morning report");
+      }
     }
   });
 });

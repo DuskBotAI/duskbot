@@ -4,14 +4,13 @@ import { useBotSettingsDerived } from "../bot-settings/useBotSettingsDerived";
 import { ComputerTab } from "../bot-panel/ComputerTab";
 import { PanelEmpty, PanelSections } from "../bot-panel/rows";
 
-const stay = () => {};
 const none: readonly Bot[] = [];
 
 function MemberComputer({ bot, cloudFor }: { bot: Bot; cloudFor: readonly Bot[] }) {
   const derived = useBotSettingsDerived(bot);
   return (
     <div data-room-screen={bot.id} className="has-[>[data-panel-tabpanel]:empty]:hidden">
-      <ComputerTab bot={bot} derived={derived} onOpen={stay} cloudFor={cloudFor} />
+      <ComputerTab bot={bot} derived={derived} cloudFor={cloudFor} />
     </div>
   );
 }

@@ -220,7 +220,13 @@ const appOnly = new Set<string>();
 const spec = upstreamSpec();
 if (SPILL_DIR) sweepSpill(SPILL_DIR);
 
-const childEnv: NodeJS.ProcessEnv = { ...process.env, ...spec.env };
+// Security: the engine hands every MCP child its own DUSK_* names, a per-turn bearer among them; the upstream gets none
+// of them, only the server's own record (spec.env).
+const childEnv: NodeJS.ProcessEnv = {};
+for (const [key, value] of Object.entries(process.env)) {
+  if (value !== undefined && !key.startsWith("DUSK_")) childEnv[key] = value;
+}
+Object.assign(childEnv, spec.env);
 for (const key of Object.keys(childEnv)) if (key.startsWith("DUSK_GATE_")) delete childEnv[key];
 
 // CreateProcess cannot exec an npm .cmd shim or a node-shebang script, and a shell would re-interpret JSON argv.

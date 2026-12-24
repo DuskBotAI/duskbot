@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { MAX_SEEN, applyPrefsChange, parseAct, parsePrefs, parseSnapshot, seenKeys } from "./ambient-state.mjs";
+import { MAX_SEEN, applyPrefsChange, dockPlaceable, parseAct, parsePrefs, parseSnapshot, seenKeys } from "./ambient-state.mjs";
 
 const bot = (fields = {}) => ({ id: "nova", threadId: "t1", name: "Nova", color: "blue", status: "working", line: "Hi", at: 5, ...fields });
 
@@ -94,4 +94,20 @@ test("a bot's chat keeps its newest messages, lines kept and each cut short, the
   // forty bots with long chats: never more than 400 messages in one summary
   const many = parseSnapshot({ bots: Array.from({ length: 10 }, (_, index) => bot({ id: `b${index}`, threadId: `t${index}`, chat })) }).bots;
   assert.equal(many.reduce((sum, entry) => sum + entry.chat.length, 0), 400);
+});
+
+test("the dock is placeable everywhere but a native Wayland session, where Electron cannot move a window", () => {
+  assert.equal(dockPlaceable("darwin", {}, []), true);
+  assert.equal(dockPlaceable("win32", {}, []), true);
+  assert.equal(dockPlaceable("linux", { XDG_SESSION_TYPE: "x11", DISPLAY: ":0" }, []), true);
+  assert.equal(dockPlaceable("linux", { XDG_SESSION_TYPE: "wayland", WAYLAND_DISPLAY: "wayland-1" }, []), false);
+  assert.equal(dockPlaceable("linux", { WAYLAND_DISPLAY: "wayland-1", DISPLAY: ":1" }, []), false);
+  assert.equal(dockPlaceable("linux", { XDG_SESSION_TYPE: "wayland", WAYLAND_DISPLAY: "wayland-1" }, ["electron", "--ozone-platform=x11"]), true);
+  assert.equal(dockPlaceable("linux", { WAYLAND_DISPLAY: "wayland-1", ELECTRON_OZONE_PLATFORM_HINT: "x11" }, []), true);
+});
+
+test("a room keeps its flag through the check, and nothing else can claim one", () => {
+  const { bots } = parseSnapshot({ bots: [{ id: "room1", threadId: "rt1", name: "Launch crew", room: true }, { id: "nova", threadId: "t1", room: "yes" }] });
+  assert.equal(bots[0].room, true);
+  assert.equal("room" in bots[1], false);
 });

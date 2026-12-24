@@ -149,7 +149,7 @@ export function BotPanel({ bot, derived, linkedSection, computerRequest = 0, onC
   const tabContent = (
     <>
       {tab === "details" && <PanelDetailsTab bot={bot} derived={derived} onOpen={openPage} />}
-      {tab === "computer" && screenViewAllowed() && <TabBoundary name={bot.name}><PanelComputerTab bot={bot} derived={derived} onOpen={openPage} /></TabBoundary>}
+      {tab === "computer" && screenViewAllowed() && <TabBoundary name={bot.name}><PanelComputerTab bot={bot} derived={derived} /></TabBoundary>}
       {tab === "advanced" && <PanelAdvancedTab bot={bot} derived={derived} onOpen={openPage} />}
     </>
   );

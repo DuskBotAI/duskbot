@@ -1,4 +1,5 @@
 import type { PlanDriver } from "../shared/limit-reset.ts";
+import type { AntigravityUsageReader } from "./drivers/antigravity-usage.ts";
 import type {
   CredentialStoreTarget,
   CursorIdeAuth,
@@ -69,6 +70,8 @@ export interface PlanAccount {
   driver: PlanDriver;
   environment: Record<string, string | undefined>;
   configDir?: string;
+  /** The instance's own CLI path (Antigravity), which reads its usage. */
+  cli?: string;
   /** Signed in through dusk bot (ChatGPT plan), not a CLI login on disk, so it has no usage reading. */
   noUsage?: true;
 }
@@ -95,13 +98,15 @@ export interface PlanUsageDeps {
   credentials: CredentialReader;
   now?: () => number;
   timeoutMs?: number;
+  /** Read now, past any reading still held to spare a CLI launch. */
+  refresh?: boolean;
+  antigravityUsage?: AntigravityUsageReader;
 }
 
 export interface CredentialSource {
   readText: (path: string) => string | null;
   env?: NodeJS.ProcessEnv;
   now?: () => number;
-  dataDir?: string;
   /** Credential stores in this folder belong to dusk bot and may be renewed in place. Every other store is read only:
    * a CLI's own login is refreshed by that CLI, and spending its single-use refresh token here signs it out. */
   renewWithin?: string;

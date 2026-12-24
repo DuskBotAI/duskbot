@@ -4,7 +4,9 @@
 // home's upload in the calendar month (UTC) is read from the provider's own meter (usage().egressBytes) every
 // EGRESS_READ_MS while it runs. Past `alert` GB the operator hears once; from the first of the plan's `steps` its upload
 // is limited inside the machine (InstaBox has no network limit in its API) and the owner sees why, and each later step
-// limits it a little more; past `pause` the machine is paused, and stays asleep, until the 1st. Everything lifts on the
+// limits it more, down to kilobits; a burst (`burst` GB within its hours) puts the first step on at any total. Past
+// `pause` the machine is paused, and stays asleep, until the 1st, but for an operator's allowance (the pause later) and
+// its owner's export (one wake at full speed, bounded by size and time, then paused again). Everything lifts on the
 // 1st. The limit runs inside a VM whose owner has root, so it is put back at every read and after every wake, and a
 // limited machine whose meter shows more than its step lets through is paused at once; the pause is the bound it cannot
 // undo.
@@ -24,10 +26,11 @@ const bytesPerSecond = (mbit: number) => Math.round(mbit * 1e6 / 8);
  *  for the meter, which InstaBox updates within about 30 seconds */
 export function egressTampered(sent: number, ms: number, mbit: number): boolean { return sent > bytesPerSecond(mbit) * (1.5 * ms / 1000 + 120); }
 
-/** from `gb` this month the upload is limited to `mbit` */
+/** from `gb` this month the upload is limited to `mbit` (fractions allowed: 0.256 is 256 kbit/s) */
 export interface EgressStep { gb: number; mbit: number }
-/** GB a month: the operator's alert, the slowing steps (rising GB, falling Mbit/s) and the pause */
-export interface EgressLimits { alert: number; steps: readonly EgressStep[]; pause: number }
+/** GB a month: the operator's alert, the slowing steps (rising GB, falling Mbit/s) and the pause; `burst`: more than `gb`
+ *  sent within `hours` puts the first step on at once, whatever the month's total */
+export interface EgressLimits { alert: number; steps: readonly EgressStep[]; pause: number; burst?: { gb: number; hours: number } }
 export type EgressLevel = "ok" | "alert" | "slow" | "pause";
 
 export interface EgressState {
@@ -50,6 +53,19 @@ export interface EgressState {
   limitFailures: number;
   /** a machine an earlier month's limit is still on, lifted when it next runs */
   lift: string | null;
+  /** the operator's allowance this month: the pause comes this many GB later, the steps stay */
+  extraGb?: number;
+  pauseReason?: "over_pause" | "limit_removed" | null;
+  /** a one-off wake at full speed so the owner can take their bots home: ends at `until`, at `bound` bytes, or once the
+   *  machine sleeps again after `upAt` */
+  exportPass?: { at: number; bound: number; until: number; upAt: number | null } | null;
+  exportPasses?: number;
+  /** the home's routines were held for an export pass; released at its next ordinary wake, whatever the month */
+  routinesHeld?: boolean;
+  /** [time, month total], at most one per half hour over the burst window */
+  marks?: Array<[number, number]>;
+  /** this month's backup reads: they leave through the machine's own link but are never its owner's upload */
+  backupBytes?: number;
 }
 
 /** a plan's thresholds in GB (billing/plans.ts), the smallest plan's for a kind it does not name */
@@ -67,9 +83,15 @@ export function egressMbit(bytes: number, limits: EgressLimits): number | null {
   for (const step of limits.steps) if (bytes >= step.gb * GB) mbit = step.mbit;
   return mbit;
 }
-export const egressTotal = (e: Pick<EgressState, "bytes" | "carried">) => e.carried + e.bytes;
+export const egressTotal = (e: Pick<EgressState, "bytes" | "carried" | "backupBytes">) => Math.max(0, e.carried + e.bytes - (e.backupBytes ?? 0));
 /** when this month's limits lift: the 1st, 00:00 UTC */
 export const egressUntil = (t: number) => monthOf(t).end;
+/** an export pass: the last backup's size and half again, at least 5 GB, for at most two hours, three a month */
+export const EXPORT_PASS_MIN = 5 * GB;
+export const EXPORT_PASS_MS = 2 * HOUR;
+export const EXPORT_PASSES = 3;
+const MARK_MS = 30 * 60_000;
+const pauseReason = (e: EgressState, base: EgressLimits) => e.pauseReason ?? (egressTotal(e) >= base.pause * GB ? "over_pause" : "limit_removed");
 
 export function freshEgress(month: string, serverId: string | null, lift: string | null = null): EgressState {
   return { month, serverId, bytes: 0, carried: 0, readAt: null, alertedAt: null, slowAt: null, pausedAt: null, limited: null, watch: null, limitTryAt: null, limitFailures: 0, lift };
@@ -105,11 +127,21 @@ export interface EgressGuardDeps {
   /** the operator's alert; each one is sent once per home per month */
   alert(c: StoredCloud, text: string): void;
   limits?(c: StoredCloud): EgressLimits;
+  /** holds (true) or releases the home's routines; resolves true once the home took it */
+  routines?(c: StoredCloud, held: boolean): Promise<boolean>;
 }
 
 export function createEgressGuard(deps: EgressGuardDeps) {
   const { now } = deps;
-  const limitsOf = (c: StoredCloud) => deps.limits?.(c) ?? egressLimits(c.kind);
+  const baseOf = (c: StoredCloud) => deps.limits?.(c) ?? egressLimits(c.kind);
+  const limitsOf = (c: StoredCloud): EgressLimits => {
+    const base = baseOf(c), extra = c.managed?.egress?.extraGb ?? 0;
+    return extra > 0 ? { ...base, pause: base.pause + extra } : base;
+  };
+  const passOf = (e: EgressState, t: number) => {
+    const p = e.exportPass;
+    return p && t < p.until && egressTotal(e) < p.bound ? p : null;
+  };
   const gb = (bytes: number) => Math.round(bytes / GB * 10) / 10;
 
   /** this month's record for the home, carried into a new month or onto a new machine */
@@ -118,12 +150,29 @@ export function createEgressGuard(deps: EgressGuardDeps) {
     let e = b.egress ?? null, changed = false;
     if (!e || e.month !== month) {
       // a new month starts clean; a limit still on a machine is lifted the next time it runs
-      const lift = e?.limited && e.limited.serverId === c.serverId ? e.limited.serverId : e?.lift ?? null;
+      const lift = e?.limited && e.limited.serverId === c.serverId ? e.limited.serverId : e?.lift ?? null, held = e?.routinesHeld === true;
       if (e?.slowAt != null || e?.pausedAt != null) deps.log(c, "egress_lifted", "new_month", { month });
       e = b.egress = freshEgress(month, c.serverId, lift); changed = true;
+      if (held) e.routinesHeld = true;
     }
     if (e.serverId !== c.serverId) { e.carried += e.bytes; e.bytes = 0; e.serverId = c.serverId; e.readAt = null; changed = true; }
     return { e, changed };
+  }
+
+  /** more than the plan's burst GB within its hours, measured from the earliest mark in that window (or the month's
+   *  start, at zero): slowed at once, at the first step */
+  function burst(c: StoredCloud, e: EgressState, t: number) {
+    const rule = baseOf(c).burst, total = egressTotal(e);
+    if (!rule) return;
+    const from = t - rule.hours * HOUR, marks = (e.marks ?? []).filter(([at]) => at >= from);
+    const base = monthOf(t).start >= from ? 0 : marks[0]?.[1] ?? null;
+    if (!marks.length || t - marks.at(-1)![0] >= MARK_MS) marks.push([t, total]);
+    e.marks = marks;
+    if (base === null || total - base < rule.gb * GB || e.slowAt !== null) return;
+    const mbit = limitsOf(c).steps[0]?.mbit ?? null;
+    e.slowAt = t;
+    deps.log(c, "egress_slowed", "burst", { gb: gb(total - base), hours: rule.hours, mbit });
+    deps.alert(c, `cloud ${c.id} sent ${gb(total - base)} GB to the internet within ${rule.hours} hours; its upload is limited to ${mbit} Mbit/s until ${new Date(egressUntil(t)).toISOString().slice(0, 10)}`);
   }
 
   /** one look: the meter read when due, the levels crossed acted on once each, the limit kept in place on a running machine */
@@ -133,7 +182,24 @@ export function createEgressGuard(deps: EgressGuardDeps) {
     const { e, changed } = current(c);
     let dirty = changed;
     if (e.lift && e.lift !== serverId) { e.lift = null; dirty = true; }
+    if (e.exportPass) {
+      const p = e.exportPass, why = t >= p.until ? "time" : egressTotal(e) >= p.bound ? "bytes" : !up && p.upAt !== null ? "slept" : null;
+      if (why) { e.exportPass = null; dirty = true; deps.log(c, "egress_export_ended", why, { gb: gb(egressTotal(e)) }); }
+    }
     if (!up) { if (dirty) deps.save(c); return; }
+    const pass = passOf(e, t);
+    if (pass) {
+      if (pass.upAt === null) { pass.upAt = t; dirty = true; }
+      // full speed for the export; the limit goes back on at the first wake after the pass
+      if (e.limited) {
+        const lifted = await deps.provider.run(serverId, EGRESS_LIFT_COMMAND, 30).catch(() => null);
+        if (lifted?.ok) { e.limited = null; e.watch = null; deps.log(c, "egress_limit_removed", "export"); }
+        dirty = true;
+      }
+      if (!e.routinesHeld && deps.routines && await deps.routines(c, true).catch(() => false)) { e.routinesHeld = true; dirty = true; }
+    } else if (e.routinesHeld && e.pausedAt === null && deps.routines && await deps.routines(c, false).catch(() => false)) {
+      e.routinesHeld = false; dirty = true;
+    }
     if (e.lift) {
       const lifted = await deps.provider.run(serverId, EGRESS_LIFT_COMMAND, 30).catch(() => null);
       if (lifted?.ok) { e.lift = null; deps.log(c, "egress_limit_removed", "new_month"); }
@@ -143,13 +209,13 @@ export function createEgressGuard(deps: EgressGuardDeps) {
     if (due) {
       const usage = await deps.provider.usage(serverId, monthOf(t).start).catch(() => null);
       e.readAt = t; dirty = true;
-      if (usage) e.bytes = Math.max(e.bytes, usage.egressBytes);
+      if (usage) { e.bytes = Math.max(e.bytes, usage.egressBytes); burst(c, e, t); }
       // the limit runs where the owner has root: upload faster than it allows means it was taken off, and that pauses
       const on = e.limited?.serverId === serverId ? e.limited : null;
       if (usage && on && e.pausedAt === null && Number.isFinite(on.mbit)) {
         if (e.watch?.serverId !== serverId) { if (t - on.since >= HOUR) e.watch = { serverId, bytes: e.bytes, at: t }; }
         else if (t - e.watch.at >= 30 * 60_000 && egressTampered(e.bytes - e.watch.bytes, t - e.watch.at, on.mbit)) {
-          e.pausedAt = t;
+          e.pausedAt = t; e.pauseReason = "limit_removed";
           deps.log(c, "egress_paused", "limit_removed", { gb: gb(egressTotal(e)) });
           deps.alert(c, `cloud ${c.id} sent ${gb(e.bytes - e.watch.bytes)} GB to the internet in ${Math.round((t - e.watch.at) / 60_000)} minutes while limited to ${on.mbit} Mbit/s (the limit was removed); it is paused until ${new Date(egressUntil(t)).toISOString().slice(0, 10)}`);
         }
@@ -162,7 +228,7 @@ export function createEgressGuard(deps: EgressGuardDeps) {
       }
       if ((level === "slow" || level === "pause") && e.slowAt === null) { e.slowAt = t; deps.log(c, "egress_slowed", "over_slow", { gb: gb(total), mbit: egressMbit(total, limits) }); }
       if (level === "pause" && e.pausedAt === null) {
-        e.pausedAt = t;
+        e.pausedAt = t; e.pauseReason = "over_pause";
         deps.log(c, "egress_paused", "over_pause", { gb: gb(total) });
         deps.alert(c, `cloud ${c.id} sent ${gb(total)} GB to the internet this month; it is paused until ${new Date(egressUntil(t)).toISOString().slice(0, 10)}`);
       }
@@ -189,10 +255,62 @@ export function createEgressGuard(deps: EgressGuardDeps) {
 
   return {
     step,
-    /** paused for its upload: kept asleep until the month ends */
+    /** A backup's read leaves through the machine's own link, so the limit comes off for it: a home slowed to 0.256
+     *  Mbit/s moved 34 MB of its backup in 17 minutes, would need 36 hours for 4 GiB, and every read timed out
+     *  (2026-12-10). The bytes it moved never count as the owner's upload. The returned `done` puts the limit back at
+     *  once and starts the tamper watch over, so the backup is never taken for a removed limit */
+    async backupWindow(c: StoredCloud): Promise<(moved: number) => Promise<void>> {
+      if (!c.managed || !c.serverId) return async () => {};
+      const serverId = c.serverId, { e } = current(c), wasLimited = e.limited?.serverId === serverId;
+      if (wasLimited) {
+        const lifted = await deps.provider.run(serverId, EGRESS_LIFT_COMMAND, 30).catch(() => null);
+        if (lifted?.ok) { e.limited = null; e.watch = null; deps.log(c, "egress_limit_removed", "backup"); }
+      }
+      deps.save(c);
+      let closed = false;
+      return async (moved: number) => {
+        if (closed) return;
+        closed = true;
+        const { e: after } = current(c);
+        after.backupBytes = (after.backupBytes ?? 0) + Math.max(0, moved); after.watch = null; after.limitTryAt = null;
+        deps.save(c);
+        if (wasLimited && c.serverId === serverId) await step(c, true).catch(() => {});
+      };
+    },
+    /** paused for its upload: kept asleep until the month ends, but through an export pass */
     paused(c: StoredCloud): boolean {
       const e = c.managed?.egress;
+      return !!e && e.pausedAt !== null && e.month === monthOf(now()).key && !passOf(e, now());
+    },
+    /** paused for its upload, export pass or not: nothing but its owner's export wakes it */
+    blocked(c: StoredCloud): boolean {
+      const e = c.managed?.egress;
       return !!e && e.pausedAt !== null && e.month === monthOf(now()).key;
+    },
+    /** the operator's allowance: the pause `extra` GB later this month; a home paused for reaching the pause (not for a
+     *  removed limit) whose total is now under it may wake again, still at the last step */
+    allow(c: StoredCloud, extra: number): { extraGb: number; lifted: boolean } {
+      if (!c.managed) throw new Error("egress: not a managed cloud");
+      const { e } = current(c);
+      e.extraGb = (e.extraGb ?? 0) + extra;
+      const lifted = e.pausedAt !== null && pauseReason(e, baseOf(c)) === "over_pause" && egressTotal(e) < limitsOf(c).pause * GB;
+      if (lifted) { e.pausedAt = null; e.pauseReason = null; e.exportPass = null; deps.log(c, "egress_lifted", "allowance", { gb: gb(egressTotal(e)), pause: limitsOf(c).pause }); }
+      deps.save(c);
+      return { extraGb: e.extraGb, lifted };
+    },
+    /** a one-off pass for its owner's export: `estimate` bytes (its last backup) and half again, at least EXPORT_PASS_MIN */
+    exportPass(c: StoredCloud, estimate: number): { started: boolean; bound: number } | { refused: "not_paused" | "spent" } {
+      const e = c.managed?.egress, t = now();
+      if (!e || e.pausedAt === null || e.month !== monthOf(t).key) return { refused: "not_paused" };
+      const live = passOf(e, t);
+      if (live) return { started: false, bound: live.bound };
+      if ((e.exportPasses ?? 0) >= EXPORT_PASSES) return { refused: "spent" };
+      const bound = egressTotal(e) + Math.max(EXPORT_PASS_MIN, Math.round(Math.max(0, estimate) * 1.5));
+      e.exportPass = { at: t, bound, until: t + EXPORT_PASS_MS, upAt: null };
+      e.exportPasses = (e.exportPasses ?? 0) + 1;
+      deps.log(c, "egress_export_pass", "owner_export", { gb: gb(egressTotal(e)), bound: gb(bound) });
+      deps.save(c);
+      return { started: true, bound };
     },
     /** what the owner and the operator see */
     view(c: StoredCloud): { bytes: number; state: "ok" | "alerted" | "slowed" | "paused"; until: number | null; limited: boolean } | null {

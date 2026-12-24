@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { FileStamp, PageResult, ProcessEntry } from "./wait-probes.ts";
 import { CLOUD_IDLE_AWAKE_MS, createCloudPower } from "./cloud-power.ts";
-import { describeCondition, WAIT_WAKE_MS, WaitManager, waitList, type NewWaitCondition, type WaitManagerOptions, type WaitNotice, type WaitRecord } from "./waits.ts";
+import { describeCondition, WAIT_WAKE_MS, WaitManager, waitList, waitView, type NewWaitCondition, type WaitManagerOptions, type WaitNotice, type WaitRecord } from "./waits.ts";
 
 const T0 = 1_800_000_000_000;
 const dirs: string[] = [];
@@ -394,6 +394,18 @@ describe("WaitManager", () => {
     expect(h.settleCard.mock.calls.map(([, how]) => how)).toEqual(["cancelled"]);
     expect(h.manager.list("bot-1")).toEqual([]);
     expect(h.reload().owners()).toEqual([]);
+  });
+
+  it("says when its open waits change, not on every check, and lists each for the app", async () => {
+    const changed = vi.fn();
+    const h = harness({ changed });
+    const { wait } = await h.create({ kind: "time", at: T0 + 3_600_000 }, { label: "Likes on the launch post", followUp: "Count them." }) as { wait: WaitRecord };
+    expect(changed).toHaveBeenCalledTimes(1);
+    expect(waitView(wait)).toEqual({ id: wait.id, botId: "bot-1", label: "Likes on the launch post", at: T0 + 3_600_000, until: wait.expiresAt });
+    h.advance(5_000); await h.manager.tick();
+    expect(changed).toHaveBeenCalledTimes(1);
+    h.manager.cancel(wait.id, "bot-1");
+    expect(changed).toHaveBeenCalledTimes(2);
   });
 
   it("removes a deleted bot's waits and nobody else's", async () => {

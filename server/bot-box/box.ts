@@ -12,7 +12,7 @@ import { bridgedCommand, type BridgeTools } from "./bridge.ts";
 import { brokerRewrite } from "./broker-env.ts";
 import { openCredentialBroker, type BrokerGrant, type CredentialBroker } from "./broker.ts";
 import { boxWanted, detectBox, type BoxDetection, type BoxKind } from "./detect.ts";
-import { openBoxEgressGate, type BoxEgressGate } from "./egress-gate.ts";
+import { openBoxEgressGate, type BoxEgressGate, type EgressGateOptions } from "./egress-gate.ts";
 import { boxEnvironment } from "./env.ts";
 import { openHarnessGate, type HarnessGate } from "./harness-gate.ts";
 import { seccompBytes, seccompSupported, seccompTarget } from "./seccomp.ts";
@@ -209,6 +209,8 @@ export interface StartOptions {
   codeRoots?: readonly string[];
   engineRoots?: readonly string[];
   log?: (line: string) => void;
+  /** What the egress gate refuses; the default is the Cloud policy, public addresses only. */
+  decide?: EgressGateOptions["decide"];
   /** Overrides for tests. */
   detect?: (env: Record<string, string | undefined>) => BoxDetection;
 }
@@ -262,7 +264,7 @@ export class BotBox {
     mkdirSync(dir, { recursive: true, mode: 0o700 });
     const egressSocket = join(dir, "egress.sock"), harnessSocket = join(dir, "harness.sock"), brokerSocket = join(dir, "broker.sock");
     for (const socket of [egressSocket, harnessSocket, brokerSocket]) rmSync(socket, { force: true });
-    this.egress = await openBoxEgressGate({ socketPath: egressSocket });
+    this.egress = await openBoxEgressGate({ socketPath: egressSocket, ...(options.decide ? { decide: options.decide } : {}) });
     this.harness = await openHarnessGate({ socketPath: harnessSocket, port: options.port });
     this.credentials = await openCredentialBroker({ socketPath: brokerSocket });
     this.seccompFile = writeSeccompFile(dir);

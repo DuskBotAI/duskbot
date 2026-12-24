@@ -1,59 +1,1772 @@
 {
   "v": 1,
   "releases": [
-    { "version": "0.2.33", "date": "2026-11-27", "items": [] },
+    {
+      "version": "0.2.49",
+      "date": "2026-12-22",
+      "title": "Paused clouds that say so, steadier browser sign-ins, and fixes",
+      "items": [
+        {
+          "text": "A dusk cloud whose plan ended says it is paused and shows the date your bots and chats are kept until. Before, the app could say it can't reach it.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "cloud",
+          "pr": 719
+        },
+        {
+          "text": "A paused dusk cloud keeps its place in the desktop's list and opens by itself once its plan is back.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "cloud",
+          "pr": 721
+        },
+        {
+          "text": "The bots' browser keeps you signed in to sites after it restarts.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "key",
+          "issue": 700,
+          "pr": 702
+        },
+        {
+          "text": "A human check on a page no longer reloads it and empties a form the bot had filled in.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check",
+          "issue": 698,
+          "pr": 702
+        },
+        {
+          "text": "A waking dusk cloud says it is waking until it answers, and a message you send meanwhile waits and sends itself.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "cloud",
+          "pr": 710
+        },
+        {
+          "text": "Short connection drops no longer flicker through the desktop app.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "bolt",
+          "pr": 710
+        },
+        {
+          "text": "A dusk cloud backup that gets cut off continues where it stopped.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "cloud",
+          "pr": 706
+        },
+        {
+          "text": "Fixed dusk bot not starting on some Windows PCs, and console windows flashing on Windows.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check",
+          "pr": 705
+        },
+        {
+          "text": "Voice hears languages other than English correctly with Cartesia and Fish Audio.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "chat",
+          "issue": 701,
+          "pr": 705
+        },
+        {
+          "text": "Quiet routine replies stay out of the starred chat and send no notification.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "bell",
+          "pr": 705
+        },
+        {
+          "text": "A \"Waiting for you\" status clears once the question is answered.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check",
+          "pr": 705
+        },
+        {
+          "text": "Antigravity stays signed in after its CLI updates.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "key",
+          "pr": 705
+        },
+        {
+          "text": "Quitting with VPS Link set up no longer freezes the app.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check",
+          "issue": 525,
+          "pr": 528
+        }
+      ]
+    },
+    {
+      "version": "0.2.48",
+      "date": "2026-12-18",
+      "title": "Fairer free trials and a webhook fix",
+      "items": [
+        {
+          "text": "Free trials of dusk cloud need a debit or credit card, and each card gets one free trial. A prepaid card can still buy a plan.",
+          "area": "all",
+          "kind": "better",
+          "icon": "key",
+          "pr": 686
+        },
+        {
+          "text": "Team plans start paid, with no free trial.",
+          "area": "all",
+          "kind": "better",
+          "icon": "cloud",
+          "pr": 686
+        },
+        {
+          "text": "Upgrading to another plan during a free trial ends the trial and starts the paid plan right away.",
+          "area": "all",
+          "kind": "better",
+          "icon": "cloud",
+          "pr": 686
+        },
+        {
+          "text": "A webhook can only start a routine you can see.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check",
+          "pr": 680
+        }
+      ]
+    },
+    {
+      "version": "0.2.47",
+      "date": "2026-12-18",
+      "title": "Artifacts on your own server, servers that update themselves, and fixes",
+      "items": [
+        {
+          "text": "Artifacts work on your own server: link it to your dusk account from the app and your bots can make and share artifacts there too.",
+          "area": "server",
+          "kind": "new",
+          "icon": "file",
+          "pr": 639
+        },
+        {
+          "text": "Your own server installs its updates by itself while no bot is working. If you installed it with npm, run duskbot update once and restart it; after that it keeps itself current.",
+          "area": "cli",
+          "kind": "new",
+          "icon": "cloud",
+          "pr": 640
+        },
+        {
+          "text": "On a call, your bot says what it's doing in plain words while it works, and tells you when its server has no voice key.",
+          "area": "all",
+          "kind": "better",
+          "icon": "bell",
+          "pr": 641
+        },
+        {
+          "text": "Routines have Duplicate, which makes a paused copy you can change, on desktop and phone.",
+          "area": "all",
+          "kind": "new",
+          "icon": "spark",
+          "pr": 576
+        },
+        {
+          "text": "Ready-made weather, scores and stocks cards, with prompts to try them.",
+          "area": "all",
+          "kind": "new",
+          "icon": "spark",
+          "pr": 545
+        },
+        {
+          "text": "Bots share or stop sharing an artifact when you ask in the chat, and artifact links in a chat open in the side panel.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "file",
+          "pr": 626
+        },
+        {
+          "text": "An artifact link you can't open shows which account you're signed in with and lets you switch.",
+          "area": "all",
+          "kind": "better",
+          "icon": "key",
+          "pr": 624
+        },
+        {
+          "text": "Web addresses you type show as links in the prompt box and in sent messages, and a bot mention shows that bot's face and colour.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "chat",
+          "pr": 517
+        },
+        {
+          "text": "A room's panel lists the room's conversations.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "chat",
+          "pr": 548
+        },
+        {
+          "text": "New models show up within about 10 minutes of release, and model search lists matching providers first.",
+          "area": "all",
+          "kind": "better",
+          "icon": "bolt",
+          "pr": 590
+        },
+        {
+          "text": "Picking a model or a thinking level closes the model menu.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check",
+          "pr": 630
+        },
+        {
+          "text": "Codex in the bot box starts its threads again instead of failing to load AGENTS.md.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check",
+          "pr": 667
+        },
+        {
+          "text": "A new bot's hello and a /new chat start fresh, with no topic from another chat.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "chat",
+          "pr": 635
+        },
+        {
+          "text": "No more \"Continuing:\" rows when a bot carries on by itself.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "chat",
+          "pr": 622
+        },
+        {
+          "text": "Creating a bot no longer flashes \"You already have a bot called\" for a moment.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check",
+          "pr": 627
+        },
+        {
+          "text": "The waking line at the top of the sidebar leads with its spinner and no longer cuts off.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check",
+          "pr": 638
+        },
+        {
+          "text": "Confirm dialogs line up their title and text with the icon and buttons.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check",
+          "pr": 629
+        },
+        {
+          "text": "When the bots' server can't start because of a database error, the app tells you which one.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "eye",
+          "pr": 674
+        },
+        {
+          "text": "Antigravity sign-in offers Open in browser and Copy link instead of opening a tab by itself.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "key",
+          "pr": 644
+        },
+        {
+          "text": "The usage graph and usage report load faster.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "bolt",
+          "pr": 646
+        },
+        {
+          "text": "Skill rows in Settings use the right words.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check",
+          "pr": 664
+        },
+        {
+          "text": "On the phone, Computer opens a bot's own NAS or server desktop instead of the built-in browser, and turns to landscape again on iPhone.",
+          "area": "phone",
+          "kind": "fixed",
+          "icon": "phone",
+          "pr": 668
+        },
+        {
+          "text": "Your voice input choices follow you to your phone and other devices.",
+          "area": "phone",
+          "kind": "better",
+          "icon": "phone",
+          "pr": 669
+        },
+        {
+          "text": "Pairing with a link from a newer app says so, instead of calling the code broken.",
+          "area": "phone",
+          "kind": "fixed",
+          "icon": "phone",
+          "pr": 666
+        },
+        {
+          "text": "On iPhone Duo, the chat list sits beside the chat when it's open and stays out of the way on the outer screen.",
+          "area": "phone",
+          "kind": "better",
+          "icon": "phone",
+          "pr": 636
+        },
+        {
+          "text": "A provider key only goes to that provider's own address and never follows a redirect.",
+          "area": "server",
+          "kind": "better",
+          "icon": "key",
+          "pr": 660
+        },
+        {
+          "text": "A webhook can only be made, moved or changed by someone who can see its bot or room.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "key",
+          "pr": 662
+        },
+        {
+          "text": "Floo and Keenable are in the apps directory; Keenable opens with no sign-in.",
+          "area": "all",
+          "kind": "new",
+          "icon": "spark",
+          "pr": 610
+        },
+        {
+          "text": "dusk cloud backups no longer count against your cloud's own traffic, and a backup that can't finish stops retrying every 10 minutes.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "cloud",
+          "pr": 569
+        }
+      ]
+    },
+    {
+      "version": "0.2.46",
+      "date": "2026-12-14",
+      "title": "A finished phone app, steadier artifacts, and fixes",
+      "items": [
+        {
+          "text": "The phone app feels finished: replies arrive smoothly, the working line shows only once the bot has your message, long thinking stays in view, and the first keyboard opens without a jump.",
+          "area": "phone",
+          "kind": "better",
+          "icon": "phone"
+        },
+        {
+          "text": "A desktop sign-in link only works from the network that started it, so a link someone else opens can't sign in to your computer.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "key"
+        },
+        {
+          "text": "A docked artifact stays open while the bot checks its own work, and the panel no longer jumps between widths.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "The note line under an artifact card is gone, so the chat stays clean.",
+          "area": "all",
+          "kind": "better",
+          "icon": "chat"
+        },
+        {
+          "text": "Prompt box text keeps its size after you switch bots.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "On Windows, no console windows flash open while the app runs.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "A routine left behind by a deleted bot no longer stops your computer's server from starting.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "The phone companion keeps running on a computer whose network adapters can't be listed.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "On iPhone and iPad, trackpad clicks land where the pointer is.",
+          "area": "phone",
+          "kind": "fixed",
+          "icon": "phone"
+        },
+        {
+          "text": "The Android back button works again after you leave a chat.",
+          "area": "phone",
+          "kind": "fixed",
+          "icon": "phone"
+        },
+        {
+          "text": "On the phone, Open and download on a document card work.",
+          "area": "phone",
+          "kind": "fixed",
+          "icon": "file"
+        },
+        {
+          "text": "In a call you can keep talking while a reply waits for you to finish.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "The model menu keeps a signed-in provider when a related one is signed out.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Choosing This Mac while you're on a personal server opens this computer.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "On Linux, dusk bot shows its icon in the system tray.",
+          "area": "desktop",
+          "kind": "new",
+          "icon": "spark"
+        },
+        {
+          "text": "The app finds a new version even when one of its update feeds is behind.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "bolt"
+        },
+        {
+          "text": "One-time routines set more than a week ahead are no longer refused.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Charts keep impossible dates as written instead of rolling them into the next month.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Fewer noisy log lines and error reports, so real problems stand out.",
+          "area": "all",
+          "kind": "better",
+          "icon": "eraser"
+        }
+      ]
+    },
+    {
+      "version": "0.2.45",
+      "date": "2026-12-12",
+      "title": "Artifacts beside the chat, notifications that know where you are",
+      "items": [
+        {
+          "text": "Artifacts open on the right beside the chat on your computer, even at the default window size, with Open in browser one click away, so the conversation keeps going while you look.",
+          "area": "desktop",
+          "kind": "new",
+          "icon": "spark"
+        },
+        {
+          "text": "Bots make an artifact for long plans, itineraries, documents, pages, games and apps, and keep short answers in the chat.",
+          "area": "all",
+          "kind": "better",
+          "icon": "chat"
+        },
+        {
+          "text": "Forms inside an artifact respond when you submit them, and still send nothing anywhere.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Sharing an artifact opens without a flash.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Replies never show a file path from the bot's computer in place of an artifact.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "While a bot writes or edits an artifact you see it take shape in the chat, an edit updates its card, and a save that fails says so.",
+          "area": "all",
+          "kind": "better",
+          "icon": "eye"
+        },
+        {
+          "text": "Type @ to point a bot at a document or artifact from this chat, another chat, or a file on its computer.",
+          "area": "all",
+          "kind": "new",
+          "icon": "chat"
+        },
+        {
+          "text": "A notification you saw on one device stays quiet on the others, and reading a chat anywhere clears it everywhere.",
+          "area": "all",
+          "kind": "better",
+          "icon": "bell"
+        },
+        {
+          "text": "Opening a chat from a notification shows the reply at once.",
+          "area": "all",
+          "kind": "better",
+          "icon": "bell"
+        },
+        {
+          "text": "Updates download only what changed since your last version, so they finish much faster.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "bolt"
+        },
+        {
+          "text": "Stop always frees the bot within seconds, and the app retries instead of leaving you on a dead screen.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Bots wait out a busy AI provider instead of failing replies and routines.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "On iPhone, sent messages rise smoothly from the composer, quick sends are never lost and the chat holds your place.",
+          "area": "phone",
+          "kind": "better",
+          "icon": "phone"
+        },
+        {
+          "text": "The phone opens straight into your list or the chat you left, and stays connected on a weak network.",
+          "area": "phone",
+          "kind": "better",
+          "icon": "phone"
+        },
+        {
+          "text": "Ten reported bugs fixed, including usage limits that stuck, Take over in the browser, previews, providers, skills and backups.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "A dusk cloud with a full disk never locks you out.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "check"
+        }
+      ]
+    },
+    {
+      "version": "0.2.44",
+      "date": "2026-12-07",
+      "title": "Smoother first run, bots that say what they're doing",
+      "items": [
+        {
+          "text": "New installs open on the welcome every time, never on a pairing screen for your own computer.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Bots say what they are about to do (\"I'll check the website and compare the options\") instead of \"On it\", and only greet you when you come back after a while.",
+          "area": "all",
+          "kind": "better",
+          "icon": "chat"
+        },
+        {
+          "text": "While a bot works you see its real steps: Searching, Reading 3 pages, Opening a site, Running tests.",
+          "area": "all",
+          "kind": "better",
+          "icon": "eye"
+        },
+        {
+          "text": "On iPhone, text stays the same size however often you leave and come back, the chat holds your place, and one tap on the arrow glides to the latest message.",
+          "area": "mobile",
+          "kind": "fixed",
+          "icon": "phone"
+        },
+        {
+          "text": "Move bots between folders and reorder folders from your phone, synced with your computer.",
+          "area": "mobile",
+          "kind": "new",
+          "icon": "phone"
+        },
+        {
+          "text": "The app opens straight away while your bots wake, and a disconnected AI keeps its place with Reconnect.",
+          "area": "all",
+          "kind": "better",
+          "icon": "bolt"
+        },
+        {
+          "text": "Dictation gets names right, and calls wait for you to finish your thought before answering.",
+          "area": "all",
+          "kind": "better",
+          "icon": "spark"
+        },
+        {
+          "text": "Connecting Antigravity works beside your own Gemini, and a failed install says what to do.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "The same ChatGPT account is no longer listed twice in the model menu.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Settings always lists This computer, so you can get back from a server or a cloud.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Voice settings stay saved on your computer and phone.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Reminders far in the future no longer stop a bot from setting one for tomorrow.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "bell"
+        },
+        {
+          "text": "Installing your own server tells you to quit the dusk bot app if it holds the port, instead of failing at the last step.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "check"
+        }
+      ]
+    },
+    {
+      "version": "0.2.43",
+      "date": "2026-12-05",
+      "title": "Routines that run cleanly, bots that just do it",
+      "items": [
+        {
+          "text": "Routines that come due together in one chat each run once, one after another, with their own result.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "A message you send while a routine is running gets its own reply right after, instead of taking over the routine's turn.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "chat"
+        },
+        {
+          "text": "Run now starts one run, however many times you click it, and a routine a bot deletes shows Undo.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "After reading a page, bots go ahead with settings, routines and choices you left to them instead of asking you to send go. They still stop before spending, deleting for good or messaging other people.",
+          "area": "all",
+          "kind": "better",
+          "icon": "bolt"
+        },
+        {
+          "text": "Bots keep your corrections, open steps and questions through a compact, and a new chat knows what you said to your other bots and rooms lately.",
+          "area": "all",
+          "kind": "better",
+          "icon": "spark"
+        },
+        {
+          "text": "A skill a bot writes after reading a page, an email or another bot waits for your OK.",
+          "area": "all",
+          "kind": "better",
+          "icon": "key"
+        },
+        {
+          "text": "Antigravity bots no longer fail every other turn on a retired Gemini model.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "A bot with many tool servers on still answers, using the ones that fit.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Context size is read from LiteLLM and other OpenAI-compatible servers, so long chats compact in time.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "spark"
+        },
+        {
+          "text": "Quitting the Mac app right after closing its window no longer hangs.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Older Android phones can pair, and iPhone notifications show the bot's reply again.",
+          "area": "mobile",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Connected apps show apps you connected on another device, and connectors keep working on My Cloud after you sign in again on desktop.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        }
+      ]
+    },
+    {
+      "version": "0.2.42",
+      "date": "2026-12-04",
+      "title": "One main chat and smarter routines",
+      "items": [
+        {
+          "text": "Everything a bot does on its own, routines and follow-ups included, now happens in your starred main chat. Use /new when you want another chat.",
+          "area": "all",
+          "kind": "better",
+          "icon": "chat"
+        },
+        {
+          "text": "A routine learns from the chat: tell the bot a link or a fix once and the next run uses it.",
+          "area": "all",
+          "kind": "better",
+          "icon": "check"
+        },
+        {
+          "text": "One job is one routine. A bot updates the routine it already has instead of adding more, and clears out finished, broken or duplicate ones by itself.",
+          "area": "all",
+          "kind": "better",
+          "icon": "check"
+        },
+        {
+          "text": "A key or token you give for a routine goes to your Vault, and the routine names it instead of showing it.",
+          "area": "all",
+          "kind": "better",
+          "icon": "key"
+        },
+        {
+          "text": "After a run fails, the next one is told why and tries another way instead of repeating it.",
+          "area": "all",
+          "kind": "better",
+          "icon": "check"
+        },
+        {
+          "text": "Bots can change your other bots and app settings for you when you ask, and they decide small things themselves instead of asking. They still ask before deleting, spending or messaging other people.",
+          "area": "all",
+          "kind": "new",
+          "icon": "bolt"
+        },
+        {
+          "text": "Bots can install skills on your other bots, and a skill folder dropped into a bot's folder shows up in its Skills tab.",
+          "area": "all",
+          "kind": "new",
+          "icon": "spark"
+        },
+        {
+          "text": "The model menu and the Backup row always show the model that is actually answering.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "spark"
+        },
+        {
+          "text": "An update to your dusk cloud is no longer undone because one of your routines could not finish its own job.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "check"
+        }
+      ]
+    },
+    {
+      "version": "0.2.41",
+      "date": "2026-12-04",
+      "title": "Tidier routines, Mac notifications, and fixes",
+      "items": [
+        {
+          "text": "Mac notifications are back: a bot's reply shows as a banner, and dusk bot is listed in System Settings so you can turn them off.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Every routine has an on and off switch, one-time ones included, and a one-time routine leaves the list once it has run.",
+          "area": "all",
+          "kind": "better",
+          "icon": "check"
+        },
+        {
+          "text": "A routine works and reports in the chat it was made in instead of opening new chats.",
+          "area": "all",
+          "kind": "better",
+          "icon": "chat"
+        },
+        {
+          "text": "A bot no longer piles up many one-time routines for one job.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "When you tell a bot to go ahead, a scheduled check does what you said instead of holding back again.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "chat"
+        },
+        {
+          "text": "When a model fails once, only that reply uses the backup; the next message goes back to the model you chose, and the model menu shows the one answering.",
+          "area": "all",
+          "kind": "better",
+          "icon": "spark"
+        },
+        {
+          "text": "Switching to a backup model no longer adds lines to your chat.",
+          "area": "all",
+          "kind": "better",
+          "icon": "chat"
+        },
+        {
+          "text": "Conversation rows lose the extra dots menu (right click or hold for it), and the search field is quieter.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "chat"
+        },
+        {
+          "text": "The Files menu opens fully above the app, with no tooltip over it.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "file"
+        },
+        {
+          "text": "Hovering a pasted text chip no longer covers the screen with its contents.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "file"
+        },
+        {
+          "text": "Skills cards in Settings have the same rounded corners as the rest.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        }
+      ]
+    },
+    {
+      "version": "0.2.40",
+      "date": "2026-12-03",
+      "title": "Shorter replies, keys from chat, and fixes",
+      "items": [
+        {
+          "text": "Paste a key in the chat with the app's name beside it and the bot saves it to your Vault and uses it, with no card to fill in.",
+          "area": "all",
+          "kind": "new",
+          "icon": "key"
+        },
+        {
+          "text": "Paste an MCP server link in the chat and the bot connects it itself, key inside or not.",
+          "area": "all",
+          "kind": "new",
+          "icon": "bolt"
+        },
+        {
+          "text": "A bot answers a short question in a sentence or two, and a longer answer starts with the point, then short bullets.",
+          "area": "all",
+          "kind": "better",
+          "icon": "chat"
+        },
+        {
+          "text": "A bot tells you it is on your ask within a few seconds, even when its model is slow to start.",
+          "area": "all",
+          "kind": "better",
+          "icon": "chat"
+        },
+        {
+          "text": "A bot makes a skill on its own only when it has earned one, so your skill list stays short.",
+          "area": "all",
+          "kind": "better",
+          "icon": "spark"
+        },
+        {
+          "text": "A bot reads every file you attach before it answers, and says so when it could not open one.",
+          "area": "all",
+          "kind": "better",
+          "icon": "file"
+        },
+        {
+          "text": "A reply that was cut off at its length limit is carried on to the end instead of stopping halfway.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "chat"
+        },
+        {
+          "text": "Saying enough, never mind or forget it stops the bot's work.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "A bot asks you to sign in to a site once, then looks at the page or finds another way.",
+          "area": "all",
+          "kind": "better",
+          "icon": "key"
+        },
+        {
+          "text": "A webhook or routine address can require the sender's signature.",
+          "area": "server",
+          "kind": "new",
+          "icon": "key"
+        },
+        {
+          "text": "A routine run can set itself to run once more later.",
+          "area": "server",
+          "kind": "new",
+          "icon": "bell"
+        },
+        {
+          "text": "Replies no longer show a Sources pill underneath.",
+          "area": "all",
+          "kind": "better",
+          "icon": "eye"
+        },
+        {
+          "text": "The bot panel no longer shows a Where it works row, and a bot with no routines says what they are and how to ask for one.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "eye"
+        },
+        {
+          "text": "Bringing your bots home from My Cloud no longer fails on Windows when antivirus holds a backup folder.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "cloud"
+        },
+        {
+          "text": "Cancelling during the free trial keeps your dusk cloud running until the trial ends.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "cloud"
+        },
+        {
+          "text": "A dusk cloud that is always busy still updates within a day instead of waiting forever.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "cloud"
+        },
+        {
+          "text": "Approving a new device from a code is safer.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "key"
+        }
+      ]
+    },
+    {
+      "version": "0.2.39",
+      "date": "2026-12-01",
+      "title": "A faster phone, a smoother browser, and fixes",
+      "items": [
+        {
+          "text": "A paused dusk cloud says so, with the date its bots and chats are kept until and a button to buy it back.",
+          "area": "all",
+          "kind": "better",
+          "icon": "cloud"
+        },
+        {
+          "text": "Text on iPhone no longer grows each time you come back to the app.",
+          "area": "phone",
+          "kind": "fixed",
+          "icon": "phone"
+        },
+        {
+          "text": "The phone opens about twice as fast, and a notification opens its chat sooner.",
+          "area": "phone",
+          "kind": "new",
+          "icon": "bolt"
+        },
+        {
+          "text": "Hold a chat and pick Reorder chats to drag your phone's list into any order, the same order as your Mac.",
+          "area": "phone",
+          "kind": "new",
+          "icon": "chat"
+        },
+        {
+          "text": "The bot's browser scrolls up to twice as smoothly over a cloud connection, and your first click lands faster.",
+          "area": "all",
+          "kind": "better",
+          "icon": "eye"
+        },
+        {
+          "text": "The bot's browser shows its loading bar the moment you press Enter.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "eye"
+        },
+        {
+          "text": "Videos, audio and PDFs a bot sends now open on Android.",
+          "area": "phone",
+          "kind": "fixed",
+          "icon": "file"
+        },
+        {
+          "text": "Add another account on iPhone has a working back button.",
+          "area": "phone",
+          "kind": "fixed",
+          "icon": "phone"
+        },
+        {
+          "text": "A bot's server SSH alias is back under its panel > Advanced > Access.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "key"
+        },
+        {
+          "text": "A bot no longer writes the same answer twice under Continuing.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "chat"
+        },
+        {
+          "text": "OpenCode on Windows no longer fails every turn as crashed.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Codex policy refusals say so, instead of asking you to sign in again.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "key"
+        },
+        {
+          "text": "A reply you stop while it's still setting up ends quietly instead of failing.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Pages a bot makes can no longer reveal your IP address.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        }
+      ]
+    },
+    {
+      "version": "0.2.38",
+      "date": "2026-11-30",
+      "title": "Delete side chats, and sign-in and update fixes",
+      "items": [
+        {
+          "text": "Delete a chat from its ⋯ menu. With one chat left, the bot is back to a single chat.",
+          "area": "all",
+          "kind": "new",
+          "icon": "eraser"
+        },
+        {
+          "text": "Google Antigravity sign-in no longer loops on 'no longer active', and a login waits 15 minutes.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "key"
+        },
+        {
+          "text": "A document card has its own Download button, and no second closing message follows it.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "file"
+        },
+        {
+          "text": "Advanced switches on a place with an older server say so instead of staying off.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "eye"
+        },
+        {
+          "text": "Pressing Downloading update no longer opens the download page.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Anyone who missed 0.2.37's What's new sees it once.",
+          "area": "all",
+          "kind": "better",
+          "icon": "spark"
+        }
+      ]
+    },
+    {
+      "version": "0.2.37",
+      "date": "2026-11-29",
+      "title": "Side chats, past chats and calls that just work",
+      "items": [
+        {
+          "text": "/new opens a side chat and your main chat stays put. Star a chat to make it main.",
+          "area": "all",
+          "kind": "new",
+          "icon": "chat"
+        },
+        {
+          "text": "Advanced mode shows every tool call with its terminal output, diffs and timing.",
+          "area": "all",
+          "kind": "new",
+          "icon": "eye"
+        },
+        {
+          "text": "Memory in the bot panel shows what your bot just saved and how full its notes are, with undo on each.",
+          "area": "desktop",
+          "kind": "new",
+          "icon": "file"
+        },
+        {
+          "text": "Bots search your past chats by topic and read them back, so 'continue what we did' works.",
+          "area": "server",
+          "kind": "new",
+          "icon": "spark"
+        },
+        {
+          "text": "The Mac app icon follows macOS 26's dark, tinted and clear icon styles.",
+          "area": "all",
+          "kind": "new",
+          "icon": "moon"
+        },
+        {
+          "text": "Sessions: a bot can start fresh every day at 4 am, or after 6 or 24 idle hours.",
+          "area": "all",
+          "kind": "new",
+          "icon": "moon"
+        },
+        {
+          "text": "Calls fall back to the Mac's or phone's built-in voice, so they need no setup.",
+          "area": "all",
+          "kind": "new",
+          "icon": "phone"
+        },
+        {
+          "text": "Enter while a bot works steers it mid-reply. Cmd+Enter queues for after.",
+          "area": "all",
+          "kind": "new",
+          "icon": "bolt"
+        },
+        {
+          "text": "Chats compact by themselves at 80% of the model's context, or 50, 70 or 90% per bot.",
+          "area": "all",
+          "kind": "new",
+          "icon": "eraser"
+        },
+        {
+          "text": "Chats are titled from your first message, and a bot with several gets a switcher.",
+          "area": "all",
+          "kind": "new",
+          "icon": "chat"
+        },
+        {
+          "text": "Stop one tool call. The bot is told it was stopped and keeps going.",
+          "area": "all",
+          "kind": "new",
+          "icon": "check"
+        },
+        {
+          "text": "Cloud bots can run commands and read files on your Mac.",
+          "area": "server",
+          "kind": "new",
+          "icon": "key"
+        },
+        {
+          "text": "Share text, links and photos to any bot from another app's share sheet.",
+          "area": "phone",
+          "kind": "new",
+          "icon": "photo"
+        },
+        {
+          "text": "Notifications show the bot's reply and picture, and arrive on Android even when the app is closed.",
+          "area": "phone",
+          "kind": "new",
+          "icon": "bell"
+        },
+        {
+          "text": "A bot can answer texts on your own Twilio number, next to Telegram and Discord.",
+          "area": "server",
+          "kind": "new",
+          "icon": "chat"
+        },
+        {
+          "text": "Delete from here down rewinds a chat, and the bot replies from what's left.",
+          "area": "desktop",
+          "kind": "new",
+          "icon": "eraser"
+        },
+        {
+          "text": "Show bot-to-bot replies can fold what bots say to each other.",
+          "area": "desktop",
+          "kind": "new",
+          "icon": "chat"
+        },
+        {
+          "text": "A group chat's working folder can be changed after it starts.",
+          "area": "server",
+          "kind": "new",
+          "icon": "file"
+        },
+        {
+          "text": "dusk cloud Starter runs 12 bots instead of 5.",
+          "area": "server",
+          "kind": "new",
+          "icon": "cloud"
+        },
+        {
+          "text": "Settings > Give feedback on the phone, with screenshots.",
+          "area": "phone",
+          "kind": "new",
+          "icon": "chat"
+        },
+        {
+          "text": "A bot whose model was removed or renamed moves to its backup AI and says which.",
+          "area": "server",
+          "kind": "better",
+          "icon": "bolt"
+        },
+        {
+          "text": "A message dusk bot can't send says why, with the button that fixes it.",
+          "area": "all",
+          "kind": "better",
+          "icon": "check"
+        },
+        {
+          "text": "Cloud wakes retry and check in every few seconds, so they finish instead of stalling.",
+          "area": "server",
+          "kind": "better",
+          "icon": "cloud"
+        },
+        {
+          "text": "A cloud waits to update while you're using it.",
+          "area": "server",
+          "kind": "better",
+          "icon": "cloud"
+        },
+        {
+          "text": "Hold Cmd to number your first nine chats, then press 1 to 9 to open one.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "spark"
+        },
+        {
+          "text": "Unread chats show in bold, and a routine's reply marks its chat unread.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "bell"
+        },
+        {
+          "text": "Check for updates runs the app's own updater on Mac, Windows and Linux.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "check"
+        },
+        {
+          "text": "Sign-in goes through your computer's own network, so proxies and company certificates work.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "key"
+        },
+        {
+          "text": "Backspace at the start of a message removes the last attachment.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "file"
+        },
+        {
+          "text": ".jsonl, .ndjson, .geojson and rotated .log files attach as text.",
+          "area": "all",
+          "kind": "better",
+          "icon": "file"
+        },
+        {
+          "text": "Antigravity's Google sign-in survives network blips and gives back the same link if you press again.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "key"
+        },
+        {
+          "text": "Claude and Codex logins no longer sign each other out when they renew.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "key"
+        },
+        {
+          "text": "Codex and Copilot can use this computer again.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Claude, ChatGPT and Codex sign-ins say when the browser didn't open, and name the real cause.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "key"
+        },
+        {
+          "text": "Sign in to open my cloud only shows when your sign-in really ended.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "cloud"
+        },
+        {
+          "text": "The app no longer opens to a blank page while its server starts.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "A chat that never loads gives up after 30 s instead of spinning.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "A cloud bot's question on your Mac no longer hangs the reply when nobody answers.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Needs you clears once you reply past a sign-in or password card.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "bell"
+        },
+        {
+          "text": "Gemini and Copilot errors show as errors, not as the bot's reply.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Your bot no longer repeats its status line in other words.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "chat"
+        },
+        {
+          "text": "Calls wait for 1.2 s of quiet, so a breath mid-sentence no longer sends half of it.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "phone"
+        },
+        {
+          "text": "Calls listen in the bot's language.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "phone"
+        },
+        {
+          "text": "Text from dictation apps and extensions is sent.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "chat"
+        },
+        {
+          "text": "Taking over the bot's browser keeps working after a missed click.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "eye"
+        },
+        {
+          "text": "Settings > Models no longer crashes on some searches.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "A finished restore no longer stops dusk bot from starting.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Older pages of long cloud chats load in the right order.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "chat"
+        },
+        {
+          "text": "Slack and webhook events that fail to save are kept and run later, not dropped.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Webhooks from Tally, Typeform and Stripe are matched by their event type.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "bolt"
+        },
+        {
+          "text": "Telegram and Discord answer every pairing try, and long messages never split a character.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "chat"
+        },
+        {
+          "text": "Antigravity bots with many tools stay under its limits.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "bolt"
+        },
+        {
+          "text": "A sheet iPhone refuses to show no longer freezes the app.",
+          "area": "phone",
+          "kind": "fixed",
+          "icon": "phone"
+        },
+        {
+          "text": "The iPhone keyboard no longer leaves a band behind after it closes.",
+          "area": "phone",
+          "kind": "fixed",
+          "icon": "phone"
+        },
+        {
+          "text": "Phone notifications open the right place, and reading a chat clears it on your other Android phones.",
+          "area": "phone",
+          "kind": "fixed",
+          "icon": "bell"
+        },
+        {
+          "text": "The phone follows its server when it moves, and Android's Back stays inside Settings.",
+          "area": "phone",
+          "kind": "fixed",
+          "icon": "phone"
+        },
+        {
+          "text": "On Windows, updates finish unpacking before the app starts, and sites no longer see a headless browser.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "On Windows, Keep this computer awake works on Modern Standby PCs.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "moon"
+        },
+        {
+          "text": "Android gets a themed home-screen icon.",
+          "area": "phone",
+          "kind": "better",
+          "icon": "phone"
+        }
+      ]
+    },
+    {
+      "version": "0.2.34",
+      "date": "2026-11-29",
+      "items": []
+    },
+    {
+      "version": "0.2.33",
+      "date": "2026-11-27",
+      "items": []
+    },
     {
       "version": "0.2.32",
       "date": "2026-11-27",
       "title": "Fresh chats, and a cloud that wakes itself",
       "items": [
-        { "text": "A sleeping dusk cloud says Waking and opens on its own.", "area": "desktop", "kind": "better", "icon": "cloud" },
-        { "text": "Type /new for a clean chat, or /compact to shorten a long one.", "area": "all", "kind": "new", "icon": "chat" },
-        { "text": "Phone alerts arrive, and your phone tells you if they can't.", "area": "all", "kind": "fixed", "icon": "bell" },
-        { "text": "Attach a .zip and your bot reads every file in it.", "area": "all", "kind": "new", "icon": "file" },
-        { "text": "iPhone photos arrive as pictures, and code files keep their names.", "area": "all", "kind": "new", "icon": "photo" },
-        { "text": "After an update, the app shows what's new, like this.", "area": "all", "kind": "new", "icon": "spark" },
-        { "text": "While it works, your bot's mascot glances to show what it is doing.", "area": "desktop", "kind": "new", "icon": "eye" },
-        { "text": "duskbot update says when a newer server is out and updates it for you.", "area": "cli", "kind": "new", "icon": "spark" },
-        { "text": "Getting started is quicker: AIs already on this computer connect by themselves.", "area": "desktop", "kind": "better", "icon": "bolt" },
-        { "text": "A chat you leave for 6 hours is summed up before you come back.", "area": "all", "kind": "better", "icon": "moon" },
-        { "text": "A chat's own notes sit in the middle, like bots talking to each other.", "area": "desktop", "kind": "better", "icon": "chat" },
-        { "text": "The window is simpler, with no row of places down the side.", "area": "desktop", "kind": "better", "icon": "eye" },
-        { "text": "Connect an AI always shows all eight AIs to pick from.", "area": "desktop", "kind": "better", "icon": "bolt" },
-        { "text": "Google Antigravity signs in more reliably and says plainly what to fix when it can't.", "area": "desktop", "kind": "better", "icon": "key" },
-        { "text": "Ask one bot to forget something and your other bots forget it too.", "area": "server", "kind": "better", "icon": "eraser" },
-        { "text": "The line under a working bot says what it is doing right away.", "area": "desktop", "kind": "better", "icon": "eye" },
-        { "text": "Your dusk cloud keeps Codex up to date by itself.", "area": "server", "kind": "better", "icon": "cloud" },
-        { "text": "A dusk cloud brought back from its archive starts up again.", "area": "server", "kind": "fixed", "icon": "cloud" },
-        { "text": "A Telegram watch passes on every message, long ones in parts.", "area": "server", "kind": "fixed", "icon": "chat" },
-        { "text": "Every release lists all it changed on dusk.bot/changelog.", "area": "all", "kind": "better", "icon": "spark", "issue": 353 },
-        { "text": "Claude stays signed in when its login renews.", "area": "server", "kind": "fixed", "icon": "key" },
-        { "text": "ChatGPT, Grok and Kimi stay signed in when you use more than one computer.", "area": "server", "kind": "fixed", "icon": "key" },
-        { "text": "If ChatGPT turns down a model, Codex uses its default one instead of stopping.", "area": "server", "kind": "fixed" },
-        { "text": "When a model is turned down, the message says to pick another one.", "area": "desktop", "kind": "fixed" },
-        { "text": "A new model picked for a Hermes bot works from the next message.", "area": "server", "kind": "fixed" },
-        { "text": "Your bot says a quick first line again while it works, so you hear back in seconds.", "area": "server", "kind": "fixed", "icon": "chat" },
-        { "text": "A helper's working notes stay out of the chat; you get your bot's own reply.", "area": "server", "kind": "fixed", "icon": "chat" },
-        { "text": "Screenshots a bot takes while it works stay in its steps, not in your chat.", "area": "all", "kind": "fixed", "icon": "photo" },
-        { "text": "In a long chat, the message you are reading stays put while older ones load.", "area": "all", "kind": "fixed", "icon": "chat" },
-        { "text": "On Windows, Codex installs itself even without Node.js.", "area": "desktop", "kind": "fixed", "icon": "bolt" },
-        { "text": "An AI you added with a key gets tested too, so bots no longer get stuck on the free backup.", "area": "server", "kind": "fixed", "icon": "key" },
-        { "text": "Script checks waiting for your OK can be allowed again, instead of showing Expired at once.", "area": "server", "kind": "fixed", "icon": "check" },
-        { "text": "Linking a server no longer fails with a missing file error.", "area": "desktop", "kind": "fixed", "icon": "check" },
-        { "text": "A message's menu is no longer cut off at the edge of the chat.", "area": "desktop", "kind": "fixed", "icon": "chat" },
-        { "text": "Your bot no longer makes up settings that dusk bot does not have.", "area": "server", "kind": "fixed", "icon": "eye" },
-        { "text": "The phone can pair by scanning the QR code a server shows in its browser sign-in.", "area": "phone", "kind": "new", "icon": "phone" },
-        { "text": "A message sent just as a bot starts gets one answer, not two.", "area": "server", "kind": "fixed" },
-        { "text": "A bot that sends something through a connected app can say it is done.", "area": "server", "kind": "fixed" },
-        { "text": "Fewer routines fail: a briefing with nothing new stays quiet instead of counting as a failure.", "area": "server", "kind": "fixed", "icon": "moon" },
-        { "text": "A routine run that fails for a passing reason quietly tries once more.", "area": "server", "kind": "better", "icon": "check" },
-        { "text": "A tool failure card no longer shows when the tool actually worked.", "area": "all", "kind": "fixed", "icon": "check" },
-        { "text": "Routine reports keep symbols like € and emoji intact.", "area": "server", "kind": "fixed", "issue": 334, "pr": 335 },
-        { "text": "App updates finish on slow or dropping connections, and a Mac app on another server's page updates itself.", "area": "desktop", "kind": "fixed", "icon": "check" },
-        { "text": "Bots can use this computer's shell on a server you run with duskbot serve, and find files anywhere in your home folder.", "area": "server", "kind": "better", "icon": "file" },
-        { "text": "Busy or rate limited AIs are retried for longer before a reply fails.", "area": "server", "kind": "fixed", "icon": "bolt" },
-        { "text": "On Windows, a Windows Hello check that did not pass before a QR code says so, with Try again.", "area": "desktop", "kind": "fixed", "icon": "phone" },
-        { "text": "The phone's QR scanner always closes.", "area": "phone", "kind": "fixed" }
+        {
+          "text": "A sleeping dusk cloud says Waking and opens on its own.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "cloud"
+        },
+        {
+          "text": "Type /new for a clean chat, or /compact to shorten a long one.",
+          "area": "all",
+          "kind": "new",
+          "icon": "chat"
+        },
+        {
+          "text": "Phone alerts arrive, and your phone tells you if they can't.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "bell"
+        },
+        {
+          "text": "Attach a .zip and your bot reads every file in it.",
+          "area": "all",
+          "kind": "new",
+          "icon": "file"
+        },
+        {
+          "text": "iPhone photos arrive as pictures, and code files keep their names.",
+          "area": "all",
+          "kind": "new",
+          "icon": "photo"
+        },
+        {
+          "text": "After an update, the app shows what's new, like this.",
+          "area": "all",
+          "kind": "new",
+          "icon": "spark"
+        },
+        {
+          "text": "While it works, your bot's mascot glances to show what it is doing.",
+          "area": "desktop",
+          "kind": "new",
+          "icon": "eye"
+        },
+        {
+          "text": "duskbot update says when a newer server is out and updates it for you.",
+          "area": "cli",
+          "kind": "new",
+          "icon": "spark"
+        },
+        {
+          "text": "Getting started is quicker: AIs already on this computer connect by themselves.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "bolt"
+        },
+        {
+          "text": "A chat you leave for 6 hours is summed up before you come back.",
+          "area": "all",
+          "kind": "better",
+          "icon": "moon"
+        },
+        {
+          "text": "A chat's own notes sit in the middle, like bots talking to each other.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "chat"
+        },
+        {
+          "text": "The window is simpler, with no row of places down the side.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "eye"
+        },
+        {
+          "text": "Connect an AI always shows all eight AIs to pick from.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "bolt"
+        },
+        {
+          "text": "Google Antigravity signs in more reliably and says plainly what to fix when it can't.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "key"
+        },
+        {
+          "text": "Ask one bot to forget something and your other bots forget it too.",
+          "area": "server",
+          "kind": "better",
+          "icon": "eraser"
+        },
+        {
+          "text": "The line under a working bot says what it is doing right away.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "eye"
+        },
+        {
+          "text": "Your dusk cloud keeps Codex up to date by itself.",
+          "area": "server",
+          "kind": "better",
+          "icon": "cloud"
+        },
+        {
+          "text": "A dusk cloud brought back from its archive starts up again.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "cloud"
+        },
+        {
+          "text": "A Telegram watch passes on every message, long ones in parts.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "chat"
+        },
+        {
+          "text": "Every release lists all it changed on dusk.bot/changelog.",
+          "area": "all",
+          "kind": "better",
+          "icon": "spark",
+          "issue": 353
+        },
+        {
+          "text": "Claude stays signed in when its login renews.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "key"
+        },
+        {
+          "text": "ChatGPT, Grok and Kimi stay signed in when you use more than one computer.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "key"
+        },
+        {
+          "text": "If ChatGPT turns down a model, Codex uses its default one instead of stopping.",
+          "area": "server",
+          "kind": "fixed"
+        },
+        {
+          "text": "When a model is turned down, the message says to pick another one.",
+          "area": "desktop",
+          "kind": "fixed"
+        },
+        {
+          "text": "A new model picked for a Hermes bot works from the next message.",
+          "area": "server",
+          "kind": "fixed"
+        },
+        {
+          "text": "Your bot says a quick first line again while it works, so you hear back in seconds.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "chat"
+        },
+        {
+          "text": "A helper's working notes stay out of the chat; you get your bot's own reply.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "chat"
+        },
+        {
+          "text": "Screenshots a bot takes while it works stay in its steps, not in your chat.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "photo"
+        },
+        {
+          "text": "In a long chat, the message you are reading stays put while older ones load.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "chat"
+        },
+        {
+          "text": "On Windows, Codex installs itself even without Node.js.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "bolt"
+        },
+        {
+          "text": "An AI you added with a key gets tested too, so bots no longer get stuck on the free backup.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "key"
+        },
+        {
+          "text": "Script checks waiting for your OK can be allowed again, instead of showing Expired at once.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Linking a server no longer fails with a missing file error.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "A message's menu is no longer cut off at the edge of the chat.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "chat"
+        },
+        {
+          "text": "Your bot no longer makes up settings that dusk bot does not have.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "eye"
+        },
+        {
+          "text": "The phone can pair by scanning the QR code a server shows in its browser sign-in.",
+          "area": "phone",
+          "kind": "new",
+          "icon": "phone"
+        },
+        {
+          "text": "A message sent just as a bot starts gets one answer, not two.",
+          "area": "server",
+          "kind": "fixed"
+        },
+        {
+          "text": "A bot that sends something through a connected app can say it is done.",
+          "area": "server",
+          "kind": "fixed"
+        },
+        {
+          "text": "Fewer routines fail: a briefing with nothing new stays quiet instead of counting as a failure.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "moon"
+        },
+        {
+          "text": "A routine run that fails for a passing reason quietly tries once more.",
+          "area": "server",
+          "kind": "better",
+          "icon": "check"
+        },
+        {
+          "text": "A tool failure card no longer shows when the tool actually worked.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Routine reports keep symbols like € and emoji intact.",
+          "area": "server",
+          "kind": "fixed",
+          "issue": 334,
+          "pr": 335
+        },
+        {
+          "text": "App updates finish on slow or dropping connections, and a Mac app on another server's page updates itself.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Bots can use this computer's shell on a server you run with duskbot serve, and find files anywhere in your home folder.",
+          "area": "server",
+          "kind": "better",
+          "icon": "file"
+        },
+        {
+          "text": "Busy or rate limited AIs are retried for longer before a reply fails.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "bolt"
+        },
+        {
+          "text": "On Windows, a Windows Hello check that did not pass before a QR code says so, with Try again.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "phone"
+        },
+        {
+          "text": "The phone's QR scanner always closes.",
+          "area": "phone",
+          "kind": "fixed"
+        }
       ]
     },
     {
@@ -61,16 +1774,48 @@
       "date": "2026-11-25",
       "title": "Bots that sound like a person",
       "items": [
-        { "text": "Everyday replies come as one to three short messages that open with the result, with no narrated plan.", "area": "all" },
-        { "text": "Bots read the room: clean sentences for polished people, short and warm for everyone else, and they play along with a joke once.", "area": "all" },
-        { "text": "An app you connect or reconnect mid-chat works on the next message, including on Antigravity and the other ACP engines.", "area": "server", "issue": 208 },
-        { "text": "\"Keep an eye on my day\" is on by default once apps are connected; pause or delete the routine to turn it off.", "area": "all" },
-        { "text": "Bots find the right tool faster when many apps are connected.", "area": "server" },
-        { "text": "In a group chat, a bot keeps each room's facts to that room.", "area": "server" },
-        { "text": "Teammate bots no longer get stuck re-sending work they already sent.", "area": "server" },
-        { "text": "A sleeping dusk cloud wakes more reliably.", "area": "server" },
-        { "text": "A new bot says hi with what's on your plate instead of asking what you'd like.", "area": "desktop" },
-        { "text": "Android app 1.2.12 is in this release; it registers for push notifications as soon as it pairs.", "area": "phone", "issue": 353 }
+        {
+          "text": "Everyday replies come as one to three short messages that open with the result, with no narrated plan.",
+          "area": "all"
+        },
+        {
+          "text": "Bots read the room: clean sentences for polished people, short and warm for everyone else, and they play along with a joke once.",
+          "area": "all"
+        },
+        {
+          "text": "An app you connect or reconnect mid-chat works on the next message, including on Antigravity and the other ACP engines.",
+          "area": "server",
+          "issue": 208
+        },
+        {
+          "text": "\"Keep an eye on my day\" is on by default once apps are connected; pause or delete the routine to turn it off.",
+          "area": "all"
+        },
+        {
+          "text": "Bots find the right tool faster when many apps are connected.",
+          "area": "server"
+        },
+        {
+          "text": "In a group chat, a bot keeps each room's facts to that room.",
+          "area": "server"
+        },
+        {
+          "text": "Teammate bots no longer get stuck re-sending work they already sent.",
+          "area": "server"
+        },
+        {
+          "text": "A sleeping dusk cloud wakes more reliably.",
+          "area": "server"
+        },
+        {
+          "text": "A new bot says hi with what's on your plate instead of asking what you'd like.",
+          "area": "desktop"
+        },
+        {
+          "text": "Android app 1.2.12 is in this release; it registers for push notifications as soon as it pairs.",
+          "area": "phone",
+          "issue": 353
+        }
       ]
     },
     {
@@ -78,28 +1823,111 @@
       "date": "2026-11-25",
       "title": "Chained routines and smoother phones",
       "items": [
-        { "text": "Routines can follow each other: one can read another's latest report, or run as soon as the one it follows finishes.", "area": "all" },
-        { "text": "A script-only routine runs a command on its schedule and posts what it prints, with no AI turn.", "area": "server", "issue": 298 },
-        { "text": "A routine can set how late a missed run may still start, including never.", "area": "server", "issue": 305 },
-        { "text": "A self-hosted server can tell time in its owner's time zone (DUSK_ADOPT_TIME_ZONE=1), like a dusk cloud.", "area": "server", "issue": 306 },
-        { "text": "A bot can mark its own routine run as failed when the data it needs is broken.", "area": "server", "issue": 307 },
-        { "text": "Script checks on a server installed without install.sh explain the AppArmor fix instead of asking for a reinstall.", "area": "server", "issue": 308 },
-        { "text": "A script check that wakes the AI uses the routine's own time limit, not a fixed 60 seconds.", "area": "server", "issue": 309 },
-        { "text": "When a chat engine runs out of credit, rate-limits or goes down, the turn carries on with the bot's next engine.", "area": "all" },
-        { "text": "Bots can read each other's chats, read only, on by default; turn it off under Permissions.", "area": "all" },
-        { "text": "A reply carries the full message it replies to.", "area": "desktop" },
-        { "text": "Phone pairing works with servers linked through the second link node.", "area": "server", "issue": 202 },
-        { "text": "Quitting on a Mac no longer hangs on a blank window when the direct link to a server fails.", "area": "desktop", "issue": 209 },
-        { "text": "A message you send a bot from Telegram or Discord no longer turns that thread into the bot's main chat.", "area": "desktop", "issue": 207 },
-        { "text": "Cmd+= (Ctrl+= on Windows and Linux) makes text bigger, beside Cmd+- and Cmd+0.", "area": "desktop", "issue": 200 },
-        { "text": "The Mac app no longer waits for its rollout turn when its own server already runs the newer version.", "area": "desktop", "issue": 210 },
-        { "text": "Long chats with many hidden tool steps no longer bounce on \"Show later messages\".", "area": "desktop", "issue": 205, "pr": 213 },
-        { "text": "Antigravity's added Google accounts start Google sign-in and never show Claude's sign-in.", "area": "desktop", "issue": 211, "pr": 212 },
-        { "text": "Long chats open and scroll back faster, and the app downloads less on first load.", "area": "desktop" },
-        { "text": "A follow-up typed while the server is unreachable stays on screen and sends once it is back.", "area": "desktop", "pr": 293 },
-        { "text": "Lists and quotes carry on while you type in the message box.", "area": "desktop", "pr": 235 },
-        { "text": "Android: notifications through a Messages channel, the microphone for voice, and plain http only to local addresses.", "area": "phone" },
-        { "text": "Smoother motion when opening and leaving a chat on the phone.", "area": "phone" }
+        {
+          "text": "Routines can follow each other: one can read another's latest report, or run as soon as the one it follows finishes.",
+          "area": "all"
+        },
+        {
+          "text": "A script-only routine runs a command on its schedule and posts what it prints, with no AI turn.",
+          "area": "server",
+          "issue": 298
+        },
+        {
+          "text": "A routine can set how late a missed run may still start, including never.",
+          "area": "server",
+          "issue": 305
+        },
+        {
+          "text": "A self-hosted server can tell time in its owner's time zone (DUSK_ADOPT_TIME_ZONE=1), like a dusk cloud.",
+          "area": "server",
+          "issue": 306
+        },
+        {
+          "text": "A bot can mark its own routine run as failed when the data it needs is broken.",
+          "area": "server",
+          "issue": 307
+        },
+        {
+          "text": "Script checks on a server installed without install.sh explain the AppArmor fix instead of asking for a reinstall.",
+          "area": "server",
+          "issue": 308
+        },
+        {
+          "text": "A script check that wakes the AI uses the routine's own time limit, not a fixed 60 seconds.",
+          "area": "server",
+          "issue": 309
+        },
+        {
+          "text": "When a chat engine runs out of credit, rate-limits or goes down, the turn carries on with the bot's next engine.",
+          "area": "all"
+        },
+        {
+          "text": "Bots can read each other's chats, read only, on by default; turn it off under Permissions.",
+          "area": "all"
+        },
+        {
+          "text": "A reply carries the full message it replies to.",
+          "area": "desktop"
+        },
+        {
+          "text": "Phone pairing works with servers linked through the second link node.",
+          "area": "server",
+          "issue": 202
+        },
+        {
+          "text": "Quitting on a Mac no longer hangs on a blank window when the direct link to a server fails.",
+          "area": "desktop",
+          "issue": 209
+        },
+        {
+          "text": "A message you send a bot from Telegram or Discord no longer turns that thread into the bot's main chat.",
+          "area": "desktop",
+          "issue": 207
+        },
+        {
+          "text": "Cmd+= (Ctrl+= on Windows and Linux) makes text bigger, beside Cmd+- and Cmd+0.",
+          "area": "desktop",
+          "issue": 200
+        },
+        {
+          "text": "The Mac app no longer waits for its rollout turn when its own server already runs the newer version.",
+          "area": "desktop",
+          "issue": 210
+        },
+        {
+          "text": "Long chats with many hidden tool steps no longer bounce on \"Show later messages\".",
+          "area": "desktop",
+          "issue": 205,
+          "pr": 213
+        },
+        {
+          "text": "Antigravity's added Google accounts start Google sign-in and never show Claude's sign-in.",
+          "area": "desktop",
+          "issue": 211,
+          "pr": 212
+        },
+        {
+          "text": "Long chats open and scroll back faster, and the app downloads less on first load.",
+          "area": "desktop"
+        },
+        {
+          "text": "A follow-up typed while the server is unreachable stays on screen and sends once it is back.",
+          "area": "desktop",
+          "pr": 293
+        },
+        {
+          "text": "Lists and quotes carry on while you type in the message box.",
+          "area": "desktop",
+          "pr": 235
+        },
+        {
+          "text": "Android: notifications through a Messages channel, the microphone for voice, and plain http only to local addresses.",
+          "area": "phone"
+        },
+        {
+          "text": "Smoother motion when opening and leaving a chat on the phone.",
+          "area": "phone"
+        }
       ]
     }
   ]

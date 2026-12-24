@@ -43,6 +43,38 @@ test("without AppKit's measure the estimate stays inside the housings Apple ship
   assert.deepEqual(notchOf(sixteen, "darwin", { width: 0, height: 32 }).housing, { width: 182, height: 32 });
 });
 
+// NSScreen on a 16 inch MacBook Pro under macOS 27: a 33 pt menu bar, the housing from x 771.5 to 956.5, 32 pt tall
+const housingRect = { left: 771.5, right: 956.5, bottom: 32 };
+const restRect = (layout, display) => {
+  const centre = layout.window.x + layout.window.width / 2 - display.bounds.x;
+  return { left: centre - layout.collapsed.notch / 2, right: centre + layout.collapsed.notch / 2, bottom: layout.collapsed.top + layout.collapsed.notchHeight };
+};
+
+test("at rest the island sits inside the housing's own edges on screen, under a 33 pt menu bar too", () => {
+  for (const menuBar of [33, 38]) {
+    const screen = { ...sixteen, workArea: { ...sixteen.workArea, y: menuBar, height: 1117 - menuBar } };
+    for (const measured of [housing16, null]) {
+      const layout = islandLayout(screen, { platform: "darwin", measured });
+      const rest = restRect(layout, screen);
+      assert.equal(layout.collapsed.kind, "notch");
+      assert.ok(rest.left > housingRect.left && rest.right < housingRect.right, `${menuBar} ${JSON.stringify(rest)}`);
+      assert.ok(rest.bottom < housingRect.bottom, `${menuBar} ${rest.bottom}`);
+    }
+  }
+});
+
+test("a housing AppKit measured counts even under a menu bar too short to read a notch from", () => {
+  const short = { ...sixteen, workArea: { ...sixteen.workArea, y: 28 } };
+  assert.equal(notchOf(short, "darwin"), null);
+  const layout = islandLayout(short, { platform: "darwin", measured: housing16 });
+  assert.equal(layout.collapsed.kind, "notch");
+  assert.equal(layout.collapsed.height, 32);
+  const rest = restRect(layout, short);
+  assert.ok(rest.left > housingRect.left && rest.right < housingRect.right && rest.bottom < housingRect.bottom);
+  // an auto-hidden menu bar takes the housing's own height
+  assert.equal(notchOf({ ...sixteen, workArea: { ...sixteen.bounds } }, "darwin", housing16).height, 32);
+});
+
 test("no notch off macOS, on an external display, or under a classic 24 pt menu bar", () => {
   assert.equal(notchOf(builtIn, "win32"), null);
   assert.equal(notchOf({ ...external, internal: false }, "darwin"), null);

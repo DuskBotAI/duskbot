@@ -35,22 +35,28 @@ describe("the exchange with the control plane", () => {
       expect(signIn.enabled()).toBe(true);
       expect(await signIn.start("nobody@example.test")).toMatchObject({ ok: false, status: 403 });
       expect(await signIn.start("not an email")).toMatchObject({ ok: false, status: 400 });
-      expect(stub.calls).not.toContain("POST /api/auth/email-otp/send-verification-otp");
+      expect(stub.calls).not.toContain("POST /api/cloud/app/sign-in/start");
       expect(await signIn.start("Her@Example.test")).toEqual({ ok: true });
-      expect(stub.calls).toContain("POST /api/auth/email-otp/send-verification-otp");
+      expect(stub.calls).toContain("POST /api/cloud/app/sign-in/start");
 
       const wrong = await signIn.verify("her@example.test", "00000000");
       expect(wrong).toMatchObject({ ok: false, status: 401 });
       expect(wrong.ok ? "" : wrong.error).toMatch(/wrong or has expired/);
       expect(await signIn.verify("her@example.test", "12")).toMatchObject({ ok: false, status: 400 });
       expect(await signIn.verify("nobody@example.test", stub.otp)).toMatchObject({ ok: false, status: 403 });
+      // no code was asked for this address, so there is nothing to check it against
+      expect(await signIn.verify("someone@team.test", stub.otp)).toMatchObject({ ok: false, status: 401 });
 
       const admin = await signIn.verify("her@example.test", stub.otp);
-      expect(admin).toEqual({ ok: true, email: "her@example.test", userId: "user_stub", scopes: ["admin", "client"] });
+      expect(admin).toEqual({ ok: true, email: "her@example.test", userId: "acct_stub", scopes: ["admin", "client"] });
+      // the attempt is spent
+      expect(await signIn.verify("her@example.test", stub.otp)).toMatchObject({ ok: false, status: 401 });
+      expect(await signIn.start("someone@team.test")).toEqual({ ok: true });
       const member = await signIn.verify("someone@team.test", stub.otp);
       expect(member).toMatchObject({ ok: true, scopes: ["client"] });
       await new Promise((r) => setTimeout(r, 50));
-      expect(stub.calls.filter((call) => call === "POST /api/auth/sign-out").length).toBe(2);
+      expect(stub.calls.filter((call) => call === "DELETE /api/cloud/desktop/session").length).toBe(2);
+      expect(stub.calls.some((call) => call.includes("/api/auth/"))).toBe(false);
     } finally {
       await stub.close();
     }
@@ -59,7 +65,12 @@ describe("the exchange with the control plane", () => {
   it("is off with an empty allow-list and says so when the sign-in service is down", async () => {
     const off = createEmailSignIn({ allow: () => ({ admins: [], members: [] }) });
     expect(off.enabled()).toBe(false);
-    const down = createEmailSignIn({ allow: { admins: ["a@b.test"], members: [] }, env: { ...process.env, DUSK_CONTROL_PLANE_URL: "http://127.0.0.1:9" } });
-    expect(await down.start("a@b.test")).toMatchObject({ ok: false, status: 502 });
+    const lines: string[] = [];
+    const down = createEmailSignIn({ allow: { admins: ["a@b.test"], members: [] }, env: { ...process.env, DUSK_CONTROL_PLANE_URL: "http://127.0.0.1:9" }, log: (line) => lines.push(line) });
+    const failed = await down.start("a@b.test");
+    expect(failed).toMatchObject({ ok: false, status: 502 });
+    // the person reads a plain sentence; the cause goes to the log
+    expect(failed.ok ? "" : failed.error).not.toMatch(/\(|network_unavailable|405/);
+    expect(lines.join("\n")).toMatch(/network_unavailable/);
   });
 });

@@ -22,6 +22,8 @@ import { friendlyError } from "@/lib/plain-error";
 
 const button = "rounded-md p-1.5 text-ink-secondary hover:bg-inset hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed";
 const NO_NAV: BrowserNav = { url: "", loading: false, canGoBack: false, canGoForward: false };
+/** An address or reload the person sent shows as loading at once; with no word from the server by then, it stops. */
+const SENT_LOADING_MS = 5_000;
 
 export type BrowserSignIn = { url: string; site: string; nonce: number };
 /** A page to open in a new tab once the view is connected and awake: a published page's Open (usePageOpener). */
@@ -81,6 +83,10 @@ export function LiveBrowser({ bot, signIn, page }: { bot: Bot; signIn?: BrowserS
   const signInPage = useRef<string | null>(null);
   const pageNow = useRef<string | null>(null);
   const latest = useRef({ openSignInPage: () => {}, takeControl: () => {} });
+  const streamNow = useRef(stream);
+  streamNow.current = stream;
+  /** Counts the server's nav messages, so a loading state shown on sending ends only if none came since. */
+  const navHeard = useRef(0);
   const signInOpen = state.computerControl?.[bot.id]?.help?.place === "browser";
   const scopedThread = browserScope(state.config?.team, bot.threadId).threadId;
   keepNow.current = kept || signInOpen;
@@ -123,6 +129,11 @@ export function LiveBrowser({ bot, signIn, page }: { bot: Bot; signIn?: BrowserS
   const interact = useCallback((input: PreviewStreamInput) => {
     if (controlRef.current?.controller === "another-viewer") { setError(BROWSER_HELD_ELSEWHERE); return; }
     browserControl.current?.interact(input);
+    if (streamNow.current && (input.type === "navigate" || input.type === "reload")) {
+      const heard = navHeard.current;
+      setNav((current) => ({ ...current, loading: true }));
+      setTimeout(() => { if (navHeard.current === heard) setNav((current) => ({ ...current, loading: false })); }, SENT_LOADING_MS);
+    }
   }, []);
 
   const onClient = useCallback((client: PreviewStreamClient | null) => {
@@ -169,6 +180,7 @@ export function LiveBrowser({ bot, signIn, page }: { bot: Bot; signIn?: BrowserS
         latest.current.openSignInPage();
       }
     } else if (message.type === "nav" && typeof message.url === "string") {
+      navHeard.current++;
       setNav({ url: message.url, loading: message.loading === true, canGoBack: message.canGoBack === true, canGoForward: message.canGoForward === true });
       pageNow.current = message.url;
       latest.current.openSignInPage();
@@ -180,6 +192,8 @@ export function LiveBrowser({ bot, signIn, page }: { bot: Bot; signIn?: BrowserS
       const next = message.setting as PreviewViewportSetting | undefined;
       if (next && (next.mode === "fill" || next.mode === "preset")) setSetting(next);
       if (typeof message.zoom === "number") setZoom(message.zoom);
+    } else if (message.type === "inputDropped") {
+      browserControl.current?.dropped();
     } else if (message.type === "starting") {
       setStarting(true);
     } else if (message.type === "asleep" || message.type === "awake") {

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentType, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "motion/react";
-import { Bell, CalendarClock, Check, FileText, Globe, KeyRound, LayoutDashboard, LifeBuoy, Lock, LogOut, Mail, Mic, MonitorX, MoreHorizontal, Palette, Pencil, Plug, Plus, RefreshCw, ShieldCheck, Trash2, UserPlus, UserRound, Hand, Server, Sparkles, X, ZoomIn } from "../../icons";
+import { Bell, CalendarClock, History, MessageSquareText, Check, FileText, Globe, KeyRound, LayoutDashboard, LifeBuoy, Lock, LogOut, Mail, Mic, MonitorX, MoreHorizontal, Palette, Pencil, Plug, Plus, RefreshCw, ShieldCheck, Trash2, UserPlus, UserRound, Hand, Server, SlidersHorizontal, Sparkles, X, ZoomIn } from "../../icons";
 import { accountDashboardUrl } from "@/lib/account-dashboard";
 import { cn } from "@/lib/cn";
 import { useMenuMotion } from "@/components/MenuMotion";
@@ -41,12 +41,16 @@ import { RoutinesSheet } from "./RoutinesSheet";
 import { ConnectorsSheet } from "./ConnectorsSheet";
 import { VaultSheet } from "./VaultSheet";
 import { DeleteAccountPage } from "./DeleteAccountPage";
+import { FeedbackPage, feedbackPlatform } from "./FeedbackPage";
+import { SentFeedbackPage } from "./SentFeedbackPage";
+import { useFeedbackHistory } from "@/lib/feedback-history";
 import { ConfirmPage } from "./ConfirmPage";
 import { placeKind } from "../connection/connection-notice";
 import { removePlace } from "../account/sign-out";
 import { phoneIdentity, type PhoneIdentity } from "../account/identity";
 import { SettingsRow, SettingsSection, SettingsSwitch } from "./SettingsRow";
 import { UpdatesPage, WhatsNewPage } from "./UpdatesPage";
+import { AdvancedPage } from "./AdvancedPage";
 import { PixelArt } from "../Illustration";
 import type { SheetPageProps } from "./registry";
 import type { MobileConnectionRecord } from "../../../shared/mobile-link";
@@ -118,7 +122,7 @@ export function PaymentLine({ payment, onUpdate }: { payment: { name: string; fi
 }
 
 type SettingsPage =
-  | "avatar" | "language" | "textSize" | "voice" | "notifications" | "routines" | "connectors" | "vault" | "delete" | "signOut" | "removeComputer" | "updates" | "whatsNew"
+  | "avatar" | "language" | "textSize" | "voice" | "notifications" | "routines" | "connectors" | "vault" | "delete" | "signOut" | "removeComputer" | "updates" | "whatsNew" | "feedback" | "feedbackHistory" | "advanced"
   | { kind: "renamePlace"; place: Place }
   | { kind: "removePlace"; place: Place };
 
@@ -141,7 +145,7 @@ export function shownComputer(connections: readonly MobileConnectionRecord[], ac
   const shown = connections.find((connection) => connection.id === activeId);
   return shown && placeKind(shown) === "computer" ? shown : null;
 }
-const SETTINGS_PAGES: readonly string[] = ["avatar", "language", "textSize", "voice", "notifications", "routines", "connectors", "vault", "updates", "whatsNew"];
+const SETTINGS_PAGES: readonly string[] = ["avatar", "language", "textSize", "voice", "notifications", "routines", "connectors", "vault", "updates", "whatsNew", "feedback", "feedbackHistory", "advanced"];
 
 /** Settings is a stack inside one sheet, as iOS Settings: the grouped list, and each page pushed over it with the
  * system's slide and edge swipe back. Notifications, routines, apps and the vault are the same pages the rest of the
@@ -169,6 +173,10 @@ export const SettingsSheet: ComponentType<SheetPageProps<"settings">> = ({ sheet
   const shownPage = nativePush ? (page ?? lastPage.current) : page;
   const pop = useCallback(() => setPage(null), []);
   const stack = useMemo(() => ({ back: pop }), [pop]);
+  const stepsBackOnBack = !nativePush && page !== null;
+  useEffect(() => {
+    if (stepsBackOnBack) return closesOnBack(pop);
+  }, [stepsBackOnBack, pop]);
   const pageProps = { open: true, onClose: pop, onOpenSheet, onOpenChat };
   const removeTarget = shownPage && typeof shownPage === "object" && shownPage.kind === "removePlace" ? shownPage.place : null;
   const removeCopy = removeTarget ? removePlaceCopy(removeTarget) : null;
@@ -199,7 +207,10 @@ export const SettingsSheet: ComponentType<SheetPageProps<"settings">> = ({ sheet
         return true;
       }} onCancel={pop} />
     : shownPage === "updates" ? <UpdatesPage onClose={pop} />
+    : shownPage === "advanced" ? <AdvancedPage onClose={pop} />
     : shownPage === "whatsNew" ? <WhatsNewPage onClose={pop} />
+    : shownPage === "feedback" ? <FeedbackPage from={{ origin: account?.origin, email: account?.account?.email, platform: feedbackPlatform(platform.kind) }} onDone={pop} />
+    : shownPage === "feedbackHistory" ? <SentFeedbackPage onClose={pop} />
     : shownPage === "voice" ? <Sheet open onClose={pop} title={t("settings.voice.title")}><div data-settings-look="simple" className={`flex flex-col gap-6 px-4 pt-2 ${SIMPLE_BUTTONS}`}><VoiceInputSettings /></div></Sheet>
     : null;
   const pageKey = typeof page === "string" ? page : page ? `${page.kind}:${page.place.key}` : null;
@@ -234,6 +245,7 @@ function SettingsList({ onClose, push, placesState }: { onClose: () => void; pus
   const platform = usePlatform();
   const account = useMobileAccount();
   const hapticsEnabled = useHapticsEnabled();
+  const sentFeedback = useFeedbackHistory().length > 0;
   const textSize = useSyncExternalStore(subscribeTextSize, readTextSize, () => "system" as const);
   const skin = useSyncExternalStore(subscribeSkin, readSkinChoice, () => "system");
   const language = effectiveLanguage(useLanguageChoice(), state.config?.language);
@@ -467,6 +479,7 @@ function SettingsList({ onClose, push, placesState }: { onClose: () => void; pus
         <SettingsRow icon={<CalendarClock />} label={t("mobile.settings.routines")} onClick={() => push("routines")} />
         <SettingsRow icon={<Plug />} label={t("mobile.settings.connectors")} onClick={() => push("connectors")} />
         <SettingsRow icon={<KeyRound />} label={t("mobile.settings.vault")} onClick={() => push("vault")} />
+        <SettingsRow icon={<SlidersHorizontal />} label={t("settings.pane.advanced")} onClick={() => push("advanced")} />
       </SettingsSection>
 
       {consent && (
@@ -479,6 +492,8 @@ function SettingsList({ onClose, push, placesState }: { onClose: () => void; pus
         <SettingsRow icon={<RefreshCw />} label={t("settings.updates.check")} onClick={() => push("updates")} />
         <SettingsRow icon={<Sparkles />} label={t("whatsNew.title")} onClick={() => push("whatsNew")} />
         <SettingsRow icon={<LifeBuoy />} label={t("mobile.settings.help")} onClick={() => void platform.openExternal(LEGAL_LINKS.help)} />
+        <SettingsRow icon={<MessageSquareText />} label={t("giveFeedback.card")} onClick={() => push("feedback")} />
+        {sentFeedback && <SettingsRow icon={<History />} label={t("giveFeedback.history")} onClick={() => push("feedbackHistory")} />}
         <SettingsRow icon={<Mail />} label={t("mobile.settings.contact")} onClick={() => void platform.openExternal(supportMail(t("mobile.settings.contactSubject")))} />
         <SettingsRow icon={<Lock />} label={t("mobile.settings.privacy")} onClick={() => void platform.openExternal(LEGAL_LINKS.privacy)} />
         <SettingsRow icon={<FileText />} label={t("mobile.settings.terms")} onClick={() => void platform.openExternal(LEGAL_LINKS.terms)} />
@@ -709,6 +724,7 @@ function RenamePlacePage({ place, onSave, onCancel }: { place: Place; onSave: (n
 const DOT: Record<PlaceStatus, string> = {
   online: "bg-[var(--m-status-online,#34c759)] ring-[3px] ring-[var(--m-status-online-ring,rgb(52_199_89/0.18))]",
   asleep: "bg-ink/[0.28]",
+  paused: "bg-ink/[0.28]",
   offline: "border-[1.5px] border-ink/[0.34] bg-transparent",
 };
 const ROW = "flex min-h-[52px] w-full items-center gap-3 px-4 py-2 text-left";
@@ -716,7 +732,7 @@ const ROW_WITH_MENU = "flex min-h-[52px] min-w-0 flex-1 items-center gap-3 py-2 
 
 /** Every place on the account, each a status dot and its name. Until the list is in, skeleton rows of the same height
  * hold its place; the rows then fade in over them, so nothing below moves. */
-function PlacesList({ places, expected, opening, onChoose, onRename, onRemove }: {
+export function PlacesList({ places, expected, opening, onChoose, onRename, onRemove }: {
   places: Place[] | null;
   expected: number;
   opening: string | null;
@@ -754,7 +770,7 @@ function PlacesList({ places, expected, opening, onChoose, onRename, onRemove }:
   );
 }
 
-const STATUS_LABEL = { online: "mobile.settings.placeOnline", asleep: "mobile.settings.placeAsleep", offline: "mobile.settings.placeOffline" } as const;
+const STATUS_LABEL = { online: "mobile.settings.placeOnline", asleep: "mobile.settings.placeAsleep", offline: "mobile.settings.placeOffline", paused: "mobile.settings.placePaused" } as const;
 const PLACE_MENU_W = 220;
 const PLACE_MENU_H = 108;
 const PLACE_MENU_MARGIN = 12;

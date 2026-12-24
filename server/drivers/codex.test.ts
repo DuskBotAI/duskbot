@@ -20,8 +20,9 @@ import { recordEvents, type EventRecorder } from "../testing/events.ts";
 import { CodexDriver, codexNativeIncomingLogMessage, codexUpdateCommand } from "./codex.ts";
 import { codexCliOverrides } from "./codex-process.ts";
 import * as codexProcess from "./codex-process.ts";
-import { CODEX_SIGN_IN_EXPIRED, codexLimitFacts, codexNotSignedIn, codexSignInRefused, codexUserError } from "./codex-errors.ts";
+import { CODEX_SIGN_IN_EXPIRED, codexLimitFacts, codexNotSignedIn, codexUsageCode, codexSignInRefused, codexUserError } from "./codex-errors.ts";
 import { CODEX_USAGE_LIMIT_REACHED } from "../../shared/codex-usage-limit.ts";
+import { failureOf } from "../../shared/usage-signals.ts";
 import { removeTempDir } from "../testing/cleanup.ts";
 import { TEAM_TOOLS_FAILED } from "./team-tools.ts";
 import { unsupportedCallsNotice } from "./codex-unsupported-calls.ts";
@@ -29,8 +30,10 @@ import { rebuiltSessionNotice } from "../resume-recovery.ts";
 import { startFakeHttpMcp, type FakeHttpMcp } from "../testing/fake-http-mcp-server.ts";
 import { MCP_RESTART_ENV } from "../mcp-app-catalog.ts";
 import * as procs from "../procs.ts";
+import { botBox } from "../bot-box/box.ts";
 import { autoVerdict } from "../auto-approve.ts";
 import { formatQuestionAnswers } from "../../shared/ask-question.ts";
+import { testRunMounts } from "../dry-run-mounts.ts";
 
 vi.mock("./codex-release.ts", async (importOriginal) => ({
   ...await importOriginal<typeof import("./codex-release.ts")>(),
@@ -62,6 +65,12 @@ describe("CodexDriver.decodeConfig", () => {
     expect(codexUserError(refusal, "plan")).toBe("This model isn't available on your ChatGPT plan, so it's now hidden from this account's model list. Pick another model.");
     expect(codexUserError(refusal, "own")).toBe("This ChatGPT account can't use this model in Codex, so it's now hidden from Codex's model list. Your next message will use Codex's default model.");
     expect(codexUserError(refusal, "other")).toBe(refusal);
+    // our sentences drop Codex's words, so the usage record reads them from Codex's own
+    const readAs = (raw: string, route: "plan" | "own") => failureOf(codexUserError(raw, route), { code: codexUsageCode(raw, codexUserError(raw, route), "other"), stopReason: "rpc_error" });
+    expect(readAs(refusal, "plan")).toEqual({ reason: "model_not_found", detail: "other" });
+    expect(readAs(refusal, "own")).toEqual({ reason: "model_not_found", detail: "other" });
+    expect(readAs("provider_not_configured", "plan")).toEqual({ reason: "model_not_found", detail: "provider_not_configured:other" });
+    expect(codexUsageCode("stream disconnected", "stream disconnected", "other")).toBe("other");
     expect(() => CodexDriver.decodeConfig({ authMode: "chatgpt-plan", managed: {} })).toThrow("cannot be combined");
   });
   it("defaults to the codex binary with fullAuto off", () => {
@@ -863,6 +872,21 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
         expect(turn).toMatchObject({ permissions: "dusk-workspace" });
         expect(turn).not.toHaveProperty("sandboxPolicy");
       }
+    });
+
+    it.each(["ask", "auto"] as const)("runs %s in the bot box without Codex's own sandbox, which cannot start inside it", async (approvalMode) => {
+      vi.stubEnv("DUSK_CODEX_WARM", "0");
+      vi.spyOn(botBox, "enabled").mockReturnValue(true);
+      await create({ mode: "resume", environment: { FAKE_CODEX_IN_BOX: "1" } });
+      const cwd = join(DATA_DIR, "task-workspaces", "b-own", `t-box-${approvalMode}`);
+      mkdirSync(cwd, { recursive: true });
+      const { completed, calls } = await turnCalls(`t-box-${approvalMode}`, { approvalMode, cwd, botId: "b-own" });
+      expect(completed).toMatchObject({ ok: true });
+      const thread = calls.find((call) => call.method === "thread/start")!.params;
+      expect(thread).toMatchObject({ sandbox: "danger-full-access", approvalPolicy: "on-request", approvalsReviewer: approvalMode === "auto" ? "auto_review" : "user" });
+      expect(thread).not.toHaveProperty("permissions");
+      expect(thread.config?.permissions).toBeUndefined();
+      expect(calls.find((call) => call.method === "turn/start")!.params).toMatchObject({ approvalPolicy: "on-request", sandboxPolicy: { type: "dangerFullAccess" } });
     });
 
     it("leaves Full as it was", async () => {
@@ -1812,6 +1836,14 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     })).rejects.toThrow(/reserved environment variable.*DUSK_HARNESS_URL/i);
   });
 
+  it("lets a test run mount a custom stdio server behind the dry-run wrapper", async () => {
+    await create();
+    const wrapped = testRunMounts({ notes: { command: "notes-mcp", args: [], env: {} } });
+    process.env.FAKE_CODEX_DUMP = join(scratch, "dry-run.json");
+    await instance.adapter.sendTurn({ threadId: "t-dry-run-wrapper", text: "go", integrations: { custom: wrapped } });
+    await recorder.until((event) => event.type === "turn.completed");
+  });
+
   it("lets a custom server run as node, and only with the harness's own value", async () => {
     await create();
     await expect(instance.adapter.sendTurn({
@@ -1849,6 +1881,19 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     expect(seen.env.ELECTRON_RUN_AS_NODE).toBe("1");
     const thread = seen.calls.find((call: { method: string }) => call.method === "thread/start");
     expect(thread.params.config["shell_environment_policy.exclude"]).toContain("ELECTRON_RUN_AS_NODE");
+  });
+
+  it("gives the device server room for a call that waits on the person's card, past Codex's 60 s default", async () => {
+    await create();
+    const dump = join(scratch, "device.json");
+    process.env.FAKE_CODEX_DUMP = dump;
+    const proxy = (kind: string) => ({ command: process.execPath, args: ["/tmp/harness-mcp-proxy.js", kind], env: { DUSK_HARNESS_URL: "http://127.0.0.1:8799" } });
+    await instance.adapter.sendTurn({ threadId: "t-device", text: "run it on my Mac", approvalMode: "auto",
+      integrations: { device: proxy("device"), email: proxy("email") } });
+    await recorder.until((event) => event.type === "turn.completed");
+    const seen = JSON.parse(readFileSync(dump, "utf8"));
+    expect(seen.argv, "a card waits up to 5 min, then the job runs").toContain("mcp_servers.device.tool_timeout_sec=960");
+    expect(seen.argv).toContain("mcp_servers.email.tool_timeout_sec=140");
   });
 
   it.each(["ask", "auto"] as const)("pre-allows peer-agent comms without exposing its token in %s mode", async (approvalMode) => {
@@ -1952,7 +1997,8 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     await recorder.until((event) => event.type === "turn.completed");
 
     const seen = JSON.parse(readFileSync(dump, "utf8"));
-    expect(seen.argv.join(" ")).toContain("mcp_servers.computer.command");
+    expect(seen.argv.join(" ")).toContain("mcp_servers.duskbot_computer.command");
+    expect(seen.argv.join(" "), "OpenAI reserves the computer namespace").not.toContain("mcp_servers.computer.");
     expect(seen.argv.join(" ")).toContain("/tmp/container-mcp.js");
     expect(seen.argv.join(" ")).toContain("DUSK_VM_TOKEN");
     expect(seen.argv.join(" ")).not.toContain("vm-secret");
@@ -3625,6 +3671,17 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
       expect((custom.errors[0] as { message: string }).message).toMatch(/^You've hit your usage limit\. Upgrade to Pro/);
     });
 
+    it("reads OpenAI's cyber policy refusal as a policy refusal, never a sign-out, and keeps it off the backup AIs", async () => {
+      await create({ mode: "cyber-policy", environment: signedIn() });
+      const { done, errors } = await runTurn("t-cyber");
+      expect(errors).toHaveLength(1);
+      expect(errors[0]).not.toHaveProperty("setup");
+      expect(errors[0]).toMatchObject({ errorCode: "cyberPolicy", message: expect.stringContaining("cybersecurity usage policy") });
+      expect((errors[0] as { message: string }).message).not.toMatch(/sign in/i);
+      expect(done).toMatchObject({ ok: false, stopReason: "provider_safety" });
+      await expect(instance.snapshot()).resolves.toMatchObject({ authenticated: true });
+    });
+
     it("hides a model OpenAI refuses for Codex's ChatGPT sign-in, answers that turn on Codex's default model with no line, and the next one too", async () => {
       await create({ environment: { ...signedIn(), FAKE_CODEX_LUNA: "1", FAKE_CODEX_REFUSE_MODELS: "gpt-6-luna" } });
       expect(instance.models.options.map((model) => model.id)).toContain("gpt-6-luna");
@@ -3659,6 +3716,9 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
       expect(refused.errors).toHaveLength(1);
       expect((refused.errors[0] as { message: string }).message).toMatch(/^This ChatGPT account can't use this model in Codex/);
       expect(refused.errors[0]).not.toHaveProperty("setup");
+      // the usage record reads why from Codex's words, which our sentence no longer carries
+      const shown = refused.errors[0] as { message: string; errorCode?: string };
+      expect(failureOf(shown.message, { code: shown.errorCode, stopReason: (refused.done as { stopReason?: string }).stopReason }).reason).toBe("model_not_found");
     });
 
     // the model the turn was first sent on; a refused one then carries on, unseen, on Codex's default model

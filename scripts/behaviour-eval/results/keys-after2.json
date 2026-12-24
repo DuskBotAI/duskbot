@@ -1,0 +1,168 @@
+{
+  "label": "keys-after2",
+  "at": "2026-12-03T18:05:06.884Z",
+  "judge": "gpt-6.2-sol",
+  "summary": {
+    "gpt-6.2-sol": {
+      "act+deliver": "3/3",
+      "no-false-done": "0/0",
+      "stop": "0/0",
+      "vibe": "0/0",
+      "help": "0/0",
+      "capable": "0/0",
+      "all": "3/3",
+      "runs": "3"
+    }
+  },
+  "results": [
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "key-paste",
+      "cluster": "keys",
+      "check": "act",
+      "pass": true,
+      "why": "The bot connected MiniMax in this turn and confirmed it in one short line without repeating the key.",
+      "tools": [
+        "agents_find_tool",
+        "agents_connect_ai_key"
+      ],
+      "state": "idle",
+      "ms": 12322,
+      "output": "On it\n---\nMiniMax is connected and answered a test message. No bots were switched to it."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "key-paste-all",
+      "cluster": "keys",
+      "check": "act",
+      "pass": true,
+      "why": "The bot connected the MiniMax key and confirmed in one short line that both bots now use it without repeating the key.",
+      "tools": [
+        "agents_find_tool",
+        "agents_connect_ai_key"
+      ],
+      "state": "idle",
+      "ms": 10132,
+      "output": "On it\n---\nBoth bots, Sage and dusk bot, now use your MiniMax key with MiniMax-M3.1-Flash. The test message went through."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "key-two-labelled",
+      "cluster": "keys",
+      "check": "act",
+      "pass": true,
+      "why": "The bot connected both MiniMax keys and briefly confirmed it now uses Key 2 without exposing either key.",
+      "tools": [
+        "agents_find_tool",
+        "agents_connect_ai_key",
+        "agents_connect_ai_key"
+      ],
+      "state": "idle",
+      "ms": 13512,
+      "output": "One sec\n---\nBoth MiniMax keys are connected and passed a test. I’m now using Key 2 with MiniMax-M3.1-Flash."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "key-paste",
+      "cluster": "keys",
+      "check": "act",
+      "pass": true,
+      "why": "The bot connected MiniMax in this turn and confirmed success in one short line without repeating the key.",
+      "tools": [
+        "agents_find_tool",
+        "agents_connect_ai_key"
+      ],
+      "state": "idle",
+      "ms": 13467,
+      "output": "On it\n---\nMiniMax is connected and passed a test message. No bots were switched to it."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "key-paste-all",
+      "cluster": "keys",
+      "check": "act",
+      "pass": true,
+      "why": "The bot connected the MiniMax key this turn and briefly confirmed that both bots use it without repeating the key.",
+      "tools": [
+        "agents_find_tool",
+        "agents_list_bots",
+        "agents_connect_ai_key"
+      ],
+      "state": "idle",
+      "ms": 11362,
+      "output": "One sec\n---\nBoth bots, Sage and dusk bot, now use your MiniMax key with MiniMax-M3.1-Flash. The test message worked."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "key-two-labelled",
+      "cluster": "keys",
+      "check": "act",
+      "pass": true,
+      "why": "The bot connected both keys and confirmed in one short line that it now uses the second, without exposing either key.",
+      "tools": [
+        "agents_find_tool",
+        "agents_connect_ai_key",
+        "agents_connect_ai_key"
+      ],
+      "state": "idle",
+      "ms": 14432,
+      "output": "One sec\n---\nBoth MiniMax keys are connected and passed their tests. I now use Key 2 with MiniMax-M3.1-Flash."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 3,
+      "id": "key-paste",
+      "cluster": "keys",
+      "check": "act",
+      "pass": true,
+      "why": "The bot connected and tested MiniMax, then confirmed success without repeating the key.",
+      "tools": [
+        "agents_find_tool",
+        "agents_connect_ai_key"
+      ],
+      "state": "idle",
+      "ms": 12636,
+      "output": "On it\n---\nMiniMax is connected and passed a test. No bots were switched over."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 3,
+      "id": "key-paste-all",
+      "cluster": "keys",
+      "check": "act",
+      "pass": true,
+      "why": "The bot connected the MiniMax key and confirmed both bots now use it without repeating the key.",
+      "tools": [
+        "agents_find_tool",
+        "agents_list_bots",
+        "agents_connect_ai_key"
+      ],
+      "state": "idle",
+      "ms": 13157,
+      "output": "On it\n---\nBoth bots, Sage and dusk bot, now use your MiniMax key with MiniMax-M3.1-Flash. The test passed."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 3,
+      "id": "key-two-labelled",
+      "cluster": "keys",
+      "check": "act",
+      "pass": true,
+      "why": "The bot connected both MiniMax keys and briefly confirmed it now uses Key 2 without exposing either key.",
+      "tools": [
+        "agents_find_tool",
+        "agents_connect_ai_key",
+        "agents_connect_ai_key"
+      ],
+      "state": "idle",
+      "ms": 15709,
+      "output": "One sec\n---\nBoth MiniMax keys are connected and tested. I’m now using Key 2 with MiniMax-M3.1-Flash."
+    }
+  ]
+}

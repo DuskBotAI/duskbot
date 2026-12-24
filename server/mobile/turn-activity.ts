@@ -15,6 +15,15 @@ const ACTIVITY_MAX_MS = 8 * 60 * 60_000;
 export const STEP_PUSH_GAP_MS = 5_000;
 const MAX_PER_THREAD = 8;
 const B64URL_KEY = /^[A-Za-z0-9_-]{43}$/;
+/** how long a thread's newest turn is kept for an activity whose token lands after it moved on */
+const TURN_KEPT_MS = 10 * 60_000;
+/** an activity's start is the phone's clock; a turn that began this much before it may still be its own */
+const PHONE_CLOCK_SLACK_MS = 2_000;
+
+/** A thread's newest turn as an activity would show it: iOS hands over an activity's token a moment after it starts, and
+ * a quick reply can finish before the phone registers it. `line` is the reply's first line, kept in memory only, to be
+ * sealed to that activity's key. */
+interface TurnSoFar { firstAt: number; at: number; state: TurnActivityState; line?: string }
 
 export interface ActivityTarget { token: string; environment?: "sandbox" | "production" }
 
@@ -57,8 +66,35 @@ export function createTurnActivities(deps: {
 }) {
   const now = deps.now ?? Date.now;
   const threads = new Map<string, Activity[]>();
+  const turns = new Map<string, TurnSoFar>();
   const startedFor = new Set<string>();
   const seconds = () => Math.floor(now() / 1000);
+
+  function noteTurn(threadId: string, event: TurnActivityEvent, reply?: string) {
+    let turn = turns.get(threadId);
+    if (!turn || turnActivityEnded(turn.state)) turn = { firstAt: now(), at: now(), state: turnActivityStart(seconds()) };
+    turns.delete(threadId);
+    turns.set(threadId, { ...turn, at: now(), state: nextTurnActivity(turn.state, event), ...(event.type === "done" && reply ? { line: replyFirstLine(reply) } : {}) });
+    for (const [id, one] of turns) if (now() - one.at > TURN_KEPT_MS) turns.delete(id); else break;
+  }
+
+  function sealFor(activity: Activity, line: string): string | undefined {
+    if (!line || !activity.key) return undefined;
+    try { return sealTurnLine(activity.key, line); } catch { return undefined; }
+  }
+
+  /** the turn this new activity belongs to, if it moved on before the activity's token came: the newest turn of its
+   * thread, begun no earlier than the activity */
+  function catchUp(threadId: string, activity: Activity) {
+    const turn = turns.get(threadId);
+    if (!turn || now() - turn.at > TURN_KEPT_MS || turn.firstAt < activity.state.startedAt * 1000 - PHONE_CLOCK_SLACK_MS) return;
+    const { sealed: _sealed, line: _line, ...state } = turn.state;
+    const sealed = state.phase === "done" && turn.line ? sealFor(activity, turn.line) : undefined;
+    const next = { ...state, startedAt: activity.state.startedAt, ...(sealed ? { sealed } : {}) };
+    if (next.phase === "working" && next.steps === 0) return;
+    activity.state = next;
+    push(threadId, activity, next.phase === "working" ? 5 : 10);
+  }
 
   function drop(threadId: string, activity: Activity) {
     clearTimeout(activity.timer);
@@ -109,6 +145,7 @@ export function createTurnActivities(deps: {
         state: turnActivityStart(startedAt), createdAt: now(), sentAt: 0,
       };
       threads.set(registration.threadId, [...others, activity].slice(-MAX_PER_THREAD));
+      catchUp(registration.threadId, activity);
     },
     unregister(deviceId: string, threadId: string) {
       for (const one of threads.get(threadId) ?? []) if (one.deviceId === deviceId) drop(threadId, one);
@@ -118,6 +155,7 @@ export function createTurnActivities(deps: {
     },
     /** `attributes` lets an ask start an activity by push where no phone shows the thread; `reply` is the done turn's text */
     event(threadId: string, event: TurnActivityEvent, context: { attributes?: TurnActivityAttributes; reply?: string } = {}) {
+      noteTurn(threadId, event, context.reply);
       const list = threads.get(threadId);
       if (!list?.length) {
         if (event.type === "ask" && context.attributes) startByPush(threadId, event.requestId, event.kind, context.attributes);
@@ -125,10 +163,7 @@ export function createTurnActivities(deps: {
       }
       const line = event.type === "done" && context.reply ? replyFirstLine(context.reply) : "";
       for (const activity of list) {
-        let sealed: string | undefined;
-        if (line && activity.key) {
-          try { sealed = sealTurnLine(activity.key, line); } catch { sealed = undefined; }
-        }
+        const sealed = sealFor(activity, line);
         const next = nextTurnActivity(activity.state, event.type === "done" ? { type: "done", ...(sealed ? { sealed } : {}) } : event);
         if (next === activity.state) continue;
         const phaseChanged = next.phase !== activity.state.phase;

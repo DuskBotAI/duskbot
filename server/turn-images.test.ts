@@ -172,7 +172,15 @@ describe("turn image admission", () => {
     expect(engineRefusedImage("Unable to process input image. Please retry or report in https://developers.generativeai.google/guide/troubleshooting")).toBe(true);
     expect(engineRefusedImage("messages.0.content.1.image.source.base64.data: Could not process image")).toBe(true);
     expect(engineRefusedImage("You uploaded an unsupported image. The image data you provided does not represent a valid image.")).toBe(true);
+    expect(engineRefusedImage("Invalid content type. image_url is only supported by certain models.")).toBe(true);
+    expect(engineRefusedImage("This model does not support image input.")).toBe(true);
+    expect(engineRefusedImage("model does not support images")).toBe(true);
+    expect(engineRefusedImage("Failed to deserialize the JSON body: unknown variant `image_url`, expected `text`")).toBe(true);
+    expect(engineRefusedImage("No endpoints found that support image input")).toBe(true);
+    expect(engineRefusedImage("the model is not multimodal")).toBe(true);
+    expect(engineRefusedImage("upstream HTTP 400: model reflection/beam-1.0:free does not accept images")).toBe(true);
     expect(engineRefusedImage("rate limit reached, try again later")).toBe(false);
+    expect(engineRefusedImage("the model does not support tools")).toBe(false);
     expect(engineRefusedImage(undefined)).toBe(false);
   });
 

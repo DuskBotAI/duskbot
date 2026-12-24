@@ -87,6 +87,18 @@ describe("preview stream control", () => {
     client.stop();
   });
 
+  it("sends input behind its take to a server that queues it there, until the take is answered", () => {
+    const { client, socket } = connect();
+    socket.control({ ...agent, controller: "unclaimed", pipelinedTake: true });
+    expect(client.send({ type: "text", text: "premature" })).toBe(false);
+    expect(client.send({ type: "takeControl" })).toBe(true);
+    expect(client.send({ type: "text", text: "queued" })).toBe(true);
+    socket.control({ ...agent, controller: "another-viewer", pipelinedTake: true });
+    expect(client.send({ type: "text", text: "theirs" })).toBe(false);
+    expect(socket.sent.map((entry) => JSON.parse(entry).type)).toEqual(["takeControl", "text"]);
+    client.stop();
+  });
+
   it("raises a watcher's frame cap in place, and sends a size or cap asked for while the socket opened once it may", () => {
     const { client, socket } = connect();
     expect(client.send({ type: "resize", width: 1200, height: 900 })).toBe(false);

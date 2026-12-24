@@ -11,7 +11,7 @@ import { SETUP_STEPS } from "../data/wire";
 import { Link } from "../lib/router";
 import { appLink, openApp } from "../lib/app-link";
 import { Switch } from "../ui/controls";
-import { Button, Card, cx, KV, PageHeader, SectionTitle, Skeleton } from "../ui/kit";
+import { Button, ButtonLink, Card, cx, KV, PageHeader, SectionTitle, Skeleton } from "../ui/kit";
 import { Mascot } from "../ui/Mascot";
 import { useWorkspaceLoad } from "../data/detail";
 import { NumbersPending } from "./numbers-pending";
@@ -99,7 +99,7 @@ function Size({ cloud, catalog }: { cloud: CloudDesktop; catalog: PlanCatalog })
   const includes = [
     specLine(cloud),
     cloud.placement === "shared" ? "its own sandbox on our machines" : "a whole machine of its own",
-    current?.priority ? "always available, priority wake" : "always available, wakes on its own in under a minute",
+    current?.priority ? "always available, priority wake" : "always available, wakes up in seconds",
   ];
   return (
     <Card aria-labelledby="size-title" className="flex flex-col">
@@ -194,9 +194,14 @@ function Live({ cloud }: { cloud: CloudDesktop }) {
         </Card>
       )}
       {cloud.egressLimit && (
-        <Card className="!py-4" aria-live="polite">
-          <p className="text-14 text-ink">{egressNotice(cloud.egressLimit)}</p>
-          <p className="mt-1 text-13 text-ink-3">chat, browsing and your apps use very little. a proxy, a file host or a big upload loop is what gets here. <a href="mailto:hello@dusk.bot" className="text-link">write to us</a> if that looks wrong.</p>
+        <Card className="flex flex-wrap items-center gap-5 !py-4" aria-live="polite">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-15 font-medium text-ink">{egressNotice(cloud.egressLimit).title}</h2>
+            <p className="mt-0.5 text-14 text-ink-3">{egressNotice(cloud.egressLimit).text}</p>
+          </div>
+          {cloud.egressLimit.state === "paused"
+            ? <Button onClick={() => openApp(appLink.cloud)}><AppWindow size={16} strokeWidth={1.5} aria-hidden />open in the app</Button>
+            : <ButtonLink to="mailto:hello@dusk.bot" external>write to us</ButtonLink>}
         </Card>
       )}
       {asleep && cloud.egressLimit?.state !== "paused" && !sub?.fixBy && (
@@ -253,7 +258,9 @@ export function CloudDesktopPage() {
 }
 
 /** the 1st, in utc: the day the month's limits lift */
-export function egressNotice(limit: NonNullable<CloudDesktop["egressLimit"]>): string {
+export function egressNotice(limit: NonNullable<CloudDesktop["egressLimit"]>): { title: string; text: string } {
   const day = new Date(limit.until), date = `${MONTH_NAMES[day.getUTCMonth()]!.toLowerCase()} ${day.getUTCDate()}`;
-  return limit.state === "paused" ? `your dusk cloud sent a lot of data this month, so it is paused until ${date}.` : `your dusk cloud sent a lot of data this month, so its connection is slowed until ${date}.`;
+  return limit.state === "paused"
+    ? { title: `paused until ${date}`, text: "your dusk cloud sent a lot of data this month. you can still bring your bots home to your computer from the app." }
+    : { title: `uploads slowed until ${date}`, text: "your dusk cloud sent a lot of data this month. chat and your bots keep working, big uploads go slowly." };
 }

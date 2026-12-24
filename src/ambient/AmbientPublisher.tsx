@@ -2,7 +2,7 @@
 // live stream this page already reads, never a request of its own) and carries out what they ask. It also keeps main's
 // view of the working bots for ⌘Q (DesktopBots).
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useStore, type AppState } from "@/state/store";
+import { useStore, type AppState, type Group } from "@/state/store";
 import { onAnyTurnLive, turnLive } from "@/state/turn-status";
 import { activeLocale } from "@/lib/i18n";
 import { openCreateBot } from "@/lib/create-bot-request";
@@ -10,6 +10,7 @@ import { pendingApprovals } from "@/components/PendingApproval";
 import { sidebarPreviewMessages } from "@/components/sidebar-preview";
 import { workingThreadId } from "@/components/SidebarWorkingStep";
 import { cardQuestions } from "@/components/QuestionCard";
+import { roomThreadWorking } from "@/lib/room-threads";
 import { formatQuestionAnswers } from "../../shared/ask-question";
 import { VIEWED_MAX, ambientSnapshot, answerableInPlace, questionOf } from "./summary";
 import { onAnyLiveReply } from "@/state/live-reply";
@@ -26,6 +27,8 @@ type Dispatch = ReturnType<typeof useStore>["dispatch"];
  * where it takes that), that the page itself still shows as open, and stop only a bot that is working. */
 export function runAmbientAct(act: AmbientAct, state: AppState, dispatch: Dispatch): void {
   if (act.kind === "new-bot") return openCreateBot();
+  const room = state.groups.find((entry) => entry.id === act.botId && !entry.dm);
+  if (room) return runRoomAct(act, room, dispatch);
   const bot = state.bots.find((entry) => entry.id === act.botId);
   if (!bot) return;
   if (act.kind === "reply") {
@@ -46,6 +49,31 @@ export function runAmbientAct(act: AmbientAct, state: AppState, dispatch: Dispat
   }
   const pending = pendingApprovals(sidebarPreviewMessages(bot)).find((entry) => entry.requestId === act.requestId);
   if (!pending || !answerableInPlace(pending) || act.threadId !== bot.threadId) return;
+  dispatch({ type: "decideRequest", threadId: act.threadId, requestId: act.requestId, behavior: act.kind, message: act.kind === "deny" ? "Denied by the user." : undefined });
+}
+
+/** The same checks for a group conversation: its open thread, its own sends and stop. */
+function runRoomAct(act: Exclude<AmbientAct, { kind: "new-bot" }>, room: Group, dispatch: Dispatch): void {
+  if (act.threadId !== room.threadId) return;
+  if (act.kind === "reply") {
+    if (act.text.trim()) dispatch({ type: "sendGroup", groupId: room.id, threadId: room.threadId, text: act.text.trim() });
+    return;
+  }
+  if (act.kind === "stop") {
+    if (roomThreadWorking(room, room.threadId)) dispatch({ type: "interruptGroup", groupId: room.id, threadId: room.threadId });
+    return;
+  }
+  const visible = sidebarPreviewMessages(room);
+  if (act.kind === "answer") {
+    const open = questionOf(visible);
+    if (!open || open.card.requestId !== act.requestId) return;
+    if (!open.choices?.includes(act.text) && !open.custom) return;
+    const message = open.card.questionRequest ? formatQuestionAnswers(cardQuestions(open.card), [[act.text]]) : act.text;
+    dispatch({ type: "decideRequest", threadId: act.threadId, requestId: act.requestId, behavior: "answer", message });
+    return;
+  }
+  const pending = pendingApprovals(visible).find((entry) => entry.requestId === act.requestId);
+  if (!pending || !answerableInPlace(pending)) return;
   dispatch({ type: "decideRequest", threadId: act.threadId, requestId: act.requestId, behavior: act.kind, message: act.kind === "deny" ? "Denied by the user." : undefined });
 }
 
@@ -77,12 +105,12 @@ export function AmbientPublisher() {
     if (timer.current || !bridge) return;
     timer.current = setTimeout(() => {
       timer.current = null;
-      const { bots, instances, selectedId, hydrated } = latest.current;
+      const { bots, groups, instances, selectedId, hydrated } = latest.current;
       if (!hydrated) return;
       const focused = document.hasFocus() && document.visibilityState === "visible";
       const snapshot = awayNow.current
         ? { bots: [], labels: {}, lang: activeLocale(), away: true as const }
-        : ambientSnapshot(bots, instances, turnLive, activeLocale(), { selectedId, focused, watched: watched.current }, viewing.current);
+        : ambientSnapshot(bots, instances, turnLive, activeLocale(), { selectedId, focused, watched: watched.current }, viewing.current, groups);
       const key = JSON.stringify(snapshot);
       if (key === sent.current) return;
       sent.current = key;
@@ -95,7 +123,7 @@ export function AmbientPublisher() {
     if (!wanted) { sent.current = ""; return; }
     if (!state.hydrated) return;
     schedule();
-  }, [wanted, away, state.hydrated, state.bots, state.instances, state.selectedId, schedule]);
+  }, [wanted, away, state.hydrated, state.bots, state.groups, state.instances, state.selectedId, schedule]);
   useEffect(() => (wanted ? onAnyTurnLive(schedule) : undefined), [wanted, schedule]);
   useEffect(() => (wanted ? onAnyLiveReply(() => { if (viewing.current) schedule(); }) : undefined), [wanted, schedule]);
   const asked = useRef("");

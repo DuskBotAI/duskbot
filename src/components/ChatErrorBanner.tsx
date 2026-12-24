@@ -1,6 +1,11 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { reportShownError } from "@/lib/error-reports";
 import { t } from "@/lib/i18n";
 import { friendlyError } from "@/lib/plain-error";
+import { plainCauseReason } from "../../shared/failure-plan";
+import type { FailedReplyReason } from "../../shared/failed-turn";
+import { openBotSettings } from "./bot-panel/panel-link";
+import { errorWaitsForFix } from "@/state/chat-error";
 import { api, useStore, type AppState } from "@/state/store";
 import { ErrorDetailsCopy } from "./ErrorDetailsCopy";
 import { ConnectAiDialog } from "./onboarding/ConnectAi";
@@ -99,12 +104,42 @@ export function ChatErrorCard({ tone = "danger", icon, title, details, children,
   );
 }
 
-export function ChatErrorBanner({ message, onDismiss }: { message: string | null; onDismiss: () => void }) {
+export function ChatErrorBanner({ message, onDismiss, botId }: { message: string | null; onDismiss: () => void; botId?: string }) {
   if (!message) return null;
+  const refused = errorWaitsForFix(message) ? plainCauseReason(message) : undefined;
+  if (refused) return <RefusedSendCard reason={refused} cause={message} botId={botId} onDismiss={onDismiss} />;
   const plain = friendlyError(message);
   return (
     <div className="mb-2 w-full px-5">
       <ChatErrorCard title={plain} details={plain !== message ? message : null} onDismiss={onDismiss} />
+    </div>
+  );
+}
+
+/** A send dusk bot itself turned down (the bot's model is gone, its key was refused, the plan is full, its folder moved):
+ * a title, one plain sentence and the button that fixes it; the server's own words go to the error report only. */
+function RefusedSendCard({ reason, cause, botId, onDismiss }: { reason: FailedReplyReason; cause: string; botId?: string; onDismiss: () => void }) {
+  const { state, dispatch } = useStore();
+  useEffect(() => reportShownError(cause), [cause]);
+  // it was about this chat's bot as it was set: another chat, or a model picked since, leaves nothing to fix here
+  const selection = state.bots.find((bot) => bot.id === botId)?.modelSelection;
+  const setAs = `${botId ?? ""}/${selection?.instanceId ?? ""}/${selection?.model ?? ""}`;
+  const shownFor = useRef(setAs);
+  useEffect(() => { if (shownFor.current !== setAs) onDismiss(); }, [setAs, onDismiss]);
+  const fixWith = (open: () => void) => () => { onDismiss(); open(); };
+  const [sentence, fix] = reason === "key_rejected"
+    ? [t("failedReply.keyRejected", { engine: t("failedReply.yourAi") }), { label: t("failedReply.updateKey"), onClick: fixWith(() => dispatch({ type: "toggleAppSettings", open: true, section: "connections" })) }]
+    : reason === "plan_limit"
+      ? [t("failedReply.plan"), { label: t("failedReply.seePlan"), onClick: fixWith(() => dispatch({ type: "toggleAppSettings", open: true, section: "cloudAccount" })) }]
+      : reason === "folder_gone"
+        ? [t("failedReply.folder"), botId ? { label: t("botPanel.page.folder"), onClick: fixWith(() => openBotSettings(dispatch, "access", { botId, page: "folder" })) } : null]
+        : [t("chat.refused.model"), { label: t("chat.refused.pickModel"), onClick: fixWith(() => openBotSettings(dispatch, "model", botId ? { botId } : {})) }];
+  return (
+    <div className="mb-2 w-full px-5" data-refused-send={reason}>
+      <ChatErrorCard title={t("chat.refused.title")} onDismiss={onDismiss}
+        actions={fix && <button type="button" onClick={fix.onClick} className={CARD_ACTION}>{fix.label}</button>}>
+        <p dir="auto" className="text-ink-secondary">{sentence}</p>
+      </ChatErrorCard>
     </div>
   );
 }

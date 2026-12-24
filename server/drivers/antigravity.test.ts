@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import * as tar from "tar";
@@ -9,7 +9,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { DATA_DIR, ensureDirs } from "../config.ts";
 import { boxEnvironment } from "../bot-box/env.ts";
 import { TurnNotStartedError, type ProviderInstance } from "../contracts.ts";
+import { installFailureReason } from "../install-failure.ts";
 import { recordEvents, type EventRecorder } from "../testing/events.ts";
+import { writeStartupModelCache } from "../startup-model-catalog.ts";
 import { removeTempDir } from "../testing/cleanup.ts";
 import * as procs from "../procs.ts";
 import * as envPath from "../env-path.ts";
@@ -28,6 +30,7 @@ import {
   prepareAntigravityProfile,
   probeAntigravityModels,
   validateAntigravityRuntime,
+  antigravityVerificationFailure,
 } from "./antigravity-acp.ts";
 import { AntigravityAuthController, antigravityLoginResponse } from "./antigravity-auth.ts";
 import {
@@ -38,11 +41,14 @@ import {
   resolveAntigravityReleaseAsset,
   type AntigravityReleaseAsset,
 } from "./antigravity-release.ts";
-import { installAntigravityRuntime, resolveAntigravityRuntime, setAntigravityVersionProbe } from "./antigravity-runtime.ts";
+import { installAntigravityRuntime, resolveAntigravityRuntime, setAntigravityReplacedBinaryWait, setAntigravityVersionProbe } from "./antigravity-runtime.ts";
 import * as antigravityTemp from "./antigravity-temp.ts";
 import { VERIFICATION_TEMP_KEY, antigravityTempDir, sweepAntigravityTemp } from "./antigravity-temp.ts";
 import {
   ANTIGRAVITY_INELIGIBLE_ACCOUNT,
+  ANTIGRAVITY_VERIFY_ACCOUNT,
+  antigravityAccountCheck,
+  describeAntigravityFailure,
   ANTIGRAVITY_INTERNAL_ERROR,
   ANTIGRAVITY_MOMENTARY_AUTH,
   antigravityAuthenticateRetry,
@@ -50,6 +56,7 @@ import {
   ANTIGRAVITY_SLASH_COMMANDS,
   AntigravityDriver,
   antigravityAccountIneligible,
+  antigravityFallbackModel,
   STATIC_ANTIGRAVITY_MODELS,
   antigravityPermissionMode,
   neutralizeAntigravitySlashCommands,
@@ -89,21 +96,29 @@ afterEach(async () => {
 });
 
 describe("official Antigravity catalog", () => {
-  it("uses current Gemini 3.8 variants as the offline fallback", () => {
+  // Google retired Gemini 3.8 Flash on 2026-11-30; a free personal account's `agy models` lists only Gemini 4 Hydrogen.
+  it("defaults to Gemini 4 Hydrogen, the model free and paid accounts both offer", () => {
     expect(STATIC_ANTIGRAVITY_MODELS).toEqual({
-      default: "gemini-3.8-flash",
+      default: "gemini-4-hydrogen",
       options: [
         {
-          id: "gemini-3.8-flash",
-          label: "Gemini 3.8 Flash",
+          id: "gemini-4-hydrogen",
+          label: "Gemini 4 Hydrogen",
           variants: [
             { id: "low", label: "Low" },
             { id: "medium", label: "Medium" },
             { id: "high", label: "High" },
+            { id: "xhigh", label: "XHigh" },
           ],
         },
       ],
     });
+  });
+
+  it("runs a bot whose saved model is gone on Gemini 4 Hydrogen when the account offers it", () => {
+    const sessionConfig = { configOptions: [{ id: "model", category: "model", type: "select", currentValue: "gemini-3.7-flash",
+      options: [{ value: "gemini-3.7-flash", name: "Gemini 3.7 Flash" }, { value: "gemini-4-hydrogen", name: "Gemini 4 Hydrogen" }] }] };
+    expect(antigravityFallbackModel(sessionConfig, STATIC_ANTIGRAVITY_MODELS.default)).toBe("gemini-4-hydrogen");
   });
 
   it("reads the authenticated account catalog from ACP config options", () => {
@@ -314,7 +329,7 @@ ${ending === "provider failure" ? "setTimeout(() => process.exit(1), 100);" : "s
       if (ending === "cancel") await controller.cancelAndWait();
       await new Promise((resolve) => setTimeout(resolve, 300));
       await expect(controller.complete(flow.flowId!, "test-auth-code"))
-        .rejects.toThrow(/no longer active/u);
+        .rejects.toMatchObject({ message: expect.stringMatching(/ended before the code arrived/u), status: 404 });
       expect(signedIn).not.toHaveBeenCalled();
     } finally {
       await controller.cancelAndWait();
@@ -349,6 +364,31 @@ ${ending === "provider failure" ? "setTimeout(() => process.exit(1), 100);" : "s
       expect(signedIn).toHaveBeenCalledTimes(1);
       expect(await antigravityProfileAuthenticated(profile)).toBe(true);
       expect(existsSync(profile.tokenPath)).toBe(true);
+    } finally {
+      await controller.cancelAndWait();
+    }
+  });
+});
+
+describe("starting Google sign-in again", () => {
+  it("hands back the same link while it is live, so a code from the first page still completes", async () => {
+    const fake = fakeRuntime();
+    const runtime = await resolveAntigravityRuntime(fake.executable);
+    const profile = await prepareAntigravityProfile({
+      instanceId: "auth-again", runtime, baseDir: fake.directory,
+      baseEnv: { PATH: process.env.PATH, FAKE_ACP_LOGIN_STATE: "login-state-again" },
+    });
+    const signedIn = vi.fn();
+    const controller = new AntigravityAuthController(signedIn);
+    try {
+      const first = await controller.start(runtime, profile);
+      const again = await controller.start(runtime, profile);
+      expect(again).toEqual(first);
+      await controller.complete(first.flowId!, "4/0A-first-page-code");
+      expect(signedIn).toHaveBeenCalledTimes(1);
+      expect(await antigravityProfileAuthenticated(profile)).toBe(true);
+      const fresh = await controller.start(runtime, profile);
+      expect(fresh.flowId, "a finished sign-in starts over").not.toBe(first.flowId);
     } finally {
       await controller.cancelAndWait();
     }
@@ -713,6 +753,71 @@ describe("official Antigravity runtime", () => {
     })).rejects.toThrow(/redirected outside/u);
   });
 
+  describe("install failure reasons", () => {
+    const asset = (sha512 = "00".repeat(64)): AntigravityReleaseAsset => ({
+      version: "1.5.25",
+      url: "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.25-1/darwin-arm/cli_mac_arm64.tar.gz",
+      sha512,
+      archiveBytes: 1,
+      executable: { name: process.platform === "win32" ? "agy.exe" : "antigravity" },
+      format: process.platform === "win32" ? "executable" : "tar.gz",
+    });
+    const base = () => {
+      const directory = mkdtempSync(join(tmpdir(), "dusk-antigravity-reasons-"));
+      scratch.push(directory);
+      return directory;
+    };
+    const reasonOf = (promise: Promise<unknown>) => promise.then(() => "resolved", (error) => installFailureReason(error));
+
+    it("calls a download that never arrives the network's", async () => {
+      const unreachable = new TypeError("fetch failed", { cause: Object.assign(new Error("getaddrinfo ENOTFOUND"), { code: "ENOTFOUND" }) });
+      await expect(reasonOf(installAntigravityRuntime({ baseDir: base(), asset: asset(), fetchImpl: async () => { throw unreachable; } }))).resolves.toBe("network");
+      await expect(reasonOf(installAntigravityRuntime({ baseDir: base(), asset: asset(), fetchImpl: async () => new Response(null, { status: 403 }) }))).resolves.toBe("network");
+    });
+
+    it("calls a download that does not match Google's checksum damaged", async () => {
+      const response = new Response(new Uint8Array([1, 2, 3]));
+      Object.defineProperty(response, "url", { value: asset().url });
+      await expect(reasonOf(installAntigravityRuntime({ baseDir: base(), asset: asset(), fetchImpl: async () => response }))).resolves.toBe("checksum");
+    });
+
+    it("keeps the reason verification found, so a running Gemini reads as a conflict", async () => {
+      const bytes = new Uint8Array([7]);
+      const sha512 = createHash("sha512").update(bytes).digest("hex");
+      const executable: AntigravityReleaseAsset = { ...asset(sha512), format: "executable" };
+      const response = new Response(bytes);
+      Object.defineProperty(response, "url", { value: executable.url });
+      const validate = async () => { throw await antigravityVerificationFailure(new Error("Antigravity initialization timed out after 90 seconds"), async () => ["gemini"]); };
+      const baseDir = base();
+      await expect(reasonOf(installAntigravityRuntime({ baseDir, asset: executable, fetchImpl: async () => response, validate }))).resolves.toBe("conflict");
+    });
+  });
+
+  it("names why verification failed: conflict beside the person's own copy, else timeout, start or disk", async () => {
+    const none = async () => [];
+    await expect(antigravityVerificationFailure(new Error("Antigravity ACP exited 1"), async () => ["antigravity"])).resolves.toMatchObject({ reason: "conflict" });
+    await expect(antigravityVerificationFailure(new Error("Antigravity initialization timed out after 92 seconds"), none)).resolves.toMatchObject({ reason: "timeout" });
+    await expect(antigravityVerificationFailure(new Error("Antigravity ACP exited 1 (error while loading shared libraries)"), none)).resolves.toMatchObject({ reason: "start" });
+    await expect(antigravityVerificationFailure(new Error("Antigravity ACP exited 1. The runtime reported insufficient disk space while starting."), async () => ["gemini"])).resolves.toMatchObject({ reason: "disk" });
+    await expect(antigravityVerificationFailure(new Error("x"), async () => { throw new Error("ps missing"); })).resolves.toMatchObject({ reason: "start" });
+  });
+
+  it("verifies a download with a home of its own, so it never reads or writes the person's ~/.gemini", async () => {
+    const fake = fakeRuntime();
+    const runtime = await resolveAntigravityRuntime(fake.executable);
+    vi.stubEnv("FAKE_ACP_AGENT_NAME", "Google Antigravity");
+    vi.stubEnv("FAKE_ACP_AGENT_VERSION", "1.1.1");
+    vi.stubEnv("FAKE_ACP_AUTH_METHOD", "oauth-personal");
+    const spawned = vi.spyOn(procs, "spawnCli");
+    await validateAntigravityRuntime(runtime, "agy_acp_server_1.1.1");
+    const env = spawned.mock.calls[0]![2].env!;
+    const profileDirectory = spawned.mock.calls[0]![2].cwd as string;
+    expect(env.HOME).toBe(join(profileDirectory, "home"));
+    expect(env.USERPROFILE).toBe(env.HOME);
+    expect(env.HOME).not.toBe(homedir());
+    expect(Object.keys(env).filter((key) => key.toUpperCase() === "HOME")).toEqual(["HOME"]);
+  });
+
   it("coalesces, verifies SHA-512, extracts, activates, and reuses a managed download without touching another install", async () => {
     const baseDir = mkdtempSync(join(tmpdir(), "dusk-antigravity-install-"));
     scratch.push(baseDir);
@@ -933,7 +1038,9 @@ describe("Antigravity OAuth validation", () => {
     );
     expect(antigravityLoginResponse(parsed, `${ANTIGRAVITY_CODE_REDIRECT_URI}?code=secret&state=wrong`)).toBeUndefined();
     expect(antigravityLoginResponse(parsed, "https://evil.example/oauth-callback?code=secret&state=state-123")).toBeUndefined();
-    expect(antigravityLoginResponse(parsed, "code\nwith-newline")).toBeUndefined();
+    // a code wrapped across lines is joined: what reaches the CLI's stdin is still one line
+    expect(antigravityLoginResponse(parsed, "code\nwith-newline")).toBe("codewith-newline");
+    expect(antigravityLoginResponse(parsed, "4/0A\n; echo injected")).toBeUndefined();
     expect(antigravityLoginResponse(parsed, "   ")).toBeUndefined();
   });
 });
@@ -1175,7 +1282,6 @@ describe("Antigravity driver over shared ACP", () => {
       "Internal error: failed to get user's project: INELIGIBLE_ACCOUNT (session/new)",
       "Internal error: OnboardUser operation failed: UNSUPPORTED_LOCATION (session/prompt)",
       "Internal error: RESTRICTED_AGE (session/new)",
-      "Please verify your account in your browser to continue: https://accounts.google.com/x",
       "[Auth Error] Failed to select license g1-pro (Project: p): denied",
     ]) expect(antigravityAccountIneligible(text)).toBe(true);
     for (const text of [
@@ -1206,6 +1312,86 @@ describe("Antigravity driver over shared ACP", () => {
     expect(done).toMatchObject({ ok: false });
     const error = recorder.events.find((event) => event.type === "runtime.error" && event.turnId === turnId);
     expect(error).toMatchObject({ message: ANTIGRAVITY_INELIGIBLE_ACCOUNT });
+  });
+
+  it("keeps a signed-in account signed in while a CLI update has its binary out of place, and fails a missing install at once", async () => {
+    ensureDirs();
+    const fake = fakeRuntime();
+    const instanceId = "antigravity-cli-update";
+    const tokenDirectory = join(antigravityProfileDirectory(instanceId), "antigravity-acp");
+    mkdirSync(tokenDirectory, { recursive: true });
+    writeFileSync(join(tokenDirectory, "antigravity-oauth-token"), JSON.stringify({ token: { access_token: "ok" } }), { mode: 0o600 });
+    instance = await AntigravityDriver.create({
+      instanceId,
+      displayName: "Antigravity",
+      environment: { FAKE_ACP_AUTH_METHOD: "oauth-personal", FAKE_ACP_MODES: "default" },
+      enabled: true,
+      config: { cli: fake.executable, fullAuto: false },
+    });
+    recorder = recordEvents(instance.adapter);
+    const moved = `${fake.executable}.old`;
+    const turn = async (threadId: string) => {
+      const { turnId } = await instance!.adapter.sendTurn({ threadId, text: "hello", approvalMode: "ask", cwd: fake.directory });
+      await recorder!.until((event) => event.type === "turn.completed" && event.turnId === turnId);
+      return recorder!.events.filter((event) => event.turnId === turnId);
+    };
+    try {
+      setAntigravityReplacedBinaryWait(5_000);
+      renameSync(fake.executable, moved);
+      const startedMissing = Date.now();
+      const missing = await turn("thread-update-missing");
+      expect(Date.now() - startedMissing).toBeLessThan(4_000);
+      expect(missing.at(-1)).toMatchObject({ type: "turn.completed", ok: false, stopReason: "setup_required" });
+      expect(missing.find((event) => event.type === "runtime.error")).not.toMatchObject({ message: expect.stringMatching(/Sign in with Google/u) });
+
+      renameSync(moved, fake.executable);
+      expect((await turn("thread-update-before")).at(-1)).toMatchObject({ type: "turn.completed", ok: true });
+      setAntigravityReplacedBinaryWait(1_000);
+      renameSync(fake.executable, moved);
+      const swapped = turn("thread-update-swapped");
+      setTimeout(() => renameSync(moved, fake.executable), 200);
+      expect((await swapped).at(-1)).toMatchObject({ type: "turn.completed", ok: true });
+    } finally {
+      setAntigravityReplacedBinaryWait(2_000);
+      if (existsSync(moved)) renameSync(moved, fake.executable);
+    }
+  });
+
+  it("tells Google's verify-your-account hold from an ineligible account, and keeps only Google's own link", () => {
+    expect(antigravityAccountIneligible("Please verify your account in your browser to continue: https://accounts.google.com/x")).toBe(false);
+    expect(antigravityAccountCheck("Please verify your account in your browser to continue: https://accounts.google.com/signin/continue?sarp=1&authuser=a%40b.c."))
+      .toEqual({ url: "https://accounts.google.com/signin/continue" });
+    expect(antigravityAccountCheck("Verify your account to continue.")).toEqual({});
+    expect(antigravityAccountCheck("VALIDATION_REQUIRED: verify at https://accounts.google.com.evil.test/x")).toEqual({});
+    expect(antigravityAccountCheck("VALIDATION_REQUIRED: verify at https://support.google.com/x")).toEqual({});
+    expect(antigravityAccountCheck("VALIDATION_REQUIRED: verify at http://accounts.google.com/x")).toEqual({});
+    expect(antigravityAccountCheck("VALIDATION_REQUIRED: verify at https://accounts.google.com/signin/contin…")).toEqual({});
+    expect(antigravityAccountCheck("Internal error: model not found")).toBeUndefined();
+    expect(describeAntigravityFailure("Internal error: Verification Required (session/prompt)")).toBe(ANTIGRAVITY_VERIFY_ACCOUNT);
+  });
+
+  it("ends a turn Google holds for verification with Google's link, not the ineligible sentence", async () => {
+    ensureDirs();
+    const fake = fakeRuntime();
+    const instanceId = "antigravity-verify";
+    const tokenDirectory = join(antigravityProfileDirectory(instanceId), "antigravity-acp");
+    mkdirSync(tokenDirectory, { recursive: true });
+    writeFileSync(join(tokenDirectory, "antigravity-oauth-token"), JSON.stringify({ token: { access_token: "ok" } }), { mode: 0o600 });
+    const failure = join(fake.directory, "failure.json");
+    writeFileSync(failure, JSON.stringify({ code: -32603, message: "Internal error",
+      data: { details: "Please verify your account in your browser to continue: https://accounts.google.com/signin/continue?sarp=1" } }));
+    instance = await AntigravityDriver.create({
+      instanceId,
+      displayName: "Antigravity",
+      environment: { FAKE_ACP_AUTH_METHOD: "oauth-personal", FAKE_ACP_MODES: "default", FAKE_ACP_RPC_FAILURE_FILE: failure },
+      enabled: true,
+      config: { cli: fake.executable, fullAuto: false },
+    });
+    recorder = recordEvents(instance.adapter);
+    const { turnId } = await instance.adapter.sendTurn({ threadId: "thread-verify", text: "hello", approvalMode: "ask", cwd: fake.directory });
+    await recorder.until((event) => event.type === "turn.completed" && event.turnId === turnId);
+    const error = recorder.events.find((event) => event.type === "runtime.error" && event.turnId === turnId);
+    expect(error).toMatchObject({ message: ANTIGRAVITY_VERIFY_ACCOUNT, accountCheck: { url: "https://accounts.google.com/signin/continue" } });
   });
 
   it("tells a momentary sign-in failure from a lost login", () => {
@@ -1336,7 +1522,7 @@ describe("Antigravity driver over shared ACP", () => {
     });
   });
 
-  it("never starts a session on a model this account has not offered", async () => {
+  it("never sends Antigravity a model this account has not offered, and runs the account's model with a notice instead", async () => {
     ensureDirs();
     const fake = fakeRuntime();
     const dump = join(fake.directory, "dump.json");
@@ -1366,13 +1552,140 @@ describe("Antigravity driver over shared ACP", () => {
     // a tier-locked model, and dusk bot's static default the account lacks
     for (const [index, model] of ["gemini-3.8-pro-high", STATIC_ANTIGRAVITY_MODELS.default].entries()) {
       const { done, events } = await run(`thread-unavailable-${index}`, model);
-      expect(done).toMatchObject({ ok: false });
+      expect(done).toMatchObject({ ok: true });
       expect(JSON.parse(readFileSync(dump, "utf8")).env.AGY_ACP_DEFAULT_MODEL).toBeUndefined();
-      expect(events.find((event) => event.type === "runtime.error")).toMatchObject({ message: expect.stringContaining(model) });
-      expect(events.some((event) => event.type === "item.completed" && event.itemType === "assistant_text")).toBe(false);
+      expect(events.find((event) => event.type === "runtime.notice")).toMatchObject({ message: expect.stringContaining(model) });
+      expect(events.find((event) => event.type === "session.started")).toMatchObject({ model: "gemini-3.7-flash-high" });
     }
+    const sent = JSON.parse(readFileSync(`${dump}.config.json`, "utf8")).map((call: any) => call.params.value);
+    expect(sent).not.toContain("gemini-3.8-pro-high");
+    expect(sent).not.toContain(STATIC_ANTIGRAVITY_MODELS.default);
     expect((await run("thread-offered", "gemini-3.8-flash-low")).done).toMatchObject({ ok: true });
     expect(JSON.parse(readFileSync(dump, "utf8")).env.AGY_ACP_DEFAULT_MODEL).toBe("gemini-3.8-flash-low");
+  });
+
+  // Google retired Gemini 3.8 Flash from Antigravity on 2026-11-30; set_config_option for it answers -32602.
+  it("runs the account's own model when Google no longer offers the bot's saved one, instead of failing with Invalid params", async () => {
+    ensureDirs();
+    const fake = fakeRuntime();
+    const dump = join(fake.directory, "dump.json");
+    const instanceId = "antigravity-retired-model";
+    const tokenDirectory = join(antigravityProfileDirectory(instanceId), "antigravity-acp");
+    mkdirSync(tokenDirectory, { recursive: true });
+    writeFileSync(join(tokenDirectory, "antigravity-oauth-token"), JSON.stringify({ token: { access_token: "ok" } }), { mode: 0o600 });
+    instance = await AntigravityDriver.create({
+      instanceId,
+      displayName: "Antigravity",
+      environment: {
+        FAKE_ACP_AUTH_METHOD: "oauth-personal",
+        FAKE_ACP_MODELS: "gemini-4-hydrogen,gemini-3.7-flash",
+        FAKE_ACP_MODES: "default,accept-edits,plan",
+        FAKE_ACP_DUMP: dump,
+      },
+      enabled: true,
+      config: { cli: fake.executable, fullAuto: false },
+    });
+    recorder = recordEvents(instance.adapter);
+    for (const [index, model] of ["gemini-3.8-flash", "gemini-3.8-flash-medium"].entries()) {
+      const { turnId } = await instance.adapter.sendTurn({ threadId: `thread-retired-${index}`, text: "hello", approvalMode: "ask", model, cwd: fake.directory });
+      const done = await recorder.until((event) => event.type === "turn.completed" && event.turnId === turnId);
+      const events = recorder.events.filter((event) => event.turnId === turnId);
+      expect(events.filter((event) => event.type === "runtime.error")).toEqual([]);
+      expect(done).toMatchObject({ ok: true });
+      expect(events.find((event) => event.type === "runtime.notice")).toMatchObject({ message: expect.stringContaining(model) });
+      expect(events.find((event) => event.type === "session.started")).toMatchObject({ model: "gemini-4-hydrogen" });
+    }
+    const configCalls = existsSync(`${dump}.config.json`) ? JSON.parse(readFileSync(`${dump}.config.json`, "utf8")) : [];
+    expect(configCalls.filter((call: any) => call.params.configId === "model")).toEqual([]);
+    const prompts = readFileSync(`${dump}.prompts.jsonl`, "utf8").trim().split("\n").map((line) => JSON.parse(line));
+    expect(prompts.map((prompt) => prompt.model)).toEqual(["gemini-4-hydrogen", "gemini-4-hydrogen"]);
+  });
+
+  // Prod 2026-12-04: bots saved on Gemini 3.8 Flash still failed every other turn with -32602 on 0.2.40+. When Google's
+  // list could not be read at start, the list saved before the retirement still names the model, so a chat's second turn
+  // on its live process asked for it again (or a new process was told to start on it).
+  for (const [label, checkedAt] of [["an unconfirmed saved list", 0], ["a list read before the retirement", Date.UTC(2026, 10, 20)]] as const) {
+    it(`never asks Antigravity for a retired model on any turn of a chat, with ${label}`, async () => {
+      ensureDirs();
+      const fake = fakeRuntime();
+      const dump = join(fake.directory, "dump.json");
+      const instanceId = `antigravity-retired-saved-${checkedAt ? "read" : "unconfirmed"}`;
+      writeStartupModelCache(instanceId, {
+        default: "gemini-3.8-flash",
+        options: [{ id: "gemini-3.8-flash", label: "Gemini 3.8 Flash" }, { id: "gemini-4-hydrogen", label: "Gemini 4 Hydrogen" }],
+      }, { checkedAt });
+      instance = await AntigravityDriver.create({
+        instanceId,
+        displayName: "Antigravity",
+        environment: {
+          FAKE_ACP_AUTH_METHOD: "oauth-personal",
+          FAKE_ACP_MODELS: "gemini-4-hydrogen",
+          FAKE_ACP_RETIRED_MODELS: "gemini-3.8-flash",
+          FAKE_ACP_MODES: "default,accept-edits,plan",
+          FAKE_ACP_DUMP: dump,
+        },
+        enabled: true,
+        config: { cli: fake.executable, fullAuto: false },
+      });
+      // signed in only after start-up, so the saved list was never read again
+      await instance.startupModelRefresh;
+      const tokenDirectory = join(antigravityProfileDirectory(instanceId), "antigravity-acp");
+      mkdirSync(tokenDirectory, { recursive: true });
+      writeFileSync(join(tokenDirectory, "antigravity-oauth-token"), JSON.stringify({ token: { access_token: "ok" } }), { mode: 0o600 });
+      recorder = recordEvents(instance.adapter);
+      const run = async (model: string, resumeCursor?: string) => {
+        const { turnId } = await instance!.adapter.sendTurn({
+          threadId: "thread-retired-saved", text: "hello", approvalMode: "ask", model, cwd: fake.directory, ...(resumeCursor ? { resumeCursor } : {}),
+        });
+        const done = await recorder!.until((event) => event.type === "turn.completed" && event.turnId === turnId);
+        const events = recorder!.events.filter((event) => event.turnId === turnId);
+        expect(events.filter((event) => event.type === "runtime.error")).toEqual([]);
+        expect(done).toMatchObject({ ok: true });
+        return events;
+      };
+      // the chat's first turn starts a process, the next two reuse it, the last resumes the chat in a new one
+      const first = await run("gemini-3.8-flash");
+      expect(first.find((event) => event.type === "runtime.notice")).toMatchObject({ message: expect.stringContaining("gemini-3.8-flash") });
+      // a list Google's runtime could not confirm never names the new session's model
+      expect(JSON.parse(readFileSync(dump, "utf8")).env.AGY_ACP_DEFAULT_MODEL).toBeUndefined();
+      await run("gemini-3.8-flash");
+      await run("gemini-3.8-flash-medium");
+      await instance.adapter.stopAll();
+      const sessionId = (first.find((event) => event.type === "session.started") as { sessionId?: string } | undefined)?.sessionId;
+      expect(sessionId).toBeTruthy();
+      await run("gemini-3.8-flash", sessionId);
+      const configCalls = existsSync(`${dump}.config.json`) ? JSON.parse(readFileSync(`${dump}.config.json`, "utf8")) : [];
+      expect(configCalls.map((call: any) => call.params.value)).not.toContain("gemini-3.8-flash");
+      const prompts = readFileSync(`${dump}.prompts.jsonl`, "utf8").trim().split("\n").map((line) => JSON.parse(line));
+      expect(prompts.map((prompt) => prompt.model)).toEqual(Array(4).fill("gemini-4-hydrogen"));
+      expect(JSON.parse(readFileSync(dump, "utf8")).env.AGY_ACP_DEFAULT_MODEL).toBeUndefined();
+    });
+  }
+
+  // The bot box keeps an allow-list of names; Antigravity CLI 1.5.13-1.5.15 reads SSH_CONNECTION to keep its sign-in in a file.
+  it("lets a boxed Antigravity turn read SSH_CONNECTION, so a keyring-less server keeps the sign-in", async () => {
+    ensureDirs();
+    const fake = fakeRuntime();
+    const instanceId = "antigravity-boxed-ssh";
+    const tokenDirectory = join(antigravityProfileDirectory(instanceId), "antigravity-acp");
+    mkdirSync(tokenDirectory, { recursive: true });
+    writeFileSync(join(tokenDirectory, "antigravity-oauth-token"), JSON.stringify({ token: { access_token: "ok" } }), { mode: 0o600 });
+    const spawned = vi.spyOn(procs, "spawnCli");
+    instance = await AntigravityDriver.create({
+      instanceId,
+      displayName: "Antigravity",
+      environment: { FAKE_ACP_AUTH_METHOD: "oauth-personal", FAKE_ACP_MODELS: "gemini-4-hydrogen", FAKE_ACP_MODES: "default,accept-edits,plan" },
+      enabled: true,
+      config: { cli: fake.executable, fullAuto: false },
+    });
+    recorder = recordEvents(instance.adapter);
+    const { turnId } = await instance.adapter.sendTurn({ threadId: "thread-boxed-ssh", text: "hello", approvalMode: "ask", cwd: fake.directory });
+    expect(await recorder.until((event) => event.type === "turn.completed" && event.turnId === turnId)).toMatchObject({ ok: true });
+    const turnSpawn = spawned.mock.calls.find((call) => call[3] === "bot" && call[0] === fake.executable && !call[1].includes("--login"));
+    expect(turnSpawn).toBeDefined();
+    const box = turnSpawn![2]!.box;
+    const allowEnv = typeof box === "object" ? box.allowEnv ?? [] : [];
+    expect(boxEnvironment(turnSpawn![2]!.env ?? {}, new Set(), new Set(allowEnv)).SSH_CONNECTION).toBeTruthy();
   });
 
   it("fails closed when Antigravity does not confirm its permission mode", async () => {

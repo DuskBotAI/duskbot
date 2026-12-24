@@ -110,7 +110,8 @@ export function createAmbientWindow({ BrowserWindow, surface, url, level, platfo
   function create(address) {
     note("win:create", JSON.stringify(bounds));
     const target = new BrowserWindow({
-      ...(platform === "darwin" ? { type: "panel" } : {}),
+      // X11 window managers float a toolbar and keep it off the taskbar; a tiling one would otherwise tile the overlay
+      ...(platform === "darwin" ? { type: "panel" } : platform === "linux" ? { type: "toolbar" } : {}),
       ...bounds,
       frame: false,
       transparent: true,

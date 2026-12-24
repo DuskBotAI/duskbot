@@ -474,6 +474,7 @@ function trimmedRefs(body: Record<string, unknown>): Record<string, unknown> {
   const oauth = body.oauth && typeof body.oauth === "object" && !Array.isArray(body.oauth) ? body.oauth as Record<string, unknown> : null;
   return {
     ...body,
+    ...(body.url !== undefined ? { url: trim(body.url) } : {}),
     ...(body.env !== undefined ? { env: each(body.env) } : {}),
     ...(body.headers !== undefined ? { headers: each(body.headers) } : {}),
     ...(oauth && oauth.clientSecret !== undefined ? { oauth: { ...oauth, clientSecret: trim(oauth.clientSecret) } } : {}),

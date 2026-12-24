@@ -459,8 +459,8 @@ export class McpOAuthManager {
     const client = this.recordClient(name, record);
     if (!tokens.refresh || !record.tokenEndpoint || !client) {
       if (stillValid) return tokens.access;
-      // a lent token that ran out waits for the next one from its holder: it was never this place's to refresh
-      if (record.lent) return null;
+      // a lent token is never this place's to refresh: the holder's next one replaces this entry (borrow), which
+      // needs-sign-in lets through, and until then callers hear that this place has no access
       this.markNeedsSignIn(name, record.url);
       return null;
     }
@@ -554,7 +554,7 @@ export class McpOAuthManager {
     if (!meta) throw new McpOAuthError("not-oauth", "This server does not offer an OAuth sign-in. Add its token as a header instead.");
     const registered = this.clients(name, url);
 
-    if (!registered && starting.browser.remote && starting.browser.origin && !MCP_CLIENT_METADATA_FIRST.has(url)) {
+    if (!registered && starting.browser.remote && starting.browser.origin && meta.registrationEndpoint && !MCP_CLIENT_METADATA_FIRST.has(url)) {
       const redirectUri = `${starting.browser.origin}${CALLBACK_PATH}`;
       let clientId: string | null = null;
       try {

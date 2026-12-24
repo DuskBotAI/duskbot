@@ -30,6 +30,16 @@ export function signInChatPrompt(site: string, line: string): string {
   return `dusk bot sign-in update: instead of pressing Done on the sign-in to ${site}, the person wrote in the chat: ${JSON.stringify(line.slice(0, 400))}. Check you are signed in, then continue the task that paused for it. Never ask them for a password or a one-time code in chat.`;
 }
 
+const DECLINES_SIGN_IN = /\b(skip|cancel|never ?mind|forget it|stop|no thanks)\b/iu;
+
+/** The note on the turn a person's own line starts when that line answered open sign-in cards. */
+export function signInAnsweredNote(sites: readonly string[], line: string): string {
+  const where = sites.join(", ");
+  return DECLINES_SIGN_IN.test(line)
+    ? `dusk bot sign-in update: with this line the person skipped the sign-in to ${where}. Do not ask for it again; finish the task another way if one exists, otherwise say in one short line what you could not do.`
+    : `dusk bot sign-in update: with this line the person answered the sign-in card, so take it that they signed in to ${where}. Look at the page and continue the task; do not ask them to sign in again. If the page still shows a sign-in form, try fill_login or another route before saying in one short line what you see. Never ask for a password or a one-time code in chat.`;
+}
+
 const SETTLES_SIGN_IN = /\b(done|signed in|logged in|login worked|i'?m in|skip|cancel|never ?mind|forget it|stop)\b/iu;
 const ASKS = /\?|^\s*(where|what|how|why|which|who|when|can|could|is|are|do|does|did|should|will|would|have|has)\b/iu;
 
@@ -86,16 +96,20 @@ export function createSignInSettle(deps: SignInSettleDeps) {
   /** The person's own line answers every sign-in request still open in their conversation, as Done would. Work handed on
    * that waited on those cards carries the line on (true: no new turn starts for it); a person's own conversation goes on
    * with the turn the line starts, so the work parked there ends and nothing resumes it twice. */
-  const answerInChat = (botId: string, threadId: string, line?: string): boolean => {
+  const answerInChat = (botId: string, threadId: string, line?: string, noteForTurn?: (note: string) => void): boolean => {
     const bot = store.bot(botId);
     if (!bot) return false;
     const settled = answered(bot, threadId);
+    const ownTurn = (): false => {
+      if (settled.length && line !== undefined) noteForTurn?.(signInAnsweredNote([...new Set(settled.map((one) => one.site))], line));
+      return false;
+    };
     const parked = deps.parkedDirect(threadId);
     const card = settled.find((one) => parked?.cards?.includes(one.id));
-    if (!parked || !card || deps.resumableCards(threadId, parked.startedAt ?? parked.createdAt).some((open) => parked.cards!.includes(open.id))) return false;
+    if (!parked || !card || deps.resumableCards(threadId, parked.startedAt ?? parked.createdAt).some((open) => parked.cards!.includes(open.id))) return ownTurn();
     if (parked.parentId && line !== undefined) return deps.answerCardNode(threadId, card.id, signInChatPrompt(card.site, line));
     deps.releaseCardNode(threadId, card.id, "The person answered in the chat");
-    return false;
+    return ownTurn();
   };
 
   /** Another bot passed an answer on to the work parked on these cards: they no longer wait on the person. */

@@ -57,7 +57,10 @@ from the binary itself once per version: its own user agent without
 "HeadlessChrome", and its own client hints (brands, full version list,
 platform version, architecture). agent-browser runs a generated launcher
 (`browser/chrome-launcher.sh`; on Windows Chrome itself, with these flags in
-`AGENT_BROWSER_ARGS` and `AGENT_BROWSER_USER_AGENT`, so no console window opens) that adds
+`AGENT_BROWSER_ARGS` and the user agent also in `AGENT_BROWSER_USER_AGENT`, so
+no console window opens; `--user-agent` joins `AGENT_BROWSER_ARGS` only for an
+engine that keeps its commas, 0.36.0-omb.3 or upstream 0.39.2 and later, since a
+service worker reads its user agent from Chrome's command line) that adds
 `--disable-blink-features=AutomationControlled`, that user agent, the primary
 display's size and, when dusk bot knows it, the language; on a server it also
 passes the server's `TZ`. A bot's Chrome never touches the person's keychain
@@ -308,10 +311,12 @@ browser updater in the desktop bundle.
 
 Windows uses an explicitly identified dusk bot build of agent-browser
 0.36.0, with the handle-inheritance fix from
-[upstream PR #1781](https://github.com/vercel-labs/agent-browser/pull/1781).
-The official 0.37.0 release does not contain this fix, so Windows stays on the
-native-verified `0.36.0-omb.1` revision and does not yet get the new recording
-options. Do not replace it with the unpatched 0.37.0 Windows binary.
+[upstream PR #1781](https://github.com/vercel-labs/agent-browser/pull/1781)
+and the launch-argument fix from
+[upstream PR #2141](https://github.com/vercel-labs/agent-browser/pull/2141),
+which keeps a comma inside a value such as Chrome's `--user-agent`. The
+official 0.37.0 release contains neither, so Windows stays on the
+`0.36.0-omb.3` revision and does not yet get the new recording options. Do not replace it with the unpatched 0.37.0 Windows binary.
 The original binary can hang when a newly started background browser holds
 the tool call's output connection open. The backport changes that Windows
 startup behavior; it does not include the PR's broader output-reader rewrite

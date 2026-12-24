@@ -46,7 +46,8 @@ import type { TotpKey } from "../totp.ts";
 import type { BotRecord, GroupRecord, Message, Store } from "../store.ts";
 import { serverLine } from "../server-lines.ts";
 import { classifyApiFailure } from "../secret-failure.ts";
-import { pastedSecret, sameSecretName } from "./pasted-secret.ts";
+import { namesLink, pastedSecret, sameSecretName } from "./pasted-secret.ts";
+import { providerKeyLabel } from "../routes/internal-ai-keys.ts";
 
 export const phoneSecretEnvelopeSchema = z.object({
   version: z.literal(PHONE_SECRET_PROTOCOL_VERSION),
@@ -119,12 +120,22 @@ const credentialUpdateText = (label: string, outcome: "provided" | "dismissed"):
   ? `dusk bot credential update: the user securely provided ${label}. Continue the task that paused for it. You do not receive the secret and must not ask them to paste it into chat.`
   : `dusk bot credential update: the user declined to provide ${label}. Continue without it if possible, or briefly explain the limitation. Do not ask them to paste it into chat.`;
 
+/** No card for an address nobody gave: the bot asks for it in the chat, and the reply is taken like a pasted secret. */
+export const missingLinkText = (label: string): string =>
+  `No ${label} is in this conversation or the Vault, so no card was shown. Ask the person for it in one short plain line in the chat, naming exactly what is missing, and end your turn; when they reply, call request_credential again with the same label and pasted_as, and dusk bot takes it from their message. Never send them to Apps to do it.`;
+
+export const MCP_SECRET_FIELDS ="mcp_server's url, env, headers and oauth.clientSecret";
+/** Where an mcp_server call may carry a secretRef: a private address the person gave (a key in its path or query) goes
+ * in its url, alone or inside it. */
+export const mcpSecretField = (path: readonly string[]): boolean => (path.length === 1 && path[0] === "url")
+  || (path.length === 2 && (path[0] === "env" || path[0] === "headers" || (path[0] === "oauth" && path[1] === "clientSecret")));
+
 /** What the bot is told a saved custom secret is, and how to use it without ever seeing or showing the value. */
 export function savedSecretText(label: string, saved: SavedSecret | null, fromVault = false): string {
   if (!saved) return `The person saved ${label}, but it expired or dusk bot restarted before you used it. Ask again with request_credential if you still need it.`;
   const who = fromVault ? `${label} is saved in the person's Vault, so no card was needed. It is` : `The person saved ${label}`;
   if ("ref" in saved) {
-    return `${who}${fromVault ? " here" : ""} as ${saved.ref}. Put it in an mcp_server env, header or oauth.clientSecret value, alone or inside text such as "Bearer ${saved.ref}": dusk bot swaps in the value. It works once, only for you in this conversation, for an hour, and you never see the value.`;
+    return `${who}${fromVault ? " here" : ""} as ${saved.ref}. Put it in an mcp_server url, env, header or oauth.clientSecret value, alone or inside text such as "Bearer ${saved.ref}": dusk bot swaps in the value. It works once, only for you in this conversation, for an hour, and you never see the value.`;
   }
   return `${who} ${fromVault ? "in" : "to"} the file ${saved.file}. Read it only inside a command, such as TOKEN="$(cat '${saved.file}')"; never print, echo, log or copy it anywhere else. It is deleted after 24 hours.`;
 }
@@ -302,11 +313,9 @@ export function createSecretCards(deps: SecretCardsDeps) {
     return { status: 200, body: { ...currentSecretState(botId, threadId, message.id), ...(answer.sending.ok ? {} : { sendingProblem: answer.sending.problem }) } };
   }
 
-  /** mcp_server's fields with every secretRef swapped for its value: only in env, headers and oauth.clientSecret. */
+  /** mcp_server's fields with every secretRef swapped for its value. */
   function redeemMcpServer<T>(body: T, botId: string, threadId: string) {
-    return vault.redeem(body, { botId, threadId }, (path) =>
-      (path.length === 2 && (path[0] === "env" || path[0] === "headers")) || (path.length === 2 && path[0] === "oauth" && path[1] === "clientSecret"),
-    "mcp_server's env, headers and oauth.clientSecret");
+    return vault.redeem(body, { botId, threadId }, mcpSecretField, MCP_SECRET_FIELDS);
   }
 
   function phoneSecretSubmissionKey(threadId: string, messageId: string, requestKey: string): string {
@@ -641,11 +650,18 @@ export function createSecretCards(deps: SecretCardsDeps) {
     const kept = earlier ? vault.savedFor(earlier.id) : null;
     if (earlier && kept && earlier.secret!.delivery === asked.delivery) return { status: 200, body: { label: asked.label, text: savedSecretText(asked.label, kept) } };
     const pastedAs = typeof body.pastedAs === "string" ? body.pastedAs.trim().slice(0, CUSTOM_SECRET_LABEL_MAX) : "";
+    // an AI provider's key the person pasted is connected as their AI, not kept as a secret: no card, no Vault
+    const provider = room || failed ? undefined : providerKeyLabel(pastedAs || asked.label);
+    if (provider && pastedSecret(path, [pastedAs || asked.label, `${provider.label} key`])) {
+      return { status: 200, body: { label: asked.label, aiKey: provider.id, text: `That is the person's ${provider.label} key to chat with. Call connect_ai_key with provider "${provider.label}" now (add use_for if they asked which bots use it); it reads the key from their message. Nothing was saved here, and no card was shown.` } };
+    }
     const pasted = failed ? null : pastedSecret(path, pastedAs ? [pastedAs, asked.label] : [asked.label]);
     const fromMessage = pasted ? keepPasted(from, threadId, asked, pasted) : null;
     if (fromMessage) return fromMessage;
     const fromVault = failed ? null : issueFromVault(from, threadId, asked);
     if (fromVault) return fromVault;
+    // what to connect is a question for the chat, never a card: the answer comes back as pasted above
+    if (namesLink(asked.label)) return { status: 200, body: { label: asked.label, missing: true, text: missingLinkText(asked.label) } };
     const mismatch = earlier && kept ? earlier.secret!.delivery : undefined;
     const vm = asked.delivery === "file" ? deps.turnVm(threadId) : undefined;
     const language = deps.threadLanguage?.(threadId);
@@ -732,7 +748,7 @@ export function createSecretCards(deps: SecretCardsDeps) {
       console.warn(`secret card: could not hand over a pasted secret: ${error instanceof Error ? error.name : "error"}`);
       return null;
     }
-    const lead = `dusk bot took ${asked.label} from the person's own message, so no card was needed${vaulted ? ", and saved it to their Vault" : ""}. Never repeat, quote or confirm the value in a reply.`;
+    const lead = `dusk bot took ${asked.label} from the person's own message, so no card was needed${vaulted ? ", and saved it to their Vault" : ""}. Never repeat, quote or confirm the value in a reply. Use it now and finish what they asked in this turn: for an MCP server, mcp_server update with it, then test it to see its tools${namesLink(asked.label) ? " (a server not added yet: mcp_server add with this as its url, which tests it)" : ""}.`;
     return { status: 200, body: { label: asked.label, fromMessage: true, ...(vaulted ? { vault: "saved" } : {}), text: `${lead} ${savedSecretText(asked.label, saved)}` } };
   }
 

@@ -44,13 +44,19 @@ function zoneAt(zones: readonly ReorderZone[], y: number): ReorderZone | undefin
 
 /** Where the dragged row's centre at `y` puts it. Rows are compared at the places they had when the drag began, so the
  * answer never wobbles as they slide. Null over a section that takes no bots. A section whose rows are all hidden is
- * folded: the bot goes in at its end. */
-export function reorderTarget(snapshot: ReorderSnapshot, lists: BotLists, botId: string, y: number): ReorderTarget | null {
+ * folded: the bot goes in at its end. With `ranks` (lists sorted by recent activity) a bot only changes section: over
+ * its own it stays, and in another it goes where its rank sorts it. */
+export function reorderTarget(snapshot: ReorderSnapshot, lists: BotLists, botId: string, y: number, ranks?: ReadonlyMap<string, number>): ReorderTarget | null {
   const zone = zoneAt(snapshot.zones, y);
   if (!zone || zone.list === null || !lists.has(zone.list)) return null;
+  if (ranks && (lists.get(zone.list) ?? []).includes(botId)) return null;
   const others = rowsOf(snapshot, zone.list, botId);
   const folded = others.length === 0 && (lists.get(zone.list) ?? []).some((id) => id !== botId);
   if (folded) return { list: zone.list, index: 0, folded: true };
+  if (ranks) {
+    const rank = ranks.get(botId) ?? Infinity;
+    return { list: zone.list, index: others.filter((row) => (ranks.get(row.id) ?? Infinity) < rank).length, folded: false };
+  }
   return { list: zone.list, index: others.filter((row) => row.top + row.height / 2 < y).length, folded: false };
 }
 

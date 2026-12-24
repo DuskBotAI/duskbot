@@ -337,12 +337,28 @@ def clear_runtime(display):
             pass
 
 
-def free_display(display):
+DISPLAY_BUSY = ("An independent screen port is already in use", "The independent X display is already in use", "The independent X display belongs to a live process")
+FREE_WAIT_SECONDS = 8.0
+
+
+def free_display(display, wait=FREE_WAIT_SECONDS):
+    # the screen stopped a moment ago (another bot's turn on this slot, a resume) may still be closing its ports
+    deadline = time.monotonic() + wait
+    while True:
+        try:
+            return free_display_once(display)
+        except RuntimeError as error:
+            if str(error) not in DISPLAY_BUSY or time.monotonic() >= deadline:
+                raise
+        time.sleep(0.25)
+
+
+def free_display_once(display):
     for port in (5900 + display, 6900 + display, 9222 + display):
         try:
             with socket.create_connection(("127.0.0.1", port), timeout=0.2):
                 raise RuntimeError("An independent screen port is already in use")
-        except (ConnectionRefusedError, TimeoutError):
+        except (ConnectionRefusedError, ConnectionResetError, TimeoutError):
             pass
     path = Path(f"/tmp/.X11-unix/X{display}")
     if path.exists():

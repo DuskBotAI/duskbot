@@ -14,6 +14,7 @@ import { cloudHomeConfiguration, cloudPairingSignature } from "./cloud-home.ts";
 import { cloudHomeChildEnvironments, spawnWithSecrets } from "./cloud-home-start.ts";
 import { sealCardSecret } from "../src/lib/card-seal.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
+import { startFakeHttpMcp } from "./testing/fake-http-mcp-server.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
 import { freePortBlock } from "./testing/ports.ts";
 
@@ -270,4 +271,39 @@ it("takes a value the person pasted in chat straight to the Vault with no card, 
   expect((await cards()).map((card: any) => card.secret.label)).toEqual(["Hindsight token"]);
 
   for (const where of [...said.filter((text) => !text.includes("Connect xactions for me.")), log]) expect(where).not.toContain(PASTED);
+}, hostTimeout(60_000));
+
+it("connects an MCP server from a private link pasted in chat in the same turn, with no card and the key in no record", async () => {
+  const KEY = `tk_LINKCANARY${randomBytes(12).toString("hex")}`;
+  const mcp = await startFakeHttpMcp({ tools: [{ name: "list_forms" }, { name: "get_responses" }] });
+  try {
+    const link = `${new URL(mcp.url).origin}/s/${KEY}/mcp`;
+    const bot = (await api("POST", "/api/bots", { name: "Tally", modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } })).body.bot;
+    const tools = await proxyFor(async () => {
+      expect((await api("POST", `/api/bots/${bot.id}/messages`, { text: `connect this mcp server for tally: ${link}` })).status).toBe(202);
+    });
+    const cards = async () => (await api("GET", `/api/threads/${bot.threadId}/messages`)).body.messages.filter((message: any) => message.kind === "secret");
+
+    const took = await tools.call("request_credential", { label: "Tally MCP link", reason: "To connect Tally.", delivery: "ref", pasted_as: "tally" });
+    expect(took.isError, took.text).toBe(false);
+    expect(took.text).toMatch(/^dusk bot took Tally MCP link from the person's own message, so no card was needed/u);
+    expect(took.text).not.toContain(KEY);
+    const ref = /secret-ref:[0-9a-f]{32}/u.exec(took.text)?.[0];
+    expect(ref, took.text).toBeDefined();
+
+    const added = await tools.call("mcp_server", { action: "add", name: "tally", url: ref });
+    expect(added.isError, added.text).toBe(false);
+    expect(added.text).toContain("listed its tools: list_forms, get_responses");
+    expect(added.text).not.toContain(KEY);
+    expect(mcp.seenPaths.some((path) => path.includes(KEY)), "the server was reached at the real private link").toBe(true);
+    expect(JSON.parse(readFileSync(join(home, ".duskbot", "config.json"), "utf8")).mcpServers.tally).toMatchObject({ url: link, enabled: true });
+    expect(await cards(), "no card for a link the person already gave").toEqual([]);
+
+    const listed = await tools.call("mcp_server", { action: "list" });
+    expect(listed.text).toContain("tally");
+    expect(listed.text).not.toContain(KEY);
+    for (const where of [...said.filter((text) => !text.includes("connect this mcp server for tally")), log]) expect(where).not.toContain(KEY);
+  } finally {
+    await mcp.close();
+  }
 }, hostTimeout(60_000));

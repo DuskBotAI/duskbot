@@ -116,8 +116,10 @@ function xmlValues(xml: string, tag: string): string[] {
   });
 }
 
-export function createS3ObjectStore(options: { endpoint: string; region: string; bucket: string; accessKeyId: string; secretAccessKey: string; fetch?: typeof fetch }): ObjectStore {
-  const endpoint = new URL(options.endpoint), http = options.fetch ?? fetch;
+/** `maxBytes`: the largest object put or get accepts, a published page's limit unless the caller stores larger ones */
+export function createS3ObjectStore(options: { endpoint: string; region: string; bucket: string; accessKeyId: string; secretAccessKey: string; fetch?: typeof fetch; maxBytes?: number }): ObjectStore {
+  const endpoint = new URL(options.endpoint), http = options.fetch ?? fetch, maxBytes = options.maxBytes ?? PAGE_MAX_BYTES;
+  if (!Number.isSafeInteger(maxBytes) || maxBytes <= 0) throw new Error("Invalid S3 configuration.");
   if (!["https:", "http:"].includes(endpoint.protocol) || endpoint.username || endpoint.password || endpoint.search || endpoint.hash || !options.bucket || !options.region || !options.accessKeyId || !options.secretAccessKey) throw new Error("Invalid S3 configuration.");
   function target(key?: string) {
     return new URL(`${endpoint.href.replace(/\/+$/, "")}/${encode(options.bucket)}${key === undefined ? "" : `/${safeKey(key).split("/").map(encode).join("/")}`}`);
@@ -131,11 +133,11 @@ export function createS3ObjectStore(options: { endpoint: string; region: string;
     } catch { throw new Error("S3 request failed."); }
   }
   return {
-    async put(key, body, meta) { if (body.length > PAGE_MAX_BYTES) throw new Error("Object is too large."); const response = await request("PUT", target(key), body, meta.contentType); await boundedBody(response, 65_536); },
+    async put(key, body, meta) { if (body.length > maxBytes) throw new Error("Object is too large."); const response = await request("PUT", target(key), body, meta.contentType); await boundedBody(response, 65_536); },
     async get(key) {
       const response = await request("GET", target(key));
       if (response.status === 404) { await response.body?.cancel(); return null; }
-      const body = await boundedBody(response, PAGE_MAX_BYTES);
+      const body = await boundedBody(response, maxBytes);
       return { body, contentType: (response.headers.get("content-type") ?? "application/octet-stream").slice(0, 256), etag: response.headers.get("etag") ?? `"${hash(body)}"` };
     },
     async delete(keys) { keys.forEach(safeKey); for (const key of keys) await boundedBody(await request("DELETE", target(key)), 65_536); },

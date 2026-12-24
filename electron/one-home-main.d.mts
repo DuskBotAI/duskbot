@@ -19,7 +19,7 @@ export function installOneHome(deps: Omit<SendDeps, "local" | "move" | "moveSess
   /** This computer's server, as its owner. */
   localRequest(route: string, init?: RequestInit & { duplex?: "half" }): Promise<Response>;
   /** The dusk cloud sign-in (cloud-account.mjs). */
-  account(): { state(): any; pairHome(): Promise<{ origin: string; code: string; expiresAt?: number }>; exportHome(options?: { installation?: string }): Promise<any>;
+  account(): { state(): any; pairHome(cloudId?: string | null, options?: { purpose?: "export" }): Promise<{ origin: string; code: string; expiresAt?: number }>; exportHome(options?: { installation?: string }): Promise<any>;
     reportMove?(options: { installation: string }): Promise<boolean>; reportKept?(options: { installation: string }): Promise<boolean>;
     movedTo?(origin: string): Promise<"deleted" | "ended" | "live" | "unknown" | null>;
     reportMoveStatus?(report: import("./move-status.mjs").MoveStatusReport): Promise<boolean>;

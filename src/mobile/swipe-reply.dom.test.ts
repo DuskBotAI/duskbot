@@ -93,6 +93,32 @@ describe("swipe a message to reply", () => {
     stop();
   });
 
+  it("catches a row still sliding home where it is, and the drag goes on from there", () => {
+    const { chat, onReply, row } = chatWith();
+    const release = { playState: "running", effect: { target: row }, cancel: vi.fn(() => { release.playState = "idle"; }) };
+    const animate = vi.fn(() => release as unknown as Animation);
+    row.animate = animate;
+    const stop = installSwipeReply(chat);
+    fire("text", "touchstart", 100, 300);
+    fire("text", "touchmove", 130, 302);
+    fire("text", "touchend", 0, 0);
+    expect(animate).toHaveBeenCalledTimes(1);
+    expect(row.style.translate).toBe("");
+
+    const computed = vi.spyOn(window, "getComputedStyle").mockReturnValue({ translate: "18px 0px" } as CSSStyleDeclaration);
+    fire("text", "touchstart", 200, 300);
+    expect(release.cancel).toHaveBeenCalledTimes(1);
+    expect(row.style.translate).toBe("18px 0");
+    const move = fire("text", "touchmove", 205, 340);
+    expect(move.defaultPrevented).toBe(true);
+    expect(row.style.translate).toBe("23px 0");
+    fire("text", "touchmove", 200 + REPLY_THRESHOLD.incoming, 340);
+    fire("text", "touchend", 0, 0);
+    expect(onReply).toHaveBeenCalledTimes(1);
+    computed.mockRestore();
+    stop();
+  });
+
   it("leaves a vertical scroll and the left-drag time peek alone", () => {
     const { chat, onReply, row } = chatWith();
     const stopTimes = installMessageTimes(chat);

@@ -9,6 +9,7 @@ import {
   REPLAY_TOOL_LINE_CAP,
   TOOL_LINE_MAX_CHARS,
   type ReplayEntry,
+  windowDropsUnsummarized,
   type ReplayToolCall,
 } from "./context-rebuild.ts";
 import { isContextMessage } from "./delta-context.ts";
@@ -603,5 +604,46 @@ describe("a voice note in a rebuilt session", () => {
       ["b1", "All green.\n\nDeploy is green, every check passed."],
       ["b2", "Voice only."],
     ]);
+  });
+});
+
+describe("selectReplay window steps", () => {
+  const history = (count: number): ReplayEntry[] => Array.from({ length: count }, (_, index) =>
+    ({ id: `m${index}`, role: index % 2 ? "assistant" : "user", text: `message ${index} ` + "x".repeat(900) }));
+
+  it("starts the window only on a step, so it stays byte-identical while the chat grows between steps", () => {
+    const windows = [60, 61, 62, 63].map((count) => selectReplay(history(count), { budgetBytes: 24_000, step: 12 }).transcript);
+    const starts = windows.map((transcript) => transcript.find((entry) => entry.id)!.id);
+    expect(new Set(starts).size).toBeLessThanOrEqual(2);
+    for (const [index, transcript] of windows.entries()) {
+      const first = Number(transcript.find((entry) => entry.id)!.id.slice(1));
+      expect(first % 12, `window ${index}`).toBe(0);
+      expect(transcript[0]!.text).toBe(`[${first} earlier messages omitted from this context; full history remains in the app.]`);
+    }
+    const [a, b] = windows;
+    if (a!.find((entry) => entry.id)!.id === b!.find((entry) => entry.id)!.id) {
+      expect(JSON.stringify(b).startsWith(JSON.stringify(a).slice(0, -1))).toBe(true);
+    }
+  });
+
+  it("keeps the one-message window as before when a step would empty it, and needs no step by default", () => {
+    const one = selectReplay(history(13), { budgetBytes: 1_024, step: 12 });
+    expect(one.transcript.at(-1)!.id).toBe("m12");
+    const plain = selectReplay(history(61), { budgetBytes: 24_000 });
+    const stepped = selectReplay(history(61), { budgetBytes: 24_000, step: 12 });
+    expect(stepped.transcript.length).toBeLessThanOrEqual(plain.transcript.length);
+    expect(stepped.representedIds.every((id) => plain.representedIds.includes(id))).toBe(true);
+  });
+});
+
+describe("windowDropsUnsummarized", () => {
+  const history = (count: number): ReplayEntry[] => Array.from({ length: count }, (_, index) =>
+    ({ id: `m${index}`, role: index % 2 ? "assistant" : "user", text: `message ${index} ` + "x".repeat(900) }));
+
+  it("is true only once a message would leave the window with no summary covering it", () => {
+    expect(windowDropsUnsummarized(history(10), { budgetBytes: 24_000 })).toBe(false);
+    expect(windowDropsUnsummarized(history(40), { budgetBytes: 24_000 })).toBe(true);
+    const compaction = { id: "m30", firstKeptId: "m28", foldedThroughId: "m27", summary: "checkpoint", tokensBefore: 9_000, by: "harness" as const };
+    expect(windowDropsUnsummarized(history(40), { budgetBytes: 24_000, compaction })).toBe(false);
   });
 });

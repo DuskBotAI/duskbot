@@ -42,8 +42,11 @@ it("a confined webhook turn can't open a thread that runs unconfined; a person's
     expect(await tasks()).toBe(before);
     expect(JSON.stringify(read().prompt)).not.toContain("started-from-outside");
 
-    const allowed = await open(bot.threadId, "started-by-a-person");
-    expect(allowed.status).toBe(201);
+    // a bot opens threads on itself only from a room, and a person's own room turn still can
+    const room = await team.as(ada, "POST", "/api/groups", { name: "Ops", memberIds: [bot.id], setup: { bulletin: "", defaultResponder: { kind: "everyone" } } });
+    expect(room.status, JSON.stringify(room.body)).toBe(201);
+    const allowed = await open(room.body.group.threadId, "started-by-a-person");
+    expect(allowed.status, await allowed.clone().text()).toBe(201);
     await reached("started-by-a-person");
   } finally {
     await fx.close?.();

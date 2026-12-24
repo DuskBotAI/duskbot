@@ -41,7 +41,7 @@ async function fixture(server: RestartableServer) {
   return { server, api, bot, chief, task, owner, notes, notesOf, messages, card, say, turns, said, settled, plan: (plan: unknown) => writeFileSync(planPath, JSON.stringify(plan)) };
 }
 
-it("a card in the person's own conversation: they are told, it waits on them, and no \"finished\" says otherwise", () => scenario(async (f) => {
+it("a card in the person's own conversation: they are told, it waits on them until they write past it, and no \"finished\" says otherwise meanwhile", () => scenario(async (f) => {
   f.plan({ [f.bot.id]: { script: [
     { key: "ask", match: ["READ-MAIL"], steps: [ASK], reply: "ASKED: waiting for the password." },
     { key: "where", match: ["WHERE"], reply: "STILL: the card is in this conversation." },
@@ -59,17 +59,18 @@ it("a card in the person's own conversation: they are told, it waits on them, an
   expect(await f.notesOf("done")).toEqual([]);
   expect((await f.api("/api/needs-you")).items).toEqual([expect.objectContaining({ kind: "question", threadId: thread, botId: f.bot.id, text: expect.stringContaining("Mailbox password") })]);
 
-  // Their next line still runs a turn, and the reply reaches them as the card it waits on, never as "finished".
+  // Writing past the card moves the conversation on: their line runs a turn as usual, the card waits on nobody, and the
+  // reply is ordinary news with no second password reminder.
   await f.say(thread, "WHERE is the card?");
   await f.said(thread, "STILL: the card is in this conversation.");
   await f.settled(thread);
-  await expect.poll(() => f.task(thread), { timeout: 10_000 }).toMatchObject({ activity: "waiting-on-you", busy: false });
-  await expect.poll(() => f.notesOf("secret"), { timeout: 10_000 }).toHaveLength(2);
-  expect((await f.notesOf("secret"))[0]).toMatchObject({ title: "Postie needs your Mailbox password", body: "STILL: the card is in this conversation." });
-  expect(await f.notesOf("done")).toEqual([]);
-  expect((await f.api("/api/needs-you")).items).toEqual([expect.objectContaining({ threadId: thread, text: expect.stringContaining("Mailbox password") })]);
+  await expect.poll(() => f.task(thread), { timeout: 10_000 }).toMatchObject({ activity: "idle", busy: false });
+  expect((await f.owner()).busy).toBe(false);
+  expect((await f.api("/api/needs-you")).items).toEqual([]);
+  await expect.poll(() => f.notesOf("done"), { timeout: 10_000 }).toHaveLength(1);
+  expect(await f.notesOf("secret")).toHaveLength(1);
 
-  // Declining settles it: nothing waits on them, and the bot's next word is ordinary news again.
+  // The card stays answerable where it is: declining it still carries the bot on, and nothing waits on them after.
   const asked = await f.card(thread);
   await f.api(`/api/bots/${f.bot.id}/secret-cards/${asked.id}/dismiss`, { threadId: thread });
   await f.said(thread, "RESUMED: no password, so no mail.");
@@ -77,7 +78,7 @@ it("a card in the person's own conversation: they are told, it waits on them, an
   await expect.poll(() => f.task(thread), { timeout: 10_000 }).toMatchObject({ activity: "idle", busy: false });
   expect((await f.owner()).busy).toBe(false);
   expect((await f.api("/api/needs-you")).items).toEqual([]);
-  await expect.poll(() => f.notesOf("done"), { timeout: 10_000 }).toHaveLength(1);
+  await expect.poll(() => f.notesOf("done"), { timeout: 10_000 }).toHaveLength(2);
 }), hostTimeout(90_000));
 
 it("a card in work a bot handed on reaches the person, and saving it carries the work on", () => scenario(async (f) => {

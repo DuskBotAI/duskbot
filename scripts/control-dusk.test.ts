@@ -57,6 +57,15 @@ describe("the fixture's fake engine knobs", () => {
   });
 });
 
+describe("the fixture's SMS environment", () => {
+  it("passes a loopback fake Twilio and a .invalid public hook origin, nothing else", () => {
+    expect(childEnv({ DUSK_TWILIO_API_URL: "http://127.0.0.1:4200", DUSK_WEBHOOK_PUBLIC_URL: "https://sms-fixture.invalid" }))
+      .toMatchObject({ DUSK_TWILIO_API_URL: "http://127.0.0.1:4200", DUSK_WEBHOOK_PUBLIC_URL: "https://sms-fixture.invalid" });
+    for (const url of ["https://api.twilio.com", "http://localhost:4200", "http://127.0.0.1:4200/x"]) expect(childEnv({ DUSK_TWILIO_API_URL: url }), url).not.toHaveProperty("DUSK_TWILIO_API_URL");
+    for (const url of ["https://example.com", "http://sms-fixture.invalid", "https://sms-fixture.invalid.example.com", "https://a.invalid/path"]) expect(childEnv({ DUSK_WEBHOOK_PUBLIC_URL: url }), url).not.toHaveProperty("DUSK_WEBHOOK_PUBLIC_URL");
+  });
+});
+
 describe("the fixture's Live call environment", () => {
   it("passes a loopback fake GPT-Live and its key through", () => {
     expect(childEnv({ DUSK_OPENAI_LIVE_URL: " http://127.0.0.1:4100 ", DUSK_OPENAI_LIVE_KEY: "sk-fake" }))

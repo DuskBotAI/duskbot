@@ -315,6 +315,53 @@ export function createControlPlaneClient({
       return { accountToken, user };
     },
 
+    /** the account service's app email sign-in (shared/account-api.ts appEmailStart): it answers known and unknown
+     *  addresses alike, so the attempt says nothing about whether the address has an account */
+    async startEmailSignIn(rawEmail, device) {
+      const email = normalizeAccountEmail(rawEmail);
+      if (!email) throw new ControlPlaneError("invalid_email");
+      const deviceName = stringValue(device?.name)?.trim().slice(0, 100) || "dusk bot server";
+      const platform = ["darwin", "win32", "linux"].includes(device?.platform) ? device.platform : "linux";
+      const appVersion = /^[0-9A-Za-z][0-9A-Za-z.+-]{0,39}$/.test(device?.appVersion ?? "") ? device.appVersion : "0.0.0";
+      const { payload } = await request("/api/cloud/app/sign-in/start", {
+        method: "POST",
+        body: { email, deviceName, platform, appVersion },
+      });
+      const attempt = stringValue(payload.attempt);
+      if (!attempt || attempt.length > 256 || !/^[A-Za-z0-9_-]+$/.test(attempt)) throw new ControlPlaneError("invalid_response");
+      const expiresIn = Number.isSafeInteger(payload.expiresIn) && payload.expiresIn > 0 ? payload.expiresIn : 600;
+      return { email, attempt, expiresIn };
+    },
+
+    async finishEmailSignIn(rawEmail, rawAttempt, rawCode) {
+      const email = normalizeAccountEmail(rawEmail);
+      const attempt = stringValue(rawAttempt);
+      const codeInput = stringValue(rawCode);
+      const code = codeInput !== null && codeInput.length <= 32 ? codeInput.replaceAll(/\s|-/g, "") : "";
+      if (!email) throw new ControlPlaneError("invalid_email");
+      if (!attempt) throw new ControlPlaneError("expired");
+      if (!/^\d{8}$/.test(code)) throw new ControlPlaneError("invalid_otp");
+      const { response, payload } = await request("/api/cloud/app/sign-in/verify", {
+        method: "POST",
+        body: { attempt, code },
+      });
+      const accountToken = boundedSecret(payload.accessToken);
+      const user = validatedUser(payload.account);
+      if (!accountToken || !user || user.email !== email) throw new ControlPlaneError("invalid_response", response.status);
+      return { accountToken, user };
+    },
+
+    /** ends an app session from finishEmailSignIn (shared/account-api.ts appSession) */
+    async endAppSession(accountToken) {
+      if (!boundedSecret(accountToken)) return;
+      await request("/api/cloud/desktop/session", {
+        method: "DELETE",
+        token: accountToken,
+        body: {},
+        allowEmpty: true,
+      });
+    },
+
     async me(accountToken) {
       if (!boundedSecret(accountToken)) throw new ControlPlaneError("signed_out", 401);
       const { payload } = await request("/v1/me", { token: accountToken });

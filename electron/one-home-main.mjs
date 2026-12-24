@@ -122,7 +122,7 @@ async function answer(response) {
 /**
  * @param {Omit<Parameters<typeof installCloudSend>[0], "local" | "move"> & {
  *   localRequest(route: string, init?: RequestInit): Promise<Response>,
- *   account(): { state(): any, pairHome(): Promise<{ origin: string, code: string }>, exportHome(): Promise<any> } | null,
+ *   account(): { state(): any, pairHome(cloudId?: string | null, options?: { purpose?: "export" }): Promise<{ origin: string, code: string }>, exportHome(): Promise<any> } | null,
  *   journalFile(): string,
  *   tempRoot(): string,
  *   lend?(projects: string[]): Promise<unknown>,
@@ -211,10 +211,10 @@ export function installOneHome({ localRequest: anyServer, clean = null, account,
     if (typeof id === "string" && id) known = installationOf(id);
     return known;
   };
-  const target = () => {
+  const target = (purpose = null) => {
     const client = account(), origin = cloudOrigin() ?? oneHomeCloud(client?.state())?.origin;
     if (!client || !origin) throw new Error("This computer has no My Cloud yet.");
-    return { origin, grant: () => client.pairHome() };
+    return { origin, grant: () => (purpose ? client.pairHome(null, { purpose }) : client.pairHome()) };
   };
 
   const backupLocal = {
@@ -239,7 +239,7 @@ export function installOneHome({ localRequest: anyServer, clean = null, account,
   const keepHome = createHomeAgain({
     async exportGrant() {
       // My Cloud goes on: its owner's own code, for the Cloud this computer moved to only.
-      const grant = await target().grant();
+      const grant = await target("export").grant();
       if (grant?.origin !== cloudOrigin()) throw new Error("This is not the Cloud this computer moved to.");
       return { grant };
     },

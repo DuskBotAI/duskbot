@@ -1,4 +1,4 @@
-import type { CheckAnswer, SignInCard, SignInRefusal } from "../host/sign-in-requests.ts";
+import type { CheckAnswer, SignInAnswer, SignInCard, SignInRefusal } from "../host/sign-in-requests.ts";
 import { PASS, type RouteContext, type RouteHandler } from "./table.ts";
 
 /** Only dispatch inside the internal capability gate, with its guarded body
@@ -6,7 +6,7 @@ import { PASS, type RouteContext, type RouteHandler } from "./table.ts";
 export function createInternalSignInRoutes(deps: {
   readBody(): ReturnType<RouteContext["readBody"]>;
   /** A check also carries the bot's own words on the other routes it tried; it may end without a card. */
-  request(site: unknown, reason: unknown, check?: { otherRoutes: unknown }): SignInCard | CheckAnswer | SignInRefusal | Promise<SignInCard | CheckAnswer | SignInRefusal>;
+  request(site: unknown, reason: unknown, check?: { otherRoutes: unknown }): SignInCard | CheckAnswer | SignInAnswer | SignInRefusal | Promise<SignInCard | CheckAnswer | SignInAnswer | SignInRefusal>;
 }): RouteHandler {
   return async ({ res, path, method, json }) => {
     if (method !== "POST" || path !== "/api/internal/request-sign-in") return PASS;

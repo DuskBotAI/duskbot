@@ -57,6 +57,23 @@ describe("VPS independent screen runtime", () => {
     await expect(createVpsScreenRuntime({ runner }).start(container, screen, new AbortController().signal)).rejects.toThrow(/confirm its bot and generation/);
     expect(runner.mock.calls[1]![0].slice(-4)).toEqual(["stop", "2", screen.botHash, screen.generation]);
   });
+  it("tries a display another screen still holds once more after a stop, and never shows omb-screen's own cause", async () => {
+    const busy = new Error("omb-screen: An independent screen port is already in use");
+    const runner = vi.fn<VpsCommandRunner>().mockRejectedValueOnce(busy).mockResolvedValueOnce(output({})).mockResolvedValueOnce(output(ready));
+    await createVpsScreenRuntime({ runner }).start(container, screen, new AbortController().signal);
+    expect(runner.mock.calls.map(([args]) => args.at(-4))).toEqual(["ensure", "stop", "ensure"]);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const still = vi.fn<VpsCommandRunner>().mockRejectedValueOnce(busy).mockResolvedValueOnce(output({})).mockRejectedValueOnce(busy).mockResolvedValue(output({}));
+    const error = await createVpsScreenRuntime({ runner: still }).start(container, screen, new AbortController().signal).then(() => null, (e: unknown) => e as Error & { status?: number });
+    if (!error) throw new Error("it started");
+    expect(error.message).toBe("The bot's screen didn't start. Retry in a moment.");
+    expect(error.message).not.toMatch(/omb-screen/i);
+    expect(error.status).toBe(503);
+    expect(warn.mock.calls.flat().some(line => String(line).includes("already in use"))).toBe(true);
+    warn.mockRestore();
+    const low = vi.fn<VpsCommandRunner>().mockRejectedValueOnce(new Error("omb-screen: This computer is low on memory. Close an unused browser or use a larger computer, then retry.")).mockResolvedValue(output({}));
+    await expect(createVpsScreenRuntime({ runner: low }).start(container, screen, new AbortController().signal)).rejects.toThrow(/low on memory/);
+  });
   it("does not issue commands for an already cancelled screen request", async () => {
     const runner = vi.fn<VpsCommandRunner>();
     const abort = new AbortController();

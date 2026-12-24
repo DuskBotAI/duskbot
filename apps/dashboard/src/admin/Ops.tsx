@@ -302,9 +302,9 @@ function included(provider: string, spend: OpsSpend): { share: number; level: Op
 }
 
 const SPEND_COLS = "grid-cols-[minmax(0,1fr)_76px_76px_14px] max-sm:grid-cols-[minmax(0,1fr)_68px_68px_14px]";
-function Spend({ spend, sources, now }: { spend: OpsSpend; sources: OpsSource[]; now: number }) {
+function Spend({ spend, sources, now, relayCost }: { spend: OpsSpend; sources: OpsSource[]; now: number; relayCost: { monthCents: number; projectedCents: number } | null }) {
   const [open, setOpen] = useState<string | null>(null);
-  const t = spend.totals;
+  const t = relayCost ? { ...spend.totals, monthCents: spend.totals.monthCents + Math.round(relayCost.monthCents), projectedCents: spend.totals.projectedCents + Math.round(relayCost.projectedCents) } : spend.totals;
   return (
     <Panel id="ops-spend" title="spend this month" meta={`today ${usd(t.todayCents)}`}>
       <div className={cx("grid gap-3 px-2.5 pb-1 pt-1 t-meta", SPEND_COLS)}><span>provider</span><span className="text-end">so far</span><span className="text-end">pace</span><span /></div>
@@ -332,6 +332,14 @@ function Spend({ spend, sources, now }: { spend: OpsSpend; sources: OpsSource[];
             </li>
           );
         })}
+        {relayCost && (
+          <li className={cx("grid items-center gap-3 rounded-[12px] px-2.5 py-2", SPEND_COLS)}>
+            <span className="min-w-0"><span className="block truncate text-13 text-ink">cloudflare relay</span><span className="block truncate text-12 text-ink-3">estimated from its traffic</span></span>
+            <span className={cx("text-end font-mono text-13 num", relayCost.monthCents > 0 ? "text-money" : "text-ink-4")}>{usd(Math.round(relayCost.monthCents))}</span>
+            <span className={cx("text-end font-mono text-13 num", relayCost.projectedCents > 0 ? "text-money" : "text-ink-4")}>{usd(Math.round(relayCost.projectedCents))}</span>
+            <span />
+          </li>
+        )}
         <li className={cx("mt-1 grid items-center gap-3 rounded-[12px] bg-wash-lime px-2.5 py-2", SPEND_COLS)}>
           <span className="text-13 font-medium text-ink">total</span>
           <span className="text-end font-mono text-13 font-medium text-money num">{usd(t.monthCents)}</span>
@@ -598,7 +606,7 @@ export function OpsPage() {
           <Summary data={data} items={attention(data)} />
           <div className="grid grid-cols-2 items-start gap-4 max-lg:grid-cols-1">
             <div className="flex min-w-0 flex-col gap-4">
-              <Spend spend={data.spend} sources={data.sources} now={now} />
+              <Spend spend={data.spend} sources={data.sources} now={now} relayCost={relays.data?.relays.find((card) => card.id === "cloudflare")?.stats?.cost ?? null} />
               <People list={data.abuse} />
             </div>
             <div className="flex min-w-0 flex-col gap-4">

@@ -71,7 +71,10 @@ function isCovered(): boolean {
     const hit = document.elementFromPoint(x, 30);
     return Boolean(hit?.closest("[data-bar-screen], .mobile-page[data-leaving]"));
   };
-  return !owned(4) && !owned(window.innerWidth - 4);
+  const shell = document.querySelector(".dusk-mobile")?.getBoundingClientRect();
+  const left = shell?.width ? shell.left : 0;
+  const right = shell?.width ? shell.right : window.innerWidth;
+  return !owned(left + 4) && !owned(right - 4);
 }
 
 function publish(): void {
@@ -93,6 +96,13 @@ function publish(): void {
     chrome.setBar(config);
     if (nextHomeShown) scheduleHomeBarMeasure();
   });
+}
+
+/** Sends the frontmost bar again. iOS drops the bar a screen set while the system's sheet was still on its way down
+ * (it went into the sheet's bar), so a screen opened from a sheet would otherwise keep the bar from before the sheet. */
+export function resendBar(): void {
+  sent = "";
+  publish();
 }
 
 function watch(target: MobileChrome): () => void {
@@ -152,9 +162,17 @@ export const sheetsUp = { count: 0, opening: 0, system: false };
 
 let chain: Promise<unknown> = Promise.resolve();
 
+/** Longer than any sheet's own move; a native answer that never comes stops holding up the steps behind it then. */
+export const SHEET_STEP_LIMIT_MS = 4000;
+
 /** Sheet steps run one after another: a sheet closing and the next one opening never interleave. */
 export function sheetStep(work: () => Promise<void>): void {
-  chain = chain.then(work, work);
+  const bounded = () => new Promise<void>((resolve) => {
+    const limit = setTimeout(resolve, SHEET_STEP_LIMIT_MS);
+    const done = () => { clearTimeout(limit); resolve(); };
+    work().then(done, done);
+  });
+  chain = chain.then(bounded, bounded);
 }
 
 export function frames(count: number): Promise<void> {

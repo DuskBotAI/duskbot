@@ -4,7 +4,7 @@ import test from "node:test";
 import { DISPLAY_SETTLE_MS, FOLLOW_MS, installAmbient, isAmbientWindow } from "./ambient-main.mjs";
 import { SETTLE_WAIT_MS } from "./ambient-window.mjs";
 
-function fakes({ prefs = { island: true, dock: true }, activity = null, platform = "darwin", seed = true, trace = null, displays = null, log = undefined } = {}) {
+function fakes({ prefs = { island: true, dock: true }, activity = null, platform = "darwin", seed = true, trace = null, displays = null, log = undefined, placeable = true } = {}) {
   const windows = [];
   class BrowserWindow {
     constructor(options) {
@@ -41,7 +41,7 @@ function fakes({ prefs = { island: true, dock: true }, activity = null, platform
   const ambient = installAmbient({
     ipcMain, BrowserWindow, platform, page: () => appPage, origin: () => "http://127.0.0.1:5199",
     file: { read: () => saved, write: (value) => { saved = value; } },
-    openChat: (botId, threadId, origin) => opened.push(origin === undefined ? [botId, threadId] : [botId, threadId, origin]), reveal: () => revealed.push(true), activity, trace, ...(log ? { log } : {}),
+    openChat: (botId, threadId, origin) => opened.push(origin === undefined ? [botId, threadId] : [botId, threadId, origin]), reveal: () => revealed.push(true), activity, trace, placeable, ...(log ? { log } : {}),
   });
   // the surfaces wait for the app's page to say who is there: by default it says one bot as they start
   const publish = (bots) => listeners.get("ambient:publish")({ sender: appPage }, { bots, labels: {}, lang: "en" });
@@ -483,5 +483,46 @@ test("alone on its display the dock keeps its overhang past the screen's edge", 
   await tick();
   const dock = surface(windows, "dock");
   assert.equal(dock.bounds.x + dock.bounds.width, 1512 + 4);
+  ambient.close();
+});
+
+test("a session that cannot place the dock (native Wayland) never opens it and offers no surfaces, yet keeps the choice", async () => {
+  const { windows, screen, ambient, handlers, appPage, saved } = fakes({ platform: "linux", prefs: { dock: true }, placeable: false });
+  ambient.start(screen);
+  await tick();
+  assert.equal(surface(windows, "dock"), undefined);
+  const view = await handlers.get("ambient:prefs")({ sender: appPage });
+  assert.equal(view.available, false);
+  assert.equal(view.dock, false);
+  await handlers.get("ambient:set")({ sender: appPage }, { display: "main" });
+  assert.equal(saved().dock, true);
+  assert.equal(surface(windows, "dock"), undefined);
+  ambient.close();
+});
+
+test("on an X11 session the dock opens as a floating toolbar window", async () => {
+  const { windows, screen, ambient } = fakes({ platform: "linux", prefs: { dock: true } });
+  ambient.start(screen);
+  await tick();
+  const dock = surface(windows, "dock");
+  assert.ok(dock);
+  assert.equal(dock.options.type, "toolbar");
+  assert.equal(surface(windows, "island"), undefined);
+  ambient.close();
+});
+
+test("a room shows on the island but takes no place in the dock's column", async () => {
+  const notes = [];
+  const { windows, screen, ambient, publish } = fakes({ trace: (who, event, detail) => notes.push(`${event} ${detail ?? ""}`) });
+  ambient.start(screen);
+  await tick();
+  publish([{ id: "nova", threadId: "t1", name: "Nova" }, { id: "room1", threadId: "rt1", name: "Launch crew", room: true }]);
+  await tick();
+  const last = (win, channel) => win.sent.filter(([name]) => name === channel).at(-1)?.[1];
+  assert.deepEqual(last(surface(windows, "island"), "ambient:state").bots.map((bot) => [bot.id, bot.room ?? false]), [["nova", false], ["room1", true]]);
+  // the dock's column is laid out again only for a bot coming or going
+  assert.equal(notes.filter((line) => line.startsWith("relayout bot count")).length, 0);
+  publish([{ id: "nova", threadId: "t1", name: "Nova" }, { id: "quill", threadId: "t2", name: "Quill" }, { id: "room1", threadId: "rt1", name: "Launch crew", room: true }]);
+  assert.equal(notes.filter((line) => line.startsWith("relayout bot count")).length, 1);
   ambient.close();
 });

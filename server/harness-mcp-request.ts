@@ -63,6 +63,15 @@ async function boundedJson(response: Response, name: string): Promise<unknown> {
   } finally { await reader.cancel().catch(() => {}); }
 }
 
+// Node's fetch gives up after 300 s with no response headers whatever its signal allows (undici's headersTimeout), so a
+// kind whose calls may wait longer (a device call waiting on the person's card) goes through an agent without that limit.
+const FETCH_HEADERS_LIMIT_MS = 300_000;
+let unlimited: Promise<(url: URL, init: RequestInit) => Promise<Response>> | undefined;
+const fetchFor = (timeoutMs: number) => (timeoutMs <= FETCH_HEADERS_LIMIT_MS ? Promise.resolve(fetch) : unlimited ??= import("undici").then(({ Agent, fetch: undiciFetch }) => {
+  const dispatcher = new Agent({ headersTimeout: 0, bodyTimeout: 0 });
+  return (url: URL, init: RequestInit) => undiciFetch(url, { ...init, dispatcher } as Parameters<typeof undiciFetch>[1]) as unknown as Promise<Response>;
+}));
+
 export async function harnessMcpRequest(
   frame: unknown,
   connection: { url: string; token: string; kind: HarnessMcpKind; toolLimit?: number; schemaProfile?: ToolSchemaProfile; stop?: AbortSignal },
@@ -89,10 +98,11 @@ export async function harnessMcpRequest(
     }
     const body = JSON.stringify({ method: message.method, params: message.params ?? {} });
     if (Buffer.byteLength(body) > MAX_INPUT_BYTES) throw new Error(`${name} request exceeded the size limit.`);
-    const response = await fetch(new URL(`/api/internal/${connection.kind}/mcp`, url), {
+    const timeoutMs = HARNESS_PROXY_TIMEOUTS_MS[connection.kind] ?? HARNESS_PROXY_TIMEOUT_MS;
+    const response = await (await fetchFor(timeoutMs))(new URL(`/api/internal/${connection.kind}/mcp`, url), {
       method: "POST", redirect: "error",
       headers: { "content-type": "application/json", authorization: `Bearer ${connection.token}` },
-      body, signal: AbortSignal.any([AbortSignal.timeout(HARNESS_PROXY_TIMEOUTS_MS[connection.kind] ?? HARNESS_PROXY_TIMEOUT_MS), ...(connection.stop ? [connection.stop] : [])]),
+      body, signal: AbortSignal.any([AbortSignal.timeout(timeoutMs), ...(connection.stop ? [connection.stop] : [])]),
     });
     const payload = await boundedJson(response, name) as { result?: unknown; error?: unknown };
     if (!response.ok || !payload || typeof payload !== "object" || !Object.hasOwn(payload, "result")) {

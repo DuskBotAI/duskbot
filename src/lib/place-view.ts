@@ -37,7 +37,7 @@ function engineFacts(instance: InstanceInfo | undefined, model: string | undefin
 }
 
 export function placeFacts(input: {
-  bot: Pick<Bot, "name" | "modelSelection" | "toolScope" | "cloudBackend">;
+  bot: Pick<Bot, "name" | "modelSelection" | "toolScope" | "cloudBackend" | "vpsAlias">;
   place: PlaceFacts["place"];
   seat: PlaceSeat;
   config: (FeatureFlagConfig & Pick<ConfigStatus, "vps">) | null | undefined;
@@ -54,7 +54,7 @@ export function placeFacts(input: {
     bot: bot.name,
     plan: seat.plan,
     backend: "vps",
-    vpsConfigured: config?.vps?.configured === true,
+    vpsConfigured: config?.vps?.configured === true || Boolean(bot.vpsAlias),
     engine: engineFacts(instance, bot.modelSelection.model),
     toolsAllowComputer: canUseMcpServer(bot.toolScope, "computer"),
     browserOn: builtInBrowserEnabled(config) && browserAvailable(config),

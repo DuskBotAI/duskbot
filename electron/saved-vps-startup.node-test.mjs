@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
 
+import { createLocalOriginAnswer } from "./local-origin-answer.mjs";
 import { savedVpsStartupTarget, startPackagedAlongsideVps, waitForLocalStartup } from "./saved-vps-startup.mjs";
 
 const main = readFileSync(new URL("./main.mjs", import.meta.url), "utf8");
@@ -37,7 +38,7 @@ function startupFixture(overrides = {}) {
     savedVpsStartupTarget, startPackagedAlongsideVps,
     startServerPackaged: () => { events.push("local-start"); return local.promise; },
     bootDataDir: "/fixture/data", desktopDataDir: () => "/fixture/data", localRuntimeStarting: null,
-    mainWindow: null, earlyVpsOpened: null, serverReady: false, startupTrace: { mark: () => {} },
+    mainWindow: null, earlyVpsOpened: null, serverReady: false, startupTrace: { mark: () => {} }, skipCua: () => {},
     createWindow: () => { events.push("window"); context.mainWindow = { isDestroyed: () => false }; },
     navigateMainWindow: async origin => { events.push(`navigate:${origin}`); return true; },
     slog: text => events.push(`log:${text}`),
@@ -164,7 +165,7 @@ test("an early window trusts only the confirmed local port on each new navigatio
   const from = main.indexOf("function rendererOrigin() {");
   const to = main.indexOf("\nfunction respondToDisplayMediaRequest", from);
   const context = { app: { isPackaged: true }, serverReady: false, SERVER_PORT: 8799,
-    desktopRemoteAccess: null, DEV_URL: "http://localhost:5173", URL,
+    desktopRemoteAccess: null, DEV_URL: "http://localhost:5173", URL, createLocalOriginAnswer, held: [], setLocalOrigin: () => {},
     ipcMain: { on: (_channel, handler) => { context.originHandler = handler; } } };
   runInNewContext(main.slice(from, to), context);
   function bridge(origin, unavailable = false) {
@@ -176,17 +177,27 @@ test("an early window trusts only the confirmed local port on each new navigatio
       ipcRenderer: { on() {}, removeListener() {}, invoke: async () => {}, sendSync: channel => {
         if (channel !== "desktop:local-origin") return false;
         if (unavailable) throw new Error("fixture unavailable");
-        const event = {}; context.originHandler(event); return event.returnValue;
+        const event = { senderFrame: { url: `${origin}/` } }; context.originHandler(event);
+        if (!("returnValue" in event)) context.held.push(event);
+        return event.returnValue;
       } } }) });
     return result;
   }
   assert.equal(bridge(oldOrigin).app.ownPage, false, "an occupied guessed port is untrusted before child identity is verified");
   assert.equal(bridge(oldOrigin).cloudAccount, undefined);
   context.SERVER_PORT = 18799; context.serverReady = true;
+  context.ownOriginSettled();
+  assert.deepEqual(context.held.map(event => event.returnValue), [actualOrigin, actualOrigin], "a page held at the guessed port learns the confirmed origin, which it is not");
   assert.equal(bridge(actualOrigin).app.ownPage, true);
   assert.ok(bridge(actualOrigin).cloudAccount);
   assert.equal(bridge(oldOrigin).app.ownPage, false);
   assert.equal(bridge(actualOrigin, true).app.ownPage, false, "origin IPC failure must not use the stale argument");
   context.app.isPackaged = false; context.serverReady = false;
   assert.equal(bridge(context.DEV_URL).app.ownPage, true, "the separate dev renderer retains its origin");
+  context.app.isPackaged = true; context.SERVER_PORT = 28799;
+  assert.equal(bridge("http://127.0.0.1:28799").app.ownPage, false, "before ready the page is held (a sync IPC waits in Electron)");
+  const page = context.held.at(-1);
+  assert.equal(page.senderFrame.url, "http://127.0.0.1:28799/");
+  context.serverReady = true; context.ownOriginSettled();
+  assert.equal(page.returnValue, "http://127.0.0.1:28799", "the held page at the picked port is answered once the server is ready");
 });

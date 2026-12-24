@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { createStartupScreen, STARTUP_TRY_AGAIN } from "./startup-screen.mjs";
-import { createSystemTray, trayIcon } from "./system-tray.mjs";
+import { closesToTray, createSystemTray, hasSystemTray, trayIcon } from "./system-tray.mjs";
 
 const iconPath = fileURLToPath(new URL("./resources/app-icon.png", import.meta.url));
 class Window extends EventEmitter {
@@ -194,10 +195,14 @@ test("the loading screen says what the app waits on, before its page has loaded 
   assert.equal(ran.length, 2, "nothing after it is gone");
 });
 
-test("the workspace fades in over the splash", async () => {
+test("the workspace is shown at once and the splash is gone within 300 ms of the first draw, whatever the mascots do", async () => {
   const ran = [];
   class Fading extends Window {
-    constructor(options) { super(options); this.webContents.executeJavaScript = async code => { ran.push(code); }; }
+    constructor(options) {
+      super(options);
+      // the card never answers `ready()`, as when its mascots are mid-animation
+      this.webContents.executeJavaScript = code => { ran.push(code); return code === "window.card?.ready()" ? new Promise(() => {}) : Promise.resolve(); };
+    }
     setOpacity(value) { this.opacity = value; }
     isVisible() { return this.visible; }
   }
@@ -206,11 +211,21 @@ test("the workspace fades in over the splash", async () => {
   const win = new Fading();
   splash.attach(win);
   win.webContents.emit("did-finish-load");
-  await new Promise(resolve => setTimeout(resolve, 100));
+  await flush();
+  const drawnAt = Date.now();
   assert.ok(ran.includes("window.card?.ready()"));
-  assert.equal(win.visible, false, "the crew cheers before the app fades in");
-  while (!splash.window.destroyed) await new Promise(resolve => setTimeout(resolve, 20));
-  assert.equal(win.visible, true); assert.equal(win.opacity, 1); assert.equal(splash.window.opacity, 0);
+  assert.equal(win.visible, true, "no cheer is waited for");
+  while (!splash.window.destroyed) await new Promise(resolve => setTimeout(resolve, 5));
+  assert.ok(Date.now() - drawnAt <= 300, `splash gone after ${Date.now() - drawnAt} ms`);
+  assert.equal(win.opacity, 1); assert.equal(splash.window.opacity, 0);
+  assert.deepEqual(calls, ["finished"]);
+});
+
+test("on Linux the workspace just appears, with no fade", async () => {
+  const { splash, win, calls } = fixture({ platform: "linux" });
+  await splash.ready; splash.attach(win);
+  win.webContents.emit("did-finish-load"); await flush();
+  assert.equal(win.visible, true); assert.equal(splash.window.destroyed, true);
   assert.deepEqual(calls, ["finished"]);
 });
 
@@ -258,4 +273,39 @@ test("the macOS tray icon is a template image, elsewhere the logo", () => {
   assert.equal(mac.file, "res/trayTemplate.png");
   assert.equal(mac.template, true);
   assert.equal(trayIcon(nativeImage, "res", "win32").file, "res/tray-icon.png");
+});
+
+test("hold pauses the stuck timer across reloads and keeps update waits out of the load-time median", async () => {
+  const ran = [];
+  class Said extends Window {
+    constructor(options) { super(options); this.webContents.executeJavaScript = async (code) => { ran.push(code); }; }
+  }
+  const loads = [];
+  let clock = 1_000;
+  const { splash } = fixture({ BrowserWindow: Said, now: () => clock, onLoaded: ms => loads.push(ms) });
+  await splash.ready;
+  splash.hold(true);
+  splash.status("Finishing update to 1.1.0\u2026");
+  splash.window.webContents.emit("did-finish-load");
+  assert.ok(ran.includes("window.card?.hold(true)"));
+  assert.equal(ran.filter(code => code === "window.card?.hold(true)").length, 2);
+  clock = 65_000;
+  splash.status(null);
+  splash.hold(false);
+  assert.ok(ran.includes("window.card?.say(null)"));
+  assert.ok(ran.includes("window.card?.hold(false)"));
+  clock = 68_500;
+  splash.progress("loaded");
+  assert.deepEqual(loads, [3_500]);
+});
+
+test("Windows and Linux get a tray icon, but only Windows hides the window to it on close", () => {
+  assert.deepEqual(["win32", "linux", "darwin"].map(platform => [hasSystemTray(platform), closesToTray(platform)]),
+    [[true, true], [true, false], [false, false]]);
+});
+
+test("the app makes its tray and hides to it on close through those rules, not a platform check of its own", () => {
+  const main = readFileSync(new URL("./main.mjs", import.meta.url), "utf8");
+  assert.match(main, /if \(hasSystemTray\(\)\) \{\s*try \{\s*desktopTray = createSystemTray\(/);
+  assert.match(main, /if \(closesToTray\(\) && !desktopShutdownStarted && desktopTray\)/);
 });

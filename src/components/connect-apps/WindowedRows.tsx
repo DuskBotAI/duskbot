@@ -3,8 +3,6 @@ import { useEffect, useMemo, useRef, useState, type ReactElement, type RefObject
 /** A 64px row (40px tile, 12px padding) and the grid's 2px gap. */
 export const ROW_PITCH = 66;
 const OVERSCAN = 4;
-// the sections' @xl container query (36rem): two columns from there
-const TWO_COLUMNS = 576;
 
 export interface RowWindow { first: number; last: number; columns: number }
 
@@ -16,6 +14,12 @@ export function rowWindow(count: number, columns: number, top: number, viewport:
   return { first, last, columns };
 }
 
+/** The columns the grid is drawn in: its @xl container query is in rem, so the width it switches at follows the browser's font size. */
+export function drawnColumns(grid: HTMLElement): number {
+  const tracks = getComputedStyle(grid).gridTemplateColumns.trim();
+  return tracks && tracks !== "none" ? tracks.split(/\s+/).length : 1;
+}
+
 /** A long list of fixed-height rows that draws only those in view plus a few either side; the box keeps the whole list's
  * height, so the scrollbar and everything after it stay put. A row already drawn is the same element on the next frame,
  * so scrolling renders only the rows that come into view. */
@@ -25,6 +29,7 @@ export function WindowedRows<T extends { id: string }>({ items, scroller, render
   render: (item: T) => ReactElement;
 }) {
   const box = useRef<HTMLDivElement>(null);
+  const grid = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<RowWindow>(() => rowWindow(items.length, 1, 0, 1200));
   const count = items.length;
 
@@ -32,11 +37,12 @@ export function WindowedRows<T extends { id: string }>({ items, scroller, render
   useEffect(() => {
     const element = scroller.current;
     const own = box.current;
-    if (!element || !own) return;
+    const lanes = grid.current;
+    if (!element || !own || !lanes) return;
     let frame = 0;
     const measure = () => {
       frame = 0;
-      const columns = own.clientWidth >= TWO_COLUMNS ? 2 : 1;
+      const columns = drawnColumns(lanes);
       const top = own.getBoundingClientRect().top - element.getBoundingClientRect().top;
       const next = rowWindow(count, columns, top, element.clientHeight);
       setView((current) => current.first === next.first && current.last === next.last && current.columns === next.columns ? current : next);
@@ -60,7 +66,7 @@ export function WindowedRows<T extends { id: string }>({ items, scroller, render
   const shown = items.slice(view.first * view.columns, view.last * view.columns);
   return (
     <div ref={box} className="ca-window col-span-full" style={{ height: rows ? rows * ROW_PITCH - 2 : 0 }}>
-      <div className="grid grid-cols-1 items-start gap-x-2 gap-y-0.5 @xl:grid-cols-2" style={{ transform: `translateY(${view.first * ROW_PITCH}px)` }}>
+      <div ref={grid} className="grid grid-cols-1 items-start gap-x-2 gap-y-0.5 @xl:grid-cols-2" style={{ transform: `translateY(${view.first * ROW_PITCH}px)` }}>
         {shown.map((item) => {
           let row = drawn.get(item.id);
           if (!row) {

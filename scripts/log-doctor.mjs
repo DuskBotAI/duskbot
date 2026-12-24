@@ -42,7 +42,10 @@ export const KNOWN = Object.freeze([
   { re: /New commit detected|Reinstalling and restarting|Restarting\.\.\./, note: "prozessor restarts the service on every deploy (a second or two of 502)" },
   { re: /pulling ghcr\.io\/duskbotai\/dusk-desktop is not allowed|could not pull ghcr\.io\/duskbotai\/dusk-desktop/, note: "gate older than the image rename: d31ddbf2f, lands with the next signed server build" },
   { re: /startup HTTP cache cleared \(no-persisted-version/, note: "another app copy shares this userData and rewrites last-run-version.json: not the app" },
+  { re: /^http 503 POST \/v1\/channels\/<id>\/to-vps$/, note: "server_away: a phone wrote to a computer that is asleep or offline; the phone shows it, by design" },
+  { re: /step failed \(attempt <n>\): RetryableCloudError: Cloud provider temporarily unavailable\./, note: "InstaBox errors thrown without a cause (apps/cloud-service/src/instabox.ts): handed to fix/cloud-freeze-backup" },
   { re: /direct path did not connect \(connect ENETUNREACH/, note: "this network has no ipv4 route to the server (nat64): expected" },
+  { re: /persistence: .*dropped .*a write has run/, note: "mongod-dusk's 1 GB WiredTiger cache is smaller than its 1.2 GB data and indexes: the account collections are evicted and re-read (2026-12-20: workspaces 19 MB, 751 MB read into cache), so a transaction takes seconds. Fix: raise cacheSizeGB" },
 ]);
 
 export function parseArgs(argv) {
@@ -93,7 +96,11 @@ export function signature(text) {
 }
 
 /** error, warn or info, from the words a line uses */
+/** this computer had no network: worth a look when it repeats, never an error of ours */
+const OFFLINE = /ERR_INTERNET_DISCONNECTED|ERR_NETWORK_CHANGED|ERR_NAME_NOT_RESOLVED|getaddrinfo ENOTFOUND|\(enotfound\)|: ENOTFOUND\b|no network for/i;
+
 export function levelOf(text, hint = null) {
+  if (OFFLINE.test(text)) return "warn";
   if (/\b(?:error|errors|failed|fail|fails|crash(?:ed)?|exited|exception|fatal|refused|denied|unreadable|killed|cannot|can't|could not)\b|\bERR_|\b5\d\d\b/i.test(text)) return "error";
   if (/\b(?:retrying|retry|retried|waits?|waiting|lost|unknown|timeout|timed out|aborted|dropped|slow|unreachable|isn't answering|did not|didn't|not answer)\b|ENOTFOUND|ECONNRESET|ENETUNREACH|ECONNREFUSED/i.test(text)) return "warn";
   return hint === "error" ? "warn" : "info";
@@ -108,10 +115,25 @@ export function parseBracketed(line) {
   return match ? { at: Date.parse(match[1]), text: match[2] } : null;
 }
 
-/** "iso OUT|ERR message" (prozessor's per-project logs) */
+/** a service's own trail event, printed as one JSON line; null for any other text */
+function trailEvent(text) {
+  if (!text.startsWith('{"ts":"')) return null;
+  try {
+    const event = JSON.parse(text);
+    return typeof event?.ev === "string" ? event : null;
+  } catch { return null; }
+}
+
+/** "iso OUT|ERR message" (prozessor's per-project logs); a trail event in it counts as on this computer: only what went wrong or slowly */
 export function parseProzessor(line) {
   const match = /^(\d{4}-\d\d-\d\dT[\d:.]+Z)\s+(OUT|ERR)\s?(.*)$/.exec(line);
-  return match ? { at: Date.parse(match[1]), text: match[3], hint: match[2] === "ERR" ? "error" : null } : null;
+  if (!match) return null;
+  const at = Date.parse(match[1]), event = trailEvent(match[3]);
+  if (event) {
+    const said = trailLine(event);
+    return said ? { ...said, at } : null;
+  }
+  return { at, text: match[3], hint: match[2] === "ERR" ? "error" : null };
 }
 
 /** nginx's error.log: "2026/11/14 00:18:24 [error] pid#tid: *conn message, client: ..., server: host, ..." */
@@ -125,12 +147,20 @@ export function parseNginxError(line) {
 }
 
 const MONTHS = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
-/** nginx's access log (combined): only 5xx answers count; load tests are left out */
+/**
+ * contabo's access log is shared by every site on the box and has no host field: another app's answers (make.design's
+ * api, a demo) are left out by their referrer or by paths dusk does not serve
+ */
+const OTHER_SITE_REFERRER = /^https?:\/\/(?![^/]*\bdusk\.bot\b)[^/"]+/;
+const OTHER_SITE_PATH = /^\/(?:api\/(?:generations|projects|analytics|billing|account\/preferences|auth\/(?:session|signup|login|logout|oauth))|wittyr)(?:[/?]|$)/;
+
+/** nginx's access log (combined): only 5xx answers count; load tests and other sites are left out */
 export function parseNginxAccess(line) {
-  const match = /^\S+ \S+ \S+ \[(\d\d)\/(\w{3})\/(\d{4}):(\d\d):(\d\d):(\d\d) ([+-]\d{4})\] "(\S+) (\S+)[^"]*" (\d{3}) \S+ "[^"]*" "([^"]*)"/.exec(line);
+  const match = /^\S+ \S+ \S+ \[(\d\d)\/(\w{3})\/(\d{4}):(\d\d):(\d\d):(\d\d) ([+-]\d{4})\] "(\S+) (\S+)[^"]*" (\d{3}) \S+ "([^"]*)" "([^"]*)"/.exec(line);
   if (!match) return null;
-  const [, d, mon, y, h, mi, s, zone, method, url, status, agent] = match;
+  const [, d, mon, y, h, mi, s, zone, method, url, status, referrer, agent] = match;
   if (!status.startsWith("5") || /loadtest|stress/i.test(agent)) return null;
+  if (OTHER_SITE_REFERRER.test(referrer) || OTHER_SITE_PATH.test(url)) return null;
   const offset = (zone[0] === "-" ? -1 : 1) * (Number(zone.slice(1, 3)) * 60 + Number(zone.slice(3, 5)));
   const at = Date.UTC(Number(y), MONTHS[mon] ?? 0, Number(d), Number(h), Number(mi), Number(s)) - offset * 60_000;
   return { at, text: `http ${status} ${method} ${url.split("?")[0]}${/uptime/.test(agent) ? " (uptime check)" : ""}`, hint: "error" };
@@ -189,6 +219,12 @@ export function rank(groups, seen = null) {
   return groups.sort((a, b) => b.score - a.score || b.last - a.last);
 }
 
+/** push(...many) overflows the call stack past ~100k items (two weeks of a busy log) */
+export function append(into, items) {
+  for (const item of items) into.push(item);
+  return into;
+}
+
 function linesOf(text, parse, source, since, extra = () => ({})) {
   const out = [];
   for (const raw of text.split("\n")) {
@@ -205,7 +241,7 @@ export async function readLocal(dirs, since) {
     const names = fs.existsSync(dir) ? fs.readdirSync(dir) : [];
     for (const name of names.filter((one) => /^(?:server|desktop-crashes|main)\.log(?:\.\d+)?$/.test(one))) {
       const text = fs.readFileSync(path.join(dir, name), "utf8");
-      lines.push(...linesOf(text, parseBracketed, `mac:${name.replace(/\.\d+$/, "")}`, since));
+      append(lines, linesOf(text, parseBracketed, `mac:${name.replace(/\.\d+$/, "")}`, since));
     }
     for (const event of await readTrail(dir, { sinceMs: since, untilMs: Infinity }).catch(() => [])) {
       const line = trailLine(event);
@@ -235,14 +271,18 @@ export async function readContabo(since, run = ssh) {
   const day = new Date(since - 86_400_000).toISOString().slice(0, 10).replace(/-/g, "");
   const marker = (name) => `echo "@@ ${name}";`;
   const projects = CONTABO_PROJECTS.map((name) => `${marker(name)} for f in /root/autorunner/logs/${name}.log-*; do d=\${f##*-}; d=\${d%.gz}; [ "$d" \\< "${day}" ] || zcat -f "$f"; done 2>/dev/null; cat /root/autorunner/logs/${name}.log 2>/dev/null;`).join(" ");
-  const nginx = `${marker("nginx-error")} tail -n 50000 /var/log/nginx/error.log; ${marker("nginx-access")} cat /var/log/nginx/access.log.1 /var/log/nginx/access.log 2>/dev/null | awk '$9 ~ /^5/';`;
-  const text = await run("contabo", `${projects} ${nginx}`);
+  // every rotation that holds lines from the window (nginx rotates daily, so .1 alone was a day and a half of a week),
+  // at the lowest priority: contabo serves prod
+  const rotated = (name) => `$(find /var/log/nginx -maxdepth 1 -name '${name}*' -newermt @${Math.floor(since / 1000)} 2>/dev/null)`;
+  const nginx = `${marker("nginx-error")} nice -n 19 zcat -f ${rotated("error.log")} 2>/dev/null | tail -n 200000; ${marker("nginx-access")} nice -n 19 zcat -f ${rotated("access.log")} 2>/dev/null | awk '$9 ~ /^5/';`;
+  // a week of nginx rotations takes a few minutes to read at low priority
+  const text = await run("contabo", `${projects} ${nginx}`, { timeoutMs: 900_000 });
   const lines = [];
   for (const part of text.split(/^@@ /m).slice(1)) {
     const at = part.indexOf("\n");
     const name = part.slice(0, at).trim(), body = part.slice(at + 1);
     const parse = name === "nginx-error" ? parseNginxError : name === "nginx-access" ? parseNginxAccess : parseProzessor;
-    lines.push(...linesOf(body, parse, `contabo:${name}`, since));
+    append(lines, linesOf(body, parse, `contabo:${name}`, since));
   }
   return lines;
 }
@@ -288,7 +328,7 @@ async function main() {
   if (args.contabo) sources.push(["contabo", () => readContabo(since)]);
   const lines = [];
   const read = await Promise.all(sources.map(async ([name, load]) => {
-    try { const got = await load(); lines.push(...got); return `${name}: ${got.length} lines`; }
+    try { const got = await load(); append(lines, got); return `${name}: ${got.length} lines`; }
     catch (error) { return `${name}: could not be read (${String(error?.message ?? error).split("\n")[0].slice(0, 120)})`; }
   }));
   const stateFile = args.state ?? DEFAULT_STATE();

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, ChevronRight, X } from "../icons";
+import { nudgeModelLists } from "@/lib/model-lists-fresh";
 import { api, useStore, currentTaskBot, type Bot, type InstanceInfo, type ModelSelection } from "@/state/store";
 import type { EffortLevel } from "../../shared/wire";
 import type { ModelVariantOption } from "../../shared/runtime-events";
@@ -15,6 +16,7 @@ import { InstanceProviderMark } from "./ProviderIcons";
 import { ELEVATED_FLOAT } from "./elevated";
 import { needsCli, needsSignIn } from "@/lib/engine-needs";
 import { engineReady } from "./EngineLibrary";
+import { disconnectedAi, useConnectedBefore } from "@/lib/ai-connected-before";
 import { offersLocalModels, probeLocalModels } from "./local-model-probe";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { approvalModeFor, modelSwitchNeedsAsk } from "../../shared/approval-mode";
@@ -25,10 +27,11 @@ import { aiTiles, type AiTileId } from "./onboarding/funnel";
 import { ConnectAiDialog } from "./onboarding/ConnectAi";
 import { Toast } from "./ui/Toast";
 import { starKey, useStarredModels } from "@/lib/starred-models";
+import { useAiOrder } from "@/lib/ai-order";
 import { noteRecentModels, useRecentModels } from "@/lib/recent-models";
 import { friendlyError } from "@/lib/plain-error";
 import { modelMenuKey, modelMenuPointerMove } from "./model-menu-keys";
-import { effortLevelsFor, offersReasoning, useRefocusAfterPick, variantChoices } from "./model-picker-reasoning";
+import { effortLevelsFor, useRefocusAfterPick, variantChoices } from "./model-picker-reasoning";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 
 import { t } from "@/lib/i18n";
@@ -37,7 +40,7 @@ import { threadsOnOwnModel } from "../../shared/thread-model";
 import { ThreadModelsLine } from "./ThreadModelsLine";
 import { UsageBars } from "./EngineUsage";
 import { Select } from "./Select";
-import { answeringModel, backupLine, backupTitle, useThreadBackup } from "@/lib/thread-backup";
+import { answeringModel, backupLine, backupTitle, ownModel, useThreadBackup } from "@/lib/thread-backup";
 
 function modelLabel(instance: InstanceInfo | undefined, model: string): string {
   return instance?.models.options.find((option) => option.id === model)?.label ?? model;
@@ -124,7 +127,7 @@ export function EffortRow({
 const variantLabel = (option: ModelVariantOption, driverKind?: string): string =>
   option.id === "default" && driverKind === "opencodeGo" ? t("model.variant.openCodeDefault") : option.label;
 
-export function ModelVariantRow({ bot, threadId, updateBotDefault, className, label, compact = false, wide = false, quiet = false }: {
+export function ModelVariantRow({ bot, threadId, updateBotDefault, className, label, compact = false, wide = false, quiet = false, onChosen }: {
   bot: Bot;
   threadId?: string;
   updateBotDefault?: boolean;
@@ -133,6 +136,7 @@ export function ModelVariantRow({ bot, threadId, updateBotDefault, className, la
   compact?: boolean;
   wide?: boolean;
   quiet?: boolean;
+  onChosen?: () => void;
 }) {
   const { state, dispatch } = useStore();
   const selection = bot.modelSelection;
@@ -146,6 +150,7 @@ export function ModelVariantRow({ bot, threadId, updateBotDefault, className, la
     const { effort: _effort, variant: _variant, ...model } = selection;
     dispatch({ type: "setModel", botId: bot.id, threadId, ...(updateBotDefault ? { updateBotDefault: true } : {}),
       selection: { ...model, ...(variant !== undefined ? { variant } : {}) } });
+    onChosen?.();
   };
   if (compact) return (
     <div className={className}>
@@ -301,14 +306,17 @@ export function ModelPicker({
     target?.scrollIntoView?.({ block: "nearest" });
   }, [open, placement]);
 
-  const selection = bot.modelSelection;
+  const selection = threadId ? answeringModel(state.bots.find((candidate) => candidate.id === bot.id) ?? bot, threadId, bot.modelSelection) : bot.modelSelection;
   const refocusAfterPick = useRefocusAfterPick(menuRef, open, selection, query);
   useEffect(() => setRefreshFailedId(null), [state.instances]);
   // the bot's own engine stays in view whatever it is, so its model never reads as missing
   const offered = state.instances.filter((instance) => instance.instanceId === selection.instanceId || !signInRefusedHere(instance));
   const instances = withTypedModels(offered, selection, query);
   const active = instances.find((instance) => instance.instanceId === selection.instanceId);
-  const pickerInstances = configuredModelInstances(instances, selection.instanceId);
+  const connectedBefore = useConnectedBefore();
+  const configured = configuredModelInstances(instances, selection.instanceId);
+  // an AI connected here before keeps its place in the list while it is disconnected
+  const pickerInstances = instances.filter((instance) => configured.includes(instance) || disconnectedAi(instance, connectedBefore));
   const selectedVariantLabel = selection.variant === undefined ? undefined : variantLabel(
     active?.models.options.find((option) => option.id === selection.model)?.variants?.find((option) => option.id === selection.variant)
       ?? { id: selection.variant, label: selection.variant },
@@ -344,6 +352,7 @@ export function ModelPicker({
   // An engine with no models listed yet, or only a list it never confirmed, is asked for them, then they are shown.
   useEffect(() => {
     if (!open) return;
+    nudgeModelLists();
     const listsModels = Boolean(active?.snapshot.chatgptPlan || active?.models.options.some((option) => !option.custom)) || isCustomOnly(active);
     if (listsModels && !modelsAwaitEngine(active)) refreshLocalInstances();
     else refreshModels(active?.instanceId);
@@ -397,8 +406,8 @@ export function ModelPicker({
   }
 
   const profile = state.bots.find((candidate) => candidate.id === bot.id) ?? bot;
-  const follows = threadId ? profile.tasks?.find((task) => task.threadId === threadId)?.followsBotModel : undefined;
   const backup = useThreadBackup(profile, threadId);
+  const follows = !threadId ? undefined : backup ? profile.tasks?.find((task) => task.threadId === threadId)?.followsBotModel : ownModel(profile, threadId).follows;
   const answering = threadId ? answeringModel(profile, threadId, selection) : selection;
   const shownInstance = instances.find((instance) => instance.instanceId === answering.instanceId);
   const unanswered = unansweredReason(instances, answering);
@@ -441,12 +450,9 @@ export function ModelPicker({
       return { one, thread, next, ask: asksFor(currentTaskBot(one, thread), instance) || asksFor(one, instance) };
     });
     const name = modelName(instance, model, variant);
-    const text = bots.length === 1 ? t("model.picker.allNowUseOne", { model: name }) : t("model.picker.allNowUse", { count: bots.length, model: name });
+    const text = switchedText(plan.map((step) => step.one), name);
+    // a bot in the middle of a reply switches when that reply ends; it never holds the others back
     if (!confirmed && plan.some((step) => step.ask)) {
-      if (plan.some((step) => step.ask && step.one.busy)) {
-        setToast({ text: t("model.picker.stopFirst", { model: name }), tone: "error" });
-        return "asked";
-      }
       setPendingSwitch({ botId: bot.id, threadId: threadId ?? bot.threadId, selection: plan[0]!.next, updateBotDefault: true, name, toast: text,
         all: { instance, model, ...(variant !== undefined ? { variant } : {}) } });
       return "asked";
@@ -491,11 +497,7 @@ export function ModelPicker({
     const was = selection.instanceId ? [starKey(selection.instanceId, selection.model, selection.variant)] : [];
     if (commit(instance, model, variant, to) === "asked") return close(false);
     noteRecentModels(...was, starKey(instance.instanceId, model, variant));
-    const nextSelection = modelSelectionForPick(selection, instance, model);
-    // A model with reasoning levels keeps the menu open, so its level can be set next without opening it again;
-    // picking a variant row already sets that level.
-    if (to === "all" || variant !== undefined || !ownThinking || !offersReasoning(state, instance, nextSelection, threadId ?? bot.threadId)) close(true);
-    else refocusAfterPick();
+    close(true);
   };
 
   /** A Not connected row: Connect an AI opens on that provider with its connect started; one with no card there goes to
@@ -533,15 +535,19 @@ export function ModelPicker({
     dispatch({ type: "setModel", botId: bot.id, threadId, ...(threadId && updatesBotDefault ? { updateBotDefault: true } : {}),
       selection: effort ? { ...model, effort } : model, ...(working && threadId ? { nextTurn: true } : {}) });
   };
+  const pickEffort = (effort: EffortLevel | undefined) => {
+    if (effort !== selection.effort) writeEffort(effort);
+    close(true);
+  };
   const thinking: SimpleThinking | null = !ownThinking ? null
     : variantChoices(state, selection, threadId ?? bot.threadId) ? {
       variants: (
-        <ModelVariantRow compact quiet bot={shown} threadId={threadId} updateBotDefault={Boolean(threadId) && updatesBotDefault} className="px-2 py-1"
+        <ModelVariantRow compact quiet onChosen={() => close(true)} bot={shown} threadId={threadId} updateBotDefault={Boolean(threadId) && updatesBotDefault} className="px-2 py-1"
           label={<span className="shrink-0 text-[12px] font-medium leading-4 text-ink-tertiary">{t("botSettings.simple.thinking")}</span>} />
       ),
     }
     // mid-reply a level lands for the next message; under Switch AI the turn is about to stop, so none is offered
-    : levels.length > 0 && (!shown.busy || (working && threadId)) ? { levels, current: selection.effort, onPick: writeEffort, onReset: () => writeEffort(undefined) }
+    : levels.length > 0 && (!shown.busy || (working && threadId)) ? { levels, current: selection.effort, onPick: pickEffort, onReset: () => pickEffort(undefined) }
     : null;
 
   const onMenuKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -619,8 +625,10 @@ export function ModelPicker({
 
   const { starred, toggle: toggleStarred } = useStarredModels();
   const recent = useRecentModels();
+  const aiOrder = useAiOrder();
   const simpleMenu = simpleModelMenu({
     instances,
+    cloudHome: state.config?.cloudHome === true,
     listed: pickerInstances,
     selection,
     bot: { name: profile.name, selection: profile.modelSelection, follows },
@@ -632,10 +640,12 @@ export function ModelPicker({
     refreshFailed: refreshFailedId,
     starred,
     recent,
+    order: aiOrder.order,
+    connectedBefore,
   });
 
   // only the owner connects a provider; the rows stay out of a search, which looks through the models there are
-  const connectRows = mayChangeBot && !simpleMenu.query ? notConnectedRows(offered, simpleMenu.connect) : [];
+  const connectRows = mayChangeBot && !simpleMenu.query ? notConnectedRows(offered, simpleMenu.connect, simpleMenu.groups) : [];
   const connectInstance = (instance: InstanceInfo) => {
     if (!mayChangeBot) return;
     const [row] = notConnectedRows(offered, [{ instance, label: providerName(instance), provider: providerName(instance),
@@ -656,6 +666,7 @@ export function ModelPicker({
       onPick={pick}
       onPickCurrent={() => close(true)}
       onToggleStar={toggleStarred}
+      onReorder={aiOrder.reorder}
       onFollowBot={pickBotModel}
       onToggle={(instance) => {
         const opening = !expanded.has(instance.instanceId);
@@ -668,6 +679,7 @@ export function ModelPicker({
         if (opening) lookForLocalIn(instance);
       }}
       onSetUp={connectInstance}
+      onReconnect={mayChangeBot ? connectInstance : undefined}
       onCheckAgain={(instance) => refreshModels(instance.instanceId)}
       onMore={mayChangeBot && !remote ? openDirectory : undefined}
       onResetVariant={resetVariant}
@@ -788,13 +800,13 @@ export function ModelPicker({
         confirmLabel={t("model.providerSwitch.confirm")}
         onCancel={() => setPendingSwitch(null)}
         onConfirm={() => {
-          if (!pendingSwitch || bot.busy || pendingSwitch.botId !== bot.id || pendingSwitch.threadId !== (threadId ?? bot.threadId)) {
-            setPendingSwitch(null); return;
-          }
-          if (pendingSwitch.all) {
+          if (pendingSwitch?.all && pendingSwitch.botId === bot.id) {
             applyAll(pendingSwitch.all.instance, pendingSwitch.all.model, pendingSwitch.all.variant, true);
             setPendingSwitch(null);
             return;
+          }
+          if (!pendingSwitch || bot.busy || pendingSwitch.botId !== bot.id || pendingSwitch.threadId !== (threadId ?? bot.threadId)) {
+            setPendingSwitch(null); return;
           }
           if (pendingSwitch.toast) setToast({ text: pendingSwitch.toast, tone: "done" });
           dispatch({ type: "setModel", botId: pendingSwitch.botId, threadId: pendingSwitch.threadId,
@@ -806,4 +818,15 @@ export function ModelPicker({
       />
     </div>
   );
+}
+
+const NAMED = 4;
+
+/** Which bots a pick for every bot switched, by name, and which of them switch once their current reply ends. */
+export function switchedText(bots: ReadonlyArray<Pick<Bot, "name" | "busy">>, model: string): string {
+  if (bots.length === 1) return t("model.picker.allNowUseOne", { model });
+  const names = bots.slice(0, NAMED).map((one) => one.name).join(", ");
+  const shown = bots.length > NAMED ? t("model.picker.namesMore", { names, count: bots.length - NAMED }) : names;
+  const busy = bots.filter((one) => one.busy).length;
+  return [t("model.picker.allNowUseNamed", { count: bots.length, model, names: shown }), ...(busy === 1 ? [t("model.picker.afterReply.one")] : busy ? [t("model.picker.afterReply", { count: busy })] : [])].join(" ");
 }

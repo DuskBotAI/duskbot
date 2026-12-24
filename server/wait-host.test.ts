@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Notification } from "../shared/notification.ts";
 import type { Message } from "./store.ts";
-import { cancelWaitFromCard, createWaitHost, waitRunChat, type WaitHostDeps } from "./wait-host.ts";
+import { cancelWaitFromCard, createWaitHost, type WaitHostDeps } from "./wait-host.ts";
+import { orderStandsNote } from "./turn-stop-gates.ts";
 import type { WaitRecord } from "./waits.ts";
 
 const NOW = 1_700_000_000_000;
@@ -42,7 +43,6 @@ describe("the store side of waits", () => {
   let notify: ReturnType<typeof vi.fn<(n: Notification | null) => void>>;
   let enqueue: ReturnType<typeof vi.fn<WaitHostDeps["enqueue"]>>;
   let host: ReturnType<typeof createWaitHost>;
-  let cloudHost: ReturnType<typeof createWaitHost>;
 
   beforeEach(() => {
     store = fakeStore();
@@ -50,11 +50,7 @@ describe("the store side of waits", () => {
     wrote = vi.fn<WaitHostDeps["wrote"]>();
     notify = vi.fn();
     enqueue = vi.fn<WaitHostDeps["enqueue"]>(() => ({ id: "run-1" }));
-    const deps = (cloudHome: boolean): WaitHostDeps => ({
-      store: store as unknown as WaitHostDeps["store"], directChat: () => true, threadBusy: () => busy, wrote, notify, enqueue, cloudHome, now: () => NOW,
-    });
-    host = createWaitHost(deps(false));
-    cloudHost = createWaitHost(deps(true));
+    host = createWaitHost({ store: store as unknown as WaitHostDeps["store"], directChat: () => true, threadBusy: () => busy, wrote, notify, enqueue, now: () => NOW });
   });
 
   it("posts a wait's line once, marks the chat unread and notifies only when it fired", () => {
@@ -96,15 +92,19 @@ describe("the store side of waits", () => {
     expect(store.message(id).card).not.toHaveProperty("undone");
   });
 
-  it("queues the follow-up as an outside event that joins the chat, except on a Cloud home", () => {
+  it("queues the follow-up as an event that reports to the chat it was asked in, on a Cloud home too", () => {
     host.followUp({ ...wait, followUp: "Deploy it." });
     expect(enqueue).toHaveBeenLastCalledWith({ webhookId: "wait:w1", webhookName: "the build", prompt: "[Wait finished: the build] Deploy it.",
       botId: "bot-1", runOn: "maus", deliveryId: "w1", receivedAt: NOW, eventSource: "wait", resultsThreadId: "t-1" });
-    cloudHost.followUp({ ...wait, followUp: "Deploy it." });
-    expect(enqueue.mock.lastCall![0]).not.toHaveProperty("resultsThreadId");
-    expect(waitRunChat({ botId: "bot-1", resultsThreadId: "t-1" }, () => true, false)).toBe("t-1");
-    expect(waitRunChat({ botId: "bot-1", resultsThreadId: "t-1" }, () => true, true)).toBeNull();
-    expect(waitRunChat({ botId: "bot-1", resultsThreadId: "room" }, () => false, false)).toBeNull();
+  });
+
+  it("carries the person's order still not done in that chat into the follow-up, so a recheck cannot hold it again", () => {
+    const orders = vi.fn((threadId: string) => (threadId === "t-1" ? ["so when the fuck are you gonna push it??"] : []));
+    const withOrders = createWaitHost({ store: fakeStore() as unknown as WaitHostDeps["store"], directChat: () => true, threadBusy: () => false, wrote: vi.fn(), notify: vi.fn(), enqueue, orders, now: () => NOW });
+    withOrders.followUp({ ...wait, label: "Lurka promo recheck", followUp: "Recheck the promo's numbers." });
+    expect(orders).toHaveBeenCalledWith("t-1");
+    expect(enqueue).toHaveBeenLastCalledWith(expect.objectContaining({ resultsThreadId: "t-1",
+      prompt: `[Wait finished: Lurka promo recheck] Recheck the promo's numbers.\n\n${orderStandsNote(["so when the fuck are you gonna push it??"])}` }));
   });
 
   it("knows a deleted bot from an idle one", () => {

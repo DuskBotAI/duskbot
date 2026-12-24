@@ -40,6 +40,9 @@ export interface EmailHostDeps {
   attachableRoots?(botId: string, threadId: string): string[];
   /** Mail is outside text: the conversation that read some is outside work from then on (server/host/outside-lineage.ts). */
   markOutside(threadId: string): void;
+  /** Shows the person the email on its "Send this email?" card and waits; edits they make are written into `call.arguments`.
+   * The refusal text, or null to send. */
+  reviewSend(input: { botId: string; threadId: string; call: { slug: EmailToolName; arguments: Record<string, unknown> }; mailbox: string; active: () => boolean }): Promise<string | null>;
   /** An organisation's policy can keep this app off. */
   appAllowed?(): boolean;
   /** Calls back on what the store changes. */
@@ -158,6 +161,12 @@ export function createEmailHost(deps: EmailHostDeps) {
       if ("content" in mailbox) return mailbox;
       // Before anything comes back: a failure halfway must not leave mail in a conversation not marked as outside work.
       if (isEmailRead(name)) deps.markOutside(capability.threadId);
+      else {
+        const active = () => { try { assertActive(); return true; } catch { return false; } };
+        const refused = await deps.reviewSend({ botId: capability.botId, threadId: capability.threadId, call: { slug: name, arguments: args }, mailbox: mailbox.address, active });
+        if (refused) return emailError(refused);
+        assertActive();
+      }
       let result: EmailToolResult;
       try {
         result = await call(name, args, mailbox, capability);

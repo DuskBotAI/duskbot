@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+    askedForSkill,
     LEARN_PROMPT_MARKER,
     LEARN_SOURCE_PREFIX,
     buildLearnPrompt,
@@ -80,5 +81,21 @@ describe("a run saved from the card, in plain words", () => {
         expect(parseLearnCommand("/learn x")).toEqual({ request: "x" });
         expect(expandLearnTurnText("/learn x")).toBe(buildLearnPrompt("x"));
         expect(parseLearnCommand(plain)).toBeNull();
+    });
+});
+
+describe("a skill the person asked for", () => {
+    it("is /learn, a saved run, or plain words asking for a skill", () => {
+        for (const ask of ["/learn how I file invoices", `${SAVE_RUN_AS_SKILL_LINE}\nthe invoice run`, "save this as a skill", "Can you turn that into a skill?",
+            "learn this as a skill please", "make a skill for the weekly report"]) {
+            expect(askedForSkill(ask), ask).toBe(true);
+        }
+    });
+
+    it("is not a mention of skills, a 'make sure', or an ask not to save one", () => {
+        for (const ask of ["what skills do you have", "make sure you use the chart skill", "don't save a skill for this", "do the invoices",
+            "find me a flight to Goa"]) {
+            expect(askedForSkill(ask), ask).toBe(false);
+        }
     });
 });

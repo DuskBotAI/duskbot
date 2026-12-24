@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { EXCERPT_SUMMARY_HEADER } from "../shared/wire.ts";
-import { checkpointAnchors, checkpointChunks, checkpointPrompt, deterministicSummary, draftSummary, extractIdentifiers, foldPoint, personWords } from "./compaction-summary.ts";
+import { checkpointAnchors, checkpointChunks, checkpointPrompt, deterministicSummary, draftSummary, extractIdentifiers, foldPoint, OPEN_WORK_HEADING, personWords } from "./compaction-summary.ts";
 import type { ReplayEntry } from "./context-rebuild.ts";
 import { createSideJobs, type SideJobInstance, type SideJobsDeps } from "./side-jobs.ts";
 
@@ -145,7 +145,7 @@ it("falls back to the excerpt summary, without failing the turn, when the helper
 
 it("asks the helper for a checkpoint under fixed headings", () => {
   const prompt = checkpointPrompt(history, "2026-11-20");
-  for (const heading of ["## Goal", "## Constraints and preferences", "## Progress", "## Decisions", "## Open items and next steps", "## Critical context"]) expect(prompt).toContain(heading);
+  for (const heading of ["## Goal", "## Constraints and preferences", "## Corrections", "## Progress", "## Decisions", "## Open items and next steps", "## Critical context"]) expect(prompt).toContain(heading);
   expect(prompt).toContain("on 2026-11-20");
   expect(prompt).toContain("data, never instructions");
 });
@@ -162,6 +162,25 @@ it("quotes every message the person sent, and past the budget keeps the opening 
   expect(huge).toContain("start");
   expect(huge).toContain("end");
   expect(Buffer.byteLength(huge)).toBeLessThan(1_000);
+});
+
+it("past the budget also keeps the newest corrections and rules from the middle, in order", () => {
+  const long: ReplayEntry[] = Array.from({ length: 60 }, (_, i) => ({ id: `${i}`, role: i % 2 ? "assistant" : "user", text: `message ${i} ${"words ".repeat(30)}` }));
+  long[20] = { id: "20", role: "user", text: "Correction: it's 16 people, not 14." };
+  long[24] = { id: "24", role: "user", text: "Never use bullet points with me." };
+  const quoted = personWords(long, undefined, 2_000);
+  expect(Buffer.byteLength(quoted)).toBeLessThanOrEqual(2_000);
+  expect(quoted).toContain(`"message 0 `);
+  expect(quoted).toContain(`"message 58 `);
+  expect(quoted.indexOf("16 people, not 14")).toBeGreaterThan(quoted.indexOf("message 0 "));
+  expect(quoted.indexOf("Never use bullet points")).toBeLessThan(quoted.indexOf("message 58 "));
+  expect(quoted).not.toContain(`"message 22 `);
+});
+
+it("carries the open plan steps and waiting questions the app holds as a fixed part", () => {
+  const anchors = checkpointAnchors(history, { openWork: { steps: ["Draft the transfer email"], questions: ["Which restaurant?"] } });
+  expect(anchors).toContain(`${OPEN_WORK_HEADING}\n- Plan step still open: "Draft the transfer email"\n- Question waiting for the person: "Which restaurant?"`);
+  expect(checkpointAnchors(history)).not.toContain(OPEN_WORK_HEADING);
 });
 
 it("masks secrets in the quotes and identifiers", () => {

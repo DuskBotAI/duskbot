@@ -3,6 +3,8 @@ import { serverVersion } from "../environment.ts";
 import { SERVER_ROOT } from "../proxy-paths.ts";
 import { createChangelogReader, createUpdateChecker, installKind, LINKED_MARKER, tracksOfficialLatest, type UpdateCheck } from "../update-check.ts";
 import { createComposeUpdates, type ComposeUpdates } from "../compose-updates.ts";
+import { createSelfUpdater, selfUpdateBlocked } from "../self-update.ts";
+import { defaultUpdateProbes } from "../cli-update.ts";
 import { isProxied, type RequestAuth } from "../request-auth.ts";
 import { json, readBody } from "../harness/http.ts";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -53,13 +55,25 @@ export function createUpdateCheckRoutes(deps: UpdateCheckRouteDeps): RouteHandle
   };
 }
 
-export function serverUpdatesFor(where: { desktopManaged: boolean; managed: boolean }, owner: (auth: RequestAuth) => boolean,
-  eligible: () => boolean, busy: () => string[], maintenance: WorkspaceBackupMaintenance) {
+export function serverUpdatesFor(where: { desktopManaged: boolean; managed: boolean; dataDir: string }, owner: (auth: RequestAuth) => boolean,
+  eligible: () => boolean, busy: () => string[], maintenance: WorkspaceBackupMaintenance, restart: () => void) {
   const image = process.env.DUSK_COMPOSE_IMAGE;
   const install = installKind({ ...where, serverRoot: SERVER_ROOT });
-  const check = createUpdateChecker({ current: serverVersion(), composeImage: image, releaseImage: process.env.DUSK_RELEASE_IMAGE, install,
-    linked: existsSync(LINKED_MARKER) });
+  const linked = existsSync(LINKED_MARKER);
+  const released = createUpdateChecker({ current: serverVersion(), composeImage: image, releaseImage: process.env.DUSK_RELEASE_IMAGE, install, linked });
   const idle = () => busy().length === 0;
+  const self = install === "npm" && !linked ? (() => {
+    const deps = { install, linked, current: serverVersion(), serverRoot: SERVER_ROOT, dataDir: where.dataDir, env: process.env };
+    const probes = defaultUpdateProbes(deps.current, SERVER_ROOT, where.dataDir);
+    const updater = createSelfUpdater({ ...deps, probes, idle, reserve: () => maintenance.reserveUpdate(idle), restart,
+      log: (line) => console.log(line) });
+    updater.start();
+    return { updater, on: () => selfUpdateBlocked(deps, probes) === null };
+  })() : undefined;
+  const check = async (): Promise<UpdateCheck> => {
+    const result = await released();
+    return self?.on() ? { ...result, automatic: true } : result;
+  };
   const compose = install === "docker" && tracksOfficialLatest(image)
     ? createComposeUpdates({ check, eligible, idle, reserve: () => maintenance.reserveUpdate(idle) }) : undefined;
   if (compose) setInterval(() => { void compose.tick().catch(error => console.warn("Compose update check:", error.message)); }, 5 * 60_000).unref();
@@ -75,5 +89,6 @@ export function serverUpdatesFor(where: { desktopManaged: boolean; managed: bool
     }
     return true;
   }
-  return { check, routes: createUpdateCheckRoutes({ check, owner, compose, changelog: createChangelogReader() }), hostRoute };
+  return { check, routes: createUpdateCheckRoutes({ check, owner, compose, changelog: createChangelogReader() }), hostRoute,
+    settle: (selfTestOk: boolean) => self?.updater.settle(selfTestOk) ?? null };
 }

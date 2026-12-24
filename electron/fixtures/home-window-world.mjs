@@ -30,9 +30,11 @@ export function world({ clean = null, journal = done(), marker = null, state = c
     remembered, remembers: [], left: [], dropped: [], redeemed: [], rehomes: [], rehomeThrows: false,
     url, timers: [], intervals: [],
     /** Remove from list on the Admin: each Cloud asked about, and what the Admin answers (`removed` takes it off the session's list). */
-    hides: [], removeAnswer: "removed",
+    hides: [], checkouts: [], removeAnswer: "removed",
     /** A page whose load never finishes, by its address (the place answered the look, then nothing). */
     stall: () => false,
+    /** A page that is there (its address committed) but never finishes loading, by its address. */
+    drawing: () => false,
   };
   const timers = {
     set: (work, ms) => { const timer = { work, at: w.clock + ms }; w.timers.push(timer); return timer; },
@@ -65,10 +67,13 @@ export function world({ clean = null, journal = done(), marker = null, state = c
       if (w.state?.status !== "connected" || w.team.down) throw new Error("Cloud request failed.");
       return { origin: TEAM, code: "TTTT-EEEE-AAAA", expiresAt: w.clock + 60_000 };
     },
-    signInAgain: async () => { w.signIns.push("again"); },
-    begin: async () => { w.signIns.push("begin"); },
+    // as the real client: a browser sign-in under way is "connecting"; `signInFails`: the Admin or the browser didn't answer
+    signInAgain: async () => { w.signIns.push("again"); w.state = w.signInFails ? { status: "signed-out", message: "signin-failed" } : { status: "connecting" }; },
+    begin: async () => { w.signIns.push("begin"); w.state = w.signInFails ? { status: "signed-out", message: "signin-failed" } : { status: "connecting" }; },
     signOut: async () => { w.signIns.push("out"); w.state = { status: "signed-out" }; },
     reopen: async () => { w.signIns.push("reopen"); },
+    offer: async () => ({ plans: [{ tier: "starter" }, { tier: "pro" }] }),
+    async checkout(plan, source) { w.checkouts.push([plan, source]); return { outcome: "opened" }; },
     async hideCloud(cloudId) {
       w.hides.push(cloudId);
       if (w.removeAnswer === "removed") w.state = { ...w.state, clouds: (w.state?.clouds ?? []).filter((cloud) => cloud.id !== cloudId) };
@@ -102,7 +107,7 @@ export function world({ clean = null, journal = done(), marker = null, state = c
       return json({}, 404);
     },
     power: { asleep: () => w.power?.state === "asleep", hold: () => { w.power = { state: "asleep", since: 1 }; }, woke: () => w.calls.push("woke") },
-    go: async (url, origin, place) => { w.went.push(place?.kind === "team" || place?.kind === "own" ? [url, origin, place.id] : [url, origin]); if (w.stall(url)) await new Promise(() => {}); w.url = url; },
+    go: async (url, origin, place) => { w.went.push(place?.kind === "team" || place?.kind === "own" ? [url, origin, place.id] : [url, origin]); if (w.stall(url)) await new Promise(() => {}); w.url = url; if (w.drawing(url)) await new Promise(() => {}); },
     showLocal: (leaving) => { w.local.push(leaving); if (leaving) w.url = `${LOCAL}/`; },
     remembered: () => w.remembered,
     remember: (place) => { w.remembers.push(place); w.remembered = place ? { ...place, name: ACME.name, origin: TEAM } : null; },

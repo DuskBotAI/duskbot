@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { activeLocale, t } from "@/lib/i18n";
+import { deviceWord, t } from "@/lib/i18n";
+import { pausedLine } from "@/lib/paused-cloud";
 import type { LocaleKey } from "@/locales";
 import type { HomeView, HomeBridge } from "../../electron/home-window.mjs";
 import { CloudAsleepHome } from "./CloudAsleepHome";
 import { CloudSetupSteps } from "./CloudSetupSteps";
+import { openServerMenu } from "./DesktopWorkspaceSwitcher";
 
 const MACHINE: Record<string, LocaleKey> = {
   stopped: "cloudHome.stopped",
@@ -12,14 +14,9 @@ const MACHINE: Record<string, LocaleKey> = {
 };
 
 /** What the screen's one button does: sign in again, open the Plan page, look again, or, for a Cloud that isn't running, buy
- * it again, continue its checkout or update the card (each on the Cloud page in the browser, or its checkout reopened). */
+ * it back (its plan at this app's checkout, else the Cloud page), continue its checkout or update the card (each on the Cloud
+ * page in the browser, or its checkout reopened). */
 export type HomeAction = "sign-in" | "manage" | "retry" | "buy" | "continue" | "card" | "upgrade";
-
-/** A day as this person reads it: "November 1", with the year once it isn't this one. */
-export function homeDay(at: number, now = Date.now()): string {
-  const year = new Date(at).getFullYear() !== new Date(now).getFullYear();
-  return new Intl.DateTimeFormat(activeLocale(), { day: "numeric", month: "long", ...(year ? { year: "numeric" } : {}) }).format(new Date(at));
-}
 
 /** The words for what the window is waiting on, and whether the person has anything to press. */
 export function homeScreenText(view: HomeView | null, now = Date.now()): { title: string; body: string | null; reason: string | null; action: HomeAction | null; busy: boolean } {
@@ -32,13 +29,11 @@ export function homeScreenText(view: HomeView | null, now = Date.now()): { title
   if (view?.screen === "signin") return { title: named("homeScreen.signIn", "homeScreen.signInNamed"), body: t(view.other ? "homeScreen.signInOther" : "homeScreen.signInEnded"), reason: null, action: "sign-in", busy: false };
   if (view?.screen === "plan" && view.member && view.machine !== "failed") return { title: named("homeScreen.plan", "homeScreen.planNamed"), body: t("cloudHome.stoppedMember"), reason: null, action: null, busy: false };
   if (view?.screen === "plan") return { title: named("homeScreen.plan", "homeScreen.planNamed"), body: t(MACHINE[view.machine] ?? "cloudHome.failed"), reason: null, action: view.member ? null : "manage", busy: false };
-  // A Cloud the Admin's list says isn't running: what it is in plain words, with its one fitting action.
-  if (view?.screen === "ended") return { title: named("cloudHome.ended", "cloudHome.endedNamed"), body: view.deleteAt ? t("cloudHome.endedFiles", { date: homeDay(view.deleteAt, now) }) : null,
-    reason: null, action: "buy", busy: false };
+  // A Cloud the Admin's list says isn't running: paused, until when its bots and chats are kept, and its one way back.
+  if (view?.screen === "ended") return { title: t("pausedCloud.title"), body: pausedLine("ended", view.deleteAt ?? null, { now }), reason: null, action: "buy", busy: false };
   if (view?.screen === "gone") return { title: named("cloudHome.gone", "cloudHome.goneNamed"), body: t("cloudHome.goneBody"), reason: null, action: null, busy: false };
   if (view?.screen === "checkout") return { title: named("cloudHome.checkout", "cloudHome.checkoutNamed"), body: t("cloudHome.checkoutBody"), reason: null, action: "continue", busy: false };
-  if (view?.screen === "payment" && view.trial) return { title: t("cloudHome.trialUnpaid"), body: view.deleteAt ? t("cloudHome.trialUnpaidBody", { date: homeDay(view.deleteAt, now) }) : null, reason: null, action: "upgrade", busy: false };
-  if (view?.screen === "payment") return { title: t("cloudHome.paymentStopped"), body: t(view.deleteAt ? "cloudHome.paymentStoppedKept" : "cloudHome.paymentStoppedBody", view.deleteAt ? { date: homeDay(view.deleteAt, now) } : undefined), reason: null, action: "card", busy: false };
+  if (view?.screen === "payment") return { title: t("pausedCloud.title"), body: pausedLine(view.trial ? "trial" : "payment", view.deleteAt ?? null, { now }), reason: null, action: view.trial ? "upgrade" : "card", busy: false };
   if (view?.screen === "asleep") return { title: t("cloudAsleep.waking"), body: null, reason: null, action: null, busy: true };
   if (view?.screen === "waking") return { title: t("homeScreen.waking"), body: null, reason: null, action: null, busy: true };
   if (view?.screen === "moving") return { title: named("homeScreen.moving", "homeScreen.movingNamed"), body: null, reason: null, action: null, busy: true };
@@ -46,7 +41,7 @@ export function homeScreenText(view: HomeView | null, now = Date.now()): { title
 }
 
 const BUTTON: Record<Exclude<HomeAction, "sign-in" | "manage">, LocaleKey> = {
-  retry: "cloudHome.tryAgain", buy: "cloudHome.buyAgain", continue: "cloudHome.continue", card: "cloudAccount.updateCard", upgrade: "cloudHome.upgrade",
+  retry: "cloudHome.tryAgain", buy: "pausedCloud.buyBack", continue: "cloudHome.continue", card: "cloudAccount.updateCard", upgrade: "cloudHome.upgrade",
 };
 
 /** Remove from list on this screen: asked first, in plain words; then the window goes on without that Cloud. */
@@ -73,16 +68,28 @@ function RemoveFromList({ name, remove }: { name: string; remove: () => Promise<
   </div>;
 }
 
+/** A deleted Cloud leaves nothing to wait for: this computer's own page, else the list of places (an older app). */
+function OpenThisComputer({ onFailed }: { onFailed: () => void }) {
+  const workspaces = window.duskDesktop?.workspaces;
+  if (!workspaces) return null;
+  const go = () => {
+    const menu = () => openServerMenu(workspaces);
+    void (workspaces.open ? workspaces.open("local").catch(menu) : menu()).catch(onFailed);
+  };
+  return <button type="button" data-home-open-local="" className="ui-button ui-button-primary mt-2" onClick={go}>{t("vpsLink.transfer.openThisDevice", { device: deviceWord() })}</button>;
+}
+
 /**
  * This computer's own screen in the desktop window while a place can't be shown (My Cloud once it is home, or asked for while
  * the Admin sets it up, a team's Cloud, or another Cloud of the person's own): why, in plain words, and at most one thing to
  * press: Sign in when this device's sign-in has ended, Try again when it didn't answer, or, for a Cloud that isn't running,
- * Buy again, Continue or Update your card, with Remove from list for one its owner may take off their list. It looks again by
+ * Buy back, Continue, Update card or Upgrade, with Remove from list for one its owner may take off their list. It looks again by
  * itself (main's timer), when the network comes back and when the window comes to the front.
  */
 export function HomeScreen({ bridge, manage }: { bridge: HomeBridge; manage?: () => Promise<void> }) {
   const [view, setView] = useState<HomeView | null>(null);
   const [failed, setFailed] = useState(false);
+  const [opened, setOpened] = useState(false);
   useEffect(() => {
     let alive = true;
     const stop = bridge.onState((next) => setView(next));
@@ -94,19 +101,27 @@ export function HomeScreen({ bridge, manage }: { bridge: HomeBridge; manage?: ()
     return () => { alive = false; stop(); window.removeEventListener("online", again); window.removeEventListener("focus", again); };
   }, [bridge]);
   const text = homeScreenText(view);
-  const act = (action: () => Promise<unknown>) => { setFailed(false); void action().catch(() => setFailed(true)); };
+  const act = (action: () => Promise<unknown>) => { setFailed(false); setOpened(false); void action().catch(() => setFailed(true)); };
   // Its checkout's page again when this app keeps it (the Cloud it is buying), else the Cloud page, where it can be paid.
   const reopen = window.duskDesktop?.cloudAdd?.reopen;
   const run: Partial<Record<HomeAction, () => Promise<unknown>>> = {
     retry: () => bridge.retry().then((next) => setView(next)),
     ...(manage ? { manage, buy: manage, card: manage, upgrade: manage, continue: async () => { if (!(reopen && await reopen().catch(() => false))) await manage(); } } : {}),
+    ...(bridge.buyBack ? { buy: async () => {
+      const outcome = await bridge.buyBack!();
+      if (outcome === "opened") setOpened(true);
+      else if (outcome === "unsupported" && manage) await manage();
+      else if (outcome !== "signing-in") throw new Error(outcome);
+    } } : {}),
   };
   const button = text.action && text.action !== "sign-in" && text.action !== "manage" ? text.action : null;
   const removable = (view?.screen === "ended" || view?.screen === "payment" || view?.screen === "gone") && view.removable === true && typeof bridge.remove === "function";
   if (view?.screen === "asleep") return <CloudAsleepHome bridge={bridge} view={view} />;
+  const paused = view?.screen === "ended" || view?.screen === "payment";
   return (
     <main data-home-screen={view?.screen ?? "opening"} className="flex min-h-screen items-center justify-center bg-app px-6 text-ink" style={{ WebkitAppRegion: "drag" } as React.CSSProperties}>
-      <div className="flex w-full max-w-[420px] flex-col items-start gap-3" style={{ WebkitAppRegion: "no-drag" } as React.CSSProperties}>
+      <div data-home-paused={paused || undefined} className={paused ? "flex w-full max-w-[460px] flex-col items-start gap-3 rounded-[20px] bg-ink/[0.04] px-8 pb-7 pt-8" : "flex w-full max-w-[420px] flex-col items-start gap-3"}
+        style={{ WebkitAppRegion: "no-drag" } as React.CSSProperties}>
         <p role="status" className="flex items-center gap-2 text-[20px] font-semibold">
           {text.busy && <span aria-hidden="true" className="size-3.5 shrink-0 animate-spin rounded-full border-2 border-transparent border-t-accent" />}
           {text.title}
@@ -118,7 +133,9 @@ export function HomeScreen({ bridge, manage }: { bridge: HomeBridge; manage?: ()
         {text.action === "manage" && manage && <button type="button" className="ui-button mt-2" onClick={() => act(manage)}>{t("cloudAccount.manageInBrowser")}</button>}
         {button && run[button] && <button type="button" data-home-action={button} className={button === "retry" ? "ui-button mt-2" : "ui-button ui-button-primary mt-2"}
           onClick={() => act(run[button]!)}>{t(BUTTON[button])}</button>}
+        {view?.screen === "gone" && <OpenThisComputer onFailed={() => setFailed(true)} />}
         {removable && <RemoveFromList name={view.name ?? t("cloudSetup.myCloud")} remove={() => bridge.remove!()} />}
+        {opened && <p role="status" className="animate-[dusk-fade-in_var(--dusk-duration-slow)_var(--dusk-ease-out)] text-[13px] leading-relaxed text-ink-secondary">{t("pausedCloud.opened")}</p>}
         {failed && <p role="alert" className="text-[13px] text-danger">{t("cloudAccount.actionFailed")}</p>}
       </div>
     </main>

@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence } from "motion/react";
 import { MascotLoader } from "@/components/MascotLoader";
 import { readSessionState } from "@/lib/session";
@@ -13,16 +13,21 @@ import { linkedHere } from "../account/CloudPicker";
 import { placeKind } from "./connection-notice";
 import { followSignInService, takeHeldSignIn } from "../account/environment";
 import { installTransport, type PhoneTransport } from "../transport/transport";
-import { Onboarding, type OnboardingStart } from "../onboarding/Onboarding";
+import type { OnboardingStart } from "../onboarding/Onboarding";
 import { SignInOffer } from "../account/SignInOffer";
-import { Success } from "../onboarding/Success";
-import { connectToWorkspace, createConnectionStore, PlaceGoneError } from "./connections";
+import { connectToWorkspace, createConnectionStore, openLastRoute, PlaceGoneError } from "./connections";
 import { LINK_DEADLINE_MS, linkDeadline, PairError, parseTypedPairing, relaySecrets, type TypedPairing } from "./pair";
 import { ActiveConnection } from "./active";
 import { TranscriptShelfScope } from "@/state/transcript-scope";
-import { forgetTranscriptShelf } from "@/state/transcript-cache";
+import { dropSavedStart, forgetTranscriptShelf, preloadSavedStart, settledOrLate } from "@/state/transcript-cache";
+import { dropBootReads } from "@/state/boot-reads";
+import { savedSelection, type SavedChatList } from "@/state/saved-chat-list";
+import { readLastConversation } from "@/lib/last-conversation";
+import { readOpenChat } from "../open-chat-restore";
+import { contentComing } from "../first-content";
 import { reportPresence } from "./presence";
 import { registerPushForConnection } from "./push";
+import { PausedPlace, usePausedPlace } from "./PausedPlace";
 import { Unreachable } from "./Unreachable";
 import { markCloudAsleep, noteCloudPageActivity, onCloudGone } from "@/lib/cloud-power";
 import { liveEventsHeardAt, retryLiveEventsNow } from "@/lib/live-events";
@@ -30,6 +35,13 @@ import { phoneOffline } from "../network";
 import { workspaceAnsweredAt } from "./reachability";
 import { sameRoute, watchRoute } from "./route-watch";
 import { learnRoutes } from "./learn-routes";
+
+const loadSuccess = () => import("../onboarding/Success");
+const Success = lazy(() => loadSuccess().then((module) => ({ default: module.Success })));
+const Onboarding = lazy(() => {
+  void loadSuccess();
+  return import("../onboarding/Onboarding").then((module) => ({ default: module.Onboarding }));
+});
 
 type GateState = { kind: "loading" } | { kind: "pair"; reason?: "revoked" } | { kind: "ready"; id: string }
   | { kind: "offline"; record: MobileConnectionRecord; others: MobileConnectionRecord[]; attempts: number; trying: boolean; gone?: true; refused?: true };
@@ -39,12 +51,15 @@ export function pairedButUnreachable(error: unknown): boolean {
   return !(error instanceof PairError && error.code === "refused");
 }
 
-/** which signed-in account lists this dusk cloud, the one in use asked first */
-async function cloudOwner(account: { accounts: { id: string; email: string }[]; places(accountId?: string): Promise<AccountPlaces | null> },
-  record: MobileConnectionRecord): Promise<{ id: string; email: string } | null> {
-  for (const one of account.accounts) {
+/** which signed-in account lists this dusk cloud, the one it was saved with asked first, and the id of its own cloud there */
+export async function cloudOwner(account: { accounts: { id: string; email: string }[]; places(accountId?: string): Promise<AccountPlaces | null> },
+  record: MobileConnectionRecord): Promise<{ owner: { id: string; email: string }; cloudId?: string } | null> {
+  const saved = record.account?.id;
+  for (const one of [...account.accounts].sort((a, b) => Number(b.id === saved) - Number(a.id === saved))) {
     const places = await account.places(one.id).catch(() => null);
-    if (places && [...places.clouds, ...places.teams].some((cloud) => linkedHere(cloud, [record]))) return { id: one.id, email: one.email };
+    const own = places?.clouds.find((cloud) => linkedHere(cloud, [record]));
+    if (own) return { owner: { id: one.id, email: one.email }, cloudId: own.id };
+    if (places?.teams.some((cloud) => linkedHere(cloud, [record]))) return { owner: { id: one.id, email: one.email } };
   }
   return null;
 }
@@ -53,6 +68,11 @@ async function cloudOwner(account: { accounts: { id: string; email: string }[]; 
 export function fallbackPlace(others: readonly MobileConnectionRecord[], refused: ReadonlySet<string>): MobileConnectionRecord | null {
   return [...others].filter((record) => !refused.has(record.id)).sort((a, b) => (b.lastUsedAt ?? 0) - (a.lastUsedAt ?? 0))[0] ?? null;
 }
+
+/** How long the app waits for the device's saved chats before it draws without them. */
+const SAVED_START_WAIT_MS = 200;
+/** The saved chat the app opens on: the one open when it closed, else the last one opened. */
+const opensOnFor = (place: string) => (list: SavedChatList) => savedSelection(list, readOpenChat(place) ?? readLastConversation());
 
 export function ConnectionGate({ children, forcePair }: { children: ReactNode; forcePair?: boolean }) {
   const platform = usePlatform();
@@ -96,7 +116,9 @@ export function ConnectionGate({ children, forcePair }: { children: ReactNode; f
     // a retry keeps the unreachable screen up while it tries
     setState((s) => s.kind === "offline" ? { ...s, trying: true } : { kind: "loading" });
     let stopWaiting: (() => void) | undefined;
-    const stop = () => { stopped = true; stopWaiting?.(); controller.abort(); };
+    // an early read of a place's saved chats that its app never mounts to take (refused, offline, a retry) is let go
+    let preloaded: string | null | undefined;
+    const stop = () => { stopped = true; stopWaiting?.(); controller.abort(); if (preloaded !== undefined) dropSavedStart(preloaded); };
     cancelAttempt.current = stop;
     const decide = async () => {
       if (forcePair) { setState({ kind: "pair" }); return; }
@@ -109,17 +131,39 @@ export function ConnectionGate({ children, forcePair }: { children: ReactNode; f
       }
       if (stopped) return;
       if (active) {
+        // the page's own server is not this place: its early reads go unused. The place's saved chat list and open chat
+        // are read from the device while its route opens, so the app's first frame can draw them
+        dropBootReads();
+        preloaded = active.record.id;
+        const saved = preloadSavedStart(active.record.id, opensOnFor(active.record.id));
+        // at launch the route that worked last time carries the app at once, and the session check runs beside it; a
+        // retry (a refused request, Try again) always checks first, so a session that ended never mounts the app again
+        const early = attempt === 0 ? (await Promise.all([openLastRoute(active.record, active.token, platform), settledOrLate(saved, SAVED_START_WAIT_MS)]))[0] : null;
+        if (stopped) { if (early?.kind === "relay") early.channel.close(); return; }
+        const ready = () => setState((s) => s.kind === "ready" && s.id === active.record.id ? s : { kind: "ready", id: active.record.id });
+        if (early) {
+          if (saved?.value) contentComing();
+          uninstall.current = installTransport(early, retry);
+          route.current = early;
+          ready();
+        }
         try {
-          const transport = await connectToWorkspace(active.record, active.token, platform, controller.signal);
-          if (stopped) { if (transport.kind === "relay") transport.channel.close(); return; }
-          uninstall.current = installTransport(transport, retry);
-          route.current = transport;
+          const transport = await connectToWorkspace(active.record, active.token, platform, controller.signal, early ?? undefined);
+          if (stopped) { if (transport !== early && transport.kind === "relay") transport.channel.close(); return; }
+          if (!early || !sameRoute(transport, early)) {
+            uninstall.current?.();
+            uninstall.current = installTransport(transport, retry);
+            route.current = transport;
+            if (early) retryLiveEventsNow({ redial: true });
+          }
           if (transport.asleep) markCloudAsleep();
-          setState({ kind: "ready", id: active.record.id });
+          ready();
           void store.touch(active.record.id).catch(() => {});
           void learnRoutes(active.record, transport, store.setRoutes, fetch, () => relaySecrets(platform, active.record.id));
         } catch (error) {
           if (stopped) return;
+          dropSavedStart(active.record.id);
+          if (early) { uninstall.current?.(); uninstall.current = null; route.current = null; }
           if (error instanceof PairError && error.code === "refused") {
             // a refusal is not a removal (a server starting up, a relay that lost its channels): the link stays, the phone
             // opens another saved place it has not seen refused, and only the person removes a link
@@ -142,6 +186,9 @@ export function ConnectionGate({ children, forcePair }: { children: ReactNode; f
       const session = await readSessionState();
       if (stopped) return;
       if (session.kind === "loopback" || session.kind === "session") {
+        preloaded = null;
+        await settledOrLate(preloadSavedStart(null, opensOnFor("same-origin")), SAVED_START_WAIT_MS);
+        if (stopped) return;
         uninstall.current = installTransport({ kind: "same-origin", origin: window.location.origin });
         setState({ kind: "ready", id: "same-origin" });
       } else setState({ kind: "pair" });
@@ -214,8 +261,11 @@ export function ConnectionGate({ children, forcePair }: { children: ReactNode; f
     void (async () => {
       const record = (await store.list()).find((entry) => entry.id === placeId);
       if (!record) return;
-      const owner = record.account && account.accounts.some((one) => one.id === record.account!.id) ? record.account : placeKind(record) === "cloud" ? await cloudOwner(account, record) : null;
-      if (owner && (record.account?.id !== owner.id || record.account.email !== owner.email)) await store.setAccount(record.id, owner);
+      const known = record.account && account.accounts.some((one) => one.id === record.account!.id) ? record.account : null;
+      const found = placeKind(record) === "cloud" && (!known || !record.cloudId) ? await cloudOwner(account, record) : null;
+      const owner = found?.owner ?? known;
+      const cloudId = found?.cloudId ?? record.cloudId;
+      if (owner && (record.account?.id !== owner.id || record.account.email !== owner.email || cloudId !== record.cloudId)) await store.setAccount(record.id, owner, cloudId);
       if (owner && owner.id !== account.account?.id) await account.switchAccount(owner.id);
       setPlaceAccount({ id: placeId, owner: owner?.id ?? record.account?.id ?? null });
     })().catch(() => {});
@@ -304,30 +354,36 @@ export function ConnectionGate({ children, forcePair }: { children: ReactNode; f
   }, [store, retry]);
 
   const success = (
-    <AnimatePresence>
-      {celebrate && <Success key={celebrate.sequence} name={celebrate.name} onDone={() => { setCelebrate(null); platform.setStatusBar?.(document.documentElement.dataset.skin === THEME_SKINS.dark ? "light" : "dark"); }} />}
-    </AnimatePresence>
+    <Suspense fallback={null}>
+      <AnimatePresence>
+        {celebrate && <Success key={celebrate.sequence} name={celebrate.name} onDone={() => { setCelebrate(null); platform.setStatusBar?.(document.documentElement.dataset.skin === THEME_SKINS.dark ? "light" : "dark"); }} />}
+      </AnimatePresence>
+    </Suspense>
   );
   const onboarding = state.kind !== "ready" || (forcePair && !entered);
+  const paused = usePausedPlace(state.kind === "offline" ? state.record : null, state.kind === "offline" ? state.attempts : 0);
   if (state.kind === "loading" && !incoming && !forcePair) return <div className="dusk-mobile flex size-full items-center justify-center bg-app"><MascotLoader naps={false} /></div>;
   if (state.kind === "offline" && !forcePair) {
+    const addPlace = () => { setAddingStep(account?.account ? "signin" : "welcome"); setAdding((n) => n + 1); };
+    if (!incoming && adding === 0 && paused === undefined) return <>{success}<div className="dusk-mobile flex size-full items-center justify-center bg-app"><MascotLoader naps={false} /></div></>;
+    if (!incoming && adding === 0 && paused) return <>{success}<PausedPlace paused={paused} onRetry={retry} onRemove={() => removeGone(state.record.id, state.others[0]?.id)} onAddPlace={addPlace} /></>;
     if (!incoming && adding === 0) return <>{success}<Unreachable record={state.record} others={state.others} attempts={state.attempts} trying={state.trying} gone={state.gone === true} refused={state.refused === true} onRetry={retry} onSwitch={switchTo} onRemove={() => removeGone(state.record.id, state.others[0]?.id)}
       onLinkAgain={() => { setAddingStep("welcome"); setAdding((n) => n + 1); }}
       onAddPlace={() => { setAddingStep(account?.account ? "signin" : "welcome"); setAdding((n) => n + 1); }} /></>;
-    return <>{success}<Onboarding key={incoming ? `in-${incoming.sequence}` : `add-${adding}`} initial={incoming?.payload} initialSignIn={incoming?.signIn} startAtLink startAt={incoming ? undefined : addingStep} email={addingStep === "addAccount" ? undefined : signInEmail?.email} signInCode={incoming ? undefined : signInEmail?.code} signInCloud={incoming ? undefined : signInEmail?.cloud} onOpen={openKept} onLinked={linked} onKept={keep} onCancel={() => { cancel(); setAdding(0); }} /></>;
+    return <>{success}<Suspense fallback={null}><Onboarding key={incoming ? `in-${incoming.sequence}` : `add-${adding}`} initial={incoming?.payload} initialSignIn={incoming?.signIn} startAtLink startAt={incoming ? undefined : addingStep} email={addingStep === "addAccount" ? undefined : signInEmail?.email} signInCode={incoming ? undefined : signInEmail?.code} signInCloud={incoming ? undefined : signInEmail?.cloud} onOpen={openKept} onLinked={linked} onKept={keep} onCancel={() => { cancel(); setAdding(0); }} /></Suspense></>;
   }
   if (onboarding) {
-    return <>{success}<Onboarding key={incoming?.sequence ?? signInEmail?.sequence ?? 0} initial={incoming?.payload} initialSignIn={incoming?.signIn} reason={state.kind === "pair" ? state.reason : null}
-      startAt={!incoming && signInEmail ? "signin" : undefined} email={signInEmail?.email} signInCode={incoming ? undefined : signInEmail?.code} signInCloud={incoming ? undefined : signInEmail?.cloud} onOpen={openKept} onLinked={linked} onKept={keep} onCancel={cancel} /></>;
+    return <>{success}<Suspense fallback={null}><Onboarding key={incoming?.sequence ?? signInEmail?.sequence ?? 0} initial={incoming?.payload} initialSignIn={incoming?.signIn} reason={state.kind === "pair" ? state.reason : null}
+      startAt={!incoming && signInEmail ? "signin" : undefined} email={signInEmail?.email} signInCode={incoming ? undefined : signInEmail?.code} signInCloud={incoming ? undefined : signInEmail?.cloud} onOpen={openKept} onLinked={linked} onKept={keep} onCancel={cancel} /></Suspense></>;
   }
   return (
     <>
       <ActiveConnection value={state.id}><TranscriptShelfScope value={state.id === "same-origin" ? null : state.id}><Fragment key={state.id}>{children}</Fragment></TranscriptShelfScope></ActiveConnection>
       {(incoming || adding > 0) && (
-        <div className="fixed inset-0 z-50">
+        <Suspense fallback={null}><div className="fixed inset-0 z-50">
           <Onboarding key={incoming ? `in-${incoming.sequence}` : `add-${adding}`} initial={incoming?.payload} initialSignIn={incoming?.signIn} startAtLink startAt={incoming ? undefined : addingStep} email={addingStep === "addAccount" ? undefined : signInEmail?.email} signInCode={incoming ? undefined : signInEmail?.code} signInCloud={incoming ? undefined : signInEmail?.cloud} onOpen={openKept}
             onLinked={linked} onKept={keep} onCancel={() => { cancel(); setAdding(0); }} />
-        </div>
+        </div></Suspense>
       )}
       <SignInOffer paused={Boolean(celebrate || incoming || adding > 0)} />
       {success}

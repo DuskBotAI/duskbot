@@ -155,7 +155,7 @@ describe("adding people to a hosted workspace", () => {
     expect(saved.status).toBe(200);
     expect((await owner("/api/config")).body.signIn).toEqual({ admins: [ADA], members: [] });
     expect((await remote("/.well-known/duskbot/environment")).body.capabilities.emailSignIn).toBe(true);
-    expect(stub.calls).not.toContain("POST /api/auth/email-otp/send-verification-otp");
+    expect(stub.calls).not.toContain("POST /api/cloud/app/sign-in/start");
   });
 
   it("lets that admin sign in and invite a member the way the People card does", async () => {
@@ -209,7 +209,7 @@ describe("adding people to a hosted workspace", () => {
     const refused = await remote("/api/auth/email/start", { body: { email: BOB } });
     expect(refused.status).toBe(403);
     expect(refused.body.error).toMatch(/not on this server's sign-in list/);
-    expect(stub.calls.filter((c) => c === "POST /api/auth/email-otp/send-verification-otp")).toHaveLength(3);
+    expect(stub.calls.filter((c) => c === "POST /api/cloud/app/sign-in/start")).toHaveLength(3);
   });
 
   it("immediately revokes every removed account device and its tickets, without reviving them on reinvitation", async () => {

@@ -127,6 +127,22 @@ export type CloudUpgradeResult =
   | { outcome: "unconfirmed" }
   | { outcome: "refused"; code: CloudUpgradeRefusal }
   | { outcome: "failed" };
+export type ArtifactsPanelEvent =
+  | { type: "closed" | "window" | "failed" | "legacy" | "shown"; id: string | null; reason?: "account" }
+  | { type: "fix"; id: string | null; text: string; v?: number }
+  | { type: "version"; id: string; v: number }
+  | { type: "browser"; id: string };
+
+export interface ArtifactsPanelBridge {
+  /** `{ opened: true, panel: true }` once it shows beside the chat; otherwise it opened elsewhere (a window or the browser). */
+  open(id: string, version: number, theme: "light" | "dark", force?: boolean): Promise<CloudWebHandoffResult & { panel?: boolean }>;
+  /** The room the page leaves for it, in window coordinates; null hides it. */
+  place(rect: { x: number; y: number; width: number; height: number } | null): Promise<void>;
+  hide(): Promise<void>;
+  focus(): Promise<void>;
+  onEvent(callback: (event: ArtifactsPanelEvent) => void): () => void;
+}
+
 export interface CloudAccountBridge {
   state(): Promise<CloudAccountState>;
   begin(): Promise<CloudAccountState>;
@@ -142,6 +158,8 @@ export interface CloudAccountBridge {
   continueInBrowser?(intent: { kind: "signin" | "upgrade" | "billing"; plan?: "plus" | "pro"; source?: string; move?: string }): Promise<{ outcome: "opened" | "browser" | "failed"; state: CloudAccountState }>;
   /** A page of the account website in the browser, signed in as this account through a one-time link. */
   openPage?(page: Exclude<CloudHandoffPage, "plans">, workspaceId?: string): Promise<CloudWebHandoffResult>;
+  /** An artifact docked beside the chat (artifacts-panel.mjs). Absent on an older app. */
+  artifactsPanel?: ArtifactsPanelBridge;
   /** What this person may buy now (cloud-account.mjs offer), or null. */
   offer?(): Promise<import("./cloud-home.mjs").CloudOffer | null>;
   /** Opens a checkout for a plan of the offer in the browser; `source` is one of CHECKOUT_SOURCES. */
@@ -281,7 +299,7 @@ export declare const UPGRADE_SOURCES: readonly string[];
 export declare function accountProfile(account: unknown): { name?: string; avatarUrl?: string; avatar?: string };
 /** Only this Admin's own /handoff (or /dashboard/handoff) page with a one-time `#t=` token; anything else is null. */
 export declare function handoffDestination(value: unknown, origin: string): string | null;
-export type CloudHandoffPage = "plans" | "home" | "workspace" | "cloud" | "billing" | "account" | "usage";
+export type CloudHandoffPage = "plans" | "home" | "workspace" | "cloud" | "billing" | "account" | "usage" | "artifacts";
 export declare const HANDOFF_PAGES: Readonly<Record<CloudHandoffPage, string>>;
 export type CloudWebHandoffResult = { opened: true; fallback?: true } | { opened: false } | { signedOut: true };
 export declare function checkoutDestination(value: unknown, options?: { fixture?: boolean; staging?: boolean; custom?: boolean }): string | null;
@@ -325,7 +343,9 @@ export interface CloudAccountClient {
   /** Opens a website page signed in as this account (a one-time /handoff link); `fallback` when the Admin had none and the
    * plain page opened. `page` defaults to "plans", which alone takes `plan` ("plus" or "pro") and `source` (one of
    * CHECKOUT_SOURCES); "workspace" takes `workspaceId`. */
-  webHandoff(input?: { page?: CloudHandoffPage; plan?: "plus" | "pro"; source?: string; workspaceId?: string }): Promise<CloudWebHandoffResult>;
+  /** `open`: where the signed-in link goes instead of the system browser (an artifacts window). */
+  webHandoff(input?: { page?: CloudHandoffPage; plan?: "plus" | "pro"; source?: string; workspaceId?: string; artifactId?: string; open?: (url: string) => unknown }): Promise<CloudWebHandoffResult>;
+  accountOrigin(): string;
   offer(): Promise<import("./cloud-home.mjs").CloudOffer | null>;
   checkout(plan: string, source: string): Promise<CloudCheckoutResult>;
   /** `recover`: "Can't sign in?": the mail also names the ways this address signs in. */
@@ -361,7 +381,7 @@ export interface CloudAccountClient {
   setWaking(on: boolean): void;
   /** My Cloud's one-time code, or (`cloudId`) another Cloud of the person's own that the verified session lists, its
    * grant for that Cloud's own address only. Rejects with `gone: true` once that Cloud is no longer theirs. */
-  pairHome(cloudId?: string | null): Promise<import("./cloud-home.mjs").CloudHomeGrant>;
+  pairHome(cloudId?: string | null, options?: { purpose?: "export" }): Promise<import("./cloud-home.mjs").CloudHomeGrant>;
   /** `origin` is a Cloud the person owns (My Cloud or another of theirs), by the verified session only. */
   /** Main only: the account token while signed in, for its usage reports to the same origin. */
   eventToken(): string | null;
@@ -403,6 +423,7 @@ export interface CloudAccountClient {
   /** This sign-in's own X research relay access while its plan is paid; null without one. */
   xResearchAccess(): Promise<{ url: string; token: string } | null>;
   pagesAccess(): Promise<{ url: string; token: string } | null>;
+  artifactsAccess(): Promise<{ url: string; token: string; expiresAt: number } | null>;
   xIndexAccess(): Promise<{ url: string; token: string } | null>;
   /** Another account takes over: nothing more is asked or written for this sign-in. */
   quiesce(): void;
@@ -433,6 +454,8 @@ export declare function createCloudAccountClient(options: {
   awaitingWake?: () => boolean;
   /** This app owns duskbot:// (packaged): provider sign-in comes back through the link instead of a code to approve. */
   appLinks?: boolean;
+  /** Opens this sign-in's one-off 127.0.0.1 listener (cloud-signin-loopback.mjs), so the website skips its approve page. */
+  loopback?: ((options: import("./cloud-signin-loopback.mjs").SignInLoopbackOptions) => Promise<import("./cloud-signin-loopback.mjs").SignInLoopback>) | null;
 }): CloudAccountClient;
 export declare function cloudPlanSnapshot(state: CloudAccountState | null | undefined, extra?: { notice?: import("./cloud-home.mjs").CloudTrialState | null }): CloudPlanSnapshot;
 /** My Cloud's line under its name in the server menus, or null for none. */

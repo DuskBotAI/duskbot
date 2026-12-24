@@ -24,10 +24,10 @@ export interface ThreadMerge { owner: Owner; threadId: string; task?: TaskRecord
 /** `messages`: text lines (what a person reads as messages); `intoExisting`: of those, the ones added to conversations it already had. */
 export interface ChatMergeResult { conversations: number; messages: number; intoExisting: number; skippedBots: number; skippedRooms: number; deleted: number }
 export interface ChatMergePlan extends ChatMergeResult { threads: ThreadMerge[] }
-export type ChatStore = Pick<Store, "bots" | "groups" | "bot" | "group" | "messagesFor" | "activeLeaf" | "importTranscript" | "patchBot" | "patchGroup" | "createGroup">;
+export type ChatStore = Pick<Store, "bots" | "groups" | "bot" | "group" | "messagesFor" | "activeLeaf" | "storedLeaf" | "importTranscript" | "patchBot" | "patchGroup" | "createGroup">;
 
 const BOT_TASK_KEYS = ["threadId", "title", "createdAt", "titleFromFirstMessage", "openedBy", "closedBy", "archivedAt", "pinned", "link", "linkAuto",
-  "lastReadMessageId", "pinnedMessageId", "routineRunId", "askedAt", "snoozedUntil", "outside"] as const;
+  "lastReadMessageId", "pinnedMessageId", "routineRunId", "background", "askedAt", "snoozedUntil", "outside"] as const;
 const GROUP_TASK_KEYS = ["threadId", "title", "createdAt", "titleFromFirstMessage", "pinned", "pinnedMessageId", "turnTimeoutMinutes"] as const;
 export const ATTACHMENT_NAME = /^[A-Za-z0-9-]{1,80}\.[A-Za-z0-9]{1,10}$/;
 
@@ -191,8 +191,8 @@ export function stagedChats(data: string): ChatsSide & { close(): void } {
   };
 }
 
-export function liveChats(store: ChatStore): ChatsSide {
-  return { bots: store.bots, groups: store.groups, thread: (threadId) => ({ rows: store.messagesFor(threadId), leaf: store.activeLeaf(threadId) }) };
+export function liveChats(store: ChatStore, leaf: (threadId: string) => string | null = (threadId) => store.activeLeaf(threadId)): ChatsSide {
+  return { bots: store.bots, groups: store.groups, thread: (threadId) => ({ rows: store.messagesFor(threadId), leaf: leaf(threadId) }) };
 }
 
 /** The attachments in this computer's folder a row names, by file name. */
@@ -368,7 +368,7 @@ export function addSentChats(store: ChatStore, dataDir: string, sourceDataDir: s
     const arriving = owner ? { ...conversation, rows: stampOwner(conversation.rows, owner) } : conversation;
     const from = conversation.room === undefined ? botSide(store, arriving) : roomSide(store, arriving);
     if (from === "waiting" || from === "removed") { result[from].push(conversation.threadId); continue; }
-    const plan = planChatMerge(from, liveChats(store), Number.NEGATIVE_INFINITY, { keepSummaries: true });
+    const plan = planChatMerge(from, liveChats(store, (threadId) => store.storedLeaf(threadId)), Number.NEGATIVE_INFINITY, { keepSummaries: true });
     applyFrom(store, dataDir, plan, sourceDataDir);
     result.conversations += plan.conversations;
     result.messages += plan.messages;

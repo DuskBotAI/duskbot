@@ -2,7 +2,7 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
-import { StoreProvider, useStore, type Action, type AppState, type Bot, type Group, type Message } from "./store";
+import { backgroundSyncing, StoreProvider, useStore, type Action, type AppState, type Bot, type Group, type Message } from "./store";
 import { forgetChatsInFront } from "../lib/chat-in-front";
 import { LAST_CONVERSATION_KEY } from "../lib/last-conversation";
 
@@ -74,7 +74,7 @@ async function fixture(transcripts?: (path: string) => unknown) {
   };
 }
 
-it("shares rapid sidebar loads, caches visited bots and rooms, and keeps messages and edits streamed during the load", async () => {
+it("shares rapid sidebar loads, caches visited rooms, and keeps messages and edits streamed during the load", async () => {
   const app = await fixture();
   expect(app.request.mock.calls.some(([path]) => path === "/api/bots?messages=200&selected=one")).toBe(true);
   await app.select("two");
@@ -98,7 +98,7 @@ it("shares rapid sidebar loads, caches visited bots and rooms, and keeps message
   await app.select("two");
   await app.select("three");
   await app.select("room");
-  expect(app.request.mock.calls.filter(([path]) => path.startsWith("/api/threads/"))).toHaveLength(reads);
+  expect(app.request.mock.calls.filter(([path]) => path.startsWith("/api/threads/"))).toHaveLength(reads + 3);
 });
 
 it("discards a delayed preview load when a full thread replacement has already arrived", async () => {
@@ -194,7 +194,7 @@ it("opens a chat from the device's cache at once and confirms it with the newest
   expect(confirmed.transcriptStale).toBeUndefined();
 });
 
-it("loads every chat in one read once the snapshot lands, so opening any of them reads nothing more", async () => {
+it("warms every chat in one bulk read and refreshes a bot when opened", async () => {
   const page = (thread: string, ids: string[]) => ({ threadId: thread, messages: ids.map((id) => line(id)), hasMore: false, activeLeafId: ids.at(-1) });
   const app = await fixture(() => ({ threads: [page("two-thread", ["two-history", "two-preview"]), page("three-thread", ["three-history", "three-preview"]), page("room-thread", ["room-history", "room-preview"])] }));
   await vi.waitFor(() => expect(app.state().bots.find((owner) => owner.id === "three")!.transcriptLoaded).toBe(true));
@@ -204,8 +204,12 @@ it("loads every chat in one read once the snapshot lands, so opening any of them
   expect(app.state().bots.find((owner) => owner.id === "two")!.messages.map((message) => message.id)).toEqual(["two-history", "two-preview"]);
   expect(app.state().groups[0]!.messages.map((message) => message.id)).toEqual(["room-history", "room-preview"]);
   await app.select("two");
+  expect(app.state().bots.find((owner) => owner.id === "two")!.messages.map((message) => message.id)).toEqual(["two-history", "two-preview"]);
+  await app.answer("two-thread", [line("two-history"), line("two-preview"), line("two-missed")]);
+  expect(app.state().bots.find((owner) => owner.id === "two")!.messages.map((message) => message.id)).toEqual(["two-history", "two-preview", "two-missed"]);
   await app.select("room");
-  expect(app.request.mock.calls.filter(([path]) => path.startsWith("/api/threads/"))).toHaveLength(0);
+  const threadReads = app.request.mock.calls.map(([path]) => String(path)).filter((path) => path.startsWith("/api/threads/"));
+  expect(threadReads, `the chats read after opening two and room: ${threadReads.join(", ")}`).toHaveLength(1);
 });
 
 it("reports a failing bulk read once, then retries further apart instead of every three seconds", async () => {
@@ -220,4 +224,47 @@ it("reports a failing bulk read once, then retries further apart instead of ever
   } finally {
     vi.useRealTimers();
   }
+});
+
+it("reads the other chats only once the open one shows, twenty a read, most recent first, one read at a time", async () => {
+  const saved = new Map([[LAST_CONVERSATION_KEY, "open"]]);
+  vi.stubGlobal("localStorage", { getItem: (key: string) => saved.get(key) ?? null, setItem: (key: string, value: string) => saved.set(key, value) });
+  const others = Array.from({ length: 25 }, (_, index) => ({ ...bot(`b${index}`), tasks: [{ threadId: `b${index}-thread`, title: "", createdAt: 1, updatedAt: 100 + index }] }));
+  let showOpen!: () => void;
+  const chunks: Array<{ threads: string[]; finish: () => void }> = [];
+  const request = vi.fn(async (path: string) => {
+    if (path.startsWith("/api/boot?")) return json({ chat: { bots: [bot("open"), ...others], groups: [], loadedThreads: [], cursor: "boot-1" },
+      instances: { instances: [] }, config: {}, routines: { routines: [], runs: [] }, notifications: { notifications: [] }, webhooks: { webhooks: [] } });
+    if (path === "/api/threads/open-thread/messages?limit=200") return new Promise<Response>((resolve) => {
+      showOpen = () => resolve(json({ messages: [line("open-history"), line("open-preview")], hasMore: false }));
+    });
+    if (path.startsWith("/api/transcripts?")) return new Promise<Response>((resolve) => {
+      const threads = new URL(path, "http://fixture").searchParams.get("threads")!.split(",");
+      chunks.push({ threads, finish: () => resolve(json({ threads: threads.map((threadId) => ({ threadId, messages: [line(`${threadId}-history`)], hasMore: false })) })) });
+    });
+    return json({});
+  });
+  vi.stubGlobal("fetch", request);
+  vi.stubGlobal("EventSource", FixtureEventSource);
+  let state!: AppState;
+  function Probe() { ({ state } = useStore()); return null; }
+  root = createRoot(document.createElement("div"));
+  await act(async () => root!.render(createElement(StoreProvider, null, createElement(Probe))));
+  await vi.waitFor(() => expect(request.mock.calls.map(([path]) => path)).toContain("/api/threads/open-thread/messages?limit=200"));
+  expect(chunks).toHaveLength(0);
+  expect(backgroundSyncing(state)).toBe(true);
+
+  await act(async () => showOpen());
+  await vi.waitFor(() => expect(chunks).toHaveLength(1));
+  expect(chunks[0]!.threads).toEqual(Array.from({ length: 20 }, (_, index) => `b${24 - index}-thread`));
+  await act(async () => { await new Promise((done) => setTimeout(done, 20)); });
+  expect(chunks).toHaveLength(1);
+
+  await act(async () => chunks[0]!.finish());
+  await vi.waitFor(() => expect(chunks).toHaveLength(2));
+  expect(chunks[1]!.threads).toEqual(["b4-thread", "b3-thread", "b2-thread", "b1-thread", "b0-thread"]);
+  expect(backgroundSyncing(state)).toBe(true);
+  await act(async () => chunks[1]!.finish());
+  await vi.waitFor(() => expect(backgroundSyncing(state)).toBe(false));
+  expect(state.bots.find((owner) => owner.id === "b0")!.messages.map((message) => message.id)).toEqual(["b0-thread-history"]);
 });

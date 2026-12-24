@@ -14,6 +14,7 @@ import { z } from "zod";
 import { botOwner } from "../../shared/bot-owner.ts";
 import type { InboxItem, InboxRow, InboxTab, InboxTask, InboxView } from "../../shared/inbox.ts";
 import { liveCardKind } from "../../shared/live-approval.ts";
+import { apartThread } from "../../shared/wire.ts";
 import type { Notification } from "../../shared/notification.ts";
 import { ASK_NOTIFICATIONS } from "../ask-routing.ts";
 import { writeFileAtomic } from "../atomic.ts";
@@ -94,7 +95,7 @@ export interface PersonInboxDeps {
   confined?(threadId: string): boolean;
   team: CloudTeam | null;
   dataDir: string;
-  store: Pick<Store, "bots" | "bot" | "tasks" | "taskByThread" | "createTask" | "patchTask" | "patchGroup" | "appendMessage" | "patchMessage" | "messagesFor" | "groupByThread" | "onChange">;
+  store: Pick<Store, "bots" | "bot" | "tasks" | "taskByThread" | "patchTask" | "patchGroup" | "appendMessage" | "patchMessage" | "messagesFor" | "groupByThread" | "onChange">;
   starters: { get(threadId: string): string | undefined; set(threadId: string, person: string): void };
   audienceOf(threadId: string): Audience;
   personKeyOf(email: string): string;
@@ -152,7 +153,7 @@ export function createPersonInbox(deps: PersonInboxDeps) {
   }
 
   /** The person's inbox: the one it was, while its bot still represents them, else their own chat with that bot (the one
-   * their brief was in first), else a new one. */
+   * their brief was in first), else that bot's open chat while nobody else started it. Never a new chat. */
   function home(person: string): { bot: BotRecord; threadId: string } | null {
     if (!team || !deps.person(person)) return null;
     const email = representativeOf(person) ? undefined : deps.person(person)?.email;
@@ -164,10 +165,11 @@ export function createPersonInbox(deps: PersonInboxDeps) {
     let threadId = standing?.threadId;
     if (standing?.brief) store.patchTask(bot.id, standing.threadId, { title: INBOX_TITLE });
     else if (!standing) {
-      const created = store.createTask(bot.id, INBOX_TITLE, false);
-      if (!created) return null;
-      deps.starters.set(created.threadId, person);
-      threadId = created.threadId;
+      const open = store.taskByThread(bot.id, bot.threadId);
+      const starter = open ? deps.starters.get(open.threadId) : undefined;
+      if (!open || open.archivedAt !== undefined || apartThread(open) || (starter !== undefined && starter !== person)) return null;
+      if (starter === undefined) deps.starters.set(open.threadId, person);
+      threadId = open.threadId;
     }
     homes[person] = { botId: bot.id, threadId: threadId! };
     indexHomes();
@@ -179,7 +181,7 @@ export function createPersonInbox(deps: PersonInboxDeps) {
     const kept = homes[person];
     const task = kept?.botId === bot.id ? store.taskByThread(bot.id, kept.threadId) : undefined;
     if (task && !task.archivedAt) return { threadId: task.threadId, kept: true, brief: false };
-    const own = store.tasks(bot.id).filter((one) => !one.archivedAt && !one.routineRunId && !one.openedBy && deps.starters.get(one.threadId) === person);
+    const own = store.tasks(bot.id).filter((one) => !one.archivedAt && !apartThread(one) && !one.openedBy && deps.starters.get(one.threadId) === person);
     const brief = own.find((one) => one.title === BRIEF_TITLE);
     const chat = brief ?? own.sort((a, b) => (b.updatedAt ?? b.createdAt) - (a.updatedAt ?? a.createdAt))[0];
     return chat ? { threadId: chat.threadId, kept: false, brief: Boolean(brief) } : null;

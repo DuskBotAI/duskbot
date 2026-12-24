@@ -134,3 +134,24 @@ it("the move to My Cloud and the way home keep settings level", async () => {
   await level();
   for (const values of await everywhere(["language"])) expect(values).toEqual({ language: "es" });
 }, hostTimeout(240_000));
+
+it("a computer whose bots moved to My Cloud is left as it was, with nothing failing, until they come back", async () => {
+  await save(fx.onCloud, { onboarding: { hintsSeen: [`hint-${hex(4)}`] }, tts: { provider: "system" }, talkingStyle: "warm" });
+  expect((await fx.local("POST", "/api/move/freeze", { cloud: fx.cloudBase })).body.frozen).toBe(true);
+  try {
+    expect((await fx.local("GET", "/api/settings-sync")).body.frozen).toBe(true);
+    await tick();
+    await save(fx.onCloud, { talkingStyle: "native" });
+    const lines: string[] = [];
+    for (let pass = 0; pass < 3; pass++) {
+      const done = await syncSettings([places()[0]!, places()[1]!], { log: (line: string) => lines.push(line) });
+      expect(done).toEqual({ changed: [], failed: [] });
+    }
+    expect(lines).toEqual([]);
+    expect((await valuesAt("local", ["talkingStyle"])).talkingStyle).not.toBe("native");
+  } finally {
+    expect((await fx.local("DELETE", "/api/move/freeze", {})).body.frozen).toBe(false);
+  }
+  await level();
+  expect((await valuesAt("local", ["talkingStyle"])).talkingStyle).toBe("native");
+}, hostTimeout(90_000));

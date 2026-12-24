@@ -355,8 +355,8 @@ it("with DUSK_TRIAL_DAYS a first plan starts free, runs its cloud through the tr
   vi.stubEnv("DUSK_TRIAL_DAYS", "3");
   const f = await fixture(); await f.client.start(); await f.signIn();
   const publicConfig = await f.request("/api/public/config");
-  expect(parsePublicOffer(publicConfig.data)?.plans.map(plan => plan.trialDays)).toEqual([3, 3, 3]);
-  expect(parseCloudOffer((await f.session()).offer)?.plans.map(plan => plan.trialDays)).toEqual([3, 3, 3]);
+  expect(parsePublicOffer(publicConfig.data)?.plans.map(plan => plan.trialDays)).toEqual([3, 3, undefined]);
+  expect(parseCloudOffer((await f.session()).offer)?.plans.map(plan => plan.trialDays)).toEqual([3, 3, undefined]);
   expect((await f.request("/v1/billing/catalog")).data.trialDays).toBe(3);
   expect((await f.client.checkout("starter", "app_card")).outcome).toBe("opened");
   expect(f.snapshot().checkouts[0].trialDays).toBe(3);
@@ -411,4 +411,30 @@ it("logs the desktop's cancel flow steps for its own cloud, counts its survey an
   expect(f.snapshot().winbacks).toEqual([expect.objectContaining({ subscriptionId: sub().id, sentAt: cancelledAt + 7 * 86_400_000, skipped: null })]);
   await new Promise(resolve => setTimeout(resolve, 20));
   expect(winbacks()).toHaveLength(1);
+});
+
+it("wakes My Cloud paused for its upload only for the app's export, never for its ordinary pairing", async () => {
+  const f = await fixture(); await f.signIn();
+  expect((await f.client.checkout("starter", "app_card")).outcome).toBe("opened");
+  const { cloudId } = await f.complete(); await f.reconcile(); await f.client.refresh();
+  const cloud = f.billing.clouds.get(cloudId!)!;
+  const woken: string[] = [];
+  let egress: CloudDesktopView["egress"] = { bytes: 100.2e9, state: "paused", until: Date.UTC(2027, 0, 1) };
+  const view = f.billing.clouds.view.bind(f.billing.clouds);
+  Object.assign(f.billing.clouds, { view: (c: typeof cloud) => ({ ...view(c), egress }), managed: { ...f.billing.clouds.managed, exportWake: (c: typeof cloud) => { woken.push(c.id); return { state: "waking" }; } } });
+  cloud.backend = "managed"; cloud.status = "sleeping";
+  // the app opening it pairs as ever: asleep, no wake
+  await expect(f.client.pairHome()).rejects.toThrow();
+  expect(woken).toEqual([]);
+  // the app taking its bots home asks with purpose export: woken for it, and asked again once it is up
+  await expect(f.client.pairHome(null, { purpose: "export" })).rejects.toThrow();
+  expect(woken).toEqual([cloud.id]);
+  expect(await f.request("pairing", { purpose: "export" })).toMatchObject({ status: 409, data: { error: "not_running" } });
+  expect(woken).toEqual([cloud.id, cloud.id]);
+  // a home that is not paused is never woken by it
+  egress = { bytes: 1e9, state: "ok", until: null };
+  expect(await f.request("pairing", { purpose: "export" })).toMatchObject({ status: 409 });
+  expect(woken).toHaveLength(2);
+  cloud.status = "running"; delete cloud.backend;
+  expect((await f.client.pairHome(null, { purpose: "export" })).origin).toBe(cloud.origin);
 });

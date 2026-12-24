@@ -4,10 +4,11 @@ import { t } from "@/lib/i18n";
 import { responderShortLabel } from "@/lib/room-responder";
 import type { Bot, Group } from "@/state/store";
 import { groupUsageSummary } from "../GroupUsageChip";
-import { roomWorkingFolder } from "../RoomWorkingFolder";
+import { namedFolder } from "../RoomWorkingFolder";
 import { ModelSelectRow } from "../native/ModelSelectRow";
 import { UsageMeterRow } from "../native/UsageMeter";
 import { Card, ItemRow, NavRow, PanelSections } from "../bot-panel/rows";
+import { RoomConversations } from "./RoomConversations";
 import type { RoomDialog } from "./RoomModals";
 
 export type RoomPage = "models";
@@ -23,7 +24,7 @@ export interface RoomRowsProps {
 
 /** Who answers, where the bots work, the room's brief and who is in it: the rows both Details and Advanced lead with. */
 export function RoomRows({ group, members, onOpen, onMembers, membersRef }: RoomRowsProps) {
-  const folder = roomWorkingFolder(group);
+  const folder = namedFolder(group.cwd);
   return (
     <>
       <NavRow
@@ -99,6 +100,7 @@ export function RoomDetailsTab(props: RoomRowsProps) {
       <Card>
         <RoomRows {...props} />
       </Card>
+      <RoomConversations group={props.group} />
       {props.members.length > 0 && <ModelsCard group={props.group} members={props.members} onOpen={props.onOpen} />}
     </PanelSections>
   );

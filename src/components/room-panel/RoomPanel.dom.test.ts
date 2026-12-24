@@ -404,7 +404,7 @@ describe("Jev setup in Who responds", () => {
 });
 
 describe("working folder", () => {
-  it("offers plain choices, with the lock line only once the folder is fixed", () => {
+  it("offers plain choices that stay open after the first turn, with the note only while the open chat keeps another folder", () => {
     renderPage(createElement(RoomFolderModal, { key: "a", group: room(), onClose: vi.fn() }));
     expect(modal("folder")).not.toBeNull();
     expect([...modal("folder")!.querySelectorAll("[data-panel-choice]")].map((row) => [row.getAttribute("data-panel-choice"), row.getAttribute("aria-checked")]))
@@ -413,6 +413,12 @@ describe("working folder", () => {
     expect(modal("folder")!.querySelector(".font-mono")).toBeNull();
     renderPage(createElement(RoomFolderModal, { key: "b", group: room({ cwd: "/Users/ada/code/recruiting", pinnedCwd: "/Users/ada/code/recruiting" }), onClose: vi.fn() }));
     expect($('[data-panel-choice="pick"]')?.textContent).toContain("~/code/recruiting");
+    expect($('[data-panel-choice="pick"]')?.getAttribute("aria-checked")).toBe("true");
+    expect($<HTMLButtonElement>('[data-panel-choice="own"]')?.disabled).toBe(false);
+    expect($<HTMLButtonElement>('[data-panel-choice="pick"]')?.disabled).toBe(false);
+    expect($("[data-folder-locked]")).toBeNull();
+    renderPage(createElement(RoomFolderModal, { key: "c", group: room({ cwd: "/Users/ada/code/hiring", pinnedCwd: null }), onClose: vi.fn() }));
+    expect($('[data-panel-choice="pick"]')?.textContent).toContain("~/code/hiring");
     expect($('[data-panel-choice="pick"]')?.getAttribute("aria-checked")).toBe("true");
     expect($("[data-folder-locked]")?.textContent).toBe("Fixed for this group chat after its first turn.");
   });
@@ -493,5 +499,69 @@ describe("on the phone", () => {
       delete document.documentElement.dataset.mobileApp;
       shell.remove();
     }
+  });
+});
+
+describe("the room's conversations", () => {
+  const thread = (threadId: string, title: string, order: number, extra: Partial<NonNullable<Group["tasks"]>[number]> = {}) => ({
+    threadId, title, createdAt: 1, lastThreadOrderAt: order, ...extra,
+  });
+  const withConversations = (patch: Partial<Group> = {}) => room({
+    tasks: [
+      thread("desk-thread", "Desk HQ", 3),
+      thread("hiring", "Hiring round", 2),
+      thread("vendors", "Vendor shortlist", 1, { archivedAt: 5 }),
+    ],
+    ...patch,
+  });
+  const listed = () => [...document.querySelectorAll("[data-conversation]")].map((row) => row.getAttribute("data-conversation"));
+  const hold = (threadId: string) => flushSync(() => $(`[data-conversation="${threadId}"] [data-conversation-open]`)!.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })));
+  const rowMenu = () => document.querySelector("[data-conversation-row-menu]");
+
+  it("lists the room's conversations newest first, the open one current, never an archived one", () => {
+    render(withConversations());
+    expect($('[data-panel-card="conversations-list"]')).not.toBeNull();
+    expect(listed()).toEqual(["desk-thread", "hiring"]);
+    expect($('[data-conversation="desk-thread"] [aria-current="true"]')).not.toBeNull();
+    expect($('[data-conversation="hiring"] [aria-current="true"]')).toBeNull();
+  });
+
+  it("keeps each row's name and place when another conversation is open", () => {
+    render(withConversations({ threadId: "hiring" }));
+    expect(listed()).toEqual(["desk-thread", "hiring"]);
+    expect($('[data-conversation="hiring"] [aria-current="true"]')).not.toBeNull();
+    expect($('[data-conversation="desk-thread"]')!.textContent).toContain("Desk HQ");
+    expect($('[data-conversation="hiring"]')!.textContent).toContain("Hiring round");
+  });
+
+  it("shows nothing while the room keeps one conversation", () => {
+    render(room());
+    expect($('[data-panel-card="conversations-list"]')).toBeNull();
+  });
+
+  it("opens a conversation in the room", () => {
+    render(withConversations());
+    click($('[data-conversation="hiring"] [data-conversation-open]'));
+    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "switchGroupTask", groupId: "desk", threadId: "hiring" });
+  });
+
+  it("renames a conversation from its row's menu", async () => {
+    render(withConversations());
+    hold("hiring");
+    await settle();
+    click(rowMenu()?.querySelector("[data-conversation-rename-item]") ?? null);
+    const field = $<HTMLInputElement>("[data-conversation-rename]")!;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "Hiring round two");
+    flushSync(() => field.dispatchEvent(new Event("input", { bubbles: true })));
+    flushSync(() => field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
+    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "renameGroupTask", groupId: "desk", threadId: "hiring", title: "Hiring round two" });
+  });
+
+  it("archives a conversation from its row's menu", async () => {
+    render(withConversations());
+    hold("hiring");
+    await settle();
+    click(rowMenu()?.querySelector("[data-conversation-archive]") ?? null);
+    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "archiveGroupTask", groupId: "desk", threadId: "hiring", archivedAt: expect.any(Number) });
   });
 });

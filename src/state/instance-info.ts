@@ -1,4 +1,5 @@
 import type { EffortLevel } from "../../shared/wire";
+import type { ModelsProblem } from "../../shared/models-problem";
 import type { ModelVariantOption } from "../../shared/runtime-events";
 import type { EngineInstall } from "./engine-install";
 
@@ -6,6 +7,8 @@ export interface InstanceInfo {
   instanceId: string;
   driverKind: string;
   displayName: string;
+  /** The provider a saved API key connection belongs to (minimax, groq...), named by the server. */
+  providerId?: string;
   icon?: import("../../shared/provider-icon").ProviderIcon;
   readOnly?: boolean;
   managed?: { organizationId: string; organizationName: string };
@@ -43,6 +46,7 @@ export interface InstanceInfo {
     modelVariants?: boolean;
     queueing?: boolean;
     localComputerMcp?: boolean;
+    cancelActiveTool?: boolean;
     approvalReview?: boolean;
     backgroundText?: boolean;
   };
@@ -54,6 +58,8 @@ export interface InstanceInfo {
   cliCandidates?: string[];
   claudeAccount?: { configDir: string; signInCommand: string; signInShell: "powershell" | "sh"; isDefault: boolean };
   freeUpSpace?: boolean; replyWaitMinutes?: number; modelsUnconfirmed?: true;
+  /** Why its model list didn't load, while it lists none: it still shows in the pickers with that reason. */
+  modelsProblem?: ModelsProblem;
   /** Found on this computer, never chosen: listed, never used on its own until the person says so. */
   found?: true;
   /** Its saved driver is one this build doesn't have (a typo, or a config from another version): kept, never usable here. */

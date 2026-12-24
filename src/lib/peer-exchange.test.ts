@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Message } from "@/state/store";
-import { exchangeEntries, exchangeHidden, exchangeOpenByDefault, exchangeRuns, exchangeSummary } from "./peer-exchange";
+import { exchangeDrawsNothing, exchangeEntries, exchangeHidden, exchangeOpenByDefault, exchangeRuns, exchangeSummary, type ExchangeSummary } from "./peer-exchange";
 
 const msg = (id: string, fields: Partial<Message>): Message => ({ id, role: "bot", kind: "text", at: 1, ...fields } as Message);
 const ghosty = { id: "ghosty", name: "Ghosty" };
@@ -28,6 +28,16 @@ describe("one chat per bot", () => {
     expect(exchangeHidden({ kind: "single", direction: "inbound", as: "answer", peer })).toBe(false);
     expect(exchangeOpenByDefault({ kind: "single", direction: "inbound", as: "answer", peer })).toBe(true);
     expect(exchangeOpenByDefault({ kind: "single", direction: "outbound", as: "reply", peer })).toBe(false);
+  });
+
+  it("leaves no stamp or divider over a folded run that draws no line", () => {
+    const peer = { id: "dusk", name: "dusk bot" };
+    const ask = { kind: "single", direction: "inbound", peer } as const;
+    expect(exchangeDrawsNothing(ask, false)).toBe(true);
+    expect(exchangeDrawsNothing({ kind: "single", direction: "outbound", as: "ask", peer }, false)).toBe(true);
+    expect(exchangeDrawsNothing({ kind: "single", direction: "outbound", as: "reply", peer }, false)).toBe(false);
+    expect(exchangeDrawsNothing({ kind: "single", direction: "inbound", as: "answer", peer }, true)).toBe(false);
+    expect(exchangeDrawsNothing({ kind: "thread", count: 3, peers: [peer] }, false)).toBe(false);
   });
 });
 
@@ -110,5 +120,20 @@ describe("exchangeRuns", () => {
       { kind: "single", direction: "inbound", peer: { id: "dusk", name: "dusk bot", color: "blue" } },
       { kind: "single", direction: "outbound", as: "reply", peer: { id: "dusk", name: "dusk bot", color: "blue" } },
     ]);
+  });
+});
+
+describe("exchangeOpenByDefault with bot-to-bot replies off", () => {
+  const peer = { id: "ghosty", name: "Ghosty" };
+  const answer: ExchangeSummary = { kind: "single", direction: "inbound", as: "answer", peer };
+  const reply: ExchangeSummary = { kind: "single", direction: "outbound", as: "reply", peer };
+  const thread: ExchangeSummary = { kind: "thread", count: 3, peers: [peer] };
+
+  it("starts a peer's answer open while they show, and folds every run under its line once they are off", () => {
+    expect(exchangeOpenByDefault(answer, true)).toBe(true);
+    for (const summary of [answer, reply, thread]) {
+      expect(exchangeHidden(summary)).toBe(false);
+      expect(exchangeOpenByDefault(summary, false)).toBe(false);
+    }
   });
 });

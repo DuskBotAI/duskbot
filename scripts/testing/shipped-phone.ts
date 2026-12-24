@@ -11,6 +11,8 @@ import { build } from "esbuild";
 export const SHIPPED_PHONES = {
   /** iPhone 1.2, App Store, built 2026-11-17 21:07 IST */
   ios: "95f534fd04",
+  /** iPhone 1.5, App Store since 2026-11-25, from its release commit */
+  ios15: "622ca72838",
   /** Android 1.2.1, the signed APK on dusk.bot, built 2026-11-18 */
   android: "00b99aea78",
   /** Android 1.2.3, built from release/0.2.23 */
@@ -63,11 +65,11 @@ export function fakePlatform(kind: "ios" | "android", name: string, appVersion =
   return { kind, native: true, appVersion, deviceName: () => name, prefs: store(), secrets: store() };
 }
 
-/** `git archive` of the build's sources into `scratch`, bundled with its own `@/` paths and this tree's node_modules */
+/** `git archive` of the build's sources (src, shared and the electron modules src imports) into `scratch`, bundled with its own `@/` paths and this tree's node_modules */
 export async function loadShippedPhone(root: string, commit: string, scratch: string): Promise<ShippedPhone> {
   const at = join(scratch, commit);
   mkdirSync(at, { recursive: true });
-  const archive = execFileSync("git", ["archive", commit, "src", "shared", "electron/legacy-names.mjs"], { cwd: root, maxBuffer: 512 * 1024 * 1024 });
+  const archive = execFileSync("git", ["archive", commit, "src", "shared", "electron"], { cwd: root, maxBuffer: 512 * 1024 * 1024 });
   execFileSync("tar", ["-x", "-C", at], { input: archive });
   const entry = join(at, "entry.ts");
   const heals = readFileSync(join(at, "src/mobile/connection/pair.ts"), "utf8").includes("export async function relaySecrets");

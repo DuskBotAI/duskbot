@@ -68,6 +68,14 @@ describe("alert rules", () => {
     const cleared = step(step(ok, { breach: true, value: "x" }, 10 * MINUTE, 0).next, { breach: false, value: "y" }, 10 * MINUTE, MINUTE);
     expect(cleared).toMatchObject({ event: null, next: { state: "ok" } });
   });
+  it("sends one alert for a disk that hovers on its line, and one more only once it is clear of it", () => {
+    let state = ok; const events: Array<string | null> = [];
+    for (const [i, disk] of [84.6, 85.2, 84.6, 85.4, 84.9, 85.1, 84.7, 81, 79.5, 85.3].entries()) {
+      const out = step(state, { breach: disk > 85, held: disk > 80, value: `${disk}%` }, 0, i * MINUTE);
+      state = out.next; events.push(out.event);
+    }
+    expect(events).toEqual([null, "fire", null, null, null, null, null, null, "recover", "fire"]);
+  });
   it("keeps its state when the reading is missing", () => {
     const firing = { ...ok, state: "firing" as const, since: 1 };
     expect(step(firing, { breach: null, value: null }, 0, 99)).toEqual({ next: firing, event: null });

@@ -75,6 +75,8 @@ describe("isReadOnlyTool", () => {
       "mcp__linear__list_comments",
       "mcp__linear__get_issue",
       "GMAIL_SEARCH_MESSAGES",
+      "mcp__notion__notion-search",
+      "mcp__notion__notion-fetch",
     ]) expect(isReadOnlyTool(name), name).toBe(true);
 
     for (const name of [
@@ -82,6 +84,8 @@ describe("isReadOnlyTool", () => {
       "mcp__linear__delete_issue",
       "mcp__linear__create_comment",
       "mcp__computer__click",
+      "mcp__notion__notion-create-pages",
+      "mcp__notion__notion-update-page",
       "Bash",
     ]) expect(isReadOnlyTool(name), name).toBe(false);
   });

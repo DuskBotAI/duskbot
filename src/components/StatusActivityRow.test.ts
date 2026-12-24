@@ -26,8 +26,8 @@ const engine = { instanceId: "opencodeGo", displayName: "OpenCode", driverKind: 
 
 let host: HTMLDivElement;
 let root: Root;
-function render(message: Message, options: { busy?: boolean } = {}) {
-  const value = { state: { bots: [bot(options.busy ?? true)], instances: [engine], groups: [] }, dispatch: () => {} } as never;
+function render(message: Message, options: { busy?: boolean; dispatch?: (action: unknown) => void } = {}) {
+  const value = { state: { bots: [bot(options.busy ?? true)], instances: [engine], groups: [] }, dispatch: options.dispatch ?? (() => {}) } as never;
   act(() => root.render(createElement(StoreContext.Provider, { value }, createElement(StatusActivityRow, { message }))));
 }
 const button = (label: string) => Array.from(host.querySelectorAll("button")).find((candidate) => candidate.textContent === label);
@@ -91,5 +91,17 @@ describe("a notice that asks for an AI", () => {
   it("offers nothing beside a notice that asks for no sign-in", () => {
     render({ id: "m-3", at: AT, role: "bot", kind: "activity", tool: { name: "notice: Paused because the plan was cancelled.", ok: true } } as Message, { busy: false });
     expect(button("Sign in")).toBeUndefined();
+  });
+});
+
+describe("a notice that the bot moved to its backup", () => {
+  it("is one quiet line with Pick a model beside it, which opens the bot's model", () => {
+    const actions: unknown[] = [];
+    render({ id: "m-4", at: AT, role: "bot", kind: "activity", from: { botId: "bot-1" },
+      tool: { name: "notice: gpt-x isn't available anymore, so Maus now uses OpenCode · free.", ok: true, pickModel: true } } as Message,
+    { busy: false, dispatch: (action) => actions.push(action) });
+    expect(host.textContent).toBe("gpt-x isn't available anymore, so Maus now uses OpenCode · free.Pick a model");
+    act(() => button("Pick a model")!.click());
+    expect(actions).toContainEqual(expect.objectContaining({ type: "toggleSettings", open: true, section: "model", botId: "bot-1" }));
   });
 });

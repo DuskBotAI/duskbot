@@ -2,14 +2,14 @@ import { createHash, randomBytes } from "node:crypto";
 import { CANCEL_ANSWERS, CLOUD_SWATCHES, RETENTION_OFFERS, RETENTION_OUTCOMES, RETENTION_STEPS, checkoutSource } from "../../../../shared/billing-api.ts";
 import type { CancelAnswer, RetentionInput, RetentionView, FunnelRow, FunnelView, DeletionBlocker, BillingErrorCode, BillingOverview, CancelSurvey, Cart, ChangePreview, ChangeTiming, CheckoutAnswer, CheckoutItem, InvoicePage, LicenseCheck, LicenseView, SubscriptionView } from "../../../../shared/billing-api.ts";
 import type { CloudsService, DesktopPlan } from "../clouds/types.ts";
-import { paidCloud } from "../clouds/service.ts";
+import { paidCloud, reopenedUntil } from "../clouds/service.ts";
 import { BILLING_CONFIG, catalogView } from "./plans.ts";
 import { TRIAL_DATA_DAYS } from "../../../cloud-service/src/retention.ts";
 import type { BillingConfig } from "./plans.ts";
-import { changeTiming, dodoCart, dodoCartKeys, parseCart, quote, sameCart } from "./pricing.ts";
-import type { BillingMode, BillingStore, CloudAction, DunningStep, PaymentProblem, PendingChange, ScheduledChange, StoredCheckout, StoredSubscription, StoredWinback } from "./store.ts";
+import { changeTiming, dodoCart, dodoCartKeys, parseCart, quote, sameCart, trialCovers } from "./pricing.ts";
+import type { BillingMode, BillingStore, CloudAction, DunningStep, PaymentProblem, PendingChange, ScheduledChange, StoredCheckout, StoredSubscription, StoredWinback, TrialFlag, TrialRefusal } from "./store.ts";
 import { BillingProviderError, SYNC_PAGE } from "./types.ts";
-import type { AccountRef, BillingEvent, BillingProvider, ChangeMode } from "./types.ts";
+import type { AccountRef, BillingEvent, BillingProvider, ChangeMode, ProviderCard } from "./types.ts";
 import type { WebhookHeaders } from "./webhook-signature.ts";
 import { appendLedger, draft, moneyOf } from "./ledger.ts";
 import type { LedgerDraft, LedgerEntry } from "./ledger.ts";
@@ -30,6 +30,8 @@ export interface BillingServiceOptions {
   notify?: (notice: BillingNotice) => void;
   /** each new ledger row, after it is stored; never throws into billing */
   onLedger?: (entry: LedgerEntry) => void;
+  /** when after start the ended plans are read back from the provider once (reconcileEndedAtProvider) */
+  reconcileDelayMs?: number;
   /** each cancel flow step, after it is stored; never throws into billing */
   onRetention?: (entry: { accountId: string } & RetentionInput) => void;
   /** the provider's mode, stamped on each new subscription and payment: dodo test or live; the fake provider is test */
@@ -71,6 +73,17 @@ export const PAYMENT_RETRY_DAYS = [1, 3, 6] as const;
 /** a plan the operator gave rather than sold: its own checkout source, and what its one payment records */
 export interface OperatorGrant { source: "ops_grant" | "admin_comp"; amountCents?: number }
 const emailOf = (email: string) => email.trim().toLowerCase();
+/** one mailbox, for the one-trial rule: case, a +tag and gmail's dots don't make another address */
+export function trialEmail(email: string) {
+  const [local = "", domain = ""] = emailOf(email).split("@");
+  const name = local.split("+")[0]!, gmail = domain === "gmail.com" || domain === "googlemail.com";
+  return `${gmail ? name.replace(/\./g, "") : name}@${gmail ? "gmail.com" : domain}`;
+}
+/** an address less its trailing digits, dots and dashes ("leo.dev02" is "leo.dev"); too short a stem says nothing */
+function emailStem(email: string) {
+  const [local = "", domain = ""] = trialEmail(email).split("@"), stem = local.replace(/[\d._-]+$/, "");
+  return stem.length >= 5 && stem !== local ? `${stem}@${domain}` : null;
+}
 function fail(status: number, code: BillingErrorCode): never { throw new BillingError(status, code); }
 function serviceError(error: unknown): never { if (error instanceof BillingError) throw error; throw new BillingError(503, "unavailable"); }
 function guarded<A extends unknown[], R>(fn: (...args: A) => R): (...args: A) => R {
@@ -205,7 +218,14 @@ export function createBillingService(options: BillingServiceOptions) {
     }
     for (const row of state.duplicates ?? []) if (row.accountId === original) row.accountId = anonId;
     for (const action of state.cloudActions ?? []) if (action.kind === "order" && action.input.accountId === original) { action.input.accountId = anonId; action.input.name = "Deleted"; }
+    // its clouds are destroyed now, so nothing it still holds at the provider may renew or charge
+    for (const sub of state.subscriptions) if (sub.accountId === anonId && sub.status !== "ended" && sub.status !== "pending") {
+      if (heldAtProvider(sub)) queueProviderCancel(sub.providerSubscriptionId!, true);
+      endClosedPlan(sub);
+      record(draft({ key: `subscription.expired:${sub.providerSubscriptionId ?? sub.id}`, at: now(), type: "subscription.expired", via: "app", ...subFields(sub), status: "ended", reason: "account_deleted" }));
+    }
     closure.accountId = anonId; closure.completedAt ??= now(); closure.steps.push("scrubbed"); store.commit();
+    kickProviderCancels();
     destroyDeleted();
   }
   /** every cloud of a deleted account is destroyed: right after the deletion, and again on a timer for any a failed
@@ -224,8 +244,14 @@ export function createBillingService(options: BillingServiceOptions) {
   function scrubDeleted(exists: (accountId: string) => boolean) {
     for (const closure of state.closures!) if (!closure.steps.includes("scrubbed") && !exists(closure.accountId)) accountDeleted(closure.accountId);
   }
-  function queueProviderCancel(subscriptionId: string) {
-    if (!state.providerCancels!.some(entry => entry.id === subscriptionId)) state.providerCancels!.push({ id: subscriptionId, completedAt: null });
+  function queueProviderCancel(subscriptionId: string, immediately = false) {
+    const entry = state.providerCancels!.find(row => row.id === subscriptionId);
+    if (!entry) state.providerCancels!.push({ id: subscriptionId, completedAt: null, ...(immediately ? { immediately: true as const } : {}) });
+    else if (immediately && !entry.immediately) { entry.immediately = true; entry.completedAt = null; }
+  }
+  /** the provider still holds this plan's subscription: made in this provider mode and not already ended by it */
+  function heldAtProvider(sub: StoredSubscription) {
+    return !!sub.providerSubscriptionId && (sub.mode === undefined || sub.mode === mode) && sub.providerEndedAt === undefined;
   }
   /** a refusal (already cancelled or refunded, say) never blocks the queue: the operator is told instead */
   async function settledAtProvider(call: () => Promise<void>, what: string) {
@@ -235,26 +261,74 @@ export function createBillingService(options: BillingServiceOptions) {
       console.warn(`billing: ALERT the provider refused a duplicate subscription's ${what}; check it by hand`);
     }
   }
+  /** cancels a provider subscription outright; a refusal counts as done only when the provider reads it back as over
+   *  (or no longer knows it), anything else stays queued for the next drain */
+  async function cancelledAtProvider(subscriptionId: string) {
+    try { await provider.cancelNow(subscriptionId); return; }
+    catch (error) { if (!(error instanceof BillingProviderError) || error.code !== "refused") throw error; }
+    let status: string | null;
+    try { status = (await provider.subscription(subscriptionId)).status; }
+    catch (error) { if (error instanceof BillingProviderError && error.code === "refused") return; throw error; }
+    if (status === "cancelled" || status === "expired" || status === "failed") return;
+    throw new Error(`the provider refused to cancel ${subscriptionId}, still ${status ?? "unknown"} there`);
+  }
   let draining: Promise<void> | null = null;
   /** a call while a drain runs waits for it and then drains again, so a cancel queued meanwhile is never left behind */
   function drainProviderCancels(): Promise<void> {
     if (draining) return draining.then(drainProviderCancels);
     draining = Promise.resolve().then(async () => {
+      let failed: unknown = null;
+      // one subscription the provider won't settle yet never holds back the rest
       for (const entry of state.providerCancels!) if (entry.completedAt === null) {
-        await provider.cancelAtPeriodEnd(entry.id, true);
-        entry.completedAt = now(); store.commit();
+        try {
+          if (entry.immediately) await cancelledAtProvider(entry.id);
+          else await provider.cancelAtPeriodEnd(entry.id, true);
+          entry.completedAt = now(); store.commit();
+        } catch (error) { console.warn(`billing: cancelling ${entry.id} at the provider failed, retried later (${(error as Error).message})`); failed ??= error; }
       }
       for (const entry of state.duplicates!) {
-        if (entry.cancelledAt === null) { await settledAtProvider(() => provider.cancelNow(entry.id), "cancel"); entry.cancelledAt = now(); store.commit(); }
+        if (entry.cancelledAt === null) { await cancelledAtProvider(entry.id); entry.cancelledAt = now(); store.commit(); }
         for (const payment of entry.payments) if (payment.refundedAt === null) {
           await settledAtProvider(() => provider.refundPayment(payment.id, "duplicate_subscription"), "refund");
           payment.refundedAt = now(); store.commit();
         }
       }
+      if (failed) throw failed;
     }).finally(() => { draining = null; });
     return draining;
   }
   function kickProviderCancels() { void drainProviderCancels().catch(() => {}); }
+  /** plans that ended here (a failed charge, a closed account, a trial never paid) whose provider subscription was only
+   *  set to end there, read back once each: a live one (on hold, active, pending) is queued for an outright cancel, one the
+   *  provider already ended is marked done, so a second run reads nothing. a plan running here is never touched */
+  async function reconcileEndedAtProvider() {
+    const paid = new Set(state.invoices.filter(row => row.status !== "failed" && row.amountCents > 0 && row.subscriptionId).map(row => row.subscriptionId!));
+    const due = state.subscriptions.filter(sub => sub.status === "ended" && heldAtProvider(sub)
+      && !state.providerCancels!.some(entry => entry.id === sub.providerSubscriptionId && entry.immediately)
+      && (sub.paymentProblem !== undefined || !!closureFor(sub.accountId) || sub.trialEndsAt !== undefined && !paid.has(sub.id)));
+    let queued = 0, settled = 0, unread = 0;
+    for (const sub of due) {
+      const id = sub.providerSubscriptionId!;
+      let status: string | null;
+      try { status = (await provider.subscription(id)).status; }
+      catch (error) { if (error instanceof BillingProviderError && error.code === "refused") status = "gone"; else { unread++; continue; } }
+      if (state.subscriptions.find(row => row.id === sub.id)?.status !== "ended") continue;
+      if (status === "on_hold" || status === "active" || status === "pending") { queueProviderCancel(id, true); queued++; }
+      else {
+        const entry = state.providerCancels!.find(row => row.id === id);
+        if (entry) { entry.immediately = true; entry.completedAt ??= now(); } else state.providerCancels!.push({ id, completedAt: now(), immediately: true });
+        settled++;
+      }
+    }
+    if (queued || settled) store.commit();
+    if (due.length) console.log(`billing: reconciled ${due.length} ended plans with the provider: ${queued} still live there queued for cancel, ${settled} already over, ${unread} unread (retried next start)`);
+    if (queued) kickProviderCancels();
+    return { queued, settled, unread };
+  }
+  /** a closed account's plan the provider has ended: its clouds and licenses already went with the closure */
+  function endClosedPlan(sub: StoredSubscription) {
+    sub.status = "ended"; sub.cancelAtPeriodEnd = true; delete sub.pendingChange; delete sub.scheduledChange; sub.updatedAt = now(); sub.version++;
+  }
   function endClosedSubscription(checkout: StoredCheckout, providerId: string) {
     let sub = state.subscriptions.find(sub => sub.providerSubscriptionId === providerId);
     if (!sub && checkout.cart) {
@@ -265,7 +339,7 @@ export function createBillingService(options: BillingServiceOptions) {
     }
     if (sub) { sub.status = "ended"; sub.cancelAtPeriodEnd = true; delete sub.pendingChange; delete sub.scheduledChange; }
     checkout.providerSubscriptionId = providerId;
-    queueProviderCancel(providerId);
+    queueProviderCancel(providerId, true);
     return sub;
   }
   function parsed(input: unknown) { const cart = parseCart(input, config); if (!cart) fail(400, "invalid_request"); return cart; }
@@ -327,11 +401,53 @@ export function createBillingService(options: BillingServiceOptions) {
   /** the free days a first cloud plan of this account starts with: one trial per account, and per email across accounts
    *  (a closed account's address signing up again); null signed out means the plain offer */
   function trialDays(account: AccountRef | null, cart?: Cart): number | null {
-    if (!config.trial || cart && cart.desktop.kind === "none") return null;
+    if (!config.trial || cart && !trialCovers(cart)) return null;
     if (!account) return config.trial.days;
-    const email = emailOf(account.email);
-    const owners = new Set([account.id, ...state.customers.filter(entry => entry.email === email).map(entry => entry.accountId)]);
+    const email = trialEmail(account.email);
+    const owners = new Set([account.id, ...state.customers.filter(entry => trialEmail(entry.email) === email).map(entry => entry.accountId)]);
+    // a prepaid card's refusal leaves a trial on another card; a card that already had one leaves none
+    if (state.checkouts.some(checkout => owners.has(checkout.accountId) && checkout.trialRefused === "card_used")) return null;
     return state.subscriptions.some(sub => owners.has(sub.accountId) && usedPlan(sub)) ? null : config.trial.days;
+  }
+  /** why this account's newest trial was ended before it ran, for the app's offer; a week after, nothing */
+  function trialRefusal(account: AccountRef): TrialRefusal | null {
+    const latest = state.checkouts.filter(checkout => checkout.accountId === account.id && checkout.trialDays !== undefined).sort((a, b) => b.createdAt - a.createdAt)[0];
+    return latest?.trialRefused && latest.createdAt > now() - 7 * day ? latest.trialRefused : null;
+  }
+  const cardKey = (card: ProviderCard) => createHash("sha256").update(`trial-card\n${card.network}\n${card.last4}\n${card.country ?? ""}\n${card.exp ?? ""}`).digest("base64url").slice(0, 32);
+  /** a trial checkout's first payment, the provider's card check: a prepaid card, or a card that already ran a trial on
+   *  another account, ends the trial before it runs. that account may still buy the plan, paid from day one */
+  function checkTrialCard(checkout: StoredCheckout, card: ProviderCard) {
+    const key = cardKey(card);
+    checkout.card = { key, type: card.type, country: card.country };
+    const ran = (other: StoredCheckout) => other.id !== checkout.id && other.accountId !== checkout.accountId && other.card?.key === key && other.trialDays !== undefined && !other.trialRefused
+      && state.subscriptions.some(sub => sub.checkoutId === other.id && usedPlan(sub));
+    const refusal: TrialRefusal | null = card.type === "prepaid" ? "prepaid" : state.checkouts.some(ran) ? "card_used" : null;
+    if (refusal) { checkout.trialRefused = refusal; refuseTrial(checkout); }
+  }
+  /** ends a refused trial's subscription here and at the provider before anything is charged. a cloud that already
+   *  started is ended as a plan that ended is, so a paid plan bought next brings it back */
+  function refuseTrial(checkout: StoredCheckout) {
+    console.warn(`billing: ALERT trial of checkout ${checkout.id} refused (${checkout.trialRefused}); its subscription is cancelled`);
+    if (checkout.providerSubscriptionId) queueProviderCancel(checkout.providerSubscriptionId, true);
+    const sub = state.subscriptions.find(row => row.checkoutId === checkout.id);
+    if (!sub || sub.status === "ended") return;
+    delete sub.trialEndsAt; sub.currentPeriodStart = null; sub.currentPeriodEnd = null; sub.cancelAtPeriodEnd = false; sub.trialRefused = checkout.trialRefused;
+    const started = sub.cloudId !== null && clouds.get(sub.cloudId)?.status !== "checkout";
+    if (!started) dropNeverPaid(sub, checkout);
+    else endSubscription(sub, checkout.email);
+    checkout.status = "completed"; sub.updatedAt = now(); sub.version++;
+  }
+  /** what looked off about a trial that started, kept on it for the owner; it refuses nothing */
+  function flagTrial(sub: StoredSubscription, checkout: StoredCheckout) {
+    if (sub.trialEndsAt === undefined || sub.trialFlags !== undefined || !checkout.card) return;
+    const flags: TrialFlag[] = [];
+    const stem = emailStem(checkout.email);
+    if (stem && state.checkouts.some(other => other.accountId !== checkout.accountId && other.trialDays !== undefined && emailStem(other.email) === stem
+      && state.subscriptions.some(row => row.checkoutId === other.id && usedPlan(row)))) flags.push("email_sibling");
+    if (state.invoices.some(invoice => invoice.checkoutId === checkout.id && invoice.status === "failed")) flags.push("declined_first");
+    sub.trialFlags = flags;
+    if (flags.length) console.warn(`billing: WARN trial ${sub.id} started with ${flags.join(", ")}`);
   }
   /** a subscription that ran: live now, or ever had a period, a trial or a payment. one whose checkout's card check or
    *  first payment failed ended before any of that and spent nothing */
@@ -413,6 +529,47 @@ export function createBillingService(options: BillingServiceOptions) {
     if (unarchived) console.warn(`billing: ALERT cloud ${sub.cloudId} ended after a failed payment and has no archive; it is stopped and kept, not deleted`);
     cloudAction({ kind: "end", cloudId: sub.cloudId, at: unarchived ? OPEN_ENDED_AT : now() + config.graceDays * day });
   }
+  function inTrial(sub: StoredSubscription) { return sub.status === "active" && sub.trialEndsAt !== undefined && now() < sub.trialEndsAt && sub.currentPeriodEnd !== null; }
+  /** dodo ends a subscription still in its trial at once when its renewal is turned off (seen 2026-12-03), where a paid
+   *  one runs to its period end: the plan keeps the rest of its trial here, as a cancel at the period end does, and ends
+   *  at the trial's end with no provider event to come */
+  function endAtTrialEnd(sub: StoredSubscription) {
+    sub.providerEndedAt = now();
+    if (!sub.cancelAtPeriodEnd) { notices.push(cancelledNotice({ ...sub, cancelAtPeriodEnd: true })); queueWinback(sub); }
+    sub.cancelAtPeriodEnd = true; delete sub.pendingChange; delete sub.scheduledChange;
+    const license = state.licenses.find(license => license.id === sub.licenseId); if (license) license.validUntil = sub.currentPeriodEnd;
+    if (sub.cloudId) cloudAction({ kind: "schedule", cloudId: sub.cloudId, at: sub.currentPeriodEnd! + config.graceDays * day });
+  }
+  /** plans the provider already ended in their trial, ended here once the trial is over */
+  function endCancelledTrials() {
+    const due = state.subscriptions.filter(sub => sub.providerEndedAt !== undefined && sub.status !== "ended" && (sub.currentPeriodEnd ?? 0) <= now() && !closureFor(sub.accountId));
+    if (!due.length) return 0;
+    const before = copy(state);
+    try {
+      for (const sub of due) {
+        endSubscription(sub, state.checkouts.find(row => row.id === sub.checkoutId)?.email ?? ""); sub.updatedAt = now(); sub.version++;
+        record(draft({ key: `subscription.expired:${sub.providerSubscriptionId ?? sub.id}`, at: now(), type: "subscription.expired", via: "app", ...subFields(sub), status: "ended", reason: "trial_cancelled" }));
+      }
+      store.commit();
+    } catch (error) { Object.assign(state, before); recorded = []; throw error; }
+    flushCloudActions();
+    return due.length;
+  }
+  /** a closed account's plans set to end whose period is over: ended here even when the provider's cancel never landed */
+  function endLapsedClosedPlans() {
+    const due = state.subscriptions.filter(sub => (sub.status === "active" || sub.status === "payment_problem") && sub.cancelAtPeriodEnd
+      && sub.currentPeriodEnd !== null && sub.currentPeriodEnd <= now() && !!closureFor(sub.accountId));
+    if (!due.length) return 0;
+    const before = copy(state);
+    try {
+      for (const sub of due) {
+        endClosedPlan(sub);
+        record(draft({ key: `subscription.expired:${sub.providerSubscriptionId ?? sub.id}`, at: now(), type: "subscription.expired", via: "app", ...subFields(sub), status: "ended", reason: "account_closed" }));
+      }
+      store.commit();
+    } catch (error) { Object.assign(state, before); recorded = []; throw error; }
+    return due.length;
+  }
   function cloudAction(action: CloudAction) { (state.cloudActions ??= []).push(action); }
   function flushCloudActions() {
     while (state.cloudActions?.length) {
@@ -449,6 +606,7 @@ export function createBillingService(options: BillingServiceOptions) {
   function applyChange(sub: StoredSubscription, change: PendingChange, email: string, nextBillingAt: number | null = null) {
     const previous = sub.cart, cart = change.cart, before = monthlyOf(sub);
     if (change.newCycle && nextBillingAt !== null && nextBillingAt > now()) { sub.currentPeriodStart = now(); sub.currentPeriodEnd = nextBillingAt; }
+    if (change.endsTrial && sub.trialEndsAt !== undefined && sub.trialEndsAt > now()) sub.trialEndsAt = now();
     sub.cart = copy(cart); sub.totalCents = change.totalCents; sub.lines = copy(change.lines); sub.updatedAt = now(); sub.version++;
     const after = monthlyOf(sub);
     const type = after > before ? "subscription.upgraded" : after < before ? "subscription.downgraded" : "subscription.plan_changed";
@@ -508,6 +666,7 @@ export function createBillingService(options: BillingServiceOptions) {
     }
     if (closureFor(checkout.accountId)) {
       if (["active", "renewed", "plan_changed"].includes(event.type) || event.status === "active") endClosedSubscription(checkout, event.subscriptionId);
+      else if (sub && sub.status !== "ended" && (event.type === "cancelled" || event.type === "expired")) endClosedPlan(sub);
       return;
     }
     if ((event.type === "active" || event.type === "renewed") && (event.nextBillingAt === null || event.nextBillingAt <= now())) return;
@@ -527,6 +686,7 @@ export function createBillingService(options: BillingServiceOptions) {
     if (!sub || !checkout) return;
     if (sub.status === "ended" || at < (sub.lastEventAt ?? 0)) return;
     checkout.providerSubscriptionId = event.subscriptionId;
+    if (checkout.trialRefused) { refuseTrial(checkout); return; }
     customer(sub.accountId, checkout.email, event.customerId);
     sub.lastEventAt = at;
     const changing = ["plan_changed", "active", "renewed"].includes(event.type) && event.status === "active";
@@ -550,7 +710,7 @@ export function createBillingService(options: BillingServiceOptions) {
       }
       sub.status = "active"; period(sub, event.nextBillingAt); if (event.type === "active") sub.cancelAtPeriodEnd = event.cancelAtPeriodEnd; checkout.status = "completed";
       // dodo sends subscription.active at checkout with next_billing_date at the trial's end: that first period is the trial
-      if (trialStarts && sub.currentPeriodEnd !== null) { sub.currentPeriodStart = now(); sub.trialEndsAt = sub.currentPeriodEnd; }
+      if (trialStarts && sub.currentPeriodEnd !== null) { sub.currentPeriodStart = now(); sub.trialEndsAt = sub.currentPeriodEnd; flagTrial(sub, checkout); }
       refreshLicense(sub, checkout.email);
       if (sub.cloudId && sub.cart.desktop.kind !== "none") {
         if (first) cloudAction({ kind: checkout.revive && sub.cloudId === checkout.cloudId ? "revive" : "activate", cloudId: sub.cloudId, subscriptionId: sub.id, plan: desktopPlan(sub.cart) });
@@ -562,7 +722,7 @@ export function createBillingService(options: BillingServiceOptions) {
       // the first payment never went through: a checkout that failed, not a plan. on_hold is cancelled at the provider
       // so it can't charge later for a cloud we already let go
       dropNeverPaid(sub, checkout);
-      if (event.type === "on_hold") queueProviderCancel(event.subscriptionId);
+      if (event.type === "on_hold") queueProviderCancel(event.subscriptionId, true);
     } else if (event.type === "on_hold" || event.type === "failed") {
       if (sub.status !== "payment_problem" || !sub.paymentProblem) {
         const trial = unpaidTrial(sub);
@@ -571,7 +731,8 @@ export function createBillingService(options: BillingServiceOptions) {
       }
       sub.status = "payment_problem"; refreshLicense(sub, checkout.email);
       if (sub.cloudId) cloudAction({ kind: "payment", cloudId: sub.cloudId, problem: true });
-    } else if (event.type === "cancelled" || event.type === "expired") endSubscription(sub, checkout.email);
+    } else if ((event.type === "cancelled" || event.type === "expired") && inTrial(sub)) endAtTrialEnd(sub);
+    else if (event.type === "cancelled" || event.type === "expired") endSubscription(sub, checkout.email);
     else {
       // a change that started a new billing cycle (monthly to yearly) moves the period with it
       if (event.type === "plan_changed" && event.status === "active" && event.nextBillingAt !== null && event.nextBillingAt > now() && sub.currentPeriodEnd !== null
@@ -611,6 +772,11 @@ export function createBillingService(options: BillingServiceOptions) {
       state.invoices.push(invoice);
       if (invoice.status === "paid") receipt(invoice, sub ?? null);
     } else if (event.type === "succeeded" && invoice.status === "failed") { Object.assign(invoice, { status: "paid", amountCents: event.amountCents, ...taxOf(event), currency: event.currency }); receipt(invoice, sub ?? null); }
+    if (event.type === "succeeded" && event.amountCents === 0 && checkout.trialDays !== undefined && !checkout.card && event.card) {
+      checkTrialCard(checkout, event.card);
+      const row = state.subscriptions.find(row => row.checkoutId === checkout.id);
+      if (row && !checkout.trialRefused) flagTrial(row, checkout);
+    }
     settleRefunds(event.paymentId);
   }
   // the tax inside a charge in its own currency (prices are tax exclusive), kept so revenue can count before tax
@@ -619,6 +785,8 @@ export function createBillingService(options: BillingServiceOptions) {
   }
   function receipt(invoice: (typeof state.invoices)[number], sub: StoredSubscription | null) {
     if (invoice.amountCents === 0) return;
+    // money for a plan that already ended here buys nothing: no receipt for a plan that isn't running; the admin lists it for a refund
+    if (sub?.status === "ended") { console.warn(`billing: ALERT payment ${invoice.providerPaymentId} landed on plan ${sub.id}, which already ended; review it for a refund`); return; }
     const paidBefore = state.invoices.some(other => other !== invoice && other.status !== "failed" && other.amountCents > 0 && other.checkoutId === invoice.checkoutId);
     notices.push({ kind: "receipt", accountId: invoice.accountId, invoiceId: invoice.id, amountCents: invoice.amountCents, currency: invoice.currency, description: invoice.description, paidAt: now(),
       periodStart: sub?.currentPeriodStart ?? null, periodEnd: sub?.currentPeriodEnd ?? null, renews: sub ? !sub.cancelAtPeriodEnd : false, first: !paidBefore, cloudId: sub?.cloudId ?? null,
@@ -712,6 +880,8 @@ export function createBillingService(options: BillingServiceOptions) {
     }
   }
   kickProviderCancels();
+  const reconcileAtStart = setTimeout(() => { void reconcileEndedAtProvider().catch(error => console.warn(`billing: reconciling ended plans with the provider failed (${(error as Error).message})`)); }, options.reconcileDelayMs ?? 60_000);
+  reconcileAtStart.unref?.();
   try { flushCloudActions(); } catch {}
   const retryCloudActions = setInterval(() => { try { flushCloudActions(); } catch {} }, 15_000);
   retryCloudActions.unref();
@@ -787,18 +957,20 @@ export function createBillingService(options: BillingServiceOptions) {
   /** a failed charge's emails (the first, and for a paid plan 14 days in and 3 days before the data goes), and at the fix-by
    *  date the plan ends as a cancelled one does: cancelled at the provider, so it never charges for a cloud already gone */
   function dunning() {
+    const trialsEnded = endCancelledTrials() + endLapsedClosedPlans();
     // a plan already set to end gets no reminders: it ends at its period end, as it would have
     const lapsed = (sub: StoredSubscription) => sub.cancelAtPeriodEnd ? (sub.currentPeriodEnd ?? 0) <= now() : !!sub.paymentProblem && now() >= sub.paymentProblem.fixBy;
     const due = state.subscriptions.filter(sub => sub.status === "payment_problem" && !closureFor(sub.accountId)
       && (lapsed(sub) || !sub.cancelAtPeriodEnd && !!sub.paymentProblem && dunningStep(sub.paymentProblem) !== null));
-    if (!due.length) return { ended: 0, reminded: 0 };
+    if (!due.length) return { ended: trialsEnded, reminded: 0 };
     const before = copy(state);
     let ended = 0, reminded = 0;
     try {
       for (const sub of due) {
         const email = state.checkouts.find(row => row.id === sub.checkoutId)?.email ?? "";
         if (lapsed(sub)) {
-          if (renews(sub)) queueProviderCancel(sub.providerSubscriptionId!);
+          // on hold at the provider even when set to end there: only a cancel stops a card update from charging it
+          if (heldAtProvider(sub)) queueProviderCancel(sub.providerSubscriptionId!, true);
           endSubscription(sub, email); sub.updatedAt = now(); sub.version++; ended++;
           record(draft({ key: `subscription.expired:${sub.providerSubscriptionId ?? sub.id}`, at: now(), type: "subscription.expired", via: "app", ...subFields(sub), status: "ended", reason: "payment_failed" }));
           continue;
@@ -811,7 +983,7 @@ export function createBillingService(options: BillingServiceOptions) {
       store.commit();
     } catch (error) { Object.assign(state, before); notices = []; recorded = []; throw error; }
     sendNotices(); flushCloudActions(); kickProviderCancels();
-    return { ended, reminded };
+    return { ended: ended + trialsEnded, reminded };
   }
   function failedNotice(sub: StoredSubscription): BillingNotice {
     return { kind: "payment_failed", accountId: sub.accountId, amountCents: sub.totalCents, currency: config.currency, description: planLabel(sub), cloudId: sub.cloudId,
@@ -986,10 +1158,11 @@ export function createBillingService(options: BillingServiceOptions) {
   async function setCancel(account: AccountRef, subscriptionId: string, cancel: boolean, survey?: CancelSurvey) {
     return serialized(account.id, async () => {
       let sub = editable(account.id, subscriptionId);
-      if (!cancel && (sub.status !== "active" || sub.currentPeriodEnd === null || sub.currentPeriodEnd <= now())) fail(409, "not_subscribed");
+      if (!cancel && (sub.status !== "active" || sub.currentPeriodEnd === null || sub.currentPeriodEnd <= now() || sub.providerEndedAt !== undefined)) fail(409, "not_subscribed");
+      const cancelledBefore = sub.cancelAtPeriodEnd;
       const answer = survey === undefined ? undefined : surveyOf(survey);
       if (answer) saveFeedback(account, sub.cloudId, sub.id, cancel ? { ...answer, outcome: "cancelled" } : answer);
-      await provider.cancelAtPeriodEnd(sub.providerSubscriptionId!, cancel);
+      if (sub.providerEndedAt === undefined) await provider.cancelAtPeriodEnd(sub.providerSubscriptionId!, cancel);
       sub = owned(account.id, subscriptionId);
       if (sub.status === "ended" || !cancel && (sub.status !== "active" || sub.currentPeriodEnd === null || sub.currentPeriodEnd <= now())) fail(409, "not_subscribed");
       const before = copy(state);
@@ -1002,8 +1175,8 @@ export function createBillingService(options: BillingServiceOptions) {
         }
         store.commit();
       } catch (error) { Object.assign(state, before); throw error; }
-      if (cancel && !wasCancelled && answer) saveRetention(account, sub.id, { reason: answer.answer, step: "confirm", outcome: "cancelled" });
-      else if (cancel && !wasCancelled) closeSurvey(account, sub);
+      if (cancel && !cancelledBefore && answer) saveRetention(account, sub.id, { reason: answer.answer, step: "confirm", outcome: "cancelled" });
+      else if (cancel && !cancelledBefore) closeSurvey(account, sub);
       if (cancel && !wasCancelled && sub.status === "active") { notices.push(cancelledNotice(sub)); queueWinback(sub); store.commit(); sendNotices(); }
       flushCloudActions(); return view(sub);
     });
@@ -1119,7 +1292,7 @@ export function createBillingService(options: BillingServiceOptions) {
   }
   const trialing = (sub: StoredSubscription) => sub.trialEndsAt !== undefined && now() < sub.trialEndsAt;
   function changeAllowed(account: AccountRef, sub: StoredSubscription, cart: Cart) {
-    if (sub.status !== "active" || sub.currentPeriodEnd === null || sub.currentPeriodEnd <= now()) fail(409, "not_subscribed");
+    if (sub.status !== "active" || sub.currentPeriodEnd === null || sub.currentPeriodEnd <= now() || sub.providerEndedAt !== undefined) fail(409, "not_subscribed");
     if (state.subscriptions.some(other => other.accountId === account.id && other.pendingChange)) fail(409, "change_in_progress");
     purchasable(cart); licenseAvailable(account.id, cart, sub.id);
     if (cart.license.kind !== "none" && sub.cart.license.kind === "none") {
@@ -1177,7 +1350,7 @@ export function createBillingService(options: BillingServiceOptions) {
     const expiresAt = now() + 600_000, confirmation = random(32), periodEnd = sub.currentPeriodEnd!;
     for (const [token, preview] of confirmations) if (preview.expiresAt <= now() || preview.accountId === account.id && preview.subscriptionId === sub.id) confirmations.delete(token);
     confirmations.set(confirmation, { accountId: account.id, subscriptionId, cart, total: plan.priced.totalCents, expiresAt, version: sub.version, timing: plan.timing, chargeCents: plan.chargeCents });
-    const nextChargeAt = plan.mode === "new_cycle" ? oneInterval(now(), cart.interval) : periodEnd;
+    const nextChargeAt = plan.mode === "new_cycle" || plan.mode === "end_trial" ? oneInterval(now(), cart.interval) : periodEnd;
     return { v: 1, quote: plan.priced, timing: plan.timing, chargeNowCents: plan.chargeCents, taxCents: plan.taxCents, effectiveAt: plan.timing === "scheduled" ? periodEnd : now(),
       nextChargeCents: plan.priced.totalCents, nextChargeAt, confirmation, expiresAt };
   }
@@ -1206,7 +1379,7 @@ export function createBillingService(options: BillingServiceOptions) {
       const lines = plan.lines!, mode = plan.mode as ChangeMode;
       const pending: PendingChange = { cart: copy(cart), totalCents: plan.priced.totalCents, lines: plan.priced.lines, products: copy(lines[0]), at: now(),
         cloudId: cart.desktop.kind !== "none" && sub.cart.desktop.kind === "none" ? `c${randomBytes(12).toString("hex")}` : sub.cloudId,
-        ...(mode === "new_cycle" ? { newCycle: true } : {}), resizeNow: true };
+        ...(mode === "new_cycle" || mode === "end_trial" ? { newCycle: true } : {}), ...(mode === "end_trial" ? { endsTrial: true } : {}), resizeNow: true };
       const scheduled = plan.timing === "scheduled";
       if (!scheduled) { sub.pendingChange = pending; try { store.commit(); } catch (error) { delete sub.pendingChange; throw error; } }
       let answer: { paymentUrl: string | null };
@@ -1276,7 +1449,7 @@ export function createBillingService(options: BillingServiceOptions) {
   async function endNow(account: AccountRef, subscriptionId: string) {
     return serialized(account.id, async () => {
       let sub = editable(account.id, subscriptionId);
-      await provider.cancelNow(sub.providerSubscriptionId!);
+      if (sub.providerEndedAt === undefined) await provider.cancelNow(sub.providerSubscriptionId!);
       sub = owned(account.id, subscriptionId);
       if (sub.status === "ended") return view(sub);
       const before = copy(state);
@@ -1318,6 +1491,15 @@ export function createBillingService(options: BillingServiceOptions) {
   function appState(account: AccountRef) {
     const primary = state.subscriptions.find(sub => sub.accountId === account.id && sub.cart.desktop.kind !== "none" && ["active", "payment_problem", "cancelled"].includes(sub.status)) ?? null;
     const active = primary !== null && primary.currentPeriodEnd !== null && primary.currentPeriodEnd > now();
+    if (!active) {
+      // an operator's no-charge reopen of an ended cloud: the app's entitlement runs with it, to its end
+      const reopened = clouds.list(account.id).map(cloud => ({ cloud, until: reopenedUntil(cloud, now()) })).filter(row => row.until !== null).sort((a, b) => b.until! - a.until!)[0];
+      if (reopened) {
+        const sub = state.subscriptions.find(item => item.id === reopened.cloud.subscriptionId) ?? null;
+        return { primary: primary ? view(primary) : null, entitlement: { plan: "pro" as const, tier: sub ? quote(sub.cart, config).bundle ?? "custom" : "custom",
+          status: "active" as const, expiresAt: reopened.until!, version: primary?.version ?? sub?.version ?? 0 } };
+      }
+    }
     return { primary: primary ? view(primary) : null, entitlement: { plan: active ? "pro" as const : "free" as const, tier: primary ? quote(primary.cart, config).bundle ?? "custom" : "free",
       status: active ? "active" as const : "inactive" as const, expiresAt: active ? primary!.currentPeriodEnd : null, version: primary?.version ?? 0 } };
   }
@@ -1453,10 +1635,10 @@ export function createBillingService(options: BillingServiceOptions) {
   return {
     syncFromProvider: guarded(syncFromProvider), recoverUnapplied: guarded(recoverUnapplied), setAttribution: guarded(setAttribution),
     funnel: guarded(funnel), markReview: guarded(markReview), grantReview: guarded(grantReview),
-    deletionBlockers: guarded(deletionBlockers), closeAccount: guarded(closeAccount), accountDeleted: guarded(accountDeleted), scrubDeleted: guarded(scrubDeleted), destroyDeleted: guarded(destroyDeleted), drainProviderCancels: guarded(drainProviderCancels),
+    deletionBlockers: guarded(deletionBlockers), closeAccount: guarded(closeAccount), accountDeleted: guarded(accountDeleted), scrubDeleted: guarded(scrubDeleted), destroyDeleted: guarded(destroyDeleted), drainProviderCancels: guarded(drainProviderCancels), reconcileEndedAtProvider: guarded(reconcileEndedAtProvider),
     expireLapsed: guarded(expireLapsed), dunning: guarded(dunning), winbacks: guarded(winbacks),
     catalog: guarded((account?: AccountRef | null) => { const trial = trialDays(account ?? null); return { ...catalogView(now(), config), ...(trial ? { trialDays: trial } : {}) }; }),
-    trialDays: guarded((account: AccountRef | null) => trialDays(account)), quote: guarded((input: unknown) => quote(parsed(input), config)), checkout: guarded(checkout), handleWebhook: guarded(handleWebhook),
+    trialDays: guarded((account: AccountRef | null) => trialDays(account)), trialRefusal: guarded((account: AccountRef) => trialRefusal(account)), quote: guarded((input: unknown) => quote(parsed(input), config)), checkout: guarded(checkout), handleWebhook: guarded(handleWebhook),
     subscriptions: guarded((accountId: string) => state.subscriptions.filter(sub => sub.accountId === accountId).map(view)), licenses: guarded(licenses), licenseCheck: guarded(licenseCheck), addMember: guarded(addMember), removeMember: guarded(removeMember),
     cancel: guarded((account: AccountRef, subscriptionId: string, survey?: CancelSurvey) => setCancel(account, subscriptionId, true, survey)), keep: guarded((account: AccountRef, subscriptionId: string) => setCancel(account, subscriptionId, false)),
     feedback: guarded(feedback), retentionStep: guarded(retentionStep), cloudRetentionStep: guarded(cloudRetentionStep), retentionDiscount: guarded(retentionDiscount), previewChange: guarded(previewChange), change: guarded(change),
@@ -1467,6 +1649,6 @@ export function createBillingService(options: BillingServiceOptions) {
       catch (error) { console.warn(`billing: the card page for subscription ${sub.id} (${sub.status}) did not open (${(error as Error).message})`); throw error; }
     }),
     retryPayments: guarded(retryPayments),
-    invoices: guarded(invoices), invoiceDownload: guarded(invoiceDownload), overview: guarded(overview), appState: guarded(appState), close: guarded(() => { clearInterval(retryCloudActions); clearInterval(sweepDeleted); clearInterval(sweepLapsed); clearInterval(sweepDunning); confirmations.clear(); store.close(); }),
+    invoices: guarded(invoices), invoiceDownload: guarded(invoiceDownload), overview: guarded(overview), appState: guarded(appState), close: guarded(() => { clearTimeout(reconcileAtStart); clearInterval(retryCloudActions); clearInterval(sweepDeleted); clearInterval(sweepLapsed); clearInterval(sweepDunning); confirmations.clear(); store.close(); }),
   };
 }

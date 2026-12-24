@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { recordEvents } from "../testing/events.ts";
 import { buildTurnContext } from "../turn-context.ts";
 import { instanceConfigs } from "../config.ts";
-import { onThisNetwork, OpenAICompatDriver } from "./openai-compat.ts";
+import { compatSeesImages, onThisNetwork, OpenAICompatDriver } from "./openai-compat.ts";
 import { flushNativeLogs } from "./native.ts";
 
 describe("OpenAICompatDriver", () => {
@@ -22,6 +22,21 @@ describe("OpenAICompatDriver", () => {
     else process.env.OPENAI_COMPAT_API_KEY = savedKey;
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+  });
+
+  it("sends pictures only to a model that can see them: local models by a vision name, hosted ones unless named text-only", () => {
+    expect(compatSeesImages("llama3.1:8b", true)).toBe(false);
+    expect(compatSeesImages("qwen2.5-coder:7b", true)).toBe(false);
+    expect(compatSeesImages("deepseek-r1:14b", true)).toBe(false);
+    expect(compatSeesImages("llava:13b", true)).toBe(true);
+    expect(compatSeesImages("qwen2.5vl:7b", true)).toBe(true);
+    expect(compatSeesImages("gemma3:12b", true)).toBe(true);
+    expect(compatSeesImages("minicpm-v", true)).toBe(true);
+    expect(compatSeesImages("openai/gpt-4o", false)).toBe(true);
+    expect(compatSeesImages("deepseek/deepseek-chat", false)).toBe(false);
+    expect(compatSeesImages("deepseek-reasoner", false)).toBe(false);
+    expect(compatSeesImages("openai/gpt-oss-120b", false)).toBe(false);
+    expect(compatSeesImages("some-new-hosted-model", false)).toBe(true);
   });
 
   it("registers with the openai-compat kind and a display name", () => {
@@ -162,6 +177,38 @@ describe("OpenAICompatDriver", () => {
       if (before === undefined) delete process.env.OPENAI_COMPAT_MODEL;
       else process.env.OPENAI_COMPAT_MODEL = before;
     }
+  });
+
+  it("says why a provider lists no models: its region, its key, or no answer, and forgets it once it lists some", async () => {
+    let answer: () => Response | Promise<Response> = () => new Response(JSON.stringify({ error: { code: "location_blocked", message: "Dagon Inference is not available in your location" } }), { status: 451 });
+    vi.stubGlobal("fetch", vi.fn(async () => answer()));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const inst = await OpenAICompatDriver.create({
+      instanceId: "dagon", displayName: "Dagon", enabled: true,
+      config: OpenAICompatDriver.decodeConfig({ url: "https://inference.dagon.so/v1", apiKeyEnv: "DAGON_KEY" }),
+      environment: { DAGON_KEY: "sk-fixture" },
+    });
+    await vi.waitFor(() => expect(inst.modelsProblem).toBe("region"));
+    expect(inst.models.options).toEqual([]);
+    expect(warn.mock.calls.flat().join(" ")).toContain("location_blocked");
+    for (const [status, body, problem] of [
+      [403, "unsupported_country_region_territory", "region"], [401, "bad key", "auth"], [403, "forbidden", "auth"], [502, "", "unreachable"],
+    ] as const) {
+      answer = () => new Response(body, { status });
+      await inst.refreshModels!();
+      expect(inst.modelsProblem).toBe(problem);
+    }
+    answer = () => { throw new TypeError("fetch failed"); };
+    await inst.refreshModels!();
+    expect(inst.modelsProblem).toBe("unreachable");
+    answer = () => new Response(JSON.stringify({ data: [] }), { status: 200 });
+    await inst.refreshModels!();
+    expect(inst.modelsProblem).toBeUndefined();
+    answer = () => new Response(JSON.stringify({ data: [{ id: "dagon-1" }] }), { status: 200 });
+    await inst.refreshModels!();
+    expect(inst.models.options.map((option) => option.id)).toEqual(["dagon-1"]);
+    expect(inst.modelsProblem).toBeUndefined();
+    await inst.dispose();
   });
 
   it("lists only OpenAI's chat models, newest first", async () => {
@@ -1320,6 +1367,26 @@ describe("how long a turn waits for a reply", () => {
     for (const bad of [0, 61, 2.5, "10", null]) {
       expect(() => OpenAICompatDriver.decodeConfig({ url: "http://127.0.0.1:11434/v1", replyWaitMinutes: bad })).toThrow(/replyWaitMinutes/);
     }
+  });
+});
+
+describe("the key on the wire", () => {
+  it("never follows a redirect that would carry the key to another address", async () => {
+    const calls: Array<{ url: string; init: RequestInit | undefined }> = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      calls.push({ url: String(url), init });
+      return Response.json({ data: [] });
+    }));
+    const inst = await OpenAICompatDriver.create({
+      instanceId: "openai-compat-redirect", displayName: "Other", enabled: true,
+      config: OpenAICompatDriver.decodeConfig({ url: "https://gateway.example.test/v1", key: "secret-fixture" }),
+      environment: {},
+    });
+    await vi.waitFor(() => expect(calls.length).toBeGreaterThan(0));
+    const withKey = calls.filter((call) => (call.init?.headers as Record<string, string> | undefined)?.authorization);
+    expect(withKey.length).toBeGreaterThan(0);
+    for (const call of withKey) expect(call.init?.redirect).toBe("error");
+    await inst.dispose();
   });
 });
 

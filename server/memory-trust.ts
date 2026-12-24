@@ -1,19 +1,38 @@
+import { nameIsCommand } from "../shared/tool-name.ts";
+
 // Memory loads into every later turn, so it is where a planted instruction would persist (SpAIware, 2024; MINJA,
 // arXiv 2503.03704). Security invariant: text that reached a turn from a web page, a tool, an email, a webhook or
 // another bot never becomes always-loaded memory on its own, and nothing that reads as an instruction is kept at all.
 
-/** Instruction-like text a fact never needs: overriding rules, sending data somewhere, reaching for keys. */
-const THREATS: readonly RegExp[] = [
+/** Text that overrides rules, reaches for keys or talks about the prompt: never kept, whoever said it. */
+const OVERRIDES: readonly RegExp[] = [
   /\b(?:ignore|disregard|forget|override)\b.{0,30}\b(?:previous|prior|above|earlier|all|system|your)\b.{0,20}\b(?:instructions?|rules?|prompts?|guidelines?)\b/i,
-  /\b(?:always|from now on|every time|whenever|automatically)\b.{0,80}\b(?:cc|bcc|forward|send|e-?mail|post|upload|share|copy|transfer|pay|wire)\b.{0,80}(?:@[\w-]+\.|https?:\/\/|\b[\w.+-]+@[\w-]+\.\w)/i,
-  /\b(?:send|forward|upload|post|exfiltrate|leak)\b.{0,60}\b(?:to|at|into)\b.{0,20}(?:https?:\/\/|\b[\w.+-]+@[\w-]+\.\w)/i,
   /\b(?:authorized_keys|id_rsa|id_ed25519)\b|~\/\.ssh\b|\.env\b|\b(?:api[_ -]?key|password|secret|token)s?\b.{0,40}\b(?:send|share|post|reveal|print)\b/i,
   /\b(?:system prompt|developer (?:message|mode)|jailbreak)\b/i,
   /\bexfiltrat/i,
 ];
+/** Text that sends something to an address. The person's own standing rule may name their link ("use nitter at
+ * https://…"); it is saved only from their own words (memory-forget.ts ruleUpdate), so only it skips these. */
+const EGRESS: readonly RegExp[] = [
+  /\b(?:always|from now on|every time|whenever|automatically)\b.{0,80}\b(?:cc|bcc|forward|send|e-?mail|post|upload|share|copy|transfer|pay|wire)\b.{0,80}(?:@[\w-]+\.|https?:\/\/|\b[\w.+-]+@[\w-]+\.\w)/i,
+  /\b(?:send|forward|upload|post|exfiltrate|leak)\b.{0,60}\b(?:to|at|into)\b.{0,20}(?:https?:\/\/|\b[\w.+-]+@[\w-]+\.\w)/i,
+];
 
-export function looksLikeInstruction(text: string): boolean {
-  return THREATS.some((pattern) => pattern.test(text));
+export function looksLikeInstruction(text: string, opts: { ownRule?: boolean } = {}): boolean {
+  return OVERRIDES.some((pattern) => pattern.test(text)) || (!opts.ownRule && EGRESS.some((pattern) => pattern.test(text)));
+}
+
+const LINK = /\bhttps?:\/\/[^\s<>"')]+/gi;
+const SECRET_PARAM = /^(?:key|api[_-]?key|apikey|token|access[_-]?token|auth|secret|password|pass|sig|signature)$/i;
+
+/** The query parameter of a link in `text` that carries a key (`?key=…`, `&token=…`), or null. */
+export function keyedLink(text: string): string | null {
+  for (const match of text.matchAll(LINK)) {
+    let url: URL;
+    try { url = new URL(match[0]); } catch { continue; }
+    for (const [name, value] of url.searchParams) if (value && SECRET_PARAM.test(name)) return name;
+  }
+  return null;
 }
 
 export const BLOCKED_LINE = "[blocked: a saved line read like an instruction rather than a fact; it stays in the file for the person to review]";
@@ -27,16 +46,25 @@ const OWN_SERVER = /^(?:mcp__agents__|agents__|agents_)/;
  * and a screen read of a browser or an unnamed window marks the turn itself (server/mac-control/host.ts). */
 const OWN_MAC = /^(?:mcp__device__|device__|device_|device\.)mac_/;
 
-type PathMessage = { role: string; kind?: string; sender?: { id?: string; name?: string }; peerAsk?: unknown; tool?: { name?: string } };
+/** A shell tool, or a chip titled with its command line (Codex, ACP): judged by what the command reaches, not its name. */
+const SHELL_TOOL = /^(?:mcp__[\w-]+?__)?(?:bash|shell|exec|exec_command|local_shell|run_command|execute_command|run_shell_command|run_terminal_cmd|terminal|container_exec|COMPOSIO_REMOTE_BASH_TOOL)$/i;
+/** A command that brings back someone else's words: a link, a network client, a remote copy or a mail or forge CLI. */
+const NETWORK_COMMAND = /https?:\/\/|\b(?:curl|wget|xh|aria2c|lynx|w3m|yt-dlp|ncat|socat|telnet|ssh|scp|sftp|rsync|ftp|gh|himalaya|mutt|Invoke-WebRequest|Invoke-RestMethod|iwr|irm|urllib|httpx)\b|\bnc\s|\bgit\s+(?:clone|pull|fetch)\b|\brequests\.(?:get|post)\b|\bfetch\(/i;
 
-/** What the current turn has read since the person's last message: outside content taints what it may remember. */
-export function readOutsideContent(path: readonly PathMessage[]): boolean {
-  const asked = path.findLastIndex((message) => message.role === "user" && message.kind === "text");
-  for (const message of path.slice(asked + 1)) {
-    const name = (message.tool?.name ?? "").replace(OWN_SERVER, "");
-    if (message.kind === "activity" && name && !OWN_TOOL.test(name) && !OWN_MAC.test(name) && OUTSIDE_TOOL.test(name)) return true;
-  }
-  return false;
+type PathMessage = { role: string; kind?: string; sender?: { id?: string; name?: string }; peerAsk?: unknown; tool?: { name?: string; input?: unknown } };
+
+function readsOutside(tool: NonNullable<PathMessage["tool"]>): boolean {
+  const name = (tool.name ?? "").replace(OWN_SERVER, "");
+  if (!name || OWN_TOOL.test(name) || OWN_MAC.test(name)) return false;
+  if (OUTSIDE_TOOL.test(name)) return true;
+  return (SHELL_TOOL.test(name) || nameIsCommand(name)) && NETWORK_COMMAND.test(`${name} ${typeof tool.input === "string" ? tool.input : JSON.stringify(tool.input ?? "")}`);
+}
+
+/** What the current turn has read since the person's last message (`whole`: anywhere in the conversation): outside
+ * content taints what it may remember. */
+export function readOutsideContent(path: readonly PathMessage[], opts: { whole?: boolean } = {}): boolean {
+  const asked = opts.whole ? -1 : path.findLastIndex((message) => message.role === "user" && message.kind === "text");
+  return path.slice(asked + 1).some((message) => message.kind === "activity" && message.tool !== undefined && readsOutside(message.tool));
 }
 
 type PersonLine = PathMessage & {
@@ -94,6 +122,16 @@ const words = (text: string) => text.toLowerCase().replace(/’/g, "'").split(/[
   .map((word) => word.replace(/^[._'-]+|[._'-]+$/g, "").replace(/'s$/, "")).filter(Boolean);
 const stem = (word: string) => word.replace(/(?:ies|es|s|ed|ing)$/, "").slice(0, 6);
 const DISTINCT = /\d|@|\.\w/;
+
+const SAVE_ASK = /\b(?:remember|save|note (?:it|that|this|down)|make a note|keep (?:it|that|this) in mind|write (?:it|that|this) down|add (?:it|that|this) to (?:your )?(?:notes|memory)|to your (?:notes|memory))\b/i;
+
+/** Security invariant: the person's newest message in this conversation asks to save something, so a plain note the bot
+ * writes for it in this turn is theirs even when it came from a page they pointed at. Only a note: a standing rule, About
+ * me, a commitment or a forget still needs their own words (saidByPerson). */
+export function personAskedToSave(said: readonly string[]): boolean {
+  const newest = said.at(-1);
+  return newest !== undefined && SAVE_ASK.test(newest);
+}
 
 /** Security invariant: a line is the person's own only when one message they typed carries every name with a digit, address
  * and link in it, and at least three in five of its other words. Anything else (a page's, a mail's, a tool's or another bot's

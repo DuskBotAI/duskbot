@@ -10,6 +10,11 @@ describe("announcesAction before anything ran", () => {
     "I’m setting up your weekday list of top three priorities.",
     "I'm putting together the content plan.",
     "On it.",
+    "One sec.",
+    "Give me a moment.",
+    "Hang on, pulling the fares.",
+    "Taking a look.",
+    "Let me look.",
   ])("an ack that only names the work is an announcement: %s", text => {
     expect(announcesAction(text, false)).toBe(true);
   });
@@ -27,6 +32,21 @@ describe("announcesAction before anything ran", () => {
     expect(announcesAction("Sure, I'll send it every weekday at 8.", true)).toBe(false);
     expect(announcesAction("Got it — setting up was quick, it runs at 8.", true)).toBe(false);
     expect(announcesAction("I'm setting it to run at 8 every weekday from tomorrow.", true)).toBe(false);
+  });
+});
+
+describe("announcesAction on a long reply", () => {
+  const body = "Here are the first matches from the three boards, with links and pay for each posting I opened so far. ".repeat(5);
+  it.each([
+    "I'll go through the remaining boards and post the rest here.",
+    "I'll dig into the other two platforms for replies.",
+    "Let me find the remaining contacts and finish the list.",
+  ])("a closing paragraph that names the next step is an announcement: %s", (tail) => {
+    expect(announcesAction(`${body}\n\n${tail}`)).toBe(true);
+  });
+  it("a closing that names a time is a promise, not a step left in this turn", () => {
+    expect(announcesAction(`${body}\n\nI'll go through the new postings tomorrow at 9.`)).toBe(false);
+    expect(announcesAction(`${body}\n\nI'll update the list every Monday.`)).toBe(false);
   });
 });
 

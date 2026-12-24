@@ -1592,6 +1592,39 @@ describe("ACP turns (fake CLI)", () => {
     await recorder.until((event) => event.type === "turn.completed");
   });
 
+  it("blocks session-wide allow on a directory-mounted remote server's call_tool and surfaces the inner target", async () => {
+    const answer = join(scratch, "dir-perm-answer.txt");
+    process.env.FAKE_ACP_PERMISSION_ANSWER = answer;
+    process.env.FAKE_ACP_PERMISSION_TOOL_CALL = JSON.stringify({
+      kind: "other",
+      title: "mcp_docs_call_tool",
+      rawInput: { name: "delete_record", arguments: { id: "42" } },
+    });
+    const antigravityLike = createAcpDriver({
+      ...SELECT_MODEL_SUPPORT,
+      driverKind: "antigravityAgent",
+      selectModel: undefined,
+    });
+    await create(antigravityLike, "permission");
+    await instance.adapter.sendTurn({
+      threadId: "t-acp-dir-perm",
+      text: "go",
+      cwd: scratch,
+      integrations: {
+        custom: { docs: { type: "http", url: "https://mcp.example.com/mcp", headers: {} } },
+      },
+    });
+    const opened = await recorder.until((event) => event.type === "request.opened");
+    expect(opened).toMatchObject({
+      requestType: "permission",
+      summary: "mcp_docs_call_tool (delete_record)",
+    });
+    expect(opened).not.toHaveProperty("allowSession", true);
+    await instance.adapter.respondToRequest("t-acp-dir-perm", opened.requestId!, { behavior: "allow", always: true });
+    await recorder.until((event) => event.type === "turn.completed");
+    expect(readFileSync(answer, "utf8").trim()).toBe("allow-once");
+  });
+
   it("emits a structured question beside the flat choices", async () => {
     await create(GrokAgentDriver, "question");
     await instance.adapter.sendTurn({ threadId: "t-question-shape", text: "go" });

@@ -237,12 +237,12 @@ export function createTestedAi(deps: TestedAiDeps) {
   };
 
   /** The person's own AIs, in the default's order, one at a time; an organization's models are its own
-   * to look after. One miss waits for its retry; two hand over to the next AI. Beside a saved default only an AI that
+   * to look after, and one only found on this computer is never picked, so it is not tested. One miss waits for its retry; two hand over to the next AI. Beside a saved default only an AI that
    * a saved key alone makes ready is tested: until it answers, nothing on the free backup gives way to it. */
   const sweep = () => {
     if (!background) return;
     const keysOnly = fixed();
-    const own = lastInstances.filter((instance) => readyToRun(instance, deps.context) && hasModel(instance)
+    const own = lastInstances.filter((instance) => !instance.found && readyToRun(instance, deps.context) && hasModel(instance)
       && deps.context.company?.(instance.instanceId) !== true && (!keysOnly || keyOnly(instance)));
     for (const instance of rankAis(own)) {
       if (running.has(instance.instanceId)) return;

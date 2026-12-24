@@ -114,8 +114,12 @@ describe("transcript pages on bot and room frames", () => {
     const opened = await framesFor("bot", bot.id, async () => {
       created = (await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Short" })).body.task;
     });
-    expect(opened).toHaveLength(1);
-    expect(opened[0]).toMatchObject({ threadId: created!.threadId, messages: [], hasMore: false });
+    // the new conversation takes the star: a frame without a page beside the one page
+    const openedPages = opened.filter((frame) => "messages" in frame);
+    expect(openedPages).toHaveLength(1);
+    expect(opened).toHaveLength(2);
+    expect(openedPages[0]).toMatchObject({ threadId: created!.threadId, messages: [], hasMore: false });
+    expect(opened.at(-1)).toMatchObject({ mainThreadId: created!.threadId });
 
     // leaving the empty side conversation archives it: a background frame beside the one page
     const back = await framesFor("bot", bot.id, () => api("POST", `/api/bots/${bot.id}/tasks/${bot.threadId}?messages=5`));
@@ -158,8 +162,10 @@ describe("transcript pages on bot and room frames", () => {
     expect(windowB.bots[0].hasMore).toBe(true);
 
     const frames = await framesFor("bot", bot.id, () => api("POST", `/api/bots/${bot.id}/tasks`, { title: "From the phone" }));
-    expect(frames).toHaveLength(1);
-    expect(frames[0]).toMatchObject({ messages: [], hasMore: false });
+    const pages = frames.filter((frame) => "messages" in frame);
+    expect(pages).toHaveLength(1);
+    expect(frames).toHaveLength(2);
+    expect(pages[0]).toMatchObject({ messages: [], hasMore: false });
     for (const frame of frames) windowB = desktop.reducer(windowB, { type: "botPatched", bot: frame });
     expect(windowB.bots[0].threadId).toBe(bot.threadId);
     expect(texts(windowB.bots[0].messages)).toEqual(newestPage);

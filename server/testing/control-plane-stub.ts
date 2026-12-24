@@ -45,6 +45,8 @@ export async function startControlPlaneStub(options: { otp?: string; endpointUrl
   const accountTokens = new Set<string>();
   const installations = new Map<string, StubInstallation>();
   const calls: string[] = [];
+  const attempts = new Map<string, { email: string; tries: number }>();
+  const appTokens = new Set<string>();
   const publicView = (inst: StubInstallation) => ({
     id: inst.id,
     clientInstanceId: inst.clientInstanceId,
@@ -91,6 +93,31 @@ export async function startControlPlaneStub(options: { otp?: string; endpointUrl
       return send(200, { token: "db-token-never-used", user: { id: "user_stub", email: body.email, name: "stub", emailVerified: true } }, { "set-auth-token": token });
     }
     if (method === "POST" && path === "/api/auth/sign-out") return send(200, { success: true });
+    // the account service's current email sign-in (shared/account-api.ts appEmailStart, appEmailVerify, appSession)
+    if (method === "POST" && path === "/api/cloud/app/sign-in/start") {
+      const body = await readJson(req);
+      if (typeof body.email !== "string" || typeof body.deviceName !== "string" || typeof body.platform !== "string" || typeof body.appVersion !== "string") return send(400, { error: "invalid_request" });
+      const attempt = randomBytes(24).toString("base64url");
+      attempts.set(attempt, { email: body.email, tries: 0 });
+      return send(200, { cloudContractVersion: 1, attempt, expiresIn: 600, resendAfter: 60, signupOpen: true });
+    }
+    if (method === "POST" && path === "/api/cloud/app/sign-in/verify") {
+      const body = await readJson(req);
+      const item = typeof body.attempt === "string" ? attempts.get(body.attempt) : undefined;
+      if (!item) return send(410, { error: "expired" });
+      if (body.code !== otp) {
+        if (++item.tries >= 5) attempts.delete(body.attempt as string);
+        return send(400, { error: "invalid_code" });
+      }
+      attempts.delete(body.attempt as string);
+      const token = `app_${randomBytes(24).toString("base64url")}`;
+      appTokens.add(token);
+      return send(200, { cloudContractVersion: 1, accessToken: token, expiresAt: Date.now() + 86_400_000, device: { id: "dev_stub" }, account: { id: "acct_stub", email: item.email } });
+    }
+    if (method === "DELETE" && path === "/api/cloud/desktop/session") {
+      if (!appTokens.delete(bearer)) return send(401, { error: "invalid_token" });
+      return send(200, { ok: true });
+    }
     if (method === "GET" && path === "/v1/me") {
       return account ? send(200, { user: { id: "user_stub", email: "stub@example.test", name: "stub", emailVerified: true } }) : send(401, { error: "unauthorized" });
     }

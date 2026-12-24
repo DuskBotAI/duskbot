@@ -80,6 +80,11 @@ export class McpToolHints {
     this.entries.set(this.key(name, server), { at: this.now(), tools: map });
   }
 
+  /** The names of a server's tools as last listed, or none before its first list. */
+  names(name: string, server: McpServerSpec | Json): string[] {
+    return [...this.entries.get(this.key(name, server))?.tools.keys() ?? []];
+  }
+
   get(name: string, server: McpServerSpec | Json, tool: string): McpToolHint | undefined {
     return this.entries.get(this.key(name, server))?.tools.get(tool);
   }

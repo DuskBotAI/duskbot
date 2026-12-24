@@ -1,7 +1,7 @@
 // QuickBooks Online posting tools: qbo_preview_postings, qbo_post_approved, qbo_prefs.
 import type { ToolCallContext, ToolCallResult } from "./agents-call.ts";
 import type { Json } from "./agents-client.ts";
-import { CONFIRM_QBO_PATH, PREVIEW_QBO_PATH, QBO_PREFS_PATH } from "../routes/qbo.ts";
+import { CONFIRM_QBO_PATH, PREVIEW_QBO_PATH, QBO_PREFS_PATH } from "../routes/accounting-paths.ts";
 
 export const QBO_TOOL_NAMES: ReadonlySet<string> = new Set(["qbo_preview_postings", "qbo_post_approved", "qbo_prefs"]);
 

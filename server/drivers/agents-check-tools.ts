@@ -1,7 +1,7 @@
 // Check photo + PDF statement tools: extract_check, confirm_check, ingest_statement.
 import type { ToolCallContext, ToolCallResult } from "./agents-call.ts";
 import type { Json } from "./agents-client.ts";
-import { CONFIRM_CHECK_PATH, EXTRACT_CHECK_PATH, INGEST_STATEMENT_PATH } from "../routes/check-extract.ts";
+import { CONFIRM_CHECK_PATH, EXTRACT_CHECK_PATH, INGEST_STATEMENT_PATH } from "../routes/accounting-paths.ts";
 
 export const CHECK_TOOL_NAMES: ReadonlySet<string> = new Set(["extract_check", "confirm_check", "ingest_statement"]);
 

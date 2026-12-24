@@ -41,12 +41,12 @@ export function SettingsRow({ icon, label, detail, value, onClick, href, chevron
   return <div data-settings-row="" className={className}>{content}</div>;
 }
 
-export function SettingsSwitch({ icon, label, detail, checked, onChange }: { icon?: ReactNode; label: string; detail?: string; checked: boolean; onChange: (checked: boolean) => void }) {
+export function SettingsSwitch({ icon, label, detail, checked, onChange, disabled = false, ...rest }: { icon?: ReactNode; label: string; detail?: string; checked: boolean; onChange: (checked: boolean) => void; disabled?: boolean; "data-advanced-switch"?: string }) {
   const id = useId();
   const room = useRef<HTMLSpanElement>(null);
-  const system = useSystemControl(room, { kind: "switch", on: checked, label }, (on) => { if (on !== checked) onChange(Boolean(on)); });
+  const system = useSystemControl(room, { kind: "switch", on: checked, disabled, label }, (on) => { if (on !== checked) onChange(Boolean(on)); });
   return (
-    <button type="button" role="switch" aria-checked={checked} aria-labelledby={id} aria-describedby={detail ? `${id}-detail` : undefined} onClick={() => onChange(!checked)} className="mobile-row flex min-h-[52px] w-full items-center gap-3 rounded-2xl px-4 py-2 text-left text-ink">
+    <button {...rest} type="button" role="switch" aria-checked={checked} aria-labelledby={id} aria-describedby={detail ? `${id}-detail` : undefined} disabled={disabled} onClick={() => onChange(!checked)} className="mobile-row flex min-h-[52px] w-full items-center gap-3 rounded-2xl px-4 py-2 text-left text-ink disabled:opacity-50">
       {icon && <span aria-hidden className="shrink-0 text-ink-secondary [&>svg]:size-5">{icon}</span>}
       <span className="min-w-0 flex-1">
         <span id={id} className="block text-[16px] font-medium">{label}</span>

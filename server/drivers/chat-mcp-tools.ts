@@ -22,15 +22,17 @@ import { argumentOutline, repairToolArguments } from "../tool-argument-repair.ts
 import { fitToolList } from "../mcp-tool-schema.ts";
 import { listsComputerTool } from "../computer-tool-list.ts";
 import { capToolList, shareToolBudget, toolLimitFromEnv } from "../tool-count-limit.ts";
-import { harnessMcpRequest, parseHarnessMcpKind } from "../harness-mcp-request.ts";
+import { harnessMcpRequest, parseHarnessMcpKind } from "../harness-mcp-request.ts"; import { DEVICE_TOOL_TIMEOUT_SECONDS } from "../harness-budget.ts";
 import { harnessMcpTokenEnv } from "../harness-mcp-token.ts";
 import { HOST_SHELL_SERVER } from "../host-shell-mcp.ts";
 import { SPAWNED_PROXIES } from "../proxy-paths.ts";
 import { agentsMcp } from "./agents-mcp.ts";
+import { TEAM_TOOLS_FAILED } from "./team-tools.ts";
 import type { Json } from "./agents-client.ts";
 import type { ToolSchemaProfile } from "../tool-schema-profile.ts";
 import { allowsTool, canUseMcpServer, parseToolScope, type ToolScope } from "../../shared/tool-scope.ts";
 import { OWN_APPS_SERVER } from "../../shared/own-apps.ts";
+import { thrownCode } from "../../shared/usage-signals.ts";
 import { CHAT_TOOL_LIMIT, type ToolBudget } from "../../shared/tool-budget.ts";
 
 export interface ChatToolDefinition {
@@ -43,7 +45,15 @@ export interface ChatToolResult { text: string; ok: boolean; images?: ChatImageP
 export interface ChatToolCallView { title: string; input: Record<string, unknown>; ask: boolean; grant?: string }
 /** A dispatched operation may already have taken effect: never retry it through a new round. */
 export class ChatToolSessionError extends Error { override name = "ChatToolSessionError"; }
-export interface SkippedChatMcpServer { server: string; reason: string }
+/** A turn's tools could not be set up; `code` is the usage-signal detail ("tool_scope_invalid"). */
+export class ChatToolMountError extends Error {
+  override name = "ChatToolMountError";
+  readonly code: string;
+  constructor(message: string, code: string) { super(message); this.code = code; }
+}
+/** `builtIn`: one of dusk bot's own servers, which the person did not configure by name; `overLimit`: left out because
+ * the turn already mounts SERVERS_MAX servers. */
+export interface SkippedChatMcpServer { server: string; reason: string; builtIn?: true; overLimit?: true }
 /** A built-in server that listed only its first `listed` of `of` tools, so the turn fits the model's tool limit. */
 export interface TrimmedChatMcpServer { server: string; listed: number; of: number }
 export interface ChatToolSession {
@@ -83,6 +93,10 @@ export const APP_TOOLS_LISTED_MAX = 16;
 const DIRECTORY_SERVER = "mcp";
 const DIRECTORY_TOOL_COUNT = 3;
 const MAX_PAGES = 100;
+export const SERVERS_MAX = 32;
+/** What the person reads when a turn's tools could not be set up at all; the cause goes to the log. */
+export const TOOLS_MOUNT_FAILED = "Its tools couldn't be set up for this reply. Send your message again.";
+export const SERVERS_OVER_LIMIT = `More tool servers are on than one reply can use (${SERVERS_MAX}), so some of yours were left out this time.`;
 const SCHEMA_BYTES = 64 * 1024;
 const CATALOG_BYTES = 1024 * 1024;
 const MAX_FRAMES = 10_000;
@@ -91,6 +105,9 @@ function object(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 function aborted(): Error { return new Error("MCP operation cancelled"); }
+function isCancelled(error: unknown): boolean {
+  return error instanceof Error && error.message === "MCP operation cancelled";
+}
 class McpRequestRefused extends Error {}
 
 // The server's own error text never reaches the model: it may hold a credential.
@@ -251,7 +268,7 @@ export class ChatMcpClient extends McpPeer {
   }
 
   async call(method: string, params: unknown, signal: AbortSignal, timeout: number, keepOnRefusal = false): Promise<unknown> {
-    if (signal.aborted) { await this.close(); throw aborted(); }
+    if (signal.aborted) throw aborted();
     if (this.closed) throw new Error("MCP session closed");
     const id = this.nextId++;
     try {
@@ -275,7 +292,7 @@ export class ChatMcpClient extends McpPeer {
         catch { finish(new Error("MCP request could not be sent")); }
       });
     } catch (error) {
-      if (!(keepOnRefusal && error instanceof McpRequestRefused)) await this.close();
+      if (!isCancelled(error) && !(keepOnRefusal && error instanceof McpRequestRefused)) await this.close();
       throw error;
     }
   }
@@ -334,7 +351,7 @@ export class InProcessMcpClient extends McpPeer {
   }
 
   async call(method: string, params: unknown, signal: AbortSignal, timeout: number, keepOnRefusal = false): Promise<unknown> {
-    if (signal.aborted) { await this.close(); throw aborted(); }
+    if (signal.aborted) throw aborted();
     if (this.closed) throw new Error("MCP session closed");
     const id = this.nextId++;
     try {
@@ -360,7 +377,7 @@ export class InProcessMcpClient extends McpPeer {
       if (!("result" in reply)) throw new Error("MCP response has no result");
       return reply.result;
     } catch (error) {
-      if (!(keepOnRefusal && error instanceof McpRequestRefused)) await this.close();
+      if (!isCancelled(error) && !(keepOnRefusal && error instanceof McpRequestRefused)) await this.close();
       throw error;
     }
   }
@@ -384,11 +401,18 @@ export function trimmedToolsNotice(trimmed: readonly TrimmedChatMcpServer[]): st
   return `Left out some of ${listed} this time to fit the model's limit.`;
 }
 
+const BUILT_IN_NAMES: Readonly<Record<string, string>> = {
+  browser: "its browser", composio: "your connected apps", [OWN_APPS_SERVER]: "your own apps", [HOST_SHELL_SERVER]: "this computer's command line",
+  data: "Data", email: "Email", device: "your phone's apps", computer: "its computer",
+};
+
 /** What the person hears about a turn's MCP servers before the model runs, one line each. */
 export function chatToolNotices(session: Pick<ChatToolSession, "skipped" | "trimmed">): string[] {
   return [
-    // the reason stays in the log; searched servers still work, so they say nothing
-    ...session.skipped.map(({ server }) => `Couldn't connect ${server} this time, so the bot went on without it.`),
+    // the reason stays in the log; searched servers and the person's own MCP servers say nothing
+    ...session.skipped.flatMap(({ server, builtIn }) => !builtIn ? []
+      : [server === "agents" ? TEAM_TOOLS_FAILED : `Couldn't start ${BUILT_IN_NAMES[server] ?? "some of its tools"} this time, so the bot went on without it.`]),
+    ...(session.skipped.some(({ overLimit }) => overLimit) ? [SERVERS_OVER_LIMIT] : []),
     trimmedToolsNotice(session.trimmed),
   ].filter((line): line is string => line !== undefined);
 }
@@ -525,7 +549,7 @@ export function builtInShareRank(origin: { server: string; agents?: boolean }): 
 export async function mountChatTools(integrations: SendTurnInput["integrations"], signal: AbortSignal, computerUse = false, toolScope?: ToolScope, callTimeoutMs: number = DEFAULT_CALL_MS,
   schemaProfile?: ToolSchemaProfile, resultFolder?: string, scrub: (text: string) => string = redactSecretsInText): Promise<ChatToolSession> {
   const parsed = parseToolScope(toolScope);
-  if (!parsed.ok) throw new Error(parsed.error);
+  if (!parsed.ok) throw new ChatToolMountError(parsed.error, "tool_scope_invalid");
   const scope = parsed.scope;
   const servers: Array<[string, Server]> = [];
   const observers = new Map<string, AppObserver>();
@@ -544,20 +568,31 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   if (integrations?.device && eligible("device")) servers.push(["device", integrations.device]);
   const builtIns = servers.length;
   const besideBrowser = servers.some(([, descriptor]) => descriptor === integrations?.browser);
+  const skipped: SkippedChatMcpServer[] = [];
   for (const [name, server] of Object.entries(integrations?.custom ?? {})) {
     if (!eligible(name)) continue;
     const remote = remoteMcpSpec(server) !== undefined;
-    const apps = appMountFor(name, { integrations });
-    if (apps && !remote) observers.set(name, new AppObserver(apps));
-    const stdio = mcpStdioServer(server, { nodeEnv: { ELECTRON_RUN_AS_NODE: "1" }, ...(remote ? { directory: { name, ...(scope ? { toolScope: scope } : {}) } } : {}), ...(apps && remote ? { apps } : {}) });
-    if (!stdio) throw new Error("MCP server configuration is invalid");
+    let stdio: ReturnType<typeof mcpStdioServer>;
+    try {
+      const apps = appMountFor(name, { integrations });
+      stdio = mcpStdioServer(server, { nodeEnv: { ELECTRON_RUN_AS_NODE: "1" }, ...(remote ? { directory: { name, ...(scope ? { toolScope: scope } : {}) } } : {}), ...(apps && remote ? { apps } : {}) });
+      if (stdio && apps && !remote) observers.set(name, new AppObserver(apps));
+    } catch (error) { stdio = null; console.warn(`chat-mcp: MCP server "${name}" could not be prepared: ${error instanceof Error ? error.message : String(error)}`); }
+    if (!stdio) {
+      skipped.push({ server: name, reason: "MCP server configuration is invalid" });
+      console.warn(`chat-mcp: skipping MCP server "${name}" for this turn: MCP server configuration is invalid`);
+      continue;
+    }
+    if (servers.length >= SERVERS_MAX) {
+      skipped.push({ server: name, reason: `More than ${SERVERS_MAX} MCP servers`, overLimit: true });
+      console.warn(`chat-mcp: skipping MCP server "${name}" for this turn: the turn already mounts ${SERVERS_MAX} servers`);
+      continue;
+    }
     if (remote) searchable.add(name);
     servers.push([name, { command: stdio.command, args: stdio.args ?? [], env: stdio.env ?? {} }]);
   }
-  if (servers.length > 32) throw new Error("MCP server count exceeds the 32-server limit");
   const clients: McpPeer[] = [];
   const retired = new Set<McpPeer>();
-  const skipped: SkippedChatMcpServer[] = [];
   const trimmed: TrimmedChatMcpServer[] = [];
   const started = new Map<string, McpPeer>();
   let closed = false;
@@ -634,9 +669,9 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
         hostComputer: descriptor === integrations?.localComputer && integrations?.localComputer?.scope === "local-computer", searched: searchable.has(name) };
       return { origin, tools };
     }));
-    const skip = async (server: string, error: unknown) => {
+    const skip = async (server: string, error: unknown, builtIn = false) => {
       const reason = error instanceof Error ? error.message : "MCP server failed to start";
-      skipped.push({ server, reason });
+      skipped.push({ server, reason, ...(builtIn ? { builtIn: true as const } : {}) });
       console.warn(`chat-mcp: skipping MCP server "${server}" for this turn: ${reason}`);
       await started.get(server)?.close();
     };
@@ -645,8 +680,8 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     for (const [index, mount] of mounts.entries()) {
       if (signal.aborted || closed) throw aborted();
       if (index < builtIns) {
-        if (mount.status === "rejected") throw mount.reason;
-        offered.push(mount.value);
+        if (mount.status === "fulfilled") offered.push(mount.value);
+        else await skip(servers[index]![0], mount.reason, true);
         continue;
       }
       if (mount.status === "rejected") { await skip(servers[index]![0], mount.reason); continue; }
@@ -662,11 +697,15 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       .sort((a, b) => a.rank - b.rank), MCP_TOOL_COUNT - searchRoom);
     for (const [index, { origin, tools: listed }] of offered.entries()) {
       const tools = capToolList(listed, shares.get(String(index)));
+      try { register(origin, checkedTools(tools)); }
+      catch (error) {
+        await skip(origin.server, error, true);
+        continue;
+      }
       if (tools.length < listed.length) {
         trimmed.push({ server: origin.server, listed: tools.length, of: listed.length });
         console.warn(`chat-mcp: "${origin.server}" listed ${tools.length} of ${listed.length} tools to fit the model's ${TOOL_COUNT}-tool limit`);
       }
-      register(origin, checkedTools(tools));
     }
     const direct = directServers(configuredCatalogs, Math.min(MCP_TOOL_COUNT - definitions.length, APP_TOOLS_LISTED_MAX));
     const searched: typeof configured = [];
@@ -700,7 +739,12 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     }
     budget.listed = definitions.length;
     if (signal.aborted || closed) throw aborted();
-  } catch (error) { await close(); throw error; }
+  } catch (error) {
+    await close();
+    if (signal.aborted || error instanceof ChatToolMountError || thrownCode(error)) throw error;
+    console.warn(`chat-mcp: this turn's tools could not be mounted: ${error instanceof Error ? error.message : String(error)}`);
+    throw new ChatToolMountError(TOOLS_MOUNT_FAILED, "tool_catalog_failed");
+  }
   const target = (tool: { name: string; searched: boolean }, args: unknown) => tool.searched ? directoryCallTarget(tool.name, args) : tool.name;
   const excludes = (server: string, runs: string | undefined, runArgs: unknown) => scope !== undefined && runs !== undefined
     && !allowsTool(scope, { kind: "mcp", server, name: runs }, runArgs);
@@ -769,7 +813,9 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   const run = async (tool: RegisteredTool, args: Record<string, unknown>, callSignal: AbortSignal): Promise<ChatToolResult> => {
     if (stoppedServers.has(tool.server)) return { ok: false, text: serverStoppedEarlier(tool.server) };
     try {
-      const result = await tool.client.call("tools/call", { name: tool.name, arguments: args }, AbortSignal.any([signal, callSignal]), callTimeoutMs, true);
+      // a device call may wait on the person's card and then run a long Mac job: never cut it off before its own budget
+      const limit = tool.server === "device" ? Math.max(callTimeoutMs, DEVICE_TOOL_TIMEOUT_SECONDS * 1000) : callTimeoutMs;
+      const result = await tool.client.call("tools/call", { name: tool.name, arguments: args }, AbortSignal.any([signal, callSignal]), limit, true);
       if (signal.aborted || callSignal.aborted) throw aborted();
       if (!object(result) || !Array.isArray(result.content) || (result.isError !== undefined && typeof result.isError !== "boolean")) throw new Error("MCP tool returned an invalid result; execution outcome may be uncertain");
       observers.get(tool.server)?.returned({ name: tool.name, arguments: args }, result);
@@ -787,7 +833,8 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       return { text: await savedOrBounded(parts.join("\n") || (images.length ? "Screenshot captured." : "(empty result)"), chatToolName(tool.server, tool.name), resultFolder, scrub), ok: result.isError !== true && unsupported === 0,
         ...(images.length ? { images } : {}) };
     } catch (error) {
-      if (signal.aborted || callSignal.aborted || closed) {
+      if (callSignal.aborted && !signal.aborted && !closed) throw aborted();
+      if (signal.aborted || closed) {
         await close();
         throw new ChatToolSessionError(error instanceof Error ? error.message : "MCP transport failed; execution outcome may be uncertain", { cause: error });
       }
@@ -815,7 +862,8 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     },
     async execute(calledName, calledArgs, callSignal) {
       validate(calledName, calledArgs);
-      if (callSignal.aborted) { await close(); throw aborted(); }
+      if (signal.aborted) { await close(); throw aborted(); }
+      if (callSignal.aborted) throw aborted();
       const { name, args } = onShell(calledName, calledArgs);
       if (name !== calledName) {
         const result = await run(registered.get(name)!, args, callSignal);

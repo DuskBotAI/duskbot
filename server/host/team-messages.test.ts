@@ -42,7 +42,8 @@ describe("message_person", () => {
     expect(rows.map((row) => row.text)).toEqual(["The numbers are in.", "The Q4 draft is ready."]);
     expect(rows[0]!.inbox).toMatchObject({ from: { name: "Cleo" }, via: { name: "Scout" }, origin: { botId: "scout", threadId: "scout-main", title: "Scout" } });
     expect(rows[1]!.inbox).toMatchObject({ from: { name: "Reporter", botId: "reporter" }, origin: { botId: "reporter", threadId: "rep-main" } });
-    expect(f.bots.find((bot) => bot.id === "bens-chief")!.tasks.filter((task) => task.title === "Inbox")).toHaveLength(1);
+    expect(inbox.threadId, "his own chat with his Chief").toBe("mc-main");
+    expect(f.bots.find((bot) => bot.id === "bens-chief")!.tasks.map((task) => task.threadId), "no chat was made for it").toEqual(["mc-main"]);
     expect(f.notified.map((one) => one.threadId)).toEqual([inbox.threadId, inbox.threadId]);
   });
 

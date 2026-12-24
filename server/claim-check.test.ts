@@ -13,6 +13,10 @@ describe("claimedDeeds", () => {
     ["I've created a reminder for 2:15.", ["schedule"]],
     ["Your Acme Robotics briefing is ready. The call is with Lena.", ["save"]],
     ["I sent it to Grace when the draft was ready.", ["send"]],
+    ["Your invoice is sent.", ["send"]],
+    ["I renamed the project folder to dusk-bot.", ["save"]],
+    ["Updated the README with the new steps.", ["save"]],
+    ["I've installed the package and edited the config.", ["save"]],
   ])("hears %s", (text, deeds) => {
     expect(claimedDeeds(text)).toEqual(deeds);
   });
@@ -26,6 +30,11 @@ describe("claimedDeeds", () => {
     "Once you say yes, I'll book it.",
     "The request was cancelled by the client.",
     "Current time when this message was sent: Thursday, 2026-11-26 20:03 Asia/Calcutta.",
+    "The key is sent as `Authorization: Bearer` on every call.",
+    "Tokens are stored in the cookie and refreshed hourly.",
+    "That's why I scheduled both checks while responding directly to you.",
+    "I booked it in my last reply.",
+    "I booked the table in my previous message.",
   ])("hears no claim in %s", (text) => {
     expect(claimedDeeds(text)).toEqual([]);
   });
@@ -64,6 +73,13 @@ describe("TurnGates: claims", () => {
     reminded.mount(["notes_create", "trigger"]);
     reminded.ran("trigger", '{"action":"create"}', true, '{"id":"r1"}');
     expect(reminded.gate("Your Acme notes are ready for the 3:00 PM call.")).toContain("save it where they keep such things");
+  });
+
+  it("takes an automation's update as the change a reply says it made", () => {
+    const moved = new TurnGates();
+    moved.mount(["trigger", "trigger_info"]);
+    moved.ran("trigger", '{"action":"update","trigger_id":"r1","schedule":{"type":"daily","time":"10:00"}}', true, "Applied update to trigger r1.");
+    expect(moved.gate("I moved your morning brief to 10 AM India time.")).toBeNull();
   });
 
   it("does not let an unrelated change back a 'sent' claim", () => {

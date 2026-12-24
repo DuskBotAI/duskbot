@@ -102,6 +102,8 @@ export class BotCreationDraft {
       updatedAt: Date.now(), nextRunAt: null, runOn: "maus", ...previous, ...fields,
       enabled: input.enabled ?? previous?.enabled ?? true, target: "bot", botId: this.id,
       timeoutMinutes: input.timeoutMinutes ?? undefined, catchUpMinutes: input.catchUpMinutes ?? undefined,
+      modelSelection: input.modelSelection === undefined ? previous?.modelSelection : input.modelSelection ?? undefined,
+      fallback: input.fallback === undefined ? previous?.fallback : input.fallback ?? undefined,
       durationMinutes: input.durationMinutes ?? previous?.durationMinutes ?? 30,
       schedule: normalizedSchedule,
       probe: probe ?? undefined, timing: timing ?? undefined,

@@ -9,8 +9,8 @@ let shownThisLaunch = false;
 export function resetUpdatedDialogForTests() { shownThisLaunch = false; }
 
 /**
- * After this app updated itself, What's new opens once for that version, over the app. With no notes for it, nothing
- * shows. A launch that already showed another popup leaves it for the next launch.
+ * After this app updated itself, What's new opens once for that version, over the app. With no notes for it yet, nothing
+ * shows until they are written. A launch that already showed another popup leaves it for the next launch.
  */
 export function UpdatedDialog({ updated, seen }: { updated: string | null; seen: () => void }) {
   const before = updatedThisLaunch("desktop", window.duskDesktop?.app?.version ?? appVersion());
@@ -24,7 +24,7 @@ export function UpdatedDialog({ updated, seen }: { updated: string | null; seen:
     void loadReleases().then((all) => {
       if (!active || shownThisLaunch || !all.length) return;
       const releases = notesForUpdate(all, DESKTOP_AREAS, due.from, due.to);
-      if (!releases.length) return updateTold("desktop", due.to);
+      if (!releases.length) return;
       const claimed = launchNotice();
       if (claimed && claimed !== WHATS_NEW_NOTICE) return;
       markLaunchNotice(WHATS_NEW_NOTICE);

@@ -1,6 +1,7 @@
 // Where voice input runs: the desktop app, the phone app, or a browser tab. The phone registers itself when it boots
 // (src/mobile/MobileApp.tsx), so shared code never imports the native plugins.
 import { desktopCapabilitiesNow } from "../desktop";
+import type { DeviceSpeaker } from "../device-voice";
 import type { VoiceBridge } from "./bridge";
 import type { SystemEngine, VoiceDevice } from "./engines";
 
@@ -14,8 +15,12 @@ export interface PhoneVoice {
   os: "ios" | "android";
   /** The phone's own recognizer through the app's native plugin; absent in a build without it. */
   speech?: VoiceBridge;
+  /** The phone's own voice through the app's native plugin; absent in a build without it. */
+  voice?: DeviceSpeaker;
   /** Keychain or Keystore. */
   secrets: PhoneSecrets;
+  /** The app's own preferences, which outlast the web view's storage; absent in a build without them. */
+  prefs?: { get(key: string): Promise<string | null>; set(key: string, value: string): Promise<void> };
   /** Opens the app's page in the phone's Settings, for a refused microphone. */
   openSettings?(): Promise<void>;
 }
@@ -71,7 +76,7 @@ export function currentVoiceDevice(): VoiceDevice {
     const capabilities = desktopCapabilitiesNow();
     const os = desktop.platform === "darwin" ? "mac" : desktop.platform === "win32" ? "windows" : "linux";
     const system = capabilities.dictation.available ? DESKTOP_SYSTEM[capabilities.dictation.engine] ?? null : null;
-    return { kind: "desktop", os, system, providers: Boolean(desktop.voiceInput) && !capabilities.remote };
+    return { kind: "desktop", os, system, providers: Boolean(desktop.voiceInput), ownServer: !capabilities.remote };
   }
   // Electron's own Web Speech needs Google keys it does not ship, so only a real browser offers it
   return { kind: "browser", system: webRecognition() ? "web-speech" : null, providers: false };

@@ -122,6 +122,10 @@ export interface PendingUpdate { from: string | null; to: string }
 const pendingKey = (surface: string) => `dusk-whats-new:pending:${surface}`;
 const toldKey = (surface: string) => `dusk-whats-new:told:${surface}`;
 const digestKey = (surface: string) => `dusk-whats-new:digest:${surface}`;
+const shownKey = (surface: string) => `dusk-whats-new:shown:${surface}`;
+
+/** a release told with no notes shown, whose notes are owed once to a surface that never showed any */
+export const OWED_WITHOUT_NOTES = "0.2.37";
 const isVersion = (value: unknown): value is string => typeof value === "string" && /^\d+\.\d+\.\d+$/.test(value);
 
 interface Digest { from: string | null; last: string | null }
@@ -138,7 +142,7 @@ function readDigest(store: Storage, surface: string): Digest {
 /**
  * The update whose notes this surface still owes. An update to `updated` (from `before`) owes one when it reaches a
  * multiple of WHATS_NEW_EVERY, as one update from the version this surface ran when it last showed What's new; the others
- * owe nothing. Null on a fresh install and once the notes were shown or had none.
+ * owe nothing. Null on a fresh install and once the notes were shown.
  */
 export function updateToTell(surface: string, updated: string | null, before: string | null, store: Storage | null = storage()): PendingUpdate | null {
   if (!store) return null;
@@ -153,17 +157,20 @@ export function updateToTell(surface: string, updated: string | null, before: st
       }
     }
     const pending = JSON.parse(store.getItem(pendingKey(surface)) ?? "null") as { from?: unknown; to?: unknown } | null;
-    if (!pending || !isVersion(pending.to) || pending.to === told) return null;
-    return { from: isVersion(pending.from) ? pending.from : null, to: pending.to };
+    if (pending && isVersion(pending.to) && pending.to !== told) return { from: isVersion(pending.from) ? pending.from : null, to: pending.to };
+    if (told === OWED_WITHOUT_NOTES && !store.getItem(shownKey(surface))) return { from: null, to: OWED_WITHOUT_NOTES };
+    return null;
   } catch {
     return null;
   }
 }
 
-/** that update's notes were shown (or it has none to show): it is not asked again, and the next one's notes start after it */
+/** that update's notes were shown: it is not asked again, and the next one's notes start after it. An update whose notes
+ * are not written yet stays owed, so notes added after the release still show once. */
 export function updateTold(surface: string, version: string, store: Storage | null = storage()): void {
   try {
     store?.setItem(toldKey(surface), version);
+    store?.setItem(shownKey(surface), version);
     store?.removeItem(pendingKey(surface));
     store?.setItem(digestKey(surface), JSON.stringify({ from: null, last: version }));
   } catch { /* asks again next launch */ }

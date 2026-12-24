@@ -2,7 +2,7 @@ export type Answer = { ok: boolean; status: number; body: any };
 export type Call = (method: string, route: string, body?: unknown) => Promise<Answer>;
 
 export interface SettingEntry { digest: string; at: number; kind: "plain" | "secret"; set: boolean }
-export interface SettingsListing { place: { id: string; label: string }; settings: Record<string, SettingEntry> }
+export interface SettingsListing { place: { id: string; label: string }; settings: Record<string, SettingEntry>; frozen?: true }
 export interface SettingsClient {
   list(): Promise<SettingsListing | null>;
   values(keys: string[]): Promise<Record<string, unknown>>;

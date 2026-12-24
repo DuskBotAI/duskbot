@@ -6,8 +6,10 @@ page draws one of its own either (the app has no rail component; even an older
 app that lists places to the page gets none drawn, and the sidebar's switcher
 stays). Switching between places is the place button in the sidebar's top row
 (the native Server menu, This computer first once My Cloud is home), ⌘K's
-switch place, and the profile menu's Switch to…, which list every saved place
-and add a Cloud or a server of the person's own. Add another account is in the
+switch place, and the profile menu's Switch to…, which list
+every saved place and add a Cloud or a server of the person's own. Settings →
+Computer → Where your bots live always lists This computer in the desktop app,
+in a server's or a Cloud's window too, so the person can always get back. Add another account is in the
 You menu. The rail's page still opens, held over the window, for the accounts
 sheet. The rail's list and ＋ below are kept for that sheet and the Server
 menu; the rail is not to be turned back on without the owner.
@@ -31,7 +33,9 @@ Nothing here needs a real dusk cloud account, a payment or the Electron app.
   only to the rail's own page. No place's page reads it, not even this
   computer's or a Cloud's. A
   circle opens only a place main listed, by its id, through main's own switch,
-  and only from the person's click.
+  and only from the person's click. The one exception is This computer
+  (`workspaces:open` with `local`): any page of the window may ask for it, since
+  it names and reads nothing, and a server's page has no other way back.
 - Buying another Cloud sends the plan, a name and a swatch to the Admin, which
   answers with a checkout this app opens in the browser; the sheet then follows
   the payment and the setup. An Admin that sells one Cloud per account (no

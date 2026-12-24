@@ -3,7 +3,7 @@
 // time, and brings them level (electron/settings-sync.mjs): the last change wins, wherever it was made.
 //
 // What follows the person is listed below (SYNCED): appearance and the rest of the app's own preferences (kept here for
-// the page, `ui.*`), language, voice, default model and new-bot defaults, data sharing, each app's default account,
+// the page, `ui.*`), language, voice and dictation, default model and new-bot defaults, data sharing, each app's default account,
 // and the person's API keys. What belongs to one computer (MACHINE) stays: paths, its engines, its browser, its
 // computers, addresses only it reaches. A bot's own settings move with the bot and are not here.
 //
@@ -18,6 +18,7 @@ import { z } from "zod";
 
 import { CONFIG_SECRET_PATHS } from "../shared/saved-secrets.ts";
 import { SYNCED_UI_PREFS } from "../shared/synced-prefs.ts";
+import { ADVANCED_FEATURE_KEYS } from "../shared/advanced-features.ts";
 import { writeFileAtomic } from "./atomic.ts";
 import { addressHere } from "./cloud-connections.ts";
 import type { AppConfig } from "./config.ts";
@@ -29,13 +30,13 @@ const KEY = /^[\w.:-]{1,160}$/u;
 const MAX_VALUE = 64 * 1024;
 
 /** Whole settings, as one. */
-const WHOLE = ["language", "talkingStyle", "defaultModelSelection", "automaticRecovery", "cacheKeepWarm", "newBotDefaults", "newBots", "rooms", "mcp", "context", "memory", "loopGuard", "safetyFloor"] as const;
+const WHOLE = ["language", "talkingStyle", "spokenProgress", "voiceInput", "defaultModelSelection", "automaticRecovery", "cacheKeepWarm", "newBotDefaults", "newBots", "rooms", "mcp", "context", "memory", "loopGuard", "safetyFloor"] as const;
 /** One field of a section, the rest of which may belong to this computer or hold a secret. In order: a voice provider
  * goes before its voice, which a change of provider clears. */
 const FIELDS = [
   "profile.name", "profile.aboutMe", "profile.avatarUrl",
-  ...["skillAuthoring", "skillReview", "skillReviewSteps", "showToolCalls", "browser", "llmThreadTitles", "quickUpdates", "smartSetupChoices", "autoRecall",
-    "skillsLibrary", "shareLearnedSkills", "roomMemoryCapture", "parallelRoomJobs", "acpPlanLines", "agentsToolBridge", "suggestions", "suggestionsPerDay"].map((name) => `features.${name}`),
+  ...["skillAuthoring", "skillReview", "skillReviewSteps", "showToolCalls", "advancedMode", ...ADVANCED_FEATURE_KEYS, "browser", "llmThreadTitles", "quickUpdates", "smartSetupChoices", "autoRecall",
+    "skillsLibrary", "shareLearnedSkills", "roomMemoryCapture", "parallelRoomJobs", "acpPlanLines", "agentsToolBridge", "suggestions", "suggestionsPerDay", "routineWakeAgain"].map((name) => `features.${name}`),
   "onboarding.hintsSeen", "onboarding.reelSeen",
   "anthropic.everyClaudeBot",
   "tts.provider", "tts.voice", "tts.model", "tts.fishModel",
@@ -61,7 +62,8 @@ export const MACHINE_SETTINGS = [
 export type SettingKind = "plain" | "secret";
 /** `set`: this place has a value of its own for it, not the default. */
 export interface SettingEntry { digest: string; at: number; kind: SettingKind; set: boolean }
-export interface SettingsListing { place: { id: string; label: string }; settings: Record<string, SettingEntry> }
+/** `frozen`: this place's bots moved to another place of the person's, and it takes no change until they come back. */
+export interface SettingsListing { place: { id: string; label: string }; settings: Record<string, SettingEntry>; frozen?: true }
 export type Applied = { ok: true } | { ok: false; status: number; error: string };
 
 const seenSchema = z.object({
@@ -83,11 +85,14 @@ export interface SettingsSyncDeps {
   config(): AppConfig;
   /** Saves a settings patch as Settings would, with every check and effect a save has. */
   saveConfig(patch: Record<string, unknown>): Promise<Applied>;
-  /** "Help improve dusk bot". */
-  usageSignals?: { get(): boolean; set(enabled: boolean): void };
+  /** "Help improve dusk bot". `account`: this place takes it from the account service, which every linked place tells
+   * their own changes; a value from another place would arrive here as a stale echo, so it is only offered from here. */
+  usageSignals?: { get(): boolean; set(enabled: boolean): void; account?(): boolean };
   /** Which account each app uses by default, when it has more than one. */
   appAccounts?: { defaults(): Record<string, string>; set(slug: string, accountId: string | null): void };
   place: { id: string; label: string };
+  /** True while this place's bots live at another place (move-freeze.ts): it refuses every change. */
+  frozen?(): boolean;
   /** A setting changed here, by hand or from another place. */
   changed?(): void;
   now?(): number;
@@ -149,7 +154,7 @@ export function createSettingsSync(deps: SettingsSyncDeps) {
     const values = current(state);
     const settings: Record<string, SettingEntry> = {};
     for (const [key, value] of values) settings[key] = { ...state.seen[key]!, kind: kindOf(key), set: value !== undefined && value !== null && value !== "" };
-    return { place: deps.place, settings };
+    return { place: deps.place, settings, ...(deps.frozen?.() ? { frozen: true as const } : {}) };
   }
 
   /** The values of `keys`, as this place has them; `secrets` false leaves out every key. */
@@ -188,6 +193,7 @@ export function createSettingsSync(deps: SettingsSyncDeps) {
       if (typeof value === "string") state.ui[name] = value; else delete state.ui[name];
     } else if (key === "usageSignals.enabled") {
       if (!deps.usageSignals || typeof value !== "boolean") return refuse(400, "send true or false");
+      if (deps.usageSignals.account?.()) return { ok: true };
       deps.usageSignals.set(value);
     } else if (/^app\.[a-z0-9_-]{1,80}\.account$/u.test(key)) {
       if (!deps.appAccounts || (value !== null && value !== undefined && typeof value !== "string")) return refuse(400, "send an account id");

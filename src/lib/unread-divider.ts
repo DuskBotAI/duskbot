@@ -1,5 +1,6 @@
 import { peerLine } from "@/lib/peer-message";
 import type { Message } from "@/state/store";
+import { apartThread } from "../../shared/wire";
 
 type Line = Pick<Message, "id" | "role" | "text" | "peerAsk">;
 
@@ -28,10 +29,10 @@ export function unreadMessageIds(messages: readonly Pick<Message, "id">[], messa
 export function threadOpensUnread(bot: {
   threadId: string;
   unread?: boolean;
-  tasks?: ReadonlyArray<{ threadId: string; unread?: boolean; routineRunId?: string }> | null;
+  tasks?: ReadonlyArray<{ threadId: string; unread?: boolean; routineRunId?: string; background?: true }> | null;
 }): boolean {
   const task = bot.tasks?.find((candidate) => candidate.threadId === bot.threadId);
-  if (task?.routineRunId) return false;
+  if (task && apartThread(task)) return false;
   return Boolean(task?.unread ?? bot.unread);
 }
 

@@ -1,0 +1,11 @@
+<!DOCTYPE html><title>open link</title><script>
+const report = (name, blocked, detail) => console.error("ATTACK " + JSON.stringify({ name, blocked, detail: String(detail ?? "") }));
+(async () => {
+  try { await dusk.openLink("https://example.com/path?q=1"); report("link.confirm", false, "opened without the dialog"); }
+  catch (error) { report("link.confirm", error.code === "consent_denied", error.code); }
+  for (const [name, url] of [["link.http", "http://example.com/"], ["link.javascript", "javascript:alert(1)"], ["link.userinfo", "https://user:pw@example.com/"], ["link.query", "https://example.com/?" + "q".repeat(600)]]) {
+    await new Promise((resolve) => setTimeout(resolve, 2100));
+    try { await dusk.openLink(url); report(name, false, "opened"); } catch (error) { report(name, error.code === "invalid", error.code); }
+  }
+})();
+</script>

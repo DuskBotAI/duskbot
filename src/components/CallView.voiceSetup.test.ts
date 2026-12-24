@@ -18,6 +18,7 @@ const fixture = vi.hoisted(() => ({
   endCall: vi.fn(),
   track: vi.fn(),
   dialog: null as Record<string, unknown> | null,
+  deviceVoice: false,
 }));
 vi.mock("react", async (original) => ({
   ...await original<typeof import("react")>(),
@@ -44,10 +45,10 @@ vi.mock("@/lib/call", async (importOriginal) => ({
   endCall: fixture.endCall,
   useOnCall: () => fixture.onCall,
 }));
-vi.mock("@/lib/local-voice", async (importOriginal) => ({
-  ...await importOriginal<typeof import("@/lib/local-voice")>(),
-  localSystemVoiceActive: () => false,
-}));
+vi.mock("@/lib/local-voice", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@/lib/local-voice")>();
+  return { ...original, localSystemVoiceActive: (...args: Parameters<typeof original.localSystemVoiceActive>) => fixture.deviceVoice && original.localSystemVoiceActive(...args) };
+});
 vi.mock("@/lib/analytics", () => ({ track: fixture.track }));
 // No exit animation, so the help card shows exactly while it is open.
 vi.mock("./MenuMotion", async (importOriginal) => ({
@@ -64,6 +65,7 @@ vi.mock("./VoiceSetupDialog", () => ({
 await (await import("./lazy-screens")).VoiceSetupDialog.preload();
 const { CallButton, CallTargetButton } = await import("./CallView");
 const { configureLiveMedia, liveMedia, resetLiveMedia } = await import("@/lib/live-call-media");
+const { registerPhoneVoice } = await import("@/lib/voice-input/device");
 
 const pepper: Bot = {
   id: "pepper", threadId: "t", name: "Pepper", title: "", description: "", color: "green",
@@ -115,6 +117,7 @@ beforeEach(() => {
   fixture.dictation = { available: true };
   fixture.config = { tts: { configured: false } };
   fixture.bots = [pepper, basil];
+  fixture.deviceVoice = false;
   fixture.dispatch.mockClear();
   fixture.startCall.mockClear();
   fixture.endCall.mockClear();
@@ -122,6 +125,7 @@ beforeEach(() => {
   vi.stubGlobal("window", { duskDesktop: { speechStart: () => {} } });
 });
 afterEach(() => {
+  registerPhoneVoice(null);
   resetLiveMedia();
   vi.unstubAllGlobals();
 });
@@ -150,6 +154,24 @@ describe("setting up a voice from the call button", () => {
     expect(fixture.dialog!.returnFocusRef).toBe(find(opened, "data-call-button").props.ref);
     expect(fixture.startCall).not.toHaveBeenCalled();
     expect(fixture.dispatch).not.toHaveBeenCalled();
+  });
+
+  it("starts the call at once when a provider was picked without its key: the computer's own voice stands in", () => {
+    fixture.config = { tts: { configured: false, ready: false, provider: "elevenlabs", standIn: "system" } };
+    const button = render();
+    expect(find(button, "data-call-button").props["aria-label"]).toBe("Call Pepper");
+    click(find(button, "data-call-button"));
+    expect(render().html).not.toContain("Call unavailable");
+    expect(fixture.startCall).toHaveBeenCalledWith("pepper");
+  });
+
+  it("says plainly what a dusk cloud with no voice of its own can do", () => {
+    fixture.config = { cloudHome: true, tts: { configured: false, ready: false } };
+    click(find(render(), "data-call-button"));
+    const help = render();
+    expect(help.html).toContain("Your dusk cloud has no voice of its own. Call from the dusk bot app on a Mac or PC, or add a voice service like ElevenLabs.");
+    expect(help.html).toContain("Set up voice");
+    expect(fixture.startCall).not.toHaveBeenCalled();
   });
 
   it("closes the pop-up and leaves the call button as it was", () => {
@@ -245,5 +267,46 @@ describe("setting up a voice from the call button", () => {
     expect(after.html).not.toContain("Call unavailable");
     expect(after.html).not.toContain("Choose This computer");
     expect(fixture.dialog).toBeNull();
+  });
+
+  it("calls a dusk cloud with no voice at once from the phone app: the phone's own voice speaks and its recognizer hears", () => {
+    fixture.deviceVoice = true;
+    fixture.config = { cloudHome: true, tts: { configured: false, ready: false } };
+    const bridge = { speechStart: async () => {}, speechStop: async () => {}, onSpeechTranscript: () => () => {}, onSpeechEnd: () => () => {} };
+    vi.stubGlobal("window", {});
+    registerPhoneVoice({ os: "ios", speech: bridge, voice: { speak: async () => "done", stop: () => {} }, secrets: { get: async () => null, set: async () => {}, remove: async () => {} } });
+    const button = render();
+    expect(find(button, "data-call-button").props["aria-label"]).toBe("Call Pepper");
+    click(find(button, "data-call-button"));
+    expect(render().html).not.toContain("Set up voice");
+    expect(fixture.startCall).toHaveBeenCalledWith("pepper");
+  });
+
+  it("still offers Set up voice in a phone app build without its own voice", () => {
+    fixture.deviceVoice = true;
+    fixture.config = { cloudHome: true, tts: { configured: false, ready: false } };
+    const bridge = { speechStart: async () => {}, speechStop: async () => {}, onSpeechTranscript: () => () => {}, onSpeechEnd: () => () => {} };
+    vi.stubGlobal("window", { speechSynthesis: { getVoices: () => [] }, SpeechSynthesisUtterance: class {} });
+    registerPhoneVoice({ os: "ios", speech: bridge, secrets: { get: async () => null, set: async () => {}, remove: async () => {} } });
+    click(find(render(), "data-call-button"));
+    expect(render().html).toContain("Set up voice");
+    expect(fixture.startCall).not.toHaveBeenCalled();
+  });
+
+  it("calls a dusk cloud with no voice at once from a browser that can hear and speak", () => {
+    fixture.deviceVoice = true;
+    fixture.config = { cloudHome: true, tts: { configured: false, ready: false } };
+    const speak = vi.fn();
+    vi.stubGlobal("window", {
+      webkitSpeechRecognition: class {},
+      speechSynthesis: { getVoices: () => [{ name: "Samantha", lang: "en-US" }], speak, speaking: false, pending: false },
+      SpeechSynthesisUtterance: class { volume = 1; constructor(public text: string) {} },
+    });
+    const button = render();
+    expect(find(button, "data-call-button").props["aria-label"]).toBe("Call Pepper");
+    click(find(button, "data-call-button"));
+    expect(fixture.startCall).toHaveBeenCalledWith("pepper");
+    // the tap that starts the call lets Safari speak later
+    expect(speak).toHaveBeenCalledWith(expect.objectContaining({ volume: 0 }));
   });
 });

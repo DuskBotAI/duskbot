@@ -176,6 +176,19 @@ describe("Alt+Up/Down", () => {
   });
 });
 
+describe("by recent activity", () => {
+  it("still lets a bot be dragged to another section, but Alt+Up/Down moves nothing, as the lists sort themselves", () => {
+    fixture.storage.set("duskbot.sidebarBotOrder", "recent");
+    for (const props of rows()) {
+      expect(typeof props.botDrag!.row(props.bot.id).onPointerDown).toBe("function");
+      expect(props.botDrag!.steps()).toBe(false);
+    }
+    expect(section(userSectionId("Work"))["data-bot-drop-list"]).toBe("Work");
+    row("bea").botDrag!.step("bea", 1);
+    expect(actions()).toEqual([]);
+  });
+});
+
 describe("the order bots show in", () => {
   const busy = (id: string, extra: Partial<Bot>) => {
     fixture.state = { ...fixture.state, bots: fixture.state.bots.map((item) => (item.id === id ? { ...item, ...extra } : item)) };

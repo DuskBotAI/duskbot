@@ -147,6 +147,7 @@ describe("a dusk cloud whose owner's Mac never linked", () => {
     expect(cloud.tools(turn)).toEqual([]);
     expect(cloud.promptPart(bots.nova!, turn).text).toBe("");
     expect(cloud.unlinkedPart(bots.nova!, turn).text).toContain("Let my cloud bots use this Mac");
+    expect(cloud.unlinkedPart(bots.nova!, turn).text).toContain("Windows PC");
     cloud.close();
   });
 

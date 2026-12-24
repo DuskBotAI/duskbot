@@ -6,19 +6,21 @@ import type { useBotSettingsDerived } from "../../bot-settings/useBotSettingsDer
 import { Card, CheckRow, NavRow, SheetPane } from "../../ListRows";
 import type { PlaceActionId } from "../../../../shared/place-view";
 import { CloudDesktopListRow } from "../CloudDesktop";
+import { BotServerField } from "../../bot-settings/AccessSection";
 import { usePlacePicker, type PlaceChoice } from "../ComputerTab";
 
 const PLACE_LINE: Partial<Record<PlaceChoice, (name: string) => string>> = {
   auto: (name) => `${name} picks the right place for each task`,
   local: () => "Your apps, files and screen, right here",
   cloud: () => "A desktop in the cloud that runs while yours sleeps",
+  vm: () => t("computer.dest.vmDesc"),
 };
 
 // steps choosing the cloud row carries out by itself
 const ON_CHOOSE: ReadonlySet<PlaceActionId> = new Set(["watch", "open-computer-panel", "turn-on-browser", "start", "wake", "try-again"]);
 
-/** Where the bot works, kept to this computer and the cloud desktop: the chosen one checked, and the cloud's one setup
- * step under its row when it needs one. */
+/** Where the bot works, kept to this computer, the private desktop and the cloud desktop: the chosen one checked, and the
+ * cloud's one setup step under its row when it needs one. */
 export function WhereModal({ bot, derived, onClose }: {
   bot: Bot;
   derived: ReturnType<typeof useBotSettingsDerived>;
@@ -29,7 +31,7 @@ export function WhereModal({ bot, derived, onClose }: {
   const cloud = usePlaceViews(bot).cloud;
   const title = t("botPanel.ui.computerSimpleWhereWorks", { name: bot.name });
   const editable = bot.yourAccess !== "view";
-  const rows = options.filter((option) => option.value === "local" || option.value === "cloud" || option.value === current);
+  const rows = options.filter((option) => option.value === "local" || option.value === "vm" || option.value === "cloud" || option.value === current);
   const setup = cloud.policy && (!cloud.reachable || placeHasIssue(cloud.view)) && cloud.view.action && !ON_CHOOSE.has(cloud.view.action.id)
     ? cloud.view.action : null;
 
@@ -63,6 +65,7 @@ export function WhereModal({ bot, derived, onClose }: {
         )}
       </Card>
       {cloudDesktop && <Card data-sheet-group="cloud-desktop"><CloudDesktopListRow cloudDesktop={cloudDesktop} /></Card>}
+      <BotServerField bot={bot} />
       {warning}
     </SheetPane>
   );

@@ -74,6 +74,7 @@ function bot(raw) {
     chat: Array.isArray(raw.chat) ? raw.chat.slice(-MAX_CHAT).map(chatLine).filter(Boolean) : [],
     ...(typeof raw.streaming === "string" && raw.streaming.trim() ? { streaming: lines(raw.streaming, MAX_STREAMING) } : {}),
     ...(raw.hasMore === true ? { hasMore: true } : {}),
+    ...(raw.room === true ? { room: true } : {}),
   };
 }
 
@@ -148,6 +149,16 @@ export function parsePrefs(raw, platform = process.platform) {
     order: Array.isArray(record.order) ? [...new Set(record.order.filter(entry => id(entry)))].slice(0, 200) : [],
     seen: seenKeys(record.seen),
   };
+}
+
+/** Whether this session lets the dock place itself and hear the pointer: Electron 43 runs natively on a Wayland session,
+ * where a window can neither be moved nor kept on top nor learn where the pointer is outside it, so there the dock only
+ * works under XWayland (`--ozone-platform=x11`). */
+export function dockPlaceable(platform = process.platform, env = process.env, argv = process.argv) {
+  if (platform !== "linux") return true;
+  const x11 = argv.includes("--ozone-platform=x11") || String(env.ELECTRON_OZONE_PLATFORM_HINT ?? "").toLowerCase() === "x11";
+  const wayland = String(env.XDG_SESSION_TYPE ?? "").toLowerCase() === "wayland" || Boolean(env.WAYLAND_DISPLAY);
+  return x11 || !wayland;
 }
 
 /** A change from Settings or the dock, applied over the saved choices; unknown fields and bad values are ignored. */

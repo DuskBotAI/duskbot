@@ -50,9 +50,13 @@ function resolveFile(urlPath) {
   if (rel.includes('\0') || rel === '/_redirects.json' || rel === '/_gone.json') return null;
   let file = path.join(root, path.normalize(rel));
   if (file !== root && !file.startsWith(root + path.sep)) return null;
-  const st = fs.statSync(file, { throwIfNoEntry: false });
-  if (st?.isDirectory()) file = path.join(file, 'index.html');
-  return fs.statSync(file, { throwIfNoEntry: false })?.isFile() ? file : null;
+  if (statOf(file)?.isDirectory()) file = path.join(file, 'index.html');
+  return statOf(file)?.isFile() ? file : null;
+}
+
+// throwIfNoEntry covers only ENOENT; a name too long for the disk (ENAMETOOLONG) or a file used as a folder still throws
+function statOf(file) {
+  try { return fs.statSync(file, { throwIfNoEntry: false }); } catch { return undefined; }
 }
 
 // what is served for a program or a person to download rather than read as a page
@@ -253,7 +257,7 @@ function contentStamp(file, body) {
   return stamps.get(key);
 }
 
-const server = http.createServer((req, res) => {
+function handle(req, res) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Strict-Transport-Security', 'max-age=31536000');
@@ -324,6 +328,15 @@ const server = http.createServer((req, res) => {
     // that must not be kept for a year under the old address (a browser or the edge would then mix two builds)
     'Cache-Control': status >= 400 ? 'no-store' : /\.(sh|sha256|json)$/.test(file) ? 'no-cache' : file.endsWith('.html') ? PAGE_CACHE : stampOf(req.url) ? (stampOf(req.url) === contentStamp(file, body) ? 'public, max-age=31536000, immutable' : 'no-cache') : file.endsWith('.woff2') ? 'public, max-age=86400' : 'public, max-age=300',
   };
+  // the installer, its checksum and the model list are checked on every use: an unchanged one answers 304 to its tag
+  if (status === 200 && /\.(sh|sha256|json)$/.test(file)) {
+    const etag = `W/"${contentStamp(file, body)}"`;
+    headers.ETag = etag;
+    if (String(req.headers['if-none-match'] || '').split(',').some((tag) => tag.trim() === etag)) {
+      res.writeHead(304, { ETag: etag, 'Cache-Control': headers['Cache-Control'] });
+      return res.end();
+    }
+  }
   if (/^text\/|svg|json/.test(type) && body.length > 1024) {
     headers.Vary = 'Accept-Encoding';
     if (/\bgzip\b/.test(String(req.headers['accept-encoding'] || ''))) { body = zipped(file, body); headers['Content-Encoding'] = 'gzip'; }
@@ -333,6 +346,18 @@ const server = http.createServer((req, res) => {
   headers['Content-Length'] = body.length;
   res.writeHead(status, headers);
   res.end(req.method === 'HEAD' ? undefined : body);
+}
+
+// one request that throws answers 500 and is logged; it never takes the site down for everyone
+function failed(req, res, error) {
+  console.error(`request failed: ${req.method} ${(req.url || '/').split('?')[0].slice(0, 120)} (${error?.code || error?.name || 'error'})`);
+  if (res.headersSent) return res.destroy();
+  res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end('something went wrong\n');
+}
+
+const server = http.createServer((req, res) => {
+  try { Promise.resolve(handle(req, res)).catch((error) => failed(req, res, error)); } catch (error) { failed(req, res, error); }
 });
 
 server.listen(port, '127.0.0.1', () => console.log(`dusk ${site} on 127.0.0.1:${port}`));

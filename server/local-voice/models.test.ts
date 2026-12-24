@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { defaultModelDir, mirrorFromEnv, MODEL_FILES, ModelStore, sourcesFor, TOTAL_BYTES, type ModelFile } from "./models.ts";
+import { defaultModelDir, groupOf, isHearModel, mirrorFromEnv, MODEL_FILES, ModelStore, PARAKEET_FILES, sourcesFor, TOTAL_BYTES, type ModelFile } from "./models.ts";
 
 const dirs: string[] = [];
 afterEach(() => {
@@ -99,6 +99,41 @@ describe("ModelStore", () => {
     expect(sourcesFor(file, null)).toEqual([file.url]);
     expect(mirrorFromEnv({ DUSK_VOICE_MIRROR_URL: "off" })).toBeNull();
     expect(mirrorFromEnv({})).toBe("https://dusk.bot/voice");
+  });
+
+  it("keeps the multilingual hearing model out of the built-in set and its background prefetch", () => {
+    const builtIn = new Set(MODEL_FILES.map((entry) => entry.path));
+    for (const entry of PARAKEET_FILES) {
+      expect(builtIn.has(entry.path)).toBe(false);
+      expect(groupOf(entry)).toBe("hear");
+      expect(entry.url).toMatch(/\/resolve\/[0-9a-f]{40}\//);
+      expect(entry.sha256).toMatch(/^[0-9a-f]{64}$/);
+    }
+    expect(PARAKEET_FILES.map((entry) => path.basename(entry.path)).sort()).toEqual(["decoder_joint-model.int8.onnx", "encoder-model.int8.onnx", "nemo128.onnx", "vocab.txt"]);
+    expect(TOTAL_BYTES).toBe(MODEL_FILES.reduce((sum, entry) => sum + entry.bytes, 0));
+    expect(TOTAL_BYTES).toBeLessThan(180 * 1024 * 1024);
+    expect(isHearModel("parakeet-v3")).toBe(true);
+    expect(isHearModel("whisper")).toBe(false);
+  });
+
+  it("removes a store's files, part files included, but not while it downloads", async () => {
+    const dir = scratch();
+    const { fetchImpl } = server();
+    const hearing: ModelFile = { ...file, path: "parakeet/test.bin" };
+    const store = new ModelStore({ dir, fetchImpl, files: [hearing] });
+    await store.ensure();
+    expect(store.ready("hear")).toBe(true);
+    writeFileSync(path.join(dir, `${hearing.path}.part`), "x");
+    store.remove();
+    expect(store.ready("hear")).toBe(false);
+    expect(store.has(`${hearing.path}.part`)).toBe(false);
+    expect(store.status()).toEqual({ phase: "missing", hear: false, speak: true });
+    let release: (value: Response) => void = () => {};
+    const slow = new ModelStore({ dir, files: [hearing], fetchImpl: () => new Promise<Response>((resolve) => { release = resolve; }) });
+    const running = slow.ensure();
+    expect(() => slow.remove()).toThrow(/still running/);
+    release(new Response(body, { status: 200 }));
+    await running;
   });
 
   it("keeps models in the computer's cache, outside any workspace", () => {

@@ -15,8 +15,9 @@ export function installAccountGate({ ipcMain, guard, client, required, window, r
   };
   const state = () => view(client().state());
   const handle = (method, handler) => ipcMain.handle(`account-gate:${method}`, guard(`account-gate:${method}`, handler));
-  // a kept sign-in is still being read at launch: answer after it, so a signed-in window never flashes the gate
-  handle("state", async () => { if (client().state()?.message === "restoring") await restored(); return state(); });
+  // Required: a kept sign-in is still being read at launch, so answer after it and a signed-in window never flashes the gate.
+  // Not required: nothing blocks, so answer at once; `changed` sends the restored state when it arrives.
+  handle("state", async () => { if (required() && client().state()?.message === "restoring") await restored(); return state(); });
   handle("signInStart", (_event, email, options) => client().emailStart(plain(email), { recover: options?.recover === true }));
   handle("options", () => client().signInOptions());
   handle("signInVerify", async (_event, code) => {

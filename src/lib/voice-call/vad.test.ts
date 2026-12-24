@@ -118,4 +118,13 @@ describe("soundsUnfinished", () => {
     expect(soundsUnfinished("Book a table for two.")).toBe(false);
     expect(soundsUnfinished("What's the weather")).toBe(false);
   });
+
+  it("hears the same pause for thought in Portuguese and Spanish", () => {
+    expect(soundsUnfinished("Eu queria saber se")).toBe(true);
+    expect(soundsUnfinished("Marca uma reunião para")).toBe(true);
+    expect(soundsUnfinished("e então")).toBe(true);
+    expect(soundsUnfinished("Reserva una mesa y")).toBe(true);
+    expect(soundsUnfinished("Quanto custa o voo?")).toBe(false);
+    expect(soundsUnfinished("Obrigado.")).toBe(false);
+  });
 });

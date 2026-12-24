@@ -7,6 +7,8 @@
 // Which bots count is what the move itself would carry (each place's own move summary): a place's untouched first bot,
 // which every new place has, never makes it two places.
 
+import { createOutageLog, errorText } from "./outage-log.mjs";
+
 const record = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 /** What PUT /api/places/elsewhere takes. */
 const MAX_PLACES = 20;
@@ -48,6 +50,9 @@ export function createTwoPlaces({ local, here: computer = null, places, settled,
   const known = new Map();
   /** What each place was last told, so it is told again only once that changes. */
   const told = new Map();
+  /** Each place's failed reads, logged once until it answers again. */
+  const unread = new Map();
+  const outageOf = (key) => { if (!unread.has(key)) unread.set(key, createOutageLog(log)); return unread.get(key); };
   let here = null, lookedAt = -Infinity, looking = null, said = "";
   const hidden = () => { try { return parseDismissed(dismissed.read()); } catch { return new Set(); } };
 
@@ -104,7 +109,11 @@ export function createTwoPlaces({ local, here: computer = null, places, settled,
       if (reached) here = summary === null ? null : usedBots(summary);
       const listed = places();
       for (const place of listed) {
-        const read = await place.read().catch((error) => { log(`two places: ${place.name} did not say which bots it has (${error?.message ?? error})`); return null; });
+        const outage = outageOf(place.key);
+        const read = await place.read().then((value) => { outage.ok(null); return value; }, (error) => {
+          outage.failed(errorText(error), `two places: ${place.name} did not say which bots it has (${errorText(error)})`);
+          return null;
+        });
         if (read) known.set(place.key, { bots: usedBots(read), at: now() });
       }
       await tellEach(listed, reached);

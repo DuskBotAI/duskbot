@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RelayGoneError } from "./relay";
-import { ASLEEP_PROBE_GAP_MS, asleepProbe, BearerEventSource, createSseParser, installTransport, mediaUrl, rewriteApiUrl } from "./transport";
+import { StreamMovedError } from "./relay";
+import { answersWithBytes, ASLEEP_PROBE_GAP_MS, RESUME_MS, asleepProbe, BearerEventSource, createSseParser, installTransport, mediaUrl, rewriteApiUrl } from "./transport";
 import { cloudAsleep, cloudGone, noteCloudPageActivity, resetCloudPowerForTests } from "@/lib/cloud-power";
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
@@ -65,7 +66,71 @@ describe("API URL routing", () => {
   });
 });
 
+describe("native byte routes", () => {
+  it.each([
+    ["POST", "/api/threads/thread-1/messages/message-1/file", true],
+    ["post", "/api/threads/t%201/messages/m%2F1/file", true],
+    ["POST", "/api/tts/speak", true],
+    ["GET", "/api/threads/thread-1/messages/message-1/file", false],
+    ["HEAD", "/api/tts/speak", false],
+    ["POST", "/api/threads/thread-1/messages/message-1/file/extra", false],
+    ["POST", "/api/tts/speak/extra", false],
+    ["POST", "/api/chat", false],
+  ])("classifies %s %s as byte-exact: %s", (method, path, expected) => {
+    expect(answersWithBytes(method, path)).toBe(expected);
+  });
+});
+
 describe("bearer event source", () => {
+  it("a second resume still starts from the last event with an id, not from the id-less hello of the first", async () => {
+    const encode = (text: string) => new TextEncoder().encode(text);
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(new ReadableStream({ start(controller) { controller.enqueue(encode("id: s:4\ndata: one\n\n")); setTimeout(() => controller.error(new StreamMovedError()), 10); } })))
+      .mockResolvedValueOnce(new Response(new ReadableStream({ start(controller) { controller.enqueue(encode("data: hello\n\n")); setTimeout(() => controller.error(new StreamMovedError()), 10); } })))
+      .mockResolvedValueOnce(new Response(new ReadableStream({ start(controller) { controller.enqueue(encode("id: s:5\ndata: two\n\n")); } })));
+    const source = new BearerEventSource("/api/events", undefined, { url: "https://workspace.test/api/events", token: "t", fetch: fetcher });
+    const message = vi.fn();
+    source.onmessage = message;
+    await vi.waitFor(() => expect(message).toHaveBeenCalledTimes(3));
+    expect(fetcher.mock.calls[2][1]).toMatchObject({ headers: { "Last-Event-ID": "s:4" } });
+    source.close();
+  });
+
+  it("a resume with no answer in RESUME_MS shows as a lost stream, so the usual reconnecting state appears", async () => {
+    const encode = (text: string) => new TextEncoder().encode(text);
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(new ReadableStream({ start(controller) { controller.enqueue(encode("id: s:4\ndata: one\n\n")); setTimeout(() => controller.error(new StreamMovedError()), 10); } })))
+      .mockImplementationOnce((_input, init) => new Promise((_resolve, reject) => init?.signal?.addEventListener("abort", () => reject(init.signal!.reason), { once: true })));
+    const source = new BearerEventSource("/api/events", undefined, { url: "https://workspace.test/api/events", token: "t", fetch: fetcher });
+    const error = vi.fn();
+    source.onerror = error;
+    const started = Date.now();
+    await vi.waitFor(() => expect(error).toHaveBeenCalledOnce(), { timeout: RESUME_MS + 2000 });
+    expect(Date.now() - started).toBeGreaterThanOrEqual(RESUME_MS - 50);
+    expect(source.readyState).toBe(source.CLOSED);
+  });
+
+  it("a stream whose way changed (direct took over, a relay read broke) opens again from its last event, with no error or second open", async () => {
+    const encode = (text: string) => new TextEncoder().encode(text);
+    const moved = new StreamMovedError();
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(new ReadableStream({ start(controller) { controller.enqueue(encode("id: s:4\ndata: one\n\nid: s:5\ndata: half")); setTimeout(() => controller.error(moved), 10); } })))
+      .mockResolvedValueOnce(new Response(new ReadableStream({ start(controller) { controller.enqueue(encode("id: s:5\ndata: two\n\n")); } })));
+    const source = new BearerEventSource("/api/events", undefined, { url: "https://workspace.test/api/events?since=s:1", token: "t", fetch: fetcher });
+    const open = vi.fn(), error = vi.fn(), message = vi.fn();
+    source.onopen = open;
+    source.onerror = error;
+    source.onmessage = message;
+    await vi.waitFor(() => expect(message).toHaveBeenCalledTimes(2));
+    expect(message.mock.calls.map(([event]) => event.data)).toEqual(["one", "two"]);
+    expect(open).toHaveBeenCalledOnce();
+    expect(error).not.toHaveBeenCalled();
+    expect(source.readyState).toBe(source.OPEN);
+    // from the last event handed on, not one cut off half way
+    expect(fetcher.mock.calls[1]).toEqual(["https://workspace.test/api/events?since=s:1", expect.objectContaining({ headers: { Authorization: "Bearer t", Accept: "text/event-stream", "Last-Event-ID": "s:4" } })]);
+    source.close();
+  });
+
   it("opens one streamed request and dispatches named messages before EOF closes it", async () => {
     const bytes = new TextEncoder().encode("id: 9\nevent: ping\ndata: alive\n\ndata: hello\n\n");
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(new ReadableStream({ start(controller) { for (const byte of bytes) controller.enqueue(Uint8Array.of(byte)); controller.close(); } })));
@@ -194,6 +259,46 @@ describe("installed adapters", () => {
       expect(new Uint8Array(await (fromRequest as File).arrayBuffer())).toEqual(png);
       await browser.fetch("/api/chat", { method: "POST", body: "{\"text\":\"hi\"}" });
       expect(fetcher.mock.calls[2][1]?.body).toBe("{\"text\":\"hi\"}");
+    } finally { restore(); }
+  });
+
+  it("fetches message files and spoken audio through the byte-exact native client, other POSTs through native http", async () => {
+    const { browser, fetcher } = transportFixture();
+    const mp4 = Uint8Array.of(0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70, 0xff, 0x80, 0xc3, 0x28);
+    const byteFetch = vi.fn<typeof fetch>(async () => new Response(mp4, { headers: { "content-type": "video/mp4" } }));
+    Object.assign(browser, { CapacitorWebFetch: byteFetch });
+    const restore = installTransport({ kind: "bearer", origin: "https://workspace.test", token: "test-secret" });
+    try {
+      const response = await browser.fetch("/api/threads/t%201/messages/m1/file", { method: "POST", headers: { "content-type": "application/json" }, body: "{\"path\":\"clip.mp4\"}" });
+      expect(new Uint8Array(await response.arrayBuffer())).toEqual(mp4);
+      expect(fetcher).not.toHaveBeenCalled();
+      const [url, init] = byteFetch.mock.calls[0];
+      expect(url).toBe("https://workspace.test/api/threads/t%201/messages/m1/file");
+      expect(new Headers(init?.headers).get("Authorization")).toBe("Bearer test-secret");
+      expect(init?.method).toBe("POST");
+      expect(init?.body).toBe("{\"path\":\"clip.mp4\"}");
+      expect(init?.redirect).toBe("error");
+      expect(init?.credentials).toBe("omit");
+      await browser.fetch(new Request("https://localhost/api/tts/speak", { method: "POST", body: "{\"text\":\"hi\"}" }));
+      expect((byteFetch.mock.calls[1][0] as Request).url).toBe("https://workspace.test/api/tts/speak");
+      await browser.fetch("/api/chat", { method: "POST", body: "{\"text\":\"hi\"}" });
+      await browser.fetch("/api/threads/t1/messages/m1/file");
+      expect(byteFetch).toHaveBeenCalledTimes(2);
+      expect(fetcher).toHaveBeenCalledTimes(2);
+    } finally { restore(); }
+  });
+
+  it("keeps message file requests on the relay tunnel", async () => {
+    const { browser, fetcher } = transportFixture();
+    const byteFetch = vi.fn<typeof fetch>();
+    Object.assign(browser, { CapacitorWebFetch: byteFetch });
+    const request = vi.fn(async () => new Response("ok"));
+    const restore = installTransport({ kind: "relay", channel: { request, close: vi.fn() } as never, token: "workspace-secret" });
+    try {
+      await browser.fetch("/api/threads/t1/messages/m1/file", { method: "POST", body: "{}" });
+      expect(request).toHaveBeenCalledOnce();
+      expect(byteFetch).not.toHaveBeenCalled();
+      expect(fetcher).not.toHaveBeenCalled();
     } finally { restore(); }
   });
 

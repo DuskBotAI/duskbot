@@ -49,6 +49,9 @@ export interface AmbientBot {
   streaming?: string;
   /** Older messages wait to be loaded for it. */
   hasMore?: boolean;
+  /** A group conversation, not a bot: `id` is the room's, drawn as the member speaking now. The island shows it; the
+   * dock, a column of bots, does not. */
+  room?: true;
 }
 
 /** The bot a surface is showing a chat for, and how many of its messages it wants. */

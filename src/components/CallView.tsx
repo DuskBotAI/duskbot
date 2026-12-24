@@ -3,7 +3,7 @@
 // silence; the helper ends the stream.
 import { Icon } from "./Icon";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { AudioLines, Check, ChevronDown, Loader2, Phone, PhoneOff, X } from "../icons";
+import { AudioLines, Check, ChevronDown, Loader2, Phone, PhoneOff } from "../icons";
 
 import { openBot, useStore, visibleMessages, type Bot } from "@/state/store";
 import { cn } from "@/lib/cn";
@@ -11,10 +11,12 @@ import { useMenuMotion } from "./MenuMotion";
 import { currentCall, deferCallCleanup, endCall, startCall, takeCallAsk, useCallAsk, useOnCall } from "@/lib/call";
 import { CALL_MODES, callModeHint, effectiveCallMode, setCallMode, useCallMode, type CallMode } from "@/lib/call-mode";
 import { NO, YES } from "../../shared/call-consent";
+import { spokenProgressLine, spokenProgressOf } from "../../shared/spoken-progress";
 import { dismissStartPrompt, hangUpLiveCall, isLiveCallRunning, startLiveCall, useLiveMedia } from "@/lib/live-call-media";
-import { t } from "@/lib/i18n";
+import { activeLocale, t } from "@/lib/i18n";
 import { speaker } from "@/lib/tts";
 import { localSystemVoiceActive } from "@/lib/local-voice";
+import { primeDeviceVoice, useDeviceVoiceAvailable } from "@/lib/device-voice";
 import { useSpeech } from "@/lib/tts/useSpeech";
 import { pushToTalkKeys, usePushToTalk } from "@/lib/push-to-talk";
 import { BotAvatar } from "./Avatar";
@@ -25,15 +27,20 @@ import { isRoutineApproval, isSkillApproval, pendingApprovals, spokenApprovalPro
 import { callStarted } from "@/lib/product-events";
 import { useDesktopCapabilities } from "./DesktopCapabilities";
 import { callCapabilityHelp, type CallCapabilityHelp } from "@/lib/call-capability";
-import { phoneListener, serverListeningReady, listensHere, speechBridge } from "@/lib/speech";
+import { browserListener, phoneListener, serverListeningReady, listensHere, speechBridge } from "@/lib/speech";
 import { VoiceSetupDialog } from "./lazy-screens";
 import { useLocalVoiceCall } from "@/lib/voice-call/availability";
-import { VoiceCall } from "./VoiceCallBar";
+import { progressWords } from "@/lib/voice-call/session";
+import { CALL_TONE, VoiceCall } from "./VoiceCallBar";
 import { openBotSettings } from "./bot-panel/panel-link";
 import { MENU_SHEET } from "./menu-recipe";
+import { callLanguageFor, voicePrefs as botVoicePrefs } from "./bot-panel/voice-prefs";
+import { listenLocale } from "@/lib/voice-call/language";
+import { voicePrefs as voiceInputPrefs } from "@/lib/voice-input/prefs";
+import { phoneVoice } from "@/lib/voice-input/device";
 
 type Phase = "listening" | "sending" | "working" | "speaking";
-const CALL_ENDPOINT_MS = 850;
+const CALL_ENDPOINT_MS = 1_200;
 
 /** `panel`: the small round button beside the bot in its panel, with no chevron. */
 export type CallButtonPlacement = "header" | "composer" | "panel";
@@ -101,14 +108,16 @@ export function CallTargetButton({
   const onCall = useOnCall() === targetId;
   const active = onCall || onLiveCall;
   const remoteClient = globalThis.window?.duskDesktop?.remoteClient?.active === true;
-  const capabilityHelp = phoneListener() ? null : capabilitiesReady
+  const capabilityHelp = phoneListener() || browserListener() ? null : capabilitiesReady
     ? callCapabilityHelp(capabilities, Boolean(speechBridge()?.speechStart), serverListeningReady(state.config))
     : null;
   const builtInVoice = useLocalVoiceCall() === true;
   const supported = builtInVoice || (capabilitiesReady && !capabilityHelp);
-  const localVoice = builtInVoice || localSystemVoiceActive();
-  const configured = localVoice || Boolean(state.config?.tts?.configured);
   const everyTargetHasVoice = voices.length > 0 && voices.every((voice) => Boolean(voice));
+  useDeviceVoiceAvailable();
+  // a provider picked without its key, or a server with no voice (a dusk cloud, a Windows PC): this device's voice speaks
+  const localVoice = builtInVoice || state.config?.tts?.standIn === "system" || localSystemVoiceActive(state.config?.tts, everyTargetHasVoice ? voices[0] : undefined);
+  const configured = localVoice || Boolean(state.config?.tts?.configured);
   const voiceReady =
     localVoice ||
     (configured && (requireExplicitVoices ? everyTargetHasVoice : Boolean(state.config?.tts?.ready || everyTargetHasVoice)));
@@ -164,7 +173,7 @@ export function CallTargetButton({
     : capabilityHelp
       ? capabilityHelp.reason
         : !configured
-          ? t("call.setupVoiceReason")
+          ? t(cloudHome ? "call.setupVoiceReasonCloud" : "call.setupVoiceReason")
           : !voiceReady
             ? t("call.pickVoiceReason")
             : "";
@@ -189,6 +198,7 @@ export function CallTargetButton({
       setHelpOpen(true);
       return;
     }
+    if (localVoice) primeDeviceVoice();
     onStart("turns");
     startCall(targetId);
   };
@@ -461,15 +471,13 @@ export function CallOverlay({ bot }: { bot: Bot }) {
   const onLiveCall = media.botId === bot.id && isLiveCallRunning(media.phase);
   if (!active || onLiveCall) return null;
   if (builtInVoice) return <VoiceCall key={bot.threadId} bot={bot} />;
-  return (
-    <div data-call-surface="" className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-6 bg-app/95 backdrop-blur-sm">
-      <Call key="turns" bot={bot} />
-    </div>
-  );
+  return <Call key="turns" bot={bot} />;
 }
 
 function Call({ bot }: { bot: Bot }) {
-  const { dispatch } = useStore();
+  const { state: { config }, dispatch } = useStore();
+  const progress = spokenProgressOf(config?.spokenProgress);
+  const lastStepLine = useRef<string | null>(null);
   const speech = useSpeech();
   const initialPhase: Phase = bot.busy ? "working" : "listening";
   const [phase, setPhase] = useState<Phase>(initialPhase);
@@ -523,7 +531,12 @@ function Call({ bot }: { bot: Bot }) {
     move("listening");
     setHeard("");
     setNote(null);
-    void speechBridge()?.speechStart({ endpointMs: CALL_ENDPOINT_MS }).catch(() => {
+    const locale = listenLocale({
+      bot: callLanguageFor(botVoicePrefs(bot.id)),
+      voiceInput: voiceInputPrefs().language,
+      phone: phoneVoice() ? { app: activeLocale(), devices: globalThis.navigator?.languages ?? [] } : undefined,
+    });
+    void speechBridge()?.speechStart({ endpointMs: CALL_ENDPOINT_MS, ...(locale ? { locale } : {}) }).catch(() => {
       if (alive.current && currentCall() === bot.id) {
         setNote(t("call.microphoneFailed"));
       }
@@ -726,12 +739,15 @@ function Call({ bot }: { bot: Bot }) {
 
     if (reply?.text) {
       void sayThenListen(reply.text);
-    } else if (chip?.tool?.spoken && phase === "working") {
-      void say(chip.tool.spoken).then((stillMine) => {
+    } else if (chip?.tool && phase === "working") {
+      const line = spokenProgressLine(chip.tool.name, progress, lastStepLine.current, progressWords);
+      if (!line) return;
+      lastStepLine.current = line;
+      void say(line).then((stillMine) => {
         if (stillMine && phaseRef.current === "speaking") move("working");
       });
     }
-  }, [messages, approval, question, phase, bot.busy, bot.name, hush, listen, move, say, sayThenListen]);
+  }, [messages, approval, question, phase, bot.busy, bot.name, hush, listen, move, say, sayThenListen, progress]);
 
   useEffect(() => {
     if (bot.busy) {
@@ -779,52 +795,25 @@ function Call({ bot }: { bot: Bot }) {
           ? bot.name
           : t("botPanel.face.working");
 
+  const line = note ?? speech.error ?? (phase === "listening" ? heard : speech.caption);
+  const lineTone = note ? "text-warning" : speech.error ? "text-danger" : "text-ink-secondary";
+
   return (
-    <>
-      <button
-        onClick={() => endCall(bot.id)}
-        aria-label={t("call.live.hangUp")}
-        className="absolute right-5 top-5 rounded-md p-2 text-ink-secondary hover:bg-raised hover:text-ink"
-      >
-        <X size={18} />
-      </button>
-
-      <BotAvatar bot={bot} state={mascotState} size={220} animated trackPointer />
-
-      <div className="flex flex-col items-center gap-1.5 text-center">
-        <div className="text-[20px] font-medium text-ink">{bot.name}</div>
-        <div className="flex items-center gap-2 text-[14px] text-ink-secondary">
+    <div data-call-surface="" className="voice-call-dock pointer-events-auto absolute inset-x-0 bottom-0 z-30 flex flex-col items-center gap-2 bg-[linear-gradient(to_top,var(--color-app)_72%,transparent)] px-3 pb-5 pt-10 sm:px-4">
+      <div className={cn("pointer-events-none max-w-[min(520px,90%)] truncate rounded-full px-3.5 py-1.5 text-[13px]", CALL_TONE, lineTone, line ? "opacity-100" : "opacity-0")}>
+        {line || " "}
+      </div>
+      <div role="region" aria-label={t("call.callWith", { name: bot.name })} data-voice-call={phase} className={cn("pointer-events-auto flex h-[52px] max-w-full items-center gap-1.5 rounded-full p-1.5 text-ink sm:h-14 sm:p-2", CALL_TONE)}>
+        <BotAvatar bot={bot} state={mascotState} size={40} animated />
+        <span className="flex min-w-[120px] items-center justify-center gap-2 px-2 text-[13px] text-ink-secondary" aria-live="polite">
           {(phase === "working" || phase === "sending") && <Loader2 size={13} className="animate-spin" />}
-          {status}
-        </div>
-      </div>
-
-      <div className="min-h-[3.5rem] max-w-[560px] px-6 text-center text-[15px] leading-relaxed text-ink">
-        {phase === "listening" ? (
-          heard || (
-            <span className="text-ink-secondary">
-              {pushToTalk ? t("call.releaseToSend", { keys: pushToTalkKeys() }) : t("call.saySomething")}
-            </span>
-          )
-        ) : (
-          speech.caption
-        )}
-      </div>
-
-      {note && (
-        <div className="flex max-w-[460px] flex-col items-center gap-2 text-center text-[13px] text-warning">
-          <span>{note}</span>
-          <button
-            onClick={listen}
-            className="rounded-full border border-warning/40 px-3 py-1.5 text-[12px] hover:bg-warning/10"
-          >
+          {phase !== "listening" ? status : pushToTalk ? t("call.releaseToSend", { keys: pushToTalkKeys() }) : t("call.saySomething")}
+        </span>
+        {note && (
+          <button onClick={listen} className="rounded-full px-3 py-2 text-[13px] text-ink hover:bg-ink/[0.07]">
             {t("call.retryMicrophone")}
           </button>
-        </div>
-      )}
-      {speech.error && <div className="max-w-[420px] text-center text-[13px] text-danger">{speech.error}</div>}
-
-      <div className="flex items-center gap-3">
+        )}
         {speaker.isSpeaking() && (
           <button
             onClick={() => {
@@ -832,22 +821,20 @@ function Call({ bot }: { bot: Bot }) {
               speaker.stop();
               listen();
             }}
-            className="rounded-full border border-transparent px-4 py-2 text-[14px] text-ink hover:bg-raised"
+            className="rounded-full px-3 py-2 text-[13px] text-ink hover:bg-ink/[0.07]"
           >
             {t("call.interrupt")}
           </button>
         )}
         <button
           onClick={() => endCall(bot.id)}
-          className="flex items-center gap-2 rounded-full bg-danger px-5 py-2.5 text-[14px] font-medium text-white hover:brightness-110"
+          aria-label={t("call.live.hangUp")}
+          title={t("call.live.hangUp")}
+          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-danger text-white hover:brightness-110 sm:size-10"
         >
-          <PhoneOff size={16} /> {t("call.live.hangUp")}
+          <PhoneOff size={16} />
         </button>
       </div>
-
-      <div className="text-[12px] text-ink-tertiary">
-        {t("call.shortcuts", { keys: pushToTalkKeys() })}
-      </div>
-    </>
+    </div>
   );
 }

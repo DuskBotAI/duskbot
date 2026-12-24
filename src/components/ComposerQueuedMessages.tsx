@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import { Clock, CornerDownRight, Pencil, Trash2 } from "../icons";
 
 import type { SteerQueueReason } from "../../shared/wire";
@@ -9,6 +10,26 @@ const ATTACHMENT_TAG = /<attached-(?:image|file)\s/;
 
 function queuedMessageLabel(text: string): string {
   return withoutCitationMarkers(text) !== text || ATTACHMENT_TAG.test(text) ? replySnippet(text, 500) : text;
+}
+
+/** The full words show as a tooltip only when the row cuts them short. */
+function QueuedLabel({ label }: { label: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [cut, setCut] = useState(false);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => setCut(el.scrollWidth > el.clientWidth + 1);
+    measure();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(el);
+    return () => observer?.disconnect();
+  }, [label]);
+  return (
+    <span ref={ref} dir="auto" className="min-w-0 flex-1 truncate text-[14px] text-ink" title={cut ? label : undefined}>
+      {label}
+    </span>
+  );
 }
 
 export function composerCanSteerQueuedMessages(
@@ -92,9 +113,7 @@ export function QueuedComposerMessages({
               className="shrink-0 text-ink-secondary"
               aria-hidden="true"
             />
-            <span dir="auto" className="min-w-0 flex-1 truncate text-[14px] text-ink" title={label}>
-              {label}
-            </span>
+            <QueuedLabel label={label} />
             {index === 0 && onSteer && (
               <button
                 type="button"
@@ -139,3 +158,4 @@ export function QueuedComposerMessages({
     </div>
   );
 }
+

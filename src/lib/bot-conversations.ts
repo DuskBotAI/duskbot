@@ -1,9 +1,10 @@
 import type { Dispatch } from "react";
 
-import type { Action, Bot, Task } from "@/state/store";
+import type { Action, Bot, Group, Task } from "@/state/store";
 import { botOpensTo } from "@/state/thread-navigation";
 import { t } from "./i18n";
 import { localizedTaskTitle } from "./task-title";
+import { apartThread } from "../../shared/wire";
 
 export interface BotConversation {
   threadId: string;
@@ -13,10 +14,12 @@ export interface BotConversation {
   current: boolean;
   unread: boolean;
   busy: boolean;
+  /** A Team Cloud's shared main chat, which keeps its name. */
+  shared?: true;
 }
 
 const isListed = (task: Task, bot: Pick<Bot, "threadId">) =>
-  task.openedBy?.kind !== "work" && (task.threadId === bot.threadId || (!task.routineRunId && task.archivedAt === undefined));
+  task.openedBy?.kind !== "work" && !apartThread(task) && (task.threadId === bot.threadId || task.archivedAt === undefined);
 
 const recency = (task: Pick<Task, "updatedAt" | "createdAt">) => task.updatedAt ?? task.createdAt ?? 0;
 
@@ -33,6 +36,7 @@ export function botConversations(bot: Pick<Bot, "threadId" | "mainThreadId" | "t
       current: task.threadId === bot.threadId,
       unread: Boolean(task.unread) && task.threadId !== bot.threadId,
       busy: Boolean(task.busy),
+      ...(task.sharedChat ? { shared: true as const } : {}),
     }))
     .sort((a, b) => Number(b.main) - Number(a.main) || b.at - a.at);
 }
@@ -49,4 +53,33 @@ export function conversationLabel(conversation: Pick<BotConversation, "main" | "
 
 export function setMainConversation(dispatch: Dispatch<Action>, botId: string, threadId: string): void {
   dispatch({ type: "updateBot", botId, patch: { mainThreadChoice: threadId } });
+}
+
+/** From this many conversations the switcher and the panel list offer a search. */
+export const CONVERSATION_SEARCH_FROM = 6;
+
+/** The conversations whose name (as listed) or title holds every word of `query`. */
+export function filterConversations<C extends Pick<BotConversation, "main" | "title">>(conversations: readonly C[], query: string): C[] {
+  const words = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return [...conversations];
+  return conversations.filter((conversation) => {
+    const haystack = `${conversationLabel(conversation)} ${conversation.title ?? ""}`.toLocaleLowerCase();
+    return words.every((word) => haystack.includes(word));
+  });
+}
+
+/** A room's conversations as its panel lists them, newest first. A room has no main chat, only the open one. */
+export function roomConversations(group: Pick<Group, "threadId" | "tasks">): BotConversation[] {
+  return (group.tasks ?? [])
+    .filter((task) => task.threadId === group.threadId || task.archivedAt === undefined)
+    .map((task) => ({
+      threadId: task.threadId,
+      title: task.title,
+      at: recency(task),
+      main: false,
+      current: task.threadId === group.threadId,
+      unread: false,
+      busy: Boolean(task.working || task.busyBotId),
+    }))
+    .sort((a, b) => b.at - a.at);
 }

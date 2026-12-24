@@ -123,8 +123,14 @@ export function RoutineRunCard({
   );
 }
 
+/** A bot's chat says nothing of a routine running: its turns there read as any other. Only a goal's outcome stays a card. */
+export function shownInBotChat(message: Pick<Message, "routineRun">): boolean {
+  return Boolean(message.routineRun?.goalStatus);
+}
+
 export function RoutineRunRow({ message, botId }: { message: Message; botId: string }) {
   const { state, dispatch } = useStore();
+  if (!shownInBotChat(message)) return null;
   const executionThreadId = message.routineRun?.executionThreadId;
   const canOpen = executionThreadId && state.bots.some((candidate) =>
     candidate.threadId === executionThreadId || hasRoutineExecutionTask(candidate.tasks, executionThreadId)

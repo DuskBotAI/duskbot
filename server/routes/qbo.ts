@@ -1,4 +1,5 @@
 // qbo_preview_postings + qbo_post_approved: review-first QuickBooks Online posting.
+import { CONFIRM_QBO_PATH, PREVIEW_QBO_PATH, QBO_PREFS_PATH } from "./accounting-paths.ts";
 import type { ServerResponse } from "node:http";
 
 import {
@@ -16,9 +17,6 @@ import { qboAccountingProvider } from "../qbo/provider.ts";
 import type { json as sendJson } from "../harness/http.ts";
 import { PASS } from "./table.ts";
 
-export const PREVIEW_QBO_PATH = "/api/internal/helpers/qbo_preview_postings";
-export const CONFIRM_QBO_PATH = "/api/internal/qbo/post_approved";
-export const QBO_PREFS_PATH = "/api/internal/helpers/qbo_prefs";
 
 export interface QboTokenAccount {
   accessToken: string;

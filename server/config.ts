@@ -5,9 +5,10 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
+import { advancedFeatureOn } from "../shared/advanced-features.ts"; export { advancedStatus } from "../shared/advanced-features.ts";
 import { normalizeImageGenerationUrl, type ImageGenerationConfig } from "../shared/image-generation.ts";
 import { botAvatarUrlSchema } from "../shared/bot-avatar.ts"; import { isProfileEmail, PROFILE_EMAIL_MAX, PROFILE_NAME_MAX } from "../shared/person-profile.ts";
-import type { SyncedAccountFace } from "../shared/user-avatar.ts"; import { TALKING_STYLES, type TalkingStyle } from "../shared/talking-style.ts";
+import type { SyncedAccountFace } from "../shared/user-avatar.ts"; import { TALKING_STYLES, type TalkingStyle } from "../shared/talking-style.ts"; import { SPOKEN_PROGRESS, type SpokenProgress } from "../shared/spoken-progress.ts"; import { syncedVoiceInputSchema, type SyncedVoiceInput } from "../shared/voice-input-sync.ts";
 import { accountFaceSchema, storedAccountFaceSchema } from "./account-face-schema.ts";
 import { writeFileAtomic } from "./atomic.ts"; import { configFile } from "./config-file.ts";
 import { defaultBotThreads, MAX_CONCURRENT_BOT_THREADS } from "./bot-thread-limits.ts";
@@ -48,6 +49,7 @@ export type FishTtsModel = (typeof FISH_TTS_MODELS)[number];
 
 export const DEFAULT_ROOM_TURN_TIMEOUT_MINUTES = 5;
 export const MIN_ROOM_TURN_TIMEOUT_MINUTES = 1;
+export const DEFAULT_ROOM_POSTS_PER_TURN = 8, MAX_ROOM_POSTS_PER_TURN = 30;
 export const MAX_ROOM_TURN_TIMEOUT_MINUTES = 1_440;
 export const DEFAULT_MCP_CALL_TIMEOUT_MINUTES = 10;
 export const MIN_MCP_CALL_TIMEOUT_MINUTES = 1;
@@ -57,11 +59,9 @@ export const MIN_THREAD_EVENT_LOG_BYTES = 256 * 1024;
 export const MAX_THREAD_EVENT_LOG_BYTES = 4 * 1024 * 1024 * 1024;
 
 const roomConfigSchema = z.object({
-  turnTimeoutMinutes: z
-    .number()
-    .int()
-    .min(MIN_ROOM_TURN_TIMEOUT_MINUTES)
-    .max(MAX_ROOM_TURN_TIMEOUT_MINUTES),
+  turnTimeoutMinutes: z.number().int().min(MIN_ROOM_TURN_TIMEOUT_MINUTES).max(MAX_ROOM_TURN_TIMEOUT_MINUTES).optional(),
+  /** Times one bot turn may call post_to_room; default 8. */
+  postsPerTurn: z.number().int().min(1).max(MAX_ROOM_POSTS_PER_TURN).optional(),
 });
 const mcpConfigSchema = z.object({
   /** Minutes one bot MCP tool call may run; default 10. */
@@ -223,8 +223,13 @@ const featureConfigSchema = z.object({
   skillReview: z.boolean().optional(),
   /** Tool steps in one conversation between automatic reviews. */
   skillReviewSteps: z.number().int().min(3).max(100).optional(),
-  /** Show each tool run in the transcript. Off unless explicitly enabled. */
+  /** Ignored: chat shows no tool steps outside advanced mode. */
   showToolCalls: z.boolean().optional(),
+  /** Settings > Advanced's top switch; each piece below is true, false, or unset to follow it (shared/advanced-features.ts). */
+  advancedMode: z.boolean().optional(),
+  advancedSteps: z.boolean().optional(), advancedContext: z.boolean().optional(), advancedCompactions: z.boolean().optional(), replySources: z.boolean().optional(),
+  advancedStopStep: z.boolean().optional(), advancedStopInComposer: z.boolean().optional(), advancedTrace: z.boolean().optional(),
+  advancedModelName: z.boolean().optional(), advancedTurnUsage: z.boolean().optional(), advancedTurnTiming: z.boolean().optional(),
   /** Built-in browser. On unless false; each bot also has its own switch. */
   browser: z.boolean().optional(),
   claudeUserMcp: z.boolean().optional(), // Claude bots also load this machine's Claude Code MCP servers. Off unless true: tools cost tokens.
@@ -245,7 +250,7 @@ const featureConfigSchema = z.object({
   /** Room jobs to several members run side by side, each in a thread of its own. Off unless true. */
   parallelRoomJobs: z.boolean().optional(),
   acpPlanLines: z.boolean().optional(), // An ACP agent's plan as activity lines. Off unless true.
-}).extend({ agentsToolBridge: z.boolean().optional(), suggestions: z.boolean().optional(), suggestionsPerDay: z.number().int().min(1).max(5).optional() }); // agentsToolBridge: the find_tool / use_tool bridge, off unless true; suggestions: bots suggest things on their own, on unless false, at most suggestionsPerDay (default 2) a day
+}).extend({ agentsToolBridge: z.boolean().optional(), suggestions: z.boolean().optional(), suggestionsPerDay: z.number().int().min(1).max(5).optional(), routineWakeAgain: z.number().int().min(0).max(24).optional() }); // agentsToolBridge: the find_tool / use_tool bridge, off unless true; suggestions: bots suggest things on their own, on unless false, at most suggestionsPerDay (default 2) a day
 const onboardingConfigSchema = z.object({
   completedAt: z.string().trim().max(40).optional(),
   version: z.number().int().min(0).max(1000).optional(),
@@ -388,7 +393,7 @@ const appConfigSchema = z.object({
    * account's name and avatar last synced from the desktop app so paired phones render the same identity. */
   profile: z.object({ name: optionalText, email: optionalText, aboutMe: z.string().max(24_000).optional(), avatarUrl: z.union([z.literal(""), botAvatarUrlSchema]).optional(), accountName: optionalText, accountFace: accountFaceSchema.nullable().optional() }).optional(),
   /** UI language override (BCP-47, lowercase), absent follows the system; what a paired phone calls this computer, "" for the default. */
-  language: optionalText, computerName: z.string().trim().max(63).optional(), talkingStyle: z.enum(TALKING_STYLES).optional(),
+  language: optionalText, computerName: z.string().trim().max(63).optional(), talkingStyle: z.enum(TALKING_STYLES).optional(), spokenProgress: z.enum(SPOKEN_PROGRESS).optional(), voiceInput: syncedVoiceInputSchema.optional(),
   rooms: roomConfigSchema.optional(),
   mcp: mcpConfigSchema.optional(),
   context: z.object({
@@ -455,7 +460,7 @@ export interface AppConfig extends HelperConfig {
     phone?: "ios" | "android";
   };
   mcpServers?: Record<string, unknown>;
-  language?: string; computerName?: string; /** How every bot talks; absent is warm. */ talkingStyle?: TalkingStyle;
+  language?: string; computerName?: string; /** How every bot talks; absent is warm. */ talkingStyle?: TalkingStyle; /** What a voice call says while a bot works; absent is human. */ spokenProgress?: SpokenProgress; /** Dictation choices that follow the person. */ voiceInput?: SyncedVoiceInput;
   xai?: { key?: string; url?: string };
   mistral?: { key?: string };
   cerebras?: { key?: string }; treg?: { key?: string };
@@ -483,13 +488,13 @@ export interface AppConfig extends HelperConfig {
   imageGen?: ImageGenerationConfig;
   live?: LiveConfig;
   profile?: { name?: string; email?: string; aboutMe?: string; avatarUrl?: string; accountName?: string; accountFace?: SyncedAccountFace | null };
-  rooms?: { turnTimeoutMinutes: number };
+  rooms?: { turnTimeoutMinutes?: number; postsPerTurn?: number };
   mcp?: { callTimeoutMinutes?: number };
   threads?: { maxConcurrentPerBot: number; eventLogMaxBytes?: number; eventLogRetentionDays?: number };
   context?: { rebuildBytes?: number; compactAt?: number; autoCompact?: boolean; idleCompactHours?: number; roomCompactAt?: number; roomSessions?: boolean; replayToolHistory?: boolean };
   memory?: { captureQuietMs?: number; tidyHour?: number };
   localVm?: { mode?: "shared" | "per-bot" | "pool"; maxInstances?: number; idleTimeoutMinutes?: number; preserveInstalledApps?: boolean };
-  features?: { skillAuthoring?: boolean; skillReview?: boolean; skillReviewSteps?: number; showToolCalls?: boolean; browser?: boolean; claudeUserMcp?: boolean; claudeUserSkills?: boolean; llmThreadTitles?: boolean; quickUpdates?: boolean; smartSetupChoices?: boolean; autoRecall?: boolean; skillsLibrary?: boolean; shareLearnedSkills?: "off" | "ask" | "auto"; roomMemoryCapture?: boolean; parallelRoomJobs?: boolean; acpPlanLines?: boolean; agentsToolBridge?: boolean; suggestions?: boolean; suggestionsPerDay?: number };
+  features?: { skillAuthoring?: boolean; skillReview?: boolean; skillReviewSteps?: number; showToolCalls?: boolean; advancedMode?: boolean; advancedSteps?: boolean; advancedContext?: boolean; advancedCompactions?: boolean; replySources?: boolean; advancedStopStep?: boolean; advancedStopInComposer?: boolean; advancedTrace?: boolean; advancedModelName?: boolean; advancedTurnUsage?: boolean; advancedTurnTiming?: boolean; browser?: boolean; claudeUserMcp?: boolean; claudeUserSkills?: boolean; llmThreadTitles?: boolean; quickUpdates?: boolean; smartSetupChoices?: boolean; autoRecall?: boolean; skillsLibrary?: boolean; shareLearnedSkills?: "off" | "ask" | "auto"; roomMemoryCapture?: boolean; parallelRoomJobs?: boolean; acpPlanLines?: boolean; agentsToolBridge?: boolean; suggestions?: boolean; suggestionsPerDay?: number; routineWakeAgain?: number };
   onboarding?: { completedAt?: string; version?: number; reelSeen?: boolean; hintsSeen?: string[]; firstTurnAt?: string };
   browserProfiles?: BrowserProfile[];
   browserEngine?: BrowserEngineConfig;
@@ -664,10 +669,10 @@ export function quickUpdatesEnabled(cfg: Pick<AppConfig, "features">): boolean {
   return cfg.features?.quickUpdates !== false;
 }
 
-/** chat is chat only: the app never gets tool steps, "Worked for" folds or run receipts to show, whatever the config says */
-export function showToolCallsEnabled(_cfg: AppConfig): boolean {
-  return false;
-}
+/** chat is chat only: tool steps, "Worked for" folds and run receipts show only in advanced mode, whatever showToolCalls says */
+export const showToolCallsEnabled = (cfg: Pick<AppConfig, "features">): boolean => advancedFeatureOn(cfg.features, "advancedSteps");
+export const advancedModeEnabled = (cfg: Pick<AppConfig, "features">): boolean => cfg.features?.advancedMode === true;
+export const advancedStopInComposerEnabled = (cfg: Pick<AppConfig, "features">): boolean => cfg.features?.advancedStopInComposer ?? advancedModeEnabled(cfg);
 
 export function builtInBrowserEnabled(cfg: AppConfig, _env: NodeJS.ProcessEnv = process.env): boolean {
   return cfg.features?.browser !== false;
@@ -933,7 +938,7 @@ export function saveConfig(
     disk[key] = merged;
   }
   if (checkedPatch.vps !== undefined) disk.vps = { ...mergeVpsConfig(normalizeVpsConfig(disk.vps), checkedPatch.vps) };
-  for (const key of ["language", "computerName", "talkingStyle"] as const) if (checkedPatch[key] !== undefined) disk[key] = checkedPatch[key];
+  for (const key of ["language", "computerName", "talkingStyle", "spokenProgress", "voiceInput"] as const) if (checkedPatch[key] !== undefined) disk[key] = checkedPatch[key];
   if (checkedPatch.customDomain !== undefined) disk.customDomain = checkedPatch.customDomain;
   if (checkedPatch.signIn !== undefined) disk.signIn = checkedPatch.signIn;
   // Replace the section so clearing a backup cannot revive the old selection.

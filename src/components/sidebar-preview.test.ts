@@ -8,6 +8,23 @@ const screen = () => message({ kind: "screen", png: "frame", mime: "image/jpeg" 
 const bot = { id: "ada", name: "Ada", messages: [], busy: false } as unknown as Bot;
 
 describe("sidebar previews", () => {
+  it("never previews a line the chat hides", () => {
+    const said = message({ text: "Watching your inbox." });
+    expect(botPreview(bot, [message({ role: "user", text: "Watch my inbox" }), said, message({ text: "NOTHING NEW", quietRun: true } as Partial<Message>)], [])).toBe("Watching your inbox.");
+    expect(botPreview(bot, [said, message({ text: "NOTHING NEW" })], [])).toBe("Watching your inbox.");
+    expect(lastPreviewable([said, message({ text: "(pass)" })])?.id).toBe(said.id);
+  });
+
+  it("never previews a settled question the chat drops, and keeps a denied approval", () => {
+    const said = message({ text: "I'll push once you pick a branch." });
+    const card = (fields: Record<string, unknown>) => message({ kind: "options", card: { title: "Which branch?", options: ["main", "dev"], requestId: "q", requestType: "question", ...fields } } as unknown as Partial<Message>);
+    expect(botPreview(bot, [said, card({ stopped: true, answered: "stopped" })], [])).toBe(said.text);
+    expect(botPreview(bot, [said, card({ expired: true, dismissed: true })], [])).toBe(said.text);
+    expect(botPreview(bot, [said, card({ answered: "answer", answeredText: "dev" })], [])).toBe("Which branch?");
+    const denied = message({ kind: "options", card: { title: "Run rm -rf build?", options: ["Allow", "Deny"], requestId: "p", tool: "Bash", dismissed: true, answered: "deny" } } as unknown as Partial<Message>);
+    expect(botPreview(bot, [said, denied], [])).not.toBe(said.text);
+  });
+
   it("keeps partial bot and room previews meaningful and overlays streamed updates", () => {
     const person = message({ role: "user", text: "Tidy my inbox" });
     const question = message({ kind: "options", card: { title: "question", subtitle: "Which folder?", options: [], requestId: "q" } } as Partial<Message>);
@@ -36,9 +53,12 @@ describe("sidebar previews", () => {
     expect(waitingLine(bot, [closing], [])).toBe("Setup's done. Want me to plan another trip?");
   });
 
-  it("names a pending sign-in, password or app card over every newer bot reply until it is answered", () => {
+  it("names a pending sign-in, password or app card over every newer bot reply until it is answered or written past", () => {
     const signIn = message({ kind: "signin", signIn: { site: "X", url: "https://x.com/login" } } as unknown as Partial<Message>);
-    const later = [message({ text: "Checked the feed." }), message({ role: "user", text: "Anything new?" }), message({ text: "Nothing left for today." })];
+    const later = [message({ text: "Checked the feed." }), message({ text: "Nothing left for today." })];
+    const writtenPast = [message({ role: "user", text: "Anything new?" }), message({ text: "Nothing left for today." })];
+    expect(waitingLine(bot, [signIn, ...writtenPast], [])).toBe("Nothing left for today.");
+    expect(waitingLine({ ...bot, busy: true } as Bot, [signIn, ...writtenPast], [])).toBe("Nothing left for today.");
     expect(waitingLine(bot, [signIn, ...later], [])).toBe("Sign in to X");
     expect(waitingLine({ ...bot, busy: true } as Bot, [signIn, ...later], [])).toBe("Sign in to X");
     const done = { ...signIn, signIn: { site: "X", url: "https://x.com/login", done: true } } as Message;

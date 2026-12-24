@@ -1,6 +1,17 @@
 // The narrow bridge the Electron preload exposes. Absent in the browser.
 
 declare global {
+  /** One row of the list of places as main serves it: a separator, a choice (`radio`, `checked` on the place on screen)
+   * or an action; `enabled: false` is a line to read, not to pick. */
+  interface WorkspaceMenuRow {
+    id?: string;
+    type?: "radio" | "separator";
+    label?: string;
+    sublabel?: string;
+    checked?: boolean;
+    enabled?: boolean;
+    kind?: "computer" | "cloud" | "server";
+  }
   type CompanyBackupEntry = Omit<import("../../electron/company-backups.mjs").CompanyBackupMetadata, "status"> & { status: "creating" | "uploading" | "completing" | "ready" | "cleanup" };
   interface CompanyBackupScheduleState {
     enabled: boolean;
@@ -33,6 +44,8 @@ const __APP_VERSION__: string;
     /** OpenAI-compatible: the service's address, such as https://example.com/v1. */
     baseUrl?: string;
     whisperCpp?: { binary: string; model: string };
+    /** Names to listen for, for the services that take hints. */
+    vocabulary?: string[];
   }
   interface VoiceInputBridge {
     keys: {
@@ -54,6 +67,9 @@ const __APP_VERSION__: string;
     onEnd(cb: (event: { id: string; code: number; reason?: string; message?: string }) => void): () => void;
     /** whisper.cpp programs and models found in the usual places. */
     findWhisperCpp(): Promise<{ binaries: string[]; models: string[] }>;
+    /** Settings > Voice's choices (no keys), kept by this app whichever port or place its window shows. Absent in older
+     * builds of the shell. */
+    prefs?: { read(): Promise<string | null>; write(raw: string): Promise<void> };
   }
 
   /** the direct ssh path of a relay-linked server: whether it is allowed, and the path a request takes now */
@@ -181,6 +197,9 @@ const __APP_VERSION__: string;
       organization?: import("../../electron/managed-desktop.mjs").ManagedDesktopBridge;
       accountGate?: import("../components/account-gate/bridge").AccountGateBridge;
       cloudAccount?: import("../../electron/cloud-account.mjs").CloudAccountBridge;
+      /** Links each of the person's own servers to the app's dusk account for artifacts now, instead of at the next pass.
+       * Absent in desktop builds before it. */
+      artifactsLink?: { now(): Promise<{ linked: number }> };
       accounts?: import("../../electron/cloud-account.mjs").AccountsBridge;
       accountSheet?: import("../../electron/cloud-account.mjs").AccountSheetBridge;
       /** Either page in this app: the one-time move's line (on its way, what arrived, coming home). */
@@ -203,6 +222,22 @@ const __APP_VERSION__: string;
       cloudMac?: CloudMacBridge;
       /** A VPS's own page: its bots straight to dusk cloud. Absent on an older app. */
       vpsCloudMove?: import("../lib/vps-cloud-move").VpsCloudMoveBridge;
+      /** Settings > Vault: copy chosen items to another of the person's own places. Absent on older builds. */
+      vaultCopy?: {
+        /** This page's place and the person's other places; `here` is null on any page that is not one of their own. */
+        places(): Promise<{ here: string | null; places: Array<{ key: string; kind: string; label: string }> }>;
+        /** A place's bots, who a copy may be for there. */
+        bots(dest: string): Promise<Array<{ id: string; name: string }>>;
+        /** Each copied item keeps those of its bots that are at `dest`, plus `bots` there. Values never reach the page. */
+        run(items: {
+          dest: string;
+          logins?: string[];
+          secrets?: string[];
+          secretLabels?: string[];
+          onePassword?: boolean;
+          bots?: "all" | string[];
+        }): Promise<{ kept: Array<{ kind: string; label: string }>; failed: Array<{ kind: string; label: string; error: string }> }>;
+      };
       /** This computer's page only: Add your VPS, its install, sign-in, move, and the Transfer pane (electron/vps-link.mjs). */
       vpsLink?: import("../lib/vps-link").VpsLinkBridge;
       /** The bot panel's Start fresh: deletes everything this person has with dusk bot (electron/start-fresh.mjs). Absent on an older app. */
@@ -251,6 +286,10 @@ const __APP_VERSION__: string;
         state: () => Promise<{ local: boolean; name: string; origin?: string; color?: string; home?: boolean; role?: string; localPath?: string }>;
         /** The native server menu; resolves when it closes. `from: "howto"`: the Show me how tip opened it. */
         menu: (options?: { from?: "howto" }) => Promise<void>;
+        /** The same list as rows for this app's own page to draw as its own menu (absent on any other page): words and
+         * the kind of place only. `menuPick` runs a row of the list last served; nothing else. */
+        menuRows?: (options?: { from?: "howto" }) => Promise<WorkspaceMenuRow[]>;
+        menuPick?: (id: string) => Promise<void>;
         /** One plain line for the next page, served once: a team this person is no longer in. */
         line?: () => Promise<{ kind: "left"; name: string } | null>;
         /** The rail's circles, for this app's page and a hosted Cloud's only (empty elsewhere, and with fewer than two
@@ -401,7 +440,9 @@ const __APP_VERSION__: string;
       screenFrame(): Promise<string | null>;
       /** Start native dictation. Call mode supplies endpointMs so silence
        * finalizes a turn; composer dictation omits it and remains manual. */
-      speechStart(options?: { endpointMs?: number; locale?: string }): Promise<void>;
+      speechStart(options?: { endpointMs?: number; locale?: string; vocabulary?: string[] }): Promise<void>;
+      /** Whether this computer's spelling dictionary knows a lowercase word; null where it cannot tell. */
+      spellingKnows?(word: string): boolean | null;
       speechStop(): Promise<void>;
       /** Finish capture and emit the recognizer's final transcript. */
       speechFinish?(): Promise<void>;
@@ -422,7 +463,8 @@ const __APP_VERSION__: string;
       /** Input loudness from 0 to 1 while the native helper listens. Absent in older builds of the shell. */
       onSpeechLevel?(cb: (level: number) => void): () => void;
       /** Voice input through a speech-to-text service the person set up in Settings > Voice (electron/voice-input-main.mjs).
-       * Keys stay in this computer's credential store; the page sends audio and hears words. Absent in older builds. */
+       * On this computer's page and on a place the person chose. Keys stay in this computer's credential store; the page
+       * sends audio and hears words. Absent in older builds. */
       voiceInput?: VoiceInputBridge;
       /** Absolute path of a dropped File ("" when the drag carried no
        * file on disk). Absent in older builds of the shell. */
@@ -443,6 +485,8 @@ const __APP_VERSION__: string;
       macPermissions?: import("../lib/mac-permissions").MacPermissionsBridge;
       /** Relaunch the local desktop app through its normal shutdown cleanup. */
       relaunch?(): Promise<boolean>;
+      /** This computer's own page only: hands the local server the desktop key again; false while the server is not ready, null when this window's page is not this computer's own server. */
+      ownerResync?(): Promise<boolean | null>;
       /** Copies an engine install command and opens a blank terminal. False
        * when no terminal could be launched; the clipboard still has it. */
       openInstallTerminal?(command: string): Promise<boolean>;

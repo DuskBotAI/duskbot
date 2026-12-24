@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
-import { BOT_DESKTOP_BRIDGE } from "../shared/bot-desktop.ts";
+import { BOT_DESKTOP_BRIDGE, BOT_DESKTOP_LABEL } from "../shared/bot-desktop.ts";
+import { VPS_MANAGED_LABEL } from "./vps-managed-names.ts";
 import { EGRESS_PORTS as MAC_PORTS } from "../electron/vps-link-egress.mjs";
 import { egressRouteState } from "../shared/computer-egress.ts";
 import { DIRECT_ASSET_SITES, EGRESS_POLICY_PATH, EGRESS_PORTS, FAST_DIAL_MS, HOME_ONLY_SITES, SLOW_DIAL_MS, createComputerEgress, egressPac, egressPolicy, parseEgressReport, type EgressAgentReport } from "./computer-egress.ts";
@@ -239,6 +240,17 @@ describe("routing the bot computers", () => {
     egress.report(report());
     await egress.changed();
     expect(fake.calls.filter((args) => args[0] === "exec").map((args) => args[3])).toEqual(["bbbbbbbbbbbb"]);
+  });
+
+  it("lists only managed bot computers, never a host probe that runs the same image", async () => {
+    // live 2026-11-28 on a 0.2.34 cloud: the gate refused a probe with "this container is not a bot computer"
+    const fake = fakeDocker([]);
+    const egress = createComputerEgress({ enabled: () => true, docker: () => fake.docker, log: () => {} });
+    egress.report(report());
+    await egress.changed();
+    const listed = fake.calls.find((args) => args[0] === "ps")!;
+    expect(listed).toContain(`label=${VPS_MANAGED_LABEL}=1`);
+    expect(listed).toContain(`label=${BOT_DESKTOP_LABEL}`);
   });
 });
 

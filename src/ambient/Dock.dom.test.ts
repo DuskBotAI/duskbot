@@ -200,6 +200,12 @@ it("shows nothing at all with no bots, and every bot once they come", async () =
   await unmount();
 });
 
+it("keeps to bots: a room the island shows never takes a place in the column", async () => {
+  const { host, unmount } = await mount([bot("Moss", {}), bot("room1", { name: "Launch crew", room: true, status: "working" })]);
+  expect([...host.querySelectorAll("[data-row]")].map((row) => row.getAttribute("data-row"))).toEqual(["Moss"]);
+  await unmount();
+});
+
 it("while main traces, says when the pointer crosses, the column and the card come and go, and it has settled", async () => {
   let feed: (snapshot: AmbientSnapshot) => void = () => {};
   const events: string[] = [];

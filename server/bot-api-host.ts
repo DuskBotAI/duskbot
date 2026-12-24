@@ -152,7 +152,7 @@ export function createBotApiHost(deps: BotApiHostDeps) {
     let opened = false;
     if (threadId === undefined) {
       // Asks from the start, with none of the bot's saved allowances: nothing may answer an approval for an outside caller.
-      const task = store.createTask(botId, message.slice(0, 80), false, undefined, undefined, "ask");
+      const task = store.createTask(botId, message.slice(0, 80), false, undefined, undefined, "ask", undefined, undefined, false, true);
       if (!task) fail(404, "no such bot");
       threadId = task.threadId;
       opened = true;

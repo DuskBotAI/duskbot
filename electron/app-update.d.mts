@@ -34,6 +34,8 @@ export interface DesktopUpdatePolicy { serial: number; floor: string | null; blo
 export declare function verifiedPolicy(doc: unknown, keys?: readonly { kid: string; x: string }[]): DesktopUpdatePolicy | null;
 export declare function policyHolds(policy: DesktopUpdatePolicy | null, version: string, bucket: () => number): "paused" | "blocked" | "below_floor" | "rollout" | null;
 export declare function storedBucket(file: string, random?: () => number): number;
+export interface PolicyGuard { refresh(): Promise<void>; holds(version: string): "paused" | "blocked" | "below_floor" | "rollout" | null; held(version: string): Promise<"paused" | "blocked" | "below_floor" | "rollout" | null> }
+export declare function createPolicyGuard(options: { fetchImpl?: typeof fetch; keys?: readonly { kid: string; x: string }[]; sources?: readonly string[]; bucket(): number; serverRuns?: () => string | null }): PolicyGuard;
 export declare function sumsUrl(version: string): string;
 export declare function zipUrl(version: string, name: string): string;
 export declare const DOWNLOAD_PAGE: string;

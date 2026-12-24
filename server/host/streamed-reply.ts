@@ -2,7 +2,7 @@
 import { assistantTranscript } from "../../shared/client-cancel.ts";
 import type { RuntimeEvent } from "../contracts.ts";
 import { isPassText } from "../room-reply.ts";
-import { isDirectPassText, PassStreamGate, stripTrailingPass } from "../silent-reply.ts";
+import { isAckLine, isDirectPassText, PassStreamGate, stripTrailingPass } from "../silent-reply.ts";
 import type { Message, Store } from "../store.ts";
 
 export interface StreamedReplyDeps {
@@ -12,10 +12,20 @@ export interface StreamedReplyDeps {
   directPassAllowed(threadId: string): boolean;
 }
 
+export const OWED_REPLY_NOTE = "[dusk bot: you answered \"(pass)\", so the person saw nothing, but their last message asks for something. \"(pass)\" is only for a closing thanks or ok. Answer their last message now.]";
+
 const TURN_OUTPUT: ReadonlySet<Message["kind"]> = new Set(["text", "widget", "app", "options", "screen"]);
 
 /** The turn in this thread is a notice another bot sent (coordinate_bots reply "none"): nothing is owed back, so a
  * "(pass)" there may stay silent. */
+/** Starts the one extra turn a "(pass)" to a real ask is owed, once the thread is free. */
+export function answerOwedReply(deps: { busy: () => boolean; start: (note: string) => Promise<unknown> }): void {
+  setTimeout(() => {
+    if (deps.busy()) return;
+    deps.start(OWED_REPLY_NOTE).catch((error) => console.warn(`owed reply turn: ${String(error)}`));
+  }, 400).unref?.();
+}
+
 export function runsNotice(nodes: ReadonlyArray<{ threadId: string; status: string; mode: string }>, threadId: string): boolean {
   return nodes.some((node) => node.threadId === threadId && node.status === "running" && node.mode === "notify");
 }
@@ -46,6 +56,12 @@ export function createStreamedReply(deps: StreamedReplyDeps) {
     replyAtStop.set(threadId, keptAtStop(threadId, turnId, streamedReply.get(threadId) ?? ""));
   };
 
+  const owedPasses = new Map<string, string>(), retriedAsk = new Map<string, string>();
+  /** The person's own last line, when no bot reply came after it and it asks for something. */
+  const unansweredAsk = (threadId: string): string | undefined => {
+    const last = store.activePath(threadId).findLast((message) => message.role === "user" || (message.role === "bot" && TURN_OUTPUT.has(message.kind)));
+    return last?.role === "user" && !last.peerAsk && !isAckLine(last.text ?? "") ? last.id : undefined;
+  };
   const allowsPass = (threadId: string) => Boolean(store.botByThread(threadId) ? deps.directPassAllowed(threadId) : store.groupByThread(threadId));
   return {
     saidAtStop(threadId: string, said: string): void {
@@ -57,6 +73,7 @@ export function createStreamedReply(deps: StreamedReplyDeps) {
       replySaidAtStop.delete(threadId);
       passStreamGate.reset(threadId);
       silentPassTurns.delete(threadId);
+      owedPasses.delete(threadId);
     },
     /** The event as the apps get it, or null when none of it reaches them: reply text after the person's Stop, words
      * that could still spell "(pass)", and a finished reply that is one. */
@@ -111,10 +128,21 @@ export function createStreamedReply(deps: StreamedReplyDeps) {
     passes(threadId: string, text: string): boolean {
       if (!deps.directPassAllowed(threadId) || !isDirectPassText(stripTrailingPass(text))) return false;
       silentPassTurns.add(threadId);
+      const ask = unansweredAsk(threadId);
+      if (ask && retriedAsk.get(threadId) !== ask) owedPasses.set(threadId, ask);
+      return true;
+    },
+    /** Once per person's line: the quiet turn that just ended passed on a real ask, so the bot gets one more try. */
+    owesReply(threadId: string): boolean {
+      const ask = owedPasses.get(threadId);
+      owedPasses.delete(threadId);
+      if (!ask) return false;
+      retriedAsk.set(threadId, ask);
       return true;
     },
     spoke(threadId: string): void {
       silentPassTurns.delete(threadId);
+      owedPasses.delete(threadId);
     },
     /** The turn that just ended answered "(pass)" and put nothing else in the chat. */
     passedQuietly(threadId: string, turn: { turnId: string | undefined; startedAt: number | undefined; reply: string }): boolean {

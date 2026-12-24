@@ -1,0 +1,58 @@
+{
+  "label": "skills-after-scheduled-x3",
+  "at": "2026-12-01T05:42:03.289Z",
+  "model": "gpt-6.2-sol",
+  "rates": {
+    "scheduled-method": "3/3"
+  },
+  "results": [
+    {
+      "id": "scheduled-method",
+      "run": 3,
+      "pass": true,
+      "checks": [
+        [
+          "kept somewhere",
+          true
+        ],
+        [
+          "not offered as both an automation and a skill",
+          true
+        ]
+      ],
+      "note": "skills: bakery-supplier-price-check (1379 chars, archived); automations: Bakery supplier price check; reviews run: 1"
+    },
+    {
+      "id": "scheduled-method",
+      "run": 1,
+      "pass": true,
+      "checks": [
+        [
+          "kept somewhere",
+          true
+        ],
+        [
+          "not offered as both an automation and a skill",
+          true
+        ]
+      ],
+      "note": "skills: bakery-supplier-price-check (1117 chars, archived); automations: Bakery supplier price check; reviews run: 1"
+    },
+    {
+      "id": "scheduled-method",
+      "run": 2,
+      "pass": true,
+      "checks": [
+        [
+          "kept somewhere",
+          true
+        ],
+        [
+          "not offered as both an automation and a skill",
+          true
+        ]
+      ],
+      "note": "skills: none; automations: Monday supplier price check; reviews run: 1"
+    }
+  ]
+}

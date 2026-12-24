@@ -1,5 +1,5 @@
 // The rhythm of a working turn, kept by the harness rather than left to the engine: a short ack a few seconds after the
-// person asks for real work, then, on a job past half a minute, a second message saying what they will get, and on a long job a milestone
+// person asks for real work, then, on a job past fifteen seconds, a second message saying what they will get, and on a long job a milestone
 // when nothing has been said for a while. A small fast model writes each one in the bot's voice from what the person asked
 // and the steps run so far; the engine's own turn runs on untouched. Each beat is dropped the moment the engine has said
 // the same kind of thing itself, or is writing its result. Never for routines, teammates, cards or other turns nobody
@@ -9,6 +9,8 @@ import { derivedLabel } from "./harness/derived-status.ts";
 import type { RuntimeEvent } from "./contracts.ts";
 import { redactSecretsInText } from "./redact.ts";
 import { botVoice } from "./character.ts";
+import { CARD_TOOL } from "./claim-check.ts";
+import { ranTool } from "./turn-stop-gates.ts";
 
 export type BeatKind = "ack" | "plan" | "milestone";
 
@@ -18,19 +20,22 @@ export const ACK_MIN_MS = 1_500;
  * once the engine shows it is thinking (or at once, for an engine that shows none): an ack nothing follows is a promise
  * the turn did not keep. */
 export const ACK_IDLE_MS = 4_000;
+/** A work ask whose engine has shown nothing at all (no thinking, no tool, no text) still gets its ack by here: a model that
+ * thinks without streaming it would otherwise leave the person on a bare status line until its first tool. */
+export const ACK_SILENT_MS = 6_000;
 /** The pause before a beat's writer is asked once more after a rate limit or a busy model. */
 export const RETRY_BUSY_MS = 700;
 const BUSY = /\b(?:429|50[234])\b|rate.?limit|too many requests|overloaded|auth_unavailable/i;
 /** The second message is written from here, once a tool has run, and goes out from PLAN_MIN_MS: only a job that runs
- * past half a minute gets one, so a quick task reads as an ack and its result. A writer that took longer than that gap
+ * past fifteen seconds gets one, so a quick task reads as an ack and its result. A writer that took longer than that gap
  * last time (Claude's one-off call starts a whole CLI) is asked sooner, never before PLAN_EARLIEST_WRITE_MS. */
-export const PLAN_WRITE_MS = 26_000;
-export const PLAN_MIN_MS = 30_000;
-export const PLAN_EARLIEST_WRITE_MS = 15_000;
+export const PLAN_WRITE_MS = 11_000;
+export const PLAN_MIN_MS = 15_000;
+export const PLAN_EARLIEST_WRITE_MS = 6_000;
 const WRITE_MARGIN_MS = 2_000;
 /** A milestone after this long without any message from the bot, while tools keep running. */
-export const MILESTONE_QUIET_MS = 150_000;
-export const MAX_MILESTONES = 3;
+export const MILESTONE_QUIET_MS = 60_000;
+export const MAX_MILESTONES = 5;
 /** Room for a writer that starts a process per call (Claude's CLI on a busy Windows PC); a late line still has to pass
  * every check before it goes out. */
 const WRITE_TIMEOUT_MS = 20_000;
@@ -44,8 +49,53 @@ const STEP_CHARS = 90;
 const SAID_CHARS = 300;
 const MAX_SAID_BEFORE_PLAN = 2;
 const MAX_WORDS = { ack: 26, plan: 55, milestone: 45 } as const;
-/** The ack is asked to be just "On it" or "One sec" (or one word in some languages). */
 const MIN_WORDS = { ack: 1, plan: 3, milestone: 3 } as const;
+/** A specific ack is one short line; past this it is a plan, not an ack. */
+const SPECIFIC_ACK_MAX_WORDS = 16;
+
+/** The acks for a small ask, rotated so a chat never hears the same one twice within its last few. */
+export const GENERAL_ACKS = [
+  "One sec",
+  "Looking now",
+  "Checking",
+  "Give me a moment",
+  "Let me look",
+  "Sure, looking",
+  "Taking a look",
+  "Let me check",
+  "Just a sec",
+  "Hang on",
+  "Let me see",
+] as const;
+const ACK_MEMORY = 5;
+const ACK_THREADS = 2_000;
+/** What the writer means by a small ask: the harness picks the words. */
+const GENERAL_TOKEN = /^GENERAL\.?$/;
+/** Stock acks a writer reaches for on its own; each is swapped for the next one in the rotation. */
+const STOCK_ACK = /^(?:on it|on it now|one sec(?:ond)?|looking now|got it|sure|sure thing|okay|ok|will do|right away|working on it|checking|let me check|let me look)$/i;
+/** A run of the person's own words this long said back is parroting, not an ack. */
+const PARROT_RUN = 6;
+const ENGLISH_ASK = /\b(?:the|my|me|and|is|are|what|for|of|it|this|you|your|can|please|check|find)\b/i;
+const STOCK_OPENER = /^on it\s*[,.:;-]\s*(?=\S)/i;
+const TIME_GREETING = /^\s*(?:good\s+(?:morning|afternoon|evening|day)|(?:morning|evening)(?=\s*[,.]))\s*[,.]*\s*/i;
+
+/** The next general ack for a chat, skipping the ones it heard last. */
+export function pickGeneralAck(recent: readonly string[], random: () => number = Math.random): string {
+  const fresh = GENERAL_ACKS.filter((line) => !recent.includes(line));
+  const pool = fresh.length ? fresh : GENERAL_ACKS;
+  return pool[Math.floor(random() * pool.length) % pool.length]!;
+}
+
+const wordsIn = (text: string) => text.toLowerCase().match(/[\p{L}\p{N}']+/gu) ?? [];
+
+/** The ack repeats a long run of the person's message instead of saying what the bot will do. */
+export function parrotsAsk(ack: string, ask: string): boolean {
+  const said = wordsIn(ask);
+  if (said.length < PARROT_RUN) return false;
+  const line = ` ${wordsIn(ack).join(" ")} `;
+  for (let i = 0; i + PARROT_RUN <= said.length; i++) if (line.includes(` ${said.slice(i, i + PARROT_RUN).join(" ")} `)) return true;
+  return false;
+}
 
 export type BeatWriter = (prompt: string, options: { signal: AbortSignal; timeoutMs: number }) => Promise<string>;
 
@@ -103,6 +153,8 @@ interface Watch {
   /** The engine has shown it is working on it: reasoning streamed or a reasoning step began. */
   thinking: boolean;
   planRewritten: boolean;
+  /** A document, page or file card is already out: a line saying what they will get would land after it. */
+  delivered: boolean;
   steps: string[];
   stepsAtLastWord: number;
   lastWordAt: number;
@@ -166,7 +218,9 @@ export function beatPrompt(kind: BeatKind, input: { name: string; soul?: string;
   if (kind === "ack") {
     return [...head, "",
       "Write the acknowledgement they see first.",
-      "- Exactly one of \"On it\", \"One sec\" or \"Looking now\", nothing else: never \"Checking...\", never their message said back, never the steps, no full stop at the end, never a stock phrase like \"I'd be happy to help\". Write names and products exactly as the person did (EndNote, not \"the endnote\").",
+      "- A small ask (one quick lookup or question): reply exactly GENERAL and the app picks a short ack. Only when their message is not in English, write a two to four word ack in their language instead.",
+      "- A bigger ask (several steps: research and compare, go through something long, build or fix something, plan) or one that sets up, changes, sends or schedules something: one line under 14 words saying what you will do, from their request, starting with \"I'll\" or a verb, no full stop at the end (\"I'll check the website and compare the options\", \"I'll go through the logs and find what broke\", \"Setting a reminder for 7\"). Name the goal, not their whole message said back, never the steps, never a promise of a result, a time or a check you cannot see you can do.",
+      "- Never \"On it\", never a stock phrase like \"I'd be happy to help\" or \"Great question\". Write names and products exactly as the person did (EndNote, not \"the endnote\").",
       "- When the work needs their own inbox, files, computer, account or a booking, name the check, never the work as underway: \"Checking your support inbox.\", not \"Going through your inbox now.\"",
       "- When the work cannot start without a detail only the person can give (where they are, for a nearest or near-me ask that names no place; which of two accounts; a date they never gave), never say the work is underway: reply ASK: and one short question for just that detail, the one place a question is allowed (\"ASK: Which area or landmark are you near?\"). You see only this message, not the chat before it, their calendar, mail, notes or what they told you before: anything those could hold (their shifts, schedule, address, people, preferences) never gets ASK, and neither does a go-ahead or a pointer back (\"go ahead and set it up\", \"do that\"); write the ack instead, or SKIP.",
       `- Reply exactly SKIP only if the message is a greeting, thanks, small talk, the person venting or sharing how they feel, or teasing or complaining about you, or ${input.name}'s setup says it asks before using tools. Any other ask for work gets an ack: a correction or a change ("wait, it's in Rust") gets one naming the change, and setting up a watch or an automation names what is being set up.`,
@@ -198,19 +252,31 @@ const ABOUT_ITSELF = /\ba (?:brief |short |quick )?confirmation\b|\bmy (?:reply|
 
 /** The model's reply as a chat line, or null when it declined or wrote something that is not one short message. */
 export function cleanBeat(kind: BeatKind, reply: string): string | null {
-  return cleanBeatLine(kind, reply)?.text ?? null;
+  const line = cleanBeatLine(kind, reply);
+  return line ? line.general ? "GENERAL" : line.text : null;
 }
 
-/** An ack written as ASK: is the one question a beat may be. */
-export function cleanBeatLine(kind: BeatKind, reply: string): { text: string; asks: boolean } | null {
+/** An ack written as ASK: is the one question a beat may be. `general`: a small ask, whose words the harness picks; an ack
+ * that only said a stock line, ran long or parroted `ask` is one too. */
+export function cleanBeatLine(kind: BeatKind, reply: string, ask = ""): { text: string; asks: boolean; general?: true } | null {
   let text = reply.replace(/\r/g, "").trim();
   text = text.replace(/^(?:message|ack|reply|answer)\s*:\s*/i, "").replace(/^["“'‘]+|["”'’]+$/g, "").trim();
+  if (kind === "ack" && GENERAL_TOKEN.test(text)) return { text: "", asks: false, general: true };
   const asks = kind === "ack" && /^ASK\s*:/.test(text);
   if (asks) text = text.replace(/^ASK\s*:\s*/, "").replace(/^["“'‘]+|["”'’]+$/g, "").trim();
   if (!text || /\bSKIP\b/.test(text) || text.includes("```") || text.split("\n").filter((line) => line.trim()).length > 2) return null;
   text = redactSecretsInText(text.replace(/\s+/g, " ")).replace(/\s*!+/g, ".").replace(/\.\.+$/, ".");
+  if (kind === "ack") {
+    const greeted = text.replace(TIME_GREETING, "").replace(STOCK_OPENER, "");
+    if (greeted !== text && /[\p{L}\p{N}]/u.test(greeted)) text = greeted.charAt(0).toUpperCase() + greeted.slice(1);
+  }
   const words = text.split(" ").length;
   if (words < MIN_WORDS[kind] || words > MAX_WORDS[kind] || /\?\s*$/.test(text) !== asks || ABOUT_ITSELF.test(text)) return null;
+  if (kind === "ack" && !asks) {
+    if (STOCK_ACK.test(text.replace(/[.,…]+$/, "").trim())) return { text: "", asks: false, general: true };
+    // the general lines are English: an ask in another language gets none
+    if (words > SPECIFIC_ACK_MAX_WORDS || parrotsAsk(text, ask)) return !ask || ENGLISH_ASK.test(ask) ? { text: "", asks: false, general: true } : null;
+  }
   return { text, asks };
 }
 
@@ -224,6 +290,7 @@ export function createTurnBeats(deps: TurnBeatsDeps) {
   const now = deps.now ?? Date.now;
   const watches = new Map<string, Watch>();
   const notes = new Map<string, string[]>();
+  const recentAcks = new Map<string, string[]>();
   /** How long each bot's writer took last, so a slow one is asked for the second message sooner. */
   const writeMs = new Map<string, number>();
   const planWriteAt = (botId: string) =>
@@ -268,14 +335,14 @@ export function createTurnBeats(deps: TurnBeatsDeps) {
     void written.then((reply) => {
       writeMs.set(watch.botId, now() - askedAt);
       if (beat.phase !== "writing") return;
-      const line = cleanBeatLine(kind, reply);
+      const line = cleanBeatLine(kind, reply, watch.ask);
       // the writer never sees the chat before this message, so a question back to a go-ahead is always one already answered
       if (!line || (line.asks && GO_AHEAD.test(watch.ask))) {
         beat.phase = "dropped";
         deps.log?.(`turn beats: the ${kind} for ${watch.threadId} was skipped`);
         return;
       }
-      beat.text = line.text;
+      beat.text = line.general ? pickGeneralAck(recentAcks.get(watch.threadId) ?? []) : line.text;
       beat.asks = line.asks;
       beat.phase = "ready";
       tick(watch);
@@ -294,6 +361,12 @@ export function createTurnBeats(deps: TurnBeatsDeps) {
     watch.said.push(text);
     watch.lastWordAt = now();
     watch.stepsAtLastWord = watch.steps.length;
+    if (kind === "ack") {
+      const heard = [...(recentAcks.get(watch.threadId) ?? []), text].slice(-ACK_MEMORY);
+      recentAcks.delete(watch.threadId);
+      recentAcks.set(watch.threadId, heard);
+      if (recentAcks.size > ACK_THREADS) recentAcks.delete(recentAcks.keys().next().value!);
+    }
     try {
       deps.post({ botId: watch.botId, threadId: watch.threadId, turnId: watch.turnId!, text, kind });
       deps.log?.(`turn beats: sent the ${kind} in ${watch.threadId} ${now() - watch.startedAt} ms after the message`);
@@ -301,6 +374,10 @@ export function createTurnBeats(deps: TurnBeatsDeps) {
       deps.log?.(`turn beats: could not post in ${watch.threadId}: ${error instanceof Error ? error.message : String(error)}`);
     }
   };
+
+  /** When an ack for work that has run no tool yet may go out. */
+  const ackDue = (watch: Watch, elapsed: number) =>
+    (elapsed >= ACK_IDLE_MS && (watch.thinking || deps.showsThinking?.(watch.threadId) === false)) || (watch.work && elapsed >= ACK_SILENT_MS);
 
   /** The engine is writing a message right now, maybe its result. */
   const composing = (watch: Watch) => watch.streaming;
@@ -322,13 +399,13 @@ export function createTurnBeats(deps: TurnBeatsDeps) {
     if (ack.phase === "ready") {
       // a question for a detail is wrong once the turn is working without it
       if (engineSpoke || (ack.asks && watch.tools > 0)) ack.phase = "dropped";
-      else if (elapsed >= ACK_MIN_MS && (watch.tools > 0 || (elapsed >= ACK_IDLE_MS && !watch.asksFirst && (watch.thinking || deps.showsThinking?.(watch.threadId) === false)))) post(watch, "ack", ack);
+      else if (elapsed >= ACK_MIN_MS && (watch.tools > 0 || (!watch.asksFirst && ackDue(watch, elapsed)))) post(watch, "ack", ack);
     }
     if (ack.phase === "writing" || (ack.phase === "idle" && !engineSpoke && !watch.tools)) return;
 
     const spokenBefore = watch.posted.length + watch.engineMessages;
     // After an ack, whoever sent it; the writer skips it when what was said already tells them what they will get.
-    const planWanted = spokenBefore >= 1 && spokenBefore <= MAX_SAID_BEFORE_PLAN;
+    const planWanted = spokenBefore >= 1 && spokenBefore <= MAX_SAID_BEFORE_PLAN && !watch.delivered;
     if (plan.phase === "idle" && elapsed >= planWriteAt(watch.botId) && watch.tools > 0 && planWanted && !composing(watch)) write(watch, "plan", plan);
     if (plan.phase === "ready") {
       if (!planWanted) plan.phase = "dropped";
@@ -359,7 +436,7 @@ export function createTurnBeats(deps: TurnBeatsDeps) {
       const watch: Watch = {
         botId: input.botId, threadId: input.threadId, ask: input.text, work: looksLikeWork(input.text, input.attachments), startedAt: now(),
         asksFirst: ASKS_FIRST.test(deps.bot(input.botId)?.soul ?? ""),
-        tools: 0, toolsDone: 0, engineTextAt: 0, engineMessages: 0, said: [], streaming: false, thinking: false, planRewritten: false, steps: [], stepsAtLastWord: 0, lastWordAt: 0, waiting: false,
+        tools: 0, toolsDone: 0, engineTextAt: 0, engineMessages: 0, said: [], streaming: false, thinking: false, planRewritten: false, delivered: false, steps: [], stepsAtLastWord: 0, lastWordAt: 0, waiting: false,
         ack: { phase: "idle" }, plan: { phase: "idle" }, milestone: { phase: "idle" }, milestones: 0, milestoneTriedAt: 0, posted: [],
         timer: setInterval(() => tick(watch), TICK_MS),
       };
@@ -378,11 +455,19 @@ export function createTurnBeats(deps: TurnBeatsDeps) {
       }
       if (event.turnId && watch.turnId && event.turnId !== watch.turnId) return;
       switch (event.type) {
+        case "item.updated":
+          // Claude CLI's hidden thinking (thinking_tokens) and Codex's reasoning items arrive only as this, with no text
+          if (event.itemType === "reasoning") watch.thinking = true;
+          break;
         case "item.started":
           if (event.itemType === "reasoning") watch.thinking = true;
           if (event.itemType !== "tool") return;
           watch.tools++;
           watch.streaming = false;
+          if (CARD_TOOL.test(ranTool(event.title ?? "", event.input))) {
+            watch.delivered = true;
+            watch.plan.abort?.abort();
+          }
           {
             const step = derivedLabel(event, "en", undefined, STEP_CHARS)?.label;
             if (step && watch.steps.at(-1) !== step) watch.steps.push(step);

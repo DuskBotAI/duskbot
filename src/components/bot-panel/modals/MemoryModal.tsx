@@ -9,7 +9,9 @@ import { Card, FormDialog, FormField, NavRow, NoteRow, rowCls, SheetPane, Switch
 import { RowIconButton, textAreaCls } from "../../ui/GrokDialog";
 import { DELETE_UNDO_MS } from "../../ui/Toast";
 import { UndoToast } from "../../bot-access/ShareBotButton";
+import { MemoryCapacityWarning, memoryCapacityNote, MemoryJournalCard } from "../MemoryJournal";
 import { MemoryReadError } from "../rows";
+import { useMemoryJournal } from "../use-memory-journal";
 import { forgetLabel, useMemoryEditor } from "./use-memory-editor";
 import type { PanelMemoryNote } from "../memory-notes";
 import { ArtState } from "../../ui/Art";
@@ -45,7 +47,8 @@ export function MemoryModal({ bot, derived }: {
 
 function MemoryRows({ bot, derived }: { bot: Bot; derived: ReturnType<typeof useBotSettingsDerived> }) {
   const editor = useMemoryEditor(bot);
-  const { memoryOn, readError, readAgain, notes, index, saving, error, forget } = editor;
+  const { memoryOn, readError, readAgain, notes, index, capacity, mine, saving, error, forget, revision } = editor;
+  const journal = useMemoryJournal(bot, { revision, enabled: !mine });
   const { at, open } = useSubPage();
   const [adding, setAdding] = useState(false);
   const editable = bot.yourAccess !== "view";
@@ -56,7 +59,7 @@ function MemoryRows({ bot, derived }: { bot: Bot; derived: ReturnType<typeof use
   if (at === "notes") {
     return (
       <>
-        <Card data-sheet-group="notes">
+        <Card data-sheet-group="notes" footnote={notes?.length ? memoryCapacityNote(capacity) : null}>
           {readError && notes === null ? <MemoryReadError readAgain={readAgain} />
             : notes === null ? <NoteRow>{t("botPanel.ui.commonChecking")}</NoteRow>
               : notes.length === 0 ? <ArtState data-art-state="memory" art="notebook" title={t("empty.memory.title")} className="py-6">{t("empty.memory.hint", { name: bot.name })}</ArtState>
@@ -69,6 +72,7 @@ function MemoryRows({ bot, derived }: { bot: Bot; derived: ReturnType<typeof use
                     </div>
                   </Fragment>
                 ))}
+          <MemoryCapacityWarning capacity={capacity} />
           {readError && notes !== null && <MemoryReadError readAgain={readAgain} />}
           {error && <NoteRow tone="warn">{error}</NoteRow>}
         </Card>
@@ -96,6 +100,7 @@ function MemoryRows({ bot, derived }: { bot: Bot; derived: ReturnType<typeof use
         {memoryOn && <NavRow data-sheet-row="notes" title={t("botPanel.ui.sheetRowsNotes")} value={value} onClick={() => open("notes", t("botPanel.ui.sheetRowsNotes"))} />}
         {memoryOn && editable && <NavRow data-sheet-row="add-note" disabled={index === null} title={t("botPanel.ui.sheetRowsAddNote")} onClick={() => setAdding(true)} />}
       </Card>
+      {memoryOn && <MemoryJournalCard botName={bot.name} journal={journal} editable={editable} onReverted={() => void readAgain()} />}
       {error && <Card><NoteRow tone="warn">{error}</NoteRow></Card>}
       <AnimatePresence>{adding && <AddNoteDialog key="add-note-dialog" bot={bot} editor={editor} onClose={() => setAdding(false)} />}</AnimatePresence>
     </>

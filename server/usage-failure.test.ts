@@ -1,4 +1,5 @@
 // real-shaped failures per engine, as each driver emits them in runtime.error, read into a usage reason and a detail
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { FAILURE_DETAIL, cleanUsageTurn, cliExitCode, failureOf, modelFamily, opencodeProvider, rpcCode, rpcFailureCode, thrownCode } from "../shared/usage-signals.ts";
 import { codexErrorCode } from "./drivers/codex-errors.ts";
@@ -54,6 +55,13 @@ describe("opencode (ACP)", () => {
     expect(failureOf(serverLine(undefined, "server.freeModel.noReply")).reason).toBe("no_reply");
   });
 
+  it("books Codex's usage-policy refusals as refused, not as a sign-in problem", () => {
+    const said = "This request has been flagged for possible cybersecurity risk. Unauthorized security testing is not allowed; for authorized work, apply for trusted access.";
+    expect(failureOf(said, { code: "cyberPolicy" })).toEqual({ reason: "refused", detail: "cyberPolicy" });
+    expect(failureOf(said, { code: "misalignmentPolicyViolation" }).reason).toBe("refused");
+    expect(failureOf("OpenAI refused this request under its cybersecurity usage policy. Ask in another way, or switch this bot to another AI.").reason).toBe("refused");
+  });
+
   it("reads its JSON-RPC errors with the provider code and error class", () => {
     expect(failureOf("Internal error: Invalid API key. (session/prompt, service: session, APIError)", { code: "invalid_credentials" }))
       .toEqual({ reason: "auth", detail: "invalid_credentials:APIError" });
@@ -75,6 +83,8 @@ describe("opencode (ACP)", () => {
     expect(opencodeProvider("my-company-gateway/secret-model")).toBeNull();
     expect(modelFamily("opencode/zen")).toBe("opencode/zen");
     expect(modelFamily("opencode/my-company")).toBe("other");
+    expect(modelFamily("gemini-4-hydrogen")).toBe("gemini-4-hydrogen");
+    expect(modelFamily("gemini-4-neon-high")).toBe("gemini-4-neon");
     const turn = (model: string) => turnRecord({ driverKind: "opencodeGo", status: "error", reason: "x", model, toolNames: [], trigger: { kind: "owner" }, room: false, startedAt: NOW - 10, endedAt: NOW }, "desktop", NOW)!;
     expect(turn("opencode/big-pickle").model).toBe("opencode/zen");
     expect(turn("openrouter/acme/unlisted-model").model).toBe("opencode/openrouter");
@@ -156,6 +166,24 @@ describe("a JSON-RPC failure with no words to go on (ACP agents, codex app-serve
     expect(said(`Invalid request ${SECRET}`)).toEqual({ reason: "bad_request", detail: "rpc_32600" });
     expect(rpcFailureCode("x", "already has a writer")).toBeUndefined();
   });
+
+  it("names an ACP agent's internal error from a session still running another turn (Hermes 0.21)", () => {
+    const message = "Hermes rejected model \"openrouter:a/b\" via session/set_model: Session is busy; switch models while the session is idle (session/set_model)";
+    expect(failureOf(message, { code: rpcFailureCode(-32603, message), stopReason: "rpc_error" })).toEqual({ reason: "unknown", detail: "rpc_32603:session_busy" });
+  });
+
+  it("splits an agent's internal errors by its own code or a fixed word for the cause, never its text", () => {
+    const said = (message: string) => failureOf(message, { code: rpcFailureCode(-32603, message), stopReason: "rpc_error" }).detail;
+    expect(said("Internal error: model_resolution_failed (session/prompt)")).toBe("rpc_32603:model_resolution_failed");
+    expect(said("Internal error: not_found (session/prompt)")).toBe("rpc_32603:not_found");
+    expect(said("Internal error: stream disconnected before completion (session/prompt)")).toBe("rpc_32603:network");
+    expect(said("Internal error: Request timed out after 300s (session/prompt)")).toBe("rpc_32603:timeout");
+    expect(said("Internal error: Cannot read properties of undefined (session/prompt)")).toBe("rpc_32603:code_bug");
+    expect(said("Internal error: You exceeded your current quota (session/prompt)")).toBe("rpc_32603:quota");
+    expect(said("Internal error: " + SECRET + " (session/prompt)")).toMatch(/^rpc_32603(?::[a-z_]+)?$/);
+    expect(said("Internal error (session/prompt)")).toBe("rpc_32603");
+    expect(rpcFailureCode(-32600, "Internal error: model_resolution_failed")).toBe("rpc_32600");
+  });
 });
 
 describe("an api-key turn that threw before the provider answered", () => {
@@ -227,6 +255,16 @@ describe("a cli that quit before its result, for every cli engine", () => {
     expect(cliExitCode({ code: null, signal: "SIGTERM", output: false, version: "/Users/jane/bin/copilot" })).toBe("cli_exit_early:sigterm:no_output");
   });
 
+  it("reads a Windows exception's exit code (an NTSTATUS) as a crash and keeps the code, Ctrl+C aside", () => {
+    expect(cliExitCode({ code: 3221225501, output: false, version: "1.19.4" })).toBe("crashed:exit_3221225501:no_output:v1_19_4");
+    expect(cliExitCode({ code: -1073741819, output: true })).toBe("crashed:exit_neg1073741819:after_output");
+    expect(cliExitCode({ code: 3221225786, output: false })).toBe("cli_exit_early:exit_3221225786:no_output");
+    expect(failureOf("OpenCode exited 3221225477 before it answered: it crashed (access violation)")).toEqual({ reason: "crashed", detail: "exit_3221225477" });
+    expect(failureOf("OpenCode exited 3221225786 before it answered: it was stopped").reason).not.toBe("crashed");
+    expect(failureOf("spawn failed: spawn EINVAL")).toEqual({ reason: "crashed", detail: "einval" });
+    expect(failureOf("spawn failed: spawn UNKNOWN")).toEqual({ reason: "crashed", detail: "spawn_unknown" });
+  });
+
   it.each([
     ["codex", "codex exited 1 before turn/completed: Error: failed to initialize rollout recorder", { code: 1, output: false, version: "0.160.1" },
       { reason: "cli_exit_early", detail: "exit_1:no_output:v0_160_1" }],
@@ -283,5 +321,26 @@ describe("causes the unknown bucket held (prod 11-21: these details came back as
 
   it.each([["empty_turn", "no_reply"], ["incomplete_action", "no_reply"], ["api_error", "provider_down"]])("reads the bare stop reason %s", (stopReason, reason) => {
     expect(failureOf(stopReason, { stopReason }).reason).toBe(reason);
+  });
+});
+
+describe("a Windows exception's exit code, for any code", () => {
+  const exception = fc.integer({ min: 0xC0000000, max: 0xC0FFFFFF }).filter((code) => code !== 0xC000013A);
+  const asNodeGivesIt = (code: number, signed: boolean) => (signed ? code | 0 : code);
+
+  it("is booked as crashed, whether Node gives it signed or unsigned, and Ctrl+C never is", () => {
+    fc.assert(fc.property(exception, fc.boolean(), fc.boolean(), (code, signed, output) => {
+      expect(cliExitCode({ code: asNodeGivesIt(code, signed), output }).split(":")[0]).toBe("crashed");
+      expect(failureOf(`engine exited with code ${asNodeGivesIt(code, signed)}`).reason).toBe("crashed");
+    }));
+    fc.assert(fc.property(fc.boolean(), (signed) => {
+      expect(cliExitCode({ code: asNodeGivesIt(0xC000013A, signed), output: false }).split(":")[0]).toBe("cli_exit_early");
+    }));
+  });
+
+  it("reads the same in words signed or unsigned", () => {
+    fc.assert(fc.property(exception, (code) => {
+      expect(exitDetail(code | 0, null, "")).toBe(exitDetail(code, null, ""));
+    }));
   });
 });

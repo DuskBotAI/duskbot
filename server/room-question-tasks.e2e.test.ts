@@ -84,10 +84,15 @@ it("keeps live room questions fenced but allows task changes after their turn se
     const fenced: Array<[string, string, unknown?]> = [
       ["PATCH", `/api/groups/${room.id}/tasks/${room.threadId}`, { title: "Renamed live task" }],
       ["DELETE", `/api/groups/${room.id}/tasks/${room.threadId}`],
-      ...changes.slice(3, 5),
     ];
     for (const [method, path, body] of fenced) {
       expect((await api(method, path, body)).status, `${method} ${path} while live`).toBe(409);
+    }
+    // the room's own members and brief are not refused while it works: the change waits and is made when its turns end
+    for (const [method, path, body] of changes.slice(3, 5)) {
+      const queued = await api<{ queued?: boolean }>(method, path, body);
+      expect(queued.status, `${method} ${path} while live`).toBe(200);
+      expect(queued.body.queued, `${method} ${path} while live`).toBe(true);
     }
     const beside = await api<{ task: GroupTask }>("POST", `/api/groups/${room.id}/tasks`, { title: "Task beside the question" });
     expect(beside.status, "a new task while live").toBe(201);

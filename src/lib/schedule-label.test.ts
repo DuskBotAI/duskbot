@@ -21,6 +21,19 @@ describe("schedule labels", () => {
     expect(scheduleLabel(schedule)).toBe(`${description} India time`);
     expect(scheduleSentence(schedule)).toBe(`${description} India time`);
   });
+  it.each([
+    ["* * * * *", "Every minute"],
+    ["*/1 * * * *", "Every minute"],
+    ["*/2 * * * *", "Every 2 minutes"],
+    ["0 * * * *", "Every hour"],
+    ["15 * * * *", "Every hour at :15"],
+    ["0 */4 * * *", "Every 4 hours"],
+    ["0 * * * 1-5", "Every hour on weekdays"],
+  ])("names the repeating cron %s with no time zone", (expression, description) => {
+    const schedule = { type: "cron" as const, expression, timeZone: "Asia/Kolkata" };
+    expect(scheduleLabel(schedule)).toBe(description);
+    expect(scheduleSentence(schedule)).toBe(description);
+  });
   it("keeps interval restrictions in both compact labels and prose", () => {
     const schedule = { type: "interval" as const, everyMinutes: 5, anchorAt: 0,
       weekdays: [1, 2, 3, 4, 5], window: { start: "09:00", end: "17:00" },

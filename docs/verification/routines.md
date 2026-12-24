@@ -62,17 +62,21 @@ The final startup JSON includes the server `url`, `previewUrl`, `pepperId`,
 1. In Pepper's source chat, inspect the pending routine card. Confirm it once;
    the card must become settled and exactly one matching routine must appear.
    Reloading must preserve both the routine and the card's settled state.
-   Open that routine and run it. Its report lands in Pepper's main thread (the
-   open conversation the person last wrote in, here the source chat), not a new
-   "· Results" thread, as one Pepper message captioned with the routine's name,
-   and the caption's **See run** leads to the isolated execution thread. See
-   [automation reports](automation-reports.md) for quiet runs, questions and
-   the concurrency rule.
+   Open that routine and run it. It works in Pepper's starred chat as an
+   ordinary turn: the reply appears there like any other, with nothing naming
+   the routine, and no new conversation, "· Results" thread, run bar or
+   sidebar row appears. See [automation reports](automation-reports.md) for
+   quiet runs, questions and the concurrency rule.
 2. Open Pepper's panel (its name pill) on **Details**. **Routines** lists each
    of Pepper's routines, webhooks and app events by name with when it runs (or
-   Paused) and its switch; Miso's never show under Pepper. Clicking a row opens
+   Paused) and its switch, then what Pepper set to happen later on its own (a
+   wait, or one more run of a routine) by name with when it fires and
+   **Cancel**; Miso's never show under Pepper. With none of either it says
+   "Routines are recurring tasks this bot runs on a schedule. Ask it in chat to
+   set one up." Clicking a routine row opens
    it in place: when (and the next run), what to do, where it works, where
-   results go, what it uses, its last three runs (each opens its run) and
+   results go, what it uses, its last three runs (each opens the chat it worked
+   or reported in) and
    **Run now**, **Edit**, **Delete**. Nothing slides or fades in.
 3. **Add a routine** opens the same small form at the end of the card: Name
    (optional, filled from what to do), When (Every day, Every weekday, Every
@@ -84,29 +88,30 @@ The final startup JSON includes the server `url`, `previewUrl`, `pepperId`,
    picker cannot say stays exactly as it was.
 4. **Delete** asks once more in place (**Delete “name”** or Cancel) before the
    routine goes.
-5. A chat's routine card and an execution chat's **Open routine** open that
-   routine in its bot's panel; the card's **Edit** opens it in its form.
+5. A chat's routine card opens that routine in its bot's panel; the card's
+   **Edit** opens it in its form.
 6. The Computer panel's **Routines** tab (Advanced mode) shows the same list.
 7. A new bot's draft (New bot → Routines) uses the same form.
 8. Expand Pepper's threads. **dusk bot management** contains one **Fleet health
    reports** thread, not separate sidebar entries for the two executions.
    Right-click the folder (or use its actions menu) → **Mark folder as read**.
    Its unread dots clear without selecting a conversation or resolving any
-   pending approvals. Open the results thread: both captioned reports remain.
-9. Use a report's **See run** to inspect its fresh execution transcript, then
-   **Back to results**. The routine's Recent runs keep the latest three.
-   A user follow-up sent in a completed execution makes it an ordinary visible
-   thread; marking the older run seen must not hide that conversation again.
-10. An opened routine names where its results go: **The bot's main thread**
-    (the default) or the thread a bot chose for it. Editing it in place keeps
-    that destination. Run a new routine twice: both reports land there as two
-    different executions, and none creates a "· Results" thread.
+   pending approvals. Open the results thread: both reports remain.
+9. The bot panel's **Conversations** and the header's conversation switcher
+   never list a run's conversation, open, current or archived, including runs
+   from before this change; nothing is deleted. The routine's Recent runs keep
+   the latest three.
+10. /new (or **New conversation**) makes the new chat Pepper's starred chat.
+    Run a routine twice: both runs work there. Star another chat: the next run
+    works in that one.
 
-Every routine reports into its bot's main thread unless the user chooses another
-destination, whether it was made in a chat, the editor or the API, and whether a
-teammate (such as a Chief) asked for it. The main thread is the open
-conversation a person last wrote in (until anyone has, the selected one, then
-the oldest); a bot with hidden threads opens there too. Conversations from
+Every routine of a bot works in its starred chat, whether it was made in a
+chat, the editor or the API, and whether a teammate (such as a Chief) asked
+for it. A routine made in a room reports to that room while it is open. On a
+workspace several people use, a routine keeps the chat it was given. The
+starred chat is the one the person last starred or started with /new; with
+none starred, the open conversation a person last wrote in (until anyone has,
+the selected one, then the oldest); a bot with hidden threads opens there too. Conversations from
 before the server kept that take it, once on upgrade, from the newest line a
 person sent there from the app. Each run looks it up
 again, so the routine saves nothing and its results follow the person. A routine
@@ -117,7 +122,10 @@ cleared once on upgrade, also when it was archived since. On a Cloud home, a rou
 than the owner keeps its own results conversation, opened as theirs. Historical
 runs keep the destination they started with. If that destination is deleted,
 their execution threads become visible so results and approvals remain
-reachable; future runs report into the main thread. No existing user
+reachable; future runs report into the main thread. Deleting the chosen
+conversation clears it from the routine at once (`/api/routines` drops its
+`resultsThreadId`), so its sheet reads **The bot's main chat**, never a thread
+that no longer exists. No existing user
 conversation is silently deleted or filed.
 
 An unconfirmed proposal is not an active routine. A run marked **Waiting** is
@@ -243,7 +251,53 @@ that same isolated server and checks that redelivery returns the original run ID
 with one execution. Its retained JSON evidence includes the receipt and transcript.
 
 The results integration fixture additionally proves fresh provider contexts,
-saved destination snapshots, captioned report lines, copied approval cards,
+saved destination snapshots, report lines, copied approval cards,
 deleted-thread fallback, and continued user conversations staying visible. Native decoding and
 thread-list tests retain hidden execution records for direct navigation and
 approvals while omitting them from ordinary iOS/Android thread pickers.
+
+## A run sets its routine to run again
+
+Inside a run of an automation that has a schedule or its own address, the bot can
+call `trigger action=again in_minutes=N` (1 to 1440) to run that same automation
+once more later, for example to check back on a deploy instead of waiting. The
+new run is a queued scheduled run that starts at that time, with the routine's
+instructions as they are then; it does not see the run that set it, so the bot
+keeps what to check in a note (`action=note`). Asking twice from one run keeps
+the first. It never pushes the routine's own schedule aside: a regular occurrence
+before it still runs, and the queued run waits while another run of the routine
+works. Pausing the routine cancels it like any queued run.
+
+Limits: a chain of such runs stops after three in a row (the third cannot set a
+fourth), and one routine may set itself again at most 6 times in 24 hours.
+`features.routineWakeAgain` in config.json (0 to 24, `PATCH /api/config`) sets
+that daily number; 0 switches it off. A test run, a paused routine, a room goal
+and a turn outside a routine run are refused.
+
+```sh
+pnpm exec vitest run server/routine-again.test.ts server/routines.test.ts -t "again"
+```
+
+The `routine_done` usage signal counts each run once, when it finishes; a run
+that finished before the server started is not counted again when it is saved
+later (`server/routine-done-signal.test.ts`).
+
+## Webhook signatures
+
+A webhook, a routine's own address included, can also require the sender's
+signature on top of its secret address: `POST /api/webhooks/:id/signing` with
+`{ "scheme": S }` where S is `github` (X-Hub-Signature-256), `stripe`
+(Stripe-Signature), `slack` (X-Slack-Signature), `standard` (Standard Webhooks and
+Svix), `shopify` (X-Shopify-Hmac-Sha256) or `hmac` (a hex HMAC-SHA256 of the body
+in X-Signature). Stripe, Slack and Shopify make the secret, so the request carries
+theirs as `secret`; for the rest dusk bot makes one. The answer's `signingSecret`
+is the only time it is shown; it is sealed on disk under the webhook key and never
+listed. Posting again replaces it (rotation); `DELETE` on the same path stops
+requiring a signature. The signature covers the exact body bytes; Stripe, Slack and
+Standard Webhooks timestamps older or newer than five minutes are refused as
+replays. A refused delivery answers 401 with one plain reason and is listed among
+the webhook's attempts; it starts nothing.
+
+```sh
+pnpm exec vitest run server/webhook-signing.test.ts server/webhook-ingress.test.ts
+```

@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto"; import { shapeNewRoutine } from "./routine-shape.ts"; import { duplicateOf, duplicateRefusal, guardAgainst, jitter } from "./routine-bot-guard.ts"; const withJitter = (changes: RoutineRequestChanges, current: Routine): RoutineRequestChanges => (changes.schedule ? { ...changes, schedule: jitter(changes.schedule, changes.name ?? current.name, changes.instructions ?? current.prompt) } : changes); import { cleanProbe } from "./routine-quiet.ts";
+import { createHash } from "node:crypto"; import { shapeNewRoutine } from "./routine-shape.ts"; import { guardAgainst, jitter, repeatRefusal } from "./routine-bot-guard.ts"; const withJitter = (changes: RoutineRequestChanges, current: Routine): RoutineRequestChanges => (changes.schedule ? { ...changes, schedule: jitter(changes.schedule, changes.name ?? current.name, changes.instructions ?? current.prompt) } : changes); import { cleanProbe } from "./routine-quiet.ts";
 import { cleanChain } from "./routine-chain.ts"; import { chainLines, consequenceLine } from "./routine-request-copy.ts"; export { consequenceLine } from "./routine-request-copy.ts"; import { serverLine } from "./server-lines.ts";
 import { isDeepStrictEqual } from "node:util";
 
@@ -116,7 +116,7 @@ export interface RoutineRequestServiceOptions {
     opensCard: boolean,
   ) => { ok: true } | { ok: false; status: number; error: string };
   /** Re-authorizes a cross-bot target at propose and confirm time: the card can outlive the target's section. */
-  validateTarget?: (proposerBotId: string, target: { botId: string; name: string }) => string | null;
+  validateTarget?: (proposerBotId: string, target: { botId: string; name: string }, threadId: string) => string | null;
   engines?: LimitResetEngines;
 }
 
@@ -410,7 +410,7 @@ function noFutureResumeMessage(schedule: RoutineSchedule): string {
 function normalizedOperation(
   manager: RoutineManager,
   botId: string,
-  validated: ParsedRoutineProposal,
+  threadId: string, validated: ParsedRoutineProposal,
   now: number,
   engines?: LimitResetEngines,
 ): RoutineRequestOperation {
@@ -420,7 +420,7 @@ function normalizedOperation(
       action: "create",
       routine: guardAgainst(normalizeDefinition(validated.routine, now, ownEngine), manager.listRoutines().filter((one) => one.botId === (validated.forBot?.botId ?? botId)), now, namedTime(validated.routine.schedule)),
     };
-    if (validated.forBot) operation.forBot = validated.forBot; const twin = duplicateOf(manager.listRoutines(), validated.forBot?.botId ?? botId, operation.routine); if (twin) throw new RoutineRequestError(duplicateRefusal(twin), 409);
+    if (validated.forBot) operation.forBot = validated.forBot; const repeat = repeatRefusal(manager.listRoutines(), validated.forBot?.botId ?? botId, threadId, operation.routine, now); if (repeat) throw new RoutineRequestError(repeat, 409);
     return operation;
   }
   const id = routineId(validated.routineId);
@@ -971,9 +971,9 @@ export class RoutineRequestService {
     if (!parsedProposal.success) {
       throw new RoutineRequestError(schemaIssue(parsedProposal.error, "Invalid routine proposal"));
     }
-    const operation = normalizedOperation(this.routines, botId, parsedProposal.data, at, this.engines);
+    const operation = normalizedOperation(this.routines, botId, threadId, parsedProposal.data, at, this.engines);
     if (operation.forBot && this.validateTarget) {
-      const refusal = this.validateTarget(botId, operation.forBot);
+      const refusal = this.validateTarget(botId, operation.forBot, threadId);
       if (refusal) throw new RoutineRequestError(refusal, 403);
     }
     await this.requireCloudReadiness(operation, botId);
@@ -1295,7 +1295,7 @@ export class RoutineRequestService {
       }
       revalidateOperation(payload.operation, this.routines, payload.botId, this.now());
       if (payload.operation.forBot && this.validateTarget) {
-        const refusal = this.validateTarget(payload.botId, payload.operation.forBot);
+        const refusal = this.validateTarget(payload.botId, payload.operation.forBot, args.threadId);
         if (refusal) throw new RoutineRequestError(refusal, 404, { terminal: true });
       }
       const resultId = this.apply(payload, message.id, fingerprint);

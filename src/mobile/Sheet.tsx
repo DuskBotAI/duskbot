@@ -9,7 +9,7 @@ import { canScroll, ownsDrag, useDrag } from "./gesture";
 import { haptic } from "./haptics";
 import { dur, ease, projectRelease, rubberband, settleTo, springPath, system } from "./motion";
 import { BackGlyph, RoundButton } from "./RoundButton";
-import { BAR_RANK, frames, sheetStep, sheetsUp, useChrome, useNativeBar, useSheetPushDepth } from "./chrome";
+import { BAR_RANK, frames, resendBar, sheetStep, sheetsUp, useChrome, useNativeBar, useSheetPushDepth } from "./chrome";
 import { useNavLeaving } from "./NavStack";
 import type { BarSearchConfig, MobileChrome } from "./platform";
 
@@ -239,7 +239,7 @@ function SystemSheet({ chrome, open, onClose, title, label, children, full = fal
       sheetStep(async () => {
         if (up.current) { up.current = false; sheetsUp.count -= 1; }
         if (sheetsUp.count > 0 || sheetsUp.opening > 0) { setShown(false); return; }
-        if (sheetsUp.system) { sheetsUp.system = false; await chrome.dismissSheet(); }
+        if (sheetsUp.system) { sheetsUp.system = false; await chrome.dismissSheet(); resendBar(); }
         setShown(false);
         await frames(1);
         await flushSystemControls();
@@ -255,6 +255,15 @@ function SystemSheet({ chrome, open, onClose, title, label, children, full = fal
     sheetsUp.count -= 1;
     sheetsUp.system = false;
     closeRef.current();
+    resendBar();
+    // the system sheet is gone either way: one whose owner keeps it open (busy, or asking first) must not leave the
+    // page under the frozen picture of itself
+    sheetStep(async () => {
+      if (up.current || sheetsUp.count > 0 || sheetsUp.opening > 0 || sheetsUp.system) return;
+      setShown(false);
+      await frames(1);
+      await chrome.thaw();
+    });
   }), [chrome]);
 
   useEffect(() => {
@@ -280,7 +289,7 @@ function SystemSheet({ chrome, open, onClose, title, label, children, full = fal
   // shell's safe areas and styles
   return createPortal(
     <div
-      className={cn("mobile-sheet-layer fixed inset-0 bg-(--m-sheet-page)", layerClassName ?? "z-40")}
+      className={cn("mobile-sheet-layer fixed inset-0 bg-(--m-sheet-page)", layerClassName ?? "z-40", !open && "pointer-events-none")}
       onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); onClose(); } }}
       onScrollCapture={(event) => { const area = event.target as HTMLElement; if (area.scrollHeight > area.clientHeight + 1) setScrolled(area.scrollTop > 2); }}
     >
@@ -466,8 +475,9 @@ function ModalSheet({ open, onClose, title, label, children, full = false, back,
 
   if (!mounted) return null;
   return (
-    <motion.div className={cn("mobile-sheet-layer fixed inset-0", layerClassName ?? "z-40")} data-sheet-open="" style={{ opacity: fade }} onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); onClose(); } }}>
-      {/* only a press that began on the scrim closes the sheet: the finger that opened it on press lifts over it */}
+    <motion.div className={cn("mobile-sheet-layer fixed inset-0", layerClassName ?? "z-40", !open && "pointer-events-none")} data-sheet-open="" style={{ opacity: fade }} onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); onClose(); } }}>
+      {/* only a press that began on the scrim closes the sheet: the finger that opened it on press lifts over it; a closing
+          sheet lets taps through to the page at once */}
       <motion.div ref={scrimRef} aria-hidden className={cn("absolute inset-0", full ? "bg-[rgb(12_12_14/0.42)]" : "bg-[rgb(12_12_14/0.30)]")} style={{ opacity: scrim }}
         onPointerDown={() => { scrimPressed.current = true; }}
         onClick={() => { if (scrimPressed.current) onClose(); scrimPressed.current = false; }} />

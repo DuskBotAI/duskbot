@@ -13,7 +13,7 @@ import type { RequestAuth } from "./request-auth.ts";
 import type { RoutineManager } from "./routines.ts";
 import { PASS, type RouteContext, type RouteHandler } from "./routes/table.ts";
 import { routineUsageReport, type UsageReportInput } from "./routine-usage-report.ts";
-import { listTriggers, triggerTarget } from "./trigger-tools.ts";
+import { listTriggers, triggerTarget, type TriggerReach } from "./trigger-tools.ts";
 import { addressFor, addressRefusal, routineAddress } from "./webhook-address.ts";
 import type { WebhookManager } from "./webhooks.ts";
 import type { JsonValue } from "./schema.ts";
@@ -56,6 +56,8 @@ export interface InternalTriggerContext {
   /** A run a webhook or app event started, or work one handed on. */
   outsideDriven: () => boolean;
   canCommit: () => boolean;
+  /** Which other bots' automations this turn may read. */
+  reach?: () => TriggerReach;
 }
 
 const GUEST_REFUSAL = "Only the Cloud's owner can make a bot watch their connected apps. Tell the person to ask from their own conversation.";
@@ -195,7 +197,7 @@ export function createAppTriggerHost(deps: AppTriggerHostDeps) {
         return json(res, 200, { error: `The events could not be listed: ${error instanceof Error ? error.message : String(error)}` });
       }
     }
-    const target = triggerTarget(context.from, url.searchParams.get("forBotId") ?? undefined, (id) => deps.store.bot(id));
+    const target = triggerTarget(context.from, url.searchParams.get("forBotId") ?? undefined, (id) => deps.store.bot(id), undefined, context.reach?.());
     if ("error" in target) return json(res, target.status, { error: target.error });
     const ownerId = target.forBot?.botId ?? context.from.id;
     const listing = listTriggers({

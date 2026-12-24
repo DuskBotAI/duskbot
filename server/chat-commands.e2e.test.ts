@@ -3,6 +3,7 @@
 // left, run in seconds (DUSK_IDLE_COMPACT_HOURS 0.0005 = 1.8 s, DUSK_IDLE_SWEEP_MS, a floor the fake engine reaches).
 import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlDusk } from "../scripts/control-dusk.ts";
@@ -61,17 +62,18 @@ it("/compact with a focus and /new act on the conversation, never reach the bot 
     const old = await f.messages(thread);
     expect(old.at(-1)).toMatchObject({ kind: "compaction" });
     expect(old.some((m) => m.role === "user" && m.text === "/new")).toBe(false);
-    // the new chat says so in one centered line, and the model never reads it
-    const started = (await f.messages(fresh.threadId)).filter((m) => m.kind === "activity");
-    expect(started.map((m) => m.tool)).toEqual([{ name: "recovery: New session started", ok: true, newSession: true }]);
-    // a /new in a chat with nothing said yet keeps it, and says so once
+    // the new chat opens with the bot's own line for the person (a one-shot on its engine), and nothing else
+    await expect.poll(async () => (await f.messages(fresh.threadId)).length, { timeout: 15_000 }).toBe(1);
+    const started = await f.messages(fresh.threadId);
+    expect(started[0]).toMatchObject({ role: "bot", kind: "text" });
+    expect(started[0].text).toBeTruthy();
+    // a /new in a chat with nothing said yet keeps it, and greets no second time
     expect(await f.api(`/api/bots/${f.bot.id}/messages`, { threadId: fresh.threadId, text: "/new" })).toMatchObject({ threadId: fresh.threadId, fresh: false });
-    expect((await f.messages(fresh.threadId)).filter((m) => m.kind === "activity")).toHaveLength(1);
+    expect(await f.messages(fresh.threadId)).toHaveLength(1);
     // the new chat starts clean: its first turn carries no earlier summary
     await f.send(fresh.threadId, "What's on today?");
     const first = f.turns().at(-1);
     expect(String(first.prompt.message.content)).not.toContain("Earlier conversation summary");
-    expect(String(first.prompt.message.content)).not.toContain("New session started");
     expect(first.resumed).toBe(false);
   } finally { await f.session.close(); }
 }, 120_000);
@@ -104,18 +106,39 @@ it("summarizes a chat the person left in the background, then the next message s
   } finally { await f.session.close(); }
 }, 120_000);
 
-it("New chat from /new in the app says so too; the bot's fresh session setting starts its context over silently", async () => {
-  const f = await setup({ DUSK_IDLE_COMPACT_HOURS: "0" });
+it("New chat from /new in the app opens with the bot's greeting and keeps a chat nothing was said in; the bot's fresh session setting starts its context over silently", async () => {
+  const textLog = join(tmpdir(), `dusk-greeting-${randomUUID()}.jsonl`), routes = join(tmpdir(), `dusk-greeting-${randomUUID()}.json`);
+  writeFileSync(routes, JSON.stringify({ "opened a fresh chat with you": "Fresh start. Shall we sort out that locker, or start something new?" }));
+  const f = await setup({ DUSK_IDLE_COMPACT_HOURS: "0", FAKE_CLAUDE_TEXT_LOG: textLog, FAKE_CLAUDE_TEXT_ROUTES: routes });
   const patch = async (body: unknown) => await request(`/api/bots/${f.bot.id}`, { method: "PATCH", body: JSON.stringify(body) }, f.session.info.url).catch((error: unknown) => error) as any;
   try {
     const thread = f.bot.activeTaskId;
     await f.send(thread, "First thing: my locker code is 4471");
     // the app's /new: a new chat made from this one
     const made = await f.api(`/api/bots/${f.bot.id}/tasks`, { from: thread });
-    expect((await f.messages(made.task.threadId)).map((m) => m.tool?.name)).toEqual(["recovery: New session started"]);
-    // New chat from anywhere else says nothing
-    const plain = await f.api(`/api/bots/${f.bot.id}/tasks`, {});
-    expect(await f.messages(plain.task.threadId)).toEqual([]);
+    await expect.poll(async () => (await f.messages(made.task.threadId)).map((m) => [m.role, m.kind]), { timeout: 15_000 }).toEqual([["bot", "text"]]);
+    // a bot with no notes about the person greets with the plain line; nothing from the chat it left comes along
+    const firstGreeting = (await f.messages(made.task.threadId))[0];
+    expect(firstGreeting).toMatchObject({ newChatGreeting: true, text: "Fresh start. What are we working on?" });
+    // /new again from that empty chat keeps it rather than opening and archiving another
+    const kept = await f.api(`/api/bots/${f.bot.id}/tasks`, { from: made.task.threadId });
+    expect(kept).toMatchObject({ kept: true, task: { threadId: made.task.threadId } });
+    expect(kept.bot.threadId).toBe(made.task.threadId);
+    const listed = (await f.api("/api/bots?messages=0")).bots.find((b: any) => b.id === f.bot.id).tasks;
+    expect(listed.filter((task: any) => task.archivedAt === undefined)).toHaveLength(2);
+    await f.send(made.task.threadId, "Next up: the garden watering schedule");
+    const again = await f.api(`/api/bots/${f.bot.id}/tasks`, { from: made.task.threadId });
+    await expect.poll(async () => (await f.messages(again.task.threadId)).length, { timeout: 15_000 }).toBe(1);
+    const prompts = readFileSync(textLog, "utf8").trim().split("\n").map((line) => JSON.parse(line)).map((entry) => String(entry.prompt ?? entry.text ?? JSON.stringify(entry)));
+    // no greeting prompt ever carried an earlier chat's words
+    for (const prompt of prompts.filter((line) => line.includes("opened a fresh chat with you"))) {
+      expect(prompt).not.toContain("garden watering schedule");
+      expect(prompt).not.toContain("locker");
+    }
+    // New chat from the switcher greets too; an API caller that does not ask gets none
+    expect(await f.messages((await f.api(`/api/bots/${f.bot.id}/tasks`, { title: "From Slack" })).task.threadId)).toEqual([]);
+    const plain = await f.api(`/api/bots/${f.bot.id}/tasks`, { greet: true });
+    await expect.poll(async () => (await f.messages(plain.task.threadId)).length, { timeout: 15_000 }).toBe(1);
 
     expect(await patch({ freshSession: { every: "week" } })).toMatchObject({ status: 400 });
     expect(await patch({ compactAt: 2 })).toMatchObject({ status: 400 });
@@ -140,7 +163,9 @@ it("New chat from /new in the app says so too; the bot's fresh session setting s
     await patch({ freshSession: { idleHours: 1 } });
     await f.send(thread, "And the weather?");
     expect(String(f.turns().at(-1).prompt.message.content)).not.toContain("A fresh session starts here");
-    expect((await f.messages(thread)).filter((m) => m.kind === "compaction")).toHaveLength(1);
+    // no new reset: the send before Good morning may have started one too on a slow runner (1.8 s idle)
+    const fresh = (list: any[]) => list.filter((m) => m.kind === "compaction" && m.compaction?.fresh);
+    expect(fresh(await f.messages(thread))).toHaveLength(fresh(rows).length);
 
     await patch({ freshSession: null, compactAt: null });
     const cleared = (await f.api("/api/bots?messages=0")).bots.find((b: any) => b.id === f.bot.id);

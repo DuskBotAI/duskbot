@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { repeatedBubble } from "./repeat-bubbles.ts";
+import { nearSameLine, repeatedBubble } from "./repeat-bubbles.ts";
 
 const T0 = 1_800_000_000_000;
 const MIN = 60_000;
@@ -25,5 +25,27 @@ describe("repeatedBubble", () => {
     const path = [person("morning all", T0), { ...bot("Morning!", T0 + MIN), from: from("ada") }];
     expect(repeatedBubble(path, "Morning!", T0 + 2 * MIN, "basil")).toBe(false);
     expect(repeatedBubble(path, "Morning!", T0 + 2 * MIN, "ada")).toBe(true);
+  });
+
+  it("drops a status line restated in other words later in the same turn", () => {
+    const path = [person("is friday ok with scout?", T0), { ...bot("On it, I will check with Scout now.", T0 + 1_000), turnId: "t1" }];
+    expect(repeatedBubble(path, "On it, checking with Scout now.", T0 + 5_000, undefined, "t1")).toBe(true);
+    expect(repeatedBubble(path, "On it, checking with Scout now.", T0 + 5_000, undefined, "t2")).toBe(false);
+    expect(repeatedBubble(path, "On it, checking with Scout now.", T0 + 5_000)).toBe(false);
+    expect(repeatedBubble(path, "Scout says Friday works.", T0 + 9_000, undefined, "t1")).toBe(false);
+  });
+});
+
+describe("nearSameLine", () => {
+  it("matches the same short line in other words", () => {
+    expect(nearSameLine("On it, I will check with Scout now.", "On it, checking with Scout now.")).toBe(true);
+    expect(nearSameLine("Asking Pepper to draft the post now.", "Asking Pepper to draft the post.")).toBe(true);
+  });
+
+  it("keeps lines that differ in a number, a negation or their point, and very short ones", () => {
+    expect(nearSameLine("Scout says Friday works for the launch.", "Scout says Friday doesn't work for the launch.")).toBe(false);
+    expect(nearSameLine("Found 3 flights to Lisbon on Friday.", "Found 4 flights to Lisbon on Friday.")).toBe(false);
+    expect(nearSameLine("I'll check with Scout now.", "Scout says Friday works.")).toBe(false);
+    expect(nearSameLine("On it.", "On it now.")).toBe(false);
   });
 });

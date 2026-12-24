@@ -123,7 +123,7 @@ describe("call modes", () => {
     expect(render(createElement(CallButton, { bot }))).not.toContain("OpenAI key");
   });
 
-  it("leaves a Live call to the call bar and covers the chat only for Take turns", async () => {
+  it("leaves a Live call to the call bar, and Take turns is a bar under the chat that never covers it", async () => {
     vi.stubGlobal("window", { duskDesktop: { speechStop: vi.fn(async () => {}) } });
     configureLiveMedia({ getUserMedia: () => new Promise<MediaStream>(() => {}) });
     void startLiveCall({ botId: bot.id, threadId: bot.threadId });
@@ -133,6 +133,8 @@ describe("call modes", () => {
     configureLiveMedia({ getUserMedia: () => Promise.reject(new Error("No microphone")) });
     await startLiveCall({ botId: bot.id, threadId: bot.threadId });
     startCall(bot.id);
-    expect(render(createElement(CallOverlay, { bot }))).toContain("backdrop-blur-sm");
+    const html = render(createElement(CallOverlay, { bot }));
+    expect(html).toContain("voice-call-dock");
+    expect(html).not.toContain("inset-0");
   });
 });

@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { initialState, type AppState, type Bot } from "@/state/store";
+import { initialState, type AppState, type Bot, type Message } from "@/state/store";
 import { installLiveActivitySetting, setLiveActivityEnabled } from "./live-activity-setting";
 import type { MobilePlatform, TurnActivityBridge } from "./platform";
 import { useTurnActivities } from "./use-turn-activities";
@@ -29,11 +29,11 @@ async function mount(turnActivity: TurnActivityBridge) {
   const platform = { turnActivity, prefs: { get: async (key: string) => prefs.get(key) ?? null, set: async (key: string, value: string) => { prefs.set(key, value); }, remove: async () => {} } } as unknown as MobilePlatform;
   await installLiveActivitySetting(platform);
   let start: (bot: Bot) => void = () => {};
-  const state = { ...initialState, bots: [bot] } as AppState;
+  let state = { ...initialState, bots: [bot] } as AppState;
   const Probe = () => { start = useTurnActivities(platform, state); return null; };
   const root = createRoot(document.createElement("div"));
   flushSync(() => root.render(createElement(Probe)));
-  return { start: (one: Bot) => start(one), prefs, unmount: () => flushSync(() => root.unmount()) };
+  return { start: (one: Bot) => start(one), prefs, show: (one: Bot) => { state = { ...state, bots: [one] }; flushSync(() => root.render(createElement(Probe))); }, unmount: () => flushSync(() => root.unmount()) };
 }
 
 describe("the Live Activity setting", () => {
@@ -55,5 +55,46 @@ describe("the Live Activity setting", () => {
     await Promise.resolve();
     expect(activities.start).toHaveBeenCalledTimes(1);
     app.unmount();
+  });
+});
+
+describe("Live Activity completion", () => {
+  const completedBot = (): Bot => ({
+    ...bot, busy: true, activity: "working",
+    messages: [{ id: "r1", role: "bot", kind: "text", text: "All set", at: Date.now(), turnTerminal: true } as Message],
+  });
+
+  it("reconciles a terminal reply that arrives before the native start resolves", async () => {
+    const activities = bridge();
+    let resolveStart: (id: string) => void = () => {};
+    vi.mocked(activities.start).mockImplementation(() => new Promise((resolve) => { resolveStart = resolve; }));
+    const app = await mount(activities);
+    try {
+      app.start(bot);
+      app.show(completedBot());
+      resolveStart("a1");
+      await vi.waitFor(() => expect(activities.end).toHaveBeenCalledWith("a1", expect.objectContaining({ phase: "done", line: "All set" })));
+    } finally { app.unmount(); }
+  });
+
+  it("reconciles an existing native activity without a fresh push-token event", async () => {
+    const activities = bridge();
+    vi.mocked(activities.list).mockResolvedValue([{ id: "existing", botId: bot.id, threadId: bot.threadId, startedAt: Math.floor(Date.now() / 1000) }]);
+    const app = await mount(activities);
+    try {
+      app.show(completedBot());
+      await vi.waitFor(() => expect(activities.end).toHaveBeenCalledWith("existing", expect.objectContaining({ phase: "done" })));
+    } finally { app.unmount(); }
+  });
+
+  it("dismisses a turn that never starts even when the app becomes quiet", async () => {
+    vi.useFakeTimers();
+    const activities = bridge();
+    const app = await mount(activities);
+    try {
+      app.start(bot);
+      await vi.advanceTimersByTimeAsync(90_000);
+      expect(activities.end).toHaveBeenCalledWith("a1", expect.anything(), true);
+    } finally { app.unmount(); vi.useRealTimers(); }
   });
 });

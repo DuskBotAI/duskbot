@@ -324,7 +324,7 @@ describe("telling the person", () => {
     expect(task().activity).toBe("idle");
   });
 
-  it("does not call a turn finished when it rests on the person, and reminds them when they spoke since the card", async () => {
+  it("does not call a turn finished when it rests on the person, and does once they wrote past the card", async () => {
     const { store, waits, sent, thread, card } = fixture();
     expect(waits.atTurnEnd(thread, "Hello")).toBe(false);
     card();
@@ -332,9 +332,9 @@ describe("telling the person", () => {
     sent.length = 0;
     expect(waits.atTurnEnd(thread, "I asked for the password.")).toBe(true);
     expect(sent).toEqual([]);
-    store.appendMessage(thread, { role: "user", kind: "text", text: "where is the card?" });
-    expect(waits.atTurnEnd(thread, "It is in this conversation.")).toBe(true);
-    expect(sent).toEqual([expect.objectContaining({ kind: "secret", title: "Postie needs your Mailbox password", body: "It is in this conversation." })]);
+    store.appendMessage(thread, { role: "user", kind: "text", text: "skip that, check the calendar instead" });
+    expect(waits.atTurnEnd(thread, "You have two meetings today.")).toBe(false);
+    expect(waits.open(thread)).toBeUndefined();
   });
 
   it("calls a turn finished once the card has settled", () => {

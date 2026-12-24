@@ -87,6 +87,34 @@ describe("push on a phone that only signed in", () => {
     host.remove();
   });
 
+  it("requests permission when tapped even if the workspace is unavailable", async () => {
+    const { platform, registerPush, prefs } = phone();
+    prefs.delete("dusk.mobile.active.v1");
+    await ensurePairedPhone(platform);
+    platform.pushPermission = async () => "prompt";
+    const request = vi.fn(async () => "denied" as const);
+    const openSettings = vi.fn(async () => {});
+    platform.requestPushPermission = request;
+    platform.openPushSettings = openSettings;
+
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    try {
+      await act(async () => { root.render(createElement(PlatformContext.Provider, { value: platform }, createElement(NotificationSettings))); });
+      const button = () => [...host.querySelectorAll("button")].find((row) => row.textContent?.includes("Turn on notifications"));
+      await act(async () => { button()!.click(); });
+      expect(request).toHaveBeenCalledOnce();
+      expect(registerPush).not.toHaveBeenCalled();
+      expect(button()?.textContent).toContain("Turn them on in settings");
+      await act(async () => { button()!.click(); });
+      expect(openSettings).toHaveBeenCalledOnce();
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
   // QA A5: a paired phone on a server that cannot send pushes said nothing
   it("says when the server cannot send notifications, instead of a test row that cannot work", async () => {
     const { platform } = phone({ deviceId: "dev-1" });
@@ -104,5 +132,43 @@ describe("push on a phone that only signed in", () => {
     await vi.waitFor(() => expect(host.querySelector("[data-push-undeliverable]")).toBeNull());
     act(() => root.unmount());
     host.remove();
+  });
+});
+
+describe("a saved push registration", () => {
+  const key = "k".repeat(43);
+  async function registeredBefore(previewKey: string | null, answer: Record<string, unknown>) {
+    const { platform, prefs, id } = phone({ deviceId: "dev-1" });
+    platform.pushPreviewKey = async () => previewKey;
+    prefs.set(`dusk.mobile.push.${id}`, JSON.stringify({ service: "apns", token: "a".repeat(64), environment: import.meta.env.DEV ? "sandbox" : "production", ...(previewKey ? { previewKey } : {}) }));
+    const calls: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init: RequestInit = {}) => {
+      const method = init.method ?? "GET";
+      calls.push(`${method} ${url}`);
+      if (url === "/api/mobile/device") return Response.json({ device: { id: "dev-1", push: "apns" }, delivering: true, ...answer });
+      if (url === "/api/mobile/push" && method === "PUT") return Response.json({ ok: true, delivering: true, sent: JSON.parse(String(init.body)) });
+      return new Response("{}", { status: 404 });
+    }));
+    await registerPushForConnection(platform);
+    return { calls, fetch: vi.mocked(fetch) };
+  }
+
+  it("is sent again when the phone has a preview key and the workspace kept none", async () => {
+    const { calls, fetch } = await registeredBefore(key, { previewKey: false });
+    expect(calls).toEqual(["GET /api/mobile/device", "PUT /api/mobile/push"]);
+    expect(JSON.parse(String(fetch.mock.calls[1][1]!.body))).toMatchObject({ service: "apns", previewKey: key });
+  });
+
+  it("is left alone when the workspace holds the key", async () => {
+    expect((await registeredBefore(key, { previewKey: true })).calls).toEqual(["GET /api/mobile/device"]);
+  });
+
+  it("is left alone by a workspace that does not say whether it holds the key", async () => {
+    expect((await registeredBefore(key, {})).calls).toEqual(["GET /api/mobile/device"]);
+    expect((await registeredBefore(key, { previewKey: null })).calls).toEqual(["GET /api/mobile/device"]);
+  });
+
+  it("is left alone when the phone has no key to send", async () => {
+    expect((await registeredBefore(null, { previewKey: false })).calls).toEqual(["GET /api/mobile/device"]);
   });
 });

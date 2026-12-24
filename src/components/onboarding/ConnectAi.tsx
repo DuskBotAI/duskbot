@@ -170,7 +170,6 @@ export function ConnectAiDialog({ tested, directory = false, onClose, start, onC
           close();
         }}
         className={cn(leaving && "animate-pop-out", "settings-dialog text-left")}
-        style={{ width: "min(520px, 100vw - 32px)", maxHeight: "min(680px, 100vh - 32px)" }}
       >
         <button type="button" onClick={close} aria-label={t("common.close")} title={t("common.close")} className="settings-close">
           <X size={14} />

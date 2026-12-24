@@ -9,7 +9,7 @@ import { writeFileAtomic } from "./atomic.ts";
 import { isToolFailureStop } from "./drivers/tool-failure.ts";
 import {
   EXPECTED_TOOL_ERRORS, MAX_REPORT_FRUSTRATIONS, MAX_REPORT_RUNS, cleanUsageDigest, MAX_REPORT_SESSIONS, SESSION_NOTE_MAX, DIGEST_CHATS, DIGEST_LINES, cleanUsageSession, MAX_REPORT_SIGNALS, MAX_REPORT_TURNS, categorize, cleanUsageFrustration, cleanUsageRun, cleanUsageSnapshot, cleanUsageTurn, engineFamily, failureOf, failureReason, opencodeProvider, toolErrorClass, toolFailures,
-  appAction, modelFamily, runOutcome, runTrigger, scrubSummary, toolSignals, type RoutineFailedFor, type RunEvery, type UsageSignal,
+  appAction, modelFamily, runOutcome, runTrigger, scrubSummary, toolSignals, type RunEvery, type RunFailure, type UsageSignal,
   type FrustrationSignal, type UsageFrom, type UsageFrustration, type UsageOutcome, type UsagePlace, type UsageReport, type UsageRun, type UsageSnapshot, type UsageTurn, type UsageDigest, type UsageSession,
 } from "../shared/usage-signals.ts";
 
@@ -70,7 +70,7 @@ export function turnRecord(facts: TurnFacts, place: UsagePlace, now: number): Us
 
 /** records waiting for the next dashboard report: memory only, oldest dropped past the cap */
 /** `notes`: whether session notes may be kept and sent (a yes to them, with usage on); without it they follow `enabled` */
-export function createUsageOutbox(options: { now?: () => number; snapshot?: () => UsageSnapshot | null; enabled?: () => boolean; notes?: () => boolean; file?: string } = {}) {
+export function createUsageOutbox(options: { now?: () => number; snapshot?: () => UsageSnapshot | null; enabled?: () => boolean; notes?: () => boolean; file?: string; salt?: () => string } = {}) {
   const now = options.now ?? Date.now;
   let turns: UsageTurn[] = [], runs: UsageRun[] = [], frustrations: UsageFrustration[] = [], sessions: UsageSession[] = [], digests: UsageDigest[] = [], signals: UsageSignal[] = [];
   // the notes (a bad chat, a big session, the weekly one) wait on disk until a report carries them, so quitting the app
@@ -96,14 +96,16 @@ export function createUsageOutbox(options: { now?: () => number; snapshot?: () =
   return {
     turn(record: UsageTurn | null) { if (record && on()) turns = cap([...turns, record], OUTBOX_TURNS); },
     /** a routine run once it ends; each run counts once */
-    run(run: { id: string; status: string; triggerSource?: string; eventSource?: string; manual?: boolean; startedAt?: number; finishedAt?: number; error?: string; failedFor?: RoutineFailedFor }, about: { every?: RunEvery; routine?: string } = {}) {
+    run(run: RunFailure & { id: string; triggerSource?: string; eventSource?: string; manual?: boolean; startedAt?: number; finishedAt?: number }, about: { every?: RunEvery; routine?: string } = {}) {
       if (!on() || !["completed", "failed", "cancelled", "missed"].includes(run.status) || seenRuns.has(run.id)) return;
       seenRuns.add(run.id);
       if (seenRuns.size > 5000) seenRuns.delete(seenRuns.values().next().value!);
-      const { outcome, reason } = runOutcome(run);
+      const { outcome, reason, detail } = runOutcome(run);
       const ms = run.startedAt && run.finishedAt && run.finishedAt >= run.startedAt ? Math.round(run.finishedAt - run.startedAt) : undefined;
-      const record = cleanUsageRun({ id: newId(), at: run.finishedAt ?? now(), trigger: runTrigger(run), outcome, ...(reason && outcome !== "ok" ? { reason } : {}),
-        ...(ms !== undefined ? { ms } : {}), ...about }, now());
+      // keyed by the run, so a finished run changed again after a restart (seen, marked read) is stored once
+      const id = options.salt ? hashId(options.salt(), `run:${run.id}`) : newId();
+      const record = cleanUsageRun({ ...about, id, at: run.finishedAt ?? now(), trigger: runTrigger(run), outcome, ...(reason && outcome !== "ok" ? { reason } : {}),
+        ...(detail && outcome === "failed" ? { detail } : {}), ...(ms !== undefined ? { ms } : {}) }, now());
       if (record) runs = cap([...runs, record], OUTBOX_RUNS);
     },
     frustration(record: UsageFrustration | null) { if (record && notesOn()) { frustrations = cap([...frustrations, record], MAX_REPORT_FRUSTRATIONS); persist(); } },
@@ -398,7 +400,8 @@ export function createFrustrationWatch(deps: {
 
 const NOTE_RULES = "Write complete sentences with a subject and a verb, and say \"the bot\" whenever it did or could not do something (like \"the bot could not open the sheet\"); never leave a word out. "
   + "Never include names of people, companies, places or files, emails, links, account or order numbers, dates, or any quote or paraphrase of what they wrote. "
-  + "You may name the apps and tools they used (like gmail or the browser) and small counts (like 3 tries).";
+  + "You may name the apps and tools they used (like gmail or the browser) and small counts (like 3 tries). "
+  + "Write in english about the person and the bot in the third person, whatever language the chat is in; never answer the chat yourself.";
 
 /** the instruction the person's own engine gets, on its quick model; it sees the last few lines of the chat on this computer */
 export function summaryPrompt(lines: ReadonlyArray<{ role: "user" | "bot"; text: string }>, signals: readonly FrustrationSignal[]): string {

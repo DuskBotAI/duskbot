@@ -15,6 +15,9 @@ export interface ConfigStatus {
   configFile?: { file: string; reason: string; lastGood: boolean } | null;
   /** The workspace's banner picture (GET /api/workspace/banner), by a version that changes with it; null without one. */
   workspaceBanner?: import("@/lib/place-banner").BannerSummary | null;
+  /** The server reads chats, documents, artifacts and files a message points at with @; absent on an older server.
+   * `files`: this person may point at the bot's files (the owner or an admin). */
+  references?: { files: boolean };
   xai?: SavedKey;
   mistral?: SavedKey;
   cerebras?: SavedKey;
@@ -49,7 +52,7 @@ export interface ConfigStatus {
     sharingAllowed?: boolean;
     workspaceShared?: boolean;
   };
-  rooms: { turnTimeoutMinutes: number };
+  rooms: { turnTimeoutMinutes: number; postsPerTurn?: number };
   /** Per-call ceiling (minutes) for a bot's MCP tools. Absent from servers
    * older than the setting; read it with mcpCallTimeoutMinutes(). */
   mcp?: { callTimeoutMinutes: number };
@@ -88,6 +91,8 @@ export interface ConfigStatus {
     fishModel?: "s2.1-pro" | "s2.1-pro-free";
     /** ElevenLabs voice comes with Cloud Pro; no key is saved. */
     included?: boolean;
+    /** The provider picked has no key or server address yet, so the computer's own voice speaks for it. */
+    standIn?: "system";
     /** Whether POST /api/tts/transcribe can hear speech, and the service name it would use. */
     listen?: { ready: boolean; provider?: string };
   };
@@ -138,8 +143,14 @@ export interface ConfigStatus {
   computerName?: string;
   /** How every bot talks; the server sends warm when none was chosen. */
   talkingStyle?: import("../../shared/talking-style").TalkingStyle;
+  /** What a voice call says while a bot works. Absent from older servers, which means human. */
+  spokenProgress?: import("../../shared/spoken-progress").SpokenProgress;
+  /** Dictation choices that follow the person; null while none were shared, absent from older servers. */
+  voiceInput?: import("../../shared/voice-input-sync").SyncedVoiceInput | null;
   /** Opt-in flags. Absent means off. */
-  features?: { skillAuthoring: boolean; skillReview?: boolean; skillReviewSteps?: number; showToolCalls?: boolean; browser?: boolean; claudeUserMcp?: boolean; llmThreadTitles?: boolean; quickUpdates?: boolean; skillsLibrary?: boolean; shareLearnedSkills?: "off" | "ask" | "auto"; roomMemoryCapture?: boolean; suggestions?: boolean };
+  features?: { skillAuthoring: boolean; skillReview?: boolean; skillReviewSteps?: number; showToolCalls?: boolean; advancedMode?: boolean; browser?: boolean; acpPlanLines?: boolean; advancedSteps?: boolean; advancedContext?: boolean; advancedCompactions?: boolean; replySources?: boolean; advancedStopStep?: boolean; advancedStopInComposer?: boolean; advancedTrace?: boolean; advancedModelName?: boolean; advancedTurnUsage?: boolean; advancedTurnTiming?: boolean; claudeUserMcp?: boolean; llmThreadTitles?: boolean; quickUpdates?: boolean; skillsLibrary?: boolean; shareLearnedSkills?: "off" | "ask" | "auto"; roomMemoryCapture?: boolean; suggestions?: boolean; artifacts?: boolean;
+    /** A self-hosted server with no working link to its owner's dusk account: artifacts wait for the owner's app to link it. */
+    artifactsLink?: "needed" };
   /** First-run progress: whether the welcome tour was finished and which
    * one-time hints were dismissed. Server-owned so it follows the workspace. */
   onboarding?: OnboardingStatus;

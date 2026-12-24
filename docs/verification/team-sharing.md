@@ -18,7 +18,7 @@ pnpm exec vitest run shared/package-format.test.ts server/package-export.test.ts
   each refusal sentence, redaction and the canonical form.
 - `server/package-export.test.ts` covers team scoping, starter-note caps,
   redaction, picture and connection skips, key stability across renames,
-  what "all" leaves out (30 per bot with switched-on skills first, 60 per
+  what "all" leaves out (100 per bot with switched-on skills first, 128 per
   team, conflicting names), exact choices refused with `TeamExportError`,
   the dialog's starting ticks always being a choice that fits (and still
   fitting with any one box unticked), and connection addresses: one table of

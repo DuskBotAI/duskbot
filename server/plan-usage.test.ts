@@ -8,9 +8,7 @@ import {
   fetchPlanUsage,
   fileCredentialReader,
   loadPlanUsage,
-  parseAntigravityModels,
-  parseAntigravityPlan,
-  parseAntigravitySummary,
+  parseAntigravityCliUsage,
   parseClaudeUsage,
   parseCodexUsage,
   parseCursorDashboardUsage,
@@ -22,11 +20,58 @@ import {
   type PlanFetch,
   type PlanResponse,
 } from "./plan-usage.ts";
-import { antigravityProfileDirectory } from "./drivers/antigravity-acp.ts";
+import type { AntigravityUsageRead, AntigravityUsageReader } from "./drivers/antigravity-usage.ts";
 import { asciiJson, codexKeychainItem, codexUsesKeyring, readCursorStateDb, readOpenCodeGoDbKey, renewClaudeToken } from "./plan-usage-renewal.ts";
 import { DatabaseSync } from "node:sqlite";
 
 const SECRET = "plan-usage-fixture-secret";
+// Recorded from Antigravity CLI 1.5.22 `agy usage --json` on a signed-in personal account (no account details in it).
+const AGY_NOW = Date.parse("2026-12-03T10:00:00Z");
+const AGY_USAGE_FREE = {
+  conversation_id: "",
+  status: "SUCCESS",
+  response: "Gemini Models\tWeekly Limit Remaining\t100%\t2026-12-10T07:14:16Z\nGemini Models\tFive Hour Limit Remaining\t100%\t2026-12-03T12:14:16Z\n",
+  duration_seconds: 0,
+  num_turns: 0,
+  usage: { input_tokens: 0, output_tokens: 0, thinking_tokens: 0, cache_read_tokens: 0, total_tokens: 0 },
+  command: {
+    name: "usage",
+    data: {
+      description: "Within each group, models share a weekly limit and a 5-hour limit.",
+      groups: [{
+        name: "Gemini Models",
+        description: "Models within this group: Gemini 4 Hydrogen",
+        buckets: [
+          { id: "gemini-weekly", name: "Weekly Limit Remaining", window: "weekly", remaining_fraction: 1, reset_time: "2026-12-10T07:14:16Z" },
+          { id: "gemini-5h", name: "Five Hour Limit Remaining", window: "5h", remaining_fraction: 1, reset_time: "2026-12-03T12:14:16Z" },
+        ],
+      }],
+    },
+  },
+};
+// The same shape with a paid plan's extra groups; the 3p and Argon group and bucket names are not recorded output.
+const AGY_USAGE_PRO = {
+  ...AGY_USAGE_FREE,
+  response: "Claude and GPT Models\tFive Hour Limit Remaining\t0%\t2026-12-03T13:00:00Z\n",
+  command: {
+    name: "usage",
+    data: {
+      groups: [
+        { name: "Claude and GPT Models", buckets: [
+          { id: "3p-5h", name: "Five Hour Limit Remaining", window: "5h", reset_time: "2026-12-03T13:00:00Z" },
+          { id: "3p-weekly", name: "Weekly Limit Remaining", window: "weekly", remaining_fraction: 0.4, reset_time: "1970-01-01T00:00:00Z" },
+        ] },
+        { name: "Gemini Models", buckets: [
+          { id: "gemini-weekly", name: "Weekly Limit Remaining", window: "weekly", remaining_fraction: 0.7, reset_time: "2026-12-10T07:14:16Z" },
+          { id: "gemini-5h", name: "Five Hour Limit Remaining", window: "5h", remaining_fraction: 0.8, reset_time: "2026-12-03T12:14:16Z" },
+        ] },
+        { name: "Gemini 4 Argon", buckets: [
+          { id: "argon-weekly", name: "Weekly Limit Remaining", window: "weekly", remaining_fraction: 0.5, reset_time: "2026-12-10T07:14:16Z" },
+        ] },
+      ],
+    },
+  },
+};
 const NOW = 1_800_000_000_000;
 const tempDirs: string[] = [];
 
@@ -533,6 +578,26 @@ describe("plan usage fetcher", () => {
     ]);
   });
 
+  it("leaves a disconnected or turned-off engine out of the usage panel, even while its sign-in stays", async () => {
+    const instances = {
+      antigravity: { driver: "antigravityAgent" as const, hidden: true },
+      claude: { driver: "claudeAgent" as const, enabled: false },
+      codex: { driver: "codex" as const },
+    };
+    const accounts = planAccountsFromInstances(instances);
+    expect(accounts.map((entry) => entry.id)).toEqual(["codex"]);
+    const fetchImpl = vi.fn<PlanFetch>(async () => jsonResponse({ rate_limit: { primary_window: { used_percent: 10 } } }));
+    const report = await loadPlanUsage({
+      accounts,
+      now: NOW,
+      fetch: fetchImpl,
+      credentials: { read: () => ({ token: SECRET, accountId: null, expired: false }) },
+    });
+    expect(report.providers.map((row) => row.id)).toEqual(["codex"]);
+    const reconnected = planAccountsFromInstances({ ...instances, antigravity: { driver: "antigravityAgent" } });
+    expect(reconnected.map((entry) => entry.id)).toEqual(["antigravity", "codex"]);
+  });
+
   it("reads no usage for a ChatGPT-plan provider, whose sign-in is not the shared Codex login", async () => {
     // Reading ~/.codex/auth.json for it reported (and held) the default Codex account's limit on a different account.
     const accounts = planAccountsFromInstances({
@@ -746,95 +811,76 @@ describe("plan usage fetcher", () => {
     expect(parsed.weekly).toMatchObject({ available: true, usedPercent: 0, remainingPercent: 100, resetsAt: "2026-10-08T00:00:00.000Z" });
   });
 
-  it("fetches Antigravity limits across both hosts with in-memory Google OAuth renewal and model fallback", async () => {
-    const dataDir = makeTempDir("dusk-ag-data-");
-    const profileDir = antigravityProfileDirectory("antigravity", dataDir);
-    const tokenPath = join(profileDir, "antigravity-acp", "antigravity-oauth-token");
-    const refreshSecret = "ag-refresh-secret";
-    const freshAccess = "ag-fresh-access-secret";
+  it("reads Antigravity limits only through agy usage --json, never Google's internal endpoints, and holds a reading for 30 minutes unless refreshed", async () => {
+    const fetchImpl = vi.fn<PlanFetch>(async () => jsonResponse({}, 404));
+    let next: AntigravityUsageRead = { kind: "ok", body: AGY_USAGE_PRO };
+    const antigravityUsage = vi.fn<AntigravityUsageReader>(async () => next);
+    const credentials = { read: vi.fn(() => ({ token: SECRET, accountId: null, expired: false })) };
+    const accounts = [account("antigravity")];
 
-    const fetchImpl = vi.fn<PlanFetch>(async (url, init) => {
-      if (url === "https://oauth2.googleapis.com/token") {
-        expect(init.body).toContain(`refresh_token=${refreshSecret}`);
-        return jsonResponse({ access_token: freshAccess, expires_in: 3600 });
-      }
-      expect(init.headers["User-Agent"]).toMatch(/^antigravity\//);
-      expect(init.headers.Authorization).toBe(`Bearer ${freshAccess}`);
-      if (url === "https://daily-cloudcode-pa.googleapis.com/v1internal:retrieveUserQuotaSummary") {
-        return jsonResponse({
-          groups: [
-            {
-              displayName: "Gemini",
-              buckets: [
-                { bucketId: "gemini-5h", remainingFraction: 1, resetTime: "2026-10-26T15:00:00Z" },
-                { bucketId: "gemini-weekly", remainingFraction: 0.7, resetTime: "2026-11-01T00:00:00Z" },
-              ],
-            },
-            {
-              displayName: "Gemini 4 Argon",
-              buckets: [{ window: "weekly", remainingFraction: 0.5, resetTime: "2026-11-01T00:00:00Z" }],
-            },
-          ],
-        });
-      }
-      if (url === "https://cloudcode-pa.googleapis.com/v1internal:retrieveUserQuotaSummary") {
-        return jsonResponse({
-          groups: [
-            {
-              displayName: "Gemini",
-              buckets: [
-                { bucketId: "gemini-5h", remainingFraction: 0.8, resetTime: "2026-10-26T14:00:00Z" },
-                { bucketId: "3p-weekly", remainingFraction: 0.6, resetTime: "2026-11-01T00:00:00Z" },
-              ],
-            },
-          ],
-        });
-      }
-      if (url.endsWith("/v1internal:loadCodeAssist")) {
-        return jsonResponse({ paidTier: { id: "g1-pro-tier", name: "Google AI Pro" } });
-      }
-      return jsonResponse({}, 404);
-    });
-
-    const report = await fetchPlanUsage([account("antigravity")], {
-      fetch: fetchImpl,
-      now: () => NOW,
-      credentials: fileCredentialReader({
-        now: () => NOW,
-        dataDir,
-        readText: (path) => (path === tokenPath
-          ? JSON.stringify({ token: { access_token: "expired-ag", refresh_token: refreshSecret, expiry: new Date(NOW - 60_000).toISOString() } })
-          : null),
-      }),
-    });
-
-    expect(report.providers[0]).toMatchObject({
+    const first = await loadPlanUsage({ accounts, now: NOW, fetch: fetchImpl, credentials, antigravityUsage });
+    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(credentials.read).not.toHaveBeenCalled();
+    expect(antigravityUsage).toHaveBeenCalledWith(expect.objectContaining({ id: "antigravity", driver: "antigravity" }));
+    expect(first.providers).toEqual([expect.objectContaining({
       id: "antigravity",
-      driver: "antigravity",
       ok: true,
-      plan: "Pro",
-      fiveHour: { available: true, usedPercent: 20, remainingPercent: 80, resetsAt: "2026-10-26T14:00:00.000Z" },
-      weekly: { available: true, usedPercent: 30, remainingPercent: 70, resetsAt: "2026-11-01T00:00:00.000Z" },
+      plan: null,
+      fiveHour: expect.objectContaining({ available: true, usedPercent: 20, resetsAt: "2026-12-03T12:14:16.000Z" }),
+      weekly: expect.objectContaining({ available: true, usedPercent: 30, resetsAt: "2026-12-10T07:14:16.000Z" }),
+    })]);
+
+    next = { kind: "ok", body: AGY_USAGE_FREE };
+    await loadPlanUsage({ accounts, now: NOW + 60_000, fetch: fetchImpl, credentials, antigravityUsage });
+    expect(antigravityUsage).toHaveBeenCalledTimes(1);
+    const refreshed = await loadPlanUsage({ accounts, refresh: true, now: NOW + 61_000, fetch: fetchImpl, credentials, antigravityUsage });
+    expect(antigravityUsage).toHaveBeenCalledTimes(2);
+    expect(refreshed.providers[0]?.weekly).toMatchObject({ usedPercent: 0 });
+    await loadPlanUsage({ accounts, now: NOW + 61_000 + 10 * 60_000, fetch: fetchImpl, credentials, antigravityUsage });
+    expect(antigravityUsage).toHaveBeenCalledTimes(2);
+    await loadPlanUsage({ accounts, now: NOW + 61_000 + 30 * 60_000, fetch: fetchImpl, credentials, antigravityUsage });
+    expect(antigravityUsage).toHaveBeenCalledTimes(3);
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it("shows no Antigravity row when its CLI cannot read usage, a sign-in prompt when signed out, and the last reading while it fails", async () => {
+    const fetchImpl = vi.fn<PlanFetch>(async () => jsonResponse({}, 404));
+    const credentials = { read: () => ({ token: SECRET, accountId: null, expired: false }) };
+    const accounts = [account("antigravity")];
+    const read = (kind: AntigravityUsageRead) => vi.fn<AntigravityUsageReader>(async () => kind);
+
+    const unsupported = await fetchPlanUsage(accounts, { fetch: fetchImpl, credentials, now: () => AGY_NOW, antigravityUsage: read({ kind: "unsupported" }) });
+    expect(unsupported.providers).toEqual([]);
+
+    const signedOut = await fetchPlanUsage(accounts, { fetch: fetchImpl, credentials, now: () => AGY_NOW, refresh: true, antigravityUsage: read({ kind: "signed-out" }) });
+    expect(signedOut.providers).toEqual([expect.objectContaining({ ok: false, error: "Sign in again in Antigravity" })]);
+
+    await fetchPlanUsage(accounts, { fetch: fetchImpl, credentials, now: () => AGY_NOW, refresh: true, antigravityUsage: read({ kind: "ok", body: AGY_USAGE_PRO }) });
+    const failing = await fetchPlanUsage(accounts, { fetch: fetchImpl, credentials, now: () => AGY_NOW, refresh: true, antigravityUsage: read({ kind: "failed" }) });
+    expect(failing.providers[0]).toMatchObject({ ok: true, weekly: { usedPercent: 30 } });
+    const limited = await fetchPlanUsage(accounts, { fetch: fetchImpl, credentials, now: () => AGY_NOW, refresh: true, antigravityUsage: read({ kind: "rate-limited" }) });
+    expect(limited.providers[0]).toMatchObject({ ok: true, weekly: { usedPercent: 30 } });
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it("parses agy usage --json: the Gemini group is the main row, other groups are model rows, and missing fractions come from the text", () => {
+    expect(parseAntigravityCliUsage(AGY_USAGE_FREE)).toEqual({
+      plan: null,
+      fiveHour: { available: true, usedPercent: 0, remainingPercent: 100, resetsAt: "2026-12-03T12:14:16.000Z" },
+      weekly: { available: true, usedPercent: 0, remainingPercent: 100, resetsAt: "2026-12-10T07:14:16.000Z" },
+      extra: [],
+      models: [],
     });
-    expect(report.providers[0]?.models).toEqual([
-      { name: "Claude & GPT", windows: [expect.objectContaining({ label: "Weekly", usedPercent: 40 })] },
+    expect(parseAntigravityCliUsage(AGY_USAGE_PRO)?.models).toEqual([
+      { name: "Claude and GPT Models", windows: [
+        expect.objectContaining({ label: "5-hour", usedPercent: 100, resetsAt: "2026-12-03T13:00:00.000Z" }),
+        expect.objectContaining({ label: "Weekly", usedPercent: 60, resetsAt: null }),
+      ] },
       { name: "Gemini 4 Argon", windows: [expect.objectContaining({ label: "Weekly", usedPercent: 50 })] },
     ]);
-    expect(JSON.stringify(report)).not.toContain(refreshSecret);
-    expect(JSON.stringify(report)).not.toContain(freshAccess);
-
-    // Fallback model parser treats missing remainingFraction as 100% used and classifies by reset distance.
-    const fromModels = parseAntigravityModels({
-      "gemini-3-pro": { displayName: "Gemini 3 Pro", quotaInfo: { resetTime: new Date(NOW + 2 * 3600_000).toISOString() } },
-      "claude-sonnet": { displayName: "Claude Sonnet", quotaInfo: { remainingFraction: 0.25, resetTime: new Date(NOW + 4 * 86_400_000).toISOString() } },
-      internal: { displayName: "Gemini Internal", isInternal: true, quotaInfo: { remainingFraction: 0 } },
-    }, NOW, new Set());
-    expect(fromModels?.fiveHour).toMatchObject({ available: true, usedPercent: 100 });
-    expect(fromModels?.models).toEqual([
-      { name: "Claude & GPT", windows: [expect.objectContaining({ label: "Weekly", usedPercent: 75 })] },
-    ]);
-    expect(parseAntigravityPlan({ currentTier: { name: "Google AI Ultra" } })).toBe("Ultra");
-    expect(parseAntigravitySummary([])).toBeNull();
+    expect(parseAntigravityCliUsage({ status: "SUCCESS", command: { name: "usage", data: { groups: [] } } })).toBeNull();
+    expect(parseAntigravityCliUsage({ error: "Please sign in" })).toBeNull();
+    expect(parseAntigravityCliUsage(null)).toBeNull();
   });
 
   it("fetches Cursor Connect-RPC monthly and weekly plans, plus Team dashboard fallback and isolated CURSOR_CONFIG_DIR", async () => {
@@ -965,7 +1011,6 @@ describe("plan usage fetcher", () => {
       now: () => NOW,
       credentials: fileCredentialReader({
         now: () => NOW,
-        dataDir,
         renewWithin: dataDir,
         env: { HOME: home, USERPROFILE: home },
         readText: (path) => { try { return readFileSync(path, "utf8"); } catch { return null; } },

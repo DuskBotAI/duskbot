@@ -13,7 +13,7 @@ import { createJobsHost, JOB_NOTIFY_PATH, JOBS_PATH, type JobTurn } from "./host
 
 export const PERSON_TURN: JobTurn = { owned: true, room: false, guest: false, depth: 0, handedOff: false, routineRun: false, outsideDriven: false, personStarted: true, asksFirst: false };
 
-export async function jobsFixture(options: { root?: string; dataDir?: string; wrap?: (request: BoxRequest) => WrappedSpawn | null; secrets?: Record<string, string>; cloudHome?: boolean; port?: number } = {}) {
+export async function jobsFixture(options: { root?: string; dataDir?: string; wrap?: (request: BoxRequest) => WrappedSpawn | null; secrets?: Record<string, string>; port?: number } = {}) {
   const root = options.root ?? mkdtempSync(join(tmpdir(), "dusk-jobs-host-"));
   const dataDir = options.dataDir ?? join(root, "data");
   const workspace = join(dataDir, "workspaces", "bot-a");
@@ -53,7 +53,6 @@ export async function jobsFixture(options: { root?: string; dataDir?: string; wr
       enqueueWebhook: (input) => { runs.push(input); return { id: `run-${runs.length}` } as never; },
       mergeIntoQueuedRun: () => null,
     }),
-    cloudHome: options.cloudHome ?? false,
     limits: { restartBaseMs: 50 },
     log: () => {},
   });

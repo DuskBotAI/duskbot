@@ -32,7 +32,10 @@ beforeEach(() => {
     calls.push([method, url.pathname]);
     if (!url.pathname.includes("/memory/mine")) return reply(403, { error: "forbidden: this session lacks the admin scope" });
     const path = url.searchParams.get("path") ?? (init?.body ? JSON.parse(String(init.body)).path : "MEMORY.md");
-    if (url.pathname.endsWith("/mine")) return reply(200, { topics: Object.keys(files).filter((file) => file.startsWith("memory/")).map((file) => ({ path: file })) });
+    if (url.pathname.endsWith("/mine")) {
+      const index = { lines: 0, bytes: 0, maxLines: 200, maxBytes: 24_576, loadedLines: 0, loadedBytes: 0, truncated: false, hash: "h" };
+      return reply(200, { index, topics: Object.keys(files).filter((file) => file.startsWith("memory/")).map((file) => ({ path: file })) });
+    }
     if (method === "PUT") files[path] = JSON.parse(String(init!.body)).text;
     if (method === "DELETE") delete files[path];
     const text = files[path] ?? "";

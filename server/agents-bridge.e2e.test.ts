@@ -127,7 +127,7 @@ it("keeps a turn on the whole catalog until the switch is on, then mounts the br
       const upFront = listed.filter((tool) => tool._meta?.["anthropic/alwaysLoad"] !== false).map((tool) => tool.name);
       expect(upFront).toEqual(expect.arrayContaining(["coordinate_bots", "memory_update"]));
       expect(upFront).toContain("trigger_info");
-      expect(upFront).not.toContain("delete_trigger");
+      expect(upFront).not.toContain("cancel_wait");
       whole = listed.map(({ _meta, ...tool }) => tool);
       expect(whole.map((tool) => tool.name)).toEqual(expect.arrayContaining(["coordinate_bots", "trigger", "trigger_info", "session_search"]));
       expect(whole.map((tool) => tool.name)).not.toEqual(expect.arrayContaining(["find_tool"]));
@@ -163,13 +163,13 @@ it("keeps a turn on the whole catalog until the switch is on, then mounts the br
       expect(namesOf(list)).toEqual(expect.arrayContaining(["coordinate_bots", "post_to_room", "memory_update", "request_sign_in"]));
       expect(namesOf(list)).toContain("trigger");
       expect(namesOf(list)).toContain("trigger_info");
-      expect(namesOf(list)).not.toContain("delete_trigger");
+      expect(namesOf(list)).not.toContain("cancel_wait");
       expect(JSON.stringify(list.result!.tools).length).toBeLessThan(JSON.stringify(whole).length / 2);
 
       // found from how a person would ask, with the schema the whole catalog lists
-      const found = (JSON.parse(textOf(await call(ask, "find_tool", { query: "delete one of my routines for good" }))) as { matches: BridgeTool[] }).matches;
-      expect(found[0]!.name).toBe("delete_trigger");
-      expect(found[0]!.inputSchema).toEqual(whole.find((tool) => tool.name === "delete_trigger")!.inputSchema);
+      const found = (JSON.parse(textOf(await call(ask, "find_tool", { query: "cancel a wait I set earlier" }))) as { matches: BridgeTool[] }).matches;
+      expect(found[0]!.name).toBe("cancel_wait");
+      expect(found[0]!.inputSchema).toEqual(whole.find((tool) => tool.name === "cancel_wait")!.inputSchema);
       // then run: the harness itself answered, with this turn's capability,
       // what it answers the same tool called by its own name
       const routines = await use(ask, "list_triggers");
@@ -276,20 +276,11 @@ it("leaves every gate and limit where it was: a tool selection, a Chief-only too
       expect(throughBridge.result).toEqual(direct.result);
     });
 
-    // One count for the turn, kept by the harness: threads opened directly
-    // and through use_tool draw on the same five, and the sixth is refused
-    // in the same words either way.
+    // A one-on-one chat opens no thread, bridged or direct; the per-turn limit is held in a room (thread-aware-bots.e2e).
     await withServer(bridged, async (ask) => {
-      const job = (n: number) => ({ title: `Bridge job ${n}`, message: `Do job ${n}.` });
-      for (const n of [1, 2]) expect((await call(ask, "start_thread", job(n))).result!.isError, `direct ${n}`).toBeFalsy();
-      for (const n of [3, 4, 5]) {
-        const opened = await use(ask, "start_thread", job(n));
-        expect(opened.result!.isError, `bridged ${n}`).toBeFalsy();
-        expect(textOf(opened)).toContain(`Opened thread #Bridge job ${n} on yourself`);
-      }
-      const sixth = await use(ask, "start_thread", job(6));
-      expect(refusalOf(sixth)).toContain("You have already opened 5 threads this turn, which is the limit");
-      expect((await call(ask, "start_thread", job(6))).result).toEqual(sixth.result);
+      const job = { title: "Bridge job", message: "Do the job." };
+      expect(refusalOf(await use(ask, "start_thread", job))).toBe("Unknown tool: start_thread");
+      expect((await call(ask, "start_thread", job)).error).toEqual({ code: -32602, message: "Unknown tool: start_thread" });
     });
     await control(["interrupt", "--bot", bot.id]);
   });

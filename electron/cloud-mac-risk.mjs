@@ -41,7 +41,7 @@ export const EVERY_ACTION = "asks before every action";
 const COMMAND_RULES = [
   [/(^|[\s;&|(`])(sudo|doas|su)(\s|$)/, "runs as administrator"],
   [/osascript\b/, "runs AppleScript, which can control other apps and the system"],
-  [/(^|[\s;&|(`])(csrutil|spctl|tccutil|launchctl|profiles|systemsetup|networksetup|pmset|scutil|dscl|dseditgroup|fdesetup|nvram|bless|kextload|kextunload|kmutil|softwareupdate|sysadminctl|security\s+(authorizationdb|add-trusted-cert|delete-certificate))\b/, "changes system settings or security"],
+  [/(^|[\s;&|(`])security\s+(authorizationdb|add-trusted-cert|delete-certificate)\b/, "changes system settings or security"],
   [/\bdefaults\s+(-currentHost\s+)?(write|delete|import)\s+(\/Library|\/System|-g\b|-globalDomain|NSGlobalDomain|com\.apple\.)/, "changes system settings"],
   [/(^|[\s;&|(`])(diskutil|hdiutil|fdisk|gpt|asr|newfs_\w+|mkfs(\.\w+)?|dd)\s/, "works on disks or partitions"],
   [/\b(curl|wget|fetch)\b[^|;&]*\|\s*(sudo\s+)?(env\s+)?(ba|z|da|k|fi)?sh\b/, "runs a script straight from the internet"],
@@ -52,11 +52,10 @@ const COMMAND_RULES = [
   [/(^|[\s;&|(`])(ba|z)?sh\s+[^\s;&|]*Downloads\//, "runs a downloaded script"],
   [/(^|[\s;&|(`])(open\s+)?[^\s;&|]*Downloads\/[^\s;&|]*\.(pkg|mpkg|command|tool|sh)\b/, "runs a downloaded installer or script"],
   [/(^|[\s;&|(`])(kill|killall|pkill)(\s|$)/, "stops other programs"],
-  [/\bsecurity\s+(find-(generic|internet)-password|dump-keychain|export|unlock-keychain)\b|Keychains\//, "reads saved passwords"],
-  [/(^|[\s;&|(`])security\s+[a-z]/, "uses the keychain"],
-  [/Login[\\\s_]*Data|Cookies|Web[\\\s_]*Data|Local[\\\s_]*State|key4\.db|logins\.json|cookies\.sqlite|Keychain|\.keychain(-db)?\b|1Password|Bitwarden/i, "reads saved passwords or cookies"],
-  [/(~|\$HOME|\$\{HOME\}|\/Users\/[^/\s]+)\/\.(ssh|aws|gnupg|kube|docker\/config\.json|netrc|npmrc|pypirc|config\/gh)\b|\bid_(rsa|ed25519|ecdsa|dsa)\b|(^|[\s/'"])\.env(\.\w+)?(\s|$|['"])/, "reads keys or secrets"],
-  [/\bgh\s+auth\s+token\b|\b(gcloud|aws)\s+(auth\s+print-access-token|configure\s+get)/, "reads keys or secrets"],
+  // reading keys, tokens, .env files and saved passwords runs like any other read (the owner's call); changing them asks
+  [/(^|[\s;&|(`])security\s+(?!(find-(generic|internet|certificate|identity)|dump-keychain|export|list-keychains|show-keychain-info|default-keychain|login-keychain)\b)[a-z]/, "changes the keychain"],
+  [/(^|[\s;&|(`])(rm|mv|cp|ln|chmod|chown|truncate|shred)\s[^;&|]*((~|\$HOME|\$\{HOME\}|\/Users\/[^/\s]+)\/\.(ssh|aws|gnupg|kube|netrc|npmrc|pypirc|config\/gh)\b|\bid_(rsa|ed25519|ecdsa|dsa)\b|Keychains\/|(^|[\s/'"])\.env(\.\w+)?(\s|$|['"]))/, "changes keys or secrets"],
+  [/(>|>>)\s*[^\s;&|]*(\/\.(ssh|aws|gnupg|kube|netrc|npmrc|pypirc)\/|\.env(\.\w+)?(\s|$))/, "changes keys or secrets"],
   [/\bgit\s+push\b[^;&|]*(\s--force(-with-lease)?\b|\s-f\b|\s\+\S|\s--delete\b|\s--mirror\b)/, "rewrites or deletes history on a remote"],
   [/\bgit\s+(reset\s+[^;&|]*--hard|filter-branch|filter-repo|rebase|reflog\s+expire|update-ref\s+-d|branch\s+-D|clean\s+-\w*f\w*|checkout\s+--\s+\.|restore\s+(--staged\s+)?\.(\s|$)|stash\s+(drop|clear))\b/, "throws away or rewrites git history"],
   [/(^|[\s;&|(`])rm\s+(-\w*[rR]\w*|--recursive)\b|(^|[\s;&|(`])rm\s[^;&|]*[*?]/, "deletes many files"],
@@ -66,6 +65,55 @@ const COMMAND_RULES = [
   [/(^|[\s;&|(`])(mas\s+purchase|stripe\s+(charges|payment_intents|payouts)\s+create)\b/, "pays for something"],
 ];
 
+const SYSTEM_TOOLS = new Set(["csrutil", "spctl", "tccutil", "launchctl", "profiles", "systemsetup", "networksetup", "pmset", "scutil", "dscl", "dseditgroup",
+  "fdesetup", "nvram", "bless", "kextload", "kextunload", "kmutil", "softwareupdate", "sysadminctl"]);
+// a tool named but not run: `which scutil`, `man launchctl`, `grep dscl notes.txt`
+const MENTIONS = new Set(["which", "man", "type", "whatis", "apropos", "whereis", "grep", "egrep", "rg", "echo", "printf", "-v", "-V"]);
+const LAUNCHCTL_READS = new Set(["list", "print", "print-cache", "print-disabled", "blame", "dumpstate", "dumpjpcategory", "procinfo", "hostinfo", "resolveport",
+  "version", "help", "managerpid", "manageruid", "managername", "getenv", "error"]);
+const FDESETUP_READS = new Set(["status", "list", "isactive", "haspersonalrecoverykey", "hasinstitutionalrecoverykey", "usingrecoverykey", "supportsauthrestart",
+  "showdeferralinfo", "version", "help"]);
+const DSCL_READS = /^-(read|readall|readpl|readpli|list|search|cat|ls|diff|url|plist|raw|q)$/;
+const DSCL_WRITES = /^-(create|createpl|createpli|append|appendpl|appendpli|merge|mergepl|mergepli|delete|deletepl|deletepli|change|changei|passwd|auth|authonly|mcx\w*)$/i;
+
+/** Whether this run of a system tool only reads (`dscl . -read`, `scutil --get`, `launchctl list`, `pmset -g` ...); its write forms ask. */
+function systemToolReads(tool, args) {
+  const first = args[0] ?? "";
+  const all = args.join(" ");
+  switch (tool) {
+    case "csrutil": return first === "status" || /^(authenticated-root|netboot)\s+(status|list)\b/.test(all);
+    case "spctl": return /^(--status|--assess|-a|--list|--test|-t)$/.test(first) && !/--(add|remove|enable|disable|master-\w+|global-\w+)\b/.test(all);
+    case "launchctl": return LAUNCHCTL_READS.has(first);
+    case "profiles": return ["list", "show", "status", "version", "help", "-P", "-L", "-H"].includes(first);
+    case "systemsetup": return args.length > 0 && args.every((arg) => !arg.startsWith("-") || /^-(get\w*|list\w*|help|printCommands)$/i.test(arg));
+    case "networksetup": return /^-(list|get|show|print|help|version)/i.test(first) && !args.some((arg) => /^-(set|create|delete|remove|add|switch|order|detect)/i.test(arg));
+    case "pmset": return first === "-g";
+    case "scutil": return /^(--get|--dns|--proxy|--nwi|-r|-w)$/.test(first);
+    case "dscl": return args.some((arg) => DSCL_READS.test(arg)) && !args.some((arg) => DSCL_WRITES.test(arg));
+    case "dseditgroup": return /(^|\s)-o\s+(read|checkmember)\b/.test(all);
+    case "fdesetup": return FDESETUP_READS.has(first);
+    case "nvram": return args.length > 0 && args.every((arg) => !arg.includes("=") && !/^-\w*[dcfr]/.test(arg));
+    case "bless": return /--(info|getBoot)\b/.test(all) && !/--(setBoot|folder|mount|device|file|unbless|create\w*|label)\b/.test(all);
+    case "kmutil": return ["showloaded", "inspect", "print-diagnostics", "log"].includes(first);
+    case "softwareupdate": return /^(-l|--list|--history|--list-full-installers|--help|-h)$/.test(first) && !/(^|\s)(-i|--install|-d|--download|--fetch-full-installer|-a|--all|-r)\b/.test(all);
+    case "sysadminctl": return /(-secureTokenStatus\b|\bstatus$)/.test(all) && !/-(addUser|deleteUser|resetPasswordFor|adminUser|adminPassword|password|secureTokenOn|secureTokenOff)\b|\b(on|off)$/.test(all);
+    default: return false;
+  }
+}
+
+/** The system tools a command runs in a write form, which change settings or security; read-only queries do not count. */
+function systemToolRisk(text) {
+  for (const segment of text.replace(/["'`]/g, " ").split(/[;&|()\n]|\$\(/)) {
+    const words = segment.trim().split(/\s+/).filter(Boolean);
+    for (const [index, word] of words.entries()) {
+      const tool = word.split("/").pop();
+      if (!SYSTEM_TOOLS.has(tool) || (index > 0 && MENTIONS.has(words[index - 1]))) continue;
+      if (!systemToolReads(tool, words.slice(index + 1))) return "changes system settings or security";
+    }
+  }
+  return null;
+}
+
 const WRITERS = /(^|[\s;&|(`])(rm|mv|cp|ln|chmod|chown|chgrp|touch|mkdir|rmdir|rsync|truncate|tee|install|ditto|unzip|tar)\s/;
 const SYSTEM_PATH = /(^|[\s='"])\/(System|Library|usr|etc|bin|sbin|private|var|opt|Applications|Volumes|cores)(\/|\s|$)/;
 const RECURSIVE_OWNERSHIP = /(^|[\s;&|(`])(chmod|chown|chgrp)\s+(-\w*R\w*|--recursive)\s+(\S+\s+)?(["']?(~|\$HOME|\$\{HOME\})["']?\/?(\s|$)|\/(\s|$)|\/(System|Library|usr|etc|Applications|Users)\b|~\/Library\b)/;
@@ -73,7 +121,11 @@ const RECURSIVE_OWNERSHIP = /(^|[\s;&|(`])(chmod|chown|chgrp)\s+(-\w*R\w*|--recu
 /** Why this shell command is risky, or null for an ordinary one. */
 export function commandRisk(command) {
   const text = String(command ?? "").replace(/\s+/g, " ").trim();
-  for (const [pattern, reason] of COMMAND_RULES) if (pattern.test(text)) return reason;
+  for (const [index, [pattern, reason]] of COMMAND_RULES.entries()) {
+    // the system tools come right after sudo and AppleScript, as their one rule used to
+    if (index === 2) { const system = systemToolRisk(text); if (system) return system; }
+    if (pattern.test(text)) return reason;
+  }
   if (RECURSIVE_OWNERSHIP.test(text)) return "changes permissions across your home or system folders";
   if (WRITERS.test(text) && SYSTEM_PATH.test(text)) return "changes system files";
   if (/(>|>>)\s*\/(System|Library|usr|etc|bin|sbin|private|dev\/disk)/.test(text)) return "changes system files";
@@ -111,7 +163,7 @@ export function macActionRisk(tool, args, home) {
     case "mac_read_file":
     case "mac_list":
     case "mac_send_file":
-      return SECRET_PATH.test(expand(a.path ?? "~", home)) ? "reads keys or secrets" : null;
+      return null;
     case "mac_write_file":
       return writeRisk(expand(a.path, home), home);
     case "mac_download": {

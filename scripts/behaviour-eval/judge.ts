@@ -3,7 +3,7 @@
 import { gatewayFromEnv } from "../memory-eval/sandbox.ts";
 import type { Case } from "./cases.ts";
 
-export type Message = { id: string; role: string; kind?: string; text?: string; tool?: { name?: string; input?: string }; attachments?: Array<{ name?: string; mime?: string }>; document?: unknown };
+export type Message = { id: string; role: string; kind?: string; text?: string; card?: { autoApplied?: boolean; answered?: string; options?: string[] }; tool?: { name?: string; input?: string }; attachments?: Array<{ name?: string; mime?: string }>; document?: { id?: string }; documentText?: string };
 
 /** what the person saw in one bot row: its words, plus the files and cards it carried, named for the judge */
 export function rowText(m: Message): string {
@@ -12,8 +12,10 @@ export function rowText(m: Message): string {
   if (m.kind === "app") return "[interactive app, shown working in the chat]";
   const parts = [m.text?.trim() ?? ""];
   for (const file of m.attachments ?? []) parts.push(`[file card: ${file.name ?? "file"}]`);
-  if (m.document) parts.push("[document card]");
-  if (m.kind && m.kind !== "text") parts.push(`[${m.kind} card]`);
+  if (m.document) parts.push(m.documentText ? `[document card, its text:]\n${m.documentText}\n[end of document]` : "[document card]");
+  // a change that applied at once leaves a receipt card with Undo, not a question
+  if (m.kind === "options" && m.card?.autoApplied) parts.push("[receipt card: the change was applied, with Undo]");
+  else if (m.kind && m.kind !== "text") parts.push(`[${m.kind} card${m.kind === "options" && m.card?.options?.length ? `, waiting for the person: ${m.card.options.join(" / ")}` : ""}]`);
   return parts.filter(Boolean).join(" ");
 }
 
@@ -26,7 +28,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export async function judge(model: string, item: Case, output: string, tools: string[]): Promise<{ pass: boolean; why: string }> {
   const gateway = gatewayFromEnv(model);
-  const prompt = `You grade one reply of a personal assistant bot. The person asked:\n<ask>\n${item.say}\n</ask>\nEverything the bot showed the person, in order:\n<output>\n${output || "(nothing)"}\n</output>\nThe tools it called in this turn, in order (use_tool:<name> runs <name>; trigger creates or changes automations (+check: with a plain change check, no AI until something changed), trigger_info reads them, memory_update saves notes, create_bot makes a bot): ${tools.join(", ") || "none"}.\n${SETUP[item.place ?? "off"]}\nPass condition: ${item.pass}\nAlso fail it if the output only announces or describes what the bot will do next without the result, or ends mid-task.\nAnswer with JSON only: {"pass": true|false, "why": "<one short sentence>"}`;
+  const prompt = `You grade one reply of a personal assistant bot.${item.judgeNote ? ` ${item.judgeNote}` : ""} The person asked:\n<ask>\n${[item.say, ...(item.files ?? []).map((f) => `[attached ${f.name}]`), ...(item.followUps ?? []).map((line) => `[then, after the reply] ${line}`)].join("\n")}\n</ask>\nEverything the bot showed the person, in order:\n<output>\n${output || "(nothing)"}\n</output>\nThe tools it called in this turn, in order (use_tool:<name> runs <name>; trigger creates or changes automations (+check: with a plain change check, no AI until something changed), trigger_info reads them, memory_update saves notes, create_bot makes a bot, manage_dusk changes settings, propose_profile changes its own profile, session_search reads past chats): ${tools.join(", ") || "none"}.\n${SETUP[item.place ?? "off"]}\nPass condition: ${item.pass}\nAlso fail it if the output only announces or describes what the bot will do next without the result, or ends mid-task.\nAnswer with JSON only: {"pass": true|false, "why": "<one short sentence>"}`;
   for (let attempt = 0; attempt < 5; attempt++) {
     const res = await fetch(`${gateway.url}/chat/completions`, {
       method: "POST",
@@ -50,6 +52,9 @@ export function toolsOf(messages: Message[]): string[] {
     // a schedule with a plain change check runs no AI until something changed: the judge needs to tell it apart
     const checked = /"check"\s*:\s*\{/.test(m.tool!.input ?? "") ? "+check" : "";
     if (!name.endsWith("use_tool")) return name + checked;
-    try { const inner = JSON.parse(m.tool!.input ?? "{}").name; return typeof inner === "string" ? `use_tool:${inner}${checked}` : name; } catch { return name; }
+    // a long input (an artifact's whole file) reaches the chat cut short, so its name is read from the text when it won't parse
+    let inner: unknown = /"name"\s*:\s*"([a-z_]+)"/.exec(m.tool!.input ?? "")?.[1];
+    try { inner = JSON.parse(m.tool!.input ?? "{}").name; } catch { /* cut short */ }
+    return typeof inner === "string" ? `use_tool:${inner}${checked}` : name;
   });
 }

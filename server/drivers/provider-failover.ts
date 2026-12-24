@@ -35,12 +35,3 @@ export function turnActed(event: RuntimeEvent): boolean {
       return false;
   }
 }
-
-/** "Claude did not answer, so Codex took over." */
-export function providerFailoverLine(from: string, to: string): string {
-  return `${from} did not answer, so ${to} took over.`;
-}
-
-export function providerBackLine(engine: string): string {
-  return `${engine} gets another try, so this conversation is back on ${engine}.`;
-}

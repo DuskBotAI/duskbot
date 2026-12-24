@@ -22,7 +22,10 @@ export function useUnreadDivider({ threadId, messages, following }: {
   const seen = useRef({ messageId, ownId: newestOwnId, leftEnd: false, caughtUp: false });
   if (seen.current.messageId !== messageId) seen.current = { messageId, ownId: newestOwnId, leftEnd: false, caughtUp: false };
   if (!following) seen.current.leftEnd = true;
-  if (messageId !== null && (newestOwnId !== seen.current.ownId || (following && seen.current.leftEnd))) seen.current.caughtUp = true;
+  // only a message written under the line answers it: one already above it that loads late (a lazy transcript) does not
+  const wroteBack = newestOwnId !== seen.current.ownId && messageId !== null &&
+    messages.findIndex((message) => message.id === newestOwnId) > messages.findIndex((message) => message.id === messageId);
+  if (messageId !== null && (wroteBack || (following && seen.current.leftEnd))) seen.current.caughtUp = true;
   const caughtUp = seen.current.caughtUp;
 
   const [fadingId, setFadingId] = useState<string | null>(null);

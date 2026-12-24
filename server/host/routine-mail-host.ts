@@ -2,7 +2,7 @@
 // through its own address), what goes when a bot or an automation does, and the bot's trigger action=email route.
 import { join } from "node:path";
 
-import { createBotMail, type BotMail } from "../bot-mail.ts";
+import { createBotMail, type BotMail, type BotMailDeps } from "../bot-mail.ts";
 import type { RoutineManager } from "../routines.ts";
 import { routineAddress } from "../webhook-address.ts";
 import type { WebhookManager } from "../webhooks.ts";
@@ -14,6 +14,8 @@ export interface RoutineMailHostDeps {
   webhooks: WebhookManager;
   hooksBase(): string;
   arrived(): void;
+  /** Mail for a bot's chat address goes to its conversation. */
+  chat?: BotMailDeps["chat"];
   env?: NodeJS.ProcessEnv;
 }
 
@@ -25,10 +27,11 @@ export function createRoutineMailHost(deps: RoutineMailHostDeps) {
     const hook = deps.webhooks.list().find((one) => one.id === id && one.botId === botId && !one.routineId && one.delivery !== "post");
     return hook ? { ok: true, name: hook.name, routine: false } : { ok: false, error: "No routine or webhook automation with that id belongs to this bot. Use a trigger_id from trigger_info." };
   };
+  const edge = { url: env.DUSK_MAIL_EDGE_URL?.trim() || "https://in.dusk.bot", domain: env.DUSK_MAIL_DOMAIN?.trim() || "in.dusk.bot" };
   const botMail: BotMail = createBotMail({
     file: join(deps.dataDir, "bot-mail.json"),
     hooksBase: deps.hooksBase,
-    edge: { url: env.DUSK_MAIL_EDGE_URL?.trim() || "https://in.dusk.bot", domain: env.DUSK_MAIL_DOMAIN?.trim() || "in.dusk.bot" },
+    edge,
     bot: (id) => deps.store.bot(id) ?? null,
     target,
     deliver: (botId, targetId, event) => {
@@ -37,16 +40,25 @@ export function createRoutineMailHost(deps: RoutineMailHostDeps) {
       deps.webhooks.receiveTrusted(found.routine ? routineAddress(deps.webhooks, targetId, botId, found.name) : targetId, event);
     },
     arrived: deps.arrived,
+    ...(deps.chat ? { chat: deps.chat } : {}),
     log: (line) => console.warn(line),
   });
   deps.store.onChange((change) => { if (change.type === "bot.deleted" && change.botId) void botMail.removeForBot(change.botId); });
 
   return {
     botMail,
+    /** A bot's chat address, as the Email chat app uses it. */
+    mailChat: {
+      open: (botId: string) => botMail.openChat(botId),
+      close: (botId: string) => botMail.closeChat(botId),
+      address: (botId: string) => botMail.chatAddress(botId),
+      edgeDomain: edge.domain,
+    },
     /** Starts registering mailboxes, and retries the ones that could not be reached every 10 minutes. */
     start(): void {
-      void botMail.sync();
-      setInterval(() => void botMail.sync(), 10 * 60_000).unref();
+      const sync = () => void botMail.sync().catch((error) => console.warn(`bot-mail: could not save the mailboxes: ${error instanceof Error ? error.message : String(error)}`));
+      sync();
+      setInterval(sync, 10 * 60_000).unref();
     },
     routineDeleted(routineId: string): void {
       const linked = deps.webhooks.forRoutine(routineId);

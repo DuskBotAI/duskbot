@@ -56,9 +56,41 @@ export const BRIDGE_HOT_TOOL_NAMES: ReadonlySet<string> = new Set([
   "read_skill",
   "trigger",
   "trigger_info",
+  "delete_trigger",
   "create_document",
   "read_pages",
 ]);
+
+/** A listed tool bigger than this goes in short: the lead of its description and of each field's, with every type,
+ * enum, limit and required field kept; find_tool gives the whole of it. */
+export const BRIDGE_COMPACT_OVER_CHARS = 2_000;
+const LEAD_CHARS = 400;
+/** Listed in short whatever their size: their full guide matters only on the turn that uses them. */
+const BRIDGE_ALWAYS_SHORT: ReadonlySet<string> = new Set(["create_artifact"]);
+const FIELD_LEAD_CHARS = 100;
+
+function lead(text: string, max: number): string {
+  const ends = [...text.matchAll(/[.!?](?=\s|$)/g)].filter((match) => !/\b(?:e\.g|i\.e|etc|vs)$/i.test(text.slice(0, match.index)))
+    .map((match) => match.index + 1);
+  const whole = ends.filter((end) => end <= max).at(-1) ?? ends[0] ?? text.length;
+  const sentences = text.slice(0, whole);
+  return sentences.length <= max ? sentences : `${sentences.slice(0, max - 1).trimEnd()}…`;
+}
+
+function compactSchema(schema: unknown, depth = 0): unknown {
+  if (Array.isArray(schema)) return schema.map((entry) => compactSchema(entry, depth));
+  if (!record(schema)) return schema;
+  return Object.fromEntries(Object.entries(schema).flatMap(([key, value]): Array<[string, unknown]> =>
+    key === "description" && typeof value === "string" ? (depth > 1 ? [] : [[key, lead(value, FIELD_LEAD_CHARS)]])
+      : key === "enum" || key === "required" || key === "const" || key === "default" || key === "examples" ? [[key, value]]
+        : [[key, compactSchema(value, key === "properties" || key === "items" ? depth + 1 : depth)]]));
+}
+
+/** The short listing of a big tool; the same name, call shape and checks as the whole one. */
+export function compactBridgeTool(tool: BridgeTool): BridgeTool {
+  if (JSON.stringify(tool).length <= BRIDGE_COMPACT_OVER_CHARS && !BRIDGE_ALWAYS_SHORT.has(tool.name)) return tool;
+  return { ...tool, description: `${lead(tool.description, LEAD_CHARS)} Before your first call in a chat, read its full guide with ${FIND_TOOL}("${tool.name}").`, inputSchema: compactSchema(tool.inputSchema) as Json };
+}
 
 /** Matches per search; each carries its full input schema. */
 export const FIND_MATCHES_MAX = 3;
@@ -153,15 +185,21 @@ export interface ToolBridge {
   route(name: string, args: Json): Promise<BridgeRoute | undefined>;
 }
 
+/** With artifacts on, a document to keep is an artifact, so create_artifact takes create_document's place up front. */
+export function listedUpFront(name: string, profile: ReadonlySet<string>): boolean {
+  if (profile.has("create_artifact") && (name === "create_document" || name === "create_artifact")) return name === "create_artifact";
+  return BRIDGE_HOT_TOOL_NAMES.has(name);
+}
+
 /** The bridge over one turn's profile: `tools` is the whole of what the turn may call. */
 export function createToolBridge(tools: readonly BridgeTool[]): ToolBridge {
   const profile = new Set(tools.map((tool) => tool.name));
-  const hot = tools.filter((tool) => BRIDGE_HOT_TOOL_NAMES.has(tool.name) || calledByItsOwnName(tool.name));
+  const hot = tools.filter((tool) => listedUpFront(tool.name, profile) || calledByItsOwnName(tool.name));
   const hotNames = new Set(hot.map((tool) => tool.name));
   const hidden = tools.filter((tool) => !hotNames.has(tool.name));
 
   const listed: BridgeTool[] = [
-    ...hot,
+    ...hot.map(compactBridgeTool),
     {
       name: FIND_TOOL,
       description: `Find a dusk bot tool that is not in your tool list. Say what you want to do in a few words, or give the tool's name. Each match comes back with its description and exact input schema; run one with ${USE_TOOL}. Tools reached this way: ${namesList(hidden.map((tool) => tool.name), BRIDGE_NAMES_MAX_CHARS)}`,
@@ -195,6 +233,8 @@ export function createToolBridge(tools: readonly BridgeTool[]): ToolBridge {
     const query = record(args) && typeof args.query === "string" ? args.query.trim() : "";
     if (!query || query.length > QUERY_CHARS) return { text: FIND_USAGE, isError: true };
     const named = Object.hasOwn(AGENTS_TOOL_ALIASES, query) ? AGENTS_TOOL_ALIASES[query]!.tools[0]! : query;
+    const shortened = hot.find((tool) => tool.name === named && compactBridgeTool(tool) !== tool);
+    if (shortened) return { text: JSON.stringify({ matches: [{ name: shortened.name, description: shortened.description, inputSchema: shortened.inputSchema }], next: `${named} is in your tool list: call it directly, following this guide.` }) };
     if (listedNames.has(named)) return { text: `${named} is in your tool list: call it directly.` };
     const ranked = await bm25Ranker(named, hidden, FIND_MATCHES_MAX);
     const matches: Array<Pick<BridgeTool, "name" | "description" | "inputSchema">> = [];

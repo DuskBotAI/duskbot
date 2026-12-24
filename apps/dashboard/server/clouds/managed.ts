@@ -4,6 +4,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { CloudDesktopView } from "../../../../shared/billing-api.ts";
 import type { DesktopPlan, HomeClient, ManagedCloudState, StoredCloud } from "./types.ts";
+import type { WorkspaceCost } from "../../../cloud-service/src/provider.ts";
 
 /** What the clouds service lends its managed backend. */
 export interface ManagedCloudContext {
@@ -68,6 +69,9 @@ export interface ManagedCloud {
   backupNow?(cloud: StoredCloud): Promise<boolean>;
   /** a client met the provider's own pause page at a running home's address: it reads as waking, not awake, and the next pass resumes it; false when the cloud is not running */
   providerPageSeen?(cloud: StoredCloud): boolean;
+  /** the public address its home answers at whenever it has a machine, kept while it has none (an ended plan's archive);
+   *  null when it was never given one */
+  publicOrigin?(cloud: StoredCloud): string | null;
   /** apply a pending plan change now instead of at the next idle sleep */
   resizeNow(cloud: StoredCloud): void;
   resizing(cloud: StoredCloud): boolean;
@@ -77,11 +81,23 @@ export interface ManagedCloud {
   setHold(cloud: StoredCloud, hold: boolean): void;
   /** the operator ends a home package's trial early, once its self-test passed (preview's test clouds) */
   endTrial?(cloud: StoredCloud, reason: string): { ended: string } | { refused: "no_trial" | "self_test_pending" };
+  /** the home release "update now" would install, else null (none newer that verifies and the signed policy allows, or a
+   *  trial runs); a version that failed on this cloud counts, as update now may retry it once */
+  pendingUpdate?(cloud: StoredCloud): string | null;
+  /** the operator's "update now": the next pass installs the pending release, skipping only the holds for the person on
+   *  the home and its running work; signature, policy, trial and rollback are unchanged */
+  updateNow?(cloud: StoredCloud, reason: string): { queued: string } | { refused: "no_update" };
   /** the operator's "retry setup now" for a first setup in its error state: its next attempt on the next pass, with the
    *  scheduled retry's guards (a paying plan, not suspended, no deletion, its setup script not failed every time) */
   retrySetup?(cloud: StoredCloud, reason: string): RetrySetupAnswer;
+  /** the operator's egress allowance: the month's pause `gb` later; `lifted`: a home paused for reaching it may wake again */
+  egressAllow?(cloud: StoredCloud, gb: number, who: string): { extraGb: number; lifted: boolean };
+  /** its owner's export from a home paused for its upload: one wake at full speed with a one-off allowance, then paused again */
+  exportWake?(cloud: StoredCloud): { state: "waking" | "awake" } | { refused: "not_paused" | "spent" };
   /** what the provider measured for the cloud's current machine, this month or from `from` until now */
   usage?(cloud: StoredCloud, from?: number): Promise<{ runningSeconds: number; vcpuSeconds: number; memGiBSeconds: number; diskGiBSeconds: number; egressBytes: number } | null>;
+  /** the provider workspace's bill so far this period, every machine in it included (preview's share one workspace) */
+  workspaceCost?(): Promise<WorkspaceCost | null>;
   /** the backend's own routes (machine claims, the edge's route lookup); true when answered */
   handle?(req: IncomingMessage, res: ServerResponse, url: URL, context: ManagedCloudRoutesContext): Promise<boolean>;
   close(): void;

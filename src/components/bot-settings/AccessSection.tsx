@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { browserUnavailableReason, phoneAppEnabled } from "@/lib/feature-flags";
 import { ChevronDown, ChevronRight, FolderOpen, Plus } from "../../icons";
 
-import { api, useStore, type Bot } from "@/state/store";
+import { api, useStore, type Bot, type ConfigStatus } from "@/state/store";
 import { useBotEditor } from "./BotEditorContext";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -30,7 +30,6 @@ import {
 } from "@/lib/connector-grants";
 import { inputCls } from "./field";
 import { openKeySettings } from "../keys/key-focus";
-import { KeysLink } from "../keys/KeysLink";
 import type { ConnectorScope, ConnectorScopes } from "../../../shared/connector-scopes";
 import type { useBotSettingsDerived } from "./useBotSettingsDerived";
 import { friendlyError } from "@/lib/plain-error";
@@ -568,7 +567,7 @@ export function VpsAliasField({ bot }: { bot: Bot }) {
       <div className="mt-0.5 text-[12px] text-ink-secondary">
         {defaultAlias
           ? t("botAccess.cloud.serverDefault", { alias: defaultAlias })
-          : t("botAccess.cloud.serverNoDefault")} <KeysLink id="vps" />
+          : t("botAccess.cloud.serverNoDefault")}
       </div>
       <form
         className="mt-2 flex items-center gap-2"
@@ -596,6 +595,19 @@ export function VpsAliasField({ bot }: { bot: Bot }) {
       {notice && <div role="status" className="mt-2 break-words text-[12px] text-ink-secondary">{notice}</div>}
     </div>
   );
+}
+
+/** A saved bot's own server, offered wherever the person picks where it works: before any server is named the cloud row
+ * cannot be chosen, so the field shows whatever the bot's place is. */
+export function vpsAliasOffered(bot: Pick<Bot, "yourAccess">, config: Pick<ConfigStatus, "cloudHome" | "managedPolicy"> | null | undefined): boolean {
+  return !config?.cloudHome && config?.managedPolicy?.computers?.vps !== false && bot.yourAccess !== "view";
+}
+
+export function BotServerField({ bot }: { bot: Bot }) {
+  const { state } = useStore();
+  const { draft } = useBotEditor();
+  if (draft || !vpsAliasOffered(bot, state.config)) return null;
+  return <VpsAliasField bot={bot} />;
 }
 
 export function CloudPreference({ bot, patch }: { bot: Bot; patch: ReturnType<typeof useBotSettingsDerived>["patch"] }) {

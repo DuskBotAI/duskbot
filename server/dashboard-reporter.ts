@@ -23,7 +23,7 @@ export interface DashboardReporterDeps {
   /** usage signals waiting for the next report (usage-signals.ts) */
   usage?: { take(): UsageReport | null; requeue(report: UsageReport): void };
   /** the "help improve dusk bot" switch, which is the account's switch too (usage-signals-switch.ts) */
-  choice?: { pending(): boolean | null; notesPending?(): boolean | null; pushed(value: boolean, notes?: boolean | null): void; fromAccount(answer: AccountChoice): unknown };
+  choice?: ReportedChoice;
   /** the workspace's own list of what it sent, and the deletions it owes the account service (usage-shared.ts) */
   shared?: { sent(report: UsageReport): void; forgetting(): UsageForget | null; forgotten(done: UsageForget): void };
   /** recent cpu and memory samples; only those not yet sent ride a report, and only while someone watches */
@@ -37,6 +37,15 @@ export interface DashboardReporterDeps {
   /** how long the dashboard may call this workspace unknown before it is checked and, if really gone, given up on */
   goneGraceMs?: number;
 }
+export interface ReportedChoice { pending(): boolean | null; notesPending?(): boolean | null; pushed(value: boolean | null, notes?: boolean | null): void; fromAccount(answer: AccountChoice): unknown }
+/** a report carrying `sent` got through */
+export function choiceSent(choice: ReportedChoice | undefined, sent: { optOut: boolean | null; notes: boolean | null }): void {
+  if (sent.optOut !== null || sent.notes !== null) choice?.pushed(sent.optOut, sent.notes);
+}
+/** the account's own switches, as a report answer gives them */
+export function choiceAnswered(choice: ReportedChoice | undefined, answer: ReportAnswer): void {
+  if (typeof answer.usageOptOut === "boolean") choice?.fromAccount({ optOut: answer.usageOptOut, ...(typeof answer.usageNotes === "boolean" ? { notes: answer.usageNotes, notesAnswered: answer.usageNotesAnswered === true } : {}), askUsage: answer.usageAsk === true });
+}
 let sequence = Date.now();
 const REMOVED = "This workspace was removed from the dashboard. Connect it again from the app.";
 /** a wall clock this far past the tick means the machine was suspended (a dusk cloud sleeps when idle): requests open
@@ -45,6 +54,11 @@ const RESUME_JUMP_MS = 15_000;
 /** "unknown workspace" can be a dashboard mid-restart; only after this long is it checked by enrolling again */
 const GONE_GRACE_MS = 2 * 60_000;
 class GoneError extends Error {}
+const reason = (error: unknown) => {
+  const code = (error as { cause?: { code?: unknown } } | null)?.cause?.code;
+  const message = error instanceof Error && error.message ? error.message : String(error);
+  return typeof code === "string" ? `${message}: ${code}` : message;
+};
 
 /** the account service said no for a reason the person can act on (owned by another account, a limit): its words are kept */
 export class EnrollRefusedError extends Error {}
@@ -58,9 +72,12 @@ export function createDashboardReporter(deps: DashboardReporterDeps) {
   let wakeReport: (() => void) | undefined, urgent = false;
   const tickMs = deps.tickMs ?? 5_000;
   let clock: ReturnType<typeof setInterval> | undefined, lastTick = 0, resumes = 0;
+  let accountOptOut: boolean | null = null;
   // a command changes devices or routines: the next report carries them at once
   let changed = false, appsWatchUntil = 0;
   const requests = new Set<AbortController>(), sleepers = new Set<() => void>();
+  // the loops that last failed; one line when the first fails and one when the last answers again, not one per retry
+  const failing = new Set<string>();
   const results = new Map<string, CommandResult>(), executed = new Set<string>();
   let commands = Promise.resolve();
   try {
@@ -83,6 +100,7 @@ export function createDashboardReporter(deps: DashboardReporterDeps) {
   function stop() {
     running = false;
     generation++;
+    failing.clear();
     clearInterval(clock); clock = undefined;
     for (const request of requests) request.abort();
     for (const finish of Array.from(sleepers)) finish();
@@ -172,9 +190,13 @@ export function createDashboardReporter(deps: DashboardReporterDeps) {
     })().finally(() => { goneCheck = null; });
     return goneCheck;
   }
-  function failure(loop: string) {
+  function failure(loop: string, error: unknown) {
     if (!removed) lastError = "Could not reach the dashboard. Retrying shortly.";
-    deps.log?.(`Dashboard ${loop} failed; retrying.`);
+    if (!failing.size) deps.log?.(`Dashboard ${loop} failed (${reason(error)}); retrying quietly until it answers.`);
+    failing.add(loop);
+  }
+  function answered(loop: string) {
+    if (failing.delete(loop) && !failing.size) deps.log?.("Dashboard answers again.");
   }
   async function reports(run: number) {
     let backoff = 5000;
@@ -214,18 +236,19 @@ export function createDashboardReporter(deps: DashboardReporterDeps) {
         if (plansDue) { plansAt = at; lastPlans = plans; }
         if (report.apps) appsAt = at;
         if (pulse.length) pulseSent = pulse.at(-1)!.t;
-        lastReportAt = now(); lastError = null; backoff = 5000;
-        if (optOut !== null || notes !== null) deps.choice?.pushed(optOut ?? false, notes);
+        lastReportAt = now(); lastError = null; backoff = 5000; answered("report");
+        choiceSent(deps.choice, { optOut, notes });
         if (usage) deps.shared?.sent(usage);
         if (forget) deps.shared?.forgotten(forget);
-        if (typeof answer.usageOptOut === "boolean") deps.choice?.fromAccount({ optOut: answer.usageOptOut, ...(typeof answer.usageNotes === "boolean" ? { notes: answer.usageNotes, notesAnswered: answer.usageNotesAnswered === true } : {}), askUsage: answer.usageAsk === true });
+        if (typeof answer.usageOptOut === "boolean") accountOptOut = answer.usageOptOut;
+        choiceAnswered(deps.choice, answer);
         accept(answer, run);
         await pause(Math.max(2000, Math.min(600_000, Number(answer.nextReportMs) || 180_000)), true);
       } catch (error) {
         if (!running || generation !== run) return;
         if (seen !== resumes) { seen = resumes; continue; }
         if (error instanceof GoneError) { await gone(run); if (!running || generation !== run) return; }
-        failure("report"); await pause(backoff); backoff = Math.min(60_000, backoff * 2);
+        failure("report", error); await pause(backoff); backoff = Math.min(60_000, backoff * 2);
       }
     }
   }
@@ -235,13 +258,15 @@ export function createDashboardReporter(deps: DashboardReporterDeps) {
       try {
         const answer = await request("GET", "/v1/wait?wait=25");
         if (!running || generation !== run) return;
-        accept(answer, run); backoff = 5000;
+        // only a report's answer is applied: it comes after what this workspace told the account
+        if (typeof answer.usageOptOut === "boolean" && accountOptOut !== null && answer.usageOptOut !== accountOptOut) requestReport();
+        accept(answer, run); backoff = 5000; answered("wait");
         await pause(100);
       } catch (error) {
         if (!running || generation !== run) return;
         if (seen !== resumes) { seen = resumes; await pause(100); continue; }
         if (error instanceof GoneError) { await gone(run); if (!running || generation !== run) return; }
-        failure("wait"); await pause(backoff); backoff = Math.min(60_000, backoff * 2);
+        failure("wait", error); await pause(backoff); backoff = Math.min(60_000, backoff * 2);
       }
     }
   }

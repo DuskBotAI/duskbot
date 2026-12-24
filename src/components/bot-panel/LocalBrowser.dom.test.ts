@@ -290,39 +290,19 @@ describe("the compact browser in the Computer tab", () => {
     expect(document.documentElement.style.getPropertyValue("--side-panel-w")).toBe("320px");
   });
 
-  it("asks for this Mac's missing permissions before starting, then opens the browser once all are on", async () => {
+  it("starts at once on a Mac that has not allowed Screen Recording or Accessibility, which the browser never needs", async () => {
     f.open = false;
-    let state: "missing" | "granted" = "missing";
-    const status = () => ({ supported: true as const, screen: state, accessibility: state });
-    const askFirst = { status: async () => status(), request: async () => { state = "granted"; return status(); } };
-    await act(async () => { root.render(createElement(LocalBrowserSection, { bot: BOT, askFirst, after: createElement("p", { "data-cta": "" }, "Keep Nova working") })); });
-    await click("[data-local-browser-action=start]");
-    const dialog = () => [...document.body.querySelectorAll("[data-mac-permissions-dialog]")].find((el) => !el.closest("[data-leaving]")) ?? null;
-    expect(dialog()).not.toBeNull();
-    expect(q("[data-local-browser=live]")).toBeNull();
-    expect(document.body.querySelectorAll("[data-permission-ask]")).toHaveLength(2);
-    await act(async () => { document.body.querySelector<HTMLElement>("[data-permission-ask=accessibility]")!.click(); });
-    await act(async () => { await Promise.resolve(); });
-    expect(dialog()).toBeNull();
-    expect(q("[data-local-browser=live]")).not.toBeNull();
-  });
-
-  it("asks first too when the app cannot read this Mac's permissions", async () => {
-    f.open = false;
-    const askFirst = { status: () => Promise.reject(new Error("No handler registered")), request: () => Promise.reject(new Error("No handler registered")) };
-    await act(async () => { root.render(createElement(LocalBrowserSection, { bot: BOT, askFirst })); });
-    await click("[data-local-browser-action=start]");
-    expect(document.body.querySelector("[data-mac-permissions-dialog]")).not.toBeNull();
-  });
-
-  it("starts at once when this Mac already allows everything", async () => {
-    f.open = false;
-    const granted = { supported: true as const, screen: "granted" as const, accessibility: "granted" as const };
-    const askFirst = { status: async () => granted, request: async () => granted };
-    await act(async () => { root.render(createElement(LocalBrowserSection, { bot: BOT, askFirst })); });
-    await click("[data-local-browser-action=start]");
-    expect(document.body.querySelector("[data-mac-permissions-dialog]")).toBeNull();
-    expect(q("[data-local-browser=live]")).not.toBeNull();
+    const missing = { supported: true as const, screen: "missing" as const, accessibility: "missing" as const };
+    const shell = window as unknown as { duskDesktop?: unknown };
+    shell.duskDesktop = { platform: "darwin", macPermissions: { status: async () => missing, request: async () => missing } };
+    try {
+      await render();
+      await click("[data-local-browser-action=start]");
+      expect(document.body.querySelector("[data-mac-permissions-dialog]")).toBeNull();
+      expect(q("[data-local-browser=live]")).not.toBeNull();
+    } finally {
+      delete shell.duskDesktop;
+    }
   });
 
   it("marks the tab the person holds, and hands it back", async () => {

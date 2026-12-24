@@ -1,5 +1,6 @@
 // A routine as a person, a bot or an import asked for it, checked and cleaned before RoutineManager keeps it.
 import { runsOnce } from "../shared/limit-reset.ts";
+import { cleanPick, parseBackups } from "./own-models.ts";
 import { cleanAttachments, cleanCatchUpMinutes, cleanTimeoutMinutes } from "./routine-attachments.ts";
 import { cleanChain } from "./routine-chain.ts";
 import { loadChecks } from "./routine-load.ts";
@@ -42,6 +43,10 @@ function cleanInput(input: RoutineInput, after: number): CleanRoutine {
   if (runOn === "cloud" && attachments.length > 0) {
     throw new Error("Attachments can only run on this computer until cloud file staging is available");
   }
+  const modelSelection = input.modelSelection == null ? undefined : cleanPick(input.modelSelection);
+  if (modelSelection === null) throw new Error("Choose a valid AI for this routine");
+  const backups = input.fallback == null ? undefined : parseBackups(input.fallback);
+  if (backups && !backups.ok) throw new Error("Choose up to five backup AIs");
   const continuity = input.continuity === true;
   if (input.overlap !== undefined && input.overlap !== "skip" && input.overlap !== "queue") {
     throw new Error("Choose skip or queue for overlapping runs");
@@ -74,6 +79,8 @@ function cleanInput(input: RoutineInput, after: number): CleanRoutine {
     botId,
     groupId: target === "room-goal" && groupId ? groupId : undefined,
     runOn,
+    ...(modelSelection ? { modelSelection } : {}),
+    ...(backups?.ok ? { fallback: backups.backups } : {}),
     enabled: input.enabled !== false,
     schedule,
     durationMinutes: Math.min(240, Math.max(5, Math.round(Number(input.durationMinutes) || 30))),

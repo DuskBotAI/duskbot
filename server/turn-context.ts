@@ -22,7 +22,7 @@ export function engineIsFresh(input: {
 }
 
 const REWOUND_PREAMBLE =
-  "[The user rewound this conversation (edited a message or switched to another version). Everything before this point was replaced by the following history:]";
+  "[The user rewound this conversation (edited a message, switched to another version or deleted its end). Everything before this point was replaced by the following history:]";
 const FRESH_PREAMBLE =
   "[You are joining this conversation mid-thread (the user switched this bot over to you). The conversation so far:]";
 const EXTERNAL_UPDATE_PREAMBLE =

@@ -80,28 +80,15 @@ beforeEach(() => {
 });
 afterAll(() => vi.unstubAllGlobals());
 
-describe("routine results navigation", () => {
-  it("returns from an execution chat to its group-owned source task", () => {
-    fixture.state!.routineRuns = [{ ...run, sourceThreadId: "original-room-source" }];
-    const buttons = buttonsFrom(() => ChatView({ bot }));
-    expect(buttons.has("Back to results")).toBe(true);
-    buttons.get("Back to results")!.onClick!();
-    expect(fixture.dispatch.mock.calls).toEqual([
-      [{ type: "select", id: group.id }],
-      [{ type: "switchGroupTask", groupId: group.id, threadId: "original-room-source" }],
-      [{ type: "revealThread", threadId: "original-room-source" }],
-    ]);
-  });
-
-  it("omits Back to results when the execution's recorded destination was deleted", () => {
-    fixture.state!.routineRuns = [{ ...run, resultsThreadId: "deleted-destination" }];
-    expect(buttonsFrom(() => ChatView({ bot })).has("Back to results")).toBe(false);
-  });
-
-  it("shows no run banner when the run worked inside the conversation its results go to", () => {
-    fixture.state!.routineRuns = [{ ...run, resultsThreadId: "execution", sourceThreadId: "execution" }];
-    const buttons = buttonsFrom(() => ChatView({ bot }));
-    expect(buttons.has("Back to results")).toBe(false);
-    expect(buttons.has("open routine")).toBe(false);
+describe("a routine run's conversation", () => {
+  it("shows no run banner: no Run details, no Back to results, no Open routine", () => {
+    fixture.state = { ...fixture.state!, routinesLoadState: "ready", webhookIngress: { available: true, baseUrl: "http://127.0.0.1:1" } };
+    for (const runs of [[run], [{ ...run, sourceThreadId: "original-room-source" }], [{ ...run, resultsThreadId: "execution" }]]) {
+      fixture.state.routineRuns = runs;
+      const buttons = buttonsFrom(() => ChatView({ bot }));
+      expect(buttons.has("Back to results")).toBe(false);
+      expect(buttons.has("Open routine")).toBe(false);
+      expect(renderToStaticMarkup(createElement(() => ChatView({ bot })))).not.toContain("Run details");
+    }
   });
 });

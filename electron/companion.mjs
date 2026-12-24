@@ -4,6 +4,9 @@ import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { resolveCompanionEntry } from "./companion-entry.mjs";
+import { companionExit } from "./companion-exit.mjs";
+import { withoutNodePreloads } from "./node-options.mjs";
+import { createStderrTail } from "./process-exit.mjs";
 import { UTILITY_NAMES } from "./utility-names.mjs";
 import {
   cleanupCompanionOriginEndpoint,
@@ -132,7 +135,7 @@ export function stopCompanion() {
   return serialize(() => stop());
 }
 
-async function start({ resourcesPath, harnessPort, mutationToken, hostedUrl = null, secretPublicKey = null, log }) {
+async function start({ resourcesPath, harnessPort, mutationToken, hostedUrl = null, secretPublicKey = null, log, report }) {
   if (proc) return companionState();
   lastError = null;
   const resolved = entryPoint(resourcesPath);
@@ -159,7 +162,7 @@ async function start({ resourcesPath, harnessPort, mutationToken, hostedUrl = nu
   };
 
   // Never inherit an endpoint from the launch environment: main passes one only after verifying the connector.
-  const childEnvironment = { ...process.env };
+  const childEnvironment = { ...withoutNodePreloads(process.env) };
   delete childEnvironment.DUSK_COMPANION_HOSTED_URL;
   delete childEnvironment.DUSK_COMPANION_INTERNAL_ORIGIN;
   delete childEnvironment.DUSK_PHONE_SECRET_PUBLIC_KEY;
@@ -200,11 +203,13 @@ async function start({ resourcesPath, harnessPort, mutationToken, hostedUrl = nu
     }
   });
   child.stdout?.on("data", (d) => log?.(`[companion] ${String(d).trimEnd()}`));
-  child.stderr?.on("data", (d) => log?.(`[companion err] ${String(d).trimEnd()}`));
+  const stderrTail = createStderrTail();
+  child.stderr?.on("data", (d) => { stderrTail.push(d); log?.(`[companion err] ${String(d).trimEnd()}`); });
 
-  let exited = false;
+  let exited = false, exitCode = null;
   child.once("exit", (code) => {
     exited = true;
+    exitCode = code;
     if (proc === child) {
       proc = null;
       advertisedHostedUrl = null;
@@ -214,6 +219,7 @@ async function start({ resourcesPath, harnessPort, mutationToken, hostedUrl = nu
         expected: expectedStops.has(child),
         pid: child.pid,
         code,
+        problem: stderrTail.problem(),
       });
     }
     cleanupOrigin();
@@ -222,7 +228,9 @@ async function start({ resourcesPath, harnessPort, mutationToken, hostedUrl = nu
 
   for (let i = 0; i < 40; i++) {
     if (exited) {
-      lastError = "The companion could not start: check the log";
+      const outcome = companionExit({ code: exitCode, expected: expectedStops.has(child), started: false, port: ports.companion, problem: stderrTail.problem() });
+      lastError = outcome.error ?? "The companion could not start: check the log";
+      if (outcome.crash) report?.(outcome.crash);
       return companionState();
     }
     try {

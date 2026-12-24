@@ -101,7 +101,7 @@ export function plainFailureWords(cause: string): string | null {
 }
 
 /** Most actionable first: when bots fail for different reasons, the card says the one a person can fix. */
-const PRIORITY: ErrorKind[] = ["repeating", "no_ai", "signed_out", "key_rejected", "ai_setup", "folder", "out_of_credit", "plan", "usage_limit", "model", "chat_full", "computer",
+const PRIORITY: ErrorKind[] = ["repeating", "no_ai", "signed_out", "account_check", "key_rejected", "ai_setup", "folder", "out_of_credit", "plan", "usage_limit", "refused", "model", "region", "chat_full", "computer",
   "interrupted", "busy", "no_reply", "other"];
 
 export function mostActionable<T extends { kind: FailedReplyKind }>(items: readonly T[]): T | undefined {
@@ -110,6 +110,7 @@ export function mostActionable<T extends { kind: FailedReplyKind }>(items: reado
 
 /** Each kind's one sentence; a place, a stopped browser run and a Claude update bring their own words. */
 const WORDS: Record<Exclude<ErrorKind, "signed_out" | "computer" | "repeating">, LocaleKey> = {
+  account_check: "failedReply.accountCheck",
   key_rejected: "failedReply.keyRejected",
   plan: "failedReply.plan",
   folder: "failedReply.folder",
@@ -118,10 +119,12 @@ const WORDS: Record<Exclude<ErrorKind, "signed_out" | "computer" | "repeating">,
   busy: "failedReply.busy",
   no_reply: "failedReply.noReply",
   model: "failedReply.model",
+  region: "failedReply.region",
   chat_full: "failedReply.context",
   ai_setup: "failedReply.cliMissing",
   no_ai: "failedReply.noAi",
   interrupted: "failedReply.restarted",
+  refused: "failedReply.refused",
   other: "failedReply.other",
 };
 
@@ -169,4 +172,12 @@ export function failedReplyTitle(names: readonly string[], group: boolean): stri
 /** A sign-in the app can open for this engine. */
 export function canOfferSignIn(kind: FailedReplyKind, engine: InstanceInfo | undefined): boolean {
   return kind === "signed_out" && offersSignIn(engine);
+}
+
+/** The AI of the person's own a bot stuck on the free backup should answer with: a saved API key first (it is paid for
+ * and needs no sign-in), then any other ready one; undefined when they have none. */
+export function ownAiInstead(instances: readonly InstanceInfo[]): InstanceInfo | undefined {
+  const ready = instances.filter((instance) => !freeFallback(instance) && instance.snapshot.state === "available"
+    && instance.snapshot.authenticated !== false && Boolean(instance.models.default));
+  return ready.find((instance) => instance.access === "api") ?? ready[0];
 }

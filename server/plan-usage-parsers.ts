@@ -30,8 +30,6 @@ const MONTH_MIN_SECONDS = 27 * 86400;
 const MONTH_MAX_SECONDS = 32 * 86400;
 const WEEK_MS = 7 * 86_400_000;
 
-export const antigravityWeeklyResets = new Set<number>();
-
 export function parseClaudeUsage(body: unknown, fallbackPlan: string | null = null): PlanWindows {
   const root = claudeRoot(body);
   let fiveHour = closedWindow();
@@ -137,140 +135,76 @@ export function parseGrokUsage(credits: unknown, billing?: unknown, settings?: u
   return { plan: grokPlan(settings), fiveHour, weekly, extra, models };
 }
 
-interface AntigravityBucket {
-  id: "gemini-5h" | "gemini-weekly" | "3p-5h" | "3p-weekly" | "argon-weekly";
-  used: number;
-  remaining: number;
-  resetsAt: string | null;
+type AntigravitySlot = "fiveHour" | "weekly";
+
+interface AntigravityGroup {
+  name: string;
+  gemini: boolean;
+  argon: boolean;
+  fiveHour: PlanWindow | null;
+  weekly: PlanWindow | null;
 }
 
-export function parseAntigravitySummary(bodies: readonly unknown[]): PlanWindows | null {
-  const found = new Map<AntigravityBucket["id"], AntigravityBucket>();
-  const recordBucket = (id: AntigravityBucket["id"], left: number, resetsAt: string | null) => {
-    const existing = found.get(id);
-    if (existing && !(existing.remaining >= 1 && left < 1)) return;
-    found.set(id, { id, used: Math.round((1 - left) * 100), remaining: left, resetsAt });
-  };
-  for (const rawBody of bodies) {
-    const body = asRecord(rawBody);
-    const groups = Array.isArray(body?.groups) ? body.groups : [];
-    for (const rawGroup of groups) {
-      const group = asRecord(rawGroup);
-      if (!group) continue;
-      const isArgon = group.displayName === "Gemini 4 Argon";
-      const buckets = Array.isArray(group.buckets) ? group.buckets : [];
-      for (const rawBucket of buckets) {
-        const bucket = asRecord(rawBucket);
-        if (!bucket || bucket.disabled === true) continue;
-        const rawLeft = numericValue(bucket.remainingFraction);
-        if (rawLeft == null) continue;
-        const left = Math.min(Math.max(rawLeft, 0), 1);
-        const resetsAt = isoOrNull(bucket.resetTime);
-        if (isArgon) {
-          if (bucket.window === "weekly") recordBucket("argon-weekly", left, resetsAt);
-        } else if (
-          bucket.bucketId === "gemini-5h" ||
-          bucket.bucketId === "gemini-weekly" ||
-          bucket.bucketId === "3p-5h" ||
-          bucket.bucketId === "3p-weekly"
-        ) {
-          recordBucket(bucket.bucketId, left, resetsAt);
-        }
-      }
-    }
+function antigravitySlot(window: unknown, bucketId: string): AntigravitySlot | null {
+  const label = typeof window === "string" ? window.trim().toLowerCase() : "";
+  if (label === "5h" || label === "five_hour" || bucketId.endsWith("-5h")) return "fiveHour";
+  if (label === "weekly" || label === "week" || bucketId.endsWith("-weekly")) return "weekly";
+  return null;
+}
+
+// `agy usage --json` (1.5.22) repeats every bucket as a tab-separated line in `response`: group, bucket, "NN%", reset.
+function antigravityTextFractions(response: unknown): Map<string, number> {
+  const fractions = new Map<string, number>();
+  if (typeof response !== "string") return fractions;
+  for (const line of response.split("\n")) {
+    const [group, bucket, percent] = line.split("\t");
+    const match = /^\s*(\d+(?:\.\d+)?)\s*%\s*$/u.exec(percent ?? "");
+    if (group && bucket && match) fractions.set(`${group.trim()}\t${bucket.trim()}`, Number(match[1]) / 100);
   }
-  if (!found.size) return null;
-  return antigravityWindowsFromBuckets(found, null);
+  return fractions;
 }
 
-export function parseAntigravityModels(
-  modelsNode: unknown,
-  now = Date.now(),
-  rememberedWeekly: ReadonlySet<number> = antigravityWeeklyResets,
-): PlanWindows | null {
-  const modelsRecord = asRecord(modelsNode);
-  if (!modelsRecord) return null;
-  const found = new Map<AntigravityBucket["id"], AntigravityBucket>();
-  for (const [key, rawModel] of Object.entries(modelsRecord)) {
-    const model = asRecord(rawModel);
-    if (!model || model.isInternal === true) continue;
-    const name = typeof model.displayName === "string" && model.displayName.trim()
-      ? model.displayName.trim()
-      : typeof model.label === "string" && model.label.trim() ? model.label.trim() : "";
-    const quota = asRecord(model.quotaInfo);
-    if (!name || !quota) continue;
-    if (name.toLowerCase().includes("argon") || key.toLowerCase().includes("argon")) continue;
-    // Protobuf omits zero remainingFraction, so a quotaInfo block without remainingFraction is 100% used.
-    const left = Math.min(Math.max(numericValue(quota.remainingFraction) ?? 0, 0), 1);
-    const resetMs = timeMs(quota.resetTime);
-    const resetsAt = resetMs != null ? new Date(resetMs).toISOString() : null;
-    const weekly = resetMs != null && (resetMs - now > 5 * 3600_000 + 600_000 || rememberedWeekly.has(resetMs));
-    const gemini = name.toLowerCase().includes("gemini");
-    const id: AntigravityBucket["id"] = gemini
-      ? (weekly ? "gemini-weekly" : "gemini-5h")
-      : (weekly ? "3p-weekly" : "3p-5h");
-    const used = Math.round((1 - left) * 100);
-    const existing = found.get(id);
-    if (existing && existing.used >= used) continue;
-    found.set(id, { id, used, remaining: left, resetsAt });
-  }
-  if (!found.size) return null;
-  return antigravityWindowsFromBuckets(found, null);
-}
-
-export function parseAntigravityPlan(body: unknown): string | null {
+/** The Gemini group gives the main 5-hour and weekly windows; every other group (Claude and GPT, Gemini 4 Argon)
+ * is a model row named as the CLI names it. */
+export function parseAntigravityCliUsage(body: unknown): PlanWindows | null {
   const root = asRecord(body);
-  if (!root) return null;
-  const known: Record<string, string> = {
-    "g1-pro-tier": "Pro",
-    "g1-ultra-tier": "Ultra",
-    "g1-ultra-lite-tier": "Ultra Lite",
-    "free-tier": "Free",
-  };
-  const paid = asRecord(root.paidTier);
-  const current = asRecord(root.currentTier);
-  for (const tier of [paid, current]) {
-    const id = typeof tier?.id === "string" ? tier.id.trim() : "";
-    if (id && known[id]) return known[id];
+  const data = asRecord(asRecord(root?.command)?.data);
+  if (!data || !Array.isArray(data.groups)) return null;
+  const textFractions = antigravityTextFractions(root?.response);
+  const groups: AntigravityGroup[] = [];
+  for (const rawGroup of data.groups) {
+    const group = asRecord(rawGroup);
+    const name = typeof group?.name === "string" ? group.name.trim() : "";
+    if (!group || !name || !Array.isArray(group.buckets)) continue;
+    const entry: AntigravityGroup = { name, gemini: false, argon: /\bargon\b/iu.test(name), fiveHour: null, weekly: null };
+    for (const rawBucket of group.buckets) {
+      const bucket = asRecord(rawBucket);
+      if (!bucket || bucket.disabled === true) continue;
+      const bucketId = typeof bucket.id === "string" ? bucket.id.trim().toLowerCase() : "";
+      const slot = antigravitySlot(bucket.window, bucketId);
+      if (!slot) continue;
+      const bucketName = typeof bucket.name === "string" ? bucket.name.trim() : "";
+      const left = numericValue(bucket.remaining_fraction) ?? textFractions.get(`${name}\t${bucketName}`) ?? null;
+      if (left == null) continue;
+      // A window nobody has started yet can report the Unix epoch as its reset time.
+      const resetMs = timeMs(bucket.reset_time);
+      const window = openWindow(Math.round((1 - Math.min(Math.max(left, 0), 1)) * 100), resetMs != null && resetMs > 0 ? new Date(resetMs).toISOString() : null);
+      if (bucketId.startsWith("gemini")) entry.gemini = true;
+      const existing = entry[slot];
+      if (!existing || (existing.usedPercent ?? 0) < (window.usedPercent ?? 0)) entry[slot] = window;
+    }
+    if (entry.fiveHour || entry.weekly) groups.push(entry);
   }
-  const rawName = typeof paid?.name === "string" && paid.name.trim()
-    ? paid.name.trim()
-    : typeof current?.name === "string" && current.name.trim() ? current.name.trim() : "";
-  if (!rawName) return null;
-  return planLabel(rawName.startsWith("Google AI ") ? rawName.slice("Google AI ".length) : rawName);
-}
-
-function antigravityWindowsFromBuckets(
-  buckets: ReadonlyMap<AntigravityBucket["id"], AntigravityBucket>,
-  plan: string | null,
-): PlanWindows {
-  const asWindow = (bucket: AntigravityBucket | undefined) => bucket ? openWindow(bucket.used, bucket.resetsAt) : closedWindow();
-  const hasGemini = buckets.has("gemini-5h") || buckets.has("gemini-weekly");
-  const has3p = buckets.has("3p-5h") || buckets.has("3p-weekly");
-  let fiveHour = closedWindow();
-  let weekly = closedWindow();
+  const main = groups.find((group) => group.gemini && !group.argon) ?? groups.find((group) => !group.argon) ?? groups[0];
+  if (!main) return null;
   const models: PlanModelUsage[] = [];
-
-  if (hasGemini) {
-    fiveHour = asWindow(buckets.get("gemini-5h"));
-    weekly = asWindow(buckets.get("gemini-weekly"));
-    const thirdParty5h = buckets.get("3p-5h");
-    const thirdPartyWeekly = buckets.get("3p-weekly");
-    if (thirdParty5h) addModelWindow(models, "Claude & GPT", extraLine("5-hour", openWindow(thirdParty5h.used, thirdParty5h.resetsAt)));
-    if (thirdPartyWeekly) addModelWindow(models, "Claude & GPT", extraLine("Weekly", openWindow(thirdPartyWeekly.used, thirdPartyWeekly.resetsAt)));
-  } else if (has3p) {
-    fiveHour = asWindow(buckets.get("3p-5h"));
-    weekly = asWindow(buckets.get("3p-weekly"));
-  } else if (buckets.has("argon-weekly")) {
-    weekly = asWindow(buckets.get("argon-weekly"));
-  }
-
-  const argon = buckets.get("argon-weekly");
-  if (argon && (hasGemini || has3p)) {
-    addModelWindow(models, "Gemini 4 Argon", extraLine("Weekly", openWindow(argon.used, argon.resetsAt)));
+  for (const group of groups) {
+    if (group === main) continue;
+    if (group.fiveHour) addModelWindow(models, group.name, extraLine("5-hour", group.fiveHour));
+    if (group.weekly) addModelWindow(models, group.name, extraLine("Weekly", group.weekly));
   }
   sortModelWindows(models);
-  return { plan, fiveHour, weekly, extra: [], models };
+  return { plan: null, fiveHour: main.fiveHour ?? closedWindow(), weekly: main.weekly ?? closedWindow(), extra: [], models };
 }
 
 export function parseCursorUsage(

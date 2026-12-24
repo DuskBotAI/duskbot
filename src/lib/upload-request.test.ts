@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { sendUpload, setUploadRoute, xhrUpload } from "./upload-request";
+import { sendUpload, setUploadRoute, UPLOAD_STALL_MS, xhrUpload } from "./upload-request";
 
 type Listener = (() => void) | null;
 
@@ -95,5 +95,53 @@ describe("sendUpload", () => {
     stop();
     await sendUpload("/api/files", { method: "POST", headers: {}, body: new Uint8Array(10) });
     expect(fetcher).toHaveBeenCalledOnce();
+  });
+});
+
+describe("a stalled upload", () => {
+  const hanging = (progress: Array<[number, number]>) => vi.fn((_url: string, init: { signal?: AbortSignal }, onProgress: (loaded: number, total: number) => void) => {
+    for (const [at, loaded] of progress) setTimeout(() => onProgress(loaded, 10), at);
+    return new Promise<Response>((_, reject) => init.signal?.addEventListener("abort", () => reject(init.signal!.reason), { once: true }));
+  });
+
+  it("fails as timed out once nothing moves for a minute, so the attachment can be retried or removed", async () => {
+    vi.useFakeTimers();
+    try {
+      const stop = setUploadRoute(hanging([]));
+      const sent = sendUpload("/api/files", { method: "POST", headers: {}, body: new Uint8Array(10) });
+      const caught = sent.catch((error: unknown) => error);
+      await vi.advanceTimersByTimeAsync(UPLOAD_STALL_MS - 1);
+      let settled = false; void sent.then(() => { settled = true; }, () => { settled = true; });
+      await Promise.resolve();
+      expect(settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(2);
+      expect(await caught).toMatchObject({ name: "TimeoutError" });
+      stop();
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("keeps an upload that is still moving, however long it takes", async () => {
+    vi.useFakeTimers();
+    try {
+      const steps: Array<[number, number]> = Array.from({ length: 10 }, (_, i) => [(i + 1) * (UPLOAD_STALL_MS - 1000), i + 1]);
+      const stop = setUploadRoute(hanging(steps));
+      let settled = false;
+      const sent = sendUpload("/api/files", { method: "POST", headers: {}, body: new Uint8Array(10) });
+      void sent.then(() => { settled = true; }, () => { settled = true; });
+      await vi.advanceTimersByTimeAsync(10 * (UPLOAD_STALL_MS - 1000));
+      expect(settled).toBe(false);
+      stop();
+      await vi.advanceTimersByTimeAsync(UPLOAD_STALL_MS + 1);
+      expect(settled).toBe(true);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("leaves the caller's own abort an abort", async () => {
+    const stop = setUploadRoute(hanging([]));
+    const controller = new AbortController();
+    const sent = sendUpload("/api/files", { method: "POST", headers: {}, body: new Uint8Array(10), signal: controller.signal });
+    controller.abort();
+    await expect(sent).rejects.toMatchObject({ name: "AbortError" });
+    stop();
   });
 });

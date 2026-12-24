@@ -3,6 +3,9 @@
 // the depth, budget and stop of the one it would serve, so a chain could grow there without end. This was the rule until
 // every hand-off moved onto the runtime (Oct 12), and the tool's description still says it.
 
+/** Only the person makes a chat: outside a room every job runs in this conversation. */
+export const ONE_CHAT_REFUSAL = "A bot doesn't open new chats: do this work here, in this conversation, and end with the result. Do not retry.";
+
 export const SELF_THREAD_REFUSAL = "Only a person's own request can open separate threads on yourself, and this turn works on a teammate's hand-off or on a thread you opened yourself. Do the work here, and end with what is still left, so whoever asked can decide. Do not retry.";
 
 /** `handoff`: this turn runs a teammate's hand-off. `requestLine`: the latest line from the user role in this conversation,

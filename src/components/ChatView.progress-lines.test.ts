@@ -45,7 +45,7 @@ function mount(showToolCalls: boolean) {
     selectedId: "maus",
     bots: [bot],
     instances: [{ instanceId: "test", driverKind: "claude", displayName: "Claude", snapshot: { state: "available" } } as InstanceInfo],
-    config: { features: { showToolCalls } } as unknown as AppState["config"],
+    config: { features: { showToolCalls, advancedMode: showToolCalls } } as unknown as AppState["config"],
   };
   const container = document.createElement("div");
   document.body.append(container);
@@ -75,15 +75,17 @@ describe("a finished turn in a conversation", () => {
     } finally { unmount(); }
   });
 
-  it("folds only its tool steps into one Worked-for chip when steps are shown", () => {
+  it("folds its steps and the lines between them into one Worked-for line in advanced mode, in order", () => {
     vi.stubGlobal("fetch", () => new Promise(() => {}));
     const { container, unmount } = mount(true);
     try {
-      expect(rows(container)).toEqual(["ask", "ack", "helper", "answer"]);
-      const chips = [...transcript(container).querySelectorAll<HTMLButtonElement>("button[data-run-toggle]")];
-      expect(chips.map((chip) => chip.textContent)).toEqual(["Worked for 29s"]);
-      flushSync(() => chips[0]!.click());
-      expect(rows(container)).toEqual(["ask", "ack", "search", "fetch", "fetch-2", "helper", "answer"]);
+      expect(rows(container)).toEqual(["ask", "ack", "answer"]);
+      const heads = [...transcript(container).querySelectorAll<HTMLButtonElement>("[data-advanced-turn] .adv-turn-head")];
+      expect(heads.map((head) => head.textContent)).toEqual(["Worked for 29s3 steps"]);
+      flushSync(() => heads[0]!.click());
+      expect(rows(container)).toEqual(["ask", "ack", "helper", "fetch-2", "answer"]);
+      flushSync(() => transcript(container).querySelector<HTMLButtonElement>(".adv-explore > button")!.click());
+      expect(rows(container)).toEqual(["ask", "ack", "search", "fetch", "helper", "fetch-2", "answer"]);
     } finally { unmount(); }
   });
 });

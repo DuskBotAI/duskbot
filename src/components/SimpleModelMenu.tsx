@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
+import type { DragEvent, KeyboardEvent, ReactNode } from "react";
 import { AnimatePresence } from "motion/react";
-import { Check, ChevronDown, ChevronRight, ChevronUp, History, Link2Off, Loader2, LogIn, Plus, RefreshCw, Search, Star, X } from "../icons";
+import { Check, ChevronDown, ChevronRight, ChevronUp, GripVertical, History, Link2Off, Loader2, LogIn, Plus, RefreshCw, Search, Star, X } from "../icons";
 import type { Bot, InstanceInfo } from "@/state/store";
 import type { EffortLevel } from "../../shared/wire";
 import type { MenuGroup, MenuModelRow, NotConnectedRow, SimpleMenu } from "@/lib/simple-model-menu";
@@ -15,6 +15,7 @@ import { EffortMenu } from "./EffortMenu";
 import { SlidingPills } from "./ui/SlidingPills";
 import { MotionDiv } from "./ui/SheetMotion";
 import { EASE_OUT, SPRING } from "@/lib/motion-presets";
+import { dropAi, stepAi } from "@/lib/ai-order";
 
 export type SimpleThinking =
   | { levels: readonly EffortLevel[]; current?: EffortLevel; onPick: (level: EffortLevel) => void; onReset: () => void }
@@ -30,12 +31,16 @@ export interface SimpleMenuActions {
   onToggle: (instance: InstanceInfo) => void;
   /** Connects a provider that needs its sign-in again. */
   onSetUp: (instance: InstanceInfo) => void;
+  /** a disconnected AI's Reconnect; none for someone who can't connect AIs here */
+  onReconnect?: (instance: InstanceInfo) => void;
   onCheckAgain: (instance: InstanceInfo) => void;
   /** Opens the model directory (more providers, API keys, local models); left out where they live on another computer. */
   onMore?: () => void;
   onResetVariant?: () => void;
   /** Disconnects a provider from its heading; left out where the person can't. */
   onDisconnect?: (instance: InstanceInfo, provider: string) => void;
+  /** Puts the listed AIs in a new order (instance ids, favourite first); left out where they can't be reordered. */
+  onReorder?: (ids: string[]) => void;
 }
 
 /** This bot's model, or every bot's and the default for new ones. */
@@ -70,7 +75,7 @@ function RowLines({ label, children }: { label: ReactNode; children?: ReactNode 
 }
 
 /** `provider` names the row's provider by its mark, where rows of several providers share a list. */
-function MenuModel({ instance, row, provider, onPick, onToggleStar }: { instance: InstanceInfo; row: MenuModelRow; provider?: string; onPick: SimpleMenuActions["onPick"]; onToggleStar?: SimpleMenuActions["onToggleStar"] }) {
+function MenuModel({ instance, row, provider, onPick, onToggleStar, reorderable }: { instance: InstanceInfo; row: MenuModelRow; provider?: string; onPick: SimpleMenuActions["onPick"]; onToggleStar?: SimpleMenuActions["onToggleStar"]; reorderable?: boolean }) {
   const { option } = row;
   const reason = row.blocked ? t("model.orgBlocked") : undefined;
   const name = row.label;
@@ -82,6 +87,7 @@ function MenuModel({ instance, row, provider, onPick, onToggleStar }: { instance
         data-org-blocked={row.blocked || undefined}
         disabled={row.blocked}
         aria-pressed={row.current}
+        aria-keyshortcuts={reorderable ? REORDER_KEYS : undefined}
         aria-label={[option.label, option.provider, provider, reason].filter(Boolean).join(" · ")}
         title={[option.label, option.provider, provider, reason ?? modelBlurb(option)].filter(Boolean).join(" · ")}
         tabIndex={-1}
@@ -113,7 +119,7 @@ function MenuModel({ instance, row, provider, onPick, onToggleStar }: { instance
   );
 }
 
-function GroupBody({ group, props }: { group: MenuGroup; props: SimpleModelMenuProps }) {
+function GroupBody({ group, props, reorderable }: { group: MenuGroup; props: SimpleModelMenuProps; reorderable: boolean }) {
   const { instance, body } = group;
   switch (body.kind) {
     case "policy":
@@ -127,6 +133,20 @@ function GroupBody({ group, props }: { group: MenuGroup; props: SimpleModelMenuP
     case "signIn":
       // listed under Not connected instead (SimpleMenu.connect)
       return null;
+    case "disconnected": {
+      const status = <>
+        <Gutter><span aria-hidden="true" className="size-1.5 rounded-full bg-warning" /></Gutter>
+        <span className="min-w-0 flex-1 truncate text-ink-secondary">{t("model.picker.disconnectedStatus")}</span>
+      </>;
+      return props.onReconnect ? (
+        <button type="button" data-menu-row data-simple-reconnect={instance.instanceId} tabIndex={-1}
+          aria-label={t("model.picker.reconnectName", { name: group.provider })}
+          onClick={() => props.onReconnect!(instance)} className={SIMPLE_MENU_ROW}>
+          {status}
+          <PillLabel>{t("engines.reconnect")}</PillLabel>
+        </button>
+      ) : <div role="status" data-simple-disconnected={instance.instanceId} className={MENU_LINE}>{status}</div>;
+    }
     case "empty":
       return body.loading ? (
         <div role="status" className={cn(MENU_LINE, "text-ink-tertiary")}>
@@ -137,7 +157,9 @@ function GroupBody({ group, props }: { group: MenuGroup; props: SimpleModelMenuP
         <>
           {body.failed
             ? <p role="alert" className={cn(MENU_NOTE, "pl-8")}>{t("model.simple.checkFailed")}</p>
-            : <p className={cn(MENU_NOTE, "pl-8")}>{t("model.simple.noModels")}</p>}
+            : body.problem
+              ? <p data-simple-models-problem={body.problem.kind} className={cn(MENU_NOTE, "pl-8")}>{body.problem.line}</p>
+              : <p className={cn(MENU_NOTE, "pl-8")}>{t("model.simple.noModels")}</p>}
           <button type="button" data-menu-row data-simple-refresh tabIndex={-1} disabled={props.menu.busy} onClick={() => props.onCheckAgain(instance)} className={MENU_ROW}>
             <Gutter>
               {props.menu.busy
@@ -154,7 +176,7 @@ function GroupBody({ group, props }: { group: MenuGroup; props: SimpleModelMenuP
           {body.rows.map((row, index) => (
             <div key={row.option.id} className="contents">
               {index === body.localFrom && <div className={cn(MENU_LABEL, "pl-8 font-normal")}>{t("model.localModels")}</div>}
-              <MenuModel instance={instance} row={row} onPick={props.onPick} onToggleStar={props.onToggleStar} />
+              <MenuModel instance={instance} row={row} onPick={props.onPick} onToggleStar={props.onToggleStar} reorderable={reorderable} />
             </div>
           ))}
           {body.probing && (
@@ -210,6 +232,14 @@ function Thinking({ thinking, labelId }: { thinking: SimpleThinking; labelId: st
   );
 }
 
+function PillLabel({ children }: { children: ReactNode }) {
+  return (
+    <span aria-hidden="true" className="flex h-6 shrink-0 items-center rounded-full bg-ink/[0.06] px-2.5 text-[12px] leading-4 text-ink-secondary transition-colors group-hover:bg-ink/[0.1] group-hover:text-ink group-focus:bg-ink/[0.1] group-focus:text-ink motion-reduce:transition-none">
+      {children}
+    </span>
+  );
+}
+
 /** One quiet row per provider that isn't connected: its mark, its name, why (when it was set up before) and Connect. */
 function NotConnected({ rows, onConnect, labelId }: { rows: readonly NotConnectedRow[]; onConnect: (row: NotConnectedRow) => void; labelId: string }) {
   return (
@@ -226,9 +256,7 @@ function NotConnected({ rows, onConnect, labelId }: { rows: readonly NotConnecte
             <RowLines label={<span className="text-ink-secondary group-hover:text-ink group-focus:text-ink">{row.name}</span>}>
               {note && <span className={SIMPLE_MENU_META}>{note}</span>}
             </RowLines>
-            <span aria-hidden="true" className="flex h-6 shrink-0 items-center rounded-full bg-ink/[0.06] px-2.5 text-[12px] leading-4 text-ink-secondary transition-colors group-hover:bg-ink/[0.1] group-hover:text-ink group-focus:bg-ink/[0.1] group-focus:text-ink motion-reduce:transition-none">
-              {t("model.picker.connect")}
-            </span>
+            <PillLabel>{t("model.picker.connect")}</PillLabel>
           </button>
         );
       })}
@@ -258,6 +286,9 @@ export function SimpleModelMenu(props: SimpleModelMenuProps) {
   const current = menu.current;
   const top = Boolean(current || menu.follow);
   const onRow = current && props.thinking && !("variants" in props.thinking) ? props.thinking : null;
+  const order: AiOrder | null = props.onReorder && !query && menu.groups.length > 1
+    ? { groups: menu.groups, onReorder: props.onReorder, status: `${idPrefix}-ai-order` }
+    : null;
   return (
     <div data-simple-model-menu className="flex min-h-0 flex-1 flex-col">
       {menu.search && (
@@ -360,12 +391,24 @@ export function SimpleModelMenu(props: SimpleModelMenuProps) {
           {menu.groups.map((group, index) => {
             const labelId = `${idPrefix}-group-${index}`;
             const expanded = group.body.kind === "models" && group.body.toggle === "less";
+            const drag = order ? aiDrag(order, group.instance.instanceId) : null;
             return (
               <div key={group.instance.instanceId} role="group" aria-labelledby={labelId} data-simple-provider={group.instance.instanceId}
-                className={cn("flex flex-col gap-0.5", index > 0 && "mt-1")}>
-                <div className={cn("group/heading flex items-end", expanded && "sticky top-0 z-[1] -mx-1.5 bg-(--simple-menu-bg,var(--color-menu)) px-1.5")}>
+                onKeyDown={drag?.onKeyDown} onDragOver={drag?.onDragOver} onDragLeave={drag?.onDragLeave} onDrop={drag?.onDrop}
+                className={cn("relative flex flex-col gap-0.5", index > 0 && "mt-1", drag && DROP_LINES)}>
+                <div draggable={drag ? true : undefined} onDragStart={drag?.onDragStart} onDragEnd={drag?.onDragEnd}
+                  title={drag ? t("sidebar.section.dragToReorder") : undefined}
+                  className={cn("group/heading flex items-end", drag && "cursor-grab active:cursor-grabbing", expanded && "sticky top-0 z-[1] -mx-1.5 bg-(--simple-menu-bg,var(--color-menu)) px-1.5")}>
                   <div id={labelId} className={cn(MENU_LABEL, "min-w-0 flex-1")}>
-                    <Gutter><InstanceProviderMark instance={group.instance} size={14} subtle /></Gutter>
+                    <Gutter>
+                      <span className="grid place-items-center">
+                        <span className={cn("col-start-1 row-start-1 flex", drag && SWAP, drag && "group-hover/heading:opacity-0")}>
+                          <InstanceProviderMark instance={group.instance} size={14} subtle />
+                        </span>
+                        {drag && <GripVertical size={14} strokeWidth={MENU_STROKE} aria-hidden="true"
+                          className={cn("col-start-1 row-start-1 text-ink-tertiary opacity-0 group-hover/heading:opacity-100", SWAP)} />}
+                      </span>
+                    </Gutter>
                     <span className="min-w-0 truncate">{group.label}</span>
                   </div>
                   {props.onDisconnect && !group.instance.policy && !group.instance.readOnly && (
@@ -378,10 +421,12 @@ export function SimpleModelMenu(props: SimpleModelMenuProps) {
                   )}
                 </div>
                 {group.note && <p className={cn(MENU_NOTE, "pl-8 pt-0")}>{group.note}</p>}
-                <GroupBody group={group} props={props} />
+                <GroupBody group={group} props={props} reorderable={Boolean(drag)} />
               </div>
             );
           })}
+
+          {order && <span id={order.status} role="status" className="sr-only" />}
 
           {menu.empty === "loading" && (
             <div role="status" className={cn(MENU_LINE, "text-ink-tertiary")}>
@@ -441,4 +486,76 @@ function reducedMotionNow(): boolean {
   if (typeof document === "undefined" || typeof window === "undefined") return false;
   if (document.documentElement.dataset.reducedMotion === "true") return true;
   return typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+const REORDER_KEYS = "Alt+ArrowUp Alt+ArrowDown";
+const AI_DRAG_TYPE = "application/x-dusk-ai";
+const SWAP = "transition-opacity motion-reduce:transition-none";
+const DROP_LINES = "data-ai-dragging:opacity-40"
+  + " before:pointer-events-none before:absolute before:inset-x-2 before:-top-[3px] before:h-0.5 before:rounded-full before:bg-accent before:opacity-0 data-[ai-drop=before]:before:opacity-100"
+  + " after:pointer-events-none after:absolute after:inset-x-2 after:-bottom-[3px] after:h-0.5 after:rounded-full after:bg-accent after:opacity-0 data-[ai-drop=after]:after:opacity-100";
+
+type AiOrder = { groups: readonly MenuGroup[]; onReorder: (ids: string[]) => void; status: string };
+
+/** Dragging an AI's heading, or Alt+Up/Down on any of its rows, moves it in the list. The drag marks live in the DOM's
+ * own attributes rather than state, as the menu body is also drawn as a plain call. */
+function aiDrag(order: AiOrder, id: string) {
+  const ids = order.groups.map((group) => group.instance.instanceId);
+  const clear = (from: Element) => {
+    for (const element of from.closest("[data-simple-models]")?.querySelectorAll<HTMLElement>("[data-ai-drop], [data-ai-dragging]") ?? []) {
+      delete element.dataset.aiDrop;
+      delete element.dataset.aiDragging;
+    }
+  };
+  const move = (moving: string, next: string[], focus?: HTMLElement) => {
+    if (next.every((one, index) => one === ids[index])) return;
+    order.onReorder(next);
+    const name = order.groups.find((group) => group.instance.instanceId === moving)?.label ?? "";
+    const status = document.getElementById(order.status);
+    if (status) status.textContent = t("sidebar.section.moved", { name, position: next.indexOf(moving) + 1, count: next.length });
+    if (focus) requestAnimationFrame(() => {
+      focus.focus({ preventScroll: true });
+      focus.scrollIntoView?.({ block: "nearest" });
+    });
+  };
+  const place = (event: DragEvent<HTMLElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    return event.clientY < rect.top + rect.height / 2 ? "before" as const : "after" as const;
+  };
+  return {
+    onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
+      if (!event.altKey || (event.key !== "ArrowUp" && event.key !== "ArrowDown") || !(event.target instanceof HTMLElement)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      move(id, stepAi(ids, id, event.key === "ArrowUp" ? -1 : 1), event.target);
+    },
+    onDragStart: (event: DragEvent<HTMLElement>) => {
+      event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.setData(AI_DRAG_TYPE, id);
+      const group = event.currentTarget.closest<HTMLElement>("[data-simple-provider]");
+      if (group) group.dataset.aiDragging = "";
+    },
+    onDragEnd: (event: DragEvent<HTMLElement>) => clear(event.currentTarget),
+    onDragOver: (event: DragEvent<HTMLElement>) => {
+      if (!event.dataTransfer.types.includes(AI_DRAG_TYPE)) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "move";
+      const group = event.currentTarget;
+      const over = place(event);
+      if (group.dataset.aiDrop === over || group.hasAttribute("data-ai-dragging")) return;
+      for (const element of group.parentElement?.querySelectorAll<HTMLElement>("[data-ai-drop]") ?? []) delete element.dataset.aiDrop;
+      group.dataset.aiDrop = over;
+    },
+    onDragLeave: (event: DragEvent<HTMLElement>) => {
+      if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) delete event.currentTarget.dataset.aiDrop;
+    },
+    onDrop: (event: DragEvent<HTMLElement>) => {
+      const moving = event.dataTransfer.getData(AI_DRAG_TYPE);
+      if (!moving) return;
+      event.preventDefault();
+      const where = place(event);
+      clear(event.currentTarget);
+      if (moving !== id) move(moving, dropAi(ids, moving, id, where));
+    },
+  };
 }

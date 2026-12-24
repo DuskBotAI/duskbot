@@ -16,6 +16,7 @@ export type TransientReason =
   | "timeout";
 
 export type TerminalReason =
+  | "region_blocked"
   | "auth"
   | "quota"
   | "unknown_model"
@@ -50,7 +51,13 @@ const TRANSIENT_PATTERNS: Array<{ pattern: RegExp; reason: TransientReason }> = 
  * team's shared budget", "You're out of usage credits", "You're out of extra usage". */
 export const USAGE_LIMIT = /\busage limit\b|\bhit your (?:(?!rate\b)[\w'’-]+ ){0,3}(?:limit|budget)\b|\b(?:weekly|daily|monthly|subscription|usage|session|5-hour) limit reached\b|\bout of (?:usage(?: credits)?|extra usage|credits)\b/i;
 
+/** A provider's refusal to serve requests from the region its caller runs in: no retry or sign-in changes it there. */
+export const REGION_BLOCKED = /\bHTTP 451\b|\blocation_blocked\b|\bunsupported_country(?:_region_territory)?\b|\b(?:not|isn['’]t) (?:available|supported) in your (?:location|region|country)\b|\bcountry, region, or territory not supported\b/i;
+
 const TERMINAL_PATTERNS: Array<{ pattern: RegExp; reason: TerminalReason }> = [
+  // a provider that serves no requests from where its caller runs: OpenRouter-style routes answer HTTP 451
+  // "(location_blocked)", OpenAI answers 403 "unsupported_country_region_territory"; read before the 403 of auth
+  { pattern: REGION_BLOCKED, reason: "region_blocked" },
   {
     pattern: /\b(?:40[13]|unauthorized|forbidden|invalid api key|missing bearer|authentication required|not logged in|logged out)\b/i,
     reason: "auth",

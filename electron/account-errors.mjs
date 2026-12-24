@@ -3,11 +3,17 @@
 // service scrubs every field again.
 import { scrubText, stackFrames } from "./error-report.mjs";
 import { exitCodeText } from "./process-exit.mjs";
+import { ownUtility } from "./utility-names.mjs";
 
 const MAX_PER_HOUR = 10;
 const REQUEST_MS = 10_000;
 const CRASHES = new Set(["crashed", "oom", "launch-failed", "integrity-failure", "abnormal-exit"]);
 const SOURCES = new Set(["desktop", "desktop-main"]);
+// chromium's audio service ends itself with exit 1 when its audio thread hangs (media/audio/audio_thread_hang_monitor.cc,
+// set to terminate in services/audio/owning_audio_manager_accessor.cc) or a mac audio tap times out, and the browser
+// starts a new one the next time a page plays or records sound: a restart, not a crash. a signal or oom still reports
+const audioRestart = (details, platform) => details?.type === "Utility" && (details.serviceName === "audio.mojom.AudioService" || details.name === "Audio Service")
+  && details.reason === "abnormal-exit" && exitCodeText(details.exitCode, platform) === "1";
 
 const text = (value, max) => typeof value === "string" ? value.slice(0, max) : "";
 /** home folders, secrets, addresses and quoted text leave the device scrubbed, not only on the service */
@@ -53,11 +59,12 @@ export function createAccountErrors({ origin, enabled, platform, release, versio
     },
     capture,
     /** the main process's own fatal errors and its pages' and helpers' crashes */
-    watch(app, proc = process, { ending = () => false, platform = process.platform } = {}) {
+    /** `owned(details)`: a child whose own code reports its exits, with their cause, so it is not reported twice */
+    watch(app, proc = process, { ending = () => false, owned = ownUtility, platform = process.platform } = {}) {
       const gone = (what, details) => new Error(`${what} ${details.reason} (exit ${exitCodeText(details.exitCode, platform)})${ending() ? " while quitting" : ""}`);
       proc.on("uncaughtExceptionMonitor", error => capture(error));
       app.on("render-process-gone", (_event, _contents, details) => { if (CRASHES.has(details?.reason)) capture(gone("page process", details)); });
-      app.on("child-process-gone", (_event, details) => { if (CRASHES.has(details?.reason)) capture(gone(`${details.type} process${details.name ? ` ${scrubText(details.name).slice(0, 40)}` : ""}`, details)); });
+      app.on("child-process-gone", (_event, details) => { if (CRASHES.has(details?.reason) && !owned(details) && !audioRestart(details, platform)) capture(gone(`${details.type} process${details.name ? ` ${scrubText(details.name).slice(0, 40)}` : ""}`, details)); });
     },
   };
 }

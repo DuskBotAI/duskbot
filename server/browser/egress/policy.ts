@@ -40,14 +40,14 @@ export function namesThisMachine(host: string): boolean {
 
 /** `browserEngine.egress` in config.json. */
 export const browserEgressConfigSchema = z.object({
-  /** Self-hosted servers only: local-network or this-computer destinations bots' browsers may reach, as
+  /** Self-hosted servers only: local-network or this-computer destinations bots' browsers (and their boxed commands) may reach, as
    * `10.0.0.5`, `192.168.1.0/24`, `10.0.0.5:8080`, `fd12::/48` or `[fd12::1]:443`. dusk bot's own ports,
    * cloud metadata and link-local addresses stay closed. dusk cloud ignores it. */
   allow: z.array(z.string().trim().max(64).refine((entry) => parseAllowEntry(entry) !== null, {
     message: "must be an IP address or CIDR range, with an optional :port",
   })).max(64).optional(),
   /** Desktop: false keeps bots' browsers off the local network (the default lets them reach it). Self-hosted
-   * servers: true lets them open this server's own sites and its local network (off by default); dusk bot's
+   * servers: true lets them (and their boxed commands) open this server's own sites and its local network (off by default); dusk bot's
    * own ports, cloud metadata and link-local addresses stay closed. dusk cloud ignores it. */
   localNetwork: z.boolean().optional(),
 });

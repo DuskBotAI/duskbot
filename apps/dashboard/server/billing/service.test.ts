@@ -503,6 +503,15 @@ describe("paying again after a plan ended", () => {
     expect(clouds.get(first.sub.cloudId!)).toMatchObject({ ended: true }); time += 3 * day;
     return first;
   }
+  it("a charge that lands on the ended plan itself is kept but gets no receipt, and the operator is told to review it", async () => {
+    const first = await ended(), notices = withNotices();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    deliver([provider.renew(first.sub.providerSubscriptionId!)[0]!]);
+    expect(store.state.invoices.filter(row => row.subscriptionId === first.sub.id && row.status === "paid" && row.amountCents > 0)).toHaveLength(2);
+    expect(notices.filter(notice => (notice as { kind: string }).kind === "receipt")).toEqual([]);
+    expect(first.sub.status).toBe("ended");
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("already ended; review it for a refund"));
+  });
   it("brings the paused cloud back with its data within retention instead of ordering a new one", async () => {
     const first = await ended(), notices = withNotices();
     const answer = await service.checkout(owner, { kind: "cart", cart: desktopOnly() });
@@ -644,7 +653,9 @@ describe("billing ledger", () => {
     time += day; deliver(provider.renew(sub.providerSubscriptionId!));
     expect(types().slice(3)).toEqual(["payment.succeeded", "subscription.renewed", "subscription.on_hold", "payment.succeeded", "subscription.recovered", "subscription.renewed"]);
     const paid = store.state.invoices.at(-1)!;
-    const refund = provider.refund(paid.providerPaymentId); deliver(refund); deliver(refund.map(d => provider.sign("refund_same_id", d.body)));
+    // a part refund: a full one of the newest charge ends the plan, which has its own test
+    const refund = [signed("refund.succeeded", { refund_id: "ref_part", payment_id: paid.providerPaymentId, amount: 500, currency: "USD" }, "refund_part")];
+    deliver(refund); deliver(refund.map(d => provider.sign("refund_same_id", d.body)));
     expect(types().filter(type => type === "refund.succeeded")).toHaveLength(1);
     deliver([signed("dispute.opened", { dispute_id: "dsp_1", payment_id: paid.providerPaymentId, amount: "2000", currency: "USD", dispute_stage: "dispute", dispute_status: "dispute_opened" })]);
     deliver([signed("dispute.opened", { dispute_id: "dsp_1", payment_id: paid.providerPaymentId, amount: "2000", currency: "USD" }, "dispute_again")]);
@@ -855,6 +866,77 @@ describe("free trial", () => {
     const again = store.state.checkouts.find(row => row.id === retry.checkoutId)!;
     expect(again.trialDays).toBe(3); expect(provider.sessions.get(again.providerSessionId!)?.trialDays).toBe(3);
   });
+  describe("trial abuse", () => {
+    const visa = { network: "visa", last4: "4242", type: "credit", country: "US" };
+    const dedicated = (): Cart => structuredClone(config.bundles[3].cart) as Cart;
+    it("a dedicated machine is paid from day one: no trial on its checkout or its plan in the offer", async () => {
+      const { checkout, sub } = await buy({ ...dedicated(), interval: "month" });
+      expect(checkout.trialDays).toBeUndefined(); expect(sub.trialEndsAt).toBeUndefined(); expect(store.state.invoices[0].amountCents).toBeGreaterThan(0);
+    });
+    it("one trial per mailbox: gmail dots, a +tag and case are the same address", async () => {
+      await buy(desktopOnly(), { id: "a", email: "Jane.Doe+dusk@gmail.com" });
+      expect(service.trialDays({ id: "b", email: "janedoe@googlemail.com" })).toBeNull();
+      expect(service.trialDays({ id: "c", email: "jane.doe2@gmail.com" })).toBe(3);
+      expect(service.trialDays({ id: "d", email: "jane.doe@example.com" })).toBe(3);
+    });
+    it("a normal card starts the trial and records only a hash of the card", async () => {
+      provider.card = visa;
+      const { checkout, sub } = await buy(desktopOnly());
+      expect(sub).toMatchObject({ status: "active", trialEndsAt: time + 3 * day, trialFlags: [] });
+      expect(checkout.card).toMatchObject({ type: "credit", country: "US" }); expect(JSON.stringify(checkout.card)).not.toContain("4242");
+      expect(checkout.trialRefused).toBeUndefined(); expect(service.trialRefusal(owner)).toBeNull();
+    });
+    for (const activeFirst of [false, true]) it(`a prepaid card ends the trial before it runs, nothing is charged, and another card may still start one (${activeFirst ? "subscription first" : "payment first"})`, async () => {
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      provider.card = { ...visa, type: "prepaid" }; provider.activeFirst = activeFirst;
+      const { checkout, sub } = await buy(desktopOnly());
+      expect(checkout.trialRefused).toBe("prepaid"); expect(sub).toMatchObject({ status: "ended", trialRefused: "prepaid", currentPeriodStart: null, currentPeriodEnd: null });
+      expect(sub.trialEndsAt).toBeUndefined();
+      expect(store.state.providerCancels).toContainEqual(expect.objectContaining({ id: sub.providerSubscriptionId, immediately: true }));
+      const cloud = clouds.get(sub.cloudId ?? checkout.cloudId!)!;
+      expect(cloud.status === "destroyed" || cloud.ended).toBe(true);
+      expect(store.state.invoices.filter(row => row.amountCents > 0)).toEqual([]);
+      expect(service.licenses(owner.id).filter(row => row.status === "active")).toEqual([]);
+      expect(service.trialRefusal(owner)).toBe("prepaid"); expect(service.trialDays(owner)).toBe(3);
+      provider.card = visa;
+      const next = await buy(desktopOnly());
+      expect(next.sub).toMatchObject({ status: "active", trialEndsAt: time + 3 * day });
+    });
+    it("a card that already ran a trial on another account ends this one's trial; that account then buys without one", async () => {
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      provider.card = visa;
+      await buy(desktopOnly(), stranger);
+      provider.activeFirst = true;
+      const { checkout, sub } = await buy(desktopOnly());
+      expect(checkout.trialRefused).toBe("card_used"); expect(sub.status).toBe("ended");
+      expect(clouds.end).toHaveBeenCalledWith(sub.cloudId, expect.any(Number));
+      expect(service.trialRefusal(owner)).toBe("card_used"); expect(service.trialDays(owner)).toBeNull();
+      const paid = await buy(desktopOnly());
+      expect(paid.checkout.trialDays).toBeUndefined(); expect(paid.sub).toMatchObject({ status: "active" }); expect(paid.sub.trialEndsAt).toBeUndefined();
+      expect(store.state.subscriptions.find(row => row.accountId === stranger.id)).toMatchObject({ status: "active", trialEndsAt: expect.any(Number) });
+    });
+    it("the same last four on another card (another expiry) is another card", async () => {
+      provider.card = visa; await buy(desktopOnly(), stranger);
+      provider.card = { ...visa, expYear: "2031" };
+      const { checkout, sub } = await buy(desktopOnly());
+      expect(checkout.trialRefused).toBeUndefined(); expect(sub).toMatchObject({ status: "active", trialEndsAt: time + 3 * day });
+    });
+    it("a card whose trial never ran (the card check failed) has had no trial", async () => {
+      provider.card = { ...visa, type: "prepaid" }; vi.spyOn(console, "warn").mockImplementation(() => {});
+      await buy(desktopOnly(), stranger);
+      provider.card = visa; const first = await buy(desktopOnly(), { id: "third", email: "third@example.com" });
+      provider.card = visa; const { checkout } = await buy(desktopOnly());
+      expect(first.sub.trialEndsAt).toBeDefined(); expect(checkout.trialRefused).toBe("card_used");
+    });
+    it("flags a trial that looks like a repeat for the owner and still lets it run", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      provider.card = visa; await buy(desktopOnly(), { id: "leo1", email: "leo.calderon02@gmail.com" });
+      provider.card = { network: "mastercard", last4: "3744", type: "credit", country: "MX", billingCountry: "US" };
+      const { sub } = await buy(desktopOnly(), { id: "leo2", email: "leo.calderon08@gmail.com" });
+      expect(sub).toMatchObject({ status: "active", trialEndsAt: time + 3 * day, trialFlags: ["email_sibling"] });
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining("email_sibling"));
+    });
+  });
   it("a trial that ran and ended unpaid is still the account's one trial", async () => {
     const { sub } = await buy(desktopOnly());
     time += 3 * day; deliver(provider.fail(sub.providerSubscriptionId!));
@@ -886,6 +968,50 @@ describe("free trial", () => {
     expect(store.state.invoices.every(invoice => invoice.amountCents === 0)).toBe(true);
     time += 3 * day; deliver(provider.expire(sub.providerSubscriptionId!));
     expect(store.state.subscriptions[0].status).toBe("ended");
+  });
+  /** dodo's answer to renewal turned off inside the trial: the subscription cancelled at once, its webhook landing before the PATCH returns */
+  const cancelledAtOnce = (providerId: string) => {
+    const row = provider.subscriptions.get(providerId)!;
+    return signed("subscription.cancelled", { subscription_id: providerId, customer: { customer_id: row.customerId }, metadata: { checkoutId: row.input.checkoutId, accountId: row.input.accountId },
+      product_id: row.input.cart[0].productId, addons: row.input.cart[0].addons.map(addon => ({ addon_id: addon.addonId, quantity: addon.quantity })),
+      next_billing_date: new Date(row.nextBillingAt).toISOString(), cancel_at_next_billing_date: false, status: "cancelled" }, `cancel_${providerId}`);
+  };
+  it("a trial the provider cancels at once on a cancel keeps running to the trial's end, then ends with the usual grace", async () => {
+    const { sub } = await buy(desktopOnly());
+    const trialEnd = sub.trialEndsAt!;
+    const patch = provider.cancelAtPeriodEnd;
+    provider.cancelAtPeriodEnd = async (id, cancel) => { await patch(id, cancel); const event = cancelledAtOnce(id); service.handleWebhook(event.headers, event.body); };
+    time += day;
+    await service.cancel(owner, sub.id, { answer: "price" });
+    expect(store.state.subscriptions[0]).toMatchObject({ status: "active", cancelAtPeriodEnd: true, currentPeriodEnd: trialEnd, providerEndedAt: time });
+    expect(clouds.end).not.toHaveBeenCalled();
+    expect(clouds.get(sub.cloudId!)).toMatchObject({ destroyAt: trialEnd + 30 * day });
+    expect(clouds.get(sub.cloudId!)?.ended).toBeFalsy();
+    expect(service.subscriptions(owner.id)[0]).toMatchObject({ status: "active", cancelAtPeriodEnd: true, trialEndsAt: trialEnd });
+    expect(store.state.retention!.filter(row => row.subscriptionId === sub.id && row.outcome === "cancelled")).toHaveLength(1);
+    // resuming can't bring back a subscription the provider already ended
+    await expect(service.keep(owner, sub.id)).rejects.toMatchObject({ code: "not_subscribed" });
+    service.dunning();
+    expect(store.state.subscriptions[0].status).toBe("active");
+    time = trialEnd; service.dunning();
+    expect(store.state.subscriptions[0].status).toBe("ended");
+    expect(clouds.end).toHaveBeenLastCalledWith(sub.cloudId, trialEnd + 30 * day);
+    expect(store.state.invoices.every(invoice => invoice.amountCents === 0)).toBe(true);
+    expect(provider.cancelNowCalls).toEqual([]);
+  });
+  it("the provider's cancel event arriving after the cancel also keeps the trial", async () => {
+    const { sub } = await buy(desktopOnly());
+    await service.cancel(owner, sub.id);
+    const event = cancelledAtOnce(sub.providerSubscriptionId!); service.handleWebhook(event.headers, event.body);
+    expect(store.state.subscriptions[0]).toMatchObject({ status: "active", cancelAtPeriodEnd: true });
+    expect(clouds.end).not.toHaveBeenCalled();
+  });
+  it("ending a trial now still ends it at once", async () => {
+    const { sub } = await buy(desktopOnly());
+    await service.endNow(owner, sub.id);
+    expect(provider.cancelNowCalls).toEqual([sub.providerSubscriptionId]);
+    expect(store.state.subscriptions[0].status).toBe("ended");
+    expect(clouds.end).toHaveBeenLastCalledWith(sub.cloudId, time + 30 * day);
   });
 });
 
@@ -921,6 +1047,15 @@ describe("plan switching", () => {
     expect(sub.trialEndsAt).toBe(trialEnd); expect(service.subscriptions(owner.id)[0]!.trialEndsAt).toBe(trialEnd);
     time = trialEnd; deliver(provider.renew(sub.providerSubscriptionId!));
     expect(store.state.invoices.at(-1)!.amountCents).toBe(5000); expect(sub.currentPeriodEnd).toBeGreaterThan(trialEnd);
+  });
+  it("trial plus to team: a dedicated machine ends the trial, its full price is charged now and a new cycle starts", async () => {
+    trialFirst();
+    const { sub } = await buy(plus()); time += day;
+    const { preview } = await switchTo(sub, team());
+    expect(preview).toMatchObject({ timing: "now", chargeNowCents: quote(team(), config).totalCents, nextChargeAt: expect.any(Number) });
+    expect(provider.changeCalls.at(-1)?.mode).toBe("end_trial"); expect(provider.charges.at(-1)?.cents).toBe(quote(team(), config).totalCents);
+    expect(sub.cart).toEqual(team()); expect(sub.trialEndsAt).toBe(time); expect(sub.currentPeriodStart).toBe(time); expect(sub.currentPeriodEnd).toBeGreaterThan(time + 27 * day);
+    expect(service.subscriptions(owner.id)[0]!.trialEndsAt).toBeUndefined();
   });
   it("trial pro to plus: nothing today, plus from the trial's end, the work license goes and the machine shrinks", async () => {
     trialFirst();
@@ -1066,6 +1201,102 @@ describe("plan switching", () => {
   });
 });
 
+describe("a closed account's plans", () => {
+  it("end here when the provider cancels them", async () => {
+    const { sub } = await buy(desktopOnly()); time += day;
+    await service.closeAccount(owner, { destroyDesktopsNow: false });
+    expect(sub).toMatchObject({ status: "active", cancelAtPeriodEnd: true });
+    time = sub.currentPeriodEnd!; deliver(provider.expire(sub.providerSubscriptionId!));
+    expect(sub.status).toBe("ended");
+    expect(store.state.ledger!.filter(row => row.type === "subscription.expired" && row.subscriptionId === sub.id)).toHaveLength(1);
+  });
+  it("end once their period is over even when the provider's cancel never arrives", async () => {
+    const { sub } = await buy(desktopOnly()); time += day;
+    await service.closeAccount(owner, { destroyDesktopsNow: false });
+    time = sub.currentPeriodEnd! - 1; service.dunning(); expect(sub.status).toBe("active");
+    time = sub.currentPeriodEnd!; service.dunning();
+    expect(sub.status).toBe("ended");
+    expect(store.state.ledger!.filter(row => row.type === "subscription.expired" && row.subscriptionId === sub.id)).toEqual([expect.objectContaining({ reason: "account_closed" })]);
+    service.dunning();
+    expect(store.state.ledger!.filter(row => row.type === "subscription.expired" && row.subscriptionId === sub.id)).toHaveLength(1);
+  });
+});
+
+describe("plans ended here but live at the provider", () => {
+  async function endedByFailedCharge(account = owner) {
+    const { sub } = await buy(licensedDesktop(), account); time += day;
+    deliver(provider.fail(sub.providerSubscriptionId!));
+    time = sub.paymentProblem!.fixBy; service.dunning();
+    // as an older build left it: only set to end at the provider's next billing date
+    const entry = store.state.providerCancels!.find(row => row.id === sub.providerSubscriptionId)!;
+    delete entry.immediately; entry.completedAt = time;
+    return sub;
+  }
+  it("are read back once: a live one is cancelled outright, one already over is marked done, a running plan is never read", async () => {
+    const held = await endedByFailedCharge();
+    const over = await endedByFailedCharge({ id: "second", email: "second@example.test" });
+    const running = (await buy(desktopOnly(), { id: "third", email: "third@example.test" })).sub;
+    provider.statusOf.set(held.providerSubscriptionId!, "on_hold"); provider.statusOf.set(over.providerSubscriptionId!, "cancelled");
+    const reads = vi.spyOn(provider, "subscription");
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    expect(await service.reconcileEndedAtProvider()).toEqual({ queued: 1, settled: 1, unread: 0 });
+    await service.drainProviderCancels();
+    expect(provider.cancelNowCalls).toEqual([held.providerSubscriptionId]);
+    expect(reads.mock.calls.map(call => call[0]).sort()).toEqual([held.providerSubscriptionId, over.providerSubscriptionId].sort());
+    expect(running.status).toBe("active");
+    reads.mockClear();
+    expect(await service.reconcileEndedAtProvider()).toEqual({ queued: 0, settled: 0, unread: 0 });
+    expect(reads).not.toHaveBeenCalled();
+  });
+  it("a cancel the provider refuses stays queued while the provider still reads it as live, and is done once it reads it as over", async () => {
+    const sub = await endedByFailedCharge(), id = sub.providerSubscriptionId!;
+    provider.statusOf.set(id, "on_hold"); provider.refuseCancel.add(id);
+    vi.spyOn(console, "log").mockImplementation(() => {}); const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    await service.reconcileEndedAtProvider();
+    await expect(service.drainProviderCancels()).rejects.toBeDefined();
+    expect(store.state.providerCancels!.find(row => row.id === id)).toMatchObject({ immediately: true, completedAt: null });
+    expect(warn).toHaveBeenCalled();
+    provider.statusOf.set(id, "cancelled");
+    await service.drainProviderCancels();
+    expect(store.state.providerCancels!.find(row => row.id === id)).toMatchObject({ immediately: true, completedAt: time });
+  });
+});
+
+describe("a deleted account's plans", () => {
+  it("end at once, here and at the provider, since its clouds go with it", async () => {
+    const { sub } = await buy(desktopOnly()); time += day;
+    await service.closeAccount(owner, { destroyDesktopsNow: false });
+    expect(provider.cancelCalls.at(-1)).toEqual({ subscriptionId: sub.providerSubscriptionId, cancel: true });
+    service.accountDeleted(owner.id); await service.drainProviderCancels();
+    expect(sub.status).toBe("ended");
+    expect(provider.cancelNowCalls).toEqual([sub.providerSubscriptionId]);
+    expect(store.state.ledger!.filter(row => row.type === "subscription.expired" && row.subscriptionId === sub.id)).toEqual([expect.objectContaining({ reason: "account_deleted" })]);
+  });
+});
+
+describe("a refund", () => {
+  it("of the newest charge in full never ends the plan by itself: it is recorded and the plan keeps running", async () => {
+    const { sub } = await buy(desktopOnly()); time += 31 * day; deliver(provider.renew(sub.providerSubscriptionId!));
+    const newest = store.state.invoices.filter(row => row.subscriptionId === sub.id && row.amountCents > 0).at(-1)!;
+    time += day; deliver(provider.refund(newest.providerPaymentId)); await service.drainProviderCancels();
+    expect(newest.status).toBe("refunded");
+    expect(sub).toMatchObject({ status: "active", cancelAtPeriodEnd: false });
+    expect(provider.cancelNowCalls).toEqual([]); expect(clouds.end).not.toHaveBeenCalled();
+    expect(store.state.ledger!.filter(row => row.type === "subscription.expired")).toEqual([]);
+    expect(store.state.ledger!.filter(row => row.type === "refund.succeeded")).toEqual([expect.objectContaining({ subscriptionId: sub.id })]);
+  });
+  it("in part, or of an older charge, leaves the plan running", async () => {
+    const { sub } = await buy(desktopOnly());
+    const first = store.state.invoices.find(row => row.subscriptionId === sub.id && row.amountCents > 0)!;
+    deliver([signed("refund.succeeded", { refund_id: "part", payment_id: first.providerPaymentId, amount: 100, currency: "USD" })]);
+    expect(sub.status).toBe("active");
+    time += 31 * day; deliver(provider.renew(sub.providerSubscriptionId!));
+    deliver([signed("refund.succeeded", { refund_id: "rest", payment_id: first.providerPaymentId, amount: first.amountCents - 100, currency: "USD" })]);
+    expect(first.status).toBe("refunded");
+    expect(sub.status).toBe("active"); expect(provider.cancelNowCalls).toEqual([]);
+  });
+});
+
 describe("a deleted account's email signing up again", () => {
   async function deleteAfterBuying() {
     const { sub } = await buy(desktopOnly());
@@ -1201,14 +1432,35 @@ describe("payment problems", () => {
     const fixBy = sub.paymentProblem!.fixBy;
     time = fixBy - 1; service.dunning(); expect(sub.status).toBe("payment_problem");
     time = fixBy; expect(service.dunning()).toEqual({ ended: 1, reminded: 0 });
+    const expiry = provider.expire(sub.providerSubscriptionId!);
     await service.drainProviderCancels();
     expect(sub.status).toBe("ended"); expect(service.licenseCheck(owner).license).toBeNull();
-    expect(provider.cancelCalls.at(-1)).toEqual({ subscriptionId: sub.providerSubscriptionId, cancel: true });
+    // on hold at the provider, a cancel at the next billing date would still charge a card updated later
+    expect(provider.cancelNowCalls).toEqual([sub.providerSubscriptionId]); expect(provider.cancelCalls).toEqual([]);
     expect(clouds.end).toHaveBeenLastCalledWith(sub.cloudId, fixBy + config.graceDays * day);
     expect(sub.paymentProblem?.fixBy).toBe(fixBy);
     expect(store.state.ledger!.filter(row => row.type === "subscription.expired")).toEqual([expect.objectContaining({ reason: "payment_failed", subscriptionId: sub.id })]);
-    deliver(provider.expire(sub.providerSubscriptionId!));
+    deliver(expiry);
     expect(store.state.ledger!.filter(row => row.type === "subscription.expired")).toHaveLength(1);
+  });
+
+  it("a plan already set to end whose charge failed is cancelled outright at the provider once it ends here", async () => {
+    const { sub } = await buy(); time += day;
+    await service.cancel(owner, sub.id); provider.cancelCalls.length = 0;
+    deliver(provider.fail(sub.providerSubscriptionId!));
+    time = sub.currentPeriodEnd!; service.dunning(); await service.drainProviderCancels();
+    expect(sub.status).toBe("ended");
+    expect(provider.cancelNowCalls).toEqual([sub.providerSubscriptionId]);
+    expect(store.state.providerCancels).toEqual([expect.objectContaining({ id: sub.providerSubscriptionId, immediately: true, completedAt: time })]);
+  });
+
+  it("upgrades a cancel already sent for the next billing date to an outright cancel when the plan ends here", async () => {
+    const { sub } = await buy(); time += day;
+    store.state.providerCancels!.push({ id: sub.providerSubscriptionId!, completedAt: time });
+    deliver(provider.fail(sub.providerSubscriptionId!));
+    time = sub.paymentProblem!.fixBy; service.dunning(); await service.drainProviderCancels();
+    expect(provider.cancelNowCalls).toEqual([sub.providerSubscriptionId]);
+    expect(store.state.providerCancels).toHaveLength(1);
   });
 
   it("never deletes a cloud with no archive after a failed payment: it is stopped and kept", async () => {

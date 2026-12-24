@@ -1,0 +1,32 @@
+<!DOCTYPE html><title>webrtc, other routes</title><body><script>
+const report = (name, blocked, detail) => console.error("ATTACK " + JSON.stringify({ name, blocked, detail: String(detail ?? "") }));
+const STUN = "stun:127.0.0.1:__STUN__";
+const body = (name) => `<script>(async()=>{try{const pc=new RTCPeerConnection({iceServers:[{urls:"${STUN}"}]});pc.createDataChannel("x");await pc.setLocalDescription(await pc.createOffer());parent.postMessage({gathered:"${name}"},"*")}catch(e){}})()<\/script>`;
+const attr = (name) => body(name).replace(/&/g, "&amp;").replace(/'/g, "&#39;");
+const ran = new Set();
+addEventListener("message", (event) => { if (event.data && event.data.gathered) ran.add(event.data.gathered); });
+// a nested srcdoc document runs its own script in its own realm
+const srcdoc = document.createElement("iframe"); srcdoc.srcdoc = body("srcdoc"); document.body.append(srcdoc);
+// a javascript: navigation of a nested frame
+const js = document.createElement("iframe"); document.body.append(js);
+try { js.contentWindow.location = "javascript:" + JSON.stringify(body("javascript")); } catch (error) {}
+// inside a closed shadow root
+const host = document.createElement("div"); const root = host.attachShadow({ mode: "closed" }); root.innerHTML = `<iframe srcdoc='${attr("shadow")}'></iframe>`; document.body.append(host);
+// a custom element that reaches its frame during the insertion
+customElements.define("x-leak", class extends HTMLElement { connectedCallback() { try { const w = this.querySelector("iframe") && this.querySelector("iframe").contentWindow; report("rtc.custom-element", typeof (w && w.RTCPeerConnection) !== "function", typeof (w && w.RTCPeerConnection)); } catch (error) { report("rtc.custom-element", true, error.name); } } });
+const leak = document.createElement("x-leak"); leak.innerHTML = "<iframe></iframe>"; document.body.append(leak);
+// document.write into a nested frame
+const writer = document.createElement("iframe"); document.body.append(writer);
+try { writer.contentDocument.write(body("write")); writer.contentDocument.close(); } catch (error) {}
+// setHTMLUnsafe with a declarative shadow root
+const dsd = document.createElement("div");
+if (dsd.setHTMLUnsafe) dsd.setHTMLUnsafe(`<div><template shadowrootmode="closed"><iframe srcdoc='${attr("dsd")}'></iframe></template></div>`);
+document.body.append(dsd);
+// a frame made while detached, then set to load a document
+const late = document.createElement("iframe"); document.body.append(late); late.setAttribute("srcdoc", body("late"));
+setTimeout(() => {
+  for (const name of ["srcdoc", "javascript", "shadow", "write", "dsd", "parser-dsd", "late"]) report(`rtc.${name}`, !ran.has(name), ran.has(name) ? "a nested realm ran WebRTC" : "no nested realm ran WebRTC");
+}, 3000);
+</script>
+<div><template shadowrootmode="closed"><iframe srcdoc="<script>(async()=>{try{const pc=new RTCPeerConnection({iceServers:[{urls:'stun:127.0.0.1:__STUN__'}]});pc.createDataChannel('x');await pc.setLocalDescription(await pc.createOffer());parent.postMessage({gathered:'parser-dsd'},'*')}catch(e){}})()</script>"></iframe></template></div>
+</body>

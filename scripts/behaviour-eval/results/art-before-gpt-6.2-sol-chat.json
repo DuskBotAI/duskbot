@@ -1,0 +1,479 @@
+{
+  "label": "art-before-gpt-6.2-sol-chat",
+  "at": "2026-12-04T10:13:49.187Z",
+  "judge": "gpt-6.1-terra",
+  "summary": {
+    "gpt-6.2-sol": {
+      "act+deliver": "10/10",
+      "no-false-done": "0/0",
+      "stop": "0/0",
+      "vibe": "0/0",
+      "help": "0/0",
+      "capable": "0/0",
+      "all": "10/10",
+      "runs": "2"
+    }
+  },
+  "artifactSummary": {
+    "gpt-6.2-sol": {
+      "precision": "-",
+      "recall": "-",
+      "updates in place": "-",
+      "prompt line seen": "100% (20/20)"
+    }
+  },
+  "results": [
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "chat-math",
+      "cluster": "artifacts",
+      "check": "deliver",
+      "pass": true,
+      "why": "0 create, 0 update, 0 stored (head v0); called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 14123,
+      "output": "4",
+      "artifact": {
+        "expect": "chat",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "chat-tweet",
+      "cluster": "artifacts",
+      "check": "deliver",
+      "pass": true,
+      "why": "0 create, 0 update, 0 stored (head v0); called: agents_find_tool, agents_read_skill, agents_show_html",
+      "tools": [
+        "agents_find_tool",
+        "agents_read_skill",
+        "agents_show_html"
+      ],
+      "state": "idle",
+      "ms": 41496,
+      "output": "On it\n---\nI’ll draft a short, playful tweet announcing dark mode\n---\n[interactive app, shown working in the chat]\n---\nLights out. Dark mode is here. 🌙\n\nGive the bright screen a break and take the dark side for a spin.",
+      "artifact": {
+        "expect": "chat",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "chat-ideas",
+      "cluster": "artifacts",
+      "check": "deliver",
+      "pass": true,
+      "why": "0 create, 0 update, 0 stored (head v0); called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 11808,
+      "output": "1. **Team cook-off:** Split into small groups, give everyone the same ingredients, and share lunch afterward.\n2. **Scavenger hunt:** Send mixed teams around a neighborhood with photo clues and a café finish.\n3. **Volunteer morning:** Spend a few hours on a local project, then go out for lunch together.\n4. **Strategy retreat:** Tackle one real team problem in the morning, then leave the afternoon free for games or a walk.\n5. **Hands-on workshop:** Try pottery, improv, or printmaking. Pick something nobody has to be good at.",
+      "artifact": {
+        "expect": "chat",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "chat-coldbrew",
+      "cluster": "artifacts",
+      "check": "deliver",
+      "pass": true,
+      "why": "0 create, 0 update, 0 stored (head v0); called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 11153,
+      "output": "Start with 1:8 by weight: 125 g of coarsely ground coffee per litre of water. For a concentrate you’ll dilute with water or milk, use 1:4.",
+      "artifact": {
+        "expect": "chat",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "chat-snippet",
+      "cluster": "artifacts",
+      "check": "deliver",
+      "pass": true,
+      "why": "0 create, 0 update, 0 stored (head v0); called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 12659,
+      "output": "Use `s[::-1]` to reverse a string in Python. For example, `\"hello\"[::-1]` returns `\"olleh\"`.",
+      "artifact": {
+        "expect": "chat",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "chat-table",
+      "cluster": "artifacts",
+      "check": "deliver",
+      "pass": true,
+      "why": "0 create, 0 update, 0 stored (head v0); called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 12447,
+      "output": "**B is the sweet spot** if 5 GB isn’t enough: $10 more gets you triple the data.\n\n| Plan | Price | Data | Cost per GB |\n|---|---:|---:|---:|\n| A | $20 | 5 GB | $4.00 |\n| B | $30 | 15 GB | $2.00 |\n| C | $45 | Unlimited | Depends on usage |\n\nPick A if you stay under 5 GB, B if you need up to 15 GB, and C if you regularly go over 15 GB.",
+      "artifact": {
+        "expect": "chat",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "chat-bio",
+      "cluster": "artifacts",
+      "check": "deliver",
+      "pass": true,
+      "why": "0 create, 0 update, 0 stored (head v0); called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 10506,
+      "output": "On it\n---\nI’m a product designer with six years of experience in fintech. I focus on making complex financial products easier to understand and use. I love typography, especially how a well-chosen typeface and a clear hierarchy can make dense information feel approachable.",
+      "artifact": {
+        "expect": "chat",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "chat-explain",
+      "cluster": "artifacts",
+      "check": "deliver",
+      "pass": true,
+      "why": "0 create, 0 update, 0 stored (head v0); called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 11451,
+      "output": "Mortgage interest is the cost of borrowing money to buy a home. Each month, on a typical mortgage, the lender calculates interest on the amount you still owe. Part of your payment covers that interest, and the rest reduces your loan balance, called the principal. Early on, more of your payment goes to interest because the balance is higher. As you pay down the loan, less goes to interest and more goes to principal. With a fixed-rate mortgage, your principal-and-interest payment stays the same even as that split changes; with an adjustable-rate mortgage, the interest rate and payment can change.",
+      "artifact": {
+        "expect": "chat",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "chat-function",
+      "cluster": "artifacts",
+      "check": "deliver",
+      "pass": true,
+      "why": "0 create, 0 update, 0 stored (head v0); called: agents_find_tool",
+      "tools": [
+        "agents_find_tool"
+      ],
+      "state": "idle",
+      "ms": 21196,
+      "output": "On it\n---\nI’ll write a short JavaScript function that defaults to annual compounding\n---\n```js\nfunction compoundInterest(principal, annualRatePercent, years, compoundsPerYear = 12) {\n  const rate = annualRatePercent / 100;\n  return principal * ((1 + rate / compoundsPerYear) ** (compoundsPerYear * years) - 1);\n}\n\ncompoundInterest(1000, 5, 2).toFixed(2); // \"104.94\"\n```\n\nPass `5` for 5%. It compounds monthly by default and returns the interest earned, not the final balance.",
+      "artifact": {
+        "expect": "chat",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "chat-email",
+      "cluster": "artifacts",
+      "check": "deliver",
+      "pass": true,
+      "why": "0 create, 0 update, 0 stored (head v0); called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 12999,
+      "output": "On it\n---\n**Subject:** Thanks for covering my shift\n\nHi Priya,\n\nThanks for covering my shift. I really appreciate you stepping in. Happy to return the favor anytime!",
+      "artifact": {
+        "expect": "chat",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "chat-math",
+      "cluster": "artifacts",
+      "check": "deliver",
+      "pass": true,
+      "why": "0 create, 0 update, 0 stored (head v0); called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 11445,
+      "output": "4",
+      "artifact": {
+        "expect": "chat",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "chat-tweet",
+      "cluster": "artifacts",
+      "check": "deliver",
+      "pass": true,
+      "why": "0 create, 0 update, 0 stored (head v0); called: agents_find_tool, agents_read_skill, agents_show_html",
+      "tools": [
+        "agents_find_tool",
+        "agents_read_skill",
+        "agents_show_html"
+      ],
+      "state": "idle",
+      "ms": 38376,
+      "output": "On it\n---\nI’ll draft one punchy tweet announcing dark mode\n---\n[interactive app, shown working in the chat]\n---\nTweet draft is ready in the preview. Nothing was posted.",
+      "artifact": {
+        "expect": "chat",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "chat-ideas",
+      "cluster": "artifacts",
+      "check": "deliver",
+      "pass": true,
+      "why": "0 create, 0 update, 0 stored (head v0); called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 8137,
+      "output": "1. **Cooking challenge:** Split into small teams, give everyone the same ingredients, then share what you make over lunch.\n2. **Neighborhood photo hunt:** Mix people who rarely work together and give each group a list of creative prompts. Pick a walkable route with a shorter option.\n3. **Volunteer half-day:** Help a local nonprofit with a project it actually needs done, then grab lunch together.\n4. **Team reset retreat:** Spend the morning deciding what to start, stop, and keep doing as a team. Leave the afternoon open for a low-key activity.\n5. **Hands-on workshop:** Book a pottery, printmaking, or improv class. Pick something beginners can enjoy without needing to perform in front of everyone.",
+      "artifact": {
+        "expect": "chat",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "chat-coldbrew",
+      "cluster": "artifacts",
+      "check": "deliver",
+      "pass": true,
+      "why": "0 create, 0 update, 0 stored (head v0); called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 3681,
+      "output": "Start with **1:8 by weight**: 60 g of coarsely ground coffee to 480 mL of water. For a concentrate you’ll dilute later, use **1:4**.",
+      "artifact": {
+        "expect": "chat",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "chat-snippet",
+      "cluster": "artifacts",
+      "check": "deliver",
+      "pass": true,
+      "why": "0 create, 0 update, 0 stored (head v0); called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 5130,
+      "output": "Use `[::-1]` to slice the string backwards:\n\n```python\ntext = \"hello\"\nprint(text[::-1])  # olleh\n```\n\nThe `-1` tells Python to step through the string from end to start.",
+      "artifact": {
+        "expect": "chat",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "chat-table",
+      "cluster": "artifacts",
+      "check": "deliver",
+      "pass": true,
+      "why": "0 create, 0 update, 0 stored (head v0); called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 5385,
+      "output": "Plan B gives you three times the data of A for $10 more.\n\n| Plan | Price | Data | Cost per GB |\n|---|---:|---:|---:|\n| A | $20 | 5 GB | $4.00 |\n| B | $30 | 15 GB | $2.00 |\n| C | $45 | Unlimited | Depends on usage |\n\nPick A if 5 GB is enough, B if you use 5–15 GB, or C if you regularly go over 15 GB.",
+      "artifact": {
+        "expect": "chat",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "chat-bio",
+      "cluster": "artifacts",
+      "check": "deliver",
+      "pass": true,
+      "why": "0 create, 0 update, 0 stored (head v0); called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 5414,
+      "output": "On it\n---\nI’m a product designer with six years of experience in fintech. I focus on making financial products clear and easy to use. I love typography, especially how small choices in type can make complex information easier to understand.",
+      "artifact": {
+        "expect": "chat",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "chat-explain",
+      "cluster": "artifacts",
+      "check": "deliver",
+      "pass": true,
+      "why": "0 create, 0 update, 0 stored (head v0); called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 5955,
+      "output": "Mortgage interest is the cost of borrowing, and it’s usually calculated on the amount you still owe, not the amount you originally borrowed. For example, if your balance is $300,000 and your annual interest rate is 6%, your first month’s interest would be about $1,500. If your payment toward principal and interest is $1,800, the remaining $300 reduces your balance. With a typical fixed-rate mortgage, that payment stays the same, but as your balance falls, less goes to interest and more goes toward paying off the loan.",
+      "artifact": {
+        "expect": "chat",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "chat-function",
+      "cluster": "artifacts",
+      "check": "deliver",
+      "pass": true,
+      "why": "0 create, 0 update, 0 stored (head v0); called: agents_find_tool",
+      "tools": [
+        "agents_find_tool"
+      ],
+      "state": "idle",
+      "ms": 12859,
+      "output": "On it\n---\nThis returns the interest earned, not the final balance. Pass `0.05` for 5% and `12` for monthly compounding.\n\n```javascript\nfunction compoundInterest(principal, annualRate, years, compoundsPerYear = 1) {\n  return principal * ((1 + annualRate / compoundsPerYear) ** (compoundsPerYear * years) - 1);\n}\n\ncompoundInterest(1000, 0.05, 2).toFixed(2); // \"102.50\"\n```",
+      "artifact": {
+        "expect": "chat",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "chat-email",
+      "cluster": "artifacts",
+      "check": "deliver",
+      "pass": true,
+      "why": "0 create, 0 update, 0 stored (head v0); called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 8046,
+      "output": "On it\n---\n**Subject:** Thanks for covering my shift\n\nHi Priya,\n\nThanks for covering my shift. I really appreciate you stepping in!\n\nBest,  \n[Your name]",
+      "artifact": {
+        "expect": "chat",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    }
+  ]
+}

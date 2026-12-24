@@ -53,7 +53,7 @@ describe("wait tools", () => {
     expect(waitUntil!.description).toContain("No AI runs while you wait");
     expect(waitUntil!.description).toContain("(default 24, 1-168)");
     for (const prefix of ["url_*", "file_*", "process_*", "bot_idle", "time:"]) expect(properties.kind!.description).toContain(prefix);
-    expect(properties.follow_up!.description).toMatch(/^Only if something is to be done then.*You carry it out here\.$/);
+    expect(properties.follow_up!.description).toMatch(/^Only if something is to be done then.*You come back here to do it\.$/);
     expect(properties.label!.description).toBe('A noun phrase in the person\'s words, e.g. "the build".');
     expect(list!.description).toMatch(/^Your waits in this chat that have not ended/);
     // The advertised bytes ride every turn that lists it: the catalog wire test budgets them, this keeps them small.

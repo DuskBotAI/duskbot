@@ -43,10 +43,11 @@
 //     (default 30000) as 2.1.306 does; hold "busy" | "idle" | "network" also keeps a stand-in child process that burns CPU,
 //     sleeps, or holds a loopback TCP connection, as the call's command would
 //   FAKE_CLAUDE_TOOL_CALLS_FILE  path of the same JSON, read again each turn (a warm process's turns differ); missing: none
+//   FAKE_CLAUDE_TOOL_RESULTS  JSON-lines file every scripted MCP call's full, uncut result is appended to
 //   FAKE_CLAUDE_TOOL_CALLS_BY_TURN  JSON array, one FAKE_CLAUDE_TOOL_CALLS list per reply of FAKE_CLAUDE_REPLIES (by its REPLY_STATE)
 //   FAKE_CLAUDE_SCRIPT  JSON array of steps each happy turn plays in order instead of its replies and tool calls:
-//     {"text": "..."} is an assistant message of its own, {"tool": {name, input?, ok?, output?}} a tool_use answered by its
-//     tool_result (output default "ok"), {"waitMs": n} a pause; e.g. an ack, set_status with a search, a plan, a wait, a result;
+//     {"text": "..."} is an assistant message of its own, {"tool": {name, input?, ok?, output?, ms?}} a tool_use answered by its
+//     tool_result (output default "ok") ms later, {"waitMs": n} a pause; e.g. an ack, set_status with a search, a plan, a wait, a result;
 //     {"ifSteered": "..."} reads the messages steered in so far and says its text, only when there were any
 //   FAKE_CLAUDE_STREAM_CADENCE  "chars:ms" (happy mode): stream each scripted reply as
 //     text_delta chunks of `chars` chars every `ms` ms before its assistant message, after FAKE_CLAUDE_TOOL_CALLS_FILE's calls
@@ -54,6 +55,9 @@
 //   FAKE_CLAUDE_CONNECT_APPS  toolkits (gmail,slack): first call COMPOSIO_MANAGE_CONNECTIONS via `composio`
 //   FAKE_CLAUDE_MCP_TOOLS  JSON [{server?, tool, arguments?}] each turn first calls on its launch's MCP servers (server
 //     default "agents", the card tools), e.g. request_credential or show_widget, so a run draws the real cards those tools post
+//   FAKE_CLAUDE_MCP_TOOLS_FILE  path of the same JSON, read again each turn; missing: none
+//   FAKE_CLAUDE_MCP_REPLY  1: a turn that made FAKE_CLAUDE_MCP_TOOLS calls replies with the last one's result text, as a
+//     model passing on what its tool said
 //   FAKE_CLAUDE_HOOKS  1: run the --settings hooks like the CLI (PostToolUse per tool_result, PostToolUseFailure for
 //     an ok:false call with its additionalContext echoed into the reply, Stop at the end)
 //   FAKE_CLAUDE_COMPACT  1: from the second turn, play a compaction (PreCompact, compact_boundary, then SessionStart "compact")
@@ -90,6 +94,11 @@
 //     input_json_delta frames (2.1.306 with --include-partial-messages) before its tool_use, runs it and replies.
 //     FAKE_CLAUDE_WRITE_BYTES (default 16384) is the file's size, sent 512 bytes every FAKE_CLAUDE_WRITE_STEP_MS
 //     (default 100); FAKE_CLAUDE_WRITE_HOLD  path: the call's input stays open once written until it exists
+//   FAKE_CLAUDE_MODE=slow-artifact: thinks, says it will make it, then streams a create_artifact (or update_artifact) call
+//     on the agents MCP as partial input_json_delta frames, runs it for real and replies. FAKE_CLAUDE_ARTIFACT is JSON
+//     {action?: "create" | "update", title?, kind?, note?, bytes?, stepMs?, fail?}: an update reads the newest artifact
+//     with list_artifacts first; `fail` sends a note too long for the tool, so the route refuses the write;
+//     FAKE_CLAUDE_ARTIFACT_FILE  path of the same JSON, read and removed by the turn that plays it; a turn without it says Done.
 //   FAKE_CLAUDE_HOME_FILES  1: keep the CLI's own files in <CLAUDE_CONFIG_DIR or ~/.claude> as 2.1.294 does: a turn is
 //     signed out without .credentials.json's claudeAiOauth.accessToken, refreshes an expired one (a temp file renamed over
 //     it, written in place where the rename is refused), appends each prompt to projects/<cwd slug>/<session>.jsonl,
@@ -164,7 +173,7 @@ const scriptedReplies = (() => {
   }
 })();
 type ScriptedHold = true | "busy" | "idle" | "network";
-type ScriptedToolCall = { name: string; id?: string; input: Record<string, unknown>; ok: boolean; output?: unknown; server?: string; hold?: ScriptedHold };
+type ScriptedToolCall = { name: string; id?: string; input: Record<string, unknown>; ok: boolean; output?: unknown; server?: string; hold?: ScriptedHold; ms?: number };
 const HOLDS = new Set<unknown>([true, "busy", "idle", "network"]);
 const parseToolCalls = (raw: string | undefined): ScriptedToolCall[] | null => {
   if (raw === undefined) return null;
@@ -172,7 +181,7 @@ const parseToolCalls = (raw: string | undefined): ScriptedToolCall[] | null => {
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return null;
     return parsed
-      .filter((call): call is { name: string; id?: unknown; input?: unknown; ok?: unknown; output?: unknown; server?: unknown; hold?: unknown } => typeof call?.name === "string")
+      .filter((call): call is { name: string; id?: unknown; input?: unknown; ok?: unknown; output?: unknown; server?: unknown; hold?: unknown; ms?: unknown } => typeof call?.name === "string")
       .map((call) => ({
         name: call.name,
         ...(typeof call.id === "string" ? { id: call.id } : {}),
@@ -181,6 +190,7 @@ const parseToolCalls = (raw: string | undefined): ScriptedToolCall[] | null => {
         output: call.output,
         ...(typeof call.server === "string" ? { server: call.server } : {}),
         ...(HOLDS.has(call.hold) ? { hold: call.hold as ScriptedHold } : {}),
+        ...(Number.isSafeInteger(call.ms) && (call.ms as number) > 0 ? { ms: call.ms as number } : {}),
       }));
   } catch {
     return null;
@@ -503,7 +513,7 @@ if (["text", "json"].includes(argAfter("--output-format") ?? "")) {
     process.exit(1);
   }
   // Background one-shots never overwrite the shared turn dump; FAKE_CLAUDE_TEXT_DUMP records them.
-  const upkeepCall = /You are the (?:CAPTURE|TIDY|ORGANIZE) step of a memory system|You are the SKILL REVIEW step/.test(prompt);
+  const upkeepCall = /You are the (?:CAPTURE|TIDY|ORGANIZE) step of a memory system|You are the SKILL REVIEW step|^You check a finished piece of work before it reaches the person/.test(prompt);
   const oneShotDump = process.env.FAKE_CLAUDE_TEXT_DUMP ?? (upkeepCall ? undefined : process.env.FAKE_CLAUDE_DUMP);
   if (oneShotDump) {
     writeDumpAtomic(
@@ -697,8 +707,10 @@ console.log(JSON.stringify({ result: { isError: !response.ok || state.held, cont
   });
   let reply: { result?: { isError?: boolean; content?: unknown }; error?: { message?: string } } = {};
   try { reply = JSON.parse(ran.stdout.trim().split("\n")[0] ?? ""); } catch { reply = { error: { message: ran.stderr || "no answer" } }; }
-  out({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: id,
-    is_error: Boolean(reply.error || reply.result?.isError), content: reply.result?.content ?? reply.error?.message ?? "" }] } });
+  const isError = Boolean(reply.error || reply.result?.isError), content = reply.result?.content ?? reply.error?.message ?? "";
+  out({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: id, is_error: isError, content }] } });
+  const text = Array.isArray(content) ? content.map((part: { text?: unknown }) => (typeof part?.text === "string" ? part.text : "")).join("\n") : String(content);
+  return { isError, text };
 };
 
 // The connected-apps bridge exits when its stdin closes, before a reply that needs a harness
@@ -761,28 +773,32 @@ const mcpToolCall = (serverName: string, name: string, input: Record<string, unk
     });
   let reply: { result?: { isError?: boolean; content?: unknown }; error?: { message?: string } } = {};
   try { reply = JSON.parse(ran.stdout.trim().split("\n")[0] ?? ""); } catch { reply = { error: { message: ran.stderr || "no answer" } }; }
-  return { ok: !reply.error && !reply.result?.isError, content: reply.result?.content ?? reply.error?.message ?? "" };
+  const result = { ok: !reply.error && !reply.result?.isError, content: reply.result?.content ?? reply.error?.message ?? "" };
+  if (process.env.FAKE_CLAUDE_TOOL_RESULTS) appendFileSync(process.env.FAKE_CLAUDE_TOOL_RESULTS, `${JSON.stringify({ server: serverName, name, input, ...result })}\n`);
+  return result;
 };
 
 /** COMPOSIO_MANAGE_CONNECTIONS through the launched connected-apps server, if
  * this turn has one: the bridge turns it into a Connect card in the chat. */
 const connectApps = (toolkits: string[]) => callMcpTool("composio", "COMPOSIO_MANAGE_CONNECTIONS", { toolkits });
 
-const callMcpTool = (serverName: string, tool: string, input: Record<string, unknown>) => {
+const callMcpTool = (serverName: string, tool: string, input: Record<string, unknown>, streamedId?: string): { isError: boolean; text: string } | null => {
   launchFiles ??= readLaunchFiles();
   const server = (launchFiles.mcpConfig as { mcpServers?: Record<string, { command?: string; args?: string[]; env?: Record<string, string> }> } | null)
     ?.mcpServers?.[serverName];
-  if (!server?.command) return;
-  const id = `tu-${process.pid}-${++toolUseCount}`;
-  out({ type: "assistant", message: { content: [{ type: "tool_use", id, name: `mcp__${serverName}__${tool}`, input }] } });
+  if (!server?.command) return null;
+  const id = streamedId ?? `tu-${process.pid}-${++toolUseCount}`;
+  if (!streamedId) out({ type: "assistant", message: { content: [{ type: "tool_use", id, name: `mcp__${serverName}__${tool}`, input }] } });
   const request = { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: tool, arguments: input } };
   const ran = spawnSync(process.execPath, ["-e", MCP_CALL_PROGRAM, JSON.stringify({ command: server.command, args: server.args ?? [], env: server.env ?? {}, request })], {
     encoding: "utf8", timeout: 60_000,
   });
   let reply: { result?: { isError?: boolean; content?: unknown }; error?: { message?: string } } = {};
   try { reply = JSON.parse(ran.stdout.trim().split("\n")[0] ?? ""); } catch { reply = { error: { message: ran.stderr || "no answer" } }; }
-  out({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: id,
-    is_error: Boolean(reply.error || reply.result?.isError), content: reply.result?.content ?? reply.error?.message ?? "" }] } });
+  const isError = Boolean(reply.error || reply.result?.isError), content = reply.result?.content ?? reply.error?.message ?? "";
+  out({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: id, is_error: isError, content }] } });
+  const text = Array.isArray(content) ? content.map((part: { text?: unknown }) => (typeof part?.text === "string" ? part.text : "")).join("\n") : String(content);
+  return { isError, text };
 };
 
 let volatileNote: string | null = null;
@@ -872,6 +888,63 @@ const playHeldCalls = (calls: ScriptedToolCall[], usage: object, done: () => voi
   next(0);
 };
 
+/** FAKE_CLAUDE_MODE=slow-artifact: one artifact turn as a real engine plays it, the call's input streamed. */
+const playSlowArtifact = (usage: object, done: () => void) => {
+  let spec: { action?: string; title?: string; kind?: string; note?: string; bytes?: number; stepMs?: number; fail?: boolean } = {};
+  const file = process.env.FAKE_CLAUDE_ARTIFACT_FILE;
+  if (file && !existsSync(file)) {
+    // a carry-on turn after the call: nothing more to write
+    out({ type: "assistant", message: { content: [{ type: "text", text: "Done." }], usage } });
+    return done();
+  }
+  try { spec = JSON.parse(file ? readFileSync(file, "utf8") : process.env.FAKE_CLAUDE_ARTIFACT ?? "{}"); } catch {}
+  if (file) rmSync(file, { force: true });
+  const update = spec.action === "update", kind = spec.kind === "doc" ? "doc" : "app", title = spec.title ?? (kind === "app" ? "Tip calculator" : "Offsite plan");
+  const total = Number(spec.bytes) || 24_000, stepMs = Number(spec.stepMs) || 120;
+  const event = (e: unknown) => out({ type: "stream_event", event: e, parent_tool_use_id: null, session_id: "fake-session" });
+  let id: string | undefined;
+  if (update) {
+    const listed = callMcpTool("agents", "list_artifacts", {});
+    id = /\b(a[a-z0-9]{21})\b/.exec(listed?.text ?? "")?.[1];
+    if (id) callMcpTool("agents", "list_artifacts", { id });
+  }
+  if (update && !id) id = `a${"x".repeat(21)}`;
+  const unit = kind === "app" ? "<section class=\"row\"><label>Bill</label><input type=\"number\" value=\"48.50\"></section>\n" : "## Day one\nArrive by ten, coffee in the long room, then the planning block until lunch.\n\n";
+  const content = (kind === "app" ? `<!doctype html>\n<title>${title}</title>\n<style>body{font:15px system-ui}</style>\n` : `# ${title}\n\n`) + unit.repeat(Math.ceil(total / unit.length));
+  // a note past the tool's 200 characters: the route refuses the call, as it refuses any malformed one
+  const note = spec.fail ? "Moved the offsite to the lake house and changed the times. ".repeat(4) : spec.note;
+  const input: Record<string, unknown> = update ? { id, content: content.slice(0, total), ...(note ? { note } : {}) } : { title, kind, format: kind === "app" ? "html" : "markdown", content: content.slice(0, total) };
+  const name = update ? "update_artifact" : "create_artifact";
+  const callId = `toolu-artifact-${process.pid}-${++toolUseCount}`;
+  for (const [at, words] of [[0, "The person wants "], [250, "something they can keep, "], [500, "so an artifact fits."]] as const) {
+    setTimeout(() => out({ type: "stream_event", event: { type: "content_block_delta", delta: { type: "thinking_delta", thinking: words } } }), at);
+  }
+  const intro = update ? "I'll update it now." : `I'll make the ${kind === "app" ? "app" : "document"} now.`;
+  setTimeout(() => out({ type: "stream_event", event: { type: "content_block_delta", delta: { type: "text_delta", text: intro } } }), 650);
+  setTimeout(() => {
+    out({ type: "assistant", message: { id: "msg-intro", content: [{ type: "text", text: intro }], usage } });
+    event({ type: "message_start", message: { id: "msg-artifact", usage } });
+    event({ type: "content_block_start", index: 0, content_block: { type: "tool_use", id: callId, name: `mcp__agents__${name}`, input: {} } });
+    const json = JSON.stringify(input);
+    let at = 0;
+    const step = () => {
+      if (at < json.length) {
+        event({ type: "content_block_delta", index: 0, delta: { type: "input_json_delta", partial_json: json.slice(at, at + 512) } });
+        at += 512;
+        setTimeout(step, stepMs);
+        return;
+      }
+      event({ type: "content_block_stop", index: 0 });
+      out({ type: "assistant", message: { id: "msg-artifact", content: [{ type: "tool_use", id: callId, name: `mcp__agents__${name}`, input }], usage } });
+      event({ type: "message_stop" });
+      const result = callMcpTool("agents", name, input, callId);
+      out({ type: "assistant", message: { content: [{ type: "text", text: result?.isError ? "That didn't save, so nothing changed." : update ? "Updated: the totals now split by person." : "It's ready: open it beside the chat." }], usage } });
+      done();
+    };
+    setTimeout(step, stepMs);
+  }, 800);
+};
+
 const playScript = (steps: ScriptStep[], usage: object, done: () => void) => {
   const next = (index: number) => {
     const step = steps[index];
@@ -892,10 +965,14 @@ const playScript = (steps: ScriptStep[], usage: object, done: () => void) => {
     const id = call.id ?? `tu-${process.pid}-${++toolUseCount}`;
     out({ type: "assistant", message: { id: `msg-${id}`, content: [{ type: "tool_use", id, name: call.name, input: call.input }], usage } });
     const output = call.output ?? "ok";
-    out({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: id, is_error: !call.ok, content: output }] } });
-    runHooks(call.ok ? "PostToolUse" : "PostToolUseFailure", { tool_name: call.name, tool_input: call.input, tool_use_id: id,
-      ...(call.ok ? { tool_response: output } : { error: output }) });
-    next(index + 1);
+    const answer = () => {
+      out({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: id, is_error: !call.ok, content: output }] } });
+      runHooks(call.ok ? "PostToolUse" : "PostToolUseFailure", { tool_name: call.name, tool_input: call.input, tool_use_id: id,
+        ...(call.ok ? { tool_response: output } : { error: output }) });
+      next(index + 1);
+    };
+    if (call.ms) setTimeout(answer, call.ms);
+    else answer();
   };
   next(0);
 };
@@ -1119,13 +1196,16 @@ const playTurn = (prompt: JsonValue, late = false) => {
   }
 
   if (process.env.FAKE_CLAUDE_CONNECT_APPS) connectApps(process.env.FAKE_CLAUDE_CONNECT_APPS.split(",").filter(Boolean));
-  if (process.env.FAKE_CLAUDE_MCP_TOOLS) {
-    for (const call of JSON.parse(process.env.FAKE_CLAUDE_MCP_TOOLS) as Array<{ server?: string; tool: string; arguments?: Record<string, unknown> }>) {
-      callMcpTool(call.server ?? "agents", call.tool, call.arguments ?? {});
+  let mcpTools = process.env.FAKE_CLAUDE_MCP_TOOLS;
+  if (!mcpTools && process.env.FAKE_CLAUDE_MCP_TOOLS_FILE) { try { mcpTools = readFileSync(process.env.FAKE_CLAUDE_MCP_TOOLS_FILE, "utf8"); } catch {} }
+  let mcpAnswer: string | undefined;
+  if (mcpTools) {
+    for (const call of JSON.parse(mcpTools) as Array<{ server?: string; tool: string; arguments?: Record<string, unknown> }>) {
+      mcpAnswer = callMcpTool(call.server ?? "agents", call.tool, call.arguments ?? {})?.text;
     }
   }
 
-  let replyParts = replyForPrompt(prompt) ?? nextScriptedReply();
+  let replyParts = process.env.FAKE_CLAUDE_MCP_REPLY === "1" && mcpAnswer ? [mcpAnswer] : replyForPrompt(prompt) ?? nextScriptedReply();
   const defaultToolId = `tu-${process.pid}-${++toolUseCount}`;
   if (process.env.FAKE_CLAUDE_TURN_STATE) {
     let n = 0;
@@ -1176,6 +1256,11 @@ const playTurn = (prompt: JsonValue, late = false) => {
     turnRunning = false;
     finishIfDone();
   };
+
+  if (mode === "slow-artifact") {
+    playSlowArtifact(usage, finish);
+    return;
+  }
 
   if (mode === "slow-write") {
     const total = Number(process.env.FAKE_CLAUDE_WRITE_BYTES) || 16_384;

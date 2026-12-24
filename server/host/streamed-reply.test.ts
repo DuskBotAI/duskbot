@@ -75,6 +75,36 @@ describe("what of a streaming reply reaches the chat", () => {
     expect(replied.replies.passedQuietly(THREAD, { turnId: "turn", startedAt: 0, reply: "" })).toBe(false);
   });
 
+  it("owes one more try when a quiet pass leaves a real ask unanswered, and none after a closing thanks", () => {
+    const asked = fixture({ messages: [{ id: "u1", role: "user", kind: "text", at: 1, text: "thanks! now give me three names for a bakery" }] });
+    expect(asked.replies.passes(THREAD, "(pass)")).toBe(true);
+    expect(asked.replies.passedQuietly(THREAD, { turnId: "turn", startedAt: 0, reply: "" })).toBe(true);
+    expect(asked.replies.owesReply(THREAD)).toBe(true);
+    expect(asked.replies.passes(THREAD, "(pass)")).toBe(true);
+    expect(asked.replies.passedQuietly(THREAD, { turnId: "turn2", startedAt: 0, reply: "" })).toBe(true);
+    expect(asked.replies.owesReply(THREAD)).toBe(false);
+
+    for (const text of ["thanks!", "ok", "👍", "got it, thank you", "Perfect 🙏", "lol", "danke"]) {
+      const ack = fixture({ messages: [{ id: "u1", role: "user", kind: "text", at: 1, text }] });
+      expect(ack.replies.passes(THREAD, "(pass)"), text).toBe(true);
+      ack.replies.passedQuietly(THREAD, { turnId: "turn", startedAt: 0, reply: "" });
+      expect(ack.replies.owesReply(THREAD), text).toBe(false);
+    }
+
+    const answered = fixture({ messages: [
+      { id: "u1", role: "user", kind: "text", at: 1, text: "what's the capital of Peru?" },
+      { id: "b1", role: "bot", kind: "text", at: 2, text: "Lima." },
+    ] });
+    expect(answered.replies.passes(THREAD, "(pass)")).toBe(true);
+    answered.replies.passedQuietly(THREAD, { turnId: "turn", startedAt: 3, reply: "" });
+    expect(answered.replies.owesReply(THREAD)).toBe(false);
+
+    const fromBot = fixture({ messages: [{ id: "u1", role: "user", kind: "text", at: 1, text: "FYI the deploy finished", peerAsk: {} as never }] });
+    expect(fromBot.replies.passes(THREAD, "(pass)")).toBe(true);
+    fromBot.replies.passedQuietly(THREAD, { turnId: "turn", startedAt: 0, reply: "" });
+    expect(fromBot.replies.owesReply(THREAD)).toBe(false);
+  });
+
   it("hides a room member's pass, bare or in parentheses", () => {
     const { replies } = fixture({ room: true });
     expect(replies.shown(item("pass"), false)).toBeNull();

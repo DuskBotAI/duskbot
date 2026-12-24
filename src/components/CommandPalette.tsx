@@ -22,6 +22,7 @@ import { desktopMotion } from "@/lib/desktop-motion";
 import { usePaletteExits } from "./palette-exits";
 import { pacedMs } from "@/lib/motion-speed";
 import { openSettings } from "@/lib/open-settings";
+import { artifactsEnabled } from "@/lib/feature-flags";
 import { localizedTaskTitle } from "@/lib/task-title";
 import { botPageCommands, settingsCommands } from "./palette-commands";
 
@@ -177,7 +178,7 @@ export function CommandPalette({ onOpenChange }: { onOpenChange?: (open: boolean
     { id: "new-group", name: t("sidebar.newChannel.title"), icon: "people", run: () => openNewGroup() },
     ...(switchPlace ? [{ id: "switch-place", name: t("palette.switchPlace"), detail: t("palette.switchPlace.detail"), also: `${t("palette.also.switchPlace")} ${FORMER_PLACE_WORD}`, icon: "chevrons-up-down" as const, run: switchPlace }] : []),
     { id: "shortcuts", name: t("sidebar.menu.shortcuts"), detail: t("settings.w6.group.help"), also: t("palette.also.shortcuts"), icon: "keyboard", run: () => dispatch({ type: "toggleShortcuts", open: true }) },
-    ...settingsCommands().map(({ target, ...command }): Command => ({ ...command, run: () => dispatch(openSettings(target)) })),
+    ...settingsCommands({ artifacts: artifactsEnabled(state.config) }).map(({ target, ...command }): Command => ({ ...command, run: () => dispatch(openSettings(target)) })),
     ...(currentBot ? [{ id: "bot-settings", name: t("sidebar.grok.botSettings"), detail: currentBot.name, icon: "settings-gear" as const, run: () => openBotSettingsPage(dispatch, currentBot.id) }] : []),
     { id: "connect-apps", name: t("sidebar.connectApps"), detail: t("palette.connectApps.detail"), also: t("palette.also.connectApps"), icon: "storefront", run: () => dispatch(settings("apps")) },
     { id: "theme-system", name: t("palette.theme", { theme: t("settings.language.system") }), detail: appearance, also: t("palette.also.theme"), icon: "display", run: () => applySkinChoice("system") },
@@ -284,7 +285,7 @@ export function CommandPalette({ onOpenChange }: { onOpenChange?: (open: boolean
 
   return (
     <div ref={exits.wrap} className="fixed inset-0 z-50" onKeyDown={onKeyDown}>
-      <div aria-hidden className="palette-scrim absolute inset-0 bg-black/50" onMouseDown={() => setOpen(false)} />
+      <div aria-hidden className="palette-scrim absolute inset-0 bg-scrim" onMouseDown={() => setOpen(false)} />
       {/* opened often, so it opens and closes raw, as grok's does */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
       <div
@@ -324,7 +325,7 @@ export function CommandPalette({ onOpenChange }: { onOpenChange?: (open: boolean
             id={listId}
             role="listbox"
             aria-label={t("palette.results")}
-            className="min-h-0 flex-1 overflow-y-auto [mask-image:linear-gradient(transparent_0px,black_0px,black_calc(100%-24px),transparent_100%)]"
+            className="scroll-fade-list min-h-0 flex-1 overflow-y-auto"
           >
             <div ref={exits.list} className={cn("flex flex-col gap-0.5 p-2", (glideMs > 0 || rowsMs > 0) && "relative isolate")}>
               {entries.map((entry, index) => {

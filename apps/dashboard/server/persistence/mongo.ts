@@ -15,6 +15,20 @@ const RENEW_MS = 10_000, ACQUIRE_WAIT_MS = 75_000;
 /** the date copy of a layout's `expireAt` field that its ttl index watches; never part of a store's state */
 const EXPIRE_FIELD = "_expireAt";
 
+/** server errors a retry of the same write cannot fix: a duplicate key, a document or key too large, a bad value,
+ *  failed validation, and the driver refusing a document it cannot encode */
+const PERMANENT_CODES = new Set([2, 14, 52, 55, 121, 10334, 11000, 17280, 16755, 17419]);
+export function permanentWriteError(error: unknown) {
+  if (!(error instanceof Error)) return false;
+  if (error.name === "BSONError" || error.name === "BSONVersionError" || error instanceof RangeError) return true;
+  const { code } = error as Error & { code?: unknown };
+  return typeof code === "number" && PERMANENT_CODES.has(code);
+}
+const tagged = (collection: string) => (error: unknown) => {
+  if (error instanceof Error && !("collection" in error)) Object.assign(error, { collection });
+  throw error;
+};
+
 export class LeaseLostError extends Error {
   constructor() { super("Another account service took over this database; this one stops so two writers never overwrite each other."); this.name = "LeaseLostError"; }
 }
@@ -91,19 +105,19 @@ export async function openMongoBackend(options: { uri: string; db: string; layou
               const at = expireAt ? Number(doc[expireAt]) : NaN;
               writes.push({ replaceOne: { filter: { _id }, replacement: Number.isFinite(at) ? { ...doc, [EXPIRE_FIELD]: new Date(at) } : doc, upsert: true } });
             }
-            if (writes.length) await db.collection<Row>(name).bulkWrite(writes, { session, ordered: true });
+            if (writes.length) await db.collection<Row>(name).bulkWrite(writes, { session, ordered: true }).catch(tagged(name));
           }
-          for (const { _id, doc } of batch.roots) await db.collection<Document & { _id: string }>("stores").replaceOne({ _id }, doc, { session, upsert: true });
+          for (const { _id, doc } of batch.roots) await db.collection<Document & { _id: string }>("stores").replaceOne({ _id }, doc, { session, upsert: true }).catch(tagged("stores"));
           const byLog = new Map<string, Document[]>();
           for (const { log: name, entry } of batch.appends) byLog.set(name, [...(byLog.get(name) ?? []), entry]);
-          for (const [name, entries] of byLog) await db.collection(name).insertMany(entries.map(entry => ({ ...entry })), { session });
+          for (const [name, entries] of byLog) await db.collection(name).insertMany(entries.map(entry => ({ ...entry })), { session }).catch(tagged(name));
         }, { readConcern: { level: "snapshot" }, writeConcern: { w: "majority" } });
       } finally {
         await session.endSession();
       }
     },
   };
-  const backend = createDiffBackend({ loaded, writer, layouts });
+  const backend = createDiffBackend({ loaded, writer, layouts, permanent: permanentWriteError });
   return {
     backend,
     db,

@@ -4,6 +4,12 @@ export function isTurnAdmissionBlocked(error: unknown): boolean {
     (error.code === "thread_busy" || error.code === "thread_limit");
 }
 
+/** A mint for a turn whose grants were revoked. A Stop or handoff abort revokes them before setup's next mint, so with
+ * the turn's claim gone this is that stop, not a failed reply; with the claim still held it stays a failure. */
+export class InactiveTurnError extends Error {
+  constructor() { super("cannot mint an integration capability for an inactive turn"); }
+}
+
 /** An adapter may publish its process only after sendTurn resolves, so a Stop during that await can be a no-op: re-check and interrupt again. */
 export async function guardTurnDispatch<T>(
   started: Promise<T>,

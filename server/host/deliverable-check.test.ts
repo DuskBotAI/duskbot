@@ -72,6 +72,14 @@ describe("deliverable check", () => {
     await passing.turn("create_document");
     expect(passing.carried).toEqual([]);
 
+    const posted = guarded(["Only 5 of the 50 replies were posted."]);
+    await posted.turn("mcp__x__post_reply", "Done, all 50 replies are up.");
+    expect(posted.reviews).toEqual(["t1"]);
+    expect(posted.carried[0]).toContain("Only 5 of the 50");
+    const looked = guarded(["anything"]);
+    await looked.turn("web_search", "Done, here is what I found.");
+    expect(looked.reviews).toEqual([]);
+
     const chat = guarded(["anything"]);
     await chat.turn(null, "Hey! Quiet morning.");
     expect(chat.reviews).toEqual([]);

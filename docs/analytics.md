@@ -88,7 +88,7 @@ and the app version. Every batch is from an app that has signed in, so the insta
 | `app_screen` | `screen`, the page path with ids, numbers and long parts replaced by `:id` and no query string | when you move to another page |
 | `app_feature` | `feature`, one word from a fixed list (`bot_created`, `routine_ran`, `chat_opened`, `voice_used` and so on) | when you use one of those features |
 | `app_messages` | `sent`, `replies`, `latencyMs` (the median time to a first reply) | counts, folded into each batch |
-| `app_error` | `kind`, `code`, both single words | a window error or unhandled rejection, without its message or stack |
+| `app_error` | `kind`, `code`, both single words; `message`, the error's first line with names in paths, emails, keys, ids, quoted text and web addresses removed (at most 160 characters); `source`, the script file and line it was thrown at | a window error or unhandled rejection, never its stack |
 | `app_pair_failed` | `reason`, a single word such as `expired_code` or `network` | pairing a phone fails |
 | `app_action` | `name`, plus up to eight properties that are each a single word, a count or true/false | a button or step such as the setup environment (`env`: OS, architecture, language, screen size bucket, theme, skin, notification permission, hour of day) |
 | `app_feedback` | `score` (1 to 5), `moment`, a single word | you answer the short feedback prompt |

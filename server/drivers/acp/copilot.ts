@@ -286,8 +286,8 @@ const SUPPORT: AcpSupport = {
 
 /** Copilot sends an OpenAI model each MCP server's tools under a namespace named after the server, and OpenAI refuses
  * the request when that name is one of its own: "Function 'browser.browser-agent_browser_back' is not allowed in
- * reserved namespace 'browser'" (Copilot CLI 1.0, 2026-11). */
-const OPENAI_RESERVED_NAMESPACES = new Set(["browser"]);
+ * reserved namespace 'browser'" (Copilot CLI 1.0, 2026-11), and the same for 'computer' on Copilot Auto (0.2.33). */
+const OPENAI_RESERVED_NAMESPACES = new Set(["browser", "computer"]);
 export const copilotMcpName = (name: string) => OPENAI_RESERVED_NAMESPACES.has(name) ? `duskbot_${name}` : name;
 
 export const CopilotAgentDriver = {

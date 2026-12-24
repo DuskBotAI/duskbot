@@ -7,6 +7,8 @@
 //   FAKE_HERMES_SERVABLE  comma-separated `provider:model` ids a provider can still serve
 //   FAKE_HERMES_SERVABLE_FILE  the same list, re-read per request, so a fixture can retire a model mid-run
 //   FAKE_HERMES_LOG  one JSON line per request ({pid, method, params}) appended here
+//   FAKE_HERMES_BUSY_ONCE  a marker path: the first process to get a session/set_model creates it and stays mid-turn,
+//     answering Hermes' -32603 "Session is busy" to every set_model; later processes find the marker and are idle
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
@@ -69,6 +71,16 @@ function parse(raw: string, current: Route): Route {
   return colon > 0 ? { provider: raw.slice(0, colon).toLowerCase(), model: raw.slice(colon + 1) } : { provider: current.provider, model: raw };
 }
 
+const busyMarker = process.env.FAKE_HERMES_BUSY_ONCE;
+let busy: boolean | undefined;
+function stuckMidTurn(): boolean {
+  if (busy === undefined) {
+    busy = Boolean(busyMarker && !existsSync(busyMarker));
+    if (busy) writeFileSync(busyMarker!, String(process.pid));
+  }
+  return busy;
+}
+
 const out = (msg: unknown) => process.stdout.write(`${JSON.stringify({ jsonrpc: "2.0", ...(msg as object) })}\n`);
 let sessions = 0;
 
@@ -110,6 +122,7 @@ function handle(msg: any) {
       return out({ id: msg.id, result: { models: modelState(route) } });
     }
     case "session/set_model": {
+      if (stuckMidTurn()) return out({ id: msg.id, error: { code: -32603, message: "Session is busy; switch models while the session is idle" } });
       const current = live.get(sessionId);
       if (!current) return out({ id: msg.id, result: null });
       const next = parse(String(msg.params?.modelId ?? ""), current);

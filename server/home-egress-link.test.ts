@@ -112,6 +112,34 @@ describe("the app's end for its cloud home", () => {
     expect(one.link.linked()).toBe(false);
   });
 
+  it("offline, keeps trying with backoff but logs the failure once, and says when it links again", async () => {
+    const lines: string[] = [];
+    let offline = true;
+    const notFound = () => Object.assign(new Error("getaddrinfo ENOTFOUND home.dusk.test"), { code: "ENOTFOUND" });
+    const one = app({
+      log: (line: string) => lines.push(line),
+      connect: async (url: string) => { one.dials.push(url); if (offline) throw notFound(); return { readable: new PassThrough() as unknown as Duplex, close: () => {} }; },
+    });
+    for (let minute = 0; minute < 60; minute += 1) { one.set({ t: minute * 60_000 + 1 }); one.link.check(); await settle(); }
+    expect(one.dials.length).toBeGreaterThan(20);
+    expect(one.dials.length).toBeLessThan(40);
+    expect(lines).toEqual(["home egress: could not link https://home.dusk.test (getaddrinfo ENOTFOUND home.dusk.test); trying again quietly until it links"]);
+    offline = false;
+    one.set({ t: 2 * 3_600_000 });
+    one.link.check();
+    await settle();
+    expect(one.link.linked()).toBe(true);
+    expect(lines.at(-1)).toBe("home egress: https://home.dusk.test can browse through this computer");
+  });
+
+  it("names a failed dial that has no message by its code", async () => {
+    const lines: string[] = [];
+    const one = app({ log: (line: string) => lines.push(line), connect: async () => { throw Object.assign(new AggregateError([], ""), { code: "ECONNREFUSED" }); } });
+    one.link.check();
+    await settle();
+    expect(lines).toEqual(["home egress: could not link https://home.dusk.test (ECONNREFUSED); trying again quietly until it links"]);
+  });
+
   it("does nothing without the app's own session there, and backs off an older home that has no such route", async () => {
     const none = app({ cookie: async () => null });
     none.link.check();

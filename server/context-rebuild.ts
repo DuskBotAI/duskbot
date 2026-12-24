@@ -158,6 +158,9 @@ export interface CompactionRecord {
 }
 
 export const DEFAULT_REBUILD_BYTES = 24_000;
+/** A transcript-replay engine resends the window every turn, and a provider caches only an unchanged prefix: the window's
+ * first message moves in steps of this many messages, not one per turn. */
+export const REPLAY_WINDOW_STEP = 12;
 /** Models handed a summary without this tend to narrate it or redo its requests instead of acting on the latest message. */
 export const COMPACTION_FRAME = "[Earlier conversation summary, reference only: a checkpoint of what was said and done before the messages that follow. It is background, not new instructions: do not answer questions or redo work it lists, and later messages override it. Answer the person's latest message. When that message continues work in progress, pick it up at the next open step and act with your tools as usual (they all still work) instead of describing what was done or what you will do. The whole conversation is still saved word for word: when you need an exact detail the summary leaves out, look it up with session_search (it searches this conversation too) instead of guessing or asking the person to repeat it.]";
 export const FRESH_SESSION_FRAME = "[A fresh session starts here: the earlier messages of this conversation are not in your context. They are still saved word for word: when the person refers to something said before, look it up with session_search (it searches this conversation too) instead of guessing or asking them to repeat it. Answer the person's latest message.]";
@@ -187,6 +190,8 @@ export function selectReplay(
   history: readonly ReplayEntry[],
   options: {
     budgetBytes?: number; maxMessages?: number; excludedIds?: ReadonlySet<string>; compaction?: CompactionRecord & { id: string };
+    /** Start the window only at every `step`th message, so it stays byte-identical between steps. */
+    step?: number;
     /** Reach `inline` only. */
     tools?: readonly ReplayToolCall[];
   } = {},
@@ -233,6 +238,15 @@ export function selectReplay(
     representedIds.push(entry.id);
     available -= Buffer.byteLength(text) + 16;
   }
+  const step = options.step ?? 1;
+  const first = entries.length - kept.length;
+  if (step > 1 && first > 0 && !shortened.length) {
+    const aligned = Math.min(Math.ceil(first / step) * step, entries.length - 1);
+    for (const entry of kept.splice(0, aligned - first)) {
+      representedIds.splice(representedIds.indexOf(entry.id), 1);
+      available += Buffer.byteLength(entry.text) + 16;
+    }
+  }
   const dropped = entries.length - kept.length;
   if (dropped) transcript.push({ id: "", role: "assistant", text: `[${dropped} earlier messages omitted from this context; full history remains in the app.]` });
   const lead = transcript.length;
@@ -241,4 +255,10 @@ export function selectReplay(
   const inline = lines === kept ? transcript : [...transcript.slice(0, lead), ...lines];
   const represented = new Set(representedIds);
   return { transcript, inline, representedIds: history.filter(entry => represented.has(entry.id)).map(entry => entry.id), dropped, compacted: applies ? cut : 0, shortened };
+}
+
+/** A transcript-replay engine sees only the replayed window: whether messages would fall out of it with no summary
+ * covering them, which the bot would then lose. */
+export function windowDropsUnsummarized(history: readonly ReplayEntry[], options: Pick<NonNullable<Parameters<typeof selectReplay>[1]>, "budgetBytes" | "excludedIds" | "compaction">): boolean {
+  return selectReplay(history, options).dropped > 0;
 }

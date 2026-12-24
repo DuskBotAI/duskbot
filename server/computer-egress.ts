@@ -7,6 +7,7 @@
 // direct connection, written only while the route is up and the box can reach the proxy, removed otherwise. Chromium
 // rereads the policy folder on its own, so a change applies to new connections without restarting the browser.
 import { BOT_DESKTOP_LABEL } from "../shared/bot-desktop.ts";
+import { VPS_MANAGED_LABEL } from "./vps-managed-names.ts";
 import type { EgressStatus } from "../shared/computer-egress.ts";
 
 export type { EgressStatus };
@@ -196,7 +197,8 @@ export function createComputerEgress(deps: ComputerEgressDeps) {
     const key = want ? `${up ? "on" : `sites=${sites.join(",")}`}:${generation}:${want.proxy.host}:${want.proxy.port}` : "off";
     let ids: string[];
     try {
-      const listed = await docker(["ps", "--filter", `label=${BOT_DESKTOP_LABEL}`, "--format", "{{.ID}}"], 15_000);
+      // bot computers only: a host probe runs the same image (its label) but is no bot computer, and the gate refuses it
+      const listed = await docker(["ps", "--filter", `label=${BOT_DESKTOP_LABEL}`, "--filter", `label=${VPS_MANAGED_LABEL}=1`, "--format", "{{.ID}}"], 15_000);
       ids = listed.stdout.split("\n").map((line) => line.trim()).filter((line) => /^[0-9a-f]{12,64}$/.test(line));
     } catch (error) {
       log(`route traffic: could not list bot computers (${error instanceof Error ? error.message : String(error)})`);

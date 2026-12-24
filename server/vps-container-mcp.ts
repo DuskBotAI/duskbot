@@ -2,7 +2,7 @@
 import { runMcpBridge } from "./mcp-bridge.ts";
 import { vpsContainerMcpArgs, vpsDockerArgs } from "./vps-computer.ts";
 import { DATA_DIR } from "./config.ts";
-import { augmentedPath } from "./env-path.ts";
+import { augmentedPath, withSystemPath } from "./env-path.ts";
 import { prepareVpsSsh } from "./vps-ssh.ts";
 import { sandboxComputerResultLine } from "./sandbox-computer-guidance.ts";
 import { createSandboxComputerSession } from "./sandbox-computer-session.ts";
@@ -21,6 +21,8 @@ try {
 // The driving pair rides in env, not argv: argv is world-readable through `ps`.
 const controlUrl = process.env.DUSK_CONTROL_URL ?? "";
 const controlToken = process.env.DUSK_CONTROL_TOKEN ?? "";
+// spawned with no PATH (an MCP client passing only the config's env), docker would not be found
+if (!process.env.PATH) process.env.PATH = withSystemPath(process.env).PATH;
 const ssh = prepareVpsSsh(DATA_DIR, augmentedPath());
 const session = createSandboxComputerSession();
 

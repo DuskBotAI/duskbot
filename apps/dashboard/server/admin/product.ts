@@ -210,10 +210,11 @@ const newest = (latest: string | null, v: unknown) => typeof v === "string" && /
  * longer throws is history, not a fix */
 function errors(events: StoredEvent[], latest: string | null) {
   const errorEvents = events.filter(event => event.name === "app_error");
-  const appErrors = tally(errorEvents, event => `${event.props.kind ?? "unknown"}: ${event.props.code ?? "unknown"}`);
+  const errorKey = (event: StoredEvent) => `${event.props.kind ?? "unknown"}: ${event.props.code ?? "unknown"}${typeof event.props.message === "string" ? `: ${event.props.message}` : ""}${typeof event.props.source === "string" ? ` (${event.props.source})` : ""}`;
+  const appErrors = tally(errorEvents, errorKey);
   const lastOn = new Map<string, string>();
   for (const event of errorEvents) {
-    const v = versionOf(event), key = `${event.props.kind ?? "unknown"}: ${event.props.code ?? "unknown"}`, seen = lastOn.get(key);
+    const v = versionOf(event), key = errorKey(event), seen = lastOn.get(key);
     if (typeof v === "string" && /^\d+\.\d+\.\d+$/.test(v) && (!seen || newer(v, seen))) lastOn.set(key, v);
   }
   const app = appErrors.map(row => ({ ...row, lastVersion: lastOn.get(row.key) ?? null, latestVersion: latest }));

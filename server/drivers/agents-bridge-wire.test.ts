@@ -24,7 +24,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { waitForExit } from "../testing/cleanup.ts";
-import { FIND_TOOL, USE_TOOL, createToolBridge, type BridgeTool } from "./agents-bridge.ts";
+import { FIND_TOOL, USE_TOOL, compactBridgeTool, createToolBridge, type BridgeTool } from "./agents-bridge.ts";
 import { availableTools, catalogProfileFromEnv } from "./agents-catalog.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -57,7 +57,7 @@ function profiles(): Record<string, Record<string, string>> {
   for (const name of ["skills+voice", "skills+voice+non-chief"]) {
     all[`${name}+cloud-home`] = { ...all[name]!, DUSK_CLOUD_HOME: "1" };
   }
-  all["skills+voice+x"] = { ...all["skills+voice"]!, DUSK_X_RESEARCH: "1", DUSK_RESEARCH: "1" };
+  all["skills+voice+x"] = { ...all["skills+voice"]!, DUSK_X_RESEARCH: "1", DUSK_RESEARCH: "1", DUSK_ARTIFACTS: "1" };
   all["skills+voice+x+team"] = { ...all["skills+voice+x"]!, DUSK_TEAM_PEOPLE: "1", DUSK_SKILL_READER: "1" };
   all["skills+skill-reader"] = { ...all.skills!, DUSK_SKILL_READER: "1" };
   all["default+legacy-switches"] = { ...all.default!, DUSK_ROOM_TURN: "1", DUSK_OWN_THREAD_CREATION: "1", DUSK_EXTERNAL_RUNTIME: "1", DUSK_ACTIVE_WAITS: "0" };
@@ -78,25 +78,25 @@ const FULL = "skills+voice+x+team";
  * either: lock a saving in by lowering the number. A Chief's list is longer
  * than another bot's only by the Chief-only names in find_tool's description. */
 const BUDGET_BASELINE: Record<string, number> = {
-  "default": 38449,
-  "voice": 39227,
-  "skills": 38476,
-  "skills+voice": 39254,
-  "non-chief": 38363,
-  "voice+non-chief": 39141,
-  "skills+non-chief": 38390,
-  "skills+voice+non-chief": 39168,
-  "skills+voice+cloud-home": 39271,
-  "skills+voice+non-chief+cloud-home": 39185,
-  "skills+voice+x": 39332,
-  "skills+voice+x+team": 39748,
-  "skills+skill-reader": 38892,
-  "default+legacy-switches": 38449,
-  "default+dusk": 38501,
-  "skills+voice+dusk": 39306,
-  "default+no-computer-pick": 37242,
-  "default+room": 37143,
-  "non-chief+room": 37057,
+  "default": 30286,
+  "voice": 31064,
+  "skills": 30313,
+  "skills+voice": 31091,
+  "non-chief": 30200,
+  "voice+non-chief": 30978,
+  "skills+non-chief": 30227,
+  "skills+voice+non-chief": 31005,
+  "skills+voice+cloud-home": 31108,
+  "skills+voice+non-chief+cloud-home": 31022,
+  "skills+voice+x": 31810,
+  "skills+voice+x+team": 32226,
+  "skills+skill-reader": 30729,
+  "default+legacy-switches": 30286,
+  "default+dusk": 30338,
+  "skills+voice+dusk": 31143,
+  "default+no-computer-pick": 28891,
+  "default+room": 28758,
+  "non-chief+room": 28672,
 };
 
 type RpcAnswer = { id: number; result?: { tools?: unknown[]; content?: Array<{ text: string }>; isError?: boolean }; error?: { code: number; message: string } };
@@ -189,7 +189,7 @@ const namedHidden = (wire: string) => {
 /** A bridged conversation that needs no harness: a search, a call that is not
  * the shape of one, and a name outside a non-Chief's profile. */
 const BRIDGE_REQUESTS = [
-  { method: "tools/call", params: { name: FIND_TOOL, arguments: { query: "delete one of my routines for good" } } },
+  { method: "tools/call", params: { name: FIND_TOOL, arguments: { query: "cancel a wait I set earlier" } } },
   { method: "tools/call", params: { name: USE_TOOL, arguments: { arguments: { thread_id: 7 } } } },
   { method: "tools/call", params: { name: USE_TOOL, arguments: { name: "propose_team_setup", arguments: {} } } },
 ];
@@ -231,9 +231,9 @@ describe("agents proxy tools/list golden with the tool bridge on", () => {
     expect(manifestOf(wires)).toEqual(readJson(manifestPath));
   });
 
-  it("lists a subset of its twin's tools with their bytes unchanged, then find_tool and use_tool", () => {
+  it("lists a subset of its twin's tools, big ones in short, then find_tool and use_tool", () => {
     for (const [name, wire] of Object.entries(wires)) {
-      const twin = new Map(toolsOf(unbridgedWire(name)).map((tool) => [tool.name, JSON.stringify(tool)]));
+      const twin = new Map(toolsOf(unbridgedWire(name)).map((tool) => [tool.name, JSON.stringify(compactBridgeTool(tool as BridgeTool))]));
       const tools = toolsOf(wire);
       expect(tools.slice(-2).map((tool) => tool.name), name).toEqual([FIND_TOOL, USE_TOOL]);
       const hot = tools.slice(0, -2);
@@ -265,10 +265,16 @@ describe("agents proxy tools/list golden with the tool bridge on", () => {
   it("keeps the same hot tools whatever the role and features, except the ones a profile does not have", () => {
     const hotOf = (name: string) => toolsOf(wires[name]!).slice(0, -2).map((tool) => tool.name);
     const base = hotOf("default");
-    expect(base).toEqual(["set_status", "send_message", "tool_result_read", "list_room_targets", "coordinate_bots", "list_bots", "create_document", "list_rooms", "select_computer", "attach_file", "publish_page", "confirm_purchase", "qbo_post_approved", "post_to_room", "request_credential", "request_sign_in", "fill_login", "message_person", "memory_update", "trigger_info", "trigger"]);
+    expect(base).toEqual(["set_status", "send_message", "tool_result_read", "list_room_targets", "coordinate_bots", "list_bots", "create_document", "list_rooms", "select_computer", "attach_file", "publish_page", "confirm_purchase", "qbo_post_approved", "post_to_room", "request_credential", "request_sign_in", "fill_login", "message_person", "memory_update", "trigger_info", "trigger", "delete_trigger"]);
     for (const name of Object.keys(PROFILES)) {
       const selects = PROFILES[name]!.DUSK_COMPUTER_SELECTION === "1";
-      expect(hotOf(name).filter((tool) => tool !== "send_voice_note" && tool !== "read_skill"), name).toEqual(selects ? base : base.filter((tool) => tool !== "select_computer"));
+      // with artifacts on, create_artifact is listed in create_document's place
+      const artifacts = PROFILES[name]!.DUSK_ARTIFACTS === "1";
+      expect(hotOf(name).includes("create_artifact"), name).toBe(artifacts);
+      // share_artifact changes who can open an artifact: the host counts it as outbound, so it is always listed
+      expect(hotOf(name).includes("share_artifact"), name).toBe(artifacts);
+      expect(hotOf(name).filter((tool) => tool !== "send_voice_note" && tool !== "read_skill" && tool !== "share_artifact").map((tool) => tool === "create_artifact" ? "create_document" : tool), name)
+        .toEqual(selects ? base : base.filter((tool) => tool !== "select_computer"));
       expect(hotOf(name).includes("send_voice_note"), name).toBe(PROFILES[name]!.DUSK_VOICE_NOTES === "1");
       expect(hotOf(name).includes("read_skill"), name).toBe(PROFILES[name]!.DUSK_SKILL_READER === "1");
     }
@@ -337,7 +343,7 @@ describe("agents proxy with the tool bridge on, from the packaged bundle", () =>
     const env = { ...PROFILES["non-chief"]!, ...BRIDGE_ON };
     const fromSource = await proxyAnswers(PROXY_SOURCE, env, BRIDGE_REQUESTS);
     const [found, shapeless, outside] = await proxyAnswers(bundled, env, BRIDGE_REQUESTS);
-    expect((JSON.parse(found!.result!.content![0]!.text) as { matches: Tool[] }).matches[0]!.name).toBe("delete_trigger");
+    expect((JSON.parse(found!.result!.content![0]!.text) as { matches: Tool[] }).matches[0]!.name).toBe("cancel_wait");
     expect(shapeless!.result!.isError).toBe(true);
     expect(shapeless!.result!.content![0]!.text).toContain('use_tool needs { "name": ');
     // a bot that is not a Chief: propose_team_setup is not one of its tools

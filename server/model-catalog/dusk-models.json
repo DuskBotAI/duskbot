@@ -1,9 +1,11 @@
 {
   "schema": 1,
-  "updatedAt": "2026-11-26T00:00:00.000Z",
+  "updatedAt": "2026-12-12T12:00:00.000Z",
+  "codex": { "auto": true, "blocked": [] },
   "engines": {
     "codex": {
       "models": [
+        { "id": "gpt-6.3-astra", "label": "GPT-6.3 Astra" },
         { "id": "gpt-6.2-sol", "label": "GPT-6.2 Sol" },
         { "id": "gpt-6.2-astra", "label": "GPT-6.2 Astra" },
         { "id": "gpt-6.1-terra", "label": "GPT-6.1 Terra" },

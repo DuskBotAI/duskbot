@@ -87,9 +87,30 @@ export function ensureAntigravitySignIn(paths: AntigravityTokenPaths): Promise<S
   });
 }
 
+const runningCli = new Map<string, Set<Promise<unknown>>>();
+
+/** A short `agy` run on this sign-in (a usage read), which may renew the token while it runs; a sign-out waits for it. */
+export function whileAntigravityCliRuns<T>(tokenPath: string, task: () => Promise<T>): Promise<T> {
+  const running = runningCli.get(tokenPath) ?? new Set<Promise<unknown>>();
+  runningCli.set(tokenPath, running);
+  const run = task();
+  const settled = run.catch(() => {});
+  running.add(settled);
+  void settled.then(() => {
+    running.delete(settled);
+    if (running.size === 0 && runningCli.get(tokenPath) === running) runningCli.delete(tokenPath);
+  });
+  return run;
+}
+
+export async function antigravityCliRunsSettled(tokenPath: string): Promise<void> {
+  await Promise.all(runningCli.get(tokenPath) ?? []);
+}
+
 /** A person's own sign-out or a removed account: nothing may bring the sign-in back afterwards. */
 export async function forgetAntigravitySignIn(paths: AntigravityTokenPaths): Promise<void> {
   await withAntigravitySignInGate(paths.tokenPath, async () => {
+    await antigravityCliRunsSettled(paths.tokenPath);
     await Promise.all([
       rm(antigravityKeepPath(paths.tokenPath), { force: true, maxRetries: 4, retryDelay: 250 }),
       rm(paths.tokenPath, { force: true, maxRetries: 4, retryDelay: 250 }),

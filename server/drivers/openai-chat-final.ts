@@ -7,7 +7,15 @@ const RETRY_ONCE = new Set(["empty_reply", "stream_cut", "tool_call_malformed", 
 const NUDGE = "Your last reply came back empty. Answer the person's last message now, in plain words.";
 const NUDGE_NO_TOOLS = "No tools are available in this turn. Answer the person's last message now, in plain words, without calling a tool.";
 
-const AGAIN = "Try again, or switch this bot to another model.";
+/** Sent back after a reply the provider cut off at its output limit, so the rest arrives instead of an error. */
+export const CUT_OFF_NOTE = "[dusk bot: your last reply was cut off at the output limit before it finished. Continue exactly where it stopped, without repeating anything already sent; if it stopped inside a table or list, start again from the cut row or item. Keep the rest short enough to finish this time.]";
+export const MAX_CUT_CONTINUES = 2;
+
+/** A reply with words in it that the provider stopped at its output limit, and that may still be carried on. */
+export const continuesCut = (reply: string, finishReason: string | null, continued: number): boolean =>
+  finishReason === "length" && !!reply.trim() && continued < MAX_CUT_CONTINUES;
+
+const AGAIN ="Try again, or switch this bot to another model.";
 const SAID = {
   empty_reply: `The model sent back an empty reply, so it said nothing. ${AGAIN}`,
   stream_cut: `The model's reply stream closed before it finished. ${AGAIN}`,
@@ -55,4 +63,23 @@ export const failureCodeOf = (error: unknown): string | undefined => error insta
 export function inPlainWords(error: unknown): unknown {
   const code = failureCodeOf(error)?.replace(/^no_reply:/, "");
   return code && Object.hasOwn(SAID, code) ? noReplyError(code as keyof typeof SAID) : error;
+}
+
+/** Sent once a turn has spent its steps, so it ends on an answer the person can read instead of an error. */
+export const STEP_LIMIT_NOTE = "[dusk bot: this reply has used all of its steps, so no more tools can run in it. Do not call a tool. Write your final answer to the person now: what you did and found, anything that failed, and what is still left, so they can ask you to carry on.]";
+
+/** The answer at the step limit when the model wrote none: the steps that ran, in plain words. */
+export function stepLimitSummary(steps: readonly { title: string; ok: boolean }[]): string {
+  const failed = steps.filter((step) => !step.ok).length;
+  const last: string[] = [];
+  for (let index = steps.length - 1; index >= 0 && last.length < 3; index--) {
+    const title = steps[index]!.title.trim();
+    if (title && !last.includes(title)) last.unshift(title);
+  }
+  const ran = steps.length === 1 ? "1 step" : `${steps.length} steps`;
+  return [
+    "I reached the step limit for one reply before I finished, so I stopped here.",
+    steps.length ? `I ran ${ran}${failed ? ` (${failed} failed)` : ""}${last.length ? `, the last ones: ${last.join(", ")}` : ""}.` : "",
+    "What already ran stays done. Ask me to carry on and I'll pick up from there without redoing it.",
+  ].filter(Boolean).join(" ");
 }

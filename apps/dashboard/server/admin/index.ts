@@ -1,9 +1,10 @@
+import type { ArtifactsHealth } from "../artifacts-link/service.ts";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { randomBytes } from "node:crypto";
 import { join } from "node:path";
 import type { createAuth } from "../auth/index.ts";
 import type { createBilling } from "../billing/index.ts";
-import { BILLING_CONFIG, MANAGED_REGION, regionLabel as labelOfRegion } from "../billing/plans.ts";
+import { BILLING_CONFIG, MANAGED_REGION, REOPEN_DEFAULT_DAYS, REOPEN_MAX_DAYS, regionLabel as labelOfRegion } from "../billing/plans.ts";
 import type { StoredCloud } from "../clouds/types.ts";
 import type { RetrySetupRefusal } from "../clouds/managed.ts";
 import type { StoredWorkspace } from "../store.ts";
@@ -19,10 +20,12 @@ import { keepPartial, partialOf, type AnalyticsSink, type StoredEvent } from "..
 import type { LiveData } from "./live.ts";
 import { brevoChecker, waitlistCsv, type WaitlistSource } from "./waitlist.ts";
 import { healthTargets, newestBackup, probe, spoolCount, type ErrorCounter } from "./health.ts";
+import type { AtRiskRow } from "./customer-health.ts";
 import { AnalyticsRouteError, createAnalyticsRoutes } from "./analytics-routes.ts";
 import { BillingError } from "../billing/service.ts";
 import { PlanError, createPlanEditor } from "./plans.ts";
-import { marginReport, type InfraStore } from "./infra.ts";
+import { marginReport, workspaceCostReader, type InfraStore } from "./infra.ts";
+import type { WorkspaceCost } from "../../../cloud-service/src/provider.ts";
 import { RelayError, createRelays } from "./ops/relays.ts";
 import { SHARING_LOOKBACK_DAYS, sharingOf } from "./sharing.ts";
 import { EXPERIENCE_EVENTS, experienceAnswer, itemsOf, timelineAnswer } from "./experience.ts";
@@ -71,9 +74,13 @@ export interface AdminOptions {
   env?: NodeJS.ProcessEnv;
   errors: ErrorCounter;
   /** daily InstaBox usage per managed cloud, for the revenue page's cost and margin */
-  infra?: { store: InfraStore };
+  infra?: { store: InfraStore; workspaceCost?: () => Promise<WorkspaceCost | null> };
   /** the ops page: spend, health, outliers and alert rules, from what the ops collectors stored */
   ops?: { answer(): Promise<unknown>; collect(): Promise<unknown>; accounts(relays: readonly OpsRelayCard[], query?: { range?: OpsAccountsRange; limit?: number }): Promise<OpsAccountsAnswer> };
+  /** the customer health watch's open incidents (customer-health.ts), for the health page's at-risk list */
+  atRisk?: () => Promise<AtRiskRow[]>;
+  /** dusk Artifacts' health: the service, its user-content host and its automatic check (artifacts-link/service.ts) */
+  artifacts?: () => Promise<ArtifactsHealth>;
   /** how long an analytics answer is kept for the panel's refreshes (default 30 s); 0 keeps none, only joins identical reads in flight */
   readCacheMs?: number;
   /** keeps the overview's default /web ranges computed ahead (web-warm.ts), every `everyMs` (default 10 minutes) */
@@ -98,6 +105,7 @@ const APP_NAMES = EVENT_NAMES.filter(name => EVENTS[name].source === "app" || na
 const REALTIME_TTL_MS = 4_000;
 /** how long past its freshness a kept read is still answered at once while a new one is computed behind it */
 const STALE_MS = 12 * 60 * 60_000;
+const EGRESS_ALLOW_MAX_GB = 100;
 const SUBSCRIBER_EVENTS = ["app_messages", "app_open"];
 const bundleLabel = (id: string | null | undefined) => BILLING_CONFIG.bundles.find(bundle => bundle.id === id)?.label.toLowerCase() ?? (id ? "custom" : null);
 const RETRY_SETUP_REFUSED: Record<RetrySetupRefusal, string> = {
@@ -278,6 +286,7 @@ export function createAdmin(options: AdminOptions) {
     const view = billing.clouds.view(c), sub = store().subscriptions.find(item => item.id === c.subscriptionId);
     const status = view.status, managed = !!billing.clouds.managed && !!c.managed;
     const usable = !c.ended && !(c.destroyAt !== null && c.destroyAt <= now());
+    const updateTo = managed && usable && c.suspended === null && status === "running" ? billing.clouds.managed?.pendingUpdate?.(c) ?? null : null;
     return {
       id: c.id, name: c.name, accountId: c.accountId, owner: emails.get(c.accountId) ?? null, kind: c.kind, plan: BILLING_CONFIG.desktops[c.kind]?.label.toLowerCase() ?? c.kind,
       placement: c.placement, region: c.region, regionLabel: regionLabel(c.region, !!c.backend), status, setupStep: c.setupStep, backend: c.backend ?? null, origin: c.origin,
@@ -289,8 +298,12 @@ export function createAdmin(options: AdminOptions) {
         resume: c.suspended !== null ? c.status === "suspended" && usable : usable && ["stopped", "sleeping"].includes(c.status),
         delete: managed && !!c.ended && c.status !== "destroyed" && c.status !== "destroying",
         endTrial: managed && !!billing.endTrials && !!billing.clouds.managed?.endTrial && usable,
+        updateNow: updateTo !== null && !!billing.clouds.managed?.updateNow,
         retrySetup: managed && !!billing.clouds.retrySetup && usable && c.status === "error" && c.setupStep !== null && c.suspended === null,
+        egressAllow: managed && usable && !!billing.clouds.managed?.egressAllow && (view.egress?.state === "slowed" || view.egress?.state === "paused"),
+        reopen: !!billing.clouds.reopen && (!!c.ended || c.reopenedUntil !== undefined && c.reopenedUntil > now()) && !c.review && c.suspended === null && !["destroyed", "destroying"].includes(c.status) && !(c.destroyAt !== null && c.destroyAt <= now()),
       },
+      reopenedUntil: c.reopenedUntil ?? null, updateTo,
     };
   }
   const emailMap = () => new Map(directory().accounts.map(account => [account.id, account.email]));
@@ -518,11 +531,38 @@ export function createAdmin(options: AdminOptions) {
     const row = cloudRow(cloud, emailMap()), key = action.replace(/-([a-z])/g, (_, ch: string) => ch.toUpperCase());
     if (!(key in row.actions) || !row.actions[key as keyof typeof row.actions]) throw new AdminError(409, "not_available", `This cloud can't ${action.replace("-", " ")} in its current state.`);
     if (input.confirm !== cloud.id && input.confirm !== cloud.name) throw new AdminError(400, "confirm_required", "Type the cloud's name to confirm.");
+    if (key === "updateNow") {
+      const answer = billing.clouds.managed!.updateNow!(cloud, "admin_panel");
+      await audit(owner.id, "cloud.update_now", cloud.id, "refused" in answer ? { ok: false, code: answer.refused } : { ok: true, version: answer.queued, from: row.status });
+      if ("refused" in answer) throw new AdminError(409, answer.refused, "No newer home release can install on this cloud.");
+      void billing.clouds.reconcile().catch(() => {});
+      return { cloud: cloudRow(cloud, emailMap()), version: answer.queued };
+    }
+    if (key === "egressAllow") {
+      const gb = input.gb;
+      if (typeof gb !== "number" || !Number.isInteger(gb) || gb < 1 || gb > EGRESS_ALLOW_MAX_GB) throw new AdminError(400, "invalid_request", `Pick 1 to ${EGRESS_ALLOW_MAX_GB} GB.`);
+      const answer = billing.clouds.managed!.egressAllow!(cloud, gb, owner.id);
+      await audit(owner.id, "cloud.egress_allow", cloud.id, { ok: true, gb, extraGb: answer.extraGb, lifted: answer.lifted, from: row.egress?.state ?? null });
+      if (answer.lifted) void billing.clouds.reconcile().catch(() => {});
+      return { cloud: cloudRow(cloud, emailMap()), extraGb: answer.extraGb, lifted: answer.lifted };
+    }
     if (key === "retrySetup") {
       const answer = billing.clouds.retrySetup!(cloud.id, "admin_panel");
       await audit(owner.id, "cloud.retry_setup", cloud.id, "refused" in answer ? { ok: false, code: answer.refused } : { ok: true, already: answer.already });
       if ("refused" in answer) throw new AdminError(409, answer.refused, RETRY_SETUP_REFUSED[answer.refused]);
       return { cloud: cloudRow(cloud, emailMap()), already: answer.already };
+    }
+    if (key === "reopen") {
+      const days = input.days === undefined ? REOPEN_DEFAULT_DAYS : input.days;
+      if (typeof days !== "number" || !Number.isInteger(days) || days < 1 || days > REOPEN_MAX_DAYS) throw new AdminError(400, "invalid_request", `Pick 1 to ${REOPEN_MAX_DAYS} days.`);
+      let answer: { until: number; destroyAt: number | null };
+      try { answer = billing.operatorReopen(cloud, days); }
+      catch (error) {
+        await audit(owner.id, "cloud.reopen", cloud.id, { ok: false, days, code: (error as { code?: string }).code ?? "failed" });
+        throw new AdminError(409, "not_available", "This cloud can't reopen: its data is being deleted or it was suspended.");
+      }
+      await audit(owner.id, "cloud.reopen", cloud.id, { ok: true, days, until: answer.until, from: row.status });
+      return { cloud: cloudRow(cloud, emailMap()), until: answer.until };
     }
     if (key === "endTrial") {
       // the same early settle as POST /v1/billing/ops/clouds/<id>/end-trial, from the panel instead of the ops token
@@ -562,21 +602,24 @@ export function createAdmin(options: AdminOptions) {
       next: list.length > limit ? list[limit - 1]!.at : null };
   }
 
+  const workspaceCost = workspaceCostReader(options.infra?.workspaceCost ?? null);
   /** this month's InstaBox cost and gross margin, per customer and in total */
-  async function infraAnswer() {
+  async function infraAnswer(view: View) {
     const time = now(), start = Date.UTC(new Date(time).getUTCFullYear(), new Date(time).getUTCMonth(), 1);
-    const rows = options.infra ? await options.infra.store.range(dayKey(start), dayKey(time)) : [];
+    const [rows, workspace] = await Promise.all([options.infra ? options.infra.store.range(dayKey(start), dayKey(time)) : [], workspaceCost(time)]);
     const egress = new Map<string, "slowed" | "paused">();
     for (const c of allClouds()) {
       const state = c.managed ? billing.clouds.view(c).egress?.state : undefined;
       if (state === "paused" || state === "slowed" && egress.get(c.accountId) !== "paused") egress.set(c.accountId, state);
     }
-    return { now: time, collected: !!options.infra, ...marginReport({ now: time, customers: deep.customers(), rows, egress }) };
+    return { now: time, collected: !!options.infra, ...marginReport({ now: time, customers: view.deep.customers(), rows, egress, workspace }) };
   }
 
   async function health() {
     const time = now(), backup = newestBackup(options.service.backupDir);
-    const [sink, checks] = await Promise.all([analytics.sink.health(), Promise.all(targets.map(target => probe(target, options.fetch)))]);
+    const [sink, checks, atRisk, artifacts] = await Promise.all([analytics.sink.health(), Promise.all(targets.map(target => probe(target, options.fetch))),
+      options.atRisk ? options.atRisk().catch((error: unknown) => { console.warn(`admin: the at-risk list could not be read (${error instanceof Error ? error.name : "error"})`); return null; }) : Promise.resolve(null),
+      options.artifacts ? options.artifacts() : Promise.resolve(null)]);
     const database = options.service.database();
     return {
       now: time,
@@ -587,6 +630,8 @@ export function createAdmin(options: AdminOptions) {
       backup: options.service.backupDir ? { configured: true, at: backup?.at ?? null, ageHours: backup ? Math.round((time - backup.at) / 360_000) / 10 : null, ok: !!backup && time - backup.at < 30 * 3_600_000 } : { configured: false, at: null, ageHours: null, ok: null },
       errors: { ...options.errors.counts(), spooled: spoolCount(join(options.service.dataDir, "error-spool")) },
       checks,
+      atRisk,
+      artifacts,
     };
   }
 
@@ -698,7 +743,7 @@ export function createAdmin(options: AdminOptions) {
         return send(await feedbackAnswer(options.usage.store, { now: now(), kind: FEEDBACK_KINDS.find(one => one === kind) ?? null, before: before ? int(before, now(), 0, Number.MAX_SAFE_INTEGER) : null,
           ...(showTests(req) ? {} : { hidden: (record: { accountId: string; workspaceId: string; test?: true }) => !!record.test || isTestInstall(record.workspaceId) || (!!record.accountId && hidden.has(record.accountId)) }) }));
       }
-      if (route === "/revenue/infra") return send(await infraAnswer());
+      if (route === "/revenue/infra") return send(await infraAnswer(ownViewOf(req)));
       if (route === "/ops") {
         if (!options.ops) throw new AdminError(404, "not_found", "The ops page is not connected.");
         return send(await options.ops.answer());
@@ -827,7 +872,7 @@ export function createAdmin(options: AdminOptions) {
         await audit(owner.id, "revenue.sync", null, result);
         return send(result);
       }
-      const action = /^\/clouds\/(c[0-9a-f]{24})\/(pause|resume|delete|end-trial|retry-setup)$/.exec(route);
+      const action = /^\/clouds\/(c[0-9a-f]{24})\/(pause|resume|delete|end-trial|update-now|retry-setup|reopen|egress-allow)$/.exec(route);
       if (action) return send(await cloudAction(owner, action[1]!, action[2]!, options.bodyObject(await options.readBody(req))));
     }
     throw new AdminError(404, "not_found", "Route not found.");

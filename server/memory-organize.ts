@@ -1,4 +1,5 @@
 import { alwaysCore, factIdentity, isExpired, parseMemoryEntries, type MemoryEntryLine } from "./memory-entries.ts";
+import { isVerifiedRule } from "./standing-rule-store.ts";
 import { topicFileName } from "./memory-capture.ts";
 
 export const ORGANIZE_MARKER = "You are the ORGANIZE step of a memory system";
@@ -11,9 +12,12 @@ export interface TopicMove {
   aliases: string[];
 }
 
-export function organizeCandidates(text: string, today: string, core: ReadonlySet<string>): MemoryEntryLine[] {
+export { verifiedRules as verifiedRulesOf } from "./standing-rule-store.ts";
+
+/** `rules`: the identities of the verified standing rules, which never move out. */
+export function organizeCandidates(text: string, today: string, core: ReadonlySet<string>, rules: ReadonlySet<string> = new Set()): MemoryEntryLine[] {
   return parseMemoryEntries(text)
-    .filter((e) => !e.struck && !isExpired(e, today) && !core.has(factIdentity(e.body)) && !alwaysCore(e.body))
+    .filter((e) => !e.struck && !isExpired(e, today) && !core.has(factIdentity(e.body)) && !alwaysCore(e.body) && !isVerifiedRule(e.body, rules))
     .slice(0, PROMPT_ENTRIES);
 }
 

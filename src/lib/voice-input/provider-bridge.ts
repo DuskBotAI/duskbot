@@ -5,6 +5,7 @@ import { voiceProviderModel, type VoiceProvider } from "../../../electron/voice-
 import { createVoiceEvents, levelOf, type VoiceBridge, type VoiceEnd } from "./bridge";
 import { phoneVoice } from "./device";
 import { phoneKeyName } from "./keys";
+import { isHearModel, localTranscriber } from "./local-hearing";
 import { MicError, openMic, toPcm16, type MicCapture } from "./mic-capture";
 import type { VoicePrefs } from "./prefs";
 
@@ -64,6 +65,7 @@ function desktopProvider(bridge: VoiceInputBridge, provider: VoiceProvider, pref
         realtime: prefs.realtime,
         baseUrl: prefs.compatBaseUrl || undefined,
         whisperCpp: provider === "whisper-cpp" ? prefs.whisperCpp : undefined,
+        vocabulary: options?.vocabulary,
       });
       const [micResult, sessionResult] = await Promise.allSettled([opening, starting]);
       if (gen !== generation) {
@@ -99,8 +101,30 @@ function desktopProvider(bridge: VoiceInputBridge, provider: VoiceProvider, pref
   };
 }
 
+type Transcribe = (wav: Uint8Array, signal: AbortSignal) => Promise<string>;
+
 /** Phone: the page sends each piece itself through the native HTTP stack (no CORS), the key read from the Keychain. */
 function phoneProvider(provider: VoiceProvider, prefs: VoicePrefs, secrets: NonNullable<ReturnType<typeof phoneVoice>>["secrets"]): VoiceBridge {
+  return pageProvider(async (locale, vocabulary) => {
+    const key = await secrets.get(phoneKeyName(provider)).catch(() => null);
+    return (wav, signal) => transcribeClip({
+      provider, wav, key: key ?? undefined, signal, vocabulary,
+      model: voiceProviderModel(provider, prefs.models[provider]),
+      language: locale || prefs.language || undefined,
+      baseUrl: prefs.compatBaseUrl || undefined,
+    });
+  });
+}
+
+/** This computer's own speech model, asked by the page through its server; one piece at a time, as it runs on the CPU. */
+function localProvider(prefs: VoicePrefs): VoiceBridge {
+  const chosen = voiceProviderModel("local", prefs.models.local);
+  const model = isHearModel(chosen) ? chosen : "parakeet-v3";
+  return pageProvider(async (locale) => localTranscriber(model, locale || prefs.language || undefined), 1);
+}
+
+/** The page hears the microphone and sends each pause-separated piece itself. */
+function pageProvider(transcriber: (locale: string | undefined, vocabulary: string[] | undefined) => Promise<Transcribe>, concurrency?: number): VoiceBridge {
   const events = createVoiceEvents();
   let generation = 0;
   let mic: MicCapture | null = null;
@@ -122,15 +146,11 @@ function phoneProvider(provider: VoiceProvider, prefs: VoicePrefs, secrets: NonN
     async speechStart(options) {
       teardown();
       const gen = generation;
-      const key = await secrets.get(phoneKeyName(provider)).catch(() => null);
+      const transcribe = await transcriber(options?.locale, options?.vocabulary);
       if (gen !== generation) return;
       const piece = createPieceSession({
-        transcribe: (wav, signal) => transcribeClip({
-          provider, wav, key: key ?? undefined, signal,
-          model: voiceProviderModel(provider, prefs.models[provider]),
-          language: options?.locale || prefs.language || undefined,
-          baseUrl: prefs.compatBaseUrl || undefined,
-        }),
+        transcribe,
+        concurrency: concurrency ?? 3,
         onText: (text, partial) => {
           if (gen === generation) events.transcript({ partial, text });
         },
@@ -179,7 +199,7 @@ export function providerBridge(provider: VoiceProvider, prefs: VoicePrefs): Voic
   const cacheKey = JSON.stringify([phone ? "phone" : "desktop", provider, prefs.language, prefs.models[provider] ?? "", prefs.realtime, prefs.compatBaseUrl, prefs.whisperCpp]);
   let bridge = bridges.get(cacheKey);
   if (!bridge) {
-    bridge = phone ? phoneProvider(provider, prefs, phone.secrets) : desktopProvider(desktop!, provider, prefs);
+    bridge = provider === "local" ? localProvider(prefs) : phone ? phoneProvider(provider, prefs, phone.secrets) : desktopProvider(desktop!, provider, prefs);
     bridges.set(cacheKey, bridge);
   }
   return bridge;

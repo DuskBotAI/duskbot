@@ -238,3 +238,74 @@ describe("Settings → Logins with My Cloud", () => {
     expect(document.body.querySelector("[data-also-cloud]")).toBeNull();
   });
 });
+
+describe("Settings → Vault copy", () => {
+  afterEach(() => { delete (window as { duskDesktop?: unknown }).duskDesktop; });
+  const settle = () => act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+
+  it("hides Copy to… without the desktop bridge", async () => {
+    fixture.api.mockResolvedValueOnce({ logins: [SHARED_LOGIN], onePassword: OFF });
+    await render();
+    expect(document.body.querySelector("[data-vault-copy]")).toBeNull();
+  });
+
+  it("hides Copy to… when the person has no other place of their own", async () => {
+    (window as { duskDesktop?: unknown }).duskDesktop = { vaultCopy: { places: vi.fn().mockResolvedValue({ here: null, places: [] }), run: vi.fn() } };
+    fixture.api.mockResolvedValueOnce({ logins: [SHARED_LOGIN], onePassword: OFF });
+    await render();
+    await settle();
+    expect(document.body.querySelector("[data-vault-copy]")).toBeNull();
+  });
+
+  it("copies only the items the person picks, to the place they pick", async () => {
+    const places = vi.fn().mockResolvedValue({ here: "local", places: [{ key: "server:https://vps.test", kind: "server", label: "Ubuntu VPS" }] });
+    const run = vi.fn().mockResolvedValue({ kept: [{ kind: "login", label: "example.org" }], failed: [] });
+    (window as { duskDesktop?: unknown }).duskDesktop = { vaultCopy: { places, run, bots: vi.fn().mockResolvedValue([]) } };
+    fixture.api.mockResolvedValueOnce({ logins: [SHARED_LOGIN], onePassword: OFF });
+    await render();
+    await settle();
+    await act(async () => { document.body.querySelector<HTMLButtonElement>("[data-vault-copy]")!.click(); });
+    expect(document.body.querySelector("[data-vault-copy-dest]")!.textContent).toContain("Ubuntu VPS");
+    const copy = document.body.querySelector<HTMLButtonElement>("[data-vault-copy-run]")!;
+    expect(copy.disabled).toBe(true);
+    await act(async () => { document.body.querySelector<HTMLInputElement>('[data-vault-copy-items] input[type="checkbox"]')!.click(); });
+    await act(async () => { copy.click(); });
+    await settle();
+    expect(run).toHaveBeenCalledWith({ dest: "server:https://vps.test", logins: ["l2"], secrets: [], secretLabels: [], onePassword: false, bots: [] });
+    expect(document.body.querySelector("[data-vault-copy-done]")!.textContent).toContain("Ubuntu VPS");
+  });
+
+  it("gives the copies to the bots there the person chooses, none by default", async () => {
+    const run = vi.fn().mockResolvedValue({ kept: [{ kind: "login", label: "example.org" }], failed: [] });
+    const bots = vi.fn().mockResolvedValue([{ id: "moss", name: "Moss" }, { id: "basil", name: "Basil" }]);
+    (window as { duskDesktop?: unknown }).duskDesktop = { vaultCopy: { places: vi.fn().mockResolvedValue({ here: "local", places: [{ key: "cloud:https://cloud.test", kind: "cloud", label: "My Cloud" }] }), run, bots } };
+    fixture.api.mockResolvedValueOnce({ logins: [SHARED_LOGIN], onePassword: OFF });
+    await render();
+    await settle();
+    await act(async () => { document.body.querySelector<HTMLButtonElement>("[data-vault-copy]")!.click(); });
+    await settle();
+    expect(bots).toHaveBeenCalledWith("cloud:https://cloud.test");
+    const dialog = document.body.querySelector("[data-vault-copy-dialog]")!;
+    const moss = [...dialog.querySelectorAll("label")].find((label) => label.textContent === "Moss")!.querySelector("input")!;
+    expect(moss.checked).toBe(false);
+    await act(async () => { dialog.querySelector<HTMLInputElement>('[data-vault-copy-items] input[type="checkbox"]')!.click(); });
+    await act(async () => { moss.click(); });
+    await act(async () => { dialog.querySelector<HTMLButtonElement>("[data-vault-copy-run]")!.click(); });
+    await settle();
+    expect(run).toHaveBeenCalledWith(expect.objectContaining({ dest: "cloud:https://cloud.test", logins: ["l2"], bots: ["moss"] }));
+  });
+
+  it("shows a refusal as one plain sentence and offers Try again", async () => {
+    const run = vi.fn().mockResolvedValue({ kept: [], failed: [{ kind: "login", label: "example.org", error: "Ubuntu VPS could not keep this login." }] });
+    (window as { duskDesktop?: unknown }).duskDesktop = { vaultCopy: { places: vi.fn().mockResolvedValue({ here: "local", places: [{ key: "server:https://vps.test", kind: "server", label: "Ubuntu VPS" }] }), run, bots: vi.fn().mockResolvedValue([]) } };
+    fixture.api.mockResolvedValueOnce({ logins: [SHARED_LOGIN], onePassword: OFF });
+    await render();
+    await settle();
+    await act(async () => { document.body.querySelector<HTMLButtonElement>("[data-vault-copy]")!.click(); });
+    await act(async () => { document.body.querySelector<HTMLInputElement>('[data-vault-copy-items] input[type="checkbox"]')!.click(); });
+    await act(async () => { document.body.querySelector<HTMLButtonElement>("[data-vault-copy-run]")!.click(); });
+    await settle();
+    expect(document.body.querySelector('[data-vault-copy-dialog] [role="alert"]')!.textContent).toBe("Ubuntu VPS could not keep this login.");
+    expect(document.body.querySelector("[data-vault-copy-run]")!.textContent).toBe("Try again");
+  });
+});

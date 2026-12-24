@@ -190,6 +190,22 @@ describe("DuskModelCatalog", () => {
     expect(calls).toBe(2);
   });
 
+  it("offline, logs the failed refresh once until one works again", async () => {
+    fresh();
+    const lines: string[] = [];
+    let offline = true;
+    const a = new DuskModelCatalog({ dataDir: dir, bundled: doc("2026-11-01T00:00:00Z"), env: {}, log: (line) => lines.push(line),
+      fetch: (async () => { if (offline) throw new TypeError("fetch failed"); return respond(doc("2026-11-18T00:00:00Z")); }) as typeof fetch });
+    for (let i = 0; i < 5; i += 1) expect(await a.refresh({ force: true })).toBe("failed");
+    expect(lines).toEqual(["[dusk-models] could not refresh the model list from dusk.bot (fetch failed); keeping the current one"]);
+    offline = false;
+    await a.refresh({ force: true });
+    expect(lines.at(-1)).toBe("[dusk-models] refreshed the model list from dusk.bot again");
+    offline = true;
+    await a.refresh({ force: true });
+    expect(lines).toHaveLength(3);
+  });
+
   it("keeps the current list when the fetch fails, is malformed, too large, or turned off", async () => {
     fresh();
     for (const fetchImpl of [
@@ -338,5 +354,15 @@ describe("the registry and stale engine lists", () => {
     const instance = (instanceId: string) => ({ instanceId, refreshModels: async () => { refreshed.push(instanceId); if (instanceId === "never-read") throw new Error("cli failed"); } });
     await refreshStaleModelLists([instance("stale-list"), instance("fresh-list"), instance("never-read"), { instanceId: "no-refresh" }, instance("after-a-failure")], now);
     expect(refreshed).toEqual(["stale-list", "never-read", "after-a-failure"]);
+  });
+});
+
+describe("dusk.bot's hold on Codex updates", () => {
+  it("reads auto, max, min and blocked, keeps only release versions, and leaves the hold out when it is absent", () => {
+    const base = { schema: 1, updatedAt: "2026-12-12T00:00:00Z", engines: {} };
+    expect(parseDuskModels(base)?.codex).toBeUndefined();
+    expect(parseDuskModels({ ...base, codex: { auto: false } })?.codex).toEqual({ auto: false, blocked: [] });
+    expect(parseDuskModels({ ...base, codex: { auto: "no", max: "0.177.3", min: "0.170", blocked: ["0.177.1", "latest", 7] } })?.codex)
+      .toEqual({ auto: true, max: "0.177.3", blocked: ["0.177.1"] });
   });
 });

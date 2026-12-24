@@ -1,6 +1,7 @@
 // The product analytics catalogue: which events exist, who may send them, and the only properties each may carry.
 // Events hold counts, states, platforms and versions; never message content, prompts, files, emails, IPs or tokens.
 import { CANCEL_ANSWERS, RETENTION_OUTCOMES, RETENTION_STEPS } from "../../../../shared/billing-api.ts";
+import { isErrorSource, isScrubbedErrorLine } from "../../../../shared/error-line.ts";
 import { cleanSignal, isSignalName } from "../../../../shared/product-signals.ts";
 
 export const DAY_MS = 86_400_000;
@@ -89,7 +90,8 @@ export const EVENTS = {
   app_feature: { source: "app", props: { feature: oneOf(...APP_FEATURES) }, active: true },
   /** counts since the last send; latency is the median reply time in ms */
   app_messages: { source: "app", props: { sent: count, replies: count, latencyMs: count }, active: true },
-  app_error: { source: "app", props: { kind: word, code: word } },
+  /** message is the error's first line as shared/error-line.ts scrubs it, source the "file:line" it was thrown at */
+  app_error: { source: "app", props: { kind: word, code: word, message: isScrubbedErrorLine, source: isErrorSource } },
   app_pair_failed: { source: "app", props: { reason: word } },
   /** a named moment in the app (a card shown, a step taken); name is the moment, the rest its words, counts and flags */
   app_action: { source: "app", props: { name: word }, active: true, extra: true },

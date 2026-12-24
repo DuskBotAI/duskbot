@@ -33,6 +33,27 @@
   lines, calls, images, an explicit queue or restart choice, a turn waiting on
   the person, or with `features.quickUpdates` off.
 
+## Enter steers, Ctrl/⌘+Enter queues
+
+In a one-to-one chat Enter (a tap of Send on a phone) steers by default: the
+line shows in the chat at once as an ordinary user bubble and nothing waits
+above the composer. Ctrl/⌘+Enter (a held Send on a phone) is the explicit
+queue: only that message waits in the card above the composer, until the turn
+ends, on every engine. Settings can swap the two.
+
+| Engine | How a steer reaches the running turn |
+|---|---|
+| Claude Code | written to the CLI's stream-json stdin mid-turn; read at the next model call |
+| Codex | `turn/steer` on the app-server's live turn |
+| API bots (OpenAI-compatible, OpenRouter, Groq, Cerebras, Mistral, Claude API, xAI, ...) | added to the running loop's messages before its next request |
+| Pi, Muse Code | the engine's own mid-turn input |
+| ACP engines (OpenCode, Gemini, Kimi, Qwen, Copilot, Cursor, Cline, Grok, Droid, Antigravity, Hermes) | no mid-turn input: the quick reply's `steer` stops the turn and carries on with the line; with no quick reply the line is shown at once, runs first after the turn, and person-first stops a tool call it has waited 60 s on |
+
+In advanced mode (`features.advancedStopInComposer`, which follows advanced mode
+unless set) the composer's call button is Stop while a turn runs and the call
+button again once it ends; where there is no call button (live calls off, a
+room) Stop takes the mic's place the same way.
+
 ## Who writes the quick reply
 
 The `side-reply` side job (`server/side-jobs.ts`), on the engine running the

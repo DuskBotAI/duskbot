@@ -11,6 +11,8 @@ import { t, tPreferred, tOptional } from "@/lib/i18n";
 import { HELP_CENTER_URL, RELEASES_URL, appVersion, openExternalLink } from "@/lib/app-links";
 import { DESKTOP_AREAS, useReleases } from "@/lib/release-notes";
 import { openFeedback } from "@/lib/feedback-sheet";
+import { useFeedbackHistory } from "@/lib/feedback-history";
+import { FeedbackHistoryRows } from "./FeedbackHistory";
 import { skillsLibraryEnabled } from "@/lib/feature-flags";
 import { setColorUserBubbles, useColorUserBubbles } from "@/lib/user-bubble-preference";
 import { resolveSkin } from "@/lib/skins";
@@ -25,6 +27,7 @@ import { AdminOnly } from "./AdminOnly";
 import { AmbientRows } from "./AmbientSettingsRows";
 import { BotDefaultsRows } from "./SettingsBots";
 import { ActivitySection } from "./ActivitySection";
+import { AdvancedSwitches } from "./AdvancedSettings";
 import { ArchivedBotsPanel } from "./ArchivedBotsPanel";
 import { AttachmentStorageSettings } from "./AttachmentStorageSettings";
 import { AccessOverview } from "./bot-access/AccessOverview";
@@ -73,7 +76,7 @@ import { ModelDirectory } from "./models/ModelDirectory";
 import { AiCards } from "./onboarding/AiCards";
 import { reportsUsage, useEngineLimits } from "@/lib/limit-resets";
 import {
-  BotOrderRow, ExperimentalFeaturesRow, FollowUpRow, LanguageRow, QuickUpdatesRow, SendKeyRow, SidebarFeedbackRow, SuggestionsRow, TalkingStyleRow,
+  BotOrderRow, ExperimentalFeaturesRow, FollowUpRow, LanguageRow, PeerRepliesRow, QuickUpdatesRow, SendKeyRow, SidebarFeedbackRow, SuggestionsRow, TalkingStyleRow,
 } from "./AppSettingsRows";
 
 export type Has = (id: AppSettingsSection) => boolean;
@@ -219,6 +222,7 @@ export function GeneralPane({ has, remoteActive }: { has: Has; remoteActive: boo
           <TalkingStyleRow />
           <LanguageRow simple />
           <BotOrderRow />
+          <PeerRepliesRow />
           <AmbientRows />
         </SettingsRows>
       </SettingsGroup>
@@ -254,16 +258,19 @@ export function GeneralPane({ has, remoteActive }: { has: Has; remoteActive: boo
 export function AdvancedFold({ open, onToggle, children }: { open: boolean; onToggle: () => void; children: ReactNode }) {
   const id = useId();
   return (
-    <section data-settings-block="advanced-fold" className="flex flex-col gap-1.5">
+    <section data-settings-block="advanced-fold" className="flex flex-col">
       <button type="button" aria-expanded={open} aria-controls={id} onClick={onToggle} data-settings-fold=""
         className="group flex w-full cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 text-start outline-none hover:bg-ink/[0.035] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">
         <span className="min-w-0 flex-1">
           <span data-row-title="" className="block text-ink">{t("settings.docs.advanced")}</span>
           <span data-row-hint="" className="block text-ink-secondary">{t("settings.docs.advancedHint")}</span>
         </span>
-        <ChevronRight size={14} aria-hidden="true" className="-me-0.5 shrink-0 text-ink-tertiary transition-[rotate] duration-150 ease-out group-aria-expanded:rotate-90 motion-reduce:transition-none rtl:-scale-x-100" />
+        <ChevronRight size={14} aria-hidden="true" className="-me-0.5 shrink-0 text-ink-tertiary transition-[rotate] duration-240 ease-(--dusk-ease-out) group-aria-expanded:rotate-90 motion-reduce:transition-none rtl:-scale-x-100" />
       </button>
-      <div id={id} hidden={!open} className="flex flex-col gap-6">{children}</div>
+      {/* the rows open as Connect apps' folds do: the height and a fade together, so the pane never jumps */}
+      <div className="settings-fold" data-open={open ? "" : undefined} inert={!open}>
+        <div id={id} className="flex flex-col gap-6 pt-1.5">{children}</div>
+      </div>
     </section>
   );
 }
@@ -386,6 +393,7 @@ export function WhatsNewRow() {
 export function UpdatesPane() {
   const { at } = useSubPage();
   if (at === "diagnostics") return <SettingsRows><DiagnosticsRow simple /><UsageLogRow /></SettingsRows>;
+  if (at === "feedbackHistory") return <SentFeedbackPage />;
   return (
     <>
       <SettingsGroup label={t("settings.grok.group.version")} block="updates">
@@ -399,7 +407,12 @@ export function UpdatesPane() {
   );
 }
 
+function SentFeedbackPage() {
+  return <SettingsRows><FeedbackHistoryRows entries={useFeedbackHistory()} /></SettingsRows>;
+}
+
 function HelpGroup() {
+  const sentFeedback = useFeedbackHistory().length > 0;
   const [about, setAbout] = useState(false);
   const [shortcuts, setShortcuts] = useState(false);
   return (
@@ -408,6 +421,7 @@ function HelpGroup() {
       <NavRow data-settings-open="shortcuts" title={t("settings.advanced.about.shortcuts")} onClick={() => setShortcuts(true)} />
       <NavRow data-settings-open="help" title={t("settings.advanced.about.help")} external onClick={() => void openExternalLink(HELP_CENTER_URL)} />
       <NavRow data-settings-open="feedback" title={t("settings.advanced.about.feedback")} onClick={openFeedback} />
+      {sentFeedback && <PageRow data-settings-open="feedback-history" page="feedbackHistory" title={t("giveFeedback.history")} />}
       <PageRow data-settings-open="diagnostics" page="diagnostics" title={t("settings.diagnostics.title")} hint={t("settings.hint.diagnostics")} />
       <AboutDialog open={about} onClose={() => setAbout(false)} />
       <KeyboardShortcutsModal open={shortcuts} onClose={() => setShortcuts(false)} />
@@ -431,13 +445,15 @@ const ADVANCED_HINTS: Record<AdvancedPage, LocaleKey> = {
   data: "settings.hint.data",
 };
 
-/** The first screen of Advanced: the rarer pages, and the archived bots while there are any. */
+/** The first screen of Advanced: its switches (off is normal mode), then the rarer pages and the archived bots while
+ * there are any. */
 export function AdvancedIndex({ pages, remoteActive, onOpen }: { pages: readonly AdvancedPage[]; remoteActive: boolean; onOpen: (page: AdvancedPage) => void }) {
   const { state } = useStore();
   const [archivedOpen, setArchivedOpen] = useState(false);
   const archived = remoteActive ? [] : state.bots.filter((bot) => bot.hidden && !bot.movedTo);
   return (
     <>
+      {!remoteActive && <AdvancedSwitches />}
       <RowsCard label={t("settings.docs.everythingElse")} data-settings-block="advanced-pages">
         {ADVANCED_PAGES.filter((page) => pages.includes(page.id)).map((page) => (
           <NavRow key={page.id} data-settings-advanced={page.id} title={advancedTitle(page.id)} hint={t(ADVANCED_HINTS[page.id])} onClick={() => onOpen(page.id)} />

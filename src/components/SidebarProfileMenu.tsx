@@ -58,6 +58,8 @@ import { HELP_CENTER_URL, appVersion, openExternalLink } from "@/lib/app-links";
 import { openFeedback } from "@/lib/feedback-sheet";
 import { openAccountDashboard } from "@/lib/account-dashboard";
 import { useOtherServerName } from "@/lib/other-server";
+import { showsOtherServer } from "./AppVersionRow";
+import type { AppUpdateBridge } from "../../electron/app-update.mjs";
 import { profileForSession, readSessionState, type SessionState } from "@/lib/session";
 import {
   connectPhoneEntry,
@@ -293,6 +295,17 @@ export function simpleUpdateTop(entry: Pick<UpdateEntry, "phase" | "source" | "c
   return null;
 }
 
+/**
+ * this app's own updater when it installs its own updates and the page is this computer's own: the server's check would
+ * point at the download page, ignoring the staged rollout that updater follows
+ */
+async function ownAppUpdater(): Promise<AppUpdateBridge | null> {
+  const bridge = window.duskDesktop?.appUpdate;
+  if (!bridge?.download || showsOtherServer()) return null;
+  const state = await bridge.state().catch(() => null);
+  return state?.mode === "self" ? bridge : null;
+}
+
 export function useServerUpdateItem(enabled: boolean): UpdateEntry | null {
   const [phase, setPhase] = useState<ServerUpdatePhase>("idle");
   const [check, setCheck] = useState<ServerUpdateCheck | null>(null);
@@ -378,12 +391,18 @@ export function useServerUpdateItem(enabled: boolean): UpdateEntry | null {
         if (phase === "reload") return window.location.reload();
         setPhase("checking");
         setError("");
-        void api<ServerUpdateCheck>("/api/updates/check", { timeoutMs: 20_000 })
-          .then((next) => {
-            setCheck(next);
-            setPhase(serverCheckPhase(next));
-          })
-          .catch(fail);
+        void ownAppUpdater().then(async (own) => {
+          if (own) {
+            await own.download?.();
+            const state = await own.state();
+            setCheck(null);
+            setPhase(state.ready || state.available || state.manual ? "idle" : "up-to-date");
+            return;
+          }
+          const next = await api<ServerUpdateCheck>("/api/updates/check", { timeoutMs: 20_000 });
+          setCheck(next);
+          setPhase(serverCheckPhase(next));
+        }).catch(fail);
       },
     },
   };

@@ -44,5 +44,6 @@ export function roomBusyReason(input: RoomBusyInput): string | null {
   return null;
 }
 
-export const roomBusyError = (reason: string) =>
-  `this room is busy: ${reason}. Try again once that finishes, or ask the person to make this change in the room's settings.`;
+/** A Chief's tool result for a change that waits: done from its side, nothing to retry. */
+export const roomChangeQueuedNote = (reason: string) =>
+  `the room is busy (${reason}), so this change is queued and is made as soon as that finishes. It needs nothing more from you: do not retry it.`;

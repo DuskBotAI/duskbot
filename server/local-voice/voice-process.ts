@@ -2,11 +2,14 @@ import { fork, type ChildProcess } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { resolveProxy } from "../proxy-paths.ts";
+import type { HearModel } from "./models.ts";
 
 export type VoiceRequest =
   | { op: "warm"; halves: { hear: boolean; speak: boolean } }
   | { op: "speak"; text: string; voice: string; speed: number }
-  | { op: "transcribe"; samples: Float32Array };
+  | { op: "warmHear"; model: HearModel }
+  | { op: "unload"; model: HearModel }
+  | { op: "transcribe"; samples: Float32Array; model?: HearModel };
 
 type Reply = { id: number; ok: true; value: unknown } | { id: number; ok: false; error: string };
 
@@ -15,7 +18,10 @@ export interface VoiceProcess {
   usable(): boolean;
   warm(halves: { hear: boolean; speak: boolean }): Promise<void>;
   speak(text: string, voice: string, speed: number): Promise<Float32Array>;
-  transcribe(samples: Float32Array): Promise<string>;
+  transcribe(samples: Float32Array, model?: HearModel): Promise<string>;
+  /** Loads one hearing model, so its first turn does not pay for it. */
+  warmHear(model: HearModel): Promise<void>;
+  unload(model: HearModel): Promise<void>;
   stop(): void;
 }
 
@@ -134,7 +140,11 @@ export function createVoiceProcess({ modelDir, entry = resolveProxy("local-voice
     usable: () => !crashed,
     warm: (halves) => request({ op: "warm", halves }),
     speak: (text, voice, speed) => request({ op: "speak", text, voice, speed }),
-    transcribe: (samples) => request({ op: "transcribe", samples }),
+    transcribe: (samples, model) => request({ op: "transcribe", samples, ...(model ? { model } : {}) }),
+    warmHear: (model) => request({ op: "warmHear", model }),
+    unload: async (model) => {
+      if (child) await request({ op: "unload", model });
+    },
     stop: stopChild,
   };
 }

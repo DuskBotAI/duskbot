@@ -96,6 +96,47 @@ describe("turn activities", () => {
     expect(activities.state("t1").map((one) => one.deviceId)).toEqual(["d2"]);
   });
 
+  it("brings an activity whose token lands after its turn finished up to date: it ends at once, with the sealed line", () => {
+    const phone = generateKeyPairSync("x25519");
+    const key = phone.publicKey.export({ format: "jwk" }).x!;
+    const { activities, sent } = setup();
+    const startedAt = Math.floor(clock / 1000);
+    clock += 1_500;
+    activities.event("t1", { type: "step", activity: "web" });
+    clock += 1_500;
+    activities.event("t1", { type: "done" }, { reply: "Booked the 9:40 train" });
+    expect(sent).toEqual([]);
+    clock += 2_000;
+    activities.register("d1", { threadId: "t1", token: "ab".repeat(16), key, startedAt });
+    expect(sent).toHaveLength(1);
+    expect(sent[0]!.push).toMatchObject({ event: "end", priority: 10, state: { phase: "done", steps: 1, startedAt } });
+    expect(openLine(phone.privateKey, sent[0]!.push.state.sealed!)).toBe("Booked the 9:40 train");
+    expect(activities.state("t1")).toEqual([]);
+  });
+
+  it("brings an activity whose token lands mid-turn to the turn's step, and goes on from there", () => {
+    const { activities, sent } = setup();
+    const startedAt = Math.floor(clock / 1000);
+    clock += 1_000;
+    activities.event("t1", { type: "step", activity: "web" });
+    activities.event("t1", { type: "ask", kind: "approve", requestId: "r1" });
+    clock += 1_000;
+    activities.register("d1", { threadId: "t1", token: "ab".repeat(16), startedAt });
+    expect(sent[0]!.push).toMatchObject({ event: "update", priority: 10, state: { phase: "needs-you", steps: 1, ask: { kind: "approve", requestId: "r1" } } });
+    activities.event("t1", { type: "resolved", requestId: "r1" });
+    expect(sent[1]!.push.state).toMatchObject({ phase: "working", steps: 1 });
+  });
+
+  it("never gives a new activity the turn before it", () => {
+    const { activities, sent } = setup();
+    activities.event("t1", { type: "step", activity: "web" });
+    activities.event("t1", { type: "done" }, { reply: "the old answer" });
+    clock += 30_000;
+    activities.register("d1", { threadId: "t1", token: "ab".repeat(16), startedAt: Math.floor(clock / 1000) });
+    expect(sent).toEqual([]);
+    expect(activities.state("t1")).toEqual([{ deviceId: "d1", state: { phase: "working", steps: 0, startedAt: Math.floor(clock / 1000) } }]);
+  });
+
   it("seals to a key only its holder can open", () => {
     const phone = generateKeyPairSync("x25519");
     const sealed = sealTurnLine(phone.publicKey.export({ format: "jwk" }).x!, "hello");

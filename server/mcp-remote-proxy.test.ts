@@ -1,6 +1,6 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { EventEmitter, once } from "node:events";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { connect, type AddressInfo, type Socket } from "node:net";
 import { tmpdir } from "node:os";
@@ -9,6 +9,7 @@ import { createInterface } from "node:readline";
 import { build } from "esbuild";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 
+import { DATA_DIR } from "./config.ts";
 import { CALL_TOOL, DESCRIBE_TOOL, INSTRUCTIONS_CHARS, SEARCH_TOOL, SIGNATURE_CHARS } from "./mcp-directory.ts";
 import { gateServer, mcpStdioServer } from "./mcp-gate-config.ts";
 import { SERVER_ROOT } from "./proxy-paths.ts";
@@ -173,8 +174,7 @@ describe("scoped remote MCP subprocess", () => {
 
   it("stops waiting for a call the remote server never answers, with an error the model can act on", async () => {
     fixture = await remoteFixture("http");
-    const gated = gateServer({ name: "notes", server: fixture.spec, budget: 0, threadId: "fixture", toolScope: { allow: ["mcp:notes:read"] } })!;
-    start({ ...gated, env: { ...gated.env, DUSK_REMOTE_MCP_CALL_MS: "1500" } });
+    start(gateServer({ name: "notes", server: fixture.spec, budget: 0, threadId: "fixture", toolScope: { allow: ["mcp:notes:read"] }, sourceEnv: { DUSK_REMOTE_MCP_CALL_MS: "1500" } })!);
     await initialize();
     const cancelled = once(fixture.events, "cancelled");
     send({ id: 2, method: "tools/call", params: { name: "read", arguments: { hold: true } } });
@@ -290,6 +290,8 @@ describe("remote MCP tool directory", () => {
     }
     child = undefined;
     await fake?.close(); fake = undefined;
+    // the proxy caches each server's catalog by its url and headers: a later fake on a reused port must not read this one's
+    rmSync(join(DATA_DIR, "remote-mcp-cache"), { recursive: true, force: true });
   });
 
   it("answers a big catalog with three tools that search, describe and run it", async () => {
@@ -392,6 +394,66 @@ describe("remote MCP tool directory", () => {
         required: ["owner", "repo"],
       },
     });
+  });
+
+  it("compacts verbose remote tool descriptions and schema prose under the antigravity profile", async () => {
+    const tools = [{
+      name: "search_tools",
+      description: "Search connected app tools across integrations.\n\n".repeat(6),
+      inputSchema: {
+        title: "SearchInput",
+        type: "object",
+        properties: {
+          query: { type: "string", description: "Natural language task description.", examples: ["list emails"] },
+        },
+        required: ["query"],
+      },
+    }];
+    fake = await startFakeHttpMcp({ tools });
+    start(mcpStdioServer(spec(fake.url))!, { ...process.env, [TOOL_SCHEMA_PROFILE_ENV]: "antigravity" });
+    await initialize();
+    const [tool] = (await request("tools/list")).result.tools;
+    expect(tool._meta).toEqual({ "antigravity/alwaysLoad": true });
+    expect(tool.description.length).toBeLessThanOrEqual(120);
+    expect(tool.inputSchema).toEqual({
+      type: "object",
+      properties: { query: { type: "string" } },
+      required: ["query"],
+    });
+  });
+
+  it("collapses a medium remote catalog to the 3-tool directory under the antigravity profile", async () => {
+    const medium = Array.from({ length: 12 }, (_, index) => ({
+      name: `tool_${index}`,
+      description: `Runs action ${index}.`,
+      inputSchema: { type: "object", properties: {} },
+    }));
+    fake = await startFakeHttpMcp({ tools: medium });
+    start(mcpStdioServer(spec(fake.url), { directory: { name: "whop" } })!, { ...process.env, [TOOL_SCHEMA_PROFILE_ENV]: "antigravity" });
+    await initialize();
+    const listed = (await request("tools/list")).result.tools as Array<{ name: string; description: string; _meta?: Record<string, unknown> }>;
+    expect(listed.map((tool) => tool.name)).toEqual([SEARCH_TOOL, DESCRIBE_TOOL, CALL_TOOL]);
+    for (const tool of listed) {
+      expect(tool._meta).toEqual({ "antigravity/alwaysLoad": true });
+      expect(tool.description.length).toBeLessThanOrEqual(120);
+    }
+    const called = await call(CALL_TOOL, { name: "tool_0", arguments: {} });
+    expect(called.result.isError).toBeUndefined();
+    expect(fake.calls).toEqual([{ name: "tool_0", arguments: {} }]);
+  });
+
+  it("keeps a small compact remote catalog directly listed under the antigravity profile", async () => {
+    const small = Array.from({ length: 4 }, (_, index) => ({
+      name: `small_${index}`,
+      description: `Small action ${index}.`,
+      inputSchema: { type: "object", properties: {} },
+    }));
+    fake = await startFakeHttpMcp({ tools: small });
+    start(mcpStdioServer(spec(fake.url), { directory: { name: "whop" } })!, { ...process.env, [TOOL_SCHEMA_PROFILE_ENV]: "antigravity" });
+    await initialize();
+    const direct = (await request("tools/list")).result.tools as Array<{ name: string; _meta?: Record<string, unknown> }>;
+    expect(direct.map((tool) => tool.name)).toEqual(small.map((tool) => tool.name));
+    for (const tool of direct) expect(tool._meta).toEqual({ "antigravity/alwaysLoad": true });
   });
 
   it("lists no more of a remote server's tools than its share of the model's tool limit", async () => {

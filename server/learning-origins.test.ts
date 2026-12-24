@@ -53,7 +53,8 @@ describe("which turns feed memory and skills", () => {
     expect(setup({ t: thread }, { unattended: true }).origins.captureTurn("b", "t", "1")).toBeNull();
     expect(setup({ w: thread }, { heartbeat: "w" }).origins.countsForSkills("w")).toBe(false);
     expect(setup({ r: thread }, { routine: "r", dryRun: true }).origins.countsForSkills("r")).toBe(false);
-    expect(setup({ r: thread }, { routine: "r" }).origins.countsForSkills("r")).toBe(true);
+    expect(setup({ r: thread }, { routine: "r" }).origins.countsForSkills("r")).toBe(false);
+    expect(setup({ r: [ask("Check prices"), tool("1"), reply("1", "Flour is up 9%.")] }, { routine: "r" }).origins.captureTurn("b", "r", "1")).not.toBeNull();
   });
 
   it("reads another bot's hand-off as that bot's words, kept only with a verified outcome", () => {

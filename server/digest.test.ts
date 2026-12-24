@@ -29,6 +29,13 @@ const base = {
 };
 
 describe("buildTurnDigest", () => {
+  it("keeps the turn's model and the time to its first words, and leaves them out when unknown", () => {
+    const d = buildTurnDigest({ ...base, activities: [], memory: [], model: "fake-model", firstReplyMs: 1_300 });
+    expect(d).toMatchObject({ model: "fake-model", firstReplyMs: 1_300, durationMs: 4_200 });
+    const bare = buildTurnDigest({ ...base, activities: [], memory: [] });
+    expect("model" in bare || "firstReplyMs" in bare).toBe(false);
+  });
+
   it("counts tool calls by name with failures, keeping one sample per tool", () => {
     const d = buildTurnDigest({
       ...base,

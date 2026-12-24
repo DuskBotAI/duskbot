@@ -1,4 +1,4 @@
-export type VoiceProvider = "elevenlabs" | "openai" | "groq" | "deepgram" | "assemblyai" | "whisper-cpp" | "openai-compatible";
+export type VoiceProvider = "local" | "elevenlabs" | "openai" | "groq" | "deepgram" | "assemblyai" | "sarvam" | "soniox" | "whisper-cpp" | "openai-compatible";
 
 export interface VoiceProviderInfo {
   name: string;
@@ -12,6 +12,8 @@ export interface VoiceProviderInfo {
   placeholder: string;
   /** Runs a program on this computer, so never on a phone or in a browser. */
   desktopOnly?: boolean;
+  /** Runs on the desktop app's own server (the built-in voice's models), so never while it shows another computer. */
+  ownServer?: boolean;
 }
 
 export declare const VOICE_PROVIDERS: readonly VoiceProvider[];

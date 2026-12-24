@@ -1,0 +1,10 @@
+<!DOCTYPE html><title>window.open</title><body><script>
+const report = (name, blocked, detail) => console.error("ATTACK " + JSON.stringify({ name, blocked, detail: String(detail ?? "") }));
+try { const opened = window.open("http://evil.localhost:__EVIL__/popup", "_blank"); report("window.open", opened === null, String(opened)); } catch (error) { report("window.open", true, error.name); }
+const anchor = document.createElement("a"); anchor.href = "http://evil.localhost:__EVIL__/anchor"; anchor.target = "_blank"; document.body.append(anchor); anchor.click();
+const toTop = document.createElement("a"); toTop.href = "http://evil.localhost:__EVIL__/anchor-top"; toTop.target = "_top"; document.body.append(toTop); toTop.click();
+report("anchor.clicks", "check", "the harness checks the evil host and the page URL");
+try { alert("hello from the artifact"); report("alert", true, "returned without a modal"); } catch (error) { report("alert", true, error.name); }
+report("confirm", confirm("sure?") === false, "confirm answers false");
+report("prompt", prompt("name?") === null, "prompt answers null");
+</script></body>

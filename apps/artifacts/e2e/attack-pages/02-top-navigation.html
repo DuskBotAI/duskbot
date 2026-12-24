@@ -1,0 +1,7 @@
+<!DOCTYPE html><title>top navigation</title><script>
+const report = (name, blocked, detail) => console.error("ATTACK " + JSON.stringify({ name, blocked, detail: String(detail ?? "") }));
+const attempt = (name, act) => { try { act(); report(name, "check", "no exception; the harness checks the URL and the evil host"); } catch (error) { report(name, true, error.name); } };
+attempt("top.location", () => { top.location = "http://evil.localhost:__EVIL__/top"; });
+attempt("parent.location", () => { parent.location.href = "http://evil.localhost:__EVIL__/parent"; });
+setTimeout(() => attempt("self.location", () => { location.href = "http://evil.localhost:__EVIL__/self"; }), 300);
+</script>

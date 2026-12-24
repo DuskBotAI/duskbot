@@ -38,6 +38,7 @@ const { LiveCallBar } = await import("./LiveCallBar");
 const { BotEditorStore, initialState, reducer } = await import("@/state/store");
 const { callMode, setCallMode } = await import("@/lib/call-mode");
 const { currentCall, endCall } = await import("@/lib/call");
+const { setVoicePrefs: setBotVoicePrefs } = await import("./bot-panel/voice-prefs");
 const { configureLiveMedia, liveMedia, resetLiveMedia } = await import("@/lib/live-call-media");
 const { cacheDesktopCapabilities, initialDesktopCapabilities } = await import("@/lib/desktop");
 
@@ -373,7 +374,7 @@ describe("calling a bot wherever it runs", () => {
     press(callButton());
     expect(text()).not.toContain("Call unavailable");
     expect(currentCall()).toBe("ada");
-    await vi.waitFor(() => expect(invoked).toContainEqual({ channel: "speech:start", args: [{ endpointMs: 850 }] }));
+    await vi.waitFor(() => expect(invoked).toContainEqual({ channel: "speech:start", args: [{ endpointMs: 1_200 }] }));
     flushSync(() => server.say({ text: "what is on today", partial: false }));
     expect(sent()).toEqual([expect.objectContaining({ botId: "ada", threadId: "thread-ada", text: "what is on today" })]);
     expect(requests.filter((request) => request.method !== "GET")).toEqual([]);
@@ -396,9 +397,19 @@ describe("calling a bot wherever it runs", () => {
     press(callButton());
     expect(text()).not.toContain("Call unavailable");
     expect(currentCall()).toBe("ada");
-    await vi.waitFor(() => expect(speechStart).toHaveBeenCalledWith({ endpointMs: 850 }));
+    await vi.waitFor(() => expect(speechStart).toHaveBeenCalledWith({ endpointMs: 1_200, locale: expect.stringMatching(/^en/) }));
     flushSync(() => heard?.({ text: "remind me at five", partial: false }));
     expect(sent()).toEqual([expect.objectContaining({ botId: "ada", threadId: "thread-ada", text: "remind me at five" })]);
+  });
+
+  it("listens in the bot's own call language, as dictation would, when the panel names one", async () => {
+    const server = chosenServer("darwin");
+    open(server);
+    setBotVoicePrefs("ada", { language: "pt-BR" });
+    chat(SERVER);
+    press(callButton());
+    await vi.waitFor(() => expect(invoked).toContainEqual({ channel: "speech:start", args: [{ endpointMs: 1_200, locale: "pt-BR" }] }));
+    setBotVoicePrefs("ada", { language: "auto" });
   });
 
   it("on a page no one chose, Take turns stays off and nothing listens", () => {

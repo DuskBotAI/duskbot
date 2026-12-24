@@ -26,7 +26,7 @@ import type { WidgetPayload } from "./widget.ts";
 import type { AppFromRef, AppPayload, AppPointedRef } from "./app.ts";
 import type { GroupGoalRunCardData } from "./group-goal-run.ts";
 import type { RuntimeEvent } from "./runtime-events.ts";
-import type { NotificationLogEntry } from "./notification.ts";
+import type { NotificationLogEntry, NotifyPhoneState } from "./notification.ts";
 import type { Routine, RoutineRun } from "./routines.ts";
 import type { WebhookAttempt, WebhookTrigger } from "./webhooks.ts";
 import type { PublishedPageCard } from "./published-page.ts";
@@ -147,7 +147,7 @@ export interface WireTask extends InboxTask {
   sharedChat?: true;
   /** Organizational grouping only; never a directory or provider context. */
   projectId?: string;
-  /** Detached routine execution, reachable through its visible results card. */ routineRunId?: string;
+  /** Detached routine execution, reachable through its visible results card. */ routineRunId?: string; /** The bot works here apart from the person's chats and no list shows it: what it ends with, and a card it waits on, lands in its starred chat (server/background-threads.ts). Only the person makes a visible chat. */ background?: true;
   /** Work from outside (a webhook, an app's event) reached this conversation: what it starts or runs stays confined, for good. */ outside?: true;
   /** An outside caller opened this thread through the bot's API, so only it may continue it; such a thread is outside too. */ botApi?: true;
   /** Set when a bot, not a person, opened this thread. */ openedBy?: TaskOpenedBy; /** Started by the person beside another open conversation (/new): writing here never makes it main. */ side?: true;
@@ -172,7 +172,7 @@ export interface WireTask extends InboxTask {
   modelSelection?: ModelSelection;
   /** true: the thread runs on its bot's model and moves with it; false: a
    * person picked this thread's model. Derived at projection, never stored. */
-  followsBotModel?: boolean;
+  followsBotModel?: boolean; /** This conversation's own backups, in order; absent: its bot's, empty: No backup. */ fallback?: Array<{ instanceId: string; model: string }>;
   approvalMode?: ApprovalMode;
   autoApprove?: boolean;
   alwaysAllow?: string[];
@@ -465,7 +465,7 @@ export type ActionKind = "send" | "book" | "buy" | "file" | "download";
 export interface WireMessage extends HelperIntroField, SetupCardFields, WaitLineField, BugReportField, ProductsField, OfferField {
   roomRequest?: { id: string; phase: "request" | "result" }; handoff?: import("./handoff-line.ts").HandoffLine;
   /** The coordinator's "resumed with X's results" row: the chat folds it into the reply line it follows. */
-  peerResume?: true;
+  peerResume?: true; /** The bot's first line in a chat the person opened (/new, New chat): never read back by a later greeting. */ newChatGreeting?: true;
   id: string;
   role: "bot" | "user";
   kind: "text" | "options" | "activity" | "screen" | "connector" | "secret" | "signin" | "routine.run" | "goal.run" | "digest" | "compaction" | "call" | "widget" | "app";
@@ -510,7 +510,7 @@ export interface WireMessage extends HelperIntroField, SetupCardFields, WaitLine
   /** user rows sent by an app's ui/message: the app row that sent them. Every client draws "Sent from <title>". */
   fromApp?: AppFromRef;
   /** user rows sent with parts of a bot's page the person pointed at in the preview: what each chip said. */
-  pointed?: AppPointedRef[];
+  pointed?: AppPointedRef[]; /** user rows that pointed at chats, documents, artifacts or files with @: what each one was. */ refs?: import("./references.ts").MessageRef[];
   connector?: ConnectorCardData;
   secret?: SecretRequestCardData;
   /** signin rows: the bot asked the person to sign in to a site themselves. */
@@ -528,7 +528,7 @@ export interface WireMessage extends HelperIntroField, SetupCardFields, WaitLine
   tool?: {
     name: string; ok?: boolean; spoken?: string; setup?: boolean; terminal?: boolean; summary?: string; newSession?: true; // newSession: the line /new leaves in the chat it opened, never news for the notice card, the sidebar or the mascot
     /** A notice whose way out is signing in to an AI: the chat offers Sign in beside it. */
-    signIn?: boolean;
+    signIn?: boolean; pickModel?: boolean; // pickModel: the bot moved to its backup because its own AI is gone, the chat offers Pick a model
     /** error rows: the turn waits for its AI's usage limit to reset and carries on by itself; Stop ends the wait. */
     limitHold?: LimitHoldState;
     input?: string; output?: string; clipped?: boolean; ms?: number;
@@ -547,7 +547,7 @@ export interface WireMessage extends HelperIntroField, SetupCardFields, WaitLine
     limitResetsAt?: number;
     /** error rows: the reply came back; only a step the turn ran failed or wasn't allowed (`owned`: and it says so itself, so no card repeats it). */
     partial?: boolean; owned?: boolean;
-    reason?: import("./failed-turn.ts").FailedReplyReason; blocker?: import("./failed-turn.ts").BrowserBlocker; errorRef?: string; // error rows: what stopped the reply, when the server could tell, and the code it logged beside the real cause
+    reason?: import("./failed-turn.ts").FailedReplyReason; blocker?: import("./failed-turn.ts").BrowserBlocker; errorRef?: string; verifyUrl?: string; // error rows: what stopped the reply, when the server could tell, the code it logged beside the real cause, and Google's page for an account it holds
     /** Provider item identity, scoped to the owning turn. */
     itemId?: string;
     /** Whether the harness captured the full redacted result. Private
@@ -651,7 +651,7 @@ export interface WireMessage extends HelperIntroField, SetupCardFields, WaitLine
   sentDirectly?: { name: string; room?: string };
   /** A page the bot published to a public link (publish_page), or why it couldn't. `text` carries the link too. */
   publishedPage?: PublishedPageCard;
-  /** A document the bot made or changed (create_document, update_document): its file card. */ document?: import("./documents.ts").ChatDocumentCard;
+  /** A document the bot made or changed (create_document, update_document): its file card. */ document?: import("./documents.ts").ChatDocumentCard; /** An artifact the bot made or changed (create_artifact, update_artifact): its chat card. */ artifact?: import("./artifacts.ts").ChatArtifactCard;
   /** A published Data result, linked to its bot's main viewer. */
   dataResult?: { botId: string; cardId: string; title: string; kind: "table" | "chart" | "text"; sql?: string };
   /** user messages: the Data result the person was viewing when they sent this. `text` stays exactly what they typed. */
@@ -679,14 +679,14 @@ export function orderedThreadList<T extends { pinned?: boolean; lastThreadOrderA
 }
 
 /** 0 is the "until new activity" sentinel. The event stream never drops an expired snooze, so check the clock too. */
-export const isSnoozed = (task: Pick<WireTask, "snoozedUntil">, now = Date.now()): boolean =>
-  task.snoozedUntil !== undefined && (task.snoozedUntil === 0 || task.snoozedUntil > now);
+export const isSnoozed = (task: Pick<WireTask, "snoozedUntil">, now = Date.now()): boolean => task.snoozedUntil !== undefined && (task.snoozedUntil === 0 || task.snoozedUntil > now);
 
-type OpenThreadCandidate = Pick<WireTask, "routineRunId" | "archivedAt" | "closedBy" | "openedBy" | "snoozedUntil" | "pinned" | "lastThreadOrderAt" | "createdAt">;
+/** A thread no list of conversations shows (sidebar, panel, switcher, search): a run's own, or one the bot works in apart. */ export const apartThread = (task: { routineRunId?: unknown; background?: unknown }): boolean => Boolean(task.routineRunId || task.background);
+type OpenThreadCandidate = Pick<WireTask, "routineRunId" | "background" | "archivedAt" | "closedBy" | "openedBy" | "snoozedUntil" | "pinned" | "lastThreadOrderAt" | "createdAt">;
 
 /** The top row of the bot's thread list, so deleting the open thread never pulls a hidden one into view. */
 export function nextOpenThread<T extends OpenThreadCandidate>(tasks: readonly T[], now = Date.now()): T | undefined {
-  const own = tasks.filter((task) => !task.routineRunId);
+  const own = tasks.filter((task) => !apartThread(task));
   const open = own.filter((task) => task.archivedAt === undefined);
   const listed = open.filter((task) => task.pinned === true || !(task.closedBy || task.openedBy || isSnoozed(task, now)));
   return [listed, open, own].map((candidates) => orderedThreadList(candidates)[0]).find((task) => task !== undefined);
@@ -1006,7 +1006,7 @@ export type ServerFrame =
   | { kind: "thread"; threadId: string; activeLeafId: string }
   | { kind: "bot"; bot: WireBot }
   | { kind: "group"; group: WireGroup }
-  | { kind: "notify"; notification: NotificationLogEntry }
+  | { kind: "notify"; notification: NotificationLogEntry; phones?: Record<string, NotifyPhoneState> }
   | { kind: "notifications.read"; threadId: string; ids: string[] }
   | { kind: "group.deleted"; groupId: string }
   | { kind: "routine"; routine: Routine }

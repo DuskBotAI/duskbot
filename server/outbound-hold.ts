@@ -20,6 +20,7 @@ import type { CardEdits, OutboundRequestService } from "./outbound-requests.ts";
 import { outboundCard } from "./outbound-requests.ts";
 import type { BotRecord, GroupRecord, Store } from "./store.ts";
 import { turnWaitedOnPerson } from "./waiting-on-person.ts";
+import { PURCHASE_PASS_MS } from "./purchase-gate.ts";
 
 /** How long a "Send on your behalf?" card waits on the person before it times out. */
 export const OUTBOUND_HOLD_MS = 9 * 60_000;
@@ -60,6 +61,7 @@ const POST_TITLE = serverLine(undefined, "server.messageReview.postTitle");
 const MESSAGE_OPTIONS = ["Send", "Don't send"];
 const POST_OPTIONS = ["Post", "Don't send"];
 const SEND_TITLE = "Send on your behalf?";
+export const APP_PURCHASE_REFUSAL = "dusk bot did not do this: it buys, books, subscribes or pays, which needs the person's confirmation first. Call confirm_purchase with the order summary (items and quantities, total with shipping, masked payment method, delivery address, expected delivery; a total of Free when nothing is paid). It shows the person a card and waits for their tap; once they confirm, make this call again, once. If they cancel, do not buy.";
 
 function checkText(review: CheckReview): string {
   const f = review.fields;
@@ -122,7 +124,9 @@ export interface OutboundHold {
    * An email the person edited on its card before Send goes out as edited: its call's arguments are rewritten in place. */
   hold(input: { bot: OutboundHoldBot; threadId: string; tool: string; calls: ConnectorCall[]; opaque: boolean; fullAccess: boolean; active: () => boolean;
     /** Reads a Gmail draft sent by id, so its card shows the text that goes out; null when it cannot be read. */
-    readDraft?: (draftId: string) => Promise<EmailReview | null> }): Promise<OutboundHoldAnswer>;
+    readDraft?: (draftId: string) => Promise<EmailReview | null>;
+    /** The mailbox an email goes out from, named on its card instead of the app. */
+    emailApp?: string }): Promise<OutboundHoldAnswer>;
   /** At dispatch time: a send with an allowance reserves against its cap; otherwise the hold must have been approved. Throws the refusal text. */
   reserve(input: { bot: OutboundHoldBot; threadId: string; tool: string; calls: ConnectorCall[]; opaque: boolean; fullAccess: boolean; approved: boolean }): void;
   /** The "Confirm purchase" card for a purchase the bot makes in its browser. `recorded`: the person said to buy without
@@ -150,6 +154,8 @@ export function createOutboundHold(deps: OutboundHoldDeps): OutboundHold {
   const { store, outboundRequests, outboundCounts, connectorThread, activeGroupTurnForBot, notify } = deps;
   const DATA_DIR = deps.dataDir;
   const { holdMs } = deps;
+  /** Per conversation, until when a confirmed purchase lets one app call that buys go ahead. */
+  const purchasePasses = new Map<string, number>();
   const from = (bot: OutboundHoldBot, threadId: string) =>
     connectorThread(bot.id, threadId)?.group ? { from: { botId: bot.id, name: bot.name, color: bot.color } } : {};
 
@@ -217,13 +223,21 @@ export function createOutboundHold(deps: OutboundHoldDeps): OutboundHold {
   }
 
   return {
-    async hold({ bot: currentSender, threadId, tool: outboundTool, calls: outboundCalls, opaque, fullAccess, active, readDraft }) {
+    async hold({ bot: currentSender, threadId, tool: outboundTool, calls: outboundCalls, opaque, fullAccess, active, readDraft, emailApp }) {
       const refuseOutbound = (text: string): OutboundHoldAnswer => ({ ok: false, text });
       const ask = cardAsk(outboundCalls);
       const sent = sendKey(outboundCalls);
       if (declinedBefore(store.messagesFor(threadId), sent)) {
         appendDecision(DATA_DIR, { threadId, botId: currentSender.id, botName: currentSender.name, tool: outboundTool, decision: "auto-denied", source: "outbound", rule: "declined-before" });
         return refuseOutbound(DECLINED_BEFORE);
+      }
+      if (ask.kind === "purchase") {
+        const until = purchasePasses.get(threadId);
+        purchasePasses.delete(threadId);
+        const confirmed = until !== undefined && until > Date.now();
+        appendDecision(DATA_DIR, { threadId, botId: currentSender.id, botName: currentSender.name, tool: outboundTool,
+          decision: confirmed ? "auto-approved" : "auto-denied", source: "outbound", rule: confirmed ? "purchase-confirmed" : "purchase-needs-summary" });
+        return confirmed ? { ok: true, approved: true } : refuseOutbound(APP_PURCHASE_REFUSAL);
       }
       const allowance = outboundDailyCap(currentSender.outbound, fullAccess, opaque, ask);
       const { app, calls, summary } = outboundCard(outboundCalls);
@@ -242,22 +256,21 @@ export function createOutboundHold(deps: OutboundHoldDeps): OutboundHold {
         }
         return { ok: true, approved: false };
       }
-      const outboundRequest = { tool: outboundTool, app, calls, ...(ask.kind === "purchase" ? { purchase: true as const } : {}) };
+      const outboundRequest = { tool: outboundTool, app, calls };
       const draft = ask.kind === "draft" ? await readDraft?.(ask.draftId).catch(() => null) ?? null : null;
-      const email = ask.kind === "email" ? ask.email : draft ? { ...draft, draft: true as const } : null;
-      const card: CardInput = ask.kind === "purchase"
-        ? { title: PURCHASE_TITLE, subtitle: summary, options: PURCHASE_OPTIONS, outboundRequest }
-        : email
-          ? { title: EMAIL_TITLE, subtitle: emailText(email), options: EMAIL_OPTIONS, email, outboundRequest }
-          : ask.kind === "message"
-            ? { title: ask.message.post ? POST_TITLE : MESSAGE_TITLE, subtitle: messageText(ask.message), options: ask.message.post ? POST_OPTIONS : MESSAGE_OPTIONS, messageReview: ask.message, outboundRequest }
-          : { title: SEND_TITLE, subtitle: summary, options: ["Allow", "Deny"], outboundRequest };
+      const reviewed = ask.kind === "email" ? { ...ask.email, ...(emailApp ? { app: emailApp } : {}) } : null;
+      const email = reviewed ?? (draft ? { ...draft, draft: true as const } : null);
+      const card: CardInput = email
+        ? { title: EMAIL_TITLE, subtitle: emailText(email), options: EMAIL_OPTIONS, email, outboundRequest }
+        : ask.kind === "message"
+          ? { title: ask.message.post ? POST_TITLE : MESSAGE_TITLE, subtitle: messageText(ask.message), options: ask.message.post ? POST_OPTIONS : MESSAGE_OPTIONS, messageReview: ask.message, outboundRequest }
+        : { title: SEND_TITLE, subtitle: summary, options: ["Allow", "Deny"], outboundRequest };
       const asked = await askOnCard(currentSender, threadId, outboundTool, summary, active, { ...card, send: { key: sent } });
       if (!asked.ok) return refuseOutbound(asked.text);
       if (ask.kind === "draft" && asked.edits) return refuseOutbound("dusk bot did not send this: a saved draft goes out as saved, and the person changed it on the card. Update the draft with their changes first, then send it again.");
       if (ask.kind === "message" && asked.edits && ask.message.fixed) return refuseOutbound("dusk bot did not send this: its text is formatted for the app, and the person changed it on the card. Write it again with their changes, then send it.");
-      if (ask.kind === "email" && asked.edits) {
-        const shown = editedEmailReview(ask.email, asked.edits as EmailEdits);
+      if (reviewed && asked.edits) {
+        const shown = editedEmailReview(reviewed, asked.edits as EmailEdits);
         applyEdits(threadId, asked.messageId, outboundCalls[0]!, editedEmailArguments(outboundCalls[0]!, asked.edits as EmailEdits), { email: shown, subtitle: emailText(shown) });
       }
       if (ask.kind === "message" && asked.edits) {
@@ -293,12 +306,15 @@ export function createOutboundHold(deps: OutboundHoldDeps): OutboundHold {
         });
         appendDecision(DATA_DIR, { threadId, botId: bot.id, botName: bot.name, tool: CONFIRM_PURCHASE_TOOL, summary: text.slice(0, 240),
           decision: "auto-approved", source: "outbound", rule: "person-said-no-confirmation" });
+        purchasePasses.set(threadId, Date.now() + PURCHASE_PASS_MS);
         return { ok: true, approved: true };
       }
       const asked = await askOnCard(bot, threadId, CONFIRM_PURCHASE_TOOL, text, active, {
         title: PURCHASE_TITLE, subtitle: text, options: PURCHASE_OPTIONS, purchase: summary, outboundRequest: { tool: CONFIRM_PURCHASE_TOOL, app: null, purchase: true },
       });
-      return asked.ok ? { ok: true, approved: true } : { ok: false, text: asked.text };
+      if (!asked.ok) return { ok: false, text: asked.text };
+      purchasePasses.set(threadId, Date.now() + PURCHASE_PASS_MS);
+      return { ok: true, approved: true };
     },
     async confirmCheck({ bot, threadId, review, privateFields: _privateFields, active }) {
       const summary = checkText(review);
@@ -354,4 +370,18 @@ export function createOutboundHold(deps: OutboundHoldDeps): OutboundHold {
       return asked.ok ? { ok: true, approved: true } : { ok: false, text: asked.text };
     },
   };
+}
+
+/** A send through the person's own mailbox: its review card, then the day's allowance. The refusal text, or null to send. */
+export async function holdOwnEmail(hold: OutboundHold, input: { bot: OutboundHoldBot | null | undefined; threadId: string; call: ConnectorCall; mailbox: string; fullAccess: boolean; active: () => boolean }): Promise<string | null> {
+  if (!input.bot) return "This bot no longer exists.";
+  const base = { bot: input.bot, threadId: input.threadId, tool: input.call.slug, calls: [input.call], opaque: false, fullAccess: input.fullAccess };
+  const answer = await hold.hold({ ...base, emailApp: input.mailbox, active: input.active });
+  if (!answer.ok) return answer.text;
+  try {
+    hold.reserve({ ...base, approved: answer.approved });
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+  return null;
 }

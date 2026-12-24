@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { ClipboardPaste, MessageSquareText, RotateCcw, X } from "../icons";
 import { Icon } from "./Icon";
@@ -263,6 +263,13 @@ export function ComposerAttachmentStrip({ items, onRemove, onRetry, onDisplayInC
   });
   const remove = (id: string) => { onNotice(null); onRemove(id); };
   const retry = (id: string) => { onNotice(null); onRetry(id); };
+  const removeByKey = (id: string) => (event: KeyboardEvent<HTMLDivElement>) => {
+    if ((event.key !== "Backspace" && event.key !== "Delete")) return;
+    event.preventDefault();
+    const field = event.currentTarget.closest("[data-tour=composer]")?.querySelector("textarea");
+    remove(id);
+    field?.focus();
+  };
   return (
     <div ref={ref} data-composer-strip className="mt-0.5 mb-0.5 flex min-w-0 flex-col gap-1">
       {edges.overflows && <p data-composer-attachment-count className="px-0.5 text-[11px] leading-[14px] text-ink/56">{t("composer.attach.count", { count: items.length })}</p>}
@@ -270,7 +277,7 @@ export function ComposerAttachmentStrip({ items, onRemove, onRetry, onDisplayInC
       {items.length > 0 && (
         <div ref={row} data-composer-attachments data-edge-start={edges.start ? "" : undefined} data-edge-end={edges.end ? "" : undefined} style={edgeFade(edges)} role="list" aria-label={t("attach.gallery")} className="pointer-events-none -mx-[9px] -mt-1.5 -mb-[18px] flex min-w-0 flex-nowrap gap-2 overflow-x-auto px-[9px] pt-1.5 pb-[18px] [scrollbar-width:none] *:pointer-events-auto">
           {items.map((a) => a.kind === "image" ? (
-            <div key={a.id} role="listitem" aria-label={a.failed ? `${a.name}, ${t("attach.uploadFailed")}` : a.name} data-composer-attachment data-attachment-id={a.id} data-attachment-kind="image" data-attachment-failed={a.failed ? "" : undefined} aria-busy={a.uploading || undefined}
+            <div key={a.id} role="listitem" aria-label={a.failed ? `${a.name}, ${t("attach.uploadFailed")}` : a.name} data-composer-attachment data-attachment-id={a.id} data-attachment-kind="image" data-attachment-failed={a.failed ? "" : undefined} aria-busy={a.uploading || undefined} onKeyDown={removeByKey(a.id)}
               className="group/tile relative size-14 shrink-0 overflow-hidden rounded-[10px] border-[0.5px] border-ink/12 bg-composer">
               <button
                 type="button"
@@ -301,8 +308,8 @@ export function ComposerAttachmentStrip({ items, onRemove, onRetry, onDisplayInC
               </button>
             </div>
           ) : (
-            <div key={a.id} role="listitem" aria-label={a.kind === "paste" ? t("composer.pastedText") : a.name} title={a.kind === "paste" ? a.text.slice(0, 4000) : a.path || undefined}
-              data-composer-attachment data-attachment-id={a.id} data-attachment-kind={a.kind} aria-busy={(a.kind === "file" && a.uploading) || undefined} className={CARD}>
+            <div key={a.id} role="listitem" aria-label={a.kind === "paste" ? t("composer.pastedText") : a.name} title={a.kind === "paste" ? undefined : a.path || undefined}
+              data-composer-attachment data-attachment-id={a.id} data-attachment-kind={a.kind} aria-busy={(a.kind === "file" && a.uploading) || undefined} onKeyDown={removeByKey(a.id)} className={CARD}>
               <AttachmentGlow lit={lit.ids.has(a.id)} />
               <span className="flex size-10 shrink-0 items-center justify-center">
                 {a.kind === "paste" ? (

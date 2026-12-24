@@ -170,7 +170,7 @@ describe("choosing a model with the keyboard", () => {
     expect(focused()?.hasAttribute("data-current-model")).toBe(true);
   });
 
-  it("opens the thinking selector with the arrow keys, moves through its levels and applies one only on Enter, staying open", async () => {
+  it("opens the thinking selector with the arrow keys, moves through its levels and applies one only on Enter, closing the menu", async () => {
     await openWith("click");
     const trigger = document.querySelector<HTMLElement>("[data-effort-trigger]")!;
     trigger.focus();
@@ -181,9 +181,31 @@ describe("choosing a model with the keyboard", () => {
     press("ArrowDown");
     expect(fixture.dispatch).not.toHaveBeenCalled();
     press("Enter");
+    await settle();
     expect(fixture.dispatch).toHaveBeenLastCalledWith(expect.objectContaining({ selection: expect.objectContaining({ effort: "medium" }) }));
-    expect(menu()).not.toBeNull();
-    expect(focused()).toBe(trigger);
+    expect(menu()).toBeNull();
+    expect(focused()).toBe(chip());
+  });
+
+  it("sets a thinking level and closes the menu in one click", async () => {
+    await openWith("click");
+    flushSync(() => document.querySelector<HTMLElement>("[data-effort-trigger]")!.click());
+    flushSync(() => document.querySelector<HTMLElement>('[data-effort-option="high"]')!.click());
+    await settle();
+    expect(fixture.dispatch).toHaveBeenLastCalledWith(expect.objectContaining({ selection: expect.objectContaining({ effort: "high" }) }));
+    expect(menu()).toBeNull();
+    expect(chip().getAttribute("aria-expanded")).toBe("false");
+    expect(focused()).toBe(chip());
+  });
+
+  it("closes the menu without a write when the thinking level already set is clicked again", async () => {
+    render({ ...scout(), modelSelection: { instanceId: "claude", model: "claude-opus-5-5", effort: "low" } });
+    await openWith("click");
+    flushSync(() => document.querySelector<HTMLElement>("[data-effort-trigger]")!.click());
+    flushSync(() => document.querySelector<HTMLElement>('[data-effort-option="low"]')!.click());
+    await settle();
+    expect(fixture.dispatch).not.toHaveBeenCalled();
+    expect(menu()).toBeNull();
   });
 
   it("closes only the thinking selector on Escape, leaving the model menu open", async () => {
@@ -288,38 +310,33 @@ describe("an OpenCode model typed by hand", () => {
 });
 
 describe("picking a model that has reasoning levels", () => {
-  for (const advanced of [false]) {
-    it(`keeps the ${advanced ? "full" : "Simple"} menu open on the new model so its level can be set next, and Escape still closes it`, async () => {
-      fixture.advanced = advanced;
-      render();
-      await openWith("ArrowDown");
-      press("ArrowDown");
-      expect(focused()?.textContent).toContain("Sonnet 5.5");
-      press("Enter");
-      await settle();
+  it("selects it and closes the menu in one click, focus back on the chip", async () => {
+    await openWith("click");
+    const row = [...document.querySelectorAll<HTMLElement>("[data-menu-row]")].find((candidate) => candidate.textContent === "Sonnet 5.5")!;
+    flushSync(() => row.click());
+    await settle();
+    expect(fixture.dispatch).toHaveBeenLastCalledWith(expect.objectContaining({
+      type: "setModel", selection: expect.objectContaining({ model: "claude-sonnet-5-5" }),
+    }));
+    expect(menu()).toBeNull();
+    expect(chip().getAttribute("aria-expanded")).toBe("false");
+    expect(focused()).toBe(chip());
+  });
 
-      expect(fixture.dispatch).toHaveBeenLastCalledWith(expect.objectContaining({
-        type: "setModel", selection: expect.objectContaining({ model: "claude-sonnet-5-5" }),
-      }));
-      expect(menu()).not.toBeNull();
-      expect(chip().getAttribute("aria-expanded")).toBe("true");
-      expect(menu()!.querySelector(advanced ? 'select[aria-label="Reasoning effort"]' : "[data-effort-trigger]")).not.toBeNull();
+  it("selects it and closes the menu on Enter", async () => {
+    await openWith("ArrowDown");
+    press("ArrowDown");
+    expect(focused()?.textContent).toContain("Sonnet 5.5");
+    press("Enter");
+    await settle();
+    expect(fixture.dispatch).toHaveBeenLastCalledWith(expect.objectContaining({
+      type: "setModel", selection: expect.objectContaining({ model: "claude-sonnet-5-5" }),
+    }));
+    expect(menu()).toBeNull();
+    expect(focused()).toBe(chip());
+  });
 
-      // The store applies the pick; the picked row may be redrawn elsewhere, but focus stays in the menu.
-      render(scout("claude-sonnet-5-5"));
-      await settle();
-      expect(menu()).not.toBeNull();
-      expect(menu()!.contains(focused())).toBe(true);
-
-      press("Escape");
-      await settle();
-      expect(menu()).toBeNull();
-    });
-  }
-});
-
-describe("clearing a search after a pick that keeps the menu open", () => {
-  it("keeps focus in the Simple menu when Escape removes the picked row, so the next Escape still closes it", async () => {
+  it("selects a searched-for model and closes the menu on Enter", async () => {
     fixture.instances = [claude(numbered(14))];
     render(scout("model-0"));
     await openWith("click");
@@ -329,19 +346,9 @@ describe("clearing a search after a pick that keeps the menu open", () => {
     expect(focused()?.textContent).toContain("Model 13");
     press("Enter");
     await settle();
-    render(scout("model-13"));
-    await settle();
-    expect(menu()!.contains(focused())).toBe(true);
-
-    press("Escape");
-    await settle();
-    expect(document.querySelector<HTMLInputElement>("[data-menu-search]")!.value).toBe("");
-    expect(menu()).not.toBeNull();
-    expect(menu()!.contains(focused())).toBe(true);
-
-    press("Escape");
-    await settle();
+    expect(fixture.dispatch).toHaveBeenLastCalledWith(expect.objectContaining({ selection: expect.objectContaining({ model: "model-13" }) }));
     expect(menu()).toBeNull();
+    expect(focused()).toBe(chip());
   });
 });
 

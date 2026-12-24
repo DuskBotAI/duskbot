@@ -70,6 +70,20 @@ describe("channel tasks", () => {
     expect(store.groupByThread(second.threadId)?.id).toBe(channel.id);
   });
 
+  it("gives a folder picked after a chat started to the next chat, the started one keeping its own", async () => {
+    const { store } = await freshStore();
+    const bot = store.createBot();
+    const channel = store.createGroup("Hiring", [bot.id]);
+    const first = channel.threadId;
+    store.patchGroup(channel.id, { cwd: "/tmp/recruiting" });
+    expect(store.pinGroupCwd(channel.id, first)).toBe("/tmp/recruiting");
+    store.patchGroup(channel.id, { cwd: "/tmp/hiring" });
+    expect(store.pinGroupCwd(channel.id, first)).toBe("/tmp/recruiting");
+    const second = store.createGroupTask(channel.id)!;
+    expect(store.pinGroupCwd(channel.id, second.threadId)).toBe("/tmp/hiring");
+    expect(store.switchGroupTask(channel.id, first)).toMatchObject({ pinnedCwd: "/tmp/recruiting", cwd: "/tmp/hiring" });
+  });
+
   it("renames and deletes tasks but never removes the final conversation", async () => {
     const { store } = await freshStore();
     const bot = store.createBot();

@@ -4,6 +4,8 @@ import type { MobilePlatform } from "./platform";
 
 const OLD = "omb.";
 const NEW = "dusk.";
+/** set once a launch finds nothing left to move, so later launches skip the Keychain listing */
+export const LEGACY_MOVED_KEY = "dusk.mobile.legacyMoved";
 
 const renamed = (key: string) => (key.startsWith(OLD) ? NEW + key.slice(OLD.length) : key);
 
@@ -16,19 +18,25 @@ function records(json: string | null): MobileConnectionRecord[] {
 
 /** The places, sign-ins and settings a build from before the rename to dusk bot kept under its old names (omb.*), moved to
  * the names this build reads, so an update from one keeps the person signed in and linked. What the phone already holds
- * under the new name wins; an item it cannot read now (a locked Keychain) stays where it is for the next launch. */
+ * under the new name wins; an item it cannot read now (a locked Keychain) stays where it is for the next launch. Once a
+ * launch leaves nothing behind, the move is recorded and later launches do no work. */
 export async function moveLegacyStorage(platform: Pick<MobilePlatform, "prefs" | "secrets" | "legacySecrets">): Promise<void> {
-  // the tokens move before the places that name them, so no place is ever saved without its token
+  if (await platform.prefs.get(LEGACY_MOVED_KEY)) return;
+  let complete = true;
   const legacy = platform.legacySecrets;
-  for (const key of legacy ? await legacy.keys().catch(() => []) : []) {
+  const [legacyKeys, prefKeys] = await Promise.all([
+    legacy ? legacy.keys().catch(() => { complete = false; return []; }) : [],
+    platform.prefs.keys?.().catch(() => { complete = false; return null; }),
+  ]);
+  // the tokens move before the places that name them, so no place is ever saved without its token
+  for (const key of legacyKeys) {
     const value = await legacy!.get(key).catch(() => null);
-    if (value === null) continue;
+    if (value === null) { complete = false; continue; }
     const next = renamed(key);
     if ((await platform.secrets.get(next)) === null) await platform.secrets.set(next, value);
     await legacy!.remove(key);
   }
-  const keys = await platform.prefs.keys?.().catch(() => null);
-  for (const key of (keys ?? []).filter((one) => one.startsWith(OLD))) {
+  for (const key of (prefKeys ?? []).filter((one) => one.startsWith(OLD))) {
     const value = await platform.prefs.get(key);
     if (value === null) continue;
     const next = renamed(key);
@@ -41,10 +49,11 @@ export async function moveLegacyStorage(platform: Pick<MobilePlatform, "prefs" |
         (token === null && legacy ? waiting : moved).push({ ...record, sessionRef: `token.${record.id}` });
       }
       if (moved.length) await platform.prefs.set(next, JSON.stringify([...kept, ...moved]));
-      if (waiting.length) { await platform.prefs.set(key, JSON.stringify(waiting)); continue; }
+      if (waiting.length) { await platform.prefs.set(key, JSON.stringify(waiting)); complete = false; continue; }
     } else if ((await platform.prefs.get(next)) === null) {
       await platform.prefs.set(next, value);
     }
     await platform.prefs.remove(key);
   }
+  if (complete) await platform.prefs.set(LEGACY_MOVED_KEY, "1");
 }

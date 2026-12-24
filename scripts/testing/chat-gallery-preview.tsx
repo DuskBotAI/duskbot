@@ -4,10 +4,13 @@ import { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ChatView } from "../../src/components/ChatView";
 import { DesktopCapabilitiesProvider } from "../../src/components/DesktopCapabilities";
-import { StoreProvider, useStore } from "../../src/state/store";
+import { StoreProvider, useStore, type Bot } from "../../src/state/store";
 import { applySkin, SKINS } from "../../src/lib/skins";
 import { setEmailGateDone } from "../../src/lib/analytics";
 import { SCENARIOS } from "./chat-gallery/fixtures";
+import { liveEvents } from "./chat-gallery/advanced-fixtures";
+import { noteTurnEvent } from "../../src/state/turn-status";
+import { noteContextEvent } from "../../src/state/thread-context";
 import { auditLayout } from "./chat-gallery/layout-audit";
 import "../../src/styles.css";
 import "../../src/styles/overlays.css";
@@ -19,6 +22,11 @@ const skin = SKINS.find((one) => one.id === params.get("skin"))?.id ?? "grok";
 setEmailGateDone("skipped");
 applySkin(skin);
 Object.assign(window, { __galleryAudit: auditLayout, __galleryScenarios: SCENARIOS.map(({ id, title }) => ({ id, title })) });
+
+/** A running turn, on the bot and on its open thread's task, which is what the chat reads. */
+function busyTurn(bot: Bot, turnStartedAt: number): Partial<Bot> {
+  return { turnStartedAt, tasks: bot.tasks?.map((task) => task.threadId === bot.threadId ? { ...task, busy: true, activity: "working" as const, turnStartedAt } : task) };
+}
 
 function Gallery() {
   const { state } = useStore();
@@ -32,17 +40,30 @@ function Gallery() {
     const timer = setTimeout(() => setRound((value) => value + 1), 400);
     return () => clearTimeout(timer);
   }, [churn, round]);
-  const all = useMemo(() => base ? scenario.messages(base.id, base.threadId) : [], [base?.id, round]);
+  // ?fresh=1: the transcript is dated from now, so with ?arrive=1 each row lands as a new one in an open chat does
+  const all = useMemo(() => {
+    const messages = base ? scenario.messages(base.id, base.threadId) : [];
+    const now = Date.now();
+    return params.has("fresh") ? messages.map((one, index) => ({ ...one, at: now + (index + 1) * 1000 })) : messages;
+  }, [base?.id, round]);
   // ?arrive=1: the chat opens on the first rows, then the rest land one by one while it follows, as a live turn's do
-  const live = params.has("arrive");
+  const live = params.has("arrive") || Boolean(scenario.stream);
   const [count, setCount] = useState(live ? 2 : Infinity);
   useEffect(() => {
     if (!live || !all.length || count >= all.length) return;
-    const timer = setTimeout(() => setCount((value) => value + 1), 350);
+    const timer = setTimeout(() => setCount((value) => value + 1), scenario.stream ? Number(params.get("arriveMs") ?? 900) : 350);
     return () => clearTimeout(timer);
   }, [live, all.length, count]);
-  const messages = useMemo(() => all.slice(0, count), [all, count]);
-  const bot = useMemo(() => base && { ...base, messages, hasMore: false, transcriptLoaded: true, busy: scenario.busy ?? false }, [base, messages]);
+  const streaming = Boolean(scenario.stream) && count < all.length;
+  const messages = useMemo(() => all.slice(0, count).map((one, index, shown) =>
+    streaming && index === shown.length - 1 && one.tool ? { ...one, tool: { name: one.tool.name, input: one.tool.input } } : one), [all, count, streaming]);
+  const busy = (scenario.busy ?? false) || streaming;
+  const bot = useMemo(() => base && { ...base, messages, hasMore: false, transcriptLoaded: true, busy,
+    ...(busy ? busyTurn(base, messages.findLast((one) => one.role === "user")?.at ?? Date.now()) : {}) }, [base, messages, busy]);
+  useEffect(() => {
+    if (!scenario.live || !base) return;
+    for (const event of liveEvents(base.threadId)) { noteTurnEvent(event); noteContextEvent(event); }
+  }, [base?.threadId]);
   const [opened, setOpened] = useState(!scenario.openExchanges);
   useEffect(() => {
     if (opened || !all.length) return;

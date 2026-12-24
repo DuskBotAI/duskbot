@@ -335,7 +335,7 @@ test("Dodo's own checkout page is the only checkout address ever opened", () => 
     assert.equal(checkoutDestination(url), null, String(url));
   }
   assert.equal(checkoutDestination("https://test.checkout.dodopayments.com/session/cks_123", { fixture: true }), "https://test.checkout.dodopayments.com/session/cks_123");
-  assert.deepEqual([...CHECKOUT_SOURCES], ["app_card", "app_howto", "app_menu", "app_settings", "app_routines", "app_pages", "app_whats_new_pro", "app_whats_new_team", "app_onboarding", "app_computer_move", "app_sidebar", "app_invested", "app_always_on", "app_bot_panel", "app_late_routine", "app_asleep"]);
+  assert.deepEqual([...CHECKOUT_SOURCES], ["app_card", "app_howto", "app_menu", "app_settings", "app_routines", "app_pages", "app_whats_new_pro", "app_whats_new_team", "app_onboarding", "app_computer_move", "app_sidebar", "app_invested", "app_always_on", "app_bot_panel", "app_late_routine", "app_asleep", "app_lapsed"]);
 });
 
 test("signed in, a checkout is the Admin's for this account, opened in the browser only when it is Dodo's; then the session is asked every 3 seconds for 30 minutes", async t => {
@@ -666,7 +666,8 @@ test("sign-out durably forgets personal Cloud and revokes only its credential; o
 test("failed durable sign-out blocks reconnect until cleanup succeeds", async t => {
   const f = await fixture(t); await f.connect(); f.failWrite = true;
   assert.equal((await f.client.signOut()).message, "signout-storage-failed");
-  await assert.rejects(f.client.begin(), /Sign out/); assert.equal(f.client.state().entitlement, undefined);
+  assert.equal((await f.client.begin()).message, "signout-storage-failed", "no new sign-in over a record that can't be removed");
+  assert.deepEqual(await f.client.emailStart("person@example.test"), { outcome: "storage" }); assert.equal(f.client.state().entitlement, undefined);
   f.failWrite = false; await f.client.signOut(); assert.equal(f.saved, null);
 });
 
@@ -749,7 +750,8 @@ test("a locked keychain never removes the saved Cloud sign-in: it is read again,
   lock.locked = true;
   assert.deepEqual(await f.client.start(), { status: "unavailable", message: "restore-failed" });
   assert.equal(f.delay, 15_000);
-  await assert.rejects(f.client.begin(), /Sign out/);
+  assert.equal((await f.client.begin()).message, "restore-failed", "a locked keychain stays its own state, never a sign-in over it");
+  assert.deepEqual(await f.client.emailStart("person@example.test"), { outcome: "storage" });
   for (const delay of [30_000, 60_000, 60_000]) { f.tick(); await until(() => f.timer); assert.equal(f.delay, delay); }
   assert.ok((await stat(file)).isFile(), "a locked sign-in is never removed");
   assert.equal(f.states.filter(state => state.message === "restore-failed").length, 1, "said once, not on every try");
@@ -833,6 +835,9 @@ test("My Cloud's line in the server menus says what is true now: the trial's end
   assert.equal(cloudMenuSublabel(connected({ trial: { state: "ending", endsAt: ends } }), date), "Free trial until 2026-10-15");
   assert.equal(cloudMenuSublabel(connected({ trial: { state: "processing", endsAt: ends } }), date), "Always on");
   assert.equal(cloudMenuSublabel(connected(), date), "Always on");
+  assert.equal(cloudMenuSublabel(connected({ waking: true, machine: { power: { state: "asleep", sleeps: true } } }), date), "Waking…");
+  assert.equal(cloudMenuSublabel(connected({ machine: { power: { state: "waking", sleeps: true } } }), date), "Waking…");
+  assert.equal(cloudMenuSublabel(connected({ machine: { power: { state: "awake", sleeps: true } } }), date), "Sleeps when idle");
   const inactive = { plan: "pro", tier: "pro", status: "inactive", expiresAt: null, version: 2 };
   for (const state of [connected({ entitlement: inactive, trial: { state: "ended", endsAt: ends }, machine: { status: "stopped" } }),
     connected({ entitlement: inactive, trial: { state: "late", endsAt: ends } }), connected({ entitlement: inactive, machine: { status: "payment-problem" } }),
@@ -1003,3 +1008,15 @@ test("the plan's renewal comes from the session's own primary Cloud, for display
   assert.equal(f.client.state().renewal, undefined);
 });
 
+
+test("Sign in again over a browser sign-in that lapsed unseen starts a new one, never a button that does nothing (2026-11-29)", async t => {
+  const f = await fixture(t);
+  await f.client.begin();
+  assert.equal(f.client.state().status, "connecting"); assert.equal(f.browsers.length, 1);
+  await f.client.reopen(); assert.equal(f.browsers.length, 2, "still open: the same page again");
+  f.now += f.expiresIn * 1000 + 1;
+  await f.client.reopen();
+  assert.equal(f.browsers.length, 3, "lapsed: a new browser sign-in opened");
+  assert.equal(f.requests.filter(row => row.route.endsWith("/authorize")).length, 2);
+  assert.equal(f.client.state().status, "connecting");
+});

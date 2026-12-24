@@ -160,7 +160,13 @@ await import(${JSON.stringify(pathToFileURL(join(SERVER_DIR, "testing", "fake-cl
     expect(read.attachments[0]).toMatchObject({ contentType: "application/pdf" });
     expect(readFileSync(read.attachments[0].savedTo).subarray(0, 4).toString()).toBe("%PDF");
     expect((await mail.call("EMAIL_READ_MESSAGE", { uid: 999_999 })).isError).toBe(true);
-    const sent = JSON.parse((await mail.call("EMAIL_SEND_MESSAGE", { to: [ADDRESS], subject: "From the bot ✓", text: "Grüße", reply_to_uid: withPdf.uid })).text);
+    const sending = mail.call("EMAIL_SEND_MESSAGE", { to: [ADDRESS], subject: "From the bot ✓", text: "Grüße", reply_to_uid: withPdf.uid });
+    const reviewCard = async () => (await api("GET", `/api/threads/${task.threadId}/messages`)).body.messages.find((message: { card?: { email?: unknown; answered?: unknown } }) => message.card?.email && !message.card.answered);
+    await expect.poll(async () => Boolean(await reviewCard()), { timeout: 20_000, interval: 200 }).toBe(true);
+    const review = await reviewCard();
+    expect(review.card.email, "the person sees it before it goes").toMatchObject({ app: ADDRESS, to: [ADDRESS], body: "Grüße" });
+    expect((await api("POST", `/api/threads/${task.threadId}/respond`, { requestId: review.card.requestId, behavior: "allow" })).status).toBeLessThan(300);
+    const sent = JSON.parse((await sending).text);
     expect(sent).toMatchObject({ accepted: [ADDRESS], rejected: [], filed: true });
     expect((await mail.call("EMAIL_SEARCH_MESSAGES", { subject: "März" })).text).toContain("Rechnung");
 

@@ -144,7 +144,8 @@ jobs:
       - name: Clean generated output
         run: rm -rf dist dist-server dist-native release
 
-      # the speech helper's on-device SpeechAnalyzer needs the macOS 26 SDK; the image's default Xcode is older
+      # the speech helper's on-device SpeechAnalyzer needs the macOS 26 SDK and electron-builder compiles build/icon.icon with
+      # Xcode 26+ actool; the image's default Xcode is older
       - name: Use Xcode 26
         run: |
           xcode=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)
@@ -152,6 +153,7 @@ jobs:
           sudo xcode-select -s "$xcode/Contents/Developer"
           xcodebuild -version
           swiftc --version
+          xcrun actool --version
 
       - name: Import the Developer ID certificate into a throwaway keychain
         if: env.MAC_SIGNED == 'true'
@@ -206,7 +208,17 @@ jobs:
           DUSK_OAUTH_DROPBOX_CLIENT_ID: ${{ secrets.DUSK_OAUTH_DROPBOX_CLIENT_ID }}
           DUSK_OAUTH_QBO_CLIENT_ID: ${{ secrets.DUSK_OAUTH_QBO_CLIENT_ID }}
           DUSK_OAUTH_QBO_CLIENT_SECRET: ${{ secrets.DUSK_OAUTH_QBO_CLIENT_SECRET }}
-        run: pnpm package:mac
+        # Xcode 26.3's AssetCatalogAgent sometimes dies on macos-15 runners while actool compiles build/icon.icon
+        # (IBPlatformToolFailureException after dyld "missing from root that overrides CoreMedia"); only that failure retries
+        run: |
+          set -o pipefail
+          for attempt in 1 2 3; do
+            if pnpm package:mac 2>&1 | tee package.log; then exit 0; fi
+            grep -q "actool process failed" package.log || exit 1
+            echo "::warning::actool crashed (attempt $attempt), packaging again"
+            rm -rf release/mac release/mac-arm64
+          done
+          exit 1
 
       - name: "Gate: the signature must verify BEFORE notarization"
         run: |
@@ -732,6 +744,7 @@ jobs:
             scripts/release-manifest.ts
             scripts/release-assets.ts
             scripts/release-notes.ts
+            electron/app-update-blocks.mjs
             apps/cloud-service/src/release-signing.ts
             apps/site/public/landing/releases/changelog.json
             docs/releases/unreleased.json
@@ -752,8 +765,14 @@ jobs:
           fi
           mkdir -p site
           cp assets/DuskBot-"$VERSION"-* assets/DuskBot{.dmg,-intel.dmg,-setup.exe,-amd64.deb,.AppImage,-windows.zip,.apk} assets/duskbot{,-"$VERSION"}.tgz site/
-          # latest.json also names the APK (version from aapt2 on the runner's Android SDK), the CLI package and the image
+          # latest.json also names the APK (version from aapt2 on the runner's Android SDK), the CLI package and the image;
+          # the block maps for delta updates are cut here from the final installers and go into the release beside them
           node src/scripts/release-assets.ts "$VERSION" --dir site
+          for name in setup.exe arm64.zip x64.zip x86_64.AppImage; do
+            test -s "site/DuskBot-$VERSION-$name.blocks" || { echo "::error::no block map for DuskBot-$VERSION-$name"; exit 1; }
+            grep -q "  DuskBot-$VERSION-$name.blocks\$" site/SHA256SUMS || { echo "::error::SHA256SUMS does not list DuskBot-$VERSION-$name.blocks"; exit 1; }
+            cp "site/DuskBot-$VERSION-$name.blocks" assets/
+          done
           find site -maxdepth 1 -name 'duskbot*.tgz' -delete
           find site -maxdepth 1 -name 'DuskBot*' -delete
           cat site/SHA256SUMS

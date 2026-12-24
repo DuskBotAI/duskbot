@@ -7,6 +7,11 @@ import { expect, it } from "vitest";
 
 import { launchVerificationServer, runControlDusk } from "../scripts/control-dusk.ts";
 import { waitForExit } from "./testing/cleanup.ts";
+import { hostTimeout } from "./testing/host-timeout.ts";
+
+// one request to a server on a Windows runner (or one sharing a Linux shard) can take longer than 5 s while it starts and stops
+// processes; the request cap is there to catch a hang, so it scales like every other timeout here
+const REQUEST_MS = hostTimeout(5_000);
 
 it("survives a real server crash: queued sends keep receipts, cancellation and uncertain dispatch never replay", async () => {
   const fixture = await launchVerificationServer();
@@ -16,7 +21,7 @@ it("survives a real server crash: queued sends keep receipts, cancellation and u
   const api = async (method: string, path: string, body?: unknown, status = 200) => {
     const response = await fetch(`${url}${path}`, {
       method, headers: { "content-type": "application/json" },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }), signal: AbortSignal.timeout(5_000),
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }), signal: AbortSignal.timeout(REQUEST_MS),
     });
     const result = await response.json() as any;
     if (method !== "GET") evidence.push({ method, path, body, status: response.status, result });
@@ -31,7 +36,7 @@ it("survives a real server crash: queued sends keep receipts, cancellation and u
   const asPairedPerson = async (path: string, body: unknown) => {
     const response = await fetch(`${url}${path}`, {
       method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${pairedToken}` },
-      body: JSON.stringify(body), signal: AbortSignal.timeout(5_000),
+      body: JSON.stringify(body), signal: AbortSignal.timeout(REQUEST_MS),
     });
     const result = await response.json() as any;
     evidence.push({ method: "POST", as: PAIRED.name, path, body, status: response.status, result });
@@ -105,6 +110,8 @@ it("survives a real server crash: queued sends keep receipts, cancellation and u
     const bot = (await api("POST", "/api/bots", { name: "Durable follow-ups" }, 201)).bot;
     const uncertain = (await api("POST", "/api/bots", { name: "Uncertain follow-up" }, 201)).bot;
     const later = (await api("POST", `/api/bots/${uncertain.id}/tasks`, { title: "In-flight receipt" }, 201)).task;
+    // a new conversation takes the star and the main chat is never at capacity, so the first chat stays main
+    await api("PATCH", `/api/bots/${uncertain.id}`, { mainThreadChoice: uncertain.threadId });
     const worker = (await api("POST", "/api/bots", { name: "Channel worker" }, 201)).bot;
     const channel = (await api("POST", "/api/groups", {
       name: "Durable channel", memberIds: [worker.id],
@@ -147,6 +154,7 @@ it("survives a real server crash: queued sends keep receipts, cancellation and u
     // it must still retire the already-dispatched queue receipt exactly once.
     const stopped = (await api("POST", "/api/bots", { name: "Stopped follow-up" }, 201)).bot;
     const stoppedTask = (await api("POST", `/api/bots/${stopped.id}/tasks`, { title: "Stop this follow-up" }, 201)).task;
+    await api("PATCH", `/api/bots/${stopped.id}`, { mainThreadChoice: stopped.threadId });
     await api("POST", `/api/bots/${stopped.id}/messages`, { threadId: stopped.threadId, text: "Hold capacity before Stop" }, 202);
     const stoppedBody = { threadId: stoppedTask.threadId, text: "Stop this dispatched follow-up", sendId: "stopped_bot_send_123456" };
     const stoppedReceipt = await api("POST", `/api/bots/${stopped.id}/messages`, stoppedBody, 202);

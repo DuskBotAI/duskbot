@@ -19,7 +19,8 @@ import { MAX_TEAM_BACKUP_BYTES } from "../../shared/team-backup";
 import { takeImportName } from "../../shared/import-name";
 import { friendlyError } from "@/lib/plain-error";
 import { glassPopupTopInset } from "@/lib/glass-popup";
-import { takeTemplatesHandoff } from "./SidebarTemplates";
+import { markConnectAppsReturn, takeTemplatesHandoff } from "./SidebarTemplates";
+import { openConnectApps } from "./connect-apps/open";
 
 export { TeamImportDetails };
 
@@ -83,6 +84,8 @@ export function TeamLibraryPanel({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [tab, setTab] = useState<TeamTab>("explore");
   const [handoff] = useState(takeTemplatesHandoff);
+  // the page slides in once, on arrival from Connect apps; a page swapped in later (a preview, back to the list) stays still
+  const [slideIn, setSlideIn] = useState(handoff);
   const [pending, setPending] = useState<PendingTeamImport | null>(null);
   const [source, setSource] = useState<ImportSource>("file");
   const [githubUrl, setGithubUrl] = useState("");
@@ -399,8 +402,9 @@ export function TeamLibraryPanel({
     // Dim only: a full-window backdrop blur is redrawn every frame without a GPU and keeps the page laggy while it is open.
     <div
       className="ui-dialog-scrim templates-scrim fixed inset-0 z-50 flex items-center justify-center"
-      // the top clears the macOS traffic lights and the Windows caption buttons, as every pop-up's does
-      style={{ paddingTop: glassPopupTopInset() }}
+      // the top clears the macOS traffic lights and the Windows caption buttons, as every pop-up's does; opened from
+      // Connect apps it is that window's next page, so it keeps that window's place
+      style={{ paddingTop: handoff ? 0 : glassPopupTopInset() }}
       data-leaving={leaving ? "" : undefined}
       data-handoff={handoff ? "" : undefined}
       onMouseDown={(event) => event.target === event.currentTarget && !importing && leave()}
@@ -412,11 +416,29 @@ export function TeamLibraryPanel({
         aria-labelledby="team-library-title"
         tabIndex={-1}
         className="templates-sheet settings-dialog"
-        style={{ height: "min(700px, 100vh - 32px)" }}
+        // Connect apps' window is 700px inside its 1px edge
+        style={{ height: handoff ? "min(702px, 100vh - 32px)" : "min(700px, 100vh - 32px)" }}
+        data-wipe-in={slideIn ? "push" : undefined}
+        onAnimationEnd={(event) => { if ((event.target as Element).parentElement === event.currentTarget) setSlideIn(false); }}
       >
         <header className="settings-pane-header" style={{ flexWrap: "nowrap", alignItems: "flex-start" }}>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
+              {handoff && !pending && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    markConnectAppsReturn();
+                    onClose();
+                    openConnectApps();
+                  }}
+                  disabled={importing}
+                  className="rounded-lg p-1.5 text-ink-secondary hover:bg-raised hover:text-ink disabled:opacity-50"
+                  aria-label={t("connectApps.title")}
+                >
+                  <ArrowLeft size={18} />
+                </button>
+              )}
               {pending && (
                 <button
                   onClick={() => {
@@ -500,7 +522,7 @@ export function TeamLibraryPanel({
           </>
         ) : (
           <>
-            <div className="flex flex-col gap-3 px-6 pb-4 pt-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+            <div className="flex flex-col gap-3 px-6 pb-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex w-fit gap-0.5" role="tablist" aria-label={t("templates.source") }>
                 {orgListing?.organization && (
                   <button
@@ -579,7 +601,7 @@ export function TeamLibraryPanel({
               )}
             </div>
 
-            <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-7 pt-5 sm:px-8">
+            <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-7 pt-3">
               {tab === "org" && orgListing?.organization && (
                 <OrgLibraryTab
                   listing={orgListing as OrgLibraryListing & { organization: { id: string; name: string } }}

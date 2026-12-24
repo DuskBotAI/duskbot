@@ -297,6 +297,41 @@ describe("a VPS bot's own server", () => {
   });
 });
 
+describe("a bot's own server where it works", () => {
+  const renderField = async (bot: Bot, draft = false) => {
+    const { BotServerField } = await import("./AccessSection");
+    const { BotEditorContext } = await import("./BotEditorContext");
+    const { api } = await import("@/state/store");
+    return renderToStaticMarkup(createElement(StoreProvider, null,
+      createElement(BotEditorContext.Provider, { value: { request: api, draft } }, createElement(BotServerField, { bot }))));
+  };
+
+  it("is offered on a saved desktop bot that works on this computer and no server is set up yet", async () => {
+    fixture.config = { vps: { configured: false, sshAlias: "" } } as Partial<ConfigStatus>;
+    const html = await renderField(makeBot({ computer: "local" }));
+    expect(html).toContain("Server (SSH alias)");
+    expect(html).toContain("Type an SSH alias from your SSH config. Only this bot uses it.");
+    expect(await renderField(makeBot({ computer: "local", vpsAlias: "nas-vm" }))).toContain('value="nas-vm"');
+  });
+
+  it("is not offered to a viewer, on dusk cloud, when the managed policy turns VPS off, or in a draft", async () => {
+    expect(await renderField(makeBot({ yourAccess: "view" }))).toBe("");
+    expect(await renderField(makeBot(), true)).toBe("");
+    fixture.config = { cloudHome: true } as Partial<ConfigStatus>;
+    expect(await renderField(makeBot())).toBe("");
+    fixture.config = { managedPolicy: { computers: { thisComputer: true, localVm: true, box: true, vps: false } } } as Partial<ConfigStatus>;
+    expect(await renderField(makeBot())).toBe("");
+  });
+
+  it("lets the cloud desktop be chosen once the bot has its own server", async () => {
+    const { placeFacts } = await import("@/lib/place-view");
+    const seat = { server: "pc" as const, plan: false, role: "admin" as const, mode: "simple" as const };
+    const config = { vps: { configured: false, sshAlias: "" } } as ConfigStatus;
+    expect(placeFacts({ bot: makeBot(), place: "cloud", seat, config, instances: [] }).vpsConfigured).toBe(false);
+    expect(placeFacts({ bot: makeBot({ vpsAlias: "nas-vm" }), place: "cloud", seat, config, instances: [] }).vpsConfigured).toBe(true);
+  });
+});
+
 describe("AccessSection Record browser steps", () => {
   type Node = ReactElement<{ children?: ReactNode; [key: string]: unknown }>;
   const nodes = (value: ReactNode): Node[] => {

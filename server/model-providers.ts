@@ -173,6 +173,8 @@ export interface ConnectInput {
   /** The models to offer; empty offers whatever the provider lists. */
   models?: string[];
   displayName?: string;
+  /** A model the key was just seen answering with, kept as the connection's model when the provider lists none. */
+  proven?: string;
 }
 
 /** What a placeholder key says to a local server that takes none. */
@@ -216,7 +218,7 @@ export function buildConnection(def: ModelProviderDef, input: ConnectInput, plac
       driver: "openai-compat", displayName, access: def.local || def.section === "custom" ? "custom" : "api",
       config: {
         key: key || NO_KEY, url: baseUrl,
-        ...(models.length ? { managedModels: models } : {}),
+        ...(models.length ? { managedModels: models } : input.proven ? { model: input.proven.slice(0, 200) } : {}),
         ...(def.id === "openai" ? { catalog: "openai" } : def.id === "lmstudio" ? { catalog: "lmstudio" } : {}),
       },
     },

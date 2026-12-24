@@ -37,6 +37,8 @@ interface QueueEntry {
     via?: "call";
     callId?: string;
     fromApp?: Message["fromApp"];
+    /** What the line points at with @; the turn that drains it reads them, checked again. */
+    refs?: Message["refs"];
     reaction?: string;
     relay?: Message["relay"];
     /** An external interface relayed it (the Slack bridge): its line is stored relayed, and it never merges with a person's own. */
@@ -59,12 +61,17 @@ export interface HeldSteerQueue {
   items: QueueEntry["items"];
 }
 
-export function restoreSteeredMessages(): void {
+/** `owns`: whether the bot owns that chat now. A row for a chat its bot no longer owns, or for a chat already queueing
+ * for another bot, is skipped and kept as it is: boot never throws on it and never drops it. */
+export function restoreSteeredMessages(owns: (botId: string, threadId: string) => boolean = () => true): void {
   queues.clear();
   for (const row of chatFollowups("bot")) {
     if (row.status !== "pending") continue;
     const entry = queues.get(row.threadId) ?? { botId: row.ownerId, items: [] };
-    if (entry.botId !== row.ownerId) throw new Error("queued task belongs to another bot");
+    if (entry.botId !== row.ownerId || !owns(row.ownerId, row.threadId)) {
+      console.warn(`[steer-queue] skipped queued row ${row.id.slice(0, 8)}: its bot does not own that chat now`);
+      continue;
+    }
     const { via, callId, origin: storedOrigin, ...payload } = row.payload;
     const origin = workOriginSchema.safeParse(storedOrigin);
     entry.items.push({
@@ -109,7 +116,7 @@ export function queueSteeredMessage(
   botId: string,
   threadId: string,
   text: string,
-  options: { prompt?: string; replyToId?: string; sendId?: string; dataContext?: Message["dataContext"]; reason?: SteerQueueReason; unattended?: boolean; peerAsk?: Message["peerAsk"]; origin?: WorkOrigin; sender?: ResolvedSender; trigger?: UsageTrigger; callId?: string; via?: "call"; reaction?: string; fromApp?: Message["fromApp"]; relay?: Message["relay"]; relayed?: boolean; rowId?: string; first?: boolean; queuedAt?: number; mentions?: string[] } = {},
+  options: { prompt?: string; replyToId?: string; sendId?: string; dataContext?: Message["dataContext"]; reason?: SteerQueueReason; unattended?: boolean; peerAsk?: Message["peerAsk"]; origin?: WorkOrigin; sender?: ResolvedSender; trigger?: UsageTrigger; callId?: string; via?: "call"; reaction?: string; fromApp?: Message["fromApp"]; refs?: Message["refs"]; relay?: Message["relay"]; relayed?: boolean; rowId?: string; first?: boolean; queuedAt?: number; mentions?: string[] } = {},
 ): QueuedSteer {
   const id = newId();
   const entry = queues.get(threadId) ?? { botId, items: [] };
@@ -130,6 +137,7 @@ export function queueSteeredMessage(
     queuedAt: options.queuedAt ?? Date.now(),
     ...spokenLineFields(options.via, options.callId),
     ...(options.fromApp ? { fromApp: options.fromApp } : {}),
+    ...(options.refs?.length ? { refs: options.refs } : {}),
     ...(options.reaction ? { reaction: options.reaction } : {}),
     ...(options.relay ? { relay: options.relay } : {}),
     ...(options.relayed ? { relayed: true } : {}),
@@ -223,6 +231,7 @@ export function drainSteeredMessages(
           sender: item.sender,
           ...spokenLineFields(item.via, item.callId),
           ...(item.fromApp ? { fromApp: item.fromApp } : {}),
+          ...(item.refs?.length ? { refs: item.refs } : {}),
           ...(item.relay ? { relay: item.relay } : {}),
           ...(item.relayed ? { relayed: true } : {}),
           ...(item.reaction ? { reaction: item.reaction } : {}),

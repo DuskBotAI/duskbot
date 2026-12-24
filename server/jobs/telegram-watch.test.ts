@@ -4,6 +4,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import fc from "fast-check";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { startFakeTelegram, type FakeTelegram } from "../testing/fake-telegram.ts";
@@ -46,6 +47,26 @@ describe("telegram_watch notes", () => {
     expect(bodies(notes.map((note) => note.text))).toBe(text);
     expect(notes.slice(0, -1).every((note) => note.offset === 0)).toBe(true);
     expect(notes.at(-1)!.offset).toBe(102);
+  });
+
+  it("for any poll, every note is bounded, keeps each character whole, sends every message whole and in order, and saves no offset past text not yet sent", () => {
+    const character = fc.constantFrom("a", "Z", "x", "€", "हि", "🙂", "👍🏽", "-");
+    const message = fc.array(character, { minLength: 1, maxLength: 900, size: "max" }).map((parts) => parts.join(""));
+    fc.assert(fc.property(fc.array(message, { minLength: 1, maxLength: 5 }), fc.integer({ min: 300, max: 1_500 }), (sent, limit) => {
+      const notes = notesFor(sent.map((text, i) => update(101 + i, text)), [], [], limit);
+      for (const note of notes) {
+        expect(note.text.length).toBeLessThanOrEqual(limit);
+        expect(note.text).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/);
+      }
+      expect(bodies(notes.map((note) => note.text))).toBe(sent.join(""));
+      let shown = "";
+      for (const note of notes) {
+        shown += bodies([note.text]);
+        const read = sent.filter((_, i) => 101 + i < note.offset).join("");
+        expect(shown.startsWith(read)).toBe(true);
+      }
+      expect(notes.at(-1)!.offset).toBe(101 + sent.length);
+    }));
   });
 });
 

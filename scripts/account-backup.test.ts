@@ -28,7 +28,8 @@ describe.skipIf(process.platform !== "linux")("account service backup", () => {
     execFileSync("sh", [SCRIPT], { env: f.env, encoding: "utf8" });
     // <dest>/<name>/daily/<name>-<utc time>.tar.gz.age, with no runs/ by default
     const daily = join(f.dest, "dusk-account", "daily");
-    expect(readdirSync(join(f.dest, "dusk-account"))).toEqual(["daily"]);
+    // a utc sunday also writes weekly/ (deploy/account/backup.sh)
+    expect(readdirSync(join(f.dest, "dusk-account"))).toEqual(new Date().getUTCDay() === 0 ? ["daily", "weekly"] : ["daily"]);
     const [file] = readdirSync(daily);
     expect(file).toMatch(/^dusk-account-\d{8}T\d{6}Z\.tar\.gz\.age$/);
     const bytes = readFileSync(join(daily, file!));

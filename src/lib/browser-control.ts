@@ -13,6 +13,8 @@ export interface ControlTransport {
   stopped(): boolean;
   /** Resolves once this viewer holds the browser; `waited` when bot work was running then. */
   take(): Promise<{ waited: boolean } | void>;
+  /** The take about to be asked for lets input go behind it at once: the server queues it, and drops it if bot work ran first. */
+  pipelines?(): boolean;
   release(): Promise<void>;
 }
 
@@ -70,6 +72,9 @@ export function createBrowserControl(options: {
   let kept = false;
   let soon = false;
   let ownedBefore = false;
+  /** Input goes straight behind the take being asked for. */
+  let streaming = false;
+  let streamedCommand = false;
   let activity = 0;
   let chain: Promise<unknown> = Promise.resolve();
   let idle: ReturnType<typeof setTimeout> | undefined;
@@ -126,10 +131,18 @@ export function createBrowserControl(options: {
     notice = setTimeout(() => { if (!closed && state === "taking") report("slow"); }, BROWSER_TAKE_NOTICE_MS);
     chain = chain.then(async () => {
       if (closed) return;
-      const grant = await transport.take().then((reply) => ({ reply }), (cause: unknown) => {
+      const pipelined = transport.pipelines?.() === true;
+      const asking = transport.take();
+      if (pipelined) {
+        streaming = true;
+        streamedCommand = buffer.some((input) => COMMANDS.has(input.type));
+        for (const input of buffer.splice(0)) transport.send(input);
+      }
+      const grant = await asking.then((reply) => ({ reply }), (cause: unknown) => {
         if (!closed) options.onError(cause instanceof Error ? cause.message : String(cause));
         return null;
       });
+      streaming = false;
       clearTimeout(notice);
       if (closed) return;
       if (grant) {
@@ -152,7 +165,7 @@ export function createBrowserControl(options: {
         if (!startsInteraction(input)) return;
         if (transport.stopped() && !COMMANDS.has(input.type)) { options.onHalted(); return; }
       }
-      if (COMMANDS.has(input.type) && waiting && buffer.some((queued) => COMMANDS.has(queued.type))) return;
+      if (COMMANDS.has(input.type) && waiting && (streaming ? streamedCommand : buffer.some((queued) => COMMANDS.has(queued.type)))) return;
       if (startsInteraction(input)) {
         soon = false;
         if (status === "stale") report("");
@@ -160,7 +173,8 @@ export function createBrowserControl(options: {
       track(input);
       activity++;
       arm();
-      if (state === "held" && !waiting) {
+      if ((state === "held" && !waiting) || (streaming && !flushing)) {
+        if (COMMANDS.has(input.type)) streamedCommand = true;
         transport.send(input);
         return;
       }
@@ -175,6 +189,10 @@ export function createBrowserControl(options: {
       }
       ownedBefore = owned;
       if (idle === undefined && owned) arm();
+    },
+    /** The server dropped input sent behind the take: bot work ran first. */
+    dropped() {
+      if (!closed) report("stale");
     },
     takeControl() {
       if (closed || state === "held" || state === "taking" || flushing) return;
@@ -224,6 +242,10 @@ export function streamTransport(client: PreviewStreamClient, control: {
     settle: async () => {},
     size: () => 0,
     stopped: () => false,
+    pipelines: () => {
+      const now = control.current();
+      return now?.pipelinedTake === true && now.controller === "unclaimed";
+    },
     take: () => new Promise((resolve, reject) => {
       const before = control.current();
       if (before?.controller === "you") { resolve({ waited: false }); return; }

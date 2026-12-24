@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { chmodSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync, type StatementSync } from "node:sqlite";
 
@@ -10,9 +10,10 @@ import type { Message } from "./store.ts";
 import type { UsageTrigger } from "./usage-ledger.ts";
 import { ensureFactStore, ensureMemoryIndex } from "./message-db-memory-index.ts";
 import { MessageSearchWorker } from "./message-search-worker.ts";
-import { rowToMessage, threadPreviewRows, threadRowsBefore, type ThreadRows, type ThreadTailRows } from "./message-db-rows.ts";
+import { readableJson, rowToMessage, threadPreviewRows, threadRowsBefore, type ThreadRows, type ThreadTailRows } from "./message-db-rows.ts";
 import { searchMessagesInDatabase, type SearchHit } from "./message-search-query.ts";
-import { rollbackKeeping } from "./sqlite-rollback.ts";
+import { ensureMessageSearchIndex, ensureRecallIndex } from "./message-text-index.ts";
+import { rollbackKeeping } from "./sqlite-rollback.ts"; import { closedOnThrow, openAtStart, ownerOnly } from "./message-db-recover.ts"; import { ensureRoom } from "./disk-room.ts";
 import type { Notification, NotificationLogEntry } from "../shared/notification.ts";
 export type { SearchHit } from "./message-search-query.ts";
 export type { ThreadRows, ThreadTailRows } from "./message-db-rows.ts"; import { missingMediaRows, setMediaRow } from "./message-media-rows.ts";
@@ -35,13 +36,10 @@ let closingSearch: Promise<void> = Promise.resolve();
 
 function open(): DatabaseSync {
   mkdirSync(DATA_DIR, { recursive: true, mode: 0o700 });
-  const file = DB_FILE();
-  // Transcripts are private: owner-only mode, also repairing an existing file's permissive umask.
-  closeSync(openSync(file, "a", 0o600));
-  try {
-    chmodSync(file, 0o600);
-  } catch {}
-  const db = new DatabaseSync(file);
+  return openAtStart(DB_FILE(), (file) => { ownerOnly(file); return closedOnThrow(new DatabaseSync(file), schemaOn); });
+}
+
+function schemaOn(db: DatabaseSync): DatabaseSync {
   db.exec("PRAGMA journal_mode = WAL");
   db.exec("PRAGMA synchronous = NORMAL");
   db.exec(`
@@ -103,46 +101,10 @@ function open(): DatabaseSync {
   const notificationColumns = db.prepare("PRAGMA table_info(notification_log)").all() as Array<{ name: string }>;
   if (!notificationColumns.some((column) => column.name === "for_person")) db.exec("ALTER TABLE notification_log ADD COLUMN for_person TEXT");
   ensureRecallIndex(db);
+  ensureMessageSearchIndex(db);
   ensureMemoryIndex(db);
   ensureFactStore(db);
   return db;
-}
-
-export function describeMissingFts5(error: unknown): Error | null {
-  const message = error instanceof Error ? error.message : String(error);
-  if (!/no such module:\s*fts5/i.test(message)) return null;
-  return new Error(
-    `dusk bot needs SQLite with FTS5, which is built into Node 24 and newer (and into the app). ` +
-    `This Node (${process.version}) has none: install Node 24 or newer. (${message})`,
-  );
-}
-
-function ensureRecallIndex(db: DatabaseSync): void {
-  const existed = db
-    .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'messages_fts'")
-    .get();
-  try {
-    db.exec(`
-      CREATE VIRTUAL TABLE IF NOT EXISTS messages_fts USING fts5(
-        text, content='messages', content_rowid='rowid', tokenize='unicode61'
-      );
-    `);
-  } catch (error) {
-    throw describeMissingFts5(error) ?? error;
-  }
-  db.exec(`
-    CREATE TRIGGER IF NOT EXISTS messages_fts_ai AFTER INSERT ON messages BEGIN
-      INSERT INTO messages_fts(rowid, text) VALUES (new.rowid, new.text);
-    END;
-    CREATE TRIGGER IF NOT EXISTS messages_fts_ad AFTER DELETE ON messages BEGIN
-      INSERT INTO messages_fts(messages_fts, rowid, text) VALUES ('delete', old.rowid, old.text);
-    END;
-    CREATE TRIGGER IF NOT EXISTS messages_fts_au AFTER UPDATE ON messages BEGIN
-      INSERT INTO messages_fts(messages_fts, rowid, text) VALUES ('delete', old.rowid, old.text);
-      INSERT INTO messages_fts(rowid, text) VALUES (new.rowid, new.text);
-    END;
-  `);
-  if (!existed) db.exec("INSERT INTO messages_fts(messages_fts) VALUES ('rebuild')");
 }
 
 // INSERT OR REPLACE skips the delete trigger (SQLite fires it only with recursive triggers on), so upsert to keep FTS in step.
@@ -170,7 +132,14 @@ function db(): DatabaseSync {
 }
 
 /** The open database for the memory fact store (memory-facts.ts), which keeps its own statements. */
+export const phonePushDb = (): DatabaseSync => db();
+
 export function memoryStoreDb(): DatabaseSync {
+  return db();
+}
+
+/** The open database for reads over whole conversations (past-chats.ts). */
+export function conversationsDb(): DatabaseSync {
   return db();
 }
 
@@ -201,6 +170,7 @@ function transaction<T>(fn: (database: DatabaseSync) => T): T {
       throw error;
     } finally { transactionDepth -= 1; }
   }
+  ensureRoom();
   database.exec("BEGIN IMMEDIATE");
   transactionDepth = 1;
   try {
@@ -248,6 +218,7 @@ function writeFollowups(write: (connection: DatabaseSync) => void): void {
   const connection = db();
   connection.exec("PRAGMA synchronous = FULL");
   try {
+    ensureRoom();
     connection.exec("BEGIN IMMEDIATE");
     try { write(connection); connection.exec("COMMIT"); }
     catch (error) { rollbackKeeping(connection, error); }
@@ -375,8 +346,10 @@ export function chatFollowups(kind?: ChatFollowup["kind"]): ChatFollowup[] {
     : db().prepare("SELECT * FROM chat_followups ORDER BY rowid").all()) as Array<{
       id: string; kind: ChatFollowup["kind"]; owner_id: string; thread_id: string; status: FollowupStatus; payload: string;
     }>;
-  return rows.map((row) => ({ id: row.id, kind: row.kind, ownerId: row.owner_id, threadId: row.thread_id,
-    status: row.status, payload: JSON.parse(row.payload) as FollowupPayload }));
+  return rows.flatMap((row) => {
+    const payload = readableJson<FollowupPayload>(row.payload, `queued row ${row.id.slice(0, 8)}`);
+    return payload ? [{ id: row.id, kind: row.kind, ownerId: row.owner_id, threadId: row.thread_id, status: row.status, payload }] : [];
+  });
 }
 
 export function cancelledChatFollowup(kind: ChatFollowup["kind"], ownerId: string, threadId: string, sendId: string): boolean {
@@ -615,6 +588,8 @@ export function requestSenders(keys: ReadonlyArray<{ threadId: string; id: strin
   }
   return out;
 }
+
+export const storedLeaf = (threadId: string): string | null => (prepared(ACTIVE_LEAF).get(threadId) as { active_leaf_id: string | null } | undefined)?.active_leaf_id ?? null;
 
 export function setActiveLeaf(threadId: string, leafId: string | null): void {
   prepared("INSERT INTO thread_state (thread_id, active_leaf_id) VALUES (?, ?) ON CONFLICT(thread_id) DO UPDATE SET active_leaf_id = excluded.active_leaf_id").run(threadId, leafId);
@@ -927,25 +902,24 @@ export interface ThreadLatest {
 }
 
 export function latestSaidByBot(threadIds: readonly string[], botId: string, since: number, limit = 20): ThreadLatest[] {
+  return newestPerThread("m.role = 'bot' AND (json_extract(m.json, '$.from.botId') IS NULL OR json_extract(m.json, '$.from.botId') = ?)", [botId], threadIds, since, limit);
+}
+
+const NOT_THE_PERSON = ["peerAsk", "from", "comm", "relay", "relayed", "inbox", "peerPost", "webhookPost"].map((key) => `json_extract(m.json, '$.${key}') IS NULL`).join(" AND ");
+
+/** The person's own newest typed line in each thread since `since`: never a hand-off, relay, webhook, API or inbox line,
+ * nor a line another bot wrote under the person's role. */
+export function latestSaidByPerson(threadIds: readonly string[], since: number, limit = 20): ThreadLatest[] {
+  return newestPerThread(`m.role = 'user' AND ${NOT_THE_PERSON} AND COALESCE(json_extract(m.json, '$.via'), '') != 'api'`, [], threadIds, since, limit);
+}
+
+function newestPerThread(who: string, params: readonly string[], threadIds: readonly string[], since: number, limit: number): ThreadLatest[] {
   if (!threadIds.length) return [];
-  const placeholders = threadIds.map(() => "?").join(", ");
-  const rows = db()
-    .prepare(
-      "SELECT thread_id, id, at, head FROM (" +
-        "SELECT m.thread_id, m.id, m.at, substr(m.text, 1, 400) AS head, " +
-        "ROW_NUMBER() OVER (PARTITION BY m.thread_id ORDER BY m.at DESC) AS rn " +
-        "FROM messages m " +
-        `WHERE m.kind = 'text' AND m.role = 'bot' AND m.text IS NOT NULL AND m.at >= ? AND m.thread_id IN (${placeholders}) ` +
-        "AND (json_extract(m.json, '$.from.botId') IS NULL OR json_extract(m.json, '$.from.botId') = ?)" +
-        ") WHERE rn = 1 ORDER BY at DESC LIMIT ?",
-    )
-    .all(since, ...threadIds, botId, limit) as Array<{ thread_id: string; id: string; at: number; head: string }>;
-  return rows.map((row) => ({
-    threadId: row.thread_id,
-    messageId: row.id,
-    at: row.at,
-    head: row.head.replace(/\s+/g, " ").trim(),
-  }));
+  const rows = db().prepare(
+    "SELECT thread_id, id, at, head FROM (SELECT m.thread_id, m.id, m.at, substr(m.text, 1, 400) AS head, ROW_NUMBER() OVER (PARTITION BY m.thread_id ORDER BY m.at DESC) AS rn " +
+    `FROM messages m WHERE m.kind = 'text' AND m.text IS NOT NULL AND m.at >= ? AND m.thread_id IN (${threadIds.map(() => "?").join(", ")}) AND ${who}) WHERE rn = 1 ORDER BY at DESC LIMIT ?`,
+  ).all(since, ...threadIds, ...params, limit) as Array<{ thread_id: string; id: string; at: number; head: string }>;
+  return rows.map((row) => ({ threadId: row.thread_id, messageId: row.id, at: row.at, head: row.head.replace(/\s+/g, " ").trim() }));
 }
 
 export interface MemoryFileStat {

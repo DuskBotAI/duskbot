@@ -11,6 +11,7 @@ import { BILLING_CONFIG } from "../billing/plans.ts";
 import { CSRF_HEADER } from "../../../../shared/account-api.ts";
 import { memoryWaitlist } from "./waitlist.ts";
 import { costOf, memoryInfraStore } from "./infra.ts";
+import { memoryHealthStore } from "./customer-health.ts";
 
 const ADMIN = "owner@example.test", OTHER = "someone@example.test";
 const DAY = 86_400_000;
@@ -21,6 +22,7 @@ describe("admin panel api", () => {
   let sink: ReturnType<typeof memorySink>;
   let waitlist: ReturnType<typeof memoryWaitlist>;
   let infra: ReturnType<typeof memoryInfraStore>;
+  let health: ReturnType<typeof memoryHealthStore>;
   let server: Server;
   let dataDir: string;
   let url: string;
@@ -39,7 +41,8 @@ describe("admin panel api", () => {
     ]);
     csrf.clear();
     infra = memoryInfraStore();
-    app = createDashboardApp({ dataDir, publicUrl: origin, mailer, staticDir: null, now: () => time, analytics: { sink, waitlist, infra }, admin: { emails: [ADMIN], env: {} } });
+    health = memoryHealthStore();
+    app = createDashboardApp({ dataDir, publicUrl: origin, mailer, staticDir: null, now: () => time, analytics: { sink, waitlist, infra, health }, admin: { emails: [ADMIN], env: {} } });
     server = createServer(app.handle);
     await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
     const address = server.address();
@@ -80,6 +83,18 @@ describe("admin panel api", () => {
   }
   const settle = () => new Promise(resolve => setTimeout(resolve, 20));
 
+  describe("test account reset", () => {
+    it("ends a subscribed test account's plan and cloud before deleting it, and refuses without that", async () => {
+      await login(OTHER);
+      await grantCloud(OTHER);
+      await expect(app.auth.deleteByEmail(OTHER)).rejects.toMatchObject({ code: "billing_active" });
+      expect(app.auth.accountByEmail(OTHER)).not.toBeNull();
+      expect(await app.auth.deleteByEmail(OTHER, { endBilling: true })).toBe(true);
+      expect(app.auth.accountByEmail(OTHER)).toBeNull();
+      expect(await app.auth.deleteByEmail(OTHER, { endBilling: true })).toBe(false);
+    });
+  });
+
   describe("authorization on every route", () => {
     const reads = ["/v1/admin/me", "/v1/admin/overview", "/v1/admin/overview?days=7", "/v1/admin/users", "/v1/admin/users?q=owner&filter=all", "/v1/admin/clouds", "/v1/admin/clouds?status=all",
       "/v1/admin/waitlist", "/v1/admin/waitlist.csv", "/v1/admin/events", "/v1/admin/events?name=sign_in&days=30", "/v1/admin/health", "/v1/admin/audit", "/v1/admin/revenue/infra", "/v1/admin/ops", "/v1/admin/ops/relays"];
@@ -114,7 +129,7 @@ describe("admin panel api", () => {
         expect((await refused.json() as { code: string }).code).toBe("not_admin");
         expect((await call(path, { cookie: admin })).status, path).toBe(200);
       }
-      for (const action of ["pause", "resume", "delete", "end-trial", "retry-setup"]) {
+      for (const action of ["pause", "resume", "delete", "end-trial", "update-now", "retry-setup", "reopen", "egress-allow"]) {
         const path = `/v1/admin/clouds/${cloudId}/${action}`;
         expect((await call(path, { body: { confirm: cloudId } })).status, path).toBe(401);
         expect((await call(path, { body: { confirm: cloudId }, cookie: other })).status, path).toBe(403);
@@ -252,6 +267,153 @@ describe("admin panel api", () => {
     expect(audit.entries.every(entry => entry.target === cloudId && entry.actorEmail === ADMIN && entry.detail.ok)).toBe(true);
   });
 
+  it("allows a cloud slowed or paused for its upload more GB this month, admins only, after the typed confirm, and audits it", async () => {
+    const admin = await login(ADMIN), other = await login(OTHER);
+    const cloudId = await grantCloud(OTHER);
+    const cloud = app.billing.clouds.get(cloudId)!;
+    const path = `/v1/admin/clouds/${cloudId}/egress-allow`;
+    const asked: Array<[number, string]> = [];
+    let egress: { bytes: number; state: "ok" | "slowed" | "paused"; until: number | null } | null = null;
+    const row = async () => (await (await call("/v1/admin/clouds", { cookie: admin })).json() as { clouds: Array<{ id: string; actions: { egressAllow: boolean } }> }).clouds.find(r => r.id === cloudId)!;
+    expect((await call(path, { body: { confirm: cloud.name, gb: 10 } })).status).toBe(401);
+    const refused = await call(path, { body: { confirm: cloud.name, gb: 10 }, cookie: other });
+    expect(refused.status).toBe(403);
+    expect((await refused.json() as { code: string }).code).toBe("not_admin");
+    // the fake pool has no managed backend: never offered
+    expect((await row()).actions.egressAllow).toBe(false);
+    expect((await call(path, { body: { confirm: cloud.name, gb: 10 }, cookie: admin })).status).toBe(409);
+    const view = app.billing.clouds.view.bind(app.billing.clouds);
+    Object.assign(app.billing.clouds, { view: (c: typeof cloud) => ({ ...view(c), egress }), managed: { ...app.billing.clouds.managed,
+      egressAllow: (_c: unknown, gb: number, who: string) => { asked.push([gb, who]); return { extraGb: gb, lifted: true }; } } });
+    cloud.managed = {} as NonNullable<typeof cloud.managed>;
+    // only while its upload is slowed or paused
+    egress = { bytes: 20e9, state: "ok", until: null };
+    expect((await row()).actions.egressAllow).toBe(false);
+    egress = { bytes: 100.2e9, state: "paused", until: Date.UTC(2027, 0, 1) };
+    expect((await row()).actions.egressAllow).toBe(true);
+    expect((await call(path, { body: { confirm: cloud.name, gb: 10 }, cookie: other })).status).toBe(403);
+    expect((await call(path, { body: { gb: 10 }, cookie: admin })).status).toBe(400);
+    for (const gb of [0, 101, 2.5, "10", null]) {
+      const bad = await call(path, { body: { confirm: cloud.name, gb }, cookie: admin });
+      expect(bad.status, String(gb)).toBe(400);
+      expect((await bad.json() as { code: string }).code).toBe("invalid_request");
+    }
+    expect(asked).toEqual([]);
+    const done = await call(path, { body: { confirm: cloud.name, gb: 10 }, cookie: admin });
+    expect(done.status).toBe(200);
+    expect(await done.json()).toMatchObject({ extraGb: 10, lifted: true, cloud: { id: cloudId } });
+    const adminId = app.auth.accountByEmail(ADMIN)!.id;
+    expect(asked).toEqual([[10, adminId]]);
+    const audit = await (await call("/v1/admin/audit", { cookie: admin })).json() as { entries: Array<{ action: string; target: string; actorEmail: string; detail: Record<string, unknown> }> };
+    expect(audit.entries.filter(entry => entry.action === "cloud.egress_allow")).toEqual([expect.objectContaining({ target: cloudId, actorEmail: ADMIN, detail: expect.objectContaining({ ok: true, gb: 10, lifted: true, from: "paused" }) })]);
+  });
+
+  it("queues update now on a running managed cloud with a newer release, after the typed confirm, and audits it", async () => {
+    const admin = await login(ADMIN);
+    await login(OTHER);
+    const cloudId = await grantCloud(OTHER);
+    const cloud = app.billing.clouds.get(cloudId)!;
+    const asked: string[] = [];
+    let pending: string | null = null;
+    const updateNow = (path = `/v1/admin/clouds/${cloudId}/update-now`, body: Record<string, unknown> = { confirm: cloud.name }) => call(path, { body, cookie: admin });
+    const row = async () => (await (await call("/v1/admin/clouds", { cookie: admin })).json() as { clouds: Array<{ id: string; updateTo: string | null; actions: { updateNow: boolean } }> }).clouds.find(r => r.id === cloudId)!;
+    // the fake pool has no managed backend: never offered
+    expect((await row()).actions.updateNow).toBe(false);
+    expect((await updateNow()).status).toBe(409);
+    Object.assign(app.billing.clouds, { managed: { ...app.billing.clouds.managed, pendingUpdate: () => pending,
+      updateNow: (_c: unknown, reason: string) => { asked.push(reason); return pending ? { queued: pending } : { refused: "no_update" }; } } });
+    cloud.managed = {} as NonNullable<typeof cloud.managed>;
+    expect(await row()).toMatchObject({ updateTo: null, actions: { updateNow: false } });
+    expect((await updateNow()).status).toBe(409);
+    pending = "0.2.40";
+    expect(await row()).toMatchObject({ updateTo: "0.2.40", actions: { updateNow: true } });
+    const missing = await updateNow(undefined, {});
+    expect(missing.status).toBe(400);
+    expect((await missing.json() as { code: string }).code).toBe("confirm_required");
+    expect((await updateNow(undefined, { confirm: "some other cloud" })).status).toBe(400);
+    expect(asked).toEqual([]);
+    const done = await updateNow();
+    expect(done.status).toBe(200);
+    expect(await done.json()).toMatchObject({ version: "0.2.40", cloud: { id: cloudId } });
+    expect(asked).toEqual(["admin_panel"]);
+    const audit = await (await call("/v1/admin/audit", { cookie: admin })).json() as { entries: Array<{ action: string; target: string; actorEmail: string; detail: Record<string, unknown> }> };
+    expect(audit.entries.filter(entry => entry.action === "cloud.update_now")).toEqual([expect.objectContaining({ target: cloudId, actorEmail: ADMIN, detail: expect.objectContaining({ ok: true, version: "0.2.40" }) })]);
+    // a paused cloud is not offered it
+    cloud.managed = undefined;
+    expect((await call(`/v1/admin/clouds/${cloudId}/pause`, { body: { confirm: cloudId }, cookie: admin })).status).toBe(200);
+    for (let n = 0; n < 4; n++) await app.billing.clouds.reconcile();
+    cloud.managed = {} as NonNullable<typeof cloud.managed>;
+    expect((await row()).actions.updateNow).toBe(false);
+    expect(asked).toEqual(["admin_panel"]);
+  });
+
+  it("reopens an ended cloud for the chosen days at no charge, powers it on, ends it again after them, and never a destroyed one", async () => {
+    let admin = await login(ADMIN);
+    await login(OTHER);
+    const cloudId = await grantCloud(OTHER);
+    const owner = app.auth.accountByEmail(OTHER)!, cloud = app.billing.clouds.get(cloudId)!;
+    const reopen = (body: Record<string, unknown>) => call(`/v1/admin/clouds/${cloudId}/reopen`, { body, cookie: admin });
+    // a running cloud has nothing to reopen
+    expect((await reopen({ confirm: cloudId })).status).toBe(409);
+    await app.billing.service.endNow({ id: owner.id, email: owner.email }, cloud.subscriptionId!);
+    for (let n = 0; n < 4; n++) await app.billing.clouds.reconcile();
+    expect(cloud).toMatchObject({ ended: true, status: "stopped" });
+    const billingBefore = JSON.stringify({ subscriptions: app.billing.store.state.subscriptions, invoices: app.billing.store.state.invoices, checkouts: app.billing.store.state.checkouts });
+    const listed = await (await call("/v1/admin/clouds?status=all", { cookie: admin })).json() as { clouds: Array<{ id: string; actions: { reopen: boolean } }> };
+    expect(listed.clouds.find(row => row.id === cloudId)!.actions.reopen).toBe(true);
+
+    const missing = await reopen({});
+    expect(missing.status).toBe(400); expect((await missing.json() as { code: string }).code).toBe("confirm_required");
+    for (const days of [0, 15, 2.5, "3"]) expect((await reopen({ confirm: cloudId, days })).status, String(days)).toBe(400);
+    expect(cloud.ended).toBe(true);
+
+    // what the app reads before: the ended cloud to buy back, and no plan
+    const session = () => app.billing.sessionFields({ id: owner.id, email: owner.email }) as { entitlement: { plan: string; status: string; expiresAt: number | null }; clouds: Array<{ id: string; status: string }>; offer?: unknown };
+    expect(session()).toMatchObject({ entitlement: { plan: "free", status: "inactive" }, clouds: [{ id: cloudId, status: "ended" }] });
+
+    time += 1000;
+    const opened = await reopen({ confirm: cloud.name, days: 2 });
+    expect(opened.status).toBe(200);
+    let until = time + 2 * DAY;
+    expect(await opened.json()).toMatchObject({ until, cloud: { ended: false, reopenedUntil: until, destroyAt: until + 30 * DAY } });
+    for (let n = 0; n < 4; n++) await app.billing.clouds.reconcile();
+    expect(cloud).toMatchObject({ status: "running", wantPower: "on", reopenedUntil: until });
+    expect(cloud.ended).toBeFalsy();
+    // nothing was billed, granted or changed in billing
+    expect(JSON.stringify({ subscriptions: app.billing.store.state.subscriptions, invoices: app.billing.store.state.invoices, checkouts: app.billing.store.state.checkouts })).toBe(billingBefore);
+    // the app opens it while the reopen runs: ready, with an active entitlement to its end and no offer to buy it back
+    let seen = session();
+    expect(seen).toMatchObject({ entitlement: { plan: "pro", status: "active", expiresAt: until }, clouds: [{ id: cloudId, status: "ready" }] });
+    expect(seen.offer).toBeUndefined();
+    // a running reopen is never shortened, only moved later, and moving it changes nothing in billing either
+    expect((await reopen({ confirm: cloudId, days: 1 })).status).toBe(409);
+    const extended = await reopen({ confirm: cloudId, days: 3 });
+    expect(extended.status).toBe(200);
+    until = time + 3 * DAY;
+    expect(cloud).toMatchObject({ reopenedUntil: until, endsAt: until, destroyAt: until + 30 * DAY, wantPower: "on" });
+    expect(session().entitlement).toMatchObject({ status: "active", expiresAt: until });
+    expect(JSON.stringify({ subscriptions: app.billing.store.state.subscriptions, invoices: app.billing.store.state.invoices, checkouts: app.billing.store.state.checkouts })).toBe(billingBefore);
+
+    time = until - 1000; await app.billing.clouds.reconcile();
+    expect(cloud.status).toBe("running");
+    time = until; for (let n = 0; n < 4; n++) await app.billing.clouds.reconcile();
+    expect(cloud).toMatchObject({ ended: true, endedAt: until, status: "stopped", wantPower: "off", destroyAt: until + 30 * DAY });
+    expect(cloud.reopenedUntil).toBeUndefined();
+    // and once it ends again the app shows it ended, with no plan
+    seen = session();
+    expect(seen).toMatchObject({ entitlement: { plan: "free", status: "inactive" }, clouds: [{ id: cloudId, status: "ended" }] });
+
+    time = until + 30 * DAY; for (let n = 0; n < 4; n++) await app.billing.clouds.reconcile();
+    expect(cloud.status).toBe("destroyed");
+    admin = await login(ADMIN);
+    const refused = await reopen({ confirm: cloudId });
+    expect(refused.status).toBe(409); expect((await refused.json() as { code: string }).code).toBe("not_available");
+    expect(app.billing.clouds.reopen!(cloudId, time + DAY, time + 31 * DAY)).toBe(false);
+    const audit = await (await call("/v1/admin/audit", { cookie: admin })).json() as { entries: Array<{ action: string; target: string; actorEmail: string; detail: { ok: boolean; days?: number } }> };
+    expect(audit.entries.filter(entry => entry.action === "cloud.reopen" && entry.detail.ok).map(entry => entry.detail.days).sort()).toEqual([2, 3]);
+    expect(audit.entries.filter(entry => entry.action === "cloud.reopen")).toContainEqual(expect.objectContaining({ target: cloudId, actorEmail: ADMIN, detail: expect.objectContaining({ ok: true, days: 3, until }) }));
+  });
+
   it("lists users with plan, clouds and devices, and shows one user's timeline", async () => {
     const admin = await login(ADMIN);
     await login(OTHER);
@@ -367,12 +529,29 @@ describe("admin panel api", () => {
     expect(answer.worst.map(c => c.accountId)).toEqual([accountId]);
     expect(answer.totals).toMatchObject({ mrr, costCents: cost, clouds: 1, unbilledCents: 0 });
     expect(answer.awake.find(bucket => bucket.clouds === 1)!.label).toBe("4-8h");
+    // the fake provider's payments are test money: read as live money, the same cost sets against no mrr
+    const live = await (await call("/v1/admin/revenue/infra", { cookie: admin, headers: { "x-dusk-admin-money": "live" } })).json() as typeof answer;
+    expect(live.customers).toEqual([expect.objectContaining({ accountId, mrr: 0, costCents: cost })]);
+    expect(live.totals).toMatchObject({ mrr: 0, costCents: cost });
   });
 
   it("reports health without failing when backups and probes are not configured", async () => {
     const admin = await login(ADMIN);
     const health = await (await call("/v1/admin/health", { cookie: admin })).json() as { backup: { configured: boolean }; errors: { service: { day: number } }; analytics: { ok: boolean }; checks: unknown[] };
-    expect(health).toMatchObject({ backup: { configured: false }, errors: { service: { day: 0 } }, analytics: { ok: true }, checks: [] });
+    expect(health).toMatchObject({ backup: { configured: false }, errors: { service: { day: 0 } }, analytics: { ok: true }, checks: [], atRisk: [], artifacts: null });
+  });
+
+  it("lists the customer health watch's open incidents under at risk", async () => {
+    const admin = await login(ADMIN);
+    await health.put([{ id: "c1|backups", state: "firing", since: time - 7 * 3_600_000, value: "backups failing (too large); the newest is 36 hours old.", incidentId: null, lastFiredAt: time - 3_600_000,
+      updatedAt: time, cloudId: "c1", accountId: "acct_1", signal: "backups", openedAt: time - 3_600_000, lastBreachAt: time, email: "pay@example.com", plan: "pro", trial: false, cloudName: "home",
+      theirs: false, heals: [{ kind: "backup", at: time - 3_600_000, ok: true, note: "took a backup now" }], restart: null },
+    { id: "c2|disk", state: "ok", since: null, value: "disk 10% full", incidentId: null, lastFiredAt: null, updatedAt: time, cloudId: "c2", accountId: "acct_2", signal: "disk", openedAt: null,
+      lastBreachAt: null, email: "b@example.com", plan: "pro", trial: true, cloudName: "b", theirs: false, heals: [], restart: null }]);
+    const answer = await (await call("/v1/admin/health", { cookie: admin })).json() as { atRisk: Array<Record<string, unknown>> };
+    expect(answer.atRisk).toEqual([{ id: "c1|backups", cloudId: "c1", accountId: "acct_1", email: "pay@example.com", plan: "pro", trial: false, cloudName: "home", signal: "backups", label: "backups failing",
+      value: "backups failing (too large); the newest is 36 hours old.", openedAt: time - 3_600_000, theirs: false, lastHeal: { note: "took a backup now", at: time - 3_600_000, ok: true } }]);
+    expect((await call("/v1/admin/health", { cookie: await login(OTHER) })).status).toBe(403);
   });
 
   describe("analytics ingestion", () => {

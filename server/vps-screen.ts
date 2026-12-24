@@ -7,6 +7,17 @@ const START_TIMEOUT_MS = 45_000;
 const STOP_TIMEOUT_MS = 15_000;
 const unavailable = () => Object.assign(new Error("Update the bot desktop image to use independent screens. Existing desktop files are kept; this setting does not replace the computer automatically."), { status: 409 });
 const cancelled = () => Object.assign(new Error("Independent screen setup cancelled"), { name: "AbortError", status: 499 });
+/** omb-screen's own words for a display another screen still holds: one more try after a stop gets past one still closing */
+const BUSY = /independent screen port is already in use|independent X display is already in use|independent X display belongs to a live process/;
+const SCREEN_LOW_MEMORY = "This computer is low on memory. Close an unused browser or use a larger computer, then retry.";
+/** what the person reads when a bot's screen can't start: never omb-screen's own cause, which goes to the log */
+export const SCREEN_START_FAILED = "The bot's screen didn't start. Retry in a moment.";
+const plainStartFailure = (error: unknown) => {
+  const message = error instanceof Error ? error.message : String(error);
+  if (!/omb-screen:/.test(message) || message.includes(SCREEN_LOW_MEMORY)) return error;
+  console.warn(`vps screen: start failed (${message.replace(/\s+/g, " ").slice(0, 300)})`);
+  return Object.assign(new Error(SCREEN_START_FAILED), { status: 503 });
+};
 const missingController = (error: unknown) => /not found|no such file|unknown command|unsupported|not executable/i.test(error instanceof Error ? error.message : "");
 
 function parsed(stdout: string): Record<string, unknown> {
@@ -47,7 +58,12 @@ export function createVpsScreenRuntime({ runner = defaultRunner }: { runner?: Vp
       const screen = { ...target };
       if (signal.aborted) throw cancelled();
       try {
-        const ready = parsed((await run(pinned, "ensure", screen, START_TIMEOUT_MS, signal)).stdout);
+        const ensure = () => run(pinned, "ensure", screen, START_TIMEOUT_MS, signal);
+        const ready = parsed((await ensure().catch(async (error: unknown) => {
+          if (signal.aborted || !BUSY.test(error instanceof Error ? error.message : "")) throw error;
+          await stop(pinned, screen);
+          return ensure();
+        })).stdout);
         if (signal.aborted) throw cancelled();
         if (ready.version !== 2 || ready.ready !== true || ready.display !== screen.display || ready.botHash !== screen.botHash || ready.generation !== screen.generation) {
           throw Object.assign(new Error("The independent screen did not confirm its bot and generation. Retry screen setup."), { status: 409 });
@@ -55,7 +71,7 @@ export function createVpsScreenRuntime({ runner = defaultRunner }: { runner?: Vp
       } catch (error) {
         await stop(pinned, screen);
         if (signal.aborted) throw cancelled();
-        throw missingController(error) ? unavailable() : error;
+        throw missingController(error) ? unavailable() : plainStartFailure(error);
       }
     },
     stop,

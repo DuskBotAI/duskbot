@@ -52,6 +52,10 @@ export const COPY_RETRY_MS = [2 * MINUTE, 5 * MINUTE, 15 * MINUTE, 30 * MINUTE, 
 export const FAILING_LINE_MS = DAY;
 /** The failures that only say the other side didn't answer. */
 const NOT_ANSWERED = new Set(["unanswered", "unreachable"]);
+/** Refusals of the session or of the moment, which switching an automation on tries again; any other 4xx is My Cloud's
+ * word on that automation itself, which no retry changes. */
+const PASSING = new Set([401, 403, 408, 425, 429]);
+const refusedForGood = (status) => Number.isInteger(status) && status >= 400 && status < 500 && !PASSING.has(status);
 /** At most this many of the things a move could not carry are named on its line. */
 const NAMED_MAX = 5;
 /** This computer's copy is kept this long after the move, and until My Cloud has been paid for once. */
@@ -381,8 +385,10 @@ export function createOneHome(deps) {
    * on here is read here, frozen since the freeze, over what each pass recorded as it carried it: a switch turned since,
    * or once this computer's bots came home and move again, is not on record. */
   async function switchOver(journal) {
-    const switches = { ...deps.send.switches(), ...automationsOn(await deps.local.json("/api/cloud-send/manifest").catch(() => null)) };
+    const manifest = await deps.local.json("/api/cloud-send/manifest").catch(() => null);
+    const switches = { ...deps.send.switches(), ...automationsOn(manifest) };
     const switched = { ...journal.switched };
+    const refused = { ...(record(journal.refused) ? journal.refused : {}) };
     let session;
     try {
       session = await deps.session();
@@ -390,10 +396,15 @@ export function createOneHome(deps) {
         const change = on && !switched[key] ? switchOn(key) : null;
         if (!change) continue;
         const answer = await session.call(change.method, change.route, change.body);
-        // One deleted on My Cloud meanwhile stays deleted; any other refusal is tried again.
-        if (!answer.ok && answer.status !== 404) throw tagged(sentence(answer.body?.error) ?? "My Cloud did not switch on an automation.", "switch_refused", { status: answer.status });
+        // One deleted on My Cloud meanwhile stays deleted. One My Cloud refuses for good stays off there and is named on the
+        // done line, so one automation never holds the whole move; the session or the moment failing is tried again.
+        if (!answer.ok && answer.status !== 404) {
+          if (!refusedForGood(answer.status)) throw tagged(sentence(answer.body?.error) ?? "My Cloud did not switch on an automation.", "switch_refused", { status: answer.status });
+          log(`one home: My Cloud refused to switch on ${key} (${answer.status}); it stays off there`);
+          refused[key] = sentence(answer.body?.error) ?? "My Cloud did not switch it on.";
+        }
         switched[key] = true;
-        write({ ...journal, switched });
+        write({ ...journal, switched, ...(Object.keys(refused).length ? { refused } : {}) });
       }
       const computer = sentence((await deps.local.json("/api/cloud-connections").catch(() => null))?.computer?.label) ?? "this computer";
       const webhooks = Object.keys(switches).flatMap((key) => (key.startsWith("webhook:") ? [key.slice("webhook:".length)] : []));
@@ -401,16 +412,19 @@ export function createOneHome(deps) {
       if (!arrived.ok) throw tagged(sentence(arrived.body?.error) ?? "My Cloud did not finish the move.", "switch_refused", { status: arrived.status });
     } catch (error) {
       log(`one home: switching over goes on later (${error?.message ?? error})`);
-      const next = write({ ...journal, switched, error: sentence(error?.message) ?? undefined, retryAt: now() + 2 * MINUTE, failure: failureOf(error, "switch", journal.failure, now()) });
+      const next = write({ ...journal, switched, ...(Object.keys(refused).length ? { refused } : {}), error: sentence(error?.message) ?? undefined, retryAt: now() + 2 * MINUTE,
+        failingSince: journal.failingSince ?? now(), failure: failureOf(error, "switch", journal.failure, now()) });
       later(next.retryAt - now());
       return null;
     } finally { await session?.close().catch(() => {}); }
     const sent = deps.send.snapshot?.();
-    const left = [...notCarried(sent, true), ...(Array.isArray(journal.stuck) ? journal.stuck : [])];
+    const labels = new Map((Array.isArray(manifest?.items) ? manifest.items : []).map((item) => [item?.key, sentence(item?.label)]));
+    const switchedOff = Object.entries(refused).slice(0, NAMED_MAX).map(([key, error]) => ({ label: labels.get(key) ?? "An automation", error: `It arrived switched off. ${error}` }));
+    const left = [...notCarried(sent, true), ...(Array.isArray(journal.stuck) ? journal.stuck : []), ...switchedOff];
     const stayed = (sent?.whole?.result?.notes ?? []).filter((note) => note?.kind === "stayed" && typeof note.connection === "string").slice(0, NAMED_MAX)
       .map((note) => ({ name: note.connection, ...(typeof note.needs === "string" ? { needs: note.needs } : {}) }));
     const done = write({ ...journal, phase: "done", switched, doneAt: now(), version: deps.version ?? null, phone: deps.phone?.paired() === true, ...(left.length ? { left } : {}), ...(stayed.length ? { stayed } : {}),
-      error: undefined, failingSince: undefined, retryAt: undefined, tries: undefined, failure: undefined, frozenTries: undefined, gapKey: undefined, gaps: undefined, stuck: undefined });
+      error: undefined, failingSince: undefined, retryAt: undefined, tries: undefined, failure: undefined, frozenTries: undefined, gapKey: undefined, gaps: undefined, stuck: undefined, refused: undefined });
     await settle(done);
     deps.openHome?.();
     return null;
@@ -778,7 +792,7 @@ export function createOneHome(deps) {
     /** Try again, after a day of failing: now, not at the next hourly try. */
     retry() {
       const journal = read();
-      if (journal?.phase === "copy") write({ ...journal, retryAt: undefined, hourly: undefined });
+      if (journal?.phase === "copy" || journal?.phase === "switch") write({ ...journal, retryAt: undefined, hourly: undefined });
       return kick();
     },
     /** The copy failed and waits to go again: what it said, and when (`retryAt`); null otherwise. */

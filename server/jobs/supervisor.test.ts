@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { CRASH_STREAK, JOB_TOKEN_PREFIX, JobSupervisor, restartDelay, type JobNote, type JobRecord, type JobSpec, type SupervisorOptions } from "./supervisor.ts";
+import { CRASH_STREAK, JOB_TOKEN_PREFIX, JobSupervisor, restartDelay, SAMPLE_MS, type JobNote, type JobRecord, type JobSpec, type SupervisorOptions } from "./supervisor.ts";
 
 const roots: string[] = [];
 const supervisors: JobSupervisor[] = [];
@@ -166,5 +166,37 @@ describe.skipIf(process.platform === "win32")("background job supervisor", () =>
     expect(supervisor.list("bot-a").map((job) => job.label).sort()).toEqual(["B", "a"]);
     expect(supervisor.removeForBot("bot-a")).toBe(2);
     expect(supervisor.list()).toEqual([]);
+  });
+});
+
+describe("background job CPU limit", () => {
+  it("stops a run that stays over the CPU share for 5 minutes even when sample ticks drift", async () => {
+    let clock = 1_000_000, cpuMs = 0;
+    const killed: Array<[number, NodeJS.Signals]> = [];
+    const fakeProcess = { pid: 4242, stdout: null, stderr: null, once: () => {} };
+    const { supervisor } = harness({
+      now: () => clock,
+      launch: () => ({ process: fakeProcess, secrets: [] }),
+      kill: (pid, signal) => { killed.push([pid, signal]); },
+      usage: async (pids) => new Map(pids.map((pid) => [pid, { rssBytes: 10, cpuMs }])),
+    });
+    const { job } = supervisor.start(spec("busy"));
+
+    for (let i = 0; i <= 10; i += 1) {
+      await supervisor.sample();
+      clock += SAMPLE_MS + 5;
+      if (i < 4) cpuMs += SAMPLE_MS + 5;
+    }
+    expect(killed).toEqual([]);
+
+    for (let i = 0; i <= 10; i += 1) {
+      await supervisor.sample();
+      if (killed.length) break;
+      clock += SAMPLE_MS + 5;
+      cpuMs += SAMPLE_MS + 5;
+    }
+    expect(killed).toEqual([[4242, "SIGKILL"]]);
+    expect(supervisor.get(job.id, "bot-a")?.lastExit).toBe("cpu");
+    expect(supervisor.logs(job.id, "bot-a")).toContain("stopped this run: cpu");
   });
 });

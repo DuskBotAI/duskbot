@@ -7,7 +7,6 @@ import { sameModelSelection } from "../shared/thread-model.ts";
 import type { ModelSelection } from "../shared/wire.ts";
 import { writeFileAtomic } from "./atomic.ts";
 import type { InstanceConfig } from "./contracts.ts";
-import { providerBackLine } from "./drivers/provider-failover.ts";
 import { serverLine } from "./server-lines.ts";
 import { hostTimeZone } from "./turn-clock.ts";
 
@@ -46,8 +45,7 @@ export function failoverLine(from: string, to: string, resetsAt: number | undefi
     : serverLine(language, "server.limitHold.carriedOnNoTime", { engine: from, backup: to });
 }
 
-export function backLine(engine: string, why?: LimitFailover["why"]): string {
-  if (why === "provider") return providerBackLine(engine);
+export function backLine(engine: string, why?: "signed-out"): string {
   return why === "signed-out" ? `${engine} is signed in again, so this conversation is back on ${engine}.`
     : `${engine}'s limit has reset, so this conversation is back on ${engine}.`;
 }
@@ -103,6 +101,8 @@ function load(file: string): LimitFailover[] {
 export class LimitFailovers {
   private readonly deps: LimitFailoverDeps;
   private rows: LimitFailover[];
+  /** Threads whose provider failure was just carried to a backup: the next turn there is that carried turn. */
+  private readonly carrying = new Set<string>();
 
   constructor(deps: LimitFailoverDeps) {
     this.deps = deps;
@@ -117,6 +117,8 @@ export class LimitFailovers {
     // A reset already past when the limit refused names no time: the engine's own hold decides when it goes back.
     const resetsAt = failover.resetsAt !== null && failover.resetsAt > failover.at ? failover.resetsAt : null;
     this.rows = [...this.rows.filter((row) => row.threadId !== failover.threadId), { ...failover, from, resetsAt }].slice(-500);
+    if (failover.why === "provider") this.carrying.add(failover.threadId);
+    else this.carrying.delete(failover.threadId);
     this.save();
   }
 
@@ -128,16 +130,21 @@ export class LimitFailovers {
     const now = this.deps.now?.() ?? Date.now();
     const current = this.deps.threadModel(botId, threadId);
     if (!current || !sameModelSelection(current, row.to)) return this.forget(threadId);
-    const waitUntil = row.why === "signed-out" ? row.at : row.resetsAt ?? row.at + UNKNOWN_RESET_WAIT_MS;
+    // the turn a provider's failure moved here runs here; sending it back first would fail it again without end
+    if (row.why === "provider" && this.carrying.delete(threadId)) return false;
+    // a provider's failure carried one turn only: the next turn goes back to the chosen model, with no line about it
+    const waitUntil = row.why === "signed-out" || row.why === "provider" ? row.at : row.resetsAt ?? row.at + UNKNOWN_RESET_WAIT_MS;
     if (waitUntil > now || this.deps.blockedUntil(row.from.instanceId) !== null) return false;
     if (row.why === "signed-out" && this.deps.signedOut?.(row.from.instanceId)) return false;
     if (!this.deps.switchBack(row)) return false;
     this.forget(threadId);
-    this.deps.note(threadId, backLine(this.deps.engineName(row.from.instanceId), row.why));
+    if (row.why === "provider") console.log(`limit failover: ${threadId} is back on ${this.deps.engineName(row.from.instanceId)}`);
+    else this.deps.note(threadId, backLine(this.deps.engineName(row.from.instanceId), row.why));
     return true;
   }
 
   forget(threadId: string): false {
+    this.carrying.delete(threadId);
     const kept = this.rows.filter((row) => row.threadId !== threadId);
     if (kept.length !== this.rows.length) {
       this.rows = kept;
@@ -151,7 +158,7 @@ export class LimitFailovers {
   backupOf(threadId: string, current: ModelSelection): { from: ModelSelection; until: number | null; why?: "signed-out" | "provider" } | undefined {
     const row = this.rows.find((candidate) => candidate.threadId === threadId);
     if (!row || !sameModelSelection(current, row.to)) return undefined;
-    const until = row.why === "signed-out" ? null : row.resetsAt;
+    const until = row.why === "signed-out" || row.why === "provider" ? null : row.resetsAt;
     return { from: { ...row.from }, until, ...(row.why ? { why: row.why } : {}) };
   }
 

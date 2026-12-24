@@ -128,6 +128,33 @@ describe("which AI carries on while one is limited", () => {
     expect(instance.heldAtStart(KAI, on("codex", "gpt-6")), "a new turn is tried on its own AI").toBeNull();
   });
 
+  it("tells one rate-limit stretch once, as a rate limit with when it carries on, however many resumes meet it again", () => {
+    const minute = 60_000;
+    let stretch: number | null = NOW + minute + HOUR;
+    const t = takeover({ rateStretchEnd: () => stretch });
+    const first = t.instance.tell(KAI, on("codex", "gpt-6"), { scope: "engine", resetsAt: NOW + minute });
+    expect(first).toMatch(/^Codex hit a rate limit, so Kai waits and carries on at /);
+    expect(first).not.toContain("usage limit");
+    expect(t.instance.firstIncident("kai", on("codex", "gpt-6"), "engine", NOW + minute)).toBe(true);
+    for (const after of [2, 5, 13, 28]) {
+      t.now.at = NOW + after * minute;
+      stretch = t.now.at + HOUR;
+      expect(t.instance.tell(KAI, on("codex", "gpt-6"), { scope: "engine", resetsAt: t.now.at + minute }), `resume at ${after} min`).toBeNull();
+      expect(t.instance.firstIncident("kai", on("codex", "gpt-6"), "engine", t.now.at + minute)).toBe(false);
+    }
+    expect(t.told).toHaveLength(1);
+  });
+
+  it("with no backup, a new turn on an AI waiting out a rate limit waits too instead of asking it again; a usage limit is tried as before", () => {
+    const until = NOW + 2 * 60_000;
+    const rated = new Set(["codex"]);
+    const { instance } = takeover({ blockedUntil: (id) => id === "codex" || id === "claude" ? until : null, resetAt: () => until, rateLimited: (id) => rated.has(id) });
+    expect(instance.heldAtStart(KAI, on("codex", "gpt-6"))).toEqual({ scope: "engine", resetsAt: until });
+    expect(instance.heldAtStart(KAI, on("claude", "claude-opus-5-5"))).toBeNull();
+    rated.delete("codex");
+    expect(instance.heldAtStart(KAI, on("codex", "gpt-6"))).toBeNull();
+  });
+
   it("leaves an API key's rate limit with its own AI, whatever other AIs are signed in, unless the person chose a backup", () => {
     const keyed = engine("or", "openai-compat", ["deepseek/deepseek-chat"], { access: "api" });
     const other = engine("groq", "openai-compat", ["llama-4"], { access: "api" });
@@ -431,15 +458,14 @@ it("sends a signed-out AI's turns only to the backups a turn its AI never starte
 describe("a model whose provider failed a turn before it did anything", () => {
   const OPUS = on("claude", "claude-opus-5-5");
 
-  it("is skipped by every new turn for ten minutes, and only for a backup the person chose", () => {
+  it("is still tried first by its own next turn, and skipped as a backup for ten minutes, only for a backup the person chose", () => {
     const { instance, now } = takeover({ chosen: () => [on("codex", "gpt-6"), on("claude", "claude-opus-5-5"), on("opencode", "go-default")] });
     expect(instance.holdProvider(OPUS)).toBe(NOW + PROVIDER_FAILURE_HOLD_MS);
-    expect(instance.heldAtStart(KAI, OPUS)).toEqual({ scope: "provider", resetsAt: NOW + PROVIDER_FAILURE_HOLD_MS });
-    expect(instance.heldAtStart(KAI, on("claude", "claude-sonnet-5")), "only that model").toBeNull();
+    expect(instance.heldAtStart(KAI, OPUS), "the chosen model is never benched").toBeNull();
     expect(instance.backups("kai", OPUS, "provider")).toEqual([on("codex", "gpt-6"), on("opencode", "go-default")]);
     expect(instance.backups("kai", on("codex", "gpt-6"), "engine"), "nor does a limit move to it").toEqual([on("opencode", "go-default")]);
     now.at += PROVIDER_FAILURE_HOLD_MS;
-    expect(instance.heldAtStart(KAI, OPUS)).toBeNull();
+    expect(instance.backups("kai", on("codex", "gpt-6"), "engine")).toEqual([on("claude", "claude-opus-5-5"), on("opencode", "go-default")]);
   });
 
   it("never reaches the installation backup while Automatic recovery is off", () => {
@@ -459,11 +485,11 @@ describe("a model whose provider failed a turn before it did anything", () => {
     expect(instance.heldAtStart(KAI, OPUS)).toBeNull();
   });
 
-  it("is told only in the conversation, and a turn on it that works ends the hold", () => {
+  it("is told nowhere, and a turn on it that works ends the hold", () => {
     const { instance, told, record } = takeover({ chosen: () => [on("codex", "gpt-6")] });
     const until = instance.holdProvider(OPUS);
     expect(instance.carriedOn(KAI, "t1", OPUS, on("codex", "gpt-6"), { scope: "provider", resetsAt: until }))
-      .toEqual([{ name: "recovery: Claude claude-opus-5-5 did not answer, so Codex took over.", ok: true }]);
+      .toEqual([]);
     expect(told).toEqual([]);
     expect(record).toHaveBeenCalledWith(expect.objectContaining({ why: "provider", resetsAt: until }));
     instance.worked("kai", OPUS);
@@ -498,5 +524,26 @@ describe("a bot that chose no backup", () => {
     expect(instance.backups(KAI.id, on("claude", "claude-opus-5-5"), "provider")).toEqual([on("codex", "gpt-6")]);
     const chosen = takeover({ automatic, chosen: () => [on("opencode", "go-default")] }).instance;
     expect(chosen.backups(KAI.id, on("claude", "claude-opus-5-5"), "engine")).toEqual([on("opencode", "go-default")]);
+  });
+});
+
+describe("a conversation with backups of its own", () => {
+  it("is carried on by its own backups, while the bot's other conversations keep the bot's", () => {
+    const { instance } = takeover({ chosen: (_bot, threadId) => threadId === "own" ? [on("opencode", "go-default")] : [on("codex", "gpt-6")] });
+    expect(instance.backups(KAI.id, on("claude", "claude-opus-5-5"), "engine", undefined, "own")).toEqual([on("opencode", "go-default")]);
+    expect(instance.backups(KAI.id, on("claude", "claude-opus-5-5"), "engine", undefined, "other")).toEqual([on("codex", "gpt-6")]);
+    expect(instance.backups(KAI.id, on("claude", "claude-opus-5-5"))).toEqual([on("codex", "gpt-6")]);
+  });
+
+  it("set to No backup gets none of the AIs a bot with no choice would", () => {
+    const { instance } = takeover({ automatic: (_bot, _from, _engines, threadId) => threadId === "none" ? [] : [on("codex", "gpt-6")] });
+    expect(instance.backups(KAI.id, on("claude", "claude-opus-5-5"), "engine", undefined, "none")).toEqual([]);
+    expect(instance.backups(KAI.id, on("claude", "claude-opus-5-5"), "engine", undefined, "other")).toEqual([on("codex", "gpt-6")]);
+  });
+
+  it("starts a turn straight on its own backup when its AI is held, though the bot chose none", () => {
+    const { instance } = takeover({ blockedUntil: (id) => id === "claude" ? NOW + 60_000 : null, chosen: (_bot, threadId) => threadId === "own" ? [on("codex", "gpt-6")] : [] });
+    expect(instance.heldAtStart(KAI, on("claude", "claude-opus-5-5"), false, "own")).toMatchObject({ scope: "engine" });
+    expect(instance.heldAtStart(KAI, on("claude", "claude-opus-5-5"), false, "other")).toBeNull();
   });
 });

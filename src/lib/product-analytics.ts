@@ -1,3 +1,4 @@
+import { errorSource, isErrorSource, isScrubbedErrorLine, scrubErrorLine } from "../../shared/error-line";
 import { cleanSignal, localeOf, screenBucket } from "../../shared/product-signals";
 import { activeLocale } from "./i18n";
 import { readSkinChoice, resolveSkin } from "./skins";
@@ -119,7 +120,8 @@ function cleanProps(name: string, props: Record<string, unknown>): Props | null 
     case "app_screen": { const screen = typeof props.screen === "string" ? route(props.screen) : null; return screen ? { screen } : null; }
     case "app_feature": return APP_FEATURES.includes(props.feature as Feature) ? { feature: props.feature as Feature } : null;
     case "app_messages": return count(props.sent) && count(props.replies) && count(props.latencyMs) ? { sent: props.sent, replies: props.replies, latencyMs: props.latencyMs } : null;
-    case "app_error": return word(props.kind) && word(props.code) ? { kind: props.kind, code: props.code } : null;
+    case "app_error": return word(props.kind) && word(props.code) ? { kind: props.kind, code: props.code,
+      ...(isScrubbedErrorLine(props.message) ? { message: props.message } : {}), ...(isErrorSource(props.source) ? { source: props.source } : {}) } : null;
     case "app_pair_failed": return word(props.reason) ? { reason: props.reason } : null;
     case "app_action": {
       if (!word(props.name)) return null;
@@ -216,7 +218,12 @@ export function requestRefused(status: number, body: unknown, url = ""): void {
 }
 export function action(name: string, props?: Record<string, unknown>): void { track("app_action", { ...props, name }); }
 export function feedback(score: number, moment: string): void { track("app_feedback", { score, moment }); }
-export function error(kind: string, code: string): void { track("app_error", { kind, code }); }
+/** `detail` is the thrown message and where it came from; only its scrubbed first line and "file:line" are kept */
+export function error(kind: string, code: string, detail: { message?: unknown; source?: string | null } = {}): void {
+  const message = scrubErrorLine(detail.message);
+  track("app_error", { kind, code, ...(message ? { message } : {}), ...(detail.source ? { source: detail.source } : {}) });
+}
+const reasonMessage = (reason: unknown) => reason instanceof Error ? `${reason.name}: ${reason.message}` : typeof reason === "string" ? reason : undefined;
 export function pairFailed(reason: string): void { track("app_pair_failed", { reason }); }
 export function messageSent(): void { if (usageAnalyticsEnabled()) { ++sent; schedule(); } }
 export function replyReceived(latencyMs: number): void {
@@ -272,8 +279,14 @@ function listen(): void {
   });
   window.addEventListener("pageshow", () => { closed = false; });
   // the browser's ResizeObserver loop notice is not a failure: nothing broke and nothing is lost
-  window.addEventListener("error", event => { if (!/ResizeObserver loop/.test(event.message ?? "")) error("window", "error"); });
-  window.addEventListener("unhandledrejection", () => error("window", "rejection"));
+  window.addEventListener("error", event => {
+    if (/ResizeObserver loop/.test(event.message ?? "")) return;
+    error("window", "error", { message: event.message || reasonMessage(event.error), source: errorSource(event.filename, event.lineno, event.colno) ?? errorSource(event.error?.stack) });
+  });
+  window.addEventListener("unhandledrejection", event => {
+    const reason: unknown = (event as PromiseRejectionEvent).reason;
+    error("window", "rejection", { message: reasonMessage(reason), source: reason instanceof Error ? errorSource(reason.stack) : null });
+  });
   window.addEventListener("storage", event => { if (event.key === "dusk-usage-analytics") usageAnalyticsEnabled(); });
 }
 

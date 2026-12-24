@@ -41,6 +41,17 @@ export function attachmentUnsent(attachment: Attachment): boolean {
   return attachment.kind !== "paste" && Boolean(attachment.uploading || attachment.failed);
 }
 
+/** The last attachment, for a Backspace at the very start of the message box; a held Backspace stops at the text. */
+export function attachmentBackspaced(
+  event: { key: string; repeat: boolean; shiftKey: boolean; altKey: boolean; ctrlKey: boolean; metaKey: boolean },
+  field: { selectionStart: number | null; selectionEnd: number | null },
+  attachments: readonly Attachment[],
+): Attachment | undefined {
+  if (event.key !== "Backspace" || event.repeat || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return undefined;
+  if (field.selectionStart !== 0 || field.selectionEnd !== 0) return undefined;
+  return attachments.at(-1);
+}
+
 export type UploadTransfer = { signal?: AbortSignal; onProgress?: UploadProgress };
 
 export type Attachment = PasteAttachment | FileAttachment | ImageAttachment;

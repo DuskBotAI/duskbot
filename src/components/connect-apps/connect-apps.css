@@ -580,6 +580,8 @@
   align-items: center;
   gap: 12px;
 }
+/* a logo with no tile of its own hugs its art, so it starts on the page's edge with the words and the cards below */
+.ca-detail-header [data-service-tile-bare] { width: auto !important; border-inline-width: 0; }
 .ca-detail-name {
   flex: 1 1 auto;
   min-width: 0;
@@ -711,8 +713,9 @@ a.ca-pill { color: inherit; text-decoration: none; }
 .ca-pill[data-tone="danger"] { color: var(--color-danger); }
 .ca-pill[data-tone="danger-solid"] { background: var(--color-danger); color: var(--color-app); }
 .ca-card-row[role="alert"] { color: var(--color-danger); }
-/* a long list draws only the rows in view: the box keeps the whole list's height */
-.ca-window { position: relative; }
+/* a long list draws only the rows in view: the box keeps the whole list's height. Chromium's scroll anchoring would
+   otherwise pin a drawn row and pull the scroller back each time the window drops the rows above it */
+.ca-window { position: relative; overflow-anchor: none; }
 .ca-window > div { position: absolute; inset-inline: 0; top: 0; will-change: transform; }
 .ca-window .ca-row { height: 64px; }
 .ca-native-host { margin-top: 24px; }
@@ -736,8 +739,18 @@ a.ca-pill { color: inherit; text-decoration: none; }
 .ca-connect-status > svg { flex: 0 0 auto; }
 .ca-connect-status[data-tone="alert"] { color: var(--color-danger); }
 .ca-connect-status[data-tone="done"] > svg { color: var(--color-success); }
-.ca-connect-alt { font-size: 12px; line-height: 16px; }
+.ca-connect-alt { display: inline-flex; align-items: center; min-height: 24px; font-size: 12px; line-height: 16px; }
 .ca-connect .ca-guide { align-self: stretch; }
+/* on an app's page every way to connect is a step of its own, on the same surface as the cards below it: its title
+   over its reason, then its actions. A step's second ways (an API key, Advanced) are quiet words, not underlined links. */
+.ca-pane .ca-connect { align-self: stretch; gap: 4px; padding: 14px; border: 1px solid transparent; border-radius: 14px; }
+.ca-pane .ca-connect > .ca-connect-title { font-weight: 500; }
+.ca-pane .ca-connect > * + :is(.ca-connect-row, .ca-guide) { margin-top: 10px; }
+.ca-pane .ca-connect > .ca-connect-advanced { margin-top: 6px; }
+.ca-pane :is(.ca-connect, .ca-card) .ca-link { text-decoration: none; }
+@media (hover: hover) {
+  .ca-pane :is(.ca-connect, .ca-card) .ca-link:hover { color: var(--color-ink); text-decoration: underline; }
+}
 .ca-connect-advanced > .ca-other-body { margin-top: 4px; }
 
 /* every other way to connect, behind one quiet toggle */
@@ -1072,6 +1085,14 @@ a.ca-pill { color: inherit; text-decoration: none; }
 .ca-abilities-fold[data-open] { grid-template-rows: 1fr; opacity: 1; }
 .ca-abilities-fold > .ca-abilities { min-height: 0; overflow: hidden; }
 .ca-abilities [data-ability] { min-height: 0; padding-block: 6px; }
+/* the abilities flow into as many columns as the window has room for, so 7 or 500 of them read as one tidy block */
+.ca-abilities [data-ability-group] { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); }
+.ca-abilities [data-ability-group] > .ca-abilities-label { grid-column: 1 / -1; }
+.ca-abilities [data-ability] > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Show more and the whole list on Composio: one row of quiet words, the way out on the far side */
+.ca-card-row.ca-abilities-foot { justify-content: space-between; margin-top: 4px; font-size: 13px; }
+.ca-card-row.ca-abilities-foot > .ca-link { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 24px; }
+.ca-abilities-foot > a.ca-link { display: inline-flex; align-items: center; gap: 4px; margin-inline-start: auto; }
 @media (prefers-reduced-motion: reduce) {
   .ca-abilities-toggle > i, .ca-abilities-toggle > svg { transition: none; }
   .ca-abilities-fold { transition: opacity 180ms var(--dusk-ease-out); }
@@ -1082,7 +1103,8 @@ a.ca-pill { color: inherit; text-decoration: none; }
 .ca-detail .ca-card,
 .ca-other-ways .ca-card,
 .ca-native-host .ca-card,
-.ca-native-facts .ca-card { background: var(--color-card); }
+.ca-native-facts .ca-card,
+.ca-pane .ca-connect { background: color-mix(in srgb, var(--color-ink) 5%, var(--color-card)); }
 /* what it can do is reading, not a control: a faint tint, lighter than the cards around it */
 .ca-pane .ca-card[data-toolkit-group="actions"] { background: color-mix(in srgb, var(--color-ink) 3%, transparent); }
 

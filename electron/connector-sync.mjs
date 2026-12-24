@@ -7,8 +7,12 @@
 //   sign-outs  a sign-out in one place ends that sign-in in every place
 //   holder     one place keeps a sign-in's refresh token, which may rotate: My Cloud before a server before this
 //              computer, so a sign-in made here moves to a place that is always on (as a move does). A Cloud on a plan
-//              that sleeps comes after this computer: nothing here wakes it, so it could not lend while asleep
+//              that sleeps comes after this computer: nothing here wakes it, so it could not lend while asleep. A sign-in
+//              the person made somewhere after the one the holder has replaces it there: signing in again may have
+//              ended the older one at the provider, and the holder lends on while this computer is closed
 //   lent       every other place uses the holder's access token, topped up before it runs out
+//   frozen     a place whose bots moved to another place refuses every change: nothing is written there until they
+//              come back, though a sign-in it holds may still go to the place that is always on
 //
 // Secrets travel only between this app's main process and the person's own places: this computer's over its private
 // port, a Cloud's or a server's over this window's own sign-in there. Nothing here logs one.
@@ -36,9 +40,12 @@ export function parseListing(value) {
       ...(typeof s.signIn.digest === "string" && DIGEST.test(s.signIn.digest) ? { digest: s.signIn.digest } : {}),
       ...(Number.isFinite(s.signIn.expiresAt) ? { expiresAt: s.signIn.expiresAt } : {}),
       ...(Number.isFinite(s.signIn.signedInAt) ? { signedInAt: s.signIn.signedInAt } : {}),
+      ...(s.signIn.role === "holder" && s.signIn.madeHere === true ? { madeHere: true } : {}),
     },
   }));
-  return { place: { id: value.place.id, label: typeof value.place.label === "string" ? value.place.label : "" }, servers, removed: times(value.removed), signedOut: times(value.signedOut) };
+  const names = Array.isArray(value.names) ? value.names.filter((name) => typeof name === "string" && NAME.test(name)) : [];
+  return { place: { id: value.place.id, label: typeof value.place.label === "string" ? value.place.label : "" }, servers, names,
+    removed: times(value.removed), signedOut: times(value.signedOut), ...(value.frozen === true ? { frozen: true } : {}) };
 }
 
 async function answer(response) {
@@ -48,7 +55,7 @@ async function answer(response) {
 }
 
 function must(result, what) {
-  if (!result.ok) throw Object.assign(new Error(`${what} answered ${result.status}`), { status: result.status });
+  if (!result.ok) throw Object.assign(new Error(`${what} answered ${result.status}`), { status: result.status, code: typeof result.body?.code === "string" ? result.body.code : undefined });
   return result.body ?? {};
 }
 
@@ -113,10 +120,15 @@ export async function syncConnectors(places, { now = Date.now, log = () => {} } 
     if (listing) views.push({ ...place, rank: RANK[place.kind] ?? 3, listing });
   }
   if (views.length < 2) return result;
-  const step = async (what, run) => {
+  const writable = (view) => !view.listing.frozen;
+  // `target`: the place `run` writes to; one too old to list itself frozen says so here, and is written to no more
+  const step = async (what, run, target = null) => {
     try { return await run(); } catch (error) {
       result.failed.push(what);
-      log(`connector sync: ${what} failed${error?.status ? ` (${error.status})` : ""}`);
+      if (target && error?.status === 409 && error.code === "moved") {
+        if (writable(target)) log(`connector sync: ${target.label} takes no changes while its bots live elsewhere`);
+        target.listing.frozen = true;
+      } else log(`connector sync: ${what} failed${error?.status ? ` (${error.status})` : ""}`);
       return null;
     }
   };
@@ -128,9 +140,9 @@ export async function syncConnectors(places, { now = Date.now, log = () => {} } 
     const addAt = latest(have.map((view) => serverAt(view, url).addedAt));
     const removeAt = latest(views.map((view) => view.listing.removed[url]));
     if (removeAt > addAt) {
-      for (const view of have) {
+      for (const view of have.filter(writable)) {
         const { name } = serverAt(view, url);
-        if (await step(`remove ${name} at ${view.label}`, () => view.client.remove(name, removeAt))) result.removed.push({ name, place: view.label });
+        if (await step(`remove ${name} at ${view.label}`, () => view.client.remove(name, removeAt), view)) result.removed.push({ name, place: view.label });
       }
       continue;
     }
@@ -141,11 +153,12 @@ export async function syncConnectors(places, { now = Date.now, log = () => {} } 
     const name = serverAt(source, url).name;
     let definition = null;
     for (const view of views.filter((v) => !serverAt(v, url))) {
-      if (view.listing.servers.some((server) => server.name === name)) { result.failed.push(`${name} at ${view.label}: another server has this name`); continue; }
+      if (!writable(view)) continue;
+      if (view.listing.servers.some((server) => server.name === name) || view.listing.names.includes(name)) { result.failed.push(`${name} at ${view.label}: another server has this name`); continue; }
       definition ??= await step(`read ${name} at ${source.label}`, () => source.client.definition(name));
       if (!record(definition?.server)) break;
       const editedAt = Number(definition.editedAt) || 0;
-      const put = await step(`add ${name} at ${view.label}`, () => view.client.put(name, definition.server, Number(definition.addedAt) || addAt, editedAt));
+      const put = await step(`add ${name} at ${view.label}`, () => view.client.put(name, definition.server, Number(definition.addedAt) || addAt, editedAt), view);
       if (!put) continue;
       view.listing.servers.push({ name, url, enabled: definition.server.enabled === true, addedAt: Number(definition.addedAt) || addAt, editedAt, settings: serverAt(source, url).settings, signIn: { role: "none" } });
       result.added.push({ name, place: view.label });
@@ -158,10 +171,10 @@ export async function syncConnectors(places, { now = Date.now, log = () => {} } 
     let settings = null;
     for (const view of have) {
       const server = serverAt(view, url);
-      if (view === edited || editedAt <= 0 || server.editedAt >= editedAt || server.settings === serverAt(edited, url).settings) continue;
+      if (view === edited || !writable(view) || editedAt <= 0 || server.editedAt >= editedAt || server.settings === serverAt(edited, url).settings) continue;
       settings ??= await step(`read ${serverAt(edited, url).name} at ${edited.label}`, () => edited.client.definition(serverAt(edited, url).name));
       if (!record(settings?.server)) break;
-      const put = await step(`update ${server.name} at ${view.label}`, () => view.client.put(server.name, settings.server, server.addedAt || addAt, editedAt));
+      const put = await step(`update ${server.name} at ${view.label}`, () => view.client.put(server.name, settings.server, server.addedAt || addAt, editedAt), view);
       if (!put) continue;
       Object.assign(server, { editedAt, settings: serverAt(edited, url).settings, enabled: settings.server.enabled === true });
       result.edited.push({ name: server.name, place: view.label });
@@ -171,8 +184,8 @@ export async function syncConnectors(places, { now = Date.now, log = () => {} } 
     const outAt = latest(views.map((view) => view.listing.signedOut[url]));
     for (const view of have) {
       const server = serverAt(view, url);
-      if ((server.signIn.role === "holder" || server.signIn.role === "lent") && (server.signIn.signedInAt ?? 0) <= outAt && outAt > 0) {
-        if (await step(`sign out of ${server.name} at ${view.label}`, () => view.client.signOut(server.name, outAt))) {
+      if (writable(view) && (server.signIn.role === "holder" || server.signIn.role === "lent") && (server.signIn.signedInAt ?? 0) <= outAt && outAt > 0) {
+        if (await step(`sign out of ${server.name} at ${view.label}`, () => view.client.signOut(server.name, outAt), view)) {
           server.signIn = { role: "none" };
           result.signedOut.push({ name: server.name, place: view.label });
         }
@@ -185,15 +198,14 @@ export async function syncConnectors(places, { now = Date.now, log = () => {} } 
     let holder = holders[0];
 
     // the refresh token goes to the place that is always on, as a move does: taken, held there, then let go of here
-    const best = [...have].sort((a, b) => a.rank - b.rank)[0];
-    if (best.rank < holder.rank && serverAt(best, url).signIn.role !== "holder") {
-      const from = holder, to = best, fromName = serverAt(from, url).name, toName = serverAt(to, url).name;
+    const move = async (from, to, newer = false) => {
+      const fromName = serverAt(from, url).name, toName = serverAt(to, url).name;
       const moved = await step(`move ${fromName}'s sign-in to ${to.label}`, async () => {
         let replaces = null;
         for (let tries = 0; tries < 3; tries++) {
           const taken = await from.client.take(fromName);
           if (!record(taken?.record) || typeof taken.digest !== "string") throw new Error("nothing to take");
-          const adopted = await to.client.adopt(toName, { record: taken.record, signedInAt: taken.signedInAt }, replaces);
+          const adopted = await to.client.adopt(toName, { record: taken.record, signedInAt: taken.signedInAt, ...(newer ? { newer: true } : {}) }, replaces);
           if (adopted.kept) throw new Error("kept its own");
           const released = await from.client.release(fromName, taken.digest, to.label);
           if (released.released) return true;
@@ -201,19 +213,28 @@ export async function syncConnectors(places, { now = Date.now, log = () => {} } 
         }
         throw new Error("it kept refreshing");
       });
-      if (moved) {
-        serverAt(to, url).signIn = { ...serverAt(from, url).signIn, role: "holder" };
-        serverAt(from, url).signIn = { role: "lent", signedInAt: serverAt(to, url).signIn.signedInAt };
-        holder = to;
-        result.moved.push({ name: toName, from: from.label, to: to.label });
-      }
-    }
+      if (!moved) return false;
+      const { madeHere: _madeHere, ...signIn } = serverAt(from, url).signIn;
+      serverAt(to, url).signIn = { ...signIn, role: "holder" };
+      serverAt(from, url).signIn = { role: "lent", signedInAt: signIn.signedInAt };
+      result.moved.push({ name: toName, from: from.label, to: to.label });
+      return true;
+    };
+    const best = [...have].filter(writable).sort((a, b) => a.rank - b.rank)[0];
+    if (best && best.rank < holder.rank && serverAt(best, url).signIn.role !== "holder" && await move(holder, best)) holder = best;
+
+    // only a sign-in stamped when the person made it is known to be newer: a time first seen in a listing may be late
+    const heldAt = serverAt(holder, url).signIn.signedInAt ?? 0;
+    const newest = have.filter((view) => view !== holder && serverAt(view, url).signIn.role === "holder" && serverAt(view, url).signIn.madeHere
+      && (serverAt(view, url).signIn.signedInAt ?? 0) > heldAt)
+      .sort((a, b) => serverAt(b, url).signIn.signedInAt - serverAt(a, url).signIn.signedInAt)[0];
+    if (newest && writable(holder)) await move(newest, holder, true);
 
     // every other place uses the holder's token
     const holderName = serverAt(holder, url).name, holderSignIn = serverAt(holder, url).signIn;
     let lent = null;
     for (const view of have) {
-      if (view === holder) continue;
+      if (view === holder || !writable(view)) continue;
       const server = serverAt(view, url);
       if (server.signIn.role === "holder") continue;
       const fresh = server.signIn.role === "lent" && server.signIn.digest && server.signIn.digest === holderSignIn.digest
@@ -223,7 +244,7 @@ export async function syncConnectors(places, { now = Date.now, log = () => {} } 
       if (typeof lent?.access !== "string") break;
       const taken = await step(`lend ${server.name} to ${view.label}`, () => view.client.borrow(server.name, {
         access: lent.access, ...(Number.isFinite(lent.expiresAt) ? { expiresAt: lent.expiresAt } : {}), from: holder.label, grantAt: Number(lent.grantAt) || now(),
-      }));
+      }), view);
       if (taken?.borrowed) result.lent.push({ name: server.name, place: view.label });
     }
   }

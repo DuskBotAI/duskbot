@@ -164,6 +164,65 @@ async function fixture(over: Partial<Record<keyof BotMessageRouteDeps, unknown>>
   return { store, bot, threadId, state, post, edit, cancelQueued, show, row, sent, patches: vi.spyOn(store, "patchMessage") };
 }
 
+describe("truncating from a message", () => {
+  async function truncateAt(
+    botId: string,
+    messageId: string,
+    body: unknown,
+    port: number,
+  ) {
+    const response = await fetch(`http://127.0.0.1:${port}/api/bots/${botId}/messages/${messageId}/truncate`, {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+    });
+    return { status: response.status, body: await response.json() as Record<string, any> };
+  }
+
+  it("cuts the visible branch and marks the task rewound", async () => {
+    const { store, bot, threadId } = await fixture();
+    store.replaceTranscript(threadId, [], null);
+    const first = store.appendMessage(threadId, { role: "user", kind: "text", text: "keep" });
+    const answer = store.appendMessage(threadId, { role: "bot", kind: "text", text: "kept" });
+    const drop = store.appendMessage(threadId, { role: "user", kind: "text", text: "drop" });
+    store.appendMessage(threadId, { role: "bot", kind: "text", text: "gone" });
+    const port = (servers.at(-1)!.address() as AddressInfo).port;
+
+    expect(await truncateAt(bot.id, drop.id, { threadId }, port)).toEqual({ status: 200, body: { ok: true, activeLeafId: answer.id } });
+    expect(store.activePath(threadId).map((message) => message.id)).toEqual([first.id, answer.id]);
+    expect(store.taskByThread(bot.id, threadId)?.rewound).toBe(true);
+    expect(await truncateAt(bot.id, "missing", { threadId }, port)).toMatchObject({ status: 404 });
+  });
+
+  it("keeps the first message, and on a team keeps lines someone else wrote after the cut", async () => {
+    const { store, bot, threadId } = await fixture();
+    store.replaceTranscript(threadId, [], null);
+    const greeting = store.appendMessage(threadId, { role: "bot", kind: "text", text: "hi" });
+    const mine = store.appendMessage(threadId, { role: "user", kind: "text", text: "mine" });
+    let port = (servers.at(-1)!.address() as AddressInfo).port;
+    expect(await truncateAt(bot.id, greeting.id, { threadId }, port)).toMatchObject({ status: 409 });
+    expect(store.activePath(threadId)).toHaveLength(2);
+
+    const team = await fixture({ cloudHome: true, messageSender: () => ({ name: "Cara", id: "cara", member: true }) });
+    team.store.replaceTranscript(team.threadId, [], null);
+    team.store.appendMessage(team.threadId, { role: "bot", kind: "text", text: "hi" });
+    const caras = team.store.appendMessage(team.threadId, { role: "user", kind: "text", text: "cara's", sender: { name: "Cara", id: "cara" } });
+    team.store.appendMessage(team.threadId, { role: "user", kind: "text", text: "dan's", sender: { name: "Dan", id: "dan" } });
+    port = (servers.at(-1)!.address() as AddressInfo).port;
+    expect(await truncateAt(team.bot.id, caras.id, { threadId: team.threadId }, port)).toMatchObject({ status: 403 });
+    expect(team.store.activePath(team.threadId)).toHaveLength(3);
+    expect(mine.parentId).toBe(greeting.id);
+  });
+
+  it("refuses while the thread is working", async () => {
+    const { store, bot, threadId } = await fixture({ threadBusy: () => true });
+    const line = store.appendMessage(threadId, { role: "user", kind: "text", text: "hi" });
+    const port = (servers.at(-1)!.address() as AddressInfo).port;
+    expect(await truncateAt(bot.id, line.id, { threadId }, port)).toMatchObject({
+      status: 409,
+      body: { error: expect.stringMatching(/stop it before deleting/i) },
+    });
+  });
+});
+
 describe("editing a message with no AI", () => {
   it("says what a Send says on a team, and starts no turn", async () => {
     const line = "Olive needs to connect an AI before bots can answer. I've told them.";
@@ -637,5 +696,59 @@ describe("POST /api/bots/:id/messages while a question card waits", () => {
     expect((await post({ threadId, text: "@Rivet and this one", mentions: [rivet.id] })).status).toBe(202);
     expect(asked).toEqual([]);
     expect(state.accepted.map((input) => input.text)).toEqual(["@Rivet can you check the build?", "@Rivet and this one"]);
+  });
+});
+
+describe("POST /api/bots/:id/cancel-tool", () => {
+  async function cancelFixture(cancelActiveTool: boolean, live: string | undefined = "turn-1") {
+    const calls: Array<[string, string, string | undefined]> = [];
+    const running = new Set(["call_wait"]);
+    const adapter = {
+      capabilities: cancelActiveTool ? { cancelActiveTool: true } : {},
+      ...(cancelActiveTool ? { cancelTool: async (thread: string, itemId: string, turnId?: string) => {
+        calls.push([thread, itemId, turnId]);
+        return running.delete(itemId) ? "cancelled" : "not-running";
+      } } : {}),
+    };
+    const f = await fixture({
+      liveTurn: () => live,
+      directTurnDispatchClaims: { get: () => undefined },
+      botForThread: () => null,
+      runningTurnInstance: () => ({ adapter }),
+    });
+    const other = f.store.createBot({ name: "Other" });
+    const url = (botId: string) => `http://127.0.0.1:${(servers.at(-1)!.address() as AddressInfo).port}/api/bots/${botId}/cancel-tool`;
+    const cancel = async (body: unknown, botId = f.bot.id) => {
+      const response = await fetch(url(botId), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      return { status: response.status, body: await response.json() as Record<string, unknown> };
+    };
+    return { ...f, other, calls, cancel };
+  }
+
+  it("stops the named call of the live turn once, and a second press finds nothing running", async () => {
+    const f = await cancelFixture(true);
+    expect(await f.cancel({ threadId: f.threadId, itemId: "call_wait", turnId: "turn-1" })).toEqual({ status: 200, body: { ok: true, outcome: "cancelled" } });
+    expect(await f.cancel({ threadId: f.threadId, itemId: "call_wait", turnId: "turn-1" })).toEqual({ status: 200, body: { ok: true, outcome: "not-running" } });
+    expect(f.calls).toEqual([[f.threadId, "call_wait", "turn-1"], [f.threadId, "call_wait", "turn-1"]]);
+  });
+
+  it("touches nothing for a turn that already ended, an engine that cannot, or another bot's conversation", async () => {
+    const ended = await cancelFixture(true);
+    expect((await ended.cancel({ threadId: ended.threadId, itemId: "call_wait", turnId: "turn-0" })).body).toEqual({ ok: true, outcome: "already-stopped" });
+    expect(ended.calls).toEqual([]);
+    expect(await ended.cancel({ threadId: ended.other.threadId, itemId: "call_wait" })).toEqual({ status: 409, body: { error: "this bot is working in another conversation" } });
+    expect(await ended.cancel({ threadId: ended.threadId, itemId: "call_wait" }, "nobody")).toEqual({ status: 404, body: { error: "no such bot" } });
+    expect(ended.calls).toEqual([]);
+    const claude = await cancelFixture(false);
+    expect((await claude.cancel({ threadId: claude.threadId, itemId: "call_wait" })).body).toEqual({ ok: true, outcome: "unsupported" });
+  });
+
+  it("refuses a body that names no call, or a malformed conversation or turn", async () => {
+    const f = await cancelFixture(true);
+    for (const body of [null, [], { threadId: f.threadId }, { threadId: f.threadId, itemId: "" }, { threadId: f.threadId, itemId: "x".repeat(201) },
+      { threadId: "../x", itemId: "call_wait" }, { threadId: f.threadId, itemId: "call_wait", turnId: "" }]) {
+      expect((await f.cancel(body)).status).toBe(400);
+    }
+    expect(f.calls).toEqual([]);
   });
 });

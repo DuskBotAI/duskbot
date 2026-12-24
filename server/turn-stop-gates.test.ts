@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bareAck, claimsDone, MAX_STOP_GATES, TurnGates, openChecklist, promisesFollowUp, ranTool, readBackWrite, schedulesCall, schedulesWork, settleAsks, stopGateFor, stopGateNote, type Ask, type StopGate, type TurnForAsks, type TurnSoFar } from "./turn-stop-gates.ts";
+import { automationCall, automationLeftUndone, bareAck, claimsDone, goOrder, MAX_STOP_GATES, openOrders, orderStandsNote, TurnGates, openChecklist, promisesFollowUp, ranTool, readBackWrite, schedulesCall, schedulesWork, settleAsks, stopGateFor, stopGateNote, type Ask, type StopGate, type TurnForAsks, type TurnSoFar } from "./turn-stop-gates.ts";
 
 const turn = (over: Partial<TurnSoFar>): TurnSoFar => ({ reply: "", applied: new Set(), canSchedule: true, scheduled: false, effectful: 0, unconfirmed: null, ...over });
 
@@ -133,6 +133,16 @@ describe("stopGateFor", () => {
 });
 
 describe("TurnGates", () => {
+  it("lets the answer to a status question recap earlier turns' work, and still holds a reply to a request to it", () => {
+    const recap = new TurnGates();
+    recap.mount(["x_post", "x_search"]);
+    recap.recap = true;
+    expect(recap.gate("Yes, all the orders are posted and there are none left to do.")).toBeNull();
+    const asked = new TurnGates();
+    asked.mount(["x_post", "x_search"]);
+    expect(asked.gate("Yes, all the orders are posted and there are none left to do.")).toMatch(/did not happen/);
+  });
+
   it("tracks the turn's calls: a bare ok after a change needs a look, a lookup after it clears that, a wait makes a promise good", () => {
     const gates = new TurnGates();
     gates.mount(["cal_update", "cal_get", "wait_until"]);
@@ -182,6 +192,19 @@ describe("honest status words", () => {
     expect(gates.applied.has("unconfirmed_write")).toBe(true);
   });
 
+  it("lets a card's done reply stand: a document, page or preview needs no read-back and backs a ready claim", () => {
+    const page = new TurnGates();
+    page.mount(["agents_find_tool", "agents_use_tool", "agents_set_status"]);
+    page.ran("agents_use_tool", JSON.stringify({ name: "show_html", arguments: { title: "Crumb & Co.", html: "<h1>Crumb</h1>" } }), true, '{"ok":true,"result":"Shown as app 8e73."}');
+    expect(page.gate("Crumb & Co.'s landing page is ready, with hours front and center: 7 am to 3 pm. It's a preview, not a public site.")).toBeNull();
+
+    const doc = new TurnGates();
+    doc.mount(["mcp__agents__create_document", "mcp__agents__list_documents"]);
+    doc.ran("mcp__agents__create_document", JSON.stringify({ title: "Tend" }), true, '{"ok":true,"result":"Saved Tend"}');
+    expect(doc.gate("Done, it's in the file card above.")).toBeNull();
+    expect(page.applied.size + doc.applied.size).toBe(0);
+  });
+
   it("lets done stand after a read-back, after a send, and with no way to read", () => {
     const read = new TurnGates();
     read.mount(["mcp__sheets__update_row", "mcp__sheets__get_row"]);
@@ -215,10 +238,34 @@ describe("settleAsks", () => {
   const ask = (id: string, text: string): Ask => ({ id, text, state: "open" });
   const turn = (said: string[], over: Partial<TurnForAsks> = {}): TurnForAsks => ({ said, scheduled: false, handedOff: false, ...over });
 
+  it("keeps an order open when the turn held, rechecked or asked instead of acting, and settles it on action or a real limit", () => {
+    const order = [ask("a", "here's the promo post, do it")];
+    expect(settleAsks(order, turn(["Holding: engagement stalled, so I set a recheck for 5pm."], { scheduled: true }))).toEqual([]);
+    expect(settleAsks(order, turn(["Should I push it anyway?"]))).toEqual([]);
+    expect(settleAsks(order, turn(["Pushed it to the panels."], { acted: true }))).toEqual([{ id: "a", state: "delivered" }]);
+    expect(settleAsks(order, turn(["I can't push it: X is not connected for me. Connect it under Apps."]))).toEqual([{ id: "a", state: "blocked" }]);
+    expect(settleAsks(order, turn(["Handed it to Quill."], { handedOff: true }))).toEqual([{ id: "a", state: "waiting" }]);
+  });
+
+  it("reads an order to act now, and not one to wait or stop", () => {
+    for (const text of ["do it", "so when the fuck are you gonna push it??", "go", "Go ahead.", "send it now"]) expect(goOrder(text), text).toBe(true);
+    for (const text of ["don't push it yet", "stop, do not send it", "what does it do", "let's go over the plan tomorrow"]) expect(goOrder(text), text).toBe(false);
+    for (const text of ["when are you gonna push it", "when tf will you post it", "push it, now"]) expect(goOrder(text), text).toBe(true);
+    for (const text of ["post it at 5pm", "push it when it hits 100 views", "send it tomorrow", "publish it in 2 hours", "post it once the video is up"]) expect(goOrder(text), text).toBe(false);
+  });
+
+  it("finds the orders still open among a chat's asks", () => {
+    const asks = [ask("a", "so when the fuck are you gonna push it??"), ask("b", "what's the view count"), { ...ask("c", "do it"), state: "delivered" as const }];
+    expect(openOrders(asks)).toEqual(["so when the fuck are you gonna push it??"]);
+    expect(orderStandsNote(openOrders(asks))).toContain('"so when the fuck are you gonna push it??"');
+  });
+
   it("delivers a lone ask with any real answer, and keeps it open on an acknowledgement alone", () => {
     expect(settleAsks([ask("a", "what's 18% of 2450")], turn(["18% of 2450 is 441."]))).toEqual([{ id: "a", state: "delivered" }]);
     expect(settleAsks([ask("a", "what's 18% of 2450")], turn(["On it, checking now."]))).toEqual([]);
     expect(settleAsks([ask("a", "what's 18% of 2450")], turn([]))).toEqual([]);
+    expect(settleAsks([ask("a", "write the PR summary as a saved doc")], turn(["I'll write the draft and link it from your notes hub."]))).toEqual([]);
+    expect(settleAsks([ask("a", "write the PR summary as a saved doc")], turn(["Saved it.", "I'll draft the summary now."]))).toEqual([]);
     expect(settleAsks([ask("a", "thanks!")], turn(["Anytime."]))).toEqual([{ id: "a", state: "delivered" }]);
     expect(settleAsks([ask("a", "send that email")], turn(["Which email do you mean?"]))).toEqual([{ id: "a", state: "blocked" }]);
   });
@@ -237,6 +284,58 @@ describe("settleAsks", () => {
   it("names the open asks in the note it sends back", () => {
     const note = stopGateNote("open_items", { items: ["what's the weather in mumbai in july"] });
     expect(note).toContain('"what\'s the weather in mumbai in july"');
-    expect(note).toContain("still needs their yes");
+    expect(note).toContain("still needs their yes, apart from tidying your own automations");
+  });
+});
+
+describe("automationLeftUndone", () => {
+  it.each([
+    ["I'll set up a daily routine to post them at 10, 1, 4 and 7.", ["make"]],
+    ["Got it. I'm going to create a reminder for Friday.", ["make"]],
+    ["You have three Hacker News routines. I'll delete the two duplicates and keep the 8:00 one.", ["remove"]],
+    ["Those are stale.\n\nWant me to delete the old routines?", ["remove"]],
+    ["Should I move the morning brief routine to 10am?", ["make"]],
+    ["Let me clean up the old automations.", ["remove"]],
+  ] as const)("hears a promise or an offer to change automations: %s", (text, deeds) => {
+    expect(automationLeftUndone(text, new Set())).toEqual(deeds);
+  });
+
+  it.each([
+    "Want me to set up a daily weather reminder too?",
+    "Should I change the wording of the draft?",
+    "I deleted the two duplicates and kept the 8:00 one.",
+    "Type `I'll delete the old routines` to see what happens.",
+    "If you want, I'll pause the routine.",
+  ])("leaves new ideas, other changes, done deeds and quotes alone: %s", (text) => {
+    expect(automationLeftUndone(text, new Set())).toEqual([]);
+  });
+
+  it("is satisfied by the matching kind of call only", () => {
+    const text = "Your invoice reminder is set. I'll also delete the stale dentist reminder.";
+    expect(automationLeftUndone(text, new Set(["make"]))).toEqual(["remove"]);
+    expect(automationLeftUndone(text, new Set(["make", "remove"]))).toEqual([]);
+  });
+
+  it("reads what a call did to the bot's automations, bridged calls included", () => {
+    expect(automationCall("agents_delete_trigger", '{"trigger_id":"r1"}')).toBe("remove");
+    expect(automationCall("mcp__agents__trigger", '{"action":"pause","trigger_id":"r1"}')).toBe("remove");
+    expect(automationCall("agents_trigger", '{"action":"update","trigger_id":"r1"}')).toBe("make");
+    expect(automationCall("use_tool", '{"name":"trigger","arguments":{"action":"create"}}')).toBe("make");
+    expect(automationCall("agents_wait_until", '{"kind":"time"}')).toBe("make");
+    expect(automationCall("agents_trigger_info", '{"action":"list"}')).toBeNull();
+    expect(automationCall("agents_trigger", '{"action":"note","note":"x"}')).toBeNull();
+  });
+
+  it("sends a turn back once when it says it will tidy without the call, and not after the call ran", () => {
+    const said = "Done. I'll delete the duplicate routines now.";
+    const gates = new TurnGates();
+    gates.mount(["agents_trigger", "agents_delete_trigger"]);
+    expect(gates.gate(said)).toContain("Your automations are yours to manage without asking");
+    expect(gates.gate(said)).toBeNull();
+    const tidied = new TurnGates();
+    tidied.mount(["agents_trigger", "agents_delete_trigger"]);
+    tidied.ran("agents_delete_trigger", '{"trigger_id":"r1"}', true, "Applied delete to trigger r1.");
+    expect(tidied.gate("I deleted the duplicate routine.")).toBeNull();
+    expect(stopGateFor(turn({ reply: said, canSchedule: false }))).toBeNull();
   });
 });

@@ -106,7 +106,7 @@ function originLine(origin: IntroFacts["origin"], template: IntroFacts["template
   return "The person just made you from scratch, so your name, role and standing instructions are all there is to go on.";
 }
 
-function languageName(code: string | undefined): string | null {
+export function languageName(code: string | undefined): string | null {
   const tag = code?.trim();
   if (!tag || /^en(?:-|$)/i.test(tag)) return null;
   try {
@@ -127,7 +127,6 @@ export function introPrompt(facts: IntroFacts): string {
     originLine(facts.origin, facts.template),
     facts.lastSeen ? `Before this they were talking to ${facts.lastSeen.bot}, ${sinceWords(facts.lastSeen.minutesAgo)}.` : "",
     writingHabits(facts.samples) ? `They write ${writingHabits(facts.samples)}: write your hello the same way.` : "",
-    facts.samples.length ? `Their latest lines to their other bots, for their tone only (those bots are already on these asks: never offer to redo them): ${facts.samples.map((line) => `to ${line.to}: ${JSON.stringify(line.text)}`).join(" / ")}` : "",
     `You run on ${facts.place}${facts.computer ? `, with ${facts.computer}` : ""}.`,
     facts.template?.tryAsking.length ? `Things people ask a bot like you: ${list(facts.template.tryAsking, 6)}.` : "",
     facts.template?.routines.length ? `Routines that suit you (not set up yet; you can offer one): ${list(facts.template.routines, 3)}.` : "",

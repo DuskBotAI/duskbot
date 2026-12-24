@@ -50,9 +50,11 @@ export type RuleEvent = "fire" | "recover" | null;
 /**
  * one rule's next state from one reading. a breach starts `pending`; it fires once it has lasted `forMs` (at once when 0).
  * a firing rule fires nothing more until it recovers, so an outage is one email and its end is one more.
- * `breach: null` means the reading is missing: the rule keeps its state
+ * `breach: null` means the reading is missing: the rule keeps its state.
+ * `held` keeps a firing rule firing while the value is back under the line but not yet clear of it (a disk at 84.9% after 85.1%),
+ * so a gauge that hovers on its threshold is one incident, not an email every time it crosses
  */
-export function step(prev: OpsRuleState, reading: { breach: boolean | null; value: string | null }, forMs: number, now: number): { next: OpsRuleState; event: RuleEvent } {
+export function step(prev: OpsRuleState, reading: { breach: boolean | null; value: string | null; held?: boolean | null }, forMs: number, now: number): { next: OpsRuleState; event: RuleEvent } {
   if (reading.breach === null) return { next: prev, event: null };
   const base = { ...prev, value: reading.value, updatedAt: now };
   if (reading.breach) {
@@ -61,6 +63,7 @@ export function step(prev: OpsRuleState, reading: { breach: boolean | null; valu
     if (now - since >= forMs) return { next: { ...base, state: "firing", since, lastFiredAt: now }, event: "fire" };
     return { next: { ...base, state: "pending", since }, event: null };
   }
+  if (prev.state === "firing" && reading.held) return { next: base, event: null };
   if (prev.state === "firing") return { next: { ...base, state: "ok", since: null }, event: "recover" };
   return { next: { ...base, state: "ok", since: null }, event: null };
 }

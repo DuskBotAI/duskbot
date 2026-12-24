@@ -160,7 +160,8 @@ posixOnly("a steered message does not lift the unattended mark on its own", () =
     try {
       const steer = await api("POST", `/api/bots/${bot.id}/messages`, { text: "continue", threadId: runThreadId });
       expect(steer.status).toBe(202);
-      expect(steer.body.steered).toBe(true);
+      expect(steer.body.steered).toBeUndefined();
+      expect(steer.body.queued).toBe(true);
 
       // An ordinary command on purpose: the destructive guard would card `rm -rf` whatever the mark said.
       const second = ask(conn, "ask-after-steer", "ls -la ./dist");

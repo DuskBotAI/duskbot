@@ -4,12 +4,6 @@ import { homedir } from "node:os";
 import { join, relative, resolve, isAbsolute } from "node:path";
 
 import { DATA_DIR } from "./config.ts";
-import {
-  ANTIGRAVITY_APP_DATA_DIR,
-  ANTIGRAVITY_CLI_TOKEN_FILE,
-  ANTIGRAVITY_LEGACY_TOKEN_FILE,
-  antigravityProfileDirectory,
-} from "./drivers/antigravity-acp.ts";
 import { resolveClaudeConfigDir } from "./drivers/claude.ts";
 import { codexHome } from "./drivers/codex-identity.ts";
 import { harnessHome, sealedFixture, userHome } from "./env-path.ts";
@@ -23,7 +17,6 @@ import {
   readCursorStateDb,
   readDarwinKeychain,
   readOpenCodeGoDbKey,
-  type AntigravityRenewalTarget,
   type ClaudeRenewalTarget,
 } from "./plan-usage-renewal.ts";
 import {
@@ -48,7 +41,6 @@ const CLAUDE_KEYCHAIN_SERVICE = "Claude Code-credentials";
 export function fileCredentialReader(source: CredentialSource): CredentialReader {
   const env = source.env ?? process.env;
   const now = source.now ?? Date.now;
-  const dataDir = source.dataDir ?? DATA_DIR;
   return {
     async read(account) {
       const merged: NodeJS.ProcessEnv = { ...env, ...account.environment };
@@ -56,7 +48,7 @@ export function fileCredentialReader(source: CredentialSource): CredentialReader
       if (account.driver === "claude") return readClaudeCredential(account, merged, source, at);
       if (account.driver === "codex") return readCodexCredential(merged, source, at);
       if (account.driver === "grok") return readGrokCredential(merged, source, at);
-      if (account.driver === "antigravity") return readAntigravityCredential(account, merged, source, at, dataDir);
+      if (account.driver === "antigravity") return missingCredential();
       if (account.driver === "cursor") return readCursorCredential(merged, source, at);
       return readOpenCodeCredential(merged, source);
     },
@@ -68,7 +60,6 @@ export function defaultCredentialReader(env: NodeJS.ProcessEnv = process.env, da
   const isDarwin = process.platform === "darwin";
   return fileCredentialReader({
     env,
-    dataDir,
     renewWithin: dataDir,
     readText(path) {
       try {
@@ -310,64 +301,6 @@ function readGrokCredential(
     return expiredCredential();
   }
   return missingCredential();
-}
-
-function parseAntigravityTokenFile(raw: string | null, now: number): PlanCredential {
-  if (!raw) return missingCredential();
-  let text = raw.trim();
-  if (!text) return missingCredential();
-  if (text.startsWith("go-keyring-base64:")) {
-    try {
-      text = Buffer.from(text.slice("go-keyring-base64:".length), "base64").toString("utf8").trim();
-    } catch {
-      return missingCredential();
-    }
-  }
-  const parsed = asRecord(parseJson(text));
-  if (!parsed) return missingCredential();
-  const tokenObj = asRecord(parsed.token) ?? parsed;
-  const token = secretString(tokenObj.access_token);
-  const refreshToken = secretString(tokenObj.refresh_token) ?? secretString(parsed.refresh_token);
-  if (!token && !refreshToken) return missingCredential();
-  const clientId = secretString(parsed.client_id) ?? undefined;
-  const clientSecret = secretString(parsed.client_secret) ?? undefined;
-  const store: AntigravityRenewalTarget = {
-    kind: "antigravity-memory",
-    ...(clientId ? { clientId } : {}),
-    ...(clientSecret ? { clientSecret } : {}),
-  };
-  const expiry = timeMs(tokenObj.expiry ?? tokenObj.expires_at ?? tokenObj.expiresAt);
-  const expired = !token || (expiry != null && expiry <= now + 60_000);
-  if (expired && !refreshToken) return expiredCredential();
-  return { token, accountId: null, expired, refreshToken, store };
-}
-
-function readAntigravityCredential(
-  account: PlanAccount,
-  _env: NodeJS.ProcessEnv,
-  source: CredentialSource,
-  now: number,
-  dataDir: string,
-): PlanCredential {
-  // Antigravity strips inherited host GEMINI_HOME; only an instance's own environment overrides its Dusk profile dir.
-  const customHome = account.environment.GEMINI_HOME?.trim();
-  const paths = customHome
-    ? [
-        join(customHome, ANTIGRAVITY_APP_DATA_DIR, ANTIGRAVITY_CLI_TOKEN_FILE),
-        join(customHome, ANTIGRAVITY_APP_DATA_DIR, ANTIGRAVITY_LEGACY_TOKEN_FILE),
-        join(customHome, "jetski-standalone-oauth-token"),
-      ]
-    : [
-        join(antigravityProfileDirectory(account.id, dataDir), ANTIGRAVITY_APP_DATA_DIR, ANTIGRAVITY_CLI_TOKEN_FILE),
-        join(antigravityProfileDirectory(account.id, dataDir), ANTIGRAVITY_APP_DATA_DIR, ANTIGRAVITY_LEGACY_TOKEN_FILE),
-      ];
-  let sawExpired: PlanCredential | null = null;
-  for (const path of paths) {
-    const parsed = parseAntigravityTokenFile(source.readText(path), now);
-    if ((parsed.token && !parsed.expired) || parsed.refreshToken) return parsed;
-    if (parsed.expired && !sawExpired) sawExpired = parsed;
-  }
-  return sawExpired ?? missingCredential();
 }
 
 function formatCursorMembership(value: string | null | undefined): string | null {

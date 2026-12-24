@@ -18,9 +18,6 @@ export function RoomWorkingFolder({ group, heading = true }: { group: Group; hea
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const canPick = Boolean(window.duskDesktop?.pickFolder);
-  const pinned = group.pinnedCwd;
-  const locked = pinned !== undefined;
-  const shownCwd = locked ? (pinned ?? undefined) : group.cwd;
 
   const save = async (cwd: string | null) => {
     setSaving(true);
@@ -45,16 +42,7 @@ export function RoomWorkingFolder({ group, heading = true }: { group: Group; hea
         <div className="text-[15px] font-medium text-ink">{t("room.folder.title")}</div>
         <div className="mt-0.5 text-[13px] text-ink-secondary">{t("room.folder.detail")}</div>
       </>}
-      {locked ? (
-        <div className={cn(heading && "mt-3")}>
-          <div className="truncate rounded-lg border border-transparent bg-inset px-3 py-2 font-mono text-[13px] text-ink" title={shownCwd}>
-            {shownCwd ? shortPath(shownCwd, home) : <span className="text-ink-secondary">{t("room.folder.own")}</span>}
-          </div>
-          <div className="mt-2 text-[12px] text-ink-secondary">
-            {t("room.folder.lockedChat")}
-          </div>
-        </div>
-      ) : canPick ? (
+      {canPick ? (
         <div className={cn("flex items-center gap-2", heading && "mt-3")}>
           <div className="min-w-0 flex-1 truncate rounded-lg border border-transparent bg-inset px-3 py-2 font-mono text-[13px] text-ink" title={group.cwd}>
             {group.cwd ? shortPath(group.cwd, home) : <span className="text-ink-secondary">{t("room.folder.own")}</span>}
@@ -88,15 +76,25 @@ export function RoomWorkingFolder({ group, heading = true }: { group: Group; hea
           </button>
         </form>
       )}
+      {chatKeepsOtherFolder(group) && <div data-folder-locked className="mt-2 text-[12px] text-ink-secondary">{t("room.folder.lockedChat")}</div>}
       {error && <div className="mt-2 text-[12px] text-danger">{error}</div>}
     </div>
   );
 }
 
+/** The folder the open group chat runs in: the one it started in once it has, else the group's choice. */
 export function roomWorkingFolder(group: Group): { path: string; name: string } | null {
-  const path = group.pinnedCwd === undefined ? group.cwd : (group.pinnedCwd ?? undefined);
+  return namedFolder(group.pinnedCwd === undefined ? group.cwd : (group.pinnedCwd ?? undefined));
+}
+
+export function namedFolder(path: string | undefined): { path: string; name: string } | null {
   if (!path) return null;
   return { path, name: path.replace(/[\\/]+$/, "").split(/[\\/]/).pop() || path };
+}
+
+/** The open group chat started in a folder other than the group's choice, which its next chats use. */
+export function chatKeepsOtherFolder(group: Group): boolean {
+  return group.pinnedCwd !== undefined && (group.pinnedCwd ?? null) !== (group.cwd ?? null);
 }
 
 export function RoomWorkingFolderChip({ group, onToggle }: { group: Group; onToggle: () => void }) {

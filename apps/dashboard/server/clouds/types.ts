@@ -27,7 +27,8 @@ export interface CloudProvider {
   find(cloudId: string): Promise<ProviderServer | null>;
   create(input: CreateServerInput): Promise<ProviderServer>;
   status(serverId: string): Promise<ProviderServer>;
-  power(serverId: string, action: PowerAction): Promise<void>;
+  /** `fresh`: a start asked again for a machine that still reads as paused, which may boot it fresh rather than wait */
+  power(serverId: string, action: PowerAction, options?: { fresh?: boolean }): Promise<void>;
   /** stops a suspended machine without relying on guest cooperation */
   suspend?(serverId: string, reason: string): Promise<void>;
   /** dedicated servers must be off; pool quotas can change live */
@@ -91,7 +92,7 @@ export interface HomeClient {
   /** the home's own report after an update (server/update-state.ts): the version it runs, its self-test, its finished runs */
   update?(origin: string, secret: string): Promise<HomeUpdateReport>;
 }
-export interface HomeUpdateReport { version: string | null; selfTest: "running" | "passed" | "failed" | null; runs: Array<{ id: string; ok: boolean; at: number; infra?: boolean }> }
+export interface HomeUpdateReport { version: string | null; selfTest: "running" | "passed" | "failed" | null; runs: Array<{ id: string; ok: boolean; at: number; infra?: boolean; task?: boolean }> }
 export interface HomePower {
   idle: boolean; busy: string[]; lastActivityAt: number | null; nextDueAt: number | null; wokeAt: number | null;
   /** the last time work ran on the home (absent from an older home) */
@@ -115,6 +116,8 @@ export interface StoredCloud {
   spec: MachineSpec;
   /** the spec the plan pays for; differs from spec while a resize waits */
   desiredSpec: MachineSpec;
+  /** the disk its plan sold, in GB: a plan change grows the disk only to a bigger one; absent on clouds made before it was kept */
+  soldDiskGb?: number;
   region: string;
   botComputers: number | null;
   status: CloudStatus;
@@ -138,6 +141,8 @@ export interface StoredCloud {
   revivedAt?: number;
   /** dropped from a plan that is paid to this time: runs until then, then ends */
   endsAt?: number;
+  /** an operator reopened this ended cloud at no charge to this time (its `endsAt`): counted as paid for until then */
+  reopenedUntil?: number;
   /** suspended for abuse: stays stopped until an operator resumes it */
   suspended: string | null;
   /** set while the plan is cancelled or ended; the server is destroyed after it */
@@ -206,6 +211,9 @@ export interface CloudsService {
   cancelDestroy(cloudId: string): void;
   /** the plan ended: stopped at `from` (now when it is not later), destroyed at `destroyAt` */
   end(cloudId: string, destroyAt: number, from?: number): void;
+  /** the operator's reopen of an ended cloud whose data is still kept: running and paid for until `until`, then ended
+   *  again as a plan's end does, destroyed at `destroyAt`; false when it can't (not ended, deleted or being deleted, suspended) */
+  reopen?(cloudId: string, until: number, destroyAt: number): boolean;
   /** a checkout that never completed */
   abandon(cloudId: string): void;
   /** an ended cloud whose data is still kept, so a new plan of this placement (and backend) brings it back */

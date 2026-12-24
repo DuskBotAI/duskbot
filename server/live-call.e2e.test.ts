@@ -218,7 +218,7 @@ posixOnly("Live call e2e", () => {
     expect(ended).toMatchObject({ status: 200, body: { call: { callId: call.callId, status: "ended" } } });
   }, 40_000);
 
-  it("queues a spoken request while the bot is busy, and the drained turn still keeps the words out of the log", async () => {
+  it("shows a spoken request at once while the bot is busy, and the turn it runs next still keeps the words out of the log", async () => {
     const bot = await createBot("acp", "fake-model");
     const sse = await openSse(`${base}/api/events`);
     try {
@@ -227,20 +227,17 @@ posixOnly("Live call e2e", () => {
       const { call, session } = await startCall(bot.id);
       await live.waitForAttach(session.id);
 
+      const logged = spokenTurnsLogged();
       live.emit(session.id, { type: "session.input_transcript.delta", delta: "spell the word banana", start_ms: 100, end_ms: 900 });
       live.emit(session.id, { type: "session.delegation.created", offset_ms: 950, delegation: { id: "del_q", target: "client", type: "delegation" } });
-      await sse.until(
-        (frame) => frame.kind === "bot.queued" && (frame.queues?.[bot.threadId] ?? []).some((item: { text?: string }) => item.text === "spell the word banana"),
-        20_000,
-      );
-
-      const logged = spokenTurnsLogged();
-      await post(`/api/bots/${bot.id}/interrupt`, {});
-      const drained = await sse.until(
+      // a line said while the bot works steers by default: it is in the chat at once, and this engine takes it next
+      const shown = await sse.until(
         (frame) => frame.kind === "message" && frame.threadId === bot.threadId && frame.message?.text === "spell the word banana",
         20_000,
       );
-      expect(drained.message).toMatchObject({ role: "user", via: "call", callId: call.callId });
+      expect(shown.message).toMatchObject({ role: "user", via: "call", callId: call.callId, steered: true });
+
+      await post(`/api/bots/${bot.id}/interrupt`, {});
       await expect.poll(spokenTurnsLogged, { timeout: 10_000 }).toBeGreaterThan(logged);
       expect(serverOutput()).not.toMatch(/banana/i);
 
@@ -252,7 +249,7 @@ posixOnly("Live call e2e", () => {
     }
   }, 60_000);
 
-  it("stops waiting for a queued spoken request once it is cancelled in the chat", async () => {
+  it("stops waiting for a spoken request once the turn it runs in is stopped too", async () => {
     const bot = await createBot("acp", "fake-model");
     const sse = await openSse(`${base}/api/events`);
     try {
@@ -263,18 +260,11 @@ posixOnly("Live call e2e", () => {
       await expect.poll(() => isBusy(bot.id), { timeout: 20_000 }).toBe(true);
       live.emit(session.id, { type: "session.input_transcript.delta", delta: "and the tests", start_ms: 2_000, end_ms: 2_800 });
       live.emit(session.id, { type: "session.delegation.created", offset_ms: 2_850, delegation: { id: "del_b", target: "client", type: "delegation" } });
-      const waiting = await sse.until(
-        (frame) => frame.kind === "bot.queued" && (frame.queues?.[bot.threadId] ?? []).some((item: { text?: string }) => item.text === "and the tests"),
-        20_000,
-      );
-      const { queueId } = (waiting.queues[bot.threadId] as Array<{ queueId: string; text: string }>).find((item) => item.text === "and the tests")!;
-
-      const cancelled = await fetch(`${base}/api/bots/${bot.id}/queue/${queueId}`, {
-        method: "DELETE",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ threadId: bot.threadId }),
-      });
-      expect(cancelled.status).toBe(200);
+      // shown at once, with no queue card to cancel: it runs once the first turn ends
+      await sse.until((frame) => frame.kind === "message" && frame.threadId === bot.threadId && frame.message?.text === "and the tests" && frame.message?.steered === true, 20_000);
+      const logged = spokenTurnsLogged();
+      await post(`/api/bots/${bot.id}/interrupt`, {});
+      await expect.poll(spokenTurnsLogged, { timeout: 20_000 }).toBeGreaterThan(logged);
       await post(`/api/bots/${bot.id}/interrupt`, {});
       await live.waitForCommand(session.id, (c) => c.type === "session.commentary.append" && c.content === LIVE_COPY.noAnswer, 20_000);
       expect(await post("/api/live/call/end", { callId: call.callId })).toMatchObject({ status: 200 });
@@ -309,7 +299,7 @@ posixOnly("Live call e2e", () => {
     }
   }, 60_000);
 
-  it("keeps the call's id on a queued spoken request that is steered from the queue", async () => {
+  it("keeps the call's id on a spoken request shown at once while the engine refuses a steer", async () => {
     writeFileSync(queueSteerGate, "refuse live steers until this test clears the gate");
     const { instances } = (await (await fetch(`${base}/api/instances`)).json()) as { instances: Array<{ instanceId: string; models: { default: string } }> };
     const bot = await createBot("codexQueue", instances.find((instance) => instance.instanceId === "codexQueue")!.models.default);
@@ -326,22 +316,14 @@ posixOnly("Live call e2e", () => {
 
       live.emit(session.id, { type: "session.input_transcript.delta", delta: "steer these queued words", start_ms: 100, end_ms: 900 });
       live.emit(session.id, { type: "session.delegation.created", offset_ms: 950, delegation: { id: "del_queue_steer", target: "client", type: "delegation" } });
-      const waiting = await sse.until(
-        (frame) => frame.kind === "bot.queued" && (frame.queues?.[bot.threadId] ?? []).some((item: { text?: string }) => item.text === "steer these queued words"),
-        20_000,
-      );
-      const { queueId } = (waiting.queues[bot.threadId] as Array<{ queueId: string; text: string }>).find((item) => item.text === "steer these queued words")!;
-      expect((await lines()).some((line) => line.text === "steer these queued words")).toBe(false);
-
-      rmSync(queueSteerGate, { force: true });
-      const steered = await post(`/api/bots/${bot.id}/queue/${queueId}/steer`, { threadId: bot.threadId });
-      expect(steered).toMatchObject({ status: 200, body: { ok: true, steered: true, queueIds: [queueId] } });
+      // a steer this engine refuses right now still shows the line at once, with no queue card, and keeps the call's id
       const line = { text: "steer these queued words", steered: true, via: "call", callId: call.callId };
-      expect((steered.body as { messages: unknown[] }).messages).toEqual([expect.objectContaining(line)]);
-      expect((await lines()).find((m) => m.text === "steer these queued words")).toMatchObject(line);
+      await sse.until((frame) => frame.kind === "message" && frame.threadId === bot.threadId && frame.message?.text === line.text, 20_000);
+      expect((await lines()).find((m) => m.text === line.text)).toMatchObject(line);
+      rmSync(queueSteerGate, { force: true });
     } finally {
-      await post(`/api/bots/${bot.id}/interrupt`, { threadId: bot.threadId });
-      await expect.poll(() => isBusy(bot.id), { timeout: 20_000 }).toBe(false);
+      // the shown line runs once the first turn stops, so stop that one too
+      await expect.poll(async () => { await post(`/api/bots/${bot.id}/interrupt`, { threadId: bot.threadId }); return isBusy(bot.id); }, { timeout: 20_000, interval: 500 }).toBe(false);
       if (callId) await post("/api/live/call/end", { callId });
       sse.close();
     }
@@ -548,6 +530,7 @@ posixOnly("Live call e2e", () => {
       return sse.until((frame) => frame.kind === "message" && frame.threadId === bot.threadId && frame.message?.kind === "call", 10_000);
     };
     try {
+      await setGeneratedTitles(false);
       const first = await askAndHangUp(quiet);
       expect(first.message.call.title).toBeUndefined();
 

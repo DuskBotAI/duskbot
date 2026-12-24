@@ -22,10 +22,12 @@ import { FilesPage } from "../documents/FilesSection";
 import { DocumentPage } from "../documents/DocumentPage";
 import type { SimplePageId } from "./page-registry";
 import { BotSwitch, buttonCls, Card, fieldCls, LinkRow, MemoryReadError, NoteRow, RadioRow, rowCls, SwitchRow, TextRow, TrashButton } from "./rows";
+import { MemoryCapacityWarning, memoryCapacityNote, MemoryJournalCard } from "./MemoryJournal";
 import { ForgetUndoToast, MemoryTopicLabel } from "./modals/MemoryModal";
 import { forgetLabel, useMemoryEditor } from "./modals/use-memory-editor";
 import { useSkillActions } from "./modals/use-skill-actions";
 import { skillRowHint } from "./skill-row-hint";
+import { useMemoryJournal } from "./use-memory-journal";
 
 type Derived = ReturnType<typeof useBotSettingsDerived>;
 
@@ -95,11 +97,12 @@ export function RoutinesPage({ bot }: PageContext) {
 
 export function MemoryPage({ bot }: PageContext) {
   const editor = useMemoryEditor(bot);
-  const { memoryOn, readError, readAgain, notes, index, draft, setDraft, saving, error, forget, add } = editor;
+  const { memoryOn, readError, readAgain, notes, index, capacity, mine, draft, setDraft, saving, error, forget, add, revision } = editor;
+  const journal = useMemoryJournal(bot, { revision, enabled: !mine });
 
   return (
     <>
-      <Card>
+      <Card footnote={memoryOn && notes?.length ? memoryCapacityNote(capacity) : null}>
         {!memoryOn ? (
           <NoteRow>{t("botPanel.library.memoryOff", { name: bot.name })}</NoteRow>
         ) : readError && notes === null ? (
@@ -117,6 +120,7 @@ export function MemoryPage({ bot }: PageContext) {
             </div>
           </Fragment>
         ))}
+        {memoryOn && <MemoryCapacityWarning capacity={capacity} />}
         {memoryOn && readError && notes !== null && <MemoryReadError readAgain={readAgain} />}
         {error && <NoteRow tone="warn">{error}</NoteRow>}
       </Card>
@@ -134,6 +138,7 @@ export function MemoryPage({ bot }: PageContext) {
           />
         </Card>
       )}
+      {memoryOn && <MemoryJournalCard botName={bot.name} journal={journal} editable={bot.yourAccess !== "view"} onReverted={() => void readAgain()} />}
       <ForgetUndoToast editor={editor} />
     </>
   );

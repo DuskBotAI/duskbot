@@ -258,6 +258,45 @@ describe("a conversation sent in pages", () => {
     for (const page of pages) take(cloud, [page]);
     expect(shown(cloud, ava.threadId)).toEqual(want);
   });
+
+  it("a first message edited after a page of older rows stays its own branch, the older rows off the path", () => {
+    const here = fresh();
+    const ava = here.createBot({ name: "Ava" }, { seedMessages: false });
+    const abandoned = Array.from({ length: CHAT_ROWS_PAGE }, (_, i) => (i % 2 ? answer : say)(here, ava.threadId, `abandoned-${i}`, 10 + i));
+    const e1 = here.appendMessage(ava.threadId, { role: "user", kind: "text", text: "edited-root", at: 1_000, parentId: null });
+    const e2 = here.appendMessage(ava.threadId, { role: "bot", kind: "text", text: "edited-reply", at: 1_001, parentId: e1.id });
+    here.setActiveLeaf(ava.threadId, e2.id);
+    const { pages } = pagesOf(here, ava.threadId);
+    expect(pages.map((page) => [page.rows.length, page.leaf])).toEqual([[CHAT_ROWS_PAGE, null], [2, e2.id]]);
+    const want = shown(here, ava.threadId);
+    expect(want.path).toEqual([e1.id, e2.id]);
+    for (const together of [false, true]) {
+      const cloud = cloudOf([ava.threadId]);
+      if (together) take(cloud, pages.map((page) => ({ ...page, sent: false })));
+      else for (const page of pages) take(cloud, [page]);
+      expect(shown(cloud, ava.threadId)).toEqual(want);
+      const rows = new Map(cloud.messagesFor(ava.threadId).map((row) => [row.id, row]));
+      expect(rows.get(e1.id)!.parentId).toBeNull();
+      expect(abandoned.every((row) => rows.has(row.id))).toBe(true);
+      expect(rows.get(abandoned[0]!.id)!.parentId).toBeNull();
+    }
+  });
+
+  it("a page of older rows before the edited first message, then a later line on My Cloud, still weaves My Cloud's line in", () => {
+    const here = fresh();
+    const ava = here.createBot({ name: "Ava" }, { seedMessages: false });
+    for (let i = 0; i < CHAT_ROWS_PAGE; i++) say(here, ava.threadId, `abandoned-${i}`, 10 + i);
+    const e1 = here.appendMessage(ava.threadId, { role: "user", kind: "text", text: "edited-root", at: 1_000, parentId: null });
+    const e2 = here.appendMessage(ava.threadId, { role: "bot", kind: "text", text: "edited-reply", at: 1_001, parentId: e1.id });
+    here.setActiveLeaf(ava.threadId, e2.id);
+    const { pages } = pagesOf(here, ava.threadId);
+    const cloud = cloudOf([ava.threadId]);
+    take(cloud, [pages[0]!]);
+    // The person wrote on My Cloud between the two pages, on what it showed them then.
+    const phone = say(cloud, ava.threadId, "From my phone", 500);
+    take(cloud, [pages[1]!]);
+    expect(ids(cloud.activePath(ava.threadId)).slice(-3)).toEqual([phone.id, e1.id, e2.id]);
+  });
 });
 
 describe("POST /api/cloud-send/chats", () => {

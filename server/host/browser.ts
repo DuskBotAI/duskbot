@@ -41,7 +41,7 @@ import { browserEngineKind, type BrowserEngineKind } from "../browser/config.ts"
 import { ChromeEngine, chromeTarget, LiveRouter, profileKey, RuntimeRouter } from "../browser/engines.ts";
 import { readOnAgentBrowser, type ReadAnswer, type ResponseRead } from "../x-providers/cdp-read.ts";
 import type { XSessionTarget } from "../x-providers/session.ts";
-import { CHROME_BROWSER_SYSTEM_PROMPT } from "../browser/prompt.ts";
+import { CHROME_BROWSER_SYSTEM_PROMPT, LOCAL_MODEL_BROWSER_PROMPT } from "../browser/prompt.ts";
 import { refusedSignInNote } from "../browser/agent-browser-args.ts";
 import { passkeyAnnotation } from "../browser/passkey-notice.ts";
 import type { EngineBrowsers } from "../engine-memory.ts";
@@ -408,7 +408,8 @@ export function createBrowserHost(deps: BrowserHostDeps) {
     }
     return { engine: (args) => inRunningBrowser(spec.command, env, args), ...relayInput(spec, session) };
   }
-  function browserSystemPrompt(profile: string | undefined): string {
+  function browserSystemPrompt(profile: string | undefined, model: { localModel?: boolean } = {}): string {
+    if (model.localModel) return LOCAL_MODEL_BROWSER_PROMPT;
     return onChrome(profile) ? CHROME_BROWSER_SYSTEM_PROMPT : BUILT_IN_BROWSER_SYSTEM_PROMPT;
   }
   /** The signed-in sites list reads agent-browser's saved state, which My Chrome and the new browser do not keep. */

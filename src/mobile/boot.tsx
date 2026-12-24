@@ -1,10 +1,12 @@
-import { StrictMode } from "react";
+import "./abort-any";
+import { StrictMode, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { productName } from "@/lib/brand";
 import { loadPageLanguage } from "@/lib/language-preference";
 import { applySkinChoice, readSkinChoice, THEME_SKINS, type SkinChoice } from "@/lib/skins";
 import { applyFont, readFont } from "@/lib/fonts";
 import { applyMotionSpeed } from "@/lib/motion-speed";
+import { applyPhoneChatMotion } from "@/lib/phone-chat-motion";
 import { PageBoundary } from "@/components/PageBoundary";
 import { watchStaleChunks } from "@/lib/stale-chunks";
 import "./styles.css";
@@ -26,6 +28,8 @@ import { moveLegacyStorage } from "./legacy-storage";
 import { ConnectionGate } from "./connection/ConnectionGate";
 import { MobileApp } from "./MobileApp";
 import { installNativeAbort } from "./transport/native-abort";
+import { LAUNCH_FADE_MS, noteLaunchScreenGone, whenContentShown } from "./first-content";
+import { startBootReads } from "@/state/boot-reads";
 
 const PHONE_SKINS: readonly SkinChoice[] = ["system", THEME_SKINS.light, THEME_SKINS.dark];
 
@@ -38,12 +42,22 @@ function phoneSkin(params: URLSearchParams): SkinChoice {
   return PHONE_SKINS.includes(stored) ? stored : "system";
 }
 
-export function mountMobile(platform: MobilePlatform): void {
+/** Runs `done` once the app has painted its first screen that is not a wait. */
+function FirstPaint({ done }: { done: () => void }): null {
+  useEffect(() => whenContentShown(done), [done]);
+  return null;
+}
+
+/** `firstPaint` runs once the app has drawn its first screen (the native splash goes away then): the chat list, a chat,
+ * a sign-in or pairing screen, or a wait long enough to show its mascot. */
+export function mountMobile(platform: MobilePlatform, firstPaint?: () => void | Promise<void>): void {
   // the preview page's switches (?frame, ?scheme, ?pair) are for the browser preview: the installed app reads none of them
   const params = new URLSearchParams(platform.native ? "" : location.search);
   if (params.has("frame")) document.documentElement.dataset.phoneFrame = "";
   // the phone page in a browser loads parts of itself later; after a deploy one quiet reload fetches the new ones
-  if (!platform.native) watchStaleChunks();
+  // the page's own server answers the session and the first chat read while the app's code still loads, as on the
+  // desktop; a page that turns out to be linked to another place drops them (ConnectionGate)
+  if (!platform.native) { watchStaleChunks(); startBootReads(); }
   else installNativeAbort();
   followSystemTextSize(platform);
   if (platform.chrome) document.documentElement.dataset.nativeChrome = "";
@@ -58,15 +72,22 @@ export function mountMobile(platform: MobilePlatform): void {
   applySkinChoice(phoneSkin(params));
   applyFont(readFont());
   applyMotionSpeed(document.documentElement);
+  applyPhoneChatMotion(document.documentElement);
   const dark = document.documentElement.dataset.skin === THEME_SKINS.dark;
   platform.setStatusBar?.(dark ? "light" : "dark");
   document.title = productName();
   // the install is claimed before anything this launch writes a preference, which would make a new install look like an
   // update; what an earlier build kept under its old names moves before anything reads it
+  // the launch screen fades over the first frame; what the native side draws over the page waits until it has gone
+  const launchLeaves = () => { void Promise.resolve(firstPaint?.()).finally(() => setTimeout(noteLaunchScreenGone, LAUNCH_FADE_MS)); };
+  if (!firstPaint) noteLaunchScreenGone();
+  // the splash's own safety timer (3s) hides it even when nothing paints
+  else setTimeout(noteLaunchScreenGone, 3_000 + LAUNCH_FADE_MS);
   const storage = platform.native ? claimFreshInstall(platform).then(() => moveLegacyStorage(platform)).catch(() => {}) : null;
   void Promise.all([storage, loadPageLanguage(), installHaptics(platform), installLiveActivitySetting(platform)]).then(() => {
     createRoot(document.getElementById("root")!).render(
       <StrictMode>
+        {firstPaint ? <FirstPaint done={launchLeaves} /> : null}
         <PageBoundary>
           <PlatformContext value={platform}>
             <AccountGate>

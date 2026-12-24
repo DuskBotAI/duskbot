@@ -1,8 +1,9 @@
 // EventSource hides SSE comment keepalives, so liveness comes from the server's visible `ping` frame.
 import type { ServerFrame } from "../../shared/wire";
-import { asleepAnswer, BACKGROUND_HEADERS, cloudAsleep, cloudGone, goneAnswer, markCloudAsleep, markCloudGone, noteCloudAwake, onCloudGone, onCloudPower, sleepingFrame } from "./cloud-power";
+import { asleepAnswer, BACKGROUND_HEADERS, cloudAsleep, cloudGone, goneAnswer, markCloudAsleep, markCloudGone, noteCloudAnswered, noteCloudAwake, onCloudGone, onCloudPower, sleepingFrame } from "./cloud-power";
 import { recordBotTextMessage, recordRuntimeEvent } from "./voice-latency-probe";
 import { noteTurnEvent } from "@/state/turn-status";
+import { noteContextEvent } from "@/state/thread-context";
 import { noteReplyEvent, noteReplyLanded } from "@/state/live-reply";
 
 export const LIVE_EVENTS_PATH = "/api/events";
@@ -17,6 +18,12 @@ export const LIVE_EVENTS_RESUME_SILENT_MS = 15_000;
 export const LIVE_EVENTS_OPEN_MS = 8_000;
 /** a dial this old that has not heard its hello is dialed again when the place is seen answering other requests */
 export const LIVE_EVENTS_KICK_AFTER_MS = 3_000;
+/** The server pings every 15s, so a stream silent this long has lost a ping. A route that dropped without closing the
+ * stream (a relay or tunnel that lost the computer) leaves it open and silent: the place is asked once whether it
+ * answers, and a place that does gets a new stream at once instead of after the stale limit. */
+export const LIVE_EVENTS_PING_OVERDUE_MS = 18_000;
+/** how long that question waits for its answer, so an unanswered one never holds a connection the stream needs */
+export const LIVE_EVENTS_ANSWER_WAIT_MS = 5_000;
 
 export interface LiveFrame {
   kind: string;
@@ -49,6 +56,8 @@ export interface LiveEventsPlatform {
   isVisible: () => boolean;
   isOnline: () => boolean;
   now: () => number;
+  /** 0 to 1; a reconnect waits between half and all of its backoff step by it (Math.random when not given) */
+  random?: () => number;
   /** A background read that never wakes a sleeping Cloud: true when it answers, so it was woken elsewhere. */
   cloudAnswers?: () => Promise<boolean>;
   /** A read that tells a deleted dusk cloud from one that is only unreachable: true when the edge says it is gone. */
@@ -177,6 +186,7 @@ function tapLiveFrame(frame: ServerFrame): void {
   if (frame.kind === "runtime") {
     // The chat's status line reads every live runtime frame; none of them is stored.
     noteTurnEvent(frame.event);
+    noteContextEvent(frame.event);
     noteReplyEvent(frame.event);
     recordRuntimeEvent(frame.event);
   } else if (frame.kind === "message" && frame.message?.role === "bot" && frame.message?.kind === "text") {
@@ -230,7 +240,8 @@ function browserPlatform(overrides: Partial<LiveEventsPlatform>): LiveEventsPlat
       overrides.isVisible ?? (() => !browserDocument || browserDocument.visibilityState === "visible"),
     isOnline: overrides.isOnline ?? (() => globalThis.navigator?.onLine !== false),
     now: overrides.now ?? Date.now,
-    cloudAnswers: overrides.cloudAnswers ?? (() => fetch("/api/health", { cache: "no-store", headers: BACKGROUND_HEADERS })
+    random: overrides.random,
+    cloudAnswers: overrides.cloudAnswers ?? (() => fetch("/api/health", { cache: "no-store", headers: BACKGROUND_HEADERS, signal: AbortSignal.timeout(LIVE_EVENTS_ANSWER_WAIT_MS) })
       .then((response) => { void response.body?.cancel().catch(() => {}); return response.ok && !asleepAnswer(response); }, () => false)),
     placeGone: overrides.placeGone ?? (() => fetch("/api/health", { cache: "no-store", headers: BACKGROUND_HEADERS })
       .then((response) => { void response.body?.cancel().catch(() => {}); return goneAnswer(response); }, () => false)),
@@ -284,10 +295,27 @@ export function openLiveEvents(
     helloTimer = null;
   };
 
+  let pingWatch: ReturnType<typeof setTimeout> | null = null;
+  let askingPlace = false;
+  const clearPingWatch = () => {
+    if (pingWatch === null) return;
+    clearTimeout(pingWatch);
+    pingWatch = null;
+  };
+  let pingOverdue: () => void;
+  const watchPing = () => {
+    if (stopped || pingWatch !== null || !source || !heardHello) return;
+    pingWatch = setTimeout(() => {
+      pingWatch = null;
+      pingOverdue();
+    }, Math.max(0, lastHeardAt + LIVE_EVENTS_PING_OVERDUE_MS - platform.now()));
+  };
+
   const closeSource = () => {
     const current = source;
     source = null;
     clearHelloWait();
+    clearPingWatch();
     if (!current) return;
     if (pendingSnapshot?.source === current) {
       snapshotGeneration += 1;
@@ -304,7 +332,8 @@ export function openLiveEvents(
     // A Cloud home that went to sleep: reconnecting would wake it. The person's next action does (src/lib/cloud-power.ts).
     if (stopped || retryTimer !== null || !platform.isOnline() || !platform.isVisible() || cloudAsleep() || cloudGone()) return;
     const exponent = Math.min(retryAttempt, 20);
-    const delay = Math.min(retryMaxMs, retryMinMs * 2 ** exponent);
+    // between half and all of the step, so phones that lost the same place do not all dial it in the same instant
+    const delay = Math.round(Math.min(retryMaxMs, retryMinMs * 2 ** exponent) * (0.5 + (platform.random ?? Math.random)() / 2));
     retryAttempt += 1;
     retryTimer = setTimeout(() => {
       retryTimer = null;
@@ -354,6 +383,7 @@ export function openLiveEvents(
       lastHeardAt = platform.now();
       handlers.onOpen?.();
       lastLiveAt = Date.now();
+      noteCloudAnswered();
       for (const listener of openListeners) listener();
     };
     current.onerror = () => connectionLost(current);
@@ -366,6 +396,7 @@ export function openLiveEvents(
         unansweredDials = 0;
         clearHelloWait();
       }
+      watchPing();
 
       const frame = parseLiveFrame(event.data);
       if (!frame) return;
@@ -377,6 +408,7 @@ export function openLiveEvents(
       }
 
       if (frame.kind === "hello") {
+        retryAttempt = 0;
         // Replay frames follow `resumed:true`: advancing to hello's cursor now could skip one if the socket dies mid-replay.
         if (frame.resumed === false) {
           const generation = ++snapshotGeneration;
@@ -434,6 +466,19 @@ export function openLiveEvents(
         handlers.onFrame(frame);
       }
     };
+  };
+
+  pingOverdue = () => {
+    const current = source;
+    if (stopped || !current || !heardHello) return;
+    if (platform.now() - lastHeardAt < LIVE_EVENTS_PING_OVERDUE_MS) { watchPing(); return; }
+    // A Cloud asleep or gone, or a page the OS may have suspended, is left to the stale check and the wake handlers.
+    if (askingPlace || !platform.cloudAnswers || !platform.isOnline() || !platform.isVisible() || cloudAsleep() || cloudGone()) return;
+    askingPlace = true;
+    void platform.cloudAnswers().then((answers) => answers, () => false).then((answers) => {
+      askingPlace = false;
+      if (answers && !stopped && source === current && platform.now() - lastHeardAt >= LIVE_EVENTS_PING_OVERDUE_MS) reconnectNow(true);
+    });
   };
 
   const reconnectNow = (reportDisconnect: boolean) => {

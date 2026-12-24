@@ -2,6 +2,7 @@ import { chmodSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, st
 import { join } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ADVANCED_FEATURE_KEYS } from "../shared/advanced-features.ts";
 import { botThreadLimitText, defaultBotThreads, maxConcurrentBotThreads, maxConcurrentChildThreads } from "./bot-thread-limits.ts";
 import type { JsonValue } from "./schema.ts";
 
@@ -27,6 +28,8 @@ import { cacheUntilConfigChanges,
   threadEventLogMaxBytes,
   threadEventLogRetentionDays,
   showToolCallsEnabled,
+  advancedModeEnabled,
+  advancedStopInComposerEnabled,
   saveConfig,
   skillAuthoringEnabled,
   builtInBrowserEnabled,
@@ -654,6 +657,22 @@ describe("configuration boundaries", () => {
     expect(showToolCallsEnabled({ features: { showToolCalls: true } })).toBe(false);
   });
 
+  it("shows tool steps only in advanced mode, which is off until switched on", () => {
+    expect(advancedModeEnabled({})).toBe(false);
+    expect(advancedStopInComposerEnabled({})).toBe(false);
+    expect(advancedStopInComposerEnabled({ features: { advancedMode: true } })).toBe(true);
+    expect(advancedStopInComposerEnabled({ features: { advancedMode: true, advancedStopInComposer: false } })).toBe(false);
+    expect(advancedStopInComposerEnabled({ features: { advancedStopInComposer: true } })).toBe(true);
+    expect(parseConfigPatch({ features: { advancedMode: true } })).toEqual({ features: { advancedMode: true } });
+    // every Settings > Advanced piece is kept, not dropped as an unknown flag
+    const pieces = Object.fromEntries([...ADVANCED_FEATURE_KEYS, "acpPlanLines"].map((key) => [key, true]));
+    expect(parseConfigPatch({ features: pieces })).toEqual({ features: pieces });
+    expect(() => parseConfigPatch({ features: { advancedMode: "yes" } })).toThrow("features.advancedMode");
+    expect(advancedModeEnabled({ features: { advancedMode: true } })).toBe(true);
+    expect(showToolCallsEnabled({ features: { advancedMode: true } })).toBe(true);
+    expect(showToolCallsEnabled({ features: { advancedMode: false, showToolCalls: true } })).toBe(false);
+  });
+
   it.each([0, 1.5, 9, "2", null])("rejects an invalid per-bot VM limit: %j", (maxInstances) => {
     expect(() => parseConfigPatch({ localVm: { maxInstances } })).toThrow("localVm.maxInstances");
   });
@@ -853,6 +872,23 @@ describe("a config.json saved with a byte order mark", () => {
       expect(loadConfig().defaultModelChosen, "another setting leaves it").toBe(true);
       saveConfig({ defaultModelSelection: { instanceId: "claude", model: "claude-sonnet-5" } });
       expect(loadConfig().defaultModelChosen, "the app's own pick is no choice").toBeUndefined();
+    } finally {
+      rmSync(path, { force: true });
+    }
+  });
+
+  it("keeps the dictation choices that follow the person, whole, and refuses anything else in them", () => {
+    const path = join(DATA_DIR, "config.json");
+    mkdirSync(DATA_DIR, { recursive: true });
+    writeFileSync(path, "{}");
+    try {
+      const voiceInput = { engine: "openai", language: "en-GB", models: { openai: "gpt-4o-transcribe" }, realtime: false, compatBaseUrl: "", cleanup: { on: true, instanceId: "claude", model: "haiku" }, at: 1_700_000_000_000 };
+      saveConfig(parseConfigPatch({ voiceInput }));
+      expect(loadConfig().voiceInput).toEqual(voiceInput);
+      saveConfig({ voiceInput: { ...voiceInput, models: {}, at: 1_700_000_000_001 } });
+      expect(loadConfig().voiceInput, "a newer choice replaces the whole").toEqual({ ...voiceInput, models: {}, at: 1_700_000_000_001 });
+      expect(() => parseConfigPatch({ voiceInput: { ...voiceInput, openaiKey: "sk-x" } })).toThrow();
+      expect(() => parseConfigPatch({ voiceInput: { ...voiceInput, whisperCpp: { binary: "/x", model: "/y" } } })).toThrow();
     } finally {
       rmSync(path, { force: true });
     }

@@ -7,16 +7,11 @@ import {
   formatCost, formatDuration, formatTick, groupLabel, timeAxis, toolLabel, traceBadges, traceRootTitle, traceRows, type TraceRow,
 } from "@/lib/usage-trace";
 import { useStore, type InstanceInfo } from "@/state/store";
+import { modelName } from "@/lib/model-label";
 import type { TraceDetail, TraceNode, TraceRootSummary, TraceTotals } from "../../../shared/usage-trace";
 import { appName, StepIcon, ToolIcon, TurnAvatar, useAppCards } from "./TraceIcon";
 
-export function modelName(model: string, instances: readonly InstanceInfo[]): string {
-  for (const instance of instances) {
-    const label = instance.models?.options?.find((option) => option.id === model)?.label;
-    if (label) return label;
-  }
-  return model;
-}
+export { modelName } from "@/lib/model-label";
 
 export function LiveBadge() {
   return (

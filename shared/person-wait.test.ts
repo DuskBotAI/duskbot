@@ -65,4 +65,25 @@ describe("a conversation's visible branch", () => {
     expect(restingOnPerson([password, approval])?.messageId).toBe("password");
     expect(restingOnPerson([approval])).toBeUndefined();
   });
+
+  it("stops waiting on a sign-in, password, connection or review the person wrote past, and keeps a running question or approval", () => {
+    const said = row({ id: "said", role: "user", text: "never mind, do the other thing" });
+    for (const card of [signIn(), secret(), connector(), options({ skillRequest: {} })]) {
+      expect(restingOnPerson([card, said])).toBeUndefined();
+      expect(openPersonWait([card, said])).toBeUndefined();
+      expect(restingOnPerson([said, card])?.messageId).toBe("m");
+    }
+    const question = { ...options({ subtitle: "Which day?" }), id: "question" };
+    const approval = { ...options({ tool: "Bash" }), id: "approval" };
+    expect(openPersonWait([approval, said])?.messageId).toBe("approval");
+    expect(openPersonWait([question, said])?.messageId).toBe("question");
+    expect(openPersonWait([{ ...signIn(), id: "old" }, said, approval])?.messageId).toBe("approval");
+  });
+
+  it("still waits when the only newer line answers the card, came from another bot, an api or a relay", () => {
+    const card = signIn();
+    for (const line of [{ replyToId: "m" }, { peerAsk: { botId: "b", name: "Mira" } }, { via: "api" as const }, { relayed: true }, { aside: true }]) {
+      expect(restingOnPerson([card, row({ id: "line", role: "user", text: "x", ...line })])?.messageId).toBe("m");
+    }
+  });
 });

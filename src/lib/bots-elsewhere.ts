@@ -53,10 +53,20 @@ export function emptyHere(bots: readonly { defaultBot?: unknown; hidden?: boolea
   return !bots.some((bot) => !bot.defaultBot && !bot.hidden);
 }
 
+/** Every place this person has answered with no bots of its own (a cloud just made, a server set up and never used):
+ * there is nothing to pick between, so this computer starts as it would. `counts`: main's answer by place id; a place
+ * that couldn't say counts as holding bots. */
+export function nothingElsewhere(view: ElsewhereView | null, counts: Record<string, number> | undefined): boolean {
+  return Boolean(view?.places.length && counts) && view!.places.every((place) => counts![place.id] === 0);
+}
+
 /** What the page shows instead of a fresh start; null when it starts as it would. `dismissed`: the places the person chose
- * to start fresh here instead of opening. */
-export function elsewhereScreen({ view, empty, dismissed }: { view: ElsewhereView | null; empty: boolean; dismissed: readonly string[] }): ElsewhereScreen | null {
-  if (!view || !empty || view.chosen || placesChosenHere()) return null;
+ * to start fresh here instead of opening. `counts`: each place's bots once main answered (null while it is asked, absent
+ * from an app that can't ask); `hold`: this computer's first run is on its way to dusk cloud, which opens by itself. */
+export function elsewhereScreen({ view, empty, dismissed, counts, hold = false }: { view: ElsewhereView | null; empty: boolean; dismissed: readonly string[];
+  counts?: Record<string, number> | null; hold?: boolean }): ElsewhereScreen | null {
+  if (!view || !empty || view.chosen || hold || counts === null || placesChosenHere()) return null;
+  if (nothingElsewhere(view, counts)) return null;
   const [place, ...others] = view.places;
   if (place) return dismissed.includes(dismissKey({ kind: "bots-on", place, others })) ? null : { kind: "bots-on", place, others };
   if (view.known && !dismissed.includes(dismissKey({ kind: "set-up-on", setup: view.known }))) return { kind: "set-up-on", setup: view.known };
@@ -65,8 +75,9 @@ export function elsewhereScreen({ view, empty, dismissed }: { view: ElsewhereVie
 
 /** This computer's empty page once the person chose to be on it while their bots live elsewhere: the place to bring them
  * back from, or null when the page is not empty or nothing lives elsewhere. */
-export function macEmptyFrom({ view, empty, screen }: { view: ElsewhereView | null; empty: boolean; screen: ElsewhereScreen | null }): ElsewherePlace | null {
-  if (!view || !empty || screen) return null;
+export function macEmptyFrom({ view, empty, screen, counts }: { view: ElsewhereView | null; empty: boolean; screen: ElsewhereScreen | null;
+  counts?: Record<string, number> | null }): ElsewherePlace | null {
+  if (!view || !empty || screen || nothingElsewhere(view, counts ?? undefined)) return null;
   return view.places[0] ?? null;
 }
 

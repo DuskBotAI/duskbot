@@ -3,10 +3,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mobileLinkUrl, pairingFromPayload, type MobileLinkPayload, type MobilePairingPayload, type MobileRedeemResponse } from "../../../shared/mobile-link";
 import type { MobilePlatform } from "../platform";
 import { connectToWorkspace, createConnectionStore, PlaceGoneError } from "./connections";
-import { LINK_DEADLINE_MS, linkDeadline, PairError, parseTypedPairing, readScanned, redeemPairing, resolveTypedCode } from "./pair";
+import { LINK_DEADLINE_MS, linkDeadline, PairError, pairError, pairingLinkIsNewer, parseTypedPairing, readScanned, redeemPairing, relaySecrets, resolveTypedCode } from "./pair";
 import { MOBILE_LINK_VERSION, universalPairLink, universalSignInLink } from "../../../shared/mobile-link";
 import * as relay from "../transport/relay";
-import { createRelaySecrets } from "../transport/link-crypto";
+import * as linkCrypto from "../transport/link-crypto";
+import { createRelaySecrets, UnsupportedCryptoError } from "../transport/link-crypto";
+import { installAbortSignalAny } from "../abort-any";
 import { registerPushForConnection } from "./push";
 import { outboxKey } from "./active";
 
@@ -59,15 +61,15 @@ describe("pairing exchange", () => {
     [401, { error: "pairing code is wrong or has expired; create a new one on the server" }, "expired"],
     [403, { error: "Phones sign in to this workspace through its own sign-in.", code: "sign_in_instead" }, "sign-in"], [429, {}, "limited"],
   ])("maps HTTP %s to %s", async (status, body, code) => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response(body, status)));
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => response(body, status)));
     await expect(redeemPairing(payload, fakePlatform().platform)).rejects.toMatchObject({ name: "PairError", code, message: `mobile.pair.${code}` });
   });
 
   it("reuses the persisted attempt after a network drop and discovers capabilities", async () => {
     const { platform, preferences, secrets } = fakePlatform();
     const fetcher = vi.fn<typeof fetch>().mockRejectedValueOnce(new TypeError("offline"))
-      .mockResolvedValueOnce(response({ token: "test-token", serverName: "Studio" }, 201))
-      .mockResolvedValueOnce(response({ environmentId: "studio", scopes: ["admin"], id: "session-1" }));
+      .mockImplementationOnce(async () => response({ token: "test-token", serverName: "Studio" }, 201))
+      .mockImplementationOnce(async () => response({ environmentId: "studio", scopes: ["admin"], id: "session-1" }));
     vi.stubGlobal("fetch", fetcher);
     await expect(redeemPairing(payload, platform)).rejects.toMatchObject({ code: "unreachable" });
     const result = await redeemPairing(payload, platform);
@@ -98,19 +100,19 @@ describe("pairing exchange", () => {
   });
 
   it("refuses a mismatched environment", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(response({ token: "test" })).mockResolvedValueOnce(response({ environmentId: "different" })));
+    vi.stubGlobal("fetch", vi.fn().mockImplementationOnce(async () => response({ token: "test" })).mockImplementationOnce(async () => response({ environmentId: "different" })));
     await expect(redeemPairing({ ...payload, environmentId: "expected" }, fakePlatform().platform)).rejects.toMatchObject({ code: "mismatch" });
   });
 
   it.each([403, 404])("tolerates companion session HTTP %s without inventing privileges", async (status) => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(response({ token: "test", device: { id: "phone" } })).mockResolvedValueOnce(response({ scopes: ["admin"] }, status)));
+    vi.stubGlobal("fetch", vi.fn().mockImplementationOnce(async () => response({ token: "test", device: { id: "phone" } })).mockImplementationOnce(async () => response({ scopes: ["admin"] }, status)));
     const { record } = await redeemPairing({ ...payload, transport: "companion", origin: "http://companion.test:8810" }, fakePlatform().platform);
     expect(record.environmentId).toBe("http://companion.test:8810");
     expect(record.capabilities).toEqual({ chat: true, uploads: true, computerView: true, computerControl: false, routines: false, settingsWrite: false, notifications: false, openOnDesktop: false });
   });
 
   it("uses explicit companion capabilities", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(response({ token: "test", capabilities: { routines: true } })).mockResolvedValueOnce(response({ capabilities: { computerControl: true } })));
+    vi.stubGlobal("fetch", vi.fn().mockImplementationOnce(async () => response({ token: "test", capabilities: { routines: true } })).mockImplementationOnce(async () => response({ capabilities: { computerControl: true } })));
     const { record } = await redeemPairing({ ...payload, transport: "companion" }, fakePlatform().platform);
     expect(record.capabilities).toMatchObject({ routines: true, computerControl: true, notifications: false });
   });
@@ -127,7 +129,7 @@ describe("pairing exchange", () => {
   });
 
   it("leaves a grant that only just ended by the phone's clock for the desktop to judge", async () => {
-    const fetcher = vi.fn().mockResolvedValue(response({}, 410));
+    const fetcher = vi.fn().mockImplementation(async () => response({}, 410));
     vi.stubGlobal("fetch", fetcher);
     await expect(redeemPairing({ ...payload, expiresAt: Date.now() - 8 * 60_000 }, fakePlatform().platform)).rejects.toMatchObject({ code: "expired" });
     expect(fetcher).toHaveBeenCalled();
@@ -174,6 +176,16 @@ function v2Answer(): MobileRedeemResponse {
 }
 
 describe("v2 pairing", () => {
+  it("says a link from a newer app apart from a broken one", () => {
+    const newer = { ...v2Payload(), v: MOBILE_LINK_VERSION + 1 } as unknown as MobileLinkPayload;
+    const link = mobileLinkUrl(newer);
+    // The phone refuses it, and can say why: the link is from a newer app, not a broken code.
+    expect(parseTypedPairing(link)).toBeNull();
+    expect(pairingLinkIsNewer(link)).toBe(true);
+    expect(pairingLinkIsNewer(mobileLinkUrl(v2Payload()))).toBe(false);
+    expect(pairingLinkIsNewer("not a link")).toBe(false);
+  });
+
   it("accepts the deep link and normalized hostless codes", () => {
     const source = v2Payload();
     expect(parseTypedPairing(mobileLinkUrl(source))).toEqual(pairingFromPayload(source));
@@ -189,7 +201,7 @@ describe("v2 pairing", () => {
     const cipher = createCipheriv("aes-256-gcm", key, iv);
     cipher.setAAD(Buffer.from(id));
     const sealed = Buffer.concat([iv, cipher.update(JSON.stringify(source)), cipher.final(), cipher.getAuthTag()]).toString("base64url");
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(response({ sealed }));
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => response({ sealed }));
     vi.stubGlobal("fetch", fetcher);
     expect(await resolveTypedCode("abcd-efgh 2345", "https://relay.test")).toEqual(pairingFromPayload(source));
     expect(fetcher.mock.calls[0][0]).toBe(`https://relay.test/v1/lookups/${id}`);
@@ -197,7 +209,7 @@ describe("v2 pairing", () => {
 
   it("maps missing lookups to an unknown code, not an expired one, and unsupported crypto to a clear error", async () => {
     // a /pair code made for a browser has no lookup at all: "expired" sent people to make the same wrong code again
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response({}, 404)));
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => response({}, 404)));
     await expect(resolveTypedCode("ABCDEFGH2345")).rejects.toMatchObject({ code: "unknown" });
     vi.stubGlobal("crypto", {});
     await expect(resolveTypedCode("ABCDEFGH2345")).rejects.toMatchObject({ code: "unsupported" });
@@ -216,7 +228,7 @@ describe("v2 pairing", () => {
     });
     vi.stubGlobal("fetch", fetcher);
     await expect(redeemPairing(source, platform)).rejects.toMatchObject({ code: "unreachable" });
-    fetcher.mockResolvedValueOnce(response(v2Answer()));
+    fetcher.mockImplementationOnce(async () => response(v2Answer()));
     const result = await redeemPairing(source, platform);
     const first = JSON.parse(String(fetcher.mock.calls[0][1]?.body));
     const second = JSON.parse(String(fetcher.mock.calls[1][1]?.body));
@@ -258,7 +270,7 @@ describe("v2 pairing", () => {
   });
 
   it("falls back to grant relay and records the device channel", async () => {
-    const channel = { request: vi.fn().mockResolvedValue(response(v2Answer())), close: vi.fn() };
+    const channel = { request: vi.fn().mockImplementation(async () => response(v2Answer())), close: vi.fn() };
     const opened = vi.spyOn(relay, "open").mockReturnValue(channel);
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
     const { record } = await redeemPairing(pairingFromPayload(v2Payload()), fakePlatform().platform);
@@ -272,7 +284,7 @@ describe("v2 pairing", () => {
 
   it("asks the relay once more when the desktop answered before its device channel was open, so the phone can reach it off wi-fi", async () => {
     const late = { ...v2Answer(), relay: undefined };
-    const channel = { request: vi.fn().mockResolvedValueOnce(response(late)).mockResolvedValueOnce(response(v2Answer())), close: vi.fn() };
+    const channel = { request: vi.fn().mockImplementationOnce(async () => response(late)).mockImplementationOnce(async () => response(v2Answer())), close: vi.fn() };
     vi.spyOn(relay, "open").mockReturnValue(channel);
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
     const { record, token } = await redeemPairing(pairingFromPayload(v2Payload()), fakePlatform().platform);
@@ -281,7 +293,7 @@ describe("v2 pairing", () => {
     expect(channel.request).toHaveBeenCalledTimes(2);
     expect(channel.request.mock.calls[1][3]).toEqual(channel.request.mock.calls[0][3]);
 
-    const stillLate = { request: vi.fn().mockResolvedValueOnce(response(late)).mockRejectedValueOnce(new TypeError("dropped")), close: vi.fn() };
+    const stillLate = { request: vi.fn().mockImplementationOnce(async () => response(late)).mockRejectedValueOnce(new TypeError("dropped")), close: vi.fn() };
     vi.spyOn(relay, "open").mockReturnValue(stillLate);
     const kept = await redeemPairing(pairingFromPayload(v2Payload()), fakePlatform().platform);
     expect(kept.record).toMatchObject({ transport: "relay", deviceId: "device-1", relay: { base: grantRoute.base, channel: grantRoute.channel } });
@@ -311,7 +323,7 @@ describe("v2 pairing", () => {
 
   it("stops on the first HTTP answer, including a refusal", async () => {
     const opened = vi.spyOn(relay, "open");
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response({}, 401)));
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => response({}, 401)));
     await expect(redeemPairing(pairingFromPayload(v2Payload()), fakePlatform().platform)).rejects.toMatchObject({ code: "refused" });
     expect(opened).not.toHaveBeenCalled();
   });
@@ -328,10 +340,18 @@ describe("v2 pairing", () => {
     await expect(redeemPairing(pairingFromPayload(v2Payload()), fakePlatform().platform)).rejects.toMatchObject({ code: "unreachable" });
   });
 
-  it("keeps direct pairing available without X25519 and refuses relay-only pairing", async () => {
+  it("still offers the relay keys when WebCrypto has no X25519 (Chromium before 133)", async () => {
     vi.spyOn(crypto.subtle, "generateKey").mockRejectedValue(new Error("not supported"));
+    const fetcher = vi.fn().mockImplementation(async () => response(v2Answer()));
+    vi.stubGlobal("fetch", fetcher);
+    await redeemPairing(pairingFromPayload(v2Payload()), fakePlatform().platform);
+    expect(Buffer.from(JSON.parse(fetcher.mock.calls[0][1].body).relay.pub, "base64url")).toHaveLength(32);
+  });
+
+  it("keeps direct pairing available when no relay keys can be made and refuses relay-only pairing", async () => {
+    vi.spyOn(linkCrypto, "createRelaySecrets").mockRejectedValue(new UnsupportedCryptoError());
     const answer = { ...v2Answer(), relay: undefined };
-    const fetcher = vi.fn().mockResolvedValue(response(answer));
+    const fetcher = vi.fn().mockImplementation(async () => response(answer));
     vi.stubGlobal("fetch", fetcher);
     const { record } = await redeemPairing(pairingFromPayload(v2Payload()), fakePlatform().platform);
     expect(record.transport).toBe("https");
@@ -341,7 +361,7 @@ describe("v2 pairing", () => {
 
   it("uses the native companion route with limited capabilities, push included", async () => {
     const source = { ...v2Payload(), via: [{ kind: "companion", url: "http://mac.test:8810", net: "lan", priority: 1 }] } as MobileLinkPayload;
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response({ ...v2Answer(), scopes: ["client"], relay: undefined })));
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => response({ ...v2Answer(), scopes: ["client"], relay: undefined })));
     const { record } = await redeemPairing(pairingFromPayload(source), fakePlatform().platform);
     expect(record).toMatchObject({ transport: "companion", origin: "http://mac.test:8810", capabilities: { chat: true, computerView: true, computerControl: false, routines: false, notifications: true, settingsWrite: false } });
   });
@@ -350,7 +370,7 @@ describe("v2 pairing", () => {
 describe("workspace reconnect", () => {
   async function saved() {
     const fixture = fakePlatform();
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response(v2Answer())));
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => response(v2Answer())));
     const result = await redeemPairing(pairingFromPayload(v2Payload()), fixture.platform);
     return { ...fixture, ...result };
   }
@@ -359,7 +379,7 @@ describe("workspace reconnect", () => {
     const { record, token, platform, secrets } = await saved();
     const agent = await createRelaySecrets();
     record.relay!.agentPub = agent.pub;
-    const channel = { request: vi.fn().mockResolvedValue(response({})), close: vi.fn() };
+    const channel = { request: vi.fn().mockImplementation(async () => response({})), close: vi.fn() };
     const opened = vi.spyOn(relay, "open").mockReturnValue(channel);
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
     const transport = await connectToWorkspace(record, token, platform, new AbortController().signal);
@@ -373,7 +393,7 @@ describe("workspace reconnect", () => {
   it("treats a 401 on any route as revoked and stops fallback", async () => {
     const { record, token, platform } = await saved();
     const opened = vi.spyOn(relay, "open");
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response({}, 401)));
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => response({}, 401)));
     await expect(connectToWorkspace(record, token, platform, new AbortController().signal)).rejects.toMatchObject({ code: "refused" });
     expect(opened).not.toHaveBeenCalled();
   });
@@ -383,9 +403,9 @@ describe("workspace reconnect", () => {
     const agent = await createRelaySecrets();
     record.relay!.agentPub = agent.pub;
     record.via = [record.via!.find((route) => route.kind === "relay")!, { kind: "companion", url: "http://mac.test:8810", net: "lan", priority: 1 }];
-    const channel = { request: vi.fn().mockResolvedValue(response({})), close: vi.fn() };
+    const channel = { request: vi.fn().mockImplementation(async () => response({})), close: vi.fn() };
     vi.spyOn(relay, "open").mockReturnValue(channel);
-    const fetched = vi.fn().mockResolvedValue(response({}, 401));
+    const fetched = vi.fn().mockImplementation(async () => response({}, 401));
     vi.stubGlobal("fetch", fetched);
     expect(await connectToWorkspace(record, token, platform, new AbortController().signal)).toEqual({ kind: "relay", channel, token });
     expect(fetched.mock.calls[0][0]).toBe("http://mac.test:8810/api/auth/session");
@@ -394,7 +414,7 @@ describe("workspace reconnect", () => {
   it.each([403, 404])("accepts HTTP %s from a companion after pairing has validated the token", async (status) => {
     const { record, token, platform } = await saved();
     record.via = [{ kind: "companion", url: "http://mac.test:8810", net: "lan", priority: 1 }];
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response({}, status)));
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => response({}, status)));
     expect(await connectToWorkspace(record, token, platform, new AbortController().signal)).toEqual({
       kind: "bearer", origin: "http://mac.test:8810", token,
     });
@@ -403,7 +423,7 @@ describe("workspace reconnect", () => {
   it.each([403, 404])("does not accept HTTP %s from a regular workspace route", async (status) => {
     const { record, token, platform } = await saved();
     record.via = [{ kind: "https", url: "https://workspace.test" }];
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response({}, status)));
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => response({}, status)));
     await expect(connectToWorkspace(record, token, platform, new AbortController().signal)).rejects.toMatchObject({ code: "unreachable" });
   });
 
@@ -435,7 +455,7 @@ describe("workspace reconnect", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(asleep()));
     expect(await connectToWorkspace(record, token, platform, new AbortController().signal)).toEqual({ kind: "bearer", origin: "https://workspace.test", token, asleep: true });
     // a plain outage is still unreachable
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response({}, 503)));
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => response({}, 503)));
     await expect(connectToWorkspace(record, token, platform, new AbortController().signal)).rejects.toMatchObject({ code: "unreachable" });
   });
 
@@ -453,7 +473,7 @@ describe("workspace reconnect", () => {
   it("falls back after a server failure and stops after a successful companion check", async () => {
     const { record, token, platform } = await saved();
     record.via = [{ kind: "https", url: "https://workspace.test" }, { kind: "companion", url: "http://mac.test:8810", net: "lan", priority: 1 }];
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(response({}, 503)).mockResolvedValueOnce(response({})));
+    vi.stubGlobal("fetch", vi.fn().mockImplementationOnce(async () => response({}, 503)).mockImplementationOnce(async () => response({})));
     expect(await connectToWorkspace(record, token, platform, new AbortController().signal)).toEqual({ kind: "bearer", origin: "http://mac.test:8810", token });
   });
 
@@ -538,7 +558,7 @@ describe("workspace reconnect", () => {
 describe("push registration", () => {
   async function fixture() {
     const { platform, preferences } = fakePlatform();
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response(v2Answer())));
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => response(v2Answer())));
     const { record, token } = await redeemPairing(pairingFromPayload(v2Payload()), platform);
     await createConnectionStore(platform).save(record, token);
     platform.registerPush = vi.fn().mockResolvedValue({ platform: "apns", token: "push-device-token" });
@@ -659,5 +679,65 @@ describe("a link attempt never spins forever", () => {
   it("the guard passes a result or a failure that comes in time through as it is", async () => {
     await expect(linkDeadline(Promise.resolve("ok"), 50)).resolves.toBe("ok");
     await expect(linkDeadline(Promise.reject(new PairError("used")), 50)).rejects.toMatchObject({ code: "used" });
+  });
+});
+
+describe("why a pairing failed", () => {
+  const lan = { kind: "companion", url: "http://192.168.1.20:8810", net: "lan", priority: 0 } as const;
+  const android = () => { const fake = fakePlatform(); fake.platform.kind = "android"; return fake; };
+
+  it("tells a missing page API apart from a network failure", () => {
+    expect(pairError(new TypeError("AbortSignal.any is not a function")).code).toBe("unsupported");
+    expect(pairError(new TypeError("AbortSignal.any is not a function. (In 'AbortSignal.any([a, b])', 'AbortSignal.any' is undefined)")).code).toBe("unsupported");
+    expect(pairError(new ReferenceError("structuredClone is not defined")).code).toBe("unsupported");
+    for (const message of ["Failed to fetch", "Load failed", "NetworkError when attempting to fetch resource.", "offline"]) expect(pairError(new TypeError(message)).code).toBe("unreachable");
+    expect(pairError(new DOMException("signal timed out", "TimeoutError")).code).toBe("unreachable");
+    expect(pairError(new PairError("used")).code).toBe("used");
+  });
+
+  it("says the web view is too old, not that the computer is unreachable, when it lacks AbortSignal.any", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => response(v2Answer())));
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const native = AbortSignal.any;
+    Reflect.deleteProperty(AbortSignal, "any");
+    try {
+      await expect(redeemPairing(pairingFromPayload(v2Payload()), fakePlatform().platform)).rejects.toMatchObject({ code: "unsupported" });
+      installAbortSignalAny();
+      await expect(redeemPairing(pairingFromPayload(v2Payload()), fakePlatform().platform)).resolves.toMatchObject({ token: "dusk_sess_test" });
+    } finally { Object.defineProperty(AbortSignal, "any", { value: native, writable: true, configurable: true }); }
+  });
+
+  it("keeps the relay's \"unsupported\" when a route tried after it only could not be reached", async () => {
+    vi.spyOn(linkCrypto, "createRelaySecrets").mockRejectedValue(new UnsupportedCryptoError());
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const opened = vi.spyOn(relay, "open");
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
+    // on Android the relay goes before the computer's wi-fi address, which is tried last
+    const source = pairingFromPayload({ ...v2Payload(), via: [lan, { kind: "https", url: "https://workspace.test" }, grantRoute] });
+    await expect(redeemPairing(source, android().platform)).rejects.toMatchObject({ code: "unsupported" });
+    expect(opened).not.toHaveBeenCalled();
+  });
+
+  it("still says unreachable on a web page, whose companion route is never usable", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
+    const fake = fakePlatform();
+    fake.platform.kind = "web";
+    fake.platform.native = false;
+    const source = pairingFromPayload({ ...v2Payload(), via: [lan, { kind: "https", url: "https://workspace.test" }] });
+    await expect(redeemPairing(source, fake.platform)).rejects.toMatchObject({ code: "unreachable" });
+    await expect(redeemPairing(pairingFromPayload({ ...v2Payload(), via: [lan] }), fake.platform)).rejects.toMatchObject({ code: "unsupported" });
+  });
+});
+
+describe("relay keys", () => {
+  it("makes new keys when the saved ones are damaged, so linking this phone again can always work", async () => {
+    const { platform, secrets } = fakePlatform();
+    for (const damaged of ["not json", "null", "{\"priv\":1}"]) {
+      secrets.set("relay.place-1", damaged);
+      const keys = await relaySecrets(platform, "place-1");
+      expect(typeof keys.priv === "string" && typeof keys.pub === "string" && typeof keys.token === "string").toBe(true);
+      expect(JSON.parse(secrets.get("relay.place-1")!)).toEqual(keys);
+    }
   });
 });

@@ -78,6 +78,50 @@ reply latency.
   one older page landing. Mounting a landed page in steps, as an opened chat's first paint already does, or windowing
   the rows above the viewport, would cut it.
 
+## Start time
+
+`scripts/bench-start.ts` times how long the app takes to open, on a disposable fake-engine fixture with the test bots,
+in headless Chrome. It uses only the checkout it runs in, so run it on `main` and on a branch and compare.
+
+```sh
+node --experimental-strip-types scripts/bench-start.ts --runs 5 --chrome PATH/TO/CHROME [--no-sandbox] [--rtt 300]
+node --experimental-strip-types scripts/bench-start.ts --only phone --ui-dist DIR --phone-dist DIR   # reuse builds
+node --experimental-strip-types scripts/bench-start.ts --requests --json out.json                    # also list the requests
+```
+
+It builds the UI and the phone app (`apps/mobile`) into a temp folder (about 3 minutes; `--ui-dist` and `--phone-dist`
+reuse a build), starts its own fixtures and Chrome, and removes them at the end. The first load of each page fills
+Chrome's cache and is dropped, as a reopened app already has its files. `--no-sandbox` is for Linux machines that block
+unprivileged user namespaces.
+
+- **desktop**: navigation -> the composer and the chat's last reply on screen, and -> the last start-up request
+  finished (no request ended in the 800 ms after it). It also counts the `/api/` requests (not the live stream) and
+  every request, files included.
+- **phone**: the phone web app (`apps/mobile`) behind a proxy that adds `--rtt` ms (default 300) to every request, split
+  before and after the server, with no bandwidth limit. A browser page has no relay pairing, so this is the phone web
+  app with added network delay, not the relay itself. The app's files are served without delay (the installed app
+  carries them); `--delay-static` delays them too. Measures navigation -> chat list rows in the page, -> the list drawn
+  (the loader gone), and a notification tap: the chat the app remembers for a reload is set before the page loads, which
+  is what a tap's `onNotificationOpen` ends in once the snapshot shows the chat (a browser has no native tap to send),
+  and the time to that chat's reply on screen.
+
+Baseline, this branch's base `7938b9986` (release 0.2.38), 2026-11-30, AMD Ryzen 7 4800H (16 threads, 30 GB), Linux, Node 24.22,
+Chrome for Testing 158, the TypeScript server, 9 bots after seeding, median of 7 (the machine had a load average near 9, so the numbers move):
+
+| area | measure | baseline |
+|---|---|---|
+| desktop | navigation -> composer + last reply drawn | 610 ms |
+| desktop | navigation -> all start-up requests settled | 780 ms |
+| desktop | start-up API requests / all requests | 32 / 83 |
+| phone, 300 ms per request | navigation -> chat list drawn | 1,959 ms (rows in the page: 1,840 ms) |
+| phone, 300 ms per request | navigation -> all start-up requests settled | 1,956 ms |
+| phone, 300 ms per request | start-up API requests / all requests | 16 / 57 |
+| phone, 300 ms per request | notification tap -> chat's reply drawn | 1,638 ms |
+| phone, 300 ms per request | tap -> all start-up requests settled | 2,331 ms |
+| phone, 300 ms per request | tap: start-up API requests / all requests | 21 / 71 |
+
+Between runs of one session the phone moves by 5% or less and the desktop by about 5% after its first load; between sessions on this busy machine the desktop moved by 25%, so compare two checkouts in the same session. The request counts do not change between runs (the tap's moves by one at most).
+
 ## Real engines through the local gateway
 
 `scripts/bench-engines.ts` runs the packaged server on its own data folder with each real engine pointed at the local

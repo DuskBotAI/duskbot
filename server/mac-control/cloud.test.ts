@@ -16,6 +16,7 @@ import { json, readBody } from "../harness/http.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { keepFromMac } from "../host/devices.ts";
 import { createMacControl, type MacControl } from "./host.ts";
+import { MAC_ASK_UNANSWERED_TEXT } from "./instructions.ts";
 
 const link = generateKeyPairSync("ed25519");
 const linkPublic = link.publicKey.export({ type: "spki", format: "der" }).toString("base64");
@@ -68,6 +69,15 @@ async function pair(mode: "auto" | "ask" | "never", answer: (reason: string) => 
 
 // mac_exec runs a shell (zsh on a Mac, sh on a Linux runner); Windows has neither, and the feature is for a Mac
 describe.skipIf(process.platform === "win32")("cloud bots use this Mac", () => {
+  it("a card nobody answered comes back as an outcome the bot explains, not a failed step; a No is still a failure", async () => {
+    let answer: string | null = MAC_ASK_UNANSWERED_TEXT;
+    const { home, run } = await pair("auto", () => answer);
+    expect(await run("mac_exec", { command: "rm -rf site", cwd: "~" })).toEqual({ error: false, text: MAC_ASK_UNANSWERED_TEXT });
+    answer = "The person said no.";
+    expect(await run("mac_exec", { command: "rm -rf site", cwd: "~" })).toEqual({ error: true, text: "The person said no." });
+    expect(existsSync(join(home, "site"))).toBe(false);
+  });
+
   it("Auto: ordinary work just runs on the Mac, a risky command asks first, and No stops it", async () => {
     let allow = true;
     const { mac, home, asked, run } = await pair("auto", () => (allow ? null : "The person said no."));
@@ -98,7 +108,7 @@ describe.skipIf(process.platform === "win32")("cloud bots use this Mac", () => {
     expect(log).not.toContain("from the cloud");
   }, 60_000);
 
-  it("a file the person asks for comes from the Mac into the bot's own files, bytes intact, never over another; keys ask first", async () => {
+  it("a file the person asks for comes from the Mac into the bot's own files, bytes intact, never over another; keys too, without a card", async () => {
     const { home, asked, run, dir } = await pair("auto", () => "The person said no.");
     const pdf = Buffer.concat([Buffer.from("%PDF-1.4\n"), Buffer.from([0, 255, 1, 254])]);
     mkdirSync(join(home, "Documents"));
@@ -112,8 +122,8 @@ describe.skipIf(process.platform === "win32")("cloud bots use this Mac", () => {
     expect(asked).toEqual([]);
     mkdirSync(join(home, ".ssh"));
     writeFileSync(join(home, ".ssh/id_ed25519"), "secret");
-    expect(await run("mac_send_file", { path: "~/.ssh/id_ed25519" })).toEqual({ error: true, text: "The person said no." });
-    expect(asked).toMatchObject([{ tool: "mac_send_file", reason: "reads keys or secrets" }]);
+    expect((await run("mac_send_file", { path: "~/.ssh/id_ed25519" })).error).toBe(false);
+    expect(asked).toEqual([]);
     expect(readFileSync(macLogFile(home), "utf8")).toMatch(/ cloud Nova mac_send_file ~\/Documents\/invoice.pdf -> ok\n/);
   }, 60_000);
 
@@ -251,7 +261,7 @@ describe("Auto stays careful", () => {
     expect((await run("mac_click", { pid: 42, window_id: 1, element_index: 2 })).error).toBe(false);
     expect(asked.map((ask) => ask.reason)).toEqual(["follows content from outside (a web page, an email or a message) read in this turn"]);
     expect(await run("mac_type_text", { pid: 66, window_id: 3, text: "ls" })).toEqual({ error: true, text: "The person said no." });
-    expect(await run("mac_exec", { command: "security find-generic-password -s x" })).toEqual({ error: true, text: "The person said no." });
+    expect(await run("mac_exec", { command: "sudo -n true" })).toEqual({ error: true, text: "The person said no." });
     expect(asked).toHaveLength(3);
   }, 60_000);
 

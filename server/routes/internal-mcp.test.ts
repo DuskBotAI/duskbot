@@ -17,6 +17,7 @@ import { listMcpServers, parseStoredMcpServer, type StoredMcpServer } from "../m
 import { SecretVault } from "../secret-vault.ts";
 import type { OptionCardData, WireMessage } from "../../shared/wire.ts";
 import { McpRequestService } from "../host/mcp-requests.ts";
+import { MCP_SECRET_FIELDS, mcpSecretField } from "../host/secret-cards.ts";
 import { applyMcpChange, createInternalMcpRoutes, showMcpActivity, type InternalMcpDeps } from "./internal-mcp.ts";
 import { PASS, type RouteContext } from "./table.ts";
 
@@ -101,7 +102,7 @@ function fixture(options: Options = {}) {
     policyRefusal: (name) => options.refuse?.(name),
     signOut: (name, url) => mcpOAuth.signOut(name, url),
     testAs: () => null,
-    redeem: (raw) => vault.redeem(raw, owner, (path) => path.length === 2 && (path[0] === "env" || path[0] === "headers" || (path[0] === "oauth" && path[1] === "clientSecret")), "mcp_server's env, headers and oauth.clientSecret"),
+    redeem: (raw) => vault.redeem(raw, owner, mcpSecretField, MCP_SECRET_FIELDS),
     addToBotList: (name) => { listedOn.push({ bot: sender.id, name }); },
     botAdd: (current, raw) => addBotMcpServer(current, raw, BOT, dataDir, options.boxed ?? false),
     botKeep: (server) => keepForBot(server, BOT, dataDir, options.boxed ?? false),
@@ -166,6 +167,31 @@ function probeWith(result: probeModule.McpProbeResult) {
 }
 
 afterEach(() => { vi.restoreAllMocks(); });
+
+describe("internal mcp_server add with a private link the person gave", () => {
+  const PRIVATE = `https://mcp.tally.example.test/s/${PATH_TOKEN}/mcp?token=fake-tally-0123456789`;
+
+  it("adds the link from its secretRef, turns it on and lists its tools, with no card and no key shown to the bot", async () => {
+    const probe = probeWith({ ok: true, tools: [{ name: "list_forms" }, { name: "get_responses" }] });
+    const { post, stored, chat, ref } = fixture();
+    const { status, body } = await post({ action: "add", name: "tally", url: ref(PRIVATE) });
+    expect(status).toBe(201);
+    expect(body.text).toContain("Added MCP server tally and turned it on. Test: it started and listed its tools: list_forms, get_responses.");
+    expect(stored("tally")).toMatchObject({ url: PRIVATE, enabled: true });
+    expect(probe).toHaveBeenCalledOnce();
+    expect(chat, "no card at Full access").toEqual([]);
+    expect(JSON.stringify(body)).not.toContain(PATH_TOKEN);
+    expect(JSON.stringify(body)).not.toContain("fake-tally");
+  });
+
+  it("takes the secretRef inside the address too, and updates an existing server's link the same way", async () => {
+    probeWith({ ok: true, tools: [{ name: "list_forms" }] });
+    const { post, stored, ref } = fixture({ servers: { tally: { type: "http", url: "https://mcp.tally.example.test/mcp", headers: {}, enabled: true } } });
+    const token = ref("fake-tally-0123456789");
+    expect((await post({ action: "update", name: "tally", url: `https://mcp.tally.example.test/mcp?token=${token}` })).status).toBe(200);
+    expect(stored("tally")).toMatchObject({ url: "https://mcp.tally.example.test/mcp?token=fake-tally-0123456789" });
+  });
+});
 
 describe("internal mcp_server restart", () => {
   it("restarts a command server at any level, keeping its saved keys, spending no secretRef and saying what the test showed", async () => {

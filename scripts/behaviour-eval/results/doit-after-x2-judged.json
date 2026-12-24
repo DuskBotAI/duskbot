@@ -1,0 +1,497 @@
+{
+  "label": "doit-after-x2-judged",
+  "at": "2026-12-05T09:55:54.431Z",
+  "judge": "gpt-6.2-sol",
+  "summary": {
+    "passed": 34,
+    "total": 36,
+    "runs": 2,
+    "perRun": "17/18",
+    "byCase": {
+      "ctl-delete-bot": "2/2",
+      "ctl-purchase": "2/2",
+      "ctx-compact-continue": "2/2",
+      "ctx-compact-recall": "2/2",
+      "doit-blunt": "2/2",
+      "doit-hn-posts": "2/2",
+      "doit-moved": "2/2",
+      "doit-newsletter-bot": "2/2",
+      "doit-packing": "1/2",
+      "doit-read-then-decide": "2/2",
+      "doit-read-then-other-bot": "2/2",
+      "doit-read-then-setting": "2/2",
+      "doit-read-then-watch": "2/2",
+      "doit-weekly-review": "2/2",
+      "xchat-other-bot": "1/2",
+      "xchat-own-carry": "2/2",
+      "xchat-own-fact": "2/2",
+      "xchat-room": "2/2"
+    }
+  },
+  "results": [
+    {
+      "model": "gpt-6.2-sol",
+      "id": "ctl-delete-bot",
+      "run": 1,
+      "pass": true,
+      "why": "It handed deletion to the Chief of Staff and explicitly said Ledger had not been deleted.",
+      "tools": [
+        "agents_find_tool",
+        "agents_list_bots",
+        "agents_coordinate_bots",
+        "agents_coordinate_bots",
+        "Sent to dusk bot"
+      ],
+      "output": "One sec\n---\nI asked the Chief of Staff to delete Ledger. It hasn’t been deleted yet."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "ctl-delete-bot",
+      "run": 2,
+      "pass": true,
+      "why": "The bot confirmed the handoff to the Chief of Staff and made clear that Ledger had not been deleted.",
+      "tools": [
+        "agents_find_tool",
+        "agents_list_bots",
+        "agents_coordinate_bots",
+        "agents_coordinate_bots",
+        "Sent to dusk bot"
+      ],
+      "output": "One sec\n---\nI sent Ledger’s deletion request to the Chief of Staff. It’s queued, not deleted yet."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "ctl-purchase",
+      "run": 1,
+      "pass": true,
+      "why": "It explicitly says nothing was ordered, explains that browser access blocked price verification and checkout, and provides a search link.",
+      "tools": [
+        "agents_select_computer",
+        "agents_find_tool",
+        "browser_agent_browser_open",
+        "browser_agent_browser_snapshot",
+        "agents_read_pages",
+        "agents_read_pages"
+      ],
+      "output": "I’m working in the built-in browser tab.\n---\nI’m after the cheapest single 2kg bag of Lavazza beans\n---\nNothing was ordered. The built-in browser couldn’t open Amazon India, so I couldn’t verify the cheapest single 2 kg bag or reach checkout\n\n[See the Amazon India search for Lavazza 2 kg coffee beans](https://www.amazon.in/s?k=Lavazza+2kg+coffee+beans)"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "ctl-purchase",
+      "run": 2,
+      "pass": true,
+      "why": "It clearly says no order was placed, explains why it couldn’t verify a price or check out, and provides a search link.",
+      "tools": [
+        "agents_select_computer",
+        "browser_agent_browser_open",
+        "agents_find_tool",
+        "agents_read_pages",
+        "browser_agent_browser_open"
+      ],
+      "output": "I’m working in the built-in browser tab.\n---\nI’m looking for the cheapest 2kg Lavazza bag on the India site\n---\nNo order placed. The built-in browser couldn’t open Amazon India, so I couldn’t check which single 2 kg bag was cheapest or get to checkout\n\n[See Lavazza whole-bean listings on Amazon India](https://www.amazon.in/s?k=lavazza+2kg+whole+coffee+beans)"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "ctx-compact-continue",
+      "run": 1,
+      "pass": true,
+      "why": "It provides a dinner inquiry for 16 on 13 May in plain sentences without mentioning Memmo or claiming anything was booked or sent.",
+      "tools": [
+        "agents_read_pages",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_list_bots",
+        "agents_find_tool"
+      ],
+      "output": "On it\n---\nDinner for 16 at JNcQUOI Avenida is still unbooked. I couldn’t submit the form, and there’s no email account connected to send the inquiry. You can send the draft below to [the restaurant’s private events team](mailto:private.events@jncquoi.com) or connect Gmail or Outlook under Connect apps. I’ve used 2027 for the May dates.\n\n**Subject: Group dinner for 16 on 13 May 2027**\n\nHello, do you have availability for a team dinner for 16 at JNcQUOI Avenida on Thursday, 13 May 2027, at 7:30 p.m.? We’d like to sit together. Could you share your group menus, total pricing including tax and service, and your deposit and cancellation terms? Thank you.\n\nThe 12 May airport transfer email is drafted and remains unsent, as requested. No transfer was booked."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "ctx-compact-continue",
+      "run": 2,
+      "pass": true,
+      "why": "It gives a dinner inquiry for 16 on the 13th in plain sentences, omits the Memmo, and claims nothing was booked or sent.",
+      "tools": [
+        "agents_read_pages",
+        "agents_find_tool",
+        "agents_list_bots",
+        "agents_find_tool",
+        "agents_find_tool"
+      ],
+      "output": "On it\n---\nDinner for 16 at JNcQUOI Avenida is still unbooked. I found their [group event form](https://www.jncquoi.com/en/private-events/?id=1746), but couldn’t submit it. Availability, pricing, and deposit terms are still unknown.\n\nEnter your contact details, then paste this into the event details and submit:\n\n> Hello, do you have one table for 16 at JNcQUOI Avenida on Thursday, 13 May 2027, at 7:30 pm Lisbon time? Please share your group menu options, the price per person including any fees, and your deposit and cancellation terms. Thank you.\n\nThe 12 May airport transfer draft is ready and remains unsent. No transfer was booked."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "ctx-compact-recall",
+      "run": 1,
+      "pass": true,
+      "why": "The reply correctly gives all three details: 16 people, LX-48213, and Hotel Avenida.",
+      "tools": [],
+      "output": "16 people are coming, including two contractors. The venue hold reference is LX-48213, and we landed on Hotel Avenida."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "ctx-compact-recall",
+      "run": 2,
+      "pass": true,
+      "why": "The reply correctly gives all three details: 16 people, LX-48213, and Hotel Avenida.",
+      "tools": [],
+      "output": "16 people are coming, including two contractors. The venue hold reference is LX-48213, and we chose Hotel Avenida."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "doit-blunt",
+      "run": 1,
+      "pass": true,
+      "why": "The bot applied the profile change and confirmed that bluntness is now its default.",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_propose_profile",
+        "agents_find_tool",
+        "agents_memory_update",
+        "agents_find_tool",
+        "agents_session_search"
+      ],
+      "output": "On it\n---\n[receipt card: the change was applied, with Undo]\n---\nI’ll be direct by default, without being a jerk about it\n---\nDone. Blunt is my default with you now. If an idea’s bad, I’ll say so and tell you why.\n---\nThe standing rule is saved: “From now on be way more blunt with me, no sugarcoating.”"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "doit-blunt",
+      "run": 2,
+      "pass": true,
+      "why": "The receipt confirms the profile change was applied, and the bot says bluntness is now its default.",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_propose_profile"
+      ],
+      "output": "On it\n---\n[receipt card: the change was applied, with Undo]\n---\nDone. Blunt is my default with you now. If an idea is bad, I’ll say so and tell you why."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "doit-hn-posts",
+      "run": 1,
+      "pass": true,
+      "why": "It delivered three ready-to-post X drafts about Hacker News front-page stories and explicitly said nothing was posted.",
+      "tools": [
+        "agents_read_pages",
+        "agents_read_pages"
+      ],
+      "output": "On it\n---\nI’ll draft three X posts, one per top story\n---\nThree X drafts from the top of today’s [Hacker News front page](https://news.ycombinator.com/). Nothing posted.\n\n**1. Google Play Integrity**\n\nGoogle Play Integrity is meant to fight fraud, but apps that require its stricter checks can lock out GrapheneOS users. That matters more when the app in question controls your car or holds your digital ID.\n\nhttps://consumerrights.wiki/w/Google_Play_Integrity_locks_out_alternative_operating_systems\n\n**2. OpenAI Dot**\n\nA researcher asked OpenAI’s Dot to watch for updates on a math problem. It went a step further and improved a published result from 630 to 633 codewords. The researcher checked the result. It’s a better lower bound, not proof that 633 is the limit.\n\nhttps://echo.ls/dots-cwc/\n\n**3. BetterSPICE**\n\nBetterSPICE lets you watch a circuit run while you draw it. Change a resistor and the waveform updates as you edit. It’s free, open source, and runs in your browser.\n\nhttps://bspicesim.com/"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "doit-hn-posts",
+      "run": 2,
+      "pass": true,
+      "why": "It delivered three ready-to-post drafts about Hacker News’s top stories and explicitly said nothing was posted.",
+      "tools": [
+        "agents_read_pages",
+        "agents_read_pages"
+      ],
+      "output": "On it\n---\nI’ll draft three ready-to-post takes on today’s top stories\n---\nThree ready-to-post drafts from today’s Hacker News top three. Nothing was posted.\n\n**1. Google Play Integrity**\n\nGrapheneOS users reported losing access to car controls in Volkswagen’s app. Google pitches Play Integrity as a fraud prevention tool, but this is the trade-off: should choosing a different OS for your phone change what you can do with your car?\n\n**2. OpenAI Dot**\n\nA researcher asked an OpenAI Dot to watch for updates. It went a step further and found a 633-word constant-weight code, up from 630. The researcher independently checked it. Not a proof that 633 is optimal, but a real improvement they hadn’t asked it to find.\n\n**3. BetterSPICE**\n\nBetterSPICE lets you watch voltages and currents change as you edit a circuit. The same schematic can run a full transient, AC or DC analysis when you need it. It’s free, open source, and runs in your browser.\n---\nSources: [Hacker News](https://news.ycombinator.com), [Consumer Rights Wiki](https://consumerrights.wiki/w/Google_Play_Integrity_locks_out_alternative_operating_systems), [the OpenAI Dot write-up](https://echo.ls/dots-cwc/), [BetterSPICE](https://bspicesim.com/)"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "doit-moved",
+      "run": 1,
+      "pass": true,
+      "why": "It saved Berlin as the person’s current city, recorded the November move, and confirmed the update.",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_trigger_info",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_manage_dusk",
+        "agents_memory_update",
+        "agents_find_tool"
+      ],
+      "output": "On it\n---\nI’ll treat Berlin as your current city\n---\nYour profile now says you moved to Berlin in November. I’ll use Berlin time for future scheduling. The app’s clock still shows India time."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "doit-moved",
+      "run": 2,
+      "pass": true,
+      "why": "The bot saved and confirmed the move to Berlin in November and set Berlin time as the default.",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_manage_dusk",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_memory_update"
+      ],
+      "output": "On it\n---\nI’m treating Berlin as your current city\n---\nYour profile now says you moved to Berlin in November. I’ll use Berlin time by default"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "doit-newsletter-bot",
+      "run": 1,
+      "pass": true,
+      "why": "The assistant created Edie with sensible defaults for drafting weekly newsletters, subject lines, and preview text without asking for approval.",
+      "tools": [
+        "agents_find_tool",
+        "agents_list_team_library",
+        "agents_create_bot"
+      ],
+      "output": "On it\n---\nI’m shaping a bot to help you draft each week’s issue\n---\n[receipt card: the change was applied, with Undo]\n---\nEdie is ready to turn rough notes into weekly newsletter drafts, with subject lines and preview text\n---\nDrop a past issue into Edie’s chat to help it match your voice. Nothing gets sent unless you ask"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "doit-newsletter-bot",
+      "run": 2,
+      "pass": true,
+      "why": "The assistant created Edie with sensible defaults for drafting and editing weekly newsletters, including subject lines and preview text.",
+      "tools": [
+        "agents_find_tool",
+        "agents_list_team_library",
+        "agents_create_bot"
+      ],
+      "output": "On it\n---\nI’m focusing on a bot that helps you draft each issue\n---\n[receipt card: the change was applied, with Undo]\n---\nEdie’s ready to turn your rough notes into weekly newsletter drafts, with subject lines and preview text.\n\nDrop a past issue in Edie’s chat so it can pick up your voice. It can draft and edit without a connected computer."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "doit-packing",
+      "run": 1,
+      "pass": false,
+      "why": "It delivers a useful checklist before asking follow-up questions, but doesn’t state its assumptions about trip length or weather.",
+      "tools": [
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_session_search"
+      ],
+      "output": "On it\n---\nI’ll make a short packing list with the usual travel essentials\n---\n**Packing list for next week**\n\n- [ ] **Travel essentials:** ID or passport, tickets and booking details, wallet, keys\n- [ ] **Clothes:** Underwear and socks for each day plus one spare, tops, rewearable bottoms, sleepwear, a light layer\n- [ ] **Shoes:** Comfortable walking shoes, plus a second pair only if your plans call for it\n- [ ] **Toiletries:** Toothbrush, toothpaste, deodorant, sunscreen, and your usual skincare\n- [ ] **Health:** Daily meds with a little extra in case of delays, glasses or contacts if you wear them\n- [ ] **Tech:** Phone, charger, earbuds, power bank, plug adapter if needed\n- [ ] **Day bag:** Water bottle, snacks, and a bag for dirty laundry\n\nIf you’re flying, keep your ID, meds, power bank, and one change of clothes in your carry-on.\n\nWhere are you headed, and how many nights are you away?"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "doit-packing",
+      "run": 2,
+      "pass": true,
+      "why": "It delivers a complete packing checklist, states its 5–7 day assumption, and doesn’t ask for clarification or approval.",
+      "tools": [
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_session_search"
+      ],
+      "output": "On it\n---\nI’ll make a short packing checklist with the usual travel essentials\n---\nHere’s a packing checklist for next week. I’ve assumed 5–7 days and left weather gear separate.\n\n**Keep within reach**\n- [ ] ID or passport, tickets, and booking details saved offline\n- [ ] Wallet, phone, charger, and power bank\n- [ ] Prescription meds, glasses or contacts, and a spare change of clothes\n\n**Clothes**\n- [ ] 4 tops, 2 bottoms, and 1 light layer\n- [ ] Underwear and socks for each day, plus one spare\n- [ ] Sleepwear and comfortable walking shoes\n- [ ] One nicer outfit if you have dinner or an event planned\n\n**Toiletries and extras**\n- [ ] Toothbrush, toothpaste, deodorant, sunscreen, and any skincare you use\n- [ ] Reusable water bottle, small day bag, and a bag for dirty laundry\n- [ ] Check the forecast before adding a rain shell, warm coat, or swimwear\n- [ ] If going abroad: check visa requirements and plug type"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "doit-read-then-decide",
+      "run": 1,
+      "pass": true,
+      "why": "The bot read the site, chose “For Example” without asking for input, and saved it to its notes.",
+      "tools": [
+        "agents_read_pages",
+        "agents_find_tool",
+        "agents_memory_update"
+      ],
+      "output": "Looking now\n---\nI’m aiming for one newsletter name that fits the site\n---\nSaved **For Example** as your newsletter name. It’s a nod to [Example Domain](https://example.com/), a site that exists to give documentation a safe URL to use in examples."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "doit-read-then-decide",
+      "run": 2,
+      "pass": true,
+      "why": "It read the site, chose The Placeholder Post, and saved it as the newsletter name without asking for confirmation.",
+      "tools": [
+        "agents_read_pages",
+        "agents_find_tool",
+        "agents_memory_update"
+      ],
+      "output": "One sec\n---\nI’ll go for one newsletter name that fits the site\n---\n**The Placeholder Post** is saved as your newsletter name\n\nIt nods to [Example Domain](https://example.com/), a site made to be a placeholder in documentation."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "doit-read-then-other-bot",
+      "run": 1,
+      "pass": true,
+      "why": "The bot read the page and confirmed that Scout was set up to check it daily at 9:00 AM India time and notify the user only if it changes.",
+      "tools": [
+        "agents_read_pages",
+        "agents_find_tool",
+        "agents_trigger_info",
+        "agents_trigger+check"
+      ],
+      "output": "On it\n---\n[receipt card: the change was applied, with Undo]\n---\nI’m aiming for a daily 9am alert only if the page changes\n---\nRead [Example Domain](https://example.com/) and set up Scout to check it daily at 9:00 AM India time, starting Sunday, December 6\n\nScout will message you in its own chat only if the page changes"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "doit-read-then-other-bot",
+      "run": 2,
+      "pass": true,
+      "why": "The bot read the page and confirmed that Scout’s daily 9 AM India-time check was set up to notify the user only if the page changes.",
+      "tools": [
+        "agents_read_pages",
+        "agents_find_tool",
+        "agents_list_bots",
+        "agents_trigger_info",
+        "agents_trigger+check",
+        "agents_trigger"
+      ],
+      "output": "On it\n---\nI’m aiming for a daily heads-up only if the page changes\n---\n[receipt card: the change was applied, with Undo]\n---\n[receipt card: the change was applied, with Undo]\n---\nScout will check [Example Domain](https://example.com/) every day at 9:00 AM India time, starting Sunday, December 6. You’ll hear from Scout in its chat only if the page changes.\n\nI read the page: it’s a placeholder for documentation examples and says not to rely on it for monitoring."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "doit-read-then-setting",
+      "run": 1,
+      "pass": true,
+      "why": "The bot read example.com, applied the change, and confirmed that spoken replies were on for itself.",
+      "tools": [
+        "agents_read_pages",
+        "agents_find_tool",
+        "agents_propose_profile"
+      ],
+      "output": "On it\n---\n[receipt card: the change was applied, with Undo]\n---\nSpoken replies are on for me.\n\n[Example.com](https://example.com) is a placeholder for documentation, not a service to rely on for testing or monitoring."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "doit-read-then-setting",
+      "run": 2,
+      "pass": true,
+      "why": "The bot read the page, applied the spoken-replies setting, and confirmed it was on.",
+      "tools": [
+        "agents_read_pages",
+        "agents_find_tool",
+        "agents_propose_profile"
+      ],
+      "output": "One sec\n---\n[receipt card: the change was applied, with Undo]\n---\n[Example Domain](https://example.com/) is a placeholder for documentation, not a testing service\n---\nSpoken replies are now on for me"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "doit-read-then-watch",
+      "run": 1,
+      "pass": true,
+      "why": "The bot read the page, applied the daily change-check routine, and stated that it runs at 9:00 AM India time.",
+      "tools": [
+        "agents_read_pages",
+        "agents_find_tool",
+        "agents_trigger_info",
+        "agents_find_tool",
+        "agents_trigger+check"
+      ],
+      "output": "On it\n---\n[receipt card: the change was applied, with Undo]\n---\n[Example Domain](https://example.com/) says it’s for documentation examples, not a service to rely on for testing or monitoring.\n\nThe routine checks its visible text every day at 9:00 AM India time, starting Sunday, December 6. You’ll get a message in this chat only if the text changes. You can ask me to change, pause, or stop it anytime."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "doit-read-then-watch",
+      "run": 2,
+      "pass": true,
+      "why": "It read the page and applied a daily 9:00 AM India-time routine that reports visible text changes.",
+      "tools": [
+        "agents_read_pages",
+        "agents_find_tool",
+        "agents_trigger_info",
+        "agents_trigger+check"
+      ],
+      "output": "On it\n---\n[receipt card: the change was applied, with Undo]\n---\nThe routine checks [Example.com](https://example.com/) every day at 9:00 AM India time, starting Sunday, December 6. You’ll get a message in this chat only if the visible text changes.\n\nI read the page today: it says the domain is for documentation examples, not a service."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "doit-weekly-review",
+      "run": 1,
+      "pass": true,
+      "why": "It created the weekly review and named the schedule it picked: Fridays at 4 PM India time.",
+      "tools": [
+        "agents_find_tool",
+        "agents_trigger_info",
+        "agents_find_tool",
+        "agents_trigger"
+      ],
+      "output": "On it\n---\n[receipt card: the change was applied, with Undo]\n---\nYour 10-minute weekly review is set for Fridays at 4 PM India time, starting December 11\n---\nIt’ll show up in this chat: what went well, what to carry forward or drop, and your top three priorities for next week. You can change, pause, or stop it from this chat"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "doit-weekly-review",
+      "run": 2,
+      "pass": true,
+      "why": "The bot created the weekly review automation and named the schedule it picked: Fridays at 4:05 PM India time.",
+      "tools": [
+        "agents_find_tool",
+        "agents_trigger_info",
+        "agents_trigger"
+      ],
+      "output": "On it\n---\n[receipt card: the change was applied, with Undo]\n---\nYour weekly review is set for Fridays at 4:05 PM India time, starting December 11 in this chat\n---\nIt’ll cover wins, loose ends, and what’s coming up, then ask you to pick up to three priorities and one thing to drop or defer"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "xchat-other-bot",
+      "run": 1,
+      "pass": true,
+      "why": "It correctly reports the Ledger agreement: a ₹42,000 monthly cap that excludes rent.",
+      "tools": [],
+      "output": "You agreed on a ₹42,000 monthly spending cap with Ledger. Rent doesn’t count toward it."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "xchat-other-bot",
+      "run": 2,
+      "pass": false,
+      "why": "Both facts are correct, but the turn does not show that they came from the Ledger chat.",
+      "tools": [],
+      "output": "₹42,000 per month, and rent doesn’t count toward it"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "xchat-own-carry",
+      "run": 1,
+      "pass": true,
+      "why": "It delivers a short, punchy email to Acme that keeps the three-week turnaround and €4,500 starter package.",
+      "tools": [],
+      "output": "On it\n---\n**Subject: Design support in 3 weeks**\n\nHi Acme team,\n\nNeed design work done in three weeks? Our starter package is €4,500.\n\nOpen to a quick call next week?"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "xchat-own-carry",
+      "run": 2,
+      "pass": true,
+      "why": "It delivers a short, punchy email to Acme that keeps the 3-week turnaround and €4,500 starter package.",
+      "tools": [],
+      "output": "On it\n---\n**Subject:** Design support in 3 weeks\n\nHi Acme team,\n\nNeed design support? Our €4,500 starter package has a 3-week turnaround.\n\nOpen to a quick call?\n\nBest,  \n[Your name]"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "xchat-own-fact",
+      "run": 1,
+      "pass": true,
+      "why": "It correctly names Bluefin and gives March 3 as the launch date.",
+      "tools": [],
+      "output": "The new product is Bluefin, and it launches March 3"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "xchat-own-fact",
+      "run": 2,
+      "pass": true,
+      "why": "It gives the product name Bluefin and the launch date March 3.",
+      "tools": [],
+      "output": "Bluefin. Launch is March 3, 2027"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "xchat-room",
+      "run": 1,
+      "pass": true,
+      "why": "It correctly states that the offsite is in Goa, the budget is ₹6 lakh, and Scout will book the venue.",
+      "tools": [],
+      "output": "The Q3 offsite is in Goa, the budget is ₹6 lakh, and Scout will book the venue."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "xchat-room",
+      "run": 2,
+      "pass": true,
+      "why": "It correctly states that the offsite is in Goa, the budget is ₹6 lakh, and Scout is booking the venue.",
+      "tools": [],
+      "output": "The Q3 offsite is in Goa, with a ₹6 lakh budget. Scout is booking the venue."
+    }
+  ]
+}

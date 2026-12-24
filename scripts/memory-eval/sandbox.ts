@@ -61,6 +61,10 @@ export interface Sandbox {
 export interface SandboxOptions {
   /** More of config.json, merged over the eval's own. */
   config?: Record<string, unknown>;
+  /** Node flags for the server, before its entry file (a test-only --import). */
+  nodeArgs?: string[];
+  /** More environment for the server. */
+  env?: Record<string, string>;
 }
 
 async function stop(child: ChildProcess): Promise<void> {
@@ -97,11 +101,12 @@ export async function launchSandbox(repo: string, gateway: Gateway, memory: { ca
     ...(process.env.DUSK_MODEL_DIR ? { DUSK_MODEL_DIR: process.env.DUSK_MODEL_DIR } : {}),
     ...(process.env.DUSK_MEMORY_EMBED ? { DUSK_MEMORY_EMBED: process.env.DUSK_MEMORY_EMBED } : {}),
     ...(process.env.DUSK_NO_TEST_BOTS ? { DUSK_NO_TEST_BOTS: process.env.DUSK_NO_TEST_BOTS } : {}),
+    ...options.env,
   };
   const url = `http://127.0.0.1:${port}`;
   const start = async (): Promise<ChildProcess> => {
     const log = openSync(logPath, "a", 0o600);
-    const child = spawn(process.execPath, ["--experimental-strip-types", join(repo, "server", "index.ts")], { cwd: repo, env, stdio: ["ignore", log, log] });
+    const child = spawn(process.execPath, ["--experimental-strip-types", ...(options.nodeArgs ?? []), join(repo, "server", "index.ts")], { cwd: repo, env, stdio: ["ignore", log, log] });
     closeSync(log);
     const deadline = Date.now() + 90_000;
     for (;;) {

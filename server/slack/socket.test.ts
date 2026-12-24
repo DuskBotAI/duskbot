@@ -127,6 +127,31 @@ describe("Slack Socket Mode", () => {
     expect(socket.state()).toBe("online");
   });
 
+  it("with ackAfterEvent, acks an event only once its handler has kept it, so Slack retries one that failed", async () => {
+    deps.ackAfterEvent = true;
+    socket = createSlackSocket(deps);
+    await online();
+    let resolveEvent!: () => void;
+    deps.onEvent = vi.fn(() => new Promise<void>((resolve) => { resolveEvent = resolve; }));
+    const kept = fake.socket.event(appId, { type: "message", text: "kept" });
+    await until(() => vi.mocked(deps.onEvent).mock.calls.length === 1);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(fake.socket.acks.some((ack) => ack.envelopeId === kept)).toBe(false);
+    resolveEvent();
+    await fake.socket.waitForAck(kept);
+
+    deps.onEvent = vi.fn(() => { throw new Error("store failed"); });
+    const failed = fake.socket.event(appId, { type: "message", text: "failed" });
+    await until(() => vi.mocked(deps.log!).mock.calls.some(([line]) => line === "Slack event handling failed."));
+    expect(fake.socket.acks.some((ack) => ack.envelopeId === failed)).toBe(false);
+
+    deps.onEvent = vi.fn();
+    fake.socket.event(appId, { type: "message", text: "failed" }, { envelopeId: failed, retryAttempt: 1 });
+    await fake.socket.waitForAck(failed);
+    expect(deps.onEvent).toHaveBeenCalledTimes(1);
+    expect(fake.socket.acks.filter((ack) => ack.envelopeId === failed)).toHaveLength(1);
+  });
+
   it("acks a repeated envelope twice and delivers it only once, including across reconnects", async () => {
     await online();
     const id = fake.socket.event(appId, { type: "message" });

@@ -138,7 +138,11 @@ export class Vad {
   }
 }
 
-const TRAILING = /\b(?:and|but|so|or|because|um+|uh+|like|the|a|an|to|with|of|for|if|then|which|that)[,.…]?$/i;
+const TRAILING = new RegExp(`(?:^|\\s)(?:${[
+  "and", "but", "so", "or", "because", "um+", "uh+", "like", "the", "a", "an", "to", "with", "of", "for", "if", "then", "which", "that",
+  "e", "mas", "então", "porque", "que", "de", "do", "da", "com", "para", "pra", "ou", "um", "uma", "o", "se", "tipo",
+  "y", "pero", "entonces", "con", "el", "la", "del", "en", "eh+", "ah+",
+].join("|")})[,.…]?$`, "iu");
 
 /** A turn that stops on one of these words is usually a pause for thought, not the end. */
 export function soundsUnfinished(text: string): boolean {

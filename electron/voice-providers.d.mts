@@ -12,6 +12,8 @@ export interface ClipRequest {
   language?: string;
   /** OpenAI-compatible only. */
   baseUrl?: string;
+  /** Names to listen for: OpenAI-style services get them as the prompt (Deepgram's key terms are a paid add-on, so they are not sent). */
+  vocabulary?: readonly string[];
   signal?: AbortSignal;
   fetch?: typeof globalThis.fetch;
 }
@@ -21,10 +23,15 @@ export type VoiceProviderFailure = "bad-key" | "rate-limited" | "network" | "ser
 export declare class VoiceProviderError extends Error {
   readonly reason: VoiceProviderFailure;
   readonly status?: number;
+  /** The service's own words and status, for the log only. */
+  detail?: string;
   constructor(reason: VoiceProviderFailure, message: string, status?: number);
 }
 
 /** One clip's words through one service's batch endpoint. Not whisper.cpp, which runs a program (voice-input-main.mjs). */
+/** The names a service is sent, cleaned and capped to `maxChars` in all. */
+export declare function vocabularyList(vocabulary: unknown, maxChars?: number): string[];
+
 export declare function transcribeClip(request: ClipRequest): Promise<string>;
 
 export interface PieceSession {
@@ -57,3 +64,5 @@ export declare function createPieceSession(options: {
 }): PieceSession;
 
 export declare function encodeWav16(pcm: Int16Array, sampleRate?: number): Uint8Array;
+/** The language part of a BCP 47 tag ("pt-BR" -> "pt"), or "" when it has none. */
+export declare function languageOf(tag: string | undefined): string;

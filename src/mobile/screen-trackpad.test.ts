@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-  DOUBLE_TAP_MS, FIT_VIEW, HOLD_MS, MAX_ZOOM, TrackpadGestures, WHEEL_MASK, clampView, followCursor, moveCursor,
-  pointerEvents, resizeView, wheelEvents, wheelSteps, zoomView,
+  DOUBLE_TAP_MS, FIT_VIEW, HOLD_MS, MAX_ZOOM, PointerDispatchQueue, TrackpadGestures,
+  WHEEL_MASK, clampView, clientToRemote, containRect, followCursor, moveCursor, pointerEvents, remoteToClient,
+  resizeView, wheelEvents, wheelSteps, zoomView,
+  type SequencedPointerMessage,
 } from "./screen-trackpad";
 
 const tap = (g: TrackpadGestures, at: number, id = 1) => [...g.down(id, 100, 100, at), ...g.up(id, at + 60)];
@@ -173,5 +175,86 @@ describe("zoom and pan", () => {
 
   it("keeps the same part of the screen in view when the phone turns", () => {
     expect(resizeView({ scale: 2, x: -100, y: -50 }, { width: 400, height: 250 }, { width: 800, height: 500 })).toEqual({ scale: 2, x: -200, y: -100 });
+  });
+});
+
+describe("where the picture is drawn", () => {
+  it("computes containRect for letterbox, pillarbox, exact fit, and zero-size boxes", () => {
+    const letter = containRect({ left: 0, top: 44, width: 390, height: 600 }, { w: 1280, h: 800 });
+    expect(letter.left).toBeCloseTo(0);
+    expect(letter.width).toBeCloseTo(390);
+    expect(letter.height).toBeCloseTo(243.75);
+    expect(letter.top).toBeCloseTo(44 + (600 - 243.75) / 2);
+
+    const pillar = containRect({ left: 20, top: 0, width: 900, height: 400 }, { w: 1280, h: 800 });
+    expect(pillar.top).toBeCloseTo(0);
+    expect(pillar.height).toBeCloseTo(400);
+    expect(pillar.width).toBeCloseTo(640);
+    expect(pillar.left).toBeCloseTo(20 + (900 - 640) / 2);
+
+    expect(containRect({ left: 10, top: 20, width: 640, height: 400 }, { w: 1280, h: 800 })).toEqual({
+      left: 10, top: 20, width: 640, height: 400,
+    });
+
+    expect(containRect({ left: 5, top: 7, width: 0, height: 400 }, { w: 1280, h: 800 })).toEqual({
+      left: 5, top: 7, width: 0, height: 0,
+    });
+    expect(containRect({ left: 5, top: 7, width: 400, height: 400 }, { w: 0, h: 800 })).toEqual({
+      left: 5, top: 7, width: 0, height: 0,
+    });
+  });
+
+  it("round-trips clientToRemote and remoteToClient within 1px across resolutions, orientations, and clamps edges", () => {
+    const remotes = [
+      { w: 1920, h: 1080 },
+      { w: 1280, h: 720 },
+      { w: 2560, h: 1600 },
+    ];
+    const containers = [
+      { left: 0, top: 88, width: 393, height: 612 },
+      { left: 59, top: 0, width: 734, height: 393 },
+    ];
+    for (const remote of remotes) {
+      for (const container of containers) {
+        const box = containRect(container, remote);
+        for (const pt of [
+          { x: 0, y: 0 },
+          { x: Math.floor(remote.w * 0.37), y: Math.floor(remote.h * 0.61) },
+          { x: remote.w - 1, y: remote.h - 1 },
+        ]) {
+          const client = remoteToClient(pt, box, remote);
+          const back = clientToRemote(client, box, remote);
+          expect(Math.abs(back.x - pt.x)).toBeLessThanOrEqual(1);
+          expect(Math.abs(back.y - pt.y)).toBeLessThanOrEqual(1);
+        }
+        expect(clientToRemote({ x: box.left - 50, y: box.top + 10 }, box, remote).x).toBe(0);
+        expect(clientToRemote({ x: box.left + box.width + 50, y: box.top + 10 }, box, remote).x).toBe(remote.w - 1);
+        expect(clientToRemote({ x: box.left + 10, y: box.top - 50 }, box, remote).y).toBe(0);
+        expect(clientToRemote({ x: box.left + 10, y: box.top + box.height + 50 }, box, remote).y).toBe(remote.h - 1);
+      }
+    }
+  });
+});
+
+describe("ordered pointer dispatch queue", () => {
+  it("coalesces moves latest-wins, flushes pending move before clicks, and never drops button events", () => {
+    const out: SequencedPointerMessage[] = [];
+    const queue = new PointerDispatchQueue((msg) => out.push(msg));
+    const remote = { w: 1280, h: 800 };
+
+    queue.queueMove(100, 100, 0, remote);
+    queue.queueMove(500.4, 300.6, 0, remote);
+    queue.sendButton(500.4, 300.6, 1, remote);
+    queue.sendButton(500.4, 300.6, 0, remote);
+    queue.sendButton(500.4, 300.6, 1, remote);
+    queue.sendButton(500.4, 300.6, 0, remote);
+
+    expect(out).toEqual([
+      { seq: 1, kind: "move", x: 500.4, y: 300.6, mask: 0 },
+      { seq: 2, kind: "button", x: 500.4, y: 300.6, mask: 1 },
+      { seq: 3, kind: "button", x: 500.4, y: 300.6, mask: 0 },
+      { seq: 4, kind: "button", x: 500.4, y: 300.6, mask: 1 },
+      { seq: 5, kind: "button", x: 500.4, y: 300.6, mask: 0 },
+    ]);
   });
 });

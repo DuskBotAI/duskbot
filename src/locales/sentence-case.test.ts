@@ -22,7 +22,7 @@ it("no string starts lowercase unless it starts with dusk bot, dusk cloud, a pla
 it("settings read in sentence case: the sidebar, page titles, section headers, rows, pills and buttons", () => {
   expect(english["settings.section.general"]).toBe("General");
   expect(english["settings.pane.usage"]).toBe("Usage & billing");
-  expect(english["settings.pane.advanced"]).toBe("Advanced features");
+  expect(english["settings.pane.advanced"]).toBe("Advanced");
   expect(english["settings.docs.you"]).toBe("You");
   expect(english["settings.docs.look"]).toBe("How it looks");
   expect(english["settings.simple.theme.system"]).toBe("Follow system");

@@ -1,7 +1,8 @@
 import { t } from "./i18n";
+import { ADVANCED_FEATURES, advancedFeatureOn, type AdvancedFeatureKey } from "../../shared/advanced-features";
 
 export interface FeatureFlagConfig {
-  features?: { skillAuthoring?: boolean; skillReview?: boolean; skillReviewSteps?: number; showToolCalls?: boolean; browser?: boolean; claudeUserMcp?: boolean; claudeUserSkills?: boolean; llmThreadTitles?: boolean; quickUpdates?: boolean; skillsLibrary?: boolean; shareLearnedSkills?: "off" | "ask" | "auto"; roomMemoryCapture?: boolean; suggestions?: boolean };
+  features?: { skillAuthoring?: boolean; skillReview?: boolean; skillReviewSteps?: number; showToolCalls?: boolean; advancedMode?: boolean; browser?: boolean; acpPlanLines?: boolean; advancedSteps?: boolean; advancedContext?: boolean; advancedCompactions?: boolean; replySources?: boolean; advancedStopStep?: boolean; advancedStopInComposer?: boolean; advancedTrace?: boolean; advancedModelName?: boolean; advancedTurnUsage?: boolean; advancedTurnTiming?: boolean; claudeUserMcp?: boolean; claudeUserSkills?: boolean; llmThreadTitles?: boolean; quickUpdates?: boolean; skillsLibrary?: boolean; shareLearnedSkills?: "off" | "ask" | "auto"; roomMemoryCapture?: boolean; suggestions?: boolean; artifacts?: boolean; artifactsLink?: "needed" };
   browserEngine?: { kind: "engine" | "unavailable"; reason?: string; installable?: boolean; installing?: boolean; installError?: string };
 }
 
@@ -83,8 +84,28 @@ export function builtInBrowserEnabled(config: FeatureFlagConfig | null | undefin
   return config?.features?.browser === true;
 }
 
+/** Every step a bot takes on its own row, under the turn's Working for line (Settings > Advanced). The server's status
+ * sends `showToolCalls` as that piece's value. */
 export function showToolCallsEnabled(config: FeatureFlagConfig | null | undefined): boolean {
-  return config?.features?.showToolCalls === true;
+  return config?.features?.showToolCalls === true || advancedFeatureOn(config?.features, "advancedSteps");
+}
+
+/** The Advanced tab's top switch; each piece reads its own value with `advancedFeature`. */
+export function advancedModeEnabled(config: FeatureFlagConfig | null | undefined): boolean {
+  return config?.features?.advancedMode === true;
+}
+
+/** One of the Advanced tab's pieces; one that shows alongside another (the context size on the steps' line) is off
+ * without it. */
+export function advancedFeature(config: FeatureFlagConfig | null | undefined, key: AdvancedFeatureKey): boolean {
+  const needs = ADVANCED_FEATURES.find((entry) => entry.key === key)?.needs;
+  return advancedFeatureOn(config?.features, key) && (!needs || advancedFeatureOn(config?.features, needs));
+}
+
+/** While a turn runs the composer's call button is Stop (Settings > Advanced > Stop while working); the server resolves
+ * it from advanced mode unless set on its own. */
+export function composerStopEnabled(config: FeatureFlagConfig | null | undefined): boolean {
+  return advancedFeature(config, "advancedStopInComposer");
 }
 
 export function claudeUserMcpEnabled(config: FeatureFlagConfig | null | undefined): boolean {
@@ -96,11 +117,22 @@ export function claudeUserSkillsEnabled(config: FeatureFlagConfig | null | undef
 }
 
 export function llmThreadTitlesEnabled(config: FeatureFlagConfig | null | undefined): boolean {
-  return config?.features?.llmThreadTitles === true;
+  return config?.features?.llmThreadTitles !== false;
 }
 
 export function quickUpdatesEnabled(config: FeatureFlagConfig | null | undefined): boolean {
   return config?.features?.quickUpdates !== false;
+}
+
+/** Artifacts (Settings > Artifacts, the bot panel's Artifacts line, the chat's artifact card): on when the server reports
+ * them (on unless DUSK_ARTIFACTS=0, and hidden while the account service offers none). */
+export function artifactsEnabled(config: FeatureFlagConfig | null | undefined): boolean {
+  return config?.features?.artifacts === true;
+}
+
+/** A self-hosted server waiting for its owner's app to link it to their dusk account before artifacts can save. */
+export function artifactsLinkNeeded(config: FeatureFlagConfig | null | undefined): boolean {
+  return config?.features?.artifactsLink === "needed";
 }
 
 export function skillsLibraryEnabled(config: FeatureFlagConfig | null | undefined): boolean {

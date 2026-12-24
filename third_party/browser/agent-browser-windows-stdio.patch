@@ -1,12 +1,13 @@
-OpenMausBot Windows vendor revision 0.36.0-omb.2.
+OpenMausBot Windows vendor revision 0.36.0-omb.3.
 Base: vercel-labs/agent-browser eb05921bad874cd2a1b4fa5d1149f1ed26576cae.
 Carries the Windows handle-inheritance fix from upstream PR1781,
-commit 81a98c349d04195396ffae6898bd375ad64280de, and CREATE_NO_WINDOW
-for Chrome children with a native Windows regression test.
+commit 81a98c349d04195396ffae6898bd375ad64280de (as in 0.36.0-omb.1), and
+upstream PR2141, commit 1e543043630bc57b1881b4b29e049fd73e6d1815, so launch
+args keep commas inside values (a --user-agent with "(KHTML, like Gecko)").
 The MCP output-reader rewrite is not included.
 
 diff --git a/cli/Cargo.lock b/cli/Cargo.lock
-index c33ca2a..69a189d 100644
+index c33ca2a..12612be 100644
 --- a/cli/Cargo.lock
 +++ b/cli/Cargo.lock
 @@ -45,7 +45,7 @@ dependencies = [
@@ -14,12 +15,12 @@ index c33ca2a..69a189d 100644
  [[package]]
  name = "agent-browser"
 -version = "0.36.0"
-+version = "0.36.0-omb.2"
++version = "0.36.0-omb.3"
  dependencies = [
   "aes-gcm",
   "async-trait",
 diff --git a/cli/Cargo.toml b/cli/Cargo.toml
-index 2e151ed..112cb80 100644
+index 2e151ed..a51dd96 100644
 --- a/cli/Cargo.toml
 +++ b/cli/Cargo.toml
 @@ -1,6 +1,7 @@
@@ -27,7 +28,7 @@ index 2e151ed..112cb80 100644
  [package]
  name = "agent-browser"
 -version = "0.36.0"
-+version = "0.36.0-omb.2"
++version = "0.36.0-omb.3"
  edition = "2021"
  description = "Fast browser automation CLI for AI agents"
  license = "Apache-2.0"
@@ -79,16 +80,156 @@ index ca78c7f..d58f972 100644
          let mut cmd = Command::new(&exe_path);
          cmd.env("AGENT_BROWSER_DAEMON", "1");
          apply_daemon_env(&mut cmd, session, opts);
+diff --git a/cli/src/flags.rs b/cli/src/flags.rs
+index 1e1d93a..66c912f 100644
+--- a/cli/src/flags.rs
++++ b/cli/src/flags.rs
+@@ -1,3 +1,4 @@
++// Modified by OpenMausBot: launch args keep commas inside values (upstream PR2141).
+ use crate::color;
+ use crate::plugins::PluginConfig;
+ use serde::Deserialize;
+@@ -9,6 +10,41 @@ const CONFIG_DIR: &str = ".agent-browser";
+ const CONFIG_FILENAME: &str = "config.json";
+ const PROJECT_CONFIG_FILENAME: &str = "agent-browser.json";
+ 
++/// Split `--args` into launch args. Newlines always separate args; commas separate
++/// only before another `--` flag, so values like `--disable-features=A,B` and
++/// `--window-position=-32000,-32000` stay whole.
++/// Modified by OpenMausBot: backport of upstream PR2141 (commit 1e543043).
++pub fn split_launch_args(input: &str) -> Vec<String> {
++    let mut args = Vec::new();
++    let mut current = String::new();
++    let mut chars = input.chars().peekable();
++    while let Some(ch) = chars.next() {
++        let ends_arg = match ch {
++            '\n' | '\r' => true,
++            ',' => {
++                let mut rest = chars.clone().skip_while(|c| *c == ' ' || *c == '\t');
++                rest.next() == Some('-') && rest.next() == Some('-')
++            }
++            _ => false,
++        };
++        if ends_arg {
++            push_launch_arg(&mut args, &mut current);
++        } else {
++            current.push(ch);
++        }
++    }
++    push_launch_arg(&mut args, &mut current);
++    args
++}
++
++fn push_launch_arg(args: &mut Vec<String>, current: &mut String) {
++    let arg = current.trim_matches(|c: char| c == ',' || c.is_whitespace());
++    if !arg.is_empty() {
++        args.push(arg.to_string());
++    }
++    current.clear();
++}
++
+ /// Parse idle timeout from user-friendly format.
+ /// Supports: "10s" (seconds), "3m" (minutes), "1h" (hours), or raw milliseconds.
+ fn parse_idle_timeout(s: &str) -> Result<String, String> {
+@@ -1236,6 +1272,78 @@ mod tests {
+     use super::*;
+     use crate::test_utils::EnvGuard;
+ 
++    #[test]
++    fn test_split_launch_args_splits_flags_on_commas() {
++        assert_eq!(
++            split_launch_args("--no-sandbox,--disable-gpu"),
++            vec!["--no-sandbox", "--disable-gpu"]
++        );
++    }
++
++    #[test]
++    fn test_split_launch_args_keeps_commas_inside_values() {
++        assert_eq!(
++            split_launch_args("--disable-features=HttpsUpgrades,HttpsFirstModeV2,Translate"),
++            vec!["--disable-features=HttpsUpgrades,HttpsFirstModeV2,Translate"]
++        );
++        assert_eq!(
++            split_launch_args("--window-size=1280,720,--no-sandbox"),
++            vec!["--window-size=1280,720", "--no-sandbox"]
++        );
++    }
++
++    #[test]
++    fn test_split_launch_args_keeps_negative_numbers_inside_values() {
++        assert_eq!(
++            split_launch_args("--window-position=-32000,-32000"),
++            vec!["--window-position=-32000,-32000"]
++        );
++        assert_eq!(
++            split_launch_args("--window-position=-30, -40,--no-sandbox"),
++            vec!["--window-position=-30, -40", "--no-sandbox"]
++        );
++    }
++
++    #[test]
++    fn test_split_launch_args_mixed_values_and_flags() {
++        assert_eq!(
++            split_launch_args("--disable-features=A,B,C, --no-sandbox"),
++            vec!["--disable-features=A,B,C", "--no-sandbox"]
++        );
++    }
++
++    #[test]
++    fn test_split_launch_args_newlines_always_split() {
++        assert_eq!(
++            split_launch_args("--disable-features=A,B\r\n--enable-features=C,D\nplain"),
++            vec!["--disable-features=A,B", "--enable-features=C,D", "plain"]
++        );
++    }
++
++    #[test]
++    fn test_split_launch_args_ignores_empty_and_trailing_separators() {
++        assert_eq!(
++            split_launch_args("  --no-sandbox  ,   --disable-gpu,  \n\n"),
++            vec!["--no-sandbox", "--disable-gpu"]
++        );
++        assert!(split_launch_args(" , \n").is_empty());
++    }
++
++    #[test]
++    fn test_split_launch_args_keeps_a_user_agent_whole() {
++        let ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36";
++        assert_eq!(
++            split_launch_args(&format!(
++                "--disable-blink-features=AutomationControlled\n--user-agent={ua}\n--window-size=1280,720"
++            )),
++            vec![
++                "--disable-blink-features=AutomationControlled".to_string(),
++                format!("--user-agent={ua}"),
++                "--window-size=1280,720".to_string(),
++            ]
++        );
++    }
++
+     fn args(s: &str) -> Vec<String> {
+         s.split_whitespace().map(String::from).collect()
+     }
 diff --git a/cli/src/main.rs b/cli/src/main.rs
-index 2a0d82f..80fdce2 100644
+index 2a0d82f..194394c 100644
 --- a/cli/src/main.rs
 +++ b/cli/src/main.rs
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
 +// Modified by OpenMausBot: Windows stdio inheritance fix from upstream PR1781.
++// Modified by OpenMausBot: launch args keep commas inside values (upstream PR2141).
  mod ca_bundle;
  mod chat;
  mod color;
-@@ -1105,6 +1106,7 @@ fn run_dashboard_start(port: u16, allowed_origins: Vec<String>, json_mode: bool)
+@@ -36,7 +38,7 @@ use connection::{
+     cleanup_stale_files, daemon_unreachable, ensure_daemon, get_socket_dir, is_pid_alive,
+     send_command, walk_daemons, DaemonOptions, Response,
+ };
+-use flags::{clean_args, parse_flags, Flags};
++use flags::{clean_args, parse_flags, split_launch_args, Flags};
+ use install::run_install;
+ use output::{
+     print_command_help, print_help, print_response_with_opts, print_version, OutputOptions,
+@@ -1105,6 +1107,7 @@ fn run_dashboard_start(port: u16, allowed_origins: Vec<String>, json_mode: bool)
          use std::os::windows::process::CommandExt;
          const CREATE_NEW_PROCESS_GROUP: u32 = 0x00000200;
          const DETACHED_PROCESS: u32 = 0x00000008;
@@ -96,69 +237,67 @@ index 2a0d82f..80fdce2 100644
          cmd.creation_flags(CREATE_NEW_PROCESS_GROUP | DETACHED_PROCESS);
      }
  
-diff --git a/cli/src/native/cdp/chrome.rs b/cli/src/native/cdp/chrome.rs
-index 864e8c6..0cd569d 100644
---- a/cli/src/native/cdp/chrome.rs
-+++ b/cli/src/native/cdp/chrome.rs
+@@ -1964,13 +1967,7 @@ fn main() {
+         }
+ 
+         if let Some(ref a) = flags.args {
+-            // Parse args (comma or newline separated)
+-            let args_vec: Vec<String> = a
+-                .split(&[',', '\n'][..])
+-                .map(|s| s.trim().to_string())
+-                .filter(|s| !s.is_empty())
+-                .collect();
+-            cmd_obj.insert("args".to_string(), json!(args_vec));
++            cmd_obj.insert("args".to_string(), json!(split_launch_args(a)));
+         }
+ 
+         if !flags.extensions.is_empty() {
+diff --git a/cli/src/native/actions.rs b/cli/src/native/actions.rs
+index 4b33319..87d7709 100644
+--- a/cli/src/native/actions.rs
++++ b/cli/src/native/actions.rs
 @@ -1,3 +1,4 @@
-+// Modified by OpenMausBot: prevent Windows console windows for Chrome children.
- use std::io::{BufRead, BufReader, Write};
- use std::path::{Path, PathBuf};
- use std::process::{Child, Command, Stdio};
-@@ -418,6 +419,17 @@ impl Default for LaunchOptions {
++// Modified by OpenMausBot: launch args keep commas inside values (upstream PR2141).
+ use serde_json::{json, Value};
+ use std::collections::{HashMap, HashSet};
+ use std::env;
+@@ -3901,12 +3902,7 @@ fn launch_options_from_env() -> LaunchOptions {
+             .map(|v| v == "1" || v == "true")
+             .unwrap_or(false),
+         args: env::var("AGENT_BROWSER_ARGS")
+-            .map(|v| {
+-                v.split([',', '\n'])
+-                    .map(|s| s.trim().to_string())
+-                    .filter(|s| !s.is_empty())
+-                    .collect()
+-            })
++            .map(|v| crate::flags::split_launch_args(&v))
+             .unwrap_or_default(),
+         extensions,
+         storage_state: env::var("AGENT_BROWSER_STATE").ok(),
+@@ -13811,6 +13807,25 @@ printf '%s' '{"protocol":"agent-browser.plugin.v1","success":true,"data":{}}'
+         );
      }
- }
  
-+fn chrome_command(executable: &std::ffi::OsStr) -> Command {
-+    let mut command = Command::new(executable);
-+    #[cfg(windows)]
-+    {
-+        use std::os::windows::process::CommandExt;
-+        // Chrome Headless Shell is a console executable; flags on the daemon do not propagate.
-+        command.creation_flags(0x08000000); // CREATE_NO_WINDOW
-+    }
-+    command
-+}
-+
- struct ChromeArgs {
-     args: Vec<String>,
-     user_data_dir: PathBuf,
-@@ -819,7 +831,7 @@ fn try_launch_chrome(chrome_path: &Path, options: &LaunchOptions) -> Result<Chro
-     #[cfg(target_os = "linux")]
-     let xvfb = maybe_start_xvfb(options);
- 
--    let mut cmd = Command::new(chrome_path);
-+    let mut cmd = chrome_command(chrome_path.as_os_str());
-     cmd.args(&args)
-         .stdin(Stdio::null())
-         .stdout(Stdio::null())
-@@ -1732,6 +1744,29 @@ fn expand_tilde(path: &str) -> String {
- 
- #[cfg(test)]
- mod tests {
-+    #[cfg(windows)]
 +    #[test]
-+    fn test_chrome_child_has_no_console() {
-+        const PROBE: &str = "OMB_CHROME_CONSOLE_PROBE";
-+        if std::env::var_os(PROBE).is_some() {
-+            #[link(name = "kernel32")]
-+            extern "system" {
-+                fn GetConsoleWindow() -> isize;
-+            }
-+            assert_eq!(unsafe { GetConsoleWindow() }, 0, "Chrome child acquired a Windows console");
-+            return;
-+        }
-+        let executable = std::env::current_exe().unwrap();
-+        let output = super::chrome_command(executable.as_os_str())
-+            .args(["--exact", "native::cdp::chrome::tests::test_chrome_child_has_no_console", "--nocapture"])
-+            .env(PROBE, "1")
-+            .stdin(std::process::Stdio::null())
-+            .output()
-+            .unwrap();
-+        assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stdout));
-+        assert!(String::from_utf8_lossy(&output.stdout).contains("1 passed"));
++    fn test_launch_options_from_env_args_keep_commas_inside_values() {
++        let guard = EnvGuard::new(&["AGENT_BROWSER_ARGS"]);
++        guard.set(
++            "AGENT_BROWSER_ARGS",
++            "--disable-features=HttpsUpgrades,Translate,--no-first-run\n--window-size=1280,720\n--user-agent=Mozilla/5.0 (KHTML, like Gecko) Chrome/153.0.0.0",
++        );
++        let opts = launch_options_from_env();
++        assert_eq!(
++            opts.args,
++            vec![
++                "--disable-features=HttpsUpgrades,Translate",
++                "--no-first-run",
++                "--window-size=1280,720",
++                "--user-agent=Mozilla/5.0 (KHTML, like Gecko) Chrome/153.0.0.0",
++            ]
++        );
 +    }
 +
-     use super::*;
-     use crate::test_utils::EnvGuard;
- 
+     #[test]
+     fn test_launch_options_from_env_hide_scrollbars_false() {
+         let guard = EnvGuard::new(&["AGENT_BROWSER_HIDE_SCROLLBARS"]);

@@ -1,5 +1,7 @@
 import { use, useState } from "react";
 import { t } from "@/lib/i18n";
+import { useStore } from "@/state/store";
+import { openBotSettings } from "./bot-panel/panel-link";
 import { statusActivity } from "@/lib/activity-runs";
 import type { Message } from "@/state/store";
 import { bugReportFixedText } from "./BugReportNote";
@@ -13,6 +15,7 @@ import { NOTE_ACTION, TranscriptNote } from "./TranscriptNote";
 // never came is the card's.
 export function StatusActivityRow({ message }: { message: Message }) {
   const folded = use(FoldedNoticesContext);
+  const { dispatch } = useStore();
   const [connecting, setConnecting] = useState(false);
   const status = statusActivity(message);
   if (!status) return null;
@@ -22,9 +25,13 @@ export function StatusActivityRow({ message }: { message: Message }) {
   // a sign-out something has since followed: the AI's own status says the rest
   if (status.kind === "notice" && message.tool?.setup === true) return null;
   const signIn = status.kind === "notice" && message.tool?.signIn === true;
+  // the bot moved to its backup because its own AI is gone: the way to choose another is the bot's model page
+  const pickModel = status.kind === "notice" && message.tool?.pickModel === true;
+  const botId = message.from?.botId;
   return <>
     <TranscriptNote text={(message.bugReport && bugReportFixedText(message.bugReport)) ?? status.text}
-      actions={signIn && <button type="button" onClick={() => setConnecting(true)} className={NOTE_ACTION}>{t("chat.notice.signIn")}</button>} />
+      actions={signIn ? <button type="button" onClick={() => setConnecting(true)} className={NOTE_ACTION}>{t("chat.notice.signIn")}</button>
+        : pickModel && <button type="button" onClick={() => openBotSettings(dispatch, "model", botId ? { botId } : {})} className={NOTE_ACTION}>{t("chat.refused.pickModel")}</button>} />
     {connecting && <ConnectAiDialog tested={null} onClose={() => setConnecting(false)} />}
   </>;
 }

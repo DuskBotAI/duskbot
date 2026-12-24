@@ -53,13 +53,55 @@ test("a gone child names its process and reads its Windows exit code", () => {
   const app = new EventEmitter();
   let quitting = false;
   errors.watch(app, new EventEmitter(), { ending: () => quitting, platform: "win32" });
-  app.emit("child-process-gone", {}, { type: "Utility", name: "dusk bot companion", reason: "crashed", exitCode: -36861 });
+  app.emit("child-process-gone", {}, { type: "Utility", name: "Audio Service", reason: "crashed", exitCode: -36861 });
   app.emit("child-process-gone", {}, { type: "Utility", name: "Network Service", reason: "crashed", exitCode: -1073741819 });
   quitting = true;
   app.emit("child-process-gone", {}, { type: "GPU", reason: "crashed", exitCode: -1073740791 });
   assert.deepEqual(calls.map(call => call.body.message), [
-    "Utility process dusk bot companion crashed (exit -36861 0xFFFF7003)",
+    "Utility process Audio Service crashed (exit 0xFFFF7003 native crash, no crash handler)",
     "Utility process Network Service crashed (exit 0xC0000005 access violation)",
     "GPU process crashed (exit 0xC0000409 fail-fast) while quitting",
+  ]);
+});
+
+test("a child whose own code reports its exits is not reported again, and a mac exit status reads as its code", () => {
+  const { errors, calls } = setup();
+  const app = new EventEmitter();
+  errors.watch(app, new EventEmitter(), { owned: (details) => details.name === "dusk bot companion", platform: "darwin" });
+  app.emit("child-process-gone", {}, { type: "Utility", name: "dusk bot companion", reason: "abnormal-exit", exitCode: 256 });
+  app.emit("child-process-gone", {}, { type: "Utility", name: "dusk bot server", reason: "abnormal-exit", exitCode: 19968 });
+  assert.deepEqual(calls.map(call => call.body.message), ["Utility process dusk bot server abnormal-exit (exit 78)"]);
+});
+
+test("our own server, dev server and companion are reported by the code that forked them, not again as a gone child", () => {
+  const { errors, calls } = setup();
+  const app = new EventEmitter();
+  errors.watch(app, new EventEmitter(), { platform: "win32" });
+  for (const name of ["dusk bot server", "dusk bot dev server", "dusk bot companion"]) app.emit("child-process-gone", {}, { type: "Utility", name, reason: "crashed", exitCode: -36861 });
+  app.emit("child-process-gone", {}, { type: "GPU", name: "dusk bot server", reason: "crashed", exitCode: -36861 });
+  assert.deepEqual(calls.map(call => call.body.message), ["GPU process dusk bot server crashed (exit 0xFFFF7003 native crash, no crash handler)"]);
+});
+
+test("a GPU process that keeps crashing in one launch is reported once", () => {
+  const { errors, calls } = setup();
+  const app = new EventEmitter();
+  errors.watch(app, new EventEmitter(), { platform: "win32" });
+  for (let n = 0; n < 6; n++) app.emit("child-process-gone", {}, { type: "GPU", reason: "crashed", exitCode: 34 });
+  assert.deepEqual(calls.map(call => call.body.message), ["GPU process crashed (exit 34)"]);
+});
+
+test("chromium restarting its audio service (exit 1) is not a crash; an audio service crash or another exit still is", () => {
+  const { errors, calls } = setup();
+  const app = new EventEmitter();
+  errors.watch(app, new EventEmitter(), { platform: "darwin" });
+  app.emit("child-process-gone", {}, { type: "Utility", name: "Audio Service", serviceName: "audio.mojom.AudioService", reason: "abnormal-exit", exitCode: 256 });
+  app.emit("child-process-gone", {}, { type: "Utility", name: "Audio Service", reason: "abnormal-exit", exitCode: 1 });
+  app.emit("child-process-gone", {}, { type: "Utility", name: "Audio Service", reason: "abnormal-exit", exitCode: 512 });
+  app.emit("child-process-gone", {}, { type: "Utility", name: "Audio Service", reason: "crashed", exitCode: 11 });
+  app.emit("child-process-gone", {}, { type: "Utility", name: "Network Service", reason: "abnormal-exit", exitCode: 256 });
+  assert.deepEqual(calls.map(call => call.body.message), [
+    "Utility process Audio Service abnormal-exit (exit 2)",
+    "Utility process Audio Service crashed (exit 11)",
+    "Utility process Network Service abnormal-exit (exit 1)",
   ]);
 });

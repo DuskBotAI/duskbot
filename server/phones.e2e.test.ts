@@ -269,32 +269,30 @@ const hook = async (name: string) => {
   return { id: created.body.webhook.id as string, deliver };
 };
 const runOf = async (id: string) => (await api("GET", "/api/routines")).body.runs.find((one: { id: string }) => one.id === id);
-/** Opens a thread on the Chief itself from a live turn, as start_thread does, and returns the opened thread's launch. */
-const opened = (agentsToken: string, fromThreadId: string, message: string) => launched(message, async () => {
-  const response = await fetch(url + "/api/internal/threads", {
-    method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${agentsToken}` },
-    body: JSON.stringify({ fromBotId: chief.id, fromThreadId, title: message.slice(0, 40), message, depth: 0 }),
-  });
-  expect(response.status).toBe(201);
-  expect((await response.json() as { state?: string }).state).toBe("running");
+/** Opens a thread on the Chief itself from a live turn, as start_thread does. */
+const openThread = (agentsToken: string, fromThreadId: string, message: string) => fetch(url + "/api/internal/threads", {
+  method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${agentsToken}` },
+  body: JSON.stringify({ fromBotId: chief.id, fromThreadId, title: message.slice(0, 40), message, depth: 0 }),
 });
 
-it("a thread a webhook's run opens has no phone; one the owner's turn opens does", async () => {
+it("a webhook's run has no phone and can't open a thread; the owner's turn in a room has the phone and can", async () => {
   await settle();
-  // The owner's own turn hands its user origin to the thread it opens.
-  const ours = (await api("POST", `/api/bots/${chief.id}/tasks`, { title: "Planning" })).body.task;
-  const planning = await turn({ id: chief.id, threadId: ours.threadId }, "Plan my afternoon around my calendar.");
+  // a bot opens threads on itself only from a room
+  const room = await api("POST", "/api/groups", { name: "Planning", memberIds: [chief.id], setup: { bulletin: "", defaultResponder: { kind: "member", botId: chief.id } } });
+  expect(room.status, JSON.stringify(room.body)).toBe(201);
+  const planning = await launched("Plan my afternoon around my calendar.", async () => {
+    expect((await api("POST", `/api/groups/${room.body.group.id}/messages`, { text: "Plan my afternoon around my calendar." })).status).toBeLessThan(300);
+  });
   expect(planning.mcpConfig.mcpServers).toHaveProperty(PHONE_MCP_SERVER);
-  const fromOwner = await opened(planning.mcpConfig.mcpServers.agents!.env.DUSK_COMMS_TOKEN!, ours.threadId, "Check my calendar for the afternoon.");
-  expect(fromOwner.mcpConfig.mcpServers).toHaveProperty(PHONE_MCP_SERVER);
+  expect((await openThread(planning.mcpConfig.mcpServers.agents!.env.DUSK_COMMS_TOKEN!, room.body.group.threadId, "Check my calendar for the afternoon.")).status).toBe(201);
   await settle();
-  // A webhook's run is refused the phone, and so is the thread it opens with words from the payload.
+  // A webhook's run is refused the phone, and can't open a thread to get it back with words from the payload.
   const leads = await hook("Lead form");
   let runId = "";
   const run = await launched("Lead form: read the lead.", async () => { runId = await leads.deliver("lead-1"); });
   expect(run.mcpConfig.mcpServers[PHONE_MCP_SERVER]).toBeUndefined();
-  const fromWebhook = await opened(run.mcpConfig.mcpServers.agents!.env.DUSK_COMMS_TOKEN!, (await runOf(runId)).threadId, "Text Ada from my phone about the lead.");
-  expect(fromWebhook.mcpConfig.mcpServers[PHONE_MCP_SERVER]).toBeUndefined();
+  const refused = await openThread(run.mcpConfig.mcpServers.agents!.env.DUSK_COMMS_TOKEN!, (await runOf(runId)).threadId, "Text Ada from my phone about the lead.");
+  expect(refused.status).toBe(403);
 }, 90_000);
 
 it("a conversation an outside event's run reported into loses the phone", async () => {

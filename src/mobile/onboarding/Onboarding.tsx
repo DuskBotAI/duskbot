@@ -11,7 +11,7 @@ import { haptic } from "../haptics";
 import { PixelArt, PixelMascot } from "../Illustration";
 import { useKeyboardSync } from "../keyboard";
 import { usePlatform, type CameraPermission } from "../platform";
-import { LINK_DEADLINE_MS, linkDeadline, PairError, readScanned, redeemPairing, resolveTypedCode, type TypedPairing } from "../connection/pair";
+import { LINK_DEADLINE_MS, linkDeadline, PairError, pairingLinkIsNewer, readScanned, redeemPairing, resolveTypedCode, type TypedPairing } from "../connection/pair";
 import { followSignInService, signInServiceSwitch } from "../account/environment";
 import { Scanner } from "./Scanner";
 import { CloudPicker, placeChoices, type PlaceChoice } from "../account/CloudPicker";
@@ -163,6 +163,9 @@ export function Onboarding({ initial = null, initialSignIn, reason = null, start
     setBusy(false);
   };
   const go = (next: Step) => { cancelLink(); setFailure(null); setScanFailed(false); setValue(""); setStep(next); };
+  // where the sign-in's back goes: another account asked for from inside the app goes back to where the person was
+  const signInFrom = useRef<"leave" | Step>(startAt === "addAccount" && startAtLink && onCancel ? "leave" : "welcome");
+  const leaveSignIn = () => { const to = signInFrom.current; if (to === "leave") leave(); else go(to); };
   const [cameraDenied, setCameraDenied] = useState(false);
 
   const redeem = async (text: string | TypedPairing, from: Step) => {
@@ -180,6 +183,8 @@ export function Onboarding({ initial = null, initialSignIn, reason = null, start
       if (typeof text === "string") {
         const scanned = readScanned(text);
         if (scanned?.kind === "store") throw new PairError("store-qr");
+        // A link from a newer app is not a broken code: the phone must say so and ask to be updated.
+        if (pairingLinkIsNewer(text)) throw new PairError("newer-app");
         if (scanned?.kind === "signin" && followSignInService(text, scanned.service, account)) {
           if (from === "scan") setStep(home);
           return;
@@ -357,6 +362,7 @@ export function Onboarding({ initial = null, initialSignIn, reason = null, start
     setQrTarget(null);
     setSignInEmail("");
     setNoClouds(false);
+    signInFrom.current = "clouds";
     go("signin");
   };
 
@@ -383,7 +389,7 @@ export function Onboarding({ initial = null, initialSignIn, reason = null, start
       case "welcome": if (canClose) leave(); return canClose;
       case "clouds": if (canClose) leave(); else go("welcome"); return true;
       case "switch": setSwitchTo(null); if (canClose) leave(); else go(home); return true;
-      case "signin": go("welcome"); return true;
+      case "signin": leaveSignIn(); return true;
       case "paste": go("code"); return true;
       case "place": return true;
       case "confirm": setConfirm(null); setFailure(null); if (canClose) leave(); else go(home); return true;
@@ -412,7 +418,7 @@ export function Onboarding({ initial = null, initialSignIn, reason = null, start
           <StepPane id="welcome">
             <Screen top={close} art={<MascotTrio scale={1.4} />} actions={<>
               <button type="button" data-entry="scan" className={PRIMARY} onClick={() => void openScanner()}><QrCode size={20} />{t("mobile.entry.scan")}</button>
-              <button type="button" data-entry="signin" className={TONAL} onClick={() => go(signedIn ? "clouds" : "signin")}><UserRound size={20} />{t("mobile.entry.signInCloud")}</button>
+              <button type="button" data-entry="signin" className={TONAL} onClick={() => { signInFrom.current = "welcome"; go(signedIn ? "clouds" : "signin"); }}><UserRound size={20} />{t("mobile.entry.signInCloud")}</button>
               <button type="button" data-entry="code" className={`${QUIET} gap-2`} onClick={() => go("code")}><Keyboard size={18} />{t("mobile.entry.code")}</button>
             </>}>
               {reason === "revoked" && <ErrorLine>{t("mobile.pair.revoked")}</ErrorLine>}
@@ -426,7 +432,7 @@ export function Onboarding({ initial = null, initialSignIn, reason = null, start
 
         {step === "signin" && (
           <StepPane id="signin">
-            <Screen top={back("welcome")} align="top" actions={null}>
+            <Screen top={<BackButton onClick={leaveSignIn} />} align="top" actions={null}>
               <MobileSignIn initialEmail={signInEmail} onSignedIn={() => { setJustSignedIn(true); go("clouds"); }} />
             </Screen>
           </StepPane>

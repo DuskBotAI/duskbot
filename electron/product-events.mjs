@@ -6,7 +6,7 @@ export const APP_EVENT_PROPS = Object.freeze({
   app_screen: ["screen"],
   app_feature: ["feature"],
   app_messages: ["sent", "replies", "latencyMs"],
-  app_error: ["kind", "code"],
+  app_error: ["kind", "code", "message", "source"],
   app_pair_failed: ["reason"],
   app_action: ["name"],
   app_feedback: ["score", "moment"],
@@ -21,6 +21,8 @@ const VALUE = /^[A-Za-z0-9_.:/+-]{1,120}$/;
 const WORD = /^[a-z0-9_]{1,40}$/;
 const EXTRA_KEY = /^[a-z][a-z_]{0,19}$/;
 const VERSION = /^[0-9A-Za-z][0-9A-Za-z.+-]{0,39}$/;
+/** an app error's line the page already scrubbed (shared/error-line.ts); the account service scrubs it again */
+const errorLine = value => typeof value === "string" && value.length >= 1 && value.length <= 160 && !value.includes("@") && ![...value].some(ch => ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127);
 
 export function cleanAppEvent(input, at = Date.now()) {
   if (!input || typeof input !== "object" || !Object.hasOwn(APP_EVENT_PROPS, input.name)) return null;
@@ -42,7 +44,8 @@ export function cleanAppEvent(input, at = Date.now()) {
     if (input.name === "app_feedback" && (!Number.isInteger(props.score) || props.score < 1 || props.score > 5 || typeof props.moment !== "string" || !WORD.test(props.moment))) return null;
     for (const [key, value] of Object.entries(props)) {
       if (!allowed.includes(key)) return null;
-      if (typeof value === "string" && VALUE.test(value)) clean[key] = value;
+      if (input.name === "app_error" && key === "message") { if (errorLine(value)) clean[key] = value; else return null; }
+      else if (typeof value === "string" && VALUE.test(value)) clean[key] = value;
       else if (Number.isSafeInteger(value) && value >= 0 && value < 1e12) clean[key] = value;
       else return null;
     }

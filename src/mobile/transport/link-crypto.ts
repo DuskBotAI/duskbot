@@ -64,23 +64,68 @@ export async function unseal(key: Uint8Array, aad: string, sealed: string): Prom
 
 export type RelaySecrets = { priv: string; pub: string; token: string };
 
-export async function createRelaySecrets(): Promise<RelaySecrets> {
+/** Saved relay keys, or null when what was saved is damaged. */
+export function parseRelaySecrets(raw: string): RelaySecrets | null {
+  try {
+    const keys: unknown = JSON.parse(raw);
+    if (!keys || typeof keys !== "object") return null;
+    const { priv, pub, token } = keys as Record<string, unknown>;
+    return typeof priv === "string" && typeof pub === "string" && typeof token === "string" ? { priv, pub, token } : null;
+  } catch { return null; }
+}
+
+/** WebCrypto X25519 shipped in Chromium 133; older and vendor-locked Android web views get the same keys from
+ * @noble/curves. A private key is kept as RFC 8410 PKCS#8 (this prefix, then the 32-byte key), as WebCrypto exports it. */
+const X25519_PKCS8_PREFIX = Uint8Array.from([0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x6e, 0x04, 0x22, 0x04, 0x20]);
+const nobleX25519 = async () => (await import("@noble/curves/ed25519.js")).x25519;
+
+function x25519Pkcs8(key: Uint8Array): Uint8Array<ArrayBuffer> {
+  const bytes = new Uint8Array(X25519_PKCS8_PREFIX.length + key.length);
+  bytes.set(X25519_PKCS8_PREFIX);
+  bytes.set(key, X25519_PKCS8_PREFIX.length);
+  return bytes;
+}
+
+function x25519PrivateKey(pkcs8: Uint8Array): Uint8Array {
+  if (pkcs8.length !== X25519_PKCS8_PREFIX.length + 32 || X25519_PKCS8_PREFIX.some((byte, index) => pkcs8[index] !== byte)) throw new UnsupportedCryptoError();
+  return pkcs8.slice(X25519_PKCS8_PREFIX.length);
+}
+
+async function x25519KeyPair(): Promise<{ priv: Uint8Array; pub: Uint8Array }> {
   try {
     const keys = await subtle().generateKey({ name: "X25519" }, true, ["deriveBits"]) as CryptoKeyPair;
-    return {
-      priv: base64url(new Uint8Array(await subtle().exportKey("pkcs8", keys.privateKey))),
-      pub: base64url(new Uint8Array(await subtle().exportKey("raw", keys.publicKey))),
-      token: randomToken(),
-    };
+    return { priv: new Uint8Array(await subtle().exportKey("pkcs8", keys.privateKey)), pub: new Uint8Array(await subtle().exportKey("raw", keys.publicKey)) };
+  } catch (error) {
+    if (error instanceof UnsupportedCryptoError) throw error;
+  }
+  try {
+    const x25519 = await nobleX25519();
+    const key = x25519.utils.randomSecretKey();
+    return { priv: x25519Pkcs8(key), pub: x25519.getPublicKey(key) };
   } catch { throw new UnsupportedCryptoError(); }
 }
 
-export async function deviceChannelKey(priv: string, agentPub: string, channel: string): Promise<Uint8Array<ArrayBuffer>> {
-  let privateKey: CryptoKey, publicKey: CryptoKey;
+async function x25519SharedSecret(priv: Uint8Array<ArrayBuffer>, pub: Uint8Array<ArrayBuffer>): Promise<Uint8Array> {
+  let privateKey: CryptoKey | undefined, publicKey: CryptoKey | undefined;
   try {
-    privateKey = await subtle().importKey("pkcs8", unbase64(priv), { name: "X25519" }, false, ["deriveBits"]);
-    publicKey = await subtle().importKey("raw", unbase64(agentPub), { name: "X25519" }, false, []);
-  } catch { throw new UnsupportedCryptoError(); }
-  const shared = await subtle().deriveBits({ name: "X25519", public: publicKey }, privateKey, 256);
-  return hkdf(new Uint8Array(shared), `omb-link-v1|${channel}`, "seal", 32);
+    privateKey = await subtle().importKey("pkcs8", priv, { name: "X25519" }, false, ["deriveBits"]);
+    publicKey = await subtle().importKey("raw", pub, { name: "X25519" }, false, []);
+  } catch (error) {
+    if (error instanceof UnsupportedCryptoError) throw error;
+  }
+  if (privateKey && publicKey) return new Uint8Array(await subtle().deriveBits({ name: "X25519", public: publicKey }, privateKey, 256));
+  const key = x25519PrivateKey(priv);
+  let x25519: Awaited<ReturnType<typeof nobleX25519>>;
+  try { x25519 = await nobleX25519(); } catch { throw new UnsupportedCryptoError(); }
+  return x25519.getSharedSecret(key, pub);
+}
+
+export async function createRelaySecrets(): Promise<RelaySecrets> {
+  const { priv, pub } = await x25519KeyPair();
+  return { priv: base64url(priv), pub: base64url(pub), token: randomToken() };
+}
+
+export async function deviceChannelKey(priv: string, agentPub: string, channel: string): Promise<Uint8Array<ArrayBuffer>> {
+  const shared = await x25519SharedSecret(unbase64(priv), unbase64(agentPub));
+  return hkdf(shared, `omb-link-v1|${channel}`, "seal", 32);
 }

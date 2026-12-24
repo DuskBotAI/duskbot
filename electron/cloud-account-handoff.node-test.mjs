@@ -89,6 +89,19 @@ test("the account's other pages open signed in too: Open your plan page, a works
   }
 });
 
+test("an artifact opens signed in: the handoff names the artifact, and an older Admin gets the plain artifacts page", async t => {
+  const handoffToken = "h".repeat(43), id = `a${"b".repeat(21)}`;
+  let answer = origin => ({ status: 200, body: { v: 1, url: `${origin}/dashboard/handoff#t=${handoffToken}`, expiresAt: Date.now() + 120_000 } });
+  const f = await fixture(t, origin => answer(origin));
+  await f.client.start();
+  assert.deepEqual(await f.client.webHandoff({ page: "artifacts", artifactId: id }), { opened: true });
+  assert.deepEqual(f.requests.filter(item => item.route === "/v1/app/web-handoff").map(item => JSON.parse(item.body)), [{ next: "artifacts", artifactId: id }]);
+  answer = () => ({ status: 400, body: { error: "Invalid request.", code: "invalid_request" } });
+  assert.deepEqual(await f.client.webHandoff({ page: "artifacts", artifactId: id }), { opened: true, fallback: true });
+  assert.equal(f.opened.at(-1), `${f.origin}/artifacts?artifact=${id}`);
+  for (const bad of [{ page: "artifacts", artifactId: "../x" }, { page: "cloud", artifactId: id }]) await assert.rejects(f.client.webHandoff(bad), JSON.stringify(bad));
+});
+
 test("with the session's handoff page the browser opens at once on a token made here, and the Admin learns that token", async t => {
   const f = await fixture(t, () => ({ status: 200, body: { v: 1, url: "ignored", expiresAt: Date.now() + 120_000 } }), origin => `${origin}/dashboard/handoff`);
   await f.client.start();

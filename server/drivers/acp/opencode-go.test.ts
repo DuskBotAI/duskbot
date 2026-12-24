@@ -1803,7 +1803,7 @@ describe.skipIf(process.platform === "win32")("which OpenCode runs", () => {
     const dump = join(scratch, "env.json");
     const copy = (folder: string, label: string) => {
       mkdirSync(folder, { recursive: true });
-      writeFileSync(join(folder, "opencode"), `#!/bin/sh\necho ${label} >> '${log}'\nexec '${FAKE_CLI}' "$@"\n`, { mode: 0o755 });
+      writeFileSync(join(folder, "opencode"), `#!/bin/sh\n[ "$1" = --version ] || echo ${label} >> '${log}'\nexec '${FAKE_CLI}' "$@"\n`, { mode: 0o755 });
     };
     const own = join(scratch, "own-bin");
     if (withOwnCopy) copy(own, "own");

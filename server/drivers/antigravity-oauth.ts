@@ -48,32 +48,78 @@ export function parseAntigravityAuthorizationUrl(
   return { authorizationUrl, redirectUri, state };
 }
 
+const LOGIN_CODE = /^[\w./~-]{1,2048}$/u;
+
+/** What a paste turned into: the line for `agy acp --login`, or why it was turned away. `stale` is a page from an
+ * earlier sign-in, whose code only that sign-in's ended login process could have used. */
+export type AntigravityLoginPaste = { line: string } | { refused: "invalid" | "stale" };
+
+/** A paste as people bring it: wrapped across lines, in quotes, with a label in front, the code still %-encoded, or
+ * the page's address with or without its `https://`. */
+export function readAntigravityLoginResponse(
+  pending: Pick<AntigravityAuthorizationUrl, "redirectUri" | "state">,
+  response: string,
+  earlierStates: readonly string[] = [],
+): AntigravityLoginPaste {
+  if (response.length > 16_384) return { refused: "invalid" };
+  const unwrap = (text: string) => text.replace(/[\s​-‍⁠﻿]+/gu, "").replace(/^[`'"<([“‘]+|[`'">)\]”’]+$/gu, "");
+  const joined = readOne(pending, unwrap(response), earlierStates);
+  if ("line" in joined || joined.refused === "stale") return joined;
+  const labelled = /^[\p{L}\p{N} ]{1,40}:\s+(\S+)\s*$/u.exec(response.trim());
+  return labelled ? readOne(pending, unwrap(labelled[1]!), earlierStates) : joined;
+}
+
+function readOne(
+  pending: Pick<AntigravityAuthorizationUrl, "redirectUri" | "state">,
+  value: string,
+  earlierStates: readonly string[],
+): AntigravityLoginPaste {
+  if (!value) return { refused: "invalid" };
+  if (LOGIN_CODE.test(value)) return { line: value };
+  const redirect = new URL(pending.redirectUri);
+  const address = /^[a-z][a-z\d+.-]*:\/\//iu.test(value) ? value
+    : value.startsWith(`${redirect.host}${redirect.pathname}`) ? `${redirect.protocol}//${value}`
+      : /^[?&]?code=/u.test(value) ? `${pending.redirectUri}?${value.replace(/^[?&]/u, "")}`
+        : null;
+  if (!address) {
+    // the bare code copied out of the page's address, still %-encoded (4%2F0A...)
+    if (!value.includes("%")) return { refused: "invalid" };
+    try {
+      const decoded = decodeURIComponent(value);
+      return LOGIN_CODE.test(decoded) ? { line: decoded } : { refused: "invalid" };
+    } catch {
+      return { refused: "invalid" };
+    }
+  }
+  let url: URL;
+  try {
+    url = new URL(address);
+  } catch {
+    return { refused: "invalid" };
+  }
+  const codes = url.searchParams.getAll("code");
+  const states = url.searchParams.getAll("state");
+  if (
+    `${url.origin}${url.pathname}` !== pending.redirectUri ||
+    url.username !== "" ||
+    url.password !== "" ||
+    codes.length !== 1 || !codes[0] || !LOGIN_CODE.test(codes[0]) ||
+    states.length > 1
+  ) {
+    return { refused: "invalid" };
+  }
+  if (states.length === 0) return { line: codes[0] };
+  if (states[0] === pending.state) return { line: url.href === address ? address : url.href };
+  return { refused: earlierStates.includes(states[0]!) ? "stale" : "invalid" };
+}
+
 /** Validates what `agy acp --login` accepts on stdin: the code from the Antigravity page or that page's full URL. */
 export function antigravityLoginResponse(
   pending: Pick<AntigravityAuthorizationUrl, "redirectUri" | "state">,
   response: string,
 ): string | undefined {
-  const value = response.trim();
-  if (/^[\w./~-]{1,2048}$/u.test(value)) return value;
-  if (value.length > 16_384 || /\s/u.test(value)) return undefined;
-  let url: URL;
-  try {
-    url = new URL(value);
-  } catch {
-    return undefined;
-  }
-  if (
-    `${url.origin}${url.pathname}` !== pending.redirectUri ||
-    url.username !== "" ||
-    url.password !== "" ||
-    url.searchParams.getAll("state").length !== 1 ||
-    url.searchParams.get("state") !== pending.state ||
-    url.searchParams.getAll("code").length !== 1 ||
-    !url.searchParams.get("code")
-  ) {
-    return undefined;
-  }
-  return value;
+  const read = readAntigravityLoginResponse(pending, response);
+  return "line" in read ? read.line : undefined;
 }
 
 export function validateAntigravityCallbackUrl(

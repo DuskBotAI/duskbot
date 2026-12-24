@@ -16,7 +16,7 @@ import { factIdentity, foldForMatch, isExpired, lineFactIdentity, notebookIdenti
 import { applyNotebookChange, consolidatePrompt, namesFact, parseConsolidation, parseGeneral, planConsolidation, recordGeneralHistory, PROMPT_LINES, type NotebookChange, type NotebookLine } from "./general-memory.ts";
 import { mergeTopicText } from "./memory-topics.ts";
 import { commitLearned, dropLearnedLines, isForgotten, learnedState } from "./profile-learned.ts";
-import { applyMoves, MAX_MOVES, organizeCandidates, organizePrompt, parseMoves } from "./memory-organize.ts";
+import { applyMoves, MAX_MOVES, organizeCandidates, organizePrompt, parseMoves, verifiedRulesOf } from "./memory-organize.ts";
 import { recordMemoryChange, rotateMemoryJournal } from "./memory-journal.ts";
 import { applyTidy, contradictionBudget, contradictionCandidates, contradictionPrompt, parseContradictions, planChanges, planTidy, type Contradiction } from "./memory-tidy.ts";
 import { appendMemoryArchive, ARCHIVE_TOPIC, compactMemoryTopic, ensureWorkspace, foldOldLogs, isArchiveTopic, listMemoryTopics, memoryDate, memoryEntry, memoryTopicIndex, readMemoryText, updateMemory, workspaceDir, writeMemoryFile, writeMemoryTopic } from "./workspace.ts";
@@ -741,7 +741,7 @@ export function createMemoryUpkeep(deps: UpkeepDeps): MemoryUpkeep {
     const today = memoryDate(now());
     const core = new Set(loaded().bots[botId]?.core ?? []);
     const first = readRaw(botId, "MEMORY.md") ?? "";
-    const candidates = organizeCandidates(first, today, core);
+    const candidates = organizeCandidates(first, today, core, verifiedRulesOf(botId));
     if (!candidates.length) return 0;
     const answer = await askModel(engine, organizePrompt(candidates, memoryTopicIndex(botId)));
     if (answer === null || cancelled(started) || !upkeepEnabled(deps.bot(botId))) return 0;

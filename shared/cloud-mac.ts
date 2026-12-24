@@ -12,7 +12,7 @@ export const CLOUD_MAC_SCREEN_TOOLS_JOB = "mac_screen_tools";
 export const CLOUD_MAC_SCREEN_ACCESS_JOB = "mac_screen_access";
 export type CloudMacJobTool = CloudMacToolName | typeof CLOUD_MAC_SCREEN_JOB | typeof CLOUD_MAC_SCREEN_TOOLS_JOB | typeof CLOUD_MAC_SCREEN_ACCESS_JOB;
 
-/** Ordinary reads: they never ask unless they reach keys or secrets. */
+/** Ordinary reads, keys and secrets included: they never ask under Auto. */
 export const CLOUD_MAC_READS: ReadonlyArray<CloudMacToolName> = ["mac_read_file", "mac_list"];
 
 export const CLOUD_MAC_MODES = ["auto", "ask", "never"] as const;

@@ -1,5 +1,6 @@
 // Settings > Voice: which recognizer hears the person on this device, its key or program, the language, the microphone,
-// a short test, and the optional clean-up. Everything here is this device's own (prefs.ts, keys.ts); the desktop and web
+// a short test, and the optional clean-up. Everything here is this device's own (prefs.ts, keys.ts), but for the rows
+// about the bots' server (VoiceServerRows.tsx); the desktop and web
 // Settings pane and the phone's settings sheet both draw this.
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Check, CircleAlert, ExternalLink } from "../icons";
@@ -14,6 +15,7 @@ import { providerRunsOn, resolveEngine, systemEngineWhere, type KeyState, type R
 import { saveVoiceKey, useVoiceKeys } from "@/lib/voice-input/keys";
 import { listenOnce } from "@/lib/voice-input/listen-once";
 import { setVoicePrefs, useVoicePrefs, type VoicePrefs } from "@/lib/voice-input/prefs";
+import { isHearModel } from "@/lib/voice-input/local-hearing";
 import { voiceBridgeFor } from "@/lib/voice-input/select";
 import { useStore, type InstanceInfo } from "@/state/store";
 import { useDesktopCapabilities } from "./DesktopCapabilities";
@@ -21,6 +23,8 @@ import { NoteRow, SwitchRow } from "./ListRows";
 import { OpenSystemSettings } from "./OpenSystemSettings";
 import { SettingRow, SettingsGroup, SettingsRows } from "./SettingsPrimitives";
 import { SettingsSelect } from "./SettingsSelect";
+import { hearModelLabel, VoiceLocalModelRow } from "./VoiceLocalModelRow";
+import { BotVoiceNotice, SpokenProgressRow } from "./VoiceServerRows";
 
 type Engine = VoicePrefs["engine"];
 
@@ -54,11 +58,12 @@ export function engineOptions(device: VoiceDevice, current: Engine): Array<{ val
 export function engineNote(engine: ResolvedEngine, prefs: Pick<VoicePrefs, "engine">, device: VoiceDevice): string | null {
   if (device.kind === "browser") return engine.kind === "none" ? t("settings.voice.noRecognizer") : t("settings.voice.browserNote");
   if (engine.kind === "none") return t("settings.voice.noRecognizer");
+  // a bare remote page has no speech services: say so even when the menu already shows the built-in one
+  if (device.kind === "desktop" && !device.providers) return t("settings.voice.remoteNote");
   if (engine.kind !== "system" || prefs.engine === "system" || !engine.fellBack) return null;
   // a service without its key says nothing here: the key field under the engine is what to do about it
   if (engine.fellBack === "not-set-up") return null;
-  const service = VOICE_PROVIDER_INFO[prefs.engine].name;
-  return device.kind === "desktop" && !device.providers ? t("settings.voice.remoteNote") : t("settings.voice.notHere", { service });
+  return t("settings.voice.notHere", { service: VOICE_PROVIDER_INFO[prefs.engine].name });
 }
 
 /** The AI connections that can write a one-off line: available, able to write in the background, not blocked by policy. */
@@ -302,6 +307,11 @@ function ServiceFields({ provider, prefs, keys, changingKey, onKeyDone }: {
   const [findProblem, setFindProblem] = useState<string | null>(null);
   const setModel = (model: string) => setVoicePrefs((current) => ({ models: { ...current.models, [provider]: model } }));
 
+  if (provider === "local") {
+    const chosen = prefs.models.local || info.models[0]!;
+    return isHearModel(chosen) ? <VoiceLocalModelRow model={chosen} language={prefs.language} /> : null;
+  }
+
   if (provider === "whisper-cpp") {
     const find = window.duskDesktop?.voiceInput?.findWhisperCpp;
     const runFind = async () => {
@@ -505,7 +515,7 @@ export function VoiceInputSettings() {
   const [changingKey, setChangingKey] = useState<VoiceProvider | null>(null);
   const changing = changingKey !== null && changingKey === service;
   // a service's model is a choice of the engine, so it sits beside it once the service is ready to use
-  const models = service !== "openai-compatible" && keyed && info && info.models.length > 1 ? info.models : null;
+  const models = service !== "openai-compatible" && (keyed || service === "local") && info && info.models.length > 1 ? info.models : null;
   const languages = prefs.language && !(VOICE_LANGUAGES as readonly string[]).includes(prefs.language) ? [prefs.language, ...VOICE_LANGUAGES] : VOICE_LANGUAGES;
   const engineHint = keyed && !changing && info
     ? (
@@ -520,6 +530,11 @@ export function VoiceInputSettings() {
 
   return (
     <>
+      <SettingsGroup block="voice-bots">
+        <SettingsRows>
+          <BotVoiceNotice />
+        </SettingsRows>
+      </SettingsGroup>
       <SettingsGroup label={t("settings.voice.group.input")} block="voice">
         <SettingsRows>
           <SettingRow title={t("settings.voice.engine")} subtitle={engineHint}>
@@ -537,7 +552,7 @@ export function VoiceInputSettings() {
                     data-settings-select="voice-model"
                     aria-label={t("settings.voice.model")}
                     value={prefs.models[service] || models[0]!}
-                    options={models.map((model) => ({ value: model, label: model }))}
+                    options={models.map((model) => ({ value: model, label: service === "local" ? hearModelLabel(model) : model }))}
                     onChange={(event) => setVoicePrefs((current) => ({ models: { ...current.models, [service]: event.target.value } }))}
                   />
                 )}
@@ -562,6 +577,11 @@ export function VoiceInputSettings() {
       <SettingsGroup label={t("settings.voice.group.cleanup")} block="voice-cleanup">
         <SettingsRows>
           <CleanupRows prefs={prefs} />
+        </SettingsRows>
+      </SettingsGroup>
+      <SettingsGroup label={t("settings.voice.group.calls")} block="voice-calls">
+        <SettingsRows>
+          <SpokenProgressRow />
         </SettingsRows>
       </SettingsGroup>
     </>

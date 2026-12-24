@@ -416,6 +416,8 @@ posixOnly("mid-turn steering e2e", () => {
         modelSelection: { instanceId: "claudeSteer", model: "claude-fake" },
       });
       const waiting = (await api("POST", `/api/bots/${created.id}/tasks`, { title: "Images" })).body.task.threadId as string;
+      // a new conversation takes the star and the main chat is never at capacity, so the opener stays main
+      await api("PATCH", `/api/bots/${created.id}`, { mainThreadChoice: created.threadId });
       const waitingMessages = async () =>
         (await api("GET", `/api/threads/${waiting}/messages?limit=20`)).body.messages as any[];
       expect((await api("POST", `/api/bots/${created.id}/messages`, { threadId: created.threadId, text: "first image task" })).status)
@@ -638,32 +640,39 @@ posixOnly("mid-turn steering e2e", () => {
     expect((await api("PATCH", "/api/config", { features: { quickUpdates: true } })).status).toBe(200);
   }, 40_000);
 
-  it("an engine without a live session preserves the message in the server-side queue", async () => {
-    // with quick updates off a person's message takes the queue, as before replies while working
+  it("an engine without a live session shows the person's line at once and runs it next; only a chosen queue waits in the queue", async () => {
+    // with quick updates off a person's message takes the plain path, as before replies while working
     expect((await api("PATCH", "/api/config", { features: { quickUpdates: false } })).status).toBe(200);
     const created = (await api("POST", "/api/bots")).body.bot;
     await api("PATCH", `/api/bots/${created.id}`, { modelSelection: { instanceId: "acp", model: "fake-model" } });
     expect((await api("POST", `/api/bots/${created.id}/messages`, { text: "first" })).status).toBe(202);
     await waitFor(async () => (await getBot(created.id)).busy === true, "the hung turn to start");
     const person = await asPairedPerson();
-    const queued = await person("POST", `/api/bots/${created.id}/messages`, { text: "second" });
+    const sent = await person("POST", `/api/bots/${created.id}/messages`, { text: "second", sendId: "steer-acp-second" });
+    const chosen = await person("POST", `/api/bots/${created.id}/messages`, { text: "third", followUp: "queue" });
+    const again = await person("POST", `/api/bots/${created.id}/messages`, { text: "second", sendId: "steer-acp-second" });
     expect((await api("PATCH", "/api/config", { features: { quickUpdates: true } })).status).toBe(200);
-    expect(queued.status).toBe(202);
-    expect(queued.body.queued).toBe(true);
-    expect(typeof queued.body.queueId).toBe("string");
-    expect(queued.body.threadId).toBe(created.threadId);
-    expect((await getBot(created.id)).messages.some((m: any) => m.text === "second")).toBe(false);
+    expect(sent.status).toBe(202);
+    expect(sent.body).toMatchObject({ ok: true, steered: true, threadId: created.threadId });
+    expect(sent.body.queued).toBeUndefined();
+    expect(again.body.message.id).toBe(sent.body.message.id);
+    expect(chosen.body).toMatchObject({ ok: true, queued: true });
+    const shown = (await getBot(created.id)).messages.filter((m: any) => m.text === "second");
+    expect(shown).toHaveLength(1);
+    expect(shown[0]).toMatchObject({ id: sent.body.message.id, sender: PAIRED });
+    expect((await getBot(created.id)).messages.some((m: any) => m.text === "third")).toBe(false);
+    const queues = (await api("GET", "/api/bots")).body.botQueuedMessages ?? {};
+    expect((queues[created.threadId] ?? []).map((item: any) => item.text)).toEqual(["third"]);
     await api("POST", `/api/bots/${created.id}/interrupt`);
     await waitFor(
-      async () => (await getBot(created.id)).messages.some((m: any) => m.text === "second"),
-      "the queued message to begin its turn",
+      async () => (await getBot(created.id)).messages.some((m: any) => m.text === "third"),
+      "the person's line, then the chosen queue, to run",
+      20_000,
     );
-    const drained = (await getBot(created.id)).messages.find((m: any) => m.text === "second");
-    expect(drained.queueId).toBe(queued.body.queueId);
-    expect(drained.sender).toEqual(PAIRED);
+    expect((await getBot(created.id)).messages.filter((m: any) => m.text === "second")).toHaveLength(1);
     await api("POST", `/api/bots/${created.id}/interrupt`);
-    await waitFor(async () => (await getBot(created.id)).busy === false, "the queued turn to settle");
-  }, 30_000);
+    await waitFor(async () => (await getBot(created.id)).busy === false, "the queued turns to settle");
+  }, 40_000);
 
   it("replies while working: a question is answered on the side, a steer is acknowledged and folded in, a stop ends the turn", async () => {
     rmSync(quickFinishGate, { force: true });
@@ -838,6 +847,7 @@ posixOnly("mid-turn steering e2e", () => {
     for (let i = 0; i < limit; i++) {
       threads.push((await api("POST", `/api/bots/${created.id}/tasks`, { title: `Slot ${i + 2}` })).body.task.threadId);
     }
+    await api("PATCH", `/api/bots/${created.id}`, { mainThreadChoice: created.threadId });
     const waiting = threads.at(-1)!;
     const busy = async () =>
       (await getBot(created.id)).tasks.filter((task: any) => task.busy).map((task: any) => task.threadId) as string[];
@@ -948,7 +958,7 @@ posixOnly("mid-turn steering e2e", () => {
 
     // the gate file makes the live steer lose: the words queue instead
     const person = await asPairedPerson();
-    const queued = await person("POST", `/api/bots/${created.id}/messages`, { text: "steer these queued words" });
+    const queued = await person("POST", `/api/bots/${created.id}/messages`, { text: "steer these queued words", followUp: "queue" });
     expect(queued.body).toMatchObject({ ok: true, queued: true });
     expect((await getBot(created.id)).messages.some((m: any) => m.text === "steer these queued words")).toBe(false);
 

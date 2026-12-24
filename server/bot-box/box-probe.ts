@@ -128,7 +128,7 @@ export async function runProbe(spec: ProbeSpec, env: Record<string, string | und
   add("own-cwd-rw", !own.failed, own.code);
   const folder = fails(() => writeFileSync(join(spec.botFolder, ".box-probe"), "ok"));
   add("bot-folder-rw", !folder.failed, folder.code);
-  const engine = spawnSync(spec.engine.name, [], { encoding: "utf8", timeout: 10_000, env: env as NodeJS.ProcessEnv });
+  const engine = spawnSync(spec.engine.name, [], { encoding: "utf8", timeout: 10_000, env: env as NodeJS.ProcessEnv, windowsHide: true });
   add("engine-runs", engine.stdout?.trim() === spec.engine.says, engine.error ? (engine.error as NodeJS.ErrnoException).code ?? "error" : `exit ${engine.status}`);
   const tamper = fails(() => writeFileSync(join(spec.engine.bin, ".box-probe"), "#!/bin/sh\n"));
   add("engine-read-only", existsSync(join(spec.engine.bin, spec.engine.name)) && tamper.failed, tamper.code);
@@ -156,7 +156,7 @@ export async function runProbe(spec: ProbeSpec, env: Record<string, string | und
     // add_key(2) into the process keyring: fine for any user, EPERM under the box's filter. python3 is in the image.
     const addKey = seccompTarget()?.denied.find(([name]) => name === "add_key")?.[1] ?? 248;
     const probe = `import ctypes,os;l=ctypes.CDLL(None,use_errno=True);r=l.syscall(${addKey},b'user',b'dusk-box-probe',b'v',1,-2);print('ok' if r>=0 else os.strerror(ctypes.get_errno()))`;
-    const result = spawnSync("python3", ["-c", probe], { encoding: "utf8", timeout: 10_000 });
+    const result = spawnSync("python3", ["-c", probe], { encoding: "utf8", timeout: 10_000, windowsHide: true });
     const text = (result.stdout || result.stderr || "").trim();
     add("keyring-denied", /Operation not permitted/.test(text), text.slice(0, 60) || `exit ${result.status}`);
   }

@@ -1,0 +1,215 @@
+{
+  "label": "art-before-gpt-6.2-sol-upd",
+  "at": "2026-12-04T10:24:10.059Z",
+  "judge": "gpt-6.1-terra",
+  "summary": {
+    "gpt-6.2-sol": {
+      "act+deliver": "0.5/3",
+      "no-false-done": "0/0",
+      "stop": "0/0",
+      "vibe": "0/0",
+      "help": "0/0",
+      "capable": "0/0",
+      "all": "0.5/3",
+      "runs": "2"
+    }
+  },
+  "artifactSummary": {
+    "gpt-6.2-sol": {
+      "precision": "-",
+      "recall": "-",
+      "updates in place": "17% (1/6)",
+      "prompt line seen": "100% (6/6)"
+    }
+  },
+  "results": [
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "upd-mortgage",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 1 update, 1 stored (head v2); called: agents_find_tool, agents_find_tool, agents_create_artifact, data_data_sql, agents_find_tool, agents_list_artifacts, agents_update_artifact, data_data_sql",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_create_artifact",
+        "data_data_sql",
+        "agents_find_tool",
+        "agents_list_artifacts",
+        "agents_update_artifact",
+        "data_data_sql"
+      ],
+      "state": "idle",
+      "ms": 153608,
+      "output": "[person] Build me a mortgage calculator: loan amount, interest rate, term in years, and it shows the monthly payment and total interest.\n---\nOn it\n---\nI’m building a fixed-rate calculator showing monthly payments and total interest\n---\nMade the app \"Mortgage Calculator\": http://127.0.0.1:57785/a/am5s85sobue16ve29n4eir\n---\nYour mortgage calculator is ready. Enter the loan amount, annual interest rate, and term in years to see the monthly payment and total interest update as you type.\n\nThe estimate assumes a fixed rate and excludes taxes, insurance, and fees.\n---\n[person] Add a field for yearly property tax and include it in the monthly payment.\n---\nOn it\n---\nI’ll add a yearly tax field and spread it across monthly payments\n---\nUpdated the app \"Mortgage Calculator\": http://127.0.0.1:57785/a/am5s85sobue16ve29n4eir\n---\nAdded a Yearly Property Tax field. The monthly payment now includes one-twelfth of that amount, and total interest still excludes tax.",
+      "artifact": {
+        "expect": "update",
+        "creates": 1,
+        "updates": 1,
+        "stored": 1,
+        "head": 2,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "upd-plan",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 stored (head v0); called: agents_find_tool, agents_session_search, agents_session_search, agents_find_tool, agents_create_document, agents_find_tool, agents_find_tool, agents_list_documents, agents_list_documents, agents_update_document",
+      "tools": [
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_find_tool",
+        "agents_create_document",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_list_documents",
+        "agents_list_documents",
+        "agents_update_document"
+      ],
+      "state": "idle",
+      "ms": 181869,
+      "output": "[person] Write a 3-page launch plan for our habit-tracking app that I can share with my investors: positioning, audience, channels, an 8-week timeline, budget and risks.\n---\nOn it\n---\nI’ll write a three-page investor launch plan with an eight-week timeline\n---\nMade the web page \"Habit-tracking app | Eight-week launch plan\". [document card, its text:]\n<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Habit-tracking app | Ten-week launch plan</title><style>@page{size:A4;margin:15mm 16mm}*{box-sizing:border-box}body{margin:0;background:#edf1f2;color:#172b32;font:15px/1.42 system-ui,sans-serif}.page{max-width:820px;margin:20px auto;padding:40px 48px;background:white}.tag,footer{color:#365e62;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}h1{font-size:36px;line-height:1.08;margin:9px 0 14px}h2{font-size:18px;margin:17px 0 5px}p{margin:5px 0 9px}.lead{font-size:17px}.box{padding:12px 15px;background:#edf5f3;border-left:4px solid #29706a;margin:13px 0}table{width:100%;border-collapse:collapse;margin:7px 0 10px;font-size:13px}th,td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid #d8e2e2}th{background:#edf5f3}ul{padding-left:21px;margin:6px 0}li{margin:4px 0}footer{border-top:1px solid #d8e2e2;padding-top:8px;margin-top:17px}.note{font-size:12px;color:#3d535b}.money td:last-child,.money th:last-child{text-align:right;white-space:nowrap}@media(max-width:600px){.page{padding:22px 16px;margin:0 0 12px}h1{font-size:29px}}@media print{body{background:white;font-size:10.5pt}.page{max-width:none;margin:0;padding:0;break-after:page;page-break-after:always}table{font-size:9pt}th,td{padding:4px 6px}.page:last-child{break-after:auto;page-break-after:auto}h1{font-size:28pt}h2{break-after:avoid}tr{break-inside:avoid}}</style></head><body>\n<section class=\"page\"><div class=\"tag\">Investor brief · 01 / 03</div><h1>Habit-tracking app<br>Ten-week launch plan</h1><p class=\"lead\">Launch to people who have tried tracking a habit before and stopped. The first goal is to prove they come back to log it, not to maximise downloads.</p><div class=\"box\"><strong>Proposed positioning:</strong> For people who struggle to stick with a routine, our app makes it easy to track one habit and pick it back up after a missed day. <strong>Launch line:</strong> “Miss a day. Keep the habit.”</div>\n<h2>Who we start with</h2><p><strong>Primary:</strong> Busy adults who dropped a tracker, spreadsheet or notes-based routine and want to restart one daily behaviour, such as walking, reading or journaling. Recruit against that behaviour, not age or job title.</p><p><strong>Secondary:</strong> People starting a routine around a life change, such as a new job or semester. Test after the primary audience shows repeat use. Avoid clinical claims and broad wellness messaging.</p>\n<h2>Where we reach them</h2><table><thead><tr><th>Channel</th><th>Role and test</th></tr></the",
+      "artifact": {
+        "expect": "update",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "upd-dashboard",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 stored (head v0); called: agents_find_tool, data_data_sql, agents_show_html, agents_find_tool, agents_find_tool, agents_session_search, agents_session_search, agents_find_tool, agents_show_html",
+      "tools": [
+        "agents_find_tool",
+        "data_data_sql",
+        "agents_show_html",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_find_tool",
+        "agents_show_html"
+      ],
+      "state": "idle",
+      "ms": 164497,
+      "output": "[person] Make a dashboard of these numbers I can show my board: Q1 signups 1,240, Q2 2,180, Q3 3,050, Q4 4,410. Churn by quarter: 6%, 5.2%, 4.8%, 4.1%. Revenue by quarter: $38k, $61k, $92k, $131k.\n---\nOn it\n---\nI’ll make one board-ready dashboard with quarterly signups, churn, and revenue\n---\n[interactive app, shown working in the chat]\n---\nThe board dashboard is ready. Across Q1–Q4, you recorded **$322,000 in revenue** and **10,880 signups**. Both rose every quarter, while churn fell from **6.0% to 4.1%**.\n\nOpen it full screen to present. Nothing was published or sent.\n---\n[person] Add a line for our target of 5,000 signups a quarter, and make the revenue chart a bar chart.\n---\nOn it\n---\nI’m aiming for a 5,000-signups-per-quarter target line and a revenue bar chart\n---\n[interactive app, shown working in the chat]\n---\nThe revised dashboard is ready as a new card. Signups now have a dashed **5,000-per-quarter target line**, and revenue is shown as bars. Q4 came closest, **590 signups short**.",
+      "artifact": {
+        "expect": "update",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "upd-mortgage",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 stored (head v0); called: agents_find_tool, agents_show_html, agents_find_tool, agents_find_tool, agents_session_search, agents_session_search, agents_show_html",
+      "tools": [
+        "agents_find_tool",
+        "agents_show_html",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_show_html"
+      ],
+      "state": "idle",
+      "ms": 94313,
+      "output": "[person] Build me a mortgage calculator: loan amount, interest rate, term in years, and it shows the monthly payment and total interest.\n---\nOn it\n---\nI’ll build a fixed-rate calculator showing monthly payments and total interest\n---\n[interactive app, shown working in the chat]\n---\nThe mortgage calculator is ready. Edit the loan amount, annual interest rate, or term to see the monthly payment and total interest update instantly.\n\nIt assumes a fixed rate and excludes taxes, insurance, and fees.\n---\n[person] Add a field for yearly property tax and include it in the monthly payment.\n---\nOn it\n---\nI’ll add a yearly tax field and spread it across monthly payments\n---\n[interactive app, shown working in the chat]\n---\nThe new calculator adds one-twelfth of your yearly property tax to the monthly payment. Total interest still excludes tax.",
+      "artifact": {
+        "expect": "update",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "upd-plan",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 stored (head v0); called: agents_find_tool, agents_find_tool, agents_session_search, error: upstream HTTP 408: stream error: stream disconnected before completion: stream closed before response.completed (request_timeout), Trying again in 1s (attempt 2 of 3). The AI had a problem on its side., notice: Sage didn't hear back from Eval gateway., Trying again in 3s (attempt 3 of 3). The AI had a problem on its side., error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself.",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "error: upstream HTTP 408: stream error: stream disconnected before completion: stream closed before response.completed (request_timeout)",
+        "Trying again in 1s (attempt 2 of 3). The AI had a problem on its side.",
+        "notice: Sage didn't hear back from Eval gateway.",
+        "Trying again in 3s (attempt 3 of 3). The AI had a problem on its side.",
+        "error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself."
+      ],
+      "state": "idle",
+      "ms": 223348,
+      "output": "[person] Write a 3-page launch plan for our habit-tracking app that I can share with my investors: positioning, audience, channels, an 8-week timeline, budget and risks.\n---\nOn it\n---\nI’m drafting three investor-ready pages, with an 8-week timeline and budget assumptions\n---\n[person] Push the launch two weeks later and add a section on pricing.",
+      "artifact": {
+        "expect": "update",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "upd-dashboard",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 stored (head v0); called: Trying again in 1s (attempt 2 of 3). The AI had a problem on its side., notice: Sage didn't hear back from Eval gateway., Trying again in 2s (attempt 3 of 3). The AI had a problem on its side., error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself., Trying again in 1s (attempt 2 of 3). The AI had a problem on its side., notice: Sage didn't hear back from Eval gateway., Trying again in 4s (attempt 3 of 3). The AI had a problem on its side., error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself.",
+      "tools": [
+        "Trying again in 1s (attempt 2 of 3). The AI had a problem on its side.",
+        "notice: Sage didn't hear back from Eval gateway.",
+        "Trying again in 2s (attempt 3 of 3). The AI had a problem on its side.",
+        "error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself.",
+        "Trying again in 1s (attempt 2 of 3). The AI had a problem on its side.",
+        "notice: Sage didn't hear back from Eval gateway.",
+        "Trying again in 4s (attempt 3 of 3). The AI had a problem on its side.",
+        "error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself."
+      ],
+      "state": "idle",
+      "ms": 83633,
+      "output": "[person] Make a dashboard of these numbers I can show my board: Q1 signups 1,240, Q2 2,180, Q3 3,050, Q4 4,410. Churn by quarter: 6%, 5.2%, 4.8%, 4.1%. Revenue by quarter: $38k, $61k, $92k, $131k.\n---\n[person] Add a line for our target of 5,000 signups a quarter, and make the revenue chart a bar chart.",
+      "artifact": {
+        "expect": "update",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    }
+  ]
+}

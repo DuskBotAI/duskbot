@@ -1,10 +1,11 @@
-import { RelayGoneError, type RelayChannel } from "./relay";
+import { RelayGoneError, StreamMovedError, type RelayChannel } from "./relay";
 import { noteRefusedRequest } from "@/lib/session-ended";
 import { asleepAnswer, BACKGROUND_HEADERS, forgetCloudGone, goneAnswer, markCloudAsleep, markCloudGone } from "@/lib/cloud-power";
 import { setUploadRoute } from "@/lib/upload-request";
 import { forgetLocalVoiceCall } from "@/lib/voice-call/availability";
 import { limitSendAttempts } from "@/state/optimistic-send";
 import { forgetWorkspaceAnswers, noteWorkspaceAnswer, placeAnswered } from "../connection/reachability";
+import { noteRouteChanged } from "@/lib/route-change";
 
 export type PhoneTransport =
   | { kind: "same-origin" | "bearer"; origin: string; token?: string }
@@ -86,6 +87,10 @@ export function rewriteApiUrl(input: string, pageOrigin: string, workspaceOrigin
   }
 }
 
+/** a quiet resume answered later than this is a lost stream after all: the error shows, and with it the usual
+ * reconnecting state, rather than a screen that waits on nothing */
+export const RESUME_MS = 2000;
+
 type StreamContext = { fetch: typeof fetch; token: string; url: string; failed?: () => void };
 let installed: { transport: PhoneTransport; streamFetch: typeof fetch } | null = null;
 
@@ -129,34 +134,61 @@ export class BearerEventSource extends EventTarget {
 
   private async open(context: StreamContext): Promise<void> {
     let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
+    // the id of the last event handed on: a stream that moved to the direct link opens again from there (Last-Event-ID,
+    // as EventSource itself reconnects), with no error or open shown in between
+    let lastId = "";
     try {
-      const response = await context.fetch(context.url, {
-        // only safelisted headers next to Authorization: a workspace's CORS preflight refuses any other one
-        headers: { Authorization: `Bearer ${context.token}`, Accept: "text/event-stream" }, cache: "no-store",
-        credentials: "omit", mode: "cors", redirect: "error", signal: this.controller.signal,
-      });
-      if (this.controller.signal.aborted) return;
-      // a stream refused for its credential is the one request a quiet phone makes: it asks whether the session still stands
-      if (response.status === 401) noteRefusedRequest();
-      if (asleepAnswer(response)) markCloudAsleep();
-      else if (goneAnswer(response)) markCloudGone();
-      else if (!response.ok) context.failed?.();
-      if (!response.ok || !response.body) { this.fail(); return; }
-      reader = response.body.getReader();
-      this.readyState = this.OPEN;
-      const opened = new Event("open");
-      this.dispatchEvent(opened);
-      this.onopen?.(opened);
-      const parser = createSseParser((message) => {
-        if (this.readyState !== this.OPEN) return;
-        const event = new MessageEvent(message.type, { data: message.data, lastEventId: message.lastEventId, origin: new URL(this.url).origin });
-        this.dispatchEvent(event);
-        if (message.type === "message") this.onmessage?.(event);
-      });
-      while (!this.controller.signal.aborted) {
-        const chunk = await reader.read();
-        if (chunk.done) { parser.finish(); this.fail(); break; }
-        parser.push(chunk.value);
+      // reopened with nothing new delivered in between, the way keeps breaking: past three it is a lost stream, as before
+      let barren = 0, resumedAt: string | null = null;
+      for (let opened = 0; ; opened += 1) {
+        const moved = opened > 0;
+        const slow = new AbortController();
+        const slowTimer = moved ? setTimeout(() => slow.abort(new Error("the event stream did not resume in time")), RESUME_MS) : undefined;
+        const response = await context.fetch(context.url, {
+          // only safelisted headers next to Authorization: a workspace's CORS preflight refuses any other one. a stream
+          // only moves on the relay, which never leaves the page
+          headers: { Authorization: `Bearer ${context.token}`, Accept: "text/event-stream", ...(moved && lastId ? { "Last-Event-ID": lastId } : {}) }, cache: "no-store",
+          credentials: "omit", mode: "cors", redirect: "error", signal: moved ? AbortSignal.any([this.controller.signal, slow.signal]) : this.controller.signal,
+        }).finally(() => clearTimeout(slowTimer));
+        if (this.controller.signal.aborted) return;
+        if (!moved) {
+          // a stream refused for its credential is the one request a quiet phone makes: it asks whether the session still stands
+          if (response.status === 401) noteRefusedRequest();
+          if (asleepAnswer(response)) markCloudAsleep();
+          else if (goneAnswer(response)) markCloudGone();
+          else if (!response.ok) context.failed?.();
+        }
+        if (!response.ok || !response.body) { this.fail(); return; }
+        reader = response.body.getReader();
+        if (!moved) {
+          this.readyState = this.OPEN;
+          const opened = new Event("open");
+          this.dispatchEvent(opened);
+          this.onopen?.(opened);
+        }
+        const parser = createSseParser((message) => {
+          if (this.readyState !== this.OPEN) return;
+          // an event with no id of its own (a stream's hello) leaves the place where it resumes as it was
+          if (message.lastEventId) lastId = message.lastEventId;
+          const event = new MessageEvent(message.type, { data: message.data, lastEventId: message.lastEventId, origin: new URL(this.url).origin });
+          this.dispatchEvent(event);
+          if (message.type === "message") this.onmessage?.(event);
+        });
+        try {
+          while (!this.controller.signal.aborted) {
+            const chunk = await reader.read();
+            if (chunk.done) { parser.finish(); this.fail(); break; }
+            parser.push(chunk.value);
+          }
+          return;
+        } catch (error) {
+          if (!(error instanceof StreamMovedError) || this.controller.signal.aborted) throw error;
+          barren = resumedAt === lastId ? barren + 1 : 0;
+          resumedAt = lastId;
+          if (barren >= 3) throw error;
+          reader.releaseLock();
+          reader = undefined;
+        }
       }
     } catch {
       if (!this.controller.signal.aborted && this.readyState === this.CONNECTING) context.failed?.();
@@ -313,6 +345,15 @@ export async function nativeBody(body: BodyInit | null | undefined, contentType:
   return new File([await new Response(body).arrayBuffer()], "body", { type });
 }
 
+/** CapacitorHttp 8 sends every non-GET fetch through native http, which reads a body that is not JSON as text (Android's
+ * `HttpRequestHandler.readData`), turning every byte above 0x7F into U+FFFD; DuskStream hands bodies back byte for byte.
+ * These POSTs answer with a file's bytes. */
+export function answersWithBytes(method: string, pathname: string): boolean {
+  const verb = method.toUpperCase();
+  if (verb === "GET" || verb === "HEAD") return false;
+  return /^\/api\/threads\/[^/]+\/messages\/[^/]+\/file$/.test(pathname) || pathname === "/api/tts/speak";
+}
+
 /** `onGone`: the relay no longer has this phone's channel, so only pairing again brings the workspace back. */
 export function installTransport(transport: PhoneTransport, onGone?: () => void): () => void {
   if (transport.kind === "same-origin") return () => {};
@@ -329,14 +370,17 @@ export function installTransport(transport: PhoneTransport, onGone?: () => void)
   });
   const sendWorkspace = transport.kind === "relay" ? overRelay(relayFetch(transport.channel, transport.token)) : originalFetch.bind(window);
   // every answer from the place proves it is reachable, whatever the live stream is doing
-  const fetchWorkspace: typeof fetch = (input, init) => sendWorkspace(input, init).then((response) => {
+  const noteAnswer = (response: Response) => {
     if (placeAnswered(response)) noteWorkspaceAnswer();
     else if (goneAnswer(response)) markCloudGone();
     return response;
-  });
+  };
+  const fetchWorkspace: typeof fetch = (input, init) => sendWorkspace(input, init).then(noteAnswer);
+  const sendBytes = streamFetch.bind(window);
+  const fetchBytes: typeof fetch = (input, init) => sendBytes(input, init).then(noteAnswer);
   forgetWorkspaceAnswers();
   forgetCloudGone();
-  const context = { transport, streamFetch: inPage(transport) ? fetchWorkspace : streamFetch.bind(window) };
+  const context = { transport, streamFetch: inPage(transport) ? fetchWorkspace : sendBytes };
   const probeAsleep = transport.kind === "bearer" ? asleepProbe(fetchWorkspace, origin, transport.token ?? "") : undefined;
   installed = context;
   const patchedFetch: typeof fetch = async (input, init) => {
@@ -349,8 +393,9 @@ export function installTransport(transport: PhoneTransport, onGone?: () => void)
       : await nativeBody(request ? request.body && await request.clone().arrayBuffer() : init?.body, headers.get("Content-Type"));
     // redirects must not carry the workspace credential to a different origin, including through native http.
     const options: RequestInit = { ...(request ? {} : init), headers, credentials: "omit", mode: "cors", redirect: "error", ...(body != null && !request ? { body } : {}) };
-    if (request) return fetchWorkspace(new Request(new Request(url, request), options), body != null ? { body } : undefined);
-    return fetchWorkspace(url, options);
+    const send = transport.kind === "bearer" && answersWithBytes(request?.method ?? init?.method ?? "GET", new URL(url).pathname) ? fetchBytes : fetchWorkspace;
+    if (request) return send(new Request(new Request(url, request), options), body != null ? { body } : undefined);
+    return send(url, options);
   };
   const sources = new Set<BearerEventSource>();
   const PatchedEventSource = new Proxy(OriginalEventSource, {
@@ -395,6 +440,7 @@ export function installTransport(transport: PhoneTransport, onGone?: () => void)
   }) : () => {};
   const stopMedia = installMedia();
   const stopSendLimit = limitSendAttempts(PHONE_SEND_ATTEMPT_MS);
+  noteRouteChanged();
   let stopped = false;
   return () => {
     if (stopped) return;

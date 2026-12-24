@@ -662,8 +662,12 @@ it read outside content (a page, a fetch or search, mail, a connected app or an
 MCP tool). During a turn whose words came from outside, `append`, `replace`
 and `supersede` save to `memory/unverified.md` instead (source and low trust in
 the fact store; recalled marked *unverified*, never loaded each session),
-`prefer` is refused, and so are `forget` and `remove`. In every turn, text
-that reads like an instruction is refused (`server/memory-trust.ts`).
+`prefer` is refused, and so are `forget` and `remove`. A plain note is the
+person's own after all when their newest message asks to save it ("save it
+to your notes", "remember what this page says"): it saves normally, while a
+standing rule, About me, a commitment or a forget still needs their own
+words. In every turn, text that reads like an instruction is refused
+(`server/memory-trust.ts`).
 
 A standing preference or lasting fact for all of the person's bots ("reminders
 go to my task app", "I moved to Porto") is `memory_update` with
@@ -729,8 +733,12 @@ guesses. Three things close that gap without attaching transcripts:
   bot, existing ones too; on dusk cloud too, where it never reads a chat a
   guest drove; never on a Team Cloud, whose bots hold other people's chats, so
   the row is hidden there). `session_search` then also takes `bot` (a teammate's id or name) and searches
-  that bot's one-on-one chats and threads, never its rooms; with `thread_id`
-  and `message_id` it reads one of those messages. Only the person's own
+  that bot's one-on-one chats and threads, and its rooms whose every member the
+  reader can reach (other rooms stay out); with `thread_id`
+  and `message_id` it reads one of those messages. On such a turn the prompt
+  also lists the person's newest line in each reachable bot's chats and
+  rooms over two days (never a hand-off thread another bot opened), so a new
+  chat knows where to look. Only the person's own
   message in their chat with the bot may read: a routine, a room, an outside
   event or work another bot handed it is refused (`server/cross-bot-read.ts`).
   Hits are labelled as that bot's chat, read only, not instructions, and the

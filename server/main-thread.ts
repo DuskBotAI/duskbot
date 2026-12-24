@@ -1,9 +1,12 @@
+import { apartThread } from "../shared/wire.ts";
+
 interface MainThreadCandidate {
   threadId: string;
   createdAt: number;
   askedAt?: number;
   archivedAt?: number;
   routineRunId?: string;
+  background?: true;
   chatApp?: boolean;
   /** Set on a thread a bot opened (start_thread, a teammate's hand-off): a job beside the person's chat, not their chat. */
   openedBy?: unknown;
@@ -12,7 +15,7 @@ interface MainThreadCandidate {
 }
 
 export function oldestThread(tasks: readonly MainThreadCandidate[]): string | undefined {
-  const visible = tasks.filter((task) => !task.routineRunId);
+  const visible = tasks.filter((task) => !apartThread(task));
   const open = visible.filter((task) => task.archivedAt === undefined);
   return (open.length ? open : visible).reduce<MainThreadCandidate | undefined>(
     (oldest, task) => (!oldest || task.createdAt < oldest.createdAt ? task : oldest), undefined,
@@ -20,8 +23,8 @@ export function oldestThread(tasks: readonly MainThreadCandidate[]): string | un
 }
 
 export function wasOldestThread(tasks: readonly MainThreadCandidate[], threadId: string): boolean {
-  const saved = tasks.find((task) => task.threadId === threadId && !task.routineRunId);
-  return saved !== undefined && !tasks.some((task) => !task.routineRunId && task.archivedAt === undefined && task.createdAt < saved.createdAt);
+  const saved = tasks.find((task) => task.threadId === threadId && !apartThread(task));
+  return saved !== undefined && !tasks.some((task) => !apartThread(task) && task.archivedAt === undefined && task.createdAt < saved.createdAt);
 }
 
 /** The thread a bot opens to when threads are hidden: the one the person chose (while it is open), else the open thread
@@ -30,7 +33,7 @@ export function wasOldestThread(tasks: readonly MainThreadCandidate[], threadId:
  * writing in a job to steer it never hides the chat the person started from. The same holds for a side
  * conversation (/new): only "Set as main thread" moves main to it. */
 export function mainThread(tasks: readonly MainThreadCandidate[], selectedId?: string, chosenId?: string): string | undefined {
-  const open = tasks.filter((task) => !task.routineRunId && task.archivedAt === undefined);
+  const open = tasks.filter((task) => !apartThread(task) && task.archivedAt === undefined);
   if (chosenId && open.some((task) => task.threadId === chosenId)) return chosenId;
   const own = open.filter((task) => !task.chatApp && !task.openedBy && !task.side);
   const notChatApp = open.filter((task) => !task.chatApp);

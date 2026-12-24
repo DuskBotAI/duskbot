@@ -60,13 +60,16 @@ export const KNOWN_READ_SLUGS: ReadonlySet<string> = new Set([
 
 /** The action part of a tool name, as upper-case word tokens. Composio's
  * TOOLKIT_ACTION drops its toolkit; an MCP server's mcp__server__action
- * drops its server; a bare built-in like Bash stays as it is. */
+ * drops its server, and a leading "<server>-" on the action (Notion's
+ * notion-search); a bare built-in like Bash stays as it is. */
 function actionTokens(name: string): string[] {
   let action = name;
   if (name.startsWith("mcp__")) {
     const [, server = "", ...rest] = name.split("__");
     action = rest.join("_");
     if (isConnectedAppsServer(server)) return actionTokens(action);
+    const prefix = `${server.toLowerCase()}-`;
+    if (action.toLowerCase().startsWith(prefix)) action = action.slice(prefix.length);
   } else if (/^[A-Z][A-Z0-9]*_[A-Z0-9_]+$/.test(name)) {
     action = name.slice(name.indexOf("_") + 1);
   }

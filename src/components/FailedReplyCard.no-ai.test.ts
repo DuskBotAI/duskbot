@@ -80,3 +80,25 @@ describe("a first reply with no AI connected", () => {
     expect(await show([free, claude])).toBeNull();
   });
 });
+
+describe("the free backup out of replies while the person has a working key", () => {
+  it("says so with one fix button that moves the bot onto that key and tries again", async () => {
+    const minimax = { instanceId: "openai-compat-a", driverKind: "openai-compat", displayName: "MiniMax", access: "api", providerId: "minimax",
+      snapshot: { state: "available", authenticated: true }, models: { default: "MiniMax-M3.1-Flash", options: [{ id: "MiniMax-M3.1-Flash", label: "MiniMax-M3.1-Flash" }] } } as InstanceInfo;
+    const limited: Message = { ...noReply, id: "free-limit", tool: { name: "error: The free backup model is out of free replies for now.", ok: false, reason: "no_ai" } };
+    fixture.dispatch.mockClear();
+    retry.mockClear();
+    const card = await show([free, { ...claude, models: { default: "sonnet", options: [] } }, minimax], limited);
+    expect(card?.textContent).toContain("The free model is out of replies");
+    expect(card?.textContent).toContain("Echo is still on the free model. Switch it to MiniMax");
+    const buttons = [...card!.querySelectorAll<HTMLButtonElement>("button:not([aria-label])")];
+    expect(buttons.map((button) => button.textContent)).toEqual(["Use MiniMax"]);
+    vi.useFakeTimers();
+    await act(async () => buttons[0]!.click());
+    vi.runAllTimers();
+    vi.useRealTimers();
+    expect(fixture.dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "setModel", botId: "echo", updateBotDefault: true,
+      selection: expect.objectContaining({ instanceId: "openai-compat-a", model: "MiniMax-M3.1-Flash" }) }));
+    expect(retry).toHaveBeenCalledOnce();
+  });
+});

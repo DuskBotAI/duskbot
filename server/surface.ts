@@ -195,8 +195,8 @@ const YOUR_COMPUTER_ALONE =
 
 /** A connected app does a task more cheaply and surely than any screen, and one that is refused or broken is the person's
  * to fix: worked around on a screen, it stays broken and they never hear why. */
-const CONNECTED_APP_FIRST =
-  " When a connected app can do the task, use it before any browser or screen. If that app is refused or fails, say so in one plain line with what fixes it (connecting it, or who can), and ask before doing the task on a screen instead.";
+export const TOOLS_FIRST =
+  " Cheapest route first: your connected tools (MCP servers, connected apps, a command or link a skill gives), then search, page fetches or your browser, and a computer only when none can do it or the person asks for one. If a connected tool fails, say in one line what fixes it and finish another way.";
 
 /** Reading the web is quicker through search and fetch; acting on a site belongs where the person can watch and take over. */
 const BROWSER_FIRST =
@@ -265,10 +265,10 @@ export function surfacePrompt(
   if (opts.pinned) {
     text += ` This conversation is pinned to ${surfaceLabel(opts.pinned)}; changing places requires ${opts.canSelect ? "select_computer or " : ""}the user's choice in ${PLACE_CONTROL}, not a different tool name.`;
   }
-  if (opts.canSelect) text += " For a screen task, use select_computer with no arguments when you need the real available targets, and pick the requested place from its result; when the person left it open, use a suitable available target or surface auto instead of asking them to operate the menu. Browser-only work can stay in Browser; when it needs desktop apps or capabilities the current Browser lacks, select an available Local VM without asking the user to switch. Choose before acting, and after a move never repeat what is already done. dusk bot can start an existing configured computer and highlight the selected target; tools already mounted are used directly. On a pending switch, end this turn: the request resumes with the new tools, and then you must carry out the task. Ask only for a real blocker: missing setup, a sign-in or an approval. Never silently replace an explicitly requested VM with the host desktop.";
-  if (opts.canSelect) text += " If no suitable computer is running but its provider is configured, select_computer can provision one for this task; reuse existing resources first, and never provision for ordinary chat or inspection.";
-  if (opts.canSelect && !computer && !mounted.browser) text += " No computer or browser tools are mounted yet; select_computer is the way to connect them before screen work, not a reason to claim you already performed it.";
-  if (computer || mounted.browser) text += CONNECTED_APP_FIRST;
+  if (opts.canSelect) text += " For a screen task, use select_computer with no arguments to see the real targets and pick the requested one; when the person left it open, use a suitable target or surface auto instead of asking them to operate the menu. Browser-only work can stay in Browser; when it needs desktop apps or capabilities the current Browser lacks, select an available Local VM without asking the user to switch. dusk bot starts the chosen computer and can highlight the selected target. On a pending switch, end this turn: the request resumes with the new tools, and then you must carry out the task without repeating what is done. Never silently replace an explicitly requested VM with the host desktop.";
+  if (opts.canSelect) text += " With no suitable computer running but a provider configured, select_computer can provision one for the task; never for ordinary chat or inspection.";
+  if (opts.canSelect && !computer && !mounted.browser) text += " No computer or browser tools are mounted yet: select_computer connects them, and no screen work is done before that.";
+  if (computer || mounted.browser || opts.canSelect) text += TOOLS_FIRST;
   if (mounted.browser) text += BROWSER_FIRST + (opts.browserInComputerTab === false || opts.cloudHome ? BROWSER_NOT_SHOWN : BROWSER_IN_COMPUTER_TAB);
   if (computer || mounted.browser) text += " For online research, use the selected dusk bot browser when a search service is unavailable. A failed tool proves only that this attempt failed, not that every browser is unavailable. Inspect the current page after navigation; report a sign-in page, redirect or error as such. A completed model turn is not proof that the user's task succeeded.";
   if (opts.cloudHome) for (const [desktop, cloudHome] of CLOUD_HOME_WORDING) text = text.replace(desktop, cloudHome);

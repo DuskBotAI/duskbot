@@ -4,6 +4,7 @@
 // awake and hands it to the same egress endpoint, which checks and opens every connection on this computer. It never
 // wakes a sleeping home and never pairs a new device: it uses the app's own session cookie there.
 import { encodeBytes, encodeControl, linkReader } from "./egress-link-codec.mjs";
+import { createOutageLog, errorText } from "./outage-log.mjs";
 
 export const HOME_EGRESS_LINK_PATH = "/api/computer/egress/link";
 export const CHECK_MS = 15_000;
@@ -22,6 +23,7 @@ export const RETRY_MS = [5_000, 15_000, 30_000, 60_000, 2 * 60_000];
 export function createHomeEgressLink(deps) {
   const log = deps.log ?? (() => {});
   const now = deps.now ?? Date.now;
+  const outage = createOutageLog(log);
   let current = null, connecting = false, failures = 0, retryAt = 0, closed = false;
 
   function drop(why) {
@@ -57,13 +59,15 @@ export function createHomeEgressLink(deps) {
       duplex.on("error", () => {});
       endpoint.start();
       failures = 0;
+      outage.ok(null);
       log(`home egress: ${origin} can browse through this computer`);
     } catch (error) {
       retryAt = now() + RETRY_MS[Math.min(failures, RETRY_MS.length - 1)];
       failures += 1;
       // an older home without the route answers 404: no point asking often
       if (error?.status === 404) retryAt = now() + 30 * 60_000;
-      log(`home egress: could not link ${origin} (${error?.message ?? error})`);
+      const why = errorText(error);
+      outage.failed(`${origin} ${error?.status ?? why}`, `home egress: could not link ${origin} (${why}); trying again quietly until it links`);
     } finally { connecting = false; }
   }
 

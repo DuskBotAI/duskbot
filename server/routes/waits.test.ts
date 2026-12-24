@@ -5,6 +5,7 @@ import { WAIT_KINDS } from "../../shared/waits.ts";
 import type { NewWait, WaitRecord } from "../waits.ts";
 import { createWaitRoutes, findWaitPeer, hostWaitRefusal, isNetworkPath, parseWaitRequest, waitSourceRefusal, WAIT_MESSAGES } from "./waits.ts";
 import { PASS } from "./table.ts";
+import { orderStandsNote } from "../turn-stop-gates.ts";
 
 const HOME = "/home/maus";
 const FILE_WAIT = { label: "the report", kind: "file_exists", path: "/r.txt" };
@@ -17,8 +18,8 @@ const waits = {
 
 const readBody = vi.fn(async (): Promise<unknown> => undefined);
 
-async function call(method: string, path: string, body?: unknown, overrides: Partial<Parameters<ReturnType<typeof createWaitRoutes>>[0]> = {}, cloudHome = false, sleeps = cloudHome) {
-  const route = createWaitRoutes({ waits, home: () => HOME, cloudHome, sleeps });
+async function call(method: string, path: string, body?: unknown, overrides: Partial<Parameters<ReturnType<typeof createWaitRoutes>>[0]> = {}) {
+  const route = createWaitRoutes({ waits, home: () => HOME });
   const json = vi.fn();
   const outcome = await route({
     method, path, res: {} as never, json, botId: "bot-1", threadId: "thread-1", readBody: async () => { readBody(); return body; },
@@ -52,22 +53,32 @@ describe("the waits route", () => {
     waits.create.mockClear();
     const { payload } = await call("POST", "/api/internal/waits", { ...FILE_WAIT, follow_up: "  tell me the size ", hours: 2 });
     expect(waits.create).toHaveBeenCalledWith(expect.objectContaining({ followUp: "tell me the size", hours: 2 }));
-    expect(payload.text).toContain("you will then do what you wrote in follow_up");
+    expect(payload.text).toContain("you then come back in this chat and do what you wrote in follow_up");
     expect(payload.text).toContain("plain checks, no AI, until 1970-01-01T00:00:00.000Z");
   });
-  it("says on a Cloud home that a sleeping My Cloud wakes to check every 30 minutes, and that the follow-up reports in its own results chat", async () => {
-    const here = (await call("POST", "/api/internal/waits", { ...FILE_WAIT, follow_up: "Deploy it." })).payload.text!;
-    expect(here).toContain("lands in this chat, and you will then do what you wrote in follow_up. Tell the person");
-    expect(here).not.toContain("My Cloud");
-    const cloud = (await call("POST", "/api/internal/waits", { ...FILE_WAIT, follow_up: "Deploy it." }, {}, true)).payload.text!;
-    expect(cloud).toContain("lands in this chat, and you will then do what you wrote in follow_up in a run that reports in its own results chat, not this one.");
-    expect(cloud).toContain(" While My Cloud sleeps it wakes to check every 30 minutes, so the message can come up to 30 minutes late: tell the person that too. Tell the person in one sentence;");
-    expect((await call("POST", "/api/internal/waits", FILE_WAIT, {}, true)).payload.text).toContain("lands in this chat. While My Cloud sleeps it wakes to check every 30 minutes");
+  it("says a follow-up comes back in this chat, and never gives the person a delay or another chat to pass on", async () => {
+    const at = new Date(Date.now() + 3_600_000).toISOString();
+    for (const body of [{ ...FILE_WAIT, follow_up: "Deploy it." }, { label: "Lurka promo recheck", kind: "time", at, follow_up: "Recheck the promo and push it." }]) {
+      const text = (await call("POST", "/api/internal/waits", body)).payload.text!;
+      expect(text).toMatch(/come back in this chat/);
+      expect(text).not.toMatch(/results chat|separate|own chat|minutes late|tell the person that too|My Cloud/i);
+    }
+    expect((await call("POST", "/api/internal/waits", { label: "l", kind: "time", at })).payload.text).toContain("Then a reminder lands in this chat.");
   });
-  it("never says a Team Cloud sleeps: its plan never does", async () => {
-    const team = (await call("POST", "/api/internal/waits", { ...FILE_WAIT, follow_up: "Deploy it." }, {}, true, false)).payload.text!;
-    expect(team).toContain("in a run that reports in its own results chat, not this one.");
-    expect(team).not.toContain("sleeps");
+  it("names no chat for a follow-up whose run works apart, as on a Team Cloud", async () => {
+    const apart = { followUpHere: () => false };
+    const page = (await call("POST", "/api/internal/waits", { ...FILE_WAIT, follow_up: "Deploy it." }, apart)).payload.text!;
+    expect(page).toContain("lands in this chat, and a run of yours then does what you wrote in follow_up.");
+    const time = (await call("POST", "/api/internal/waits", { label: "l", kind: "time", minutes: 5, follow_up: "Deploy it." }, apart)).payload.text!;
+    expect(time).toContain("Then a run of yours does what you wrote in follow_up.");
+    for (const text of [page, time]) expect(text).not.toMatch(/results chat|separate|come back in this chat/i);
+  });
+  it("tells a turn that answers the person's order with a recheck to carry the order out now", async () => {
+    const order = "so when the fuck are you gonna push it??";
+    const text = (await call("POST", "/api/internal/waits", { label: "Lurka promo recheck", kind: "time", minutes: 30, follow_up: "Recheck the promo." }, { orders: () => [order] })).payload.text!;
+    expect(text.endsWith(orderStandsNote([order]))).toBe(true);
+    expect(orderStandsNote([order])).toContain("do it now with your tools");
+    expect((await call("POST", "/api/internal/waits", FILE_WAIT, { orders: () => [] })).payload.text).not.toContain("told you to act");
   });
   it("answers 200 for a condition already true and the manager's status for a refusal, and appends a note", async () => {
     waits.create.mockResolvedValueOnce({ state: "already", text: "It exists already." } as never);

@@ -17,4 +17,5 @@ export function activityBody(push: RelayActivityPush): object;
 export function alertBody(message: RelayPushMessage): object;
 export function fcmBody(token: string, message: RelayPushMessage, draws: boolean): object;
 export const SERVICE_TIMEOUT_MS: number;
+export const BADGE_KIND: "badge";
 export function createPushRelay(options?: Record<string, unknown>): { services: string[]; route(...args: unknown[]): Promise<unknown> };

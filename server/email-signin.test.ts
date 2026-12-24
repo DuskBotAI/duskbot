@@ -154,13 +154,13 @@ describe("sign in with your email on a hosted server", () => {
     const stranger = await call("/api/auth/email/start", { body: { email: "stranger@example.test" } });
     expect(stranger.status).toBe(403);
     expect(stranger.body.error).toMatch(/not on this server's sign-in list/);
-    expect(stub.calls).not.toContain("POST /api/auth/email-otp/send-verification-otp");
+    expect(stub.calls).not.toContain("POST /api/cloud/app/sign-in/start");
   });
 
   it("emails a code to a welcome address, then turns the code into an admin cookie session that shows its email", async () => {
     const started = await call("/api/auth/email/start", { body: { email: "her@example.test" } });
     expect(started.status).toBe(200);
-    expect(stub.calls).toContain("POST /api/auth/email-otp/send-verification-otp");
+    expect(stub.calls).toContain("POST /api/cloud/app/sign-in/start");
 
     const wrong = await call("/api/auth/email/verify", { body: { email: "her@example.test", code: "00000000", label: "Her iPad" } });
     expect(wrong.status).toBe(401);
@@ -212,6 +212,7 @@ describe("sign in with your email on a hosted server", () => {
       if (last === 429) break;
     }
     expect(last).toBe(429);
+    expect((await call("/api/auth/email/start", { body: { email: "her@example.test" }, from: "198.51.100.43" })).status).toBe(200);
     const other = await call("/api/auth/email/verify", { body: { email: "her@example.test", code: stub.otp }, from: "198.51.100.43" });
     expect(other.status).toBe(200);
   });

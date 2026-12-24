@@ -11,12 +11,13 @@ import { api } from "./api";
 import type { Action, Bot } from "./store";
 import { readSessionState } from "@/lib/session";
 import { friendlyError } from "@/lib/plain-error";
+import { apartThread } from "../../shared/wire";
 
 /** The team on screen, whether this person is a Member (no admin scope), and the conversations the server says they
  * opened: null anywhere but a team's Cloud. */
 export type TeamChats = { teamId: string; member: boolean; opened?: readonly string[] };
 
-type TaskLike = { threadId: string; createdAt?: number; updatedAt?: number; private?: unknown; inbox?: unknown; routineRunId?: unknown; openedBy?: unknown; archivedAt?: unknown; closedBy?: unknown };
+type TaskLike = { threadId: string; createdAt?: number; updatedAt?: number; private?: unknown; inbox?: unknown; routineRunId?: unknown; background?: unknown; openedBy?: unknown; archivedAt?: unknown; closedBy?: unknown };
 type BotLike = { id: string; tasks?: TaskLike[]; yourAccess?: string };
 
 let current: TeamChats | null = null;
@@ -33,7 +34,7 @@ export function rememberOwnChat(teamId: string, threadId: string) {
 }
 
 /** A person's own conversation: private, open, and opened by a person (not a routine's report or a bot's thread). */
-const ownKind = (task: TaskLike) => task.private === true && !task.routineRunId && !task.openedBy && !task.archivedAt && !task.closedBy;
+const ownKind = (task: TaskLike) => task.private === true && !apartThread(task) && !task.openedBy && !task.archivedAt && !task.closedBy;
 const newest = (tasks: TaskLike[]) => [...tasks].sort((a, b) => (b.updatedAt ?? b.createdAt ?? 0) - (a.updatedAt ?? a.createdAt ?? 0))[0];
 
 /** The conversation clicking this team bot opens: the person's inbox when this bot is where it lives (the server marks it

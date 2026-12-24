@@ -204,6 +204,15 @@ describe("McpOAuthManager tokens", () => {
     expect(manager.authState("docs", mcp.url)).toBe("needs-sign-in");
   });
 
+  it("marks a lent token that ran out as needing sign-in, and takes the holder's next one", async () => {
+    await setup();
+    manager.borrow("docs", mcp.url, { access: "lent-old", expiresAt: Date.now() - 1_000, from: "This computer", grantAt: 1 });
+    expect(await manager.accessToken("docs", mcp.url)).toBeNull();
+    expect(manager.authState("docs", mcp.url)).toBe("needs-sign-in");
+    expect(manager.borrow("docs", mcp.url, { access: "lent-new", expiresAt: Date.now() + 3_600_000, from: "This computer", grantAt: 2 })).toBe("borrowed");
+    expect(await manager.accessToken("docs", mcp.url)).toBe("lent-new");
+  });
+
   it("never hands a token to a different URL", async () => {
     await signedIn();
     expect(await manager.accessToken("docs", "https://elsewhere.example.com/mcp")).toBeNull();
@@ -802,6 +811,18 @@ describe("McpOAuthManager sign-in from a browser on another computer", () => {
     expect(new URL(started.authorizationUrl!).searchParams.get("redirect_uri")).toBe(mcpOAuthRedirectUri(mcp.url));
     expect(started.pasteBack).toBe(true);
     expect(oauth.counts.register).toBe(0);
+  });
+
+  it("uses dusk bot's client metadata document on its loopback redirect when a server registers nobody", async () => {
+    await setup({ noRegistration: true, metadataDocument: true, preRegistered: { [MCP_CLIENT_ID]: null } });
+    const started = await manager.start("docs", mcp.url, undefined, "alice", elsewhere);
+    const authorize = new URL(started.authorizationUrl!);
+    expect(authorize.searchParams.get("client_id")).toBe(MCP_CLIENT_ID);
+    expect(authorize.searchParams.get("redirect_uri")).toBe(MCP_CLIENT_METADATA_REDIRECT);
+    expect(started.pasteBack).toBe(true);
+    expect(oauth.counts.register).toBe(0);
+    const callback = await returnAddress(started);
+    expect((await manager.completeCallback("docs", started.flowId, callback.href, "alice")).phase).toBe("succeeded");
   });
 
   it("asks a browser on this machine to paste nothing", async () => {

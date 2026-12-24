@@ -16,20 +16,27 @@ import { callLanguage } from "@/lib/voice-call/language";
 import { voicePrefs as voiceInputPrefs } from "@/lib/voice-input/prefs";
 import { VoiceCallSession, type CallFacts, type CallSnapshot } from "@/lib/voice-call/session";
 import { useStore, visibleMessages, type Bot } from "@/state/store";
+import { spokenProgressOf, type SpokenProgress } from "../../shared/spoken-progress";
 import { BotAvatar } from "./Avatar";
 import { OpenSystemSettings } from "./OpenSystemSettings";
 import { pendingApprovals, spokenApprovalPrompt } from "./PendingApproval";
 import { VoiceCallWave, type WaveFrame, type WaveSource } from "./VoiceCallWave";
+import { voiceVocabulary } from "@/lib/voice-input/vocabulary";
 
 /** The sheet curve's exit (spec: sheetOut): accelerating, gone in 200 ms. */
 const LEAVE_MS = 200;
 /** Borderless tonal contrast: the pill is a step of ink over the page, its buttons another step. */
-const TONE = "bg-[color-mix(in_srgb,var(--color-ink)_5.5%,var(--color-app))]";
+export const CALL_TONE = "bg-[color-mix(in_srgb,var(--color-ink)_5.5%,var(--color-app))]";
 const BUTTON_TONE = "bg-ink/[0.07] text-ink-secondary hover:bg-ink/[0.11] hover:text-ink";
 const VOICE_SERVICES: Record<string, string> = {
   elevenlabs: "ElevenLabs", fish: "Fish Audio", openai: "OpenAI", system: "system", chatterbox: "Chatterbox",
   xai: "Grok", gemini: "Gemini", deepgram: "Deepgram", cartesia: "Cartesia",
 };
+
+/** The server speaks with a voice service, not the computer's own voice standing in. */
+function voiceServiceSpeaks(tts: { ready?: boolean; provider?: string; standIn?: string } | undefined): boolean {
+  return tts?.ready === true && (tts.provider ?? "elevenlabs") !== "system" && tts.standIn !== "system";
+}
 
 function useSession(session: VoiceCallSession): CallSnapshot {
   return useSyncExternalStore((fn) => session.subscribe(fn), () => session.state, () => session.state);
@@ -48,7 +55,7 @@ function useNarrow(): boolean {
   );
 }
 
-function factsFor(bot: Bot): CallFacts {
+function factsFor(bot: Bot, progress: SpokenProgress): CallFacts {
   const messages = visibleMessages(bot);
   const approval = pendingApprovals(messages)[0];
   const question = messages.find((m) => m.kind === "options" && m.card?.requestId && !m.card.tool && !m.card.answered && !m.card.dismissed);
@@ -68,7 +75,8 @@ function factsFor(bot: Bot): CallFacts {
           }),
         }
       : null,
-    step: step?.tool?.spoken ? { id: step.id, spoken: step.tool.spoken } : null,
+    step: step?.tool?.spoken ? { id: step.id, tool: step.tool.name } : null,
+    progress,
   };
 }
 
@@ -86,6 +94,8 @@ export function VoiceCall({ bot }: { bot: Bot }) {
   botRef.current = bot;
   const configRef = useRef(state.config);
   configRef.current = state.config;
+  const botsRef = useRef(state.bots);
+  botsRef.current = state.bots;
 
   useEffect(() => {
     const { id, threadId } = botRef.current;
@@ -100,6 +110,8 @@ export function VoiceCall({ bot }: { bot: Bot }) {
         voice: voiceForBot(id), speed: callSpeedFor(voicePrefs(id), callPrefs().speed), accountVoiceId: botRef.current.voice,
         language: callLanguage({ bot: callLanguageFor(voicePrefs(id)), voiceInput: voiceInputPrefs().language, app: languageChoice() ?? configRef.current?.language, device: globalThis.navigator?.language }),
         serverHears: voiceInputPrefs().engine !== "system" && serverListeningReady(configRef.current), accountVoice: configRef.current?.tts?.ready === true,
+        accountService: voiceServiceSpeaks(configRef.current?.tts),
+        vocabulary: voiceVocabulary({ bots: botsRef.current, person: configRef.current?.profile?.name }),
       },
     );
     next.skipSteps(visibleMessages(botRef.current).filter((m) => m.kind === "activity").map((m) => m.id));
@@ -120,7 +132,8 @@ export function VoiceCall({ bot }: { bot: Bot }) {
   }, [bot.id]);
 
   useEffect(() => session?.setVoice(voice, speed), [session, voice, speed]);
-  useEffect(() => session?.update(factsFor(bot)), [session, bot]);
+  const progress = spokenProgressOf(state.config?.spokenProgress);
+  useEffect(() => session?.update(factsFor(bot, progress)), [session, bot, progress]);
 
   if (!session) return null;
   return <CallSurface bot={bot} session={session} transcript={prefs.transcript} voice={voice} speed={speed} account={account} onRetry={() => setAttempt((n) => n + 1)} />;
@@ -309,7 +322,7 @@ function CallPill({ bot, snap, session, wave, transcript, voice, speed, account,
       aria-label={t("call.callWith", { name: bot.name })}
       data-voice-call={snap.phase}
       data-turn-ms={snap.lastTurn ? `${snap.lastTurn.endpoint},${snap.lastTurn.transcribed},${snap.lastTurn.sent},${snap.lastTurn.firstAudio}` : undefined}
-      className={cn("voice-call-pill pointer-events-auto relative flex h-[52px] max-w-full items-center gap-1 rounded-full py-1.5 pl-1.5 pr-1.5 text-ink sm:h-14 sm:gap-1.5 sm:py-2 sm:pl-2 sm:pr-2", TONE, leaving && "voice-call-pill-out")}
+      className={cn("voice-call-pill pointer-events-auto relative flex h-[52px] max-w-full items-center gap-1 rounded-full py-1.5 pl-1.5 pr-1.5 text-ink sm:h-14 sm:gap-1.5 sm:py-2 sm:pl-2 sm:pr-2", CALL_TONE, leaving && "voice-call-pill-out")}
     >
       <div ref={face} data-call-face="" className="shrink-0 origin-bottom will-change-transform">
         <BotAvatar bot={bot} size={narrow ? 32 : 40} state={mascotMood(snap)} animated />
@@ -487,7 +500,7 @@ function CallSettings({ voice, speed, closing, narrow, account, onVoice, onSpeed
 function HeardLine({ snap }: { snap: CallSnapshot }) {
   const text = snap.phase === "hearing" ? snap.heard : "";
   return (
-    <div className={cn("voice-call-heard pointer-events-none max-w-[min(520px,90%)] truncate rounded-full px-3.5 py-1.5 text-[13px] text-ink-secondary [direction:rtl]", TONE, text ? "opacity-100" : "opacity-0")}>
+    <div className={cn("voice-call-heard pointer-events-none max-w-[min(520px,90%)] truncate rounded-full px-3.5 py-1.5 text-[13px] text-ink-secondary [direction:rtl]", CALL_TONE, text ? "opacity-100" : "opacity-0")}>
       <bdi dir="ltr">{text || " "}</bdi>
     </div>
   );

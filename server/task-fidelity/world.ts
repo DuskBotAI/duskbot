@@ -6,8 +6,9 @@ import { CHROME_BROWSER_SYSTEM_PROMPT } from "../browser/prompt.ts";
 import { surfacePrompt } from "../surface.ts";
 import {
   botPersona, buildSystemPrompt, composioSystemPrompt, computerPrompt, CREDENTIAL_PROMPT, JUST_DO_IT_PROMPT, longCommandsPrompt,
-  THREADS_PROMPT, userProfileSystemPrompt, WIDGET_PROMPT, workspacePrompt, type PromptPart,
+  userProfileSystemPrompt, widgetPrompt, workspacePrompt, type PromptPart,
 } from "../system-prompt.ts";
+import { artifactsEnabled } from "../artifacts/access.ts";
 import type { ConnectorToolGrant } from "../../shared/wire.ts";
 
 export type Family = "connector" | "browser" | "computer" | "web" | "files" | "shell" | "dusk";
@@ -118,7 +119,7 @@ export function worldPrompt(world: World): string {
     { id: "plan", label: "Surface", text: surfacePrompt({ computer: kind, browser: world.browser }, { browserInComputerTab: true }) },
     { id: "composio", label: "Connected apps", text: services.length ? composioSystemPrompt(grants, world.browser) : "" },
     { id: "browser", label: "Browser", text: world.browser ? CHROME_BROWSER_SYSTEM_PROMPT : "" },
-    { id: "credential", label: "Credentials", text: CREDENTIAL_PROMPT + THREADS_PROMPT + WIDGET_PROMPT },
+    { id: "credential", label: "Credentials", text: CREDENTIAL_PROMPT + widgetPrompt(artifactsEnabled()) },
     { id: "workspace", label: "Workspace", text: workspacePrompt(false) },
     { id: "just-do-it", label: "Just do it", text: world.fullAccess ? JUST_DO_IT_PROMPT : "" },
   ];

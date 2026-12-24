@@ -17,7 +17,7 @@ export const WAIT_TOOL_DEFINITIONS = [
   {
     name: "wait_until",
     // Short on purpose: it rides every turn. Its result says when the condition already holds, when this computer cannot
-    // check files or programs, and when My Cloud's sleep can delay the message.
+    // check files or programs, and where a follow-up comes back.
     description:
       `Tell the person in this chat when something happens, or come back here later yourself (time: "check back in 20 min") instead of polling. No AI runs while you wait, only plain code checks. Ends after hours (default ${WAIT_HOURS.default}, 1-${WAIT_HOURS.max}).`,
     inputSchema: {
@@ -40,7 +40,7 @@ export const WAIT_TOOL_DEFINITIONS = [
         follow_up: {
           type: "string",
           maxLength: 2000,
-          description: "Only if something is to be done then: that request, for a run that won't see this chat. You carry it out here.",
+          description: "Only if something is to be done then: that request, written to stand alone. You come back here to do it.",
         },
         hours: { type: "integer", minimum: 1, maximum: WAIT_HOURS.max },
       },

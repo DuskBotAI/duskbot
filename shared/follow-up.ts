@@ -6,7 +6,8 @@ export type FollowUp = (typeof FOLLOW_UPS)[number];
 /** What Enter does while a turn runs (the person's setting); Ctrl/⌘+Enter does the other one. */
 export type FollowUpDefault = Exclude<FollowUp, "restart">;
 
-export const DEFAULT_FOLLOW_UP: FollowUpDefault = "queue";
+/** Enter steers: the message shows in the chat at once and the bot takes it in; Ctrl/⌘+Enter queues it. */
+export const DEFAULT_FOLLOW_UP: FollowUpDefault = "steer";
 
 /** undefined when absent, null when present but not a follow-up. */
 export function parseFollowUp(value: unknown): FollowUp | null | undefined {

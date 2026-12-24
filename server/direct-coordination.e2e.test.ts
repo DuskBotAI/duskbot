@@ -201,9 +201,7 @@ it("coordinates a lead and its specialist from ordinary chat, each in its one ch
   expect(tools).toContain("assignment_status");
   for (const alias of ["delegate_bot", "ask_bot", "send_to_bot", "check_delegation", "wait_delegation"]) expect(tools).not.toContain(alias);
   const chiefTools = f.evidence()[0].evidence[0].result.tools;
-  const selfThread = chiefTools.find((tool: any) => tool.name === "start_thread");
-  expect(selfThread.description).toContain("separate job on yourself");
-  expect(selfThread.inputSchema.properties.bot_id).toBeUndefined();
+  expect(chiefTools.map((tool: any) => tool.name), "a one-on-one chat opens no new chat").not.toContain("start_thread");
   expect(bots.find((bot: any) => bot.id === f.lead.id).tasks).toHaveLength(1);
   expect(bots.find((bot: any) => bot.id === f.specialist.id).tasks).toHaveLength(1);
   expect(turn.system).toContain("Only an actual coordinate_bots result proves a teammate took part");
@@ -372,6 +370,7 @@ it("puts a teammate's message, even one asking for a new thread, in the recipien
 it("does not treat self-opened work or an abandoned human branch as new human authority", () => fixture(async f => {
   await f.api("/api/config", { threads: { maxConcurrentPerBot: 1 } }, "PUT");
   const room = (await f.cli("new-channel", "--name", "Updates", "--members", f.chief.id, "--section", "Leadership")).channel;
+  const desk = (await f.cli("new-channel", "--name", "Desk", "--members", f.chief.id, "--section", "Leadership")).channel;
   const post = (message: string, expectError = false) => ({ tool: "post_to_room", arguments: { group_id: room.id, message }, expectError });
   f.plan[f.chief.id] = { turns: [
     { steps: [post("First update"), post("Second update"), { tool: "start_thread", arguments: { title: "Independent job", message: "Continue the separate check." } }], reply: "Opened the independent job" },
@@ -381,11 +380,15 @@ it("does not treat self-opened work or an abandoned human branch as new human au
     { steps: [post("A real user explicitly asked for this update")], reply: "Posted the requested update" },
   ] };
   f.save();
-  await f.cli("send", "--bot", f.chief.id, "--task", f.chief.activeTaskId, "--text", "Post two updates and open one independent check.");
+  await f.cli("send-channel", "--channel", desk.id, "--text", "Post two updates and open one independent check.");
   await expect.poll(() => f.evidence().length, { timeout: 20_000 }).toBe(2);
+  const roomTools = f.evidence()[0].evidence[0].result.tools;
+  const selfThread = roomTools.find((tool: any) => tool.name === "start_thread");
+  expect(selfThread.description).toContain("separate job on yourself");
+  expect(selfThread.inputSchema.properties.bot_id).toBeUndefined();
   const chief = (await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.chief.id);
   const child = chief.tasks.find((task: any) => task.title === "Independent job");
-  expect(child).toBeDefined();
+  expect(child).toMatchObject({ background: true, openedBy: { botId: f.chief.id, threadId: desk.activeTaskId } });
   const childWait = () => f.cli("wait", "--bot", f.chief.id, "--task", child.threadId, "--timeout", "20");
   const providerFinished = async (turns: number) => {
     await expect.poll(() => f.evidence().length, { timeout: 20_000 }).toBe(turns);
@@ -408,7 +411,7 @@ it("does not treat self-opened work or an abandoned human branch as new human au
   await f.api(`/api/bots/${f.chief.id}/secret-cards/${secret.id}/dismiss`, { threadId: child.threadId });
   await providerFinished(4);
   expect((await childWait()).status).toBe("settled");
-  expect(f.evidence().at(-1).evidence[0].result.tools.find((tool: any) => tool.name === "start_thread").inputSchema.properties.bot_id).toBeUndefined();
+  expect(f.evidence().at(-1).evidence[0].result.tools.map((tool: any) => tool.name), "the job it opened opens no more").not.toContain("start_thread");
   expect((await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.chief.id).tasks).toHaveLength(2);
   await f.cli("send", "--bot", f.chief.id, "--task", child.threadId, "--text", "Now I want you to post one new update.");
   await providerFinished(5);
@@ -861,29 +864,30 @@ it("retains returned direct reports for follow-up turns but rechecks reach befor
 
 it("runs the owed direct follow-up while the same bot works in another thread", () => fixture(async f => {
   const gate = join(f.session.info.dataDir, "hold-gate");
-  // The hold's turn starts while the assigning turn is still open, so each turn picks its plan by its own text.
+  // The hold's turn is still open when the assigning turn runs, so each turn picks its plan by its own text.
   f.plan[f.chief.id] = { script: [
-    { key: "assign", match: ["Assign the check, then open an independent job"], steps: [
-      { tool: "coordinate_bots", arguments: { bot_ids: [f.specialist.id], message: "Independently verify the CSV export" } },
-      { tool: "start_thread", arguments: { title: "Independent hold", message: "Run the long independent check." } },
-    ], reply: "Assigned the check and opened the hold" },
     { key: "hold", match: ["Run the long independent check."], gateFile: gate, reply: "The hold finished" },
+    { key: "assign", match: ["Assign the check"], steps: [
+      { tool: "coordinate_bots", arguments: { bot_ids: [f.specialist.id], message: "Independently verify the CSV export" } },
+    ], reply: "Assigned the check" },
     { key: "resume", match: ["Your downstream room requests have settled."], reply: "The follow-up ran while the hold worked" },
   ] };
   f.save();
-  await f.cli("send", "--bot", f.chief.id, "--task", f.chief.activeTaskId, "--text", "Assign the check, then open an independent job that runs long.");
+  const hold = (await f.api(`/api/bots/${f.chief.id}/tasks`, { title: "Independent hold", select: false })).task;
+  await f.cli("send", "--bot", f.chief.id, "--task", hold.threadId, "--text", "Run the long independent check.");
   const chiefTasks = async () => (await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.chief.id).tasks;
-  const holdBusy = async () => (await chiefTasks()).find((task: any) => task.title === "Independent hold")?.busy;
-  // The self-opened job stays mid-turn at its gate, so the whole-bot busy flag stays up for an unrelated thread.
+  const holdBusy = async () => (await chiefTasks()).find((task: any) => task.threadId === hold.threadId)?.busy;
   await expect.poll(holdBusy, { timeout: 20_000 }).toBe(true);
-  const root = () => f.nodes().find((node: any) => !node.parentId);
+  await f.cli("send", "--bot", f.chief.id, "--task", f.chief.activeTaskId, "--text", "Assign the check.");
+  // The hold stays mid-turn at its gate, so the whole-bot busy flag stays up for an unrelated thread.
+  const root = () => f.nodes().find((node: any) => !node.parentId && node.threadId === f.chief.activeTaskId);
   await expect.poll(() => root()?.status, { timeout: 15_000 }).toBe("completed");
   expect(await holdBusy()).toBe(true);
-  const tasks = await chiefTasks();
-  expect(tasks.find((task: any) => task.threadId === f.chief.activeTaskId).busy).toBe(false);
+  await expect.poll(async () => (await f.messages(f.chief.activeTaskId)).some((message: any) => message.text === "The follow-up ran while the hold worked"), { timeout: 15_000 }).toBe(true);
+  await expect.poll(async () => (await chiefTasks()).find((task: any) => task.threadId === f.chief.activeTaskId).busy, { timeout: 10_000 }).toBe(false);
+  expect(await holdBusy()).toBe(true);
   writeFileSync(gate, "");
   await expect.poll(holdBusy, { timeout: 10_000 }).toBe(false);
-  expect((await f.messages(f.chief.activeTaskId)).some((message: any) => message.text === "The follow-up ran while the hold worked")).toBe(true);
 }), 45_000);
 
 it("sends each teammate result once in the turn that reviews it", () => fixture(async f => {
@@ -927,8 +931,8 @@ async function onLoopbackEngine(f: any, answer: (res: ServerResponse) => void): 
 it("continues a teammate's step cap in place and stops it once it makes no progress", () => fixture(async f => {
   let calls = 0;
   const close = await onLoopbackEngine(f, res => {
-    // Never a final answer: one more tool call, every round.
-    const call = { tool_calls: [{ index: 0, id: `call_${++calls}`, type: "function", function: { name: "missing_tool", arguments: JSON.stringify({ attempt: calls }) } }] };
+    // Never a final answer, not even when asked for one at the step limit: one more tool call, a different one every round.
+    const call = { tool_calls: [{ index: 0, id: `call_${++calls}`, type: "function", function: { name: `missing_tool_${calls}`, arguments: JSON.stringify({ attempt: calls }) } }] };
     res.writeHead(200, { "content-type": "text/event-stream" });
     res.end(`data: ${JSON.stringify({ choices: [{ index: 0, delta: call, finish_reason: "tool_calls" }] })}\n\ndata: [DONE]\n\n`);
   });
@@ -939,8 +943,8 @@ it("continues a teammate's step cap in place and stops it once it makes no progr
     expect(leads).toHaveLength(1);
     const child = leads[0];
     expect(child).toMatchObject({ status: "failed", outcome: "stalled", executions: 2,
-      result: expect.stringMatching(/^Stopped after 64 steps without a final answer\./) });
-    expect(child.outcomeDetail).toMatch(/^Stopped after 2 continuations without progress: Stopped after 64 steps without a final answer\./);
+      result: expect.stringMatching(/^I reached the step limit for one reply before I finished/) });
+    expect(child.outcomeDetail).toMatch(/^Stopped after 2 continuations without progress: I reached the step limit for one reply before I finished/);
     expect(child.result).not.toContain("assign what is left");
     expect(f.eventsOf(child.id).filter((kind: string) => kind === "continued")).toHaveLength(1);
     expect(f.eventsOf(child.id)).toContain("stalled");
@@ -948,11 +952,12 @@ it("continues a teammate's step cap in place and stops it once it makes no progr
     expect(resumed.prompt.message.content).toContain("Stopped after 2 continuations without progress");
     expect(resumed.prompt.message.content).not.toContain("assign what is left");
     const chip = (await f.messages(f.chief.activeTaskId)).find((message: any) => message.roomRequest?.phase === "result");
-    expect(chip.tool.name).toContain("Engineering lead · failed: Stopped after 64 steps without a final answer");
+    expect(chip.tool.name).toContain("Engineering lead · failed: I reached the step limit for one reply");
     expect((await f.messages(f.chief.activeTaskId)).filter((message: any) => message.roomRequest?.phase === "result")).toHaveLength(1);
     const lead = (await f.api("/api/bots")).bots.find((bot: any) => bot.id === f.lead.id);
     expect(lead.tasks.map((task: any) => task.title).filter((title: string) => title.startsWith("Continue:"))).toEqual([]);
-    expect(calls).toBe(128);
+    // two turns of 64 steps, each closed by one request for its answer
+    expect(calls).toBe(130);
   } finally { await close(); }
 }), 90_000);
 

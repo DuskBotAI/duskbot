@@ -13,6 +13,7 @@ import { resolveCli } from "../../procs.ts";
 import { conversationLanguage, serverLine } from "../../server-lines.ts";
 import { decodeInjectId, hostApiKey, INJECT_SEP, localHost, mergeLocalInject } from "../local-inject.ts";
 import { createAcpDriver, type AcpSupport } from "./core.ts";
+import { rewordedRpcError } from "./rpc-error.ts";
 
 const EMPTY: ModelCatalog = { default: "", options: [] };
 
@@ -394,7 +395,7 @@ export async function configureHermesSession({ request, sessionId, turn, env, cu
     // -32601: a Hermes without session/set_model runs its own config model.
     if (err.code === -32601) return;
     console.warn(`Hermes: session/set_model ${target} failed on ${sessionId}: ${err.message}`);
-    if (err.code !== -32602) throw new Error(`Hermes rejected model "${target}" via session/set_model: ${err.message}`);
+    if (err.code !== -32602) throw rewordedRpcError(err, `Hermes rejected model "${target}" via session/set_model: ${err.message}`);
   }
   const language = conversationLanguage(turn.threadId);
   const fallback = picked && configured && !sameHermesModel(configured, picked) ? configured : null;

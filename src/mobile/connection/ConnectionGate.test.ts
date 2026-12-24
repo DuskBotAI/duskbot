@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { setLocale } from "@/lib/i18n";
 import { sessionCheck, sessionEnded } from "@/lib/session-ended";
 import { api } from "@/state/api";
@@ -19,6 +19,8 @@ const record = (id: string, label: string): MobileConnectionRecord => ({
   id, environmentId: `env-${id}`, label, transport: "https", origin: `https://${id}.example.test`, sessionRef: `token.${id}`,
   capabilities: {} as MobileConnectionRecord["capabilities"], addedAt: 1, lastUsedAt: 1,
 });
+// the gate loads its pairing screens lazily; loaded once here, they show within a test's settle
+beforeAll(async () => { await Promise.all([import("../onboarding/Onboarding"), import("../onboarding/Success")]); });
 let host: HTMLDivElement, root: Root, platform: MobilePlatform, prefs: Map<string, string>;
 let fetcher: ReturnType<typeof vi.fn<typeof fetch>>;
 beforeEach(() => {
@@ -94,6 +96,52 @@ it("the unreachable screen tries again as soon as the app is back in front or on
   fetcher.mockResolvedValue(new Response("{}"));
   await act(async () => { for (const listener of moved) listener(); }); await settle();
   expect(host.textContent).toBe("home");
+});
+
+describe("a place reached before", () => {
+  const url = (input: string | URL | Request) => String(input instanceof Request ? input.url : input);
+  /** the session check stays open until the test answers it; every other request is answered */
+  const holdSessionCheck = () => {
+    let answer!: (response: Response | Error) => void;
+    const held = new Promise<Response>((resolve, reject) => { answer = (value) => value instanceof Error ? reject(value) : resolve(value); });
+    fetcher.mockImplementation(async (input) => url(input).endsWith("/api/auth/session") ? held : new Response("{}"));
+    return (value: Response | Error) => act(async () => { answer(value); });
+  };
+
+  it("remembers the route that reached it", async () => {
+    fetcher.mockResolvedValue(new Response("{}"));
+    await mount(); await settle();
+    expect(prefs.get("dusk.mobile.route.mac")).toBe("https://mac.example.test");
+  });
+
+  it("opens the app on that route before its session check answers, and keeps it when the check says yes", async () => {
+    prefs.set("dusk.mobile.route.mac", "https://mac.example.test");
+    const answer = holdSessionCheck();
+    await mount(); await settle();
+    expect(host.textContent).toBe("home");
+    await answer(new Response("{}")); await settle();
+    expect(host.textContent).toBe("home");
+    expect(fetcher.mock.calls.filter(([input]) => url(input).endsWith("/api/auth/session"))).toHaveLength(1);
+  });
+
+  it("still reaches the can't reach screen when the session check fails", async () => {
+    prefs.set("dusk.mobile.route.mac", "https://mac.example.test");
+    const answer = holdSessionCheck();
+    await mount(); await settle();
+    expect(host.textContent).toBe("home");
+    await answer(new TypeError("offline")); await settle();
+    expect(host.querySelector("h1")?.textContent).toBe("Can't reach Studio Mac");
+  });
+
+  it("still opens the other saved place when the session check is refused", async () => {
+    prefs.set("dusk.mobile.route.mac", "https://mac.example.test");
+    const answer = holdSessionCheck();
+    await mount(); await settle();
+    fetcher.mockImplementation(async (input) => url(input).startsWith("https://mac.") ? new Response("{}", { status: 401 }) : new Response("{}"));
+    await answer(new Response("{}", { status: 401 })); await settle(); await settle();
+    expect(prefs.get("dusk.mobile.active.v1")).toBe("vps");
+    expect(host.textContent).toBe("home");
+  });
 });
 
 it("switches to another saved installation from the unreachable screen", async () => {

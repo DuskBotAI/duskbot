@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Segmented } from "../ui/kit";
 import { Nil, RowMenu, Table, Td, Th } from "../ui/table";
 import { ago, duration } from "../lib/format";
@@ -9,18 +9,24 @@ import { adminCall, useAdmin, type CloudRow } from "./api";
 import { AnimatePresence } from "../ui/motion";
 import { AdminHeader, ConfirmAction, Failed, Loading, n, Status } from "./ui";
 
-type Action = "pause" | "resume" | "delete" | "end-trial" | "retry-setup";
+const REOPEN_DEFAULT_DAYS = 3, REOPEN_DAY_CHOICES = Array.from({ length: 14 }, (_, i) => i + 1), EGRESS_ALLOW_GB = 10;
+type Action = "pause" | "resume" | "reopen" | "delete" | "end-trial" | "update-now" | "retry-setup" | "egress-allow";
 const COPY: Record<Action, { title: (name: string) => string; body: string; button: string; done: string }> = {
   pause: { title: (name) => `pause ${name}?`, body: "the machine powers off. the owner's bots stop answering until it's resumed, by you or by them.", button: "pause cloud", done: "paused" },
   resume: { title: (name) => `resume ${name}?`, body: "the machine starts again and its bots come back within a few minutes.", button: "resume cloud", done: "resuming" },
+  reopen: { title: (name) => `reopen ${name}?`, body: "its plan ended. it runs again for the days you pick, at no charge, so the owner can move their bots off. after that it ends again on its own: a final backup, then its data is kept 30 days.", button: "reopen cloud", done: "reopening" },
   "end-trial": { title: (name) => `end the update trial on ${name}?`, body: "the home update on trial is kept now instead of after its day of trial, once its self-test has passed, so the next release installs at the cloud's next quiet moment.", button: "end trial", done: "trial ended" },
+  "update-now": { title: (name) => `update ${name} now?`, body: "the newest signed home release installs on the next pass, even while its owner is on it or work shows as running. the home restarts, and the usual self-test and rollback still apply.", button: "update now", done: "update queued" },
   "retry-setup": { title: (name) => `retry setup on ${name} now?`, body: "its next setup attempt runs on the next pass instead of hours after the error. it starts from the step that failed, on a paying plan only.", button: "retry setup", done: "setup retry queued" },
+  "egress-allow": { title: (name) => `allow ${name} ${EGRESS_ALLOW_GB} gb more this month?`, body: `its pause comes ${EGRESS_ALLOW_GB} gb later this month. if it is paused for its upload and under the new bound, it wakes again on its next wake, still at its slowest upload step. it resets on the 1st.`, button: `allow ${EGRESS_ALLOW_GB} gb`, done: `${EGRESS_ALLOW_GB} gb allowed` },
   delete: { title: (name) => `delete ${name}?`, body: "this skips the retention wait and the owner's undo window. a final backup is taken, then the machine and its disk are deleted. it can't be undone.", button: "delete cloud", done: "deleting" },
 };
 
 export function CloudTable({ clouds, onChanged, owner = true }: { clouds: CloudRow[]; onChanged(): void; owner?: boolean }) {
   const now = useNow(30_000);
   const [pending, setPending] = useState<{ cloud: CloudRow; action: Action } | null>(null);
+  const [days, setDays] = useState(REOPEN_DEFAULT_DAYS);
+  const daysId = useId();
   const uptime = (c: CloudRow) => c.status === "running" ? duration(Math.max(60, (now - c.powerSince) / 1000)) : null;
   return (
     <>
@@ -40,8 +46,11 @@ export function CloudTable({ clouds, onChanged, owner = true }: { clouds: CloudR
                 <RowMenu label={`actions for ${c.name}`} items={[
                   { label: "pause", disabled: !c.actions.pause, onSelect: () => setPending({ cloud: c, action: "pause" }) },
                   { label: "resume", disabled: !c.actions.resume, onSelect: () => setPending({ cloud: c, action: "resume" }) },
+                  ...(c.actions.reopen ? [{ label: "reopen for a few days", onSelect: () => { setDays(REOPEN_DEFAULT_DAYS); setPending({ cloud: c, action: "reopen" }); } }] : []),
                   ...(c.actions.endTrial ? [{ label: "end update trial", onSelect: () => setPending({ cloud: c, action: "end-trial" }) }] : []),
+                  ...(c.actions.updateNow ? [{ label: c.updateTo ? `update now to ${c.updateTo}` : "update now", onSelect: () => setPending({ cloud: c, action: "update-now" }) }] : []),
                   ...(c.actions.retrySetup ? [{ label: "retry setup now", onSelect: () => setPending({ cloud: c, action: "retry-setup" }) }] : []),
+                  ...(c.actions.egressAllow ? [{ label: `allow ${EGRESS_ALLOW_GB} gb more this month`, onSelect: () => setPending({ cloud: c, action: "egress-allow" }) }] : []),
                   { label: c.actions.delete ? "delete now" : "delete (ended managed clouds only)", danger: true, disabled: !c.actions.delete, onSelect: () => setPending({ cloud: c, action: "delete" }) },
                 ]} />
               </Td>
@@ -50,10 +59,21 @@ export function CloudTable({ clouds, onChanged, owner = true }: { clouds: CloudR
         </tbody>
       </Table>
       <AnimatePresence>{pending && (
-        <ConfirmAction key="confirm" open onClose={() => setPending(null)} title={COPY[pending.action].title(pending.cloud.name)} body={COPY[pending.action].body} word={pending.cloud.name}
+        <ConfirmAction key="confirm" open onClose={() => setPending(null)} title={COPY[pending.action].title(pending.cloud.name)} word={pending.cloud.name}
+          body={pending.action === "reopen" ? (
+            <>
+              <p>{COPY.reopen.body}</p>
+              <div className="mt-4 flex items-center gap-2">
+                <label htmlFor={daysId} className="text-13 text-ink-2">days</label>
+                <select id={daysId} value={days} onChange={(e) => setDays(Number(e.target.value))} className="field !h-9 !w-[90px] !text-13">
+                  {REOPEN_DAY_CHOICES.map((d) => <option key={d} value={d}>{d}</option>)}
+                </select>
+              </div>
+            </>
+          ) : COPY[pending.action].body}
           action={COPY[pending.action].button} danger={pending.action === "pause" || pending.action === "delete"}
           onConfirm={async () => {
-            await adminCall(`/clouds/${pending.cloud.id}/${pending.action}`, { body: { confirm: pending.cloud.name } });
+            await adminCall(`/clouds/${pending.cloud.id}/${pending.action}`, { body: { confirm: pending.cloud.name, ...(pending.action === "reopen" ? { days } : {}), ...(pending.action === "egress-allow" ? { gb: EGRESS_ALLOW_GB } : {}) } });
             toast(`${pending.cloud.name}: ${COPY[pending.action].done}`);
             onChanged();
           }} />

@@ -11,6 +11,7 @@
 //   node apps/mobile/scripts/asc.mjs new-version <x.y>       open the next App Store version (Prepare for Submission)
 //   node apps/mobile/scripts/asc.mjs widget-profile <certId> <out>  the Live Activity extension's App ID and its App Store profile
 //   node apps/mobile/scripts/asc.mjs notification-profile <certId> <out>  the same for the notification extension
+//   node apps/mobile/scripts/asc.mjs share-profile <certId> <out>  the same for the share extension
 //   node apps/mobile/scripts/asc.mjs submit [--yes]          check everything App Review needs; --yes attaches the newest
 //                                                            valid build to the version and submits it
 //
@@ -338,11 +339,12 @@ const run = {
   "store-profile": () => storeProfile(rest[0], rest[1], rest[2]),
   "widget-profile": () => storeProfile(rest[0], rest[1], rest[2] ?? "dusk bot Live Activity App Store", `${BUNDLE_ID}.activity`, "dusk bot Live Activity"),
   "notification-profile": () => storeProfile(rest[0], rest[1], rest[2] ?? "dusk bot Notifications App Store", `${BUNDLE_ID}.notifications`, "dusk bot Notifications"),
+  "share-profile": () => storeProfile(rest[0], rest[1], rest[2] ?? "dusk bot Share App Store", `${BUNDLE_ID}.share`, "dusk bot Share"),
   metadata: () => metadata(rest[0] ?? new URL("../store/app-store.json", import.meta.url).pathname),
   screenshots: () => screenshots(rest[0], rest[1] ?? "APP_IPHONE_67"),
   submit: () => submit(rest.includes("--yes")),
   "new-version": () => newVersion(rest[0]),
   free: () => free(),
 }[verb];
-if (!run) { console.error("usage: node apps/mobile/scripts/asc.mjs status | testflight [email...] | invite <email> <first> <last> [role] | testflight-public [limit] | get <path> | dist-cert <csr> <out.cer> | store-profile <certId> <out.mobileprovision> [name] | widget-profile <certId> <out.mobileprovision> [name] | notification-profile <certId> <out.mobileprovision> [name] | metadata [app-store.json] | screenshots <dir> [displayType] | free | new-version <x.y> | submit [--yes]"); process.exit(2); }
+if (!run) { console.error("usage: node apps/mobile/scripts/asc.mjs status | testflight [email...] | invite <email> <first> <last> [role] | testflight-public [limit] | get <path> | dist-cert <csr> <out.cer> | store-profile <certId> <out.mobileprovision> [name] | widget-profile <certId> <out.mobileprovision> [name] | notification-profile <certId> <out.mobileprovision> [name] | share-profile <certId> <out.mobileprovision> [name] | metadata [app-store.json] | screenshots <dir> [displayType] | free | new-version <x.y> | submit [--yes]"); process.exit(2); }
 run().catch((error) => { console.error(`error: ${error.message}`); process.exit(1); });

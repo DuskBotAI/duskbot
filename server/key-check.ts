@@ -31,7 +31,8 @@ export function chatModels(ids: readonly string[]): string[] {
 /** A model to spend one token on when the person named none: a small chat model from the provider's own list. */
 export function probeModel(listed: readonly string[]): string | undefined {
   const chat = chatModels(listed);
-  return chat.find((id) => SMALL.test(id)) ?? chat[0];
+  // "MiniMax-M3" is not a mini model: a brand name in the id says nothing about its size
+  return chat.find((id) => SMALL.test(id.replace(/^minimax-/i, ""))) ?? chat[0];
 }
 
 /** The model to offer instead of one the provider does not have: the closest name in its list, else a chat model. */
@@ -56,6 +57,31 @@ export function probeVerdict(status: number, body: string, chosen: boolean): Key
     case "provider_down": case "timeout": return "unreachable";
     default: return status >= 500 ? "unreachable" : "works";
   }
+}
+
+/** MiniMax answers some refusals with HTTP 200 and a nonzero `base_resp.status_code`:
+ * https://platform.minimax.io/docs/api-reference/errorcode */
+const MINIMAX_CODES: ReadonlyArray<[RegExp, KeyCheckResult | "model"]> = [
+  [/^(?:1004|2049)$/, "wrong_key"],
+  [/^(?:1008|2053|2056|2067)$/, "no_credit"],
+  [/^(?:2022|2061|2068|2069)$/, "model"],
+  [/^(?:1002|1039|1041|2062|2064)$/, "busy"],
+];
+
+/** A 2xx reply's own verdict: works, unless its body carries an error a provider sent with a 200. */
+export function okBodyVerdict(body: string, chosen: boolean): KeyCheckResult {
+  const code = baseRespCode(body);
+  if (code === undefined) return "works";
+  const found = MINIMAX_CODES.find(([pattern]) => pattern.test(String(code)))?.[1];
+  if (found === "model") return chosen ? "wrong_model" : "works";
+  return found ?? "works";
+}
+
+function baseRespCode(body: string): number | undefined {
+  try {
+    const code = (JSON.parse(body) as { base_resp?: { status_code?: unknown } } | null)?.base_resp?.status_code;
+    return typeof code === "number" && code !== 0 ? code : undefined;
+  } catch { return undefined; }
 }
 
 export interface ProbeInput {
@@ -88,8 +114,9 @@ function probeRequest({ wire, baseUrl, key, model }: ProbeInput): { url: string;
   };
 }
 
-/** One 1-token request with `model`. A request that never got an answer is `unreachable`. */
-export async function probeChat(input: ProbeInput): Promise<{ result: KeyCheckResult; status?: number }> {
+/** One 1-token request with `model`. A request that never got an answer is `unreachable`. `answered`: the model itself
+ * replied, so the key is proven on that very model. */
+export async function probeChat(input: ProbeInput): Promise<{ result: KeyCheckResult; status?: number; answered?: true }> {
   const { url, headers, body } = probeRequest(input);
   try {
     const response = await (input.fetch ?? fetch)(url, {
@@ -100,8 +127,9 @@ export async function probeChat(input: ProbeInput): Promise<{ result: KeyCheckRe
       signal: AbortSignal.timeout(input.timeoutMs ?? PROBE_TIMEOUT_MS),
     });
     if (response.ok) {
-      void response.body?.cancel().catch(() => {});
-      return { result: "works" };
+      const text = await response.text().catch(() => "");
+      const result = okBodyVerdict(text, input.chosen);
+      return { result, ...(result === "works" && baseRespCode(text) === undefined ? { answered: true as const } : {}) };
     }
     if (response.status >= 300 && response.status < 400) return { result: "unreachable", status: response.status };
     const text = await response.text().catch(() => "");
@@ -128,7 +156,7 @@ export interface ListedKey {
 }
 
 /** The plain answer for a key whose model list was read: the list's refusal, else a 1-token reply. */
-export async function keyResult(input: ListedKey): Promise<{ result: KeyCheckResult; model?: string; suggestedModel?: string; status?: number }> {
+export async function keyResult(input: ListedKey): Promise<{ result: KeyCheckResult; model?: string; suggestedModel?: string; status?: number; answered?: true }> {
   const { listed } = input;
   if (!listed.ok) {
     if (listed.reason === "rejected") return { result: "wrong_key", ...(listed.status ? { status: listed.status } : {}) };

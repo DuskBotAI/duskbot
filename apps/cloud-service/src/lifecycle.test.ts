@@ -74,6 +74,11 @@ it("sleeps an idle home after the handshake, wakes it for its owner, and wakes i
   await f.settle(c, c => c.status === "running");
   expect(f.api.machines.get(c.serverId!)!.processesPreserved).toBe(true);
   expect(f.audit.entries(c.id).map(e => e.action)).toEqual(expect.arrayContaining(["sleep", "wake", "awake"]));
+  // the wake's time split into the provider's resume, the home's start command and the entitlement push
+  const awake = f.audit.entries(c.id).filter(e => e.action === "awake").at(-1)!.detail as Record<string, number>;
+  expect(awake).toMatchObject({ ms: expect.any(Number), upMs: expect.any(Number), startMs: expect.any(Number), entitleMs: expect.any(Number) });
+  expect(awake.upMs + awake.startMs + awake.entitleMs).toBeLessThanOrEqual(awake.ms);
+  expect(c.managed!.wakeUpAt).toBeNull();
   // a routine three hours out, far past a start's break-even: asleep now, awake within the lead and this home's spread before it
   f.advance(5 * 60_000); const due = f.now() + 3 * 60 * 60_000; f.power.nextDueAt = due;
   await f.settle(c, c => c.status === "sleeping", 60, 5 * 60_000);
@@ -283,6 +288,34 @@ it("renewing before the end of retention brings the home back without losing any
   expect(f.api.deletes()).toHaveLength(0);
 });
 
+it("an operator's reopen runs an ended plan's home for its days with no plan, then ends it again with a fresh final backup; never once it is deleted", async () => {
+  const f = await homeFixture();
+  const { c, sub } = await f.paid();
+  // a trial cancelled before its end, ended at once: the subscription ended, its period end still ahead
+  sub.status = "ended"; sub.currentPeriodEnd = f.now() + 2 * DAY_MS; sub.lastEventAt = f.now();
+  f.service.end(c.id, f.now() + 30 * DAY_MS);
+  await f.settle(c, c => c.status === "stopped");
+  expect(c.ended).toBe(true);
+  f.advance(DAY_MS);
+  const until = f.now() + 3 * DAY_MS;
+  expect(entitlementOf(f.subscriptions, c, f.now())).toMatchObject({ active: false });
+  expect(f.service.reopen!(c.id, until, until + 30 * DAY_MS)).toBe(true);
+  expect(entitlementOf(f.subscriptions, c, f.now())).toMatchObject({ active: true });
+  await f.settle(c, c => c.status === "running");
+  expect(c.ended).toBeFalsy();
+  expect(f.notices.map(n => n.kind)).toContain("resumed");
+  expect(f.service.reopen!(c.id, until, until + 30 * DAY_MS)).toBe(false);
+  // at the reopen's end it is ended again, with a final backup taken after the days it ran
+  f.advance(3 * DAY_MS);
+  await f.settle(c, c => c.status === "stopped" && !!c.managed!.backups.at(-1) && c.managed!.backups.at(-1)!.snapshotAt >= until, 30, 10 * 60_000);
+  expect(c).toMatchObject({ ended: true, endedAt: until, destroyAt: until + 30 * DAY_MS });
+  expect(entitlementOf(f.subscriptions, c, f.now())).toMatchObject({ active: false });
+  expect(f.api.deletes()).toHaveLength(0);
+  f.advance(31 * DAY_MS);
+  await f.settle(c, c => c.status === "destroyed", 40);
+  expect(f.service.reopen!(c.id, f.now() + DAY_MS, f.now() + 31 * DAY_MS)).toBe(false);
+});
+
 it("a home brought back from its archive skips the setup package, which its newer omb-home refuses as older", async () => {
   const f = await homeFixture();
   const { c, sub } = await f.paid();
@@ -334,6 +367,31 @@ it("a new subscription within retention revives the paused home with its data; o
   f.advance(31 * DAY_MS);
   expect(f.service.revivable(other.c.id, plan)).toBe(false);
   expect(f.service.revive(other.c.id, "sub_late", plan)).toBe(false);
+});
+
+it("a home bought back from its archive answers at the public address it had before, kept for its owner's apps while archived", async () => {
+  const f = await homeFixture({ settings: { publicDomain: "desktops.example.test" } });
+  const { c, sub } = await f.paid();
+  const saved = c.origin!;
+  expect(saved).toMatch(/^https:\/\/d[0-9a-f]{20}\.desktops\.example\.test$/);
+  sub.status = "ended"; sub.currentPeriodEnd = f.now(); sub.lastEventAt = f.now();
+  f.service.end(c.id, f.now() + 7 * DAY_MS);
+  await f.settle(c, x => x.managed!.archive?.serverId === null && x.serverId === null, 40, 15_000);
+  expect(c.origin).toBeNull();
+  expect(f.service.managed!.publicOrigin!(c)).toBe(saved);
+  const next: StoredSubscription = { ...sub, id: "sub_back", status: "active", currentPeriodStart: f.now(), currentPeriodEnd: f.now() + 30 * DAY_MS };
+  f.subscriptions.push(next);
+  expect(f.service.revive(c.id, next.id, plan)).toBe(true);
+  await f.settle(c, x => x.status === "running", 20, 1_000);
+  expect(f.audit.entries(c.id).map(e => e.action)).toContain("restore_archive");
+  expect(c.origin).toBe(saved);
+  expect(f.service.managed!.publicOrigin!(c)).toBe(saved);
+});
+
+it("keeps no public address for a home with no public domain", async () => {
+  const f = await homeFixture();
+  const { c } = await f.paid();
+  expect(f.service.managed!.publicOrigin!(c)).toBeNull();
 });
 
 it("a provider outage while running never marks the cloud failed", async () => {
@@ -440,7 +498,7 @@ it("a delete whose answer was lost is never mistaken for a lost machine, and can
   expect(f.notices.map(n => n.kind)).not.toContain("recovered");
 });
 
-it("a plan upgrade resizes the machine in place: its disk kept, booted on the new size, started", async () => {
+it("a plan upgrade resizes the machine in place: its data kept, its disk grown to the plan's, booted on the new size, started", async () => {
   const f = await homeFixture();
   const { c } = await f.paid();
   const machine = f.api.machines.get(c.serverId!)!;
@@ -452,12 +510,23 @@ it("a plan upgrade resizes the machine in place: its disk kept, booted on the ne
   expect(machine.vcpus).toBe(2);
   f.service.managed!.resizeNow(c);
   for (let n = 0; n < 20 && !(c.status === "running" && !f.service.managed!.resizing(c)); n++) { c.nextAttemptAt = 0; await f.service.reconcile(); }
-  expect(c).toMatchObject({ status: "running", spec: { vcpu: 4, ramGb: 8, diskGb: 20 } });
+  expect(c).toMatchObject({ status: "running", spec: { vcpu: 4, ramGb: 8, diskGb: 80 } });
   expect(c.serverId).toBe(machine.id);
-  expect([machine.vcpus, machine.memMiB]).toEqual([4, 8192]);
+  expect([machine.vcpus, machine.memMiB, machine.diskGiB]).toEqual([4, 8192, 80]);
   expect(machine.volume.get(`data/${CLOUD_HOME.dataName}/kept.json`)!.toString()).toBe("kept");
   expect(f.audit.entries(c.id).map(e => e.action)).toContain("resize");
   expect(f.service.managed!.resizing(c)).toBe(false);
+});
+
+it("a new pro home is made with the 60 GiB disk its plan sells, a new plus home with 20", async () => {
+  const f = await homeFixture();
+  const { c: plus } = await f.paid("acct_plus");
+  const { c: pro } = await f.paid("acct_pro", { kind: "shared_m", placement: "pool", spec: { vcpu: 4, ramGb: 8, diskGb: 60 }, botComputers: 5 });
+  for (const [c, disk, size] of [[plus, 20, [2, 4096]], [pro, 60, [4, 8192]]] as const) {
+    expect(c).toMatchObject({ status: "running", spec: { diskGb: disk } });
+    const machine = f.api.machines.get(c.serverId!)!;
+    expect([machine.vcpus, machine.memMiB, machine.diskGiB]).toEqual([...size, disk]);
+  }
 });
 
 it("a replaced machine that answers again is saved as a snapshot, then its machine and disk are deleted", async () => {

@@ -3,6 +3,7 @@
 import type { ApprovalMode } from "../shared/approval-mode.ts";
 import type { ToolIdentity, ToolScope } from "../shared/tool-scope.ts";
 import type { EffortLevel } from "../shared/wire.ts";
+import type { ModelsProblem } from "../shared/models-problem.ts";
 import type {
   DriverKind, InstanceId, ModelVariantOption, RuntimeEventListener, ThreadId, TurnId,
 } from "../shared/runtime-events.ts";
@@ -214,6 +215,9 @@ export interface SendTurnInput {
   /** Times an API-model turn that answers after a failed tool call, without saying what failed, is sent back to fix it
    * (`loopGuard.correctiveRounds`); absent is the driver's default (2); never after a denial. */
   toolErrorCorrectiveRounds?: number;
+  /** The person's message only asks where things stand (a yes/no or status question, no request): a reply recapping
+   * earlier turns' work is not held to this turn's tool calls. */
+  asksAboutChat?: true;
   /** The chat-completions AIs a chat-engine turn falls back to, best first, when its own AI's provider refuses or drops a
    * request after its retries; read only on such a failure: `limit` for a usage or rate limit, `outage` for anything else. */
   chatBackups?: (why: "limit" | "outage") => readonly ChatBackup[];
@@ -298,11 +302,15 @@ export interface ProviderAdapter {
     engineAdmission?: boolean;
     /** The tool the model asks the person with: its question and choices become a card they answer with a tap. */
     askTool?: ToolIdentity;
+    /** The person can cancel one in-flight tool of the live turn; the turn keeps running and the model sees the cancel. */
+    cancelActiveTool?: true;
   };
   sendTurn(input: SendTurnInput): Promise<TurnStartResult>;
   /** A chat-completions engine's one streamed request, for another chat engine's turn to fall back to. */
   chatCompletion?: ChatCompletion;
   interruptTurn(threadId: ThreadId, turnId?: TurnId): Promise<void>;
+  /** Abort one in-flight tool/command of the live turn; leave the turn running. Absent when the engine cannot. */
+  cancelTool?(threadId: ThreadId, itemId: string, turnId?: TurnId): Promise<"cancelled" | "not-running">;
   /** Never throws for a vanished ask: `unavailable` means nobody could take the answer, and the caller treats it as a deny. */
   respondToRequest(
     threadId: ThreadId,
@@ -323,6 +331,9 @@ export interface ProviderAdapter {
   hasSession(threadId: ThreadId): boolean;
   /** The local process running this thread's engine, while there is one: a long tool call's own processes are under it. */
   enginePid?(threadId: ThreadId): number | undefined;
+  /** A Stop this thread's engine never confirmed: end the process that serves this thread alone, its whole tree, so the
+   * driver's own close settles the turn. A driver whose process also serves other chats leaves this out: those keep running. */
+  forceStop?(threadId: ThreadId): void;
   stopAll(): Promise<void>;
   onEvent(listener: RuntimeEventListener): () => void;
   /** `ping` sends one tool-less forked request without touching the thread's session; `hold` keeps the live session open until
@@ -568,6 +579,8 @@ export interface ProviderInstance {
   readonly models: ModelCatalog;
   /** True while the catalog is the driver's fixed list or a failed read's leftover, not a list the engine gave. */
   readonly modelsUnconfirmed?: boolean;
+  /** Why its last model list read failed, while it lists no models. */
+  readonly modelsProblem?: ModelsProblem;
   /** The engine in dusk.bot's model catalog (server/model-catalog/dusk-models.json) whose names and additions apply to
    * `models`; unset where the list is fixed by someone else (a company's models, a ChatGPT plan's own list). */
   readonly modelCatalogKey?: string;

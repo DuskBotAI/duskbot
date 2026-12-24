@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { BOX_EGRESS_RULES, boxRefusal, openBoxEgressGate, type BoxEgressGate } from "./egress-gate.ts";
+import { allowList, type EgressRules } from "../browser/egress/policy.ts";
+import { BOX_EGRESS_RULES, boxDecider, boxRefusal, openBoxEgressGate, type BoxEgressGate } from "./egress-gate.ts";
 
 const PUBLIC = { address: "203.0.113.7", family: 4 };
 
@@ -138,6 +139,34 @@ linuxBox("the box's egress gate", () => {
     expect(BOX_EGRESS_RULES.host).toBe("cloud");
     expect(await BOX_EGRESS_RULES.botPort(3000)).toBe(false);
     expect(BOX_EGRESS_RULES.allowed("10.0.0.1", 443)).toBe(false);
+  });
+
+  const serverRules = (over: Partial<EgressRules> = {}): EgressRules => ({
+    host: "server", ownPort: (port) => port === 8799, botPort: async () => false, localNetwork: false, allowed: allowList(undefined), ...over,
+  });
+
+  it("on a self-hosted server follows the owner's allow-list and sites switch, a Tailscale address included, and keeps dusk bot's own port shut", async () => {
+    const tailnet = { host: "nas.tail1234.ts.net", port: 443 }, address = [{ address: "100.101.7.9", family: 4 }];
+    expect(await boxDecider(() => null)(tailnet, address)).toBe("local-network");
+    expect(await boxDecider(() => serverRules())(tailnet, address)).toBe("local-network");
+    expect(await boxDecider(() => serverRules({ allowed: allowList(["100.64.0.0/10"]) }))(tailnet, address)).toBeNull();
+    expect(await boxDecider(() => serverRules({ localNetwork: true }))(tailnet, address)).toBeNull();
+    expect(await boxDecider(() => serverRules({ localNetwork: true }))({ host: "localhost", port: 8799 }, [{ address: "127.0.0.1", family: 4 }])).toBe("dusk");
+    expect(await boxDecider(() => serverRules({ localNetwork: true }))({ host: "x", port: 80 }, [{ address: "169.254.169.254", family: 4 }])).toBe("metadata");
+    expect(await boxDecider(() => ({ ...serverRules({ localNetwork: true }), host: "cloud" }))(tailnet, address)).toBe("local-network");
+  });
+
+  it("with the server's sites switch on, a CONNECT to a service on this machine goes through", async () => {
+    const site = createServer((_req, res) => res.end("ok"));
+    await new Promise<void>((done) => site.listen(0, "127.0.0.1", done));
+    cleanup.push(() => new Promise<void>((done) => site.close(() => done())));
+    const port = (site.address() as { port: number }).port;
+    const resolve = async (host: string) => [{ address: host, family: 4 }];
+    const shut = await gate({ resolve });
+    expect(await connectVia(shut.socketPath, `127.0.0.1:${port}`)).toEqual({ status: "403", blocked: "dusk" });
+    const open = await gate({ resolve, decide: boxDecider(() => serverRules({ localNetwork: true })) });
+    expect((await connectVia(open.socketPath, `127.0.0.1:${port}`)).status).toBe("200");
+    expect(await connectVia(open.socketPath, "127.0.0.1:8799")).toEqual({ status: "403", blocked: "dusk" });
   });
 
   it("refuses a CONNECT it cannot parse and a non-absolute request", async () => {

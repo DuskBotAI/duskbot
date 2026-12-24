@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { automaticBackups, recoveryCapabilityError, startupBackups } from "./automatic-recovery.ts";
+import { automaticBackups, goneModelBackup, recoveryCapabilityError, startupBackups } from "./automatic-recovery.ts";
 import type { SelectableInstance } from "./default-model-selection.ts";
 
 describe("automatic recovery capabilities", () => {
@@ -60,5 +60,38 @@ describe("automatic backups", () => {
   it("leaves a bot that chose its own backups, or No backup, alone", () => {
     expect(automaticBackups({ fallback: [] }, engines, { instanceId: "claude" })).toEqual([]);
     expect(automaticBackups({ fallback: [{ instanceId: "codex", model: "x" }] }, engines, { instanceId: "claude" })).toEqual([]);
+  });
+});
+
+describe("a bot whose AI is gone", () => {
+  const ai = (instanceId: string, driverKind: string, snapshot: Partial<SelectableInstance["snapshot"]> = {}, extra: Partial<SelectableInstance> = {}): SelectableInstance => ({
+    instanceId, driverKind, snapshot: { state: "available", authenticated: true, ...snapshot } as SelectableInstance["snapshot"],
+    models: { default: `${instanceId}-default`, options: [{ id: `${instanceId}-other`, label: "other" }] }, ...extra,
+  });
+  const engines = [ai("free", "opencodeGo", { freeFallback: true }), ai("codex", "codex"), ai("claude", "claudeAgent"),
+    ai("work", "claudeAgent"), ai("found", "cursorAgent", {}, { found: true }), ai("out", "geminiAgent", { authenticated: false })];
+  const gone = { instanceId: "gw" };
+  it("moves to the first of its own backups that is still here and ready", () => {
+    expect(goneModelBackup({ fallback: [{ instanceId: "gw", model: "x" }, { instanceId: "out", model: "out-default" }, { instanceId: "codex", model: "codex-other" }] }, engines, gone))
+      .toEqual({ instanceId: "codex", model: "codex-other" });
+  });
+  it("uses the installation's backup only while Automatic recovery is on", () => {
+    const backup = { instanceId: "claude", model: "claude-default" };
+    expect(goneModelBackup({ fallback: [] }, engines, gone, { recovery: { enabled: true, backup } })).toEqual(backup);
+    expect(goneModelBackup({ fallback: [] }, engines, gone, { recovery: { enabled: false, backup } })).toBeNull();
+  });
+  it("with no backup chosen, takes the AIs the person already has working, never a found or Company one", () => {
+    const company = (id: string) => id === "claude" || id === "work";
+    expect(goneModelBackup({}, engines, gone, { context: { company } })).toEqual({ instanceId: "codex", model: "codex-default" });
+    expect(goneModelBackup({}, [ai("found", "cursorAgent", {}, { found: true }), ai("claude", "claudeAgent")], gone, { context: { company } })).toBeNull();
+  });
+  it("keeps the card for a bot set to No backup, a backup that is gone too, a refused, held or ask-first one", () => {
+    expect(goneModelBackup({ fallback: [] }, engines, gone)).toBeNull();
+    expect(goneModelBackup({ fallback: [{ instanceId: "other-gone", model: "m" }] }, engines, gone)).toBeNull();
+    expect(goneModelBackup({ fallback: [{ instanceId: "codex", model: "not-offered" }] }, engines, gone)).toBeNull();
+    const own = { fallback: [{ instanceId: "codex", model: "codex-default" }] };
+    expect(goneModelBackup(own, engines, gone, { context: { refusal: (engine) => engine.instanceId === "codex" ? "company rule" : undefined } })).toBeNull();
+    expect(goneModelBackup(own, engines, gone, { held: (id) => id === "codex" })).toBeNull();
+    expect(goneModelBackup(own, engines, gone, { needsAsk: (to) => to.driverKind === "codex" })).toBeNull();
   });
 });

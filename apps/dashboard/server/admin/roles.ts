@@ -28,7 +28,10 @@ export function forGrowth(route: string, data: unknown): unknown {
   if (data && typeof data === "object") {
     const record = data as Record<string, unknown>;
     if (route === "/waitlist") shaped = { ...record, entries: [], total: typeof record.count === "number" ? record.count : 0, offset: 0 };
-    else if (route === "/revenue") shaped = { ...record, customers: [], upcoming: [], risk: [] };
+    else if (route === "/revenue") {
+      const risk = Array.isArray(record.risk) ? record.risk as Array<{ mrr?: unknown }> : [];
+      shaped = { ...record, customers: [], upcoming: [], risk: [], riskTotal: { count: risk.length, mrr: risk.reduce((sum, row) => sum + (typeof row.mrr === "number" ? row.mrr : 0), 0) } };
+    }
     else if (route === "/overview") {
       const { clouds: _clouds, totals, ...rest } = record as { clouds?: unknown; totals?: Record<string, unknown> };
       const { clouds: _count, ...kept } = totals ?? {};

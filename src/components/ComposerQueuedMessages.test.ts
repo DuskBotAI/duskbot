@@ -217,3 +217,11 @@ describe("QueuedComposerMessages", () => {
     expect(markup).toBe("");
   });
 });
+
+describe("the queued row's words", () => {
+  it("carry no tooltip of their own while they fit, so no stray bubble sits on the composer's edge", () => {
+    const markup = renderToStaticMarkup(createElement(QueuedComposerMessages, { items: [{ queueId: "q", text: "a" }], onCancel: () => {} }));
+    expect(markup).not.toMatch(/<span[^>]*title="a"/);
+  });
+});
+

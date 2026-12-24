@@ -41,7 +41,9 @@ export function helperSelection(cfg: HelperConfig, env: Record<string, string | 
 /** "side-reply": the quick reply to the person's message sent while a turn works (host/side-replies.ts), on the engine's
  * quick model; with neither an engine call nor a helper, OpenCode's free backup writes it. */
 /** "deliverable-check": one fresh look at a finished document, page or file against the person's ask (host/deliverable-check.ts). */
-export type SideJob = "compaction" | "memory" | "skill-review" | "setup-suggestions" | "representative" | "status-reply" | "room-routing" | "turn-beat" | "frustration-summary" | "side-reply" | "suggestions" | "deliverable-check";
+/** "new-chat-greeting": the bot's first line in a chat the person opened (new-chat-greeting.ts), on the engine's quick model. */
+/** "thread-title": a conversation's title from its first message, on the engine's quick model. */
+export type SideJob = "compaction" | "memory" | "skill-review" | "setup-suggestions" | "representative" | "status-reply" | "room-routing" | "turn-beat" | "frustration-summary" | "side-reply" | "suggestions" | "deliverable-check" | "new-chat-greeting" | "thread-title";
 
 export type SideJobInstance = Pick<ProviderInstance, "instanceId" | "driverKind" | "enabled" | "generateText" | "generateMemoryText" | "models" | "quickModelsUsable"> & {
   adapter: { capabilities: Pick<ProviderAdapter["capabilities"], "agentsMcp"> };
@@ -84,7 +86,7 @@ type TextCall = (prompt: string, options?: TextGenerationOptions) => Promise<str
 
 /** Jobs someone is waiting on, and the representative, which must never get tools, run only on a one-off text call:
  * generateMemoryText starts a whole agent process. */
-const ONE_OFF_ONLY: ReadonlySet<SideJob> = new Set(["compaction", "setup-suggestions", "representative", "status-reply", "room-routing", "frustration-summary"]);
+const ONE_OFF_ONLY: ReadonlySet<SideJob> = new Set(["compaction", "setup-suggestions", "representative", "status-reply", "room-routing", "frustration-summary", "new-chat-greeting", "thread-title"]);
 
 function ownCall(job: SideJob, instance: SideJobInstance): TextCall | undefined {
   const call = ONE_OFF_ONLY.has(job) ? instance.generateText : instance.generateText ?? instance.generateMemoryText;
@@ -208,7 +210,7 @@ export function createSideJobs(deps: SideJobsDeps): SideJobs {
           const same = model && (!deps.modelAllowed || deps.modelAllowed({ instanceId: own.instanceId, model })) ? { model } : {};
           return { via: "engine", generateText: booked(job, bot, own, call, { kind: "upkeep", botId: bot.id, job }, () => ({ fallback: ownFallback(bot, own), ...same })) };
         }
-        if (job === "setup-suggestions" || job === "room-routing" || job === "turn-beat" || job === "frustration-summary" || job === "side-reply") {
+        if (job === "setup-suggestions" || job === "room-routing" || job === "turn-beat" || job === "frustration-summary" || job === "side-reply" || job === "new-chat-greeting" || job === "thread-title") {
           const quick = quickModel(bot, own);
           const write = booked(job, bot, own, call, { kind: "upkeep", botId: bot.id, job }, () => ({ fallback: ownFallback(bot, own), ...quick }));
           return { via: "engine", generateText: quick.model ? rememberRefusal(write, own, quick.model) : write };

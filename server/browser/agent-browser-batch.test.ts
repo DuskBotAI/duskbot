@@ -1,10 +1,11 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import fc from "fast-check";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { BrowserRuntime, type BrowserSpawnSpec } from "../browser-runtime.ts";
-import { planAgentBrowserBatch } from "./agent-browser-batch.ts";
+import { planAgentBrowserBatch, stepAction } from "./agent-browser-batch.ts";
 
 const selector = { type: "string", description: "Element @ref from snapshot, or a CSS selector." };
 /** agent-browser 0.37.0's schemas for the tools these tests use, as dusk bot lists them. */
@@ -212,4 +213,16 @@ describe("settled reads on the agent-browser engine", () => {
     await expect(reading).resolves.toMatchObject({ isError: true, content: expect.arrayContaining([expect.objectContaining({ text: expect.stringMatching(/^The person took control of the browser while this call ran/) })]) });
     expect(calls().map((entry) => entry.name)).not.toContain("agent_browser_snapshot");
   });
+});
+
+it("reads any way a model names opening a page, under any step key, as open, and keeps the step's other fields", () => {
+  const opens = fc.tuple(
+    fc.constantFrom("navigate", "goto", "go", "visit", "go_to", "open"),
+    fc.constantFrom("", "agent_browser_", "browser_"),
+    fc.array(fc.boolean(), { maxLength: 12 }),
+    fc.constantFrom("", " ", "  "),
+  ).map(([name, prefix, upper, pad]) => pad + Array.from(prefix + name, (c, i) => (upper[i] ? c.toUpperCase() : c)).join("") + pad);
+  fc.assert(fc.property(opens, fc.constantFrom("do", "action", "tool", "command", "step", "name"), fc.webUrl(), (name, key, url) => {
+    expect(stepAction({ [key]: name, url })).toEqual({ do: "open", url });
+  }));
 });

@@ -28,7 +28,7 @@ const { BotRoutines } = await import("./BotRoutines");
 const { applyAppTriggerSnapshot } = await import("@/lib/app-triggers");
 
 const now = Date.now();
-const scout = { id: "bot-a", name: "Scout", color: "green", threadId: "thread-a", hidden: false, messages: [], tasks: [{ threadId: "thread-r", title: "Inbox digests" }] } as unknown as Bot;
+const scout = { id: "bot-a", name: "Scout", color: "green", threadId: "thread-a", hidden: false, messages: [], modelSelection: { instanceId: "claude", model: "claude-sonnet-5" }, tasks: [{ threadId: "thread-r", title: "Inbox digests" }] } as unknown as Bot;
 const routine: Routine = {
   id: "routine-1", name: "Morning summary", prompt: "Send me a summary of my inbox.", target: "bot", botId: "bot-a", runOn: "maus", enabled: true,
   schedule: { type: "daily", time: "09:00", weekdays: [0, 1, 2, 3, 4, 5, 6] }, durationMinutes: 30, nextRunAt: now + 3_600_000, createdAt: now, updatedAt: now,
@@ -75,7 +75,7 @@ beforeEach(() => {
     if (next.type === "routineDeleted") fixture.state.routines = routines.filter((item) => item.id !== next.routineId);
     if (next.type === "routinePatched" || next.type === "routineDeleted") render();
   });
-  fixture.state = { hydrated: true, bots: [scout], groups: [], routines: [routine], webhooks: [], webhookAttempts: [], routineRuns: [], routinesLoadState: "ready", routinesFocus: { nonce: 0 }, config: {} };
+  fixture.state = { hydrated: true, bots: [scout], groups: [], routines: [routine], webhooks: [], webhookAttempts: [], routineRuns: [], routinesLoadState: "ready", routinesFocus: { nonce: 0 }, config: {}, instances: [] };
   applyAppTriggerSnapshot({ triggers: [], attempts: [], service: { available: true, plan: "desktop", eventsPerDay: 500, eventsToday: 0 } });
 });
 afterEach(() => { root?.unmount(); root = null; document.body.innerHTML = ""; copied.texts = []; });
@@ -90,9 +90,57 @@ describe("a bot's routines in its panel", () => {
     open("routine-1");
     expect(row("routine-1").textContent).toBe("Morning summaryEvery day at 9 AM");
     const text = sheet().textContent!;
-    for (const part of ["When", "Every day at 9 AM", "Next:", "What to do", "Send me a summary of my inbox.", "Works on", "This computer", "Results go to", "Inbox digests", "Uses", "New mail", "Recent runs", "Three new emails, none urgent."]) expect(text).toContain(part);
+    for (const part of ["When", "Every day at 9 AM", "Next:", "What to do", "Send me a summary of my inbox.", "Uses", "New mail", "Recent runs", "Three new emails, none urgent."]) expect(text).toContain(part);
+    for (const part of ["Works on", "This computer", "Results go to", "Last runs", "Address", "Weekly cap"]) expect(text).not.toContain(part);
+    expect([...sheet().querySelectorAll("[data-routine-action]")].map((button) => button.getAttribute("data-routine-action"))).toEqual(["run", "edit", "duplicate", "delete"]);
     flushSync(() => sheet().querySelector<HTMLButtonElement>("[data-routine-run]")!.click());
     expect(fixture.dispatch).toHaveBeenCalled();
+  });
+
+  it("starts one run for three quick Run now presses, and offers none while a run is under way", async () => {
+    const started: string[] = [];
+    fixture.dispatch.mockImplementation((next: { type: string; routineId?: string; onStarted?: (run: unknown) => void }) => {
+      if (next.type !== "runRoutine") return;
+      const run = { id: `run-${started.length + 1}`, routineId: next.routineId, routineName: "Morning summary", target: "bot", botId: "bot-a", runOn: "maus", scheduledFor: now, status: "queued", manual: true, createdAt: now };
+      started.push(run.id);
+      fixture.state.routineRuns = [...(fixture.state.routineRuns as unknown[]), run];
+      next.onStarted?.(run);
+      render();
+    });
+    mount();
+    open("routine-1");
+    for (let press = 0; press < 3; press++) {
+      flushSync(() => action("routine-1", "run").click());
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+    expect(started).toEqual(["run-1"]);
+    expect(action("routine-1", "run").disabled).toBe(true);
+    fixture.state.routineRuns = [{ ...(fixture.state.routineRuns as Array<Record<string, unknown>>)[0], status: "completed" }];
+    render();
+    expect(action("routine-1", "run").disabled).toBe(false);
+  });
+
+  it("leaves out a one-time routine that already ran or whose time passed, even one that failed, keeping one still to run or running", () => {
+    const once = (id: string, at: number): Routine => ({ ...routine, id, name: id, schedule: { type: "once", at }, nextRunAt: at > now ? at : null });
+    const ranRun = { id: "run-ran", routineId: "ran", routineName: "ran", target: "bot" as const, botId: "bot-a", runOn: "maus" as const, scheduledFor: now - 7_200_000, status: "completed" as const, manual: false, createdAt: now - 7_200_000 };
+    fixture.state.routines = [routine, once("ran", now - 7_200_000), once("passed", now - 60_000), once("later", now + 3_600_000), once("running", now - 60_000), once("failed", now - 60_000)];
+    fixture.state.routineRuns = [ranRun, { ...ranRun, id: "run-live", routineId: "running", status: "running" }, { ...ranRun, id: "run-failed", routineId: "failed", status: "failed" }];
+    mount();
+    const listed = [...container.querySelectorAll<HTMLElement>("[data-panel-routine]")].map((el) => el.dataset.panelRoutine);
+    expect(listed).toEqual(["routine-1", "later", "running"]);
+  });
+
+  it("never names a results conversation of the routine's own: a bot's results go to its main chat", () => {
+    for (const resultsThreadId of ["thread-r", "thread-deleted"]) {
+      fixture.state.routines = [{ ...routine, resultsThreadId }];
+      mount();
+      open("routine-1");
+      const text = sheet().textContent!;
+      expect(text).not.toContain("Results go to");
+      expect(text).not.toContain("Inbox digests");
+      expect(text).not.toContain("no longer exists");
+      root?.unmount(); root = null; document.body.innerHTML = "";
+    }
   });
 
   it("says what a waiting run waits on; Answer opens its chat, and says so when nothing there waits on the person", () => {
@@ -195,6 +243,36 @@ describe("a bot's routines in its panel", () => {
     ]);
   });
 
+  it("duplicates a routine as a paused copy with none of its runs, and opens the copy", async () => {
+    fixture.state.routines = [{ ...routine, failureStreak: 2, weekRuns: { ok: 1, total: 3 } }];
+    fixture.state.routineRuns = [{ id: "run-1", routineId: "routine-1", routineName: "Morning summary", target: "bot", botId: "bot-a", runOn: "maus", scheduledFor: now - 60_000, status: "completed", manual: false, output: "Three new emails, none urgent.", createdAt: now - 60_000 }];
+    fixture.api.mockImplementation(async (_path: unknown, init: unknown) => ({ routine: { ...JSON.parse((init as { body: string }).body), id: "routine-2", nextRunAt: null, createdAt: now + 1, updatedAt: now + 1 } }));
+    mount();
+    open("routine-1");
+    flushSync(() => action("routine-1", "duplicate").click());
+    await vi.waitFor(() => expect(row("routine-2")).not.toBeNull());
+    expect(writes()).toEqual([["/api/routines", "POST", {
+      name: "Morning summary copy", prompt: "Send me a summary of my inbox.", target: "bot", botId: "bot-a", runOn: "maus", enabled: false,
+      schedule: { type: "daily", time: "09:00", weekdays: [0, 1, 2, 3, 4, 5, 6] }, durationMinutes: 30,
+    }]]);
+    expect(row("routine-1").querySelector("[role=switch]")!.getAttribute("aria-checked")).toBe("true");
+    expect(row("routine-2").textContent).toBe("Morning summary copyPaused");
+    expect(row("routine-2").querySelector("[role=switch]")!.getAttribute("aria-checked")).toBe("false");
+    expect(row("routine-2").dataset.routineOpen).toBe("true");
+    expect(row("routine-1").dataset.routineOpen).toBeUndefined();
+    await vi.waitFor(() => expect(sheet().textContent).toContain("It hasn't run yet."));
+    expect(sheet().textContent).not.toContain("Three new emails, none urgent.");
+  });
+
+  it("says why beside the routine when its copy cannot be made, and adds none", async () => {
+    fixture.api.mockRejectedValue(new Error("Choose a bot"));
+    mount();
+    open("routine-1");
+    flushSync(() => action("routine-1", "duplicate").click());
+    await vi.waitFor(() => expect(sheet().querySelector("[role=alert]")?.textContent).toBe("Choose a bot"));
+    expect(container.querySelectorAll("[data-panel-routine]")).toHaveLength(1);
+  });
+
   it("says why beside a closed routine when turning it on is refused, and keeps it off", async () => {
     fixture.state.routines = [{ ...routine, enabled: false, nextRunAt: null }];
     fixture.api.mockRejectedValue(new Error("The assigned bot no longer exists"));
@@ -203,14 +281,6 @@ describe("a bot's routines in its panel", () => {
     flushSync(() => row("routine-1").querySelector<HTMLButtonElement>("[role=switch]")!.click());
     await vi.waitFor(() => expect(row("routine-1").querySelector("[role=alert]")?.textContent).toBe("The assigned bot no longer exists"));
     expect(row("routine-1").querySelector("[role=switch]")!.getAttribute("aria-checked")).toBe("false");
-  });
-
-  it("offers no switch for a one-time routine that already happened", () => {
-    fixture.state.routines = [{ ...routine, enabled: false, nextRunAt: null, schedule: { type: "once", at: now - 60_000 } }];
-    mount();
-    expect(row("routine-1").querySelector("[role=switch]")).toBeNull();
-    open("routine-1");
-    expect(sheet().textContent).toContain("Its time has passed. Edit it to pick a new time.");
   });
 
   it("lists the bot's other automations too: a webhook copies its address, an app event runs through its own routes", async () => {
@@ -286,6 +356,11 @@ describe("a bot's routines in its panel", () => {
     flushSync(() => action("routine-1", "less-often").click());
     await settle();
     expect(writes()).toContainEqual(["/api/routines/routine-1", "PATCH", { schedule: { type: "interval", everyMinutes: 30, anchorAt: now } }]);
+    expect(action("routine-1", "address")).toBeNull();
+    flushSync(() => action("routine-1", "edit").click());
+    await settle(); render(); await settle();
+    for (const part of ["Address", "Weekly cap"]) expect(sheet().textContent).toContain(part);
+    expect(action("routine-1", "test")).not.toBeNull();
     flushSync(() => action("routine-1", "address").click());
     await settle(); await settle();
     expect(writes()).toContainEqual(["/api/webhooks", "POST", { name: "Morning summary", prompt: "", botId: "bot-a", routineId: "routine-1" }]);
@@ -302,6 +377,7 @@ describe("a bot's routines in its panel", () => {
       open("routine-1");
       expect(document.querySelector('[data-phone-pushed-page="routine"]')).not.toBeNull();
       expect(document.querySelector("[data-phone-modal-layer]")).toBeNull();
+      expect(document.querySelector('[data-phone-pushed-page="routine"] [data-routine-action="duplicate"]')).not.toBeNull();
       flushSync(() => document.querySelector<HTMLButtonElement>('[data-phone-pushed-page="routine"] [data-routine-action="edit"]')!.click());
       expect(document.querySelector('[data-phone-pushed-page="routine-edit"] form')).not.toBeNull();
     } finally {
@@ -336,7 +412,7 @@ describe("a bot's routines that have not loaded", () => {
     const retry = [...container.querySelectorAll("button")].find((button) => button.textContent === "Try again")!;
     flushSync(() => retry.click());
     await vi.waitFor(() => expect(fixture.dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "routinesHydrated", routines: [routine], runs: [] })));
-    expect(String(fixture.api.mock.calls[0]![0])).toMatch(/^\/api\/routines\?since=\d+$/);
+    expect(fixture.api.mock.calls.map(([path]) => String(path)).filter((path) => path.startsWith("/api/routines"))).toEqual([expect.stringMatching(/^\/api\/routines\?since=\d+$/)]);
   });
 
   it("still says so above the bot's webhooks when its routines failed", () => {
@@ -346,5 +422,39 @@ describe("a bot's routines that have not loaded", () => {
     mount();
     expect(row("hook-1")).not.toBeNull();
     expect(container.querySelector("[role=alert]")!.textContent).toContain("Couldn't load routines");
+  });
+});
+
+describe("what a bot set to happen later on its own", () => {
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+  const followUp = (id: string) => container.querySelector<HTMLElement>(`[data-panel-follow-up="${id}"]`);
+  const again = { id: "run-again", routineId: "routine-gone", routineName: "Next likes wave", target: "bot", botId: "bot-a", runOn: "maus", scheduledFor: now + 7_200_000,
+    status: "queued", manual: false, againOf: "run-1", createdAt: now };
+  const wait = { id: "wait-1", botId: "bot-a", label: "Likes on the launch post", at: now + 3_600_000, until: now + 86_400_000 };
+
+  it("lists its waits and its next runs by name with when they fire, with no routines at all, and cancels each", async () => {
+    fixture.state.routines = [];
+    fixture.state.routineRuns = [again, { ...again, id: "other-bot", botId: "bot-b" }];
+    fixture.api.mockImplementation(async (path: unknown) => (path === "/api/waits" ? { waits: [wait, { ...wait, id: "wait-b", botId: "bot-b" }] } : {}));
+    mount();
+    await vi.waitFor(() => expect(followUp("wait-1")).not.toBeNull());
+    expect(container.querySelector('[data-panel-empty="routines"]')).toBeNull();
+    expect(followUp("wait-1")!.textContent).toContain("Likes on the launch post");
+    expect(followUp("run-again")!.textContent).toContain("Next likes wave");
+    expect(followUp("wait-b")).toBeNull();
+    expect(followUp("other-bot")).toBeNull();
+    expect([...container.querySelectorAll("[data-panel-follow-up]")].map((el) => el.getAttribute("data-panel-follow-up"))).toEqual(["wait-1", "run-again"]);
+    expect(followUp("wait-1")!.querySelector("[role=switch]")!.getAttribute("aria-checked")).toBe("true");
+    flushSync(() => followUp("wait-1")!.querySelector<HTMLButtonElement>('button[aria-label="Cancel Likes on the launch post"]')!.click());
+    flushSync(() => followUp("run-again")!.querySelector<HTMLButtonElement>("[role=switch]")!.click());
+    await settle();
+    expect(writes()).toEqual([["/api/waits/wait-1/cancel", "POST", undefined], ["/api/routine-runs/run-again/cancel", "POST", undefined]]);
+  });
+
+  it("keeps the empty line when nothing at all is scheduled", async () => {
+    fixture.state.routines = [];
+    mount();
+    await settle();
+    expect(container.querySelector('[data-panel-empty="routines"]')!.textContent).toBe("Routines are recurring tasks this bot runs on a schedule. Ask it in chat to set one up.");
   });
 });

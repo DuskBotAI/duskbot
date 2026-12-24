@@ -69,9 +69,12 @@ export function valueUnderName(text: string, name: string): string | null {
 }
 
 /** The newest value the person wrote under any of `names` in their own messages on this branch; never a bot's text.
- * A message that is nothing but a key, sent while a card asking for one of `names` was the bot's last word, is that
- * key: the person answered the card in the chat. */
+ * Without a label or NAME=, a message's only key counts when the message names the secret in plain words ("add this
+ * key in dagon gk_..."), or when it answers the bot: a card asking for one of `names`, a question, or an MCP server
+ * call was the bot's last word before it. A link, URL or address is the message's one web address, a private one
+ * with a key inside it included. */
 export function pastedSecret(path: readonly Message[], wanted: readonly string[]): string | null {
+  const links = wanted.filter(namesLink);
   let seen = 0;
   for (let index = path.length - 1; index >= 0 && seen < RECENT_PERSON_MESSAGES; index--) {
     const message = path[index]!;
@@ -79,26 +82,82 @@ export function pastedSecret(path: readonly Message[], wanted: readonly string[]
     seen++;
     const pairs = namedValues(message.text).reverse();
     for (const pair of pairs) if (wanted.some((name) => names(pair, name))) return pair.value;
-    const bare = bareKey(message.text);
-    if (bare && askedJustBefore(path, index, wanted)) return bare;
+    if (links.length) {
+      const address = soleAddress(message.text);
+      if (address && (namesApp(message.text, links) || answersBot(path, index, wanted))) return address;
+      continue;
+    }
+    const only = soleKey(message.text);
+    if (only && (mentions(message.text, only, wanted) || answersBot(path, index, wanted))) return only;
   }
   return null;
 }
 
+const LINK_WORDS = new Set(["link", "links", "url", "urls", "address", "addresses", "endpoint", "uri"]);
+
+/** A name for a web address rather than a key: "Tally MCP link", ZAPIER_MCP_URL. */
+export function namesLink(name: string): boolean {
+  return wordsOf(name).some((word) => LINK_WORDS.has(word));
+}
+
+/** The text's one http(s) address, when it holds exactly one. */
+function soleAddress(text: string): string | null {
+  const found = [...new Set((text.match(/\bhttps?:\/\/[^\s"'`<>]+/giu) ?? []).map((url) => url.replace(/[)\],;.!?]+$/u, "")))];
+  if (found.length !== 1 || !URL.canParse(found[0]!)) return null;
+  return looksLikeValue(found[0]!) ? found[0]! : null;
+}
+
+/** The text, its address included, holds every word that names the app of one of `links`. A link named only by its
+ * kind ("MCP link") names no app, so any message's one address is it. */
+function namesApp(text: string, links: readonly string[]): boolean {
+  const held = new Set(wordsOf(text));
+  return links.some((name) => wordsOf(name).filter((word) => !FILLER.has(word) && !LINK_WORDS.has(word)).every((word) => held.has(word)));
+}
+
 const BARE_KEY_MIN = 16;
 
-/** One word that reads as a key or token: long, with letters and digits, no spaces. */
-function bareKey(text: string): string | null {
-  const value = text.trim().replace(/^["'`]|["'`]$/g, "");
-  if (value.length < BARE_KEY_MIN || /\s/.test(value) || !/\d/.test(value) || !/\p{L}/u.test(value)) return null;
+/** One word that reads as a key or token: long, with letters and digits, no spaces, not an address. */
+function keyWord(word: string): string | null {
+  const value = word.replace(/^["'`(<[]+|["'`)>\],;.!?]+$/g, "");
+  if (value.length < BARE_KEY_MIN || !/\d/.test(value) || !/\p{L}/u.test(value)) return null;
+  if (value.includes("://") || value.includes("@") || /^[/~]/.test(value) || /^[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/\S*)?$/.test(value)) return null;
   return looksLikeValue(value) ? value : null;
 }
 
-/** The bot's last word before the person's message at `index` included a card asking for one of `wanted`, still open. */
-function askedJustBefore(path: readonly Message[], index: number, wanted: readonly string[]): boolean {
+/** The text's one key, when it holds exactly one. */
+function soleKey(text: string): string | null {
+  const keys = [...new Set(text.split(/\s+/).map(keyWord).filter((key): key is string => key !== null))];
+  return keys.length === 1 ? keys[0]! : null;
+}
+
+/** The text, outside its key, holds every word that names one of `wanted` (Dagon for "Dagon API key"). */
+function mentions(text: string, key: string, wanted: readonly string[]): boolean {
+  const held = new Set(wordsOf(text.split(key).join(" ")));
+  return wanted.some((name) => {
+    const core = wordsOf(name).filter((word) => !FILLER.has(word));
+    return core.length > 0 && core.every((word) => held.has(word));
+  });
+}
+
+const MCP_SERVER_TOOL = /(?:^|_)mcp_server$/;
+
+const PLAIN = new Set(["the", "my", "your", "a", "an", "for", "mcp", "server", "service"]);
+
+/** A question of the bot's that asks for one of `wanted` by any of its words ("What's its API key?"), not a greeting. */
+function asksFor(text: string, wanted: readonly string[]): boolean {
+  if (!text.includes("?")) return false;
+  const held = new Set(wordsOf(text));
+  return wanted.some((name) => wordsOf(name).some((word) => !PLAIN.has(word) && held.has(word)));
+}
+
+/** The bot's last word before the person's message at `index` asked for it: a still-open card for one of `wanted`, a
+ * question naming it, or an MCP server it was connecting. */
+function answersBot(path: readonly Message[], index: number, wanted: readonly string[]): boolean {
   for (let before = index - 1; before >= 0; before--) {
     const message = path[before]!;
     if (message.role === "user") return false;
+    if (message.kind === "text" && message.text && asksFor(message.text, wanted)) return true;
+    if (message.kind === "activity" && message.tool && MCP_SERVER_TOOL.test(message.tool.name)) return true;
     const asked = message.kind === "secret" ? message.secret : undefined;
     if (asked && !asked.dismissed && !asked.stopped && asked.savedAt === undefined && !asked.provided &&
       wanted.some((name) => sameSecretName(asked.label, name))) return true;

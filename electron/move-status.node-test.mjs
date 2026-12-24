@@ -341,6 +341,35 @@ test("a report goes a moment after it changes, at most once a minute, and every 
   assert.equal(timers.length, 0);
 });
 
+test("offline, the report backs off after each failure and is logged once, however often the move changes", async () => {
+  let clock = 1_800_000_000_000, up = false, phase = 0;
+  const timers = [], tries = [], lines = [];
+  const r = createMoveStatusReport({ status: () => ({ v: 1, phase: `p${phase}`, reason: null }), signIn: () => "device-1", now: () => clock, log: (line) => lines.push(line),
+    send: async () => { tries.push(clock); if (!up) throw new TypeError("fetch failed"); return true; },
+    timers: { set: (work, ms) => { const timer = { work, at: clock + ms }; timers.push(timer); return timer; }, clear: (timer) => { const at = timers.indexOf(timer); if (at >= 0) timers.splice(at, 1); } } });
+  const pass = async (ms) => {
+    const until = clock + ms;
+    for (let next = timers.sort((a, b) => a.at - b.at)[0]; next && next.at <= until; next = timers.sort((a, b) => a.at - b.at)[0]) {
+      timers.splice(timers.indexOf(next), 1);
+      clock = next.at;
+      next.work();
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+    clock = until;
+  };
+  // one home's passes change the report every few seconds while it waits for the network
+  for (let second = 0; second < 3 * 3600; second += 10) { phase += 1; r.changed(); await pass(10_000); }
+  assert.ok(tries.length <= 16, `tried ${tries.length} times in 3 hours`);
+  const gaps = tries.slice(1).map((at, i) => at - tries[i]);
+  assert.ok(gaps.at(-1) >= MOVE_STATUS_HEARTBEAT_MS - MOVE_STATUS_SETTLE_MS, "waits up to 15 minutes between tries");
+  assert.deepEqual(lines, ["one home: the Admin hears where the move stands later (fetch failed)"]);
+  up = true;
+  await pass(MOVE_STATUS_HEARTBEAT_MS + MOVE_STATUS_SETTLE_MS);
+  assert.equal(lines.length, 2);
+  assert.match(lines[1], /^one home: the Admin hears where the move stands again \(after \d+ failed tries\)$/);
+  r.close();
+});
+
 test("the move's own changes send the report by themselves, a moment later", async () => {
   const timers = [];
   const f = installed({ state: signedIn({ machine: { status: "ready", origin: CLOUD } }),

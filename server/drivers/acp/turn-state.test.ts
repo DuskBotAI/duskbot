@@ -37,3 +37,17 @@ describe("endTurn on a reply that is a provider's error body", () => {
     expect(replies).toEqual(["Let me check the deploy.", ERROR_BODY]);
   });
 });
+
+describe("endTurn on a reply that is an engine's own error line", () => {
+  it("fails the turn with the plain failure instead of posting the raw line as the reply", () => {
+    const { current, replies } = turnWith("Execution failed: CAPIError: 401 Unauthorized");
+    expect(endTurn(current, true, null, "Copilot")).toMatchObject({ ok: false, stopReason: "auth_required", error: { setup: true, message: expect.stringMatching(/^Copilot stopped with an error/) } });
+    expect(replies).toEqual([]);
+  });
+
+  it("keeps an ordinary reply that starts with Error as the reply", () => {
+    const { current, replies } = turnWith("Error: 3 tests failed in the suite, here is why.");
+    expect(endTurn(current, true, null, "OpenCode")).toEqual({ ok: true, stopReason: null });
+    expect(replies).toEqual(["Error: 3 tests failed in the suite, here is why."]);
+  });
+});

@@ -118,7 +118,8 @@ describe("what a launch shows", () => {
     prefs.set("dusk.mobile.signInOffer", "dismissed");
     accountAnswer = () => new Promise<Response>(() => {});
     await launch();
-    expect(heading()).toBe("Pick a cloud");
+    // the places list is a lazy chunk: its first import can outlast settle() on a loaded machine; the service never answers
+    await vi.waitFor(() => expect(heading()).toBe("Pick a cloud"));
     expect(inside()).toBeNull();
     expect(prefs.get("dusk.mobile.connections.v1")).toBeUndefined();
   });

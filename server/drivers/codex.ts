@@ -19,14 +19,14 @@ import { botBox } from "../bot-box/box.ts";
 import { engineReadScope } from "./engine-read-scope.ts";
 import { assertProfileApplied, namedApprovalParams, type CodexApprovalParams } from "./codex-read-profile.ts";
 import { laterStartup, openStartupModelCatalog, unconfirmedModelCatalog, writeStartupModelCache } from "../startup-model-catalog.ts";
+import { initializeCodexAppServer, noteCodexTurnFailure, reportCodexTurn } from "./codex-launch-report.ts";
 import { cloudHomeConfigured } from "../cloud-home.ts";
-import { serverVersion } from "../environment.ts";
 import { ChatGptPlanAuthController } from "./chatgpt-plan-auth.ts";
 import { captureCliTree, cliVersionReader, describeSpawnFailure, execCli, killCliTree, spawnCli, waitForExit } from "../procs.ts";
 import { CodexAppServerPool, codexSpawnKey, codexWarmEnabled, type CodexUsageTotal } from "./codex-app-server-pool.ts";
 import { codexLaunch, codexLaunchSlot, codexRpcTimeoutMs, keepStopping, RELAUNCH_EXIT_WAIT_MS, spawnHoldingSlot, tryCodexLaunchSlot } from "./codex-process.ts";
 import { isReservedMcpEnvEntry } from "../mcp-registry.ts";
-import { MCP_RESTART_ENV } from "../mcp-app-catalog.ts";
+import { HARNESS_SET_MCP_ENV } from "../mcp-app-catalog.ts";
 
 import type {
   DriverCreateInput,
@@ -54,11 +54,11 @@ import { commandSummary, toolDetailPreview } from "../tool-summary.ts";
 import { codexDeveloperInstructions, syncCodexInstructions } from "./codex-instructions.ts";
 import { volatileContextNote, withContextNote } from "./prompt-split.ts";
 import type { ApprovalMode } from "../../shared/approval-mode.ts";
-import { cliExitCode, rpcFailureCode } from "../../shared/usage-signals.ts";
+import { cliExitCode } from "../../shared/usage-signals.ts";
 import { CodexDeviceAuthController } from "./codex-device-auth.ts";
 import { codexAccountEmail, codexHome } from "./codex-identity.ts";
 import { boundedLabel, containsControlCharacter, mcpAppApprovalForm, plainRecord } from "./codex-app-approval.ts";
-import { archivedNativeCodexThread, CODEX_MISSING_CREDENTIALS, CODEX_SIGN_IN_EXPIRED, codexLimitFacts, codexNotSignedIn, CodexRpcError, codexSignInExpired, codexAccountRefusedModel, codexSignInDead, codexSignInRefused, codexErrorCode, codexUserError, missingNativeCodexThread, type CodexRoute } from "./codex-errors.ts";
+import { archivedNativeCodexThread, CODEX_MISSING_CREDENTIALS, CODEX_SIGN_IN_EXPIRED, codexLimitFacts, codexNotSignedIn, CodexRpcError, codexSignInExpired, codexAccountRefusedModel, codexSignInDead, codexSignInRefused, codexErrorCode, codexPolicyRefusal, codexRequestFailureCode, codexUsageCode, codexUserError, missingNativeCodexThread, type CodexRoute } from "./codex-errors.ts";
 import { codexLoginCheck, codexLoginStatus, enterCodexRenewal, codexSignInIdentity, storedCodexLogin } from "./codex-login.ts";
 import { keyRejected, noteKeyAccepted, noteKeyRejected } from "../key-rejections.ts";
 import { classifyResumeFailure, mayReplay, rebuiltSessionNotice, recoveryPromptFor } from "../resume-recovery.ts";
@@ -67,7 +67,7 @@ import { parseProtocolAskQuestions, questionChoices } from "../../shared/ask-que
 import { codexQuestionReply, openAsyncQuestion, type CodexAsk } from "./codex-questions.ts";
 import { codexReleaseUpdate, codexUpdateCommand } from "./codex-update.ts";
 export { codexUpdateCommand };
-import { effectiveApprovalPolicy, effectiveApprovalsReviewer } from "./codex-approval-config.ts"; import { AGENTS_TOOL_TIMEOUT_SECONDS } from "./agents-tool-limit.ts"; import { COMPUTER_TOOL_TIMEOUT_SECONDS } from "../harness-budget.ts";
+import { effectiveApprovalPolicy, effectiveApprovalsReviewer } from "./codex-approval-config.ts"; import { AGENTS_TOOL_TIMEOUT_SECONDS } from "./agents-tool-limit.ts"; import { COMPUTER_TOOL_TIMEOUT_SECONDS, DEVICE_TOOL_TIMEOUT_SECONDS } from "../harness-budget.ts";
 import { canUseMcpServer } from "../../shared/tool-scope.ts";
 import { assertToolScopeSupported } from "../../shared/tool-scope-support.ts";
 import { appMountFor, gateServer, mcpStdioServer } from "../mcp-gate-config.ts"; import { OWN_APPS_SERVER } from "../../shared/own-apps.ts";
@@ -534,8 +534,8 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
       const approvalMode: ApprovalMode = turn.approvalMode ?? (config.fullAuto ? "full" : "ask");
       for (const [name, server] of Object.entries(turn.integrations?.custom ?? {})) {
         if ("url" in server) continue;
-        // Saving a server refuses every DUSK_ name, so only the harness itself puts the restart count here.
-        const reserved = Object.entries(server.env).find(([key, value]) => key !== MCP_RESTART_ENV && isReservedMcpEnvEntry(key, value));
+        // Saving a server refuses every DUSK_ name, so only the harness itself puts the restart count and the test-run wrapper here.
+        const reserved = Object.entries(server.env).find(([key, value]) => !HARNESS_SET_MCP_ENV.has(key) && isReservedMcpEnvEntry(key, value));
         if (reserved) {
           throw new Error(`Custom MCP server “${name}” cannot set reserved environment variable “${reserved[0]}”`);
         }
@@ -629,8 +629,8 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
           mountSelected("agents", "agents", turn.integrations.agents, "approve"); if (selectedMcp.has("agents")) appServerArgs.push("-c", `mcp_servers.agents.tool_timeout_sec=${AGENTS_TOOL_TIMEOUT_SECONDS}`);
         }
         if (turn.integrations?.localComputer) {
-          // codex ends an mcp call after 60 s by default; waking a computer on its first call can take longer
-          mountSelected("computer", "computer", turn.integrations.localComputer); if (selectedMcp.has("computer")) appServerArgs.push("-c", `mcp_servers.computer.tool_timeout_sec=${COMPUTER_TOOL_TIMEOUT_SECONDS}`);
+          // OpenAI refuses a tool namespace named "computer" (400 reserved namespace, 2026-11); codex ends an mcp call after 60 s by default, and waking a computer can take longer
+          mountSelected("computer", "duskbot_computer", turn.integrations.localComputer); if (selectedMcp.has("duskbot_computer")) appServerArgs.push("-c", `mcp_servers.duskbot_computer.tool_timeout_sec=${COMPUTER_TOOL_TIMEOUT_SECONDS}`);
         }
         if (turn.integrations?.browser) {
           // OpenAI's Responses API refuses a tool namespace named "browser" (400 "reserved namespace 'browser'", 2026-11).
@@ -638,7 +638,8 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
           // call codex gave up on still holds the browser, so every next call waited behind it and was refused as busy
           mountSelected("browser", "duskbot_browser", turn.integrations.browser); if (selectedMcp.has("duskbot_browser")) appServerArgs.push("-c", `mcp_servers.duskbot_browser.tool_timeout_sec=${COMPUTER_TOOL_TIMEOUT_SECONDS}`);
         }
-        for (const name of ["data", "email", "device"] as const) if (turn.integrations?.[name]) mountSelected(name, name, turn.integrations[name]);
+        // Codex ends an MCP call after 60 s unless told otherwise; a device call can wait on the person's card or a phone send's hold
+        for (const name of ["data", "email", "device"] as const) if (turn.integrations?.[name]) { mountSelected(name, name, turn.integrations[name]); if (selectedMcp.has(name)) appServerArgs.push("-c", `mcp_servers.${name}.tool_timeout_sec=${name === "device" ? DEVICE_TOOL_TIMEOUT_SECONDS : COMPUTER_TOOL_TIMEOUT_SECONDS}`); }
         // A `-c` override merges with a same-named server in config.toml, and stdio over url is
         // "invalid configuration" that kills the turn, so such a server mounts under its own name.
         const codexConfig = codexConfigMcp(env), declaredInCodexConfig = codexConfig.names;
@@ -718,7 +719,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
       const state = {
         settled: false,
         lastError: "",
-        lastErrorSetup: false, signInRefused: false,
+        lastErrorSetup: false, signInRefused: false, policyRefused: false,
         retryError: "",
         authRecovery: false,
         lastText: "",
@@ -824,6 +825,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
       const settle = async (ok: boolean, stopReason: string | null, keep = false) => {
         if (state.settled) return;
         state.settled = true;
+        reportCodexTurn(server, config.cli, ok, stopReason);
         for (const finish of Array.from(asks.values())) finish("deny", "dusk bot: the turn ended", "system");
         for (const p of rpcPending.values()) p.reject(new Error("turn settled"));
         rpcPending.clear();
@@ -1074,12 +1076,12 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
         return true;
       };
       const turnError = (error: { message?: unknown; codexErrorInfo?: unknown }) => {
-        const raw = String(error.message);
-        const refused = chatgptTurn && loginMark() !== null && (codexSignInRefused(error) ||
+        const raw = String(error.message), policy = codexPolicyRefusal(error.codexErrorInfo);
+        const refused = !policy && chatgptTurn && loginMark() !== null && (codexSignInRefused(error) ||
           (state.authRecovery && !/\b403\b|forbidden/i.test(raw) && /\b401\b|unauthorized/i.test(raw)));
         if ((abandoned && refusedModelRetried) || retryLoginRace(raw, refused)) return; // a relaunched attempt's last words
         // a refused sign-in is a sign-out; a model ChatGPT refused this account (a CLI older than it) runs once more, unseen, on the default
-        if (refused) state.signInRefused = true;
+        if (refused) state.signInRefused = true; else if (policy) { state.policyRefused = true; console.warn(`codex: OpenAI refused a request under a usage policy: ${raw.slice(0, 300)}`); }
         else if (route === "own" && !refusedModelRetried && !state.streamed && attempt < RETRY_MAX_ATTEMPTS - 1 && codexAccountRefusedModel(raw, route)) {
           hideRefusedModel(raw);
           const usable = codexUsableModel(models, ownRefused);
@@ -1087,12 +1089,12 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
         }
         if (refused) loginRefused(); else if (chatgptTurn && CODEX_MISSING_CREDENTIALS.test(raw)) loginCheck.forget();
         const message = refused ? codexSignInExpired(raw) : codexUserError(raw, route, error.codexErrorInfo);
-        const setup = refused || classifyError({ text: raw }).reason === "auth";
+        const setup = refused || (!policy && classifyError({ text: raw }).reason === "auth");
         if (message === state.lastError && (state.lastErrorSetup || !setup)) return;
         state.lastError = message;
         state.lastErrorSetup ||= setup;
         hideRefusedModel(raw);
-        const errorCode = codexErrorCode(error.codexErrorInfo);
+        const errorCode = codexUsageCode(raw, message, codexErrorCode(error.codexErrorInfo));
         emit({ ...base(threadId, turnId), type: "runtime.error", message, ...(setup ? { setup: true } : {}), ...(errorCode ? { errorCode } : {}), ...codexLimitFacts(raw, route, error.codexErrorInfo) });
       };
       const handleNotification = (msg: any) => {
@@ -1280,7 +1282,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
             if (abandoned) break;
             reportUnsupportedCalls(rolloutAt, (message) => emit({ ...base(threadId, turnId), type: "runtime.notice", message }));
             void settle(t.status === "completed", t.status === "completed" ? null : state.signInRefused ? "auth_required" :
-              (classifyError({ text: state.lastError }).reason === "provider_safety" ? "provider_safety" : (state.lastError || t.status || "failed")), true);
+              (state.policyRefused || classifyError({ text: state.lastError }).reason === "provider_safety" ? "provider_safety" : (state.lastError || t.status || "failed")), true);
             break;
           }
           case "error": {
@@ -1382,11 +1384,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
       try {
         let initialized = server.initialized as { userAgent?: unknown } | undefined;
         if (initialized === undefined) {
-          initialized = await request("initialize", {
-            clientInfo: { name: "duskbot", title: "dusk bot", version: serverVersion() },
-            // Named permission profiles are an experimental app-server field in Codex 0.151.
-            capabilities: { experimentalApi: true },
-          });
+          initialized = await initializeCodexAppServer(request, config.cli, () => abandoned);
           send({ jsonrpc: "2.0", method: "initialized", params: {} });
           server.initialized = initialized ?? null;
         }
@@ -1456,9 +1454,9 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
           approvalParams = customApprovalParams(effectiveConfig);
         } else {
           const cwd = turn.cwd ?? homedir();
-          approvalParams = namedApprovalParams(approvalMode, approvalMode === "full" ? undefined : engineReadScope({
-            dataDir: DATA_DIR, home: homedir(), cwd, botId: turn.botId, threadId, boxed: botBox.enabled(), extraReadable: [...botBox.readOnlyFor(cwd), ...botBox.lentFor(cwd)],
-          }), effectiveConfig);
+          approvalParams = namedApprovalParams(approvalMode, approvalMode === "full" || botBox.enabled() ? undefined : engineReadScope({
+            dataDir: DATA_DIR, home: homedir(), cwd, botId: turn.botId, threadId, boxed: false, extraReadable: [...botBox.readOnlyFor(cwd), ...botBox.lentFor(cwd)],
+          }), effectiveConfig, botBox.enabled());
         }
         const threadConfig = () => approvalParams.config
           ? { config: { ...selectionConfig.config, ...approvalParams.config } }
@@ -1618,6 +1616,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
         const message = refused ? codexSignInExpired(raw) : codexUserError(raw, route);
         const needsAuth = refused || /(?:\b401\b|unauthorized|missing bearer|authentication required)/i.test(raw);
         const verdict = classifyError(failure);
+        noteCodexTurnFailure(server, verdict.reason);
         if (warmRestartable() && (e instanceof StaleWarmThread || !server.alive() || /\btimed out after\b/.test(raw))) return restartCold();
         if (!state.settled && !abandoned && !recoveredMissingSession && !stopRequested && !needsAuth && codexTurnId === null && earlyNotifications.length === 0 && verdict.transient && attempt < RETRY_MAX_ATTEMPTS - 1 && state.sawStreamDelta === false) {
           return relaunch(verdict.reason, message, "rpc_error");
@@ -1628,7 +1627,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
             ...base(threadId, turnId), type: "runtime.error",
             message: earlyNotifications.some((event) => ["commandExecution", "fileChange", "mcpToolCall", "webSearch"].includes(event.params?.item?.type))
               ? `${message} A tool action may have run. Check its effects before trying again.` : message,
-            ...(needsAuth ? { setup: true } : codexLimitFacts(raw, route)), ...(e instanceof CodexRpcError && rpcFailureCode(e.code, raw) ? { errorCode: rpcFailureCode(e.code, raw) } : {}),
+            ...(needsAuth ? { setup: true } : codexLimitFacts(raw, route)), ...codexRequestFailureCode(e, raw, message),
           });
           await settle(false, needsAuth ? "auth_required" : verdict.reason === "provider_safety" ? "provider_safety" : "rpc_error");
         }

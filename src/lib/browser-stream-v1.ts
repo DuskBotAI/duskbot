@@ -92,9 +92,15 @@ export function createLiveInputQueue(send: (body: Body) => Promise<unknown>, onE
   let active: Promise<void> | null = null;
   let generation = 0;
   let stopped = false;
+  /** The browser fell behind: presses stop until the view reconnects. */
   const halt = (cause: unknown) => {
     queue = queue.filter(afterHalt);
     if (!stopped) { stopped = true; onError(cause); }
+  };
+  /** One action was refused or lost: the presses queued behind it aimed at a page that did not change, the next ones go. */
+  const refused = (cause: unknown) => {
+    queue = queue.filter(afterHalt);
+    if (!stopped) onError(cause);
   };
   const next = (): Body[] => {
     const taken = [queue.shift()!];
@@ -119,7 +125,7 @@ export function createLiveInputQueue(send: (body: Body) => Promise<unknown>, onE
           if (current !== generation) continue;
           // The server stops a batch at its first failure, so its later releases may never have been sent.
           if (taken.length > 1) queue.unshift(...taken.slice(1).filter(releases));
-          halt(cause);
+          refused(cause);
         }
       }
     })().finally(() => { active = null; run(); });

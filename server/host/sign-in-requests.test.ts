@@ -3,10 +3,11 @@ import { signInResumePrompt } from "../../shared/sign-in-request.ts";
 import { createSignInRequests, type SignInRequestDeps } from "./sign-in-requests.ts";
 import type { LadderResult } from "./site-block-ladder.ts";
 import type { BotRecord, Message } from "../store.ts";
+import type { Surface } from "../../shared/wire.ts";
 
 const bot = { id: "b1", name: "Pepper", color: "green" } as BotRecord;
 
-function harness(recover: LadderResult[] = [{ outcome: "check", homeTried: false, waitedMs: 45_000 }]) {
+function harness(recover: LadderResult[] = [{ outcome: "check", homeTried: false, waitedMs: 45_000 }], place: Surface = "browser") {
   const messages: Message[] = [];
   const pleas: Array<{ key: string; reason: unknown; ref: Record<string, unknown> }> = [];
   const watched: unknown[] = [];
@@ -15,7 +16,7 @@ function harness(recover: LadderResult[] = [{ outcome: "check", homeTried: false
   const deps: SignInRequestDeps = {
     store: {
       appendMessage: ((_threadId: string, row: Partial<Message>) => {
-        const message = { id: `m${messages.length + 1}`, at: Date.now(), ...row } as Message;
+        const message = { id: `m${messages.length + 1}`, at: t, ...row } as Message;
         messages.push(message);
         return message;
       }) as SignInRequestDeps["store"]["appendMessage"],
@@ -27,7 +28,7 @@ function harness(recover: LadderResult[] = [{ outcome: "check", homeTried: false
       }) as SignInRequestDeps["store"]["patchMessage"],
     },
     connectorThread: () => ({ bot, group: undefined }),
-    signInPlace: () => "browser",
+    signInPlace: () => place,
     threadLanguage: () => undefined,
     followCard: () => undefined,
     computerControl: {
@@ -119,6 +120,47 @@ describe("one ask per site per task", () => {
   });
 });
 
+describe("one sign-in ask per site", () => {
+  it("does not ask again once the person signed in during this task, and asks anew in a later task", async () => {
+    const run = harness();
+    run.person("check my orders");
+    await run.requestSignIn(bot, "t1", "example.com", "");
+    run.messages.find((message) => message.kind === "signin")!.signIn!.done = true;
+    expect(await run.requestSignIn(bot, "t1", "example.com", "")).toEqual({ site: "example.com", place: "browser", outcome: "signed-in-before" });
+    expect(cards(run.messages)).toHaveLength(1);
+    expect(await run.requestSignIn(bot, "t1", "other.example.org", "")).toMatchObject({ site: "other.example.org", messageId: expect.any(String) });
+    run.person("now check my returns");
+    expect(await run.requestSignIn(bot, "t1", "example.com", "")).toMatchObject({ site: "example.com", messageId: expect.any(String) });
+  });
+
+  it("does not ask again when the person's latest line answered the card", async () => {
+    const run = harness();
+    run.person("check my orders");
+    await run.requestSignIn(bot, "t1", "example.com", "");
+    run.messages.find((message) => message.kind === "signin")!.signIn!.answeredInChat = true;
+    run.person("done, signed in");
+    expect(await run.requestSignIn(bot, "t1", "example.com", "")).toEqual({ site: "example.com", place: "browser", outcome: "signed-in-before" });
+    expect(cards(run.messages)).toHaveLength(1);
+  });
+
+  it("does not ask again right after the person declined", async () => {
+    const run = harness();
+    run.person("check my orders");
+    await run.requestSignIn(bot, "t1", "example.com", "");
+    run.messages.find((message) => message.kind === "signin")!.signIn!.cancelled = true;
+    expect(await run.requestSignIn(bot, "t1", "example.com", "")).toEqual({ site: "example.com", place: "browser", outcome: "declined-before" });
+    expect(cards(run.messages)).toHaveLength(1);
+  });
+
+  it("still replaces a card the person has not answered yet with a newer one", async () => {
+    const run = harness();
+    run.person("check my orders");
+    await run.requestSignIn(bot, "t1", "example.com", "");
+    expect(await run.requestSignIn(bot, "t1", "example.com", "a new reason")).toMatchObject({ messageId: "m3" });
+    expect(run.messages[1]!.signIn?.superseded).toBe(true);
+  });
+});
+
 describe("one ask on screen, whatever the bot wrote", () => {
   it("turns the bot's own line that only asked into the card, and trims the ask out of a line with news", async () => {
     const run = harness();
@@ -157,6 +199,34 @@ describe("a human check card", () => {
     expect(card.text).not.toMatch(/please|complete this check/i);
     expect(run.pleas).toEqual([{ key: "b1", reason: "human check on pastebin.com", ref: { botId: "b1", threadId: "t1", messageId: "m1", site: "pastebin.com", place: "browser", check: true } }]);
     expect(run.watched).toEqual([{ botId: "b1", threadId: "t1", messageId: "m1", site: "pastebin.com", place: "browser" }]);
+  });
+
+  it("puts the check of a bot set to use this Mac in its built-in browser when that is where it last worked, so Take over opens it", async () => {
+    const run = harness(undefined, "local");
+    const tool = (name: string) => run.messages.push({ id: `a${run.messages.length + 1}`, at: 0, role: "bot", kind: "activity", tool: { name } } as Message);
+    run.person("apply to the Lever job");
+    tool("mcp__computer__screenshot");
+    tool("mcp__browser__agent_browser_click");
+    tool("mcp__agents__memory_search");
+    const made = await run.requestSignIn(bot, "t1", "jobs.lever.co", "", true, "no other route applies");
+    expect(made).toMatchObject({ site: "jobs.lever.co", place: "browser" });
+    expect(cards(run.messages)[0]!.signIn).toMatchObject({ place: "browser", check: true });
+    expect(run.watched).toEqual([expect.objectContaining({ place: "browser" })]);
+  });
+
+  it("keeps this Mac as the place when the bot last worked on this Mac's screen, or not on a screen at all this task", async () => {
+    const onScreen = harness(undefined, "local");
+    onScreen.person("old task");
+    onScreen.messages.push({ id: "a0", at: 0, role: "bot", kind: "activity", tool: { name: "mcp__browser__agent_browser_open" } } as Message);
+    onScreen.person("sign in to example.com on this Mac");
+    onScreen.messages.push({ id: "a1", at: 0, role: "bot", kind: "activity", tool: { name: "mcp__browser__agent_browser_open" } } as Message);
+    onScreen.messages.push({ id: "a2", at: 0, role: "bot", kind: "activity", tool: { name: "mcp__computer__click" } } as Message);
+    expect(await onScreen.requestSignIn(bot, "t1", "example.com", "")).toMatchObject({ place: "local" });
+    const fresh = harness(undefined, "local");
+    fresh.person("old task");
+    fresh.messages.push({ id: "a0", at: 0, role: "bot", kind: "activity", tool: { name: "mcp__browser__agent_browser_open" } } as Message);
+    fresh.person("sign in to example.com");
+    expect(await fresh.requestSignIn(bot, "t1", "example.com", "")).toMatchObject({ place: "local" });
   });
 
   it("leaves an ordinary sign-in card as it was, unwatched and with no recovery", async () => {

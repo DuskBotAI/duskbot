@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { MESSENGER_LABELS, type MessengerPlatform } from "../../shared/messengers.ts";
+import { MESSENGER_LABELS, MESSENGER_PLATFORMS, type MessengerPlatform } from "../../shared/messengers.ts";
 import { isErrorDump } from "../../shared/failed-turn.ts";
 import { parseChatCommand } from "../../shared/chat-commands.ts";
 import { liveCardKind } from "../../shared/live-approval.ts";
@@ -26,6 +26,8 @@ export interface InboundMessage {
   addressed: boolean;
   /** The message this one replies to, as the chat app delivered it: `own` when the bot sent it. */
   quoted?: { name: string; own: boolean; text: string };
+  /** Where a pairing code would be when it is not the whole text (an email's subject or first line). */
+  pairText?: string;
 }
 export interface OutboundFile { bytes: Buffer; mime: string; name: string; kind: "image" | "file" | "audio" }
 /** A tap on one of a card's buttons: Telegram's callback query, or Discord's interaction (its id and token). */
@@ -61,6 +63,8 @@ export interface MessengerBridgeDeps {
   compact?(botId: string, threadId: string, focus: string): Promise<"started" | "busy" | "failed">;
   /** `/new` left this conversation: what it taught is captured now, and it stays saved and searchable. */
   leftConversation?(botId: string, threadId: string): void;
+  /** The bot's own first line for the conversation /new starts, written for the person; null keeps the plain one. */
+  newChatLine?(botId: string, fromThreadId?: string): Promise<string | null>;
   /** Resolves once the message is accepted (started, steered or queued). `outside`: anyone but the owner in a direct
    * chat, so the turn runs as outside work. */
   send(input: { botId: string; threadId: string; text: string; sendId: string; person: MessengerPerson; outside: boolean; platform: MessengerPlatform }): Promise<void>;
@@ -99,12 +103,16 @@ function escapeAttribute(value: string): string {
 }
 
 export function messengerSendId(platform: MessengerPlatform, botId: string, chatId: string, messageId: string): string {
-  return `${platform === "telegram" ? "tg" : "dc"}-${createHash("sha256").update(`${botId}|${chatId}|${messageId}`).digest("hex").slice(0, 40)}`;
+  const prefix = platform === "telegram" ? "tg" : platform === "discord" ? "dc" : platform === "email" ? "em" : "sms";
+  return `${prefix}-${createHash("sha256").update(`${botId}|${chatId}|${messageId}`).digest("hex").slice(0, 40)}`;
 }
 
 export function conversationKey(platform: MessengerPlatform, botId: string, chatId: string): string {
   return `${platform}:${botId}:${chatId}`;
 }
+
+/** SMS costs the person money and mail must never answer spam: neither ever answers someone not let in. */
+const answersStrangers = (platform: MessengerPlatform) => platform !== "sms" && platform !== "email";
 
 export function personLetIn(link: Pick<MessengerLink, "owner" | "allowed">, personId: string): boolean {
   return link.owner?.id === personId || link.allowed.some((one) => one.kind === "person" && one.id === personId);
@@ -139,7 +147,7 @@ export function createMessengerBridge(deps: MessengerBridgeDeps) {
     const key = typingKey(p);
     if (typing.has(key) || stopped) return;
     const transport = deps.transport(p.platform);
-    if (!transport) return;
+    if (!transport || transport.typingEveryMs <= 0) return;
     const tick = () => {
       if (stopped || !deps.state.pending().some((one) => typingKey(one) === key)) { typing.delete(key); return; }
       void transport.typing(p.botId, p.chatId).catch(() => {});
@@ -364,14 +372,23 @@ export function createMessengerBridge(deps: MessengerBridgeDeps) {
     const botName = deps.bot(botId)?.name ?? "this bot";
     const text = message.text.trim();
 
+    let pairingAnswered = false;
     if (message.chatKind === "dm" && link.pairCode && !link.owner) {
-      const code = pairCodeIn(text);
+      const code = pairCodeIn(message.pairText ?? text);
       if (code && code === link.pairCode.toUpperCase()) {
         deps.claim(botId, platform, message.sender);
         await say(platform, botId, chatId, `Connected. This chat now goes to ${botName} in dusk bot, and only you can talk to it here until you let others in.`);
         return;
       }
-      if (code || /^\/start\b/.test(text)) deps.pairMiss(botId, platform);
+      if (code || /^\/start\b/.test(text)) {
+        deps.pairMiss(botId, platform);
+        if (answersStrangers(platform) && !personLetIn(link, message.sender.id)) {
+          await say(platform, botId, chatId, code
+            ? `That code doesn't match ${botName}'s. Ask ${botName} in dusk bot for its ${MESSENGER_LABELS[platform]} link and open it again.`
+            : `${botName} isn't claimed yet. Open the link ${botName} gave you in dusk bot, or send its pairing code here.`);
+          pairingAnswered = true;
+        }
+      }
     }
 
     const personIn = personLetIn(link, message.sender.id);
@@ -383,9 +400,10 @@ export function createMessengerBridge(deps: MessengerBridgeDeps) {
     }
     if (!personIn && !chatIn) {
       const group = message.chatKind === "group";
+      const quiet = !answersStrangers(platform);
       const told = deps.state.knock(
         { botId, platform, id: group ? chatId : message.sender.id, kind: group ? "chat" : "person", name: (group ? message.chatTitle : message.sender.name) || (group ? chatId : message.sender.id), at: now() },
-        (last) => last === undefined || now() - last >= TELL_STRANGER_EVERY_MS,
+        (last) => !quiet && !pairingAnswered && (last === undefined || now() - last >= TELL_STRANGER_EVERY_MS),
       );
       if (told) await say(platform, botId, chatId, group
         ? `${botName} only answers here once its owner lets this group in from dusk bot.`
@@ -399,7 +417,8 @@ export function createMessengerBridge(deps: MessengerBridgeDeps) {
       const old = deps.state.conversation(key);
       deps.state.dropConversation(key);
       if (old && deps.threadExists(botId, old.threadId)) deps.leftConversation?.(botId, old.threadId);
-      await say(platform, botId, chatId, "Started a new conversation. Memory carries over, and I can still look up our earlier chats.");
+      const line = await deps.newChatLine?.(botId, old && deps.threadExists(botId, old.threadId) ? old.threadId : undefined).catch(() => null);
+      await say(platform, botId, chatId, line || "Started a new conversation. Memory carries over, and I can still look up our earlier chats.");
       return;
     }
     if (chatCommand?.kind === "compact") {
@@ -439,7 +458,7 @@ export function createMessengerBridge(deps: MessengerBridgeDeps) {
       if (!threadId) { log(`${label} conversation could not be created.`); return; }
       mapping = { botId, platform, chatId, threadId, createdAt: now() };
       deps.state.setConversation(key, mapping);
-    }
+    } else if (deps.messages(mapping.threadId).some((m) => m.role === "user" && m.sendId === sendId)) return;
     const p: MessengerPending = {
       botId, platform, chatId, threadId: mapping.threadId, sendId, ...(message.chatKind === "group" ? { replyTo: message.messageId } : {}),
       startedAt: now(), notifiedInput: false,
@@ -466,11 +485,14 @@ export function createMessengerBridge(deps: MessengerBridgeDeps) {
     /** Messages from one bot's account are handled one at a time, in order. */
     receive(message: InboundMessage): Promise<void> {
       const lane = generationKey(message.botId, message.platform);
-      const task = (inbound.get(lane) ?? Promise.resolve()).then(() => handle(message));
+      const task = (inbound.get(lane) ?? Promise.resolve()).then(() => handle(message)).catch((error: unknown) => {
+        seen.delete(messengerSendId(message.platform, message.botId, message.chatId, message.messageId));
+        throw error;
+      });
       const tail = task.catch(() => log("A chat app message could not be handled."));
       inbound.set(lane, tail);
       void tail.then(() => { if (inbound.get(lane) === tail) inbound.delete(lane); });
-      return tail;
+      return task;
     },
     /** A tap on a card's button; only the paired owner's answer reaches the card. */
     choose(choice: InboundChoice): Promise<void> {
@@ -488,11 +510,11 @@ export function createMessengerBridge(deps: MessengerBridgeDeps) {
       for (const threadId of threads) evaluate(threadId);
     },
     forgetBot(botId: string, platform?: MessengerPlatform): void {
-      for (const one of platform ? [platform] : (["telegram", "discord"] as const)) generations.set(generationKey(botId, one), generation(botId, one) + 1);
+      for (const one of platform ? [platform] : MESSENGER_PLATFORMS) generations.set(generationKey(botId, one), generation(botId, one) + 1);
       const gone = deps.state.pending().filter((p) => p.botId === botId && (!platform || p.platform === platform));
       drop(gone);
       deps.state.removeBot(botId, platform);
-      for (const one of platform ? [platform] : (["telegram", "discord"] as const)) groupContext.drop(`${one}:${botId}:`);
+      for (const one of platform ? [platform] : MESSENGER_PLATFORMS) groupContext.drop(`${one}:${botId}:`);
     },
     forgetThread(threadId: string): void {
       drop(deps.state.pending().filter((p) => p.threadId === threadId));

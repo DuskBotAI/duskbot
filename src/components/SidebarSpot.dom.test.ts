@@ -320,3 +320,12 @@ describe("the sidebar's feedback and update spot", () => {
     });
   });
 });
+
+describe("spotFor while a download runs", () => {
+  it("shows the download, not the download page, when main also names a manual install", async () => {
+    const { spotFor } = await import("./SidebarSpot");
+    const update = { ready: null, available: "0.2.37", progress: 0.07, mode: "notice", manual: { version: "0.2.37", url: "https://dusk.bot/download" } } as unknown as AppUpdateState;
+    expect(spotFor(update, false, false)).toEqual({ kind: "downloading", version: "0.2.37", percent: 7 });
+    expect(spotFor({ ...update, progress: null } as AppUpdateState, false, false).kind).toBe("manual");
+  });
+});

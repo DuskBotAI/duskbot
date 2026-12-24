@@ -37,6 +37,8 @@ export const SERVICE_ALLOW: ReadonlyArray<{ methods: readonly string[]; path: Re
   { methods: ["GET"], path: /^\/api\/health$/ },
   { methods: ["GET"], path: /^\/api\/auth\/session$/ },
   { methods: ["GET"], path: /^\/api\/bots$/ },
+  // each part is read again through this gate, so one refused here comes back refused
+  { methods: ["GET"], path: /^\/api\/boot$/ },
   { methods: ["GET"], path: /^\/api\/threads\/[\w-]+\/messages$/ },
   { methods: ["GET"], path: /^\/api\/attachments\/[\w.-]+$/ },
   { methods: ["POST"], path: /^\/api\/bots\/[\w-]+\/tasks$/ },
@@ -342,6 +344,8 @@ export const CLIENT_ALLOW: ReadonlyArray<{ methods: readonly string[]; path: Reg
   { methods: ["GET"], path: /^\/api\/events$/ },
   // reads that carry no secrets
   { methods: ["GET"], path: /^\/api\/bots$/ },
+  // the start-up reads in one reply: each part is read again through this gate, so one refused here comes back refused
+  { methods: ["GET"], path: /^\/api\/boot$/ },
   { methods: ["GET"], path: /^\/api\/team-map$/ },
   { methods: ["GET"], path: /^\/api\/search$/ },
   { methods: ["GET"], path: /^\/api\/threads\/[\w-]+\/messages$/ },
@@ -361,12 +365,14 @@ export const CLIENT_ALLOW: ReadonlyArray<{ methods: readonly string[]; path: Reg
   // Only says whether a line is a stop, so the Team map knows where an @everyone line goes (routes/stop-line.ts).
   { methods: ["POST"], path: /^\/api\/stop-line$/ },
   { methods: ["POST"], path: /^\/api\/bots\/[\w-]+\/messages\/[\w-]+\/edit$/ },
+  { methods: ["POST"], path: /^\/api\/bots\/[\w-]+\/messages\/[\w-]+\/truncate$/ },
   { methods: ["POST", "DELETE"], path: /^\/api\/bots\/[\w-]+\/setup-request$/ }, // Set me up: what a typed /setup could do
   { methods: ["POST"], path: /^\/api\/bots\/[\w-]+\/active-branch$/ },
   { methods: ["POST"], path: /^\/api\/bots\/[\w-]+\/compact$/ },
   { methods: ["POST"], path: /^\/api\/bots\/[\w-]+\/helper-followup$/ }, // Dusk's own person only: see mayFollowUp
   { methods: ["POST"], path: /^\/api\/bots\/[\w-]+\/import-note$/ }, // the first bot's own person only (see mayFollowUp), any other bot's chat as its intro
   { methods: ["POST"], path: /^\/api\/bots\/[\w-]+\/interrupt$/ },
+  { methods: ["POST"], path: /^\/api\/bots\/[\w-]+\/cancel-tool$/ },
   { methods: ["POST"], path: /^\/api\/bots\/[\w-]+\/read$/ },
   { methods: ["DELETE"], path: /^\/api\/bots\/[\w-]+\/queue\/[\w-]+$/ },
   { methods: ["POST"], path: /^\/api\/bots\/[\w-]+\/queue\/[\w-]+\/steer$/ },
@@ -604,6 +610,43 @@ function secureTokenMatch(actual: string | undefined, expected: string): boolean
   return left.length === right.length && timingSafeEqual(left, right);
 }
 
+function provesDesktopOwner(req: IncomingMessage, options: Pick<ResolveOptions, "loopbackMutationToken">): boolean {
+  return options.loopbackMutationToken !== undefined && !isProxied(req) && isLoopbackHost(headerValue(req.headers.host)) &&
+    secureTokenMatch(headerValue(req.headers[DESKTOP_OWNER_HEADER]), options.loopbackMutationToken) && fromOwnPage(req);
+}
+
+/** Why a desktop app's local server refused a browser request on its loopback address, for the server log; null when
+ * this server is not the desktop app's or the request is not a loopback page request. Never includes a secret. */
+export function desktopWindowRefusal(req: IncomingMessage, options: Pick<ResolveOptions, "loopbackMutationToken">): string | null {
+  if (!fromBrowser(req)) return null;
+  const host = headerValue(req.headers.host);
+  const header = headerValue(req.headers[DESKTOP_OWNER_HEADER]);
+  if (!isLoopbackHost(host)) return null;
+  const parts: string[] = [];
+  if (!options.loopbackMutationToken) parts.push("the desktop key has not reached this server");
+  if (!header) parts.push("no desktop key header on the request");
+  else if (options.loopbackMutationToken && !secureTokenMatch(header, options.loopbackMutationToken)) parts.push("the desktop key does not match");
+  if (ipcPeer(req)) parts.push("no peer address on the socket");
+  const forwarded = ["x-forwarded-for", "x-forwarded-proto", "x-forwarded-host", "forwarded", "via"].filter((name) => req.headers[name] !== undefined);
+  if (forwarded.length) parts.push(`forwarding headers present (${forwarded.join(", ")})`);
+  if (!fromOwnPage(req)) parts.push(`not the page's own request (sec-fetch-site=${headerValue(req.headers["sec-fetch-site"]) ?? "none"}, origin ${headerValue(req.headers.origin) ? (isSameOrigin(req) ? "same" : "other") : "absent"})`);
+  if (headerValue(req.headers.cookie)) parts.push("a cookie was sent");
+  return parts.length ? parts.join("; ") : "no check failed on this request";
+}
+
+const desktopRefusalsLogged = new Map<string, number>();
+
+/** Logs, at most once a minute per reason, why a desktop app's server refused its window's session read. */
+export function noteDesktopWindowRefusal(req: IncomingMessage, path: string, error: string, loopbackMutationToken: string | undefined, now = Date.now()): string | null {
+  if (path !== "/api/session" || loopbackMutationToken === undefined) return null;
+  const reason = desktopWindowRefusal(req, { loopbackMutationToken });
+  if (!reason || (desktopRefusalsLogged.get(reason) ?? 0) > now - 60_000) return null;
+  desktopRefusalsLogged.set(reason, now);
+  const line = `[auth] desktop window refused (${error.split(":")[0]}): ${reason}`;
+  console.warn(line);
+  return line;
+}
+
 export function resolveRequestAuth(req: IncomingMessage, options: ResolveOptions): RequestAuthResult {
   const method = req.method ?? "GET";
   const path = options.url.pathname;
@@ -648,8 +691,9 @@ export function resolveRequestAuth(req: IncomingMessage, options: ResolveOptions
     return { auth: { kind: "session", session, via, scopes: session.scopes }, status: 401, error: "" };
   }
 
-  // A removed member's invalid credential must not fall back to loopback owner.
-  if (via) {
+  // A removed member's invalid credential must not fall back to loopback owner. The desktop window's own capability
+  // header still proves the owner: a stale cookie left in its session must not lock the person out of their own computer.
+  if (via && !(via === "cookie" && provesDesktopOwner(req, options))) {
     return deny(401, "unauthorized: this session has expired or was revoked; pair this device again");
   }
 

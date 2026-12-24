@@ -2,6 +2,7 @@
  * snapshot and the `routine` / `routine.run` live frames. */
 import type { LimitResetSchedule, LimitResetScheduleInput } from "./limit-reset.ts";
 import type { RoutineCronSchedule } from "./routine-schedule.ts";
+import type { ModelSelection } from "./wire.ts";
 
 export interface RoutineIntervalWindow {
   start: string;
@@ -199,6 +200,29 @@ export function isRoutineProblemRun(run: { status: RoutineRunStatus }): boolean 
   return ROUTINE_PROBLEM_STATUSES.includes(run.status);
 }
 
+/** A one-time routine whose time has passed, with no run of it still to come or under way: a bot's list of routines leaves
+ * it out (its runs, missed or failed ones too, stay in history). */
+export function isPassedOnceRoutine(
+  routine: { id: string; schedule: RoutineSchedule },
+  runs: readonly { routineId: string; status: RoutineRunStatus }[],
+  now: number,
+): boolean {
+  if (routine.schedule.type !== "once" || routine.schedule.at > now) return false;
+  return !runs.some((run) => run.routineId === routine.id && (run.status === "queued" || run.status === "running" || run.status === "waiting"));
+}
+
+/** A passed one-time routine whose last run did not fail unseen: done, so it may be removed. */
+export function isSpentOnceRoutine(
+  routine: { id: string; schedule: RoutineSchedule },
+  runs: readonly { routineId: string; status: RoutineRunStatus; createdAt: number; seenAt?: number }[],
+  now: number,
+): boolean {
+  if (!isPassedOnceRoutine(routine, runs, now)) return false;
+  const own = runs.filter((run) => run.routineId === routine.id);
+  const latest = own.reduce<(typeof own)[number] | undefined>((last, run) => (!last || run.createdAt > last.createdAt ? run : last), undefined);
+  return !latest || !isRoutineProblemRun(latest) || latest.seenAt !== undefined;
+}
+
 export interface Routine extends RoutineQuietFields {
   id: string;
   name: string;
@@ -208,6 +232,10 @@ export interface Routine extends RoutineQuietFields {
   /** The room a "room-goal" runs in; none runs the goal in the bot's own one-on-one chat, a room of one. */
   groupId?: string;
   runOn: RoutineRunOn;
+  /** The AI its runs use. Absent: its bot's, or the conversation's own when a run continues one. */
+  modelSelection?: Pick<ModelSelection, "instanceId" | "model">;
+  /** Its runs' backups, in order. Absent: the bot's (or the conversation's); empty: No backup. */
+  fallback?: Array<{ instanceId: string; model: string }>;
   enabled: boolean;
   schedule: RoutineSchedule;
   durationMinutes: number;
@@ -300,6 +328,8 @@ export interface RoutineRun {
   checkKey?: string;
   /** How many routine or bot steps down a chain this run is (RoutineChain); missing means it started one. */
   chainHops?: number;
+  /** Set by trigger action=again: the run that set this one to run, and how many such runs in a row it is. */
+  againOf?: string; againHops?: number;
   createdAt: number;
   seenAt?: number;
 }
@@ -311,6 +341,10 @@ export interface RoutineInput extends RoutineQuietInput {
   botId: string;
   groupId?: string | null;
   runOn?: RoutineRunOn;
+  /** `null` goes back to the bot's AI; omission preserves it on updates. */
+  modelSelection?: Pick<ModelSelection, "instanceId" | "model"> | null;
+  /** `null` goes back to the bot's backups, `[]` is No backup; omission preserves them on updates. */
+  fallback?: Array<{ instanceId: string; model: string }> | null;
   enabled?: boolean;
   schedule: RoutineScheduleInput;
   durationMinutes?: number;

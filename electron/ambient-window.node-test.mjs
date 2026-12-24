@@ -8,6 +8,7 @@ function window() {
   const made = [];
   class BrowserWindow {
     constructor(options) {
+      this.options = options;
       this.bounds = { x: options.x, y: options.y, width: options.width, height: options.height };
       this.destroyed = false; this.visible = false; this.inputs = [];
       this.webContents = Object.assign(new EventEmitter(), { send() {}, setWindowOpenHandler() {}, sendInputEvent: (event) => this.inputs.push(event) });
@@ -16,7 +17,7 @@ function window() {
     }
     setAlwaysOnTop() {}
     setVisibleOnAllWorkspaces() {}
-    setIgnoreMouseEvents(ignore) { this.ignore = ignore; }
+    setIgnoreMouseEvents(ignore, options) { this.ignore = ignore; this.forward = options?.forward === true; }
     loadURL() { queueMicrotask(() => this.webContents.emit("did-finish-load")); return Promise.resolve(); }
     on(event, fn) { this.events.on(event, fn); }
     isDestroyed() { return this.destroyed; }
@@ -71,6 +72,24 @@ test("macOS and Windows forward the pointer themselves: nothing is fed", async (
     dock.place(DOCK_AT);
     await sleep(30);
     assert.deepEqual(made[0].inputs, []);
+    dock.close();
+  }
+});
+
+test("the overlay lets clicks through until its page says the pointer is on its shape, and back once it leaves", async () => {
+  for (const [platform, type] of [["darwin", "panel"], ["linux", "toolbar"], ["win32", undefined]]) {
+    const { BrowserWindow, made } = window();
+    const dock = createAmbientWindow({ BrowserWindow, surface: "dock", url: () => "http://127.0.0.1:5199/dock", level: "floating", platform, onMessage() {}, hoverKey: false, cursor: () => null });
+    dock.place(DOCK_AT);
+    await sleep(0);
+    const [win] = made;
+    assert.equal(win.options.type, type, platform);
+    assert.equal(win.options.transparent, true);
+    assert.deepEqual([win.ignore, win.forward], [true, true], `${platform} starts click-through`);
+    win.webContents.emit("ipc-message", {}, "ambient:pointer", true);
+    assert.equal(win.ignore, false, `${platform} takes clicks on its shape`);
+    win.webContents.emit("ipc-message", {}, "ambient:pointer", false);
+    assert.deepEqual([win.ignore, win.forward], [true, true], `${platform} lets clicks through again`);
     dock.close();
   }
 });

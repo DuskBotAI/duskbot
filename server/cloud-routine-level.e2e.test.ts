@@ -77,6 +77,7 @@ process.env.FAKE_CODEX_DUMP_TURNS_ONLY = "1";
 await import(${JSON.stringify(pathToFileURL(join(SERVER_DIR, "testing", "fake-codex-app-server.ts")).href)});
 `, { mode: 0o755 });
   writeFileSync(join(dataDir, "config.json"), JSON.stringify({
+    features: { llmThreadTitles: false },
     instances: {
       ...Object.fromEntries(["cursor", "githubCopilot", "openaiCompat", "qwen", "hermes", "pi"].map((id) => [id, { driver: "not-a-real-driver" }])),
       claude: { driver: "claudeAgent", displayName: "Claude", config: { cli: claude } },
@@ -257,6 +258,10 @@ it("a Full access bot's routine from the owner's chat runs at Full access after 
   expect(run.argv).not.toContain("--restricted");
   expect(run.argv).not.toContain("--permission-prompt-tool");
   await release(bot.id);
+  // the owner's routine works in their starred chat on the Cloud too, with no conversation of its own
+  const ran = (await api("GET", "/api/routines", { token: owner })).body.runs.find((one: any) => one.routineId === mine);
+  expect(ran.threadId).toBe(bot.threadId);
+  expect((await api("GET", "/api/bots", { token: owner })).body.bots.find((one: any) => one.id === bot.id).tasks.some((task: any) => task.routineRunId)).toBe(false);
 
   rmSync(codexDump(), { force: true });
   expect((await api("POST", `/api/routines/${codexs}/run`, { token: owner })).status).toBe(201);
@@ -269,7 +274,7 @@ it("a Full access bot's routine from the owner's chat runs at Full access after 
 
 it("keeps the conversation's level when an old report means the chat can't be proven the owner's alone, without proving the routine the owner's", async () => {
   const bot = await newBot("Reporter", "claude");
-  const old = await api("POST", "/api/routines", { token: owner, body: { name: "Old check", prompt: "Check the site.", botId: bot.id, enabled: false,
+  const old = await api("POST", "/api/routines", { token: owner, body: { name: "Old check", prompt: "Check the site.", botId: bot.id, enabled: false, access: "read-and-draft",
     schedule: { type: "interval", everyMinutes: 60, anchorAt: Date.now() + 3_600_000 } } });
   await claudeRun(old.body.routine.id);
   await release(bot.id);

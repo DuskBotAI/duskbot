@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { expect, it } from "vitest";
 import { compactBudget, compactionReading, contextWindowFor, shouldCompact, DEFAULT_CONTEXT_WINDOW } from "./context-budget.ts";
 
@@ -60,4 +61,17 @@ it("times compaction from a driver's reading unless the driver reports it for th
   expect(window).toBe(DEFAULT_CONTEXT_WINDOW);
   expect(shouldCompact({ contextTokens: compactionReading({ contextReading: "meter" }, reading)?.tokens, estimatedBytes: 4_000,
     budget: compactBudget(window), window })).toBe(false);
+});
+
+it("for any window, folds by default at no more than 80% of it and never past 200k tokens, and never below one token", () => {
+  fc.assert(fc.property(
+    fc.integer({ min: 1, max: 20_000_000 }),
+    fc.option(fc.integer({ min: 1, max: 20_000_000 }), { nil: undefined }),
+    (window, nativeCompactAt) => {
+      const budget = compactBudget(window, undefined, nativeCompactAt);
+      expect(Number.isInteger(budget)).toBe(true);
+      expect(budget).toBeGreaterThanOrEqual(1);
+      expect(budget).toBeLessThanOrEqual(Math.max(1, Math.min(window * 0.8, 200_000)));
+    },
+  ));
 });

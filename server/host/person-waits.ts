@@ -123,16 +123,10 @@ export function createPersonWaits(deps: PersonWaitsDeps) {
     },
     /** What this conversation waits on the person for, a running turn's approval included. */
     open: (threadId: string): PersonWait | undefined => openPersonWait(store.activePath(threadId)),
-    /** At a turn's end: whether it rests on the person, so it isn't news that it finished. Asked again in a turn the person
-     * spoke into, the reminder carries the bot's reply. */
-    atTurnEnd(threadId: string, reply: string): boolean {
-      const wait = restsOn(threadId);
-      if (!wait) return false;
-      const path = store.activePath(threadId);
-      const card = path.findIndex((row) => row.id === wait.messageId);
-      const spokenSince = path.slice(card + 1).some((row) => row.role === "user" && !row.peerAsk && !row.relayed);
-      if (spokenSince) deps.notify(cardNotification(threadId, wait, reply || wait.label));
-      return true;
+    /** At a turn's end: whether it rests on the person, so it isn't news that it finished. A card the person wrote past no
+     * longer rests on them. */
+    atTurnEnd(threadId: string, _reply: string): boolean {
+      return restsOn(threadId) !== undefined;
     },
   };
 }

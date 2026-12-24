@@ -61,7 +61,7 @@ it("a reply to an old picture carries the picture to an OpenAI-compatible engine
   const upstream = createServer(async (req, res) => {
     if (req.url === "/v1/models") {
       res.writeHead(200, { "content-type": "application/json" });
-      res.end(JSON.stringify({ data: [{ id: "fixture-model" }] }));
+      res.end(JSON.stringify({ data: [{ id: "fixture-vision-model" }] }));
       return;
     }
     if (req.method === "GET") { res.statusCode = 404; res.end(); return; }
@@ -80,10 +80,10 @@ it("a reply to an old picture carries the picture to an OpenAI-compatible engine
     const put = (method: string, path: string, body: unknown) => fetch(`${fixture.info.url}${path}`, {
       method, headers: { "content-type": "application/json" }, body: JSON.stringify(body),
     });
-    expect((await put("PUT", "/api/config", { openaiCompat: { url: `http://127.0.0.1:${address.port}/v1`, key: "synthetic-fixture-key", model: "fixture-model" } })).ok).toBe(true);
+    expect((await put("PUT", "/api/config", { openaiCompat: { url: `http://127.0.0.1:${address.port}/v1`, key: "synthetic-fixture-key", model: "fixture-vision-model" } })).ok).toBe(true);
     expect((await put("PATCH", "/api/instances/openaiCompat", { tools: false })).ok).toBe(true);
     const { bot } = await runControlDusk(["new-bot", "--name", "Reply picture compat"], { env }) as any;
-    await runControlDusk(["set-model", "--bot", bot.id, "--instance", "openaiCompat", "--model", "fixture-model"], { env });
+    await runControlDusk(["set-model", "--bot", bot.id, "--instance", "openaiCompat", "--model", "fixture-vision-model"], { env });
     await replyToOldPicture(fixture.info.url, bot, async () => {
       expect((await runControlDusk(["wait", "--bot", bot.id, "--timeout", "20"], { env }) as any).status).toBe("settled");
     });

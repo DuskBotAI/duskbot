@@ -4,7 +4,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 
 import { CONTROL_PLANE_ENV, WORKSPACE_CREDENTIAL_ENV } from "../config.ts";
-import { BOX_BRIDGE_SCRIPT, botBox, type BotBox } from "./box.ts";
+import { BOX_BRIDGE_SCRIPT, botBox, type BotBox, type StartOptions } from "./box.ts";
 import { runBoxSelfCheck } from "./self-check.ts";
 
 export { botBox };
@@ -21,13 +21,14 @@ export async function startBotBoxAtBoot(options: {
   home?: string;
   log?: (line: string) => void;
   box?: BotBox;
+  decide?: StartOptions["decide"];
   /** Off in tests that only want the gates. */
   selfCheck?: boolean;
   delayMs?: number;
 }): Promise<void> {
   const box = options.box ?? botBox;
   const log = options.log ?? ((line: string) => console.log(line));
-  const detection = await box.start({ dataDir: options.dataDir, home: options.home ?? homedir(), port: options.port, denyEnv: BOX_DENY_ENV, log });
+  const detection = await box.start({ dataDir: options.dataDir, home: options.home ?? homedir(), port: options.port, denyEnv: BOX_DENY_ENV, log, ...(options.decide ? { decide: options.decide } : {}) });
   if (detection.box !== "bwrap" || !detection.tools || options.selfCheck === false) return;
   const tools = detection.tools;
   const timer = setTimeout(() => {

@@ -3,6 +3,7 @@ import { AlertTriangle, Check, Copy, Download, ExternalLink, KeyRound, Loader2, 
 import { api, type InstanceInfo, useStore } from "@/state/store";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
+import { installFailedText, installReasonOf } from "@/lib/install-failure";
 import { copyText } from "@/lib/copy-text";
 import { DEVICE_SIGN_IN_COPY, DeviceSignIn, deviceSignInProvider } from "./DeviceSignIn";
 import { ClaudeSignIn } from "./ClaudeSignIn";
@@ -175,8 +176,8 @@ function ServerEngineInstall({ instance, mode, quiet = false, rows }: { instance
       if (installed?.snapshot.state !== "available") throw new Error("not available after install");
       setDone(true);
       await refreshModels(instance.instanceId).catch(() => {});
-    } catch {
-      setError(t("engineSetup.installFailed", { name: instance.displayName }));
+    } catch (cause) {
+      setError(installFailedText(installReasonOf(cause), instance.displayName));
     } finally {
       setBusy(false);
     }
@@ -296,19 +297,25 @@ export function EngineWarningNotice({
   );
 }
 
-function ManagedEngineSetup({ instance, signInOnly, autoStart = false, onAutoStart }: {
+export function ManagedEngineSetup({ instance, signInOnly, autoStart = false, onAutoStart }: {
   instance: InstanceInfo;
   signInOnly: boolean;
   autoStart?: boolean;
   onAutoStart?: () => void;
 }) {
   const { refreshInstances, refreshModels } = useStore();
-  const [busy, setBusy] = useState<"install" | "signin" | "complete" | "check" | null>(null);
-  const [error, setError] = useState<{ from: "install" | "signin" | "complete" | "check"; text: string } | null>(null);
+  const [busy, setBusy] = useState<"install" | "signin" | "complete" | "check" | "cancel" | null>(null);
+  const [error, setError] = useState<{ from: "install" | "signin" | "complete" | "check" | "cancel"; text: string } | null>(null);
   const [flow, setFlow] = useState<{ flowId: string; authorizationUrl: string } | null>(null);
   const [callbackUrl, setCallbackUrl] = useState("");
+  const [copyStatus, setCopyStatus] = useState<"copied" | "failed" | null>(null);
+  const copyTimer = useRef<number | null>(null);
   const autoStarted = useRef(false);
   const managed = instance.install?.managed;
+
+  useEffect(() => () => {
+    if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+  }, []);
 
   useEffect(() => {
     if (!flow || instance.snapshot.authenticated) return;
@@ -320,7 +327,7 @@ function ManagedEngineSetup({ instance, signInOnly, autoStart = false, onAutoSta
     setBusy(kind);
     setError(null);
     try { await action(); }
-    catch (cause) { setError({ from: kind, text: friendlyError(cause) }); }
+    catch (cause) { setError({ from: kind, text: kind === "install" ? installFailedText(installReasonOf(cause), instance.displayName) : friendlyError(cause) }); }
     finally { setBusy(null); }
   };
 
@@ -341,9 +348,36 @@ function ManagedEngineSetup({ instance, signInOnly, autoStart = false, onAutoSta
       return;
     }
     if (!auth.flowId || !auth.authorizationUrl) throw new Error(t("engineSetup.googleNoLink"));
+    if (flow?.flowId !== auth.flowId) setCallbackUrl("");
+    setCopyStatus(null);
     setFlow({ flowId: auth.flowId, authorizationUrl: auth.authorizationUrl });
-    if (window.duskDesktop?.openExternal) await window.duskDesktop.openExternal(auth.authorizationUrl);
-    else window.open(auth.authorizationUrl, "_blank", "noopener,noreferrer");
+  });
+
+  const openInBrowser = () => {
+    if (!flow) return;
+    setError(null);
+    void openExternalLink(flow.authorizationUrl).catch(() => setError({ from: "signin", text: t("engineSetup.openFailed") }));
+  };
+
+  const copyLink = async () => {
+    if (!flow) return;
+    const result = await copyText(flow.authorizationUrl);
+    if (result === "empty") return;
+    setCopyStatus(result);
+    if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+    copyTimer.current = window.setTimeout(() => setCopyStatus(null), 2200);
+  };
+
+  const cancel = () => run("cancel", async () => {
+    const current = flow;
+    setFlow(null);
+    setCallbackUrl("");
+    setCopyStatus(null);
+    if (!current) return;
+    await api(`/api/instances/${encodeURIComponent(instance.instanceId)}/auth/cancel`, {
+      method: "POST",
+      body: JSON.stringify({ flowId: current.flowId }),
+    }).catch(() => {});
   });
 
   useEffect(() => {
@@ -360,6 +394,11 @@ function ManagedEngineSetup({ instance, signInOnly, autoStart = false, onAutoSta
     await api(`/api/instances/${encodeURIComponent(instance.instanceId)}/auth/complete`, {
       method: "POST",
       body: JSON.stringify(pasteCode ? { flowId: flow.flowId, code: callbackUrl } : { flowId: flow.flowId, callbackUrl }),
+    }).catch((cause: unknown) => {
+      // only a 400 (turned away before use) or 409 (still finishing) leaves this sign-in open; anything else ended it
+      const status = (cause as { status?: number }).status;
+      if (status !== 400 && status !== 409) { setFlow(null); setCallbackUrl(""); }
+      throw cause;
     });
     setCallbackUrl("");
     setFlow(null);
@@ -395,26 +434,51 @@ function ManagedEngineSetup({ instance, signInOnly, autoStart = false, onAutoSta
 
   return (
     <div className="mt-3 min-w-0 space-y-2">
-      <button
-        type="button"
-        disabled={busy !== null}
-        onClick={() => void signIn()}
-        className="flex w-full items-center justify-center gap-2 rounded-lg bg-ink px-3 py-2 text-[13px] font-semibold text-app hover:bg-ink/85 disabled:cursor-wait disabled:opacity-70"
-      >
-        {busy === "signin" ? <Loader2 size={14} className="animate-spin" /> : <LogIn size={14} />}
-        {busy === "signin"
-          ? t("engineSetup.startingGoogle")
-          : flow
-            ? t("engineSetup.openGoogleAgain")
-            : t("engineSetup.signInGoogle")}
-      </button>
-      {busy === "signin" && <p role="status" className="text-[12px] text-ink-secondary">{t("engineSetup.antigravitySlow")}</p>}
+      {!flow ? (
+        <button
+          type="button"
+          disabled={busy !== null}
+          onClick={() => void signIn()}
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-ink px-3 py-2 text-[13px] font-semibold text-app hover:bg-ink/85 disabled:cursor-wait disabled:opacity-70"
+        >
+          {busy === "signin" ? <Loader2 size={14} className="animate-spin" /> : <LogIn size={14} />}
+          {busy === "signin" ? t("engineSetup.startingGoogle") : t("engineSetup.signInGoogle")}
+        </button>
+      ) : (
+        <div className="flex flex-wrap items-center gap-2" data-antigravity-link-actions="">
+          <button
+            type="button"
+            disabled={busy !== null}
+            data-antigravity-open=""
+            onClick={openInBrowser}
+            className="flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg bg-ink px-3 py-2 text-[13px] font-semibold text-app hover:bg-ink/85 disabled:opacity-50"
+          >
+            <ExternalLink size={14} aria-hidden="true" />
+            {t("engineSetup.openInBrowser")}
+          </button>
+          <button
+            type="button"
+            disabled={busy !== null}
+            data-antigravity-copy-link=""
+            onClick={() => void copyLink()}
+            className="flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-control px-3 py-2 text-[13px] font-medium text-ink hover:bg-raised-hover disabled:opacity-50"
+          >
+            {copyStatus === "copied"
+              ? <Check size={14} className="text-success" aria-hidden="true" />
+              : copyStatus === "failed"
+                ? <X size={14} className="text-danger" aria-hidden="true" />
+                : <Copy size={14} aria-hidden="true" />}
+            {t(copyStatus === "copied" ? "engineSetup.copied" : copyStatus === "failed" ? "common.copyFailed" : "engineSetup.copyLink")}
+          </button>
+        </div>
+      )}
+      {busy === "signin" && <p role="status" className="text-[12px] text-ink-secondary">{t("engineSetup.antigravityStarting")}</p>}
       {flow && pasteCode && (
         <form
           className="rounded-lg border border-transparent bg-app px-2.5 py-2 text-[12px] text-ink-secondary"
           onSubmit={(event) => { event.preventDefault(); if (callbackUrl.trim() && busy === null) void complete(); }}
         >
-          <p className="leading-relaxed">{t("onboarding.meet.pasteHint", { name: "Google" })}</p>
+          <p className="leading-relaxed">{t("engineSetup.googlePasteHint")}</p>
           <input
             value={callbackUrl}
             onChange={(event) => setCallbackUrl(event.target.value)}
@@ -425,13 +489,24 @@ function ManagedEngineSetup({ instance, signInOnly, autoStart = false, onAutoSta
             autoCapitalize="off"
             className="mt-2 w-full rounded-md border border-transparent bg-inset px-2 py-1.5 text-[11px] text-ink outline-none focus:border-accent"
           />
-          <button
-            type="submit"
-            disabled={!callbackUrl.trim() || busy !== null}
-            className="mt-2 w-full rounded-md bg-control px-2 py-1.5 font-medium text-ink disabled:opacity-50"
-          >
-            {busy === "complete" ? t("engineSetup.sending") : t("onboarding.meet.pasteSubmit")}
-          </button>
+          <div className="mt-2 flex items-center gap-2">
+            <button
+              type="submit"
+              disabled={!callbackUrl.trim() || busy !== null}
+              className="flex-1 rounded-md bg-control px-2 py-1.5 font-medium text-ink hover:bg-raised-hover disabled:opacity-50"
+            >
+              {busy === "complete" ? t("engineSetup.sending") : t("onboarding.meet.pasteSubmit")}
+            </button>
+            <button
+              type="button"
+              disabled={busy !== null}
+              data-antigravity-cancel=""
+              onClick={() => void cancel()}
+              className="shrink-0 rounded-md px-2.5 py-1.5 text-ink-secondary hover:bg-control hover:text-ink disabled:opacity-50"
+            >
+              {t("common.cancel")}
+            </button>
+          </div>
         </form>
       )}
       {flow && !pasteCode && (

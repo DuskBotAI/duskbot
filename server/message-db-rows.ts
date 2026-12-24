@@ -14,6 +14,14 @@ export interface ThreadTailRows extends ThreadRows {
 
 export const rowToMessage = (row: { json: string }): Message => JSON.parse(row.json) as Message;
 
+/** A stored row's JSON, or null (logged) when it is unreadable: rows read at every boot must never stop the server starting. */
+export function readableJson<T>(raw: string, what: string): T | null {
+  try { return JSON.parse(raw) as T; } catch {
+    console.warn(`[messages] skipped unreadable ${what}`);
+    return null;
+  }
+}
+
 /** The `limit` rows stored before `beforeId`, oldest first, or null when the thread holds no such row. */
 export function threadRowsBefore(database: DatabaseSync, threadId: string, beforeId: string, limit: number): Required<ThreadTailRows> | null {
   const at = database.prepare("SELECT rowid FROM messages WHERE thread_id = ? AND id = ?").get(threadId, beforeId) as { rowid: number } | undefined;
@@ -29,6 +37,7 @@ export function threadRowsBefore(database: DatabaseSync, threadId: string, befor
 
 const previews = new WeakMap<DatabaseSync, StatementSync>();
 const AUTO_APPROVAL_CHIP_SQL = AUTO_APPROVAL_REASONS.map((reason) => `json_extract(m.json, '$.tool.name') LIKE 'approved % (${reason})%'`).join(" OR ");
+// CROSS JOIN pins the join order: SQLite's planner (3.53, node:sqlite in Node 24) otherwise scans the whole messages_thread index per call.
 const PREVIEW_SQL = `WITH RECURSIVE
   recent AS MATERIALIZED (
     SELECT rowid AS ord, id, role, kind FROM messages WHERE thread_id = ? ORDER BY rowid DESC LIMIT ?
@@ -53,7 +62,7 @@ const PREVIEW_SQL = `WITH RECURSIVE
   ),
   picked AS (
     SELECT 'newest' AS pick, ord, pos FROM (
-      SELECT b.ord, b.pos FROM branch b JOIN messages m ON m.rowid = b.ord
+      SELECT b.ord, b.pos FROM branch b CROSS JOIN messages m ON m.rowid = b.ord
       WHERE b.kind NOT IN ('screen', 'digest', 'compaction', 'call')
         AND NOT (b.kind = 'activity' AND (${AUTO_APPROVAL_CHIP_SQL}))
       ORDER BY b.pos DESC LIMIT 1
@@ -67,7 +76,7 @@ const PREVIEW_SQL = `WITH RECURSIVE
         AND pos > COALESCE((SELECT MAX(pos) FROM branch WHERE role = 'user'), -9223372036854775808)
       ORDER BY pos DESC LIMIT 1
     )
-    UNION ALL SELECT 'wait', b.ord, b.pos FROM branch b JOIN messages m ON m.rowid = b.ord
+    UNION ALL SELECT 'wait', b.ord, b.pos FROM branch b CROSS JOIN messages m ON m.rowid = b.ord
       WHERE b.kind IN ('options', 'secret', 'signin', 'connector')
       AND (b.kind != 'options' OR (json_extract(m.json, '$.card.requestId') IS NOT NULL
         AND json_extract(m.json, '$.card.answered') IS NOT 1 AND json_extract(m.json, '$.card.dismissed') IS NOT 1

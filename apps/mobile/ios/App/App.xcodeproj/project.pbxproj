@@ -20,12 +20,16 @@
 		D05C00032F00000100B07D05 /* QrScannerPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = D05C00042F00000100B07D05 /* QrScannerPlugin.swift */; };
 		D05C00092F00000100B07D05 /* AppleSignInPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = D05C000A2F00000100B07D05 /* AppleSignInPlugin.swift */; };
 		D05C000B2F00000100B07D05 /* SpeechRecognizerPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = D05C000C2F00000100B07D05 /* SpeechRecognizerPlugin.swift */; };
+		7A11DE01C0DE4A0B00D05C01 /* DeviceVoicePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11DE02C0DE4A0B00D05C01 /* DeviceVoicePlugin.swift */; };
 		D05EF2BD1D3767199A4C8171 /* ControlsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = D05DF2BD1D3767199A4C8171 /* ControlsPlugin.swift */; };
 		D05E4C346D67B1393C017725 /* PulldownMenuPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = D05D4C346D67B1393C017725 /* PulldownMenuPlugin.swift */; };
 		D05E9240CB6504DB8342267F /* Chrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = D05D9240CB6504DB8342267F /* Chrome.swift */; };
 		D05E7A3B11C0FFEE00000001 /* AppearancePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = D05D7A3B11C0FFEE00000001 /* AppearancePlugin.swift */; };
 		D05E7A3C11C0FFEE00000002 /* NativeDialogPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = D05D7A3C11C0FFEE00000002 /* NativeDialogPlugin.swift */; };
+		D05E7A3C11C0FFEE00000003 /* ExternalBrowserPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = D05D7A3C11C0FFEE00000003 /* ExternalBrowserPlugin.swift */; };
 		D05C000D2F00000100B07D05 /* GlassChromePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = D05C000E2F00000100B07D05 /* GlassChromePlugin.swift */; };
+		D05C00A12F00000100B07D05 /* KeyboardLanding.swift in Sources */ = {isa = PBXBuildFile; fileRef = D05C00A22F00000100B07D05 /* KeyboardLanding.swift */; };
+		D05C00B12F00000100B07D05 /* FlightLook.swift in Sources */ = {isa = PBXBuildFile; fileRef = D05C00B22F00000100B07D05 /* FlightLook.swift */; };
 		D05C000F2F00000100B07D05 /* NativeMenuPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = D05C00102F00000100B07D05 /* NativeMenuPlugin.swift */; };
 		D05C00F12F00000100B07D05 /* HapticsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = D05C00F22F00000100B07D05 /* HapticsPlugin.swift */; };
 		AB5100012F00000100B07D05 /* ShortcutsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB5100022F00000100B07D05 /* ShortcutsPlugin.swift */; };
@@ -53,6 +57,11 @@
 		F3C100162F00000100B07D05 /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3C100032F00000100B07D05 /* NotificationService.swift */; };
 		F3C100172F00000100B07D05 /* NotificationPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2B100022F00000100B07D05 /* NotificationPresentation.swift */; };
 		F3C100182F00000100B07D05 /* NotificationService.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F3C100062F00000100B07D05 /* NotificationService.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A5E100112F00000100B07D05 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E100012F00000100B07D05 /* ShareViewController.swift */; };
+		A5E100122F00000100B07D05 /* ShareHandoff.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E100052F00000100B07D05 /* ShareHandoff.swift */; };
+		A5E100132F00000100B07D05 /* ShareHandoff.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E100052F00000100B07D05 /* ShareHandoff.swift */; };
+		A5E100142F00000100B07D05 /* BotAvatars.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3C100022F00000100B07D05 /* BotAvatars.swift */; };
+		A5E100152F00000100B07D05 /* ShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A5E100042F00000100B07D05 /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -70,6 +79,13 @@
 			remoteGlobalIDString = F3C100312F00000100B07D05;
 			remoteInfo = NotificationService;
 		};
+		A5E100372F00000100B07D05 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A5E100312F00000100B07D05;
+			remoteInfo = ShareExtension;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -81,6 +97,7 @@
 			files = (
 				E1A100162F00000100B07D05 /* TurnActivityWidget.appex in Embed Foundation Extensions */,
 				F3C100182F00000100B07D05 /* NotificationService.appex in Embed Foundation Extensions */,
+				A5E100152F00000100B07D05 /* ShareExtension.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -103,12 +120,16 @@
 		D05C00042F00000100B07D05 /* QrScannerPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QrScannerPlugin.swift; sourceTree = "<group>"; };
 		D05C000A2F00000100B07D05 /* AppleSignInPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSignInPlugin.swift; sourceTree = "<group>"; };
 		D05C000C2F00000100B07D05 /* SpeechRecognizerPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechRecognizerPlugin.swift; sourceTree = "<group>"; };
+		7A11DE02C0DE4A0B00D05C01 /* DeviceVoicePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceVoicePlugin.swift; sourceTree = "<group>"; };
 		D05DF2BD1D3767199A4C8171 /* ControlsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlsPlugin.swift; sourceTree = "<group>"; };
 		D05D4C346D67B1393C017725 /* PulldownMenuPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulldownMenuPlugin.swift; sourceTree = "<group>"; };
 		D05D9240CB6504DB8342267F /* Chrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chrome.swift; sourceTree = "<group>"; };
 		D05D7A3B11C0FFEE00000001 /* AppearancePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearancePlugin.swift; sourceTree = "<group>"; };
 		D05D7A3C11C0FFEE00000002 /* NativeDialogPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeDialogPlugin.swift; sourceTree = "<group>"; };
+		D05D7A3C11C0FFEE00000003 /* ExternalBrowserPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalBrowserPlugin.swift; sourceTree = "<group>"; };
 		D05C000E2F00000100B07D05 /* GlassChromePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassChromePlugin.swift; sourceTree = "<group>"; };
+		D05C00A22F00000100B07D05 /* KeyboardLanding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardLanding.swift; sourceTree = "<group>"; };
+		D05C00B22F00000100B07D05 /* FlightLook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightLook.swift; sourceTree = "<group>"; };
 		D05C00102F00000100B07D05 /* NativeMenuPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeMenuPlugin.swift; sourceTree = "<group>"; };
 		D05C00F22F00000100B07D05 /* HapticsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticsPlugin.swift; sourceTree = "<group>"; };
 		AB5100022F00000100B07D05 /* ShortcutsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutsPlugin.swift; sourceTree = "<group>"; };
@@ -136,6 +157,11 @@
 		F3C100042F00000100B07D05 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		F3C100052F00000100B07D05 /* NotificationService.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NotificationService.entitlements; sourceTree = "<group>"; };
 		F3C100062F00000100B07D05 /* NotificationService.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NotificationService.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A5E100012F00000100B07D05 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		A5E100022F00000100B07D05 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A5E100032F00000100B07D05 /* ShareExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShareExtension.entitlements; sourceTree = "<group>"; };
+		A5E100042F00000100B07D05 /* ShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A5E100052F00000100B07D05 /* ShareHandoff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareHandoff.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -161,6 +187,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A5E100332F00000100B07D05 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -172,6 +205,7 @@
 				E1A100212F00000100B07D05 /* Shared */,
 				E1A100222F00000100B07D05 /* TurnActivityWidget */,
 				F3C100212F00000100B07D05 /* NotificationService */,
+				A5E100212F00000100B07D05 /* ShareExtension */,
 				504EC3051FED79650016851F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -182,6 +216,7 @@
 				E1A100022F00000100B07D05 /* TurnActivity.swift */,
 				F3C100012F00000100B07D05 /* TurnLineKey.swift */,
 				F3C100022F00000100B07D05 /* BotAvatars.swift */,
+				A5E100052F00000100B07D05 /* ShareHandoff.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -203,6 +238,7 @@
 				504EC3041FED79650016851F /* App.app */,
 				E1A100072F00000100B07D05 /* TurnActivityWidget.appex */,
 				F3C100062F00000100B07D05 /* NotificationService.appex */,
+				A5E100042F00000100B07D05 /* ShareExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -215,12 +251,16 @@
 				D05C00042F00000100B07D05 /* QrScannerPlugin.swift */,
 				D05C000A2F00000100B07D05 /* AppleSignInPlugin.swift */,
 				D05C000C2F00000100B07D05 /* SpeechRecognizerPlugin.swift */,
+				7A11DE02C0DE4A0B00D05C01 /* DeviceVoicePlugin.swift */,
 				D05DF2BD1D3767199A4C8171 /* ControlsPlugin.swift */,
 				D05D4C346D67B1393C017725 /* PulldownMenuPlugin.swift */,
 				D05D9240CB6504DB8342267F /* Chrome.swift */,
 				D05D7A3B11C0FFEE00000001 /* AppearancePlugin.swift */,
 				D05D7A3C11C0FFEE00000002 /* NativeDialogPlugin.swift */,
+				D05D7A3C11C0FFEE00000003 /* ExternalBrowserPlugin.swift */,
 				D05C000E2F00000100B07D05 /* GlassChromePlugin.swift */,
+				D05C00A22F00000100B07D05 /* KeyboardLanding.swift */,
+				D05C00B22F00000100B07D05 /* FlightLook.swift */,
 				D05C00102F00000100B07D05 /* NativeMenuPlugin.swift */,
 				D05C00F22F00000100B07D05 /* HapticsPlugin.swift */,
 				AB5100022F00000100B07D05 /* ShortcutsPlugin.swift */,
@@ -258,6 +298,16 @@
 			path = NotificationService;
 			sourceTree = "<group>";
 		};
+		A5E100212F00000100B07D05 /* ShareExtension */ = {
+			isa = PBXGroup;
+			children = (
+				A5E100012F00000100B07D05 /* ShareViewController.swift */,
+				A5E100022F00000100B07D05 /* Info.plist */,
+				A5E100032F00000100B07D05 /* ShareExtension.entitlements */,
+			);
+			path = ShareExtension;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -276,6 +326,7 @@
 			dependencies = (
 				E1A100362F00000100B07D05 /* PBXTargetDependency */,
 				F3C100362F00000100B07D05 /* PBXTargetDependency */,
+				A5E100362F00000100B07D05 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -319,6 +370,23 @@
 			productReference = F3C100062F00000100B07D05 /* NotificationService.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		A5E100312F00000100B07D05 /* ShareExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A5E100432F00000100B07D05 /* Build configuration list for PBXNativeTarget "ShareExtension" */;
+			buildPhases = (
+				A5E100322F00000100B07D05 /* Sources */,
+				A5E100332F00000100B07D05 /* Frameworks */,
+				A5E100342F00000100B07D05 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ShareExtension;
+			productName = ShareExtension;
+			productReference = A5E100042F00000100B07D05 /* ShareExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -338,6 +406,10 @@
 						ProvisioningStyle = Automatic;
 					};
 					F3C100312F00000100B07D05 = {
+						CreatedOnToolsVersion = 27.2;
+						ProvisioningStyle = Automatic;
+					};
+					A5E100312F00000100B07D05 = {
 						CreatedOnToolsVersion = 27.2;
 						ProvisioningStyle = Automatic;
 					};
@@ -362,6 +434,7 @@
 				504EC3031FED79650016851F /* App */,
 				E1A100312F00000100B07D05 /* TurnActivityWidget */,
 				F3C100312F00000100B07D05 /* NotificationService */,
+				A5E100312F00000100B07D05 /* ShareExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -389,6 +462,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		F3C100342F00000100B07D05 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A5E100342F00000100B07D05 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -430,12 +510,16 @@
 				D05C00032F00000100B07D05 /* QrScannerPlugin.swift in Sources */,
 				D05C00092F00000100B07D05 /* AppleSignInPlugin.swift in Sources */,
 				D05C000B2F00000100B07D05 /* SpeechRecognizerPlugin.swift in Sources */,
+				7A11DE01C0DE4A0B00D05C01 /* DeviceVoicePlugin.swift in Sources */,
 				D05EF2BD1D3767199A4C8171 /* ControlsPlugin.swift in Sources */,
 				D05E4C346D67B1393C017725 /* PulldownMenuPlugin.swift in Sources */,
 				D05E9240CB6504DB8342267F /* Chrome.swift in Sources */,
 				D05E7A3B11C0FFEE00000001 /* AppearancePlugin.swift in Sources */,
 				D05E7A3C11C0FFEE00000002 /* NativeDialogPlugin.swift in Sources */,
+				D05E7A3C11C0FFEE00000003 /* ExternalBrowserPlugin.swift in Sources */,
 				D05C000D2F00000100B07D05 /* GlassChromePlugin.swift in Sources */,
+				D05C00A12F00000100B07D05 /* KeyboardLanding.swift in Sources */,
+				D05C00B12F00000100B07D05 /* FlightLook.swift in Sources */,
 				D05C000F2F00000100B07D05 /* NativeMenuPlugin.swift in Sources */,
 				D05C00F12F00000100B07D05 /* HapticsPlugin.swift in Sources */,
 				AB5100012F00000100B07D05 /* ShortcutsPlugin.swift in Sources */,
@@ -452,6 +536,7 @@
 				F2B100122F00000100B07D05 /* NotificationPresentation.swift in Sources */,
 				F3C100112F00000100B07D05 /* TurnLineKey.swift in Sources */,
 				F3C100142F00000100B07D05 /* BotAvatars.swift in Sources */,
+				A5E100132F00000100B07D05 /* ShareHandoff.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -477,6 +562,16 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A5E100322F00000100B07D05 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A5E100112F00000100B07D05 /* ShareViewController.swift in Sources */,
+				A5E100122F00000100B07D05 /* ShareHandoff.swift in Sources */,
+				A5E100142F00000100B07D05 /* BotAvatars.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -489,6 +584,11 @@
 			isa = PBXTargetDependency;
 			target = F3C100312F00000100B07D05 /* NotificationService */;
 			targetProxy = F3C100372F00000100B07D05 /* PBXContainerItemProxy */;
+		};
+		A5E100362F00000100B07D05 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A5E100312F00000100B07D05 /* ShareExtension */;
+			targetProxy = A5E100372F00000100B07D05 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -768,6 +868,55 @@
 			};
 			name = Release;
 		};
+		A5E100412F00000100B07D05 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = ShareExtension/ShareExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = ShareExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.6;
+				PRODUCT_BUNDLE_IDENTIFIER = bot.dusk.mobile.share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A5E100422F00000100B07D05 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = ShareExtension/ShareExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = ShareExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.6;
+				PRODUCT_BUNDLE_IDENTIFIER = bot.dusk.mobile.share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "$(DUSK_SHARE_PROFILE)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -803,6 +952,15 @@
 			buildConfigurations = (
 				F3C100412F00000100B07D05 /* Debug */,
 				F3C100422F00000100B07D05 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A5E100432F00000100B07D05 /* Build configuration list for PBXNativeTarget "ShareExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A5E100412F00000100B07D05 /* Debug */,
+				A5E100422F00000100B07D05 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -20,6 +20,15 @@ const offerSchema = z.object({
   labels: z.array(z.string()), sentId: z.string().optional(), at: z.number(), settled: z.boolean().optional(),
 });
 const knockSchema = z.object({ botId: z.string(), platform, id: z.string(), kind: z.enum(["person", "chat"]), name: z.string(), at: z.number(), toldAt: z.number().optional() });
+/** An email conversation: who it is with and the newest message to thread a reply under. */
+const mailThreadSchema = z.object({
+  botId: z.string(), chatId: z.string(), to: z.string(), subject: z.string(),
+  /** Message-ID of the newest message from them, and the References chain it carried. */
+  messageId: z.string(), references: z.array(z.string()),
+  /** The Message-ID a reply was sent for, written before the send so a retry or restart never answers it twice. */
+  answered: z.string().optional(),
+  at: z.number(),
+});
 const schema = z.object({
   version: z.literal(1),
   conversations: z.record(z.string(), conversationSchema),
@@ -30,20 +39,26 @@ const schema = z.object({
   offers: z.array(offerSchema).default([]),
   /** Group conversation keys whose unaddressed lines the bot may read as context when it is next addressed (opt-in). */
   listening: z.array(z.string()).default([]),
+  mailThreads: z.record(z.string(), mailThreadSchema).default({}),
+  /** Message-IDs of mail the bot sent, so a copy of its own reply that comes back is never answered. */
+  mailSent: z.array(z.string()).default([]),
 });
 export type MessengerConversation = z.infer<typeof conversationSchema>;
 export type MessengerPending = z.infer<typeof pendingSchema>;
 export type MessengerKnock = z.infer<typeof knockSchema>;
 export type MessengerOffer = z.infer<typeof offerSchema>;
+export type MailThread = z.infer<typeof mailThreadSchema>;
 type Data = z.infer<typeof schema>;
 
 const MAX_PENDING = 500;
 const MAX_KNOCKS_PER_BOT = 20;
 const MAX_OFFERS = 300;
+const MAX_MAIL_THREADS = 500;
+const MAX_MAIL_SENT = 1000;
 
 export class MessengerState {
   private readonly path: string;
-  private data: Data = { version: 1, conversations: {}, pending: [], offsets: {}, knocks: [], offers: [], listening: [] };
+  private data: Data = { version: 1, conversations: {}, pending: [], offsets: {}, knocks: [], offers: [], listening: [], mailThreads: {}, mailSent: [] };
 
   constructor(dataDir: string) {
     mkdirSync(dataDir, { recursive: true });
@@ -152,6 +167,34 @@ export class MessengerState {
     this.save();
   }
 
+  mailThread(key: string): MailThread | undefined {
+    return Object.hasOwn(this.data.mailThreads, key) ? { ...this.data.mailThreads[key]!, references: [...this.data.mailThreads[key]!.references] } : undefined;
+  }
+
+  setMailThread(key: string, value: MailThread): void {
+    const rest = Object.entries(this.data.mailThreads).filter(([one]) => one !== key).sort(([, a], [, b]) => a.at - b.at).slice(-(MAX_MAIL_THREADS - 1));
+    this.data.mailThreads = Object.fromEntries([...rest, [key, { ...value }]]);
+    this.save();
+  }
+
+  /** Marks the thread's newest message answered; false when it already was. */
+  claimMailReply(key: string): boolean {
+    const one = Object.hasOwn(this.data.mailThreads, key) ? this.data.mailThreads[key]! : undefined;
+    if (!one || one.answered === one.messageId) return false;
+    one.answered = one.messageId;
+    this.save();
+    return true;
+  }
+
+  mailWasSent(messageId: string): boolean {
+    return this.data.mailSent.includes(messageId);
+  }
+
+  addMailSent(messageId: string): void {
+    this.data.mailSent = [...this.data.mailSent, messageId].slice(-MAX_MAIL_SENT);
+    this.save();
+  }
+
   forgetKnock(botId: string, platformName: z.infer<typeof platform>, id: string): void {
     this.data.knocks = this.data.knocks.filter((one) => !(one.botId === botId && one.platform === platformName && one.id === id));
     this.save();
@@ -170,6 +213,7 @@ export class MessengerState {
     this.data.pending = this.data.pending.filter((one) => !mine(one));
     this.data.knocks = this.data.knocks.filter((one) => !mine(one));
     this.data.offers = this.data.offers.filter((one) => !mine(one));
+    if (!platformName || platformName === "email") this.data.mailThreads = Object.fromEntries(Object.entries(this.data.mailThreads).filter(([, one]) => one.botId !== botId));
     this.data.listening = this.data.listening.filter((key) => !(platformName ? key.startsWith(`${platformName}:${botId}:`) : key.split(":")[1] === botId));
     if (!platformName || platformName === "telegram") delete this.data.offsets[botId];
     this.save();

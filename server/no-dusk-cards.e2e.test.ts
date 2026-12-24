@@ -119,8 +119,11 @@ describe.each([["Full", "full"], ["Auto", "auto"]] as const)("a bot at %s", (pre
 
   it("adds a skill with no card, and Undo removes it", async () => {
     const chief = await bot(`${prefix} Chief`);
-    const token = await mint(chief.id, chief.threadId);
     const name = `${level}-expense`;
+    // a bot saves a skill on its own only when it is earned; the person asking for one is the plain case
+    expect((await api("POST", `/api/bots/${chief.id}/messages`, { threadId: chief.threadId, text: "Save this as a skill: how to file an expense." })).status).toBe(202);
+    await expect.poll(async () => Boolean((await bot(chief.name)).busy), { timeout: 20_000 }).toBe(false);
+    const token = await mint(chief.id, chief.threadId);
     const staged = await api("POST", "/api/internal/skills/stage", { action: "create", source: "conversation",
       skill_md: `---\nname: ${name}\ndescription: Files an expense in the company portal.\n---\n\n# File expense\n\nOpen the portal and file it.\n` }, token);
     expect(staged.status, JSON.stringify(staged.body)).toBe(201);
@@ -145,6 +148,8 @@ describe.each([["Full", "full"], ["Auto", "auto"]] as const)("a bot at %s", (pre
     const card = await notice(chief.threadId, created.body.requestId);
     expect(card.teamSetupRequest.undo.created).toEqual([created.body.id]);
     await decided(created.body.requestId, level);
+    // the new bot's hello is a turn of its own, and an Undo waits for the bots the setup changed to finish
+    await expect.poll(async () => Boolean((await bot(`${prefix} Checker`)).busy), { timeout: 20_000 }).toBe(false);
     expect((await undo(chief.threadId, created.body.requestId)).body).toMatchObject({ ok: true, undone: true });
     expect(await bot(`${prefix} Checker`)).toBeUndefined();
     expect((await undo(chief.threadId, created.body.requestId)).body).toMatchObject({ alreadyUndone: true });

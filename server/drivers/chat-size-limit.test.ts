@@ -107,7 +107,7 @@ describe("an OpenAI-compatible provider that refuses large requests", () => {
     const server = createServer(async (req, res) => {
       if (req.url === "/v1/models") {
         res.setHeader("content-type", "application/json");
-        res.end(JSON.stringify({ data: [{ id: "fixture/flash", name: "Fixture Flash" }] }));
+        res.end(JSON.stringify({ data: [{ id: "fixture/vision-flash", name: "Fixture Flash" }] }));
         return;
       }
       const chunks: Buffer[] = [];
@@ -130,7 +130,7 @@ describe("an OpenAI-compatible provider that refuses large requests", () => {
     if (!address || typeof address === "string") throw new Error("fixture did not bind TCP");
     const instance = await OpenAICompatDriver.create({
       instanceId: "size-limit", displayName: "Size limit fixture", enabled: true,
-      config: OpenAICompatDriver.decodeConfig({ url: `http://127.0.0.1:${address.port}/v1`, apiKeyEnv: "FIXTURE_KEY", model: "fixture/flash" }),
+      config: OpenAICompatDriver.decodeConfig({ url: `http://127.0.0.1:${address.port}/v1`, apiKeyEnv: "FIXTURE_KEY", model: "fixture/vision-flash" }),
       environment: { FIXTURE_KEY: "synthetic-fixture-key" },
     });
     await instance.refreshModels?.();

@@ -17,9 +17,11 @@ const state = vi.hoisted(() => ({
   update: vi.fn(async (_name: string) => {}),
   tracked: [] as unknown[][],
   query0: "",
+  trialDays: undefined as number | undefined,
+  billing: null as unknown,
 }));
 vi.mock("../data/cloud", () => ({
-  useCloud: () => ({ account: { profile: { name: state.profileName, onboarded: false } }, catalog: { ...fixtureCatalog, checkoutOpen: true }, billing: null, clouds: [],
+  useCloud: () => ({ account: { profile: { name: state.profileName, onboarded: false } }, catalog: { ...fixtureCatalog, checkoutOpen: true, ...(state.trialDays ? { trialDays: state.trialDays } : {}) }, billing: state.billing, clouds: [],
     checkout: state.checkout, updateProfile: state.update, finishOnboarding: state.finish }),
 }));
 vi.mock("../data/session", () => ({ useSession: () => ({ account: { id: "a", email: "sam@qa.dusk.test", ...(state.signInName !== undefined ? { name: state.signInName } : {}) }, setAccount: () => {}, toast: () => {} }) }));
@@ -32,7 +34,7 @@ vi.mock("../lib/downloads", async (actual) => ({ ...(await actual<typeof import(
 vi.mock("../ui/Digits", () => ({ StretchPill: () => null }));
 
 const roots: Root[] = [];
-afterEach(async () => { for (const root of roots.splice(0)) await act(async () => root.unmount()); document.body.innerHTML = ""; state.moved = []; state.query = "step=plan"; state.os = "windows"; state.profileName = "Sam"; state.signInName = undefined; state.tracked = []; sessionStorage.clear(); vi.clearAllMocks(); vi.useRealTimers(); });
+afterEach(async () => { for (const root of roots.splice(0)) await act(async () => root.unmount()); document.body.innerHTML = ""; state.moved = []; state.query = "step=plan"; state.os = "windows"; state.profileName = "Sam"; state.signInName = undefined; state.trialDays = undefined; state.billing = null; state.tracked = []; sessionStorage.clear(); vi.clearAllMocks(); vi.useRealTimers(); });
 
 async function open() {
   const { Onboarding } = await import("./Onboarding");
@@ -105,6 +107,40 @@ test("a plan picked on the site goes from a sign-in name straight to checkout", 
   expect(state.checkout).toHaveBeenCalledOnce();
 });
 
+test("a plan picked on the site goes from sign-in to checkout with no name step and no summary", async () => {
+  state.query = "step=name&plan=plus"; state.profileName = "";
+  const host = await open();
+  expect(state.checkout).toHaveBeenCalledOnce();
+  expect(host.querySelector("#onb-name")).toBeNull();
+  expect(host.textContent).not.toContain("cancel any time");
+  expect(state.finish).not.toHaveBeenCalled();
+});
+
+test("back from checkout, the name is asked, saved, and the first run goes on to the app step", async () => {
+  state.query = "step=name"; state.profileName = ""; state.billing = { subscription: { status: "active" } };
+  const host = await open();
+  const input = host.querySelector<HTMLInputElement>("#onb-name")!;
+  expect(input).not.toBeNull();
+  await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "Ada"); input.dispatchEvent(new Event("input", { bubbles: true })); });
+  await act(async () => press(host, "continue").click());
+  expect(state.update).toHaveBeenCalledWith("Ada");
+  expect(state.moved.at(-1)).toContain("step=app");
+});
+
+test("a sign-in name is kept when checkout is paid first, and the name step is skipped after it", async () => {
+  state.query = "step=name"; state.profileName = "Ada"; state.billing = { subscription: { status: "active" } };
+  await open();
+  expect(state.moved.at(-1)).toContain("step=app");
+});
+
+test("back from an abandoned checkout the steps run as usual with the plan still chosen", async () => {
+  sessionStorage.setItem("dusk-onboarding-checkout-opened", "1");
+  state.query = "step=name&plan=plus"; state.profileName = "";
+  const host = await open();
+  expect(state.checkout).not.toHaveBeenCalled();
+  expect(host.querySelector("#onb-name")).not.toBeNull();
+});
+
 test("with no name from the sign-in the name step stays, and shows as reached", async () => {
   state.query = "step=name"; state.profileName = "";
   const host = await open();
@@ -121,9 +157,51 @@ test("back to the name step after it was skipped shows it, so the plan step's ba
   expect(state.tracked).toEqual([["name", false, false]]);
 });
 
+const picked = (host: HTMLElement) => host.querySelector('[role="radio"][aria-checked="true"]')?.textContent ?? "";
+
+test("the plan step opens on pro", async () => {
+  state.query = "step=plan";
+  const host = await open();
+  expect(picked(host)).toContain("pro");
+});
+
+test("with a trial running, the cloud button says it, and without one it names the price", async () => {
+  state.trialDays = 3;
+  const trial = await open();
+  expect(press(trial, "start 3-day free trial")).toBeDefined();
+  expect(press(trial, "continue to checkout")).toBeUndefined();
+  document.body.innerHTML = "";
+  state.trialDays = undefined;
+  const plain = await open();
+  expect(press(plain, "continue to checkout, $50/mo")).toBeDefined();
+});
+
+test("a plan picked on the site still wins over the pro default", async () => {
+  state.query = "step=plan&plan=plus";
+  const host = await open();
+  expect(picked(host)).toContain("plus");
+});
+
 test("a sign-in name the profile does not hold yet is saved before the step is skipped", async () => {
   state.query = "step=name"; state.profileName = ""; state.signInName = "Ada Lovelace";
   await open();
   expect(state.update).toHaveBeenCalledWith("Ada Lovelace");
   expect(state.moved.at(-1)).toContain("step=plan");
+});
+
+test("signed up from the app, the name is asked, already filled in with the sign-in's, and one continue goes on to the plan", async () => {
+  sessionStorage.setItem("dusk.fromApp", "1");
+  state.query = "step=name"; state.profileName = "Ada Lovelace";
+  const host = await open();
+  expect(state.moved.some((path) => path.includes("step=plan"))).toBe(false);
+  expect(host.querySelector<HTMLInputElement>("#onb-name")!.value).toBe("Ada Lovelace");
+  await act(async () => press(host, "continue").click());
+  expect(state.moved.at(-1)).toContain("step=plan");
+});
+
+test("with no name from the sign-in, the field offers one from the email address", async () => {
+  sessionStorage.setItem("dusk.fromApp", "1");
+  state.query = "step=name"; state.profileName = "";
+  const host = await open();
+  expect(host.querySelector<HTMLInputElement>("#onb-name")!.value).toBe("Sam");
 });

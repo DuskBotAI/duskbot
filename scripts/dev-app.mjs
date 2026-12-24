@@ -1,11 +1,14 @@
 // `pnpm dev:app [electron args]`: the Vite UI plus the desktop app, which runs the harness from source as its own
-// child (electron/dev-server-child.mjs). DUSK_PORT, DUSK_UI_PORT and DUSK_DATA_DIR work as they do for dev:server and dev.
+// child (electron/dev-server-child.mjs). DUSK_PORT, DUSK_UI_PORT and DUSK_DATA_DIR work as they do for dev:server and dev;
+// unset, the app uses ~/.duskbot-dev and a free port (8819 up when 8799 is held), so it runs beside the installed app.
 import { spawn, spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import os from "node:os";
 import path from "node:path";
 import { takeRelaunchRequest } from "./dev-relaunch.mjs";
+import { devDataDir, devPort } from "../electron/dev-defaults.mjs";
+import { portTaken } from "../electron/server-port.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const require = createRequire(import.meta.url);
@@ -19,6 +22,8 @@ env.DUSK_ALLOW_SIGNED_OUT ??= "1";
 env.DUSK_MOBILE_RELAY ??= "default";
 // the dev app reports its usage to preview (tagged +dev), so the owner's own testing shows in the admin; DUSK_ANALYTICS=0 stops it
 if (env.DUSK_CLOUD_ORIGIN === "https://preview.dusk.bot") env.DUSK_ANALYTICS ??= "1";
+env.DUSK_DATA_DIR = devDataDir(env, os.homedir());
+env.DUSK_PORT = String(await devPort(env, portTaken));
 delete env.ELECTRON_RUN_AS_NODE;
 // a relaunch inside the app (Start fresh, desktop remote change) asks this runner to restart Electron; Vite stays up
 const relaunchFile = path.join(os.tmpdir(), `dusk-dev-relaunch-${process.pid}.json`);

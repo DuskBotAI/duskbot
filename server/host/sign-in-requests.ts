@@ -2,6 +2,7 @@
 // A human check or bot block goes through dusk bot's own recovery first (site-block-ladder.ts): wait, reload, the
 // person's own connection, another route; the card is the last step, and a task asks for a site at most once.
 import type { Surface } from "../../shared/wire.ts";
+import { toolSurfaceKind } from "../../shared/tool-surface.ts";
 import { isPendingSignInRequest, normalizeSignInSite } from "../../shared/sign-in-request.ts";
 import type { ComputerControl } from "../computer-control.ts";
 import { humanCheckCardText, signInCardText } from "../connector-card-text.ts";
@@ -33,6 +34,8 @@ export type CheckAnswer = {
   outcome: "cleared" | "no-check" | "other-routes" | "blocked" | "asked-before";
   via?: "wait" | "home"; homeTried?: boolean; hint?: string;
 };
+/** A sign-in request that ended without a new card: the person already answered one for this site in this task. */
+export type SignInAnswer = { site: string; place: Surface; outcome: "signed-in-before" | "declined-before" };
 export type SignInRefusal = { status: number; error: string };
 
 /** The ladder ran for this site in this conversation lately: a second request only looks again. */
@@ -45,6 +48,17 @@ function currentTask(path: readonly Message[]): readonly Message[] {
     if (path[index]!.role === "user") { from = index + 1; break; }
   }
   return path.slice(from);
+}
+
+/** A bot with both a computer and the built-in browser asks on the page it last acted on in this task. */
+function placeOfLastScreen(place: Surface, path: readonly Message[]): Surface {
+  const task = currentTask(path);
+  for (let index = task.length - 1; index >= 0; index--) {
+    const tool = task[index]!.tool;
+    const kind = tool ? toolSurfaceKind(tool.name) : null;
+    if (kind) return kind === "browser" ? "browser" : place;
+  }
+  return place;
 }
 
 export function createSignInRequests(deps: SignInRequestDeps) {
@@ -119,15 +133,36 @@ export function createSignInRequests(deps: SignInRequestDeps) {
     return postCard(from, threadId, owner, target, place, "", true);
   }
 
+  /** How the person already answered a plain sign-in card for this site in this task, or with their latest line. */
+  function answeredSignIn(from: BotRecord, threadId: string, owner: { group: GroupRecord | undefined }, site: string, place: Surface): SignInAnswer | null {
+    const path = deps.store.activePath(threadId);
+    const people = path.flatMap((message, index) => (message.role === "user" ? [index] : []));
+    const latest = people.at(-1) ?? -1;
+    const previous = people.at(-2) ?? -1;
+    for (let index = path.length - 1; index > previous; index--) {
+      const message = path[index]!;
+      if (message.kind !== "signin" || !message.signIn || message.signIn.check === true || message.signIn.site !== site) continue;
+      if (owner.group && message.from?.botId !== from.id) continue;
+      const card = message.signIn;
+      if (index < latest) return card.answeredInChat === true ? { site, place, outcome: "signed-in-before" } : null;
+      if (card.cancelled === true) return { site, place, outcome: "declined-before" };
+      if (card.done === true || card.answeredInChat === true) return { site, place, outcome: "signed-in-before" };
+    }
+    return null;
+  }
+
   async function requestSignIn(from: BotRecord, threadId: string, rawSite: unknown, rawReason: unknown, check = false, rawOtherRoutes: unknown = ""):
-    Promise<SignInCard | CheckAnswer | SignInRefusal> {
+    Promise<SignInCard | CheckAnswer | SignInAnswer | SignInRefusal> {
     const owner = deps.connectorThread(from.id, threadId);
     if (!owner) return { status: 403, error: "source conversation does not belong to sender" };
     const target = normalizeSignInSite(rawSite);
     if (!target) return { status: 400, error: "site must be a web address or a domain, such as example.com" };
-    const place = deps.signInPlace(from, threadId);
+    const turnPlace = deps.signInPlace(from, threadId);
+    const place = turnPlace && placeOfLastScreen(turnPlace, deps.store.activePath(threadId));
     if (!place) return { status: 409, error: "this conversation has no browser or computer for the person to sign in on" };
     if (check) return requestCheck(from, threadId, owner, target, place, typeof rawOtherRoutes === "string" ? rawOtherRoutes.trim().slice(0, 400) : "");
+    const before = answeredSignIn(from, threadId, owner, target.site, place);
+    if (before) return before;
     const reason = typeof rawReason === "string" ? rawReason.trim().slice(0, 240) : "";
     return postCard(from, threadId, owner, target, place, reason, false);
   }

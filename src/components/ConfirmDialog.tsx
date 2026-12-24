@@ -162,6 +162,9 @@ function ConfirmDialogInner(props: ConfirmDialogProps) {
   );
 }
 
+/** Above every desktop sheet a confirm can be asked from (Settings, Connect apps, share and limit dialogs). */
+export const DESKTOP_LAYER = "z-[90]";
+
 /** The dialog's layer, still drawn while it leaves but no longer taking presses or focus. */
 function ConfirmLayer({ phone, layer, pending, onCancel, scrim, children }: { phone: boolean; layer?: string; pending?: boolean; onCancel: () => void; scrim: HTMLMotionProps<"div">; children: ReactNode }) {
   const leaving = !useIsPresent();
@@ -176,7 +179,7 @@ function ConfirmLayer({ phone, layer, pending, onCancel, scrim, children }: { ph
   return (
     <div
       data-phone-modal-layer={phone ? "" : undefined}
-      className={`fixed inset-0 ${phone ? (layer ?? "z-[85]") : (layer ?? "z-50")} flex items-center justify-center p-6`}
+      className={`fixed inset-0 ${layer ?? (phone ? "z-[85]" : DESKTOP_LAYER)} flex items-center justify-center p-6`}
       inert={leaving || undefined}
       data-leaving={leaving ? "" : undefined}
       onMouseDown={(event) => !leaving && !pending && event.target === event.currentTarget && onCancel()}
@@ -232,11 +235,11 @@ export function ConfirmDialogCard({
     >
       <div className="flex flex-col gap-1 px-6 pb-1 pt-5">
         {art && <div aria-hidden="true" data-confirm-art="" className="mb-2 flex pt-1">{art}</div>}
-        <h2 id="confirm-dialog-title" className="m-0 min-w-0 pl-2.5 text-[15px] font-medium leading-[22px] tracking-[-0.006em] text-ink">
+        <h2 id="confirm-dialog-title" className="m-0 min-w-0 text-[15px] font-medium leading-[22px] tracking-[-0.006em] text-ink">
           {title}
         </h2>
         {body && (
-          <div id="confirm-dialog-body" className={`${rowHintCls} pl-2.5 text-pretty`}>
+          <div id="confirm-dialog-body" className={`${rowHintCls} text-pretty`}>
             {body}
           </div>
         )}
@@ -278,7 +281,7 @@ export function askConfirm(request: ConfirmRequest): Promise<boolean> {
     const host = document.createElement("div");
     document.body.append(host);
     const root = createRoot(host);
-    const closed = () => { root.unmount(); host.remove(); };
+    const closed = () => queueMicrotask(() => { root.unmount(); host.remove(); });
     const answer = (value: boolean) => {
       resolve(value);
       root.render(<ConfirmDialog open={false} {...request} onCancel={() => {}} onConfirm={() => {}} onClosed={closed} />);

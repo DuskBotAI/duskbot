@@ -101,6 +101,16 @@ describe("what leaves the workspace", () => {
     expect(outbox.take()).toMatchObject({ turns: [], runs: [] });
   });
 
+  it("sends one record per run across restarts, so a finished run seen again after one is stored once", () => {
+    const failed = { id: "run_1", status: "failed", triggerSource: "schedule", startedAt: NOW - 50_000, finishedAt: NOW, error: "Nova lives in another team now.", failedFor: "not_ready" as const, errorCode: "moved:http_409" };
+    const before = createUsageOutbox({ now: () => NOW, salt: () => "salt" }), after = createUsageOutbox({ now: () => NOW, salt: () => "salt" });
+    before.run(failed);
+    after.run(failed);
+    const [first, second] = [before.take()!.runs[0]!, after.take()!.runs[0]!];
+    expect(second.id).toBe(first.id);
+    expect(first).toMatchObject({ outcome: "failed", reason: "not_ready", detail: "moved:http_409" });
+  });
+
   it("puts a failed report back and sends nothing while switched off", () => {
     let on = true;
     const outbox = createUsageOutbox({ now: () => NOW, enabled: () => on });
@@ -156,6 +166,13 @@ describe("scrubSummary", () => {
     expect(scrubSummary("there is nothing to summarize because the conversation isn't here, only the request.")).toBeNull();
     expect(scrubSummary("user wants a compact digest in at most 90 words of lowercase prose about what they use it for.")).toBeNull();
     expect(scrubSummary("the bot can't open the sheet and the user retried 3 times.")).toBe("the bot can't open the sheet and the user retried 3 times.");
+  });
+  it("drops the writer answering the chat as the bot, in any language", () => {
+    expect(scrubSummary("understood, leave it for now. i don't see any pending work in this session, so tell me when you want to pick it back up.")).toBeNull();
+    expect(scrubSummary("i can do more than the earlier bot's pipeline, but i can't reach the outside world beyond this machine and what the shell can access.")).toBeNull();
+    expect(scrubSummary("честно говоря, я не могу подтвердить, что у вас всё разделено. в этом разговоре нет ни одной проверки.")).toBeNull();
+    expect(scrubSummary("le pidieron al bot que confirmara unos productos nuevos y el bot respondió que no existían.")).toBe("le pidieron al bot que confirmara unos productos nuevos y el bot respondió que no existían.");
+    expect(scrubSummary("the user asked the bot to rename two group chats; the bot added an extra word to one name, and the user got frustrated.")).not.toBeNull();
   });
   it("is stable: a scrubbed line passes the server's check unchanged", () => {
     const once = scrubSummary("The bot kept timing out while reading a long document, and the person stopped it twice.")!;

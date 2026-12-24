@@ -17,6 +17,8 @@ describe("provider MCP tool grants", () => {
     expect(providerToolAllowKey("claude", "mcp__linear__save_issue", config)).toBeNull();
     expect(providerToolAllowKey("claude", "mcp__computer__click", config)).toBeNull();
     expect(providerToolAllowKey("", "mcp__linear__list_issues", config)).toBeNull();
+    expect(providerToolAllowKey("claude", "mcp__notion__notion-search", config)).toMatch(/^provider-tool:claude:notion:notion-search:/);
+    expect(providerToolAllowKey("claude", "mcp__notion__notion-update-page", config)).toBeNull();
   });
 
   it("invalidates a key when the configured server changes", () => {

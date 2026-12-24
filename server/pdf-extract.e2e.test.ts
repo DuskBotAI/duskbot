@@ -33,7 +33,7 @@ it("extracts an uploaded multi-page PDF through the supported bot tool and isola
   await new Promise<void>(resolve => model.listen(0, "127.0.0.1", resolve));
   const address = model.address();
   if (!address || typeof address === "string") throw new Error("Fixture model did not bind");
-  writeFileSync(join(home, "config.json"), JSON.stringify({ instances: {
+  writeFileSync(join(home, "config.json"), JSON.stringify({ features: { llmThreadTitles: false }, instances: {
     claude: { driver: "claudeAgent", config: { cli: join(serverRoot, "server/testing/fake-claude-cli.ts") } },
   }, decider: { enabled: true, provider: "openrouter", openrouterKey: "fixture-only", openrouterBaseUrl: `http://127.0.0.1:${address.port}` } }));
   const child = spawn(process.execPath, [join(serverRoot, "server/index.ts")], { cwd: serverRoot, env, stdio: ["ignore", "ignore", "pipe"] });

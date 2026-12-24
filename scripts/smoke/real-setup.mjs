@@ -367,7 +367,7 @@ async function main() {
   await step("routines", `${BOT}'s routine list loads`, async (entry) => {
     needServer();
     await click("details");
-    await waitFor(`Boolean(document.querySelector('[data-panel-card="routines"], [data-panel-empty="routines"]'))`, "the routine list", 20_000);
+    await waitFor(`Boolean(document.querySelector('[data-panel-card="routines"], [data-panel-card="model"]'))`, "the details tab", 20_000);
     entry.shot = await shot("routines");
     await noRawErrors();
     const count = await evaluate(`document.querySelector('[data-panel-card="routines"]')?.querySelectorAll("button").length ?? 0`);

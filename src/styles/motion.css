@@ -48,6 +48,7 @@
 @keyframes dusk-wipe-push-out { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(calc(-30% * var(--dusk-inline-sign, 1))); } }
 @keyframes dusk-wipe-pop-in { from { transform: translateX(calc(-30% * var(--dusk-inline-sign, 1))); } to { transform: translateX(0); } }
 @keyframes dusk-wipe-pop-out { from { transform: translateX(0); } to { transform: translateX(calc(100% * var(--dusk-inline-sign, 1))); } }
+@keyframes dusk-mark-pop { from { opacity: 0.4; transform: scaleY(0.4); } }
 @keyframes dusk-chip-pop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
 @keyframes dusk-chip-bump { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
 @keyframes dusk-typing-dot { 0%, 60%, 100% { opacity: 0.35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-2px); } }
@@ -73,6 +74,8 @@
 .dusk-wipe-pop-out { animation: dusk-wipe-pop-out 200ms var(--dusk-ease-out) forwards; }
 .dusk-chip-pop { animation: dusk-chip-pop 500ms var(--dusk-ease-pop) backwards; }
 .dusk-chip-bump { animation: dusk-chip-bump 240ms ease-out; }
+/* an artifact card landing in the chat: after the column glides it into place (240ms), its newest save pops in at the end of its run */
+[data-artifact-arrived] [data-version-run] > :last-child { transform-origin: bottom; animation: dusk-mark-pop 500ms var(--dusk-ease-pop) 240ms backwards; }
 .dusk-typing-dot { animation: dusk-typing-dot 1.4s ease-in-out infinite both; }
 .dusk-typing-dot:nth-child(1) { animation-delay: -0.32s; }
 .dusk-typing-dot:nth-child(2) { animation-delay: -0.16s; }
@@ -142,6 +145,7 @@
 /* the app's own reduced-motion switch: segmented pills and switch knobs jump, colours still fade */
 :root[data-reduced-motion="true"] :is([data-segmented-pill], [data-ui-toggle] > span) { transition: none; }
 :root[data-reduced-motion="true"] [data-panel-slot] { transition: none; }
+:root[data-reduced-motion="true"] [data-artifact-arrived] [data-version-run] > :last-child { animation: none; }
 
 @media (prefers-reduced-motion: reduce) {
   :is(.dusk-press, .dusk-press-soft):active { scale: none; }
@@ -151,7 +155,7 @@
   .dusk-dialog-out, .dusk-row-out, .dusk-wipe-push-out, .dusk-wipe-pop-out {
     animation-name: dusk-fade-out;
   }
-  .dusk-chip-bump, .dusk-typing-dot, .dusk-breathe, .dusk-zzz {
+  .dusk-chip-bump, .dusk-typing-dot, .dusk-breathe, .dusk-zzz, [data-artifact-arrived] [data-version-run] > :last-child {
     animation: none;
   }
   [data-working-mascot] :is(.working-mascot-bob, .working-mascot-glance) { animation: none; }

@@ -20,7 +20,7 @@ import type { Catalog } from "../../../../shared/billing-api.ts";
 import { createBillingStore } from "./store.ts";
 import { BillingError, createBillingService } from "./service.ts";
 import type { BillingNotice, BillingServiceOptions, OperatorGrant } from "./service.ts";
-import { BILLING_CONFIG, dodoProducts, managedRegionConfig, missingDodoProducts, trialConfig } from "./plans.ts";
+import { BILLING_CONFIG, dodoProducts, managedRegionConfig, missingDodoProducts, REOPEN_MAX_DAYS, trialConfig } from "./plans.ts";
 import { createFakeBillingProvider } from "./fake-provider.ts";
 import { stateBackend } from "../persistence/backend.ts";
 import { createDodoProvider } from "./dodo-provider.ts";
@@ -171,6 +171,15 @@ export function createBilling(options: BillingOptions) {
     clouds.managed.operatorDelete(cloud, reason);
     void clouds.reconcile().catch(() => {});
   }
+  /** the operator's reopen of an ended cloud for `days` at no charge, so its owner can move their bots off (or of a
+   *  reopened one, to a later end): nothing is billed or changed in billing, the app opens it with an active entitlement
+   *  until then, and at its end the cloud ends again with the plan's usual days of data */
+  function operatorReopen(cloud: StoredCloud, days: number) {
+    if (!Number.isInteger(days) || days < 1 || days > REOPEN_MAX_DAYS) throw new BillingError(400, "invalid_request");
+    const until = now() + days * 86_400_000, destroyAt = until + config.graceDays * 86_400_000;
+    if (!clouds.reopen?.(cloud.id, until, destroyAt)) throw new BillingError(409, "unavailable");
+    return { until, destroyAt: cloud.destroyAt };
+  }
   if (opsToken !== null && opsToken.length < 32) throw new Error("DUSK_OPS_TOKEN must be at least 32 characters.");
   if (billingProvider === "preview" && !opsToken) throw new Error("DUSK_BILLING_PROVIDER=preview needs DUSK_OPS_TOKEN for plan grants.");
   // a grant is completed by the in-process fake provider, so only where that provider is the one billing runs on
@@ -219,6 +228,7 @@ export function createBilling(options: BillingOptions) {
     },
     accountDeleted: service.accountDeleted,
     operatorDelete,
+    operatorReopen,
     /** the account's plans, payments and cloud desktops for its owner's export: no provider ids, keys or sealed secrets */
     exportAccount(accountId: string) {
       const billingState = store.state;

@@ -2,7 +2,7 @@ import { approvalCardOutcome } from "./ApprovalCard";
 import type { Bot, Group, InstanceInfo, Message } from "@/state/store";
 import type { RoutineRunCardData } from "../../shared/routine-run";
 import { peerLine } from "@/lib/peer-message";
-import { isReceipt } from "@/lib/receipts"; import { isAutoSummaryRow } from "@/lib/auto-summary";
+import { isReceipt } from "@/lib/receipts"; import { hiddenChatLine } from "@/lib/hidden-chat-line";
 import { activityPreview, botEngine, failedTurnCause, STATUS_MARKER } from "@/lib/failed-turn";
 import { t } from "@/lib/i18n";
 import { sidebarConnectorPreview, sidebarGoalRunPreview } from "@/lib/sidebar-layout";
@@ -17,9 +17,14 @@ function isAutoApprovalReceipt(message: { kind: string; tool?: { name?: string }
   return message.kind === "activity" && isAutoApprovalChip(message.tool?.name);
 }
 
-/** The newest message a preview can show. A receipt, auto-approval audit chip, or screen frame says nothing about the conversation on its own. */
-export function lastPreviewable<T extends { kind: string; tool?: { name?: string } }>(messages: readonly T[] | undefined): T | undefined {
-  return messages?.findLast((message) => !isReceipt(message) && message.kind !== "screen" && !isAutoApprovalReceipt(message) && !isAutoSummaryRow(message));
+/** The newest message a preview can show. A receipt, auto-approval audit chip, or screen frame says nothing about the
+ * conversation on its own, and a row the chat hides (a quiet run's "NOTHING NEW") is not in it at all. */
+export function lastPreviewable(messages: readonly Message[] | undefined): Message | undefined {
+  return messages?.findLast(previewable);
+}
+
+function previewable(message: Message): boolean {
+  return !isReceipt(message) && message.kind !== "screen" && !isAutoApprovalReceipt(message) && !hiddenChatLine(message);
 }
 
 export function sidebarPreviewMessages(owner: { messages: Message[]; previewMessages?: Message[]; transcriptLoaded?: boolean; transcriptStale?: boolean }): Message[] {
@@ -65,6 +70,7 @@ function quotedLine(messages: readonly Message[], last: Message): Message {
   if (!plainStep(last)) return last;
   for (let index = messages.length - 1; index >= 0; index--) {
     const message = messages[index]!;
+    if (hiddenChatLine(message)) continue;
     if (message.role === "user") break;
     if (message.kind !== "activity" && !isReceipt(message) && message.kind !== "screen") return message;
   }

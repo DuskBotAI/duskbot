@@ -169,8 +169,9 @@ describe("the Simple composer in a bot chat", () => {
     restoreComposerDraft(`bot:${bot.id}:${bot.threadId}`, { text: "and this", attachments: [] });
     render({ bot: { ...bot, busy: true } });
     expect(container.querySelector("textarea")!.getAttribute("placeholder")).toBe("Message Atlas");
-    const send = container.querySelector<HTMLButtonElement>('button[aria-label="Sends when Atlas is done"]')!;
-    expect(send.getAttribute("title")).toBe("Sends when Atlas is done");
+    // Enter steers by default while a bot works
+    const send = container.querySelector<HTMLButtonElement>('button[aria-label="Add this to what Atlas is doing"]')!;
+    expect(send.getAttribute("title")).toBe("Add this to what Atlas is doing");
   });
 
   it("rounds its corners in from 22 to 18 once the message takes a second line", () => {

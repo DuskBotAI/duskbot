@@ -63,7 +63,7 @@ export function createRoomJobs({ store, coordinator, cfg, operations, speakerOf,
     const snippet = brief.replace(/\s+/g, " ").trim().slice(0, 48);
     const task = existing ?? store.createTask(botId, `${room.name} · ${snippet || "room job"}`, false, undefined,
       { botId: sender.id, name: sender.name, threadId: roomThreadId, kind: "work", roomLane: true, at: Date.now() },
-      undefined, undefined, store.pinGroupCwd(room.id, roomThreadId) ?? undefined);
+      undefined, undefined, store.pinGroupCwd(room.id, roomThreadId) ?? undefined, false, true);
     if (!task) throw new Error("The recipient no longer exists");
     return { threadId: task.threadId, title: task.title, created: !existing };
   }

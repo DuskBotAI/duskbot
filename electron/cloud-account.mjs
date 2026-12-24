@@ -5,8 +5,12 @@ import { CLOUD_MACHINE_CONNECTABLE, cloudUnreachableText, parseCloudOffer, parse
 import { CLOUD_ID, CLOUD_SWATCHES, cleanCloudListName, ORGANIZATION_BLOCKS, otherOwnClouds, ownCloud, parseCloudList, parseCloudPayment, parseCloudRenewal, parseOrganizations, releaseVersion } from "./cloud-list.mjs";
 import { planTeam, teamPlan } from "./cloud-team-plan.mjs";
 import { linkSignIn } from "./cloud-signin-link.mjs";
+import { DESKTOP_HOP_PATH, listenForHop } from "./cloud-signin-loopback.mjs";
+import { desktopApprovalLink, handoffDestination, handoffPage } from "./cloud-web-pages.mjs";
+export { desktopApprovalLink, handoffDestination, handoffPage };
 import { APP_PROVIDERS, APP_TOKEN, cleanCode, cleanEmail, LINK_MS, LINK_PROVIDERS, linkFailure, parseAppLink, parseProviders, parseSignInStart, SIGN_IN_START, SIGN_IN_TRIES, SIGN_IN_VERIFY, signInIdentity, startFailure, verifyFailure } from "./cloud-signin.mjs";
 import { TRAIL_HEADER, newTrailId, trail, trailError } from "./trail.mjs";
+import { artifactsServerGrant, artifactsToken } from "./artifacts-account.mjs";
 
 export const CLOUD_ORIGIN = "https://dusk.bot";
 /** The staging Admin (Dodo test mode, real test Clouds): a fixed address, on only with DUSK_CLOUD_STAGING=1. */
@@ -40,7 +44,7 @@ const MAX_ENROLL_SECONDS = 1800;
 const OFFER_MS = 10 * 60_000, OFFER_RETRY_MS = 30_000;
 const CHECKOUT_WATCH_MS = 30 * 60_000, CHECKOUT_KEPT_MS = 24 * 3600_000;
 const WEBSITE_SETUPS = Object.freeze(["open", "free", "cloud"]);
-export const CHECKOUT_SOURCES = Object.freeze(["app_card", "app_howto", "app_menu", "app_settings", "app_routines", "app_pages", "app_whats_new_pro", "app_whats_new_team", "app_onboarding", "app_computer_move", "app_sidebar", "app_invested", "app_always_on", "app_bot_panel", "app_late_routine", "app_asleep"]);
+export const CHECKOUT_SOURCES = Object.freeze(["app_card", "app_howto", "app_menu", "app_settings", "app_routines", "app_pages", "app_whats_new_pro", "app_whats_new_team", "app_onboarding", "app_computer_move", "app_sidebar", "app_invested", "app_always_on", "app_bot_panel", "app_late_routine", "app_asleep", "app_lapsed"]);
 export const UPGRADE_SOURCES = Object.freeze(["app_usage", "app_settings", "app_room"]);
 const UPGRADE_TIERS = Object.freeze(["starter", "personal", "pro", "max"]);
 const UPGRADE_REFUSALS = Object.freeze(["payment_failed", "not_subscribed", "already_on_plan", "plan_change_unavailable", "confirmation_required", "price_changed", "rate_limited"]);
@@ -61,16 +65,7 @@ export function checkoutDestination(value, { fixture = false, staging = false, c
 }
 const HANDOFF_PLANS = Object.freeze(["plus", "pro"]);
 /** The website pages a handoff opens (shared/account-api.ts HANDOFF_PAGES), and where each is when the browser signs in itself. */
-export const HANDOFF_PAGES = Object.freeze({ plans: "/billing", home: "/", workspace: "/", cloud: "/cloud", billing: "/account#billing", account: "/account", usage: "/usage" });
-/** The service's page for approving this app's sign-in: on its own origin, at /cloud/desktop under the page's base (a
- *  service that shares its origin with the site serves the page at /dashboard), for exactly this code. */
-export function desktopApprovalLink(value, origin, userCode) {
-  if (typeof value !== "string") return false;
-  try {
-    const url = new URL(value);
-    return url.origin === origin && /^(?:\/[a-z0-9-]+)?\/cloud\/desktop$/.test(url.pathname) && url.search === `?code=${userCode}` && !url.hash && !url.username && !url.password;
-  } catch { return false; }
-}
+export const HANDOFF_PAGES = Object.freeze({ plans: "/billing", home: "/", workspace: "/", cloud: "/cloud", billing: "/account#billing", account: "/account", usage: "/usage", artifacts: "/artifacts" });
 /** An account step's context (shared/account-api.ts AccountIntent), checked the same way: signin, upgrade (plan, move) or billing. */
 export const ACCOUNT_INTENT_KINDS = Object.freeze(["signin", "upgrade", "billing"]);
 /** where a plain sign-in started, so the website can say what is going on: linking the person's own server */
@@ -84,23 +79,7 @@ export function cleanAccountIntent(value) {
   return { kind, ...(plan ? { plan } : {}), ...(source ? { source } : {}), ...(move ? { move } : {}) };
 }
 const WORKSPACE_ID = /^ws_[A-Za-z0-9_-]{1,64}$/;
-const HANDOFF_PATHS = Object.freeze(["/handoff", "/dashboard/handoff"]);
-/** Only this Admin's own handoff page with a one-time token in the fragment: no query, no credentials, nothing else. */
-export function handoffDestination(value, origin) {
-  if (typeof value !== "string" || value.length > 512) return null;
-  let url;
-  try { url = new URL(value); } catch { return null; }
-  if (url.origin !== origin || url.username || url.password || url.search || !HANDOFF_PATHS.includes(url.pathname)
-    || !/^#t=[A-Za-z0-9_-]{43}$/.test(url.hash) || value !== `${origin}${url.pathname}${url.hash}`) return null;
-  return value;
-}
-/** the session's handoff page (no token yet): this Admin's own /handoff or /dashboard/handoff, nothing else */
-export function handoffPage(value, origin) {
-  if (typeof value !== "string" || value.length > 256) return null;
-  let url;
-  try { url = new URL(value); } catch { return null; }
-  return url.origin === origin && !url.username && !url.password && !url.search && !url.hash && HANDOFF_PATHS.includes(url.pathname) && value === `${origin}${url.pathname}` ? value : null;
-}
+const ARTIFACT_ID = /^a[a-z0-9]{21}$/;
 function customOrigin(value) {
   if (typeof value !== "string") return false;
   try { const url = new URL(value); return value === url.origin && (url.protocol === "https:" || (url.protocol === "http:" && ["127.0.0.1", "[::1]", "localhost"].includes(url.hostname))); } catch { return false; }
@@ -151,10 +130,11 @@ function addOffer(result) {
 
 export function createCloudAccountClient({ store, openBrowser, platform, deviceName, appVersion,
   origin = CLOUD_ORIGIN, fixture = false, custom = false, fetch: fetcher = globalThis.fetch, now = Date.now, onState = () => {},
-  setTimer = setTimeout, clearTimer = clearTimeout, warn = message => console.warn(message), awaitingWake = () => false, appLinks = false }) {
+  setTimer = setTimeout, clearTimer = clearTimeout, warn = message => console.warn(message), awaitingWake = () => false, appLinks = false, loopback = null }) {
   origin = cloudOrigin(origin, fixture, custom);
   const staging = origin === STAGING_CLOUD_ORIGIN;
-  let grant = null, issued = null, cleanup = null, pending = null, cleanupNeeded = false;
+  let grant = null, issued = null, cleanup = null, pending = null, cleanupNeeded = false, hop = null;
+  const closeHop = () => { hop?.close(); hop = null; };
   /** @type {{ grant: unknown, until: number, iceServers: Array<{ urls: string[], username?: string, credential?: string }> } | null} */
   let screenIceCache = null;
   let value = { status: "signed-out", message: "restoring" }, generation = 0, timer = null, closed = false, clearing = null, refreshing = null;
@@ -184,6 +164,8 @@ export function createCloudAccountClient({ store, openBrowser, platform, deviceN
   let handoffAt = null;
   /** An email code on its way: the attempt the Admin answered, kept in main only. */
   let emailed = null;
+  /** the browser sign-in begin() is asking the Admin for (its stamp), until the answer is in */
+  let authorizing = null;
   const newerPlans = new Set();
   const lastPlan = () => plan && grant && plan.accountId === grant.account.id ? { ...(plan.tier ? { tier: plan.tier } : {}), active: plan.active } : null;
   const view = (status, message) => {
@@ -218,7 +200,7 @@ export function createCloudAccountClient({ store, openBrowser, platform, deviceN
     stopTimer();
     if (!closed) { timer = setTimer(() => { timer = null; void work().catch(() => {}); }, Math.max(1, delay)); timer?.unref?.(); }
   };
-  const reset = () => { generation++; stopTimer(); controller.abort(); controller = new AbortController(); pending = null; emailed = null; verifiedUntil = 0; failures = 0; return generation; };
+  const reset = () => { generation++; stopTimer(); closeHop(); controller.abort(); controller = new AbortController(); pending = null; emailed = null; verifiedUntil = 0; failures = 0; return generation; };
   // `quiet`: another account is taking over (quiesce to reload): this sign-in's grant is still in memory, and nothing may ask for
   // it or write it over the one taking its place, whoever asks (a window coming to the front, Settings' Refresh).
   let quiet = false;
@@ -412,14 +394,14 @@ export function createCloudAccountClient({ store, openBrowser, platform, deviceN
   }
   async function poll() {
     const attempt = pending, stamp = generation;
-    if (!attempt || !current(stamp)) return state();
-    if (now() >= attempt.expiresAt) { pending = null; opened = null; return publish({ status: "signed-out", message: "enrollment-expired" }); }
+    if (!attempt || !current(stamp) || attempt.hopping) return state();
+    if (now() >= attempt.expiresAt) { pending = null; opened = null; closeHop(); return publish({ status: "signed-out", message: "enrollment-expired" }); }
     try {
       const result = await request("token", { method: "POST", body: { deviceCode: attempt.deviceCode } });
       if (!(await adopt(result, stamp))) return state();
       return await signedInWith(opened, stamp);
     } catch (error) {
-      if (!current(stamp)) return state();
+      if (!current(stamp) || pending !== attempt || attempt.hopping) return state();
       if (issued) return signOut();
       if (error?.code === "slow_down") attempt.interval = Math.min(60_000, Math.max(attempt.interval + 5000, Number.isSafeInteger(error.interval) ? error.interval * 1000 : 0));
       else if (["access_denied", "expired_token", "invalid_grant"].includes(error?.code)) { pending = null; opened = null; return publish({ status: "signed-out", message: "enrollment-ended" }); }
@@ -437,6 +419,26 @@ export function createCloudAccountClient({ store, openBrowser, platform, deviceN
       if (!signedIn.offer) return (await openCheckout(intent.plan, intent.source).catch(() => ({ state: state() }))).state;
     }
     return signedIn;
+  }
+  /** The website's one-time grant for this sign-in, at its listener: redeemed with the device code only this app holds. */
+  async function takeHop({ code, grant: hopGrant }) {
+    const attempt = pending, stamp = generation;
+    if (!attempt?.deviceCode || attempt.userCode !== code || attempt.hopping || !current(stamp) || now() >= attempt.expiresAt) return null;
+    attempt.hopping = true; stopTimer();
+    try {
+      const result = await request("token", { method: "POST", body: { deviceCode: attempt.deviceCode, grant: hopGrant } });
+      if (!(await adopt(result, stamp))) return null;
+      closeHop();
+      void signedInWith(opened, stamp).catch(() => {});
+      return `${attempt.approval}&signed=1`;
+    } catch (error) {
+      attempt.hopping = false;
+      if (!current(stamp) || pending !== attempt) return null;
+      if (issued) { void signOut(); return null; }
+      warn(`cloud sign-in: the same-computer hop was refused (${error?.code ?? "unreachable"})`);
+      schedule(poll, Math.min(attempt.interval, attempt.expiresAt - now()));
+      return `${attempt.approval}&hop=failed`;
+    }
   }
   /** The browser came back with this app's sign-in link: its one-time code, redeemed with the verifier kept here. A link
    * this app didn't start, or one already used, does nothing. */
@@ -471,7 +473,8 @@ export function createCloudAccountClient({ store, openBrowser, platform, deviceN
     // page's URL: the website's sign-in reads a plan in the URL as a plan pick and goes to billing, so the person never
     // approved this app and it never signed in
     account = cleanAccountIntent(account) ?? (intent ? cleanAccountIntent({ kind: "upgrade", plan: intent.plan === "starter" ? "plus" : intent.plan, source: intent.source }) : null);
-    if (closed || restoring || clearing || grant || issued || cleanupNeeded) throw new Error("Sign out before starting another Cloud connection.");
+    if (await clearStale() === "storage") return state();
+    if (signInBlocked()) throw new Error("Sign out before starting another Cloud connection.");
     const stamp = reset();
     opened = intent ? { plan: intent.plan, source: intent.source, startedAt: now(), signIn: true } : null;
     // the packaged app owns duskbot://, so the browser comes back here signed in: no code to compare, no page to approve
@@ -486,39 +489,44 @@ export function createCloudAccountClient({ store, openBrowser, platform, deviceN
       return state();
     }
     publish({ status: "connecting" });
+    authorizing = stamp;
     try {
       if (!text(deviceName, 100) || !["darwin", "win32", "linux"].includes(platform)) throw new Error("Invalid desktop.");
-      const result = await request("authorize", { method: "POST", body: { deviceName, platform, ...(text(appVersion, 40) ? { appVersion } : {}), ...(account ? { intent: account } : {}), ...(magic ? { email: magic } : {}) } });
+      hop = await listenForHop(loopback, { path: DESKTOP_HOP_PATH, accept: takeHop, ttlMs: MAX_ENROLL_SECONDS * 1000, warn });
+      if (!current(stamp)) { closeHop(); return state(); }
+      const result = await request("authorize", { method: "POST", body: { deviceName, platform, ...(text(appVersion, 40) ? { appVersion } : {}), ...(account ? { intent: account } : {}), ...(magic ? { email: magic } : {}), ...(hop ? { loopbackPort: hop.port } : {}) } });
       if (!current(stamp)) return state();
       if (result.cloudContractVersion !== 1 || !PRIVATE_CODE.test(result.deviceCode) || !CODE.test(result.userCode) ||
         !desktopApprovalLink(result.verificationUriComplete, origin, result.userCode) || !Number.isSafeInteger(result.expiresIn) || result.expiresIn < 1 || result.expiresIn > MAX_ENROLL_SECONDS ||
         !Number.isSafeInteger(result.interval) || result.interval < 5 || result.interval > 60) throw new Error("Invalid Cloud authorization.");
       const next = "";
-      pending = { deviceCode: result.deviceCode, verificationUri: ["google", "apple"].includes(provider) ? `${origin}/v1/auth/oauth/${provider}/start?next=${encodeURIComponent(`/cloud/desktop?code=${result.userCode}`)}` : `${result.verificationUriComplete}${next}`, expiresAt: now() + result.expiresIn * 1000, interval: result.interval * 1000 };
+      pending = { deviceCode: result.deviceCode, userCode: result.userCode, approval: result.verificationUriComplete, verificationUri: ["google", "apple"].includes(provider) ? `${origin}/v1/auth/oauth/${provider}/start?next=${encodeURIComponent(`/cloud/desktop?code=${result.userCode}`)}` : `${result.verificationUriComplete}${next}`, expiresAt: now() + result.expiresIn * 1000, interval: result.interval * 1000 };
       publish({ status: "connecting", enrollment: { userCode: result.userCode, expiresAt: pending.expiresAt }, ...(magic ? { magic } : {}) });
       // a magic link: the person opens it from their mail, so no page opens here
       if (!magic) await openBrowser(pending.verificationUri);
       if (current(stamp)) schedule(poll, pending.interval);
-    } catch { if (current(stamp)) { pending = null; opened = null; publish({ status: "signed-out", message: "signin-failed" }); } }
+    } catch { if (current(stamp)) { pending = null; opened = null; closeHop(); publish({ status: "signed-out", message: "signin-failed" }); } }
+    finally { if (authorizing === stamp) authorizing = null; }
     return state();
   }
   /** A website page in the browser, already signed in as this app's account through a one-time link: "plans" with an optional
    * plan and source, "workspace" with one of the account's workspaces, or another page of HANDOFF_PAGES. An Admin without the
    * link (or one that fails) gets the plain page, where the browser may ask to sign in. */
-  async function webHandoff({ page = "plans", plan, source, workspaceId } = {}) {
+  async function webHandoff({ page = "plans", plan, source, workspaceId, artifactId, open = openBrowser } = {}) {
     if (!Object.hasOwn(HANDOFF_PAGES, page) || (plan !== undefined && !HANDOFF_PLANS.includes(plan)) || (source !== undefined && !CHECKOUT_SOURCES.includes(source))
-      || (page !== "plans" && (plan !== undefined || source !== undefined)) || (page === "workspace") !== WORKSPACE_ID.test(workspaceId ?? "")) throw new Error("Invalid web handoff.");
+      || (page !== "plans" && (plan !== undefined || source !== undefined)) || (page === "workspace") !== WORKSPACE_ID.test(workspaceId ?? "")
+      || (artifactId !== undefined && (page !== "artifacts" || !ARTIFACT_ID.test(artifactId)))) throw new Error("Invalid web handoff.");
     const signedIn = grant;
     if (!signedIn || state().status === "reauth-required") return { signedOut: true };
-    const query = new URLSearchParams({ ...(plan ? { plan } : {}), ...(source ? { src: source } : {}), ...(page === "workspace" ? { workspace: workspaceId } : {}) }).toString();
-    const asked = { next: page, ...(plan ? { plan } : {}), ...(source ? { source } : {}), ...(page === "workspace" ? { workspaceId } : {}) };
+    const query = new URLSearchParams({ ...(plan ? { plan } : {}), ...(source ? { src: source } : {}), ...(page === "workspace" ? { workspace: workspaceId } : {}), ...(artifactId ? { artifact: artifactId } : {}) }).toString();
+    const asked = { next: page, ...(plan ? { plan } : {}), ...(source ? { source } : {}), ...(page === "workspace" ? { workspaceId } : {}), ...(artifactId ? { artifactId } : {}) };
     // the handoff page is known from the session: the browser opens at once on a token made here, and the Admin learns
     // it alongside (the page waits a few seconds for it), so the click never waits on a round trip
     if (handoffAt) {
       const token = randomBytes(32).toString("base64url");
       void request("", { path: "/v1/app/web-handoff", method: "POST", token: signedIn.token, body: { ...asked, token } })
         .catch(error => { if (signInEnded(error)) refresh().catch(() => {}); });
-      await openBrowser(`${handoffAt}#t=${token}`);
+      await open(`${handoffAt}#t=${token}`);
       return { opened: true };
     }
     let destination = null;
@@ -529,13 +537,38 @@ export function createCloudAccountClient({ store, openBrowser, platform, deviceN
       if (signInEnded(error)) { await refresh().catch(() => {}); return { signedOut: true }; }
     }
     if (grant !== signedIn) return { opened: false };
-    if (destination) { await openBrowser(destination); return { opened: true }; }
-    await openBrowser(`${origin}${HANDOFF_PAGES[page]}${query ? `?${query}` : ""}`);
+    if (destination) { await open(destination); return { opened: true }; }
+    await open(`${origin}${HANDOFF_PAGES[page]}${query ? `?${query}` : ""}`);
     return { opened: true, fallback: true };
   }
   const signInBlocked = () => closed || restoring || clearing || grant || issued || cleanupNeeded;
+  /** A sign-in asked for while this one holds only leftovers (an unfinished sign-out, a keychain that was locked at launch, a
+   * browser sign-in nobody finished): they are cleared or read again and the new sign-in goes on. A real sign-in (grant, or an
+   * issued token being stored) is never touched, and a record that still can't be read or removed is "storage". */
+  async function clearStale() {
+    if (closed) return "blocked";
+    if (clearing) await clearing.catch(() => {});
+    if (closed || restoring || grant || issued) return "blocked";
+    if (cleanupNeeded) {
+      if (cleanup) {
+        const stale = cleanup;
+        if (!(await store.write(null).then(() => true, () => false))) return "storage";
+        void revoke(stale).catch(() => {});
+        cleanup = null; cleanupNeeded = false; failures = 0;
+      } else {
+        let saved;
+        try { saved = await store.read(); } catch { return "storage"; }
+        if (saved) { await start(); return grant ? "blocked" : "storage"; }
+        cleanupNeeded = false; failures = 0; stopTimer();
+        publish({ status: "signed-out" });
+      }
+    }
+    if (pending) { opened = null; reset(); publish({ status: "signed-out" }); }
+    return "ready";
+  }
   /** Sends the 8-digit code to `email`. Nothing is signed in yet; the answer says what the sheet shows next. */
   async function emailStart(email, { recover = false } = {}) {
+    if (await clearStale() === "storage") return { outcome: "storage" };
     if (signInBlocked() || value.status === "connecting") throw new Error("Sign out before starting another Cloud connection.");
     const address = cleanEmail(email), app = signInIdentity({ deviceName, platform, appVersion });
     if (!address) return { outcome: "invalid-email" };
@@ -740,6 +773,8 @@ export function createCloudAccountClient({ store, openBrowser, platform, deviceN
     },
     async reopen() {
       if (pending && value.status === "connecting" && pending.expiresAt > now()) await openBrowser(pending.verificationUri);
+      // "connecting" with no browser sign-in left to open (it lapsed, or never started): a new one, never a button that does nothing
+      else if (value.status === "connecting" && !(pending && pending.expiresAt > now()) && authorizing === null && !grant && !issued && !clearing) return begin();
       return state();
     },
     cancel: () => { if (!pending && value.status !== "connecting") return Promise.resolve(state()); opened = null; return signOut(); },
@@ -774,6 +809,8 @@ export function createCloudAccountClient({ store, openBrowser, platform, deviceN
       return { outcome: value.status === "connecting" ? "browser" : "failed", state: state() };
     },
     webHandoff,
+    /** The account service this client signs in to: the origin its sign-in and handoff pages are on. */
+    accountOrigin: () => origin,
     async upgradePreview(plan, source) {
       if (!UPGRADE_TIERS.includes(plan) || !UPGRADE_SOURCES.includes(source)) throw new Error("Invalid Cloud upgrade.");
       const signedIn = grant;
@@ -903,8 +940,8 @@ export function createCloudAccountClient({ store, openBrowser, platform, deviceN
     },
     /** The code goes to main only, for one navigation, and is not kept. `cloudId`: another Cloud of the person's own
      * that the verified session lists (the Admin answers 404 once it is not theirs any more: `gone`); none is My Cloud,
-     * which an older Admin pairs from the same empty body. The grant must be for that Cloud's own address. */
-    async pairHome(cloudId = null) {
+     * which an older Admin pairs from the same empty body. The grant must be for that Cloud's own address. `export`: for taking the bots home, which wakes a Cloud its upload paused. */
+    async pairHome(cloudId = null, { purpose } = {}) {
       const current = grant;
       if (cloudId !== null) {
         const cloud = otherOwnCloud(cloudId);
@@ -923,7 +960,7 @@ export function createCloudAccountClient({ store, openBrowser, platform, deviceN
       const target = homeTarget();
       if (!target || !current) throw new Error("My Cloud is not ready to connect yet.");
       let result;
-      try { result = await request("pairing", { method: "POST", body: {}, token: current.token }); } catch (error) {
+      try { result = await request("pairing", { method: "POST", body: purpose === "export" ? { purpose } : {}, token: current.token }); } catch (error) {
         const why = cloudUnreachableText(await refresh().catch(() => state()), target.origin);
         throw why ? new Error(why) : error;
       }
@@ -1187,6 +1224,10 @@ export function createCloudAccountClient({ store, openBrowser, platform, deviceN
       }
       return { url: result.url, token: result.token };
     },
+    /** This sign-in's own short-lived artifacts token, and a grant for one of the person's own servers
+     * (electron/artifacts-account.mjs); null when there is no sign-in or the account service has artifacts off. */
+    artifactsAccess: () => artifactsToken(grant && ((route, body) => request(route, { method: "POST", body, token: grant.token })), origin),
+    artifactsServerGrant: (server, name) => artifactsServerGrant(grant && ((route, body) => request(route, { method: "POST", body, token: grant.token })), origin, grant?.account.id, server, name),
     /** another account takes over: nothing more is asked or written for this sign-in. */
     quiesce() { quiet = true; reset(); },
     /** Reads the sign-in saved in `store` afresh: nothing of the one before stays. Told once, when the Admin has answered. */
@@ -1208,6 +1249,7 @@ export function cloudMenuSublabel(state, date) {
   if (state?.status !== "connected") return null;
   const trial = state.trial;
   if (state.entitlement?.plan === "pro" && state.entitlement.status === "active") {
+    if (state.waking || state.machine?.power?.state === "waking") return "Waking…";
     if (trial?.state === "active" || trial?.state === "ending") return `Free trial until ${date(trial.endsAt)}`;
     return state.machine?.power?.sleeps ? "Sleeps when idle" : "Always on";
   }

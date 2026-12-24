@@ -11,14 +11,15 @@ import { requireHttpsOrThisNetwork } from "./openai-compat.ts";
 const DRIVER_KIND = "minimax";
 const API_KEY_ENV = "MINIMAX_API_KEY";
 const DEFAULT_URL = "https://api.minimax.io/v1";
-const CN_URL = "https://api.minimaxi.com/v1";
+const CN_URL = "https://api.minimax.cn/v1";
+// https://platform.minimax.io/docs/guides/text-generation: M2.5 and M2.7 retired on 2026-11-18
 const MODELS: ModelCatalog = {
-  default: "MiniMax-M3",
+  default: "MiniMax-M3.1-Flash",
   // `custom: true` is load-bearing: a custom-access engine's picker pane lists only custom-flagged models.
   options: [
+    { id: "MiniMax-M3.1-Flash", label: "MiniMax M3.1 Flash", contextWindow: 1_000_000, custom: true },
+    { id: "MiniMax-M4", label: "MiniMax M4", contextWindow: 1_000_000, custom: true },
     { id: "MiniMax-M3", label: "MiniMax M3", contextWindow: 1_000_000, custom: true },
-    { id: "MiniMax-M2.7", label: "MiniMax M2.7", contextWindow: 204_800, custom: true },
-    { id: "MiniMax-M2.7-highspeed", label: "MiniMax M2.7 Highspeed", contextWindow: 204_800, custom: true },
   ],
 };
 

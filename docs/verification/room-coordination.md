@@ -336,11 +336,44 @@ this room." (naming the room when sent from elsewhere), linking to that thread,
 the receipt says so, and the reply resumes the sender as any direct hand-off's
 does. A Team Cloud private chat and a room whose setup is unfinished keep their
 refusals, and a member who left a room's job thread still stops. Nothing asks
-the person to add the bot; `manage_room` stays limited to rooms in the Chief's
-own department.
+the person to add the bot; `manage_room` stays limited to rooms whose members the Chief can all reach.
 
 ```sh
 pnpm exec vitest run server/host/room-access.test.ts server/room-coordination.e2e.test.ts
+```
+
+### Room changes while a room works, and the Chief's room tools
+
+A change to a room's members, who answers, or its bulletin asked while another
+member is answering there, a turn is starting or lined up, or a question card
+waits on the person is no longer refused. The person's settings PATCH and a
+Chief's `manage_room` both apply what does not shape the room (name,
+description, section) at once and queue the rest on the room record
+(`queuedChange` in `groups.json`, never on the wire). The PATCH answers
+`queued: true`; the tool answers 202 with "the room is busy (…), so this change
+is queued … do not retry it". Later asks merge field by field, and a Chief's
+`add_members` / `remove_members` build on the queued roster. The queue is
+drained when a room turn ends, and every few seconds while anything waits (an
+answered card, a stopped turn), also after a restart. When it applies it is
+validated again against the room as it is then: a change that no longer fits,
+or a Chief's change whose Chief was demoted since, is dropped, the room shows
+one line saying a change was not made, and the reason goes to the log
+(`room.change.dropped` in the trail).
+
+`manage_room` also takes `move_section` with `section`: an existing sidebar
+section by name (any case) or General. It never creates a section; that stays
+`propose_team_setup`'s. `set_responder` `auto` works without a configured
+room-routing decider: it routes on the Chief's own engine's quick model, with
+the Chief as fallback, and is refused only where neither exists.
+
+One bot turn may call `post_to_room` 8 times by default; `rooms.postsPerTurn`
+in `config.json` (or `PATCH /api/config`) sets 1 to 30. The per-room limits
+(10 posts a minute per sender, rings, two unanswered posts) are unchanged.
+
+```sh
+pnpm exec vitest run server/room-change-queue.test.ts server/room-responder-tool.test.ts server/room-busy.test.ts
+pnpm exec vitest run server/chief-rooms.e2e.test.ts server/post-to-room.test.ts
+pnpm exec vitest run server/index.test.ts -t "scopes Chief room management|keeps Chief room changes behind an approval|answers a room approval whose turn is already over"
 ```
 
 The e2e test has a Chief in a room create three bots in its sidebar section and hand

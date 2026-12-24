@@ -19,6 +19,15 @@ describe("an engine's exit in plain words", () => {
     for (const plain of [0, 1, 3, 255, null]) expect(exitInWords(plain), String(plain)).toBeNull();
   });
 
+  it("names a Windows exception's exit code, given unsigned as Node reports it or signed", () => {
+    expect(exitInWords(3221225477)).toBe("it crashed (access violation)");
+    expect(exitInWords(-1073741819)).toBe("it crashed (access violation)");
+    expect(exitInWords(3221225501)).toMatch(/instruction this CPU does not have/u);
+    expect(exitInWords(3221225781)).toMatch(/DLL\) is missing/u);
+    expect(exitDetail(3221226505, null, "")).toBe(": it crashed");
+    expect(exitInWords(3221225472)).toBeNull();
+  });
+
   it("puts the meaning before the last output, and adds nothing when neither is known", () => {
     expect(exitDetail(134, null, "CHECK failed")).toBe(": it stopped itself (abort). Last output: CHECK failed");
     expect(exitDetail(134, null, "")).toBe(": it stopped itself (abort)");

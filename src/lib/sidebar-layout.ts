@@ -2,6 +2,7 @@ import type { GroupGoalRunCardData } from "../../shared/group-goal-run";
 import type { ConnectorCardData } from "../../shared/connector-card";
 import type { DefaultBotFields } from "../../shared/default-bot";
 import { hiddenFromSidebar } from "./default-bot";
+import { apartThread } from "../../shared/wire";
 
 export const PINNED_SECTION_ID = "builtin:pinned";
 export const CHANNELS_SECTION_ID = "builtin:channels";
@@ -139,14 +140,14 @@ export function activeBotsFirst<T>(parts: { pinnedBots: T[]; sectionedBots: T[];
   return { pinnedBots: first(parts.pinnedBots), sectionedBots: first(parts.sectionedBots), unsectionedBots: first(parts.unsectionedBots) };
 }
 
-type ActivityTask = { createdAt?: number; updatedAt?: number; lastThreadOrderAt?: number; routineRunId?: string; archivedAt?: number };
+type ActivityTask = { createdAt?: number; updatedAt?: number; lastThreadOrderAt?: number; routineRunId?: string; background?: true; archivedAt?: number };
 
 /** When a bot last had something new in a conversation the person sees: what moves a thread to the top, else its last
  * change, else when it began. */
 export function botActivityAt(bot: { tasks?: readonly ActivityTask[]; createdAt?: number }): number {
   let latest = 0;
   for (const task of bot.tasks ?? []) {
-    if (task.routineRunId || task.archivedAt !== undefined) continue;
+    if (apartThread(task) || task.archivedAt !== undefined) continue;
     latest = Math.max(latest, task.lastThreadOrderAt ?? task.updatedAt ?? task.createdAt ?? 0);
   }
   return latest || bot.createdAt || 0;

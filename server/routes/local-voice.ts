@@ -1,7 +1,7 @@
 // The built-in voice: speech in and out on this computer, with no account or key. Models download on first use.
 import type { IncomingMessage } from "node:http";
 import { BUILT_IN_VOICES, DEFAULT_VOICE, isBuiltInVoice, KOKORO_RATE, MOONSHINE_RATE } from "../local-voice/engine.ts";
-import type { DownloadState } from "../local-voice/models.ts";
+import { DEFAULT_HEAR_MODEL, isHearModel, type DownloadState, type HearModel } from "../local-voice/models.ts";
 import { decodeWav, encodeWav } from "../local-voice/wav.ts";
 import { redactSecretsInText } from "../redact.ts";
 import { PASS, type RouteHandler } from "./table.ts";
@@ -10,14 +10,36 @@ import { PASS, type RouteHandler } from "./table.ts";
 export const LOCAL_TRANSCRIBE_MAX_BYTES = 2 * 1024 * 1024;
 export const LOCAL_SPEAK_MAX_CHARS = 600;
 
+export type HearState =
+  | { phase: "missing" }
+  | { phase: "downloading"; received: number; total: number }
+  | { phase: "ready" }
+  | { phase: "failed"; error: string };
+
+export interface HearModelInfo {
+  id: HearModel;
+  /** The whole download, in bytes. */
+  bytes: number;
+  /** ISO 639-1 codes, or "en" for an English-only model. */
+  languages: "en" | readonly string[];
+  state: HearState;
+}
+
 export interface LocalVoiceDeps {
   available(): Promise<boolean>;
   status(): DownloadState;
   /** Starts the download if needed, then loads the models. */
   prepare(): Promise<void>;
   speak(text: string, voice: string, speed: number): Promise<Float32Array>;
-  transcribe(samples: Float32Array): Promise<string>;
+  transcribe(samples: Float32Array, model: HearModel): Promise<string>;
+  hearModels(): HearModelInfo[];
+  /** Starts or joins one hearing model's download, then loads it. */
+  prepareHear(model: HearModel): Promise<void>;
+  /** Deletes a downloaded hearing model; refused while it downloads. */
+  removeHear(model: HearModel): Promise<void>;
 }
+
+const MISSING: HearState = { phase: "missing" };
 
 async function readCapped(req: IncomingMessage, max: number): Promise<Buffer | null> {
   return new Promise((resolve, reject) => {
@@ -41,8 +63,50 @@ export function createLocalVoiceRoutes(deps: LocalVoiceDeps): RouteHandler {
     });
     return preparing;
   };
-  return async ({ req, res, path, method, json, readBody }) => {
+  const preparingHear = new Map<HearModel, Promise<void>>();
+  const prepareHear = (model: HearModel) => {
+    let running = preparingHear.get(model);
+    if (!running) {
+      running = deps.prepareHear(model).finally(() => preparingHear.delete(model));
+      preparingHear.set(model, running);
+    }
+    return running;
+  };
+  const hearState = (model: HearModel): HearState => deps.hearModels().find((entry) => entry.id === model)?.state ?? MISSING;
+  return async ({ req, res, path, method, url, json, readBody }) => {
     if (!path.startsWith("/api/voice/local")) return PASS;
+    if (method === "GET" && path === "/api/voice/local/hear") {
+      const available = await deps.available();
+      return json(res, 200, { available, models: deps.hearModels().map((entry) => (available ? entry : { ...entry, state: MISSING })) });
+    }
+    if (method === "POST" && path === "/api/voice/local/hear/prepare") {
+      const body = await readBody(req);
+      if (!isHearModel(body.model)) return json(res, 400, { error: "unknown hearing model" });
+      if (!(await deps.available())) return json(res, 409, { error: "The built-in voice can't run on this computer." });
+      const model = body.model;
+      const waiting = prepareHear(model);
+      waiting.catch(() => undefined);
+      if (body.wait === true) {
+        try {
+          await waiting;
+        } catch (error) {
+          return json(res, 502, { error: error instanceof Error ? error.message : String(error), state: hearState(model) });
+        }
+      }
+      return json(res, 202, { state: hearState(model) });
+    }
+    const removing = /^\/api\/voice\/local\/hear\/([^/]+)$/.exec(path);
+    if (method === "DELETE" && removing) {
+      const model = decodeURIComponent(removing[1]!);
+      if (!isHearModel(model) || model === DEFAULT_HEAR_MODEL) return json(res, 400, { error: "only a downloaded hearing model can be removed" });
+      if (hearState(model).phase === "downloading" || preparingHear.has(model)) return json(res, 409, { error: "The hearing model is still downloading.", state: hearState(model) });
+      try {
+        await deps.removeHear(model);
+      } catch (error) {
+        return json(res, 502, { error: error instanceof Error ? error.message : String(error), state: hearState(model) });
+      }
+      return json(res, 200, { state: hearState(model) });
+    }
     if (method === "GET" && path === "/api/voice/local") {
       const available = await deps.available();
       return json(res, 200, {
@@ -90,13 +154,20 @@ export function createLocalVoiceRoutes(deps: LocalVoiceDeps): RouteHandler {
         req.resume();
         return json(res, 400, { error: "content-type must be audio/wav" });
       }
+      // unnamed (a call's turn): the most accurate model on this computer hears it
+      const model = url.searchParams.get("model") || (hearState("parakeet-v3").phase === "ready" ? "parakeet-v3" : DEFAULT_HEAR_MODEL);
+      if (!isHearModel(model)) {
+        req.resume();
+        return json(res, 400, { error: "unknown hearing model" });
+      }
       if (Number(req.headers["content-length"] ?? 0) > LOCAL_TRANSCRIBE_MAX_BYTES) {
         req.resume();
         return json(res, 413, { error: `audio exceeds ${LOCAL_TRANSCRIBE_MAX_BYTES} bytes` });
       }
       const audio = await readCapped(req, LOCAL_TRANSCRIBE_MAX_BYTES);
       if (!audio) return json(res, 413, { error: `audio exceeds ${LOCAL_TRANSCRIBE_MAX_BYTES} bytes` });
-      if (!deps.status().hear) return json(res, 409, { error: "The built-in voice is still getting ready.", model: deps.status() });
+      const heard = model === DEFAULT_HEAR_MODEL ? deps.status().hear : hearState(model).phase === "ready";
+      if (!heard) return json(res, 409, { error: "The built-in voice is still getting ready.", model: deps.status(), state: hearState(model) });
       let samples: Float32Array;
       try {
         samples = decodeWav(audio, MOONSHINE_RATE);
@@ -104,7 +175,7 @@ export function createLocalVoiceRoutes(deps: LocalVoiceDeps): RouteHandler {
         return json(res, 400, { error: error instanceof Error ? error.message : String(error) });
       }
       try {
-        return json(res, 200, { text: await deps.transcribe(samples) });
+        return json(res, 200, { text: await deps.transcribe(samples, model) });
       } catch (error) {
         return json(res, 502, { error: error instanceof Error ? error.message : String(error) });
       }

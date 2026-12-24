@@ -1,7 +1,7 @@
 // The DREAM step: one call that reads a bot's recent chats together, so it can notice what only shows across them
 // (after the Dreams of Claude Managed Agents, which does the same over hosted sessions). Capture reads one chat at a
 // time and tidy reads only the notebook; a dream keeps nothing a single chat could have told it.
-import type { ResolvedSender } from "../shared/wire.ts";
+import { apartThread, type ResolvedSender } from "../shared/wire.ts";
 import { jsonPayload, topicFileName } from "./memory-capture.ts";
 import { foldForMatch, type MemoryEntryLine } from "./memory-entries.ts";
 
@@ -34,7 +34,7 @@ export interface DreamConversation {
 
 /** What a dream reads from the store: a bot's threads and each one's visible path. */
 export interface DreamSource {
-  tasks(botId: string): readonly { threadId: string; title?: string; askedAt?: number; routineRunId?: string }[];
+  tasks(botId: string): readonly { threadId: string; title?: string; askedAt?: number; routineRunId?: string; background?: true }[];
   activePath(threadId: string): readonly {
     id?: string;
     role: string;
@@ -62,7 +62,7 @@ const clean = (text: string, max: number) => text.replace(/<attached-image\b[^>]
 export function dreamConversations(source: DreamSource, botId: string, since: number, allow: (threadId: string) => boolean = () => true,
   isOwner: (sender: ResolvedSender | undefined) => boolean = (sender) => !sender): DreamConversation[] {
   const threads = source.tasks(botId)
-    .filter((task) => !task.routineRunId && (task.askedAt ?? 0) > since && allow(task.threadId))
+    .filter((task) => !apartThread(task) && (task.askedAt ?? 0) > since && allow(task.threadId))
     .sort((a, b) => (b.askedAt ?? 0) - (a.askedAt ?? 0))
     .slice(0, DREAM_MAX_CONVERSATIONS);
   const out: DreamConversation[] = [];

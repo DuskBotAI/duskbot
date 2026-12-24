@@ -101,6 +101,22 @@ describe("webhook-only ingress", () => {
     expect(queued.at(-1)?.prompt).toContain('"ticket": "42"');
   });
 
+  it("reads a body's event type when no header names it, so a form webhook limited to its event still runs", async () => {
+    const form = manager.create({ name: "Tally form", prompt: "Welcome the person", botId: "maus-1", eventTypes: ["FORM_RESPONSE"] });
+    const send = (eventType: string) => fetch(`${ingress.baseUrl}/hooks/${form.webhook.endpointId}/${form.secret}`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "tally-signature": "c2lnbmF0dXJl" },
+      body: JSON.stringify({ eventId: `evt-${eventType}`, eventType, createdAt: "2026-11-20T10:00:00.000Z", data: { formName: "Signup", fields: [{ label: "Email", value: "ada@example.test" }] } }),
+    });
+    const before = queued.length;
+    const response = await send("FORM_RESPONSE");
+    expect(response.status).toBe(202);
+    expect(await response.json()).toMatchObject({ accepted: true, duplicate: false, runId: `run-${before + 1}` });
+    expect(queued.at(-1)?.prompt).toContain("Event: FORM_RESPONSE");
+    expect(await (await send("FORM_DELETED")).json()).toMatchObject({ ignored: true });
+    expect(queued).toHaveLength(before + 1);
+  });
+
   it("awaits a room delivery and answers 202 only after the post lands; a failing sink is not 2xx", async () => {
     let finish: () => void = () => {};
     let gate = new Promise<void>((resolve) => (finish = resolve));
@@ -216,6 +232,7 @@ describe("malformed requests", () => {
   it("answers 500 when the handler itself fails instead of rejecting into the process", async () => {
     const failing = {
       authorize: () => true,
+      signatureProblem: () => null,
       receive: async () => { throw Object.assign(new Error("bad payload"), { status: 400 }); },
       recordRejected: () => { throw new Error("disk full"); },
     } as unknown as WebhookManager;

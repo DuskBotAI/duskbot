@@ -4,7 +4,7 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { z } from "zod";
 
-import { WAIT_HOURS, type WaitKind } from "../shared/waits.ts";
+import { WAIT_HOURS, type BotWaitView, type WaitKind } from "../shared/waits.ts";
 import { writeFileAtomic } from "./atomic.ts";
 import { DATA_DIR } from "./config.ts";
 import { startDueTimer, type DueTimer } from "./due-timer.ts";
@@ -65,6 +65,8 @@ export interface WaitManagerOptions {
   followUp(wait: WaitRecord & { followUp: string }): void;
   showCard(wait: WaitRecord & { followUp: string }): string | undefined;
   settleCard(wait: WaitRecord, how: "fired" | "expired" | "cancelled"): void;
+  /** The open waits changed: one was set, ended or cancelled. */
+  changed?(): void;
 }
 
 const stampSchema = z.object({ size: z.number(), mtimeMs: z.number() });
@@ -121,9 +123,15 @@ function firedDetail(condition: WaitCondition): string {
   }
 }
 
+const openWaitIds = (waits: readonly WaitRecord[]) => waits.filter((w) => !w.ending).map((w) => w.id).join(",");
+
 function iso(ms: number): string { return new Date(ms).toISOString(); }
 /** A time wait still fires this long after its moment, for a computer that was asleep then. */
 const TIME_GRACE_MS = 24 * 3_600_000;
+
+export function waitView(wait: WaitRecord): BotWaitView {
+  return { id: wait.id, botId: wait.botId, label: wait.label, ...(wait.condition.kind === "time" ? { at: wait.condition.at } : {}), until: wait.expiresAt };
+}
 
 export function waitList(waits: readonly WaitRecord[]): string {
   return waits
@@ -435,10 +443,12 @@ export class WaitManager {
   private commit(mutate: () => void): void {
     const before = this.waits.map(cloneWait);
     const identity = this.waits.slice();
+    const open = openWaitIds(this.waits);
     try {
       mutate();
       this.save();
       this.timer?.poke();
+      if (openWaitIds(this.waits) !== open) this.safely(() => this.options.changed?.());
     } catch (error) {
       identity.forEach((w, i) => {
         for (const key of Object.keys(w)) delete (w as unknown as Record<string, unknown>)[key];

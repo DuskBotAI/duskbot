@@ -26,17 +26,19 @@ import { noteMediaSizes } from "@/lib/image-cache";
 import { RoomHoldsBanner } from "./RoomHoldsBanner";
 import { ThreadChip } from "./ThreadChip";
 import { ToolActivity } from "./ToolActivity";
-import { ThreadRefText } from "./ThreadRefs";
+import { canCancelLiveTool, sendCancelTool } from "@/lib/cancel-tool";
+import { ThreadRefText } from "./ThreadRefs"; import { withRefPeers } from "@/lib/mention-picks";
 import { handoffWorkIds, RoomWorkingLines, roomWorkingIds } from "./RoomWorkingLines";
 import { roomRetryRequest, roomRetryText } from "@/lib/room-retry";
-import { showToolCallsEnabled } from "@/lib/feature-flags";
+import { artifactsEnabled, showToolCallsEnabled } from "@/lib/feature-flags";
 import { DigestChip } from "./DigestChip";
 import { roomActivityVisible } from "@/lib/room-activity";
 import { StatusActivityRow } from "@/components/StatusActivityRow"; import { BugReportNote } from "@/components/BugReportNote";
 import { normalizeState } from "@/lib/mascot";
 import { groupResponseHint, jevRoomRoutingOn } from "@/lib/group-routing";
 import { ChatMarkdown } from "./ChatMarkdown";
-import { FailedTurnRow, MessageBoundary, SIMPLE_STATUS_SLOT, SIMPLE_TRAILING_GAP, statusMarkFor } from "./ChatView";
+import { FailedTurnRow, MessageBoundary, SIMPLE_STATUS_SLOT, SIMPLE_TRAILING_GAP } from "./ChatView";
+import { statusMarkFor } from "./status-mark";
 import { presenceKind, turnWorked, useHeldPresence, workingMark } from "@/lib/presence-mark";
 import { emojiOnly, EMOJI_ONLY_TEXT, joinedCorners, needsStamp, SIMPLE_BOT_BUBBLE, SIMPLE_BUBBLE_MAX, SIMPLE_BUBBLE_TEXT, SIMPLE_STACKED, SIMPLE_USER_BUBBLE, type BubbleJoin } from "./chat-bubble";
 import { roomRowLayout, type RoomSlot } from "./room-row-layout";
@@ -98,7 +100,7 @@ import { useReplyDraft } from "@/lib/drafts";
 import { withoutCitationMarkers } from "@/lib/citations";
 import { latestFailure, latestReply, type TranscriptSnapshot } from "@/lib/transcript-announcer";
 import { pendingApprovals } from "./PendingApproval";
-import { DataResultChip } from "./DataResultChip"; import { PublishedPageCard } from "./PublishedPageCard"; import { DocumentCard } from "./documents/DocumentCard";
+import { DataResultChip } from "./DataResultChip"; import { PublishedPageCard } from "./PublishedPageCard"; import { DocumentCard } from "./documents/DocumentCard"; import { ArtifactCard } from "./artifacts/ArtifactCard";
 import { TranscriptAnnouncer } from "./TranscriptAnnouncer";
 import { localDay } from "@/lib/transcript-derivations";
 import { roomThreadWorking } from "@/lib/room-threads";
@@ -129,7 +131,15 @@ export function RoomToolChip({ message, roomId, threadId, live = false }: { mess
   if (comm && comm.groupId !== roomId) {
     return <HandoffChip message={message} bots={state.bots} title={t("room.openBot", { name: comm.withName })} onClick={() => openRoomThread(dispatch, comm, state.groups)} />;
   }
-  if (!comm) return <ToolActivity tool={tool} live={live} source={threadId ? { threadId, messageId: message.id } : undefined} />;
+  if (!comm) {
+    const botId = message.from?.botId;
+    const bot = botId ? state.bots.find((entry) => entry.id === botId) : undefined;
+    const instance = state.instances.find((entry) => entry.instanceId === bot?.modelSelection.instanceId);
+    const onCancel = botId && threadId && canCancelLiveTool(live, tool.itemId, instance?.capabilities)
+      ? () => sendCancelTool(api, { botId, threadId, itemId: tool.itemId! }, (error) => dispatch({ type: "error", message: friendlyError(error) }))
+      : undefined;
+    return <ToolActivity tool={tool} live={live} source={threadId ? { threadId, messageId: message.id } : undefined} onCancel={onCancel} />;
+  }
   return (
     <div className="flex justify-start">
       <div
@@ -198,7 +208,7 @@ function RoomTextMessage({
     messageId: m.id,
     voiceId: speakerBot?.voice,
     tts: state.config?.tts,
-    localVoice: localSystemVoiceActive(),
+    localVoice: localSystemVoiceActive(state.config?.tts, speakerBot?.voice),
     canSpeak: true,
     pin,
   });
@@ -212,7 +222,7 @@ function RoomTextMessage({
       <ReplyAction onReply={() => onReply(m)} />
       {canReact && m.from && <ReactAction threadId={group.threadId} message={m} />}
       {botText && <CopyButton text={botText} className={messageActionClass} />}
-      {botText && speaking && <SpeakButton text={botText} botId={speakerBot?.id} messageId={m.id} voiceId={speakerBot?.voice} tts={state.config?.tts} localVoice={localSystemVoiceActive()} className={cn(messageActionClass, "text-accent")} />}
+      {botText && speaking && <SpeakButton text={botText} botId={speakerBot?.id} messageId={m.id} voiceId={speakerBot?.voice} tts={state.config?.tts} localVoice={localSystemVoiceActive(state.config?.tts, speakerBot?.voice)} className={cn(messageActionClass, "text-accent")} />}
     </MessageActions>
   );
   return (
@@ -259,7 +269,7 @@ function RoomTextMessage({
             <>
               {attachments && !mediaRow && <AttachmentGallery media={m.media} images={attachments.images} files={attachments.files} message={{ threadId: group.threadId, messageId: m.id }} eager={eager} className={!attachments.display ? "mb-0" : undefined} />}
               <div className={cn(collapsible && "max-h-40 overflow-hidden [mask-image:linear-gradient(to_bottom,black_60%,transparent)]")}>
-                <QuotedText text={display} render={(rest) => <ThreadRefText text={rest} peers={peers} everyone={!group.dm} />} />
+                <QuotedText text={display} render={(rest) => <ThreadRefText text={rest} peers={withRefPeers(peers, m.refs)} everyone={!group.dm} />} />
               </div>{m.bugReport && <BugReportNote report={m.bugReport} />}
               {m.via === "api" && (
                 <div className="mt-1 text-[11px] text-ink-tertiary">{t("chat.viaBotApi")}</div>
@@ -346,7 +356,7 @@ export const Transcript = memo(function Transcript({
   seamId?: string | null;
 }) {
   const { state, dispatch } = useStore();
-  const showToolCalls = showToolCallsEnabled(state.config);
+  const showToolCalls = showToolCallsEnabled(state.config), artifacts = artifactsEnabled(state.config);
   const openedAt = useThreadOpenedAt(group.threadId);
   const today = localDay(Date.now());
   const canReact = useCanReact(group.threadId);
@@ -428,7 +438,7 @@ export const Transcript = memo(function Transcript({
       null
     ) : m.kind === "digest" ? (
       showToolCalls ? <DigestChip message={m} /> : null
-    ) : m.publishedPage ? <PublishedPageCard message={m} /> : m.document ? <DocumentCard message={m} /> : m.kind === "text" && (m.text || m.attachments?.length) ? (
+    ) : m.publishedPage ? <PublishedPageCard message={m} /> : m.document ? <DocumentCard message={m} threadId={group.threadId} /> : m.artifact && artifacts ? <ArtifactCard message={m} threadId={group.threadId} /> : m.kind === "text" && (m.text || m.attachments?.length) ? (
       !user && isPureLeakedBotText(m.text) && !m.attachments?.length ? null : (
         <RoomTextMessage
           group={group}
@@ -455,7 +465,7 @@ export const Transcript = memo(function Transcript({
     const divider = dividerAbove(item.kind === "run" ? item.messages : [item.message]);
     const drawn = item.kind === "run" ? showToolCalls : messageRow(item.message, NO_JOIN) !== null;
     const m = item.kind === "message" ? item.message : null;
-    const bubble = m && m.kind === "text" && !m.publishedPage && !m.document;
+    const bubble = m && m.kind === "text" && !m.publishedPage && !m.document && !m.artifact;
     const slot: RoomSlot | null = drawn ? {
       group: bubble ? (m.role === "user" ? `user:${m.from?.name ?? ""}` : `bot:${m.from?.botId ?? ""}`) : null,
       // a hand-off row names both bots itself, so it carries no speaker line
@@ -1146,11 +1156,7 @@ export function GroupView({ group: room }: { group: Group }) {
       <TranscriptAnnouncer threadKey={transcriptKey} snapshot={announcement} />
 
       <div ref={composerDockRef} data-grok-inset="" className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] chat-column-dock">
-      {!following && (
-        <div className="relative">
-          <JumpToLatestButton onClick={jumpToLatest} className="pointer-events-auto bottom-2" />
-        </div>
-      )}
+      <JumpToLatestButton shown={!following} onClick={jumpToLatest} className="pointer-events-auto bottom-2" />
       <ComposerNoticeSlot>
         <div className="pointer-events-auto"><ChatErrorBanner message={state.error} onDismiss={() => dispatch({ type: "error", message: null })} /></div>
         {/* what went wrong sits in the transcript; above the composer only who the person stopped */}

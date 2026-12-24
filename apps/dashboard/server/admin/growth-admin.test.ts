@@ -26,7 +26,8 @@ const PATTERN_ROUTES: Array<[method: string, route: string]> = [
   ["GET", "/v2/people/acct_someone1"], ["GET", "/users/acct_someone1"], ["GET", `/clouds/${CLOUD}/usage`], ["GET", "/journeys/acct_someone1"],
   ["PATCH", "/notes/note_abcdef12"], ["DELETE", "/notes/note_abcdef12"], ["PUT", "/ops/relays/cloudflare/limits"],
   ["POST", "/users/acct_someone1/plan"], ["POST", "/users/acct_someone1/plan/preview"], ["POST", "/users/acct_someone1/admin-role"],
-  ["POST", `/clouds/${CLOUD}/pause`], ["POST", `/clouds/${CLOUD}/resume`], ["POST", `/clouds/${CLOUD}/delete`], ["POST", `/clouds/${CLOUD}/end-trial`], ["POST", `/clouds/${CLOUD}/retry-setup`],
+  ["POST", `/clouds/${CLOUD}/pause`], ["POST", `/clouds/${CLOUD}/resume`], ["POST", `/clouds/${CLOUD}/delete`], ["POST", `/clouds/${CLOUD}/end-trial`], ["POST", `/clouds/${CLOUD}/update-now`], ["POST", `/clouds/${CLOUD}/retry-setup`],
+  ["POST", `/clouds/${CLOUD}/reopen`],
 ];
 const PATTERN_COUNT = 11;
 const ALLOWED_GETS = ["/me", "/overview", "/web", "/web/country", "/funnel", "/realtime", "/retention", "/waitlist", "/revenue", "/subscribers"];
@@ -245,5 +246,11 @@ describe("growth admin role", () => {
     expect(shaped).toEqual({ marks: [{ seed: "v1", email: null, customer: true }], account: { id: "acct_1", email: null, name: null, city: null, lat: 49, lon: 2 },
       notes: [{ text: "call hidden", by: "acct_1" }], cards: { city: [{ key: "Paris", visitors: 3 }] } });
     expect(forGrowth("/realtime", [{ name: "site_view", email: "a@b.co", city: "Paris" }])).toEqual([{ name: "site_view", email: null, city: null }]);
+  });
+
+  it("keeps how many customers need a look and their mrr when it drops who they are, so the page never says everyone is fine", () => {
+    const risk = [{ accountId: "acct_1", email: "a@b.co", plan: "plus", mrr: 2000, reason: "payment_failed" }, { accountId: "acct_2", email: "c@d.co", plan: "pro", mrr: 4000, reason: "cancel_scheduled" }];
+    expect(forGrowth("/revenue", { risk, customers: [], upcoming: [] })).toMatchObject({ risk: [], riskTotal: { count: 2, mrr: 6000 } });
+    expect(forGrowth("/revenue", { risk: [], customers: [], upcoming: [] })).toMatchObject({ risk: [], riskTotal: { count: 0, mrr: 0 } });
   });
 });

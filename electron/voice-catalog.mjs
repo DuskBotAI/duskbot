@@ -2,9 +2,20 @@
 // (Settings > Voice, the engine choice), by electron/voice-providers.mjs (the requests) and by the phone.
 
 /** Services in the order Settings lists them. */
-export const VOICE_PROVIDERS = ["elevenlabs", "openai", "groq", "deepgram", "assemblyai", "whisper-cpp", "openai-compatible"];
+export const VOICE_PROVIDERS = ["local", "elevenlabs", "openai", "groq", "deepgram", "assemblyai", "sarvam", "soniox", "whisper-cpp", "openai-compatible"];
 
 export const VOICE_PROVIDER_INFO = {
+  local: {
+    name: "On this computer",
+    // ids of the hearing models in server/local-voice/models.ts; each downloads only once picked
+    models: ["parakeet-v3", "moonshine-base"],
+    realtime: false,
+    key: "none",
+    keyUrl: "",
+    placeholder: "",
+    desktopOnly: true,
+    ownServer: true,
+  },
   elevenlabs: {
     name: "ElevenLabs",
     models: ["scribe_v3", "scribe_v2"],
@@ -44,6 +55,22 @@ export const VOICE_PROVIDER_INFO = {
     realtime: false,
     key: "required",
     keyUrl: "https://www.assemblyai.com/app/api-keys",
+    placeholder: "",
+  },
+  sarvam: {
+    name: "Sarvam AI",
+    models: ["saaras:v4", "saaras:v3"],
+    realtime: false,
+    key: "required",
+    keyUrl: "https://dashboard.sarvam.ai/key-management",
+    placeholder: "",
+  },
+  soniox: {
+    name: "Soniox",
+    models: ["stt-async-v6"],
+    realtime: false,
+    key: "required",
+    keyUrl: "https://console.soniox.com/",
     placeholder: "",
   },
   "whisper-cpp": {

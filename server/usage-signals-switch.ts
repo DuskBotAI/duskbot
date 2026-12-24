@@ -85,10 +85,10 @@ export function createUsageSignalsSwitch(dataDir: string, env: NodeJS.ProcessEnv
     pending: (): boolean | null => push,
     /** the notes answer the next report carries, null when the account has it */
     notesPending: (): boolean | null => notesPush,
-    /** a report carrying these values got through */
-    pushed(value: boolean, notesValue: boolean | null = null) {
+    /** a report carrying these values got through; null for one it did not carry */
+    pushed(value: boolean | null, notesValue: boolean | null = null) {
       let changed = false;
-      if (push === value) { push = null; seen = value; changed = true; }
+      if (value !== null && push === value) { push = null; seen = value; changed = true; }
       if (notesValue !== null && notesPush === notesValue) { notesPush = null; changed = true; }
       if (changed) save();
     },

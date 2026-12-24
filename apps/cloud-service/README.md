@@ -173,7 +173,11 @@ package the service started with) must be signed, newer than what the home runs,
 in the signed update policy (`DUSK_UPDATE_POLICY_FILE`, signed with `scripts/sign-update-policy.ts`, read again when it
 changes, served unchanged at `GET /v1/updates/policy`), and the policy is not `paused`. With `clouds` (cloud ids, a canary) only
 those clouds are offered it. `scripts/release-all.ts` writes both files ([docs](../../docs/releases-auto-update.md)). It goes in only while no turn, routine run, upload or backup
-runs. The home then self-tests (`server/update-state.ts`: health, a page in the bot's browser, one read per connected
+runs, or as part of a wake, before the home serves anyone (`update_applied` reason `wake`; a failed install wakes the
+home on the version it had, and a release that does not bring the home up within 2 minutes is rolled back, `why`
+`wake_start_failed`). A person on an awake home holds it at most 30 minutes, work that never stops at most 6 hours.
+The trial settles after two runs, or after 3 hours with its self-test passed and no counted run failed (24 hours
+otherwise), asleep too: settling is bookkeeping and needs no machine. The home then self-tests (`server/update-state.ts`: health, a page in the bot's browser, one read per connected
 Google app; only a check that passed on the version before can fail it). A failed self-test, or the next two runs
 failing in a row, rolls it back (`omb-home rollback`), never below the floor; a blocked running version rolls back
 the same way. That version is never offered to the home again. The machine refuses an older package or one below the
@@ -198,6 +202,15 @@ runs, before and after an update and after a rollback (`src/computer-health.ts`,
 when its socket gives no 200 to `/_ping` or when it started before the installed package; drop-ins give the gate no
 start limit and make `docker.service` want it. Audit actions: `computer_healed`, `computer_down`, `computer_ok`; one
 operator alert per incident.
+
+The root disk (docker's images and volumes, a fixed 16 GiB) and `/data` are measured every 10 minutes while a home runs,
+and while a woken home does not answer (`src/disk-upkeep.ts`, the inline `DISK_UPKEEP_SCRIPT` in `src/home.ts`). Only
+when the root disk is at or above 90% used or under 1 GiB free does it free what can be had again, safest first,
+measuring after each step and stopping under the line: docker's build cache, dangling images, the journal down to 200 MB, apt's cache,
+tags of the bot computers' image other than the installed package's. A backup's leftover snapshot tar and its scratch
+older than 30 minutes are removed whatever the disks hold, only when no backup tried in the last 45 minutes. Never
+containers, volumes or the home's data. The last result is `managed.disk` on the cloud record. Audit actions: `disk_cleaned`, `disk_full`, `disk_ok`; one
+operator alert when a disk stays pressed after 3 cleanups, one when it has room again.
 
 ## Settings
 

@@ -129,6 +129,61 @@ export function handleOf(to, domain) {
   return lower.slice(0, at).split("+")[0];
 }
 
+const HEADER_SCAN_BYTES = 64 * 1024;
+
+/** The unfolded value of the first Authentication-Results field in a message's header block, or null. */
+export function firstAuthenticationResults(bytes) {
+  let text = "";
+  const scan = bytes.subarray(0, Math.min(bytes.length, HEADER_SCAN_BYTES));
+  for (let i = 0; i < scan.length; i += 0x8000) text += String.fromCharCode(...scan.subarray(i, i + 0x8000));
+  const end = text.search(/\r?\n\r?\n/);
+  const block = (end === -1 ? text : text.slice(0, end)).replace(/\r?\n[ \t]+/g, " ");
+  for (const line of block.split(/\r?\n/)) {
+    const field = /^authentication-results[ \t]*:(.*)$/i.exec(line);
+    if (field) return field[1].trim();
+  }
+  return null;
+}
+
+function withoutComments(value) {
+  let out = "", depth = 0;
+  for (const char of value) {
+    if (char === "(") depth += 1;
+    else if (char === ")" && depth > 0) depth -= 1;
+    else if (depth === 0) out += char;
+  }
+  return out;
+}
+
+const CLOUDFLARE_AUTHSERV_ID = "mx.cloudflare.net";
+
+/** Cloudflare's own SPF, DKIM and DMARC results for this message, or null when they are not there to read.
+ *
+ *  Security invariant: Email Routing prepends its Authentication-Results field before the worker runs, so only the first
+ *  field is Cloudflare's; a later one, and any authserv-id in it, can be written by the sender. A first field that is
+ *  missing, unparsable or under another authserv-id means no verdict (Cloudflare Email Workers docs, "Authentication
+ *  results"). */
+export function edgeVerdict(bytes) {
+  const value = firstAuthenticationResults(bytes);
+  if (!value) return null;
+  const [head, ...results] = withoutComments(value).split(";").map((part) => part.trim());
+  if (head?.split(/\s+/)[0]?.toLowerCase() !== CLOUDFLARE_AUTHSERV_ID) return null;
+  const verdict = { dkim: [] };
+  for (const result of results) {
+    const method = /^([a-z0-9-]+)\s*=\s*([a-z]+)/i.exec(result);
+    if (!method) continue;
+    const props = {};
+    for (const [, name, raw] of result.matchAll(/\b([a-z]+\.[a-z0-9_-]+)\s*=\s*("[^"]*"|[^\s;]+)/gi)) props[name.toLowerCase()] = raw.replace(/^"|"$/g, "").toLowerCase();
+    const name = method[1].toLowerCase(), outcome = method[2].toLowerCase();
+    if (name === "spf" && !verdict.spf) verdict.spf = { result: outcome, ...(props["smtp.mailfrom"] ? { mailfrom: props["smtp.mailfrom"] } : {}) };
+    else if (name === "dkim" && verdict.dkim.length < 10) {
+      const domain = props["header.d"] ?? props["header.i"]?.replace(/^.*@/, "");
+      verdict.dkim.push({ result: outcome, ...(domain ? { domain } : {}) });
+    } else if (name === "dmarc" && !verdict.dmarc) verdict.dmarc = { result: outcome, ...(props["header.from"] ? { from: props["header.from"] } : {}) };
+  }
+  return verdict;
+}
+
 /** Mail for a handle nobody registered bounces; a door that refuses the sender is not told back, so nothing answers
  *  spam; a home that cannot be reached bounces with a reason the sender can act on. */
 export async function handleEmail(message, env, fetcher = fetch) {
@@ -141,7 +196,7 @@ export async function handleEmail(message, env, fetcher = fetch) {
     response = await fetcher(mailbox.url, {
       method: "POST",
       headers: { authorization: `Bearer ${mailbox.secret}`, "content-type": "application/json" },
-      body: JSON.stringify({ from: message.from, to: message.to, raw: base64(bytes) }),
+      body: JSON.stringify({ from: message.from, to: message.to, raw: base64(bytes), auth: edgeVerdict(bytes) }),
       signal: AbortSignal.timeout(DELIVER_TIMEOUT_MS),
     });
   } catch {

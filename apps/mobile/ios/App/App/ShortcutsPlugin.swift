@@ -1,5 +1,6 @@
 import Capacitor
 import Foundation
+import UIKit
 
 /// One bot the page last listed for a place.
 struct ShortcutBot: Codable, Hashable {
@@ -32,10 +33,12 @@ enum ShortcutBots {
         }
         places[place] = Place(name: placeName, bots: bots.map { Bot(id: $0.id, name: $0.name) })
         if let data = try? JSONEncoder().encode(places) { UserDefaults.standard.set(data, forKey: key) }
+        ShareHandoff.saveBots(all().map { ShareHandoff.Bot(place: $0.place, placeName: $0.placeName, id: $0.id, name: $0.name) })
     }
 
     static func forget() {
         UserDefaults.standard.removeObject(forKey: key)
+        ShareHandoff.saveBots([])
     }
 }
 
@@ -50,6 +53,16 @@ final class ShortcutInbox {
     func post(kind: String, bot: ShortcutBot, text: String? = nil) {
         var action: JSObject = ["kind": kind, "place": bot.place, "botId": bot.id]
         if let text { action["text"] = text }
+        waiting.append(action)
+        NotificationCenter.default.post(name: Self.arrived, object: nil)
+    }
+
+    /// what the share extension left, for its bot or (none picked) the one the page chooses
+    func postShare() {
+        guard let (pending, images) = ShareHandoff.take() else { return }
+        var action: JSObject = ["kind": "share", "text": pending.text, "images": images.map { $0.base64EncodedString() }]
+        if let place = pending.place { action["place"] = place }
+        if let botId = pending.botId { action["botId"] = botId }
         waiting.append(action)
         NotificationCenter.default.post(name: Self.arrived, object: nil)
     }
@@ -69,16 +82,19 @@ public class ShortcutsPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "forget", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "take", returnType: CAPPluginReturnPromise),
     ]
-    private var observer: NSObjectProtocol?
+    private var observers: [NSObjectProtocol] = []
 
     override public func load() {
-        observer = NotificationCenter.default.addObserver(forName: ShortcutInbox.arrived, object: nil, queue: .main) { [weak self] _ in
+        observers.append(NotificationCenter.default.addObserver(forName: ShortcutInbox.arrived, object: nil, queue: .main) { [weak self] _ in
             self?.notifyListeners("arrived", data: [:])
-        }
+        })
+        observers.append(NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+            Task { @MainActor in ShortcutInbox.shared.postShare() }
+        })
     }
 
     deinit {
-        if let observer { NotificationCenter.default.removeObserver(observer) }
+        for observer in observers { NotificationCenter.default.removeObserver(observer) }
     }
 
     @objc func setBots(_ call: CAPPluginCall) {
@@ -102,6 +118,7 @@ public class ShortcutsPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func take(_ call: CAPPluginCall) {
         Task { @MainActor in
+            ShortcutInbox.shared.postShare()
             call.resolve(["actions": ShortcutInbox.shared.take()])
         }
     }

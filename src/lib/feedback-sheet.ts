@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react";
 import { api, ApiError } from "@/state/api";
 import { redactSecretsInText } from "../../shared/redact";
 import { appVersion } from "./app-links";
+import { rememberSentFeedback } from "./feedback-history";
 import { prepareBanner, type BannerProblem } from "./place-banner";
 import { randomUuid } from "./random-uuid";
 
@@ -47,8 +48,12 @@ async function signedInEmail(): Promise<string | undefined> {
   return state?.account?.email || undefined;
 }
 
+/** Who sends it when the app knows better than the desktop bridge: the phone's own account service, account and platform. */
+export interface FeedbackFrom { origin?: string; email?: string; platform?: string }
+
 /** The dusk bot team's own report endpoint (apps/dashboard bug-reports), which the server's route forwards to. */
-async function reportEndpoint(): Promise<string> {
+async function reportEndpoint(origin?: string): Promise<string> {
+  if (origin) return `${origin.replace(/\/+$/, "")}/api/bug-reports`;
   const configured = import.meta.env.VITE_DUSK_ACCOUNT_ORIGIN;
   if (configured) return `${configured.replace(/\/+$/, "")}/api/bug-reports`;
   const state = await window.duskDesktop?.cloudAccount?.state().catch(() => null);
@@ -69,17 +74,17 @@ function installId(): string {
   }
 }
 
-function platformLine(): string {
-  const desktop = window.duskDesktop?.platform;
+function platformLine(platform?: string): string {
+  const desktop = platform ?? window.duskDesktop?.platform;
   return `${desktop ?? (navigator.platform || "web")}, app direct`.slice(0, 40);
 }
 
 /** Straight to the team's endpoint, for a server without the feedback route or one that couldn't send it on. */
-export async function sendFeedbackDirect(text: string, images: readonly string[], email: string | undefined, fetcher: typeof fetch = fetch): Promise<{ id: string }> {
-  const response = await fetcher(await reportEndpoint(), {
+export async function sendFeedbackDirect(text: string, images: readonly string[], email: string | undefined, fetcher: typeof fetch = fetch, from: FeedbackFrom = {}): Promise<{ id: string }> {
+  const response = await fetcher(await reportEndpoint(from.origin), {
     method: "POST", cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(30_000),
     headers: { accept: "application/json", "content-type": "application/json" },
-    body: JSON.stringify({ installId: installId(), source: "feedback", description: redactSecretsInText(text), appVersion: appVersion().slice(0, 40), platform: platformLine(),
+    body: JSON.stringify({ installId: installId(), source: "feedback", description: redactSecretsInText(text), appVersion: appVersion().slice(0, 40), platform: platformLine(from.platform),
       diagnostics: "", ...(email ? { contactEmail: email, contact: email } : {}), ...(images.length ? { images: images.map((data) => ({ data })) } : {}) }),
   });
   const body = await response.json().catch(() => ({})) as { id?: unknown; error?: unknown };
@@ -91,12 +96,18 @@ export async function sendFeedbackDirect(text: string, images: readonly string[]
 const refusedByServer = (error: unknown) => error instanceof ApiError && [400, 413, 429].includes(error.status);
 
 /** The connected server's route, else straight to the team; the server's error when both fail. */
-export async function sendFeedback(text: string, images: readonly FeedbackImage[]): Promise<{ id: string }> {
-  const [email, data] = await Promise.all([signedInEmail(), Promise.all(images.map((image) => base64(image.blob)))]);
+export async function sendFeedback(text: string, images: readonly FeedbackImage[], from: FeedbackFrom = {}): Promise<{ id: string }> {
+  const [email, data] = await Promise.all([from.email ? Promise.resolve(from.email) : signedInEmail(), Promise.all(images.map((image) => base64(image.blob)))]);
+  const sent = await sendTo(text, data, email, from);
+  rememberSentFeedback({ id: sent.id, text: redactSecretsInText(text), at: Date.now(), images: data.length });
+  return sent;
+}
+
+async function sendTo(text: string, data: string[], email: string | undefined, from: FeedbackFrom): Promise<{ id: string }> {
   try {
     return await api<{ id: string }>(FEEDBACK_PATH, { method: "POST", timeoutMs: 30_000, body: JSON.stringify({ text, ...(data.length ? { images: data } : {}), ...(email ? { email } : {}) }) });
   } catch (failed) {
     if (refusedByServer(failed)) throw failed;
-    try { return await sendFeedbackDirect(text, data, email); } catch { throw failed; }
+    try { return await sendFeedbackDirect(text, data, email, fetch, from); } catch { throw failed; }
   }
 }

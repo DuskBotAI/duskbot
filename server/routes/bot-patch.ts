@@ -4,12 +4,14 @@ import { normalizeConnectorScopes } from "../../shared/connector-scopes.ts";
 import { normalizeOutboundPolicy } from "../../shared/outbound.ts";
 import { normalizePhoneApps } from "../../shared/phone-apps.ts";
 import { parseToolScope, toolScopeWidens } from "../../shared/tool-scope.ts";
-import { isMausColor, LIMIT_MODES, MAUS_COLOR_NAMES, type LimitMode, type WireBot, type WireGroup } from "../../shared/wire.ts";
+import { apartThread, isMausColor, LIMIT_MODES, MAUS_COLOR_NAMES, type LimitMode, type WireBot, type WireGroup } from "../../shared/wire.ts";
 import { validateBotCwd } from "../bot-cwd.ts";
 import { parseCompactAt, parseFreshSession } from "../fresh-session.ts";
 import { parseBotProfilePatch } from "../bot-profile.ts";
 import { accessFromVisibility } from "../../shared/bot-access.ts";
-import { parseVisibility } from "../bot-visibility.ts";
+import { BOT_SHARING_OFF_ERROR, widensAccess } from "../../shared/bot-sharing.ts";
+import { accessOf, parseVisibility } from "../bot-visibility.ts";
+import { botSharingOn } from "../bot-sharing.ts";
 import type { BrowserLive } from "../browser-live.ts";
 import type { BrowserRuntime } from "../browser-runtime.ts";
 import type { CacheKeepWarm } from "../cache-keepwarm.ts";
@@ -33,6 +35,7 @@ import * as vps from "../vps-computer.ts";
 import { vpsSshAliasForBot } from "../vps-hosts.ts";
 import { pinnedClientThreadGuard } from "./pinned-client-thread.ts";
 import type { ModelSelectionCheck } from "./bots-create.ts";
+import { parseBackups } from "../own-models.ts";
 import { PASS, type RouteHandler } from "./table.ts";
 
 export interface BotPatchRouteDeps {
@@ -218,28 +221,16 @@ export function createBotPatchRoutes(deps: BotPatchRouteDeps): RouteHandler {
       if (body.mainThreadChoice !== undefined) {
         const chosen = typeof body.mainThreadChoice === "string" ? deps.mainThreadTasks(m[1]).find((task) => task.threadId === body.mainThreadChoice) : null;
         if (body.mainThreadChoice === null) patch.mainThreadChoice = undefined;
-        else if (chosen && !chosen.routineRunId && chosen.archivedAt === undefined) patch.mainThreadChoice = chosen.threadId;
+        else if (chosen && !apartThread(chosen) && chosen.archivedAt === undefined) patch.mainThreadChoice = chosen.threadId;
         else return json(res, 400, { error: "mainThreadChoice must be one of this bot's conversations" });
       }
       if (section !== undefined) patch.section = section ?? undefined;
       if (body.chiefOfStaff === false) patch.chiefOfStaff = false;
       if (body.fallback === null) patch.fallback = undefined;
       else if (body.fallback !== undefined) {
-        if (!Array.isArray(body.fallback) || body.fallback.length > 5) {
-          return json(res, 400, { error: "fallback must be a list of up to five { instanceId, model } entries" });
-        }
-        const chain: Array<{ instanceId: string; model: string }> = [];
-        for (const entry of body.fallback as unknown[]) {
-          const row = entry && typeof entry === "object" ? (entry as { instanceId?: unknown; model?: unknown }) : null;
-          if (!row || typeof row.instanceId !== "string" || !/^[\w.-]+$/.test(row.instanceId) || typeof row.model !== "string" || !row.model.trim() || row.model.length > 500) {
-            return json(res, 400, { error: "fallback must be a list of up to five { instanceId, model } entries" });
-          }
-          if (!registry.get(row.instanceId)) return json(res, 400, { error: `fallback engine "${row.instanceId}" is not available` });
-          const model = row.model.trim();
-          if (chain.some((seen) => seen.instanceId === row.instanceId && seen.model === model)) continue;
-          chain.push({ instanceId: row.instanceId, model });
-        }
-        patch.fallback = chain;
+        const parsed = parseBackups(body.fallback, (instanceId) => Boolean(registry.get(instanceId)));
+        if (!parsed.ok) return json(res, 400, { error: parsed.error });
+        patch.fallback = parsed.backups;
       }
       if (body.limitMode !== undefined) {
         if (body.limitMode !== null && !(LIMIT_MODES as readonly unknown[]).includes(body.limitMode)) return json(res, 400, { error: "limitMode must be wait, ask or free" });
@@ -582,6 +573,9 @@ export function createBotPatchRoutes(deps: BotPatchRouteDeps): RouteHandler {
       if (Object.hasOwn(body, "visibility")) {
         const parsed = parseVisibility(body.visibility);
         if (!parsed.ok) return json(res, 400, { error: parsed.error });
+        if (existingBot && !botSharingOn() && widensAccess(accessOf(existingBot), accessFromVisibility(parsed.visibility))) {
+          return json(res, 403, { error: BOT_SHARING_OFF_ERROR, code: "bot_sharing_off" });
+        }
         patch.visibility = parsed.visibility;
         if (deps.team) patch.access = accessFromVisibility(parsed.visibility);
       }

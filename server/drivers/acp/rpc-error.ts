@@ -23,3 +23,12 @@ export function acpRpcError(value: any, method: string): Error {
     acpSessionFailure: value?.code === -32603,
   });
 }
+
+/** `error`, an ACP request's failure, under a message naming what was asked: still the same JSON-RPC failure, with its
+ * code, data and whether it ends the session */
+export function rewordedRpcError(error: unknown, message: string): Error {
+  const { code, data, acpSessionFailure } = (error && typeof error === "object" ? error : {}) as { code?: unknown; data?: unknown; acpSessionFailure?: unknown };
+  return Object.assign(new Error(message), {
+    ...(code !== undefined ? { code } : {}), ...(data !== undefined ? { data } : {}), ...(acpSessionFailure === true ? { acpSessionFailure } : {}),
+  });
+}

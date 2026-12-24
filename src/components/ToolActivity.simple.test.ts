@@ -8,24 +8,27 @@ const { ActivityRun } = await import("./ActivityRun");
 const render = (tool: Parameters<typeof ToolActivity>[0]["tool"]) => renderToStaticMarkup(createElement(ToolActivity, { tool }));
 
 describe("ToolActivity", () => {
-  it("names the step in plain words and keeps the tool's own name in the details", () => {
-    const html = render({ name: "mcp__dusk__computer_batch", ok: true, input: '{"actions":[]}' });
-    expect(html).toContain("Use the screen · Completed · tool details");
-    expect(html).toMatch(/<span class="min-w-0 max-w-\[30rem\] truncate font-medium leading-5">Use the screen<\/span>/);
-    expect(html).toContain('data-testid="tool-name"');
-    expect(html).toContain("mcp__dusk__computer_batch");
+  it("names a tool it has no verb for in plain words", () => {
+    expect(render({ name: "mcp__dusk__computer_batch", ok: true, input: '{"actions":[]}' })).toContain("Use the screen · Completed · tool details");
   });
 
-  it("shows the line the harness wrote for an MCP server change, with the tool's name in the details", () => {
-    const html = render({ name: "mcp__agents__mcp_server", label: "added MCP server linear · turned on · Test: needs sign-in", ok: true });
-    expect(html).toContain("added MCP server linear · turned on · Test: needs sign-in · Completed · tool details");
-    expect(html).toMatch(/data-testid="tool-name">mcp__agents__mcp_server</);
+  it("shows the line the harness wrote for an MCP server change", () => {
+    expect(render({ name: "mcp__agents__mcp_server", label: "added MCP server linear · turned on · Test: needs sign-in", ok: true }))
+      .toContain("added MCP server linear · turned on · Test: needs sign-in · Completed · tool details");
   });
 
-  it("keeps a command off the row, where it reads as a plain step", () => {
+  it("puts a command line with no purpose on the row in the mono face", () => {
     const html = render({ name: "Bash", ok: false, summary: "pnpm test --filter api", input: "pnpm test --filter api" });
-    expect(html).toContain("Run a command · Failed · tool details");
-    expect(html).not.toContain('title="pnpm test --filter api"');
+    expect(html).toContain("Ran pnpm test --filter api · Failed · tool details");
+    expect(html).toContain("adv-target-code");
+  });
+
+  it("counts an edit's added and removed lines", () => {
+    const html = render({ name: "Edit", ok: true, input: JSON.stringify({ file_path: "/r/src/a.ts", old_string: "a\nb\nc", new_string: "a\nB\nc\nd" }) });
+    expect(html).toContain("Edited");
+    expect(html).toContain(">a.ts<");
+    expect(html).toContain(">+2<");
+    expect(html).toContain(">−1<");
   });
 
   it("names a Composio slug by its action", () => {

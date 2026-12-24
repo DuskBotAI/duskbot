@@ -1,4 +1,6 @@
 // The turn's capability must still be live before and after anything touches the database.
+import { artifactsEnabled } from "../artifacts/access.ts";
+import { DATA_SHOW_ARTIFACT_POINTER } from "../drivers/agents-artifact-tools.ts";
 import { DATA_INSTRUCTIONS } from "./instructions.ts";
 import type { DataCard } from "../../shared/data-surface.ts";
 import { DATA_TOOLS, dataErrorResult, dataToolCallProblem, runDataTool, type DataContext, type DataToolResult } from "./tools.ts";
@@ -18,7 +20,8 @@ export async function dataRpc(
 ): Promise<DataToolsList | DataToolResult> {
   if (request?.method === "tools/list") {
     deps.assertActive();
-    return { tools: DATA_TOOLS, instructions: DATA_INSTRUCTIONS };
+    return { tools: artifactsEnabled() ? DATA_TOOLS.map((tool) => tool.name === "data_show" ? { ...tool, description: tool.description + DATA_SHOW_ARTIFACT_POINTER } : tool) : DATA_TOOLS,
+      instructions: DATA_INSTRUCTIONS };
   }
   if (request?.method !== "tools/call") throw Object.assign(new Error("unsupported data method"), { status: 400 });
   const params = (request.params && typeof request.params === "object" ? request.params : {}) as { name?: unknown; arguments?: unknown };

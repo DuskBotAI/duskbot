@@ -33,11 +33,6 @@ export async function openMacPermissionPane(kind: MacPermission): Promise<void> 
   await desktop?.openExternal?.(`x-apple.systempreferences:com.apple.preference.security?${PANES[kind]}`).catch(() => {});
 }
 
-export function permissionsMissing(status: MacPermissionStatus | null): boolean {
-  if (!status?.supported) return false;
-  return MAC_PERMISSIONS.some((kind) => status[kind] !== "granted");
-}
-
 /** Screen Recording granted in System Settings only takes effect once dusk bot reopens. */
 export function screenNeedsReopen(status: MacPermissionStatus | null): boolean {
   return status?.supported === true && status.screen === "asked";

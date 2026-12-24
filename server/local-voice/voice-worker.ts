@@ -8,7 +8,9 @@ function run(request: VoiceRequest): Promise<unknown> {
   switch (request.op) {
     case "warm": return engine.warm(request.halves);
     case "speak": return engine.speak(request.text, isBuiltInVoice(request.voice) ? request.voice : DEFAULT_VOICE, request.speed);
-    case "transcribe": return engine.transcribe(request.samples);
+    case "transcribe": return engine.transcribe(request.samples, request.model);
+    case "warmHear": return engine.warmHear(request.model);
+    case "unload": return engine.unload(request.model);
   }
 }
 

@@ -2,7 +2,7 @@ import { createContext, useMemo, useState } from "react";
 import { t } from "@/lib/i18n";
 import { botEngine, claudeUpdateTarget, signedInChatGpt } from "@/lib/failed-turn";
 import { modelSelectionForPick } from "@/lib/model-choices";
-import { blockerDetail, canOfferSignIn, currentFailureWords, failedReplyDetail, failedReplyKind, failedReplyTitle, mostActionable, ownKeyCommand, restartAlreadyDid, trailingRows } from "@/lib/failed-reply";
+import { blockerDetail, canOfferSignIn, ownAiInstead, currentFailureWords, failedReplyDetail, failedReplyKind, failedReplyTitle, mostActionable, ownKeyCommand, restartAlreadyDid, trailingRows } from "@/lib/failed-reply";
 import { statusActivity } from "@/lib/activity-runs";
 import { lowerFirst } from "@/lib/lower-first";
 import { resetTime } from "@/lib/limit-resets";
@@ -11,6 +11,7 @@ import { openPlaceAction, placeRowViewFor, usePlaceSeat, worksOnSimpleLabel } fr
 import { useStore, type Message, type ModelSelection } from "@/state/store";
 import { failedTurnCause } from "../../shared/failed-turn";
 import { failurePlan, type FailureAction } from "../../shared/failure-plan";
+import { openExternalLink } from "@/lib/app-links";
 import { freeFallback } from "../../shared/ai-ranking";
 import { engineReady } from "./EngineLibrary";
 import { ConnectAiDialog } from "./onboarding/ConnectAi";
@@ -52,12 +53,19 @@ export function useTrailingRows(messages: readonly Message[], live = true): Trai
   return useMemo(() => live ? trailingRows(messages) : null, [messages, live]);
 }
 
+function modelLabel(engine: { models: { options: readonly { id: string; label?: string }[] } } | undefined, model: string | undefined): string {
+  return engine?.models.options.find((option) => option.id === model)?.label || model || t("failedReply.yourAi");
+}
+
 export function foldedNoticeIds(rows: TrailingRows | null): ReadonlySet<string> {
   return new Set(rows?.notices.map((m) => m.id) ?? []);
 }
 
 const noticeText = (m: Message) => (m.bugReport && bugReportFixedText(m.bugReport)) ?? statusActivity(m)?.text ?? "";
 const openEngines = { type: "toggleAppSettings", open: true, section: "engines" } as const;
+const ANTIGRAVITY_HOME = "https://antigravity.google";
+/** Google's page from the server's row, or Antigravity's own site; any other address is never opened. */
+export const verifyPage = (url: string | undefined): string => url?.startsWith("https://accounts.google.com/") ? url : ANTIGRAVITY_HOME;
 const openKeys = { type: "toggleAppSettings", open: true, section: "connections" } as const;
 const openPlan = { type: "toggleAppSettings", open: true, section: "cloudAccount" } as const;
 
@@ -147,6 +155,26 @@ export function FailedReplyCard({ rows, group = false, botId: ownBotId, threadId
   const placeCause = lead.kind === "place" ? tool.place?.params.cause : undefined;
   if (screenAccessMissing && typeof placeCause === "string" && isThisComputerNotReady(placeCause)) return <ScreenAccessCard onDismiss={close} />;
 
+  // the free backup ran out while the person has a working AI of their own: never leave the bot on the free one
+  const instead = tool.reason === "no_ai" && lead.bot && (!lead.engine || freeFallback(lead.engine)) ? ownAiInstead(state.instances) : undefined;
+  if (instead && lead.bot) {
+    const bot = lead.bot;
+    const useIt = () => {
+      close();
+      dispatch({ type: "setModel", botId: bot.id, ...(group ? {} : { threadId: threadId ?? bot.threadId, updateBotDefault: true }),
+        selection: modelSelectionForPick(bot.modelSelection, instead, instead.models.default) });
+      if (onRetry) setTimeout(onRetry, 0);
+    };
+    return (
+      <div className="mb-2 w-full px-5" data-failed-reply="" data-free-limit-own-ai="">
+        <ChatErrorCard tone="info" icon="key" title={t("failedReply.freeOut.title")} onDismiss={close}
+          actions={<button type="button" onClick={useIt} className={CARD_ACTION}>{t("failedReply.freeOut.use", { ai: instead.displayName })}</button>}>
+          <p dir="auto" className="text-ink-secondary">{t("failedReply.freeOut", { bot: bot.name, ai: instead.displayName })}</p>
+        </ChatErrorCard>
+      </div>
+    );
+  }
+
   if (lead.kind === "no_ai") {
     // no AI of the person's own yet: the first reply is the way to connect one, not an error
     return (
@@ -167,7 +195,8 @@ export function FailedReplyCard({ rows, group = false, botId: ownBotId, threadId
   const engineName = lead.engine?.displayName ?? t("failedReply.yourAi");
   const cause = failedTurnCause(tool.name) ?? "";
   const ownKeys = ownKeyCommand(lead.engine);
-  let detail: string | null = failedReplyDetail(lead.kind, engineName, onServer, ownKeys);
+  // a failure the server could not name, beside its AI's sign-out: being signed out is the reason
+  let detail: string | null = failedReplyDetail(lead.kind === "other" && signInNotice ? "signed_out" : lead.kind, engineName, onServer, ownKeys);
   let did: string | null = null;
   const actions: CardAction[] = [];
   const retry = onRetry;
@@ -218,6 +247,7 @@ export function FailedReplyCard({ rows, group = false, botId: ownBotId, threadId
         const tile = (canOfferSignIn(lead.kind, lead.engine) || signInNotice) && lead.engine && aiTileOf(lead.engine);
         return { label: t("chat.notice.signIn"), onClick: switchChatGpt ?? (() => tile ? setConnecting(tile) : dispatch(openEngines)) };
       }
+      if (action === "verify_account") return { label: t("failedReply.verifyAccount"), onClick: () => void openExternalLink(verifyPage(tool.verifyUrl)) };
       // a key saved in Settings never reaches an AI that keeps its own: its setup shows the command that changes it
       if (action === "update_key") return ownKeys ? { label: t("failedReply.setUp", { engine: engineName }), onClick: () => dispatch(openEngines) }
         : { label: t("failedReply.updateKey"), onClick: () => dispatch(openKeys) };
@@ -225,7 +255,7 @@ export function FailedReplyCard({ rows, group = false, botId: ownBotId, threadId
       if (action === "open_folder") return leadBotId ? { label: t("botPanel.page.folder"), onClick: () => openBotSettings(dispatch, "access", { botId: leadBotId, page: "folder" }) } : null;
       if (action === "set_up_engine") return { label: t("failedReply.setUp", { engine: engineName }), onClick: () => dispatch(openEngines) };
       if (action === "new_chat") return !group && leadBotId ? { label: t("failedReply.newChat"), onClick: () => { close(); dispatch({ type: "newTask", botId: leadBotId }); } } : null;
-      if (action === "switch_ai") return leadBotId ? { label: t("chat.rescue.switchAi"), onClick: () => openBotSettings(dispatch, "model", { botId: leadBotId }) } : null;
+      if (action === "switch_ai") return leadBotId ? { label: t(lead.kind === "region_blocked" ? "failedReply.chooseModel" : "chat.rescue.switchAi"), onClick: () => openBotSettings(dispatch, "model", { botId: leadBotId }) } : null;
       return null;
     };
     const plan = failurePlan(lead.kind);
@@ -243,7 +273,9 @@ export function FailedReplyCard({ rows, group = false, botId: ownBotId, threadId
   const limited = lead.kind === "usage_limit";
   const limitAi = lead.engine ? providerName(lead.engine) : t("failedReply.limitHold.anAi");
   const title = limited ? (tool.limitResetsAt ? t("failedReply.limitHit", { ai: limitAi, time: resetTime(tool.limitResetsAt) }) : t("failedReply.limitHitUnknown", { ai: limitAi }))
-    : lead.kind === "blocker" ? t("chat.blocker.title") : failedReplyTitle(items.map((item) => item.bot?.name ?? item.message.from?.name ?? ""), group);
+    : lead.kind === "blocker" ? t("chat.blocker.title")
+    : lead.kind === "region_blocked" && !group ? t(onServer ? "failedReply.regionTitleServer" : "failedReply.regionTitle", { model: modelLabel(lead.engine, lead.bot?.modelSelection.model) })
+    : failedReplyTitle(items.map((item) => item.bot?.name ?? item.message.from?.name ?? ""), group);
   return (
     <div className="mb-2 w-full px-5" data-failed-reply="" {...(limited ? { "data-limit-notice": "" } : {})}>
       <ChatErrorCard

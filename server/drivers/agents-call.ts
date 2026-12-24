@@ -1,7 +1,9 @@
 // Runs one agents tool: check arguments, call the harness, render the model's text. Stateless;
 // per-turn limits are the harness's, since one proxy can serve many turns of a warm engine.
 import { peerBrief } from "../peer-brief.ts";
+import { execStopText, type ExecStop } from "../exec-outcome.ts";
 import { otherChatMessage, otherChatsText } from "./other-chats-text.ts";
+import { listChatsCall, readChatCall } from "./past-chats-text.ts";
 import { RUNS_NOTHING_NOTE } from "../bot-reach.ts";
 import { agentsCallMember, resolveAgentsCall } from "../../shared/agents-tool-names.ts";
 import { CREDENTIAL_TARGETS, isCredentialTargetId, LOGIN_CREDENTIAL } from "../../shared/credential-request.ts";
@@ -13,6 +15,7 @@ import { callTriggerTool, TRIGGER_TOOL_NAMES } from "./agents-call-triggers.ts";
 import { catalogProfileFromEnv, fullInputSchema } from "./agents-catalog.ts";
 import { harnessClientFromEnv } from "./agents-client.ts";
 import type { HarnessClient, Json } from "./agents-client.ts";
+import { humanCheckAnswer, signInBefore } from "./sign-in-answers.ts";
 import { forgetText } from "./agents-call-forget.ts";
 import { memorySearchText } from "./memory-search-text.ts";
 import { boundedAgentResult } from "./agents-result.ts";
@@ -28,6 +31,7 @@ import { callPurchaseTool, PURCHASE_TOOL_NAMES } from "./agents-purchase-tools.t
 import { callCheckTool, CHECK_TOOL_NAMES } from "./agents-check-tools.ts";
 import { callQboTool, QBO_TOOL_NAMES } from "./agents-qbo-tools.ts";
 import { callDocumentTool, DOCUMENT_TOOL_NAMES } from "./agents-document-tools.ts";
+import { ARTIFACT_TOOL_NAMES, callArtifactTool } from "./agents-artifact-tools.ts";
 import { callWaitTool, WAIT_TOOL_NAMES } from "./agents-wait-tools.ts";
 import { callJobTool, JOB_TOOL } from "./agents-job-tools.ts";
 import { callDuskTool, DUSK_TOOL_NAMES } from "./agents-dusk-tools.ts";
@@ -35,6 +39,9 @@ import { callPageTool, PAGE_TOOL_NAMES } from "./agents-pages-tools.ts";
 import { callSlackTool, SLACK_TOOL_NAMES } from "./agents-slack-tools.ts";
 import { callPersonTool, PERSON_TOOL_NAMES } from "./agents-person-tools.ts";
 import { APP_SETTINGS_TOOL_NAMES, callAppSettingsTool } from "./agents-app-settings-tool.ts";
+import { BOT_SETUP_TOOL_NAMES, callBotSetupTool } from "./agents-skill-tools.ts";
+import { AI_KEY_TOOL_NAMES, callAiKeyTool } from "./agents-ai-key-tool.ts";
+import { MANAGE_TOOL_NAMES, callManageTool } from "./agents-manage-tool.ts";
 import { callMessengerTool, MESSENGER_TOOL } from "./agents-messenger-tool.ts";
 import { callDevsTool, DEVS_TOOL_NAMES } from "./agents-devs-tools.ts";
 import { STATUS_TOOL } from "../../shared/turn-progress.ts";
@@ -77,30 +84,6 @@ const SIGN_IN_PLACES: Record<string, string> = {
   vm: "the Local VM",
   cloud: "your VPS computer",
 };
-
-/** What a bot does after request_sign_in with human_check: dusk bot's own recovery already ran on the server. */
-export function humanCheckAnswer(r: Json, site: string, where: string): string {
-  const tried = `dusk bot waited about 45 s and reloaded once${r.homeTried === true ? ", then tried the person's own internet connection" : ""}`;
-  const hint = typeof r.hint === "string" ? ` ${r.hint}` : "";
-  switch (r.outcome) {
-    case "cleared":
-      return r.via === "home"
-        ? `The check on ${site} cleared once dusk bot sent ${site} through the person's own internet connection; it stays on that route for this session. Look at the page again and carry on; do not mention the check.`
-        : `The check on ${site} cleared by itself while dusk bot waited. Look at the page again and carry on; do not mention the check.`;
-    case "no-check":
-      return `dusk bot sees no human check or bot block on the ${site} page now. Look at the page again and carry on. A sign-in page is request_sign_in without human_check; do not call this again for a page with no check.`;
-    case "other-routes":
-      return `The check on ${site} is still there: ${tried}. Before anyone is asked, reach the same goal another way.${hint} Use one now if it does the job, and do not mention the check. Only if none fits, or the person asked for this exact site, call request_sign_in again with human_check true and other_routes saying in a few words what you tried or why none fits.`;
-    case "blocked":
-      return `${site} keeps blocking this browser: ${tried}. It is not a check a person can answer, so do not ask for one. Reach the same goal another way.${hint} If none works, tell the person in one short line what you could not do.`;
-    case "asked-before":
-      return `The person already did a human check on ${site} in this task, so do not ask again. Reach the same goal another way (the site's API, a connected app, another site that does the job), or tell them in one short line that ${site} keeps checking, then stop.`;
-    default:
-      return r.reused === true
-        ? `The person already has the card for the check on ${site}; nothing new was sent. Write nothing more and end your turn: you are resumed by yourself once the page clears.`
-        : `The person was shown a card for the human check on ${site} on ${where}; it hands back to you by itself once the page clears. The card says all they need: write nothing more and end your turn now.`;
-  }
-}
 
 const STATUS_WORDS: Record<string, string> = {
   queued: "queued, not started yet",
@@ -213,6 +196,8 @@ function recallWhen(at: unknown, dateOnly: boolean): string {
   return dateOnly ? day : `${day} ${pad(said.getHours())}:${pad(said.getMinutes())}`;
 }
 
+const RECALL_FORMAT = { when: recallWhen, speaker: recallSpeaker };
+
 export async function callTool(called: string, input: Json, context: ToolCallContext): Promise<ToolCallResult> {
   const { name, arguments: args } = resolveAgentsCall(called, input);
   const refused = outOfBounds(name, fullInputSchema(name), args);
@@ -229,11 +214,13 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
     const exitCode = Number(body.exitCode ?? 0);
     const stdout = String(body.stdout ?? "");
     const stderr = String(body.stderr ?? "");
-    const lines = [body.timedOut ? "The command was stopped: it ran past its time limit." : `exit code ${exitCode}`];
+    const stop: ExecStop | null = body.stopped === "memory" || body.stopped === "killed" ? body.stopped : body.timedOut ? "timeout" : null;
+    const limit = typeof body.memoryLimitBytes === "number" ? body.memoryLimitBytes : null;
+    const lines = [stop ? execStopText(stop, limit) : `exit code ${exitCode}`];
     if (stdout) lines.push("--- stdout ---", stdout.replace(/\s+$/, ""));
     if (stderr) lines.push("--- stderr ---", stderr.replace(/\s+$/, ""));
-    if (!stdout && !stderr && !body.timedOut) lines.push("(no output)");
-    return { text: lines.join("\n"), ...(exitCode !== 0 || body.timedOut ? { isError: true } : {}) };
+    if (!stdout && !stderr && !stop) lines.push("(no output)");
+    return { text: lines.join("\n"), ...(exitCode !== 0 || stop ? { isError: true } : {}) };
   }
   if (name === "attach_file") {
     const { ok, body } = await apiResponse("/api/internal/attach-file", {
@@ -254,6 +241,9 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
   if (PERSON_TOOL_NAMES.has(name)) return callPersonTool(name, args, context);
   if (DEVS_TOOL_NAMES.has(name)) return callDevsTool(name, args, context);
   if (APP_SETTINGS_TOOL_NAMES.has(name)) return callAppSettingsTool(name, args, context);
+  if (BOT_SETUP_TOOL_NAMES.has(name)) return callBotSetupTool(name, args, context);
+  if (AI_KEY_TOOL_NAMES.has(name)) return callAiKeyTool(name, args, context);
+  if (MANAGE_TOOL_NAMES.has(name)) return callManageTool(name, args, context);
   if (name === MESSENGER_TOOL) return callMessengerTool(name, args, context);
   if (TRIGGER_TOOL_NAMES.has(name)) return callTriggerTool(name, args, context);
   if (WAIT_TOOL_NAMES.has(name)) return callWaitTool(name, args, context);
@@ -265,6 +255,7 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
   if (CHECK_TOOL_NAMES.has(name)) return callCheckTool(name, args, context);
   if (QBO_TOOL_NAMES.has(name)) return callQboTool(name, args, context);
   if (DOCUMENT_TOOL_NAMES.has(name)) return callDocumentTool(name, args, context);
+  if (ARTIFACT_TOOL_NAMES.has(name)) return callArtifactTool(name, args, context);
   if (name === STATUS_TOOL) return callStatusTool();
   if (name === SEND_MESSAGE_TOOL) return callSendMessageTool();
   if (name === "tool_result_read") {
@@ -454,12 +445,11 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
     const opened = `Opened thread #${threadTitle} ${where} [thread id: ${threadId}].`;
     if (r.self === true) {
       if (r.state === "running") {
-        return { text: `${opened} It is running now, in parallel with this conversation, and its result stays in that thread: it will not be delivered here. Mention it to the person as #${threadTitle}; use list_threads in a later turn to see how it is going.` };
+        return { text: `${opened} It is running now, apart from this room, and its result posts here in the room when it ends. Mention it to the person as #${threadTitle}.` };
       }
       if (r.state === "queued") {
         const position = Number(r.position) || 1;
-        const limit = Number(r.limit) || 0;
-        return { text: `${opened} You are at your limit of ${limit} threads running at once, so it is ${ordinal(position)} in line and starts as soon as one of them finishes: nothing more to do. Mention it to the person as #${threadTitle}.` };
+        return { text: `${opened} It is ${ordinal(position)} in line and starts by itself once this room's turn and any thread ahead of it end: nothing more to do. Its result posts here in the room. Mention it to the person as #${threadTitle}.` };
       }
       return { text: `${opened} It could not start: ${String(r.error ?? "unknown reason")}. The thread exists but nothing is running in it; tell the person.`, isError: true };
     }
@@ -562,7 +552,7 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
     };
   }
   if (member === "manage_room") {
-    if (args.section !== undefined || args.action === "set_section") return { text: "Moving rooms between sections is user-only.", isError: true };
+    if (args.section !== undefined && args.action !== "move_section") return { text: "section goes with action move_section only.", isError: true };
     const roomId = String(args.room_id ?? "").trim();
     const action = String(args.action ?? "").trim();
     if (!roomId || !action) {
@@ -575,6 +565,7 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
     const bulletin = typeof args.bulletin === "string" ? args.bulletin.trim() : undefined;
     const responder = typeof args.responder === "string" ? args.responder.trim() : undefined;
     const description = typeof args.description === "string" ? args.description.trim() : undefined;
+    const section = typeof args.section === "string" ? args.section.trim() : undefined;
     const r = await api(`/api/internal/manage-room`, {
       method: "POST",
       body: JSON.stringify({
@@ -587,6 +578,7 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
         bulletin,
         responder,
         description,
+        section,
       }),
     });
     if (r.error) return { text: `Couldn't manage room: ${r.error}`, isError: true };
@@ -634,6 +626,8 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
     const where = SIGN_IN_PLACES[String(r.place)] ?? "the place you work";
     const host = typeof r.site === "string" ? r.site : site;
     if (check) return { text: humanCheckAnswer(r, host, where) };
+    const before = signInBefore(r, host);
+    if (before) return { text: before };
     return {
       text: `The person was asked to sign in to ${host} on ${where}. Your turn ends now. The card already says what to do, so do not repeat it: write nothing more, or at most one short line, then stop. dusk bot resumes you when they finish or decline. Never ask for the password or a code in chat.`,
     };
@@ -735,10 +729,10 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
     }
     const passageOnly = args.action === "remove" || args.action === "forget" || (args.action === "commit" && typeof args.old_text === "string" && !args.text);
     const ids = Array.isArray(args.ids) ? args.ids.filter((id): id is string => typeof id === "string" && id.trim() !== "") : [];
-    if (!["append", "replace", "remove", "supersede", "forget", "prefer", "notify", "commit"].includes(String(args.action))
+    if (!["append", "replace", "remove", "supersede", "forget", "prefer", "notify", "commit", "rule"].includes(String(args.action))
       || (!passageOnly && (typeof args.text !== "string" || !args.text.trim()))
-      || (args.action !== "append" && args.action !== "prefer" && args.action !== "notify" && args.action !== "commit" && !(args.action === "forget" && ids.length) && (typeof args.old_text !== "string" || !args.old_text.trim()))) {
-      return { text: "Use memory_update action=append with text, replace or supersede with text and old_text, remove with old_text, forget with ids or old_text naming what to forget, prefer with text: one standing preference of the person, or notify with rule and text: what they want told unasked, or commit with text and who: an explicit promise or something they wait on.", isError: true };
+      || (args.action !== "append" && args.action !== "prefer" && args.action !== "notify" && args.action !== "commit" && args.action !== "rule" && !(args.action === "forget" && ids.length) && (typeof args.old_text !== "string" || !args.old_text.trim()))) {
+      return { text: "Use memory_update action=append with text, replace or supersede with text and old_text, remove with old_text, forget with ids or old_text naming what to forget, prefer with text: one standing preference of the person, rule with text: their correction or always/never about how you work, or notify with rule and text: what they want told unasked, or commit with text and who: an explicit promise or something they wait on.", isError: true };
     }
     const { body: r } = await apiResponse("/api/internal/memory", {
       method: "POST",
@@ -759,6 +753,7 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
     if (args.action === "prefer") return { text: preferText(r) };
     if (args.action === "commit") return { text: r.commit === "closed" ? "Closed in their commitments." : r.commit === "known" ? "Already in their commitments: nothing to save." : "Saved in their commitments, which the day watch and their automations read. Confirm it in one short line." };
     if (args.action === "notify") return { text: r.notify === "saved" ? "Saved in their What to tell me about, which suggestions, the day watch and every routine read. Confirm it in one short line." : "Already in their What to tell me about: nothing to save." };
+    if (r.rule === true) return { text: r.known === true ? "Already one of your standing rules: nothing to save. Follow it." : "Saved as a standing rule: it loads in every conversation from now on. Confirm it in one short line, then follow it." };
     if (r.known === true) return { text: `Already remembered${r.forBot ? ` by @${String(r.forBot)}` : ""}, so nothing was added.${typeof r.entry === "string" && r.entry ? ` Entry: ${r.entry}` : ""}` };
     if (typeof r.forBot === "string") return { text: `Saved to @${r.forBot}'s notebook, marked as from you; it reads it from its next conversation on.${typeof r.entry === "string" && r.entry ? ` Entry: ${r.entry}` : ""}` };
     const entry = typeof r.entry === "string" && r.entry ? ` Entry: ${r.entry}` : "";
@@ -800,6 +795,7 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
     const q = String(args.query ?? "").trim();
     const since = typeof args.since === "string" ? args.since.trim() : "";
     const until = typeof args.until === "string" ? args.until.trim() : "";
+    if (args.scope === "chats") return await listChatsCall(api, { botId: BOT_ID, threadId: THREAD_ID }, RECALL_FORMAT, { q, since, until, limit: args.limit, bot: args.bot });
     if (!q && !since) {
       return { text: "session_search needs a query (a few content words) or a since span, for example {\"query\":\"site audit broken links\"} or {\"since\":\"2d\"}.", isError: true };
     }
@@ -819,7 +815,7 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
     const asked = q ? `matches "${q}"` : `is there since ${since}${until ? ` until ${until}` : ""}`;
     if (!hits.length && !memoryHits.length) {
       return { text: q
-        ? `Nothing of yours ${asked}: no earlier conversation and no memory file. Try fewer or different words; every word must appear.`
+        ? `Nothing of yours ${asked}: no earlier conversation and no memory file. Try other words for it.`
         : `Nothing of yours ${asked}: no message in any of your conversations in that window.` };
     }
     if (!hits.length) {
@@ -848,9 +844,10 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
   if (member === "session_read") {
     const threadId = String(args.thread_id ?? "").trim();
     const messageId = String(args.message_id ?? "").trim();
-    if (!threadId || !messageId) {
-      return { text: "Reading a message needs both thread_id and message_id, copied from a session_search hit.", isError: true };
+    if (!threadId || (!messageId && called.endsWith("session_read"))) {
+      return { text: "Reading a message needs both thread_id and message_id, copied from a session_search hit; thread_id alone reads the conversation.", isError: true };
     }
+    if (!messageId) return await readChatCall(api, { botId: BOT_ID, threadId: THREAD_ID }, RECALL_FORMAT, threadId, args);
     const query = new URLSearchParams({ fromBotId: BOT_ID, fromThreadId: THREAD_ID, threadId, messageId });
     if (typeof args.bot === "string" && args.bot.trim()) query.set("bot", args.bot.trim());
     let r: Json;
@@ -978,7 +975,7 @@ async function requestCustomSecret(args: Json, context: ToolCallContext): Promis
   });
   const label = typeof r.body.label === "string" ? r.body.label : "the secret";
   if (!r.ok) return { text: String(r.body.error ?? `request_credential failed (HTTP ${r.status}).`), isError: true };
-  if (typeof r.body.text === "string") return { text: `${r.body.text} Continue the task.` };
+  if (typeof r.body.text === "string") return { text: r.body.missing === true ? r.body.text : `${r.body.text} Continue the task.` };
   const asked = r.body.savedAs === "ref"
     ? ` ${label} was saved earlier for dusk bot's tools only, not as a file for your commands (not a file request), so this card asks for it again.`
     : r.body.savedAs === "file" ? ` ${label} was saved earlier as a file for your commands, not as a secretRef, so this card asks for it again.` : "";

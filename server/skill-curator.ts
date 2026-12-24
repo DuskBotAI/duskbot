@@ -5,18 +5,28 @@ import { dirname, join } from "node:path";
 
 import { writeFileAtomic } from "./atomic.ts";
 import { DATA_DIR } from "./config.ts";
-import { REVIEW_SKILL_SOURCE } from "./skill-learn.ts";
+import { LEARN_SOURCE_PREFIX } from "./skill-learn.ts";
 
 const DAY_MS = 24 * 60 * 60_000;
 export const STALE_AFTER_MS = 14 * DAY_MS;
-export const ARCHIVE_AFTER_MS = 30 * DAY_MS;
+/** A skill a bot made and never once read since. */
+export const NEVER_USED_ARCHIVE_MS = 21 * DAY_MS;
+/** A skill read only now and then (fewer than RARELY_USED_UNDER times), idle this long since its last use. */
+export const RARELY_USED_ARCHIVE_MS = 45 * DAY_MS;
+export const RARELY_USED_UNDER = 5;
+/** Any bot-made skill idle this long, however often it was read before. */
+export const IDLE_ARCHIVE_MS = 90 * DAY_MS;
 
 interface Clock {
-  /** When the curator first saw the skill, or the review last wrote it. */
+  /** When the curator first saw the skill, or a bot last wrote it. */
   seenAt: number;
   usedAt?: number;
-  /** Set when the curator switched the skill off; switching it back on in Skills restores it. */
+  /** Turns that read the skill. */
+  uses?: number;
+  /** Set when the curator switched the skill off; switching it back on restores it. */
   archivedAt?: number;
+  /** The person asked for this skill or brought it back: never archived. */
+  pinned?: true;
 }
 
 export interface CuratedSkill {
@@ -30,14 +40,60 @@ export interface CuratePlan {
   restored: string[];
 }
 
+export interface SkillUsage {
+  uses: number;
+  usedAt?: number;
+  archivedAt?: number;
+  pinned?: true;
+}
+
+/** What a skill listing says about its use. */
+export interface ListedUsage {
+  /** Turns that read the skill, and the last one. */
+  uses?: number;
+  lastUsedAt?: number;
+  /** Switched off by the curator for going unused or for restating an automation; switching it on restores it. */
+  archived?: true;
+  /** Never archived: the person asked for it or brought it back. */
+  pinned?: true;
+}
+
+export function withUsage<T extends { enabled: boolean }>(listing: T, used: SkillUsage | undefined): T & ListedUsage {
+  if (!used) return listing;
+  return {
+    ...listing,
+    ...(used.uses ? { uses: used.uses } : {}),
+    ...(used.usedAt ? { lastUsedAt: used.usedAt } : {}),
+    ...(used.archivedAt && !listing.enabled ? { archived: true as const } : {}),
+    ...(used.pinned ? { pinned: true as const } : {}),
+  };
+}
+
 export interface SkillCurator {
-  written(botId: string, name: string): void;
+  written(botId: string, name: string, options?: { pinned?: boolean }): void;
   used(botId: string, names: readonly string[]): void;
-  /** Learned-by-review skills idle long enough to sit at the end of the index. */
+  /** Bot-made skills idle long enough to sit at the end of the index. */
   stale(botId: string): Set<string>;
+  usage(botId: string): Map<string, SkillUsage>;
+  /** Marks a skill archived now, unless it is pinned or already archived; the caller switches it off. */
+  archive(botId: string, name: string): boolean;
+  /** The person switched an archived skill back on: it comes back pinned. */
+  restore(botId: string, name: string): void;
   /** Moves the clocks forward and says which skills to switch off; the caller switches them off. */
   curate(botId: string, skills: readonly CuratedSkill[]): CuratePlan;
   dropBot(botId: string): void;
+}
+
+/** Only skills a bot wrote itself age out: never what the person wrote, imported or pinned. */
+export const botMade = (skill: CuratedSkill) => skill.source.startsWith(LEARN_SOURCE_PREFIX);
+
+const usesOf = (clock: Clock) => clock.uses ?? (clock.usedAt ? 1 : 0);
+
+export function archiveDue(clock: Clock, now: number): boolean {
+  if (clock.pinned || clock.archivedAt) return false;
+  const idle = now - Math.max(clock.seenAt, clock.usedAt ?? 0);
+  const uses = usesOf(clock);
+  return (uses === 0 && idle >= NEVER_USED_ARCHIVE_MS) || (uses < RARELY_USED_UNDER && idle >= RARELY_USED_ARCHIVE_MS) || idle >= IDLE_ARCHIVE_MS;
 }
 
 export function createSkillCurator(options: { statePath: string; now?: () => number }): SkillCurator {
@@ -57,26 +113,34 @@ export function createSkillCurator(options: { statePath: string; now?: () => num
   const save = () => {
     try {
       mkdirSync(dirname(options.statePath), { recursive: true, mode: 0o700 });
-      writeFileAtomic(options.statePath, `${JSON.stringify({ version: 1, bots: state() })}\n`, { mode: 0o600 });
+      writeFileAtomic(options.statePath, `${JSON.stringify({ version: 2, bots: state() })}\n`, { mode: 0o600 });
     } catch (error) {
       console.warn(`skill curator: could not save its clocks: ${(error as Error).message}`);
     }
   };
   const clocks = (botId: string) => (state()[botId] ??= {});
   const idleSince = (clock: Clock) => Math.max(clock.seenAt, clock.usedAt ?? 0);
+  const fresh = (before: Clock | undefined, pinned: boolean): Clock => ({
+    seenAt: now(),
+    ...(before?.usedAt ? { usedAt: before.usedAt } : {}),
+    ...(before && usesOf(before) ? { uses: usesOf(before) } : {}),
+    ...(pinned || before?.pinned ? { pinned: true as const } : {}),
+  });
 
   return {
-    written(botId, name) {
-      clocks(botId)[name] = { seenAt: now() };
+    written(botId, name, written) {
+      const own = clocks(botId);
+      own[name] = fresh(own[name], written?.pinned === true);
       save();
     },
     used(botId, names) {
-      const own = state()[botId];
-      if (!own) return;
+      if (!names.length) return;
+      const own = clocks(botId);
       let changed = false;
       for (const name of names) {
-        const clock = own[name];
-        if (!clock || clock.archivedAt) continue;
+        const clock = (own[name] ??= { seenAt: now() });
+        if (clock.archivedAt) continue;
+        clock.uses = usesOf(clock) + 1;
         clock.usedAt = now();
         changed = true;
       }
@@ -85,20 +149,42 @@ export function createSkillCurator(options: { statePath: string; now?: () => num
     stale(botId) {
       const own = state()[botId] ?? {};
       return new Set(Object.entries(own)
-        .filter(([, clock]) => !clock.archivedAt && now() - idleSince(clock) >= STALE_AFTER_MS)
+        .filter(([, clock]) => !clock.archivedAt && !clock.pinned && now() - idleSince(clock) >= STALE_AFTER_MS)
         .map(([name]) => name));
+    },
+    usage(botId) {
+      return new Map(Object.entries(state()[botId] ?? {}).map(([name, clock]) => [name, {
+        uses: usesOf(clock),
+        ...(clock.usedAt ? { usedAt: clock.usedAt } : {}),
+        ...(clock.archivedAt ? { archivedAt: clock.archivedAt } : {}),
+        ...(clock.pinned ? { pinned: true as const } : {}),
+      }]));
+    },
+    archive(botId, name) {
+      const own = clocks(botId);
+      const clock = (own[name] ??= { seenAt: now() });
+      if (clock.pinned || clock.archivedAt) return false;
+      clock.archivedAt = now();
+      save();
+      return true;
+    },
+    restore(botId, name) {
+      const own = state()[botId];
+      if (!own?.[name]?.archivedAt) return;
+      own[name] = fresh(own[name], true);
+      save();
     },
     curate(botId, skills) {
       const own = clocks(botId);
       const plan: CuratePlan = { archive: [], restored: [] };
-      const learned = new Map(skills.filter((skill) => skill.source === REVIEW_SKILL_SOURCE).map((skill) => [skill.name, skill]));
+      const present = new Map(skills.map((skill) => [skill.name, skill]));
       let changed = false;
       for (const name of Object.keys(own)) {
-        if (learned.has(name)) continue;
+        if (present.has(name)) continue;
         delete own[name];
         changed = true;
       }
-      for (const skill of learned.values()) {
+      for (const skill of present.values()) {
         const clock = own[skill.name];
         if (!clock) {
           own[skill.name] = { seenAt: now() };
@@ -107,12 +193,12 @@ export function createSkillCurator(options: { statePath: string; now?: () => num
         }
         if (clock.archivedAt) {
           if (!skill.enabled) continue;
-          own[skill.name] = { seenAt: now() };
+          own[skill.name] = fresh(clock, false);
           plan.restored.push(skill.name);
           changed = true;
           continue;
         }
-        if (skill.enabled && now() - idleSince(clock) >= ARCHIVE_AFTER_MS) {
+        if (skill.enabled && botMade(skill) && archiveDue(clock, now())) {
           clock.archivedAt = now();
           plan.archive.push(skill.name);
           changed = true;

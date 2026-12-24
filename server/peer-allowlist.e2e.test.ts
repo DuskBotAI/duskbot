@@ -53,6 +53,7 @@ beforeAll(async () => {
   askerDump = join(home, "asker-dump.json");
   boundDump = join(home, "bound-dump.json");
   writeFileSync(join(data, "config.json"), JSON.stringify({
+    features: { llmThreadTitles: false },
     instances: {
       plain: fixture("Plain fixture"),
       // The dump is the only place a test can read the real per-turn comms token and a bot's assembled system prompt.

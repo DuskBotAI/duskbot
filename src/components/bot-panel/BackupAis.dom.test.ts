@@ -163,7 +163,7 @@ describe("a bot's backup AIs in Simple", () => {
     click(host.querySelector("[data-panel-action=backup-add]"));
     await settle();
     expect(providers()).toEqual(["claude", "codex", "gemini"]);
-    expect(menu()!.querySelector('[data-simple-provider="claude"]')?.textContent).toContain("Same account as the main AI: it shares the usage limit.");
+    expect(menu()!.querySelector('[data-simple-provider="claude"]')?.textContent).toContain("Same account as this bot's own AI, so it runs out at the same time.");
     expect(menu()!.querySelector('[data-simple-provider="codex"]')?.textContent).not.toContain("same account");
     expect(modelRow("Claude Sonnet 5")).toBeUndefined();
     click(modelRow("Claude Opus 5"));

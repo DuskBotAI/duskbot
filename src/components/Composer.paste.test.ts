@@ -118,6 +118,49 @@ describe("a long paste into a message that already has attachments", () => {
   });
 });
 
+describe("taking attachments off with the keyboard", () => {
+  const key = (target: Element, init: KeyboardEventInit) => {
+    const event = new KeyboardEvent("keydown", { bubbles: true, cancelable: true, ...init });
+    flushSync(() => target.dispatchEvent(event));
+    return event;
+  };
+
+  it("a Backspace at the start of the box takes off the last attachment, one per press, and a held one stops at the text", () => {
+    restoreComposerDraft(`bot:${bot.id}:${bot.threadId}`, { text: "", attachments: files });
+    flushSync(() => root.render(createElement(Composer, { bot })));
+    const box = container.querySelector("textarea")!;
+    box.setSelectionRange(0, 0);
+    expect(key(box, { key: "Backspace" }).defaultPrevented).toBe(true);
+    expect(tiles().map((tile) => tile.dataset.attachmentId)).toEqual(["f0", "f1"]);
+    expect(key(box, { key: "Backspace", repeat: true }).defaultPrevented).toBe(false);
+    expect(tiles()).toHaveLength(2);
+    key(box, { key: "Backspace" });
+    expect(tiles().map((tile) => tile.dataset.attachmentId)).toEqual(["f0"]);
+  });
+
+  it("a Backspace with text before the caret edits the text and keeps every attachment", () => {
+    restoreComposerDraft(`bot:${bot.id}:${bot.threadId}`, { text: "hi", attachments: files });
+    flushSync(() => root.render(createElement(Composer, { bot })));
+    const box = container.querySelector("textarea")!;
+    box.setSelectionRange(2, 2);
+    expect(key(box, { key: "Backspace" }).defaultPrevented).toBe(false);
+    expect(tiles()).toHaveLength(3);
+  });
+
+  it("Delete or Backspace on a focused tile takes that one off and puts the caret back in the box", () => {
+    const image: Attachment = { kind: "image", id: "img", path: "/u/shot.png", name: "shot.png", mime: "image/png", size: 10 } as Attachment;
+    restoreComposerDraft(`bot:${bot.id}:${bot.threadId}`, { text: "", attachments: [files[0]!, image, files[1]!] });
+    flushSync(() => root.render(createElement(Composer, { bot })));
+    const preview = container.querySelector<HTMLButtonElement>('[data-attachment-id="img"] [data-attachment-action="preview"]')!;
+    preview.focus();
+    expect(key(preview, { key: "Delete" }).defaultPrevented).toBe(true);
+    expect(tiles().map((tile) => tile.dataset.attachmentId)).toEqual(["f0", "f1"]);
+    expect(document.activeElement).toBe(container.querySelector("textarea"));
+    key(tiles()[0]!.querySelector("button")!, { key: "Backspace" });
+    expect(tiles().map((tile) => tile.dataset.attachmentId)).toEqual(["f1"]);
+  });
+});
+
 describe("an attachment whose upload failed", () => {
   it("never holds Send: the message goes without it and the tile stays to retry or remove", async () => {
     const failed: Attachment = { kind: "file", id: "bad", path: "", name: "photo.png", size: 10, failed: true, uploading: false };

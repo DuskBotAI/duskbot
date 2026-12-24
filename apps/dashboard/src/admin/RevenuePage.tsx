@@ -43,7 +43,7 @@ function MoneyTotals({ report }: { report: SubscriptionReport }) {
   const [, setView] = useMoneyView();
   if (!report.modes) return null;
   const { live, test } = report.modes;
-  const line = (label: string, t: typeof live) => `${label}: ${usd(t.mrr, true)} mrr, ${n(t.customers)} paying, ${usd(t.gross, true)} charged`;
+  const line = (label: string, t: typeof live) => `${label}: ${usd(t.mrr, true)} mrr, ${n(t.customers)} paying, ${usd(t.gross, true)} in, before tax`;
   return (
     <p className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-12 text-ink-3">
       <span>{line("live", live)}</span>
@@ -271,11 +271,12 @@ function Line({ label, value, tone, strong }: { label: string; value: string; to
 
 function Cash({ report }: { report: SubscriptionReport }) {
   const c = report.cash, r = report.refunds;
+  const charged = c.gross + c.tax, taxAndFees = Math.max(0, charged - c.refunds - c.afterTax);
   return (
     <Card title="cash" meta={`${n(c.payments)} payments, all time`}>
-      <Line label="charged" value={usd(c.gross)} tone="money" />
+      <Line label="charged" value={usd(charged)} tone="money" />
       <Line label="refunded" value={c.refunds ? `-${usd(c.refunds)}` : usd(0)} tone="quiet" />
-      <Line label="tax and fees" value={c.tax ? `-${usd(c.tax)}` : usd(0)} tone="quiet" />
+      <Line label="tax and fees" value={taxAndFees ? `-${usd(taxAndFees)}` : usd(0)} tone="quiet" />
       <div className="my-1 h-px bg-line" aria-hidden />
       <Line label="kept, after tax and refunds" value={usd(c.afterTax)} tone="money" strong />
       {c.settled < c.payments && <p className="mt-2 rounded-[12px] bg-wash-lemon px-3 py-2 text-12 text-ink-2">tax figures come from {n(c.settled)} of {n(c.payments)} payments; the rest count at what was charged until they settle.</p>}
@@ -351,7 +352,7 @@ const REASONS: Record<string, string> = { price: "too expensive", unused: "not u
 function Saves({ report }: { report: SubscriptionReport }) {
   const flow = report.cancelFlow, d = report.dunning, risk = report.risk;
   const top = flow ? Math.max(1, ...flow.reasons.map((row) => row.started || row.saved + row.cancelled)) : 1;
-  const atStake = risk.reduce((s, row) => s + row.mrr, 0);
+  const total = report.riskTotal ?? { count: risk.length, mrr: risk.reduce((s, row) => s + row.mrr, 0) };
   return (
     <Card title="cancellations and saves" meta="last 90 days">
       <div className="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
@@ -371,9 +372,9 @@ function Saves({ report }: { report: SubscriptionReport }) {
         <div className="min-w-0">
           <div className="flex items-baseline justify-between gap-3 px-1 pb-1">
             <h3 className="text-13 font-medium text-ink">needs a look</h3>
-            {risk.length > 0 && <span className="t-meta">{usd(atStake, true)} mrr at stake</span>}
+            {total.count > 0 && <span className="t-meta">{usd(total.mrr, true)} mrr at stake</span>}
           </div>
-          <RiskList risk={risk} />
+          {report.riskTotal ? <Empty>{total.count ? `${n(total.count)} customer${total.count === 1 ? "" : "s"} to look at. who they are stays with the owner.` : "everyone looks fine. no failed cards, no cancellations, no one going quiet."}</Empty> : <RiskList risk={risk} />}
         </div>
       </div>
     </Card>
@@ -433,6 +434,8 @@ function Renewals({ report }: { report: SubscriptionReport }) {
 }
 
 const REASON: Record<RiskRow["reason"], { label: string; wash: string }> = {
+  refunded: { label: "refunded, plan still active", wash: "bg-wash-pink" },
+  paid_after_end: { label: "paid after the plan ended", wash: "bg-wash-pink" },
   payment_failed: { label: "payment failed", wash: "bg-wash-pink" },
   cancel_scheduled: { label: "set to cancel", wash: "bg-wash-lilac" },
   low_usage: { label: "barely using it", wash: "bg-wash-lemon" },

@@ -6,7 +6,7 @@ import {
   useFinishedNotifications,
   useNotificationSounds,
 } from "@/lib/notification-preferences";
-import { requestNotificationPermission, systemNotificationsAllowed } from "@/lib/notify";
+import { requestNotificationPermission } from "@/lib/notify";
 import { chooseSound, chosenSound, play, UI_SOUND_NAMES, type UiSoundName } from "@/lib/ui-sounds";
 import type { LocaleKey } from "@/locales";
 import { SettingRow, Switch } from "./SettingsPrimitives";
@@ -27,9 +27,9 @@ export function NotificationRows() {
 const currentPermission = (): NotificationPermission => (typeof Notification !== "undefined" ? Notification.permission : "default");
 
 /** The ping plays with a system notification, so where this device may show them but has not been allowed to, it never
- * plays. Without system notifications (macOS desktop) the app's own ping still plays. */
+ * plays. */
 export function soundsSilenced(permission: NotificationPermission): boolean {
-  return typeof Notification !== "undefined" && systemNotificationsAllowed() && permission !== "granted";
+  return typeof Notification !== "undefined" && permission !== "granted";
 }
 
 /** The site permission, read again when the window comes back: the person may change it elsewhere. */
@@ -52,7 +52,7 @@ function useNotificationPermission() {
 /** A browser shows nothing until it is asked from a click. */
 export function DeviceNotificationsRow({ permission, onPermission }: { permission: NotificationPermission; onPermission: (next: NotificationPermission) => void }) {
   const enabled = useFinishedNotifications();
-  if (typeof Notification === "undefined" || !systemNotificationsAllowed()) return null;
+  if (typeof Notification === "undefined") return null;
 
   const blocked = permission === "denied";
   const toggle = async () => {

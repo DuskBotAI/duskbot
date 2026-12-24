@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { VoiceProviderError, createPieceSession, encodeWav16, transcribeClip } from "./voice-providers.mjs";
+import { VoiceProviderError, createPieceSession, encodeWav16, transcribeClip, vocabularyList } from "./voice-providers.mjs";
 
 const wav = encodeWav16(new Int16Array([1, -2, 3]));
 const ok = body => new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
@@ -97,6 +97,24 @@ test("Deepgram: raw WAV to listen with Token auth, the model and language or det
   assert.equal(new URL(calls[1].url).searchParams.get("detect_language"), "true");
 });
 
+test("names to listen for: OpenAI-style services get them as the prompt, Deepgram none (its key terms are billed extra)", async () => {
+  const vocabulary = ["Juno", "dusk bot", "GitHub", "Juno", "bad\nname", "x".repeat(41)];
+  assert.deepEqual(vocabularyList(vocabulary), ["Juno", "dusk bot", "GitHub", "bad name"]);
+  assert.deepEqual(vocabularyList(["aaaa", "bbbb", "cccc"], 12), ["aaaa", "bbbb"]);
+  assert.deepEqual(vocabularyList("Juno"), []);
+
+  const openai = fakeFetch([ok({ text: "hi" })]);
+  await transcribeClip({ provider: "openai", wav, key: "sk", vocabulary, fetch: openai.fetch });
+  assert.equal(openai.calls[0].init.body.get("prompt"), "Juno, dusk bot, GitHub, bad name.");
+  const bare = fakeFetch([ok({ text: "hi" })]);
+  await transcribeClip({ provider: "groq", wav, key: "gsk", fetch: bare.fetch });
+  assert.equal(bare.calls[0].init.body.get("prompt"), null);
+
+  const nova3 = fakeFetch([ok({ results: { channels: [{ alternatives: [{ transcript: "hi" }] }] } })]);
+  await transcribeClip({ provider: "deepgram", wav, key: "dg", vocabulary, fetch: nova3.fetch });
+  assert.deepEqual(new URL(nova3.calls[0].url).searchParams.getAll("keyterm"), []);
+});
+
 test("AssemblyAI: upload, create, poll until completed", async () => {
   let polls = 0;
   const { fetch, calls } = fakeFetch((url) => {
@@ -123,6 +141,34 @@ test("AssemblyAI: an error status is a service failure", async () => {
     return ok({ status: "error", error: "audio too short" });
   });
   await assert.rejects(transcribeClip({ provider: "assemblyai", wav, key: "aa", fetch }), (error) => error.reason === "service" && /audio too short/.test(error.message));
+});
+
+test("Sarvam AI: multipart to speech-to-text with api-subscription-key, saaras:v4, transcribe mode and language mapping", async () => {
+  const { fetch, calls } = fakeFetch(() => ok({ transcript: " namaste world " }));
+  assert.equal(await transcribeClip({ provider: "sarvam", wav, key: "sv-key", language: "en-US", fetch }), "namaste world");
+  const [{ url, init }] = calls;
+  assert.equal(url, "https://api.sarvam.ai/speech-to-text");
+  assert.equal(init.method, "POST");
+  assert.equal(init.headers["api-subscription-key"], "sv-key");
+  assert.equal(init.headers.authorization, undefined);
+  assert.equal(init.body.get("model"), "saaras:v4");
+  assert.equal(init.body.get("mode"), "transcribe");
+  assert.equal(init.body.get("language_code"), "en-IN");
+  assert.equal(init.body.get("file").type, "audio/wav");
+  assert.equal(init.body.get("file").size, wav.length);
+
+  for (const [language, expected] of [
+    ["hi-IN", "hi-IN"],
+    ["or-IN", "od-IN"],
+    ["mr", "mr-IN"],
+    ["fr-FR", "unknown"],
+    [undefined, "unknown"],
+  ]) {
+    await transcribeClip({ provider: "sarvam", wav, key: "sv-key", language, model: "saaras:v3", fetch });
+    const latest = calls.at(-1).init.body;
+    assert.equal(latest.get("model"), "saaras:v3");
+    assert.equal(latest.get("language_code"), expected);
+  }
 });
 
 test("failures map to bad-key, rate-limited, network and service; the key never shows in a message", async () => {
@@ -310,4 +356,61 @@ test("concurrency holds later pieces until one returns", async () => {
   await settle();
   assert.equal(h.sent.length, 2);
   h.session.stop();
+});
+
+test("Soniox: upload, transcribe by file id with the language as a hint, poll, read the text, then drop both", async () => {
+  const { fetch, calls } = fakeFetch((url, init) => {
+    if (init.method === "DELETE") return new Response(null, { status: 204 });
+    if (url.endsWith("/v1/files")) return ok({ id: "f-1" });
+    if (url.endsWith("/v1/transcriptions")) return ok({ id: "t-1", status: "queued" });
+    if (url.endsWith("/transcriptions/t-1")) return ok({ id: "t-1", status: "completed" });
+    if (url.endsWith("/transcriptions/t-1/transcript")) return ok({ id: "t-1", text: " ola mundo ", tokens: [] });
+    return new Response("{}", { status: 404 });
+  });
+  assert.equal(await transcribeClip({ provider: "soniox", wav, key: "sx", language: "pt-BR", fetch }), "ola mundo");
+  await new Promise(resolve => setTimeout(resolve, 0));
+  const [upload, create] = calls;
+  assert.equal(upload.url, "https://api.soniox.com/v1/files");
+  assert.equal(upload.init.headers.authorization, "Bearer sx");
+  assert.equal(upload.init.body.get("file").size, wav.length);
+  assert.deepEqual(JSON.parse(create.init.body), { model: "stt-async-v6", file_id: "f-1", language_hints: ["pt"] });
+  assert.deepEqual(calls.filter(call => call.init.method === "DELETE").map(call => call.url),
+    ["https://api.soniox.com/v1/transcriptions/t-1", "https://api.soniox.com/v1/files/f-1"]);
+});
+
+test("Soniox: a failed transcription is a service failure, its own words for the log only, and the file is still dropped", async () => {
+  const { fetch, calls } = fakeFetch((url, init) => {
+    if (init.method === "DELETE") return new Response(null, { status: 204 });
+    if (url.endsWith("/v1/files")) return ok({ id: "f-2" });
+    if (url.endsWith("/v1/transcriptions")) return ok({ id: "t-2", status: "processing" });
+    return ok({ id: "t-2", status: "error", error_message: "audio decode failed" });
+  });
+  await assert.rejects(transcribeClip({ provider: "soniox", wav, key: "sx", fetch }), (error) => {
+    assert.equal(error.reason, "service");
+    assert.doesNotMatch(error.message, /decode/);
+    assert.match(error.detail, /audio decode failed/);
+    return true;
+  });
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.ok(calls.some(call => call.init.method === "DELETE" && call.url.endsWith("/v1/files/f-2")));
+});
+
+test("the words of a refusal go to detail for the log, the card gets one plain sentence", async () => {
+  const body = { detail: { status: "invalid_audio", message: "Audio file too short, minimum is 100ms" } };
+  const { fetch } = fakeFetch([new Response(JSON.stringify(body), { status: 400 })]);
+  await assert.rejects(transcribeClip({ provider: "elevenlabs", wav, key: "k", fetch }), (error) => {
+    assert.equal(error.reason, "service");
+    assert.equal(error.message, "ElevenLabs could not hear that.");
+    assert.equal(error.detail, "ElevenLabs 400: Audio file too short, minimum is 100ms");
+    return true;
+  });
+});
+
+test("a piece is never shorter than the 100 ms ElevenLabs minimum, however quickly the person stops", async () => {
+  const sent = [];
+  const session = createPieceSession({ transcribe: async (piece) => { sent.push(piece); return "hi"; }, onText() {}, onError() {} });
+  session.push(new Int16Array(Math.round(96 * 16)).fill(8_000));
+  await session.finish();
+  assert.equal(sent.length, 1);
+  assert.ok((sent[0].length - 44) / 2 >= 1_600);
 });

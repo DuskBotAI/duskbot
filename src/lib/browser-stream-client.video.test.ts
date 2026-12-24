@@ -131,6 +131,7 @@ describe("browser stream video", () => {
       const url = new URL(FakeSocket.all.at(-1)!.url);
       expect(url.searchParams.get("codec")).toBeNull();
       expect(url.searchParams.get("quality")).toBe("90");
+      expect(url.searchParams.get("motion")).toBe("sharp");
       client.stop();
     }
     expect(FakeDecoder.isConfigSupported).not.toHaveBeenCalled();
@@ -138,6 +139,7 @@ describe("browser stream video", () => {
     const remote = createPreviewStreamClient(target, events());
     await flush();
     expect(new URL(FakeSocket.all.at(-1)!.url).searchParams.get("quality")).toBeNull();
+    expect(new URL(FakeSocket.all.at(-1)!.url).searchParams.get("motion")).toBeNull();
     remote.stop();
   });
 

@@ -440,9 +440,9 @@ describe("bot-to-bot coordination is recorded, not announced", () => {
     const peer = await createBot("Folio", "quick");
     const stream = await openSse(`${base}/api/events`);
     try {
-      // An engine that is not there: the consultation is accepted, and its turn cannot start.
+      // An engine that is not there and No backup (one with a backup moves to it): the consultation is accepted, and its turn cannot start.
       expect((await api("PATCH", `/api/bots/${peer.id}`, {
-        modelSelection: { instanceId: "ghost", model: "ghost-1" },
+        modelSelection: { instanceId: "ghost", model: "ghost-1" }, fallback: [],
       })).status).toBe(200);
       const asked = await api(
         "POST",

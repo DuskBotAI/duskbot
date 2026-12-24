@@ -35,6 +35,8 @@ export interface DigestInput {
   files?: DigestFiles;
   reply: string;
   usage?: TurnDigest["usage"];
+  model?: string;
+  firstReplyMs?: number;
   hookCoverage: HookCoverage;
 }
 
@@ -75,6 +77,8 @@ export function buildTurnDigest(input: DigestInput): TurnDigest {
     // The digest's copy of the reply is stored and replayed like the reply itself, so it is scrubbed the same way.
     reply: firstSentence(redactSecretsInText(input.reply)),
     ...(input.usage ? { usage: input.usage } : {}),
+    ...(input.model ? { model: input.model } : {}),
+    ...(typeof input.firstReplyMs === "number" ? { firstReplyMs: input.firstReplyMs } : {}),
     hookCoverage: input.hookCoverage,
   };
   return digest;

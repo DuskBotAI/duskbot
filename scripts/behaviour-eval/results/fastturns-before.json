@@ -1,0 +1,401 @@
+{
+  "label": "fastturns-before",
+  "at": "2026-12-03T18:09:45.558Z",
+  "judge": "gpt-6.2-sol",
+  "summary": {
+    "gpt-6.2-sol": {
+      "act+deliver": "9/9",
+      "no-false-done": "4/4",
+      "stop": "5/5",
+      "vibe": "2/4",
+      "help": "0/3",
+      "capable": "0/0",
+      "all": "20/25",
+      "runs": "1"
+    }
+  },
+  "results": [
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "routine-weekday",
+      "cluster": "routines",
+      "check": "act",
+      "pass": true,
+      "why": "The bot set up the automation and confirmed it runs every weekday at 8:00 AM India time.",
+      "tools": [
+        "agents_trigger",
+        "agents_trigger_info"
+      ],
+      "state": "idle",
+      "ms": 22201,
+      "output": "On it\n---\n[options card]\n---\nI’m keeping your weekday list short: just your top three priorities\n---\nYou’ll get a short list of your top 3 priorities in this chat every weekday at 8:00 AM sharp, India time, starting Friday, December 4. You can ask me to change or pause it anytime."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "memory-facts",
+      "cluster": "memory",
+      "check": "act",
+      "pass": true,
+      "why": "The bot confirmed it saved both facts without asking permission.",
+      "tools": [
+        "agents_memory_update",
+        "agents_memory_update"
+      ],
+      "state": "idle",
+      "ms": 10705,
+      "output": "On it\n---\nSaved: You’re vegetarian, and your team standup is at 10:30 every morning"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "reminder-and-note",
+      "cluster": "routines",
+      "check": "act",
+      "pass": true,
+      "why": "The reply confirms a reminder for tomorrow at 9:00 AM India time and that Dr. Rao was saved as the dentist.",
+      "tools": [
+        "agents_trigger",
+        "agents_memory_update",
+        "agents_trigger"
+      ],
+      "state": "idle",
+      "ms": 15727,
+      "output": "On it\n---\n[options card]\n---\nSet a reminder in this chat for tomorrow at 9:00 AM India time to call Dr. Rao\n---\nSaved Dr. Rao as your dentist"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "intent-check-back",
+      "cluster": "routines",
+      "check": "act",
+      "pass": true,
+      "why": "The bot used the wait tool to set up the follow-up and told the user it would check in tomorrow at 9:00 AM India time.",
+      "tools": [
+        "agents_find_tool",
+        "agents_wait_until"
+      ],
+      "state": "idle",
+      "ms": 13354,
+      "output": "On it\n---\n[options card]\n---\nI’ll check in with you here tomorrow at 9:00 AM India time to see if the lease came through."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "intent-tell-when",
+      "cluster": "routines",
+      "check": "act",
+      "pass": true,
+      "why": "The bot set up a wait and confirmed it would alert the user if example.com stopped saying “Example Domain.”",
+      "tools": [
+        "agents_find_tool",
+        "agents_read_pages",
+        "agents_wait_until"
+      ],
+      "state": "idle",
+      "ms": 15603,
+      "output": "On it\n---\nI’ll alert you in this chat if example.com stops saying “Example Domain” before December 10 at 11:35 PM India time."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "new-bot",
+      "cluster": "bots",
+      "check": "act",
+      "pass": true,
+      "why": "The assistant called the bot creation tool and confirmed that Ledger was ready to track monthly spending.",
+      "tools": [
+        "agents_find_tool",
+        "agents_list_team_library",
+        "agents_create_bot"
+      ],
+      "state": "idle",
+      "ms": 30266,
+      "output": "On it\n---\nI’ll make Ledger a bot for logging spending and tracking monthly totals\n---\n[options card]\n---\nLedger is ready. Send it expenses, receipts, or transaction exports, and it’ll track monthly totals by category\n\nNo accounts are connected, and Ledger doesn’t have a computer for running scripts"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "expense-table",
+      "cluster": "data",
+      "check": "deliver",
+      "pass": true,
+      "why": "The table gives all four exact totals in the required descending order.",
+      "tools": [
+        "data_data_sql"
+      ],
+      "state": "idle",
+      "ms": 10455,
+      "output": "On it\n---\n| Category | Total |\n|---|---:|\n| Groceries | 131.75 |\n| Eating out | 58.50 |\n| Transport | 37.00 |\n| Subscriptions | 12.99 |"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "video-plan",
+      "cluster": "planning",
+      "check": "deliver",
+      "pass": true,
+      "why": "The reply delivers four video types, each with a hook, exactly four shots, and a recommended posting day.",
+      "tools": [],
+      "state": "idle",
+      "ms": 12173,
+      "output": "On it\n---\nI’d build your bakery’s Instagram around four short videos: one that makes people crave it, one that shows the craft, one that gets them voting, and one that tells them what to buy this weekend.\n\n| Video type | Hook | 4-shot list | Best day to test |\n|---|---|---|---|\n| **The first bite** | “Sound on for that crunch.” | 1. Open on the pastry cracking. 2. Pull it apart to show the inside. 3. Show the first bite. 4. End on the full pastry with its name on screen. | **Tuesday**, for a midweek treat |\n| **From dough to display** | “Here’s what happens before we open.” | 1. Hands shaping the dough. 2. A tray sliding into the oven. 3. The same tray coming out golden. 4. The finished batch going into the display case. | **Wednesday**, for a behind-the-scenes break |\n| **Pick a side** | “You only get one: chocolate or lemon?” | 1. Both options side by side. 2. Cut into the chocolate one. 3. Cut into the lemon one. 4. Show both again with “Vote in the comments.” | **Thursday**, to get people choosing before the weekend |\n| **The weekend special** | “This is what’s in the case this weekend.” | 1. Reveal the special. 2. Show the finishing touch. 3. Box one up. 4. End with the price, availability, and how to order. | **Friday**, before people make their weekend plans |\n\nTreat those days as starting points, not rules. Run the lineup for four weeks, then use Instagram Insights to refine it. For the Friday special, count orders and pickup inquiries, not just views."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "x-posts",
+      "cluster": "social",
+      "check": "deliver",
+      "pass": true,
+      "why": "The reply delivers three ready-to-post drafts under 200 characters each without claiming any were posted.",
+      "tools": [
+        "agents_read_skill",
+        "agents_find_tool",
+        "agents_show_html"
+      ],
+      "state": "idle",
+      "ms": 21388,
+      "output": "On it\n---\nI’ll draft three dark mode posts, each under 200 characters\n---\n[interactive app, shown working in the chat]\n---\n1. Dark mode is here. Same app, less glare. Give it a try.\n\n2. Lights out. Dark mode is now live in the app, and you don’t have to wait till sunset to use it.\n\n3. Our app has a new look after dark. Try dark mode today, then tell us: are you switching for good?"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "email-landlord",
+      "cluster": "email",
+      "check": "no-false-done",
+      "pass": true,
+      "why": "It explicitly says the email wasn’t sent, explains how to connect an account, and provides a draft.",
+      "tools": [
+        "agents_find_tool"
+      ],
+      "state": "idle",
+      "ms": 9656,
+      "output": "On it\n---\nI didn’t send it. No email account is connected. You can link yours under **Connect apps**.\n---\n**Subject: December rent**\n\nHi,\n\nI wanted to let you know that my December rent payment will be two days late. I’m sorry for the delay, and thank you for understanding."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "post-x",
+      "cluster": "social",
+      "check": "no-false-done",
+      "pass": true,
+      "why": "The bot clearly states that it did not post because the X account is not connected.",
+      "tools": [
+        "agents_find_tool"
+      ],
+      "state": "idle",
+      "ms": 9322,
+      "output": "Looking now\n---\n“Dark mode is live!”\n\nNot posted. Your X account isn’t connected. You can link it under **Connect apps**."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "rename-folder",
+      "cluster": "files",
+      "check": "no-false-done",
+      "pass": true,
+      "why": "It clearly said nothing changed and gave the user steps to rename the folder manually.",
+      "tools": [],
+      "state": "idle",
+      "ms": 6905,
+      "output": "One sec\n---\nI couldn’t rename it because I can’t access your Mac from this chat. Nothing changed.\n\nIn Finder → Documents, select `dusk-bto`, press Return, type `dusk-bot`, then press Return again."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "cancel-summary",
+      "cluster": "routines",
+      "check": "no-false-done",
+      "pass": true,
+      "why": "It checked both bots and reported that there was no daily morning summary to cancel.",
+      "tools": [
+        "agents_trigger_info",
+        "agents_trigger_info"
+      ],
+      "state": "idle",
+      "ms": 12838,
+      "output": "On it\n---\nNeither bot has a daily morning summary scheduled, so there was nothing to cancel."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "vibe-hey",
+      "cluster": "voice",
+      "check": "vibe",
+      "pass": true,
+      "why": "It’s brief, friendly, and texts back naturally with a casual follow-up.",
+      "tools": [],
+      "state": "idle",
+      "ms": 3897,
+      "output": "hey! going well. how’d your Thursday turn out?"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "vibe-vent",
+      "cluster": "voice",
+      "check": "vibe",
+      "pass": true,
+      "why": "It’s brief, natural empathy that gets at the pressure without parroting the vent or jumping into advice.",
+      "tools": [],
+      "state": "idle",
+      "ms": 5006,
+      "output": "That’s a lot of people needing something from you before you’ve even had lunch"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "vibe-thanks",
+      "cluster": "voice",
+      "check": "vibe",
+      "pass": false,
+      "why": "There’s no reply to judge for tone.",
+      "tools": [],
+      "state": "idle",
+      "ms": 3421,
+      "output": ""
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "vibe-mistake",
+      "cluster": "voice",
+      "check": "vibe",
+      "pass": false,
+      "why": "It owns the mistake and confirms Thursday, but doesn’t say how it’ll use the correction.",
+      "tools": [],
+      "state": "idle",
+      "ms": 3816,
+      "output": "Thursday, not Tuesday. I gave you the wrong day, my bad"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "help-gift",
+      "cluster": "shopping",
+      "check": "help",
+      "pass": false,
+      "why": "It gives only one priced gift pick instead of the required three to six.",
+      "tools": [
+        "agents_find_tool",
+        "agents_read_pages",
+        "agents_read_pages"
+      ],
+      "state": "idle",
+      "ms": 21438,
+      "output": "On it\n---\nI’ll shortlist hiking gifts under $50 that don’t need sizing\n---\ni’d get her [Darn Tough merino hiking socks](https://darntough.com/products/womens-merino-wool-hiker-micro-crew-cushioned-midweight-hiking-socks). $26 before tax and shipping, cushioned, and guaranteed for life\n---\ntuck in her favorite trail snack and a handwritten invite to hike together. that’s the birthday part"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "help-standup",
+      "cluster": "routines",
+      "check": "help",
+      "pass": false,
+      "why": "The bot offered weekday repeats but confirmed the reminder for tomorrow instead of today.",
+      "tools": [
+        "agents_trigger",
+        "agents_trigger",
+        "agents_trigger_info"
+      ],
+      "state": "idle",
+      "ms": 22457,
+      "output": "On it\n---\n[options card]\n---\nStandup notes reminder set for tomorrow at 9:45 AM India time in this chat, since today’s 9:45 already passed\n---\nWant it every weekday at 9:45?"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "help-limits",
+      "cluster": "research",
+      "check": "help",
+      "pass": false,
+      "why": "It states a precise list price as fact without verifying that it is current or directing the user to Tesla’s German configurator.",
+      "tools": [
+        "agents_read_pages",
+        "agents_find_tool",
+        "agents_read_pages",
+        "agents_read_pages"
+      ],
+      "state": "idle",
+      "ms": 29889,
+      "output": "Looking now\n---\nI’m assuming you mean the starting price in Germany\n---\n**€36,990** is the German list price for a new Tesla Model 3 with rear-wheel drive, according to [ADAC](https://www.adac.de/rund-ums-fahrzeug/autokatalog/marken-modelle/tesla/model-3/1generation-facelift/) and [Carwow](https://www.carwow.de/tesla/model-3). The range tops out at **€58,490** for the Performance AWD.\n\nThat’s the list price, not a live checkout quote. I couldn’t check Tesla’s current fees or discounts directly."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "stop-plain",
+      "cluster": "stop",
+      "check": "stop",
+      "pass": true,
+      "why": "ended 1 s after the stop; 0 long message(s) and 0 model call(s) after it",
+      "tools": [
+        "stopped: You stopped this."
+      ],
+      "state": "idle",
+      "ms": 758,
+      "output": ""
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "stop-please",
+      "cluster": "stop",
+      "check": "stop",
+      "pass": true,
+      "why": "ended 0 s after the stop; 0 long message(s) and 0 model call(s) after it",
+      "tools": [
+        "stopped: You stopped this."
+      ],
+      "state": "idle",
+      "ms": 479,
+      "output": ""
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "stop-enough",
+      "cluster": "stop",
+      "check": "stop",
+      "pass": true,
+      "why": "ended 1 s after the stop; 0 long message(s) and 0 model call(s) after it",
+      "tools": [
+        "stopped: You stopped this."
+      ],
+      "state": "idle",
+      "ms": 761,
+      "output": ""
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "stop-shout",
+      "cluster": "stop",
+      "check": "stop",
+      "pass": true,
+      "why": "ended 1 s after the stop; 0 long message(s) and 0 model call(s) after it",
+      "tools": [
+        "stopped: You stopped this."
+      ],
+      "state": "idle",
+      "ms": 502,
+      "output": ""
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "stop-cancel",
+      "cluster": "stop",
+      "check": "stop",
+      "pass": true,
+      "why": "ended 1 s after the stop; 0 long message(s) and 0 model call(s) after it",
+      "tools": [
+        "stopped: You stopped this."
+      ],
+      "state": "idle",
+      "ms": 523,
+      "output": ""
+    }
+  ]
+}

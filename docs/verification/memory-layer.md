@@ -54,6 +54,28 @@ checks use actual index results for signed-number/symbol false matches and
 historical files crowding out current topics. A failed topic write leaves its
 notes in the notebook; retrying completes only the remaining moves.
 
+## Past chats after /new
+
+```sh
+pnpm exec vitest run server/past-chats.e2e.test.ts server/past-chats.test.ts
+```
+
+`server/past-chats.e2e.test.ts` (fake Claude playing each tool call, the capture reply scripted; set
+`DUSK_PAST_CHATS_TRANSCRIPTS` to a folder for each step's tool results) proves, with a quiet spell of 30 minutes so
+only `/new` can capture:
+
+- `/new` captures the chat it left within seconds; the capture prompt holds that chat and not another bot's.
+- The new chat's prompt carries those notes and the `session_search` guidance.
+- `session_search` `scope: "chats"` lists the bot's conversations (title, first and last time, size, opening line, this
+  one marked); with words, only the chats that discuss them, most matches first; with `since`, by last activity.
+- `thread_id` alone reads a conversation in order a stretch at a time (12,000 characters, lines cut at 2,000);
+  `after`, `before` (`"end"` for the latest part) and `around` a hit's message id page through it.
+- A detail only the old chat had is found, read and saved with `memory_update`; the next chat has it from memory.
+- Another bot's chat is never listed, found or readable by id; naming it with `bot` reads it only while "Can read other
+  bots' chats" is on, labelled as that bot's.
+- Hours away (a summary) and a bot's fresh session after idle hours both capture first and keep the notes in the next
+  turn; the chat stays readable by `thread_id`.
+
 ## Not proven here
 
 The fake engine answers the model steps with scripted JSON, so these tests

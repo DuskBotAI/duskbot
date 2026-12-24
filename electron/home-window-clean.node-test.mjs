@@ -158,7 +158,7 @@ test("the Sign in that switches account ends this sign-in first, as the screen's
   w.signIns.length = 0;
   const owner = world({ clean: cleanSide(), state: connected() });
   await owner.home.signIn();
-  assert.deepEqual(owner.signIns, [], "still good: it only looks again");
+  assert.deepEqual(owner.signIns, [], "still good: it only opens My Cloud again");
 });
 
 test("signing out of a moved computer's Cloud leaves it for the clean workspace at once", async () => {

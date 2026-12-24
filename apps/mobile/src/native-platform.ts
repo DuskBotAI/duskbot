@@ -25,18 +25,20 @@ import { BarcodeScanner, BarcodeFormat, GoogleBarcodeScannerModuleInstallState, 
 import { keychainSecrets } from "@/mobile/keychain";
 import { guardCleartext } from "@/mobile/cleartext";
 import { friendlyError } from "@/lib/plain-error";
+import type { FlightGlide, FlightTarget } from "@/lib/composer-words";
 import { handleBack, type AppleCredential, type BackGestureEvent, type BarConfig, type CameraPermission, type CameraScanner, type DeliveredNotification, type MobileChrome, type NotificationAvatar, type MobilePlatform, type OrientationBridge, type ScanOverlay, type SystemMenuAction, type TurnActivityBridge } from "@/mobile/platform";
 import type { ControlPlace, SystemControl } from "@/lib/system-control";
 import type { SystemAlertOptions, SystemAlertOutcome, SystemDialogs, SystemFormOptions, SystemFormResult } from "@/lib/system-dialog";
 import type { NativeAction } from "@/mobile/phone-actions";
 import { shortcutAction, type ShortcutBot, type ShortcutsBridge } from "@/mobile/shortcuts";
-import { createNotificationTaps } from "@/mobile/notification-taps";
+import { createNotificationTaps, pushedChat } from "@/mobile/notification-taps";
 import type { TurnActivityAttributes, TurnActivityState } from "../../../shared/phone-activity";
 import type { FloatingPillGlassState, GlassBridge, GlassEvent, GlassGlyphs, GlassState, PullRefreshGlassState, SwipeReplyGlassState, TakeoverGlassState, ViewerGlassState } from "@/mobile/native-glass";
 import type { HomeGlassState } from "@/mobile/native-home-glass";
 import type { SlidePath } from "@/mobile/NavStack";
 import type { MenuBridge, NativeMenuArm, NativeMenuContent, NativeMenuEvent } from "@/mobile/native-menu";
 import { createVoiceEvents, type VoiceBridge, type VoiceEnd } from "@/lib/voice-input/bridge";
+import type { DeviceSpeaker } from "@/lib/device-voice";
 import { registerPhoneVoice } from "@/lib/voice-input/device";
 import { attachToComposer, PickProblem, setNativeAttach } from "@/lib/native-attach";
 import { FILE_MAX_BYTES } from "../../../shared/upload-limits";
@@ -157,6 +159,7 @@ interface DialogPlugin {
   dismissForm(): Promise<void>;
   addListener(event: "formSubmit", listener: (event: { id?: string; values?: Record<string, string> }) => void): Promise<PluginListenerHandle>;
 }
+const DuskBrowser = registerPlugin<{ open(options: { url: string }): Promise<void>; close(): Promise<void> }>("DuskBrowser");
 const DuskDialog = registerPlugin<DialogPlugin>("DuskDialog");
 
 let nextNativeFormId = 0;
@@ -218,7 +221,7 @@ export interface SpeechPlugin {
   checkPermissions(): Promise<SpeechPermissions>;
   requestPermissions(): Promise<SpeechPermissions>;
   openSettings(): Promise<void>;
-  start(options: { locale?: string; session: number }): Promise<void>;
+  start(options: { locale?: string; session: number; vocabulary?: string[] }): Promise<void>;
   finish(): Promise<void>;
   stop(): Promise<void>;
   addListener(event: "transcript", listener: (event: { text?: string; partial?: boolean; session?: number }) => void): Promise<PluginListenerHandle>;
@@ -226,6 +229,15 @@ export interface SpeechPlugin {
   addListener(event: "end", listener: (event: { code?: number; reason?: string; session?: number }) => void): Promise<PluginListenerHandle>;
 }
 const DuskSpeech = registerPlugin<SpeechPlugin>("DuskSpeech");
+
+/** The phone's own voice (ios/App/App/DeviceVoicePlugin.swift: AVSpeechSynthesizer, android .../DeviceVoicePlugin.java:
+ * TextToSpeech). `speak` settles when the words are done, stopped or failed. */
+export interface VoicePlugin {
+  speak(options: { text: string; id: number; language?: string; rate?: number }): Promise<{ status?: string }>;
+  stop(): Promise<void>;
+  addListener(event: "start", listener: (event: { id?: number }) => void): Promise<PluginListenerHandle>;
+}
+const DuskVoice = registerPlugin<VoicePlugin>("DuskVoice");
 
 interface GlassCapabilities {
   acks?: boolean;
@@ -237,6 +249,8 @@ interface GlassCapabilities {
   pullRefresh?: boolean;
   viewer?: boolean;
   pill?: boolean;
+  flight?: boolean;
+  answers?: boolean;
 }
 
 /** The app's own Liquid Glass chat chrome (ios/App/App/GlassChromePlugin.swift), iOS 26 and later. */
@@ -251,6 +265,12 @@ interface GlassPlugin {
   clear(): Promise<void>;
   slide(options: { path: SlidePath | null; at?: number }): Promise<void>;
   glyphs(): Promise<GlassGlyphs>;
+  flight(target: FlightTarget): Promise<{ id?: number }>;
+  endFlight(options: { id: number }): Promise<void>;
+  shiftFlight(options: { id: number; dx: number; dy: number } & FlightGlide): Promise<void>;
+  planFlight(options: { target: FlightTarget | null }): Promise<void>;
+  dropFlight(): Promise<void>;
+  answerSend(options: { flight: number; took: boolean }): Promise<void>;
   home(options: { state: HomeGlassState | null }): Promise<void>;
   takeover(options: { state: TakeoverGlassState | null }): Promise<void>;
   swipeReply(options: { state: SwipeReplyGlassState | null; instant?: boolean }): Promise<void>;
@@ -375,6 +395,14 @@ export function glassBridge(plugin: GlassPlugin, caps: GlassCapabilities = {}): 
     clear: () => quiet(plugin.clear()),
     slide: (path, at) => quiet(plugin.slide({ path, at })),
     glyphs: () => plugin.glyphs().catch(() => ({})),
+    ...(caps.flight ? {
+      flight: (target: FlightTarget) => plugin.flight(target).then((done) => done.id ?? null, () => null),
+      endFlight: (id: number) => quiet(plugin.endFlight({ id })),
+      shiftFlight: (id: number, dx: number, dy: number, glide: FlightGlide) => quiet(plugin.shiftFlight({ id, dx, dy, ...glide })),
+      planFlight: (target: FlightTarget | null) => quiet(plugin.planFlight({ target })),
+      dropFlight: () => quiet(plugin.dropFlight()),
+    } : {}),
+    ...(caps.answers ? { answerSend: (flight: number, took: boolean) => quiet(plugin.answerSend({ flight, took })) } : {}),
     home: (state) => quiet(plugin.home({ state })),
     ...(caps.takeover ? { takeover: (state: TakeoverGlassState | null) => quiet(plugin.takeover({ state })) } : {}),
     ...(caps.swipeReply ? { swipeReply: (state: SwipeReplyGlassState | null, instant?: boolean) => quiet(plugin.swipeReply({ state, instant })) } : {}),
@@ -689,6 +717,36 @@ const speechAllowed = (state: SpeechPermissions) => state.microphone === "grante
 /** The VoiceBridge over the native recognizer. Permissions are asked on the first start; a refusal ends the session.
  * The recognizers only end a session when asked, so a call's `endpointMs` is kept here: that long with no new words
  * finishes the turn. */
+export function phoneVoiceOut(plugin: VoicePlugin): DeviceSpeaker {
+  let next = 0;
+  const starts = new Map<number, () => void>();
+  let listening: Promise<unknown> | undefined;
+  const listen = () => listening ??= plugin.addListener("start", (event) => {
+    const started = typeof event.id === "number" ? starts.get(event.id) : undefined;
+    if (event.id !== undefined) starts.delete(event.id);
+    started?.();
+  }).catch(() => { listening = undefined; });
+  return {
+    async speak(text, { language, rate, onStart } = {}) {
+      const id = (next += 1);
+      if (onStart) starts.set(id, onStart);
+      try {
+        await listen();
+        const { status } = await plugin.speak({ text, id, ...(language ? { language } : {}), ...(rate ? { rate } : {}) });
+        return status === "done" || status === "stopped" ? status : "failed";
+      } catch {
+        return "failed";
+      } finally {
+        starts.delete(id);
+      }
+    },
+    stop() {
+      starts.clear();
+      void plugin.stop().catch(() => {});
+    },
+  };
+}
+
 export function phoneSpeech(plugin: SpeechPlugin): VoiceBridge {
   const events = createVoiceEvents();
   let session = 0;
@@ -753,7 +811,7 @@ export function phoneSpeech(plugin: SpeechPlugin): VoiceBridge {
       }
       live = true;
       try {
-        await plugin.start({ locale: options?.locale, session: mine });
+        await plugin.start({ locale: options?.locale, session: mine, ...(options?.vocabulary?.length ? { vocabulary: options.vocabulary.slice(0, 100) } : {}) });
       } catch (error) {
         if (mine !== session || !live) return;
         const code = (error as { code?: unknown } | null)?.code;
@@ -967,19 +1025,22 @@ export async function nativePlatform(): Promise<MobilePlatform> {
     const timer = setTimeout(() => { console.warn(`startup: ${label} did not answer`); resolve(undefined); }, 2000);
     work.then(resolve, () => resolve(undefined)).finally(() => clearTimeout(timer));
   });
-  const [info, launch, chrome, , , , glass, menu, pushSetup] = await Promise.all([
+  // only what the first render reads waits (the app's version, the status bar, the system chrome's mode, glass, menu,
+  // push); the launch link and a scan left running by a reloaded page finish behind it
+  const launchRead = bounded(App.getLaunchUrl(), "launch url");
+  if (kind === "ios" && Capacitor.isPluginAvailable("QrScanner")) void bounded(QrScanner.stopScan(), "scanner");
+  const [info, chrome, , , glass, menu, pushSetup] = await Promise.all([
     bounded(App.getInfo(), "app info"),
-    bounded(App.getLaunchUrl(), "launch url"),
     bounded(kind === "ios" && Capacitor.isPluginAvailable("DuskChrome") ? DuskChrome.reset().then(() => DuskChrome.info()) : Promise.resolve(undefined), "chrome"),
     bounded(kind === "ios" && Capacitor.isPluginAvailable("DuskControls") ? DuskControls.reset() : Promise.resolve(), "controls"),
     bounded(overlayReady ?? Promise.resolve(), "status bar"),
-    kind === "ios" && Capacitor.isPluginAvailable("QrScanner") ? bounded(QrScanner.stopScan(), "scanner") : undefined,
     kind === "ios" && Capacitor.isPluginAvailable("DuskGlass") ? bounded(DuskGlass.clear().then(() => DuskGlass.supported(), () => DuskGlass.supported()), "glass") : undefined,
     kind === "ios" && Capacitor.isPluginAvailable("DuskMenu") ? bounded(DuskMenu.supported(), "menu") : undefined,
     kind === "android" && Capacitor.isPluginAvailable("DuskPushSetup") ? bounded(DuskPushSetup.configured(), "push setup") : undefined,
   ]);
   const pushOn = kind === "ios" || Boolean(pushSetup?.configured);
-  let pendingLaunchUrl = launch?.url;
+  let pendingLaunchUrl: string | undefined;
+  void launchRead.then((launch) => { pendingLaunchUrl = launch?.url; });
   const prefs: MobilePlatform["prefs"] = {
     get: async (key) => (await Preferences.get({ key })).value,
     set: (key, value) => Preferences.set({ key, value }),
@@ -1004,6 +1065,7 @@ export async function nativePlatform(): Promise<MobilePlatform> {
     remove: async (key) => { await keystore.internalRemoveItem({ prefixedKey: LEGACY_SECRET_PREFIX + key, sync: false }); },
   };
   const speech = Capacitor.isPluginAvailable("DuskSpeech");
+  const voice = Capacitor.isPluginAvailable("DuskVoice");
   const turnActivityOn = kind === "ios" && Capacitor.isPluginAvailable("DuskTurnActivity");
   const notificationsOn = Capacitor.isPluginAvailable("DuskNotifications");
   const taps = createNotificationTaps();
@@ -1053,7 +1115,9 @@ export async function nativePlatform(): Promise<MobilePlatform> {
   registerPhoneVoice({
     os: kind,
     speech: speech ? phoneSpeech(DuskSpeech) : undefined,
+    voice: voice ? phoneVoiceOut(DuskVoice) : undefined,
     secrets,
+    prefs,
     openSettings: speech ? () => DuskSpeech.openSettings() : undefined,
   });
 
@@ -1148,8 +1212,11 @@ export async function nativePlatform(): Promise<MobilePlatform> {
     onAppUrl(listener) {
       // a universal link (https://dusk.bot/m/...) arrives as the app link it stands for
       const stop = unsubscribe([App.addListener("appUrlOpen", ({ url }) => listener(appLinkFromUniversal(url) ?? url))]);
-      if (pendingLaunchUrl && listener(appLinkFromUniversal(pendingLaunchUrl) ?? pendingLaunchUrl)) pendingLaunchUrl = undefined;
-      return stop;
+      let stopped = false;
+      void launchRead.then(() => {
+        if (!stopped && pendingLaunchUrl && listener(appLinkFromUniversal(pendingLaunchUrl) ?? pendingLaunchUrl)) pendingLaunchUrl = undefined;
+      });
+      return () => { stopped = true; stop(); };
     },
     onResume(listener) {
       return unsubscribe([App.addListener("resume", listener)]);
@@ -1223,8 +1290,12 @@ export async function nativePlatform(): Promise<MobilePlatform> {
     },
     // Capacitor 8 hands a top-level navigation off the app's own origin to the system (Mail for mailto:); the in-app
     // browser view takes web pages only
-    openExternal: async (url) => { if (/^https?:/i.test(url)) await Browser.open({ url, presentationStyle: "popover" }); else window.location.href = url; },
-    closeBrowser() { void Browser.close().catch(() => {}); },
+    async openExternal(url) {
+      if (!/^https?:/i.test(url)) { window.location.href = url; return; }
+      if (kind === "ios") await DuskBrowser.open({ url });
+      else await Browser.open({ url, presentationStyle: "popover" });
+    },
+    closeBrowser() { void (kind === "ios" ? DuskBrowser : Browser).close().catch(() => {}); },
     share: async (data) => { await Share.share(data); },
     shareFile: Capacitor.isPluginAvailable("Filesystem") ? shareFileNatively : undefined,
     appleSignIn: kind === "ios" && Capacitor.isPluginAvailable("AppleSignIn") ? async (nonceHash) => {
@@ -1268,6 +1339,11 @@ export async function nativePlatform(): Promise<MobilePlatform> {
         return "prompt";
       }
     } : undefined,
+    requestPushPermission: pushOn ? async () => {
+      const { receive } = await PushNotifications.requestPermissions();
+      return receive === "granted" || receive === "denied" ? receive : "prompt";
+    } : undefined,
+    openPushSettings: pushOn ? (kind === "ios" ? iosScanner : androidScanner).openSettings : undefined,
     setViewingThread: notificationsOn ? (threadId) => { void DuskNotifications.setViewing({ threadId }).catch(() => {}); } : undefined,
     async deliveredNotifications() {
       try {
@@ -1285,6 +1361,11 @@ export async function nativePlatform(): Promise<MobilePlatform> {
     pushDraws: notificationsOn && kind === "android",
     cacheNotificationAvatars: notificationsOn ? async (avatars) => { try { await DuskNotifications.cacheAvatars({ avatars: [...avatars] }); } catch {} } : undefined,
     onNotificationOpen: (listener) => taps.onOpen(listener),
+    onPushReceived: pushOn ? (listener) => unsubscribe([PushNotifications.addListener("pushNotificationReceived", ({ data }) => {
+      const target = pushedChat(data ?? {});
+      if (target) listener(target);
+    })]) : undefined,
+    launchOpens: () => taps.waiting() || Boolean(pendingLaunchUrl),
     onPhoneAction(listener) {
       const stops = [taps.onAction(listener)];
       if (kind === "ios" && Capacitor.isPluginAvailable("DuskTurnActivity")) stops.push(unsubscribe([DuskTurnActivity.addListener("action", listener)]));

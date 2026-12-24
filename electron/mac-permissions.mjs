@@ -1,6 +1,6 @@
 // The macOS permissions a bot needs to use this Mac (Accessibility, Screen Recording), read and asked for from the first
-// run. Reading never prompts; only `request` does, one permission at a time. Notifications are not among them: the app
-// never posts one on a Mac.
+// run. Reading never prompts; only `request` does, one permission at a time. Notifications are not among them: macOS asks
+// for those itself the first time a bot's notification is shown.
 
 export const MAC_PERMISSIONS = Object.freeze(["accessibility", "screen"]);
 

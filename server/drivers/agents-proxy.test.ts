@@ -1,4 +1,5 @@
 // Spawns the agents proxy exactly as a driver's mcpServers entry does, against a stub of /api/internal.
+import { compactBridgeTool, type BridgeTool } from "./agents-bridge.ts";
 import { spawn, type ChildProcess } from "node:child_process";
 import { createServer, type Server } from "node:http";
 import { dirname, join } from "node:path";
@@ -174,6 +175,18 @@ function rpc(method: string, params?: unknown): Promise<any> {
   });
 }
 const callTool = (name: string, args: unknown) => rpc("tools/call", { name, arguments: args });
+
+// a room's thread: the only chat whose bot is offered start_thread
+let roomChild: ChildProcess;
+const roomPending = new Map<number, (msg: any) => void>();
+let nextRoomId = 1;
+const roomRpc = (method: string, params?: unknown): Promise<any> => new Promise((resolve, reject) => {
+  const id = nextRoomId++;
+  roomPending.set(id, resolve);
+  roomChild.stdin!.write(JSON.stringify({ jsonrpc: "2.0", id, method, params }) + "\n");
+  setTimeout(() => { if (roomPending.delete(id)) reject(new Error(`${method} timed out`)); }, 10_000).unref?.();
+});
+const roomCall = (name: string, args: unknown) => roomRpc("tools/call", { name, arguments: args });
 
 beforeAll(async () => {
   stub = createServer((req, res) => {
@@ -472,6 +485,27 @@ beforeAll(async () => {
     },
     stdio: ["pipe", "pipe", "inherit"],
   });
+  roomChild = spawn(process.execPath, [PROXY], {
+    env: {
+      ...childEnv(), TZ: "Asia/Kolkata", DUSK_HARNESS_URL: `http://127.0.0.1:${stubPort}`, DUSK_BOT_ID: "bot-asker",
+      DUSK_THREAD_ID: "thread-asker-routine", DUSK_COMMS_TOKEN: TOKEN, DUSK_TURN_DEPTH: "0",
+      DUSK_CHIEF_OF_STAFF: "1", DUSK_ROOM: "1",
+    },
+    stdio: ["pipe", "pipe", "inherit"],
+  });
+  let roomBuf = "";
+  roomChild.stdout!.on("data", (c) => {
+    roomBuf += c;
+    let nl;
+    while ((nl = roomBuf.indexOf("\n")) !== -1) {
+      const line = roomBuf.slice(0, nl);
+      roomBuf = roomBuf.slice(nl + 1);
+      if (!line.trim()) continue;
+      const msg = JSON.parse(line);
+      roomPending.get(msg.id)?.(msg);
+      roomPending.delete(msg.id);
+    }
+  });
   let buf = "";
   child.stdout!.on("data", (c) => {
     buf += c;
@@ -489,6 +523,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   child?.kill();
+  roomChild?.kill();
   await new Promise<void>((r) => stub.close(() => r()));
 });
 
@@ -644,7 +679,6 @@ describe("agents-proxy MCP surface", () => {
       "select_computer",
       "list_threads",
       "close_thread",
-      "start_thread",
       "vm_exec",
       "attach_file",
       "show_widget",
@@ -674,6 +708,9 @@ describe("agents-proxy MCP surface", () => {
       "message_person",
       "report_bug",
       "app_settings",
+      "manage_dusk",
+      "manage_bot_skills",
+      "connect_ai_key",
       "chat_app_bots",
       "memory_update",
       "retry_thread",
@@ -796,7 +833,7 @@ describe("agents-proxy MCP surface", () => {
     const list = await rpc("tools/list");
     const create = list.result.tools.find((t: { name: string }) => t.name === "trigger");
     expect(create.inputSchema.required).toEqual(["action"]);
-    expect(create.inputSchema.properties.action.enum).toEqual(["create", "update", "pause", "resume", "run_now", "email", "note", "fail"]);
+    expect(create.inputSchema.properties.action.enum).toEqual(["create", "update", "pause", "resume", "run_now", "email", "note", "fail", "again"]);
     expect(Object.keys(create.inputSchema.properties)).not.toContain("changes");
     expect(create.inputSchema.properties.when.enum).toEqual(["schedule", "app_event", "webhook", "limit_reset"]);
     expect(create.inputSchema.properties.repeat.enum).toEqual(["once", "every_reset"]);
@@ -808,7 +845,7 @@ describe("agents-proxy MCP surface", () => {
     expect(schedule.properties.expression.description).toContain("0 9 L * *");
     expect(schedule.properties.expression.description).toContain("MON#2");
     expect(schedule.properties.timeZone.description).toContain("IANA");
-    expect(create.description).toContain("never ask for confirmation first");
+    expect(create.description).toContain("never ask first");
     expect(fullInputSchema("trigger")).toMatchObject({ properties: { timeout_minutes: { minimum: 5, maximum: 240 }, schedule: { properties: { every_minutes: { minimum: 5, maximum: 1_440 } } } } });
     expect(schedule.properties.weekdays.items.enum).toEqual([
       "monday",
@@ -934,6 +971,14 @@ describe("agents-proxy MCP surface", () => {
     expect(slow.result.content[0].text).toContain("ran past its time limit");
     expect(slow.result.content[0].text).toContain("partial");
 
+    execResponse = { exitCode: 137, stdout: "", stderr: "npm warn deprecated\n", timedOut: false, stopped: "memory", memoryLimitBytes: 5.5 * 1024 ** 3 };
+    const oom = await callTool("vm_exec", { command: "npm install" });
+    expect(oom.result.isError).toBe(true);
+    expect(oom.result.content[0].text).toMatch(/^The command was killed: the computer ran out of memory \(5\.5 GB limit/);
+    expect(oom.result.content[0].text).toContain("npm install --maxsockets=2");
+    expect(oom.result.content[0].text).not.toContain("time limit");
+    expect(oom.result.content[0].text).toContain("npm warn deprecated");
+
     execStatus = 409;
     execResponse = { error: "You have no Local VM desktop in this turn, so there is nowhere to run a command." };
     const none = await callTool("vm_exec", { command: "ls" });
@@ -981,7 +1026,8 @@ describe("agents-proxy MCP surface", () => {
   });
 
   it("start_thread: a job on yourself, naming no bot, and the teammate case pointed at coordinate_bots", async () => {
-    const list = await rpc("tools/list");
+    expect((await rpc("tools/list")).result.tools.map((tool: { name: string }) => tool.name)).not.toContain("start_thread");
+    const list = await roomRpc("tools/list");
     const start = list.result.tools.find((tool: { name: string }) => tool.name === "start_thread");
     expect(start.inputSchema.required).toEqual(["title", "message"]);
     expect(Object.keys(start.inputSchema.properties)).toEqual(["title", "message", "folder", "model_selection"]);
@@ -996,7 +1042,7 @@ describe("agents-proxy MCP surface", () => {
     threadResponse = { receipts: [{ botId: "bot-helper", botName: "Helper", outcome: "queued", detail: "handed to the coordinator; the teammate's turn has not started yet", requestId: "asg-peer-9", threadId: "thread-peer" }],
       message: "End your turn after sending all work." };
     try {
-      const res = await callTool("start_thread", { title: "QA: PR #9", message: "Review the login fix.", bot_id: "bot-helper" });
+      const res = await roomCall("start_thread", { title: "QA: PR #9", message: "Review the login fix.", bot_id: "bot-helper" });
       const text = res.result.content[0].text;
       expect(res.result.isError).toBeFalsy();
       expect(text).toContain("Opened thread #QA: PR #9 on @Helper [thread id: thread-peer]. It starts when this turn ends, like any handoff.");
@@ -1013,10 +1059,10 @@ describe("agents-proxy MCP surface", () => {
 
   it("start_thread on yourself forwards the sender and says whether it runs or waits in line", async () => {
     threadResponse = { threadId: "thread-new", title: "QA: PR #1", botId: "bot-asker", botName: "Asker", self: true, state: "running", limit: 3 };
-    const running = await callTool("start_thread", { title: "QA: PR #1", message: "Review the login fix." });
+    const running = await roomCall("start_thread", { title: "QA: PR #1", message: "Review the login fix." });
     expect(running.result.isError).toBeFalsy();
     expect(running.result.content[0].text).toContain("Opened thread #QA: PR #1 on yourself [thread id: thread-new]");
-    expect(running.result.content[0].text).toContain("running now");
+    expect(running.result.content[0].text).toContain("running now, apart from this room, and its result posts here in the room");
     expect(lastThreadBody).toEqual({
       fromBotId: "bot-asker",
       fromThreadId: "thread-asker-routine",
@@ -1025,24 +1071,24 @@ describe("agents-proxy MCP surface", () => {
       depth: 0,
     });
     threadResponse = { threadId: "thread-two", title: "QA: PR #2", botId: "bot-asker", botName: "Asker", self: true, state: "queued", position: 2, limit: 3 };
-    const queued = await callTool("start_thread", { title: "QA: PR #2", message: "Review the signup fix.", folder: "QA" });
+    const queued = await roomCall("start_thread", { title: "QA: PR #2", message: "Review the signup fix.", folder: "QA" });
     expect(queued.result.content[0].text).toContain("2nd in line");
-    expect(queued.result.content[0].text).toContain("limit of 3 threads");
+    expect(queued.result.content[0].text).toContain("Its result posts here in the room");
     expect(lastThreadBody.folder).toBe("QA");
     expect(lastThreadBody.toBotId).toBeUndefined();
     threadResponse = { threadId: "thread-three", title: "QA: PR #3", botId: "bot-asker", botName: "Asker", self: true, state: "failed", error: "provider unavailable" };
-    const failed = await callTool("start_thread", { title: "QA: PR #3", message: "Review the reset fix." });
+    const failed = await roomCall("start_thread", { title: "QA: PR #3", message: "Review the reset fix." });
     expect(failed.result.isError).toBe(true);
     expect(failed.result.content[0].text).toContain("could not start: provider unavailable");
   });
 
   it("start_thread refuses a missing title or message locally, and hands a harness refusal to the model", async () => {
     const before = threadCalls;
-    const missing = await callTool("start_thread", { title: "", message: "x" });
+    const missing = await roomCall("start_thread", { title: "", message: "x" });
     expect(missing.result.isError).toBe(true);
     expect(threadCalls).toBe(before);
     threadResponse = { error: "title must fit on one line" };
-    const refused = await callTool("start_thread", { title: "two\nlines", message: "x" });
+    const refused = await roomCall("start_thread", { title: "two\nlines", message: "x" });
     expect(refused.result.isError).toBe(true);
     expect(refused.result.content[0].text).toContain("title must fit on one line");
   });
@@ -1052,7 +1098,7 @@ describe("agents-proxy MCP surface", () => {
     threadResponse = { threadId: "thread-n", title: "More", botId: "bot-asker", botName: "Asker", self: true, state: "running", limit: 3 };
     const before = threadCalls;
     for (let i = 0; i < 3; i++) {
-      const ok = await callTool("start_thread", { title: `More ${i}`, message: "go" });
+      const ok = await roomCall("start_thread", { title: `More ${i}`, message: "go" });
       expect(ok.result.isError).toBeFalsy();
     }
     expect(threadCalls).toBe(before + 3);
@@ -1440,7 +1486,7 @@ describe("agents-proxy MCP surface", () => {
     const list = await rpc("tools/list");
     const tool = list.result.tools.find((t: { name: string }) => t.name === "session_search");
     expect(tool.inputSchema.required).toBeUndefined();
-    expect(Object.keys(tool.inputSchema.properties)).toEqual(["query", "since", "until", "limit", "scope", "thread_id", "message_id"]);
+    expect(Object.keys(tool.inputSchema.properties)).toEqual(["query", "since", "until", "limit", "scope", "thread_id", "message_id", "after", "before", "around"]);
     expect(tool.description).toContain("OWN earlier conversations");
 
     const res = await callTool("session_search", { query: "audit broken links", limit: 5 });
@@ -1508,7 +1554,7 @@ describe("agents-proxy MCP surface", () => {
 
   it("session_search lists memory-file hits by file, ahead of conversation hits, and forwards the scope", async () => {
     const list = await rpc("tools/list");
-    expect(list.result.tools.find((t: { name: string }) => t.name === "session_search").inputSchema.properties.scope.enum).toEqual(["all", "conversations", "memory"]);
+    expect(list.result.tools.find((t: { name: string }) => t.name === "session_search").inputSchema.properties.scope.enum).toEqual(["all", "conversations", "memory", "chats"]);
     sessionSearchResponse = {
       hits: [{ threadId: "thread-old", messageId: "m-audit", at: Date.UTC(2026, 8, 1), role: "bot", snippet: "the [audit] found three [broken] [links]", task: "Site audit", current: false }],
       memoryHits: [
@@ -2178,7 +2224,7 @@ describe("standing external runtime", () => {
     const everyTurn = (await rpc("tools/list")).result.tools.filter((tool: any) => !chiefOnly.includes(tool.name) && tool.name !== "select_computer");
     const names = list.result.tools.map((tool: any) => tool.name);
     expect(names).toEqual(everyTurn.map((tool: any) => tool.name));
-    const teamwork = ["list_room_targets", "coordinate_bots", "assignment_status", "list_bots", "list_rooms", "list_threads", "close_thread", "start_thread", "post_to_room"];
+    const teamwork = ["list_room_targets", "coordinate_bots", "assignment_status", "list_bots", "list_rooms", "list_threads", "close_thread", "post_to_room"];
     for (const name of teamwork) {
       expect(list.result.tools.find((tool: any) => tool.name === name), name).toEqual(everyTurn.find((tool: any) => tool.name === name));
     }
@@ -2439,10 +2485,11 @@ describe("tool bridge", () => {
   /** The main child's switches: a Chief with skills. */
   const CHIEF = { DUSK_SKILL_AUTHORING_ENABLED: "1", DUSK_CHIEF_OF_STAFF: "1", DUSK_COMPUTER_SELECTION: "1" };
   const CHIEF_ONLY = ["list_team_setup", "propose_team_setup", "propose_bot_deletion", "manage_room", "retry_thread"];
-  const HOT = ["set_status", "send_message", "tool_result_read", "list_room_targets", "coordinate_bots", "list_bots", "create_document", "list_rooms", "select_computer", "attach_file", "publish_page", "confirm_purchase", "qbo_post_approved", "post_to_room", "request_credential", "request_sign_in", "fill_login", "message_person", "memory_update", "trigger_info", "trigger"];
+  const HOT = ["set_status", "send_message", "tool_result_read", "list_room_targets", "coordinate_bots", "list_bots", "create_document", "list_rooms", "select_computer", "attach_file", "publish_page", "confirm_purchase", "qbo_post_approved", "post_to_room", "request_credential", "request_sign_in", "fill_login", "message_person", "memory_update", "trigger_info", "trigger", "delete_trigger"];
   let chief: Rpc;
   let plain: Rpc;
   let off: Rpc;
+  let roomChief: Rpc;
   const find = (proxy: Rpc, query: unknown) => proxy("tools/call", { name: "find_tool", arguments: { query } });
   const use = (proxy: Rpc, name: string, args?: unknown) =>
     proxy("tools/call", { name: "use_tool", arguments: { name, ...(args === undefined ? {} : { arguments: args }) } });
@@ -2461,7 +2508,8 @@ describe("tool bridge", () => {
     // not a Chief, nothing optional, a person's own request: bridged
     plain = startProxy({ DUSK_COMPUTER_SELECTION: "1", DUSK_AGENTS_TOOL_BRIDGE: "1" });
     off = startProxy({ ...CHIEF, DUSK_AGENTS_TOOL_BRIDGE: "0" });
-    for (const proxy of [chief, plain, off]) {
+    roomChief = startProxy({ DUSK_CHIEF_OF_STAFF: "1", DUSK_ROOM: "1", DUSK_AGENTS_TOOL_BRIDGE: "1" });
+    for (const proxy of [chief, plain, off, roomChief]) {
       expect((await proxy("initialize", { protocolVersion: "2024-11-05" })).result.serverInfo.name).toBe("duskbot-agents");
     }
   });
@@ -2479,13 +2527,13 @@ describe("tool bridge", () => {
     }
   });
 
-  it("lists the hot tools as they were, then find_tool and use_tool", async () => {
+  it("lists the hot tools as they were, a big one in short, then find_tool and use_tool", async () => {
     const unbridged = new Map((await listed(rpc)).map((tool) => [tool.name, tool]));
     for (const proxy of [chief, plain]) {
       const tools = await listed(proxy);
       expect(tools.map((tool) => tool.name)).toEqual([...HOT, "find_tool", "use_tool"]);
-      // unchanged schemas: each hot tool is what the unbridged turn lists
-      for (const tool of tools.slice(0, HOT.length)) expect(JSON.stringify(tool), tool.name).toBe(JSON.stringify(unbridged.get(tool.name)));
+      // each hot tool is what the unbridged turn lists, a big one as its short listing
+      for (const tool of tools.slice(0, HOT.length)) expect(JSON.stringify(tool), tool.name).toBe(JSON.stringify(compactBridgeTool(unbridged.get(tool.name) as BridgeTool)));
     }
     // A role changes only what sits behind use_tool, and what find_tool says exists.
     const describes = async (proxy: Rpc) => (await listed(proxy)).find((tool) => tool.name === "find_tool").description as string;
@@ -2493,8 +2541,8 @@ describe("tool bridge", () => {
       expect(await describes(chief), name).toContain(name);
       expect(await describes(plain), name).not.toContain(name);
     }
-    expect(await describes(chief)).toContain("trigger");
-    expect(await describes(plain)).toContain("delete_trigger");
+    expect(await describes(chief)).toContain("wait_until");
+    expect(await describes(plain)).toContain("cancel_wait");
     // find_tool is a read and carries the marks the catalog's reads do; use_tool claims nothing
     const [findTool, useTool] = (await listed(chief)).slice(-2);
     expect(findTool.annotations).toEqual(unbridged.get("trigger_info").annotations);
@@ -2519,9 +2567,9 @@ describe("tool bridge", () => {
 
   it("find_tool finds a hidden tool from a natural request, with the description and schema the unbridged turn lists", async () => {
     const unbridged = new Map((await listed(rpc)).map((tool) => [tool.name, tool]));
-    const matches = matchesOf(await find(chief, "delete one of my routines for good"));
+    const matches = matchesOf(await find(chief, "cancel a wait I set earlier"));
     expect(matches.length).toBeLessThanOrEqual(3);
-    const { name, description, inputSchema } = unbridged.get("delete_trigger");
+    const { name, description, inputSchema } = unbridged.get("cancel_wait");
     expect(matches[0]).toEqual({ name, description, inputSchema });
     expect(matchesOf(await find(chief, "create a new specialist bot"))[0]!.name).toBe("create_bot");
     // a search that could not be made is a failed call, told how to search
@@ -2614,7 +2662,6 @@ describe("tool bridge", () => {
     // And what the tool itself refuses, it refuses in its own words either way.
     for (const [name, args] of [
       ["create_trigger", { when: "schedule", name: "Brief", instructions: "Summarize.", schedule: { type: "hourly" } }],
-      ["start_thread", { title: "", message: "x" }],
       ["post_to_room", {}],
     ] as const) {
       const refused = await callTool(name, args);
@@ -2659,9 +2706,9 @@ describe("tool bridge", () => {
     try {
       const calls = threadCalls;
       const job = { title: "QA: PR #9", message: "Review pull request 9." };
-      const direct = await callTool("start_thread", job);
+      const direct = await roomCall("start_thread", job);
       const directBody = lastThreadBody;
-      const bridged = await use(chief, "start_thread", job);
+      const bridged = await use(roomChief, "start_thread", job);
       expect(threadCalls).toBe(calls + 2);
       expect(lastThreadBody).toEqual(directBody);
       expect(refusalOf(bridged)).toContain("You have already opened 5 threads this turn");

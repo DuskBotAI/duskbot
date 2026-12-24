@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { BillingProviderError } from "./types.ts";
-import type { BillingEvent, ProviderDetails, VerifiedWebhook } from "./types.ts";
+import type { BillingEvent, ProviderCard, ProviderDetails, VerifiedWebhook } from "./types.ts";
 
 export type WebhookHeaders = Record<string, string | string[] | undefined>;
 function key(secret: string) {
@@ -36,7 +36,17 @@ export function detailsOf(data: Record<string, unknown>): ProviderDetails {
   return { createdAt: softDate(data.created_at), settlementCents: softInt(data.settlement_amount), settlementTaxCents: softInt(data.settlement_tax), taxCents: softInt(data.tax),
     settlementCurrency: softText(data.settlement_currency, 3), country: country && /^[A-Za-z]{2}$/.test(country) ? country.toUpperCase() : null,
     errorCode: softText(data.error_code), reason: softText(data.reason) ?? softText(data.cancellation_reason),
-    recurringCents: softInt(data.recurring_pre_tax_amount), interval: interval && Number(data.payment_frequency_count ?? 1) === 1 ? interval : null, cancelledAt: softDate(data.cancelled_at) };
+    recurringCents: softInt(data.recurring_pre_tax_amount), interval: interval && Number(data.payment_frequency_count ?? 1) === 1 ? interval : null, cancelledAt: softDate(data.cancelled_at),
+    card: cardOf(data) };
+}
+const CARD_TYPES = new Set(["credit", "debit", "prepaid"]);
+function cardOf(data: Record<string, unknown>): ProviderCard | null {
+  const last4 = softText(data.card_last_four, 4), network = softText(data.card_network, 20)?.toLowerCase() ?? null;
+  if (!last4 || !/^\d{4}$/.test(last4) || !network) return null;
+  const type = softText(data.card_type, 20)?.toLowerCase() ?? null, country = softText(data.card_issuing_country, 2);
+  const month = softText(data.card_exp_month, 2), year = softText(data.card_exp_year, 4);
+  return { network, last4, type: type && CARD_TYPES.has(type) ? type as ProviderCard["type"] : null, country: country && /^[A-Za-z]{2}$/.test(country) ? country.toUpperCase() : null,
+    exp: month && year && /^\d{1,2}$/.test(month) && /^\d{4}$/.test(year) ? `${year}-${month.padStart(2, "0")}` : null };
 }
 const DISPUTE = /^dispute\.(opened|challenged|accepted|cancelled|expired|won|lost)$/;
 /** a type the code does not act on but the owner's ledger keeps (abandoned checkouts, dunning) */

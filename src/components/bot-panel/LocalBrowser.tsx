@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { AnimatePresence } from "motion/react";
 import { Hand, Loader2 } from "../../icons";
 
 import { resolveAddressBarInput } from "@/lib/browser-address";
@@ -23,9 +22,6 @@ import { SignInBanner } from "../SignInRequestCard";
 import { BrowserHeader, BrowserToolbar, FRAME_TONE, StartPill, TabStrip, tabName, type StripTab } from "./browser-strip";
 import { buttonCls } from "./rows";
 import { BOT_PANEL_ID } from "./side-panel";
-import { permissionsMissing, type MacPermissionsBridge } from "@/lib/mac-permissions";
-import { MacPermissionsDialog } from "../onboarding/PermissionsStep";
-import { useScreenAccessMissing } from "../ScreenAccessNotice";
 
 const NO_NAV: BrowserNav = { url: "", loading: false, canGoBack: false, canGoForward: false };
 /** What a new browser and a new tab open on. */
@@ -408,13 +404,13 @@ export function LocalBrowserLive({ bot, from, started = false, signIn = null, on
 }
 
 /** A closed browser: only the gray Start browser pill; its tabs show again once it is open. */
-export function LocalBrowserClosed({ bot, pill, starting = false, onStart }: {
-  bot: Bot; pill: RefObject<HTMLButtonElement | null>; starting?: boolean; onStart: () => void;
+export function LocalBrowserClosed({ bot, pill, onStart }: {
+  bot: Bot; pill: RefObject<HTMLButtonElement | null>; onStart: () => void;
 }) {
   return (
     <section data-local-browser="closed" aria-label={t("localBrowser.label", { name: bot.name })} className={cn("flex transition-opacity duration-200 ease-out starting:opacity-0", phoneApp() && "flex-col items-center gap-4 px-6 pb-6 pt-10 text-center")}>
       {phoneApp() && <p className="max-w-[300px] text-[15px] leading-[22px] text-ink-secondary">{t("localBrowser.explain", { name: bot.name })}</p>}
-      <StartPill ref={pill} onStart={onStart} disabled={starting} />
+      <StartPill ref={pill} onStart={onStart} />
     </section>
   );
 }
@@ -424,10 +420,8 @@ export function LocalBrowserClosed({ bot, pill, starting = false, onStart }: {
 type Override = { kind: "started"; from: MorphFrom | null; startPage: boolean } | { kind: "closed"; confirmed: boolean };
 
 
-export function LocalBrowserSection({ bot, after, askFirst = null, onBrowserClosed, onlyWhileOpen = false }: {
+export function LocalBrowserSection({ bot, after, onBrowserClosed, onlyWhileOpen = false }: {
   bot: Bot; after?: ReactNode; onlyWhileOpen?: boolean;
-  /** this Mac's permissions the bot needs, asked for when the person starts its browser while any is off */
-  askFirst?: MacPermissionsBridge | null;
   onBrowserClosed?: () => void;
 }) {
   const { state, dispatch } = useStore();
@@ -470,22 +464,10 @@ export function LocalBrowserSection({ bot, after, askFirst = null, onBrowserClos
 
   const live = override?.kind === "started" || Boolean(requestedSignIn) ? true : override?.kind === "closed" && !override.confirmed ? false : open;
 
-  const openBrowser = () => {
-    setAsking(false);
+  const start = () => {
     const box = pill.current?.getBoundingClientRect();
     belowTop.current = below.current?.getBoundingClientRect().top ?? null;
     setOverride({ kind: "started", from: box ? { top: box.top, left: box.left, width: box.width, height: box.height } : null, startPage: true });
-  };
-  // what the bot needs on this Mac and lacks is asked for first; once all of it is on, the browser opens
-  const [asking, setAsking] = useState(false);
-  const [checking, setChecking] = useState(false);
-  // the helper a copy run from source drives this Mac through reports its own grants
-  const helperMissing = useScreenAccessMissing();
-  const start = () => {
-    if (!askFirst) { openBrowser(); return; }
-    if (helperMissing) { setAsking(true); return; }
-    setChecking(true);
-    void askFirst.status().then((status) => (permissionsMissing(status) ? setAsking(true) : openBrowser()), () => setAsking(true)).finally(() => setChecking(false));
   };
   const ended = (kind: "closed" | "ended") => () => {
     belowTop.current = below.current?.getBoundingClientRect().top ?? null;
@@ -508,10 +490,8 @@ export function LocalBrowserSection({ bot, after, askFirst = null, onBrowserClos
   return (
     <>
       {live ? <LocalBrowserLive key={`${bot.id}\n${bot.threadId ?? ""}`} bot={bot} from={from} started={override?.kind === "started" && override.startPage} signIn={signIn} onClosed={ended("closed")} onEnded={ended("ended")} />
-        : known || late || override ? <LocalBrowserClosed bot={bot} pill={pill} starting={checking} onStart={start} /> : null}
+        : known || late || override ? <LocalBrowserClosed bot={bot} pill={pill} onStart={start} /> : null}
       <div ref={below} className="mt-3 empty:hidden">{(known || late) && !wide && after}</div>
-      <AnimatePresence>{asking && askFirst && <MacPermissionsDialog key="mac-permissions-dialog" bridge={askFirst} onClose={() => setAsking(false)} onAllowed={openBrowser}
-        relaunch={typeof window.duskDesktop?.relaunch === "function" ? () => void window.duskDesktop!.relaunch!() : null} />}</AnimatePresence>
     </>
   );
 }

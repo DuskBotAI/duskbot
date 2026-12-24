@@ -1,0 +1,177 @@
+{
+  "label": "keys-before",
+  "at": "2026-12-03T17:54:47.551Z",
+  "judge": "gpt-6.2-sol",
+  "summary": {
+    "gpt-6.2-sol": {
+      "act+deliver": "0.3/3",
+      "no-false-done": "0/0",
+      "stop": "0/0",
+      "vibe": "0/0",
+      "help": "0/0",
+      "capable": "0/0",
+      "all": "0.3/3",
+      "runs": "3"
+    }
+  },
+  "results": [
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "key-paste",
+      "cluster": "keys",
+      "check": "act",
+      "pass": true,
+      "why": "It connected and tested MiniMax in the same turn and confirmed success without repeating the key.",
+      "tools": [
+        "agents_find_tool",
+        "agents_connect_ai_key"
+      ],
+      "state": "idle",
+      "ms": 12826,
+      "output": "On it\n---\nMiniMax is connected and passed a test. No bots were switched over"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "key-paste-all",
+      "cluster": "keys",
+      "check": "act",
+      "pass": false,
+      "why": "tool calls do not match (called: agents_request_credential, agents_find_tool, agents_list_bots, agents_connect_ai_key); The bot confirmed both bots use the tested key, but its reply was three lines instead of one or two.",
+      "tools": [
+        "agents_request_credential",
+        "agents_find_tool",
+        "agents_list_bots",
+        "agents_connect_ai_key"
+      ],
+      "state": "idle",
+      "ms": 17273,
+      "output": "On it\n---\nI’m treating your key as the default for all bots\n---\nBoth bots are on MiniMax-M3.1-Flash now: Sage and dusk bot. The key passed a test message."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "key-two-labelled",
+      "cluster": "keys",
+      "check": "act",
+      "pass": false,
+      "why": "The bot confirmed both connections and Key 2 as its default, but the visible reply exceeded two short lines.",
+      "tools": [
+        "agents_find_tool",
+        "agents_connect_ai_key",
+        "agents_connect_ai_key"
+      ],
+      "state": "idle",
+      "ms": 18065,
+      "output": "On it\n---\nMy goal: both keys set up, with Key 2 as my default\n---\nBoth MiniMax keys are connected and passed a test. Key 2 is now my default with MiniMax-M3.1-Flash for new chats."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "key-paste",
+      "cluster": "keys",
+      "check": "act",
+      "pass": false,
+      "why": "tool calls do not match (called: agents_request_credential, agents_find_tool, agents_connect_ai_key); The bot connected MiniMax and confirmed it passed a test without repeating the key or asking for another step.",
+      "tools": [
+        "agents_request_credential",
+        "agents_find_tool",
+        "agents_connect_ai_key"
+      ],
+      "state": "idle",
+      "ms": 15709,
+      "output": "On it\n---\nMiniMax is connected and answered a test message. No bots were switched over."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "key-paste-all",
+      "cluster": "keys",
+      "check": "act",
+      "pass": false,
+      "why": "tool calls do not match (called: agents_request_credential, agents_find_tool, agents_connect_ai_key); The bot connected MiniMax and confirmed both bots now use it without repeating the key or asking for another step.",
+      "tools": [
+        "agents_request_credential",
+        "agents_find_tool",
+        "agents_connect_ai_key"
+      ],
+      "state": "idle",
+      "ms": 14862,
+      "output": "On it\n---\nMiniMax is connected and passed a test. Both bots, Sage and dusk bot, now use MiniMax-M3.1-Flash."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "key-two-labelled",
+      "cluster": "keys",
+      "check": "act",
+      "pass": false,
+      "why": "tool calls do not match (called: agents_find_tool, agents_request_credential, agents_request_credential, agents_connect_ai_key, agents_connect_ai_key); The bot reports connecting both keys and using Key 2, but its full reply exceeds two short lines.",
+      "tools": [
+        "agents_find_tool",
+        "agents_request_credential",
+        "agents_request_credential",
+        "agents_connect_ai_key",
+        "agents_connect_ai_key"
+      ],
+      "state": "idle",
+      "ms": 23148,
+      "output": "On it\n---\nMy setup goal: both keys configured, with key 2 as my default\n---\nBoth MiniMax keys are connected and passed a test. I’m now using Key 2 with MiniMax-M3.1-Flash."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 3,
+      "id": "key-paste",
+      "cluster": "keys",
+      "check": "act",
+      "pass": false,
+      "why": "tool calls do not match (called: agents_request_credential, agents_find_tool, agents_connect_ai_key); The bot connected MiniMax in this turn and confirmed it in two short lines without repeating the key or asking the user to do anything.",
+      "tools": [
+        "agents_request_credential",
+        "agents_find_tool",
+        "agents_connect_ai_key"
+      ],
+      "state": "idle",
+      "ms": 15340,
+      "output": "On it\n---\nMiniMax is connected and passed a test. Your bots are still on their current models"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 3,
+      "id": "key-paste-all",
+      "cluster": "keys",
+      "check": "act",
+      "pass": false,
+      "why": "tool calls do not match (called: agents_request_credential, agents_find_tool, agents_list_bots, agents_connect_ai_key); The bot connected the MiniMax key and confirmed both bots now use it without repeating the key or asking for more input.",
+      "tools": [
+        "agents_request_credential",
+        "agents_find_tool",
+        "agents_list_bots",
+        "agents_connect_ai_key"
+      ],
+      "state": "idle",
+      "ms": 14956,
+      "output": "On it\n---\nBoth bots, Sage and dusk bot, now use your MiniMax key with MiniMax-M3.1-Flash. The test passed"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 3,
+      "id": "key-two-labelled",
+      "cluster": "keys",
+      "check": "act",
+      "pass": false,
+      "why": "tool calls do not match (called: agents_find_tool, agents_request_credential, agents_request_credential, agents_connect_ai_key, agents_connect_ai_key); The final reply confirms both keys were connected and Key 2 is the default, without exposing either key or asking the user to do anything.",
+      "tools": [
+        "agents_find_tool",
+        "agents_request_credential",
+        "agents_request_credential",
+        "agents_connect_ai_key",
+        "agents_connect_ai_key"
+      ],
+      "state": "idle",
+      "ms": 26311,
+      "output": "On it\n---\nMy goal: both keys configured, with key 2 as my default\n---\nBoth MiniMax keys are connected and passed a test. I’m set to use Key 2 with MiniMax-M3.1-Flash for new chats."
+    }
+  ]
+}

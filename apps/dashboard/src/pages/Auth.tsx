@@ -7,9 +7,11 @@ import { appPath, Link, navigate, useLocation } from "../lib/router";
 import { planIntent, planQuery, SITE_NAME, SITE_URL, siteUrl } from "../lib/site";
 import { ProviderMark, PROVIDER_NAME } from "../ui/BrandMarks";
 import { APP_LANDING_PATH } from "../../../../shared/account-api.ts";
+import { cleanEmail } from "../../../../shared/email-address.ts";
 import { SplitFrame } from "../ui/Frame";
 import { Button, cx } from "../ui/kit";
 import { Mascot, useReducedMotion } from "../ui/Mascot";
+import { SkyEmpty } from "../ui/Sky";
 import type { SceneHandle, SceneMood } from "../ui/Scene";
 
 const REASON: Record<string, string> = {
@@ -27,7 +29,6 @@ const REASON: Record<string, string> = {
 const OAUTH: IdentityProvider[] = ["google", "apple"];
 const SUPPORT = "hello@dusk.bot";
 const LINK_ATTEMPT = /^[A-Za-z0-9_-]{43}$/;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SLOW_MS = 5000;
 const PARTY_MS = 1100;
 
@@ -192,8 +193,8 @@ export function AuthScreen({ mode, note, forApp = false }: { mode: Mode; note?: 
   };
 
   const send = async (recover = recovering, again = false) => {
-    const address = email.trim();
-    if (!EMAIL.test(address)) { fail(new ApiError("", 400, "invalid_email")); (recover ? document.getElementById("recover-email") : emailRef.current)?.focus(); return; }
+    const address = cleanEmail(email);
+    if (!address) { fail(new ApiError("", 400, "invalid_email")); (recover ? document.getElementById("recover-email") : emailRef.current)?.focus(); return; }
     // the same address again before a new code may go out: the one already sent still works
     if (!again && attempt && address === sentTo && Date.now() < resendAt && recover === recovering) { setError(null); toCode(); return; }
     setBusy("email"); setError(null);
@@ -327,5 +328,25 @@ export function AuthScreen({ mode, note, forApp = false }: { mode: Mode; note?: 
         </form>
       )}
     </SplitFrame>
+  );
+}
+
+/** `/sign-in?switch=1` while signed in: artifacts.dusk.bot sent someone here whose account can't open a link. signing out
+ * shows the sign-in form on this same address, so its `next` carries them back to the artifact */
+export function SwitchAccountScreen() {
+  const { account, setAccount } = useSession();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const signOut = () => {
+    setBusy(true); setFailed(false);
+    api.signOut().then(() => setAccount(null), () => { setBusy(false); setFailed(true); });
+  };
+  return (
+    <SkyEmpty title="use another account?" className="w-full max-w-[520px]" action={<>
+      <Button variant="primary" onClick={signOut} disabled={busy}>{busy ? <Busy>signing out</Busy> : "use another account"}</Button>
+      <Button onClick={() => history.back()} disabled={busy}>go back</Button>
+    </>}>
+      {failed ? "couldn't sign out just now. check your connection and try again." : <>this browser is signed in as <span className="text-ink [overflow-wrap:anywhere]">{account?.email}</span>.</>}
+    </SkyEmpty>
   );
 }

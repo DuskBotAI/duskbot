@@ -43,6 +43,10 @@ test("never sends content: unknown events, unknown props and free text are dropp
   assert.equal(cleanAppEvent({ name: "chat_message", at: NOW, props: { text: "hi" } }, NOW), null);
   assert.equal(cleanAppEvent({ name: "app_feature", at: NOW, props: { feature: "bot_created", message: "x" } }, NOW), null);
   assert.equal(cleanAppEvent({ name: "app_error", at: NOW, props: { kind: "window", code: "please book my flight" } }, NOW), null);
+  assert.deepEqual(cleanAppEvent({ name: "app_error", at: NOW, props: { kind: "window", code: "error", message: "TypeError: x is not a function", source: "index-Ab.js:3:9" } }, NOW)?.props,
+    { kind: "window", code: "error", message: "TypeError: x is not a function", source: "index-Ab.js:3:9" });
+  assert.equal(cleanAppEvent({ name: "app_error", at: NOW, props: { kind: "window", code: "error", message: "mail me@x.io" } }, NOW), null);
+  assert.equal(cleanAppEvent({ name: "app_error", at: NOW, props: { kind: "window", code: "error", message: "line\nnext" } }, NOW), null);
   assert.equal(cleanAppEvent({ name: "app_messages", at: NOW, props: { sent: -1, replies: 1, latencyMs: 2 } }, NOW), null);
   assert.equal(cleanAppEvent({ name: "app_screen", at: NOW, props: { screen: { nested: true } } }, NOW), null);
   assert.deepEqual(cleanAppEvent({ name: "app_close", at: 5, props: { ms: 10 } }, NOW), { name: "app_close", at: NOW, props: { ms: 10 } });

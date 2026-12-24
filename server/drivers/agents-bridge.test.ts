@@ -12,6 +12,7 @@ import { toolDetailPreview } from "../tool-summary.ts";
 import { availableTools, catalogProfileFromEnv, type CatalogProfile } from "./agents-catalog.ts";
 import {
   BRIDGE_HOT_TOOL_NAMES,
+  listedUpFront,
   BRIDGE_NAMES_MAX_CHARS,
   FIND_MATCHES_MAX,
   FIND_TOOL,
@@ -19,6 +20,8 @@ import {
   USE_TOOL,
   bridgedCallTarget,
   bridgedCallTitle,
+  BRIDGE_COMPACT_OVER_CHARS,
+  compactBridgeTool,
   createToolBridge,
   unbridgedServer,
   type BridgeTool,
@@ -95,6 +98,7 @@ describe("what a bridged turn is listed", () => {
       "memory_update",
       "trigger_info",
       "trigger",
+      "delete_trigger",
       FIND_TOOL,
       USE_TOOL,
     ]);
@@ -122,6 +126,7 @@ describe("what a bridged turn is listed", () => {
       "memory_update",
       "trigger_info",
       "trigger",
+      "delete_trigger",
       FIND_TOOL,
       USE_TOOL,
     ]);
@@ -156,20 +161,29 @@ describe("what a bridged turn is listed", () => {
     }
   });
 
-  it("lists every hot tool exactly as the unbridged turn does, and loses none of the profile", () => {
+  it("lists every hot tool as the unbridged turn does, a big one in short, and loses none of the profile", () => {
     for (const { name, profile: turn } of everyProfile()) {
       const tools = availableTools(turn) as BridgeTool[];
       const bridge = createToolBridge(tools);
       const listed = bridge.listed.filter((tool) => tool.name !== FIND_TOOL && tool.name !== USE_TOOL);
-      // the same objects, so the same bytes on the wire
-      for (const tool of listed) expect(tool, `${name}: ${tool.name}`).toBe(tools.find((entry) => entry.name === tool.name));
+      // the same objects, or a big one's short listing, so the same bytes on the wire
+      for (const tool of listed) expect(tool, `${name}: ${tool.name}`).toEqual(compactBridgeTool(tools.find((entry) => entry.name === tool.name)!));
       // listed and hidden together are the profile, each tool once, in order
       const order = new Map(tools.map((tool, index) => [tool.name, index]));
       const together = [...listed, ...bridge.hidden].sort((a, b) => order.get(a.name)! - order.get(b.name)!);
       expect(names(together), name).toEqual(names(tools));
       expect(names(bridge.listed).slice(-2), name).toEqual([FIND_TOOL, USE_TOOL]);
-      expect(names(bridge.hidden).some((hidden) => BRIDGE_HOT_TOOL_NAMES.has(hidden)), name).toBe(false);
+      const profile = new Set(names(tools));
+      expect(names(bridge.hidden).some((hidden) => listedUpFront(hidden, profile)), name).toBe(false);
     }
+  });
+
+  it("lists create_artifact up front in create_document's place once artifacts are on", () => {
+    const listed = (artifacts: boolean) => names(createToolBridge(availableTools(catalogProfileFromEnv({ DUSK_ARTIFACTS: artifacts ? "1" : "0" })) as BridgeTool[]).listed);
+    expect(listed(false)).toContain("create_document");
+    expect(listed(false)).not.toContain("create_artifact");
+    expect(listed(true)).toContain("create_artifact");
+    expect(listed(true)).not.toContain("create_document");
   });
 
   it("never hides a tool the host counts as an outward action by its name", () => {
@@ -271,7 +285,6 @@ describe("find_tool", () => {
     ["read the whole message from an old conversation", "session_search"],
     ["change my name and title", "propose_profile"],
     ["switch this bot to a different model", "propose_model"],
-    ["delete one of my routines for good", "delete_trigger"],
     ["run a shell command in the VM", "vm_exec"],
     ["add an MCP server", "mcp_server"],
     ["see how the threads I opened are going", "list_threads"],
@@ -279,7 +292,6 @@ describe("find_tool", () => {
     ["save this procedure as a reusable skill", "skill_manage"],
     ["create a new specialist bot", "create_bot"],
     ["rename a room or change its members", "manage_room"],
-    ["open a separate job for each pull request", "start_thread"],
     ["retry the failed thread", "retry_thread"],
   ])("ranks the hidden tool first from how a person would ask: %s", async (query, expected) => {
     const matches = (await found(bridgeFor(FULL_CHIEF), query)).matches;
@@ -291,7 +303,6 @@ describe("find_tool", () => {
     // each of these lands second, behind a tool that does nearly the same
     ["check how a hand-off is going", "assignment_status"],
     ["make a new room", "manage_room"],
-    // delete_trigger shares the word
     ["delete a teammate", "propose_bot_deletion"],
     ["my skills", "skills_list"],
   ])("returns the hidden tool among its few matches for a looser request: %s", async (query, expected) => {
@@ -302,7 +313,7 @@ describe("find_tool", () => {
     // A known limit of a lexical search: no word of "nudge me" is in any tool.
     const payload = await found(bridgeFor(FULL_CHIEF), "nudge me tomorrow at 9");
     expect(payload.matches).toEqual([]);
-    expect(payload.next).toContain("trigger");
+    expect(payload.next).toContain("wait_until");
   });
 
   it("puts a tool asked for by its exact name first, with what the unbridged turn would have listed: its name, its one-line description and its full input schema", async () => {
@@ -532,5 +543,37 @@ describe("seeing through a bridged call", () => {
     expect(unbridgedServer(off)).toBe(off);
     expect(unbridgedServer(other)).toBe(other);
     expect(unbridgedServer(bare)).toBe(bare);
+  });
+});
+
+describe("a big listed tool in short", () => {
+  const big: BridgeTool = {
+    name: "trigger",
+    description: `Set up work that happens on its own. Create it in this turn, e.g. "every morning". ${"Long how-to text. ".repeat(150)}`,
+    inputSchema: { type: "object", additionalProperties: false, required: ["action"], properties: {
+      action: { type: "string", enum: ["create", "pause"], description: `What to do. ${"More words. ".repeat(40)}` },
+      schedule: { type: "object", properties: { expression: { type: "string", maxLength: 256, description: "Five cron fields." } } },
+    } },
+  };
+
+  it("keeps every name, type, enum, limit and required field, and cuts the prose to its lead", () => {
+    const short = compactBridgeTool(big);
+    expect(JSON.stringify(short).length).toBeLessThan(BRIDGE_COMPACT_OVER_CHARS);
+    expect(short.description).toMatch(/^Set up work that happens on its own\. Create it in this turn, e\.g\. "every morning"\.( Long how-to text\.)+ Before your first call in a chat, read its full guide with find_tool\("trigger"\)\.$/);
+    expect(short.description.length).toBeLessThan(500);
+    expect(short.inputSchema).toEqual({ type: "object", additionalProperties: false, required: ["action"], properties: {
+      action: { type: "string", enum: ["create", "pause"], description: expect.stringMatching(/^What to do\.( More words\.)+$/) },
+      schedule: { type: "object", properties: { expression: { type: "string", maxLength: 256 } } },
+    } });
+    const small = { name: "list_bots", description: "List bots.", inputSchema: { type: "object" } };
+    expect(compactBridgeTool(small)).toBe(small);
+  });
+
+  it("answers find_tool with the whole tool when it names a listed one in short", async () => {
+    const bridge = createToolBridge([big, { name: "set_status", description: "Status.", inputSchema: { type: "object" } }]);
+    expect(bridge.listed.find((tool) => tool.name === "trigger")).toEqual(compactBridgeTool(big));
+    const found = JSON.parse((await bridge.find({ query: "trigger" })).text);
+    expect(found.matches).toEqual([{ name: big.name, description: big.description, inputSchema: big.inputSchema }]);
+    expect((await bridge.find({ query: "set_status" })).text).toBe("set_status is in your tool list: call it directly.");
   });
 });

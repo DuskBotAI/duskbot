@@ -1,11 +1,47 @@
 import { cn } from "@/lib/cn";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type RefObject, type TextareaHTMLAttributes } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type MouseEvent, type RefObject, type TextareaHTMLAttributes } from "react";
 import { openExternalLink } from "@/lib/app-links";
 import { type MentionPeer } from "@/lib/mentions";
 import { MentionText } from "./MentionText";
 
-const TEXT_LAYOUT = ["font-family", "font-size", "font-weight", "font-style", "font-stretch", "font-feature-settings", "font-variation-settings",
-  "letter-spacing", "word-spacing", "line-height", "text-indent", "tab-size", "padding-top", "padding-right", "padding-bottom", "padding-left"] as const;
+const TEXT_LAYOUT = ["font-family", "font-weight", "font-style", "font-stretch", "font-feature-settings", "font-variation-settings",
+  "letter-spacing", "word-spacing", "text-indent", "tab-size", "padding-top", "padding-right", "padding-bottom", "padding-left"] as const;
+const ZOOMED_TEXT_LAYOUT = ["font-size", "line-height"] as const;
+
+/** Android WebView's WebSettings.setTextZoom scales font-size and line-height even under text-size-adjust: none, so
+ * copying getComputedStyle(input) onto the mirror applies the system font scale a second time. Adjust the written
+ * value when the mirror's computed length drifts from the field's so both render at the same metrics. */
+function syncZoomedLength(
+  mirror: HTMLDivElement,
+  mirrorStyle: CSSStyleDeclaration,
+  property: (typeof ZOOMED_TEXT_LAYOUT)[number],
+  value: string,
+): void {
+  const target = Number.parseFloat(value);
+  if (!Number.isFinite(target) || target <= 0) {
+    mirror.style.setProperty(property, value);
+    return;
+  }
+  const current = Number.parseFloat(mirrorStyle.getPropertyValue(property));
+  if (mirror.style.getPropertyValue(property) && Number.isFinite(current) && Math.abs(current - target) <= 0.05) return;
+  let specified = target;
+  let drift = Number.POSITIVE_INFINITY;
+  mirror.style.setProperty(property, value);
+  for (let step = 0; step < 2; step++) {
+    const actual = Number.parseFloat(mirrorStyle.getPropertyValue(property));
+    const next = Math.abs(actual - target);
+    if (next <= 0.05) return;
+    // Chromium reports a running transition's start value until the next frame, so a computed length that a correction
+    // did not bring closer is not this write's result; scaling by it runs the text to 0px or thousands of px
+    if (!(actual > 0) || next > drift / 2) {
+      mirror.style.setProperty(property, value);
+      return;
+    }
+    drift = next;
+    specified *= target / actual;
+    mirror.style.setProperty(property, `${Math.round(specified * 1000) / 1000}px`);
+  }
+}
 
 /** React 19 copies a controlled textarea's value into its defaultValue on every change, which replaces the textarea's
  * text child; Chromium 158 answers that child change with a :has() restyle of the subtree the field sits
@@ -45,12 +81,29 @@ export function MentionTextarea({ inputRef, peers, everyone = false, wrapperClas
     if (input) keepDefaultValueInPlace(input);
   }, [inputRef]);
   useEffect(() => setHoverStart(null), [props.value]);
+  const shown = useRef({ value: props.value, onChange: props.onChange });
+  shown.current = { value: props.value, onChange: props.onChange };
+  useEffect(() => {
+    const input = inputRef.current;
+    if (!input) return;
+    // React 19 reads an input event after a write through the field's value setter (a dictation app, an extension) as
+    // no change, so the text sat unseen under the mirror; on the document, this runs after React has taken in the rest.
+    const catchUp = (event: Event) => {
+      const { value, onChange } = shown.current;
+      if (event.target === input && input.value !== String(value ?? "")) onChange?.({ target: input, currentTarget: input } as ChangeEvent<HTMLTextAreaElement>);
+    };
+    const doc = input.ownerDocument;
+    doc.addEventListener("input", catchUp);
+    return () => doc.removeEventListener("input", catchUp);
+  }, [inputRef]);
   const sync = useCallback(() => {
     const input = inputRef.current;
     const mirror = mirrorRef.current;
     if (!input || !mirror) return;
     const style = getComputedStyle(input);
     for (const property of TEXT_LAYOUT) mirror.style.setProperty(property, style.getPropertyValue(property));
+    const mirrorStyle = getComputedStyle(mirror);
+    for (const property of ZOOMED_TEXT_LAYOUT) syncZoomedLength(mirror, mirrorStyle, property, style.getPropertyValue(property));
     mirror.style.width = `${input.clientWidth}px`;
     // the field can carry a margin inside the wrapper, or the wrapper a padding; the mirror sits exactly over the field,
     // or the text drifts off the caret
@@ -72,7 +125,7 @@ export function MentionTextarea({ inputRef, peers, everyone = false, wrapperClas
     input.scrollTop = scrollTop;
     sync();
   }, [inputRef, sync]);
-  useLayoutEffect(resize, [props.value, props.className, resize]);
+  useLayoutEffect(resize, [props.value, props.className, props.style?.minHeight, resize]);
   useLayoutEffect(() => {
     let width = inputRef.current?.clientWidth;
     const observer = new ResizeObserver(() => {
@@ -82,11 +135,16 @@ export function MentionTextarea({ inputRef, peers, everyone = false, wrapperClas
       else sync();
     });
     if (inputRef.current) observer.observe(inputRef.current);
-    return () => observer.disconnect();
+    const onTextScale = () => resize();
+    window.addEventListener("dusk:text-scale", onTextScale);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("dusk:text-scale", onTextScale);
+    };
   }, [inputRef, resize, sync]);
   return <div className={cn("mention-editor relative min-w-0 flex-1 self-center", wrapperClassName)}>
     <div ref={mirrorRef} dir={props.dir} aria-hidden="true" data-command-hint={command?.hint ? "" : undefined} className="mention-editor-mirror pointer-events-none absolute inset-0 overflow-hidden">
-      <MentionText text={String(props.value ?? "")} peers={peers} everyone={everyone} links="highlight" hoverStart={hoverStart} command={command} />
+      <MentionText text={String(props.value ?? "")} peers={peers} everyone={everyone} links="highlight" chips={false} hoverStart={hoverStart} command={command} />
       {command?.hint && <span className="slash-hint">{command.hint}</span>}{"\n"}
     </div>
     <textarea {...props} ref={setInput}

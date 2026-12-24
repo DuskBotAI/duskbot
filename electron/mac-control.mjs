@@ -4,6 +4,8 @@
 // Open risk, by design: whoever controls the linked server can run anything on this Mac as this user while the app is
 // linked and the owner's switches are on. Only the app's own vps link is followed, never a team's or another person's
 // server; the server refuses any session but the owner's; DUSK_MAC_CONTROL=off turns this off on the Mac.
+import { createOutageLog } from "./outage-log.mjs";
+
 const MAX_RUNNING = 4;
 const RETRY_MIN_MS = 2000;
 const RETRY_MAX_MS = 60_000;
@@ -37,6 +39,7 @@ export function createMacControlHost(deps) {
 
   async function serve(target, signal) {
     let failures = 0;
+    const refusals = createOutageLog(log);
     const call = (path, init = {}) => deps.fetch(`${target}${path}`, {
       ...init, redirect: "error", credentials: "include", cache: "no-store", signal,
       headers: { accept: "application/json", origin: target, ...(init.body ? { "content-type": "application/json" } : {}), ...init.headers },
@@ -59,13 +62,15 @@ export function createMacControlHost(deps) {
         await wait(Math.min(RETRY_MAX_MS, RETRY_MIN_MS * 2 ** Math.min(failures, 5)), signal);
         continue;
       }
-      if (response.status === 401 && deps.reauth && !reauthed) {
+      // a cloud answers 403 (not 401) to a poll with no session cookie at all, e.g. before the window first signed in
+      if ((response.status === 401 || response.status === 403) && deps.reauth && !reauthed) {
         reauthed = true;
         if (await deps.reauth().catch(() => false)) continue;
       }
       if (response.status === 403 || response.status === 404 || response.status === 401 || (deps.open && (response.status === 400 || response.status === 503))) {
         const why = await response.json().then((body) => body?.error, () => null);
-        log(`mac control: ${target} does not take this Mac's work (${response.status}${why ? `: ${why}` : ""}); asking again in 10 min`);
+        const said = `${response.status}${why ? `: ${why}` : ""}`;
+        refusals.failed(said, `mac control: ${target} does not take this Mac's work (${said}); asking again every 10 min`);
         deps.state?.("refused", typeof why === "string" ? why : null);
         await wait(REFUSED_WAIT_MS, signal);
         continue;
@@ -74,6 +79,7 @@ export function createMacControlHost(deps) {
       if (!body) { failures += 1; await wait(Math.min(RETRY_MAX_MS, RETRY_MIN_MS * 2 ** Math.min(failures, 5)), signal); continue; }
       failures = 0;
       reauthed = false;
+      refusals.ok(`mac control: ${target} takes this Mac's work`);
       deps.state?.("connected");
       let job = body.job, wrap = null;
       if (deps.open) {

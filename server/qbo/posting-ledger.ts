@@ -66,7 +66,8 @@ class MemoryLedger implements QboPostingLedger {
 
 class FileLedger implements QboPostingLedger {
   private cache: Map<string, QboPostingRecord> | null = null;
-  constructor(private readonly file: string) {}
+  private readonly file: string;
+  constructor(file: string) { this.file = file; }
   private load(): Map<string, QboPostingRecord> {
     if (this.cache) return this.cache;
     const map = new Map<string, QboPostingRecord>();
@@ -102,7 +103,8 @@ class FileLedger implements QboPostingLedger {
 }
 
 class MongoLedger implements QboPostingLedger {
-  constructor(private readonly col: Collection<QboPostingRecord>) {}
+  private readonly col: Collection<QboPostingRecord>;
+  constructor(col: Collection<QboPostingRecord>) { this.col = col; }
   async get(key: string) {
     return (await this.col.findOne({ key })) ?? null;
   }

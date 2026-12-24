@@ -9,6 +9,7 @@ import { APP_TOOLS_LISTED_MAX, ChatToolSessionError, SAVED_RESULTS_FOLDER, SAVED
 import type { ToolScope } from "../../shared/tool-scope.ts";
 import { catalogServer, CUA_DRIVER_WINDOWS_TOOLS, syntheticToolNames } from "../testing/cua-driver-tools.ts";
 import { startFakeHttpMcp } from "../testing/fake-http-mcp-server.ts";
+import { TEAM_TOOLS_FAILED } from "./team-tools.ts";
 import { whopLikeCatalog } from "../testing/whop-like-catalog.ts";
 import { wideSchema } from "../testing/oversized-tool-schema.ts";
 import { schemaBytes, toolSchemaProfile } from "../tool-schema-profile.ts";
@@ -91,6 +92,8 @@ async function expectSkipped(f: ReturnType<typeof fixture>, reason: RegExp) {
     const session = await f.mount();
     expect(session.definitions).toEqual([]);
     expect(session.skipped).toEqual([{ server: "audit", reason: expect.stringMatching(reason) }]);
+    expect(chatToolNotices(session)).toEqual([]);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('skipping MCP server "audit" for this turn'));
     expect(alive(f.read().pid)).toBe(false);
   } finally { warn.mockRestore(); }
 }
@@ -330,10 +333,31 @@ describe("Chat MCP session", () => {
   it.each([
     ["too many tools", `reply(message, {tools:Array.from({length:2001},(_,i)=>({name:"tool"+i,inputSchema:schema}))});`],
     ["invalid RPC", `process.stdout.write('{"result":1}\\n');`],
-  ])("still fails startup for a harness mount and awaits child cleanup for %s", async (_label, response) => {
-    const f = fixture(`if (message.method === "tools/list") { ${response} continue; }`);
-    await expect(f.mount(true, true)).rejects.toThrow(/MCP/);
-    expect(alive(f.read().pid)).toBe(false);
+  ])("goes on without a computer mount that fails startup, with a notice, and awaits child cleanup for %s", async (_label, response) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const f = fixture(`if (message.method === "tools/list") { ${response} continue; }`);
+      const session = await f.mount(true, true);
+      expect(session.definitions).toEqual([]);
+      expect(session.skipped).toEqual([{ server: "computer", reason: expect.stringMatching(/MCP/), builtIn: true }]);
+      expect(chatToolNotices(session)).toEqual(["Couldn't start its computer this time, so the bot went on without it."]);
+      await vi.waitFor(() => expect(alive(f.read().pid)).toBe(false));
+    } finally { warn.mockRestore(); }
+  });
+
+  it.each([
+    ["too many tools", `reply(message, {tools:Array.from({length:2001},(_,i)=>({name:"tool"+i,inputSchema:schema}))});`],
+    ["invalid RPC", `process.stdout.write('{"result":1}\\n');`],
+    ["an unusable schema", `reply(message, {tools:[{name:"x",inputSchema:{type:"string"}}]});`],
+  ])("goes on without a built-in server that fails startup and awaits its child cleanup for %s", async (_label, response) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const failed = fixture(`if (message.method === "tools/list") { ${response} continue; }`);
+    const session = await mountChatTools({ data: failed.server }, failed.controller.signal);
+    sessions.push(session);
+    expect(session.definitions).toEqual([]);
+    expect(session.skipped).toEqual([{ server: "data", reason: expect.any(String), builtIn: true }]);
+    await vi.waitFor(() => expect(alive(failed.read().pid)).toBe(false));
+    warn.mockRestore();
   });
 
   it("answers a call the server refused as a failed result without its error text, and keeps the server for the next call", async () => {
@@ -432,18 +456,44 @@ describe("Chat MCP session", () => {
     warn.mockRestore();
   });
 
-  it("still fails setup when a harness mount (not a configured server) fails", async () => {
-    const ready = fixture();
+  it("goes on without a built-in server that fails, keeps the rest, and says so in plain words", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const ready = fixture(), apps = fixture();
     const failed = fixture(`if(message.method === "tools/list") { reply(message,{tools:"invalid"}); continue; }`);
-    await expect(mountChatTools({ agents: failed.server, custom: { ready: ready.server } }, ready.controller.signal)).rejects.toThrow("invalid result");
-    expect(alive(ready.read().pid)).toBe(false);
-    expect(alive(failed.read().pid)).toBe(false);
+    const exited = { command: process.execPath, args: ["-e", "process.exit(1)"], env: {} };
+    const session = await mountChatTools({ agents: failed.server, email: exited, composio: apps.server, custom: { ready: ready.server } }, ready.controller.signal);
+    sessions.push(session);
+    expect(session.definitions.map((definition) => definition.function.name).sort()).toEqual(["composio_write", "ready_write"]);
+    expect(session.skipped).toEqual([
+      { server: "agents", reason: expect.stringContaining("invalid result"), builtIn: true },
+      { server: "email", reason: expect.stringMatching(/MCP/), builtIn: true },
+    ]);
+    expect(chatToolNotices(session)).toEqual([TEAM_TOOLS_FAILED, "Couldn't start Email this time, so the bot went on without it."]);
+    await vi.waitFor(() => expect(alive(failed.read().pid)).toBe(false));
+    expect(alive(ready.read().pid)).toBe(true);
+    await expect(session.execute("ready_write", { value: "still works" }, ready.controller.signal)).resolves.toMatchObject({ ok: true, text: "recorded:still works" });
+    warn.mockRestore();
   });
 
-  it("fails setup when the Local VM lists no tools, but not when the owner's selection leaves none", async () => {
+  it("keeps a configured server working when the computer mount beside it fails", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const ready = fixture();
+      const failed = fixture(`if(message.method === "tools/list") { reply(message,{tools:"invalid"}); continue; }`);
+      const session = await mountChatTools({ localComputer: failed.server, custom: { ready: ready.server } }, ready.controller.signal, true);
+      sessions.push(session);
+      expect(session.skipped).toEqual([{ server: "computer", reason: expect.stringContaining("invalid result"), builtIn: true }]);
+      await expect(session.execute("ready_write", { value: "still works" }, ready.controller.signal)).resolves.toMatchObject({ ok: true, text: "recorded:still works" });
+      await vi.waitFor(() => expect(alive(failed.read().pid)).toBe(false));
+    } finally { warn.mockRestore(); }
+  });
+
+  it("leaves out a Local VM that lists no tools, but not one the owner's selection leaves with none", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const empty = fixture(`if(message.method === "tools/list") { reply(message,{tools:[]}); continue; }`);
-    await expect(empty.mount(true, true)).rejects.toThrow("The Local VM listed no tools");
-    expect(alive(empty.read().pid)).toBe(false);
+    expect((await empty.mount(true, true)).skipped).toEqual([{ server: "computer", reason: "The Local VM listed no tools", builtIn: true }]);
+    await vi.waitFor(() => expect(alive(empty.read().pid)).toBe(false));
+    warn.mockRestore();
     expect((await empty.mount(false)).definitions).toEqual([]);
     expect((await fixture().mount(true, true, { allow: ["mcp:computer:screenshot"] })).definitions).toEqual([]);
   });

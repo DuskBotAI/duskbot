@@ -17,6 +17,8 @@ const fixture = vi.hoisted(() => ({
   ready: true,
   connections: 0,
   inline: false,
+  addComputer: true,
+  onReport: undefined as undefined | ((report: unknown) => void),
   cloudState: "running" as "running" | "stopped",
   statusReads: 0,
   /** holds the status reply back, as a slow first status does */
@@ -132,7 +134,7 @@ const draw = () => flushSync(() => root!.render(createElement(BotEditorStore, {
     refreshInstances: async () => {},
     refreshModels: async () => {},
   },
-  children: createElement(ComputerPanel, { bot: shown, inline: fixture.inline }),
+  children: createElement(ComputerPanel, { bot: shown, inline: fixture.inline, addComputer: fixture.addComputer, onReport: fixture.onReport }),
 })));
 const settle = async () => {
   for (let i = 0; i < 25; i++) await new Promise((resolve) => setTimeout(resolve, 0));
@@ -178,6 +180,8 @@ beforeEach(() => {
   fixture.ready = true;
   fixture.connections = 0;
   fixture.inline = false;
+  fixture.addComputer = true;
+  fixture.onReport = undefined;
   fixture.cloudState = "running";
   fixture.statusReads = 0;
   fixture.statusGate = null;
@@ -409,7 +413,7 @@ describe("taking control of other computers", () => {
     expect(fixture.controls).toEqual([]);
   });
 
-  it("never shows a browser-only card: with no computer here it offers to add one", async () => {
+  it("on dusk cloud, with no computer here, it offers to add one", async () => {
     fixture.inline = true;
     fixture.surface = "browser";
     await open(makeBot({ busy: false }));
@@ -417,6 +421,18 @@ describe("taking control of other computers", () => {
     expect(card?.textContent).toBe("Add cloud desktop…");
     expect(card?.disabled).toBe(false);
     expect(document.body.textContent).not.toMatch(/browser only/);
+  });
+
+  it("off dusk cloud, with no computer here, it draws nothing and says so, for the tab to show the browser", async () => {
+    const reports: unknown[] = [];
+    fixture.inline = true;
+    fixture.surface = "browser";
+    fixture.addComputer = false;
+    fixture.onReport = (report) => reports.push(report);
+    await open(makeBot({ busy: false }));
+    expect(document.querySelector("[data-inline-computer]")).toBeNull();
+    expect(document.body.textContent).not.toContain("Add cloud desktop");
+    expect(reports.at(-1)).toEqual({ stage: "asleep", detail: null, noComputer: true });
   });
 
   it("takes a wake clicked while the panel's code was still loading", async () => {

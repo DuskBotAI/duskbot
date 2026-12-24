@@ -18,6 +18,8 @@ export const NEW_DEPARTMENT = "\u0000new";
 
 export type BotRowDrag = {
   row(botId: string): { onPointerDown: (event: ReactPointerEvent<HTMLElement>) => void; onDragStart: (event: DragEvent<HTMLElement>) => void };
+  /** whether Alt+Up/Down moves a row within its list: not while the lists sort themselves */
+  steps(): boolean;
   step(botId: string, direction: -1 | 1): void;
 };
 
@@ -25,7 +27,8 @@ export type SectionNaming = { value: string; label: string; onCommit: (name: str
 
 type Naming = { kind: "new"; botIds: string[]; name: string } | { kind: "rename"; section: string };
 
-type Arranged = { enabled: boolean; lists: BotLists; bots: Bot[]; taken: string[] };
+/** `ranks`: the lists are sorted by recent activity, each bot's place in that order; a drag then only changes section. */
+type Arranged = { enabled: boolean; lists: BotLists; bots: Bot[]; taken: string[]; ranks: ReadonlyMap<string, number> | null };
 
 const failure = (cause: unknown) => (friendlyError(cause));
 
@@ -96,7 +99,7 @@ export function useSidebarBotDrag({ dispatch, announce, onNamed, onRenamed, onEr
   const [into, setInto] = useState<string | null>(null);
   const [naming, setNaming] = useState<Naming | null>(null);
   const mayMove = useMayMoveBots();
-  const latest = useRef<Arranged>({ enabled: false, lists: new Map(), bots: [], taken: [] });
+  const latest = useRef<Arranged>({ enabled: false, lists: new Map(), bots: [], taken: [], ranks: null });
   const session = useRef<Session | null>(null);
   /** a row still gliding into place: no new drag until it lands */
   const settling = useRef(false);
@@ -110,9 +113,9 @@ export function useSidebarBotDrag({ dispatch, announce, onNamed, onRenamed, onEr
   const startNew = (botIds: string[]) => setNaming({ kind: "new", botIds, name: unusedName(t("sidebar.grok.newSection"), latest.current.taken) });
   const apply = (botId: string, move: BotMove, keyboard: boolean) => {
     if (move.kind === "group") return startNew(move.botIds);
-    const { lists, bots } = latest.current;
+    const { lists, bots, ranks } = latest.current;
     if (botListOf(lists, botId) !== move.section) moveBotsToSection(actions.current.dispatch, [botId], move.section);
-    saveBotOrder(actions.current.dispatch, bots, move.order);
+    if (!ranks) saveBotOrder(actions.current.dispatch, bots, move.order);
     const name = bots.find((bot) => bot.id === botId)?.name ?? "";
     actions.current.announce(t("sidebar.section.moved", { name, position: move.order.indexOf(botId) + 1, count: move.order.length }));
     if (keyboard) requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-sidebar-bot-row="${CSS.escape(botId)}"]`)?.focus());
@@ -153,7 +156,7 @@ export function useSidebarBotDrag({ dispatch, announce, onNamed, onRenamed, onEr
     if (step) s.scroller.scrollTop += step;
     const contentY = s.clientY - s.view.top + s.scroller.scrollTop;
     const top = clampLift(contentY - s.grab, s.height, s.snapshot.zones);
-    const target = reorderTarget(s.snapshot, latest.current.lists, s.botId, top + s.height / 2);
+    const target = reorderTarget(s.snapshot, latest.current.lists, s.botId, top + s.height / 2, latest.current.ranks ?? undefined);
     if (!sameTarget(target, s.target)) {
       s.target = target;
       s.shifts = reorderShifts(s.snapshot, s.botId, target);
@@ -270,7 +273,7 @@ export function useSidebarBotDrag({ dispatch, announce, onNamed, onRenamed, onEr
       grab: toContent(press.clientY) - dragged.top, clientY: press.clientY, target: null, shifts: reorderShifts({ rows, zones, gap }, press.botId, null), line, frame: 0, held: true, restore,
     };
     session.current = s;
-    s.target = reorderTarget(s.snapshot, lists, s.botId, dragged.top + dragged.height / 2);
+    s.target = reorderTarget(s.snapshot, lists, s.botId, dragged.top + dragged.height / 2, latest.current.ranks ?? undefined);
     s.shifts = reorderShifts(s.snapshot, s.botId, s.target);
     press.wrapper.style.transition = reducedMotion() ? "none" : `scale ${SLIDE_MS}ms ${SLIDE_EASE}`;
     if (!reducedMotion()) press.wrapper.style.scale = LIFT_SCALE;
@@ -313,8 +316,9 @@ export function useSidebarBotDrag({ dispatch, announce, onNamed, onRenamed, onEr
         pending.current = stop;
       },
     }),
+    steps: () => latest.current.ranks === null,
     step: (botId, direction) => {
-      const move = latest.current.enabled ? stepBot(latest.current.lists, botId, direction) : null;
+      const move = latest.current.enabled && !latest.current.ranks ? stepBot(latest.current.lists, botId, direction) : null;
       if (move) apply(botId, move, true);
     },
   };
@@ -336,13 +340,13 @@ export function useSidebarBotDrag({ dispatch, announce, onNamed, onRenamed, onEr
     preview: <T extends Bot>(bots: T[]): T[] => naming?.kind === "new" ? bots.map((bot) => (naming.botIds.includes(bot.id) ? { ...bot, section: NEW_DEPARTMENT } : bot)) : bots,
     startNew: (botIds: string[]) => startNew(botIds),
     startRename: (section: string) => setNaming({ kind: "rename", section }),
-    arrange({ enabled, main, sectioned, departments, bots, taken }: {
-      enabled: boolean; main: Bot[]; sectioned: Bot[]; departments: string[]; bots: Bot[]; taken: string[];
+    arrange({ enabled, main, sectioned, departments, bots, taken, ranks = null }: {
+      enabled: boolean; main: Bot[]; sectioned: Bot[]; departments: string[]; bots: Bot[]; taken: string[]; ranks?: ReadonlyMap<string, number> | null;
     }) {
       const movable = enabled && mayMove;
       const lists = new Map<string, string[]>([["", main.map((bot) => bot.id)]]);
       for (const name of departments) if (name !== NEW_DEPARTMENT) lists.set(name, sectioned.filter((bot) => bot.section === name).map((bot) => bot.id));
-      latest.current = { enabled: movable, lists, bots, taken };
+      latest.current = { enabled: movable, lists, bots, taken, ranks };
       const active = movable && dragging !== null && botListOf(lists, dragging) !== undefined ? dragging : null;
       const listFor = (sectionId: string) => (sectionId === BOTS_SECTION_ID ? "" : userSectionName(sectionId));
       return {

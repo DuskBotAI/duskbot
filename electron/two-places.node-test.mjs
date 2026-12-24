@@ -197,3 +197,22 @@ test("this computer's server not answering (the app starting or quitting) is nei
   assert.deepEqual([told.here.length, lines], [1, []]);
   assert.deepEqual(two.bots().here, ["Scout"]);
 });
+
+test("a place this computer cannot reach (offline) is logged once until it answers, however many looks fail", async () => {
+  const lines = [];
+  let clock = 1_000, offline = true;
+  const two = createTwoPlaces({
+    local: async () => summary("Scout"),
+    places: () => [{ key: "cloud:https://dusk-u-1.fly.dev", name: "My Cloud", kind: "cloud", read: async () => { if (offline) throw new Error("net::ERR_INTERNET_DISCONNECTED"); return summary("Chief"); } }],
+    settled: () => true, dismissed: memory(), log: (line) => lines.push(line), now: () => clock,
+  });
+  for (let look = 0; look < 30; look += 1) { await two.refresh(); clock += LOOK_EVERY_MS; }
+  assert.deepEqual(lines, ["two places: My Cloud did not say which bots it has (net::ERR_INTERNET_DISCONNECTED)"]);
+  offline = false;
+  await two.refresh();
+  assert.deepEqual(two.bots().places, { "cloud:https://dusk-u-1.fly.dev": ["Chief"] });
+  offline = true;
+  clock += LOOK_EVERY_MS;
+  await two.refresh();
+  assert.equal(lines.length, 2, "the next outage is logged again");
+});

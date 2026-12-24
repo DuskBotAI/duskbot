@@ -15,7 +15,7 @@ export interface AgentsConversation {
   /** The bot works on its team's cloud computer, so it has no computer of its own to pick. */
   teamComputer: boolean;
   /** `x`: a research credential is held (a treg key or a plan's); `research`: research works for it too. */
-  host: { skillAuthoring: boolean; cloudHome: boolean; team: boolean; voiceNotes: boolean; x: boolean; research: boolean; slack?: boolean };
+  host: { skillAuthoring: boolean; cloudHome: boolean; team: boolean; voiceNotes: boolean; x: boolean; research: boolean; slack?: boolean; artifacts?: boolean };
   /** The engine's driver kind: it decides whether the engine searches and reads the web on its own. */
   engine?: string;
   /** The bot works on this Mac and macOS has not let dusk bot control its screen: request_screen_access is mounted. */
@@ -54,6 +54,7 @@ export function agentsServerEnv(conversation: AgentsConversation, turn: AgentsTu
     DUSK_CLOUD_HOME: flag(host.cloudHome), DUSK_TEAM_PEOPLE: flag(host.team), DUSK_ROOM: flag(conversation.room),
     DUSK_VOICE_NOTES: flag(host.voiceNotes),
     DUSK_SLACK: flag(host.slack === true),
+    DUSK_ARTIFACTS: flag(host.artifacts === true),
     DUSK_X_RESEARCH: flag(host.x && bot.xResearch !== false),
     DUSK_RESEARCH: flag(host.x && host.research && bot.xResearch !== false),
     DUSK_NATIVE_WEB: flag(engineHasNativeWeb(conversation.engine)),

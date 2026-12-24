@@ -479,6 +479,17 @@ describe("admin analytics routes", () => {
     expect(data.power[0]).toMatchObject({ id, email: OTHER, activeDays: 2, opens: 2, sent: 5, replies: 4, features: 1 });
   });
 
+  it("counts a power user's active days within the last 30, never 31 for someone there every day", async () => {
+    const end = time;
+    time = end - 40 * DAY; await login(OTHER);
+    const id = app.auth.accountByEmail(OTHER)!.id;
+    for (let k = 0; k <= 30; k++) await record("app_open", { accountId: id, at: Math.min(end - 1000, end - 30 * DAY + 60_000 + k * DAY) });
+    time = end; const admin = await login(ADMIN);
+    const data = await read<Retention>("/v1/admin/retention", admin);
+    expect(new Date(end - 30 * DAY).getUTCHours() === 0 && new Date(end - 30 * DAY).getUTCMinutes() === 0).toBe(false);
+    expect(data.power.find(row => row.id === id)?.activeDays).toBe(30);
+  });
+
   it("aggregates app screens, features, messages, reply-weighted median latency, failures and platforms", async () => {
     const admin = await login(ADMIN); await login(OTHER);
     const id = app.auth.accountByEmail(OTHER)!.id, at = time - HOUR;

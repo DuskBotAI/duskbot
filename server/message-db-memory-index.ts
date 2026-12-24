@@ -59,6 +59,13 @@ export function ensureFactStore(db: DatabaseSync): void {
     );
     CREATE INDEX IF NOT EXISTS memory_facts_owner_status ON memory_facts(owner, status);
     CREATE INDEX IF NOT EXISTS memory_facts_unembedded ON memory_facts(owner) WHERE embedding IS NULL;
+    CREATE TABLE IF NOT EXISTS standing_rules (
+      owner TEXT NOT NULL,
+      ident TEXT NOT NULL,
+      message_id TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      PRIMARY KEY (owner, ident)
+    );
     CREATE TABLE IF NOT EXISTS memory_fact_files (
       owner TEXT NOT NULL,
       file TEXT NOT NULL,

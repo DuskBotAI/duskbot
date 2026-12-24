@@ -14,7 +14,21 @@ export function titleFromMessage(text: string): string {
   return line.length > 48 ? `${line.slice(0, 47)}…` : line || UNTITLED_TASK;
 }
 
-export function titleFromLlm(raw: string): string | null {
+/** A model's Title Case Title becomes sentence case: a later word keeps its capital only when it reads as a name (written
+ * that way mid-sentence in `source`), an acronym or a mixed-case word like iPhone. */
+export function sentenceCaseTitle(title: string, source = ""): string {
+  const words = title.split(" ");
+  const capitalized = words.slice(1).filter((word) => /^\p{Lu}\p{Ll}/u.test(word));
+  if (words.length < 3 || capitalized.length < Math.ceil((words.length - 1) / 2)) return title;
+  const named = new Set([...source.matchAll(/(?<![.!?:]\s|^)(?<=\s)(\p{Lu}\p{Ll}+)/gu)].map((match) => match[1]!));
+  return words.map((word, index) => {
+    if (index === 0 || !/^\p{Lu}\p{Ll}+[^\p{L}]*$/u.test(word)) return word;
+    const bare = word.replace(/[^\p{L}]+$/u, "");
+    return named.has(bare) ? word : word.charAt(0).toLocaleLowerCase() + word.slice(1);
+  }).join(" ");
+}
+
+export function titleFromLlm(raw: string, source = ""): string | null {
   const line = raw
     .trim()
     .split("\n")[0]!
@@ -26,7 +40,7 @@ export function titleFromLlm(raw: string): string | null {
     .replace(/[.\u3002]+$/, "")
     .replace(/\s+/g, " ")
     .trim();
-  return line.length >= 1 && line.length <= 48 ? line : null;
+  return line.length >= 1 && line.length <= 48 ? sentenceCaseTitle(line, source) : null;
 }
 
 export const TITLE_INPUT_MAX_CHARS = 1_500;

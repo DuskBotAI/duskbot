@@ -6,7 +6,7 @@ import { AGENTS_ENV_HEADER } from "../routes/own-mcp-http-path.ts";
 import { TOOL_LIMIT_ENV, TOOL_LIMIT_HEADER } from "../tool-count-limit.ts";
 import { TOOL_SCHEMA_PROFILE_ENV } from "../tool-schema-profile.ts";
 import { agentsToolList } from "./agents-mcp.ts";
-import { acpMcpServers, ownMcpOverHttp } from "./turn-mcp.ts";
+import { acpMcpServers, directoryMcpServers, ownMcpOverHttp } from "./turn-mcp.ts";
 
 const HARNESS = "http://127.0.0.1:8799";
 const turn = (extra: Partial<SendTurnInput> = {}): SendTurnInput => ({
@@ -108,12 +108,23 @@ describe("the MCP servers a Kimi Code turn gets", () => {
     }
   });
 
-  it("carry Antigravity's RE2 schema profile on every server, with the person's stdio server behind the gate", () => {
+  it("carry Antigravity's RE2 schema profile on every server, with remote custom servers using the tool directory and stdio servers behind the gate", () => {
     const servers = acpMcpServers(withRemote(), { engine: "antigravityAgent" });
     expect(servers.map((server) => server.name)).toEqual(["agents", "browser", "data", "notes", "docs"]);
     for (const server of servers) expect([server.name, env(server)[TOOL_SCHEMA_PROFILE_ENV]]).toEqual([server.name, "antigravity"]);
     expect((servers[3] as { args: string[] }).args).toEqual([SPAWNED_PROXIES.mcpGate]);
     expect((servers[4] as { args: string[] }).args).toEqual([SPAWNED_PROXIES.mcpRemote]);
+    expect(JSON.parse(env(servers[4]!).DUSK_REMOTE_MCP_DIRECTORY!)).toEqual({ name: "docs" });
+    expect([...directoryMcpServers(servers)]).toEqual(["docs"]);
+
+    const scoped = acpMcpServers(withRemote({ toolScope: { allow: ["mcp:docs:*"] } }), { engine: "antigravityAgent" });
+    expect(scoped.map((server) => server.name)).toEqual(["docs"]);
+    expect((scoped[0] as { args: string[] }).args).toEqual([SPAWNED_PROXIES.mcpGate]);
+    expect(env(scoped[0]!).DUSK_GATE_DIRECTORY).toBe("1");
+    const upstream = JSON.parse(env(scoped[0]!).DUSK_GATE_UPSTREAM!) as { env: Record<string, string> };
+    expect(upstream.env[TOOL_SCHEMA_PROFILE_ENV]).toBe("antigravity");
+    expect(JSON.parse(upstream.env.DUSK_REMOTE_MCP_DIRECTORY!)).toEqual({ name: "docs", toolScope: { allow: ["mcp:docs:*"] } });
+    expect([...directoryMcpServers(scoped)]).toEqual(["docs"]);
   });
 
   it("are unchanged for every other engine", () => {

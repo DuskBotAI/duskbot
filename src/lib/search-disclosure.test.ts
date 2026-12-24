@@ -94,9 +94,10 @@ describe("sidebar search disclosure (MOCA-293)", () => {
   });
 
   it("matches thread titles and folders, not routine runs", () => {
-    const tasks = [{ title: "LinkedIn post: launch story" }, { title: "post run", routineRunId: "r1" }];
+    const tasks = [{ title: "LinkedIn post: launch story" }, { title: "post run", routineRunId: "r1" }, { title: "post apart", background: true as const }];
     expect(searchMatchesThreads("POST", tasks)).toBe(true);
     expect(searchMatchesThreads("post run", tasks)).toBe(false);
+    expect(searchMatchesThreads("post apart", tasks)).toBe(false);
     expect(searchMatchesThreads("launch", [], [{ name: "Launch week" }])).toBe(true);
     expect(searchMatchesThreads("  ", tasks)).toBe(false);
   });

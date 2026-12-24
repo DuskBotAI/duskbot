@@ -8,7 +8,7 @@ import { removePlace as removeSavedPlace } from "../account/sign-out";
 import { placeKind } from "./connection-notice";
 import { useConnections } from "./connections";
 
-export type PlaceStatus = "online" | "asleep" | "offline";
+export type PlaceStatus = "online" | "asleep" | "offline" | "paused";
 export type PlaceKind = "computer" | "cloud" | "team";
 export type PlaceAction = "rename" | "remove";
 /** `accountId`: the phone's other signed-in account the place is reached through; the account in use without it */
@@ -37,9 +37,30 @@ function cloudStatus(cloud: { status: string; asleep: boolean }): PlaceStatus {
   return cloud.status === "stopped" ? "asleep" : "offline";
 }
 
-function recordOrigins(record: Pick<MobileConnectionRecord, "origin" | "via">): string[] {
+export function recordOrigins(record: Pick<MobileConnectionRecord, "origin" | "via">): string[] {
   const origins = [record.origin, ...(record.via ?? []).map((route) => (route.kind === "https" ? route.url : undefined))];
   return origins.filter((origin): origin is string => Boolean(origin));
+}
+
+/** one signed-in account's clouds (and the addresses of its teams' clouds); no `accountId` for the account in use when it isn't known */
+export type AccountClouds = { accountId?: string; clouds: readonly MobileCloud[]; teams?: readonly Pick<MobileTeamCloud, "origin">[] };
+type SavedPlace = Pick<MobileConnectionRecord, "origin" | "via" | "label" | "account" | "cloudId">;
+
+/** The account cloud a saved place is, whatever its status: by the cloud id it was saved with, its own account's list first,
+ * then by address. A dusk cloud saved before ids were kept, at an address no list gives any more, is its owner's cloud the
+ * list keeps with no address (archived when its plan ended), the one named as the place first. */
+export function savedCloud(record: SavedPlace, lists: readonly AccountClouds[]): MobileCloud | null {
+  const ownerId = record.account?.id;
+  const theirs = ownerId ? lists.filter((list) => list.accountId === ownerId) : lists;
+  const clouds = [...theirs, ...lists.filter((list) => !theirs.includes(list))].flatMap((list) => list.clouds);
+  if (record.cloudId) return clouds.find((cloud) => cloud.id === record.cloudId) ?? null;
+  const origins = recordOrigins(record);
+  const atAddress = clouds.find((cloud) => cloud.origin && origins.includes(cloud.origin));
+  if (atAddress) return atAddress;
+  if (placeKind(record) !== "cloud" || lists.some((list) => list.teams?.some((team) => team.origin && origins.includes(team.origin)))) return null;
+  const archived = theirs.flatMap((list) => list.clouds).filter((cloud) => cloud.status === "ended" && !cloud.origin)
+    .sort((a, b) => Number(b.name === record.label.trim()) - Number(a.name === record.label.trim()) || (a.deleteAfter ?? Infinity) - (b.deleteAfter ?? Infinity));
+  return archived[0] ?? null;
 }
 
 /** another account signed in on the phone, with what it lists */
@@ -49,14 +70,17 @@ type Owned<T> = T & { accountId?: string };
 /** Everything the person can open from this phone: the places it already links to, then the clouds, teams' clouds and
  * computers of the account in use and of the phone's other accounts that it does not link to yet. A linked place an
  * account also lists shows once, with that account's status. */
-export function mergePlaces({ records, activeId, connected, account, others = [] }: {
+export function mergePlaces({ records, activeId, connected, account, accountId, others = [] }: {
   records: readonly MobileConnectionRecord[];
   activeId: string | null;
   connected: boolean;
   account: AccountPlaces | null;
+  accountId?: string | null;
   others?: readonly OtherAccountPlaces[];
 }): Place[] {
   const lists: { accountId?: string; places: AccountPlaces | null }[] = [{ places: account }, ...others];
+  const listed = [{ ...(accountId ? { accountId } : {}), places: account }, ...others]
+    .flatMap(({ accountId: id, places }): AccountClouds[] => (places ? [{ ...(id ? { accountId: id } : {}), clouds: places.clouds, teams: places.teams }] : []));
   const owned = <T,>(pick: (places: AccountPlaces) => T[]): Owned<T>[] =>
     lists.flatMap(({ accountId, places }) => (places ? pick(places).map((item): Owned<T> => Object.assign({}, item, accountId ? { accountId } : {})) : []));
   const unique = <T extends { id: string }>(items: Owned<T>[]) => items.filter((item, index) => items.findIndex((other) => other.id === item.id) === index);
@@ -66,18 +90,20 @@ export function mergePlaces({ records, activeId, connected, account, others = []
   const claimed = new Set<string>();
   const linked = records.map((record): Place => {
     const origins = recordOrigins(record);
-    const ownMatch = clouds.find((cloud) => cloud.origin && origins.includes(cloud.origin));
-    const teamMatch = ownMatch ? undefined : teams.find((cloud) => cloud.origin && origins.includes(cloud.origin));
+    const saved = savedCloud(record, listed);
+    const ownMatch = saved ? clouds.find((cloud) => cloud.id === saved.id) : undefined;
+    const paused = saved?.status === "ended" ? saved : undefined;
+    const teamMatch = saved ? undefined : teams.find((cloud) => cloud.origin && origins.includes(cloud.origin));
     const match = ownMatch ?? teamMatch;
     const computer = match ? undefined : computers.find((one) => one.environmentId !== null && one.environmentId === record.environmentId);
     if (match) claimed.add(match.id);
     if (computer) claimed.add(computer.id);
     const active = record.id === activeId;
-    const status: PlaceStatus = active && connected ? "online" : match ? cloudStatus(match) : computer ? computer.presence : "offline";
-    const kind: PlaceKind = teamMatch ? "team" : ownMatch || placeKind(record) === "cloud" ? "cloud" : "computer";
+    const status: PlaceStatus = active && connected ? "online" : paused ? "paused" : match ? cloudStatus(match) : computer ? computer.presence : "offline";
+    const kind: PlaceKind = teamMatch ? "team" : ownMatch || paused || placeKind(record) === "cloud" ? "cloud" : "computer";
     return {
       key: `linked:${record.id}`,
-      name: record.label.trim() || match?.name || computer?.name || record.label,
+      name: record.label.trim() || match?.name || paused?.name || computer?.name || record.label,
       status,
       active,
       target: { kind: "linked", id: record.id },
@@ -159,7 +185,7 @@ export function usePlaces(connected: boolean): PlacesState {
     })).then((answers) => { if (live) setOthers(answers.flat()); });
     return () => { live = false; };
   }, [otherIds]);
-  const places = loaded && remote !== undefined ? mergePlaces({ records: connections, activeId, connected, account: remote, others }) : null;
+  const places = loaded && remote !== undefined ? mergePlaces({ records: connections, activeId, connected, account: remote, accountId, others }) : null;
   const count = places?.length;
   useEffect(() => {
     if (count === undefined || rememberedCount.get(platform) === count) return;

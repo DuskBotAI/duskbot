@@ -74,6 +74,8 @@ export function createCloudOwnerTurns(deps: CloudOwnerTurnsDeps) {
 
   function cloudReportFromOthers(line: Message): boolean {
     if (line.webhookPost) return true;
+    // a thread the bot worked in apart reports here only when it is the owner's own work (server/background-threads.ts)
+    if (line.automation?.trigger === "teammate" || line.automation?.trigger === "thread") return false;
     const routineId = line.automation?.routineId ?? (line.kind === "routine.run" ? line.routineRun?.routineId : undefined);
     if (!routineId) return false;
     // An outside event's run belongs to no routine, so its words are never the owner's.

@@ -1,13 +1,14 @@
-import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { removeTempDir } from "./testing/cleanup.ts";
 import {
   appendUsage,
   flushUsageLedger,
   parseUsageRange,
   readUsage,
+  readUsageAsync,
   summarizeUsage,
   triggerKey,
   triggerLabel,
@@ -15,6 +16,11 @@ import {
   usageFileFor,
   type UsageRow,
 } from "./usage-ledger.ts";
+
+vi.mock("node:fs/promises", async (original) => {
+  const real = await original<typeof import("node:fs/promises")>();
+  return { ...real, readFile: async (path: string, encoding: BufferEncoding) => readFileSync(path, encoding) };
+});
 
 function row(overrides: Partial<UsageRow> = {}): Omit<UsageRow, "at"> & { at?: string } {
   return {
@@ -85,6 +91,33 @@ describe("usage ledger files", () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ input: 0, output: 12, cachedInput: 0, costUsd: null });
     expect(readUsage(dataDir, { from: new Date("2026-09-04T00:00:00Z"), to: new Date("2026-09-30T23:59:59Z") })).toHaveLength(0);
+  });
+
+  it("reads the same rows asynchronously, letting other work run while it parses a long month", async () => {
+    mkdirSync(join(dataDir, "usage"));
+    const month = (key: string, start: number, count: number) => {
+      const lines: string[] = [];
+      for (let index = 0; index < count; index += 1) {
+        const at = new Date(start + index * 60_000).toISOString();
+        lines.push(index % 997 === 0 ? '{"at":"torn' : index % 1_009 === 0 ? "" : index % 1_013 === 0 ? JSON.stringify({ at }) :
+          JSON.stringify({ ...row({ botId: `b${index % 7}`, costUsd: index % 5 ? index / 1_000 : null }), at }));
+      }
+      writeFileSync(join(dataDir, "usage", `${key}.jsonl`), lines.join("\n") + "\n");
+    };
+    month("2026-09", Date.parse("2026-09-01T00:00:00Z"), 20_000);
+    month("2026-10", Date.parse("2026-10-01T00:00:00Z"), 3_000);
+    const range = { from: new Date("2026-09-05T00:00:00Z"), to: new Date("2026-11-30T23:59:59Z") };
+
+    let turns = 0, reading = true;
+    const tick = () => { turns += 1; if (reading) setImmediate(tick); };
+    setImmediate(tick);
+    const rows = await readUsageAsync(dataDir, range);
+    reading = false;
+
+    expect(rows.length).toBeGreaterThan(16_000);
+    expect(rows).toEqual(readUsage(dataDir, range));
+    expect(turns).toBeGreaterThanOrEqual(10);
+    expect(await readUsageAsync(join(dataDir, "missing"), range)).toEqual([]);
   });
 
   it("keeps a full disk or a missing directory from failing the turn", async () => {

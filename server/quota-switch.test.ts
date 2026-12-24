@@ -544,6 +544,15 @@ describe("quota switch", () => {
         expect(holds).toEqual([]);
       });
 
+      it("set to ask: switching from the card records the takeover so the conversation goes back after reset", async () => {
+        mode = "ask";
+        free = CURSOR;
+        flags = { limit: "engine", limitResetsAt: 1_900_000_000_000 };
+        await limited({ messageId: said("Draft the reply") });
+        expect(await answer(pending()!, "Cursor")).toBe("answered");
+        expect(moves).toEqual([{ threadId: bot.threadId, from: defaultSelection(), to: CURSOR, resetsAt: 1_900_000_000_000 }]);
+      });
+
       it("set to ask: the free model on the card picks the limited turn up where it was cut off", async () => {
         mode = "ask";
         free = CURSOR;
@@ -1147,15 +1156,16 @@ describe("quota switch", () => {
       return quota.turnFailed(thread(), { ...turn.event, stopReason: "exit_before_result" }, false);
     };
 
-    it("sends the person's message again on the bot's backup, holds the failed model and says so in one quiet line", async () => {
+    it("sends the person's message again on the bot's backup for this turn only, skips the failed model as a backup and says nothing in the chat", async () => {
       const messageId = said("summarize the report");
       await failedOn(OUTAGE, { messageId });
       expect(held).toEqual([defaultSelection()]);
       expect(thread().modelSelection).toEqual(CODEX);
-      expect(moves).toEqual([{ to: CODEX, resetsAt: 1_000_000 }]);
+      // no reset time: the conversation's next turn goes back to its own model
+      expect(moves).toEqual([{ to: CODEX }]);
       expect(resend).toHaveBeenCalledTimes(1);
       expect(resend.mock.calls[0]![2]).toMatchObject({ id: messageId });
-      expect(notices()).toEqual([{ name: "notice: continuing on Codex because Claude did not answer", ok: true }]);
+      expect(notices()).toEqual([]);
     });
 
     it("never reruns a turn that already wrote words or ran a tool", async () => {

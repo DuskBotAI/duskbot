@@ -4,6 +4,7 @@ import {
   GONE_CHECK_MS,
   LIVE_EVENTS_KICK_AFTER_MS,
   LIVE_EVENTS_OPEN_MS,
+  LIVE_EVENTS_PING_OVERDUE_MS,
   LIVE_EVENTS_RESUME_SILENT_MS,
   LIVE_EVENTS_STALE_MS,
   isLivePing,
@@ -16,7 +17,7 @@ import {
   type LiveEventSourceLike,
   type LiveEventsPlatform,
 } from "./live-events";
-import { cloudAsleep, cloudGone, markCloudAwake, markCloudGone, resetCloudPowerForTests } from "./cloud-power";
+import { cloudAsleep, cloudGone, markCloudAsleep, markCloudAwake, markCloudGone, resetCloudPowerForTests } from "./cloud-power";
 import { resetTurnLive, turnLive } from "@/state/turn-status";
 
 class FakeTarget {
@@ -62,7 +63,7 @@ class FakeEventSource implements LiveEventSourceLike {
   }
 }
 
-function harness(options?: { online?: boolean; visible?: boolean; now?: number }) {
+function harness(options?: { online?: boolean; visible?: boolean; now?: number; random?: number }) {
   const sources: FakeEventSource[] = [];
   const windowTarget = new FakeTarget();
   const documentTarget = new FakeTarget();
@@ -77,6 +78,7 @@ function harness(options?: { online?: boolean; visible?: boolean; now?: number }
     },
     windowTarget,
     documentTarget,
+    random: () => options?.random ?? 1,
     isOnline: () => online,
     isVisible: () => visible,
     now: () => now,
@@ -245,6 +247,18 @@ describe("live events supervisor", () => {
     stop();
   });
 
+  it("spreads a reconnect between half and all of its backoff step", () => {
+    const test = harness({ random: 0 });
+    const stop = openLiveEvents({ onFrame: vi.fn(), onSnapshotRequired: async () => true, retryMinMs: 1000, retryMaxMs: 1000 }, test.platform);
+    expect(test.sources).toHaveLength(1);
+    test.sources[0].error();
+    vi.advanceTimersByTime(499);
+    expect(test.sources).toHaveLength(1);
+    vi.advanceTimersByTime(1);
+    expect(test.sources).toHaveLength(2);
+    stop();
+  });
+
   it("caps retry backoff when opening the stream keeps failing", () => {
     const attempts: number[] = [];
     const onError = vi.fn();
@@ -256,6 +270,7 @@ describe("live events supervisor", () => {
       isOnline: () => true,
       isVisible: () => true,
       now: Date.now,
+      random: () => 1,
     };
 
     vi.setSystemTime(0);
@@ -321,6 +336,32 @@ describe("live events supervisor", () => {
     vi.advanceTimersByTime(1);
     test.sources[2].open();
     test.sources[2].message({ kind: "ping" });
+    test.sources[2].error();
+    vi.advanceTimersByTime(99);
+    expect(test.sources).toHaveLength(3);
+    vi.advanceTimersByTime(1);
+    expect(test.sources).toHaveLength(4);
+    stop();
+  });
+
+  it("starts the backoff over once a stream has heard its hello", () => {
+    const test = harness();
+    const stop = openLiveEvents(
+      {
+        onFrame: vi.fn(),
+        onSnapshotRequired: async () => true,
+        retryMinMs: 100,
+        retryMaxMs: 400,
+        staleMs: 10_000,
+      },
+      test.platform,
+    );
+
+    test.sources[0].error();
+    vi.advanceTimersByTime(100);
+    test.sources[1].error();
+    vi.advanceTimersByTime(200);
+    test.sources[2].message({ kind: "hello", resumed: true, cursor: "run00000:1" });
     test.sources[2].error();
     vi.advanceTimersByTime(99);
     expect(test.sources).toHaveLength(3);
@@ -704,5 +745,75 @@ describe("live screens", () => {
     expect(test.sources[2].url).toBe("/api/events?since=run00000%3A4&screens=off");
     quiet();
     stop();
+  });
+});
+
+describe("a stream left open and silent by a route that dropped (a relay or tunnel that lost the computer)", () => {
+  async function silent(answers: () => Promise<boolean>) {
+    const test = harness();
+    const asked = vi.fn(answers);
+    test.platform.cloudAnswers = asked;
+    const onError = vi.fn();
+    const stop = openLiveEvents({ onFrame: vi.fn(), onError, onSnapshotRequired: async () => true }, test.platform);
+    test.sources[0].open();
+    test.sources[0].message({ kind: "hello", cursor: "c:1", resumed: true });
+    let now = 0;
+    const advance = async (ms: number) => { now += ms; test.setNow(now); await vi.advanceTimersByTimeAsync(ms); };
+    return { test, asked, onError, stop, advance };
+  }
+
+  it("asks once whether the place answers when a ping is overdue, and dials again at once when it does", async () => {
+    const { test, asked, stop, advance } = await silent(async () => true);
+    await advance(LIVE_EVENTS_PING_OVERDUE_MS - 1);
+    expect(asked).not.toHaveBeenCalled();
+    await advance(1);
+    expect(asked).toHaveBeenCalledOnce();
+    expect(test.sources).toHaveLength(2);
+    expect(test.sources[0].close).toHaveBeenCalledOnce();
+    stop();
+  });
+
+  it("keeps the stream and waits for the stale limit when the place does not answer either", async () => {
+    const { test, asked, stop, advance } = await silent(async () => false);
+    await advance(LIVE_EVENTS_PING_OVERDUE_MS);
+    expect(asked).toHaveBeenCalledOnce();
+    await advance(LIVE_EVENTS_STALE_MS - LIVE_EVENTS_PING_OVERDUE_MS - 1);
+    expect(asked).toHaveBeenCalledOnce();
+    expect(test.sources).toHaveLength(1);
+    await advance(1);
+    expect(test.sources).toHaveLength(2);
+    stop();
+  });
+
+  it("never asks while the pings come", async () => {
+    const { test, asked, stop, advance } = await silent(async () => true);
+    for (let i = 0; i < 6; i++) {
+      await advance(15_000);
+      test.sources[0].message({ kind: "ping" });
+    }
+    expect(asked).not.toHaveBeenCalled();
+    expect(test.sources).toHaveLength(1);
+    stop();
+  });
+
+  it("asks nothing of a Cloud that went to sleep, or while the page is hidden", async () => {
+    const asleep = await silent(async () => true);
+    markCloudAsleep();
+    await asleep.advance(LIVE_EVENTS_PING_OVERDUE_MS);
+    expect(asleep.asked).not.toHaveBeenCalled();
+    asleep.stop();
+    resetCloudPowerForTests();
+    const hidden = await silent(async () => true);
+    hidden.test.setVisible(false);
+    await hidden.advance(LIVE_EVENTS_PING_OVERDUE_MS);
+    expect(hidden.asked).not.toHaveBeenCalled();
+    hidden.stop();
+  });
+
+  it("stops watching once the stream is closed", async () => {
+    const { asked, stop, advance } = await silent(async () => true);
+    stop();
+    await advance(LIVE_EVENTS_PING_OVERDUE_MS * 2);
+    expect(asked).not.toHaveBeenCalled();
   });
 });

@@ -72,6 +72,17 @@ describe("where a dragged row goes", () => {
     expect(releaseMove(withNew, "atlas", target, false)).toEqual({ kind: "move", section: "New", order: ["atlas"] });
   });
 
+  it("by recent activity, only changes section: over its own it stays, in another it sorts by its rank", () => {
+    // newest first: dodo, atlas, echo, bea, cleo
+    const ranks = new Map([["dodo", 0], ["atlas", 1], ["echo", 2], ["bea", 3], ["cleo", 4]]);
+    expect(reorderTarget(snapshot, lists, "atlas", 340, ranks)).toBeNull();
+    expect(releaseMove(lists, "atlas", reorderTarget(snapshot, lists, "atlas", 340, ranks), false)).toBeNull();
+    for (const y of [10, 60, 140]) expect(reorderTarget(snapshot, lists, "atlas", y, ranks)).toEqual({ list: "Work", index: 1, folded: false });
+    expect(reorderTarget(snapshot, lists, "cleo", 10, ranks)).toEqual({ list: "Work", index: 2, folded: false });
+    expect(reorderTarget(snapshot, lists, "echo", 300, ranks)).toEqual({ list: "", index: 1, folded: false });
+    expect(releaseMove(lists, "atlas", reorderTarget(snapshot, lists, "atlas", 10, ranks), false)).toEqual({ kind: "move", section: "Work", order: ["dodo", "atlas", "echo"] });
+  });
+
   it("is the same target while the row moves within one gap", () => {
     expect(sameTarget(reorderTarget(snapshot, lists, "atlas", 280), reorderTarget(snapshot, lists, "atlas", 300))).toBe(true);
     expect(sameTarget(reorderTarget(snapshot, lists, "atlas", 270), reorderTarget(snapshot, lists, "atlas", 290))).toBe(false);

@@ -5,7 +5,8 @@
 //
 // Security invariant: a From header can be forged. A sender is taken only when it is on the route's list and the
 // receiving side found no failed DMARC, or failed SPF and DKIM together; mail from anyone else is dropped without a
-// reply, so the address never answers spam.
+// reply, so the address never answers spam. Mail to <handle>+chat is a conversation, not a route: it is handed on
+// whole, and its sender is trusted only on the edge's own verdict, never on headers in the message.
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { mkdirSync, readFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -37,9 +38,31 @@ const mailboxSchema = z.object({
   received: z.number().int().nonnegative().default(0),
   dropped: z.number().int().nonnegative().default(0),
   routes: z.array(routeSchema),
+  /** Mail to <handle>+chat opens or continues a conversation with the bot (server/messengers/email.ts). */
+  chat: z.boolean().optional(),
 });
 const fileSchema = z.object({ version: z.literal(1), mailboxes: z.array(mailboxSchema) });
-const deliverySchema = z.object({ from: z.string().max(400).optional(), to: z.string().max(400), raw: z.string().max(MAX_MAIL_BODY_BYTES) });
+const result = z.string().max(40);
+const domain = z.string().max(320);
+/** The mail edge's reading of the receiving MX's own SPF, DKIM and DMARC results; null when it had none to trust. */
+const verdictSchema = z.object({
+  spf: z.object({ result, mailfrom: domain.optional() }).optional(),
+  dkim: z.array(z.object({ result, domain: domain.optional() })).max(10),
+  dmarc: z.object({ result, from: domain.optional() }).optional(),
+});
+const deliverySchema = z.object({
+  from: z.string().max(400).optional(),
+  to: z.string().max(400),
+  raw: z.string().max(MAX_MAIL_BODY_BYTES),
+  auth: verdictSchema.nullable().optional(),
+});
+export type EdgeVerdict = z.output<typeof verdictSchema>;
+/** The alias a bot's chat address uses; a route can't take it. */
+export const CHAT_ALIAS = "chat";
+
+/** One message for a bot's chat address, as the edge delivered it. `auth` is undefined from an edge that predates the
+ *  verdict. */
+export interface ChatDelivery { from?: string; to: string; raw: Buffer; auth: EdgeVerdict | null | undefined }
 
 type Mailbox = z.output<typeof mailboxSchema>;
 export type MailRoute = z.output<typeof routeSchema>;
@@ -62,6 +85,8 @@ export interface BotMailDeps {
   /** The automation a route names, or why it can't take mail. */
   target(botId: string, targetId: string): { ok: true; name: string } | { ok: false; error: string };
   deliver(botId: string, targetId: string, event: MailEvent): void;
+  /** A message for a bot's chat address; resolves to why it was dropped, or null when the conversation took it. */
+  chat?(botId: string, delivery: ChatDelivery): Promise<string | null>;
   arrived?(): void;
   log?(line: string): void;
 }
@@ -74,6 +99,8 @@ export interface MailboxView {
   dropped: number;
   routes: Array<MailRoute & { address: string; name: string }>;
 }
+
+export interface ChatAddressView { address: string; handle: string; domain: string; reachable: boolean; problem?: string }
 
 const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
 const slug = (name: string) => name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 20) || "bot";
@@ -147,6 +174,11 @@ export function createBotMail(deps: BotMailDeps) {
     };
   }
 
+  function chatView(box: Mailbox): ChatAddressView {
+    const { reachable, problem } = view(box);
+    return { address: address(box, CHAT_ALIAS), handle: box.handle, domain: deps.edge.domain, reachable, ...(problem ? { problem } : {}) };
+  }
+
   function ensure(botId: string): Mailbox {
     const held = mailboxes.find((box) => box.botId === botId);
     if (held) return held;
@@ -202,7 +234,7 @@ export function createBotMail(deps: BotMailDeps) {
       do {
         again = false;
         for (const box of mailboxes) {
-          if (!box.routes.length || (box.secretHash && box.registeredUrl === urlOf(box) && !box.problem)) continue;
+          if ((!box.routes.length && !box.chat) || (box.secretHash && box.registeredUrl === urlOf(box) && !box.problem)) continue;
           await register(box);
         }
         save();
@@ -249,6 +281,13 @@ export function createBotMail(deps: BotMailDeps) {
     const alias = plus === -1 ? "" : local.slice(plus + 1);
     const route = box.routes.find((candidate) => candidate.alias === alias);
     const drop = (why: string) => { box.dropped += 1; save(); return { accepted: false, ignored: why }; };
+    if (!route && alias === CHAT_ALIAS && box.chat && deps.chat) {
+      const dropped = await deps.chat(box.botId, { ...(delivery.from ? { from: delivery.from } : {}), to: delivery.to, raw: Buffer.from(delivery.raw, "base64"), auth: delivery.auth });
+      if (dropped) return drop(dropped);
+      box.received += 1;
+      save();
+      return { accepted: true };
+    }
     if (!route) return drop("no route");
     const { simpleParser } = await import("mailparser");
     const raw = Buffer.from(delivery.raw, "base64");
@@ -299,6 +338,7 @@ export function createBotMail(deps: BotMailDeps) {
       if (alias && !ALIAS.test(alias)) throw Object.assign(new Error("An alias is up to 31 letters, digits, dots, dashes or underscores."), { status: 400 });
       const senders = cleanSenders(input.from);
       if (typeof senders === "string") throw Object.assign(new Error(senders), { status: 400 });
+      if (alias === CHAT_ALIAS && senders.length) throw Object.assign(new Error(`+${CHAT_ALIAS} is the bot's chat address; pick another alias.`), { status: 400 });
       const box = ensure(botId);
       const kept = box.routes.filter((route) => route.alias !== alias);
       if (senders.length) {
@@ -311,6 +351,26 @@ export function createBotMail(deps: BotMailDeps) {
       save();
       await sync();
       return view(box);
+    },
+    /** Turns on <handle>+chat for this bot and registers the mailbox with the edge. */
+    async openChat(botId: string): Promise<ChatAddressView> {
+      const box = ensure(botId);
+      if (box.routes.some((route) => route.alias === CHAT_ALIAS)) {
+        throw Object.assign(new Error(`An automation already takes mail at +${CHAT_ALIAS}. Remove that route first.`), { status: 409 });
+      }
+      if (!box.chat) { box.chat = true; save(); }
+      await sync();
+      return chatView(box);
+    },
+    closeChat(botId: string): void {
+      const box = mailboxes.find((candidate) => candidate.botId === botId);
+      if (!box?.chat) return;
+      delete box.chat;
+      save();
+    },
+    chatAddress(botId: string): ChatAddressView | null {
+      const box = mailboxes.find((candidate) => candidate.botId === botId);
+      return box?.chat ? chatView(box) : null;
     },
     /** The automation went: its routes go too. */
     forgetTarget(targetId: string): void {

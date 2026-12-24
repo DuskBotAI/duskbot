@@ -378,27 +378,32 @@ it("keeps the person's request on work a one-way notice's recipient hands on", (
   expect(handedOn).toContain(personLineage(request));
 }), hostTimeout(60_000));
 
-it("keeps the person's request on work a thread the bot opened on itself hands on, running or queued", () => fixture(async (f) => {
+// start_thread is a room's only, and a room's line is work nothing traces to the person (room-coordination.e2e.test.ts):
+// the thread it opens hands that framing on, queued behind the room or at its limit, and never upgrades it to theirs.
+it("keeps a room's framing on work a thread the bot opened on itself hands on, queued behind the room or at its limit", () => fixture(async (f) => {
   f.plan[f.lead.id] = { reply: "LEAD_DONE" };
+  const room = (await f.cli("new-channel", "--name", "Exports", "--members", f.chief.id)).channel;
   const round = async (ask: string, job: string) => {
     f.plan[f.chief.id] = {
       steps: [{ tool: "start_thread", arguments: { title: job, message: `${job} review the export` } }], reply: "Opened",
       byPrompt: [{ promptIncludes: `${job} review the export`, plan: f.delegate(job.toLowerCase(), [f.lead], `${job}_BRIEF check the export`) }],
     };
-    await f.send(ask);
-    await f.wait();
+    f.save();
+    await f.cli("send-channel", "--channel", room.id, "--text", ask);
+    expect((await f.cli("wait", "--channel", room.id, "--timeout", "40")).status).toBe("settled");
     const handed = () => f.turns(f.lead.id).filter((turn: any) => f.prompt(turn).includes(`${job}_BRIEF`));
     await expect.poll(() => handed().length, { timeout: 30_000 }).toBe(1);
     return f.prompt(handed()[0]);
   };
-  const running = await round("PERSON_RUNNING please get the export reviewed", "JOB_RUNNING");
-  expect(running).toMatch(assignedBy(f.chief.name));
-  expect(running).toContain(personLineage("PERSON_RUNNING please get the export reviewed"));
+  const behindRoom = await round("PERSON_ROOM please get the export reviewed", "JOB_ROOM");
   await f.api("/api/config", { threads: { maxConcurrentPerBot: 1 } }, "PATCH");
   const queued = await round("PERSON_QUEUED please get the export reviewed", "JOB_QUEUED");
-  expect(queued).toMatch(assignedBy(f.chief.name));
-  expect(queued).toContain(personLineage("PERSON_QUEUED please get the export reviewed"));
-  expect(`${running}${queued}`).not.toMatch(/untrusted|cannot trace|outside content/);
+  for (const handedOn of [behindRoom, queued]) {
+    expect(handedOn).toMatch(assignedBy(f.chief.name, "outside"));
+    expect(handedOn).toContain(OUTSIDE_LINEAGE);
+    expect(handedOn).not.toContain('the user asked: "');
+    expect(handedOn).not.toContain("on their behalf at your level");
+  }
 }), hostTimeout(120_000));
 
 it("keeps the person's request on work handed on after a card answer, on the root that asked", () => fixture(async (f) => {
@@ -1036,6 +1041,8 @@ it("offers the results again when the provider reports an API error instead of a
 it("does not hand the model a queued follow-up that a restart recovered with an unknown outcome", () => fixture(async (f) => {
   await f.api("/api/config", { threads: { maxConcurrentPerBot: 1 } }, "PATCH");
   const other = (await f.api(`/api/bots/${f.chief.id}/tasks`, { title: "Second conversation" })).task.threadId;
+  // a new conversation is the starred chat, which never waits for a slot: star the first one again so this one queues
+  await f.api(`/api/bots/${f.chief.id}`, { mainThreadChoice: f.thread }, "PATCH");
   f.plan[f.chief.id] = { turns: [{ reply: "Noted." }, { readyFile: f.gate("hold-ready"), reply: "Held", gateFile: f.gate("hold") }, { reply: "never", gateFile: f.gate("never") }] };
   await f.send("Warm up.", other);
   await f.wait(other);

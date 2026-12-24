@@ -170,6 +170,36 @@ describe("taking browser control implicitly", () => {
     expect(h.sent).toEqual([back, press, lift]);
   });
 
+  it("sends input straight behind a take the server queues it behind, without waiting a round trip for the grant", async () => {
+    const h = harness();
+    const take = deferred();
+    const order: string[] = [];
+    h.transport.take.mockImplementationOnce(() => { order.push("take"); return take.promise; });
+    h.transport.send.mockImplementation((input: PreviewStreamInput) => { order.push(input.type === "mouse" ? input.action : input.type); h.sent.push(input); });
+    Object.assign(h.transport, { pipelines: () => true });
+    h.interact(press);
+    await settle();
+    h.interact(lift, back, back);
+    expect(order).toEqual(["take", "down", "up", "history"]);
+    take.resolve(); await settle();
+    expect(h.sent).toEqual([press, lift, back]);
+    expect(h.options.onTakeStatus).toHaveBeenLastCalledWith("");
+    h.control.dropped();
+    expect(h.options.onTakeStatus).toHaveBeenLastCalledWith("stale");
+  });
+
+  it("buffers as before when the server cannot queue input behind a take", async () => {
+    const h = harness();
+    const take = deferred();
+    h.transport.take.mockImplementationOnce(() => take.promise);
+    Object.assign(h.transport, { pipelines: () => false });
+    h.interact(press, lift);
+    await settle();
+    expect(h.sent).toEqual([]);
+    take.resolve(); await settle();
+    expect(h.sent).toEqual([press, lift]);
+  });
+
   it("does not take control for page input after the input queue halted", async () => {
     const h = harness();
     h.transport.stopped.mockReturnValue(true);
@@ -513,6 +543,14 @@ describe("the v2 stream as a control transport", () => {
     const failed = expect(taking).rejects.toThrow("Could not take control");
     vi.advanceTimersByTime(20_000);
     await failed;
+  });
+
+  it("lets input go behind a take only when the server queues it and the bot is idle", () => {
+    expect(stream({ ...control("unclaimed"), pipelinedTake: true }).transport.pipelines?.()).toBe(true);
+    // the bot is working: the server would drop it, so it waits for the grant as before
+    expect(stream({ ...control("agent"), pipelinedTake: true }).transport.pipelines?.()).toBe(false);
+    // a server that predates queueing drops input sent before its grant
+    expect(stream(control("unclaimed")).transport.pipelines?.()).toBe(false);
   });
 
   it("sends input at once and lets go with a release", async () => {

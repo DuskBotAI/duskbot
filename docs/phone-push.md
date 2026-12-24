@@ -28,9 +28,13 @@ stack together, one notification per conversation on Android with its lines in i
 
 - The preview line travels sealed to the phone's own key (`previewKey` in `PUT /api/mobile/push`, X25519, the Live
   Activity line's seal with the salt in `PUSH_PREVIEW_SEAL`), so only that phone can read it. Without a key (Android
-  before 12, an older app) the line is "New message".
+  before 12, an older app) the line is "New message". `GET /api/mobile/device` answers `previewKey: true` or `false`
+  (null with no registration), never the key; an app that has a key registers again when the workspace says `false`.
 - iPhone: an APNs alert with `mutable-content`, `thread-id` the conversation, `badge` the unread count and no collapse
-  id; the app's Notification Service Extension opens the preview and attaches the bot's picture.
+  id; the app's Notification Service Extension opens the preview and attaches the bot's picture. When notifications
+  are read on any device and the count changes, each iPhone gets a push with only its new count (no alert, no sound,
+  priority 5), within a second of the read. Through the push relay this goes only when the relay's `GET /v1/push`
+  answers `badges: true`, since an older relay would show it as a "New message" alert.
 - Android: a phone that registered with `draws: true` gets data-only high priority FCM messages, which Android hands to
   the app even when it is closed; the app draws the notification itself (MessagingStyle, the bot as the person). An
   older app gets the system-drawn notification on the `messages` channel.
@@ -41,7 +45,7 @@ stack together, one notification per conversation on Android with its lines in i
 On the iPhone, a push that lands while the app is open shows as the system's own banner, unless it is about the
 conversation on screen, which shows nothing. Pushes already in Notification Center are removed once read: when that
 conversation opens, when a read arrives from another device while the app is open, and each time the app comes back.
-An iPhone that stays locked keeps a push read elsewhere until the app next opens.
+An iPhone that stays locked keeps a push read elsewhere until the app next opens; its icon's count follows the read.
 
 On Android, a conversation read anywhere (the desktop, another phone, "mark all read") also clears its notification on
 every other Android phone that was shown it, with the app closed too: once every line a phone got there is read, the

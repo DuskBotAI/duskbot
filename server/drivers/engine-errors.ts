@@ -4,7 +4,8 @@
 import { redactSecretsInText } from "../redact.ts";
 import { hostTimeZone } from "../turn-clock.ts";
 import { toolCountLimitFromError } from "../tool-count-limit.ts";
-import { USAGE_LIMIT } from "./retry.ts";
+import { classifyError, USAGE_LIMIT } from "./retry.ts";
+import { failureOf, type UsageReason } from "../../shared/usage-signals.ts";
 import { usageLimitWait } from "./acp/quiet-status.ts";
 
 export type EngineFailureKind = "credits" | "usage_limit" | "rate_limit" | "overloaded" | "server" | "tool_schema" | "tool_count" | "refused" | "network" | "session_id";
@@ -218,13 +219,40 @@ export interface ErrorReplyFailure {
   limitResetsAt?: number;
 }
 
-/** A reply that is only a provider's error body, as the failed turn it is; null for any other text. It reads by its
- * words, as the same failure thrown would, and an account out of credits needs the person's setup. A 429 whose wait is
- * longer than an engine retries on its own is a usage limit too, and the wait names its reset. */
+/** An engine's own error line posted as its whole reply: Gemini CLI's "[API Error: …]", Copilot CLI's "Execution failed:
+ * …", OpenCode's "Error: …" or "ProviderModelNotFoundError: …", "API Error: 401 …". */
+const ERROR_LINE_REPLY = /^(?:\[API Error: [^\n]+\]|(?:API Error|Error|Internal error|Execution failed|Request failed|Fatal error)\b:? [^\n]+|(?:AI_)?[A-Z][A-Za-z]*Error(?: \[[\w-]+\])?: [^\n]+)$/;
+const ERROR_LINE_MAX = 1_000;
+/** what an error line must say before it counts as one: only these name a failure a person or a retry acts on */
+const ERROR_LINE_REASONS: ReadonlySet<UsageReason> = new Set(["auth", "model_not_found", "context", "quota", "rate_limit", "provider_down", "network", "timeout"]);
+
+function errorLineFailure(provider: string, text: string, now: number, timeZone?: string): ErrorReplyFailure | null {
+  const line = text.trim().split(/\r?\n/).filter((part) => part.trim()).join(" ");
+  if (line.length > ERROR_LINE_MAX || !ERROR_LINE_REPLY.test(line)) return null;
+  const usage = failureOf(line).reason;
+  const said = engineFailureKind(line);
+  const kind = said ?? (usage === "quota" ? "usage_limit" : null);
+  const auth = usage === "auth" || classifyError({ text: line }).reason === "auth";
+  if (!kind && !auth && !ERROR_LINE_REASONS.has(usage)) return null;
+  const bare = line.replace(/^\[API Error: ([\s\S]+)\]$/, "$1").replace(/^(?:Error|Execution failed|Request failed|Fatal error):? /i, "");
+  const resetsAt = kind === "usage_limit" ? limitResetFromWords(line, now) : undefined;
+  const plain = kind && kind !== "refused" ? engineFailureMessage(provider, bare, { kind, resetsAt, timeZone }) : null;
+  const reason = providerReason(bare);
+  const message = plain ?? `${provider} stopped with an error${reason ? `: "${reason}"` : ""}.`;
+  if (kind === "credits") return { message, stopReason: "auth_required", setup: true };
+  if (kind === "usage_limit") return { message, stopReason: "quota", limit: "engine", ...(resetsAt ? { limitResetsAt: resetsAt } : {}) };
+  if (auth && !kind) return { message, stopReason: "auth_required", setup: true };
+  return { message, stopReason: "rpc_error" };
+}
+
+/** A reply that is only a provider's error body or an engine's error line, as the failed turn it is; null for any other
+ * text. It reads by its words, as the same failure thrown would, and an account out of credits or signed out needs the
+ * person's setup. A 429 whose wait is longer than an engine retries on its own is a usage limit too, and the wait names
+ * its reset. */
 export function errorReplyFailure(provider: string, text: string, now = Date.now(), timeZone?: string): ErrorReplyFailure | null {
   const match = ERROR_REPLY.exec(text.trim());
   const body = match?.[2];
-  if (!match || !body || !isErrorBody(body)) return null;
+  if (!match || !body || !isErrorBody(body)) return errorLineFailure(provider, text, now, timeZone);
   const status = Number(match[1]);
   const waitMs = Number(match[3] ?? 0);
   const said = engineFailureKind(body, status);

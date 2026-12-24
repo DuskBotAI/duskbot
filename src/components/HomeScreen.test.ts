@@ -3,7 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, it } from "vitest";
 import { setLocale } from "@/lib/i18n";
 import { CloudSetupSteps } from "./CloudSetupSteps";
-import { homeDay, homeScreenText } from "./HomeScreen";
+import { pausedDay } from "@/lib/paused-cloud";
+import { homeScreenText } from "./HomeScreen";
 
 beforeEach(() => setLocale("en"));
 
@@ -43,20 +44,18 @@ it("while the Admin sets My Cloud up, the screen says so plainly, with its step,
 
 it("a Cloud that isn't running says what it is in plain words with its one action; one that doesn't answer says Try again, with no endless spinner", () => {
   const now = new Date(2026, 9, 30, 12).getTime(), day = new Date(2026, 10, 1, 9).getTime();
-  expect(homeScreenText({ screen: "ended", name: "My Cloud", deleteAt: day }, now))
-    .toEqual({ title: "My Cloud has ended.", body: "Its files are deleted on November 1.", reason: null, action: "buy", busy: false });
-  expect(homeScreenText({ screen: "ended" }).title).toBe("This cloud has ended.");
-  expect(homeScreenText({ screen: "ended", name: "Old" }).body, "its files' day only when the Admin names it").toBeNull();
+  expect(homeScreenText({ screen: "ended", name: "My Cloud", deleteAt: day }, now)).toEqual({ title: "Your cloud is paused",
+    body: "Your bots and their chats are kept until November 1. Buy it back before then and everything is where you left it.", reason: null, action: "buy", busy: false });
+  expect(homeScreenText({ screen: "ended", name: "Old" }).body, "the day only when the Admin names it").toBe("Your bots and their chats are kept for now.");
   expect(homeScreenText({ screen: "checkout", name: "Client B" })).toEqual({ title: "The checkout for Client B wasn't finished.", body: "Nothing was charged. Continue to finish it in your browser.", reason: null, action: "continue", busy: false });
   expect(homeScreenText({ screen: "checkout" }).title).toBe("This checkout wasn't finished.");
-  expect(homeScreenText({ screen: "payment", name: "Client B" }))
-    .toEqual({ title: "Your payment didn't go through.", body: "Update your card to get your cloud back.", reason: null, action: "card", busy: false });
-  expect(homeScreenText({ screen: "payment", name: "Client B", deleteAt: day }, now).body).toBe(`Update your card to get your cloud back. Its data is kept until ${homeDay(day, now)}.`);
-  expect(homeScreenText({ screen: "payment", name: "Client B", deleteAt: day, trial: true }, now))
-    .toEqual({ title: "Upgrade to keep using your cloud", body: `Your trial ended. Its data is deleted on ${homeDay(day, now)} unless you upgrade.`, reason: null, action: "upgrade", busy: false });
+  expect(homeScreenText({ screen: "payment", name: "Client B", deleteAt: day }, now)).toEqual({ title: "Your cloud is paused",
+    body: "Your last payment didn't go through. Your bots and their chats are kept until November 1, so update your card to pick up where you left off.", reason: null, action: "card", busy: false });
+  expect(homeScreenText({ screen: "payment", name: "Client B", deleteAt: day, trial: true }, now)).toEqual({ title: "Your cloud is paused",
+    body: "Your free trial ended. Your bots and their chats are kept until November 1, so upgrade to pick up where you left off.", reason: null, action: "upgrade", busy: false });
   expect(homeScreenText({ screen: "offline", name: "Acme" })).toMatchObject({ title: "Can't reach Acme right now.", action: "retry", busy: false });
   expect(homeScreenText({ screen: "offline" })).toMatchObject({ title: "Can't reach my cloud right now.", action: "retry", busy: false });
-  expect(homeDay(new Date(2027, 0, 5).getTime(), now), "another year is named").toBe("January 5, 2027");
+  expect(pausedDay(new Date(2027, 0, 5).getTime(), now), "another year is named").toBe("January 5, 2027");
   for (const screen of ["ended", "checkout", "payment"] as const) {
     for (const words of Object.values(homeScreenText({ screen, name: "Client B", deleteAt: day }, now))) expect(String(words)).not.toMatch(/—|\bVM\b|engine|ctx|server/i);
   }

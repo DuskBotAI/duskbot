@@ -56,6 +56,8 @@ export interface AdmissionMessage {
   engineCanSteer?: boolean;
   /** What the person chose for a message sent while the turn runs; absent means steer where the turn can take it. */
   followUp?: FollowUp;
+  /** The running turn is a routine's or an outside event's: its result is the run's own, so nothing is steered into it. */
+  automationTurn?: boolean;
   /** Room queues drain one item per turn, so only the head may jump into the live speaker's turn. */
   isQueueHead?: boolean;
   speakerPresent?: boolean;
@@ -98,10 +100,11 @@ export function admit(
 ): AdmissionDecision {
   switch (surface) {
     case "direct-busy": {
-      // Restart waits for the Stop it asks for. A chosen queue counts only where the turn could take steering: one that
-      // cannot queues anyway, as it always has (person-first may still stop it for the person's message).
+      // Restart waits for the Stop it asks for; a chosen queue waits for the turn to end on every engine. An unchosen
+      // queue is a steer the engine cannot take now: the message shows at once and runs next.
       if (message.followUp === "restart") return { action: "queue", chose: "restart" };
-      if (message.engineCanSteer === true && message.followUp === "queue") return { action: "queue", chose: "queue" };
+      if (message.followUp === "queue") return { action: "queue", chose: "queue" };
+      if (message.automationTurn) return { action: "queue" };
       if (message.engineCanSteer !== true || message.pendingComputerSelection) return { action: "queue" };
       if (imagesBlockSteer(message)) return { action: "queue", blockedBy: "images" };
       return { action: "steer" };

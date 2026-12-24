@@ -84,7 +84,7 @@ beforeAll(async () => {
     driver: "claudeAgent", config: { cli: join(ROOT, "server/testing/fake-claude-cli.ts") },
     environment: { FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_DUMP: dumpFile, FAKE_CLAUDE_SLOW_FINISH_GATE: finishFile },
   };
-  writeFileSync(join(data, "config.json"), JSON.stringify({ instances: {
+  writeFileSync(join(data, "config.json"), JSON.stringify({ features: { llmThreadTitles: false }, instances: {
     claude: engine,
     vpsFixture: { ...engine, environment: { ...engine.environment, FAKE_CLAUDE_USES_CLOUD_COMPUTER: "1" } },
   } }));

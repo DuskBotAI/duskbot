@@ -111,7 +111,7 @@ function RowBody({ lead, name, age }: { lead: ReactNode; name: string; age: stri
   );
 }
 
-function ActionRow({ name, lead, age, onClick, ...rest }: { name: string; lead: ReactNode; age: string | null; onClick: () => void; "data-panel-row"?: string }) {
+export function ActionRow({ name, lead, age, onClick, ...rest }: { name: string; lead: ReactNode; age: string | null; onClick: () => void; "data-panel-row"?: string }) {
   return (
     <button
       type="button"

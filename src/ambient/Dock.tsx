@@ -67,7 +67,7 @@ export function Dock({ bridge }: { bridge: AmbientBridge }) {
   // the same words every summary: kept as one object, so the mascots are not drawn again for each streamed word
   const labelsKey = JSON.stringify(snapshot?.labels ?? {});
   const labels = useMemo(() => JSON.parse(labelsKey) as AmbientLabels, [labelsKey]);
-  const bots: readonly AmbientBot[] = snapshot?.bots ?? NONE;
+  const bots: readonly AmbientBot[] = useMemo(() => snapshot?.bots.filter((bot) => !bot.room) ?? NONE, [snapshot]);
   const lang = snapshot?.lang ?? "";
   const d = dock?.dock ?? FALLBACK_DOCK;
   // the window runs past the screen's edge (ambient-geometry.mjs): the body paints into that strip, so no seam can show

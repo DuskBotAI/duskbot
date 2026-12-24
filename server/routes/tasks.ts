@@ -15,8 +15,9 @@ import type { ThreadStarters } from "../thread-starters.ts";
 import { titleConversationExcerpt, type ThreadTitleSource } from "../thread-title.ts";
 import type { MessagePage } from "./channels.ts";
 import { bulkDeleteThreadIds, type BulkDeleteRefusal } from "./bulk-delete.ts";
+import { parseBackups } from "../own-models.ts";
 import { PASS, type RouteHandler } from "./table.ts";
-import { archiveEmptySideConversations, startsSideConversation } from "../side-conversations.ts";
+import { archiveEmptySideConversations, keepPromotedMain, startsSideConversation } from "../side-conversations.ts";
 import { sawThread } from "../thread-presence.ts";
 import { readThreadNotifications } from "./notifications.ts";
 
@@ -64,8 +65,17 @@ export interface TaskRouteDeps {
   rejectDeletedThreadSkillStages(cleanups: Array<{ botId: string; stagedId: string }>): void;
   /** A person opened this conversation (a Team Cloud's Needs you lines for them there are done). */
   threadRead?(auth: RequestAuth, threadId: string): void;
-  /** A new chat was started from this one (`from`, the composer's /new): its memory is captured and it says so. */
+  /** A new chat was started from this one (`from`, the composer's /new): its memory is captured. */
   leftForNewChat?(botId: string, fromThreadId: string, newThreadId: string): void;
+  /** The bot's first message in a chat the person opened. */
+  greetNewChat?(botId: string, threadId: string): void;
+  /** The conversation the bot opens to when threads are hidden. */
+  mainThread?(botId: string): string | undefined;
+  /** A conversation the person just started (/new, New conversation) becomes the bot's starred chat, where its automations
+   * work from then on. */
+  starChat?(botId: string, threadId: string): void;
+  /** An engine with this id is set up here, so a conversation may name it as a backup. */
+  engineHere?(instanceId: string): boolean;
 }
 
 /** `deleteTasks`: the same deletion for the server's own use (a person leaving a Team Cloud, host/team-member-left.ts). */
@@ -92,6 +102,7 @@ export function createTaskRoutes(deps: TaskRouteDeps): RouteHandler & { deleteTa
     return null;
   };
   const deleteTasks = (botId: string, threadIds: string[]) => {
+    const mainBefore = deps.mainThread?.(botId);
     const stagedSkillCleanups = new Map(threadIds.map((threadId) => [threadId, stagedSkillCleanupsForThread(threadId)]));
     for (const threadId of threadIds) coordinator.cancelDirect(threadId, "The source conversation was deleted");
     const result = store.deleteTasks(botId, threadIds);
@@ -102,6 +113,10 @@ export function createTaskRoutes(deps: TaskRouteDeps): RouteHandler & { deleteTa
       handoffs.forget(threadId);
       settleDirectFollowup(directTurnGenerationByThread.get(threadId));
       rejectDeletedThreadSkillStages(stagedSkillCleanups.get(threadId) ?? []);
+    }
+    if (result?.deleted.length) {
+      archiveEmptySideConversations(store, botId, result.bot.threadId, (threadId) => threadBusy(botId, threadId));
+      if (mainBefore && result.deleted.includes(mainBefore)) keepPromotedMain(store, botId, deps.mainThread?.(botId));
     }
     return result;
   };
@@ -187,13 +202,25 @@ export function createTaskRoutes(deps: TaskRouteDeps): RouteHandler & { deleteTa
         return json(res, 400, { error: "from must be one of this bot's conversations" });
       }
       if (body.from !== undefined && cloudThreadRefusal(auth, body.from)) return json(res, 403, { error: cloudThreadRefusal(auth, body.from) });
+      // /new from a chat nothing was said in: that chat is already fresh and is kept, as /new sent as a message keeps it
+      if (typeof body.from === "string" && body.projectId === undefined && cwd === undefined && body.select !== false && !threadBusy(bot.id, body.from)
+        && !store.activePath(body.from).some((message) => message.role === "user")) {
+        const kept = store.switchTask(bot.id, body.from);
+        const task = kept && store.taskByThread(bot.id, body.from);
+        if (kept && task) {
+          deps.starChat?.(bot.id, task.threadId);
+          return json(res, 200, { bot: publicBot(store.bot(bot.id)!), task: wireTask(task, kept.modelSelection), kept: true });
+        }
+      }
       const task = store.createTask(bot.id, typeof body.title === "string" ? body.title : undefined, body.select !== false, body.projectId, undefined, body.approvalMode, undefined, cwd,
         startsSideConversation(store, bot.id));
       if (!task) return json(res, 500, { error: "couldn't create that task" });
       // Who opened it decides who may answer its cards on a shared workspace.
       if (auth.kind === "session") threadStarters.set(task.threadId, actorKey(auth));
       archiveEmptySideConversations(store, bot.id, task.threadId, (threadId) => threadBusy(bot.id, threadId));
+      if (body.select !== false) deps.starChat?.(bot.id, task.threadId);
       if (typeof body.from === "string") deps.leftForNewChat?.(bot.id, body.from, task.threadId);
+      else if (body.greet === true) deps.greetNewChat?.(bot.id, task.threadId);
       return json(res, 201, { bot: publicBot(store.bot(bot.id)!), task: wireTask(task, store.bot(bot.id)!.modelSelection) });
     }
     m = path.match(/^\/api\/bots\/([\w-]+)\/tasks\/delete$/);
@@ -244,7 +271,7 @@ export function createTaskRoutes(deps: TaskRouteDeps): RouteHandler & { deleteTa
       if (!body || typeof body !== "object" || Array.isArray(body)) return json(res, 400, { error: "body must be a JSON object" });
       const current = store.projectBotForTask(m[1], m[2]);
       if (!current) return json(res, 404, { error: "no such task" });
-      const allowed = new Set(["title", "projectId", "modelSelection", "updateBotDefault", "resetApprovalToAsk", "approvalMode", "autoApprove", "requireAvailableModel", "pinnedMessageId", "acknowledgeLocalAuto", "archivedAt", "pinned", "snoozedUntil", "surface", "refreshPermissions", "link", "nextTurn"]);
+      const allowed = new Set(["title", "projectId", "modelSelection", "updateBotDefault", "resetApprovalToAsk", "approvalMode", "autoApprove", "requireAvailableModel", "pinnedMessageId", "acknowledgeLocalAuto", "archivedAt", "pinned", "snoozedUntil", "surface", "refreshPermissions", "link", "nextTurn", "fallback"]);
       if (Object.keys(body).some((key) => !allowed.has(key))) return json(res, 400, { error: "unsupported thread setting" });
       const notYours = cloudThreadRefusal(auth, m[2]);
       if (notYours) return json(res, 403, { error: notYours });
@@ -349,6 +376,20 @@ export function createTaskRoutes(deps: TaskRouteDeps): RouteHandler & { deleteTa
         if (body.pinnedMessageId === null || body.pinnedMessageId === "") patch.pinnedMessageId = undefined;
         else if (typeof body.pinnedMessageId === "string" && store.messagesFor(current.threadId).some((message) => message.id === body.pinnedMessageId)) patch.pinnedMessageId = body.pinnedMessageId;
         else return json(res, 400, { error: "pinnedMessageId must belong to this thread" });
+      }
+      if (body.fallback !== undefined) {
+        // null follows the bot's backups again; [] is No backup
+        if (body.fallback === null) patch.fallback = undefined;
+        else {
+          const parsed = parseBackups(body.fallback, deps.engineHere);
+          if (!parsed.ok) return json(res, 400, { error: parsed.error });
+          const known = current.fallback ?? [];
+          if (parsed.backups.some((pick) => !known.some((was) => was.instanceId === pick.instanceId && was.model === pick.model))
+            && auth.kind === "loopback" && !DESKTOP_MANAGED && !req.headers.origin && store.bots.some((bot) => bot.busy)) {
+            return json(res, 409, { error: "Add backups from the app or a paired device while bots are working." });
+          }
+          patch.fallback = parsed.backups;
+        }
       }
       if (body.modelSelection !== undefined) {
         if (current.approvalGrant) return json(res, 409, { error: "the bot's approval mode is still being confirmed" });

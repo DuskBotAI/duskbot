@@ -53,12 +53,16 @@ it("turns schedules and webhooks back on, removes a deleted bot's automations, a
     const { runId } = await accepted.json() as { runId: string };
     await expect.poll(async () => (await state()).runs.find((run) => run.id === runId)?.status, { timeout: 30_000 }).toBe("completed");
 
-    // 3. A one-time schedule whose time has passed is not switched back on to run again: it says why.
+    // 3. A one-time schedule switches off and on before its time; once it has run it is gone, and its run stays in history.
+    const later = (await api("POST", "/api/routines", { name: "Later", prompt: "Remind me later.", botId: scout, schedule: { type: "once", at: Date.now() + 3_600_000 } }, 201)).routine;
+    expect((await api("PATCH", `/api/routines/${later.id}`, { enabled: false })).routine).toMatchObject({ enabled: false, nextRunAt: null });
+    expect((await api("PATCH", `/api/routines/${later.id}`, { enabled: true })).routine).toMatchObject({ enabled: true, nextRunAt: later.schedule.at });
     const once = (await api("POST", "/api/routines", { name: "Reminder", prompt: "Remind me once.", botId: scout, schedule: { type: "once", at: Date.now() + 1_000 } }, 201)).routine;
-    await expect.poll(async () => (await state()).routines.find((candidate) => candidate.id === once.id)?.enabled, { timeout: 30_000 }).toBe(false);
     await expect.poll(async () => (await state()).runs.filter((run) => run.routineId === once.id && run.status === "completed").length, { timeout: 30_000 }).toBe(1);
-    expect((await api("PATCH", `/api/routines/${once.id}`, { enabled: true }, 400)).error).toBe("Its time has passed. Edit it to pick a new time.");
-    expect((await state()).routines.find((candidate) => candidate.id === once.id)?.enabled).toBe(false);
+    await expect.poll(async () => (await state()).routines.some((candidate) => candidate.id === once.id), { timeout: 30_000 }).toBe(false);
+    expect((await state()).runs.find((run) => run.routineId === once.id)).toMatchObject({ routineName: "Reminder", status: "completed" });
+    expect((await api("PATCH", `/api/routines/${once.id}`, { enabled: true }, 404)).error).toBe("no such routine");
+    await api("DELETE", `/api/routines/${later.id}`);
 
     // 4. Deleting a bot from the app removes its schedules, its webhooks, their runs, and its address stops working.
     const before = await send(goneHook.credential.url, { lead: "Before" });
@@ -79,7 +83,8 @@ it("turns schedules and webhooks back on, removes a deleted bot's automations, a
     expect(readFileSync(join(server.dataDir, "routines.json"), "utf8")).toContain(oldRoutine.id);
     await server.start();
     now = await state();
-    expect(now.routines.map((candidate) => candidate.id)).toEqual(expect.arrayContaining([routine.id, once.id]));
+    expect(now.routines.map((candidate) => candidate.id)).toContain(routine.id);
+    expect(now.routines.map((candidate) => candidate.id)).not.toContain(once.id);
     expect(now.routines.map((candidate) => candidate.botId)).not.toContain(old);
     expect(now.webhooks.map((candidate) => candidate.id)).not.toContain(oldHook.webhook.id);
     expect(readFileSync(join(server.dataDir, "routines.json"), "utf8")).not.toContain(oldRoutine.id);

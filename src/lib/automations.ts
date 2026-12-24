@@ -1,6 +1,6 @@
 // Automations as a person reads them: one plain sentence, one status word, "last ran" and "next". Built from the
 // store's schedules (routines), webhooks and runs, so the Automations page, its panel and the chat card never disagree.
-import { cronScheduleLabel } from "../../shared/cron-label";
+import { cronCadence, cronScheduleLabel } from "../../shared/cron-label";
 import { plainTimeZone } from "../../shared/plain-time-zone";
 import { activeLocale, t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
@@ -9,6 +9,7 @@ import type { WebhookAttempt, WebhookTrigger } from "@/lib/webhooks";
 import type { AppTrigger } from "@/lib/app-triggers";
 import { appProblem, appStatusParts, appWhen, skippedToday } from "@/lib/app-automations";
 import { limitResetWhen } from "@/lib/limit-resets";
+import { cadenceWhen } from "@/lib/schedule-label";
 import { isLimitSkip, partlyDone } from "@/lib/routine-display";
 import { plainFailureWords } from "@/lib/failed-reply";
 import { plainErrorLine } from "@/lib/plain-error";
@@ -38,6 +39,11 @@ export interface Automation {
   readsAndDrafts?: boolean;
   /** kind "schedule": the webhook that runs it from outside (its address); its runs are this routine's. */
   addressId?: string;
+}
+
+/** A run of it, not a test, is queued or working, so Run now has nothing to start. */
+export function runUnderway(automation: Pick<Automation, "runs">): boolean {
+  return automation.runs.some((run) => !run.dryRun && (run.status === "queued" || run.status === "running" || run.status === "waiting"));
 }
 
 const runTime = (run: RoutineRun) => run.startedAt ?? run.scheduledFor ?? run.createdAt;
@@ -174,9 +180,9 @@ export function plainWhen(schedule: RoutineSchedule): string {
     return t("automations.when.once", { date: new Date(schedule.at).toLocaleDateString(locale(), { weekday: "long", month: "long", day: "numeric" }), time: clock(schedule.at, true) });
   }
   if (schedule.type === "cron") {
-    // "Every 2 minutes" is a cron step: an interval runs at most every 5 minutes, so a bot asked for less writes this.
-    const minutes = /^\*\/([1-5]?\d) \* \* \* \*$/.exec(schedule.expression.trim())?.[1];
-    if (minutes && Number(minutes) >= 2) return t("automations.when.everyMinutes", { count: Number(minutes) });
+    // "Every minute" is a cron step: an interval runs at most every 5 minutes, so a bot asked for less writes this.
+    const cadence = cronCadence(schedule.expression);
+    if (cadence) return cadenceWhen(cadence);
     const daily = cronAsDaily(schedule.expression);
     if (daily) {
       const when = dailyWhen(daily.time, daily.weekdays);

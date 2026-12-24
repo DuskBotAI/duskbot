@@ -1,3 +1,4 @@
+import { hideSplash } from "./splash";
 import "../../../electron/legacy-names.mjs";
 import { Capacitor } from "@capacitor/core";
 import { mountMobile } from "@/mobile/boot";
@@ -12,4 +13,4 @@ if (errors.enabled) {
 }
 
 const platform = Capacitor.isNativePlatform() ? await nativePlatform() : webPlatform();
-mountMobile(platform);
+mountMobile(platform, hideSplash);

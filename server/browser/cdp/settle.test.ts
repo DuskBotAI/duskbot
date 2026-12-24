@@ -36,6 +36,8 @@ describe("bot-check interstitials", () => {
     ["a bare 429", { title: "", text: "Too Many Requests", textLength: 17, status: 429 }, [], { vendor: "Site", state: "blocked" }],
     ["Reddit's network security block", { title: "Blocked", text: "You've been blocked by network security. To continue, log in to your Reddit account.", textLength: 120, status: 403 }, [], { vendor: "Site", state: "blocked" }],
     ["YouTube's sign-in wall for bots", { title: "YouTube", text: "Sign in to confirm you're not a bot", textLength: 400 }, [], { vendor: "Site", state: "blocked" }],
+    ["Clerk's bot block on OpenRouter's sign-up", { title: "Sign up | OpenRouter", text: "We couldn't complete this request\nFor your security, this request could not be completed.\nReference: 9f2c1a", textLength: 160, status: 200 }, [], { vendor: "Site", state: "blocked" }],
+    ["an ordinary error that could not complete a request", { title: "Checkout", text: "We couldn't complete this request. Try again.", textLength: 60, status: 200 }, [], null],
     ["a long article that mentions bot protection", { text: "How bot protection works: sites block suspicious traffic ...", textLength: 9_000, status: 200 }, [], null],
     ["a long 403 page with its own content", { title: "Members only", textLength: 3_000, status: 403 }, [], null],
   ])("%s", (_name, probe, frames, expected) => {

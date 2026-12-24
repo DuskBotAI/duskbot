@@ -4,7 +4,8 @@ import path from "node:path";
 import { nativeRequire } from "../data/engine.ts";
 import { normalizeLoudness, normalizePeak } from "./wav.ts";
 import { createG2p, type LexiconTable } from "./g2p.ts";
-import type { ModelStore } from "./models.ts";
+import type { HearModel, ModelStore } from "./models.ts";
+import { joinTokens, parseVocab, tdtGreedy } from "./parakeet.ts";
 
 type Ort = typeof import("onnxruntime-node");
 type Session = import("onnxruntime-node").InferenceSession;
@@ -14,6 +15,9 @@ export const MOONSHINE_RATE = 16_000;
 /** Kokoro's style table has 510 rows: one per possible phoneme count. */
 const MAX_PHONEMES = 509;
 const THREADS = 4;
+/** The Parakeet TDT 0.6B v3 export's prediction network: a 2-layer LSTM of 640 units. */
+const PARAKEET_LAYERS = 2;
+const PARAKEET_HIDDEN = 640;
 
 export const BUILT_IN_VOICES = [
   { id: "af_heart", label: "Heart", accent: "us" },
@@ -103,8 +107,16 @@ export function trimSilence(samples: Float32Array, rate: number, padMs = 40, thr
   return samples.subarray(Math.max(0, start - pad), Math.min(samples.length, end + pad));
 }
 
+interface Parakeet {
+  preprocessor: Session;
+  encoder: Session;
+  decoder: Session;
+  vocab: string[];
+}
+
 export class LocalVoiceEngine {
   private readonly serial = new Serial();
+  private parakeet: Promise<Parakeet> | null = null;
   private kokoro: Promise<{ session: Session; vocab: Record<string, number>; g2p: (text: string) => string }> | null = null;
   private moonshine: Promise<{ encoder: Session; decoder: Session; tokenizer: Tokenizer }> | null = null;
   private readonly styles = new Map<string, Float32Array>();
@@ -142,6 +154,42 @@ export class LocalVoiceEngine {
       readFile(this.models.file("moonshine/tokenizer.json"), "utf8").then((text) => moonshineTokenizer(JSON.parse(text))),
     ]);
     return { encoder, decoder, tokenizer };
+  }
+
+  private async loadParakeet(): Promise<Parakeet> {
+    const ort = await this.ort();
+    const session = (file: string) => ort.InferenceSession.create(this.models.file(`parakeet/${file}`), { intraOpNumThreads: THREADS });
+    const [preprocessor, encoder, decoder, vocab] = await Promise.all([
+      session("nemo128.onnx"),
+      session("encoder-model.int8.onnx"),
+      session("decoder_joint-model.int8.onnx"),
+      readFile(this.models.file("parakeet/vocab.txt"), "utf8").then(parseVocab),
+    ]);
+    return { preprocessor, encoder, decoder, vocab };
+  }
+
+  private parakeetReady() {
+    this.parakeet ??= this.loadParakeet().catch((error) => {
+      this.parakeet = null;
+      throw error;
+    });
+    return this.parakeet;
+  }
+
+  async warmHear(model: HearModel): Promise<void> {
+    if (model === "parakeet-v3") await this.parakeetReady();
+    else await this.moonshineReady();
+  }
+
+  /** Frees a hearing model's memory before its files are deleted. */
+  async unload(model: HearModel): Promise<void> {
+    if (model !== "parakeet-v3" || !this.parakeet) return;
+    const loaded = this.parakeet;
+    this.parakeet = null;
+    await this.serial.run(async () => {
+      const sessions = await loaded.then(({ preprocessor, encoder, decoder }) => [preprocessor, encoder, decoder], () => []);
+      await Promise.all(sessions.map((session) => session.release()));
+    });
   }
 
   private kokoroReady() {
@@ -200,8 +248,9 @@ export class LocalVoiceEngine {
   }
 
   /** Mono float samples at MOONSHINE_RATE in, words out. */
-  async transcribe(samples: Float32Array): Promise<string> {
+  async transcribe(samples: Float32Array, model: HearModel = "moonshine-base"): Promise<string> {
     if (samples.length < MOONSHINE_RATE * 0.15) return "";
+    if (model === "parakeet-v3") return this.transcribeParakeet(samples);
     const ort = await this.ort();
     const { encoder, decoder, tokenizer } = await this.moonshineReady();
     return this.serial.run(async () => {
@@ -245,6 +294,45 @@ export class LocalVoiceEngine {
         }
       }
       return decodeTokens(tokenizer, tokens);
+    });
+  }
+
+  private async transcribeParakeet(samples: Float32Array): Promise<string> {
+    const ort = await this.ort();
+    const { preprocessor, encoder, decoder, vocab } = await this.parakeetReady();
+    return this.serial.run(async () => {
+      const features = await preprocessor.run({
+        waveforms: new ort.Tensor("float32", samples, [1, samples.length]),
+        waveforms_lens: new ort.Tensor("int64", BigInt64Array.from([BigInt(samples.length)]), [1]),
+      });
+      const encoded = await encoder.run({ audio_signal: features.features!, length: features.features_lens! });
+      const out = encoded.outputs!;
+      const [, dim, steps] = out.dims as [number, number, number];
+      const frames = Math.min(steps, Number((encoded.encoded_lengths!.data as BigInt64Array)[0]));
+      const data = out.data as Float32Array;
+      const frame = (t: number) => {
+        const column = new Float32Array(dim);
+        for (let d = 0; d < dim; d += 1) column[d] = data[d * steps + t]!;
+        return new ort.Tensor("float32", column, [1, dim, 1]);
+      };
+      const state = () => new ort.Tensor("float32", new Float32Array(PARAKEET_LAYERS * PARAKEET_HIDDEN), [PARAKEET_LAYERS, 1, PARAKEET_HIDDEN]);
+      const tokens = await tdtGreedy<import("onnxruntime-node").Tensor[]>({
+        frames,
+        vocabSize: vocab.length,
+        blank: vocab.length - 1,
+        initial: [state(), state()],
+        step: async (t, previous, [first, second]) => {
+          const result = await decoder.run({
+            encoder_outputs: frame(t),
+            targets: new ort.Tensor("int32", Int32Array.from([previous]), [1, 1]),
+            target_length: new ort.Tensor("int32", Int32Array.from([1]), [1]),
+            input_states_1: first!,
+            input_states_2: second!,
+          });
+          return { logits: result.outputs!.data as Float32Array, state: [result.output_states_1!, result.output_states_2!] };
+        },
+      });
+      return joinTokens(vocab, tokens);
     });
   }
 }

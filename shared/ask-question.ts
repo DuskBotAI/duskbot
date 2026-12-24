@@ -182,7 +182,7 @@ export const ASK_USER_TOOL_DEFINITION = {
   function: {
     name: ASK_USER_TOOL,
     description:
-      "Ask the person questions when the decision is theirs. Offer concrete options where they exist; they can always answer in their own words. Ask up to six questions in one call rather than one at a time.",
+      "Ask the person only what you cannot settle yourself: something only they know, or before you delete something for good, spend money or send something to other people. Decide everything else yourself and say what you chose. Offer concrete options; they can always answer in their own words. Ask up to six questions in one call rather than one at a time.",
     parameters: {
       type: "object",
       properties: {

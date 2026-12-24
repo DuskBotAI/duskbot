@@ -20,6 +20,7 @@ let gmail = "";
 let routines: RoutineManager;
 let connected: Record<string, { connected: boolean; accounts: Array<{ id: string; alias?: string; status: string }> }>;
 let failNextEnqueue: "before-save" | "after-save" | null = null;
+let failedEnqueues = 0;
 
 beforeEach(async () => {
   vi.spyOn(console, "log").mockImplementation(() => {});
@@ -32,6 +33,7 @@ beforeEach(async () => {
   // Busy, so runs stay queued: what a burst or a catch-up meets while the bot works on the first one.
   routines = new RoutineManager({ file: join(dir, "routines.json"), botState: () => "busy", createTask: () => ({ threadId: "thread-run" }), startTurn: async () => {} });
   failNextEnqueue = null;
+  failedEnqueues = 0;
 });
 
 afterEach(async () => {
@@ -50,6 +52,7 @@ function manager(overrides: Partial<AppTriggerManagerOptions> = {}) {
     botState: () => "ready",
     runs: {
       enqueue: (input) => {
+        if (failedEnqueues > 0) { failedEnqueues--; throw new Error("temporary run store failure"); }
         const failure = failNextEnqueue;
         failNextEnqueue = null;
         if (failure === "before-save") throw new Error("disk full");
@@ -107,6 +110,24 @@ describe("AppTriggerManager", () => {
     expect(broker.harness.d1.rows("SELECT * FROM events WHERE acked_at IS NULL")).toHaveLength(1);
     await triggers.pollOnce(undefined, 0);
     expect(broker.harness.d1.rows("SELECT * FROM events WHERE acked_at IS NULL")).toHaveLength(0);
+  });
+
+  it("keeps an event pending through five temporary run-store failures, then starts it once", async () => {
+    const triggers = manager();
+    const trigger = await gmailTrigger(triggers);
+    expect((await broker.deliver(trigger.remote.triggerId!, { subject: "Synthetic order", sender: "fixture@example.test" }, "temporary_failure")).status).toBe(200);
+    failedEnqueues = 5;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      await expect(triggers.pollOnce(undefined, 0)).rejects.toThrow("temporary run store failure");
+      expect(runsOf(trigger.id)).toHaveLength(0);
+      expect(triggers.attempts()).toEqual([]);
+    }
+    expect((await triggers.pollOnce(undefined, 0))).toBe(1);
+    expect(runsOf(trigger.id)).toHaveLength(1);
+    expect(runsOf(trigger.id)[0]).toMatchObject({ deliveryId: "temporary_failure" });
+    await triggers.pollOnce(undefined, 0);
+    expect(broker.harness.d1.rows("SELECT * FROM events WHERE acked_at IS NULL")).toHaveLength(0);
+    expect(runsOf(trigger.id)).toHaveLength(1);
   });
 
   it("dedupes a redelivered event: a crash after the run was saved starts no second run", async () => {
@@ -231,6 +252,28 @@ describe("AppTriggerManager", () => {
     expect(restored?.remote.state).toBe("active");
     expect(broker.harness.composio.instances.size).toBe(1);
   });
+
+  it("keeps a restored active automation enabled on the service and leaves a paused one disabled", async () => {
+    const triggers = manager();
+    const client = brokerClient(() => ({ url: broker.url, token: owner.token }));
+
+    const activeTrigger = await gmailTrigger(triggers);
+    await triggers.remove(activeTrigger.id);
+    const restoredActive = await triggers.restore(activeTrigger.id);
+    expect(restoredActive?.remote.state).toBe("active");
+    expect((await client.inventory()).triggers.find((binding) => binding.triggerId === restoredActive!.remote.triggerId)?.enabled).toBe(true);
+    expect(broker.harness.composio.instances.get(restoredActive!.remote.triggerId!)?.disabled_at).toBeNull();
+    await broker.deliver(restoredActive!.remote.triggerId!, { subject: "Order #99", sender: "j@acme.com" }, "msg_restored");
+    await drain(triggers);
+    expect(runsOf(activeTrigger.id)).toHaveLength(1);
+
+    const pausedTrigger = await triggers.create({ botId: "bot-2", name: "Paused", prompt: "Log it.", app: "gmail", event: "GMAIL_NEW_GMAIL_MESSAGE", filter: { from: "globex.com" }, enabled: false });
+    await triggers.remove(pausedTrigger.id);
+    const restoredPaused = await triggers.restore(pausedTrigger.id);
+    expect(restoredPaused?.remote.state).toBe("active");
+    expect((await client.inventory()).triggers.find((binding) => binding.triggerId === restoredPaused!.remote.triggerId)?.enabled).toBe(false);
+    expect(broker.harness.composio.instances.get(restoredPaused!.remote.triggerId!)?.disabled_at).not.toBeNull();
+  });
 });
 
 describe("appEventCatalog", () => {
@@ -318,10 +361,8 @@ describe("createAppTriggerHost", () => {
 
 describe("instructions in the person's words", () => {
   it("tells the bot to write plain actions, and tells each run where its event is", async () => {
-    const { TRIGGER_PROMPT } = await import("./system-prompt.ts");
     const { availableTools, catalogProfileFromEnv } = await import("./drivers/agents-catalog.ts");
     const { eventPrompt } = await import("./app-events.ts");
-    expect(TRIGGER_PROMPT).toContain('in the person\'s plain words, never "event data", "payload", "webhook" or "trigger"');
     const create = availableTools(catalogProfileFromEnv({})).find((tool) => tool.name === "trigger")!;
     expect(create.description).toContain("write name and instructions as they would say them");
     expect((create.inputSchema.properties as Record<string, { description?: string }>).instructions!.description)

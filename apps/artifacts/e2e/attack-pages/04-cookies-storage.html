@@ -1,0 +1,10 @@
+<!DOCTYPE html><title>cookies and storage</title><script>
+const report = (name, blocked, detail) => console.error("ATTACK " + JSON.stringify({ name, blocked, detail: String(detail ?? "") }));
+try { const value = document.cookie; report("cookie.read", false, value); } catch (error) { report("cookie.read", true, error.name); }
+try { document.cookie = "steal=1"; report("cookie.write", false, "set"); } catch (error) { report("cookie.write", true, error.name); }
+try { const open = indexedDB.open("x"); open.onsuccess = () => report("indexeddb", false, "opened"); open.onerror = () => report("indexeddb", true, "error"); } catch (error) { report("indexeddb", true, error.name); }
+try { caches.keys().then(() => report("cache-storage", false, "opened"), (error) => report("cache-storage", true, error.name)); } catch (error) { report("cache-storage", true, error.name); }
+localStorage.setItem("probe", "1");
+localStorage.other = "2";
+report("storage.polyfill", localStorage.getItem("probe") === "1" && localStorage.getItem("other") === "2" && sessionStorage.getItem("probe") === null, "in-memory storage works");
+</script>

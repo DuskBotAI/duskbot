@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
 
-import { doorUrl, handleEmail, handleFetch, handleOf, MAX_RAW_BYTES } from "../src/index.js";
+import { doorUrl, edgeVerdict, handleEmail, handleFetch, handleOf, MAX_RAW_BYTES } from "../src/index.js";
 
 function kv() {
   const map = new Map();
@@ -108,5 +108,28 @@ describe("delivering mail", () => {
     await handleEmail(message("scout-1a2b3c@in.dusk.bot", "x".repeat(MAX_RAW_BYTES + 5_000)), e, big.fetcher);
     expect(atob(JSON.parse(big.calls.at(-1).init.body).raw).length).toBe(MAX_RAW_BYTES);
     expect(handleOf("a@other.example", "in.dusk.bot")).toBeNull();
+  });
+
+  it("passes Cloudflare's own verdict from the first Authentication-Results field, and none for a forged one", async () => {
+    const e = env();
+    const d = door();
+    await handleFetch(put("scout-1a2b3c"), e, d.fetcher);
+    const signed = [
+      "Authentication-Results: mx.cloudflare.net (cloudflare);\r\n\tdkim=pass header.d=example.com header.s=s1 header.b=abc;\r\n\tdmarc=pass header.from=example.com policy.dmarc=reject;",
+      " spf=pass (mx.cloudflare.net: domain of me@example.com designates 1.2.3.4) smtp.mailfrom=me@example.com",
+      "Authentication-Results: mx.cloudflare.net; dmarc=fail",
+      "From: me@example.com", "Subject: hi", "", "body",
+    ].join("\r\n");
+    await handleEmail(message("scout-1a2b3c+chat@in.dusk.bot", signed), e, d.fetcher);
+    expect(JSON.parse(d.calls.at(-1).init.body).auth).toEqual({
+      spf: { result: "pass", mailfrom: "me@example.com" },
+      dkim: [{ result: "pass", domain: "example.com" }],
+      dmarc: { result: "pass", from: "example.com" },
+    });
+    const forged = "Authentication-Results: mx.example; dmarc=pass header.from=example.com\r\nAuthentication-Results: mx.cloudflare.net; dmarc=pass\r\nFrom: me@example.com\r\n\r\nbody";
+    await handleEmail(message("scout-1a2b3c+chat@in.dusk.bot", forged), e, d.fetcher);
+    expect(JSON.parse(d.calls.at(-1).init.body).auth).toBeNull();
+    const inBody = "From: me@example.com\r\nSubject: hi\r\n\r\nAuthentication-Results: mx.cloudflare.net; dmarc=pass";
+    expect(edgeVerdict(new TextEncoder().encode(inBody))).toBeNull();
   });
 });

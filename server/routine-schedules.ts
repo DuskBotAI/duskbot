@@ -2,7 +2,7 @@
 import { AFTER_RESET_MS, type LimitResetSchedule, type LimitResetScheduleInput } from "../shared/limit-reset.ts";
 import { normalizeCronSchedule, nextCronRuns, type RoutineCronSchedule } from "../shared/routine-schedule.ts";
 import type { RoutineIntervalWindow } from "../shared/routines.ts";
-import { clockMinutes, INTERVAL_RESTRICTION_SEARCH_MS, intervalAllowsOccurrence, intervalHasRestrictions, MAX_DATE_MS, nextAlignedInterval } from "./routine-intervals.ts";
+import { clockMinutes, INTERVAL_RESTRICTION_SEARCH_MS, intervalAllowsOccurrence, intervalHasRestrictions, isSameLocalDay, latestIntervalOccurrence, MAX_DATE_MS, nextAlignedInterval } from "./routine-intervals.ts";
 
 export interface RoutineIntervalSchedule {
   type: "interval";
@@ -248,4 +248,19 @@ export function limitResetOccurrence(resetsAt: number | null, lastRunFor?: numbe
   if (resetsAt === null || !Number.isFinite(resetsAt)) return null;
   const at = resetsAt + AFTER_RESET_MS;
   return lastRunFor !== undefined && at <= lastRunFor ? null : at;
+}
+
+export type IntervalDispatch =
+  | { kind: "dispatch"; latest: number | null }
+  | { kind: "wait"; latest: number | null; retryAt: number }
+  | { kind: "ended"; latest: number | null };
+
+export function intervalDispatch(schedule: RoutineIntervalSchedule, now: number): IntervalDispatch {
+  const latest = latestIntervalOccurrence(schedule, now);
+  const restricted = schedule.weekdays !== undefined || schedule.window !== undefined;
+  if (intervalAllowsOccurrence(schedule, now) && (!restricted || (latest !== null && isSameLocalDay(latest, now)))) {
+    return { kind: "dispatch", latest };
+  }
+  const retryAt = nextOccurrence(schedule, now);
+  return retryAt === null ? { kind: "ended", latest } : { kind: "wait", latest, retryAt };
 }

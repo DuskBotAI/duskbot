@@ -5,6 +5,8 @@ import { ModelRequestService, type ModelRequestStore, type OptionCardLike } from
 import type { ModelSelection } from "../shared/wire.ts";
 import type { BotRecord } from "./store.ts";
 import { appliesNow, type DirectApplyCheck } from "./direct-apply.ts";
+import { savedKeyNamed } from "./routes/model-providers.ts";
+import type { InstanceConfigMap } from "./contracts.ts";
 
 interface StoredMessage {
   id: string;
@@ -69,6 +71,26 @@ const CAPS: Record<string, { driverKind: string; agentsMcp: boolean }> = {
 const caps = (instanceId: string) => CAPS[instanceId];
 
 describe("ModelRequestService", () => {
+  it("moves a bot onto a saved key named in chat (\"use key 2 for Mia\"), by its number or its name", () => {
+    const key = (url: string, key: string, displayName: string) => ({ driver: "openai-compat", access: "api", displayName, config: { url, key } });
+    const configs: InstanceConfigMap = {
+      claude: { driver: "claudeAgent" },
+      "openai-compat-a": key("https://api.minimax.io/v1", "k1", "MiniMax"),
+      "openai-compat-g": key("https://api.groq.com/openai/v1", "k3", "Groq"),
+      "openai-compat-b": key("https://api.minimax.cn/v1", "k2", "Work"),
+    } as InstanceConfigMap;
+    const store = new MemoryStore();
+    const mia = addBot(store, "Mia", { instanceId: "openai-compat-a", model: "MiniMax-M3.1-Flash" });
+    const service = new ModelRequestService({ store, resolveInstance: (named, bot) => savedKeyNamed(configs, named, bot.modelSelection.instanceId) });
+    const proposal = service.propose({ botId: mia.id, threadId: mia.threadId, selection: { instanceId: "key 2", model: "MiniMax-M3.1-Flash" }, reason: "the person asked" });
+    service.resolve({ botId: mia.id, threadId: mia.threadId, requestId: proposal.requestId, behavior: "allow" });
+    expect(mia.modelSelection).toEqual({ instanceId: "openai-compat-b", model: "MiniMax-M3.1-Flash" });
+    expect(savedKeyNamed(configs, "minimax", "openai-compat-b")).toBe("openai-compat-a");
+    expect(savedKeyNamed(configs, "work", "claude")).toBe("openai-compat-b");
+    expect(savedKeyNamed(configs, "key 3", "openai-compat-a")).toBeUndefined();
+    expect(savedKeyNamed(configs, "key 1", "claude")).toBeUndefined();
+  });
+
   it("renders engine-switch capability warnings and applies the reviewed change", () => {
     const store = new MemoryStore();
     const bot = addBot(store, "Scout");

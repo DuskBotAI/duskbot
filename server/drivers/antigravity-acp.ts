@@ -12,14 +12,22 @@ import { delimiter, join, resolve } from "node:path";
 
 import { DATA_DIR, stripWorkspaceCredentialEnv } from "../config.ts";
 import { writeFileAtomic } from "../atomic.ts";
+import { InstallFailure } from "../install-failure.ts";
 import { killCliTree, spawnCli } from "../procs.ts";
 import type { ModelCatalog } from "../contracts.ts";
 import type { ChildProcess } from "node:child_process";
 import type { AntigravityRuntime } from "./antigravity-runtime.ts";
 import { acpVariantOption, surveyModelVariants } from "./acp/config-options.ts";
 import { StderrTail, exitDetail } from "./acp/exit-report.ts";
+import { foreignAntigravityRunning, type ForeignAntigravity } from "./antigravity-conflict.ts";
 import { parseAntigravityAuthorizationUrl } from "./antigravity-oauth.ts";
-import { antigravityTokenState, ensureAntigravitySignIn, forgetAntigravitySignIn, withAntigravitySignInGate } from "./antigravity-signin.ts";
+import {
+  antigravityCliRunsSettled,
+  antigravityTokenState,
+  ensureAntigravitySignIn,
+  forgetAntigravitySignIn,
+  withAntigravitySignInGate,
+} from "./antigravity-signin.ts";
 import {
   VERIFICATION_TEMP_KEY,
   antigravityTempDir,
@@ -93,6 +101,10 @@ function isRemovedAntigravityEnvKey(key: string): boolean {
     || REMOVED_ENVIRONMENT_PREFIXES.some((prefix) => upper.startsWith(prefix));
 }
 
+/** The bot box keeps only an allow-list of names, and Antigravity CLI 1.5.13-1.5.15 picks per-profile file token storage
+ * (the only storage on a server with no keyring) from SSH_CONNECTION, so every boxed Antigravity spawn vouches for it. */
+export const ANTIGRAVITY_BOX_ALLOW_ENV: readonly string[] = ["SSH_CONNECTION"];
+
 const BROWSER_MARKER = "__DUSK_ANTIGRAVITY_AUTH_URL__";
 const browserHelperSource =
   `process.stderr.on("error",()=>process.exit(0)).write(` +
@@ -162,19 +174,22 @@ export function antigravityProfileDirectory(instanceId: string, baseDir = DATA_D
 /** A removed account's Google sign-in goes with its profile, so no refresh token outlives the account. Best effort:
  * the account is already gone from the config, and Windows refuses while a retiring process still holds a file. */
 export async function removeAntigravityProfile(instanceId: string, baseDir = DATA_DIR): Promise<void> {
-  await rm(antigravityProfileDirectory(instanceId, baseDir), { recursive: true, force: true, maxRetries: 4, retryDelay: 250 })
+  const directory = antigravityProfileDirectory(instanceId, baseDir);
+  await antigravityCliRunsSettled(join(directory, ANTIGRAVITY_APP_DATA_DIR, ANTIGRAVITY_CLI_TOKEN_FILE));
+  await rm(directory, { recursive: true, force: true, maxRetries: 4, retryDelay: 250 })
     .catch((error) => {
       console.warn(`antigravity: could not remove a removed account's profile: ${error instanceof Error ? error.message : String(error)}`);
     });
 }
 
+export function antigravityTokenPaths(instanceId: string, baseDir = DATA_DIR): Pick<AntigravityProfile, "tokenPath" | "legacyTokenPath"> {
+  const acpDirectory = join(antigravityProfileDirectory(instanceId, baseDir), ANTIGRAVITY_APP_DATA_DIR);
+  return { tokenPath: join(acpDirectory, ANTIGRAVITY_CLI_TOKEN_FILE), legacyTokenPath: join(acpDirectory, ANTIGRAVITY_LEGACY_TOKEN_FILE) };
+}
+
 /** Signing out forgets only this account's stored Google sign-in; its profile stays for the next sign-in. */
 export async function removeAntigravitySignIn(instanceId: string, baseDir = DATA_DIR): Promise<void> {
-  const acpDirectory = join(antigravityProfileDirectory(instanceId, baseDir), ANTIGRAVITY_APP_DATA_DIR);
-  await forgetAntigravitySignIn({
-    tokenPath: join(acpDirectory, ANTIGRAVITY_CLI_TOKEN_FILE),
-    legacyTokenPath: join(acpDirectory, ANTIGRAVITY_LEGACY_TOKEN_FILE),
-  });
+  await forgetAntigravitySignIn(antigravityTokenPaths(instanceId, baseDir));
 }
 
 function resolveLinuxCaBundle(baseEnv: NodeJS.ProcessEnv, platform: NodeJS.Platform): string | undefined {
@@ -264,6 +279,18 @@ export async function prepareAntigravityProfile(input: {
   };
 }
 
+/** Antigravity CLI 1.5.25 keeps state under $HOME/.gemini even with --gemini-dir: config/ (config.json, mcp_config.json,
+ * plugins with their hooks and sidecars) and antigravity-cli/ (a SQLite summaries store), shared with the person's own
+ * Gemini and Antigravity and with tools that add plugins there. */
+export function withAntigravityHome(environment: NodeJS.ProcessEnv, home: string): NodeJS.ProcessEnv {
+  const next: NodeJS.ProcessEnv = {};
+  for (const [key, value] of Object.entries(environment)) {
+    const upper = key.toUpperCase();
+    if (upper !== "HOME" && upper !== "USERPROFILE") next[key] = value;
+  }
+  return { ...next, HOME: home, USERPROFILE: home };
+}
+
 /** Signed in while the profile holds a readable Google token; a lost or half-written file is first put back from the copy. */
 export async function antigravityProfileAuthenticated(profile: Pick<AntigravityProfile, "tokenPath"> & Partial<Pick<AntigravityProfile, "legacyTokenPath">>): Promise<boolean> {
   await ensureAntigravitySignIn(profile).catch(() => "none");
@@ -309,7 +336,7 @@ export class AntigravityAcpClient {
         cwd,
         env: profile.environment,
         stdio: ["pipe", "pipe", "pipe"],
-        ...(options.sharedNetwork ? { box: { net: "shared" as const } } : {}),
+        box: { allowEnv: [...ANTIGRAVITY_BOX_ALLOW_ENV], ...(options.sharedNetwork ? { net: "shared" as const } : {}) },
       },
       "bot",
     );
@@ -643,7 +670,9 @@ export async function validateAntigravityRuntime(runtime: AntigravityRuntime, ex
       tempDirectory: antigravityTempDir(DATA_DIR, VERIFICATION_TEMP_KEY),
     });
     tempDirectory = profile.tempDirectory;
-    client = new AntigravityAcpClient(runtime, profile, profileDirectory);
+    const home = join(profileDirectory, "home");
+    await mkdir(home, { recursive: true, mode: 0o700 });
+    client = new AntigravityAcpClient(runtime, { ...profile, environment: withAntigravityHome(profile.environment, home) }, profileDirectory);
     const initialized = await client.initialize();
     if (!isValidAntigravityInitializeResult(initialized, expectedVersion)) {
       throw new Error("The download did not identify as the expected Google Antigravity ACP release.");
@@ -676,7 +705,20 @@ export async function validateAntigravityRuntime(runtime: AntigravityRuntime, ex
       });
     }
   }
-  if (failed) throw failure;
+  if (failed) throw await antigravityVerificationFailure(failure);
+}
+
+export async function antigravityVerificationFailure(
+  error: unknown,
+  running: () => Promise<ForeignAntigravity[]> = foreignAntigravityRunning,
+): Promise<InstallFailure> {
+  const message = error instanceof Error ? error.message : String(error);
+  const foreign = await running().catch(() => []);
+  const reason = /insufficient disk space/iu.test(message) ? "disk"
+    : foreign.length ? "conflict"
+      : /timed out/iu.test(message) ? "timeout" : "start";
+  const beside = foreign.length ? ` (running beside it: ${foreign.join(", ")})` : "";
+  return new InstallFailure(reason, `Antigravity runtime verification failed${beside}: ${message}`, { cause: error });
 }
 
 export async function logoutAntigravity(

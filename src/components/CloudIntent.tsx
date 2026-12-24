@@ -4,6 +4,7 @@ import { MausAvatar } from "@/components/Avatar";
 import { engineReady } from "@/components/EngineLibrary";
 import { staggerIndex } from "@/components/onboarding/beats/shared";
 import { withViewTransition } from "@/components/onboarding/view-transition";
+import { afterViewTransition } from "@/lib/view-transition";
 import { track } from "@/lib/analytics";
 import { productName } from "@/lib/brand";
 import { CLOUD_INTENT_ASKED, CLOUD_INTENT_GIVEN } from "@/lib/cloud-setup";
@@ -50,7 +51,7 @@ export function startCloudSetup(job: string, state: Pick<AppState, "bots" | "sel
     });
   });
   const tidy = () => { delete root.dataset.cloudIntentMorph; };
-  if (transition) void transition.finished.finally(tidy);
+  if (transition) afterViewTransition(transition, tidy);
   else tidy();
   track("cloud_setup_started");
   return true;

@@ -14,8 +14,15 @@ export function createWebSpeech(): VoiceBridge {
   let committed = "";
   let latest = "";
   let finishing = false;
+  let endpointMs = 0;
+  let quiet: ReturnType<typeof setTimeout> | undefined;
+  const hold = () => {
+    clearTimeout(quiet);
+    quiet = undefined;
+  };
 
   const teardown = () => {
+    hold();
     generation += 1;
     const current = recognition;
     recognition = null;
@@ -46,6 +53,8 @@ export function createWebSpeech(): VoiceBridge {
       for (let i = 0; i < event.results.length; i += 1) heard = join(heard, event.results[i]![0]!.transcript.trim());
       latest = join(committed, heard);
       events.transcript({ partial: true, text: latest });
+      hold();
+      if (endpointMs > 0 && latest.trim()) quiet = setTimeout(() => void finish(), endpointMs);
     };
     next.onerror = (event) => {
       if (gen !== generation || event.error === "no-speech" || event.error === "aborted") return;
@@ -69,9 +78,19 @@ export function createWebSpeech(): VoiceBridge {
     }
   };
 
+  const finish = async () => {
+    hold();
+    if (!recognition) return;
+    finishing = true;
+    mic?.close();
+    mic = null;
+    try { recognition.stop(); } catch { ended({ code: 0, reason: "completed" }); }
+  };
+
   return {
     async speechStart(options) {
       teardown();
+      endpointMs = options?.endpointMs && options.endpointMs > 0 ? options.endpointMs : 0;
       const gen = generation;
       committed = latest = "";
       finishing = false;
@@ -85,13 +104,7 @@ export function createWebSpeech(): VoiceBridge {
     async speechStop() {
       teardown();
     },
-    async speechFinish() {
-      if (!recognition) return;
-      finishing = true;
-      mic?.close();
-      mic = null;
-      try { recognition.stop(); } catch { ended({ code: 0, reason: "completed" }); }
-    },
+    speechFinish: finish,
     onSpeechTranscript: events.onSpeechTranscript,
     onSpeechEnd: events.onSpeechEnd,
     onSpeechLevel: events.onSpeechLevel,

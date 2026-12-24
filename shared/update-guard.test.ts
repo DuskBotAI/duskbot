@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { acceptPolicy, compareVersions, forgive, freshUpdateRecord, idleForUpdate, inRollout, parsePolicy, refusal, review, rolledBack, sawRun, selfTested, settle, startTrial, TRIAL_MS } from "./update-guard.ts";
+import { acceptPolicy, compareVersions, excuseRun, forgive, taskFailure, freshUpdateRecord, idleForUpdate, inRollout, parsePolicy, refusal, review, rolledBack, sawRun, selfTested, settle, startTrial, TRIAL_MS } from "./update-guard.ts";
 
 const v = (version: string) => ({ version, sha256: version.replace(/\./g, "").padEnd(64, "a").slice(0, 64) });
 
@@ -52,6 +52,32 @@ describe("update guard", () => {
     const verdict = sawRun(r, { id: "y", ok: false }, 3);
     expect(verdict).toMatchObject({ action: "rollback", reason: "runs_failed" });
     expect(rolledBack(r, v("2.0.0"), "runs_failed", 4).failedRuns).toEqual(["x", "y"]);
+  });
+
+  it("never counts a run that failed for the task itself, and stops counting one already counted", () => {
+    const r = freshUpdateRecord(v("1.4.1"));
+    startTrial(r, v("1.4.2"), 0);
+    selfTested(r, true, 1);
+    expect(sawRun(r, { id: "a", ok: false, task: true }, 2)).toEqual({ action: "wait" });
+    expect(sawRun(r, { id: "b", ok: false }, 3)).toEqual({ action: "wait" });
+    expect(sawRun(r, { id: "c", ok: false }, 4)).toMatchObject({ action: "rollback", reason: "runs_failed" });
+    excuseRun(r, "b");
+    expect(r.trial).toMatchObject({ runs: [{ id: "c", ok: false }], excused: ["a", "b"] });
+    expect(review(r, 5)).toEqual({ action: "wait" });
+    expect(sawRun(r, { id: "d", ok: false }, 6)).toMatchObject({ action: "rollback", reason: "runs_failed" });
+  });
+
+  it("reads a task failure from the run's own cause, never from a crash, a restart or an unknown error", () => {
+    expect(taskFailure({ status: "failed", failedFor: "bot_failed", error: "Nitter returned 403, so current post metrics could not be reconciled." })).toBe(true);
+    expect(taskFailure({ status: "failed", failedFor: "unanswered", error: "Nobody answered." })).toBe(true);
+    expect(taskFailure({ status: "missed", error: "The computer was asleep." })).toBe(true);
+    expect(taskFailure({ status: "failed", error: "The assigned bot no longer exists" })).toBe(true);
+    expect(taskFailure({ status: "failed", error: "You've hit your usage limit. Try again at 5pm." })).toBe(true);
+    expect(taskFailure({ status: "failed", failedFor: "restarted", error: "dusk bot restarted twice while this ran" })).toBe(false);
+    expect(taskFailure({ status: "failed", failedFor: "not_ready", error: "Claude Code is not installed" })).toBe(false);
+    expect(taskFailure({ status: "failed", failedFor: "stalled", error: "It stopped answering." })).toBe(false);
+    expect(taskFailure({ status: "failed", error: "TypeError: cannot read properties of undefined" })).toBe(false);
+    expect(taskFailure({ status: "completed" })).toBe(false);
   });
 
   it("never counts a run that failed for want of its computer, for or against the version on trial", () => {

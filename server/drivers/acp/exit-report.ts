@@ -15,10 +15,25 @@ const SIGNAL_WORDS: Partial<Record<NodeJS.Signals, string>> = {
 /** A wrapper (bubblewrap, a shell) reports a child killed by signal N as exit 128 + N. */
 const WRAPPED: Record<number, NodeJS.Signals> = { 132: "SIGILL", 134: "SIGABRT", 135: "SIGBUS", 137: "SIGKILL", 139: "SIGSEGV", 143: "SIGTERM", 159: "SIGSYS" };
 
+/** Windows reports a process ended by an exception as its NTSTATUS, which Node gives as an unsigned exit code. */
+const NTSTATUS_WORDS: Record<number, string> = {
+  0xC0000005: "it crashed (access violation)",
+  0xC000001D: "it crashed on an instruction this CPU does not have",
+  0xC0000096: "it crashed on an instruction this CPU does not have",
+  0xC00000FD: "it crashed (stack overflow)",
+  0xC0000135: "a file it needs (a DLL) is missing",
+  0xC0000139: "a file it needs (a DLL) is the wrong version",
+  0xC0000142: "it could not start (a DLL failed to load)",
+  0xC0000409: "it crashed",
+  0xC000013A: "it was stopped",
+};
+
 export function exitInWords(code: number | null, signal: NodeJS.Signals | null = null): string | null {
   if (signal) return SIGNAL_WORDS[signal] ?? null;
   if (code === 127) return "a program it needs was not found";
   if (code === 126) return "a program it needs could not be run";
+  const ntstatus = code === null ? undefined : NTSTATUS_WORDS[code >>> 0];
+  if (ntstatus) return ntstatus;
   const wrapped = code === null ? undefined : WRAPPED[code];
   return wrapped ? SIGNAL_WORDS[wrapped] ?? null : null;
 }

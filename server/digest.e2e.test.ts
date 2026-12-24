@@ -21,7 +21,7 @@ interface Msg {
   text?: string;
   turnId?: string;
   tool?: { name: string };
-  digest?: { turnId: string; tools: Array<{ name: string; count: number }>; files?: { added: string[]; changed: string[] }; hookCoverage: string };
+  digest?: { turnId: string; tools: Array<{ name: string; count: number }>; files?: { added: string[]; changed: string[] }; hookCoverage: string; durationMs: number; model?: string; firstReplyMs?: number };
 }
 
 /** One row per engine family with a fake in server/testing; `tools` is what that fake's default turn emits. */
@@ -124,6 +124,8 @@ posixOnly("work digest e2e (every fake engine)", () => {
     expect(d!.text).toMatch(/^\[digest\]/);
     expect(d!.digest?.turnId).toBeTruthy();
     if (reply.turnId) expect(d!.digest?.turnId).toBe(reply.turnId);
+    expect(d!.digest?.model, "the reply's model, for Settings > Advanced > Model on replies").toBe("fake-model");
+    expect(d!.digest?.firstReplyMs).toBeLessThanOrEqual(d!.digest!.durationMs);
     const names = d!.digest!.tools.map((t) => t.name);
     if (engine.tools[0] === "*") expect(names.length).toBeGreaterThan(0);
     else for (const name of engine.tools) expect(names).toContain(name);

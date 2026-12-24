@@ -1,5 +1,7 @@
 // Email sign-in through the dusk bot control plane: the code exchange is server-side, so a browser only talks to this
 // server, and a server with an empty allow-list does not expose the routes. The result is an ordinary local session.
+import { hostname } from "node:os";
+
 import { resolveCompanionControlPlaneURL } from "../electron/companion-account-service.mjs";
 import { ControlPlaneError, createControlPlaneClient, normalizeAccountEmail, type ControlPlaneClient } from "../electron/control-plane-client.mjs";
 import type { Scope } from "./sessions.ts";
@@ -41,14 +43,24 @@ export interface EmailSignIn {
 
 const NOT_WELCOME: SignInFailure = { ok: false, status: 403, error: "this email is not on this server's sign-in list; ask the server's owner to add it" };
 
+/** a code request's attempt, held here so the browser only ever sends the email and the code */
+const MAX_PENDING = 500;
+
 export function createEmailSignIn(options: {
   allow: SignInAllowList | (() => SignInAllowList);
   env?: NodeJS.ProcessEnv;
   fetchImpl?: typeof fetch;
   client?: ControlPlaneClient;
+  version?: string;
+  now?: () => number;
+  log?: (line: string) => void;
 }): EmailSignIn {
   const env = options.env ?? process.env;
+  const now = options.now ?? Date.now;
+  const log = options.log ?? ((line: string) => console.warn(line));
   const allow = () => (typeof options.allow === "function" ? options.allow() : options.allow);
+  const device = { name: `${hostname().slice(0, 80) || "server"} (dusk bot server)`, platform: process.platform, appVersion: options.version ?? "0.0.0" };
+  const pending = new Map<string, { attempt: string; expiresAt: number }>();
   let client: ControlPlaneClient | null = options.client ?? null;
   const controlPlane = (): ControlPlaneClient => {
     if (client) return client;
@@ -57,42 +69,59 @@ export function createEmailSignIn(options: {
     client = createControlPlaneClient({ baseURL: url, fetchImpl: options.fetchImpl });
     return client;
   };
+  const unavailable = (step: string, error: unknown): SignInFailure => {
+    log(`email sign-in: ${step} failed: ${failureDetail(error)}`);
+    if (error instanceof ControlPlaneError && error.status === 429) return TOO_MANY;
+    return UNAVAILABLE;
+  };
   return {
     enabled: () => signInEnabled(allow()),
     async start(rawEmail) {
       const email = normalizeAccountEmail(rawEmail);
       if (!email) return { ok: false, status: 400, error: "enter a valid email address" };
       if (!allowedScopes(email, allow())) return NOT_WELCOME;
+      let started: { attempt: string; expiresIn: number };
       try {
-        await controlPlane().requestOTP(email);
+        started = await controlPlane().startEmailSignIn(email, device);
       } catch (error) {
-        return unavailable(error);
+        return unavailable("sending the code", error);
       }
+      for (const [key, item] of pending) if (item.expiresAt <= now()) pending.delete(key);
+      pending.delete(email);
+      if (pending.size >= MAX_PENDING) pending.delete(pending.keys().next().value as string);
+      pending.set(email, { attempt: started.attempt, expiresAt: now() + Math.min(started.expiresIn, 3600) * 1000 });
       return { ok: true };
     },
     async verify(rawEmail, code) {
       const email = normalizeAccountEmail(rawEmail);
       if (!email || !allowedScopes(email, allow())) return NOT_WELCOME;
+      const held = pending.get(email);
+      if (!held || held.expiresAt <= now()) {
+        pending.delete(email);
+        return EXPIRED;
+      }
       let verified: { accountToken: string; user: { id: string; email: string } };
       try {
-        verified = await controlPlane().verifyOTP(email, code);
+        verified = await controlPlane().finishEmailSignIn(email, held.attempt, code);
       } catch (error) {
-        // The client refuses a malformed code before any request (status 0);
-        // the control plane's own "invalid_otp" is a wrong or expired code.
+        // the client refuses a malformed code before any request (status 0)
         if (error instanceof ControlPlaneError && error.code === "invalid_otp" && !error.status) {
           return { ok: false, status: 400, error: "enter the 8-digit code from the email" };
         }
-        if (error instanceof ControlPlaneError && error.status === 429) {
-          return { ok: false, status: 429, error: "too many attempts; wait a minute and request a new code" };
-        }
-        if (error instanceof ControlPlaneError && (error.status === 400 || error.status === 401 || error.status === 403)) {
+        if (error instanceof ControlPlaneError && error.status === 400 && error.code === "invalid_code") {
           return { ok: false, status: 401, error: "that code is wrong or has expired; request a new one" };
         }
-        return unavailable(error);
+        if (error instanceof ControlPlaneError && (error.status === 410 || error.status === 401 || error.status === 403)) {
+          pending.delete(email);
+          if (error.code === "signup_closed") log("email sign-in: the account service is not taking new accounts");
+          return EXPIRED;
+        }
+        return unavailable("checking the code", error);
       }
+      pending.delete(email);
       void controlPlane()
-        .signOut(verified.accountToken)
-        .catch(() => undefined);
+        .endAppSession(verified.accountToken)
+        .catch((error: unknown) => log(`email sign-in: ending the account session failed: ${failureDetail(error)}`));
       const scopes = allowedScopes(verified.user.email, allow());
       if (!scopes) return NOT_WELCOME;
       return { ok: true, email: verified.user.email, userId: verified.user.id, scopes };
@@ -100,7 +129,11 @@ export function createEmailSignIn(options: {
   };
 }
 
-function unavailable(error: unknown): SignInFailure {
-  const detail = error instanceof ControlPlaneError ? `${error.code}${error.status ? ` (${error.status})` : ""}` : error instanceof Error ? error.message : String(error);
-  return { ok: false, status: 502, error: `the sign-in service could not be reached (${detail}); try again in a moment` };
+const UNAVAILABLE: SignInFailure = { ok: false, status: 502, error: "the sign-in email could not be sent right now; try again in a moment, or use a pairing code" };
+const TOO_MANY: SignInFailure = { ok: false, status: 429, error: "too many attempts; wait a minute and request a new code" };
+const EXPIRED: SignInFailure = { ok: false, status: 401, error: "that code is wrong or has expired; request a new one" };
+
+function failureDetail(error: unknown): string {
+  if (error instanceof ControlPlaneError) return `${error.code}${error.status ? ` (${error.status})` : ""}${error.requestId ? ` request ${error.requestId}` : ""}`;
+  return error instanceof Error ? error.message : String(error);
 }

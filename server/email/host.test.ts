@@ -16,13 +16,13 @@ const dirs: string[] = [];
 // The decision log is appended to after a call answers, so a folder may still be written as it goes.
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); });
 
-async function fixture(run: EmailHostDeps["run"] = {}, bot: EmailBot | null = { id: "b1", name: "Ada", color: "blue" }, connected = true) {
+async function fixture(run: EmailHostDeps["run"] = {}, bot: EmailBot | null = { id: "b1", name: "Ada", color: "blue" }, connected = true, reviewSend: EmailHostDeps["reviewSend"] = async () => null) {
   const dataDir = mkdtempSync(join(tmpdir(), "dusk-mail-host-")); dirs.push(dataDir);
   const service = createEmailService({ dataDir, publicOnly: false, guard: openGuard, discover: { fetchText: async () => null, mx: async () => [], srv: async () => [] }, test: { mailbox: (async () => ({ messages: 1 })) as never, sending: (async () => {}) as never } });
   if (connected) await service.connect({ address: "me@shop.example", password: PASSWORD });
   const marked: string[] = [];
   const rows: Array<Record<string, unknown>> = [];
-  const host = createEmailHost({ service, dataDir, bot: () => bot, inRoom: () => false, appendMessage: (_thread, message) => rows.push(message), markOutside: (threadId) => marked.push(threadId), run });
+  const host = createEmailHost({ service, dataDir, bot: () => bot, inRoom: () => false, appendMessage: (_thread, message) => rows.push(message), markOutside: (threadId) => marked.push(threadId), reviewSend, run });
   const call = (name: string, args: Record<string, unknown> = {}) => host.handle({ method: "tools/call", params: { name, arguments: args } }, { botId: "b1", threadId: "t1" }, () => {}) as Promise<EmailToolResult>;
   return { host, service, marked, rows, call, dataDir };
 }
@@ -39,7 +39,7 @@ describe("a turn's Email tools", () => {
     const dataDir = mkdtempSync(join(tmpdir(), "dusk-mail-host-")); dirs.push(dataDir);
     const service = createEmailService({ dataDir, publicOnly: false, guard: openGuard });
     let change: (event: { type: string; threadId?: string; botId?: string }) => void = () => {};
-    createEmailHost({ service, dataDir, bot: () => null, inRoom: () => false, appendMessage: () => {}, markOutside: () => {}, onChange: (listener) => { change = listener; } });
+    createEmailHost({ service, dataDir, bot: () => null, inRoom: () => false, appendMessage: () => {}, markOutside: () => {}, reviewSend: async () => null, onChange: (listener) => { change = listener; } });
     const file = (bot: string, thread: string) => { const folder = boxUploadsDir(dataDir, bot, thread); mkdirSync(folder, { recursive: true }); writeFileSync(join(folder, "a.pdf"), "x"); return join(folder, "a.pdf"); };
     const [one, two, three] = [file("b1", "t1"), file("b1", "t2"), file("b2", "t3")];
     change({ type: "thread.deleted", threadId: "t1" });
@@ -77,6 +77,28 @@ describe("a turn's Email tools", () => {
     expect(rows).toHaveLength(1);
     expect(JSON.stringify(rows)).not.toContain("a@b.example");
     expect(JSON.stringify(rows)).not.toContain("Body");
+  });
+
+  it("a send waits on the person's review and goes out as they edited it, from the mailbox it names", async () => {
+    const sent: Array<Record<string, unknown>> = [];
+    const reviewed: Array<{ slug: string; mailbox: string; to: unknown }> = [];
+    const { call } = await fixture({ sendMessage: (async (_a: unknown, _g: unknown, input: Record<string, unknown>) => { sent.push(input); return { messageId: "<1@x>", accepted: [], rejected: [], filed: true }; }) as never }, undefined, true, async ({ call: held, mailbox }) => {
+      reviewed.push({ slug: held.slug, mailbox, to: held.arguments.to });
+      held.arguments.text = "Edited body";
+      return null;
+    });
+    expect((await call("EMAIL_SEND_MESSAGE", { to: ["a@b.example"], subject: "Hi", text: "Body" })).isError).toBeUndefined();
+    expect(reviewed).toEqual([{ slug: "EMAIL_SEND_MESSAGE", mailbox: "me@shop.example", to: ["a@b.example"] }]);
+    expect(sent).toEqual([{ to: ["a@b.example"], subject: "Hi", text: "Edited body" }]);
+  });
+
+  it("a send the person did not approve never reaches the mail server", async () => {
+    let sent = 0;
+    const { call, rows } = await fixture({ sendMessage: (async () => { sent++; return { messageId: "<1@x>", accepted: [], rejected: [], filed: false }; }) as never }, undefined, true, async () => "dusk bot did not send this: the user declined.");
+    const answer = await call("EMAIL_SEND_MESSAGE", { to: ["a@b.example"], subject: "Hi", text: "Body" });
+    expect(answer).toMatchObject({ isError: true, content: [{ text: expect.stringMatching(/user declined/) }] });
+    expect(sent).toBe(0);
+    expect(rows).toEqual([]);
   });
 
   it("a header can't be smuggled into a send", async () => {

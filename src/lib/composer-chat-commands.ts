@@ -2,6 +2,7 @@
 import { parseChatCommand } from "../../shared/chat-commands";
 import type { ComposerSlashCommand } from "./composer-commands";
 import { t } from "./i18n";
+import { compactRefusedBusy } from "./compact-busy";
 import { friendlyError } from "./plain-error";
 import { api } from "@/state/store";
 
@@ -13,7 +14,8 @@ export function chatCommandRows(room = false): ComposerSlashCommand[] {
   ];
 }
 
-type Dispatch = (action: { type: "newTask"; botId: string; from: string } | { type: "newGroupTask"; groupId: string } | { type: "error"; message: string }) => void;
+type Dispatch = (action: { type: "newTask"; botId: string; from: string } | { type: "newGroupTask"; groupId: string } | { type: "error"; message: string }
+  | { type: "notice"; notice: { kind: "note"; botName: null; text: string } }) => void;
 /** A bot's chat (`botId`) or a room's (`groupId`). */
 export type ChatTarget = { botId: string; groupId?: undefined } | { groupId: string; botId?: undefined };
 
@@ -31,9 +33,10 @@ export function runChatCommand(input: {
   if (!command) return false;
   if (command.kind === "new") { startNewChat(input.target, input.threadId, input.dispatch, input.clear); return true; }
   if (input.target.groupId) return false;
-  if (input.busy) { input.dispatch({ type: "error", message: t("chat.compacted.busy") }); return true; }
+  if (input.busy) { compactRefusedBusy(input.threadId); return true; }
   input.clear();
-  void api(`/api/bots/${input.target.botId}/compact`, { method: "POST", body: JSON.stringify({ threadId: input.threadId, ...(command.focus ? { focus: command.focus } : {}) }) })
+  void api<{ nothing?: true }>(`/api/bots/${input.target.botId}/compact`, { method: "POST", body: JSON.stringify({ threadId: input.threadId, ...(command.focus ? { focus: command.focus } : {}) }) })
+    .then((reply) => { if (reply?.nothing) input.dispatch({ type: "notice", notice: { kind: "note", botName: null, text: t("chat.compacted.nothing") } }); })
     .catch((cause) => { input.restore(input.text); input.dispatch({ type: "error", message: friendlyError(cause) }); });
   return true;
 }

@@ -253,11 +253,18 @@ export function execCli(
   let escalate: NodeJS.Timeout | undefined;
   let deadline: NodeJS.Timeout | undefined;
   let timedOut = false;
-  const child = execFile(resolved.command, resolved.args, { ...opts, windowsHide: true, encoding: "utf8" }, (err, stdout, stderr) => {
-    clearTimeout(escalate);
-    clearTimeout(deadline);
-    cb(err ?? (timedOut ? cutOffError(cli, opts.timeout) : null), stdout, stderr);
-  });
+  let child: ChildProcess;
+  try {
+    child = execFile(resolved.command, resolved.args, { ...opts, windowsHide: true, encoding: "utf8" }, (err, stdout, stderr) => {
+      clearTimeout(escalate);
+      clearTimeout(deadline);
+      cb(err ?? (timedOut ? cutOffError(cli, opts.timeout) : null), stdout, stderr);
+    });
+  } catch (error) {
+    // Node throws EINVAL (not an "error" event) for a .cmd/.bat it will not start without a shell
+    queueMicrotask(() => cb(error instanceof Error ? error : new Error(String(error)), "", ""));
+    return;
+  }
   // Node (24) calls back only once the child exits, and a CLI wrapper that traps SIGTERM outlives the timeout's signal.
   // Only the child is stopped: execFile starts no process group, so a grandchild that ignores SIGTERM can outlive it.
   // When its timeout fires after the child exited but before Node saw the exit, Node (24) drops the output and still

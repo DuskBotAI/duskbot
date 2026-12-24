@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { userHome } from "../../env-path.ts";
 import { decodeInjectId, hostApiKey, localHost, mergeLocalInject } from "../local-inject.ts";
 import { createAcpDriver, type AcpSupport } from "./core.ts";
+import { rewordedRpcError } from "./rpc-error.ts";
 
 // FACTORY_HOME_OVERRIDE replaces the HOME the CLI resolves, not the data root: paths are
 // <home>/.factory/… (0.196.0). With the `secure_auth_storage` flag droid writes auth.v2.loginkeychain
@@ -141,7 +142,7 @@ async function applySetting(
   try {
     await request(method, params);
   } catch (e) {
-    throw new Error(
+    throw rewordedRpcError(e,
       `Droid rejected ${what} via ${method}: ${(e as Error).message}. ` +
         `Check that \`droid\` is current (0.196.0+ supports it) and that this account can use that value.`,
     );

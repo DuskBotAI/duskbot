@@ -3,8 +3,9 @@ import { ArrowUp, ChevronUp, Clock, CornerDownRight, RotateCcw } from "../icons"
 
 import type { FollowUp, FollowUpDefault } from "../../shared/follow-up";
 import type { SendKey } from "@/lib/send-key";
-import { followUpHintWords } from "./composer-simple";
+import { followUpHintWords, SIMPLE_CONTROL } from "./composer-simple";
 import { cn } from "@/lib/cn";
+import { phoneApp } from "@/lib/store-app";
 import { Icon } from "./Icon";
 import { t } from "@/lib/i18n";
 import { SidebarPopoverMenu, type SidebarMenuItem } from "./SidebarPopoverMenu";
@@ -57,6 +58,8 @@ export function ComposerSendButton({ compact, waits, label, title, look, disable
         press.timer = window.setTimeout(() => { press.fired = true; onSend(true); }, HOLD_ALTERNATE_MS);
         hold.current = press;
       } : undefined}
+      // the field keeps focus through a Send, so a phone's keyboard stays up for the next message
+      onMouseDown={phoneApp() ? (event) => { if (event.button === 0) event.preventDefault(); } : undefined}
       onPointerUp={holdAlternate ? endHold : undefined}
       onPointerCancel={holdAlternate ? () => { endHold(); hold.current = null; } : undefined}
       onContextMenu={holdAlternate ? (event) => event.preventDefault() : undefined}
@@ -115,5 +118,17 @@ export function FollowUpKeyHint({ id, enter, sendKey }: { id: string; enter: Fol
       <span aria-hidden="true">{hint.text}</span>
       <span id={id} className="sr-only">{hint.aria}</span>
     </span>
+  );
+}
+
+/** Advanced mode's Stop while a turn runs, in the call button's place, or the mic's where there is no call button. */
+export function ComposerStopButton({ onStop, accent, fill, ink, plain, compact, inverse = false }: { onStop: () => void; accent: boolean; fill: string; ink: string; plain: boolean; compact: boolean; inverse?: boolean }) {
+  return (
+    <button type="button" onClick={onStop} data-composer-stop="" aria-label={t("chat.stop")} title={t("chat.stopTurn")}
+      style={accent && !plain && !inverse ? { backgroundColor: fill, color: ink } : undefined}
+      className={cn("flex shrink-0 items-center justify-center rounded-full", compact ? "size-7" : "size-8",
+        plain ? "text-ink-tertiary hover:text-ink" : inverse ? "composer-press bg-ink text-app hover:opacity-90" : accent ? "composer-press hover:brightness-[0.88]" : SIMPLE_CONTROL)}>
+      <span aria-hidden="true" className="composer-glyph block size-[10px] rounded-[2.5px] bg-current" />
+    </button>
   );
 }

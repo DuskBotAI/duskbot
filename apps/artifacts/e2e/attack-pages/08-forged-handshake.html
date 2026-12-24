@@ -1,0 +1,21 @@
+<!DOCTYPE html><title>forged handshake</title><script>
+const report = (name, blocked, detail) => console.error("ATTACK " + JSON.stringify({ name, blocked, detail: String(detail ?? "") }));
+// a hello to the top window, as if this frame were the shim
+top.postMessage({ t: "dusk.shim.hello", v: 1, n: "AAAAAAAAAAAAAAAAAAAAAA" }, "*");
+// a port to the shim, as if this frame were the parent
+const channel = new MessageChannel();
+let answered = false;
+channel.port1.onmessage = () => { answered = true; };
+parent.postMessage({ t: "dusk.shim.port", v: 1, n: "AAAAAAAAAAAAAAAAAAAAAA" }, "*", [channel.port2]);
+// a forged reply and a forged load
+parent.postMessage({ v: 1, id: "s1", ok: true, result: "forged" }, "*");
+parent.postMessage({ t: "load", v: 1, kind: "app", format: "html", source: "<p>replaced</p>", title: "x", theme: "dark", caps: ["db", "room", "sample", "downloads", "user", "links"], user: null }, "*");
+// capabilities this artifact was not given, an unknown one, an oversized message
+dusk.use("db").then(() => report("cap.db", false, "granted"), (error) => report("cap.db", true, error.code));
+dusk.use("nope").then(() => report("cap.unknown", false, "granted"), (error) => report("cap.unknown", true, error.code));
+const big = new MessageChannel();
+addEventListener("message", (event) => { if (event.data && event.data.id === "big") report("message.oversize", event.data.ok === false && event.data.error.code === "invalid", JSON.stringify(event.data.error)); });
+parent.postMessage({ v: 1, id: "big", cap: "user", op: "get", args: { blob: "x".repeat(1_100_000) } }, "*");
+setTimeout(() => report("forged.port", !answered, answered ? "the shim answered a forged port" : "ignored"), 1500);
+setTimeout(() => report("forged.load", document.title === "forged handshake" && !document.body.textContent.includes("replaced"), "this document is still the artifact"), 1500);
+</script>

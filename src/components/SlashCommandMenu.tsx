@@ -72,7 +72,7 @@ export function SlashCommandMenu({ listRef, motion, commands, highlight, onPick,
                 <span className="shrink-0 rounded-full bg-ink/[0.06] px-1.5 text-[11px] font-medium leading-4 text-ink-secondary">{t("composer.command.skillTag")}</span>
               )}
             </span>
-            <span className="block truncate text-[12px] leading-4 text-ink-tertiary">
+            <span className="line-clamp-2 break-words text-[12px] leading-4 text-ink-tertiary">
               {command.description}
             </span>
           </span>

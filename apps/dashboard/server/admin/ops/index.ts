@@ -31,7 +31,7 @@ export interface AccountNotes { plans: Record<string, string>; suspects: OpsSusp
 export const COMPOSIO_LIMITS = { installation: 10_000, account: 50_000 } as const;
 
 export const THRESHOLDS = {
-  r2Bytes: 8 * GB_BYTES, diskPct: 85, memPct: 90, memForMs: 10 * MINUTE, downForMs: 4 * MINUTE, backupHours: 26, reportStaleMs: 30 * MINUTE,
+  r2Bytes: 8 * GB_BYTES, diskPct: 85, memPct: 90, clearPct: 5, memForMs: 10 * MINUTE, downForMs: 4 * MINUTE, backupHours: 26, reportStaleMs: 30 * MINUTE,
   certWatchDays: 21, certBadDays: 10, outlierRatio: 3, outlierFloorCents: 1_000, outlierFloorEgressGb: 50,
   /** contabo upload: sustained past this share of DUSK_OPS_UPLINK_MBIT for this long is an incident */
   uploadPct: 70, uploadForMs: 15 * MINUTE,
@@ -434,7 +434,7 @@ export function createOps(options: OpsOptions) {
   }
 
   /** every rule's reading from the latest collected data; null where the data isn't there */
-  function readings(snap: Snapshot, spend: OpsSpend): Array<{ id: string; label: string; threshold: string; forMs: number; breach: boolean | null; value: string | null }> {
+  function readings(snap: Snapshot, spend: OpsSpend): Array<{ id: string; label: string; threshold: string; forMs: number; breach: boolean | null; value: string | null; held?: boolean | null }> {
     const out: ReturnType<typeof readings> = [];
     const w = spend.workers;
     out.push({ id: "workers-quota", label: "workers over the included quota", threshold: "projected > 10m requests or 30m cpu ms this month", forMs: 0,
@@ -442,8 +442,8 @@ export function createOps(options: OpsOptions) {
       value: w ? `${millions(w.requests.used)} requests (${millions(w.requests.projected ?? 0)} at this pace), ${millions(w.cpuMs.used)} cpu ms` : null });
     out.push({ id: "r2-storage", label: "r2 storage", threshold: "> 8 gb", forMs: 0, breach: spend.r2 ? spend.r2.total.used > THRESHOLDS.r2Bytes : null, value: spend.r2 ? gb(spend.r2.total.used) : null });
     const host = snap.latest.get("host"), hostData = host?.data as HostData | null | undefined;
-    out.push({ id: "contabo-disk", label: "contabo disk", threshold: `> ${THRESHOLDS.diskPct}%`, forMs: 0, breach: hostData?.disk != null ? hostData.disk > THRESHOLDS.diskPct : null, value: hostData ? pct(hostData.disk) : null });
-    out.push({ id: "contabo-mem", label: "contabo memory", threshold: `> ${THRESHOLDS.memPct}% for 10 min`, forMs: THRESHOLDS.memForMs, breach: hostData ? hostData.mem > THRESHOLDS.memPct : null, value: hostData ? pct(hostData.mem) : null });
+    out.push({ id: "contabo-disk", label: "contabo disk", threshold: `> ${THRESHOLDS.diskPct}%`, forMs: 0, breach: hostData?.disk != null ? hostData.disk > THRESHOLDS.diskPct : null, held: hostData?.disk != null ? hostData.disk > THRESHOLDS.diskPct - THRESHOLDS.clearPct : null, value: hostData ? pct(hostData.disk) : null });
+    out.push({ id: "contabo-mem", label: "contabo memory", threshold: `> ${THRESHOLDS.memPct}% for 10 min`, forMs: THRESHOLDS.memForMs, breach: hostData ? hostData.mem > THRESHOLDS.memPct : null, held: hostData ? hostData.mem > THRESHOLDS.memPct - THRESHOLDS.clearPct : null, value: hostData ? pct(hostData.mem) : null });
     // the relay and every other service share this upload; contabo throttles to 100 mbit/s past a 10 day average above it
     const net = hostData?.net ?? null;
     out.push({ id: "contabo-upload", label: "contabo upload", threshold: `> ${THRESHOLDS.uploadPct}% of ${config.uplinkMbit} mbit/s for 15 min`, forMs: THRESHOLDS.uploadForMs,
@@ -452,7 +452,7 @@ export function createOps(options: OpsOptions) {
     out.push({ id: "contabo-egress-month", label: "contabo monthly upload", threshold: `on course past ${config.egressAllowanceBytes / 1e12} tb this month`, forMs: 0,
       breach: projected === null ? null : projected > config.egressAllowanceBytes, value: sentMonth === null ? null : `${gb(sentMonth)} so far, ${gb(projected!)} at this pace` });
     const oracle = snap.latest.get("oracle"), oracleData = oracle?.data as ReportData | null | undefined;
-    out.push({ id: "oracle-disk", label: "oracle disk", threshold: `> ${THRESHOLDS.diskPct}%`, forMs: 0, breach: oracleData?.disk != null ? oracleData.disk > THRESHOLDS.diskPct : null, value: oracleData ? pct(oracleData.disk) : null });
+    out.push({ id: "oracle-disk", label: "oracle disk", threshold: `> ${THRESHOLDS.diskPct}%`, forMs: 0, breach: oracleData?.disk != null ? oracleData.disk > THRESHOLDS.diskPct : null, held: oracleData?.disk != null ? oracleData.disk > THRESHOLDS.diskPct - THRESHOLDS.clearPct : null, value: oracleData ? pct(oracleData.disk) : null });
     out.push({ id: "oracle-report", label: "oracle box reporting", threshold: "a report in the last 30 min", forMs: 0, breach: oracle ? snap.time - oracle.at > THRESHOLDS.reportStaleMs : null, value: oracle ? ago(snap.time - oracle.at) : null });
     // the oracle uptime check already emails about the site, api, preview and link; these are the ones it can't see
     const probes = (snap.latest.get("probes")?.data as ProbeResult[] | null | undefined) ?? null;

@@ -234,7 +234,9 @@ export function createQuotaSwitch(deps: QuotaSwitchDeps): QuotaSwitch {
     } else if (!original) {
       notice(threadId, `switched to ${name}, but your message could not be found to send again. Send it again.`, false);
     } else {
-      notice(threadId, line, true);
+      // a provider's failure moves one reply to the backup without a word in the chat: the model picker shows who answers
+      if (scope === "provider") console.log(`quota switch: ${threadId}: ${line}`);
+      else notice(threadId, line, true);
       try {
         await deps.resend(botId, threadId, original, original.replyToId ? store.messagesFor(threadId).find((message) => message.id === original.replyToId) : undefined, spokenLineFields(original.via, original.callId));
       } catch (error) {
@@ -293,12 +295,12 @@ export function createQuotaSwitch(deps: QuotaSwitchDeps): QuotaSwitch {
       const failedOn = scope === "provider" && request?.messageId ? rerun.get(request.messageId) : undefined;
       if (failedOn) failedOn.add(aiKey(from));
       if (scope === "engine") limited.add(from.instanceId);
-      const providerUntil = scope === "provider" ? deps.takeover?.holdProvider?.(from) : undefined;
+      if (scope === "provider") deps.takeover?.holdProvider?.(from);
       // DUSK_QUOTA_SWITCH=0: nothing carries on by itself; the person still hears once that the bot waits.
-      const backups = (enabled() ? deps.takeover?.backups(bot.id, from, scope, approvalModeFor(thread)) ?? [] : [])
+      const backups = (enabled() ? deps.takeover?.backups(bot.id, from, scope, approvalModeFor(thread), threadId) ?? [] : [])
         .filter((backup) => !failedOn?.has(aiKey(backup)));
       if (failedOn && !backups.length) return null;
-      const resetsAt = scope === "signed-out" ? undefined : scope === "provider" ? providerUntil : flags?.limitResetsAt ?? (RESETS.has(scope) ? limitResetFromWords(cause ?? "") : undefined);
+      const resetsAt = scope === "signed-out" ? undefined : scope === "provider" ? undefined : flags?.limitResetsAt ?? (RESETS.has(scope) ? limitResetFromWords(cause ?? "") : undefined);
       // A sign-out is told once, first and without a backup's name: what the person must do is sign in again.
       const told = scope === "signed-out" ? deps.takeover?.tell(thread, from, { scope }) : undefined;
       if (told) notice(threadId, told, true, true);
@@ -444,6 +446,7 @@ export function createQuotaSwitch(deps: QuotaSwitchDeps): QuotaSwitch {
       } catch {
         return refuse(`could not switch to ${chosen.name}: the model switch could not be saved.`);
       }
+      deps.takeover?.moved(botId, threadId, bot.modelSelection, checked.selection, card.quotaSwitch!.wait?.resetsAt);
     }
     store.patchMessage(threadId, cardId, { card: { ...card, answered: "answer", answeredText: chosen.name } });
     const now = `${already ? "already on" : "switched to"} ${chosen.name}`;

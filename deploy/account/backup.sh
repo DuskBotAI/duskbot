@@ -5,6 +5,9 @@
 #   DUSK_BACKUP_PATHS        space-separated folders or files to include; DUSK_DASHBOARD_DATA is added when set
 #   DUSK_BACKUP_EXCLUDE      space-separated rsync patterns left out (full paths like /var/lib/x/cache/, or *.tmp)
 #   DUSK_BACKUP_MONGO_CONFIG a mongodump --config file (uri only, mode 0600): a fresh dump goes in. mongodump only reads.
+#   DUSK_BACKUP_MONGO_DBS    with DUSK_BACKUP_MONGO_CONFIG: space-separated databases the dump must hold (each with at
+#                            least one collection); a dump that misses one fails the run before anything uploads, so a
+#                            backup user that cannot read a new database is caught instead of silently skipped
 #   DUSK_BACKUP_MONGO_DIR    or: the newest finished dump (file or folder) in this folder goes in
 #   DUSK_BACKUP_RECIPIENT    age public key (age1...); only its private half, kept off this box, can open a backup
 #   DUSK_BACKUP_DEST         space-separated rclone destinations, e.g. "oracle-backup:/data r2-backup:dusk-backups"
@@ -60,7 +63,17 @@ set +f
 if [ -n "${DUSK_BACKUP_MONGO_CONFIG:-}" ]; then
   mkdir "$work/mongo"
   mongodump --quiet --config "$DUSK_BACKUP_MONGO_CONFIG" --gzip --archive="$work/mongo/$NAME.archive.gz"
+  if [ -n "${DUSK_BACKUP_MONGO_DBS:-}" ]; then
+    # mongorestore 100.x lists every namespace as "archive prelude `db.coll`" at -v; --dryRun writes nothing
+    held=$(mongorestore --config "$DUSK_BACKUP_MONGO_CONFIG" --gzip --archive="$work/mongo/$NAME.archive.gz" --dryRun -v 2>&1 |
+      sed -n 's/.*archive prelude `\([^.`]*\)\..*/\1/p' | sort -u)
+    for db in $DUSK_BACKUP_MONGO_DBS; do
+      printf '%s\n' "$held" | grep -qx "$db" || { echo "the mongo dump holds no database $db" >&2; exit 1; }
+    done
+  fi
   parts="$parts mongo"
+elif [ -n "${DUSK_BACKUP_MONGO_DBS:-}" ]; then
+  echo "DUSK_BACKUP_MONGO_DBS needs DUSK_BACKUP_MONGO_CONFIG" >&2; exit 2
 elif [ -n "${DUSK_BACKUP_MONGO_DIR:-}" ]; then
   [ -d "$DUSK_BACKUP_MONGO_DIR" ] || { echo "no mongodump folder at $DUSK_BACKUP_MONGO_DIR" >&2; exit 1; }
   # a dump younger than 30 minutes may still be being written

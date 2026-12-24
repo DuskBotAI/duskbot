@@ -76,7 +76,7 @@ export function magicLinkEmail(cfg: EmailConfig, { link }: { link: string }): Re
     blocks: [
       { t: "h1", text: "here's your sign-in link" },
       { t: "button", label: "continue to dusk bot", href: link },
-      { t: "p", text: "it signs you in (or makes your account), and the app signs itself in too. it works for 10 minutes." },
+      { t: "p", text: "it signs you in (or makes your account), then asks you to approve the app. only approve if you just asked from dusk bot yourself. it works for 10 minutes." },
       { t: "p", small: true, text: "didn't ask for this? you can ignore it. nobody gets in without the link." },
     ],
     reason: "you got this because someone typed this address into dusk bot.",
@@ -407,6 +407,28 @@ export function teamInviteEmail(cfg: EmailConfig, { team, from, link, expiresAt 
       { t: "p", small: true, text: `sign in with this email address to join. the link works once, until ${formatDate(expiresAt)}. weren't expecting this? ignore it and nothing happens.` },
     ],
     reason: "you got this because someone with a dusk bot team plan invited this address.",
+  });
+}
+
+/** Security: any word a mail client could turn into a link (a scheme, www., or a dotted name like evil.com, with the
+ *  full-width and ideographic dots too) goes, so a stranger's words in dusk bot's mail carry no link */
+const LINK_WORD = /\S*(?:[a-z][a-z0-9+.-]*:\/\/|www[.。．｡])\S*|\S*[\p{L}\p{N}][.。．｡]+[\p{L}\p{N}]\S*/giu;
+export const withoutLinks = (value: string) => value.replace(LINK_WORD, " ");
+
+/** an artifact's owner invited an address with no dusk bot account; signing up with it opens the artifact. `from` and
+ *  `title` are the owner's own words, so they lose any markup and links */
+export function artifactInviteEmail(cfg: EmailConfig, { from, title, link }: { from: string; title: string; link: string }): Rendered {
+  const plain = (value: string) => withoutLinks(value.replace(/[*_`[\]<>]/g, "")).replace(/\s+/g, " ").trim().slice(0, 120);
+  const who = plain(from) || "someone", what = plain(title) || "an artifact";
+  return render(cfg, {
+    subject: `${who} shared "${what}" with you on dusk bot`, preheader: "make a free dusk bot account with this email address to open it.", tag: "artifacts", ...SAY.invite, transactional: true,
+    blocks: [
+      { t: "h1", text: "you're invited to dusk bot" },
+      { t: "p", text: `**${who}** shared "${what}" with you. it lives on dusk bot, so you need an account to open it.` },
+      { t: "button", label: "join dusk bot", href: link },
+      { t: "p", small: true, text: "sign up with this email address and it's waiting for you. weren't expecting this? ignore it and nothing happens." },
+    ],
+    reason: "you got this because a dusk bot user shared something with this address.",
   });
 }
 

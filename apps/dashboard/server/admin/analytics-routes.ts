@@ -401,10 +401,11 @@ export function createAnalyticsRoutes(options: AnalyticsRoutesOptions) {
       const row = power.get(event.accountId) ?? power.set(event.accountId, { first: event.at, seen: new Set(), opens: 0, sent: 0, replies: 0, features: 0, lastAt: 0 }).get(event.accountId)!;
       row.first = Math.min(row.first, event.at); row.seen.add(Math.floor(event.at / DAY)); row.lastAt = Math.max(row.lastAt, event.at);
     }
+    const partialDay = Math.floor(since / DAY);
     const trialing = new Set(moneyState().subscriptions.filter(sub => sub.status === "active" && sub.trialEndsAt !== undefined && sub.trialEndsAt > time).map(sub => sub.accountId));
     // people in the order they were first seen, so equal rows keep their order
     const users = [...power].sort((a, b) => a[1].first - b[1].first).filter(([id]) => accounts.has(id)).map(([id, row]) => ({ id, email: accounts.get(id)!.email, name: accounts.get(id)!.name, ...face(accounts.get(id)!),
-      activeDays: [...row.seen].filter(day => days.get(id)?.has(day)).length, opens: row.opens, sent: row.sent, replies: row.replies, features: row.features, lastAt: row.lastAt, customer: p.paid.has(id), trial: trialing.has(id) }))
+      activeDays: [...row.seen].filter(day => day > partialDay && days.get(id)?.has(day)).length, opens: row.opens, sent: row.sent, replies: row.replies, features: row.features, lastAt: row.lastAt, customer: p.paid.has(id), trial: trialing.has(id) }))
       .sort((a, b) => b.activeDays - a.activeDays || b.sent - a.sent).slice(0, 25);
     return { now: time, cohorts, power: users };
   }

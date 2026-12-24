@@ -42,8 +42,9 @@ function searchWords(id: string, englishName: string): string | undefined {
   return [local, englishName, en[key]].filter(Boolean).join(" ");
 }
 
-export function settingsCommands(): SettingsCommand[] {
-  const panes = SETTINGS_PANES.filter((pane) => pane.rail !== false).map((pane): SettingsCommand => ({
+/** `artifacts`: the Artifacts pane is on (DUSK_ARTIFACTS on the server). */
+export function settingsCommands({ artifacts = false }: { artifacts?: boolean } = {}): SettingsCommand[] {
+  const panes = SETTINGS_PANES.filter((pane) => pane.rail !== false && (artifacts || pane.id !== "artifacts")).map((pane): SettingsCommand => ({
     id: `settings-${pane.id}`,
     name: t("palette.settingsPane", { pane: t(pane.labelKey) }),
     detail: t("settings.title"),

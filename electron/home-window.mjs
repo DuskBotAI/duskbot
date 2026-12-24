@@ -9,7 +9,8 @@
 // shown place's verified origin, nothing else. A team is only ever one the Admin's session lists, paired through the
 // Admin's team pairing (its claims are the Admin's), never an address a page supplied.
 import { cloudHomeConnectUrl, cloudSetupOf, cloudUnreachableText, machineSetup, readyCloudOrigin } from "./cloud-home.mjs";
-import { cloudMachine, cloudState, otherOwnClouds, ownCloud } from "./cloud-list.mjs";
+import { cloudMachine, otherOwnClouds, ownCloud } from "./cloud-list.mjs";
+import { buyBack, cloudScreen, endedAt } from "./listed-cloud-screen.mjs";
 import { asleepAnswer, BACKGROUND_HEADERS, goneAnswer, providerPausePage, SIGNED_IN_MS } from "./cloud-power.mjs";
 import { awayIn, parseJournal } from "./one-home.mjs";
 
@@ -22,6 +23,9 @@ export const LOOK_MS = 2_500;
 /** A place whose page hasn't loaded this long after the window went there (it answered the look, then nothing) is the
  * offline screen, with Try again: never an endless spinner. */
 export const OPEN_MS = 30_000;
+/** A page left drawing past OPEN_MS (it is there, just slow) is looked at again this much later: still not loaded, the
+ * offline screen, which opens it again by itself and has Try again. Never a window left hanging on a page that never loads. */
+export const DRAW_RECHECK_MS = 45_000;
 /** the look is one small request: a Cloud back from an outage opens within 10 s of answering, never 30 */
 export const RETRY_MS = Object.freeze([2_000, 4_000, 6_000, 10_000]);
 /** A place that hasn't answered since the window set out to open it (a launch, a wake, a switch) may still be connecting:
@@ -31,9 +35,9 @@ export const CONNECT_GRACE_MS = 20_000;
 export const WAKE_LOOK_MS = 2_000;
 /** A wake past this says it is taking longer than usual (a cold boot is ~45 s, a resume seconds). */
 export const WAKE_SLOW_MS = 60_000;
-/** A wake that hasn't answered in this long is a real outage (the cloud service counts it a failed start at 5 min too):
- * the offline screen, with Try again. */
-export const WAKE_GIVE_UP_MS = 5 * 60_000;
+/** A wake that hasn't answered in this long is a real outage, as long as the cloud service itself follows a wake
+ * (apps/cloud-service lifecycle WAKE_PATIENCE_MS; a restore from backup can take minutes): the offline screen, with Try again. */
+export const WAKE_GIVE_UP_MS = 10 * 60_000;
 /** A brand-new Cloud's name can be missing for minutes after the Admin says it is ready: a resolver that was asked while
  * it was set up keeps that "no such name" (RFC 2308 negative caching; Chromium's own host cache does too). For a Cloud
  * ready within FRESH_MS, a name not found keeps the setup screen up and the window tries again on NAME_RETRY_MS, with
@@ -112,24 +116,13 @@ export function noWayHome(worked, state) {
   return worked.other === true || !state?.account?.id || ["signed-out", "connecting", "connected"].includes(state.status);
 }
 
+export { cloudScreen };
+
 /** A place besides My Cloud: a team's Cloud, or another Cloud of the person's own (`own`), each the session's. */
 export const otherPlace = (place) => place?.kind === "team" || place?.kind === "own";
 
 /** A place's plan problem. A team's User can't do anything about it, so the screen sends them to its owner (`member`). */
 const planScreen = (machine, place) => ({ screen: "plan", machine, ...(place?.kind === "team" && place.role === "member" ? { member: true } : {}) });
-
-/**
- * This computer's screen for a Cloud the session's list says isn't running, so its address is never looked up: it has ended
- * (stopped too; `deleteAt`, when its kept files are deleted), its checkout wasn't finished, or its payment has a problem, each
- * named and with Remove from list while its owner may (`removable`); or its setup's step. Null for one that opens.
- */
-export function cloudScreen(cloud) {
-  const state = cloudState(cloud);
-  if (!state) return null;
-  if (state === "setup") return { screen: "setup", ...(cloud.setup?.step ? { step: cloud.setup.step } : {}) };
-  return { screen: state, name: cloud.name, ...(state === "ended" && cloud.deleteAfter ? { deleteAt: cloud.deleteAfter } : {}),
-    ...(state === "payment" && cloud.payment ? { deleteAt: cloud.payment.fixBy, ...(cloud.payment.trial ? { trial: true } : {}) } : {}), ...(cloud.removable ? { removable: true } : {}) };
-}
 
 /** Another Cloud of the person's own, asked for (`{ cloud }`) or remembered: the session's word, as placeOf reads a team. One
  * the connected session no longer lists is simply My Cloud again; while the Admin can't be asked it opens as it was saved. */
@@ -263,6 +256,8 @@ export function createHomeWindow(deps) {
      * (paint-hold.mjs); false when it didn't draw in time */
     holdPaint = (load) => Promise.resolve(load()).then(() => true, () => true) } = deps;
   let home = { kind: "computer" }, screen = null, status = null, opens = 0, retry = null, tries = 0, loaded = null, newer = false, repairing = null;
+  /** the page left drawing past OPEN_MS: its recheck timer */
+  let drawCheck = null;
   /** My Cloud asked for before the move made it home (`{ open }`), until its page loads or the person goes elsewhere;
    * `naming`: since when, and how often, a brand-new My Cloud's name was not found. */
   let asked = null, naming = null;
@@ -326,9 +321,9 @@ export function createHomeWindow(deps) {
   function view() {
     const name = teamName();
     const named = (value) => (name ? { ...value, name } : value);
-    if (screen) return named(screen);
+    if (screen) return named(screen.screen === "signin" && !screen.other && signInHolds() ? { screen: "opening" } : screen);
     if (status) return named({ screen: status });
-    if (home.kind === "signin" && !name) return { screen: "signin" };
+    if (home.kind === "signin" && !name) return signInHolds() ? { screen: "opening" } : { screen: "signin" };
     const own = ownMove();
     if (own && MOVING.has(own.phase)) return { screen: "moving", name: own.name };
     return named({ screen: MOVING.has(parseJournal(journal())?.phase ?? "") ? "moving" : "opening" });
@@ -364,6 +359,11 @@ export function createHomeWindow(deps) {
   /** The place can't be shown now: this computer's screen says why, and the startup screen, while it is up, that the place
    * is opening. */
   function toScreen(next) {
+    // "sign-in has ended" only for one that did: a good one (or one the Admin can't be asked about now) didn't open, so it looks again
+    if (next?.screen === "signin" && !next.other && signInHolds()) {
+      log(`home: ${otherPlace(opening) ? opening.name : "My Cloud"} didn't open while still signed in (${state()?.status}); trying again`);
+      if (screen?.screen !== "offline") tries = 0; next = { screen: "offline" }; later();
+    }
     screen = next;
     status = null;
     onSplash(splashText(next?.waking ? "waking" : "opening", teamName()));
@@ -460,6 +460,8 @@ export function createHomeWindow(deps) {
     clearRetry();
   }
   const signInNeeded = () => ["reauth-required", "signed-out"].includes(state()?.status);
+  // the sign-in is still good: the Admin answers it, or it is kept and only can't be asked now
+  const signInHolds = () => { const current = state(); return Boolean(current?.account?.id) && (current.status === "connected" || current.status === "unavailable"); };
   /** This device has no dusk cloud sign-in to pair a team with (homeOf's rule for My Cloud). */
   const signedOut = () => { const current = state(); return !current?.account?.id || ["signed-out", "connecting"].includes(current.status); };
   /** The session's list's word for My Cloud (the account's primary Cloud), else null: an older Admin, or one it doesn't list. */
@@ -552,7 +554,7 @@ export function createHomeWindow(deps) {
     opening = place;
     const machine = otherPlace(place) ? place.machine : state()?.status === "connected" ? state().machine : null;
     // My Cloud the session's list says isn't running: its own screen, never its address, and nothing to look again for.
-    const listed = place.kind === "cloud" ? cloudScreen(myListed()) : null;
+    const listed = place.kind === "cloud" ? cloudScreen(myListed()) ?? (myListed() ? endedAt(state().clouds, origin) : null) : null;
     if (listed && NOT_RUNNING.has(listed.screen)) { clearRetry(); return toScreen(listed); }
     if (machine && (PLAN_PROBLEMS.has(machine.status) || (place.kind === "team" && machine.hold))) {
       toScreen(planScreen(PLAN_PROBLEMS.has(machine.status) ? machine.status : "stopped", place)); later(); return;
@@ -625,13 +627,27 @@ export function createHomeWindow(deps) {
       let slow = null;
       const fromHere = place.kind === "cloud" && !blank && leaving !== "offline" && originOf(win.webContents.getURL()) === originOf(localOrigin());
       const load = () => go(cloudHomeConnectUrl({ origin, grant }, now(), open === "phone" ? "phone" : null, place.kind === "cloud" && open !== "phone" ? cloudRoute : null), origin, place);
-      let loaded = await Promise.race([fromHere ? holdPaint(load) : Promise.resolve(load()).then(() => true, () => true),
-        new Promise((done) => { slow = timers.set(() => done(false), OPEN_MS); })]);
+      // settled: the load came back (drawn or not); one that never comes back is a page left hanging
+      let settled = false;
+      const loading = (fromHere ? holdPaint(load) : Promise.resolve(load()).then(() => true, () => true)).finally(() => { settled = true; });
+      if (drawCheck) timers.clear(drawCheck);
+      drawCheck = null;
+      let loaded = await Promise.race([loading, new Promise((done) => { slow = timers.set(() => done(false), OPEN_MS); })]);
       timers.clear(slow);
       // a load that failed went through failed() (a newer open); one whose page is there but hadn't drawn yet is loading,
       // never "can't reach": a just-woken Cloud can take longer than the picture's 20 s to draw its first frame, and taking
       // the window back to the offline screen then left the person there until they restarted the app (2026-11-26)
-      if (!loaded && asHome && wanted(token) && shows(origin)) { log(`home: ${otherPlace(place) ? place.name : "My Cloud"} is still drawing; its page stays`); loaded = true; }
+      if (!loaded && asHome && wanted(token) && shows(origin)) {
+        const name = otherPlace(place) ? place.name : "My Cloud";
+        log(`home: ${name} is still drawing; its page stays`);
+        loaded = true;
+        drawCheck = timers.set(() => {
+          drawCheck = null;
+          if (settled || !wanted(token) || !shows(origin)) return;
+          log(`home: ${name} still hadn't loaded ${Math.round((OPEN_MS + DRAW_RECHECK_MS) / 1000)} s after opening; opening it again`);
+          offline(token, true);
+        }, DRAW_RECHECK_MS);
+      }
       // opened from this computer's own page before any move: that page comes back, with its own Try again
       if (!loaded && fromHere && !asHome) {
         log("home: My Cloud didn't draw in time; this computer's page is back");
@@ -659,7 +675,7 @@ export function createHomeWindow(deps) {
     if (place) here = false;
     const current = await refresh();
     if (!wanted(token)) return;
-    if (here && current.kind !== "computer") {
+    if (here && (current.kind !== "computer" || current.clean)) {
       if (await showHere(token)) return;
       if (!wanted(token)) return;
     }
@@ -794,6 +810,7 @@ export function createHomeWindow(deps) {
       await show({ place: "cloud" });
       return outcome;
     },
+    buyBack: () => buyBack(screen, account()),
     /** My Cloud is asked for and not open yet: the window shows this computer's screen for it. */
     asking: () => Boolean(asked),
     refresh,
@@ -823,16 +840,16 @@ export function createHomeWindow(deps) {
      * good only looks again. */
     async signIn() {
       const client = account();
-      if (!client) return;
-      const status = client.state().status;
-      if (status === "reauth-required") return void await client.signInAgain();
-      if (status === "connecting") return void await client.reopen?.();
-      if (status !== "signed-out") {
-        const current = await refresh();
-        if (!current.other) return void await show();
-        await client.signOut?.();
-      }
-      await client.begin();
+      if (!client) { log("home: Sign in pressed with no dusk cloud sign-in in this app"); throw new Error("dusk cloud sign-in isn't available in this app."); }
+      const current = client.state(), said = current?.status;
+      // a sign-in that didn't start (no answer, no browser) says so on the screen; one kept but unreadable (a keychain locked at
+      // launch) begins again, which reads it again or clears it first; one still good opens My Cloud again, never this screen back
+      const started = async (step) => { await step(); const after = client.state()?.status;
+        if (after !== "connecting" && after !== "connected") { log(`home: the browser sign-in didn't start (${after})`); throw new Error("The sign-in didn't start."); } };
+      if (said === "reauth-required" || said === "connecting") return started(() => (said === "connecting" ? client.reopen?.() : client.signInAgain()));
+      if (said === "signed-out" || !current?.account?.id) return started(() => client.begin());
+      if ((await refresh()).other) { await client.signOut?.(); return started(() => client.begin()); }
+      log(`home: Sign in pressed while still signed in (${said}); opening My Cloud again`); screen = null; status = null; tries = 0; clearRetry(); await show({ place: "cloud" });
     },
     repair,
     /** The dusk cloud sign-in changed: a window that waits on it, a home that changed, or a team shown that the
@@ -963,6 +980,7 @@ export function installHomeWindowIpc({ ipcMain, homeWindow, cloudPage }) {
   ipcMain.handle("home:state", from("home:state", screenPage, () => homeWindow.view()));
   ipcMain.handle("home:retry", from("home:retry", screenPage, () => homeWindow.retry().then(() => homeWindow.view())));
   ipcMain.handle("home:remove", from("home:remove", screenPage, () => homeWindow.remove()));
+  ipcMain.handle("home:buy-back", from("home:buy-back", screenPage, () => homeWindow.buyBack()));
   ipcMain.handle("home:sign-in", from("home:sign-in", (event) => screenPage(event) || cloudPage(event) === "cloud" || (homeWindow.homePage(event) && homeWindow.shown()?.kind === "own"), () => homeWindow.signIn()));
   ipcMain.handle("home:repair", from("home:repair", (event) => homeWindow.homePage(event), () => homeWindow.repair()));
   ipcMain.handle("home:wake", from("home:wake", screenPage, (intent, send) => homeWindow.wake(intent, send)));

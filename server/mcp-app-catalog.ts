@@ -6,6 +6,7 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 import type { McpServerSpec } from "./contracts.ts";
+import { DRY_RUN_NAME_ENV, DRY_RUN_UPSTREAM_ENV } from "./dry-run-env.ts";
 import { toolUiResource, toolVisibility, uiMeta, type AppVisibility } from "./mcp-app-observer.ts";
 
 export const MCP_APP_CATALOG_STALE_MS = 7 * 24 * 60 * 60_000;
@@ -39,6 +40,9 @@ function isRecord(value: unknown): value is Json {
 
 /** How many times a command server was restarted, in the spec a turn mounts (host/mcp-servers-host.ts). */
 export const MCP_RESTART_ENV = "DUSK_MCP_RESTART";
+
+/** The DUSK_ names the harness itself puts in a custom stdio server's env: the restart count and the test-run wrapper. */
+export const HARNESS_SET_MCP_ENV: ReadonlySet<string> = new Set([MCP_RESTART_ENV, DRY_RUN_NAME_ENV, DRY_RUN_UPSTREAM_ENV]);
 
 /** Headers are left out, so a refreshed sign-in token is the same server, and so is the restart count, so a restarted
  * server keeps its apps; hashed, so no credential is stored. */

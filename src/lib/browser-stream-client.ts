@@ -71,6 +71,8 @@ export interface PreviewStreamControl {
   readonly owned?: boolean;
   /** The tabs the person holds: the bot waits on these and keeps working in the others. */
   readonly heldTabs?: readonly string[];
+  /** The server queues input sent right after takeControl behind that take, so it need not wait for the grant. */
+  readonly pipelinedTake?: boolean;
 }
 
 const isPreviewStreamDialog = (value: unknown): value is PreviewStreamControl["dialog"] =>
@@ -262,16 +264,18 @@ export interface PreviewStreamClient {
 }
 
 /** A viewer that may operate sizes the page while it watches, and may restart or wake it; the person holding the browser
- * hands it back from any of their views; everything else needs control. */
-const allowed = (input: PreviewStreamInput, control: PreviewStreamControl): boolean =>
+ * hands it back from any of their views; everything else needs control, or a take of this view's the server queues it behind. */
+const allowed = (input: PreviewStreamInput, control: PreviewStreamControl, taking: boolean): boolean =>
   input.type === "takeControl" || input.type === "resize" || input.type === "frameCap" || input.type === "restart" || input.type === "wake"
-  || (input.type === "releaseControl" && control.owned === true) || control.controller === "you";
+  || (input.type === "releaseControl" && control.owned === true) || control.controller === "you" || (taking && control.pipelinedTake === true);
 
 const ACK_MESSAGE = JSON.stringify({ type: "ack" });
 const KEYFRAME_MESSAGE = JSON.stringify({ type: "keyframe" });
 /** A decoder that loses its place this often within VIDEO_LOSS_WINDOW_MS gives up video: the stream reopens as JPEG. */
 const VIDEO_LOSSES = 3;
 const VIDEO_LOSS_WINDOW_MS = 10_000;
+/** A take the server never answers stops queueing input behind it after this long, as the panel gives up on it. */
+const PIPELINED_TAKE_MS = 20_000;
 /** JPEG quality asked of a browser on this machine: loopback has the bandwidth, so the view stays as sharp as the screen. */
 export const LOCAL_STREAM_QUALITY = 90;
 
@@ -301,7 +305,10 @@ export function createPreviewStreamClient(
     }
     if (target.interactive === false) query.set("interactive", "false");
     if (video) query.set("codec", "h264");
-    if (local) query.set("quality", String(LOCAL_STREAM_QUALITY));
+    if (local) {
+      query.set("quality", String(LOCAL_STREAM_QUALITY));
+      query.set("motion", "sharp");
+    }
     return withAccessQuery(`${target.access.wsBase}/stream?${query.toString()}`, target.access);
   };
   let stopped = false;
@@ -309,6 +316,9 @@ export function createPreviewStreamClient(
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
   let failures = 0;
   let control: PreviewStreamControl | null = null;
+  /** When this view sent a takeControl the server queues input behind, until it is answered. */
+  let takingSince: number | null = null;
+  const taking = () => takingSince !== null && Date.now() - takingSince < PIPELINED_TAKE_MS;
   let fileChooser: string | null = null;
   /** Ask for video: this app decodes it and it has not failed here. */
   let video = false;
@@ -381,6 +391,7 @@ export function createPreviewStreamClient(
         tabId,
         encoding,
         codec,
+        pipelinedTake,
       } = message as Record<string, unknown>;
       if (type === "encoding") {
         // the server's answer to codec=h264, and every new size of its video after that
@@ -476,7 +487,9 @@ export function createPreviewStreamClient(
           ...(stale === true ? { stale: true } : {}),
           ...(owned === true ? { owned: true } : {}),
           ...(Array.isArray(heldTabs) && heldTabs.length ? { heldTabs: heldTabs.filter((held): held is string => typeof held === "string").slice(0, 100) } : {}),
+          ...(pipelinedTake === true ? { pipelinedTake: true } : {}),
         };
+        if (controller === "you" || controller === "another-viewer") takingSince = null;
         const first = control === null;
         control = nextControl;
         // A size or cap the viewer asked for while this socket was opening reaches the server now.
@@ -491,6 +504,7 @@ export function createPreviewStreamClient(
       if (socket !== ws) return;
       socket = null;
       control = null;
+      takingSince = null;
       dropDecoder();
       if (opened) events.onConnectedChange(false);
       if (stopped) return;
@@ -524,7 +538,8 @@ export function createPreviewStreamClient(
       else if (input.type === "frameCap") cap = { width: input.maxWidth, height: input.maxHeight };
       if (socket?.readyState !== WebSocket.OPEN) return false;
       if (!control?.canOperate) return false;
-      if (!allowed(input, control)) return false;
+      if (!allowed(input, control, taking())) return false;
+      if (input.type === "takeControl" && control.pipelinedTake === true && control.controller !== "you") takingSince = Date.now();
       socket.send(JSON.stringify(input));
       return true;
     },

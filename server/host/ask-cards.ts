@@ -7,7 +7,7 @@
 import { formatQuestionAnswers, isPersistentQuestionCard } from "../../shared/ask-question.ts";
 import { liveCardKind } from "../../shared/live-approval.ts";
 import { splitTranscriptAttachments } from "../../src/lib/composer-attachments.ts";
-import { personWait } from "../../shared/person-wait.ts";
+import { movesPastCards, personWait } from "../../shared/person-wait.ts";
 import { allowsTool, type ToolIdentity } from "../../shared/tool-scope.ts";
 import type { OptionCardData } from "../../shared/wire.ts";
 import type { RuntimeEvent } from "../contracts.ts";
@@ -87,8 +87,6 @@ const parkedNodeId = (requestId: string): string =>
 
 /** The person's own line that takes the conversation on: not another bot's, an automation's, a relay's, or their answer
  * to a card. */
-const movesOn = (row: Message, cardRows: ReadonlySet<string>): boolean => row.role === "user" && !row.peerAsk && !row.aside
-  && !row.webhookPost && !row.relayed && row.via !== "api" && !(row.replyToId && cardRows.has(row.replyToId));
 
 export function createAskCards(deps: AskCardsDeps) {
   const { store, delegatorOf, notify } = deps;
@@ -230,7 +228,7 @@ export function createAskCards(deps: AskCardsDeps) {
     let spoken = false;
     for (let index = path.length - 1; index >= 0; index -= 1) {
       const row = path[index]!;
-      if (movesOn(row, cardRows)) {
+      if (movesPastCards(row, cardRows)) {
         spoken = true;
         continue;
       }

@@ -1,4 +1,4 @@
-// The phone apps people already have (iPhone 1.2, Android 1.2.1, 1.2.3 and 1.2.4: their own connection code, scripts/testing/shipped-phone.ts)
+// The phone apps people already have (iPhone 1.2 and 1.5, Android 1.2.1, 1.2.3 and 1.2.4: their own connection code, scripts/testing/shipped-phone.ts)
 // against this tree's desktop side: an isolated harness in desktop mode, the desktop's phone relay supervisor
 // (electron/phone-relay.mjs, with the link agent's hub), a link service and the companion sidecar's handler. Pairing by
 // QR and typed code, bots, a message and its streamed reply, then the relay down, a link node restart, a harness
@@ -334,8 +334,9 @@ async function main() {
   try {
     const head = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim();
     const builds = { ios: await loadShippedPhone(ROOT, SHIPPED_PHONES.ios, join(scratch, "phones")), android: await loadShippedPhone(ROOT, SHIPPED_PHONES.android, join(scratch, "phones")), next: await loadShippedPhone(ROOT, head, join(scratch, "phones")),
-      "1.2.3": await loadShippedPhone(ROOT, SHIPPED_PHONES.android123, join(scratch, "phones")), "1.2.4": await loadShippedPhone(ROOT, SHIPPED_PHONES.android124, join(scratch, "phones")) };
-    check("load the shipped phone code (iPhone 1.2, Android 1.2.1, 1.2.3 and 1.2.4) and the next build's", true, `${SHIPPED_PHONES.ios}, ${SHIPPED_PHONES.android}, ${SHIPPED_PHONES.android123}, ${SHIPPED_PHONES.android124}, ${head}`);
+      "1.2.3": await loadShippedPhone(ROOT, SHIPPED_PHONES.android123, join(scratch, "phones")), "1.2.4": await loadShippedPhone(ROOT, SHIPPED_PHONES.android124, join(scratch, "phones")),
+      "1.5": await loadShippedPhone(ROOT, SHIPPED_PHONES.ios15, join(scratch, "phones")) };
+    check("load the shipped phone code (iPhone 1.2 and 1.5, Android 1.2.1, 1.2.3 and 1.2.4) and the next build's", true, `${SHIPPED_PHONES.ios}, ${SHIPPED_PHONES.ios15}, ${SHIPPED_PHONES.android}, ${SHIPPED_PHONES.android123}, ${SHIPPED_PHONES.android124}, ${head}`);
 
     const desk = await harness();
     cleanups.push(() => desk.close());
@@ -387,14 +388,14 @@ async function main() {
       check(`the production tunnel ${made.id} is ended`, ended === 200 && after === 404, `DELETE ${ended}, then ${after}`);
     });
 
-    const pair = async (name: string, kind: "ios" | "android", how: "qr" | "code", expect: "relay" | "companion", build: "shipped" | "next" | "1.2.3" | "1.2.4" = "shipped"): Promise<Phone | null> => {
+    const pair = async (name: string, kind: "ios" | "android", how: "qr" | "code", expect: "relay" | "companion", build: "shipped" | "next" | "1.2.3" | "1.2.4" | "1.5" = "shipped"): Promise<Phone | null> => {
       if (expect === "relay") await relay.ready(15_000);
       const offer = await owner(desk.url, "POST", "/api/mobile/pairing", { companion: [{ url: companion, kind: "lan", priority: 0 }] });
       const body = offer.body as MobilePairingResponse;
       const kinds = offer.status === 200 ? body.payload.via.map((one) => one.kind).join(",") : `${offer.status} ${JSON.stringify(offer.body)}`;
       check(`${name}: the desktop's code carries ${expect === "relay" ? "relay first, then Wi-Fi" : "Wi-Fi only"}`, offer.status === 200 && kinds === (expect === "relay" ? "relay,companion" : "companion"), kinds);
       if (offer.status !== 200) return null;
-      const shipped = build === "shipped" ? builds[kind] : builds[build], platform = build === "1.2.3" || build === "1.2.4" ? fakePlatform(kind, name, build) : fakePlatform(kind, name);
+      const shipped = build === "shipped" ? builds[kind] : builds[build], platform = build === "1.2.3" || build === "1.2.4" || build === "1.5" ? fakePlatform(kind, name, build) : fakePlatform(kind, name);
       let payload: unknown;
       if (how === "qr") payload = shipped.readScanned(universalPairLink(body.link, body.code))?.payload;
       else payload = await shipped.resolveTypedCode(body.code!, link.base()).catch((error: Error) => { check(`${name}: typed code resolves`, false, error.message); return null; });
@@ -431,7 +432,7 @@ async function main() {
     const nextPhone = PROD ? null : await pair("iPhone next", "ios", "qr", "relay", "next");
     const nextTyped = PROD ? null : await pair("Android next", "android", "code", "relay", "next");
     // the Android builds after 1.2.1, which race Wi-Fi beside the relay like the next build
-    const releases = PROD ? [] : [await pair("Android 1.2.3", "android", "code", "relay", "1.2.3"), await pair("Android 1.2.4", "android", "qr", "relay", "1.2.4")];
+    const releases = PROD ? [] : [await pair("Android 1.2.3", "android", "code", "relay", "1.2.3"), await pair("Android 1.2.4", "android", "qr", "relay", "1.2.4"), await pair("iPhone 1.5", "ios", "qr", "relay", "1.5")];
     const later = [nextPhone, nextTyped, ...releases].filter((phone): phone is Phone => Boolean(phone));
     for (const phone of later) await expectRoute(phone, "opens and chats", connected, true);
 
@@ -492,7 +493,7 @@ async function main() {
 
     // a phone pairing while the relay is down gets the Wi-Fi route alone
     const wifiOnly = await pair("Android 1.2.1 (Wi-Fi only)", "android", "qr", "companion");
-    const healing = PROD ? null : await pair("iPhone next (Wi-Fi only)", "ios", "qr", "companion", "next");
+    const healing_ = PROD ? [] : [await pair("iPhone next (Wi-Fi only)", "ios", "qr", "companion", "next"), await pair("iPhone 1.5 (Wi-Fi only)", "ios", "qr", "companion", "1.5")];
 
     // the link node restarts on its saved state
     await link.start();
@@ -500,9 +501,10 @@ async function main() {
     check("iPhone 1.2: back on the relay after the link node restarts", Boolean(back), `${walked.get("iPhone 1.2")}ms for the last walk`);
     await expectRoute(android, "back on the relay after the link node restarts", onRelay);
 
-    // the next build paired while the relay was down: its next connect over Wi-Fi opens its own relay channel, so with
+    // the next build and iPhone 1.5 paired while the relay was down: the next connect over Wi-Fi opens its own relay channel, so with
     // the Wi-Fi gone it reaches the computer through the relay, never pairing again
-    if (healing?.shipped.learnRoutes && healing.shipped.relaySecrets) {
+    for (const healing of healing_) {
+      if (!healing?.shipped.learnRoutes || !healing.shipped.relaySecrets) { if (healing) check(`${healing.name}: has route healing`, false); continue; }
       const overWifi = await launch(healing);
       if (typeof overWifi !== "string") {
         const ask = (async (path: string, init: RequestInit = {}) => {
@@ -514,9 +516,9 @@ async function main() {
           ask, () => healing.shipped.relaySecrets!(healing.platform, healing.record.id));
         closeRoute(overWifi);
         const record = healed as PhoneRecord | null;
-        check("iPhone next (Wi-Fi only): opens its own relay channel on its next connect", Boolean(record?.relay?.agentPub), JSON.stringify(record?.relay ?? null));
+        check(`${healing.name}: opens its own relay channel on its next connect`, Boolean(record?.relay?.agentPub), JSON.stringify(record?.relay ?? null));
         if (record) await expectRoute({ ...healing, record: { ...record, via: [] } }, "Wi-Fi gone: reaches the computer through the relay it opened, not paired again", onRelay, true);
-      } else check("iPhone next (Wi-Fi only): opens on Wi-Fi", false, overWifi);
+      } else check(`${healing.name}: opens on Wi-Fi`, false, overWifi);
     }
 
     // the harness restarts: unreachable meanwhile, never unpaired, and the same session works after
@@ -542,7 +544,7 @@ async function main() {
     await expectRoute(android, "on the relay again through the new tunnel", onRelay);
 
     // removed on the desktop: the phone hears it (relay channel gone) and unpairs
-    if (healing) await owner(desk.url, "DELETE", `/api/mobile/devices/${healing.record.deviceId}`);
+    for (const healing of healing_) if (healing) await owner(desk.url, "DELETE", `/api/mobile/devices/${healing.record.deviceId}`);
     if (wifiOnly) {
       await expectRoute(wifiOnly, "Wi-Fi-only phone opens on Wi-Fi and chats", onCompanion, true);
       const removed = await owner(desk.url, "DELETE", `/api/mobile/devices/${wifiOnly.record.deviceId}`);

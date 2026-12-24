@@ -34,6 +34,18 @@ describe("PersonStops", () => {
     expect(stops.stopped("t1", "turn-1")).toBe(false);
   });
 
+  it("holds the thread after any Stop, even one that found nothing running, until the next turn starts", () => {
+    const stops = new PersonStops();
+    expect(stops.holds("t1")).toBe(false);
+    stops.stop("t1", undefined, false);
+    expect(stops.holds("t1")).toBe(true);
+    expect(stops.holds("t2")).toBe(false);
+    stops.turnEnded("t1", "turn-1");
+    expect(stops.holds("t1")).toBe(true);
+    stops.turnStarted("t1", "turn-2");
+    expect(stops.holds("t1")).toBe(false);
+  });
+
   it("outlives another turn's end, but not the start of the next turn", () => {
     const stops = new PersonStops();
     stops.stop("t1", "turn-1", false);

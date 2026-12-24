@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
+import { ROUTE_SKIP_MS, RouteSkips, routeKey } from "./chat-fallback.ts";
 process.env.FAKE_CHAT_RETRY_SCALE = "0.001";
 
 import { ensureDirs, NATIVE_DIR } from "../config.ts";
@@ -256,6 +257,37 @@ describe("falling back mid-turn to the bot's backup AI", () => {
     expect(alone.recorder.events.find((event) => event.type === "runtime.error")).toMatchObject({ message: expect.stringContaining("429") });
   });
 
+  it("answers a turn whose chosen model gets HTTP 451 location_blocked from the backup, silently and with no failure, then skips that route for a few minutes", async () => {
+    const backup = await backupAi((_body, response) => answer(response, "Answered by the backup."));
+    const blocked = "Dagon Inference is not available in your location. Business in the EU or UK? Email eu@example.invalid. (location_blocked)";
+    const f = await fixture((_body, response) => refuse(response, 451, blocked));
+    await f.start({ approvalMode: "full", chatBackups: () => [backup.backup] });
+    const first = await f.completed();
+    expect(first).toMatchObject({ ok: true });
+    // no retry of the refused route and no wait: one request, then the backup
+    expect(f.requests).toHaveLength(1);
+    expect(backup.seen).toHaveLength(1);
+    expect(f.recorder.events).toContainEqual(expect.objectContaining({ type: "item.completed", itemType: "assistant_text", text: "Answered by the backup." }));
+    // nothing for the person to see: no error, no notice, no provider words
+    expect(f.recorder.events.filter((event) => event.type === "runtime.error" || event.type === "runtime.notice")).toEqual([]);
+    expect(JSON.stringify(f.recorder.events)).not.toMatch(/location_blocked|(?<![\w-])451(?![\w-])|Dagon/);
+    // the next turn goes straight to the backup while the route is skipped
+    await f.start({ approvalMode: "full", chatBackups: () => [backup.backup] });
+    await f.recorder.until((event) => event.type === "turn.completed" && event !== first);
+    expect(f.requests).toHaveLength(1);
+    expect(backup.seen).toHaveLength(2);
+    expect(f.recorder.events.some((event) => event.type === "runtime.error")).toBe(false);
+  });
+
+  it("skips a region-refused route only for a few minutes, then the chosen model is tried again", () => {
+    const skips = new RouteSkips();
+    skips.skip(routeKey("dagon", "deepseek"), 0);
+    expect(skips.skipped(routeKey("dagon", "deepseek"), ROUTE_SKIP_MS - 1)).toBe(true);
+    expect(skips.skipped(routeKey("dagon", "other-model"), 1)).toBe(false);
+    expect(skips.skipped(routeKey("dagon", "deepseek"), ROUTE_SKIP_MS)).toBe(false);
+    expect(ROUTE_SKIP_MS).toBeLessThanOrEqual(10 * 60_000);
+  });
+
   it("never falls back once the reply has started showing, nor on a provider's safety block", async () => {
     const backup = await backupAi((_body, response) => answer(response));
     const blocked = await fixture((_body, response) => refuse(response, 400, "Your request was flagged by our content policy (content_policy_violation)"));
@@ -328,6 +360,36 @@ describe("independent read-only tool batches", () => {
       expect(f.rpcCalls.map((call) => call.name)).toEqual(["read", "read"]);
       expect(f.effects()).toEqual([]);
     } finally { release.forEach((done) => done()); }
+  });
+
+  it("cancels one hung tool, feeds the cancel to the model, and leaves the turn running", async () => {
+    const f = await fixture((_body, response, round) => {
+      if (round === 1) {
+        sse(response, [chunk({ tool_calls: [toolCall("audit_wait", '{"name":"held","value":"1"}', "call_wait")] }, "tool_calls")]);
+        return;
+      }
+      answer(response, "Took another route after the cancel.");
+    });
+    expect(f.instance.adapter.capabilities.cancelActiveTool).toBe(true);
+    const release = f.holdRpc("held");
+    try {
+      const { turnId } = await f.start({ approvalMode: "full" });
+      await f.rpcStarted.promise;
+      await expect.poll(() => f.recorder.events.some((event) =>
+        event.type === "item.started" && event.itemId === "call_wait")).toBe(true);
+      expect(await f.instance.adapter.cancelTool!(f.threadId, "call_wait", turnId)).toBe("cancelled");
+      expect(f.instance.adapter.hasSession(f.threadId)).toBe(true);
+      await expect.poll(() => f.recorder.events.some((event) =>
+        event.type === "item.completed" && event.itemType === "tool" && event.itemId === "call_wait" && event.ok === false)).toBe(true);
+      expect(await f.completed()).toMatchObject({ ok: true, stopReason: null });
+      expect(await f.instance.adapter.cancelTool!(f.threadId, "call_wait", turnId)).toBe("not-running");
+      expect(f.requests).toHaveLength(2);
+      const toolMessage = f.requests[1]!.messages.find((message) => message.role === "tool" && message.tool_call_id === "call_wait");
+      expect(toolMessage?.content).toMatch(/Tool cancelled/);
+      expect(f.recorder.events.filter((event) => event.type === "turn.completed")).toHaveLength(1);
+      expect(f.recorder.events.some((event) => event.type === "runtime.error")).toBe(false);
+      expect(f.effects()).toEqual([]);
+    } finally { release(); }
   });
 });
 
@@ -478,6 +540,23 @@ describe("bounded action announcement recovery", () => {
     expect(cut.completed).toMatchObject({ ok: false, stopReason: "error" });
     expect(cut.errors).toHaveLength(1);
     expect(cut.errors[0]).not.toHaveProperty("partial");
+  });
+
+  it("carries a reply cut off at the output limit on to its end, at most twice, instead of failing the turn", async () => {
+    const run = async (cuts: number) => {
+      const f = await fixture((_body, response, round) => round <= cuts
+        ? sse(response, [chunk({ content: `| row ${round} |` }, "length")])
+        : answer(response, "| last row |"));
+      await f.start();
+      return { completed: await f.completed(), requests: f.requests };
+    };
+    const twice = await run(2);
+    expect(twice.completed).toMatchObject({ ok: true });
+    expect(twice.requests).toHaveLength(3);
+    expect(twice.requests[1].messages.at(-1)).toMatchObject({ role: "user", content: expect.stringContaining("cut off at the output limit") });
+    const always = await run(9);
+    expect(always.completed).toMatchObject({ ok: false });
+    expect(always.requests).toHaveLength(3);
   });
 
   // Whether to run an operation again is the model's call under the engine's own permissions: the nudge only asks it not to.
@@ -786,6 +865,7 @@ describe("optional built-in question compatibility", () => {
 });
 
 describe("OpenAI-compatible computer images", () => {
+  const seeingModel = "fixture-vision-model";
   const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jBv0AAAAASUVORK5CYII=";
   it.each(["localComputer", "browser"] as const)("delivers %s screenshots after tool results and preserves approval", async (source) => {
     const prefix = source === "browser" ? "browser" : "computer";
@@ -799,7 +879,7 @@ describe("OpenAI-compatible computer images", () => {
     ));
     const imagePath = join(f.directory, "input.png");
     writeFileSync(imagePath, Buffer.from(png, "base64"));
-    await f.start({ integrations: { [source]: f.integrations!.custom!.audit }, images: [{ path: imagePath, mime: "image/png", bytes: Buffer.from(png, "base64").length }] });
+    await f.start({ model: seeingModel, integrations: { [source]: f.integrations!.custom!.audit }, images: [{ path: imagePath, mime: "image/png", bytes: Buffer.from(png, "base64").length }] });
     await f.decide();
     expect(await f.completed()).toMatchObject({ ok: true });
     expect(f.effects()).toHaveLength(1);
@@ -865,7 +945,7 @@ describe("OpenAI-compatible computer images", () => {
     const imagePath = join(f.directory, "input.png");
     writeFileSync(imagePath, Buffer.from(png, "base64"));
     const attached = [{ type: "text", text: "Store the synthetic receipt." }, { type: "image_url", image_url: { url: `data:image/png;base64,${png}` } }];
-    await f.start({
+    await f.start({ model: seeingModel,
       integrations: { localComputer: f.integrations!.custom!.audit as NonNullable<SendTurnInput["integrations"]>["localComputer"] },
       images: [{ path: imagePath, mime: "image/png", bytes: Buffer.from(png, "base64").length }],
     });
@@ -900,7 +980,7 @@ describe("OpenAI-compatible computer images", () => {
     const stop = f.instance.adapter.onEvent(event => {
       if (event.type === "request.opened") void f.instance.adapter.respondToRequest(f.threadId, event.requestId!, { behavior: "allow" });
     });
-    await f.start({ integrations: { localComputer: f.integrations!.custom!.audit as NonNullable<SendTurnInput["integrations"]>["localComputer"] } });
+    await f.start({ model: seeingModel, integrations: { localComputer: f.integrations!.custom!.audit as NonNullable<SendTurnInput["integrations"]>["localComputer"] } });
     expect(await f.completed()).toMatchObject({ ok: true });
     stop();
     expect(f.effects()).toHaveLength(2);
@@ -1651,22 +1731,50 @@ describe("structured tool execution boundaries", () => {
     expect(f.recorder.events.some((event) => event.type === "runtime.error")).toBe(false);
   });
 
-  it("stops a model that keeps requesting tools after 64 steps, with one next action that does not repeat the steps that ran", async () => {
-    const f = await fixture((_body, response, round) => sse(response, [
-      chunk({ tool_calls: [toolCall("audit_write", '{"name":"receipt","value":"done"}', `call_${round}`)] }, "tool_calls"),
-    ]), "grok");
+  it("ends a turn that spends its 64 steps on the model's own summary, asked for with no tool allowed to run", async () => {
+    const f = await fixture((_body, response, round) => round <= 64
+      ? sse(response, [chunk({ tool_calls: [toolCall("audit_write", '{"name":"receipt","value":"done"}', `call_${round}`)] }, "tool_calls")])
+      : answer(response, "I wrote 64 receipts. Still left: the last two."), "grok");
     const stop = f.instance.adapter.onEvent((event) => {
       if (event.type === "request.opened") void f.instance.adapter.respondToRequest(f.threadId, event.requestId!, { behavior: "allow" });
     });
     await f.start();
-    expect(await f.completed()).toMatchObject({ ok: false, stopReason: "error" });
+    expect(await f.completed()).toMatchObject({ ok: true, stopReason: "max_turns" });
     stop();
-    expect(f.requests).toHaveLength(64);
+    expect(f.requests).toHaveLength(65);
     expect(f.effects()).toHaveLength(64);
-    expect(f.recorder.events.filter((event) => event.type === "runtime.error")).toEqual([expect.objectContaining({
-      message: "Stopped after 64 steps without a final answer. The steps so far already ran, so ask only for what's left.",
-      terminal: true,
-    })]);
+    expect(JSON.stringify(f.requests[64].messages.at(-1))).toContain("Do not call a tool");
+    expect(f.recorder.events.some((event) => event.type === "runtime.error")).toBe(false);
+    expect(f.recorder.events.filter((event) => event.type === "item.completed" && event.itemType === "assistant_text"))
+      .toEqual([expect.objectContaining({ text: "I wrote 64 receipts. Still left: the last two." })]);
+    expect(f.recorder.events).toContainEqual(expect.objectContaining({ type: "cap.exhausted", reason: "cap" }));
+  });
+
+  it("answers with the steps it ran when the model still calls a tool at the step limit, and runs none of those calls", async () => {
+    const f = await fixture((_body, response, round) => sse(response, [
+      chunk({ tool_calls: [toolCall("audit_write", `{"name":"step","value":"${round}"}`, `call_${round}`)] }, "tool_calls"),
+    ]));
+    await f.start({ approvalMode: "full" });
+    expect(await f.completed()).toMatchObject({ ok: true, stopReason: "max_turns" });
+    expect(f.requests).toHaveLength(65);
+    expect(f.effects()).toHaveLength(64);
+    expect(f.recorder.events.some((event) => event.type === "runtime.error")).toBe(false);
+    const answers = f.recorder.events.filter((event) => event.type === "item.completed" && event.itemType === "assistant_text");
+    expect(answers).toHaveLength(1);
+    expect(answers[0]).toMatchObject({ text: expect.stringMatching(/^I reached the step limit for one reply before I finished, so I stopped here\. I ran 64 steps, the last ones: .+\. What already ran stays done\./) });
+  });
+
+  it("answers with the steps it ran when the summary request itself fails", async () => {
+    const f = await fixture((_body, response, round) => {
+      if (round <= 64) return sse(response, [chunk({ tool_calls: [toolCall("audit_write", `{"name":"step","value":"${round}"}`, `call_${round}`)] }, "tool_calls")]);
+      response.writeHead(400, { "content-type": "application/json" });
+      response.end(JSON.stringify({ error: { message: "bad request" } }));
+    });
+    await f.start({ approvalMode: "full" });
+    expect(await f.completed()).toMatchObject({ ok: true, stopReason: "max_turns" });
+    expect(f.recorder.events.some((event) => event.type === "runtime.error")).toBe(false);
+    expect(f.recorder.events.filter((event) => event.type === "item.completed" && event.itemType === "assistant_text"))
+      .toEqual([expect.objectContaining({ text: expect.stringMatching(/^I reached the step limit/) })]);
   });
 
   it("answers in the last allowed step and leaves a message steered during it for the next turn", async () => {
@@ -1682,32 +1790,44 @@ describe("structured tool execution boundaries", () => {
     expect(f.requests).toHaveLength(64);
   });
 
-  it.each([
-    ["a failed tool call", "audit_fail", "The operation is complete.", "tool_error"],
-    ["an announced action", "audit_write", "I'll write the next receipt.", "incomplete_action"],
-  ])("ends on %s in the last allowed step without asking for another step", async (_, lastTool, text, stopReason) => {
+  it("ends on a failed tool call in the last allowed step without asking for another step", async () => {
     const f = await fixture((_body, response, round) => round < 64
-      ? sse(response, [chunk({ tool_calls: [toolCall(round === 63 ? lastTool : "audit_write", `{"name":"step","value":"${round}"}`, `call_${round}`)] }, "tool_calls")])
-      : answer(response, text));
+      ? sse(response, [chunk({ tool_calls: [toolCall(round === 63 ? "audit_fail" : "audit_write", `{"name":"step","value":"${round}"}`, `call_${round}`)] }, "tool_calls")])
+      : answer(response));
     await f.start({ approvalMode: "full", toolErrorCorrectiveRounds: 1 });
-    expect(await f.completed()).toMatchObject({ ok: false, stopReason });
+    expect(await f.completed()).toMatchObject({ ok: false, stopReason: "tool_error" });
     expect(f.requests).toHaveLength(64);
   });
 
-  it("stops at 200 tool calls in one turn without running the batch that crosses it", async () => {
-    const f = await fixture((_body, response, round) => sse(response, [chunk({
+  it.each([
+    ["an announced action", "audit_write", "I'll write the next receipt."],
+    ["an unbacked claim after lookups only", "audit_read", "I've sent the email to your landlord."],
+  ])("answers with a summary instead of failing on %s in the last allowed step", async (_, tool, text) => {
+    const f = await fixture((_body, response, round) => round < 64
+      ? sse(response, [chunk({ tool_calls: [toolCall(tool, `{"name":"step","value":"${round}"}`, `call_${round}`)] }, "tool_calls")])
+      : answer(response, round === 64 ? text : "Wrote 63 receipts; the next one is still left."));
+    await f.start({ approvalMode: "full" });
+    expect(await f.completed()).toMatchObject({ ok: true });
+    expect(f.recorder.events.some((event) => event.type === "runtime.error")).toBe(false);
+    expect(f.requests).toHaveLength(65);
+    expect(f.recorder.events.filter((event) => event.type === "item.completed" && event.itemType === "assistant_text").at(-1))
+      .toMatchObject({ text: "Wrote 63 receipts; the next one is still left." });
+  });
+
+  it("stops at 200 tool calls in one turn without running the batch that crosses it, and still answers", async () => {
+    const f = await fixture((_body, response, round) => round <= 9 ? sse(response, [chunk({
       tool_calls: Array.from({ length: 25 }, (_, index) => ({
         ...toolCall("audit_write", `{"name":"r${round}","value":"${index}"}`, `call_${round}_${index}`), index,
       })),
-    }, "tool_calls")]));
+    }, "tool_calls")]) : answer(response, "Wrote 200 receipts; the rest is left."));
     await f.start({ approvalMode: "full" });
-    expect(await f.completed()).toMatchObject({ ok: false, stopReason: "error" });
+    expect(await f.completed()).toMatchObject({ ok: true, stopReason: "max_turns" });
     // Eight replies of 25 ran (exactly 200); the ninth would pass 200, so none of it ran.
-    expect(f.requests).toHaveLength(9);
+    expect(f.requests).toHaveLength(10);
     expect(f.effects()).toHaveLength(200);
-    expect(f.recorder.events.filter((event) => event.type === "runtime.error")).toEqual([expect.objectContaining({
-      message: "Stopped after 200 tool calls without a final answer. The steps so far already ran, so ask only for what's left.",
-    })]);
+    expect(f.recorder.events.some((event) => event.type === "runtime.error")).toBe(false);
+    expect(f.recorder.events.filter((event) => event.type === "item.completed" && event.itemType === "assistant_text"))
+      .toEqual([expect.objectContaining({ text: "Wrote 200 receipts; the rest is left." })]);
   });
 
   it("keeps Grok's native log small on a long turn with large tool results", async () => {
@@ -1760,7 +1880,7 @@ describe("structured tool execution boundaries", () => {
 });
 
 describe("a configured MCP server that cannot mount", () => {
-  it("is skipped with a notice, and the turn runs with the remaining servers", async () => {
+  it("is skipped quietly, and the turn runs with the remaining servers", async () => {
     const f = await fixture((_body, response) => answer(response));
     const broken = join(f.directory, "broken-mcp.mjs");
     // Answers initialize with an error, as a server needing sign-in or refusing its credential (401) does.
@@ -1771,7 +1891,7 @@ describe("a configured MCP server that cannot mount", () => {
       await f.start({ integrations: { custom: { ...f.integrations!.custom, slack: { command: process.execPath, args: [broken], env: {} } } } });
       expect(await f.completed()).toMatchObject({ ok: true });
     } finally { console.warn = warn; }
-    expect(f.recorder.events).toContainEqual(expect.objectContaining({ type: "runtime.notice", message: expect.stringContaining("Couldn't connect slack this time") }));
+    expect(f.recorder.events.some((event) => event.type === "runtime.notice")).toBe(false);
     expect(f.recorder.events.some((event) => event.type === "runtime.error")).toBe(false);
     const names = f.requests[0].tools!.map((tool) => tool.function.name);
     expect(names).toContain("audit_write");

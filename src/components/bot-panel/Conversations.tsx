@@ -10,6 +10,7 @@ import { lastLine } from "../sidebar-preview";
 import { isArchived, orderedThreadList, SidebarThreadRow, stampClock, threadRecency, threadRowActions, useRelativeNow } from "../SidebarThreadRow";
 import { filterTasks } from "../TaskPicker";
 import { fieldCls } from "./rows";
+import { apartThread } from "../../../shared/wire";
 
 export const CONVERSATIONS_SHOWN = 3;
 const PANEL_ROW_LOOK = "[&_.font-semibold]:font-medium [&_time]:text-[12px] [&_time]:text-ink-tertiary [&_span.bg-accent]:size-2";
@@ -68,7 +69,7 @@ export function BotConversations({ bot }: { bot: Bot }) {
   }, [bot.id, dispatch, generatedTitles]);
 
   const threads = (bot.tasks ?? [{ threadId: bot.threadId, title: t("botPanel.ui.taskNewShort"), createdAt: 0 }])
-    .filter((task) => !task.routineRunId)
+    .filter((task) => !apartThread(task))
     .map((task) => {
       const thread = currentTaskBot(bot, task.threadId);
       return {

@@ -20,7 +20,7 @@ it("installs and updates a shared skill through bot tools, retaining readable pr
     for (const bot of [author, mate]) await api("PATCH", `/api/bots/${bot.id}`, { computer: "off", browser: false });
     const start = async (bot: typeof author) => {
       rmSync(fixture.fixtureDumpPath, { force: true });
-      await api("POST", `/api/bots/${bot.id}/messages`, { text: "Review the invoice." });
+      await api("POST", `/api/bots/${bot.id}/messages`, { text: "Review the invoice and save how as a skill." });
       await expect.poll(() => existsSync(fixture.fixtureDumpPath), { timeout: 15_000 }).toBe(true);
       const dump = JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8"));
       return { dump, context: toolCallContextFromEnv(dump.mcpConfig.mcpServers.agents.env) };

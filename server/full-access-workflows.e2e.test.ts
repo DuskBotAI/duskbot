@@ -138,7 +138,7 @@ it("applies requested Full Access workflows through MCP without duplicate approv
       { botId: inverse.id, default: "ask", fullTask: inverse.activeTaskId },
     ] });
 
-    const skill = (name: string, instruction: string) => `---\nname: ${name}\ndescription: Summarize fixture-only monthly activity.\n---\n\n# Monthly fixture review\n\n${instruction}\n`;
+    const skill = (name: string, instruction: string, description = "Checks fixture totals before a report.") => `---\nname: ${name}\ndescription: ${description}\n---\n\n# ${name}\n\n${instruction}\n`;
     const schedule = { type: "cron", expression: "0 9 1 * *", timeZone: "America/New_York" };
     // a bot's routine on the hour is moved a few minutes off it
     const placed = { ...schedule, expression: expect.stringMatching(/^[2-7] 9 1 \* \*$/) };
@@ -150,7 +150,7 @@ it("applies requested Full Access workflows through MCP without duplicate approv
         step("list_triggers", {}),
         step("create_trigger", { when: "schedule", name: "Monthly fixture report", instructions: "Summarize fixture-only monthly results.", schedule }),
         step("skills_list", {}),
-        step("skill_manage", { action: "create", skill_md: skill("monthly-fixture-review", "Read fixture notes and summarize the month."), source: "conversation" }),
+        step("skill_manage", { action: "create", skill_md: skill("fixture-totals-check", "Read fixture notes and summarize the month."), source: "conversation" }),
         step("list_team_setup", {}),
         step("propose_team_setup", { reason: "Requested Research specialist and Chief description", newTeams: ["Research"], operations: [
           specialist("Mira", "Research"), { action: "update", botId: chief.id, fields: { description: "Coordinates monthly fixture reports" } },
@@ -176,7 +176,7 @@ it("applies requested Full Access workflows through MCP without duplicate approv
     for (const made of [mira, (await bots()).find(bot => bot.name === "Theo")]) expect(apps(made)).toEqual(apps(updatedChief));
     const routine = (await api("GET", "/api/routines")).routines.find((item: any) => item.name === "Monthly fixture report");
     expect(routine).toMatchObject({ botId: chief.id, enabled: true, schedule: placed });
-    expect((await api("GET", `/api/bots/${chief.id}/skills`)).skills).toEqual(expect.arrayContaining([expect.objectContaining({ name: "monthly-fixture-review", enabled: true })]));
+    expect((await api("GET", `/api/bots/${chief.id}/skills`)).skills).toEqual(expect.arrayContaining([expect.objectContaining({ name: "fixture-totals-check", enabled: true })]));
     await expect.poll(async () => (await api("GET", "/api/decisions")).decisions
       .filter((row: any) => row.threadId === chief.activeTaskId && ["schedule_routine", "stage_skill", "update_profile"].includes(row.tool))
       .map((row: any) => `${row.tool}:${row.decision}:${row.source}`).sort())
@@ -190,7 +190,7 @@ it("applies requested Full Access workflows through MCP without duplicate approv
     await api("POST", "/api/internal/team-setup-requests", { plan: { reason: "Late fixture token", operations: [specialist("Must not exist", "Operations")] } }, 401, lateToken);
 
     await run(chief, chief.activeTaskId, "Update the named monthly skill, pause the report, update Mira, then delete Mira as requested.", [
-      step("skill_manage", { action: "update", skill_name: "monthly-fixture-review", skill_md: skill("monthly-fixture-review", "Read fixture notes, verify totals, and report missing data."), source: "conversation" }),
+      step("skill_manage", { action: "update", skill_name: "fixture-totals-check", skill_md: skill("fixture-totals-check", "Read fixture notes, verify totals, and report missing data."), source: "conversation" }),
       step("list_triggers", {}), step("manage_trigger", { action: "pause", trigger_id: routine.id }),
       step("propose_team_setup", { reason: "Requested Mira update", operations: [{ action: "update", botId: mira.id, fields: { title: "Verified research specialist" } }] }),
       step("propose_bot_deletion", { bot_id: mira.id, reason: "User explicitly requested removal after the fixture check" }),
@@ -199,9 +199,9 @@ it("applies requested Full Access workflows through MCP without duplicate approv
     ]);
     expect((await bots()).some(bot => bot.id === mira.id)).toBe(false);
     expect((await api("GET", "/api/routines")).routines.find((item: any) => item.id === routine.id)).toMatchObject({ enabled: false, nextRunAt: null, schedule: placed });
-    expect((await api("GET", `/api/bots/${chief.id}/skills/monthly-fixture-review`)).text).toContain("verify totals");
+    expect((await api("GET", `/api/bots/${chief.id}/skills/fixture-totals-check`)).text).toContain("verify totals");
     const updatedSkills = await api("GET", `/api/bots/${chief.id}/skills`);
-    expect(updatedSkills.skills).toEqual([expect.objectContaining({ name: "monthly-fixture-review", enabled: true })]);
+    expect(updatedSkills.skills).toEqual([expect.objectContaining({ name: "fixture-totals-check", enabled: true })]);
     expect(updatedSkills.staged).toHaveLength(0);
 
     plans[peer.id] = { turns: [{ reply: "Fixture peer verified the reporting instructions." }] };
@@ -219,10 +219,10 @@ it("applies requested Full Access workflows through MCP without duplicate approv
     expect((await messages(peerTurn.threadId)).some(message => message.kind === "activity" && /^Full access: handed on by Clive, a Chief of Staff on Full access$/.test(message.tool?.name ?? ""))).toBe(true);
     evidence.push({ delegatedFullAccess: { peerThreadId: peerTurn.threadId, permissionMode: peerTurn.permissionMode } });
 
-    const askTurn = await run(chief, ask.threadId, "Change my own profile, routine and named skill, and add a specialist in this Ask task.", [
+    const askTurn = await run(chief, ask.threadId, "Change my own profile and routine, save a named skill, and add a specialist in this Ask task.", [
       step("propose_profile", { title: "Applied in Ask", reason: "Applies at every level" }),
       step("create_trigger", { when: "schedule", name: "Own Ask report", instructions: "Report from the Ask task.", schedule }),
-      step("skill_manage", { action: "create", skill_md: skill("own-ask-review", "Applies at once as the bot's own skill."), source: "conversation" }),
+      step("skill_manage", { action: "create", skill_md: skill("own-ask-review", "Applies at once as the bot's own skill.", "Reviews what an Ask task changed."), source: "conversation" }),
       step("propose_team_setup", { reason: "Ask task specialist", operations: [specialist("Ask specialist", "Operations")] }),
     ], { guarded: "ask" });
     expect(askTurn.permissionMode).not.toBe("bypassPermissions");

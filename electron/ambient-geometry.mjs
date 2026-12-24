@@ -1,6 +1,6 @@
 // Where the notch island and the bot dock sit on a display. Pure math on electron's Display shape, so it is tested
 // without electron. Electron reports no safe area: AppKit's own measure of the camera housing comes in as `measured`
-// (notch-probe.mjs), and without it the notch is read from the menu bar, which on a notched Mac is 37 to 38 pt at the
+// (notch-probe.mjs), and without it the notch is read from the menu bar, which on a notched Mac is 33 to 38 pt at the
 // default scale (24 to 25 pt on a Mac without one) over a housing about 32 pt tall.
 
 export const ISLAND_SIZES = Object.freeze({
@@ -38,11 +38,13 @@ const measure = value => value && Number.isFinite(value.width) && Number.isFinit
 export function notchOf(display, platform, measured = null) {
   if (platform !== "darwin" || !display || display.internal !== true || !rect(display.bounds) || !rect(display.workArea)) return null;
   const menuBar = Math.max(0, display.workArea.y - display.bounds.y);
-  // an auto-hidden menu bar leaves no room to measure: the panel's name says whether it has the notch
-  const notched = menuBar >= NOTCH_MIN_MENU_BAR || (menuBar === 0 && /liquid retina/i.test(String(display.label ?? "")));
+  const known = measure(measured);
+  // AppKit's measure settles it; without one an auto-hidden menu bar leaves no room to measure, and the panel's name
+  // says whether it has the notch
+  const notched = known || menuBar >= NOTCH_MIN_MENU_BAR || (menuBar === 0 && /liquid retina/i.test(String(display.label ?? "")));
   if (!notched) return null;
-  const height = menuBar >= NOTCH_MIN_MENU_BAR ? menuBar : NOTCH_FALLBACK_HEIGHT;
-  const housing = measure(measured)
+  const height = menuBar >= NOTCH_MIN_MENU_BAR ? menuBar : known ? Math.max(menuBar, Math.ceil(measured.height)) : NOTCH_FALLBACK_HEIGHT;
+  const housing = known
     ? { width: measured.width, height: Math.min(height, measured.height) }
     : { width: clamp(Math.floor(height * NOTCH_ASPECT), 150, 260), height: Math.floor(height * NOTCH_DEPTH) };
   return { width: housing.width, height, housing };

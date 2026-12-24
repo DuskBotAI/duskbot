@@ -179,6 +179,17 @@ export function OpenRouterMark({ size = 16, className }: IconProps) {
   );
 }
 
+export function MiniMaxMark({ size = 16, className }: IconProps) {
+  // MiniMax, path from Lobe Icons (@lobehub/icons-static-svg, MIT, minimax-color)
+  const id = useId();
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <defs><linearGradient id={id} x1="0%" x2="100%" y1="50%" y2="50%"><stop offset="0%" stopColor="#E2167E" /><stop offset="100%" stopColor="#FE603C" /></linearGradient></defs>
+      <path fill={`url(#${id})`} d="M16.278 2c1.156 0 2.093.927 2.093 2.07v12.501a.74.74 0 00.744.709.74.74 0 00.743-.709V9.099a2.06 2.06 0 012.071-2.049A2.06 2.06 0 0124 9.1v6.561a.649.649 0 01-.652.645.649.649 0 01-.653-.645V9.1a.762.762 0 00-.766-.758.762.762 0 00-.766.758v7.472a2.037 2.037 0 01-2.048 2.026 2.037 2.037 0 01-2.048-2.026v-12.5a.785.785 0 00-.788-.753.785.785 0 00-.789.752l-.001 15.904A2.037 2.037 0 0113.441 22a2.037 2.037 0 01-2.048-2.026V18.04c0-.356.292-.645.652-.645.36 0 .652.289.652.645v1.934c0 .263.142.506.372.638.23.131.514.131.744 0a.734.734 0 00.372-.638V4.07c0-1.143.937-2.07 2.093-2.07zm-5.674 0c1.156 0 2.093.927 2.093 2.07v11.523a.648.648 0 01-.652.645.648.648 0 01-.652-.645V4.07a.785.785 0 00-.789-.78.785.785 0 00-.789.78v14.013a2.06 2.06 0 01-2.07 2.048 2.06 2.06 0 01-2.071-2.048V9.1a.762.762 0 00-.766-.758.762.762 0 00-.766.758v3.8a2.06 2.06 0 01-2.071 2.049A2.06 2.06 0 010 12.9v-1.378c0-.357.292-.646.652-.646.36 0 .653.29.653.646V12.9c0 .418.343.757.766.757s.766-.339.766-.757V9.099a2.06 2.06 0 012.07-2.048 2.06 2.06 0 012.071 2.048v8.984c0 .419.343.758.767.758.423 0 .766-.339.766-.758V4.07c0-1.143.937-2.07 2.093-2.07z" />
+    </svg>
+  );
+}
+
 export function ProviderMark({ driverKind, size, className }: IconProps & { driverKind: string }) {
   switch (driverKind) {
     case "grok":
@@ -223,6 +234,8 @@ export function ProviderMark({ driverKind, size, className }: IconProps & { driv
       return <GroqMark size={size} className={className} />;
     case "cerebras":
       return <CerebrasMark size={size} className={className} />;
+    case "minimax":
+      return <MiniMaxMark size={size} className={className} />;
     default:
       return (
         <span className={cn("flex size-full items-center justify-center text-[10px] font-semibold tracking-tight text-ink-secondary", className)}>
@@ -258,6 +271,7 @@ export function PresetProviderMark({ preset, size = 16, className }: IconProps &
     case "cohere":
       return <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true"><path fill="#39594D" fillRule="evenodd" d="M8.128 14.099c.592 0 1.77-.033 3.398-.703 1.897-.781 5.672-2.2 8.395-3.656 1.905-1.018 2.74-2.366 2.74-4.18A4.56 4.56 0 0018.1 1H7.549A6.55 6.55 0 001 7.55c0 3.617 2.745 6.549 7.128 6.549z" /><path fill="#D18EE2" fillRule="evenodd" d="M9.912 18.61a4.387 4.387 0 012.705-4.052l3.323-1.38c3.361-1.394 7.06 1.076 7.06 4.715a5.104 5.104 0 01-5.105 5.104l-3.597-.001a4.386 4.386 0 01-4.386-4.387z" /><path fill="#FF7759" d="M4.776 14.962A3.775 3.775 0 001 18.738v.489a3.776 3.776 0 007.551 0v-.49a3.775 3.775 0 00-3.775-3.775z" /></svg>;
     case "openrouter": return <OpenRouterMark size={size} className={className} />;
+    case "minimax": return <MiniMaxMark size={size} className={className} />;
     case "deepseek":
       return <DeepSeekMark size={size} className={className} />;
   }

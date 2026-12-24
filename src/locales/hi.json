@@ -29,7 +29,6 @@
   "server.retry.why.signIn": "AI का साइन-इन रीफ़्रेश हो रहा था।",
   "server.retry.why.other": "AI ने ठीक से जवाब नहीं दिया।",
   "server.claude.approvalChannel": "यह जवाब शुरू नहीं हो सका: dusk bot आपकी मंज़ूरी माँगने के लिए इस्तेमाल होने वाला निजी चैनल नहीं खोल सका। फिर से कोशिश करें, और अगर ऐसा बार-बार हो, तो dusk bot को रीस्टार्ट करें।",
-  "server.batch.continuing": "जारी है: {progress}, बाकी पर काम चल रहा है",
   "server.batch.paused": "{progress} पर रुका: साइट ने धीमा होने को कहा, लगभग {minutes} मिनट में फिर शुरू",
   "server.reports.sent": "Dusk टीम को भेज दिया गया (रिपोर्ट {report})। dusk टीम को यह ईमेल से मिलेगी।",
   "server.reports.sentReply": "Dusk टीम को भेज दिया गया (रिपोर्ट {report})। dusk टीम को यह ईमेल से मिलेगी और वह {contact} पर जवाब देगी।",
@@ -135,9 +134,6 @@
   "server.mcp.signIn.adminOnly": "{label} में सिर्फ़ इस इंस्टॉलेशन का एडमिन साइन इन कर सकता है।",
   "server.mcp.signIn.expired": "साइन इन का समय खत्म हो गया। फिर से कोशिश करें।",
   "server.mcp.signIn.failed": "साइन इन पूरा नहीं हुआ। फिर से कोशिश करें।",
-  "server.finish.plan": "जारी है: {total} में से {open} चरण बाकी हैं",
-  "server.finish.ack": "जारी है: आपका सुधार लागू हो रहा है",
-  "server.finish.next": "जारी है: काम पूरा हो रहा है",
   "server.reconnect.carryOn": "फिर से जुड़ गया, काम जारी है",
   "server.spend.botCap": "{bot} की साप्ताहिक सीमा पूरी हो गई है। इसके रूटीन तब तक रुकेंगे जब तक पिछले 7 दिनों का खर्च फिर सीमा से नीचे न आ जाए या आप उपयोग में सीमा न बढ़ा दें। यह आपको जवाब देता रहेगा।",
   "server.spend.routineCap": "“{routine}” रोक दिया गया: इसकी साप्ताहिक सीमा पूरी हो गई है। फिर से चलाने के लिए उपयोग में सीमा बढ़ाएँ या इसे दोबारा चालू करें।",
@@ -835,6 +831,7 @@
   "composer.dictation.stop": "श्रुतलेख रोकें",
   "composer.dictation.stopHint": "श्रुतलेख रोकें (Esc)",
   "composer.dictation.discard": "श्रुतलेख हटाएं",
+  "composer.resizeAria": "संदेश बॉक्स का आकार बदलें",
   "composer.dictation.hint": "बोलकर लिखें",
   "composer.failed.notSent": "नहीं भेजा गया: “{text}”",
   "composer.failed.attachment": "अटैचमेंट",
@@ -3029,7 +3026,6 @@
   "call.pickVoice": "कॉल करने के लिए एजेंट की प्रोफ़ाइल में आवाज़ चुनें",
   "call.callWith": "{name} को कॉल करें",
   "call.checkingReason": "जाँचा जा रहा है कि यह डिवाइस कॉल कर सकता है या नहीं।",
-  "call.setupVoiceReason": "ElevenLabs, Fish Audio, Chatterbox या Mac की अंतर्निहित आवाज़ सेट करें ताकि बॉट कॉल के दौरान बोल सके।",
   "call.pickVoiceReason": "कॉल शुरू करने से पहले आवाज़ चुनें।",
   "call.pushToTalkFailed": "दबाकर बोलना शुरू नहीं हो सका। माइक्रोफ़ोन और वाक् पहचान की अनुमति जाँचें।",
   "call.microphoneFailed": "माइक्रोफ़ोन शुरू नहीं हो सका। माइक्रोफ़ोन और वाक् पहचान की अनुमति जाँचें।",
@@ -3415,5 +3411,8 @@
   "server.hermes.modelGoneDefault": "Hermes अब {model} नहीं चला सकता, इसलिए यह चैट Hermes का डिफ़ॉल्ट मॉडल इस्तेमाल करती है। यह संदेश हटाने के लिए कोई दूसरा मॉडल चुनें।",
   "settings.simple.language.partial": "अभी ऐप का सिर्फ़ कुछ हिस्सा ही अनुवादित है।",
   "botPanel.closePanel": "पैनल बंद करें",
-  "chat.setupCard.close": "सवाल बंद करें"
+  "chat.setupCard.close": "सवाल बंद करें",
+  "giveFeedback.history": "भेजा गया फ़ीडबैक",
+  "giveFeedback.historyOneImage": "1 चित्र",
+  "giveFeedback.historyImages": "{n} चित्र"
 }

@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import type { RuntimeEvent } from "../../contracts.ts";
 import { recordEvents } from "../../testing/events.ts";
+import { failureOf } from "../../../shared/usage-signals.ts";
 import { HERMES_CONFIG_MODEL_ID, HermesAgentDriver } from "./hermes.ts";
 
 const FAKE_HERMES = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "testing", "fake-hermes-acp.ts");
@@ -49,7 +50,8 @@ async function start(environment: Record<string, string>) {
     const text = JSON.stringify(mine.filter((e) => e.type !== "runtime.notice"));
     const started = mine.find((e) => e.type === "session.started") as any;
     const notices = mine.filter((e) => e.type === "runtime.notice").map((e) => (e as any).message as string);
-    return { done, text, sessionId: started?.sessionId as string | undefined, notices };
+    const errors = mine.filter((e) => e.type === "runtime.error") as Array<Extract<RuntimeEvent, { type: "runtime.error" }>>;
+    return { done, text, sessionId: started?.sessionId as string | undefined, notices, errors };
   };
   return { instance, turn };
 }
@@ -129,6 +131,26 @@ describe("Hermes model switches take effect on the next turn", () => {
         .map((line) => JSON.parse(line)).filter((row) => row.method === "session/set_model");
       // turn 2 retries the pick once, then stays on the working model without another fallback switch
       expect(setModels.map((row) => row.params.modelId)).toEqual(["openrouter:gone/model", "openrouter:gone/model"]);
+    } finally {
+      await run.instance.dispose();
+    }
+  });
+
+  it("a Hermes process stuck mid-turn fails one turn with its RPC code, and the chat's next turn starts a fresh process", async () => {
+    const hermes = hermesHome("cfg/model", ["openrouter:cfg/model", "openrouter:picked/model"]);
+    const environment = { ...hermes.environment, FAKE_HERMES_BUSY_ONCE: join(hermes.environment.HOME, "busy-once") };
+    const run = await start(environment);
+    try {
+      const one = await run.turn({ model: "openrouter:picked/model" });
+      expect(one.done).toMatchObject({ ok: false });
+      expect(one.errors[0]?.errorCode).toBe("rpc_32603:session_busy");
+      expect(failureOf(one.errors[0]?.message, { code: one.errors[0]?.errorCode, stopReason: one.done.stopReason }).detail).toBe("rpc_32603:session_busy");
+      const two = await run.turn({ model: "openrouter:picked/model", resumeCursor: one.sessionId });
+      expect(two.done).toMatchObject({ ok: true });
+      expect(two.text).toContain("ran on openrouter:picked/model");
+      const pids = new Set(readFileSync(join(environment.HOME, "rpc.jsonl"), "utf8").trim().split("\n")
+        .map((line) => JSON.parse(line)).filter((row) => row.method === "session/set_model").map((row) => row.pid));
+      expect(pids.size).toBe(2);
     } finally {
       await run.instance.dispose();
     }

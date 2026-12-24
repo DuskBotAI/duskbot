@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BUILT_IN_BROWSER_SYSTEM_PROMPT, browserEngineStatus, clearBrowserSessionState, closeBrowserSession, runningBrowserSessionNames } from "../browser-engine.ts";
-import { CHROME_BROWSER_SYSTEM_PROMPT } from "../browser/prompt.ts";
+import { CHROME_BROWSER_SYSTEM_PROMPT, LOCAL_MODEL_BROWSER_PROMPT } from "../browser/prompt.ts";
 import { TOOL_LIST } from "../browser/tools.ts";
 import { browserEgress } from "../browser/egress/registry.ts";
 import type { Audience } from "../audience.ts";
@@ -124,6 +124,17 @@ describe("the bots' browser host with browserEngine.engine set to chrome", () =>
     expect(host.browserSystemPrompt("mine")).toBe(BUILT_IN_BROWSER_SYSTEM_PROMPT);
     expect(host.signedInSitesRefusal("mine")).toContain("your own Chrome");
     expect(host.signedInSitesRefusal("work")).toContain("does not list signed-in sites yet");
+  });
+
+  it("gives a model on this computer or network the short browser guide, whatever the profile", () => {
+    const { host } = setup("chrome");
+    for (const profile of [undefined, "work", "mine"]) expect(host.browserSystemPrompt(profile, { localModel: true })).toBe(LOCAL_MODEL_BROWSER_PROMPT);
+    expect(host.browserSystemPrompt(undefined, { localModel: false })).toBe(CHROME_BROWSER_SYSTEM_PROMPT);
+    expect(LOCAL_MODEL_BROWSER_PROMPT.length).toBeLessThan(1_600);
+    expect(CHROME_BROWSER_SYSTEM_PROMPT.length).toBeGreaterThan(8_000);
+    for (const kept of ["untrusted", "refs", "never repeat", "human_check true", "fill_login", "request_credential", "request_sign_in", "once"]) {
+      expect(LOCAL_MODEL_BROWSER_PROMPT, kept).toContain(kept);
+    }
   });
 
   it("says in the status which engine runs the bots' browsers", () => {

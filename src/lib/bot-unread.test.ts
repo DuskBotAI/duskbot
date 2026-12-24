@@ -81,3 +81,11 @@ describe("browser unread indicator", () => {
     expect(doc.title).toBe("(4) dusk bot");
   });
 });
+
+describe("threads the bot works in apart", () => {
+  it("never light the dot or add to the count", () => {
+    expect(botShowsUnread({ threadId: "bg", mainThreadId: "main", tasks: [{ threadId: "bg", unread: true, background: true }] })).toBe(false);
+    expect(botShowsUnread({ tasks: [{ threadId: "bg", unread: true, background: true }] })).toBe(false);
+    expect(botShowsUnread({ tasks: [{ threadId: "side", unread: true }] })).toBe(true);
+  });
+});

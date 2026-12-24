@@ -7,7 +7,7 @@ import { DEFAULT_BOT_COLOR, DEFAULT_BOT_NAME, defaultBotPerson } from "../shared
 import { takeImportName } from "../shared/import-name.ts";
 import type { BotRecord, Message, Store } from "./store.ts";
 
-export type DefaultBotStore = Pick<Store, "bots" | "bot" | "createBot" | "patchBot" | "appendMessage" | "messagesFor" | "createTask" | "setChiefOfStaff">;
+export type DefaultBotStore = Pick<Store, "bots" | "bot" | "createBot" | "patchBot" | "appendMessage" | "messagesFor" | "setChiefOfStaff">;
 export type LegacyNameStore = Pick<Store, "bots" | "patchBot" | "patchTask" | "messagesFor" | "patchMessage">;
 
 /** Where each place (key "") and Team Cloud member (their email) is recorded as having had its Dusk, so one that is
@@ -96,12 +96,9 @@ export function seededDusk(bots: readonly BotRecord[], legacy = false): BotRecor
   return oldest.name === DEFAULT_BOT_NAME || legacyNamed(oldest) || oldest.color === STARTER_COLOR ? oldest : undefined;
 }
 
-/** Puts the intro where its person sees it next: in its open conversation while nobody has written there, else at the
- * top of a new one, so no earlier message moves. */
+/** Puts the intro where its person sees it next: at the end of its open conversation. */
 function introduce(store: DefaultBotStore, bot: BotRecord, team?: string | null): void {
-  const untouched = !store.messagesFor(bot.threadId).some((message) => message.role === "user");
-  const threadId = untouched ? bot.threadId : store.createTask(bot.id, `What ${bot.name} can do`)?.threadId;
-  if (threadId) store.appendMessage(threadId, helperIntroMessage(bot, team));
+  store.appendMessage(bot.threadId, helperIntroMessage(bot, team));
 }
 
 /** A new Dusk, with its intro as its first message. On a Team Cloud it is its member's alone. */

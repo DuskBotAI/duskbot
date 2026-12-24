@@ -155,4 +155,15 @@ describe("product cards", () => {
     expect(container.querySelector("img")?.getAttribute("src")).toBe("https://shop.example/a.jpg");
     expect(container.querySelector('a[href="https://shop.example/b"]')).not.toBeNull();
   });
+
+  it("a photo the shop will not serve falls back to the shop mark, never a broken image", () => {
+    const message = { id: "p2", at: 1, role: "bot", kind: "widget", text: "", products: { items: [
+      { name: "Steel kettle", price: "$39", url: "https://shop.example/a", image: "https://shop.example/a.jpg" },
+    ] } } as Message;
+    act(() => root.render(createElement(ProductsMessage, { message })));
+    act(() => [...container.querySelectorAll("button")].find((node) => node.textContent === "Show photos")!.click());
+    act(() => { container.querySelector("img")!.dispatchEvent(new Event("error")); });
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector("li svg")).not.toBeNull();
+  });
 });

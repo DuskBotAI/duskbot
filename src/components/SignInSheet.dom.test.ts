@@ -68,3 +68,23 @@ it("the account sheet over a place, with nobody signed in, continues in the brow
   expect(cloudAccount.continueInBrowser).toHaveBeenCalledWith({ kind: "signin" });
   expect(q("[data-continue-in-browser]")).toBeTruthy();
 });
+
+it("Open again refused by main (a page that is not the main window's) leaves the sheet usable and no unhandled rejection", async () => {
+  const { cloudAccount } = desktop();
+  cloudAccount.reopen.mockRejectedValue(new Error("Error invoking remote method 'cloud-account:reopen': Error: These controls are only available in the main desktop window"));
+  const unhandled: unknown[] = [];
+  const listener = (reason: unknown) => unhandled.push(reason);
+  process.on("unhandledRejection", listener);
+  try {
+    await act(async () => { root.render(createElement(SignInSheetHost)); });
+    await act(async () => { openSignIn(); });
+    await settle();
+    await act(async () => { q("[data-continue-open]")!.click(); });
+    await settle();
+    expect(cloudAccount.reopen).toHaveBeenCalledTimes(1);
+    expect((q("[data-continue-open]") as HTMLButtonElement).disabled).toBe(false);
+    expect(unhandled).toEqual([]);
+  } finally {
+    process.off("unhandledRejection", listener);
+  }
+});

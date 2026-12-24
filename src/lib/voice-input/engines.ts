@@ -11,7 +11,7 @@ export type { VoiceProvider };
 export type SystemEngine = "apple-speech" | "windows-speech" | "phone-native" | "web-speech" | "fish-audio";
 
 export type VoiceDevice =
-  | { kind: "desktop"; os: "mac" | "windows" | "linux"; system: SystemEngine | null; providers: boolean }
+  | { kind: "desktop"; os: "mac" | "windows" | "linux"; system: SystemEngine | null; providers: boolean; ownServer?: boolean }
   | { kind: "phone"; os: "ios" | "android"; system: "phone-native" | null; providers: boolean }
   | { kind: "browser"; system: "web-speech" | null; providers: false };
 
@@ -25,13 +25,16 @@ export type KeyState = Partial<Record<VoiceProvider, boolean>>;
 /** Whether this service can run on this device at all: services need the desktop or phone app, programs the desktop. */
 export function providerRunsOn(provider: VoiceProvider, device: VoiceDevice): boolean {
   if (!device.providers) return false;
-  return !VOICE_PROVIDER_INFO[provider].desktopOnly || device.kind === "desktop";
+  const info = VOICE_PROVIDER_INFO[provider];
+  if (info.ownServer && (device.kind !== "desktop" || device.ownServer === false)) return false;
+  return !info.desktopOnly || device.kind === "desktop";
 }
 
 /** Whether the person finished setting this service up here: its key, or its program and model, or its address. */
 export function providerReady(provider: VoiceProvider, prefs: VoicePrefs, keys: KeyState): boolean {
   if (provider === "whisper-cpp") return Boolean(prefs.whisperCpp.binary.trim() && prefs.whisperCpp.model.trim());
   if (provider === "openai-compatible") return Boolean(prefs.compatBaseUrl.trim());
+  if (VOICE_PROVIDER_INFO[provider].key === "none") return true;
   return keys[provider] === true;
 }
 

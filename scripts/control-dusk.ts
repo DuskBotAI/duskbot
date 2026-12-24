@@ -181,7 +181,7 @@ export function verificationServerEnvironment(parentEnv: NodeJS.ProcessEnv, data
   // One log line per browser call and preview frame.
   if (parentEnv.DUSK_BROWSER_TIMING === "1") childEnv.DUSK_BROWSER_TIMING = "1";
   // Warm summaries' minutes as seconds (server/warm-summary.ts), and the switch that turns them off.
-  for (const key of ["DUSK_WARM_SUMMARY_TIME_SCALE", "DUSK_WARM_SUMMARY", "DUSK_CODEX_WARM", "DUSK_QUOTA_SWITCH", "DUSK_IDLE_COMPACT_HOURS", "DUSK_IDLE_SWEEP_MS", "DUSK_IDLE_COMPACT_MIN_TOKENS"]) if (parentEnv[key]) childEnv[key] = parentEnv[key];
+  for (const key of ["DUSK_WARM_SUMMARY_TIME_SCALE", "DUSK_WARM_SUMMARY", "DUSK_CODEX_WARM", "DUSK_QUOTA_SWITCH", "DUSK_IDLE_COMPACT_HOURS", "DUSK_IDLE_SWEEP_MS", "DUSK_IDLE_COMPACT_MIN_TOKENS", "DUSK_BOT_SHARING", "DUSK_DISK_RESERVE_MB"]) if (parentEnv[key]) childEnv[key] = parentEnv[key];
   // OpenAI-compatible chat engines' retry waits, scaled down so a fixture provider's rate limit fails in milliseconds.
   if (/^0?\.\d+$/.test(parentEnv.FAKE_CHAT_RETRY_SCALE ?? "")) childEnv.FAKE_CHAT_RETRY_SCALE = parentEnv.FAKE_CHAT_RETRY_SCALE;
   // The built-in voice's downloaded models, so a fixture with a throwaway home does not fetch them again.
@@ -192,8 +192,10 @@ export function verificationServerEnvironment(parentEnv: NodeJS.ProcessEnv, data
     childEnv.DUSK_OPENAI_LIVE_URL = liveUrl;
     if (parentEnv.DUSK_OPENAI_LIVE_KEY) childEnv.DUSK_OPENAI_LIVE_KEY = parentEnv.DUSK_OPENAI_LIVE_KEY;
   }
-  // Loopback chat-app fakes only (server/testing/fake-telegram.ts, fake-discord.ts): a test token never reaches the real ones.
-  for (const key of ["DUSK_TELEGRAM_API_URL", "DUSK_DISCORD_API_URL"]) if (/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(parentEnv[key]?.trim() ?? "")) childEnv[key] = parentEnv[key]!.trim();
+  // Loopback chat-app fakes only (server/testing/fake-telegram.ts, fake-discord.ts, fake-twilio.ts): a test token never reaches the real ones.
+  for (const key of ["DUSK_TELEGRAM_API_URL", "DUSK_DISCORD_API_URL", "DUSK_TWILIO_API_URL"]) if (/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(parentEnv[key]?.trim() ?? "")) childEnv[key] = parentEnv[key]!.trim();
+  // A public hook origin on the reserved .invalid domain only (RFC 6761): it can never resolve, so nothing leaves the machine.
+  if (/^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.invalid$/.test(parentEnv.DUSK_WEBHOOK_PUBLIC_URL?.trim() ?? "")) childEnv.DUSK_WEBHOOK_PUBLIC_URL = parentEnv.DUSK_WEBHOOK_PUBLIC_URL!.trim();
   if (/^\d{1,2}$/.test(parentEnv.DUSK_TELEGRAM_POLL_SECONDS ?? "")) childEnv.DUSK_TELEGRAM_POLL_SECONDS = parentEnv.DUSK_TELEGRAM_POLL_SECONDS!;
   // A loopback account service only (apps/dashboard/scripts/fixture.ts): a fixture's reports and feedback never reach dusk.bot.
   const reportUrl = parentEnv.DUSK_BUG_REPORT_URL?.trim() ?? "";
@@ -271,6 +273,10 @@ export function verificationServerEnvironment(parentEnv: NodeJS.ProcessEnv, data
   }
   // The driver record the app hands its own server: without it, no server may use this computer.
   if (parentEnv.DUSK_TEST_DESKTOP_CUA_CONNECTION) childEnv.DUSK_TEST_DESKTOP_CUA_CONNECTION = parentEnv.DUSK_TEST_DESKTOP_CUA_CONNECTION;
+  // The artifacts access a signed-in app hands its server; alone it needs no owner token, so the UI checks can drive the fixture.
+  if (parentEnv.DUSK_TEST_DESKTOP_ARTIFACTS_ACCESS) childEnv.DUSK_TEST_DESKTOP_ARTIFACTS_ACCESS = parentEnv.DUSK_TEST_DESKTOP_ARTIFACTS_ACCESS;
+  // Artifacts are on by default; DUSK_ARTIFACTS=0 on the launcher turns them off in the fixture.
+  if (parentEnv.DUSK_ARTIFACTS === "0" || parentEnv.DUSK_ARTIFACTS === "1") childEnv.DUSK_ARTIFACTS = parentEnv.DUSK_ARTIFACTS;
   return childEnv;
 }
 
@@ -280,7 +286,7 @@ export function verificationServerArgs(childEnv: NodeJS.ProcessEnv): string[] {
   return [
     "--experimental-strip-types",
     ...(childEnv.DUSK_TEST_FAIL_AUDIO_APPEND_ONCE === "1" ? hook("fail-audio-append-once.mjs") : []),
-    ...(childEnv.DUSK_TEST_DESKTOP_OWNER_TOKEN || childEnv.DUSK_TEST_DESKTOP_CUA_CONNECTION ? hook("desktop-parent.mjs") : []),
+    ...(childEnv.DUSK_TEST_DESKTOP_OWNER_TOKEN || childEnv.DUSK_TEST_DESKTOP_CUA_CONNECTION || childEnv.DUSK_TEST_DESKTOP_ARTIFACTS_ACCESS ? hook("desktop-parent.mjs") : []),
     ...(childEnv.DUSK_TEST_APPROVAL_CLOCK === "1" ? hook("approval-clock-hooks.mjs") : []),
     ...(childEnv.DUSK_TEST_STALL_CLOCK === "1" ? hook("stall-clock-hooks.mjs") : []),
     ...(childEnv.DUSK_TEST_RESUME_CLOCK === "1" ? hook("resume-clock-hooks.mjs") : []),
@@ -332,13 +338,16 @@ export async function launchVerificationServer(
     writeFileSync(join(dataDir, "hermes-servable.txt"), "openrouter:fixture/first,openrouter:fixture/second");
   }
   writeFileSync(join(dataDir, "config.json"), JSON.stringify({
-    // A setup card's answers would be one more engine call at every new bot, taking replies a test scripts for its turns.
-    features: { smartSetupChoices: false },
+    // A setup card's answers would be one more engine call at every new bot, taking replies a test scripts for its turns;
+    // a generated title is one more at every first message. A test about either turns it on.
+    features: { smartSetupChoices: false, llmThreadTitles: false },
     instances: {
       // the engines every server lists by default, off unless a fixture stands in below: never the real CLIs on PATH
       ...Object.fromEntries(["codex", "cursor", "githubCopilot", "qwen", "hermes", "pi"].map((id) => [id, { driver: "not-a-real-driver" }])),
       ...(extraProviders.includes("codex") ? { codex: {
         driver: "codex", displayName: "Verification Codex", config: { cli: fileURLToPath(new URL("../server/testing/fake-codex-app-server.ts", import.meta.url)) },
+        // a model new upstream: write ids into this file and Codex's model/list offers them
+        environment: { FAKE_CODEX_MODELS_FILE: join(dataDir, "codex-upstream-models.txt") },
       } } : {}),
       ...(extraProviders.includes("cline") ? { cline: {
         driver: "clineAgent", displayName: "Verification Cline",
@@ -402,6 +411,11 @@ export async function launchVerificationServer(
     stdio: ["ignore", log, log],
   });
   closeSync(log);
+  // A test process that ends before it closes the fixture (a timeout, a crash, an exit in a hook) would leave the
+  // server running: 'exit' handlers are synchronous, so the last thing they can do is kill it.
+  const killOnExit = () => { try { child.kill("SIGKILL"); } catch { /* already gone */ } };
+  process.once("exit", killOnExit);
+  child.once("close", () => process.removeListener("exit", killOnExit));
 
   // A CI runner's temporary folder goes with the runner, so a failed start carries the end of the server's log.
   const logTail = () => {

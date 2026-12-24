@@ -2,6 +2,7 @@
 // things route around it) and answers { clearedAt, pass, note, sees }. run.mjs measures the rest.
 import { createHash } from "node:crypto";
 import { chmodSync } from "node:fs";
+import { Agent as HttpsAgent, request as httpsRequest } from "node:https";
 import { join } from "node:path";
 
 import { createTunnelAgent } from "../agent.mjs";
@@ -27,17 +28,43 @@ async function failover(world, { kill = true } = {}) {
   return { pass: moved !== home && moved !== null, note: `moved ${home} -> ${moved} in ${Math.round((workedAt - started) / 1000)} s`, clearedAt: started };
 }
 
-/** `count` more servers and apps on the default node, in this process: the agent's and the app's relay code each */
+/** a fetch that keeps to one connection of its own. Node's built-in fetch shares one pool for the whole process, and the
+ * chaos workflow runs without installing packages, so this uses node:https. `close()` ends the connection. */
+function fetchOverOwnConnection() {
+  const agent = new HttpsAgent({ keepAlive: true, maxSockets: 1 });
+  const ownFetch = (url, { method = "GET", headers = {}, body, signal } = {}) => new Promise((resolve, reject) => {
+    const request = httpsRequest(url, { method, headers, agent, signal }, (answer) => {
+      const chunks = [];
+      answer.on("data", (chunk) => chunks.push(chunk));
+      answer.on("error", reject);
+      answer.on("end", () => {
+        const noBody = [204, 205, 304].includes(answer.statusCode);
+        const answerHeaders = Object.entries(answer.headers).flatMap(([name, value]) => (Array.isArray(value) ? value.map((one) => [name, one]) : [[name, value]]));
+        resolve(new Response(noBody ? null : Buffer.concat(chunks), { status: answer.statusCode, headers: answerHeaders }));
+      });
+    });
+    request.on("error", reject);
+    request.end(body);
+  });
+  return { fetch: ownFetch, close: () => agent.destroy() };
+}
+
+/** `count` more servers and apps on the default node, in this process: the agent's and the app's relay code each. Each
+ * sets up its link over its own connection, so the node's front gives it its own address, as `count` machines would have:
+ * on one connection they would be one address, over the node's limit on new links an address may make in a minute. */
 async function crowd(world, count) {
-  const base = world.url("contabo"), relay = createRelayClient({ base }), out = [];
+  const base = world.url("contabo"), out = [];
   for (let i = 0; i < count; i += 1) {
+    const own = fetchOverOwnConnection();
+    const ownFetch = own.fetch;
     const keys = newLinkKeys();
-    const made = await relay.create({ verifier: keys.verifier, appPub: keys.pub });
+    const made = await createRelayClient({ base, fetch: ownFetch }).create({ verifier: keys.verifier, appPub: keys.pub });
     const vps = vpsTokenOf(keys.secret);
-    const post = (path, body) => fetch(`${base}/v1/sessions/${made.id}/${path}`, { method: "POST", headers: { authorization: `Bearer ${vps}`, "content-type": "application/json" }, body: JSON.stringify(body) });
+    const post = (path, body) => ownFetch(`${base}/v1/sessions/${made.id}/${path}`, { method: "POST", headers: { authorization: `Bearer ${vps}`, "content-type": "application/json" }, body: JSON.stringify(body) });
     await post("claim", {});
     const tunnel = { key: randomBytes(32).toString("base64url"), vps: randomBytes(32).toString("base64url"), app: randomBytes(32).toString("base64url") };
     const done = await post("result", { sealed: seal(Buffer.alloc(32), made.id, Buffer.from("{}")), vpsPub: keys.pub, tunnel: { vps: sha256hex(tunnel.vps), app: sha256hex(tunnel.app) } });
+    await own.close();
     if (!done.ok) throw new Error(`crowd link ${i} answered ${done.status}`);
     const agent = createTunnelAgent({ base, id: made.id, key: tunnel.key, token: tunnel.vps, server: { host: "127.0.0.1", port: world.bot.port }, log: () => {} });
     const running = agent.run();
@@ -422,4 +449,46 @@ export const SCENARIOS = [
       return { clearedAt, pass: intact && retried, note: `first try ${whole ? "finished whole" : `cut (${answer.status || answer.error})`}, the retry ${retried ? "finished" : "failed"}`, sees: whole ? null : "the download fails and has to be started again" };
     },
   },
+  {
+    name: "phone-weak-network", client: "phone",
+    title: "phone on a weak network (+300 ms each way, jitter 300 ms, 30% of connections reset within 2 s): cold connects, and requests across a drop",
+    budgetMs: 30_000,
+    async run(world) {
+      const runs = 12;
+      const summary = (list) => {
+        const times = list.filter((one) => one.ok).map((one) => one.ms).sort((a, b) => a - b);
+        const pick = (q) => (times.length ? times[Math.min(times.length - 1, Math.floor(q * times.length))] : null);
+        return { runs: list.length, failed: list.filter((one) => !one.ok).length, medianMs: pick(0.5), p90Ms: pick(0.9), maxMs: times.at(-1) ?? null, errors: [...new Set(list.filter((one) => !one.ok).map((one) => one.error ?? `status ${one.status}`))] };
+      };
+      const good = [];
+      for (let i = 0; i < 10; i += 1) good.push(await world.app.call("cold", {}));
+      for (const id of world.ids) await world.appNet[id].set("pass", { latencyMs: 300, jitterMs: 300, cutChance: 0.3, cutWithinMs: 2000 });
+      const cold = [], across = [];
+      try {
+        for (let i = 0; i < runs; i += 1) cold.push(await world.app.call("cold", {}));
+        for (let i = 0; i < runs; i += 1) {
+          const answer = world.app.call("timed", {});
+          // the network drops every open connection while the request is on its way (posted, its answer not back)
+          await sleep(200);
+          for (const id of world.ids) world.appNet[id].cut();
+          across.push(await answer);
+          await sleep(500);
+        }
+      } finally { for (const id of world.ids) await world.appNet[id].set("pass"); }
+      const data = { goodCold: summary(good), weakCold: summary(cold), weakAcrossDrop: summary(across) };
+      const line = (name, one) => `${name} ${one.runs - one.failed}/${one.runs} ok, median ${one.medianMs ?? "-"} ms, p90 ${one.p90Ms ?? "-"} ms${one.errors.length ? ` (${one.errors.join("; ")})` : ""}`;
+      return { clearedAt: at(), data, pass: data.weakCold.failed === 0 && data.weakAcrossDrop.failed === 0, note: [line("good cold", data.goodCold), line("weak cold", data.weakCold), line("weak across drop", data.weakAcrossDrop)].join("; ") };
+    },
+  },
+  {
+    name: "phone-reopen", client: "phone", title: "phone app opened 80 times in a row on a good network (a fresh channel each time, back to back)", budgetMs: 30_000,
+    async run(world) {
+      const list = [];
+      for (let i = 0; i < 80; i += 1) list.push(await world.app.call("cold", {}));
+      const failed = list.filter((one) => !one.ok);
+      const times = list.filter((one) => one.ok).map((one) => one.ms).sort((a, b) => a - b);
+      return { clearedAt: at(), pass: failed.length === 0, data: { runs: list.length, failed: failed.length, medianMs: times[Math.floor(times.length / 2)] ?? null }, note: `${list.length - failed.length}/${list.length} ok, median ${times[Math.floor(times.length / 2)] ?? "-"} ms${failed.length ? ` (${[...new Set(failed.map((one) => one.error))].join("; ")})` : ""}` };
+    },
+  },
 ];
+

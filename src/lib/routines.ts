@@ -15,4 +15,4 @@ export type {
   RoutineStripEntry,
   RoutineTiming,
 } from "../../shared/routines";
-export { ROUTINE_PROBLEM_STATUSES, isRoutineProblemRun } from "../../shared/routines";
+export { ROUTINE_PROBLEM_STATUSES, isRoutineProblemRun, isPassedOnceRoutine } from "../../shared/routines";

@@ -7,11 +7,17 @@ import { BOT_HTML_CSP, BOT_HTML_NETWORK, folderPageCsp, folderPageNetwork, mcpAp
 import { APP_HELPER_SOURCE, APP_THEME_STYLE } from "./helper.ts";
 import { jsxPageHtml } from "./jsx-page.ts";
 import { APP_POINT_SOURCE } from "./point.ts";
+import { rtcGuardScript } from "./rtc-guard.ts";
 
 export const CSP_META_PREFIX = "<!DOCTYPE html><meta http-equiv=\"Content-Security-Policy\" content=\"";
 
 function escapeAttribute(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+/** Security: a declarative shadow root would hide a frame from the WebRTC guard, so a page beside it never parses one. */
+export function blockDeclarativeShadowRoots(html: string): string {
+  return html.replace(/shadowrootmode/gi, "data-blocked-shadowrootmode");
 }
 
 /** An unterminated comment swallows the rest, as a browser's parser would. */
@@ -31,13 +37,18 @@ export function stripDocumentPreamble(html: string): string {
   }
 }
 
-/** `base`: where a folder page's relative URLs resolve, ahead of anything of the page's. */
-export function buildSrcdoc(input: { html: string; csp: string; botHelper?: boolean; base?: string }): string {
+/** `base`: where a folder page's relative URLs resolve, ahead of anything of the page's. `rtcGuard`: the page's name in
+ * the WebRTC guard's console warning; the guard runs before any other script. */
+export function buildSrcdoc(input: { html: string; csp: string; botHelper?: boolean; base?: string; rtcGuard?: string }): string {
   const head = `${CSP_META_PREFIX}${escapeAttribute(input.csp)}">`;
+  const guard = input.rtcGuard ? rtcGuardScript(input.rtcGuard) : "";
   const helper = input.botHelper ? `<style>${APP_THEME_STYLE}</style><script>${APP_HELPER_SOURCE}</script><script>${APP_POINT_SOURCE}</script>` : "";
   const base = input.base ? `<base href="${escapeAttribute(input.base)}">` : "";
-  return `${head}${base}${helper}${stripDocumentPreamble(input.html)}`;
+  return `${head}${base}${guard}${helper}${stripDocumentPreamble(input.html)}`;
 }
+
+/** What the WebRTC guard calls a chat app (a bot's page or an MCP app). */
+export const APP_RTC_GUARD_LABEL = "an app";
 
 /** `window.dusk` on a published page, where no chat answers it: send and setContext do nothing, open opens a tab. */
 const PUBLISHED_DUSK = "window.dusk={theme:matchMedia(\"(prefers-color-scheme: dark)\").matches?\"dark\":\"light\"," +
@@ -62,7 +73,7 @@ export function botHtmlDocument(input: { messageId: string; rev: number; html: s
     v: 1,
     messageId: input.messageId,
     rev: input.rev,
-    srcdoc: buildSrcdoc({ html, csp, botHelper: true, ...(input.files ? { base: input.files } : {}) }),
+    srcdoc: buildSrcdoc({ html: blockDeclarativeShadowRoots(html), csp, botHelper: true, rtcGuard: APP_RTC_GUARD_LABEL, ...(input.files ? { base: input.files } : {}) }),
     csp,
     network: { connect: [...network.connect], resources: [...network.resources] },
     can: { ...BOT_HTML_CAN },
@@ -86,7 +97,7 @@ export function mcpAppDocument(input: {
     v: 1,
     messageId: input.messageId,
     rev: input.rev,
-    srcdoc: buildSrcdoc({ html: input.html, csp }),
+    srcdoc: buildSrcdoc({ html: blockDeclarativeShadowRoots(input.html), csp, rtcGuard: APP_RTC_GUARD_LABEL }),
     csp,
     network,
     tool: input.tool,

@@ -4,6 +4,20 @@ import { cn } from "@/lib/cn";
    brand colour (lilac, pink, lemon, lime, sky, peach): "#" is the deep line, and any empty cell the line closes in is filled
    with the soft tint, like dusk's pixel art. A row is a string; "#" is ink, "." is empty. */
 const GLYPHS = {
+  artifact: [
+    "............",
+    ".##########.",
+    ".#........#.",
+    ".##########.",
+    ".#........#.",
+    ".#.#...#..#.",
+    ".#.#...#..#.",
+    ".#.#.#.#..#.",
+    ".#.#.#.#..#.",
+    ".#........#.",
+    ".##########.",
+    "............",
+  ],
   import: [
     "............",
     ".....##.....",
@@ -428,6 +442,7 @@ const HUES = {
 export type GlyphHue = keyof typeof HUES;
 
 const HUE: Record<SettingGlyphName, GlyphHue> = {
+  artifact: "sky",
   import: "peach", person: "pink", theme: "lilac", picture: "sky", droplet: "sky", bubble: "pink", globe: "lime", enter: "lilac",
   stack: "peach", bolt: "lemon", laptop: "sky", server: "lilac", cloud: "sky", team: "lilac", plus: "lime", shield: "lime",
   sparkle: "lemon", clock: "pink", bell: "lemon", speaker: "lilac", note: "pink", mic: "pink", sliders: "lilac", phone: "sky",

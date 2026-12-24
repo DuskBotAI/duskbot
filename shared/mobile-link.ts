@@ -230,6 +230,22 @@ export function parseMobileLink(link: string): MobileLinkPayload | null {
   }
 }
 
+/** The link version a link carries, or null when it carries none this can read. A reader handed a version newer than it
+ * knows must refuse (docs/development.md, "Changing a shared version constant"), and must be able to say that the
+ * link is from a newer app rather than broken. */
+export function mobileLinkVersionOf(link: string): number | null {
+  try {
+    const url = new URL(link);
+    if (url.protocol !== "duskbot:" || (url.host !== "pair" && url.pathname.replace(/^\/+/, "") !== "pair")) return null;
+    const encoded = url.searchParams.get("m");
+    if (!encoded || encoded.length > 8192 || !B64URL.test(encoded)) return null;
+    const parsed = JSON.parse(fromBase64Url(encoded)) as { v?: unknown };
+    return Number.isInteger(parsed.v) ? (parsed.v as number) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function parseMobilePayload(value: unknown): MobileLinkPayload | null {
   const one = value as Partial<MobileLinkPayload> | null;
   if (!one || one.v !== MOBILE_LINK_VERSION || !one.workspace || !one.grant || !Array.isArray(one.via)) return null;
@@ -319,6 +335,9 @@ export interface MobileConnectionRecord {
   identityPin?: string;
   /** The dusk bot account this place belongs to, as that account listed it while the phone was signed in to it. */
   account?: { id: string; email: string };
+  /** The dusk cloud this place is, by the id `account` lists it under: still known once the list stops giving its address
+   * (a cloud whose plan ended is archived without one). Absent on places saved before it was kept, and on computers. */
+  cloudId?: string;
   addedAt: number;
   lastUsedAt: number;
 }

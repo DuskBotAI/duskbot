@@ -5,7 +5,8 @@ import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { userInfo } from "node:os";
 
-import { browserEngineStatus } from "../../browser-engine.ts";
+import { browserEngineStatus, cachedAgentBrowserVersion, pendingAgentBrowserVersionProbe } from "../../browser-engine.ts";
+import { keepsLaunchArgCommas } from "../../browser-engine-release.ts";
 import { attachesToChrome, ownsBrowserViewport, type BrowserLaunch } from "../../browser-runtime.ts";
 import { DATA_DIR } from "../../config.ts";
 import { calibrateIdentity, chromeFingerprint, loadOrCalibrateIdentity, type CalibratedIdentity } from "./calibrate.ts";
@@ -68,6 +69,8 @@ export interface ChromeLauncherOptions {
   wrapper?: boolean;
   /** Chrome's sandbox while its identity is read; by default off only where agent-browser turns it off. */
   sandbox?: boolean;
+  /** The version of the agent-browser a launch runs (Windows); by default read from the binary once per build. */
+  engineVersion?: (binary: string) => Promise<string | null>;
 }
 
 export class ChromeLauncher implements BrowserLaunch {
@@ -123,9 +126,10 @@ export class ChromeLauncher implements BrowserLaunch {
     return this.direct() ?? { AGENT_BROWSER_EXECUTABLE_PATH: this.path, AGENT_BROWSER_HIDE_SCROLLBARS: "0" };
   }
 
-  /** Windows: Chrome itself, with the launcher's flags in agent-browser's own settings (the user agent apart, as it holds
-   * commas). agent-browser 0.37 runs a batch launcher through cmd.exe, which opens a console window on the person's screen
-   * because agent-browser's daemon has no console of its own; Chrome, a GUI program, opens none. */
+  /** Windows: Chrome itself, with the launcher's flags in agent-browser's own settings. agent-browser 0.37 runs a batch
+   * launcher through cmd.exe, which opens a console window on the person's screen because agent-browser's daemon has no
+   * console of its own; Chrome, a GUI program, opens none. The user agent holds commas, so it joins the flags only for an
+   * engine that keeps them (launchDirect); AGENT_BROWSER_USER_AGENT sets it per page either way. */
   private direct(): Record<string, string> | null {
     const state = this.state;
     if (this.options.platform !== "win32" || state.kind !== "ready" || !state.launcher) return null;
@@ -133,11 +137,28 @@ export class ChromeLauncher implements BrowserLaunch {
     return { AGENT_BROWSER_EXECUTABLE_PATH: state.chrome.path, AGENT_BROWSER_USER_AGENT: state.launcher.userAgent, AGENT_BROWSER_ARGS: flags.join("\n"), AGENT_BROWSER_HIDE_SCROLLBARS: "0" };
   }
 
-  /** A launch asked for before Chrome was ready goes to Chrome itself as the launches after it do (Windows). */
-  private launchDirect(spec: LaunchSpec): void {
+  /** A launch asked for before Chrome was ready goes to Chrome itself as the launches after it do (Windows). Chrome's own
+   * --user-agent joins the flags where the engine keeps it whole: a service worker takes its user agent from Chrome's
+   * command line when it starts, which no per-page override reaches, so without it a worker says HeadlessChrome. */
+  private async launchDirect(spec: LaunchSpec): Promise<void> {
     const direct = this.direct();
-    if (!direct || !spec.env || spec.env.AGENT_BROWSER_EXECUTABLE_PATH !== this.path) return;
-    Object.assign(spec.env, direct, { AGENT_BROWSER_ARGS: [direct.AGENT_BROWSER_ARGS, spec.env.AGENT_BROWSER_ARGS].filter(Boolean).join("\n") });
+    const env = spec.env;
+    if (!direct || !env) return;
+    if (env.AGENT_BROWSER_EXECUTABLE_PATH === this.path) {
+      Object.assign(env, direct, { AGENT_BROWSER_ARGS: [direct.AGENT_BROWSER_ARGS, env.AGENT_BROWSER_ARGS].filter(Boolean).join("\n") });
+    }
+    if (env.AGENT_BROWSER_EXECUTABLE_PATH !== direct.AGENT_BROWSER_EXECUTABLE_PATH || !await this.engineKeepsCommas(spec.command)) return;
+    const flags = (env.AGENT_BROWSER_ARGS ?? "").split("\n").filter((flag) => flag && !flag.startsWith("--user-agent="));
+    env.AGENT_BROWSER_ARGS = [...flags, `--user-agent=${direct.AGENT_BROWSER_USER_AGENT}`].join("\n");
+  }
+
+  private async engineKeepsCommas(binary: string): Promise<boolean> {
+    if (this.options.engineVersion) return keepsLaunchArgCommas(await this.options.engineVersion(binary).catch(() => null));
+    const { dataDir, env, platform, arch } = this.options;
+    const status = browserEngineStatus({ dataDir, env, platform, arch });
+    if (status.kind === "ready" && status.managed && status.binaryPath === binary) return keepsLaunchArgCommas(status.version);
+    const cached = cachedAgentBrowserVersion(binary);
+    return keepsLaunchArgCommas(cached === undefined ? await pendingAgentBrowserVersionProbe(binary) : cached);
   }
 
   /** The owner's app can give a Cloud its time zone at any time (server/time-zone.ts): the next Chrome this starts tells
@@ -194,7 +215,7 @@ export class ChromeLauncher implements BrowserLaunch {
         : "Getting the browser ready. Try again in a moment.");
     }
     if (this.state.kind === "failed") throw new Error(`Chrome could not be started (${this.state.reason}). Try again: your next browser call uses the built-in browser.`);
-    this.launchDirect(spec);
+    await this.launchDirect(spec);
   }
 
   async started(session: string, spec: LaunchSpec): Promise<void> {

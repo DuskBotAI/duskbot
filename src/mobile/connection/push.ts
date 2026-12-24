@@ -74,14 +74,17 @@ export async function ensurePairedPhone(platform: MobilePlatform, { adopt = true
   }
 }
 
-/** a workspace drops a token APNs or FCM refused, so a saved registration is checked before it is trusted */
-async function stillRegistered(service: MobilePushRegistration["service"]): Promise<boolean> {
+/** a saved registration is checked before it is trusted: the workspace drops a token APNs or FCM refused, and may hold
+ * one without the preview key. A workspace that does not say (`previewKey` missing) is trusted, so it is not asked again
+ * on every launch. */
+async function stillRegistered(sent: MobilePushRegistration): Promise<boolean> {
   try {
     const response = await fetch("/api/mobile/device", { signal: AbortSignal.timeout(15_000) });
     if (!response.ok) { await response.body?.cancel(); return true; }
-    const answer = await response.json() as { device?: { push?: unknown }; delivering?: unknown };
+    const answer = await response.json() as { device?: { push?: unknown }; delivering?: unknown; previewKey?: unknown };
     if (typeof answer.delivering === "boolean") setDelivering(answer.delivering);
-    return answer.device?.push === service;
+    if (answer.device?.push !== sent.service) return false;
+    return !(sent.previewKey && answer.previewKey === false);
   } catch {
     return true;
   }
@@ -109,7 +112,7 @@ export function registerPushForConnection(platform: MobilePlatform, { prompt = f
     };
     const value = JSON.stringify(body);
     const key = `dusk.mobile.push.${active.record.id}`;
-    if (!again && await platform.prefs.get(key) === value && await stillRegistered(body.service)) return;
+    if (!again && await platform.prefs.get(key) === value && await stillRegistered(body)) return;
     if ((await createConnectionStore(platform).active())?.record.id !== active.record.id) return;
     const response = await fetch("/api/mobile/push", { method: "PUT", headers: { "Content-Type": "application/json" }, body: value, signal: AbortSignal.timeout(15_000) });
     const answer = await response.json().catch(() => null) as { delivering?: unknown } | null;

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { persistableInstanceConfigs, type AppConfig } from "./config.ts";
 import type { InstanceConfig } from "./contracts.ts";
+import { providerOfUrl } from "../shared/model-providers.ts";
 import { PROVIDER_ICON_PRESETS, type ProviderIcon, type ProviderIconPreset } from "../shared/provider-icon.ts";
 
 const iconSchema = z.discriminatedUnion("kind", [
@@ -36,6 +37,7 @@ const SERVER_HOSTS: Record<string, ProviderIconPreset> = {
   "openrouter.ai": "openrouter", "*.openrouter.ai": "openrouter",
   "api.anthropic.com": "anthropic",
   "api.llama.com": "meta", "api.meta.ai": "meta",
+  "api.minimax.io": "minimax", "api.minimax.cn": "minimax", "api.minimaxi.com": "minimax",
 };
 const SERVER_MARKS = Object.entries(SERVER_HOSTS).map(([host, preset]) =>
   [new RegExp(`^${host.replaceAll(".", "\\.").replaceAll("*", "[a-z0-9-]+")}$`), preset] as const);
@@ -55,10 +57,14 @@ export function serverIconPreset(url: string): ProviderIconPreset | undefined {
 }
 
 /** The mark an instance shows everywhere the instance list goes: a stored icon (set before v0.1.102) wins; an
- * OpenAI-compatible server otherwise shows the mark of whoever runs it; anything else keeps its driver's mark. */
-export function instanceIcon(entry: InstanceConfig | undefined): { icon?: ProviderIcon } {
-  if (entry?.icon) return { icon: entry.icon };
+ * OpenAI-compatible server otherwise shows the mark of whoever runs it; anything else keeps its driver's mark. A saved
+ * connection also names its provider (MiniMax, Groq...), so Settings and a bot's key row know whose key it is; the
+ * address itself never leaves the server. */
+export function instanceIcon(entry: InstanceConfig | undefined): { icon?: ProviderIcon; providerId?: string } {
   const url = entry?.driver === "openai-compat" ? (entry.config as { url?: unknown } | undefined)?.url : undefined;
+  const providerId = typeof url === "string" ? providerOfUrl(url)?.id : undefined;
+  const owner = providerId ? { providerId } : {};
+  if (entry?.icon) return { icon: entry.icon, ...owner };
   const preset = typeof url === "string" ? serverIconPreset(url) : undefined;
-  return preset ? { icon: { kind: "preset", preset } } : {};
+  return preset ? { icon: { kind: "preset", preset }, ...owner } : owner;
 }

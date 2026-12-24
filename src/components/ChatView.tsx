@@ -1,13 +1,13 @@
 import { createContext, memo, startTransition, use, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type RefObject } from "react";
 import { usePhoneLayout } from "@/lib/use-media-query";
+import { HEAD_LAYOUT, useSettledHead } from "@/hooks/use-settled-head";
 import { phoneApp } from "@/lib/store-app";
 import { ThreadLinkContext } from "@/components/ThreadLinkMenu";
-import { ChevronRight, Copy, Monitor, RefreshCw, Square, Webhook } from "../icons";
+import { ChevronRight, Monitor, RefreshCw, Square, Webhook } from "../icons";
 import { WorkingDots } from "@/components/WorkingIndicator";
-import { ACTION_ICON, ChatBusyContext, MESSAGE_ROW, MessageActions, messageActionClass, ReplyAction, type MessageMenuItem } from "@/components/MessageActions";
-import { copyMessage } from "@/lib/message-copy";
+import { ChatBusyContext, MESSAGE_ROW, MessageActions, messageActionClass, ReplyAction } from "@/components/MessageActions";
 import { ReactAction, ReactionChips } from "@/components/Reactions";
-import { useBotMessageMenu, userMessageMenu } from "@/components/message-menu";
+import { copyItem, useBotMessageMenu, userMessageMenu } from "@/components/message-menu";
 import { useSpeech } from "@/lib/tts/useSpeech";
 import { localSystemVoiceActive } from "@/lib/local-voice";
 import { computerStartLine, useScreensWhile } from "@/lib/computer-start";
@@ -50,37 +50,37 @@ import { PartlyDoneRow } from "./PartlyDoneRow";
 import { botTextForDisplay, isPureLeakedBotText } from "../../shared/system-message-guard.ts";
 import { ConversationalReply, QuickModelNote, isConversational, useReplySegments, useThreadOpenedAt } from "./ConversationalReply";
 import { isProviderSafetyBlock, PROVIDER_SAFETY_GUIDANCE, PROVIDER_SAFETY_HELP_URL } from "../../shared/provider-safety";
-import { isCancelledTranscriptRow, isStoppedTurnName, PERSON_STOPPED_TURN_NAME } from "../../shared/client-cancel";
+import { isCancelledTranscriptRow, isStoppedTurnName } from "../../shared/client-cancel";
 import { isThisComputerNotGranted, isThisComputerNotReady } from "../../shared/your-computer";
 import { BotAvatar } from "./Avatar";
-import type { MarkState } from "./mascot-engine";
 import { poolWords } from "@/lib/friendly-activity";
-import type { LiveStatus } from "@/state/turn-status";
 import { STATUS_EXIT_MS, TurnPresence, TYPING_PHASE } from "./TurnPresence";
 import { TranscriptCardSlot } from "./TranscriptCardSlot";
 import { workingMood } from "@/lib/working-mood";
 import { WorkingMascot } from "./WorkingMascot";
 import { BrowserPartLine } from "./BrowserPartLine";
 import { browserPartFor } from "@/lib/browser-part";
-import { liveCallEnabled, voiceCallsEnabled, showToolCallsEnabled } from "@/lib/feature-flags";
+import { advancedFeature, artifactsEnabled, liveCallEnabled, voiceCallsEnabled, showToolCallsEnabled } from "@/lib/feature-flags";
 import { normalizeState } from "@/lib/mascot";
 import { peerLine, peerRequest, type PeerLine } from "@/lib/peer-message";
-import { replyHidesLine, showWorkingDots } from "@/lib/turn-tail";
+import { lineBackAfterReplyMs, replyHidesLine, sendNotYetDelivered, showWorkingDots } from "@/lib/turn-tail";
 import { useLandedReply } from "@/hooks/use-landed-reply";
 import { useNotesWork } from "@/lib/notes-arrival";
 import { useTypingHold } from "@/hooks/use-typing-hold";
 import { OWN_ENTRANCE } from "@/hooks/use-arrival-flow";
 import { useChatSwitchMotion } from "@/hooks/use-chat-switch-motion";
 import { usePrefersReducedMotion } from "@/components/mascot-clock";
-import { enterFromComposer, growFromMascot, hasSendLaunch } from "./bubble-entrance";
+import { dropSendLaunch, enterFromComposer, growFromMascot, hasSendLaunch } from "./bubble-entrance";
 import { STATUS_MOUNT_MS, useReached } from "@/hooks/use-reached";
 import { lifeDraw } from "@/lib/reply-life";
 import { lastNonReceipt } from "@/lib/receipts";
-import { routineStartName } from "./RoutineStartLine"; import { SILENT_LINE } from "../../shared/routine-run.ts"; import { routineToRun, useRoutineRetry } from "@/lib/routine-retry"; import { useTurnLive } from "@/state/turn-status"; import { useLiveReplyActive } from "@/state/live-reply"; import { useTurnNow } from "./NowCard"; import { useThreadRoutineRun } from "@/state/older-routine-runs";
+import { routineStartName } from "./RoutineStartLine"; import { SILENT_LINE } from "../../shared/routine-run.ts"; import { routineToRun, useRoutineRetry } from "@/lib/routine-retry"; import { useTurnLive } from "@/state/turn-status"; import { useLiveReplyActive } from "@/state/live-reply"; import { useTurnNow } from "./NowCard";
 import { followSentTurn, sentTurn, useSentTurn } from "@/state/sent-turn";
-import { waitsForNetwork } from "@/state/network-wait";
+import { waitsForNetwork } from "@/state/network-wait"; import { useBotRowWait } from "./LiveConnectionStrip";
 import { useOffline } from "@/mobile/network";
 import { forgetLateRow, isLateRow, isSettledRow, noteLateRow, noteSettledRow, useStopPress, type StopPress } from "@/lib/stop-turn";
+import { sendCancelTool } from "@/lib/cancel-tool";
+import { friendlyError } from "@/lib/plain-error";
 import { shownReplyText } from "@/state/live-reply";
 import { ChatMarkdown } from "./ChatMarkdown";
 import { TranscriptStaging } from "./transcript-staging";
@@ -92,14 +92,15 @@ import { NewConversationInstead } from "./NewConversationInstead";
 import { useColorUserBubbles } from "@/lib/user-bubble-preference";
 import { grokAccentText, userBubbleStyle } from "@/lib/user-bubble-tone";
 import { ToolActivity } from "./ToolActivity";
-import { DataResultChip } from "./DataResultChip"; import { PublishedPageCard } from "./PublishedPageCard"; import { DocumentCard } from "./documents/DocumentCard";
+import { DataResultChip } from "./DataResultChip"; import { PublishedPageCard } from "./PublishedPageCard"; import { DocumentCard } from "./documents/DocumentCard"; import { ArtifactCard } from "./artifacts/ArtifactCard"; import { ArtifactFailedRow, ArtifactLiveRow } from "./artifacts/ArtifactLiveRow"; import { artifactLive, isArtifactWriteFailure } from "./artifacts/artifact-live";
+import { withRefPeers } from "@/lib/mention-picks";
 import { ThreadRefText } from "./ThreadRefs";
 import { optionsCardRow, settledCardGoes } from "./OptionsCardRow";
 import { MessageBoundary } from "./MessageBoundary";
 import { RichMessageRow, UserLineNote, richRowKind } from "./RichMessageRow"; import { SetupOffer } from "./SetupOffer";
 import { Composer } from "./Composer"; import { ComposerSignInNotice } from "./ComposerSignInNotice"; import { FailedReplyCard, FoldedNoticesContext, foldedNoticeIds, useTrailingRows } from "./FailedReplyCard";
 import { CARD_ACTION, ChatErrorBanner, ChatErrorCard, ChatNotice } from "./ChatErrorBanner";
-import { ThreadContextWarning } from "./ContextWarning"; import { CompactionNote, compactionShown } from "./CompactionNote"; import { isAutoSummaryRow } from "@/lib/auto-summary";
+import { ThreadContextWarning } from "./ContextWarning"; import { CompactionNote, compactionShown, freshStartsFirst, personNoteLanded } from "./CompactionNote"; import { CompactBusyCard } from "./CompactBusyCard"; import { useGreetingPending } from "@/lib/greeting-pending"; import { stoppedTail } from "@/lib/stop-tail"; import { isAutoSummaryRow } from "@/lib/auto-summary";
 import { UsageAlert, useLimitResetContinue } from "./EngineUsage";
 import { ChatFindBar } from "./ChatFindBar";
 import { QuotedText, ReplyQuote } from "./ReplyQuote"; import { useQuotedMessage } from "@/lib/quoted-messages";
@@ -111,7 +112,6 @@ import { CallRecordRow } from "./CallRecordRow";
 import { AttachmentGallery, collectMessageFiles, replyAttachmentGroup, splitMessageAttachments } from "./AttachmentGallery";
 import { ScreenFrame } from "./ScreenFrame";
 import { noteMediaSizes } from "@/lib/image-cache";
-import { DigestChip } from "./DigestChip";
 import { WeeklyLimitLine } from "./usage/WeeklyLimitLine";
 import { ChatHeadRole, chiefOfStaffBadge } from "./BotRole";
 import { ChatHeadPill } from "./ChatHeadPill"; import { useStoreRef } from "@/state/store-ref";
@@ -130,7 +130,7 @@ import { COMPACT_BUBBLE } from "@/lib/compact-chip";
 import { groupTranscript, isStatusActivity, statusActivity, type TranscriptItem } from "@/lib/activity-runs";
 import { StatusActivityRow } from "@/components/StatusActivityRow";
 import { ActivityRun } from "./ActivityRun";
-import { TurnNarrationRun } from "./TurnNarrationRun";
+import { AdvancedTurn } from "./advanced/AdvancedTurn"; import { stepsSinceAsk, turnExtras } from "@/lib/advanced-turns"; import { ReplyDetails } from "./advanced/ReplyDetails"; import { modelName } from "@/lib/model-label"; import { AdvancedCompaction } from "./advanced/AdvancedCompaction";
 import { BubbleEditor } from "./BubbleEditor";
 import { ReplyBlocks } from "./ReplyBlocks";
 import { webhookMessageView } from "@/lib/webhook-message";
@@ -142,6 +142,7 @@ import { tailWindowStart } from "@/lib/transcript-window";
 import { useUnreadDivider } from "@/hooks/use-unread-divider";
 import { NewMessagesDivider } from "./NewMessagesDivider";
 import { PeerExchangeLine } from "./PeerExchangeLine";
+import { exchangeDrawsNothing } from "@/lib/peer-exchange";
 import { useExchangeRows } from "@/hooks/use-exchange-runs";
 import { unreadMessageIds } from "@/lib/unread-divider";
 import { useReplyDraft } from "@/lib/drafts";
@@ -181,6 +182,20 @@ interface ChatRows {
   dispatch: Dispatch<Action>;
   conversational: boolean; simple?: boolean; canReact: boolean;
   openedAt: number;
+  /** Stops one running call of this chat's turn; absent when its engine cannot or Settings > Advanced has it off. */
+  cancelTool?: (itemId: string) => void;
+  /** Settings > Advanced's pieces this chat draws. */
+  shows: ChatShows;
+}
+
+type ChatShows = { context: boolean; compactions: boolean; trace: boolean; model: boolean; usage: boolean; timing: boolean; artifacts: boolean; modelLabel: (id: string) => string };
+
+function useChatShows(config: ConfigStatus | null | undefined, instances: readonly InstanceInfo[]): ChatShows {
+  const context = advancedFeature(config, "advancedContext"), compactions = advancedFeature(config, "advancedCompactions");
+  const trace = advancedFeature(config, "advancedTrace");
+  const model = advancedFeature(config, "advancedModelName"), usage = advancedFeature(config, "advancedTurnUsage"), timing = advancedFeature(config, "advancedTurnTiming"), artifacts = artifactsEnabled(config);
+  return useMemo(() => ({ context, compactions, trace, model, usage, timing, artifacts, modelLabel: (id: string) => modelName(id, instances) }),
+    [context, compactions, trace, model, usage, timing, artifacts, instances]);
 }
 
 const ChatRowsContext = createContext<ChatRows | null>(null);
@@ -329,11 +344,6 @@ export function FailedTurnRow({ tool, engine, onRetry, botId, threadId }: {
 
 export { MessageBoundary };
 
-/** A message keeps its Copy in its "…" menu, after the reaction and Reply buttons. */
-function copyItem(text: string): MessageMenuItem[] {
-  return text.trim() ? [{ key: "copy", icon: <Copy {...ACTION_ICON} />, label: t("chat.copyMessage"), onSelect: () => { void copyMessage(text); } }] : [];
-}
-
 const Bubble = memo(function Bubble({
   message,
   emerging = false,
@@ -381,6 +391,8 @@ const Bubble = memo(function Bubble({
   const speaking = speech.messageId === message.id && speech.status !== "idle";
   const rawText = peer ? peer.body : (message.text ?? "");
   const text = user ? rawText : botTextForDisplay(rawText);
+  const truncate = canReact && message.kind === "text" && message.parentId && !message.id.startsWith("optimistic-")
+    ? () => dispatch({ type: "truncateFrom", botId, threadId, messageId: message.id }) : undefined;
   const botMenu = useBotMessageMenu({
     text,
     botId,
@@ -390,6 +402,7 @@ const Bubble = memo(function Bubble({
     localVoice,
     canSpeak: message.kind === "text" && !peer,
     onRegenerate: !busy ? onRegenerate : undefined,
+    onTruncate: peer ? undefined : truncate,
     pin: remoteClient ? undefined : {
       pinned,
       onToggle: () => dispatch({ type: "updateTask", botId, threadId, patch: { pinnedMessageId: pinned ? "" : message.id } }),
@@ -438,8 +451,8 @@ const Bubble = memo(function Bubble({
   const [entrance] = useState<"send" | "grow" | null>(() => {
     if (!fresh) return null;
     if (!user) return message.kind === "text" ? "grow" : null;
-    const plain = !webhookView && !hasAttachments && Boolean(visibleText.trim()) && !emojiOnly(visibleText);
-    return plain && hasSendLaunch(message.sendId) ? "send" : null;
+    const plain = !webhookView && Boolean(visibleText.trim()) && (phoneApp() ? !hasAttachments || Boolean(imagesAbove) : !hasAttachments && !emojiOnly(visibleText));
+    return plain && hasSendLaunch(message.sendId) ? "send" : dropSendLaunch(message.sendId);
   });
   useLayoutEffect(() => {
     const parts = own.current;
@@ -490,6 +503,7 @@ const Bubble = memo(function Bubble({
               ...userMessageMenu({
                 onEdit: !speaker && message.kind === "text" && !webhookView && !hasAttachments && !message.id.startsWith("optimistic-")
                   ? () => onStartEdit(message.id) : undefined,
+                onTruncate: !speaker ? truncate : undefined,
                 pin: remoteClient ? undefined : { pinned, onToggle: togglePin },
               }),
             ]}
@@ -553,7 +567,7 @@ const Bubble = memo(function Bubble({
               {attachments && !imagesAbove && <AttachmentGallery media={message.media} images={attachments.images} files={attachments.files} message={{ threadId, messageId: message.id }} eager={eagerAttachments} align="end" className={!visibleText ? "mb-0" : undefined} />}
               {visibleText && (
                 <div className={cn("chat-text", collapsible && "max-h-40 overflow-hidden [mask-image:linear-gradient(to_bottom,black_60%,transparent)]")}>
-                  <QuotedText text={visibleText} render={(rest) => <ThreadRefText text={rest} peers={mentionPeers} />} />
+                  <QuotedText text={visibleText} render={(rest) => <ThreadRefText text={rest} peers={withRefPeers(mentionPeers, message.refs)} />} />
                 </div>
               )}
               {message.quickModel && <QuickModelNote model={message.quickModel} />}
@@ -637,31 +651,17 @@ function PeerLabel({ peer }: { peer: PeerLine }) {
 }
 
 const ActivityChip = memo(function ActivityChip({ message, place = "auto" }: { message: Message; place?: EffectivePlace }) {
-  const { bots, dispatch, threadId } = useChatRows(), liveTools = use(LiveToolsContext);
+  const { bots, dispatch, threadId, cancelTool } = useChatRows(), liveTools = use(LiveToolsContext);
   const tool = message.tool;
   if (!tool) return null;
   if (message.threadRef) return <ThreadChip message={message} />; if (message.relay) return <TeammateChip message={message} />;
   const comm = message.comm;
   if (comm) return <RoomHandoffChip message={message} comm={comm} bots={bots} dispatch={dispatch} />;
-  return <ToolActivity tool={tool} live={liveTools.has(message.id)} place={toolPlace(tool.name, place)} source={{ threadId, messageId: message.id }} />;
+  const live = liveTools.has(message.id), itemId = tool.itemId;
+  return <ToolActivity tool={tool} live={live} place={toolPlace(tool.name, place)} source={{ threadId, messageId: message.id }} onCancel={live && itemId && cancelTool ? () => cancelTool(itemId) : undefined} />;
 });
 
 const RoomHandoffChip = ({ message, comm, bots, dispatch }: { message: Message; comm: NonNullable<Message["comm"]>; bots: readonly Bot[]; dispatch: Dispatch<Action> }) => { const store = useStoreRef(); return <HandoffChip message={message} bots={bots} title={t("chat.openConversationWith", { name: comm.withName })} onClick={() => openRoomThread(dispatch, comm, store.state().groups)} />; };
-
-/** What grok's status-line mark plays: the live step while the turn runs, its outcome once it ends. */
-export function statusMarkFor({ busy, waitingOnYou, answering, live, failed }: { busy: boolean; waitingOnYou: boolean; answering: boolean; live: LiveStatus["activity"] | undefined; failed: boolean }): MarkState {
-  if (waitingOnYou) return "blocked";
-  if (answering || live === "reply") return "streaming";
-  if (!busy) return failed ? "failed" : "finished";
-  switch (live) {
-    case "thinking": return "thinking";
-    case "read": case "fetch": return "reading";
-    case "command": return "running";
-    case "write": case "edit": return "coding";
-    case "search": case "web": return "searching";
-    default: return "working";
-  }
-}
 
 /** True while `on`, and for `ms` after it goes false: what is still on screen while it leaves. */
 /** The turn the person stopped, as the chat shows it from the press: what the bot had said stays, the words that had
@@ -682,7 +682,7 @@ export function withoutLateRows(messages: Message[], press: StopPress | undefine
       return false;
     }
     if (isLateRow(message.id)) return true;
-    if (!press || !onScreen || onScreen.has(message.id) || message.role !== "bot") return false;
+    if (!press || !onScreen || onScreen.has(message.id) || message.role !== "bot" || message.kind === "compaction") return false;
     if (press.turnId && message.turnId && message.turnId !== press.turnId) return false;
     // the server's own stopped row is how the Stop is remembered: it stays
     if (message.kind === "activity" && isStoppedTurnName(message.tool?.name ?? "")) return false;
@@ -693,16 +693,6 @@ export function withoutLateRows(messages: Message[], press: StopPress | undefine
   if (!press?.said || settled || !onScreen) return kept;
   return [...kept, { id: `stop-said:${press.at}`, role: "bot", kind: "text", text: shownReplyText(press.said), at: press.at,
     ...(press.turnId ? { turnId: press.turnId } : {}) } as Message];
-}
-
-/** The person stopped the newest turn: the chat's last word since their message is that Stop. */
-export function personStoppedLast(messages: readonly Message[]): boolean {
-  for (let i = messages.length - 1; i >= 0; i -= 1) {
-    const message = messages[i]!;
-    if (message.role === "user") return false;
-    if (message.kind === "activity" && message.tool?.name === PERSON_STOPPED_TURN_NAME) return true;
-  }
-  return false;
 }
 
 export function useLingering(on: boolean, ms: number): boolean {
@@ -731,8 +721,8 @@ export const PHONE_FIRST_PAINT_ROWS = 8;
 const firstPaintRows = () => phoneApp() ? PHONE_FIRST_PAINT_ROWS : FIRST_PAINT_ROWS;
 
 /** A chat opened on a long window paints its newest rows first, then mounts the older ones above them a step at a time in
- * interruptible renders, so switching into it never blocks a frame. A search jump or a window off the latest rows
- * (`hold`) mounts whole, since it scrolls to a row that may sit above the tail. */
+ * interruptible renders, so switching into it never blocks a frame. A search jump, a New line or a window off the latest
+ * rows (`hold`) mounts whole, since it scrolls to a row that may sit above the tail. */
 export function useFirstPaintRows(key: string, rows: Message[], hold: boolean, scrollRef?: RefObject<HTMLElement | null>, pinned = false): Message[] {
   const first = firstPaintRows();
   const [shown, setShown] = useState({ key, count: first });
@@ -752,12 +742,11 @@ export function useFirstPaintRows(key: string, rows: Message[], hold: boolean, s
     if (el.scrollHeight > el.clientHeight + 1) { filled.current = key; return; }
     setShown({ key, count: count + first >= total ? Infinity : count + first });
   }, [key, count, total, scrollRef, first]);
-  // older rows mount above the ones on screen: a chat held at its newest row stays there in the same frame, rather than
-  // a frame later when the transcript's resize is noticed, which would show the rows jumping down and back
-  useLayoutEffect(() => {
-    const el = scrollRef?.current;
-    if (el && pinned) el.scrollTop = el.scrollHeight;
-  }, [count, pinned, scrollRef]);
+  // older rows mounting above keep a chat held at its newest row there in the same frame, not a frame later (rows jumping
+  // down and back); following again is not a mount, Jump to latest glides there itself
+  const pinnedNow = useRef(pinned);
+  pinnedNow.current = pinned;
+  useLayoutEffect(() => { const el = scrollRef?.current; if (el && pinnedNow.current) el.scrollTop = el.scrollHeight; }, [count, scrollRef]);
   const staging = useContext(TranscriptStaging);
   useEffect(() => {
     if (count >= total) {
@@ -775,15 +764,16 @@ const transcriptRows = (item: TranscriptItem): readonly Message[] => item.kind =
 const noneTransparent = () => false;
 const hiddenSteps = (item: TranscriptItem) => item.kind !== "message";
 
-function hiddenChatRow(message: Message, botId: string, showToolCalls: boolean): boolean {
-  if (message.reaction || message.quietRun || isAutoSummaryRow(message) || isCancelledTranscriptRow(message)) return true;
+function hiddenChatRow(message: Message, botId: string, showToolCalls: boolean, compactions: boolean): boolean {
+  if (message.reaction || message.quietRun || isAutoSummaryRow(message) || isCancelledTranscriptRow(message) || message.tool?.newSession) return true;
   if (message.role === "bot" && message.kind === "text" && !message.attachments?.length && SILENT_LINE.test(message.text ?? "")) return true;
   switch (richRowKind(message)) {
     case "activity":
       return Boolean(message.peerResume) || (!message.dataResult && !isStatusActivity(message) && quietRow(message, showToolCalls));
     case "compaction":
-      return !compactionShown(message);
+      return !compactions && !compactionShown(message);
     case "digest":
+      return true;
     case "screen":
       return !showToolCalls;
     case "secret":
@@ -801,7 +791,7 @@ function hiddenChatRow(message: Message, botId: string, showToolCalls: boolean):
     case "routine.run":
       return false;
     default:
-      if (message.publishedPage || message.document) return false;
+      if (message.publishedPage || message.document || message.artifact) return false;
       if (message.role === "user" && !peerLine(message) && !peerRequest(message, botId)) return routineStartName(message) !== null;
       return !message.attachments?.length && isPureLeakedBotText(message.text);
   }
@@ -849,9 +839,10 @@ const MessagesList = memo(function MessagesList({
   /** The bubble the working line hangs under: its bottom corner pinches as if another bubble followed, as grok's does. */
   seamId?: string | null;
 }) {
-  const { botId, threadId, botName, botColor, bots, hasMore, focus, showToolCalls, locale, bubbleStyle } = useChatRows(), busy = use(ChatBusyContext);
+  const { botId, threadId, botName, botColor, bots, hasMore, focus, showToolCalls, locale, bubbleStyle, cancelTool, shows } = useChatRows(), busy = use(ChatBusyContext);
   // A finished turn keeps the bot's progress lines and folds only its tool steps under "Worked for", in both modes.
-  const items = useMemo(() => groupTranscript(messages), [messages, locale]);
+  const items = useMemo(() => groupTranscript(messages, { advanced: showToolCalls }), [messages, locale, showToolCalls]);
+  const { traces, details } = useMemo(() => turnExtras(messages), [messages]);
   const newestMessageId = messages.at(-1)?.id;
   let newestUserMessageId: string | undefined;
   for (let i = messages.length - 1; i >= 0 && !newestUserMessageId; i--) {
@@ -885,6 +876,7 @@ const MessagesList = memo(function MessagesList({
         const run = exchanges.runAt.get(i);
         const collapsed = run !== undefined && !exchanges.isOpen(run);
         if (run && i !== run.start && collapsed) return null;
+        if (run && exchangeDrawsNothing(run.summary, !collapsed)) return null;
         const leads = run !== undefined && i === run.start;
         const newDay = needsStamp(prev, first);
         const divider = dividerAbove(leads ? run.items.flatMap(transcriptRows) : transcriptRows(item));
@@ -908,7 +900,7 @@ const MessagesList = memo(function MessagesList({
               {dividerRow}
               {stamp}
               {item.kind === "turn"
-                ? <TurnNarrationRun label={item.label} title={t("chat.run.showSteps")} forceOpen={forceOpen}>{steps}</TurnNarrationRun>
+                ? <AdvancedTurn turnId={item.turnId} messages={item.messages} label={item.label} startedAt={item.startedAt} unended={item.unended} threadId={threadId} forceOpen={forceOpen} trace={shows.trace ? traces.get(item.turnId) : undefined} cancelTool={cancelTool} showContext={shows.context} />
                 : <ActivityRun messages={item.messages} forceOpen={forceOpen}>{steps}</ActivityRun>}
             </div>
           );
@@ -916,7 +908,7 @@ const MessagesList = memo(function MessagesList({
         const m = item.message;
         const row = (() => {
           // the chat talks in bubbles: stops, finished steps and settled cards leave no technical rows behind
-          if (hiddenChatRow(m, botId, showToolCalls)) return null;
+          if (hiddenChatRow(m, botId, showToolCalls, shows.compactions)) return null;
           switch (richRowKind(m)) {
             case "secret":
               return m.secret ? <SecretRequestCard botId={botId} color={botColor} threadId={threadId} message={m} /> : null;
@@ -937,7 +929,7 @@ const MessagesList = memo(function MessagesList({
               return m.call ? <CallRecordRow message={m} transcript={transcript} botName={botName} threadId={threadId} busy={busy} hasMore={hasMore} /> : null;
             case "activity": {
               if (m.dataResult) return <DataResultChip message={m} />;
-              if (isStatusActivity(m)) return <StatusActivityRow message={m} />;
+              if (isStatusActivity(m)) return <StatusActivityRow message={m} />; if (isArtifactWriteFailure(m) && shows.artifacts) return <ArtifactFailedRow message={m} transcript={transcript} running={busy} botId={botId} threadId={threadId} />;
               if (m.tool && failedTurnCause(m.tool.name) !== null) {
                 // a reply that never came is said once, in the card above the composer
                 return (
@@ -952,15 +944,14 @@ const MessagesList = memo(function MessagesList({
               }
               return <ActivityChip message={m} place={place} />;
             }
-            case "digest":
-              return <DigestChip message={m} />;
             case "compaction":
-              return <CompactionNote message={m} />;
+              return shows.compactions ? <AdvancedCompaction message={m} /> : <CompactionNote message={m} />;
             case "screen":
               return <ScreenFrame threadId={threadId} message={m} />;
             default: {
               if (m.publishedPage) return <PublishedPageCard message={m} />;
-              if (m.document) return <DocumentCard message={m} />;
+              if (m.document) return <DocumentCard message={m} threadId={threadId} />;
+              if (m.artifact && shows.artifacts) return <ArtifactCard message={m} threadId={threadId} botId={botId} />;
               return (
                 <Bubble
                   message={m}
@@ -992,7 +983,7 @@ const MessagesList = memo(function MessagesList({
             {dividerRow}
             {stamp}
             {m.inbox && <InboxCaption message={m} />}
-            {row}{m.inbox?.answers && <InboxAnswers message={m} />}{m.inbox && <InboxCardSlot threadId={threadId} messageId={m.id} />}{m.setupOffer && <SetupOffer botId={botId} threadId={threadId} message={m} transcript={transcript} />}
+            {row}{(shows.model || shows.usage || shows.timing) && details.has(m.id) && <ReplyDetails digest={details.get(m.id)!} model={shows.model} usage={shows.usage} timing={shows.timing} modelLabel={shows.modelLabel} />}{m.inbox?.answers && <InboxAnswers message={m} />}{m.inbox && <InboxCardSlot threadId={threadId} messageId={m.id} />}{m.setupOffer && <SetupOffer botId={botId} threadId={threadId} message={m} transcript={transcript} />}
           </div>
         );
       })}
@@ -1009,6 +1000,7 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
   const composerDockRef = useRef<HTMLDivElement>(null);
   const composerDock = useComposerDockPad(composerDockRef, () => scrollRef.current);
   const phone = usePhoneLayout();
+  const { headRef, identityRef, narrowHead } = useSettledHead(phone);
   const phoneMenu = phone && !remoteClient;
   const simpleHead = !remoteClient;
   const canWrite = useCanWriteIn(bot.threadId, bot.yourAccess);
@@ -1036,7 +1028,7 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
   }, []);
 
   const { messages: allMessages, activeLeafId } = bot;
-  const visible = useMemo(() => visibleMessages({ messages: allMessages, activeLeafId }), [allMessages, activeLeafId]);
+  const visible = useMemo(() => freshStartsFirst(visibleMessages({ messages: allMessages, activeLeafId })), [allMessages, activeLeafId]);
   // Stop shows the turn over at the press: what the bot had said stays, what its turn says after never lands
   const press = useStopPress(bot.threadId);
   const stopCut = Boolean(press) && !((sentTurn(bot.threadId)?.at ?? 0) > press!.at);
@@ -1050,7 +1042,8 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
   const lookups = useMemo(() => transcriptLookups(allMessages, messages), [allMessages, messages]);
   const liveTools = useLiveToolIds(messages, bot);
   const showToolCalls = showToolCallsEnabled(state.config);
-  const isVisibleRow = useCallback((message: Message) => !hiddenChatRow(message, bot.id, showToolCalls), [bot.id, showToolCalls]);
+  const shows = useChatShows(state.config, state.instances);
+  const isVisibleRow = useCallback((message: Message) => !hiddenChatRow(message, bot.id, showToolCalls, shows.compactions), [bot.id, showToolCalls, shows.compactions]);
   const latestVisibleIndex = useMemo(() => messages.findLastIndex(isVisibleRow), [messages, isVisibleRow]);
   const focus = state.focusMessage?.threadId === bot.threadId ? state.focusMessage : null;
 
@@ -1097,7 +1090,7 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
   const bots = useDrawnBots(state.bots);
   const teammates = useTeammates(); const mentionPeers = useMemo(() => [...bots.filter((peer) => peer.id !== bot.id), ...teammates.peers], [bots, bot.id, teammates]);
   const tts = state.config?.tts;
-  const localVoice = localSystemVoiceActive();
+  const localVoice = localSystemVoiceActive(tts, bot.voice);
   const locale = activeLocale();
   const busy = Boolean(bot.busy);
   const openedAt = useThreadOpenedAt(bot.threadId);
@@ -1114,9 +1107,14 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
   const hasMore = Boolean(bot.hasMore);
   const reactor = useReactor();
   const speakerViewer = state.config?.team && reactor !== "user" ? reactor : null;
+  const cancels = state.instances.find((i) => i.instanceId === bot.modelSelection.instanceId)?.capabilities?.cancelActiveTool === true;
+  const stopStep = advancedFeature(state.config, "advancedStopStep");
+  const cancelTool = useMemo(() => cancels && canWrite !== false && stopStep
+    ? (itemId: string) => sendCancelTool(api, { botId: bot.id, threadId: bot.threadId, itemId }, (error) => dispatch({ type: "error", message: friendlyError(error) }))
+    : undefined, [cancels, canWrite, stopStep, bot.id, bot.threadId, dispatch]);
   const rows = useMemo<ChatRows>(
-    () => ({ botId: bot.id, threadId: bot.threadId, botName: bot.name, botColor: bot.color, voiceId: bot.voice, tts, localVoice, hasMore, bots, mentionPeers, mentionPerson: { profileName: state.config?.profile?.name }, focus, showToolCalls, locale, dispatch, bubbleStyle, conversational: isConversational(bot.replyStyle), canReact: canWrite !== false, openedAt, speakerViewer }),
-    [bot.id, bot.threadId, bot.name, bot.color, bot.voice, tts, localVoice, hasMore, bots, mentionPeers, state.config?.profile?.name, focus, showToolCalls, locale, dispatch, bubbleStyle, bot.replyStyle, canWrite, openedAt, speakerViewer],
+    () => ({ botId: bot.id, threadId: bot.threadId, botName: bot.name, botColor: bot.color, voiceId: bot.voice, tts, localVoice, hasMore, bots, mentionPeers, mentionPerson: { profileName: state.config?.profile?.name }, focus, showToolCalls, locale, dispatch, bubbleStyle, conversational: isConversational(bot.replyStyle), canReact: canWrite !== false, openedAt, speakerViewer, cancelTool, shows }),
+    [bot.id, bot.threadId, bot.name, bot.color, bot.voice, tts, localVoice, hasMore, bots, mentionPeers, state.config?.profile?.name, focus, showToolCalls, locale, dispatch, bubbleStyle, bot.replyStyle, canWrite, openedAt, speakerViewer, cancelTool, shows],
   );
   const currentTask = bot.tasks?.find((task) => task.threadId === bot.threadId), place = effectivePlace(bot, currentTask), team = state.config?.team, privateChat = Boolean(team) && currentTask?.private === true, ownHelper = Boolean(team) && !privateChat && Boolean(bot.defaultBot?.person), sharedChat = Boolean(team) && !privateChat && !ownHelper;
 
@@ -1151,14 +1149,17 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
   // a send from this window is the turn's start here: its row shows with the bubble, before the server answers the send
   const sent = useSentTurn(bot.threadId);
   useEffect(() => { if (bot.threadId) followSentTurn(bot.threadId, Boolean(bot.busy)); }, [bot.threadId, bot.busy]);
-  const networkWait = waitsForNetwork(messages, useOffline());
+  const networkWait = waitsForNetwork(messages, useOffline()), cloudWait = useBotRowWait(messages, networkWait);
   const turnBusy = Boolean(bot.busy) || sent?.phase === "sending";
   const turnStartedAt = sent?.at ?? bot.turnStartedAt;
-  const landed = useLandedReply(`${bot.id}:${bot.threadId ?? ""}`, messages);
+  const phoneAppLine = phoneApp();
+  const landed = useLandedReply(`${bot.id}:${bot.threadId ?? ""}`, messages, undefined, lineBackAfterReplyMs(phoneAppLine));
   // a reply takes the line's place in the frame it lands, even before the turn's end reaches this client; the line comes
-  // back under it for a named step or once the turn has gone on a while
+  // back under it for a named step or once the turn has gone on a while (longer on the phone)
+  // on the phone a send still on its way keeps the line's room, opened with the send's glide, and its words wait there
+  const sendOnItsWay = phoneAppLine && !bot.busy && sendNotYetDelivered(sent?.phase === "sending", lastTypedMessage);
   const waiting = Boolean(turnBusy && bot.activity !== "waiting-on-you" && showWorkingDots(turnBusy, lastMessage, undefined, sent?.phase === "sending" ? false : live.ended))
-    && !replyHidesLine(landed.sinceMs, now.phase);
+    && !replyHidesLine(landed.sinceMs, now.phase, phoneAppLine) && !sendOnItsWay;
   const teammatesWorking = !bot.busy && Boolean(bot.waitingForTeammates);
   // the reply is written whole; while the engine types it the mark only looks like it is answering
   const streamingReply = useLiveReplyActive(bot.threadId);
@@ -1178,15 +1179,16 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
   const mountDue = useReached(!turnBusy ? null : turnStartedAt && messages.length > 0 ? turnStartedAt + mountDelay : 0);
   // notes from another AI being brought in: the import's own steps are this bot's working row until its summary lands
   const importing = useNotesWork(bot.id);
+  const compactionLanded = personNoteLanded(messages[latestVisibleIndex], turnStartedAt); const greetingWritten = useGreetingPending(bot.threadId, latestVisibleIndex >= 0);
   const compacting = Boolean(bot.busy && bot.tasks?.find((task) => task.threadId === bot.threadId)?.compacting); // a summary the person waits on is the working line
-  const presenceVisible = !stopCut && (hold.typing || (waiting && mountDue) || teammatesWorking || Boolean(importing) || networkWait || compacting);
+  const presenceVisible = (!stopCut || compacting) && !compactionLanded && (greetingWritten || hold.typing || (waiting && mountDue) || teammatesWorking || Boolean(importing) || networkWait || cloudWait !== null || compacting);
   // while the turn runs its notices are the working row's to say, not the chat's too; once it ends, what it left is one
   // card above the composer
   const trailing = useTrailingRows(messages, !bot.busy);
   // the bubble the line hangs under keeps its pinched corner until the line has finished leaving, as grok's does
   const presenceLingers = useLingering(presenceVisible, STATUS_EXIT_MS);
   const expandedTail = following && latestVisibleIndex >= 0 && latestVisibleIndex < tailWindowStart(messages.length);
-  const paintedMessages = useFirstPaintRows(transcriptKey, windowedMessages, expandedTail || Boolean(focus && !focus.consumed) || laterCount > 0, scrollRef, following);
+  const paintedMessages = useFirstPaintRows(transcriptKey, windowedMessages, expandedTail || Boolean(focus && !focus.consumed) || laterCount > 0 || unreadDivider.messageId !== null, scrollRef, following && unreadDivider.messageId === null);
   const lastShownRow = windowedMessages.findLast((message) => !quietRow(message, showToolCalls));
   const lastRowIsBubble = Boolean(lastShownRow && isBotTextRow(lastShownRow, bot.id));
   const presenceUnderBubble = lastRowIsBubble;
@@ -1195,7 +1197,7 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
   const replyTookLine = lastRowIsBubble && lastShownRow?.id !== lastRowUnderLine.current;
   // a reply landing as the line leaves takes its place in the same frame: the line fading on under it, pushed below the
   // new bubble, read as a flicker
-  const presenceShown = presenceLingers && (presenceVisible || !replyTookLine);
+  const presenceShown = presenceLingers && (presenceVisible || !(replyTookLine || (lastShownRow?.kind === "compaction" && lastShownRow.id !== lastRowUnderLine.current)));
   // grok keeps the status line's slot at the end of the conversation whether it shows or not, so it never moves a row
   const statusSlot = windowedMessages.length > 0 || busy;
   const announcement = useMemo((): TranscriptSnapshot => {
@@ -1207,9 +1209,10 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
       approval: approval ? { id: approval.requestId, name: bot.name } : undefined,
     };
   }, [messages, bot.busy, bot.name]);
-  const writing = !stopCut && (streamingReply || live.status?.activity === "reply" || hold.typing);
+  const writing = !stopCut && (streamingReply || live.status?.activity === "reply" || hold.typing), artifactDraft = useMemo(() => shows.artifacts && !stopCut ? artifactLive(live, messages, turnBusy) : null, [shows.artifacts, stopCut, live, messages, turnBusy]);
+  const turnLineSays = showToolCalls && turnBusy && stepsSinceAsk(messages);
   // the person's Stop, said once and quietly where the working line was, until the next turn
-  const stoppedShown = (stopCut || personStoppedLast(messages)) && !(turnBusy && !stopCut) && !presenceVisible;
+  const stopTail = stoppedTail(messages), stoppedShown = (stopCut || stopTail.stopped) && !(turnBusy && !stopCut) && !presenceVisible;
   const typingPhrases = useMemo(() => poolWords("typing"), [locale]);
   // the bot's own label stays on the line while it leaves, after the turn's end has cleared it
   const shownLabel = useRef<{ chat: string; seed: string; label?: string }>({ chat: chatKey, seed: presenceSeed });
@@ -1247,12 +1250,6 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
     ? { link: currentLink, assign: (link: string | null) => dispatch({ type: "updateTask", botId: bot.id, threadId: bot.threadId, patch: { link } }) }
     : null, [canWrite, currentLink, bot.id, bot.threadId, dispatch]);
 
-  const routineRun = useThreadRoutineRun(bot.id, bot.threadId);
-  // A run inside its own results conversation (a wait finishing in this chat) is no execution thread: no banner.
-  const routineExecution = routineRun && (routineRun.resultsThreadId ?? routineRun.sourceThreadId) !== bot.threadId ? routineRun : undefined;
-  const resultsThreadId = routineExecution?.resultsThreadId ?? routineExecution?.sourceThreadId;
-  const canOpenResults = resultsThreadId && [...state.bots, ...state.groups].some((owner) => owner.threadId === resultsThreadId || owner.tasks?.some((task) => task.threadId === resultsThreadId));
-
   return (
     <ThreadLinkContext value={threadLink}>
     <main className="relative flex h-full min-w-0 flex-1 flex-col bg-app">
@@ -1261,6 +1258,7 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
       {/* z-[25]: above the room set-up card (z-20), below the CallOverlay (z-30). */}
       <GlassBar edge="top" fade={!remoteClient} className="z-[25]">
       <div
+        ref={headRef}
         {...headerDragProps}
         className={cn(
           // A container query never matches the container itself, so the row that wraps is the child below.
@@ -1268,8 +1266,8 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
           simpleHead ? "px-5 pt-2.5 pb-2.5 max-md:pl-[var(--narrow-lead,3.5rem)] max-md:pr-3" : "px-5 py-3 pl-11 md:pl-5 max-md:pl-[var(--narrow-lead,3.5rem)] max-md:pr-3",
         )}
       >
-        <div data-chathead-row className={cn("flex items-center justify-between", phone ? "gap-2" : "@max-[30rem]/chathead:flex-wrap @max-[30rem]/chathead:gap-y-1 @min-[30rem]/chathead:grid @min-[30rem]/chathead:grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(max-content,1fr)]")}>
-        <div data-chathead-identity className={cn("flex min-w-0 items-center gap-2", phone ? "flex-1" : "@max-[30rem]/chathead:basis-full @min-[30rem]/chathead:col-start-2 @min-[30rem]/chathead:justify-self-center", simpleHead && phone && "justify-center")} style={headerNoDragStyle}>
+        <div data-chathead-row className={cn("flex items-center justify-between", phone ? "gap-2" : HEAD_LAYOUT[narrowHead ? "narrow" : "wide"].row)}>
+        <div ref={identityRef} data-chathead-identity className={cn("flex min-w-0 items-center gap-2", phone ? "flex-1" : HEAD_LAYOUT[narrowHead ? "narrow" : "wide"].identity, simpleHead && phone && "justify-center")} style={headerNoDragStyle}>
           {simpleHead ? (
             <ChatHeadPill
               bot={bot}
@@ -1310,7 +1308,7 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
         </div>
         <div
           data-chathead-controls
-          className={cn("flex shrink-0 items-center gap-2", !phone && "@max-[30rem]/chathead:ml-auto @max-[30rem]/chathead:flex-wrap @max-[30rem]/chathead:justify-end @min-[30rem]/chathead:col-start-3 @min-[30rem]/chathead:justify-self-end")}
+          className={cn("flex shrink-0 items-center gap-2", !phone && HEAD_LAYOUT[narrowHead ? "narrow" : "wide"].controls)}
         >
           {!simpleHead && (bot.busy || bot.waitingForTeammates) && !stopCut && (
             <button
@@ -1349,11 +1347,6 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
       </div>
 
       {privateChat && team && <TeamPrivateFirstLine key={team.id} team={team} />}
-      {routineExecution && <div className="mx-5 mb-2 flex min-h-8 flex-wrap items-center gap-1 rounded-[14px] bg-composer py-1 pe-1 ps-3 text-[12px] leading-4 text-ink-secondary ring-[0.5px] ring-transparent">
-        <span className="min-w-0 flex-1 truncate">{t("routines.executionDetails", { name: routineExecution.routineName })}</span>
-        {canOpenResults && resultsThreadId && <button type="button" onClick={() => openThread(dispatch, { botId: bot.id, threadId: resultsThreadId }, state)} className="h-6 rounded-full px-2 text-ink transition-colors hover:bg-ink/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">{t("routines.results.back")}</button>}
-        <button type="button" onClick={() => dispatch({ type: "openRoutine", routineId: routineExecution.routineId, botId: bot.id })} className="h-6 rounded-full px-2 transition-colors hover:bg-ink/[0.06] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">{t("routines.inline.open")}</button>
-      </div>}
       {findOpen && <ChatFindBar threadId={bot.threadId} onClose={() => setFindOpen(false)} />}
 
       <PinnedBanner
@@ -1367,7 +1360,6 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
           dispatch({ type: "updateTask", botId: bot.id, threadId: bot.threadId, patch: { pinnedMessageId: "" } })
         }
       />
-
 
       </GlassBar>
 
@@ -1405,10 +1397,10 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
           ) : hiddenCount > 0 || bot.hasMore ? (
             <div ref={topSentinelRef} className="h-2 w-full pointer-events-none" aria-hidden="true" />
           ) : null}
-          {windowedMessages.length === 0 && !bot.busy && !transcriptPending && <EmptyChat bot={bot} />}
+          {(windowedMessages.length === 0 || (latestVisibleIndex === -1 && hiddenCount === 0 && !bot.hasMore)) && !bot.busy && !transcriptPending && !greetingWritten && <EmptyChat bot={bot} />}
           <ChatRowsContext.Provider value={rows}><LiveToolsContext value={liveTools}><ChatBusyContext value={busy}><FoldedNoticesContext value={folded}>
             <MessagesList
-              messages={paintedMessages}
+              messages={stoppedShown && !presenceShown && stopTail.note ? paintedMessages.filter((message) => message !== stopTail.note) : paintedMessages}
               transcript={messages}
               lookups={lookups}
               place={place}
@@ -1426,9 +1418,9 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
               onSubmitEdit={submitEdit}
               onRegenerate={regenerate}
               onReply={selectReply}
-              seamId={lastRowIsBubble && presenceShown ? lastShownRow?.id ?? null : null}
+              seamId={lastRowIsBubble && presenceShown && !artifactDraft ? lastShownRow?.id ?? null : null}
             />
-          </FoldedNoticesContext></ChatBusyContext></LiveToolsContext></ChatRowsContext.Provider>
+          </FoldedNoticesContext></ChatBusyContext></LiveToolsContext></ChatRowsContext.Provider>{artifactDraft && laterCount === 0 && <div className="contents" data-tuck={lastRowIsBubble ? "" : undefined}><ArtifactLiveRow draft={artifactDraft} /></div>}
           {laterCount > 0 && (
             // clear of the jump-to-latest button, which floats over the transcript's last 40px while this shows
             <div className="mb-10 flex justify-center">
@@ -1454,29 +1446,30 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
             </div>
           )}
           <TranscriptCardSlot key={transcriptKey}><FailedReplyCard rows={rescuing ? null : trailing} botId={bot.id} threadId={bot.threadId} onRetry={canRegenerate ? regenerate : undefined} routine={routineRetryKnown ?? undefined} /></TranscriptCardSlot>
-          <div className={statusSlot ? cn("turn-status-slot h-9 shrink-0", presenceUnderBubble && SIMPLE_STACKED) : "contents"}>
-          {(presenceVisible || presenceShown) && <TurnPresence
+          <div className={statusSlot ? cn("turn-status-slot h-9 shrink-0", presenceUnderBubble && !artifactDraft && SIMPLE_STACKED) : "contents"}>
+          {(presenceVisible || presenceShown) && !turnLineSays && !artifactDraft && <TurnPresence
             key={chatKey}
             avatar={(shown) => <WorkingMascot bot={bot} size={phoneApp() ? 24 : 26} seed={presenceSeed} mood={moodOfShownWords(shown)} />}
             wordsAtOnce
             simple
             className={cn(!statusSlot && presenceUnderBubble && SIMPLE_STACKED)}
-            label={networkWait ? t("mobile.chat.waitingForConnection") : compacting ? t("chat.compacting") : teammatesWorking ? t("chat.teammatesWorking") : importing && !turnBusy ? importing : undefined}
+            label={networkWait ? t("mobile.chat.waitingForConnection") : cloudWait ?? (compacting ? t("chat.compacting") : teammatesWorking ? t("chat.teammatesWorking") : importing && !turnBusy ? importing : undefined)}
             visible={presenceVisible}
             {...now}
-            // grok shows no steps in the chat: the list under the line only with tool calls shown
-            card={showToolCalls ? now.card : undefined}
-            phrases={networkWait || compacting || teammatesWorking || (importing && !turnBusy) ? undefined : writing ? typingPhrases : turnLabel ? [turnLabel] : now.phrases}
+            // advanced mode lists the running turn's steps in the chat itself, so the line unfolds nothing
+            card={undefined}
+            phrases={networkWait || cloudWait || compacting || teammatesWorking || (importing && !turnBusy) ? undefined : writing ? typingPhrases : turnLabel ? [turnLabel] : now.phrases}
             phase={writing ? TYPING_PHASE : turnLabel ? `label:${turnLabel}` : now.phase}
             seed={presenceSeed}
             since={busySince ?? (turnBusy ? turnStartedAt ?? null : null)}
           />}
+          {sendOnItsWay && !presenceShown && <div aria-hidden data-send-room className="h-9" />}
           {stoppedShown && !presenceShown && (
             <div data-turn-stopped role="status" className={cn("turn-stopped flex h-9 items-center ps-3 text-[13px] text-ink-tertiary", !statusSlot && presenceUnderBubble && SIMPLE_STACKED)}>
               {t("chat.turnStopped")}
             </div>
           )}
-          </div>
+          </div>{stoppedShown && !presenceShown && stopTail.note && <CompactionNote message={stopTail.note} />}
         </div>
         </div>
       </div>
@@ -1484,11 +1477,7 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
       <TranscriptAnnouncer threadKey={transcriptKey} snapshot={announcement} />
 
       <div ref={composerDockRef} data-grok-inset="" className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] chat-column-dock">
-      {!following && (
-        <div className="relative">
-          <JumpToLatestButton onClick={jumpToLatest} className="pointer-events-auto bottom-2" />
-        </div>
-      )}
+      <JumpToLatestButton shown={!following} onClick={jumpToLatest} className="pointer-events-auto bottom-2" />
       {/* every card above the composer comes and goes through one slot, so the composer and the chat never jump; each row
           stays mounted and its card decides whether it shows */}
       <ComposerNoticeSlot>
@@ -1503,7 +1492,7 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
         {/* grok says what went wrong, or a passing note, in one quiet line just above the message box; at the top it ran
             into the transcript's first time stamp */}
         <div className="pointer-events-auto"><ChatNotice notice={state.notice} /></div>
-        <div className="pointer-events-auto"><ChatErrorBanner message={state.error} onDismiss={() => dispatch({ type: "error", message: null })} /></div>
+        <div className="pointer-events-auto"><ChatErrorBanner message={state.error} botId={bot.id} onDismiss={() => dispatch({ type: "error", message: null })} /><CompactBusyCard bot={bot} /></div>
         <div className="pointer-events-auto">{canWrite !== false && !trailing?.failures.length && !trailing?.notices.length && <ComposerSignInNotice bot={bot} />}</div>
         <div className="pointer-events-auto">{!trailing?.failures.length && <ScreenAccessNotice bot={bot} />}</div>
       </ComposerNoticeSlot>

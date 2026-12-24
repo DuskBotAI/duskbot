@@ -26,6 +26,8 @@ export interface ManagedSkill {
   /** "imported": one copy brought in from this computer for every bot, switched per bot and never removed from one.
    * "native": loaded by the bot's engine from a skills folder of its own; changed only there. */
   origin?: "private" | "library" | "imported" | "native";
+  /** Switched off for going unused; switching it on brings it back. */
+  archived?: boolean;
 }
 
 interface LibraryPoolSkill {
@@ -242,7 +244,7 @@ export function SkillReviewDialog({
       aria-labelledby="skill-review-title"
       data-phone-modal-layer={phone ? "" : undefined}
       style={phone ? { paddingTop: "max(var(--m-safe-top, 0px), 16px)", paddingBottom: "max(var(--m-safe-bottom, 0px), 16px)" } : undefined}
-      className="fixed inset-0 z-[90] flex items-center justify-center bg-black/45 p-6"
+      className="fixed inset-0 z-[90] flex items-center justify-center bg-scrim p-6"
     >
       <div className="flex max-h-[min(760px,90vh)] w-full max-w-2xl flex-col rounded-2xl bg-card p-5 shadow-2xl">
         <div id="skill-review-title" className="text-[16px] font-semibold text-ink">
@@ -579,11 +581,13 @@ export function SkillsSection({ bot }: { bot: Bot }) {
                         className="ml-1.5 rounded bg-control px-1 py-px font-mono text-[10px] uppercase tracking-wide text-ink-secondary"
                         title={skill.origin === "imported" ? t("skills.origin.importedHint") : skill.origin === "native" ? t("skills.origin.nativeHint") : undefined}
                       >
-                        {skill.origin === "imported" ? t("skills.origin.imported") : skill.origin === "native" ? t("skills.origin.native") : skill.origin === "library" ? "Library" : "Private"}
+                        {skill.origin === "imported" ? t("skills.origin.imported") : skill.origin === "native" ? t("skills.origin.native") : skill.origin === "library" ? t("skills.origin.library") : t("skills.origin.private")}
                       </span>
                     )}
                     <div className="mt-0.5 line-clamp-2 text-[12px] text-ink-secondary">{skill.description}</div>
-                    <div className="mt-0.5 text-[11px] text-ink-secondary">Used when the bot decides it's relevant</div>
+                    <div className="mt-0.5 text-[11px] text-ink-secondary">
+                      {skill.archived ? t("skills.archived.hint") : t("skills.used.hint")}
+                    </div>
                   </button>
                   {skill.origin !== "native" && (
                     <Switch
@@ -643,7 +647,7 @@ export function SkillsSection({ bot }: { bot: Bot }) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="skill-view-title"
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/45 p-6"
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-scrim p-6"
         >
           <div className="flex max-h-[min(760px,90vh)] w-full max-w-2xl flex-col rounded-2xl bg-card p-5 shadow-2xl">
             <div className="flex items-center justify-between gap-3">

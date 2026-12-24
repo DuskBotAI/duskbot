@@ -26,7 +26,7 @@ export function ContinueInBrowserSheet({ kind, onClose }: { kind: "signin" | "up
             <div className="flex flex-col gap-1.5"><p className="m-0 px-2.5 text-[13px] leading-[18px] tracking-[0.015em] text-ink-secondary text-pretty">{t(kind === "upgrade" ? "continueBrowser.upgrade" : kind === "billing" ? "continueBrowser.billing" : "continueBrowser.signin")}</p>
             <p className="m-0 px-2.5 text-[12px] leading-4 text-ink-tertiary text-pretty">{t("continueBrowser.note")}</p></div>
             <div className="flex flex-wrap gap-2 px-2.5">
-              <button type="button" data-continue-open="" className="ui-button ui-button-primary" disabled={busy} onClick={() => { setBusy(true); void bridge?.reopen().finally(() => setBusy(false)); }}>{t("continueBrowser.open")}</button>
+              <button type="button" data-continue-open="" className="ui-button ui-button-primary" disabled={busy} onClick={() => { setBusy(true); void bridge?.reopen().catch(() => {}).finally(() => setBusy(false)); }}>{t("continueBrowser.open")}</button>
               <button type="button" data-continue-cancel="" className="ui-button" disabled={busy} onClick={() => { void bridge?.cancel().catch(() => {}); onClose(); }}>{t("continueBrowser.cancel")}</button>
             </div>
           </div>

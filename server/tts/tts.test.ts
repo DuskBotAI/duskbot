@@ -4,6 +4,16 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import type { AppConfig } from "../config.ts";
 import * as elevenlabs from "./elevenlabs.ts";
 
+// a provider's own missing-key cases run as on a host with no voice of its own: on a Mac the computer's voice stands in
+const host = vi.hoisted(() => ({ voice: true }));
+vi.mock("./system-voices.ts", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./system-voices.ts")>();
+  return { ...actual, systemVoicesAvailable: (platform?: string) => host.voice && actual.systemVoicesAvailable(platform) };
+});
+afterEach(() => {
+  host.voice = true;
+});
+
 // server/tsconfig.json targets ES2023: Promise.withResolvers is ES2024.
 function withResolvers<T>() {
   let resolve!: (value: T) => void;
@@ -178,6 +188,7 @@ const cfg = (tts: AppConfig["tts"]): AppConfig => ({ tts });
 
 describe("configuration", () => {
   it("needs both a key and a voice before it can speak", async () => {
+    host.voice = false;
     const { voiceConfigured, voiceReady } = await voice();
     expect(voiceConfigured(cfg({ provider: "elevenlabs" }))).toBe(false);
     expect(voiceConfigured(cfg({ key: "k" }))).toBe(false);
@@ -195,6 +206,7 @@ describe("configuration", () => {
   });
 
   it("distinguishes 'no key' from 'no voice picked'", async () => {
+    host.voice = false;
     const { speak, NoVoiceConfigured } = await voice();
     const noKey = cfg({ provider: "elevenlabs" });
     expect(() => speak(noKey, "hi")).toThrow(NoVoiceConfigured);
@@ -603,12 +615,81 @@ describe("built-in macOS voices", () => {
     expect(voiceConfigured(cfg({ provider: "system" }))).toBe(onMac);
     expect(voiceReady(cfg({ provider: "system" }))).toBe(onMac);
   });
+
+  it("stands in for a provider picked without its key, on a Mac only", async () => {
+    const { systemStandsIn } = await voice();
+    expect(systemStandsIn(cfg({ provider: "elevenlabs" }), "darwin")).toBe(true);
+    expect(systemStandsIn(cfg({ provider: "fish", voice: "fish-voice" }), "darwin")).toBe(true);
+    expect(systemStandsIn(cfg({ provider: "chatterbox" }), "darwin")).toBe(true);
+    // a provider that can speak keeps speaking
+    expect(systemStandsIn(cfg({ provider: "elevenlabs", key: "k" }), "darwin")).toBe(false);
+    expect(systemStandsIn(cfg({ provider: "fish", fishKey: "f" }), "darwin")).toBe(false);
+    expect(systemStandsIn(cfg({ provider: "system" }), "darwin")).toBe(false);
+    expect(systemStandsIn({}, "darwin")).toBe(false);
+    // no computer voice to stand in with
+    expect(systemStandsIn(cfg({ provider: "elevenlabs" }), "linux")).toBe(false);
+    expect(systemStandsIn(cfg({ provider: "elevenlabs" }), "win32")).toBe(false);
+  });
+
+  it("says so in the status and speaks with the computer's voice, never the picked provider's voice id", async () => {
+    if (!onMac) return;
+    const { describeVoice, voiceReady, speak } = await voice();
+    const picked = cfg({ provider: "elevenlabs", voice: "21m00Tcm4TlvDq8ikWAM" });
+    expect(describeVoice(picked)).toMatchObject({ provider: "elevenlabs", configured: false, ready: false, standIn: "system" });
+    expect(voiceReady(picked)).toBe(true);
+    expect(describeVoice(cfg({ provider: "system" }))).not.toHaveProperty("standIn");
+    const record: string[][] = [];
+    const audio = await speak(picked, "hello", "another-eleven-id", fakeSay(record));
+    expect(audio.mime).toBe("audio/wav");
+    const args = record.find((argv) => argv[0] === "-o")!;
+    expect(args).not.toContain("-v");
+    expect(args.at(-1)).toBe("hello");
+  });
+
+  it("drops a voice id that is not installed, so a stale pick never fails the line", async () => {
+    if (!onMac) return;
+    const { speak } = await voice();
+    const record: string[][] = [];
+    await speak(cfg({ provider: "system" }), "hi", "21m00Tcm4TlvDq8ikWAM", fakeSay(record));
+    expect(record.find((argv) => argv[0] === "-o")).not.toContain("-v");
+  });
+});
+
+describe("the computer's best voice", () => {
+  const voices = [
+    { id: "Albert", label: "Albert", description: "en_US: Hello! My name is Albert." },
+    { id: "Zoe (Enhanced)", label: "Zoe (Enhanced)", description: "en_US: Hello! My name is Zoe." },
+    { id: "Ava (Premium)", label: "Ava (Premium)", description: "en_US: Hello! My name is Ava." },
+    { id: "Serena (Premium)", label: "Serena (Premium)", description: "en_GB: Hello! My name is Serena." },
+    { id: "Anna (Enhanced)", label: "Anna (Enhanced)", description: "de_DE: Hallo! Ich heiße Anna." },
+    { id: "Lekha", label: "Lekha", description: "hi_IN: नमस्ते, मेरा नाम लेखा है।" },
+  ];
+
+  it("takes a Premium voice in the person's language, then Enhanced, else the system's own default", async () => {
+    const { preferredSystemVoice } = await import("./system-voices.ts");
+    expect(preferredSystemVoice(voices, "en-US")).toBe("Ava (Premium)");
+    expect(preferredSystemVoice(voices, "en-GB")).toBe("Serena (Premium)");
+    expect(preferredSystemVoice(voices, "de")).toBe("Anna (Enhanced)");
+    // only a plain voice in that language: the default, which is the voice the person chose in System Settings
+    expect(preferredSystemVoice(voices, "hi")).toBeUndefined();
+    expect(preferredSystemVoice(voices, "ja-JP")).toBeUndefined();
+  });
+
+  it("keeps an installed pick and replaces one that is not", async () => {
+    const { systemVoiceFor } = await import("./system-voices.ts");
+    const listing = voices.map((voice) => `${voice.id.padEnd(20)}${voice.description.split(":")[0]}    # hi`).join("\n");
+    const run = async () => ({ stdout: listing });
+    expect(await systemVoiceFor("Albert", "en-US", run)).toBe("Albert");
+    expect(await systemVoiceFor("gone", "en-US", run)).toBe("Ava (Premium)");
+    expect(await systemVoiceFor(undefined, "hi-IN", run)).toBeUndefined();
+  });
 });
 
 describe("Chatterbox (local server)", () => {
   const chatCfg = (extra: Partial<AppConfig["tts"]> = {}) => ({ provider: "chatterbox" as const, ...extra });
 
   it("is configured by a server address, never a key", async () => {
+    host.voice = false;
     const { providerConfigured, voiceConfigured, voiceReady, describeVoice } = await voice();
     expect(providerConfigured(cfg(chatCfg()))).toBe(false);
     expect(providerConfigured(cfg(chatCfg({ baseUrl: stubBase })))).toBe(true);
@@ -721,6 +802,7 @@ describe("Chatterbox (local server)", () => {
   });
 
   it("names the missing setup step in its own words", async () => {
+    host.voice = false;
     const { speak, NoVoiceConfigured } = await voice();
     expect(() => speak(cfg(chatCfg()), "hi")).toThrow(NoVoiceConfigured);
     expect(() => speak(cfg(chatCfg()), "hi")).toThrow(

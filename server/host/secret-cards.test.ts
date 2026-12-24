@@ -366,8 +366,8 @@ describe("a secret the person already gave", () => {
       layerFolder: () => dataDir, turnVm: () => undefined, savedSecrets,
     });
     if (vaulted) savedSecrets.save({ ...vaulted, botId: bot.id });
-    const ask = (label: string) => cards.requestCredential(bot, "t1", { label, reason: "To verify access.", delivery: "ref" });
-    return { lines, savedSecrets, ask };
+    const ask = (label: string, extra: Record<string, unknown> = {}) => cards.requestCredential(bot, "t1", { label, reason: "To verify access.", delivery: "ref", ...extra });
+    return { lines, savedSecrets, ask, cards, bot };
   }
   const chat = (count: number): Message[] => Array.from({ length: count }, (_, index) => ({
     id: `h${index}`, at: index, kind: "text", role: index % 2 ? "bot" : "user", text: index % 2 ? "Done." : `Step ${index}, carry on.`,
@@ -390,6 +390,23 @@ describe("a secret the person already gave", () => {
     expect(secretCards(lines)).toEqual([]);
   });
 
+  it("takes a key written in plain words beside the app's name (\"add this key in dagon gk_...\"), saving it to the Vault with no card", () => {
+    const DAGON = "gk_R-xMfn7Qe2pLw9Zt4Vb8KcFake";
+    const added = [
+      { id: "a", at: 0, kind: "text", role: "user", text: "add the dagon mcp server" },
+      { id: "b", at: 1, kind: "text", role: "bot", text: "Added Dagon. It needs an API key." },
+      { id: "p", at: 2, kind: "text", role: "user", text: `can u add this key in dagon ${DAGON}` },
+    ] as Message[];
+    const { lines, savedSecrets, ask } = cardsWith(added);
+    const answer = ask("Dagon API key");
+    expect(answer).toMatchObject({ status: 200, body: { fromMessage: true, vault: "saved" } });
+    expect(String(answer.body.text)).not.toContain(DAGON);
+    expect(String(answer.body.text)).toMatch(/secret-ref:\w+/);
+    expect(String(answer.body.text)).toMatch(/mcp_server update with it, then test/);
+    expect(secretCards(lines)).toEqual([]);
+    expect(savedSecrets.find("Dagon API key", "ledger")?.value).toBe(DAGON);
+  });
+
   it("still asks on a card when nothing like it was given, and never takes a bot's text or a placeholder", () => {
     const misleading = [
       { id: "b", at: 0, kind: "text", role: "bot", text: `Set NITTER_KEY=${NITTER} like this` },
@@ -397,6 +414,106 @@ describe("a secret the person already gave", () => {
     ] as Message[];
     const { lines, ask } = cardsWith(misleading);
     expect(ask("Nitter access key").status).toBe(201);
+    expect(secretCards(lines)).toHaveLength(1);
+  });
+});
+
+describe("connecting an MCP server from the chat", () => {
+  const TOKEN = "tk_fake9a8b7c6d5e4f3g2h1";
+  const PRIVATE = `https://mcp.tally.example.test/s/${TOKEN}/mcp`;
+  function cardsWith(history: Message[]) {
+    const dataDir = mkdtempSync(join(tmpdir(), "dusk-secret-cards-"));
+    const keyHome = mkdtempSync(join(tmpdir(), "dusk-secret-key-"));
+    dirs.push(dataDir, keyHome);
+    const savedSecrets = new SavedSecretStore({ dataDir, key: fileSavedSecretsKey(dataDir, join(keyHome, "saved.key")) });
+    const lines: Message[] = [...history];
+    let ids = 0;
+    const store = {
+      activePath: () => lines,
+      messagesFor: () => lines,
+      appendMessage: (_threadId: string, message: Omit<Message, "id" | "at">) => { const full = { id: `c${++ids}`, at: Date.now(), ...message } as Message; lines.push(full); return full; },
+      patchMessage: (_threadId: string, id: string, patch: Partial<Message>) => { const line = lines.find((one) => one.id === id)!; Object.assign(line, patch); return line; },
+      botByThread: () => null, groupByThread: () => undefined, onChange: () => () => {},
+    };
+    const bot = { id: "tally-bot", name: "Tally" } as BotRecord;
+    const cards = createSecretCards({
+      store: store as never, cfg: {} as never, botLogins: { credentialConfig: (config) => ({ ...config, onePassword: { connected: false } }) },
+      phoneSecrets: { provide: async () => {}, open: () => {} } as never, phoneSecretSubmissions: {} as never,
+      connectorThread: () => ({ bot, group: undefined }), answerCardNode: () => true, followCard: () => {}, dataDir,
+      layerFolder: () => dataDir, turnVm: () => undefined, savedSecrets,
+    });
+    const ask = (label: string, pastedAs?: string) => cards.requestCredential(bot, "t1", { label, reason: "To connect it.", delivery: "ref", ...(pastedAs ? { pastedAs } : {}) });
+    /** The secretRef the answer hands over, redeemed as mcp_server's url would be. */
+    const redeemedUrl = (text: string, wrap = (ref: string) => ref) => {
+      const ref = /secret-ref:[0-9a-f]{32}/.exec(text)?.[0];
+      expect(ref, "the answer hands over a secretRef").toBeDefined();
+      const redeemed = cards.redeemMcpServer({ url: wrap(ref!) }, bot.id, "t1");
+      expect(redeemed.ok, redeemed.ok ? "" : redeemed.error).toBe(true);
+      return redeemed.ok ? redeemed.value.url : undefined;
+    };
+    return { lines, savedSecrets, ask, redeemedUrl };
+  }
+  const said = (id: string, role: "user" | "bot", text: string) => ({ id, at: 0, kind: "text", role, text }) as Message;
+  const secretCards = (lines: Message[]) => lines.filter((line) => line.kind === "secret");
+
+  it("hands a pasted AI provider key to connect_ai_key: no card, nothing kept, and an env name for code still saved as a secret", () => {
+    const key = "sk-api-fixture-7f3a9c2e41b8d605";
+    const { lines, savedSecrets, ask } = cardsWith([said("u", "user", `here's my MiniMax API key ${key} can you set it up`)]);
+    const answer = ask("MiniMax API key", "MiniMax API key");
+    expect(answer).toMatchObject({ status: 200, body: { aiKey: "minimax" } });
+    expect(String(answer.body.text)).toContain('Call connect_ai_key with provider "MiniMax"');
+    expect(String(answer.body.text)).not.toContain(key);
+    expect(secretCards(lines)).toEqual([]);
+    expect(savedSecrets.find("MiniMax API key", "tally-bot")).toBeFalsy();
+    expect(ask("MINIMAX_API_KEY", "MINIMAX_API_KEY").body.aiKey, "an env name is for code the bot writes").toBeUndefined();
+  });
+
+  it("takes a private link with a key inside it from the person's message, with no card, for mcp_server add's url", () => {
+    const { lines, savedSecrets, ask, redeemedUrl } = cardsWith([said("u", "user", `connect this mcp server for tally: ${PRIVATE}`)]);
+    const answer = ask("Tally MCP link", "tally");
+    expect(answer).toMatchObject({ status: 200, body: { fromMessage: true, vault: "saved" } });
+    const text = String(answer.body.text);
+    expect(text).not.toContain(TOKEN);
+    expect(text).toContain("mcp_server add with this as its url");
+    expect(text).not.toContain("Apps");
+    expect(secretCards(lines), "no card for a link already given").toEqual([]);
+    expect(savedSecrets.find("Tally MCP link", "tally-bot")?.value).toBe(PRIVATE);
+    expect(redeemedUrl(text)).toBe(PRIVATE);
+  });
+
+  it("finds the link by its host when the message does not name the app, and a bare link the bot asked for", () => {
+    expect(cardsWith([said("u", "user", `add this mcp ${PRIVATE}`)]).ask("Tally MCP link").body.fromMessage).toBe(true);
+    const asked = cardsWith([said("u", "user", "connect my forms mcp"), said("b", "bot", "Which link should I connect?"), said("r", "user", PRIVATE)]);
+    expect(asked.ask("Forms MCP link").body.fromMessage).toBe(true);
+    expect(secretCards(asked.lines)).toEqual([]);
+  });
+
+  it("asks in one chat line, with no card, when no link was given at all", () => {
+    const { lines, ask } = cardsWith([said("u", "user", "connect my tally mcp")]);
+    const answer = ask("Tally MCP link");
+    expect(answer).toMatchObject({ status: 200, body: { missing: true } });
+    expect(String(answer.body.text)).toContain("Ask the person for it in one short plain line in the chat");
+    expect(String(answer.body.text)).toContain("Never send them to Apps");
+    expect(secretCards(lines)).toEqual([]);
+  });
+
+  it("uses a key the person sends after the bot's question or a connect that needed it, with no card", () => {
+    const key = "tly_live_Fake0123456789abcd";
+    const question = cardsWith([said("u", "user", "connect tally"), said("b", "bot", "Added Tally. What's its API key?"), said("r", "user", `here: ${key}`)]);
+    const viaQuestion = question.ask("Tally API key");
+    expect(viaQuestion).toMatchObject({ status: 200, body: { fromMessage: true } });
+    expect(question.redeemedUrl(String(viaQuestion.body.text), (ref) => `https://mcp.tally.example.test/mcp?key=${ref}`)).toBe(`https://mcp.tally.example.test/mcp?key=${key}`);
+    expect(secretCards(question.lines)).toEqual([]);
+
+    const connect = { id: "a", at: 0, role: "bot", kind: "activity", tool: { name: "mcp__agents__mcp_server", label: "Tally needs a key", ok: true } } as Message;
+    const failed = cardsWith([said("u", "user", "connect my forms server"), connect, said("r", "user", key)]);
+    expect(failed.ask("Forms API key")).toMatchObject({ status: 200, body: { fromMessage: true } });
+    expect(secretCards(failed.lines)).toEqual([]);
+  });
+
+  it("shows a card only when the key is truly missing", () => {
+    const { lines, ask } = cardsWith([said("u", "user", `connect this mcp server for tally: ${PRIVATE}`), said("b", "bot", "Added Tally. It needs an API key.")]);
+    expect(ask("Tally API key").status).toBe(201);
     expect(secretCards(lines)).toHaveLength(1);
   });
 });

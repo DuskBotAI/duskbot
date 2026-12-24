@@ -8,7 +8,7 @@ import { isPersistentQuestionCard } from "../../shared/ask-question.ts";
 import { normalizeReaction, reactionAnswer } from "../../shared/reactions.ts";
 import type { WidgetAction } from "../../shared/widget.ts";
 import { parseFollowUp } from "../../shared/follow-up.ts";
-import { compactFocus, COMPACT_FOCUS_MAX, parseChatCommand } from "../../shared/chat-commands.ts";
+import { compactFocus, COMPACT_FOCUS_MAX, nothingNewToCompact, parseChatCommand } from "../../shared/chat-commands.ts";
 import type { ResolvedSender } from "../../shared/wire.ts";
 import { admit } from "../admission.ts";
 import { dismissQuestionCard } from "../card-dismissal.ts";
@@ -17,6 +17,7 @@ import { prepareWidgetPress, reopenCancelledPress } from "../chat-widgets.ts";
 import type { ModelSelection, RequestOutcome, SteerOutcome } from "../contracts.ts";
 import { parseDataContext, type DataContext } from "../data-context.ts";
 import { preparePointed } from "../pointed.ts";
+import { checkRefs, type ReferenceSources } from "../references.ts";
 import type { Handoffs } from "../delta-context.ts";
 import type { OneOnOneGoals } from "../host/one-on-one-goals.ts";
 import type { ProviderRegistry } from "../harness/registry.ts";
@@ -55,12 +56,16 @@ type Behavior = "allow" | "deny" | "answer";
 
 export interface BotMessageRouteDeps {
   store: Pick<Store,
-    | "activeLeaf" | "appendMessage" | "bot" | "botByThread" | "bots" | "groupByThread" | "messagesFor"
-    | "patchMessage" | "patchTask" | "projectBotForTask" | "setActiveLeaf" | "setTaskAskedAt" | "taskByThread" | "tasks">;
+    | "activeLeaf" | "activePath" | "appendMessage" | "bot" | "botByThread" | "bots" | "groupByThread" | "messagesFor"
+    | "patchMessage" | "patchTask" | "projectBotForTask" | "setActiveLeaf" | "truncateFrom" | "setTaskAskedAt" | "taskByThread" | "tasks">;
   registry: Pick<ProviderRegistry, "get">;
   /** On a team: the words for a turn with no AI to answer with, having told who can connect one. */
   noAiRefusal?(threadId: string, sender: ResolvedSender | undefined, instanceId?: string): Error | null;
+  /** A bot whose AI is gone from here moves to its backup first, so an edit goes out as a send does. */
+  moveOffGoneModel?(botId: string, threadId: string): void;
   routines(): RoutineManager | null;
+  /** A routine's or an outside event's turn runs in this thread: nothing queued is steered into it. */
+  automationTurn?(threadId: string): boolean;
   handoffs: Pick<Handoffs, "current" | "steered">;
   /** The turn running in a thread now, as its runtime events name it. */
   liveTurn(threadId: string): string | undefined;
@@ -78,7 +83,7 @@ export interface BotMessageRouteDeps {
   directSendRefusal(botId: string, threadId: string): { status: number; body: Record<string, unknown> } | null;
   startTurn(botId: string, text: string, opts?: {
     threadId?: string; replyTo?: Message; sendId?: string; sender?: ResolvedSender; trigger?: UsageTrigger; relayed?: boolean;
-    dataContext?: DataContext; compactOnly?: boolean; compactFocus?: string; cardContinuation?: boolean; editedMessageId?: string;
+    dataContext?: DataContext; compactOnly?: boolean; compactFocus?: string; cardContinuation?: boolean; editedMessageId?: string; refs?: Message["refs"];
   }): Promise<Message>;
   usageTriggerFor(auth: RequestAuth): UsageTrigger;
   /** A bot just made writes its first message; `template` is the ready-made bot it came from. */
@@ -148,6 +153,8 @@ export interface BotMessageRouteDeps {
   relayRefusal?(bot: BotRecord, email: string | undefined): string | null;
   /** The answer to someone's ask to chat with a team bot; null for any other card. */
   resolveAccessRequest?(threadId: string, requestId: string, behavior: string, message: unknown): { status: number; body: unknown } | null;
+  /** What a message sent in `threadId` may point at with @, as `auth` may read it. */
+  referenceSources?(auth: RequestAuth, threadId: string, documentOwners: readonly string[]): ReferenceSources;
 }
 
 /** External interfaces (the Slack worker) opt in. `onBehalfOf`, advertised by /api/health as
@@ -210,6 +217,8 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       if (pressed && fromAnApp) return json(res, 400, { error: "send widgetAction or appMessage, not both" });
       const pointing = body.pointed !== undefined && body.pointed !== null;
       if (pointing && (guarded || pressed || fromAnApp)) return json(res, 400, { error: "only a typed message can carry what the person pointed at" });
+      const referring = body.refs !== undefined && body.refs !== null;
+      if (referring && (guarded || pressed || fromAnApp)) return json(res, 400, { error: "only a typed message can point at chats, documents or files" });
       const followUp = parseFollowUp(body.followUp);
       if (followUp === null) return json(res, 400, { error: "followUp must be steer, queue or restart" });
       const mentions = parseMentionPicks(body.mentions);
@@ -244,7 +253,7 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       if (notYours) return json(res, 403, { error: notYours });
       if (body.mode !== undefined && body.mode !== "chat" && body.mode !== "goal") return json(res, 400, { error: "mode must be chat or goal" });
       // `/new` and `/compact [focus]` act on the conversation instead of reaching the bot (shared/chat-commands.ts)
-      const command = !guarded && !pressed && !fromAnApp && !pointing && !voiceCall && body.mode !== "goal" ? parseChatCommand(typed) : null;
+      const command = !guarded && !pressed && !fromAnApp && !pointing && !referring && !voiceCall && body.mode !== "goal" ? parseChatCommand(typed) : null;
       if (command) {
         if (!store.taskByThread(bot.id, threadId)) return json(res, 404, { error: "no such conversation" });
         const refusedHere = cloudThreadRefusal(auth, threadId);
@@ -270,7 +279,7 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
         return json(res, 202, receipt);
       }
       if (body.mode === "goal") {
-        if (guarded || pressed || fromAnApp || pointing) return json(res, 400, { error: "a goal is a plain typed message" });
+        if (guarded || pressed || fromAnApp || pointing || referring) return json(res, 400, { error: "a goal is a plain typed message" });
         if (!store.taskByThread(bot.id, threadId)) return json(res, 404, { error: "no such conversation" });
         const goalRefused = directSendRefusal(bot.id, threadId);
         if (goalRefused) return json(res, goalRefused.status, goalRefused.body);
@@ -281,6 +290,11 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
         const message = goals.start(bot.id, threadId, typed, { sendId: goalSendId, sender: messageSender(auth) });
         return json(res, 202, { ok: true, threadId, message });
       }
+      if (referring && !store.taskByThread(bot.id, threadId)) return json(res, 409, { error: "the bot switched tasks before it could receive the message" });
+      const sources = referring ? deps.referenceSources?.(auth, threadId, [bot.id]) : undefined;
+      if (referring && !sources) return json(res, 400, { error: "this server cannot point at chats, documents or files" });
+      const referred = sources ? await checkRefs(body.refs, sources) : null;
+      if (referred && !referred.ok) return json(res, referred.status, { error: referred.error });
       const onBehalfOf = guardedBody?.data?.onBehalfOf;
       const relayRefused = guardedBody && (onBehalfOf || auth.kind === "loopback") ? deps.relayRefusal?.(bot, onBehalfOf?.email) : null;
       if (relayRefused) return json(res, 403, { error: relayRefused });
@@ -307,9 +321,9 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       const text = press ? press.text : appSent ? appSent.text : typed;
       const target = resolveReplyTarget(threadId, press ? press.messageId : appSent ? appSent.messageId : body.replyToId);
       if (relayed && target?.role !== "bot") return json(res, 400, { error: "a relayed reaction answers a bot's message" });
-      const passedBack = !guarded && !press && !appSent && !pointed && target ? deps.inboxReply?.(auth, threadId, target.id, text, { sendId, sender: messageSender(auth) }) : null;
+      const passedBack = !guarded && !press && !appSent && !pointed && !referred && target ? deps.inboxReply?.(auth, threadId, target.id, text, { sendId, sender: messageSender(auth) }) : null;
       const namesAnotherBot = resolveMentions(text, store.bots.filter((one) => one.id !== bot.id), mentions).bots.length > 0;
-      const typedAnswer = passedBack || guarded || press || appSent || pointed || voiceCall || namesAnotherBot ? null
+      const typedAnswer = passedBack || guarded || press || appSent || pointed || referred || voiceCall || namesAnotherBot ? null
         : await deps.typedCardAnswer?.(auth, threadId, text, target, { sendId, sender: messageSender(auth) });
       const answeredBack = passedBack ?? typedAnswer;
       if (answeredBack) return json(res, answeredBack.status, answeredBack.message ? { ok: true, threadId, message: answeredBack.message } : { error: answeredBack.error });
@@ -374,7 +388,7 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
         const receipt = await acceptDirectSend({
           botId: bot.id, threadId, text, sendId, replyTo, sender, trigger, dataContext, ...(app ? { app } : {}),
           personPresent, ...(followUp ? { followUp } : {}), ...(voiceCall ? { via: "call" as const, callId: voiceCall.callId } : {}),
-          ...(mentions?.length && !press && !appSent ? { mentions } : {}),
+          ...(mentions?.length && !press && !appSent ? { mentions } : {}), ...(referred?.ok ? { refs: referred.refs } : {}),
         }, guardedStart);
         press?.settle("queueId" in receipt ? receipt.queueId : undefined);
         appContext?.deliver();
@@ -419,6 +433,7 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
         carriesImages: !steerInput || steerInput.images.length > 0,
         engineCanSteerImages: Boolean(steerInput) && engineSteersImages(instance),
         engineCanSteer,
+        automationTurn: deps.automationTurn?.(bot.threadId),
       });
       if (steerAdmission.action === "queue" && steerAdmission.blockedBy) {
         restoreHeldSteeredQueue(held);
@@ -529,6 +544,7 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       if (notYours) return json(res, 403, { error: notYours });
       const focus = compactFocus(body?.focus);
       if (focus === null) return json(res, 400, { error: `focus must be text of at most ${COMPACT_FOCUS_MAX} characters` });
+      if (nothingNewToCompact(store.activePath(bot.threadId))) return json(res, 200, { ok: true, threadId: bot.threadId, nothing: true });
       await startTurn(bot.id, "Summarize conversation context", {
         threadId: bot.threadId, compactOnly: true, cardContinuation: true, trigger: usageTriggerFor(auth), ...(focus ? { compactFocus: focus } : {}),
       });
@@ -552,6 +568,11 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       if (!source || source.role !== "user" || source.kind !== "text") {
         return json(res, 404, { error: "only user messages can be edited" });
       }
+      // an edit or a send again keeps the refs its words still tag, checked again for whoever sends it now
+      const carried = source.refs?.filter((ref) => text.includes(`@${ref.label}`));
+      const carrySources = carried?.length ? deps.referenceSources?.(auth, bot.threadId, [bot.id]) : undefined;
+      const recarried = carrySources && carried ? await checkRefs(carried.map(({ label: _label, ...ref }) => ref), carrySources) : null;
+      if (recarried && !recarried.ok) return json(res, recarried.status, { error: `${recarried.error} Send it again without that @.` });
       // Before the busy guard: a retried edit's own fork is what is busy.
       const sendId = parseSendId(body.sendId);
       if (sendId) {
@@ -566,6 +587,7 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       if (phoneSecretSubmissions.hasThread(bot.threadId)) {
         return json(res, 409, { error: "this task is securely saving a credential: try again when it finishes" });
       }
+      deps.moveOffGoneModel?.(bot.id, bot.threadId);
       const rerunSelection = turnSelection(bot.id, bot.threadId) ?? bot.modelSelection;
       if (!registry.get(rerunSelection.instanceId)) {
         const noAi = deps.noAiRefusal?.(bot.threadId, messageSender(auth), rerunSelection.instanceId);
@@ -580,7 +602,7 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       const quoted = source.replyToId ? resolveReplyTarget(bot.threadId, source.replyToId) : undefined;
       const replyTo: ReplyTarget | undefined = quoted && source.reaction && text === source.text ? { ...quoted, reactedWith: source.reaction } : quoted;
       const dataContext = parseDataContext(body.dataContext) ?? (text === source.text ? source.dataContext : undefined);
-      const message = await startTurn(bot.id, text, { threadId: bot.threadId, editedMessageId: messageId, replyTo, sendId, trigger: usageTriggerFor(auth), dataContext,
+      const message = await startTurn(bot.id, text, { threadId: bot.threadId, editedMessageId: messageId, replyTo, sendId, trigger: usageTriggerFor(auth), dataContext, ...(recarried?.ok ? { refs: recarried.refs } : {}),
         ...(CLOUD_HOME ? { sender: messageSender(auth) } : {}) });
       return json(res, 202, { ok: true, message });
     }
@@ -600,6 +622,30 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       if (!leaf) return json(res, 404, { error: "no such message" });
       store.patchTask(bot.id, bot.threadId, { rewound: true });
       return json(res, 200, { activeLeafId: leaf });
+    }
+    m = path.match(/^\/api\/bots\/([\w-]+)\/messages\/([\w-]+)\/truncate$/);
+    if (m && method === "POST") {
+      const messageId = m[2]!;
+      const body = await readBody(req);
+      requirePinnedClientThread(m[1], body?.threadId);
+      const bot = requestedTaskBot(m[1], body?.threadId);
+      const notYours = cloudThreadRefusal(auth, bot.threadId);
+      if (notYours) return json(res, 403, { error: notYours });
+      if (threadBusy(bot.id, bot.threadId)) return json(res, 409, { error: "the thread is working: stop it before deleting messages" });
+      if (phoneSecretSubmissions.hasThread(bot.threadId)) {
+        return json(res, 409, { error: "this task is securely saving a credential: try again when it finishes" });
+      }
+      const branch = store.activePath(bot.threadId), at = branch.findIndex((message) => message.id === messageId);
+      if (at < 0) return json(res, 404, { error: "no such message on this branch" });
+      if (at === 0) return json(res, 409, { error: "the first message stays: start a new conversation to clear this one" });
+      const me = CLOUD_HOME ? messageSender(auth) : undefined;
+      if (me && branch.slice(at).some((message) => message.role === "user" && message.sender && (message.sender.id ?? message.sender.name) !== (me.id ?? me.name))) {
+        return json(res, 403, { error: "someone else wrote after this message, so it stays" });
+      }
+      const truncated = store.truncateFrom(bot.threadId, messageId);
+      if (!truncated) return json(res, 404, { error: "no such message on this branch" });
+      store.patchTask(bot.id, bot.threadId, { rewound: true });
+      return json(res, 200, { ok: true, activeLeafId: truncated.activeLeafId });
     }
     m = path.match(/^\/api\/bots\/([\w-]+)\/respond$/);
     if (m && method === "POST") {
@@ -870,6 +916,54 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       if (!stopReachesLiveTurn(turnId, liveTurn(expectedThreadId ?? bot.threadId))) return json(res, 200, { ok: true, outcome: "already-stopped" });
       await stopThreadForPerson(bot.id, expectedThreadId ?? bot.threadId, said);
       return json(res, 200, { ok: true });
+    }
+    m = path.match(/^\/api\/bots\/([\w-]+)\/cancel-tool$/);
+    if (m && method === "POST") {
+      const bot = store.bot(m[1]);
+      if (!bot) return json(res, 404, { error: "no such bot" });
+      const rawBody = await readBody(req);
+      if (rawBody === null || typeof rawBody !== "object" || Array.isArray(rawBody)) {
+        return json(res, 400, { error: "body must be a JSON object" });
+      }
+      const body = rawBody as Record<string, unknown>;
+      requirePinnedClientThread(bot.id, body.threadId);
+      const threadId = typeof body.threadId === "string" ? body.threadId : undefined;
+      if (threadId !== undefined && !/^[\w-]+$/.test(threadId)) {
+        return json(res, 400, { error: "threadId must be a task id" });
+      }
+      const itemId = typeof body.itemId === "string" ? body.itemId : undefined;
+      if (!itemId || itemId.length > 200) {
+        return json(res, 400, { error: "itemId must name a running tool" });
+      }
+      const turnId = typeof body.turnId === "string" ? body.turnId : undefined;
+      if (body.turnId !== undefined && (!turnId || turnId.length > 200)) {
+        return json(res, 400, { error: "turnId must name a turn" });
+      }
+      const busyGroup = activeGroupTurnForBot(bot.id);
+      const directClaim = directTurnDispatchClaims.get(bot.threadId);
+      const targetThread = threadId
+        ?? busyGroup?.threadId
+        ?? bot.threadId;
+      if (
+        threadId !== undefined
+        && busyGroup?.threadId !== threadId
+        && bot.threadId !== threadId
+        && !store.taskByThread(bot.id, threadId)
+        && directClaim?.threadId !== threadId
+      ) {
+        return json(res, 409, { error: "this bot is working in another conversation" });
+      }
+      if (!stopReachesLiveTurn(turnId, liveTurn(targetThread))) {
+        return json(res, 200, { ok: true, outcome: "already-stopped" });
+      }
+      const owner = botForThread(bot.id, targetThread) ?? bot;
+      const instance = runningTurnInstance(owner, targetThread);
+      const cancel = instance?.adapter.cancelTool;
+      if (!cancel || instance.adapter.capabilities.cancelActiveTool !== true) {
+        return json(res, 200, { ok: true, outcome: "unsupported" });
+      }
+      const outcome = await cancel(targetThread, itemId, turnId);
+      return json(res, 200, { ok: true, outcome });
     }
     return PASS;
   };

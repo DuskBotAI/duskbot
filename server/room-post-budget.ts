@@ -1,3 +1,5 @@
+import { DEFAULT_ROOM_POSTS_PER_TURN, type AppConfig } from "./config.ts";
+
 export interface RoomPostRecord {
   botId: string;
   text: string;
@@ -101,4 +103,9 @@ export function decideRoomPost(budget: RoomPostBudget, attempt: RoomPostAttempt)
     );
   }
   return { allowed: true, budget: { posts: [...posts, { botId, text, at: now }] } };
+}
+
+/** Times one bot turn may call post_to_room (`rooms.postsPerTurn` in config.json). */
+export function roomPostsPerTurn(cfg: AppConfig): number {
+  return cfg.rooms?.postsPerTurn ?? DEFAULT_ROOM_POSTS_PER_TURN;
 }

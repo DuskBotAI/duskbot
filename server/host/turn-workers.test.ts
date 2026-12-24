@@ -32,4 +32,14 @@ describe("turn workers", () => {
     expect(await workers.stop("p")).toBe(2);
     expect(stopped).toEqual(["c"]);
   });
+
+  it("a room's Stop ends every thread its turns there opened, which no person's request owns", async () => {
+    const stopped: string[] = [];
+    const workers = createTurnWorkers({ generations: () => undefined, stopThread: async (worker) => { stopped.push(worker.threadId); }, stopJob: () => {} });
+    workers.started("room", "g1", { kind: "thread", botId: "b", threadId: "job-1" });
+    workers.started("room", "g2", { kind: "thread", botId: "b", threadId: "job-2" });
+    expect(await workers.stopRoom("room")).toBe(2);
+    expect(stopped).toEqual(["job-1", "job-2"]);
+    expect(await workers.stopRoom("room")).toBe(0);
+  });
 });

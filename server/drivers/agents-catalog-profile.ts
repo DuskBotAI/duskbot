@@ -40,6 +40,9 @@ export interface CatalogProfile {
   pageReader?: boolean;
   /** The engine has no file tools (an OpenAI-compatible API engine): read_skill is mounted. Absent means off. */
   skillReader?: boolean;
+  /** Artifacts are on for this server (DUSK_ARTIFACTS): create_artifact, update_artifact, list_artifacts and share_artifact are mounted.
+   * Absent means off. */
+  artifacts?: boolean;
 }
 
 /** Everything is off unless the harness says "1". */
@@ -63,5 +66,6 @@ export function catalogProfileFromEnv(env: NodeJS.ProcessEnv): CatalogProfile {
     nativeWeb: env.DUSK_NATIVE_WEB === "1",
     pageReader: env.DUSK_PAGE_READER === "1",
     skillReader: env.DUSK_SKILL_READER === "1",
+    artifacts: env.DUSK_ARTIFACTS === "1",
   };
 }

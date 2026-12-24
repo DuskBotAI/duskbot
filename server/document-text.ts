@@ -143,7 +143,7 @@ async function pdftotext(bytes: Buffer): Promise<string | null> {
   if (!tool) return null;
   try {
     return await inTemporaryFile(bytes, ".pdf", async (path) => {
-      const { stdout } = await run(tool, ["-layout", "-enc", "UTF-8", "-q", path, "-"], { timeout: PDF_TEXT_LIMITS.timeoutMs, maxBuffer: DOCUMENT_TEXT_MAX_BYTES * 4 });
+      const { stdout } = await run(tool, ["-layout", "-enc", "UTF-8", "-q", path, "-"], { timeout: PDF_TEXT_LIMITS.timeoutMs, maxBuffer: DOCUMENT_TEXT_MAX_BYTES * 4, windowsHide: true });
       return stdout.trim() ? stdout : null;
     });
   } catch {
@@ -189,7 +189,7 @@ export async function pdfPagePictures(path: string, folder: string, maxPages: nu
   await rm(partial, { recursive: true, force: true });
   await mkdir(partial, { recursive: true, mode: 0o700 });
   try {
-    await run(tool, ["-png", "-r", "110", "-f", "1", "-l", String(maxPages), path, join(partial, "page")], { timeout: 30_000 });
+    await run(tool, ["-png", "-r", "110", "-f", "1", "-l", String(maxPages), path, join(partial, "page")], { timeout: 30_000, windowsHide: true });
     await rm(folder, { recursive: true, force: true });
     await rename(partial, folder);
   } catch {

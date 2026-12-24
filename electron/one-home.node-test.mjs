@@ -63,7 +63,7 @@ function world({ cloud = {}, switches = { "routine:r1": true, "routine:r2": fals
           async json(route) {
             if (route === "/api/cloud-connections") return { computer: { label: "MacBook Air" } };
             if (route.startsWith("/api/bots")) return { bots: [{ id: "b1", cwd: "/Users/p/code/shop" }, { id: "b2" }] };
-            if (route === "/api/cloud-send/manifest") return { items: [{ key: "bot:b1", kind: "bot" }, { key: "bot:b2", kind: "bot" }, { key: "login:l1", kind: "login" }], conversations: [{ threadId: "t1" }], automations: [{ key: "routine:r1" }] };
+            if (route === "/api/cloud-send/manifest") return { items: [{ key: "bot:b1", kind: "bot" }, { key: "bot:b2", kind: "bot" }, { key: "login:l1", kind: "login" }, { key: "routine:r1", kind: "routine", label: "Morning brief" }], conversations: [{ threadId: "t1" }], automations: [{ key: "routine:r1" }] };
             return {};
           },
           async call(method, route, body) { w.localCalls.push([method, route, body]); return reply(200); },
@@ -564,4 +564,28 @@ test("a move left off while My Cloud was away goes on as soon as it is back; a s
   await s.tick();
   assert.equal(s.journal.phase, "done");
   assert.equal(s.server.unfreezes, 0, "never lifted after the switch");
+});
+
+test("an automation My Cloud refuses for good stays off there and is named on the done line, so the move still finishes", async () => {
+  const w = world();
+  w.cloudAnswer = (method, route) => (method === "PATCH" && route === "/api/routines/r1" ? reply(400, { error: "Checks need a bot routine that repeats" }) : null);
+  await w.home.kick();
+  assert.equal(w.journal.phase, "done", "one refused automation never holds the move in its switch");
+  assert.deepEqual(w.switchedOn().sort(), ["/api/calendar-calls/c1", "/api/routines/r1", "/api/webhooks/w1"], "the rest are switched on, the refused one asked once");
+  assert.ok(w.cloudCalls.some(([, route]) => route === "/api/cloud-send/arrived"));
+  assert.deepEqual(w.home.view().left, [{ label: "Morning brief", error: "It arrived switched off. Checks need a bot routine that repeats" }]);
+  assert.equal(w.journal.refused, undefined);
+  assert.equal(w.server.unfreezes, 0);
+
+  const s = world();
+  let answer = 403;
+  s.cloudAnswer = (method) => (answer && method === "PATCH" ? reply(answer, { error: "Only My Cloud's owner can do that." }) : null);
+  await s.home.kick();
+  assert.equal(s.journal.phase, "switch", "a session My Cloud refuses is tried again, never taken as the automation's own refusal");
+  s.advance(24 * HOUR);
+  await s.tick();
+  assert.equal(s.home.view().failing?.error, "Only My Cloud's owner can do that.", "a day of a switch that can't go says so, with Try again");
+  answer = 0;
+  await s.home.retry();
+  assert.equal(s.journal.phase, "done", "Try again goes at once, not at the next wait");
 });

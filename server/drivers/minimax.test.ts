@@ -39,11 +39,11 @@ describe("MinimaxDriver", () => {
 
   it("offers only current official text models", () => {
     expect(MinimaxDriver.models).toEqual({
-      default: "MiniMax-M3",
+      default: "MiniMax-M3.1-Flash",
       options: [
+        { id: "MiniMax-M3.1-Flash", label: "MiniMax M3.1 Flash", contextWindow: 1_000_000, custom: true },
+        { id: "MiniMax-M4", label: "MiniMax M4", contextWindow: 1_000_000, custom: true },
         { id: "MiniMax-M3", label: "MiniMax M3", contextWindow: 1_000_000, custom: true },
-        { id: "MiniMax-M2.7", label: "MiniMax M2.7", contextWindow: 204_800, custom: true },
-        { id: "MiniMax-M2.7-highspeed", label: "MiniMax M2.7 Highspeed", contextWindow: 204_800, custom: true },
       ],
     });
   });
@@ -86,7 +86,7 @@ describe("MinimaxDriver", () => {
 
     expect(loadLocalMiniMaxConfig(home)).toEqual({
       apiKey: "local-key",
-      url: "https://api.minimaxi.com/v1",
+      url: "https://api.minimax.cn/v1",
       defaultModel: "MiniMax-M2.7-highspeed",
     });
   });
@@ -138,7 +138,7 @@ describe("MinimaxDriver", () => {
     const body = JSON.parse(String(request?.body));
 
     expect(body).toMatchObject({
-      model: "MiniMax-M3",
+      model: "MiniMax-M3.1-Flash",
       stream: true,
       reasoning_split: true,
       stream_options: { include_usage: true },

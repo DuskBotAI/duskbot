@@ -50,10 +50,13 @@ describe("bot voice", () => {
 });
 
 describe("skill authoring", () => {
-  it("builds skills on known good practice and still reports the change in a line", () => {
-    expect(AUTHORING_STANDARDS).toContain("Build on known good practice");
+  it("keeps a skill to this person's non-obvious rules, leaves general knowledge out, and still reports the change in a line", () => {
+    expect(AUTHORING_STANDARDS).toContain("Anything a capable model already knows");
+    expect(AUTHORING_STANDARDS).toContain('"When <condition>, <do this>"');
+    expect(AUTHORING_STANDARDS).not.toMatch(/known good practice|well-regarded/);
     const learn = buildLearnPrompt("how we cut a release");
-    expect(learn).toContain("look up one or two well-regarded sources for this kind of work first");
+    expect(learn).not.toContain("well-regarded sources");
+    expect(learn).toContain("Leave general knowledge of the tool or field out");
     expect(learn).toContain("tell the user the skill name and a one-line summary");
   });
 });

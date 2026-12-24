@@ -26,3 +26,9 @@ export function compactFocus(value: unknown): string | undefined | null {
   if (focus.length > COMPACT_FOCUS_MAX) return null;
   return focus || undefined;
 }
+
+/** Nothing has been said since the chat was last compacted (or ever): /compact has nothing new to fold. */
+export function nothingNewToCompact(messages: readonly { kind: string; role: string; text?: string; newChatGreeting?: true }[]): boolean {
+  const since = messages.findLastIndex((message) => message.kind === "compaction");
+  return !messages.slice(since + 1).some((message) => message.kind === "text" && Boolean(message.text?.trim()) && !message.newChatGreeting);
+}

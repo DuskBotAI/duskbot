@@ -24,7 +24,8 @@ export interface LearningOrigins {
   captureTurn(botId: string, threadId: string, turnId: string): CaptureTurn | null;
   /** The turn as capture reads it, whoever opened it, for a turn read back after a restart; no throttle. */
   personTurn(threadId: string, turnId: string): CaptureTurn | null;
-  /** Whether a finished turn's tool steps count toward the bot's skill review. */
+  /** Whether a finished turn's tool steps count toward the bot's skill review: never a routine run's, whose saved
+   * instructions already hold its steps. */
   countsForSkills(threadId: string): boolean;
   /** The routine a thread runs, for a skill review's transcript. */
   routineName(threadId: string): string | undefined;
@@ -44,9 +45,15 @@ export function createLearningOrigins(deps: LearningOriginsDeps): LearningOrigin
     return { reply, asked, verified };
   };
 
+  // a run an outside event started (a webhook, an app event) carries outside words: they never teach a skill or a fact
+  const learnsFrom = (threadId: string) => {
+    const run = deps.routineRun(threadId);
+    return !deps.internal(threadId) && !deps.heartbeat(threadId) && !deps.apiThread(threadId) && !run?.dryRun && run?.triggerSource !== "webhook";
+  };
+
   return {
     captureTurn(botId, threadId, turnId) {
-      if (!this.countsForSkills(threadId)) return null;
+      if (!learnsFrom(threadId)) return null;
       const turn = read(threadId, turnId);
       if (!turn || turn.reply.quietRun) return null;
       const { reply, asked, verified } = turn;
@@ -73,9 +80,7 @@ export function createLearningOrigins(deps: LearningOriginsDeps): LearningOrigin
       return { person: extractTurnImages(turn.asked.text ?? "").text, bot: turn.reply.text ?? "", owner: !turn.asked.sender, turnId, messageId: turn.asked.id };
     },
     countsForSkills(threadId) {
-      // a run an outside event started (a webhook, an app event) carries outside words: they never teach a skill or a fact
-      const run = deps.routineRun(threadId);
-      return !deps.internal(threadId) && !deps.heartbeat(threadId) && !deps.apiThread(threadId) && !run?.dryRun && run?.triggerSource !== "webhook";
+      return learnsFrom(threadId) && !deps.routineRun(threadId);
     },
     routineName(threadId) {
       return deps.routineRun(threadId)?.routineName;

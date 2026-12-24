@@ -4,7 +4,8 @@
 // resumes. the zip goes through squirrelInstaller's real 127.0.0.1 feed to a stand-in for Squirrel.Mac that does what
 // Squirrel checks before a swap (unzip with ditto, the new app must satisfy the running app's designated requirement)
 // and then swaps the bundle in the temp folder. Squirrel.Mac itself only runs inside the launched app, so not here.
-//   node scripts/testing/app-update-real.mjs [--from 0.2.14] [--keep]
+// --bucket is this install's rollout bucket (0 to 99), so a staged rollout does not hold the update back by chance.
+//   node scripts/testing/app-update-real.mjs [--from 0.2.14] [--bucket 0] [--keep]
 import { execFileSync, spawnSync } from "node:child_process";
 import { EventEmitter } from "node:events";
 import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
@@ -14,14 +15,14 @@ import { join } from "node:path";
 import { createAppUpdater, squirrelInstaller, zipUrl } from "../../electron/app-update.mjs";
 
 const arg = (name, fallback) => { const at = process.argv.indexOf(`--${name}`); return at > 0 ? process.argv[at + 1] : fallback; };
-const from = arg("from", "0.2.14"), keep = process.argv.includes("--keep"), arch = process.arch;
+const from = arg("from", "0.2.14"), bucket = Number(arg("bucket", "0")), keep = process.argv.includes("--keep"), arch = process.arch;
 const DROP_AT = 90 * 1024 * 1024;
 const work = mkdtempSync(join(tmpdir(), "dusk-update-real-"));
 const run = (file, args) => execFileSync(file, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 const version = (app) => run("/usr/bin/plutil", ["-extract", "CFBundleShortVersionString", "raw", join(app, "Contents/Info.plist")]);
 const say = (line) => console.log(`[${new Date().toISOString().slice(11, 19)}] ${line}`);
 
-say(`work folder ${work}`);
+say(`work folder ${work}, rollout bucket ${bucket}`);
 const oldZip = join(work, `DuskBot-${from}-${arch}.zip`);
 say(`REAL download of the published ${from} build`);
 run("/usr/bin/curl", ["-fsSL", "--retry", "3", "-o", oldZip, zipUrl(from, `DuskBot-${from}-${arch}.zip`)]);
@@ -88,7 +89,7 @@ const squirrel = Object.assign(new EventEmitter(), {
 const states = [];
 const updater = createAppUpdater({
   current, arch, dir: join(work, "app-update"), fetchImpl, signed: async () => true, blocked: async () => null,
-  installer: squirrelInstaller({ autoUpdater: squirrel }), quiet: async () => false, fallback: { check: async () => say("fallback notice") },
+  installer: squirrelInstaller({ autoUpdater: squirrel }), bucket: () => bucket, quiet: async () => false, fallback: { check: async () => say("fallback notice") },
   log: say, onFailed: (message, info) => say(`FAILED ${info.stage}/${info.reason}: ${message}`),
   onState: (s) => { const tag = s.ready ? `ready ${s.ready}` : s.retrying ? `retrying at ${Math.round((s.progress ?? 0) * 100)}%` : s.progress !== null && s.progress !== undefined ? `downloading` : s.checking ? "checking" : "idle"; if (states.at(-1) !== tag) states.push(tag); },
 });

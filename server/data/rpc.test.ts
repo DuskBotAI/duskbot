@@ -33,6 +33,20 @@ function harness(signal = new AbortController().signal) {
 }
 
 describe("dataRpc", () => {
+  it("points a chart to keep or share at create_artifact only while Artifacts are on", async () => {
+    const show = async () => ((await dataRpc({ method: "tools/list", params: {} }, harness().deps)) as { tools: Array<{ name: string; description: string }> })
+      .tools.find((tool) => tool.name === "data_show")!.description;
+    const saved = process.env.DUSK_ARTIFACTS;
+    try {
+      process.env.DUSK_ARTIFACTS = "0";
+      expect(await show()).not.toContain("create_artifact");
+      process.env.DUSK_ARTIFACTS = "1";
+      expect(await show()).toMatch(/A chart or dashboard the person will keep, share or come back to goes in create_artifact instead; data_show is for a quick look\.$/);
+    } finally {
+      if (saved === undefined) delete process.env.DUSK_ARTIFACTS; else process.env.DUSK_ARTIFACTS = saved;
+    }
+  });
+
   it("lists the five tools with the dialect instructions and touches no database", async () => {
     const { deps, database, checks } = harness();
     const listed = await dataRpc({ method: "tools/list", params: {} }, deps) as { tools: Array<{ name: string; inputSchema: unknown }>; instructions: string };

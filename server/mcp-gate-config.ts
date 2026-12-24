@@ -7,7 +7,7 @@ import type { SendTurnInput } from "./contracts.ts";
 import { unbridgedServer } from "./drivers/agents-bridge.ts";
 import { GATE_APPS_ENV, REMOTE_MCP_APPS_ENV, type AppMount } from "./mcp-app-observer.ts";
 import { DEFAULT_RESULT_BUDGET, QUERY_TOOL_NAME } from "./mcp-trim.ts";
-import { REMOTE_MCP_CONFIG_ENV, remoteMcpSpec } from "./mcp-http.ts";
+import { REMOTE_MCP_CALL_MS_ENV, REMOTE_MCP_CONFIG_ENV, remoteMcpSpec } from "./mcp-http.ts";
 import { SPAWNED_PROXIES } from "./proxy-paths.ts";
 import { TOOL_SCHEMA_PROFILE_ENV, type ToolSchemaProfileId } from "./tool-schema-profile.ts";
 
@@ -93,6 +93,11 @@ function networkEnv(source: NodeJS.ProcessEnv | Record<string, string | undefine
   return env;
 }
 
+function callTimeoutEnv(source: NodeJS.ProcessEnv | Record<string, string | undefined>): Record<string, string> {
+  const value = source[REMOTE_MCP_CALL_MS_ENV];
+  return value ? { [REMOTE_MCP_CALL_MS_ENV]: value } : {};
+}
+
 export interface StdioServerOptions {
   nodeEnv?: Record<string, string>;
   execPath?: string;
@@ -100,6 +105,7 @@ export interface StdioServerOptions {
   directory?: { name: string; toolScope?: ToolScope };
   configEnvName?: string;
   apps?: AppMount;
+  schemaProfile?: ToolSchemaProfileId;
 }
 
 export function mcpStdioServer(server: unknown, options: StdioServerOptions = {}): StdioServer | null {
@@ -131,6 +137,8 @@ export function mcpStdioServer(server: unknown, options: StdioServerOptions = {}
     env: {
       ...options.nodeEnv,
       ...networkEnv(options.sourceEnv ?? process.env, remote.url),
+      ...callTimeoutEnv(options.sourceEnv ?? process.env),
+      ...(options.schemaProfile ? { [TOOL_SCHEMA_PROFILE_ENV]: options.schemaProfile } : {}),
       ...(options.configEnvName ? { [options.configEnvName]: JSON.stringify(settings) } : settings),
     },
   };
@@ -168,6 +176,7 @@ export function gateServer(input: {
     sourceEnv: input.sourceEnv,
     ...(directory ? { directory: { name, ...(scoped ? { toolScope: parsed.scope } : {}) } } : {}),
     ...(apps && remote ? { apps } : {}),
+    ...(schemaProfile && remote ? { schemaProfile } : {}),
   };
   if (!scoped && remote && !(input.gateRemote === true && budget > 0)) {
     const proxy = mcpStdioServer(server, proxyOptions);

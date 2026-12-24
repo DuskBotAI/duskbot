@@ -10,7 +10,7 @@ import { navigate } from "../lib/router";
 import { Choice, Field, Select, Sheet, Toggle } from "../ui/controls";
 import { track } from "../lib/analytics";
 import { Button, cx, Skeleton } from "../ui/kit";
-import { CHECKOUT_SOON, checkoutDone, trialAction } from "./cloud-offer";
+import { CHECKOUT_SOON, checkoutDone, trialAction, trialFor } from "./cloud-offer";
 import { EASE_OUT, m } from "../ui/motion";
 
 /** a submit in flight: the button keeps its color and shows a quiet spinner */
@@ -112,6 +112,13 @@ export function planSelection(catalog: PlanCatalog, plan: PaidPlan, opts: { inte
   return { license, members: keepLicense?.members ?? 1, desktop: b.desktop, size: null, region: opts.region ?? catalog.regions[0]?.id ?? "", interval: opts.interval };
 }
 
+/** the dedicated team bundle for someone with no plan yet: its included seats, its machine, the first shared region */
+export function teamSelection(catalog: PlanCatalog, interval: BillingInterval, region?: string): Selection | null {
+  const b = bundleOf(catalog, "team");
+  if (!b) return null;
+  return { license: "team", members: licenseOf(catalog, "team")?.includedMembers ?? b.members, desktop: b.desktop, size: null, region: region ?? sharedRegions(catalog)[0]?.id ?? catalog.regions[0]?.id ?? "", interval };
+}
+
 /** one place to buy plus or pro: the plan, the billing period, the region and an optional work license */
 export function PlanSheet({ start, source, work = false, onClose }: { source: CheckoutSource; start: PaidPlan; work?: boolean; onClose(): void }) {
   const { catalog, billing, checkout } = useCloud();
@@ -141,7 +148,7 @@ export function PlanSheet({ start, source, work = false, onClose }: { source: Ch
         track({ name: "plan_chosen", props: { plan, period: interval } });
         if (catalog.checkoutOpen === false) { setError(CHECKOUT_SOON); return; }
         try { sessionStorage.setItem(CHECKOUT_PLAN_KEY, plan); } catch {}
-        if (await checkout({ source, kind: "plan", selection: sel, bundle: null })) { toast(checkoutDone(catalog)); onClose(); navigate("/cloud"); }
+        if (await checkout({ source, kind: "plan", selection: sel, bundle: null })) { toast(checkoutDone(catalog, sel.desktop)); onClose(); navigate("/cloud"); }
         else setError("checkout didn't open. try again.");
       }
     } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
@@ -163,10 +170,10 @@ export function PlanSheet({ start, source, work = false, onClose }: { source: Ch
             <span className="text-14 text-ink-3">total</span>
             <span className="num"><span className="text-24 font-medium tracking-[-0.035em] text-ink">{cart ? money(interval === "year" ? cart.dueNow : cart.perMonth) : "..."}</span><span className="text-14 text-ink-3">{interval === "year" ? "/yr" : "/mo"}</span></span>
           </div>
-          <p className="num mt-0.5 text-end text-13 text-ink-4">{!owned && catalog.trialDays ? `free for ${catalog.trialDays} days, then ` : ""}{interval === "year" ? "billed yearly, + tax where applicable" : "billed monthly, + tax where applicable"}</p>
+          <p className="num mt-0.5 text-end text-13 text-ink-4">{!owned && trialFor(catalog, sel?.desktop) ? `free for ${catalog.trialDays} days, then ` : ""}{interval === "year" ? "billed yearly, + tax where applicable" : "billed monthly, + tax where applicable"}</p>
           {offer !== null && owned && <OfferLine offer={offer} from={planName(catalog, billing?.subscription?.bundle)} to={b?.name ?? "the new plan"} fromInterval={owned.interval} toInterval={interval} />}
           {(error ?? quoteError) && <p role="alert" className="mt-3 text-13 text-bad">{error ?? quoteError}</p>}
-          <Button variant="primary" className={cx("mt-4 w-full !h-11", busy && BUSY)} onClick={() => void go()} disabled={busy || (unchanged && !scheduled)} aria-busy={busy}>{busy ? <Working>{owned ? "switching" : "opening checkout"}</Working> : offer !== null ? offerAction(offer, b?.name ?? "it", planName(catalog, billing?.subscription?.bundle)) : unchanged ? (scheduled ? `keep ${b?.name}` : "your plan") : owned ? "review switch" : trialAction(catalog) ?? "checkout"}</Button>
+          <Button variant="primary" className={cx("mt-4 w-full !h-11", busy && BUSY)} onClick={() => void go()} disabled={busy || (unchanged && !scheduled)} aria-busy={busy}>{busy ? <Working>{owned ? "switching" : "opening checkout"}</Working> : offer !== null ? offerAction(offer, b?.name ?? "it", planName(catalog, billing?.subscription?.bundle)) : unchanged ? (scheduled ? `keep ${b?.name}` : "your plan") : owned ? "review switch" : trialAction(catalog, sel?.desktop) ?? "checkout"}</Button>
           <p className="mt-3 text-center text-12 text-ink-4">set up in about a minute.</p>
         </div>
       }

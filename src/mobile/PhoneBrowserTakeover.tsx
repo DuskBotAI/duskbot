@@ -14,6 +14,7 @@ import { blankPage } from "@/lib/local-browser";
 import { friendlyError } from "@/lib/plain-error";
 import { answerSignIn } from "@/lib/sign-in";
 import { systemDialogs } from "@/lib/system-dialog";
+import { ownsCloudDesktop } from "@/lib/place";
 import { browserScope, withBrowserScope } from "@/lib/team-browser";
 import { api, useStore, type Bot } from "@/state/store";
 import type { BrowserNav } from "@/components/browser/ChromeRow";
@@ -64,17 +65,18 @@ const subscribeLandscape = (listener: () => void) => {
 const isLandscape = () => landscapeQuery()?.matches ?? false;
 
 /** True when tapping a bot's Computer button on a phone should launch the browser directly into fullscreen takeover
- * instead of opening the Computer settings sheet (local Mac/PC bots, browser-only bots, or active browser help). */
+ * instead of opening the Computer settings sheet (local Mac/PC bots, browser-only bots, or active browser help). A bot set to
+ * a cloud desktop the person has (a NAS or server) opens that desktop instead, wherever the bot runs. */
 export function opensBrowserTakeoverDirectly(
-  bot: Pick<Bot, "id" | "browser" | "computer">,
-  state: { config?: { cloudHome?: boolean } | null; computerControl?: Record<string, { help?: { place?: string } | null } | undefined> },
+  bot: Pick<Bot, "id" | "browser" | "computer" | "vpsAlias">,
+  state: { config?: { cloudHome?: boolean; vps?: { configured?: boolean } } | null; computerControl?: Record<string, { help?: { place?: string } | null } | undefined> },
 ): boolean {
   if (bot.browser === false) return false;
   const current = bot.computer ?? "auto";
   const helpBrowser = state.computerControl?.[bot.id]?.help?.place === "browser";
   if (current === "off" && !helpBrowser) return false;
   const local = state.config?.cloudHome !== true;
-  const ownScreen = current === "vm" || (!local && current !== "browser");
+  const ownScreen = current === "vm" || ownsCloudDesktop(bot, state.config) || (!local && current !== "browser");
   return !ownScreen || helpBrowser;
 }
 

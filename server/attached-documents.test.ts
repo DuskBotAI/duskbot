@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { ATTACHED_TEXT_MAX_CHARS, DOCUMENT_INLINE_CHARS, prepareAttachedDocuments, withAttachedDocuments } from "./attached-documents.ts";
+import { ATTACHED_TEXT_MAX_CHARS, DOCUMENT_INLINE_CHARS, prepareAttachedDocuments, withAttachedDocuments, withReplayedDocuments } from "./attached-documents.ts";
 import { whichOnPath } from "./bot-box/detect.ts";
 import { pdfFixture } from "./testing/pdf-fixture.ts";
 import { buildZip } from "./testing/zip-fixture.ts";
@@ -100,8 +100,70 @@ describe("attached documents in the turn", () => {
     expect(seeing.text).toContain("its first page is attached as a picture");
   });
 
+  it("reads every plain text, markdown, csv, json and code file attached, not only the first", async () => {
+    const files = [
+      [".txt", "terms-a.txt", "alpha marker one"],
+      [".txt", "terms-b.txt", "bravo marker two"],
+      [".md", "notes.md", "# Notes\ncharlie marker"],
+      [".csv", "rows.csv", "name,qty\ndelta,4"],
+      [".json", "data.json", '{"echo": 5}'],
+      [".py", "job.py", "print('foxtrot')"],
+    ] as const;
+    const result = await read(files.map(([ext, name, body]) => tag(upload(ext, Buffer.from(body)), name)).join("\n"));
+    for (const [, name, body] of files) expect(result.text).toContain(`<attached-file-text name="${name}">\n${body}\n</attached-file-text>`);
+  });
+
+  it("says plainly which attached file it could not open, so the bot never answers from the name", async () => {
+    const doc = upload(".doc", Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1]));
+    const latin = upload(".txt", Buffer.from([0x63, 0x61, 0x66, 0xe9, 0x20, 0xff, 0xfe]));
+    const result = await read([tag(doc, "old.doc"), tag(latin, "latin.txt")].join("\n"));
+    expect(result.text).toMatch(/\[old\.doc could not be opened here[^\]]*say so[^\]]*\]/i);
+    expect(result.text).toMatch(/\[latin\.txt could not be opened here[^\]]*say so[^\]]*\]/i);
+  });
+
+  it("names every file past the per-message limit instead of dropping it without a word", async () => {
+    const paths = Array.from({ length: 8 }, (_, i) => upload(".txt", Buffer.from(`file ${i} body`)));
+    const result = await read(paths.map((path, i) => tag(path, `f${i}.txt`)).join("\n"));
+    expect(result.text).toContain("file 5 body");
+    expect(result.text).not.toContain("file 6 body");
+    expect(result.text).toMatch(/\[f6\.txt was not read[^\]]*\]/);
+    expect(result.text).toMatch(/\[f7\.txt was not read[^\]]*\]/);
+  });
+
+  it("shares the turn's budget fairly, so a long first file leaves room for the last", async () => {
+    const paths = Array.from({ length: 6 }, (_, i) => upload(".txt", Buffer.from(`START-${i}\n${"long line of words here\n".repeat(2_000)}`)));
+    const result = await read(paths.map((path, i) => tag(path, `long${i}.txt`)).join("\n"));
+    for (let i = 0; i < 6; i++) expect(result.text).toContain(`START-${i}`);
+    expect(result.text).not.toContain("none of it fits here");
+    expect(result.text.length).toBeLessThan(ATTACHED_TEXT_MAX_CHARS + 4_000);
+  });
+
   it("names a document it cannot read", async () => {
     const path = upload(".docx", Buffer.from("not a zip"));
     expect((await read(tag(path, "broken.docx"))).text).toContain("[broken.docx could not be read: That file could not be read.");
+  });
+});
+
+describe("attached documents in a replayed conversation", () => {
+  it("puts the text of the files in the last two person messages that had any back under their tags", async () => {
+    const [first, second, third] = ["one", "two", "three"].map((word) => upload(".txt", Buffer.from(`${word} file body`)));
+    const transcript = [
+      { role: "user" as const, text: `old\n\n${tag(first!, "one.txt")}` },
+      { role: "assistant" as const, text: `I read ${tag(second!, "two.txt")}` },
+      { role: "user" as const, text: `merge\n\n${tag(second!, "two.txt")}` },
+      { role: "user" as const, text: "and this" },
+      { role: "user" as const, text: `also\n\n${tag(third!, "three.txt")}` },
+    ];
+    const replayed = await withReplayedDocuments(transcript, { attachmentsDir, cacheDir });
+    expect(replayed[0]!.text).toBe(transcript[0]!.text);
+    expect(replayed[1]).toBe(transcript[1]);
+    expect(replayed[2]!.text).toContain("two file body");
+    expect(replayed[3]).toBe(transcript[3]);
+    expect(replayed[4]!.text).toContain("three file body");
+  });
+
+  it("leaves a conversation with no attached files as it is", async () => {
+    const transcript = [{ role: "user" as const, text: "hi" }];
+    expect(await withReplayedDocuments(transcript, { attachmentsDir, cacheDir })).toEqual(transcript);
   });
 });

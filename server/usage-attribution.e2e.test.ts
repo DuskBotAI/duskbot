@@ -81,6 +81,7 @@ posixOnly("usage attribution e2e", () => {
     writeFileSync(
       join(home, ".duskbot", "config.json"),
       JSON.stringify({
+        features: { llmThreadTitles: false },
         instances: {
           claude: { driver: "claudeAgent", config: { cli: FAKE_CLAUDE, permissionMode: "bypassPermissions" } },
           // restores a session's running cost on --resume, like the real CLI
@@ -163,7 +164,8 @@ posixOnly("usage attribution e2e", () => {
     expect((await api("POST", `/api/bots/${bot.id}/messages`, { text: "owner's work" })).status).toBe(202);
     await waitFor(async () => (await getBot(bot.id)).busy === true, "the owner's turn to start");
     const asPaired = await asPerson();
-    const queued = await asPaired("POST", `/api/bots/${bot.id}/messages`, { text: "person's follow-up" });
+    // queued on purpose (Ctrl+Enter): a plain send while the bot works steers now
+    const queued = await asPaired("POST", `/api/bots/${bot.id}/messages`, { text: "person's follow-up", followUp: "queue" });
     expect(queued.body.queued).toBe(true);
 
     await api("POST", `/api/bots/${bot.id}/interrupt`);
@@ -216,7 +218,7 @@ posixOnly("usage attribution e2e", () => {
     expect((await api("POST", `/api/bots/${bot.id}/messages`, { text: "owner's codex turn" })).status).toBe(202);
     await waitFor(async () => (await getBot(bot.id)).messages.some((m: any) => m.card), "the approval card");
     const asPaired = await asPerson();
-    const queued = await asPaired("POST", `/api/bots/${bot.id}/messages`, { text: "steer these words" });
+    const queued = await asPaired("POST", `/api/bots/${bot.id}/messages`, { text: "steer these words", followUp: "queue" });
     expect(queued.body.queued).toBe(true);
     rmSync(codexSteerGate, { force: true });
     const steered = await asPaired("POST", `/api/bots/${bot.id}/queue/${queued.body.queueId}/steer`, { threadId: bot.threadId });

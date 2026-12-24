@@ -12,6 +12,7 @@ import { BotAvatar } from "../Avatar";
 import { FolderPathDialog } from "../bot-panel/modals/FolderModal";
 import { InstructionsCard } from "../bot-panel/modals/InstructionsModal";
 import { useDesktopCapabilities } from "../DesktopCapabilities";
+import { chatKeepsOtherFolder } from "../RoomWorkingFolder";
 import { Card, CheckRow, FormDialog, FormField, NavRow, NoteRow, SheetPane } from "../ListRows";
 import { RadioRow, radioArrows } from "../bot-panel/rows";
 import { JevSetup } from "./JevSetup";
@@ -66,8 +67,8 @@ export function RoomFolderModal({ group }: { group: Group; onClose: () => void }
   const { capabilities } = useDesktopCapabilities();
   const home = capabilities.host?.homeDir;
   const canPick = typeof window !== "undefined" && Boolean(window.duskDesktop?.pickFolder);
-  const locked = group.pinnedCwd !== undefined;
-  const cwd = locked ? group.pinnedCwd ?? undefined : group.cwd;
+  const cwd = group.cwd;
+  const keepsOther = chatKeepsOtherFolder(group);
   const [typing, setTyping] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -93,7 +94,7 @@ export function RoomFolderModal({ group }: { group: Group; onClose: () => void }
 
   return (
     <SheetPane data-panel-modal="folder" title={t("room.folder.title")}>
-      <Card data-sheet-group="folder" footnote={locked ? <span data-folder-locked>{t("room.folder.lockedChat")}</span> : undefined}>
+      <Card data-sheet-group="folder" footnote={keepsOther ? <span data-folder-locked>{t("room.folder.lockedChat")}</span> : undefined}>
         <div role="radiogroup" aria-label={t("room.folder.title")} className="contents">
           <CheckRow
             role="radio"
@@ -101,7 +102,7 @@ export function RoomFolderModal({ group }: { group: Group; onClose: () => void }
             title={t("room.folder.own")}
             hint={t("room.panel.folder.ownHint")}
             checked={!cwd}
-            disabled={saving || locked}
+            disabled={saving}
             onClick={() => { if (group.cwd) void save(null); }}
           />
           <CheckRow
@@ -110,7 +111,7 @@ export function RoomFolderModal({ group }: { group: Group; onClose: () => void }
             title={t("room.panel.folder.pick")}
             hint={cwd ? <span title={cwd}>{shortPath(cwd, home)}</span> : t("botPanel.folder.pickHint")}
             checked={Boolean(cwd)}
-            disabled={saving || locked}
+            disabled={saving}
             onClick={() => (canPick ? void pick() : setTyping(true))}
           />
         </div>

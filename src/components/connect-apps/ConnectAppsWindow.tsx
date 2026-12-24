@@ -33,6 +33,7 @@ import { tokenApp, type TokenAppId } from "../../../shared/app-tokens";
 import type { OnePasswordStatus } from "../../../shared/logins";
 import { CategoryMenu } from "./CategoryMenu";
 import { useDialogExit } from "../dialog-exit";
+import { takeConnectAppsReturn } from "../SidebarTemplates";
 import {
   CATEGORY_LABEL, INLINE_CHIPS, SECTION_SIZE, fromCatalog, grokCategories, inCategory, matchRank, popularity, presentCategories, recommended, searchApps,
   type AppEntry, type Category, type Connection,
@@ -140,6 +141,10 @@ export function ConnectAppsWindow({ page: requested, nonce, onClose, onTemplates
   const [scrolled, setScrolled] = useState(false);
   const dialog = useRef<HTMLDivElement>(null);
   const scrim = useDialogExit<HTMLDivElement>(".ca-dialog");
+  // back from Templates' arrow: the same window going back a page, so the dim stays and the page slides in from the left
+  const [returning] = useState(takeConnectAppsReturn);
+  // the slide plays once, on arrival; a page swapped in later (an app's details, a category) stays still
+  const [slideIn, setSlideIn] = useState(returning);
   const scroller = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const pageKey = browsing ? "browse" : `${page.kind}:${"id" in page ? page.id : ""}`;
@@ -675,9 +680,12 @@ export function ConnectAppsWindow({ page: requested, nonce, onClose, onTemplates
       className="ca-scrim"
       data-connect-apps=""
       data-native-bar={nativeBar ? "" : undefined}
+      data-handoff={returning ? "" : undefined}
       onMouseDown={(event) => event.target === event.currentTarget && onClose()}
     >
-      <div ref={dialog} data-tour="apps-panel" role="dialog" aria-modal="true" aria-label={t("connectApps.title")} tabIndex={-1} className="ca-dialog" onKeyDown={onDialogKey}>
+      <div ref={dialog} data-tour="apps-panel" role="dialog" aria-modal="true" aria-label={t("connectApps.title")} tabIndex={-1} className="ca-dialog"
+        data-wipe-in={slideIn ? "pop" : undefined} onKeyDown={onDialogKey}
+        onAnimationEnd={(event) => { if ((event.target as Element).parentElement?.parentElement === event.currentTarget) setSlideIn(false); }}>
         <div className="ca-layout" data-fit={page.kind === "detail" ? "" : undefined}>
           {nativeBar && (
             <div aria-hidden className={cn("mobile-edge mobile-sheet-edge pointer-events-none absolute inset-x-0 top-0 z-50 h-[calc(var(--m-safe-top)+10px)] transition-opacity duration-150", scrolled ? "opacity-100" : "opacity-0")} />

@@ -4,9 +4,10 @@
 // owner can fix fails at once and is told to them once per bot and cause, until one of that bot's runs completes.
 import type { RuntimeEvent } from "../shared/runtime-events.ts";
 import type { RoutineRetryCause } from "../shared/routines.ts";
-import { failureOf, type RoutineFailedFor, type UsageReason } from "../shared/usage-signals.ts";
+import { failureCode, failureOf, type RoutineFailedFor, type UsageReason } from "../shared/usage-signals.ts";
 import { engineFailureKind, limitResetFromWords } from "./drivers/engine-errors.ts";
 import { classifyError } from "./drivers/retry.ts";
+import { isRateLimitFailure, RATE_LIMIT_FIRST_WAIT_MS, rateLimitWait } from "./rate-limit-wait.ts";
 import type { RoutineRun } from "./routines.ts";
 import { hostTimeZone } from "./turn-clock.ts";
 import { classifyContinuable } from "./turn-continuation.ts";
@@ -29,6 +30,8 @@ export interface RoutineFailureFacts {
   backupReady?: boolean;
   /** The turn's reply came back; only a step it ran failed or wasn't allowed (the runtime error's `partial`). */
   partial?: boolean;
+  /** A refused start's own code and status ("moved:http_409") or the engine's error code, for its usage reason only. */
+  code?: string;
 }
 
 export type RoutineFailureClass =
@@ -109,7 +112,7 @@ export function classifyRoutineFailure(failure: string, facts: RoutineFailureFac
   if (facts.stopReason === "auth_required" || reason === "auth") return { kind: "owner", cause: "signed_out" };
   if (reason === "quota") return { kind: "owner", cause: "credits" };
   if (facts.setup || facts.stopReason === "update_required" || facts.stopReason === "setup_required") return { kind: "owner", cause: "setup" };
-  if (engine === "rate_limit" || reason === "rate_limited") return { kind: "retry", cause: "rate_limited" };
+  if (isRateLimitFailure(failure)) return { kind: "owner", cause: "usage_limit" };
   if (engine === "overloaded" || engine === "server" || transient) return { kind: "retry", cause: "provider" };
   if (facts.cause === "dispatch" && startsLater(failure)) return { kind: "retry", cause: "provider" };
   // A failure nothing above names (a crash, an exit before the result): one more start. A refused start or a named refusal never.
@@ -121,11 +124,13 @@ export function classifyRoutineFailure(failure: string, facts: RoutineFailureFac
 export function dispatchRefusal(error: unknown): RoutineFailureFacts {
   const { code, status } = (error ?? {}) as { code?: unknown; status?: unknown };
   if (typeof code === "string" && BUSY_CODES.has(code)) return { cause: "busy" };
-  return typeof code === "string" || (typeof status === "number" && status >= 400 && status < 500) ? { cause: "dispatch" } : {};
+  const refusedStatus = typeof status === "number" && status >= 400 && status < 500;
+  if (typeof code !== "string" && !refusedStatus) return {};
+  return { cause: "dispatch", code: [failureCode(code) ?? "start_refused", ...(refusedStatus ? [`http_${status}`] : [])].join(":") };
 }
 
-export function engineFacts({ setup, stalled, limitResetsAt, limit, partial }: RuntimeEvent & { type: "runtime.error" }): RoutineFailureFacts {
-  return { setup, stalled, limitResetsAt, limit, partial };
+export function engineFacts({ setup, stalled, limitResetsAt, limit, partial, errorCode }: RuntimeEvent & { type: "runtime.error" }): RoutineFailureFacts {
+  return { setup, stalled, limitResetsAt, limit, partial, ...(failureCode(errorCode?.split(":")[0]) ? { code: errorCode!.slice(0, 72) } : {}) };
 }
 
 /** Host-local, with its zone: on a Cloud home the host's zone need not be the reader's. */
@@ -148,27 +153,28 @@ export function requeueOnce(run: RoutineRun, cause: RoutineRetryCause, failure: 
   run.attention = cause === "usage_limit"
     ? `Waiting for the AI's usage limit to reset; this run starts again at ${when(at)}`
     : `Starting again shortly after ${RETRY_WHY[cause]}${cause === "restarted" ? "" : `: ${failure}`}`.slice(0, 500);
-  delete run.error;
+  delete run.error; delete run.errorCode; delete run.stopReason;
   return true;
 }
 
 /** Queues the run again for its AI's usage limit: at the reset when known, else at the next recheck. Bounded by
- * MAX_LIMIT_WAITS on top of its one retry; a reset that already passed and refused again backs off. */
-export function requeueForLimit(run: RoutineRun, failure: string, now: number, resetsAt: number | undefined): boolean {
+ * MAX_LIMIT_WAITS on top of its one retry; a reset that already passed and refused again backs off. A rate limit
+ * backs off from a minute instead. */
+export function requeueForLimit(run: RoutineRun, failure: string, now: number, resetsAt: number | undefined, rate = false): boolean {
   if (run.target !== "bot") return false;
   if (run.retried === undefined) {
-    const at = resetsAt ? resetsAt + AFTER_RESET_MS : now + LIMIT_RECHECK_MS;
+    const at = resetsAt ? resetsAt + AFTER_RESET_MS : now + (rate ? RATE_LIMIT_FIRST_WAIT_MS : LIMIT_RECHECK_MS);
     if (!requeueOnce(run, "usage_limit", failure, now, at)) return false;
     if (!resetsAt) run.attention = `Waiting for the AI's usage limit to reset; checking again at ${when(at)}`;
     return true;
   }
   const waits = run.limitWaits ?? 0;
   if (waits >= MAX_LIMIT_WAITS) return false;
-  const backoff = now + LIMIT_RECHECK_MS * Math.min(2 ** waits, 4);
+  const backoff = now + (rate ? rateLimitWait(waits + 1) : LIMIT_RECHECK_MS * Math.min(2 ** waits, 4));
   const at = Math.max(backoff, resetsAt ? resetsAt + AFTER_RESET_MS : 0);
   Object.assign(run, { status: "queued", retryAt: at, limitWaits: waits + 1,
     attention: `Still waiting for the AI's usage limit to reset; this run starts again at ${when(at)}` } satisfies Partial<RoutineRun>);
-  delete run.error;
+  delete run.error; delete run.errorCode; delete run.stopReason;
   return true;
 }
 
@@ -197,17 +203,31 @@ const BUSY_WAIT = "Waiting to start: ";
 export function wakeBusyWaits(runs: RoutineRun[], threadId: string, now: number): boolean {
   let woke = false;
   for (const run of runs) {
-    if (run.status !== "queued" || run.threadId !== threadId || !run.attention?.startsWith(BUSY_WAIT) || (run.retryAt ?? 0) <= now) continue;
-    run.retryAt = now;
+    if (run.status !== "queued" || run.threadId !== threadId || !run.attention?.startsWith(BUSY_WAIT)) continue;
+    if ((run.retryAt ?? 0) > now) run.retryAt = now;
     woke = true;
   }
   return woke;
+}
+
+/** A chat's turn events reach the run working in it, so a run joins `threadId` only while no turn and no other run works there. */
+export function joinedChatTaken(runs: readonly RoutineRun[], run: Pick<RoutineRun, "id" | "botId">, threadId: string, chatBusy?: (botId: string, threadId: string) => boolean): boolean {
+  return runs.some((other) => other.id !== run.id && other.threadId === threadId && other.status === "running") || chatBusy?.(run.botId, threadId) === true;
+}
+
+/** The run waits in the queue for `threadId` to be free, rechecked on every pass and as soon as a turn there ends. */
+export function waitForChat(run: RoutineRun, threadId: string): true {
+  Object.assign(run, { threadId, attention: `${BUSY_WAIT}this thread is already working: interrupt it first` });
+  delete run.retryAt;
+  return true;
 }
 
 /** What a failed attempt becomes. A queued run is changed in place; a failing one is the caller's to fail with `error`. */
 export function recoverRun(run: RoutineRun, failure: string, facts: RoutineFailureFacts, now: number, notices: RoutineOwnerNotice[]): RoutineRecovery {
   const verdict: RoutineFailureClass = run.target === "bot" ? classifyRoutineFailure(failure, facts) : { kind: "final" };
   const again = run.retried ? `Failed after one automatic retry: ${failure}` : failure;
+  // what its usage reason is read from; a run queued again clears them with its error
+  Object.assign(run, facts.code ? { errorCode: facts.code } : {}, facts.stopReason ? { stopReason: facts.stopReason } : {});
   // A stall is the AI or its connection hanging for now (often a computer that slept mid-run): one more start, quietly.
   if (facts.cause === "stalled") return run.target === "bot" && requeueOnce(run, "stalled", failure, now) ? { queued: true } : { queued: false, error: again, failedFor: "stalled" };
   const notReady = facts.cause === "dispatch" && NOT_READY_REASONS.has(failureOf(failure).reason) ? { failedFor: "not_ready" as const } : {};
@@ -218,7 +238,7 @@ export function recoverRun(run: RoutineRun, failure: string, facts: RoutineFailu
     run.status = "queued";
     run.retryAt = now + ROUTINE_BUSY_RECHECK_MS;
     run.attention = `${BUSY_WAIT}${failure}`.slice(0, 500);
-    delete run.error;
+    delete run.error; delete run.errorCode; delete run.stopReason;
     return { queued: true };
   }
   if (verdict.kind === "retry" && verdict.cause === "failed" && !run.output) return { queued: false, error: `${failure} (not retried: it failed before doing anything)` };
@@ -236,9 +256,14 @@ export function recoverRun(run: RoutineRun, failure: string, facts: RoutineFailu
   // A sign-in that just lapsed often renews on the engine's next start: one quiet retry before the owner is told.
   // An engine that says it is not signed in at all (auth_required, a setup error) is not retried: no new start signs it in.
   if (verdict.cause === "signed_out" && !facts.setup && facts.stopReason !== "auth_required" && requeueOnce(run, "provider", failure, now, now + NOT_READY_RETRY_MS)) return { queued: true };
-  const first = firstNotice(notices, run.botId, verdict.cause, now);
   const named = verdict.resetsAt ?? (verdict.cause === "usage_limit" ? limitResetFromWords(failure, now) : undefined);
   const reset = named && named > now ? named : undefined;
+  if (verdict.cause === "usage_limit" && isRateLimitFailure(failure)) {
+    if (!requeueForLimit(run, failure, now, reset, true)) return { queued: false, error: again };
+    run.attention = `Waiting for the AI's rate limit to pass; this run starts again at ${when(run.retryAt!)}`;
+    return { queued: true };
+  }
+  const first = firstNotice(notices, run.botId, verdict.cause, now);
   const pastReset = run.retried === "usage_limit" && run.limitWaits === undefined;
   if (verdict.cause === "usage_limit" && (!reset || reset - now <= LIMIT_WAIT_MS) && requeueForLimit(run, failure, now, reset)) {
     // a refusal after its wait is told even when the limit was told already: the wait did not end it

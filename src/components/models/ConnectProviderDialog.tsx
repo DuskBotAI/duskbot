@@ -52,6 +52,10 @@ export function ConnectProviderDialog({ provider, place, model, onClose, onConne
   const needsKey = !provider.keyless;
   const connected = provider.connected.flatMap((id) => state.instances.filter((instance) => instance.instanceId === id));
   const [another, setAnother] = useState(false);
+  // a second key of the same provider is its own connection, so it gets a name a bot's Key row can show
+  const keyed = connected.filter((instance) => instance.access === "api");
+  const [name, setName] = useState("");
+  const nameHint = keyed.length ? t("models.connect.keyNameHint", { name: provider.label, n: keyed.length + 1 }) : "";
   const readyWith = (withFields: ProviderFields, withKey: string) =>
     requiredFields(provider).every((field) => withFields[field.id]?.trim()) && (!needsKey || withKey.trim().length > 0);
   const ready = readyWith(fields, key);
@@ -86,7 +90,7 @@ export function ConnectProviderDialog({ provider, place, model, onClose, onConne
     setBusy(true);
     setError(null);
     try {
-      const answer = await connectProvider(provider.id, fields, key, []);
+      const answer = await connectProvider(provider.id, fields, key, [], name.trim() || undefined);
       if (Array.isArray(answer.instances)) dispatch({ type: "instances", instances: answer.instances as InstanceInfo[] });
       else await refreshInstances({ reportErrors: true });
       onConnected?.(answer.instanceId, Array.isArray(answer.instances) ? answer.instances as InstanceInfo[] : []);
@@ -118,7 +122,7 @@ export function ConnectProviderDialog({ provider, place, model, onClose, onConne
         {(needsKey || provider.fields?.length) && (
           <button type="button" data-connect-another onClick={() => setAnother(true)}
             className="h-8 rounded-[10px] bg-ink/[0.06] px-3 text-[13px] leading-[18px] text-ink hover:bg-ink/[0.09] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
-            {t(!needsKey ? "models.connect.changeSettings" : byKey ? "models.connect.changeKey" : "models.connect.useKeyInstead")}
+            {t(!needsKey ? "models.connect.changeSettings" : byKey ? "models.connect.addKey" : "models.connect.useKeyInstead")}
           </button>
         )}
       </FormDialog>
@@ -157,6 +161,12 @@ export function ConnectProviderDialog({ provider, place, model, onClose, onConne
             placeholder={field.placeholder} spellCheck={false} autoComplete="off" className={cn(FIELD, field.id !== "model" && "font-mono text-[12px] placeholder:font-sans")} />
         </FormField>
       ))}
+      {needsKey && keyed.length > 0 && (
+        <FormField label={t("models.connect.keyName")}>
+          <input data-connect-key-name value={name} onChange={(event) => setName(event.target.value)} maxLength={80}
+            placeholder={nameHint} spellCheck={false} autoComplete="off" className={FIELD} />
+        </FormField>
+      )}
       {needsKey && (
         <FormField label={t("models.connect.key")}>
           <input data-connect-key type="password" value={key} onChange={(event) => { setKey(event.target.value); setCheck(null); }}

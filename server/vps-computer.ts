@@ -1017,9 +1017,17 @@ export async function removeManagedVpsComputer(
     try {
       // The immutable ID, not the name: a same-name replacement must not receive this removal.
       const docker: DockerCall = (args, timeoutMs) => runner(vpsDockerArgs(alias, args), { timeoutMs });
-      await docker(["rm", "-f", containerId], 60_000).catch(async () => {
+      const removeContainer = async () => {
+        try { await docker(["rm", "-f", containerId], 60_000); }
+        catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          const missing = /^(?:Error(?: response from daemon)?:\s*)?No such (?:object|container):\s*([a-f0-9]{64})$/i.exec(message.trim());
+          if (missing?.[1]?.toLowerCase() !== containerId.toLowerCase()) throw error;
+        }
+      };
+      await removeContainer().catch(async () => {
         await forceStopContainer(docker, containerId);
-        await docker(["rm", "-f", containerId], 60_000);
+        await removeContainer();
       });
     } catch (error) {
       invalidateVpsStatus(key);
@@ -1368,7 +1376,13 @@ export function vpsComputerMcp(cfg: AppConfig, botId: string, containerRef?: str
   return {
     command: process.execPath,
     args: [SPAWNED_PROXIES.vpsContainerMcp, alias, containerRef ?? vpsContainerName(botId), ...(screen ? [JSON.stringify(screen.target)] : [])],
-    env: { ELECTRON_RUN_AS_NODE: "1" },
+    // the proxy gets a minimal env: a local VPS (DUSK_VPS_DOCKER=local) must also tell it where the docker gate is,
+    // or it falls back to ssh to an alias that only exists on the desktop
+    env: {
+      ELECTRON_RUN_AS_NODE: "1",
+      ...(process.env.DUSK_VPS_DOCKER ? { DUSK_VPS_DOCKER: process.env.DUSK_VPS_DOCKER } : {}),
+      ...(process.env.DOCKER_HOST ? { DOCKER_HOST: gateDockerHost(process.env.DOCKER_HOST) } : {}),
+    },
   };
 }
 

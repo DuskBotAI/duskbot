@@ -1,6 +1,6 @@
 import { cloneAttachments } from "./routine-attachments.ts";
 import { cloneSchedule } from "./routine-schedules.ts";
-import type { Routine, RoutineManagerOptions, RoutineRequestOwner, RoutineRun } from "./routines.ts";
+import type { Routine, RoutineManager, RoutineManagerOptions, RoutineRequestOwner, RoutineRun, RoutineTarget } from "./routines.ts";
 
 export type ResultsThreadAllocation = { botId: string; threadId: string };
 
@@ -55,15 +55,32 @@ export function routineRunDefinition(routine: Routine): Pick<RoutineRun,
   };
 }
 
-/** A bot routine's run works in the chat it reports to, as any message there would. A webhook's payload, a room goal, a
- * run whose answer goes to the brief and a read-and-draft run keep a conversation of their own.
- * Security invariant: a read-and-draft run is confined by its conversation (server/read-and-draft.ts), so it never
- * joins one a person works in. */
-export function runAnswersInItsChat(run: Pick<RoutineRun, "target" | "triggerSource" | "resultsThreadId" | "deliver" | "access">): boolean {
-  return run.target === "bot" && run.triggerSource !== "webhook" && run.deliver !== "brief" && run.access !== "read-and-draft" && Boolean(run.resultsThreadId);
+/** A bot's run works in its starred chat, as any message there would. A room goal, a run whose answer goes to the brief, a
+ * read-and-draft run and a run of words from outside (a webhook, an app's event) keep a conversation of their own and
+ * report into that chat. A wait's follow-up and another routine's hand-on are the bot's own work and join it.
+ * Security invariant: a read-and-draft run is confined by its conversation (server/read-and-draft.ts), and outside words
+ * stay in the conversation they came into (server/host/outside-lineage.ts), so neither joins one a person works in. */
+export function runWorksInChat(run: Pick<RoutineRun, "target" | "triggerSource" | "eventSource" | "deliver" | "access">): boolean {
+  if (run.target !== "bot" || run.deliver === "brief" || run.access === "read-and-draft") return false;
+  return run.triggerSource !== "webhook" || run.eventSource === "wait" || run.eventSource === "routine";
 }
 
 /** The run worked in a conversation of its own, not one it joined, so that conversation stays the run's once it ends. */
 export function ranApart(run: Pick<RoutineRun, "threadId" | "resultsThreadId" | "sourceThreadId">): boolean {
   return Boolean(run.threadId) && run.threadId !== run.resultsThreadId && run.threadId !== run.sourceThreadId;
+}
+
+export function missingTargetMessage(target: RoutineTarget): string {
+  return target === "room-goal" ? "The assigned room or coordinator no longer exists" : "The assigned bot no longer exists";
+}
+
+/** An edit that points a routine at a bot or room, or turns it on, needs that target to exist; pausing or rewording one
+ * whose target is gone does not, so a deleted bot's leftover routine never blocks the edits that tidy it up. */
+export function editNeedsTarget(before: Pick<Routine, "target" | "botId" | "groupId" | "enabled">, after: Pick<Routine, "target" | "botId" | "groupId" | "enabled">): boolean {
+  return after.target !== before.target || after.botId !== before.botId || after.groupId !== before.groupId || (after.enabled && !before.enabled);
+}
+
+/** The routine runs when a usage limit resets: a continuation of the person's own work, not an automation. */
+export function limitResetRoutineOf(routines: Pick<RoutineManager, "listRoutines"> | null | undefined, routineId: string | undefined): boolean {
+  return Boolean(routineId && routines?.listRoutines().some((routine) => routine.id === routineId && routine.schedule.type === "limit_reset"));
 }

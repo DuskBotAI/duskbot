@@ -141,7 +141,7 @@ describe("a Team Cloud", () => {
     await finish(mate.id);
     // A bot changing it from a person's own conversation is not the person saving it.
     const changed = await internal(scout.id, scout.threadId, "/api/internal/trigger-requests", { action: "update", triggerId: first,
-      changes: { instructions: "lineage-after-change", schedule: { type: "once", at: soon(8_000) } } });
+      changes: { instructions: "lineage-after-change", schedule: { type: "interval", everyMinutes: 60, anchorAt: soon(8_000), window: null } } });
     expect(changed.body?.state).toBe("applied");
     await finish(scout.id);
     expect(confined(await turnWith("lineage-after-change"))).toBe(true);
@@ -235,10 +235,9 @@ describe("a Team Cloud", () => {
     expect(told).toHaveLength(1);
     await finish(scout.id);
     const bots = (await team.as(ada, "GET", "/api/bots")).body.bots as any[];
-    const results = bots.find((bot) => bot.id === scout.id).tasks.find((task: any) => task.title === "Follow-up hook · Results");
-    expect((await team.as(ada, "POST", `/api/bots/${scout.id}/messages`, { text: "person-line-in-results", threadId: results.threadId })).status).toBe(202);
-    expect(confined(await turnWith("person-line-in-results"))).toBe(true);
-    await finish(scout.id);
+    const listed = bots.find((bot) => bot.id === scout.id).tasks.filter((task: any) => !task.background && !task.routineRunId);
+    expect(listed.map((task: any) => task.title), "no results chat made for the outside event").not.toContain("Follow-up hook · Results");
+    expect(listed.map((task: any) => task.threadId)).not.toContain(thread);
   }, hostTimeout(120_000));
 
   it("keeps a person's own new conversation with the same bot at the bot's level, without its brief reading outside work", async () => {

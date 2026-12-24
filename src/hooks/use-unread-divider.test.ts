@@ -15,13 +15,13 @@ let dispatched: Action[];
 let root: Root;
 let shown: { messageId: string | null; fading: boolean };
 
-function Probe({ following }: { following: boolean }) {
-  shown = useUnreadDivider({ threadId: "t", messages, following });
+function Probe({ following, rows = messages }: { following: boolean; rows?: Message[] }) {
+  shown = useUnreadDivider({ threadId: "t", messages: rows, following });
   return null;
 }
-async function draw(following: boolean) {
+async function draw(following: boolean, rows?: Message[]) {
   const value = { state, dispatch: (action: Action) => { dispatched.push(action); }, flushBotPatches: async () => null, refreshInstances: async () => {}, refreshModels: async () => {} };
-  await act(async () => root.render(createElement(BotEditorStore, { value, children: createElement(Probe, { following }) })));
+  await act(async () => root.render(createElement(BotEditorStore, { value, children: createElement(Probe, { following, rows }) })));
 }
 const wait = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
 const reduceMotion = (on: boolean) => {
@@ -46,6 +46,16 @@ describe("useUnreadDivider", () => {
     await wait(10 * (UNREAD_DIVIDER_LINGER_MS + UNREAD_DIVIDER_FADE_MS));
     expect(shown).toEqual({ messageId: "b2", fading: false });
     expect(dispatched).toEqual([]);
+  });
+
+  it("stays when the person's own message above it only loads late, and fades once they write under it", async () => {
+    await draw(true, messages.slice(1));
+    await draw(true, messages);
+    await wait(10 * (UNREAD_DIVIDER_LINGER_MS + UNREAD_DIVIDER_FADE_MS));
+    expect(shown).toEqual({ messageId: "b2", fading: false });
+    await draw(true, [...messages, { id: "u3", role: "user", kind: "text", text: "thanks", at: 3 }]);
+    await wait(UNREAD_DIVIDER_LINGER_MS);
+    expect(shown).toEqual({ messageId: "b2", fading: true });
   });
 
   it("fades after they scroll away and read back down to the end", async () => {

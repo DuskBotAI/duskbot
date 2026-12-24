@@ -18,7 +18,7 @@ import { isMacToolName, type MacControlStatus, type MacToolName } from "../../sh
 import type { RequestAuth } from "../request-auth.ts";
 import { PASS, type RouteHandler } from "../routes/table.ts";
 import type { PromptPart } from "../system-prompt.ts";
-import { CLOUD_MAC_UNLINKED_PROMPT, cloudMacInstructions, cloudMacPrompt, MAC_INSTRUCTIONS, MAC_OFFLINE_TEXT, MAC_PROMPT, SCREEN_NEEDS_ACCESS_TEXT, SCREEN_OFF_TEXT } from "./instructions.ts";
+import { CLOUD_MAC_UNLINKED_PROMPT, cloudMacInstructions, cloudMacPrompt, MAC_ASK_UNANSWERED_TEXT, MAC_INSTRUCTIONS, MAC_OFFLINE_TEXT, MAC_PROMPT, SCREEN_NEEDS_ACCESS_TEXT, SCREEN_OFF_TEXT } from "./instructions.ts";
 import { macJobOutcome, MacJobs, MAC_RESULT_MAX_BYTES, type MacDownload } from "./jobs.ts";
 import { isMacSealKey, openMacOutcome, readLinkSigningKey, sealMacJob } from "./seal.ts";
 import { localComputerRelay } from "../local-computer-guidance.ts";
@@ -161,6 +161,9 @@ export function createMacControl(deps: MacControlDeps) {
     return cloud?.tainted?.(turn) && !taskAllowed.has(turnKey(turn)) ? OUTSIDE_REASON : null;
   }
 
+  /** A card nobody answered is an outcome the bot explains, not a failed step, so its turn is not stopped as a tool failure. */
+  const notAllowed = (no: string): MacToolResult => (no === MAC_ASK_UNANSWERED_TEXT ? { content: [{ type: "text", text: no }] } : macErrorResult(no));
+
   /** null once the person allowed it on a card, else what the bot is told. */
   async function askFirst(bot: MacBot, turn: Turn, tool: CloudMacToolName | "mac_screen", args: Record<string, unknown>, reason: string, assertActive: () => void): Promise<string | null> {
     const answer = await cloud!.approve(bot, turn, tool, args, reason);
@@ -182,7 +185,7 @@ export function createMacControl(deps: MacControlDeps) {
       const access = { name: "request_screen_access", arguments: {} };
       const reason = cardReason(turn, "mac_screen", access);
       const no = reason === null ? null : await askFirst(bot, turn, "mac_screen", access, reason, assertActive);
-      if (no) return macErrorResult(no);
+      if (no) return notAllowed(no);
       const outcome = await jobs.request({ tool: "mac_screen_access", args: {}, bot: { id: bot.id, name: bot.name }, timeoutMs: 120_000,
         active: () => deps.active(turn) && allowed(deps.bot(turn.botId), turn) === null, offlineText: MAC_OFFLINE_TEXT, ...(reason !== null ? { approved: true as const } : {}) });
       if (outcome.ok && outcome.result.structured?.screenReady === true && !policy.screen) {
@@ -201,7 +204,7 @@ export function createMacControl(deps: MacControlDeps) {
     let approved = false;
     if (reason !== null) {
       const no = await askFirst(bot, turn, "mac_screen", { name: driverName, arguments: args }, reason, assertActive) ?? (policy.screen ? null : SCREEN_OFF_TEXT);
-      if (no) return macErrorResult(no);
+      if (no) return notAllowed(no);
       approved = true;
     }
     const send = (tool: string, input: Record<string, unknown>) => jobs.request({
@@ -215,7 +218,7 @@ export function createMacControl(deps: MacControlDeps) {
         // the Mac knows which app a window belongs to; when that makes the action need a card, ask once and send again
         if (!outcome.ok && outcome.ask && !approved) {
           const no = await askFirst(bot, turn, "mac_screen", { name: tool, arguments: input }, outcome.ask, assertActive);
-          if (no) return screenResult({ ok: false, error: no }) as unknown as Record<string, unknown>;
+          if (no) return (no === MAC_ASK_UNANSWERED_TEXT ? screenResult({ ok: true, result: { text: no } }) : screenResult({ ok: false, error: no })) as unknown as Record<string, unknown>;
           approved = true;
           outcome = await send(tool, input);
         }
@@ -256,7 +259,7 @@ export function createMacControl(deps: MacControlDeps) {
     const asks = reason !== null;
     if (cloud && asks) {
       const no = await askFirst(bot, turn, name as CloudMacToolName, name === "mac_exec" && !args.cwd ? { ...args, cwd: policy.cwd } : args, reason, assertActive);
-      if (no) return macErrorResult(no);
+      if (no) return notAllowed(no);
     }
     let download: MacDownload | undefined;
     if (name === "mac_save_from_cloud") {

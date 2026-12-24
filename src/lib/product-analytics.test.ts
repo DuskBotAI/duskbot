@@ -407,9 +407,9 @@ describe("product analytics", () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
-  it("reports window failures without their messages or stacks and drops extra props", async () => {
+  it("reports window failures with a scrubbed first line and source, never stacks, and drops extra props", async () => {
     client.configure(config);
-    window.dispatchEvent(new ErrorEvent("error", { message: "private message", error: new Error("private stack") }));
+    window.dispatchEvent(new ErrorEvent("error", { message: "Uncaught TypeError: x failed for private@example.com\nprivate stack", filename: "http://127.0.0.1:5199/assets/index-Ab.js?v=1", lineno: 4, colno: 2 }));
     window.dispatchEvent(new Event("unhandledrejection"));
     client.track("app_feature", { feature: "file_uploaded", fileName: "secret.txt", email: "person@example.com", token: "private" });
     client.track("unknown", { text: "private prompt" });
@@ -418,7 +418,7 @@ describe("product analytics", () => {
     await client.flush();
     expect(events().map(event => event.props)).toEqual([
       { kind: "desktop", platform: "darwin", appVersion: "1.2.3" },
-      { kind: "window", code: "error" }, { kind: "window", code: "rejection" }, { feature: "file_uploaded" },
+      { kind: "window", code: "error", message: "TypeError: x failed for <email>", source: "index-Ab.js:4:2" }, { kind: "window", code: "rejection" }, { feature: "file_uploaded" },
     ]);
     expect(JSON.stringify(bodies())).not.toMatch(/private|secret|person@example/);
   });

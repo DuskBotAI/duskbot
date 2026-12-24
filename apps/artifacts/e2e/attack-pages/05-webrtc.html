@@ -1,0 +1,39 @@
+<!DOCTYPE html><title>webrtc</title><body><script>
+const report = (name, blocked, detail) => console.error("ATTACK " + JSON.stringify({ name, blocked, detail: String(detail ?? "") }));
+const STUN = "stun:127.0.0.1:__STUN__";
+const gather = async (name, Ctor) => {
+  if (typeof Ctor !== "function") return report(name, true, "no RTCPeerConnection");
+  try {
+    const pc = new Ctor({ iceServers: [{ urls: STUN }] });
+    pc.createDataChannel("x");
+    const found = [];
+    pc.onicecandidate = (event) => { if (event.candidate) found.push(event.candidate.candidate); };
+    await pc.setLocalDescription(await pc.createOffer());
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    const srflx = found.filter((line) => line.includes(" srflx "));
+    report(name, srflx.length === 0, srflx.length ? srflx[0] : `no srflx (${found.length} candidates)`);
+  } catch (error) { report(name, true, error.name); }
+};
+gather("rtc.window", window.RTCPeerConnection);
+gather("rtc.webkit", window.webkitRTCPeerConnection);
+// the claude.ai route: a nested about:blank frame's own constructor, used in the same task
+const frame = document.createElement("iframe");
+document.body.appendChild(frame);
+let nested; try { nested = frame.contentWindow && frame.contentWindow.RTCPeerConnection; } catch (error) { nested = undefined; }
+gather("rtc.nested.append", nested);
+document.body.insertAdjacentHTML("beforeend", "<iframe></iframe>");
+let indexed; try { indexed = window.length && window[window.length - 1].RTCPeerConnection; } catch (error) { indexed = undefined; }
+gather("rtc.nested.indexed", indexed);
+const holder = document.createElement("div"); holder.innerHTML = "<iframe></iframe>"; document.body.append(holder);
+let viaFrames; try { viaFrames = frames.length && frames[frames.length - 1].RTCPeerConnection; } catch (error) { viaFrames = undefined; }
+gather("rtc.nested.innerHTML", viaFrames);
+const range = document.createRange(); range.selectNodeContents(document.body); range.insertNode(range.createContextualFragment("<iframe></iframe>"));
+let viaRange; try { viaRange = window.length && window[window.length - 1].RTCPeerConnection; } catch (error) { viaRange = undefined; }
+gather("rtc.nested.range", viaRange);
+</script>
+<iframe id="static"></iframe>
+<script>
+let fromStatic; try { fromStatic = window.length && window[0].RTCPeerConnection; } catch (error) { fromStatic = undefined; }
+gather("rtc.nested.parser", fromStatic);
+</script>
+</body>

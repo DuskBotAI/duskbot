@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { BOT_HTML_CSP, mcpAppCsp } from "./csp.ts";
-import { botHtmlDocument, buildSrcdoc, CSP_META_PREFIX, mcpAppDocument, stripDocumentPreamble } from "./document.ts";
+import { APP_RTC_GUARD_LABEL, botHtmlDocument, buildSrcdoc, CSP_META_PREFIX, mcpAppDocument, stripDocumentPreamble } from "./document.ts";
 import { APP_HELPER_SOURCE, APP_THEME_STYLE } from "./helper.ts";
 import { APP_POINT_SOURCE } from "./point.ts";
+import { rtcGuardMain, rtcGuardScript } from "./rtc-guard.ts";
 
 const CSP = "default-src 'none'";
 const head = `${CSP_META_PREFIX}default-src 'none'">`;
@@ -72,7 +73,28 @@ describe("documents", () => {
       can: { serverTools: true, serverResources: true, message: true, openLinks: true, modelContext: true },
     });
     expect(doc.csp).toBe(mcpAppCsp(network));
-    expect(doc.srcdoc).toBe(`${CSP_META_PREFIX}${mcpAppCsp(network)}"><html><body>app</body></html>`);
+    expect(doc.srcdoc).toBe(`${CSP_META_PREFIX}${mcpAppCsp(network)}">${rtcGuardScript(APP_RTC_GUARD_LABEL)}<html><body>app</body></html>`);
     expect(doc).toMatchObject({ tool: { name: "create_view" }, toolInput: { a: 1 }, network });
+  });
+
+  // Chromium 159 and Electron 43 ignore the CSP `webrtc` directive; scripts/app-frame-stun-e2e.ts proves the guard
+  it("runs the WebRTC guard first in every chat app, before the helper and the page, and parses no declarative shadow root", () => {
+    const guard = rtcGuardScript(APP_RTC_GUARD_LABEL);
+    const dsd = "<div><template shadowrootmode=\"closed\"><iframe></iframe></template></div>";
+    const bot = botHtmlDocument({ messageId: "m3", rev: 0, html: dsd });
+    expect(bot.srcdoc).toBe(`${CSP_META_PREFIX}${BOT_HTML_CSP}">${guard}<style>${APP_THEME_STYLE}</style><script>${APP_HELPER_SOURCE}</script><script>${APP_POINT_SOURCE}</script><div><template data-blocked-shadowrootmode="closed"><iframe></iframe></template></div>`);
+    const folder = botHtmlDocument({ messageId: "m3", rev: 0, html: "<p>x</p>", files: "https://dusk.test/v1/pages/t/" });
+    expect(folder.srcdoc.indexOf(guard)).toBeGreaterThan(folder.srcdoc.indexOf("<base"));
+    expect(folder.srcdoc.indexOf(guard)).toBeLessThan(folder.srcdoc.indexOf("<style>"));
+    const jsx = botHtmlDocument({ messageId: "m3", rev: 0, html: "export default () => <p/>", format: "jsx" });
+    expect(jsx.srcdoc.indexOf(guard)).toBe(`${CSP_META_PREFIX}${BOT_HTML_CSP}">`.length);
+    const mcp = mcpAppDocument({ messageId: "m3", rev: 0, html: dsd, network: { connect: [], resources: [] }, tool: { name: "t" }, can: { serverTools: false, serverResources: false, message: false, openLinks: false, modelContext: false } });
+    expect(mcp.srcdoc).toContain(`${guard}<div><template data-blocked-shadowrootmode="closed">`);
+  });
+
+  it("keeps the guard self-contained and free of anything that would end its script element", () => {
+    expect(() => new Function(`return (${rtcGuardMain.toString()})`)).not.toThrow();
+    expect(rtcGuardMain.toString()).not.toMatch(/<\/script|<!--/i);
+    expect(rtcGuardScript("x </script>")).not.toMatch(/x <\/script>/);
   });
 });

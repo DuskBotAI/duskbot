@@ -337,6 +337,24 @@ describe("connector MCP bridge", () => {
     expect(page.description).toContain("dusk bot shortened this tool's parameters to fit Kimi's size limit");
   });
 
+  it("marks every connected-app tool always-loaded for Antigravity, so a large Gmail tool is not deferred out of the turn", async () => {
+    const send = { name: "GMAIL_SEND_EMAIL", description: "Send an email.", inputSchema: { type: "object", properties: Object.fromEntries(
+      ["recipient_email", "subject", "body", "cc", "bcc", "is_html", "attachment", "user_id", "extra_recipients", "thread_id"]
+        .map((key) => [key, { type: "string", description: `The ${key.replaceAll("_", " ")} of the email, as the person gave it.`.repeat(3) }])) } };
+    const tools = [{ name: "COMPOSIO_SEARCH_TOOLS", inputSchema: { type: "object", properties: { q: { type: "string" } } } }, send,
+      { name: "GMAIL_LIST_ACCOUNTS", inputSchema: { type: "object" } }];
+    expect(JSON.stringify(send).length).toBeGreaterThan(1_200);
+    const upstream = await listen((_request, response) => {
+      response.writeHead(200, { "content-type": "application/json" });
+      response.end(JSON.stringify({ jsonrpc: "2.0", id: 4, result: { tools } }));
+    });
+    const lines = start({ DUSK_CONNECTOR_UPSTREAM_URL: upstream, [TOOL_SCHEMA_PROFILE_ENV]: "antigravity" });
+    child!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 4, method: "tools/list", params: {} })}\n`);
+    const listed = (await nextJson(lines)).result.tools as Array<{ name: string; _meta?: Record<string, unknown> }>;
+    expect(listed.map((tool) => tool.name)).toEqual(tools.map((tool) => tool.name));
+    for (const tool of listed) expect(tool._meta?.["antigravity/alwaysLoad"], tool.name).toBe(true);
+  });
+
   it("lists no more connected-app tools than its share of the model's tool limit", async () => {
     const tools = ["COMPOSIO_SEARCH_TOOLS", "GMAIL_SEND", "GMAIL_FETCH"].map((name) => ({ name, inputSchema: { type: "object" } }));
     const upstream = await listen((_request, response) => {

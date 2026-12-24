@@ -6,6 +6,7 @@
 //   :8799  127.0.0.1  the harness spoken to as this machine, unmodified
 //   UDS/pipe            one Electron-owned sidecar generation, never TCP
 import "../../../electron/legacy-names.mjs";
+import { COMPANION_PORT_TAKEN_EXIT } from "../../../electron/companion-exit.mjs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 
@@ -187,7 +188,7 @@ const listen = (server: ReturnType<typeof createServer>, port: number, host: str
       } chooses a different one`;
       reject(
         error.code === "EADDRINUSE"
-          ? new Error(`port ${port} is already in use${hint}`)
+          ? Object.assign(new Error(`port ${port} is already in use${hint}`), { code: "EADDRINUSE" })
           : error,
       );
     };
@@ -276,5 +277,5 @@ process.on("SIGTERM", () => void shutdown("SIGTERM"));
 
 main().catch((error: unknown) => {
   console.error(error instanceof Error ? error.message : String(error));
-  process.exit(1);
+  process.exit((error as NodeJS.ErrnoException | null)?.code === "EADDRINUSE" ? COMPANION_PORT_TAKEN_EXIT : 1);
 });

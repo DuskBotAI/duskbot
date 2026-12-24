@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlDusk } from "../scripts/control-dusk.ts";
 
-it("opens a new Updates task for a post webhook after the person deleted the old one", async () => {
+it("keeps a post webhook's lines in a hidden Updates thread and lands each in the starred chat, a new one after the old was deleted", async () => {
   const fixture = await launchVerificationServer(process.env, undefined, undefined, undefined, { scripted: true });
   const { url } = fixture.info;
   const api = async (method: string, path: string, body?: unknown, status = 200) => {
@@ -31,9 +31,14 @@ it("opens a new Updates task for a post webhook after the person deleted the old
     const [second] = await updates(bot.id);
     expect(second?.threadId).toBeDefined();
     expect(second.threadId).not.toBe(first.threadId);
-    expect(second.unread).toBe(true);
+    expect([first.background, second.background, second.unread]).toEqual([true, true, false]);
     const messages = (await api("GET", `/api/threads/${second.threadId}/messages?limit=50`)).messages as any[];
     expect(messages.map((message) => message.text)).toContain("Second deploy.");
+    const starred = (await api("GET", "/api/bots")).bots.find((one: any) => one.id === bot.id);
+    expect(starred.tasks.filter((task: any) => !task.background && !task.routineRunId).map((task: any) => task.threadId)).toEqual([starred.mainThreadId]);
+    const landed = (await api("GET", `/api/threads/${starred.mainThreadId}/messages?limit=50`)).messages as any[];
+    expect(landed.filter((message) => message.automation?.trigger === "post").map((message) => message.text)).toEqual(["First deploy.", "Second deploy."]);
+    expect(starred.tasks.find((task: any) => task.threadId === starred.mainThreadId).unread).toBe(true);
     const { webhooks } = await api("GET", "/api/webhooks");
     expect(webhooks.find((candidate: any) => candidate.id === hook.webhook.id)?.resultsThreadId).toBe(second.threadId);
   } finally {

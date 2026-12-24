@@ -6,7 +6,7 @@ Gives each bot its own inbound address, `<handle>@in.dusk.bot`, with `+alias` ro
 ```
  sender MTA ──► Cloudflare Email Routing (MX of in.dusk.bot, catch-all → this worker)
                   email(): <handle>[+alias]@in.dusk.bot → KV MAILBOXES[handle] = { url, secret, keyHash }
-                  POST url  (Bearer secret)  { from, to, raw: base64 of the first 200 KiB }
+                  POST url  (Bearer secret)  { from, to, raw: base64 of the first 200 KiB, auth }
                                                      │
  home (desktop via its Remote access route, dusk cloud, self-hosted) ◄┘  /hooks/mail/<mb_id>
    checks the route's sender list and the receiving side's DMARC/SPF/DKIM verdict, then runs the routed automation
@@ -18,6 +18,10 @@ Gives each bot its own inbound address, `<handle>@in.dusk.bot`, with `+alias` ro
   back, so only a dusk bot door holding that secret can become a destination. The first `key` takes the handle; a
   different key gets 409 (the home then picks a new handle). The home registers a fresh secret whenever its address
   moves (a desktop's Remote access route coming or going, a move to dusk cloud) and retries every 10 minutes.
+- **Verdict.** `auth` is Cloudflare's own SPF, DKIM and DMARC results, read from the first `Authentication-Results`
+  field only, and only when its authserv-id is `mx.cloudflare.net` (Email Routing prepends it; any later field can be
+  written by the sender). `null` when that field is missing. A bot's chat address (`<handle>+chat@`) trusts a sender on
+  this alone; homes that predate it ignore it.
 - **Delete.** `DELETE /v1/mailboxes/<handle>` with `Authorization: Bearer <key>` (a bot's deletion does this).
 - **Deliver.** Unknown handle: bounce "No such mailbox". Home unreachable, 5xx or 429: bounce "try again later". A
   sender the home dropped (not on the list, failed authentication, no route): accepted silently, so the address never

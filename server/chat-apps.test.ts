@@ -5,8 +5,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { APP_LIMITS, APP_PAGE_VERSIONS, type AppPayload } from "../shared/app.ts";
 import { BOT_HTML_CSP, BOT_HTML_NETWORK } from "../shared/app-frame/csp.ts";
-import { CSP_META_PREFIX } from "../shared/app-frame/document.ts";
+import { APP_RTC_GUARD_LABEL, CSP_META_PREFIX } from "../shared/app-frame/document.ts";
 import { APP_HELPER_SOURCE } from "../shared/app-frame/helper.ts";
+import { rtcGuardScript } from "../shared/app-frame/rtc-guard.ts";
 import { AppDocs } from "./app-docs.ts";
 import {
   appContextBlock, appDocument, AppMessageRate, createAppCard, createChatApps, pageVersion, prepareAppMessage, publishablePage, rowRate, setAppContext,
@@ -244,7 +245,7 @@ describe("a folder page", () => {
     expect(doc.csp).toBe(folderPageCsp("http://127.0.0.1:5174/api/page-files/tok/"));
     expect(doc.csp).toContain("connect-src https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com http://127.0.0.1:5174/api/page-files/tok/ https://extensions.duckdb.org;");
     expect(doc.csp).toContain("base-uri http://127.0.0.1:5174/api/page-files/tok/;");
-    expect(doc.srcdoc).toContain(`">${"<base href=\"http://127.0.0.1:5174/api/page-files/tok/\">"}<style>`);
+    expect(doc.srcdoc).toContain(`">${"<base href=\"http://127.0.0.1:5174/api/page-files/tok/\">"}${rtcGuardScript(APP_RTC_GUARD_LABEL)}<style>`);
     expect(appDocument({ store, docs, threadId: THREAD, messageId: "m1" })!.csp).not.toContain("page-files");
     call({ tool: "show_html", html: PAGE, title: "Plain" });
     expect(appDocument({ store, docs, threadId: THREAD, messageId: "m2", files: FILES })!.srcdoc).not.toContain("<base");
@@ -479,7 +480,8 @@ describe("appDocument", () => {
     const doc = appDocument({ store, docs, threadId: THREAD, messageId: "m1" })!;
     expect(doc.csp).toContain("script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://esm.sh;");
     expect(doc.csp).toContain("connect-src 'none'");
-    expect(doc.srcdoc).not.toContain("dusk");
+    expect(doc.srcdoc).not.toContain(APP_HELPER_SOURCE);
+    expect(doc.srcdoc).toContain(rtcGuardScript(APP_RTC_GUARD_LABEL));
     expect(doc).toMatchObject({ tool: { name: "get-time" }, toolResult: { content: [{ type: "text", text: "12:00" }] }, network: { connect: [], resources: ["https://esm.sh"] } });
     expect(doc.can).toMatchObject({ serverTools: false, serverResources: false });
     expect(doc.blocked).toEqual({ reason: "server-removed", text: "Basic is no longer connected" });

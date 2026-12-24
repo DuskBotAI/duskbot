@@ -131,6 +131,7 @@ beforeAll(async () => {
   writeFileSync(join(ui, "index.html"), "<title>openai-compat VM tools</title>");
   writeFileSync(join(ui, "assets", "test.css"), "body{}");
   writeFileSync(join(data, "config.json"), JSON.stringify({
+    features: { llmThreadTitles: false },
     // Per-bot isolation: a fresh bot's VM is unseen until touched, so the strict pin cannot hide behind a warm cache entry.
     localVm: { mode: "per-bot" },
     instances: { claude: {
@@ -196,6 +197,24 @@ describe("openai-compat Local VM tools", () => {
     expect(nativeToolNames(bot.threadId)).toContain("computer_screenshot");
   }, 60_000);
 
+  it("sends the same tool list and system message on the next turn of a computer chat, so a provider's prefix cache holds", async () => {
+    vmState({ containers: [] });
+    requests.length = 0;
+    const { bot } = await api("POST", "/api/bots", { name: "openai steady vm" });
+    await api("PATCH", `/api/bots/${bot.id}`, { computer: "vm" });
+    await api("PATCH", `/api/bots/${bot.id}/model`, { instanceId: "openaiCompat", model: "fixture-model" });
+    const turns: ChatRequest[] = [];
+    for (const text of ["Take a screenshot of the desktop.", "And another one, please."]) {
+      const before = requests.length;
+      await api("POST", `/api/bots/${bot.id}/messages`, { text });
+      await until(() => requests.slice(before).find((request) => toolNames(request).includes("computer_screenshot")), Boolean);
+      await idle(bot.id);
+      turns.push(requests.slice(before).find((request) => toolNames(request).includes("computer_screenshot"))!);
+    }
+    expect(JSON.stringify(turns[1]!.tools)).toBe(JSON.stringify(turns[0]!.tools));
+    expect(JSON.stringify(turns[1]!.messages[0])).toBe(JSON.stringify(turns[0]!.messages[0]));
+  }, 60_000);
+
   it("mounts the Local VM tools on the select_computer continuation", async () => {
     vmState({ containers: [] });
     requests.length = 0;
@@ -229,7 +248,7 @@ describe("openai-compat Local VM tools", () => {
     expect(shown.filter((message: any) => message.card)).toEqual([]);
   }, 60_000);
 
-  it("fails the turn when the Local VM lists no tools, instead of running without them", async () => {
+  it("answers without the Local VM when it lists no tools, and says so", async () => {
     vmState({ containers: [] });
     requests.length = 0;
     writeFileSync(join(fakebin, "empty-tools"), "");
@@ -240,8 +259,9 @@ describe("openai-compat Local VM tools", () => {
       await api("POST", `/api/bots/${bot.id}/messages`, { text: "Take a screenshot of the desktop." });
       const messages = async () => (await api("GET", "/api/bots")).bots.find((item: any) => item.id === bot.id).messages;
       const shown = await until(messages, list => list.some((message: any) => message.kind === "digest"));
-      expect(requests.map(toolNames), "no provider round may run without the VM tools").toEqual([]);
-      expect(shown.find((message: any) => message.tool?.terminal)?.tool).toMatchObject({ ok: false, name: expect.stringMatching(/Local VM listed no tools/) });
+      expect(requests.flatMap(toolNames).filter(name => name.startsWith("computer_")), "no VM tool is offered when the VM lists none").toEqual([]);
+      expect(shown.some((message: any) => message.tool?.name === "notice: Couldn't start its computer this time, so the bot went on without it.")).toBe(true);
+      expect(shown.some((message: any) => message.role === "bot" && message.text === "Done.")).toBe(true);
     } finally {
       rmSync(join(fakebin, "empty-tools"), { force: true });
     }

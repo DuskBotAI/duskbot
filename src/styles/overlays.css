@@ -42,7 +42,11 @@
 
 /* anchored surfaces: a menu, listbox or popover grows out of its trigger; a non-modal dialog is a popover. They move on
    transitions from a starting style, not keyframes: opened again while it closes, a menu turns back from where it is
-   instead of starting over from nothing */
+   instead of starting over from nothing. A running keyframe wins over a transition on the same property, so the
+   utilities' general pop is switched off here. */
+:is([role="menu"], [role="listbox"], .popover-surface, .menu-surface, [role="dialog"]:not([aria-modal="true"], .ui-modal, .ui-dialog)):is(.animate-pop-in, .animate-pop-out) {
+  animation: none;
+}
 :is([role="menu"], [role="listbox"], .popover-surface, .menu-surface, [role="dialog"]:not([aria-modal="true"], .ui-modal, .ui-dialog)).animate-pop-in {
   transition: opacity calc(120ms * var(--motion-scale, 1)) var(--motion-ease-out, var(--ease-menu-in)), transform calc(120ms * var(--motion-scale, 1)) var(--motion-ease-out, var(--ease-menu-in));
 }
@@ -141,6 +145,35 @@
    takes over still, with no scrim fade or sheet rise to flash the bare app between them. */
 .ui-dialog-scrim[data-handoff]:not([data-leaving]),
 .ui-dialog-scrim[data-handoff]:not([data-leaving]) > .templates-sheet { animation: none !important; }
+/* Connect apps and the Templates it opens are one window: going there and coming back by Templates' arrow keep the dim
+   and the frame in place, and only the page inside slides, as a page of Settings does (in from the right going there,
+   back from the left coming back). The close button stays put. */
+.ca-scrim[data-handoff], .ca-scrim[data-handoff] > .ca-dialog { animation: none !important; }
+/* the page moves on a registered length placed at whole pixels, so its text is never resampled at a fractional
+   offset mid-slide */
+@property --wipe-x { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
+@keyframes window-page-push-in { from { --wipe-x: calc(100% * var(--dusk-inline-sign, 1)); } }
+@keyframes window-page-pop-in { from { opacity: 0; --wipe-x: calc(-30% * var(--dusk-inline-sign, 1)); } }
+.templates-sheet[data-wipe-in="push"] > :not(.settings-close),
+.ca-dialog[data-wipe-in="pop"] > .ca-layout > :not(.ca-close) {
+  translate: round(nearest, var(--wipe-x), 1px) 0;
+  animation: window-page-push-in calc(200ms * var(--motion-scale, 1)) var(--dusk-ease-out) backwards;
+}
+.ca-dialog[data-wipe-in="pop"] > .ca-layout > :not(.ca-close) { animation-name: window-page-pop-in; }
+/* coming back, the page's slide is the one motion: its list does not also fade up */
+.ca-dialog[data-wipe-in="pop"] .ca-sections[data-browse-list] { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.templates-sheet[data-wipe-in] > :not(.settings-close), .ca-dialog[data-wipe-in] > .ca-layout > :not(.ca-close)) { translate: none; animation: overlay-fade-in 160ms ease-out both; }
+}
+:root[data-reduced-motion="true"] :is(.templates-sheet[data-wipe-in] > :not(.settings-close), .ca-dialog[data-wipe-in] > .ca-layout > :not(.ca-close)) { translate: none; animation: overlay-fade-in 160ms ease-out both; }
+/* centred in an odd viewport, a window lands on a half pixel: sharp while still, soft while its page slides. Trimming
+   the dim's far edges by the odd pixel centres both windows on whole pixels at any window size. */
+@media (min-width: 640px) {
+  .ca-scrim[data-connect-apps], .templates-scrim[data-handoff] {
+    right: mod(100vw - min(900px, 100vw - 32px), 2px);
+    bottom: mod(100vh - min(702px, 100vh - 32px), 2px);
+  }
+}
 :is(.ui-scrim, .ui-dialog-scrim)[data-leaving] { pointer-events: none; animation: overlay-fade-out calc(120ms * var(--motion-scale, 1)) var(--motion-ease-out, var(--ease-out-bencho)) forwards; }
 .templates-fade { animation: overlay-fade-in calc(160ms * var(--motion-scale, 1)) var(--motion-ease-out, var(--ease-out-bencho)); }
 .templates-wait { animation: overlay-fade-in calc(160ms * var(--motion-scale, 1)) var(--motion-ease-out, var(--ease-out-bencho)) 200ms backwards; }
@@ -161,10 +194,7 @@
   color: var(--color-ink);
 }
 .ui-dialog-scrim {
-  background: rgb(0 0 0 / 0.5);
-}
-@container style(--code-color-scheme: dark) {
-  .ui-dialog-scrim { background: rgb(0 0 0 / 0.7); }
+  background: var(--color-scrim);
 }
 .ui-dialog-title {
   margin: 0;

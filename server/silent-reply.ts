@@ -2,6 +2,18 @@ const DIRECT_PASS = /^\(\s*pass\s*\)\.?$/i;
 const PASS_PREFIX = /^\(\s*(?:p(?:a(?:s(?:s(?:\s*(?:\)\.?\s*)?)?)?)?)?)?$/i;
 const WHITESPACE = /\s/;
 
+const ACK_WORDS = new Set(["ok", "okay", "k", "kk", "okey", "thanks", "thank", "you", "thx", "ty", "tysm", "cheers", "cool", "nice", "great", "good", "perfect",
+  "awesome", "amazing", "got", "it", "noted", "lol", "haha", "hah", "lmao", "np", "no", "problem", "worries", "alright", "fine", "love", "this", "that", "so", "much",
+  "very", "all", "right", "will", "do", "gracias", "danke", "merci", "grazie", "obrigado", "obrigada", "dankjewel", "спасибо", "shukriya", "dhanyavaad", "ありがとう", "谢谢", "감사합니다"]);
+
+/** A closing word the person owes no answer to: a thanks, an ok, a reaction. A question or anything longer is an ask. */
+export function isAckLine(text: string): boolean {
+  const line = text.trim().toLowerCase();
+  if (!line || line.includes("?") || line.includes("<attached-") || line.length > 40) return false;
+  const words = line.match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+  return words.length <= 5 && words.every((word) => ACK_WORDS.has(word));
+}
+
 export function isDirectPassText(text: string | undefined): boolean {
   return DIRECT_PASS.test((text ?? "").trim());
 }

@@ -77,21 +77,29 @@ describe("an instance's mark", () => {
   const server = (url: unknown, extra: object = {}) => ({ driver: "openai-compat", config: { url, key: "sk-fixture" }, ...extra });
 
   it("is the mark of whoever runs an OpenAI-compatible server", () => {
-    expect(instanceIcon(server("https://api.deepseek.com/v1"))).toEqual({ icon: { kind: "preset", preset: "deepseek" } });
-    expect(instanceIcon(server("https://dashscope-intl.aliyuncs.com/compatible-mode/v1"))).toEqual({ icon: { kind: "preset", preset: "qwen" } });
+    expect(instanceIcon(server("https://api.deepseek.com/v1"))).toEqual({ icon: { kind: "preset", preset: "deepseek" }, providerId: "deepseek" });
+    expect(instanceIcon(server("https://dashscope-intl.aliyuncs.com/compatible-mode/v1"))).toEqual({ icon: { kind: "preset", preset: "qwen" }, providerId: "qwen" });
+  });
+
+  it("names the provider of a saved key, MiniMax's China address included, and never sends the address", () => {
+    const mark = { kind: "preset", preset: "minimax" };
+    expect(instanceIcon(server("https://api.minimax.io/v1"))).toEqual({ icon: mark, providerId: "minimax" });
+    expect(instanceIcon(server("https://api.minimax.cn/v1"))).toEqual({ icon: mark, providerId: "minimax" });
+    expect(instanceIcon(server("https://api.minimaxi.com/v1"))).toEqual({ icon: mark, providerId: "minimax" });
+    expect(JSON.stringify(instanceIcon(server("https://api.minimax.io/v1")))).not.toContain("api.minimax.io");
   });
 
   it("keeps a stored icon, preset or custom, over the server's", () => {
     const preset = { kind: "preset", preset: "cohere" } as const;
     const custom = { kind: "custom", dataUrl: "data:image/png;base64,iVBORw0KGgo=" } as const;
-    expect(instanceIcon(server("https://api.deepseek.com/v1", { icon: preset }))).toEqual({ icon: preset });
-    expect(instanceIcon(server("https://api.deepseek.com/v1", { icon: custom }))).toEqual({ icon: custom });
+    expect(instanceIcon(server("https://api.deepseek.com/v1", { icon: preset }))).toEqual({ icon: preset, providerId: "deepseek" });
+    expect(instanceIcon(server("https://api.deepseek.com/v1", { icon: custom }))).toEqual({ icon: custom, providerId: "deepseek" });
     expect(instanceIcon({ driver: "claudeAgent", icon: preset })).toEqual({ icon: preset });
   });
 
-  it("leaves the driver's own mark for an unknown or missing address and for other drivers", () => {
+  it("leaves the driver's own mark (a local server still names its provider) for an unknown or missing address and for other drivers", () => {
     expect(instanceIcon(server("https://llm.example.test/v1"))).toEqual({});
-    expect(instanceIcon(server("http://127.0.0.1:11434/v1"))).toEqual({});
+    expect(instanceIcon(server("http://127.0.0.1:11434/v1"))).toEqual({ providerId: "ollama" });
     expect(instanceIcon(server(42))).toEqual({});
     expect(instanceIcon({ driver: "openai-compat" })).toEqual({});
     expect(instanceIcon({ driver: "openai-compat", config: null })).toEqual({});

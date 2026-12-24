@@ -98,6 +98,10 @@ it("sets up an app-event automation from chat, runs on a Composio event, and sho
   expect((await snapshot()).attempts.find((attempt: any) => attempt.eventId === "msg_e2e_1")).toMatchObject({ outcome: "started", runId, preview: "From Ada <ada@acme.com> · Where is order #1042?" });
   await expect.poll(() => broker.harness.d1.rows("SELECT * FROM events WHERE acked_at IS NULL").length, { timeout: 30_000 }).toBe(0);
   expect((await messages()).some((message) => message.kind === "routine.run")).toBe(false);
+  // the run worked apart, in a thread no list shows, and its reply landed in the starred chat
+  await expect.poll(async () => (await messages()).some((message) => message.automation?.runId === runId && /Drafted a reply/.test(message.text ?? "")), { timeout: 20_000 }).toBe(true);
+  const scout = (await api("GET", "/api/bots")).bots.find((candidate: any) => candidate.id === bot.id);
+  expect(scout.tasks.filter((task: any) => !task.background && !task.routineRunId).map((task: any) => task.threadId)).toEqual([threadId]);
 
   // 3. Pause and resume from chat reach the service; nothing waits on a card.
   const paused = await turn("Pause the Acme replies.", [{ tool: "manage_trigger", arguments: { trigger_id: id, action: "pause" } }]);

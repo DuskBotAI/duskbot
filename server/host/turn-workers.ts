@@ -26,7 +26,19 @@ export function createTurnWorkers(deps: TurnWorkersDeps) {
 
   return {
     started(threadId: string, generation: string, worker: TurnWorker): void {
-      byChat.set(threadId, [...current(threadId), { generation, worker }].slice(-KEPT_PER_CHAT));
+      const kept = deps.generations(threadId) ? current(threadId) : byChat.get(threadId) ?? [];
+      byChat.set(threadId, [...kept, { generation, worker }].slice(-KEPT_PER_CHAT));
+    },
+
+    /** A room's Stop: stops every worker its turns there started, whichever turn that was. */
+    async stopRoom(threadId: string): Promise<number> {
+      const workers = (byChat.get(threadId) ?? []).map((entry) => entry.worker);
+      byChat.delete(threadId);
+      await Promise.all(workers.map(async (worker) => {
+        if (worker.kind === "job") deps.stopJob(worker);
+        else await deps.stopThread(worker).catch(() => undefined);
+      }));
+      return workers.length;
     },
 
     /** Stops every worker the chat's current request started; returns how many it stopped. */

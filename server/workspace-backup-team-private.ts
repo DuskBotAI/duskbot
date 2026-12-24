@@ -6,6 +6,7 @@ import { DatabaseSync } from "node:sqlite";
 
 import { isLayerId, layerAudience } from "./audience.ts";
 import { CLOUD_NOBODY_KEY, CLOUD_OUTSIDE_KEY } from "./cloud-sharing.ts";
+import { dropMessageSearchIndex } from "./message-text-index.ts";
 
 const PERSON = /^p_[\w-]{22}$/;
 const MARKERS: ReadonlySet<string> = new Set([CLOUD_NOBODY_KEY, CLOUD_OUTSIDE_KEY]);
@@ -107,6 +108,7 @@ function strip(file: string, remove: (db: DatabaseSync) => void): void {
   try {
     db.exec("BEGIN");
     try { remove(db); db.exec("COMMIT"); } catch (error) { db.exec("ROLLBACK"); throw error; }
+    dropMessageSearchIndex(db);
     for (const index of ["messages_fts", "memory_fts"]) if (hasTable(db, index)) db.exec(`INSERT INTO ${index}(${index}) VALUES('rebuild')`);
     db.exec("VACUUM");
   } finally {

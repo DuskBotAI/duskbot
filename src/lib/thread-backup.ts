@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { t } from "@/lib/i18n";
 import { engineName, resetTime } from "@/lib/limit-resets";
 import type { Bot, ModelSelection } from "@/state/store";
+import { sameModelSelection } from "../../shared/thread-model";
 
 export interface ThreadBackup {
   from: ModelSelection;
@@ -16,7 +17,8 @@ export interface ThreadBackup {
 
 export function threadBackup(bot: Bot, threadId: string | undefined, now = Date.now()): ThreadBackup | null {
   const task = bot.tasks?.find((candidate) => candidate.threadId === (threadId ?? bot.threadId));
-  if (!task?.backup || !task.modelSelection) return null;
+  // a provider's failure carries one turn only: the next message goes to the chosen model again
+  if (!task?.backup || !task.modelSelection || task.backup.why === "provider") return null;
   if (task.backup.until !== null && task.backup.until <= now) return null;
   return { ...task.backup, to: task.modelSelection };
 }
@@ -26,6 +28,14 @@ export function answeringModel(bot: Bot, threadId: string | undefined, shown: Mo
   const task = bot.tasks?.find((candidate) => candidate.threadId === (threadId ?? bot.threadId));
   if (!task?.backup || !task.modelSelection) return shown;
   return threadBackup(bot, threadId, now) ? task.modelSelection : task.backup.from;
+}
+
+/** The conversation's own model, the one a backup stands in for, and whether that is its bot's. */
+export function ownModel(bot: Bot, threadId: string | undefined): { selection: ModelSelection; follows: boolean | undefined } {
+  const task = bot.tasks?.find((candidate) => candidate.threadId === (threadId ?? bot.threadId));
+  if (!task) return { selection: bot.modelSelection, follows: undefined };
+  if (!task.backup) return { selection: task.modelSelection ?? bot.modelSelection, follows: task.followsBotModel };
+  return { selection: task.backup.from, follows: sameModelSelection(task.backup.from, bot.modelSelection) };
 }
 
 export function backupLine(backup: ThreadBackup, now = Date.now()): string {

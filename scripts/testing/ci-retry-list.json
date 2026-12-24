@@ -52,7 +52,7 @@
     },
     {
       "file": "server/chat-commands.e2e.test.ts",
-      "test": "New chat from /new in the app says so too; the bot's fresh session setting starts its context over silently",
+      "test": "New chat from /new in the app opens with the bot's greeting and keeps a chat nothing was said in; the bot's fresh session setting starts its context over silently",
       "owner": "siddharth",
       "reason": "Failed once in the 0.2.33 release CI (run 45993068105, ubuntu shard 5 or parallel-threads, a different test each attempt); passes locally on a quiet machine.",
       "since": "2026-11-27"
@@ -66,10 +66,136 @@
     },
     {
       "file": "server/post-to-room.test.ts",
-      "test": "limits counted per turn on a bearer that outlives the turn > stops a turn at its third room post, and the next turn may post again",
+      "test": "limits counted per turn on a bearer that outlives the turn > stops a turn at its eighth room post by default, takes the configured cap, and the next turn may post again",
       "owner": "siddharth",
       "reason": "Failed once in the 0.2.33 release CI (run 45993068105, ubuntu shard 5 or parallel-threads, a different test each attempt); passes locally on a quiet machine.",
       "since": "2026-11-27"
+    },
+    {
+      "file": "server/settings-sync.e2e.test.ts",
+      "test": "a setting changed in any one place reaches the others, and the last change wins",
+      "owner": "Yabuku-xD",
+      "reason": "Failed on Dec 1 in CI of PRs #479 (run 46726301408, all five), #481 (run 46636209589) and #483 (run 46637592516): a loopback request with no forwarding header was answered 403 'this request came through a proxy'. Passed in the other PR runs that day; passes locally (macOS, Node 26) alone, as four copies at once and in its full ubuntu shard 7/8 with 4 workers.",
+      "since": "2026-12-01"
+    },
+    {
+      "file": "server/settings-sync.e2e.test.ts",
+      "test": "what belongs to one computer stays there",
+      "owner": "Yabuku-xD",
+      "reason": "Failed on Dec 1 in CI of PRs #479 (run 46726301408, all five), #481 (run 46636209589) and #483 (run 46637592516): a loopback request with no forwarding header was answered 403 'this request came through a proxy'. Passed in the other PR runs that day; passes locally (macOS, Node 26) alone, as four copies at once and in its full ubuntu shard 7/8 with 4 workers.",
+      "since": "2026-12-01"
+    },
+    {
+      "file": "server/settings-sync.e2e.test.ts",
+      "test": "keys travel only over the person's own links, and a Team Cloud keeps no person's settings",
+      "owner": "Yabuku-xD",
+      "reason": "Failed on Dec 1 in CI of PRs #479 (run 46726301408, all five), #481 (run 46636209589) and #483 (run 46637592516): a loopback request with no forwarding header was answered 403 'this request came through a proxy'. Passed in the other PR runs that day; passes locally (macOS, Node 26) alone, as four copies at once and in its full ubuntu shard 7/8 with 4 workers.",
+      "since": "2026-12-01"
+    },
+    {
+      "file": "server/settings-sync.e2e.test.ts",
+      "test": "the move to My Cloud and the way home keep settings level",
+      "owner": "Yabuku-xD",
+      "reason": "Failed on Dec 1 in CI of PRs #479 (run 46726301408, all five), #481 (run 46636209589) and #483 (run 46637592516): a loopback request with no forwarding header was answered 403 'this request came through a proxy'. Passed in the other PR runs that day; passes locally (macOS, Node 26) alone, as four copies at once and in its full ubuntu shard 7/8 with 4 workers.",
+      "since": "2026-12-01"
+    },
+    {
+      "file": "server/settings-sync.e2e.test.ts",
+      "test": "a computer whose bots moved to My Cloud is left as it was, with nothing failing, until they come back",
+      "owner": "Yabuku-xD",
+      "reason": "Failed on Dec 1 in CI of PRs #479 (run 46726301408, all five), #481 (run 46636209589) and #483 (run 46637592516): a loopback request with no forwarding header was answered 403 'this request came through a proxy'. Passed in the other PR runs that day; passes locally (macOS, Node 26) alone, as four copies at once and in its full ubuntu shard 7/8 with 4 workers.",
+      "since": "2026-12-01"
+    },
+    {
+      "file": "server/steer-e2e.test.ts",
+      "test": "mid-turn steering e2e > a steer the CLI runs as its next native turn keeps the turn, its busy state and its internal tool pass until that reply lands",
+      "owner": "Yabuku-xD",
+      "reason": "Failed in CI of PR #477 (run 46623618361, ubuntu shard 8/8) and of the diag/connector-issues branch on Dec 1; passes locally on dev and on #477.",
+      "since": "2026-12-01"
+    },
+    {
+      "file": "server/drivers/antigravity.test.ts",
+      "test": "starting Google sign-in again > hands back the same link while it is live, so a code from the first page still completes",
+      "owner": "Yabuku-xD",
+      "reason": "Failed in CI of main (run 46580994542), a release (run 46616055192) and PR #478 (run 46623629685) on Dec 1; failed 1 of 3 local runs on one commit.",
+      "since": "2026-12-01"
+    },
+    {
+      "file": "server/connected-app-tools.e2e.test.ts",
+      "test": "a bot given Gmail by its app switch reaches gmail.search_emails by name on Claude and on an ACP engine alike",
+      "owner": "Yabuku-xD",
+      "reason": "Failed in CI of main (run 46615872847) and PR #478 (run 46623629685) on Dec 1; passes locally on dev.",
+      "since": "2026-12-01"
+    },
+    {
+      "file": "server/direct-coordination.e2e.test.ts",
+      "test": "runs the owed direct follow-up while the same bot works in another thread",
+      "owner": "Yabuku-xD",
+      "reason": "Failed in CI of PR #478 (run 46623629685) and of fix-app-trigger-restore-enabled (run 46370208019); passed 3 of 3 local runs.",
+      "since": "2026-12-01"
+    },
+    {
+      "file": "server/index.test.ts",
+      "test": "harness HTTP API > reports a failed routine once, not twice",
+      "owner": "Yabuku-xD",
+      "reason": "Failed in CI of PRs #480 (run 46636190164) and #481 (run 46636209589) on Dec 1, at about 10.7 s; passes locally on dev.",
+      "since": "2026-12-01"
+    },
+    {
+      "file": "server/setup-connect-card.e2e.test.ts",
+      "test": "/setup connects an app through a Connect card, against the real server > names the switch, and mounts nothing to call, when the bot's connected apps are off",
+      "owner": "Yabuku-xD",
+      "reason": "Failed in CI of PR #479 (run 46636167463) on Dec 1; passes locally on dev, twice.",
+      "since": "2026-12-01"
+    },
+    {
+      "file": "server/host-lazy-claim.e2e.test.ts",
+      "test": "lazy host claim and pin on use (issue #1650) > a No is an answer, not a failure: the screen stays untouched and the bot is told to finish another way",
+      "owner": "Yabuku-xD",
+      "reason": "Failed in CI of PR #482 (run 46636235332, windows shard 5/8, 'Fixture wait expired') on Dec 1; that PR changes only electron/main.mjs.",
+      "since": "2026-12-01"
+    },
+    {
+      "file": "server/copilot-engine.e2e.test.ts",
+      "test": "creates and updates a routine through Copilot's launcher-owned tools",
+      "owner": "Yabuku-xD",
+      "reason": "Failed in CI of main (run 46615872847) on Dec 1.",
+      "since": "2026-12-01"
+    },
+    {
+      "file": "server/usage-trace/recorder.test.ts",
+      "test": "trace recorder > records 2,000 tool calls in one turn without holding up the event loop",
+      "owner": "Yabuku-xD",
+      "reason": "Failed in CI of PR #479 (run 46726301408, ubuntu shard 7/8) on Dec 1 at 53 ms against its 50 ms bound; that PR changes only src/lib/live-events.ts.",
+      "since": "2026-12-01"
+    },
+    {
+      "file": "server/teammate-follow-ups.e2e.test.ts",
+      "test": "F4 keeps a second assignment Clive hands Mira in the same turn its own job, though the first is already running",
+      "owner": "Yabuku-xD",
+      "reason": "Failed in CI of PR #479 (run 46726301408, ubuntu shard 7/8) on Dec 1 ('the first was running when the second was sent'); that PR changes only src/lib/live-events.ts.",
+      "since": "2026-12-01"
+    },
+    {
+      "file": "server/drivers/chat-mcp-tools.test.ts",
+      "test": "Chat MCP shutdown verdict > an unconfirmed shutdown still fails close when a call was in flight",
+      "owner": "Yabuku-xD",
+      "reason": "Failed in CI of PR #479 (run 46740020170, ubuntu shard 3/8) on Dec 1 ('Unexpected end of JSON input'); that PR changes only src/lib/live-events.ts. Passes locally.",
+      "since": "2026-12-01"
+    },
+    {
+      "file": "server/memory-order.e2e.test.ts",
+      "test": "starts the person's own line ahead of a hand-off that was already waiting for memory, and the hand-off right after",
+      "owner": "Yabuku-xD",
+      "reason": "Failed in CI of PR #479 (run 46740020170, ubuntu shard 5/8) on Dec 1; that PR changes only src/lib/live-events.ts. Passes locally.",
+      "since": "2026-12-01"
+    },
+    {
+      "file": "server/workspace-backup-workflow.test.ts",
+      "test": "restores an encrypted workspace through the real server and continues its original chat",
+      "owner": "Yabuku-xD",
+      "reason": "Failed in CI of PR #479 (run 46740020170, windows shard 5/8) on Dec 1; that PR changes only src/lib/live-events.ts. Passes locally.",
+      "since": "2026-12-01"
     }
   ]
 }

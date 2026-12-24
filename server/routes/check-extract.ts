@@ -1,4 +1,5 @@
 // extract_check + confirm_check + ingest_statement: check OCR and PDF statement reconcile.
+import { CONFIRM_CHECK_PATH, EXTRACT_CHECK_PATH, INGEST_STATEMENT_PATH } from "./accounting-paths.ts";
 import { basename, extname, join } from "node:path";
 import type { ServerResponse } from "node:http";
 import { mkdir, stat } from "node:fs/promises";
@@ -28,9 +29,6 @@ import type { json as sendJson } from "../harness/http.ts";
 import { PASS } from "./table.ts";
 import { HELPER_TOOL_TIMEOUT_MS } from "./helper-tools.ts";
 
-export const EXTRACT_CHECK_PATH = "/api/internal/helpers/extract_check";
-export const CONFIRM_CHECK_PATH = "/api/internal/check/confirm";
-export const INGEST_STATEMENT_PATH = "/api/internal/helpers/ingest_statement";
 
 const IMAGE_TYPES: Record<string, ExtractImage["mime"]> = {
   ".png": "image/png",

@@ -20,11 +20,15 @@ function contents() {
   return page;
 }
 
-function harness({ credentials = {}, fetch = async () => ok({ text: "" }), ...rest } = {}) {
+function harness({ credentials = {}, fetch = async () => ok({ text: "" }), placePage = () => false, ...rest } = {}) {
   const h = { handlers: new Map(), listeners: new Map(), guards: [], credentials, writes: 0, log: [] };
   h.voice = installVoiceInput({
     ipcMain: { handle: (channel, handler) => h.handlers.set(channel, handler), on: (channel, handler) => h.listeners.set(channel, handler) },
-    localOnly: (channel, handler) => { h.guards.push(channel); return handler; },
+    localOnly: (channel, handler) => {
+      h.guards.push(channel);
+      return (...args) => handler(...args);
+    },
+    placePage,
     readCredentials: () => structuredClone(h.credentials),
     updateCredentials: async (derive) => { h.writes += 1; h.credentials = await derive(structuredClone(h.credentials)); return h.credentials; },
     log: line => h.log.push(line),
@@ -40,10 +44,27 @@ function harness({ credentials = {}, fetch = async () => ok({ text: "" }), ...re
 const loud = ms => new Int16Array(Math.round(ms * 16)).fill(8_000);
 const quiet = ms => new Int16Array(Math.round(ms * 16));
 
-test("every channel is behind the local-page guard", () => {
-  const h = harness();
-  assert.deepEqual(new Set(h.guards), new Set(["voice-input:keys:status", "voice-input:keys:set", "voice-input:keys:clear", "voice-input:find-whisper",
-    "voice-input:start", "voice-input:finish", "voice-input:stop", "voice-input:audio"]));
+const VOICE_CHANNELS = ["voice-input:keys:status", "voice-input:keys:set", "voice-input:keys:clear", "voice-input:find-whisper",
+  "voice-input:start", "voice-input:finish", "voice-input:stop", "voice-input:audio", "voice-input:prefs:read", "voice-input:prefs:write"];
+
+test("every channel answers this computer's page or a place the person chose, and nowhere else", async () => {
+  const local = harness();
+  assert.equal((await local.invoke("voice-input:keys:status")).openai, false);
+  assert.deepEqual(local.guards, ["voice-input:keys:status"]);
+  local.audio("x", new ArrayBuffer(0));
+  assert.ok(local.guards.includes("voice-input:audio"));
+
+  const place = harness({
+    placePage: () => true,
+    credentials: { [VOICE_KEYS_CREDENTIAL_KEY]: { openai: "sk-secret" } },
+  });
+  assert.equal((await place.invoke("voice-input:keys:status")).openai, true);
+  const { id } = await place.invoke("voice-input:start", { provider: "openai" });
+  assert.equal(place.voice.active(), 1);
+  await place.invoke("voice-input:stop", id);
+  assert.equal(place.voice.active(), 0);
+  assert.deepEqual(place.guards, []);
+  assert.deepEqual(new Set(VOICE_CHANNELS).size, VOICE_CHANNELS.length);
 });
 
 test("keys: saved in the credential document, status is booleans only, clear removes them", async () => {
@@ -71,15 +92,44 @@ test("keys: bad services and bad keys are refused before anything is written", a
   assert.equal(h.writes, 0);
 });
 
+test("Settings > Voice's choices are one record for this computer, whichever page asks: kept, read back, junk refused", async () => {
+  let kept = null;
+  const prefsFile = {
+    read: () => { if (kept === null) throw Object.assign(new Error("missing"), { code: "ENOENT" }); return structuredClone(kept); },
+    write: value => { kept = structuredClone(value); },
+  };
+  // the person picks OpenAI on this computer's own page (port 8799)...
+  const local = harness({ prefsFile });
+  assert.equal(await local.invoke("voice-input:prefs:read"), null);
+  assert.deepEqual(local.log, []);
+  await local.invoke("voice-input:prefs:write", JSON.stringify({ engine: "openai", language: "en-US" }));
+  // ...and the same choice is there when the window shows their Cloud, or the page comes up on another port
+  const place = harness({ prefsFile, placePage: () => true });
+  assert.deepEqual(JSON.parse(await place.invoke("voice-input:prefs:read")), { engine: "openai", language: "en-US" });
+  assert.deepEqual(place.guards, []);
+
+  for (const bad of ["[]", "null", "\"openai\"", "{", "x".repeat(20_000), 42]) {
+    await assert.rejects(Promise.resolve().then(() => local.invoke("voice-input:prefs:write", bad)));
+  }
+  assert.deepEqual(kept, { engine: "openai", language: "en-US" });
+
+  const without = harness();
+  assert.equal(await without.invoke("voice-input:prefs:read"), null);
+  await assert.rejects(Promise.resolve().then(() => without.invoke("voice-input:prefs:write", "{}")));
+});
+
 test("voiceKeyStatus ignores junk in the stored document", () => {
   assert.deepEqual(voiceKeyStatus({ [VOICE_KEYS_CREDENTIAL_KEY]: { openai: 5, groq: "g", "whisper-cpp": "x", evil: "y" } }),
-    { elevenlabs: false, openai: false, groq: true, deepgram: false, assemblyai: false, "openai-compatible": false });
+    { elevenlabs: false, openai: false, groq: true, deepgram: false, assemblyai: false, sarvam: false, soniox: false, "openai-compatible": false });
   assert.equal(voiceKeyStatus({ [VOICE_KEYS_CREDENTIAL_KEY]: ["x"] }).openai, false);
 });
 
 test("start options are checked field by field", () => {
   assert.deepEqual(sessionOptions({ provider: "groq", language: "en-US", model: "whisper-large-v3", extra: "dropped" }),
     { provider: "groq", language: "en-US", model: "whisper-large-v3", realtime: false, baseUrl: undefined, whisperCpp: undefined });
+  assert.deepEqual(sessionOptions({ provider: "sarvam", language: "hi-IN", model: "saaras:v4" }),
+    { provider: "sarvam", language: "hi-IN", model: "saaras:v4", realtime: false, baseUrl: undefined, whisperCpp: undefined });
+  assert.deepEqual(sessionOptions({ provider: "openai", vocabulary: ["Juno", 5, "x".repeat(41), "dusk bot"] }).vocabulary, ["Juno", "dusk bot"]);
   for (const bad of [null, "groq", { provider: "nope" }, { provider: "groq", language: "en US; rm" }, { provider: "groq", model: "a b" },
     { provider: "groq", model: "m".repeat(101) }, { provider: "groq", language: 5 }, { provider: "openai-compatible", baseUrl: {} }]) {
     assert.throws(() => sessionOptions(bad));
@@ -320,4 +370,33 @@ test("ElevenLabs realtime: a refused token says why in the log, never on the car
   assert.equal(errors[1].reason, "service");
   assert.match(errors[1].detail, /400 invalid_model/);
   assert.doesNotMatch(errors[1].message, /400/);
+});
+
+test("ElevenLabs realtime: a key ElevenLabs will not mint a token for still hears through the batch endpoint, the audio so far included", async () => {
+  const refuse = (status, body) => async () => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+  const fallbacks = [], errors = [], texts = [], logs = [];
+  const fakeBatch = () => {
+    const batch = { pushed: [], finished: false, push(pcm) { batch.pushed.push(pcm.length); }, async finish() { batch.finished = true; }, stop() {} };
+    fallbacks.push(batch);
+    return batch;
+  };
+  const session = createRealtimeSession({ key: "k", model: "m", onText: (text, partial) => texts.push([text, partial]), onError: e => errors.push(e), WebSocket: FakeSocket,
+    fallback: fakeBatch, log: line => logs.push(line),
+    fetch: refuse(400, { detail: { status: "missing_permissions", message: "The API key you used is missing the permission single_use_token" } }) });
+  session.push(loud(100));
+  await settle();
+  session.push(loud(50));
+  await session.finish();
+  assert.deepEqual(errors, []);
+  assert.equal(fallbacks.length, 1);
+  assert.deepEqual(fallbacks[0].pushed, [1_600, 800]);
+  assert.equal(fallbacks[0].finished, true);
+  assert.match(logs[0], /missing_permissions/);
+
+  for (const [status, body] of [[401, { detail: { status: "invalid_api_key" } }], [429, { detail: { status: "quota_exceeded" } }]]) {
+    createRealtimeSession({ key: "k", model: "m", onText() {}, onError: e => errors.push(e), WebSocket: FakeSocket, fallback: fakeBatch, fetch: refuse(status, body) });
+  }
+  await settle();
+  assert.equal(fallbacks.length, 1);
+  assert.deepEqual(errors.map(e => e.reason), ["bad-key", "rate-limited"]);
 });

@@ -102,7 +102,7 @@ function sampleCpu(): Promise<number> {
 }
 
 const macNetwork = cachedSample(async () => {
-  const { stdout } = await exec("/usr/sbin/netstat", ["-ib", "-n"], { timeout: 2000, maxBuffer: 1024 * 1024 });
+  const { stdout } = await exec("/usr/sbin/netstat", ["-ib", "-n"], { timeout: 2000, maxBuffer: 1024 * 1024, windowsHide: true });
   return parseNetstat(stdout, Date.now());
 }, 2000, 2100, null);
 // macOS counts file cache as used in freemem: count active, wired and compressed pages like Activity Monitor does
@@ -112,7 +112,7 @@ export function macMemoryUsed(text: string): number | null {
   const used = (pages("Pages active") + pages("Pages wired down") + pages("Pages occupied by compressor")) * page;
   return Number.isFinite(used) && used > 0 ? used : null;
 }
-const macMemory = cachedSample(async () => macMemoryUsed((await exec("/usr/bin/vm_stat", [], { timeout: 2000, maxBuffer: 64 * 1024 })).stdout), 2000, 2100, null);
+const macMemory = cachedSample(async () => macMemoryUsed((await exec("/usr/bin/vm_stat", [], { timeout: 2000, maxBuffer: 64 * 1024, windowsHide: true })).stdout), 2000, 2100, null);
 let previousNetwork: NetworkSample | null = null;
 let lastNetworkRate: NetworkRate | null = null;
 async function sampleNetwork(): Promise<NetworkRate | null> {

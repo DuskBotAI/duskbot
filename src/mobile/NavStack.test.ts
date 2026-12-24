@@ -15,13 +15,15 @@ let log: string[];
 let frames: FrameRequestCallback[] | null;
 let slides: Array<{ el: Element; to: string; animation: { onfinish: (() => void) | null } }>;
 
-function render(open: boolean | string) {
+function render(open: boolean | string, entrance?: "instant") {
   const key = open === true ? "chat" : open || null;
   act(() => root.render(createElement(PlatformContext.Provider, { value: gesturePlatform }, createElement(NavStack, {
     base: createElement("p", null, "home"),
     page: key ? createElement("div", { id: key }, createElement("textarea", { id: "field" })) : null,
     pageKey: key,
+    entrance,
     onBack: () => log.push("back"),
+    onKeep: (key) => log.push(`keep ${key}`),
     onSettled: (shown) => log.push(shown ? "in" : "out"),
     onSlide: (path) => { if (path) log.push(`slide ${path.points.at(-1)}`); },
     onLeave: () => log.push("leave"),
@@ -68,6 +70,33 @@ afterEach(() => {
   host.remove();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+});
+
+describe("opening a page", () => {
+  it("slides a normal push in from the right", async () => {
+    render(true);
+    await act(async () => {});
+    expect(log).toEqual(["slide 0"]);
+    expect(pageSlide().to).toBe("translateX(0px)");
+  });
+
+  it("puts an instant page in its final place at once: no slide, and no wait for its transcript", async () => {
+    frames = [];
+    render("busy", "instant");
+    expect(log).toEqual(["in"]);
+    expect(slides.filter((slide) => slide.el.classList.contains("mobile-page"))).toHaveLength(0);
+    expect(shown()).toBe("busy");
+    expect(host.querySelector<HTMLElement>(".mobile-page")!.style.transform).not.toContain(String(innerWidth));
+    expect(frames).toHaveLength(0);
+    expect(host.querySelector(".mobile-nav")!.firstElementChild!.hasAttribute("inert")).toBe(true);
+  });
+
+  it("still slides back out from an instant page", async () => {
+    render(true, "instant");
+    log = [];
+    render(false);
+    expect(log).toEqual(["leave", `slide ${innerWidth}`]);
+  });
 });
 
 describe("leaving a page", () => {
@@ -144,6 +173,29 @@ describe("going back", () => {
     expect(log).not.toContain("out");
   });
 
+  it("hands a page a finger catches while it leaves back to the app, and leaves again on the next back", async () => {
+    await opened();
+    let clock = performance.now();
+    vi.spyOn(performance, "now").mockImplementation(() => clock);
+    render(false);
+    const page = host.querySelector("#chat")!;
+    touch(page, "touchstart", 10);
+    clock += 100;
+    touch(page, "touchmove", 20);
+    expect(log).toContain("keep chat");
+    render(true);
+    clock += 500;
+    touch(page, "touchend", 20);
+    land();
+    expect(shown()).toBe("chat");
+    log = [];
+    render(false);
+    expect(log).toContain(`slide ${innerWidth}`);
+    land();
+    expect(log.at(-1)).toBe("out");
+    expect(shown()).toBeNull();
+  });
+
   it("turns straight back without leaving when the chat is opened again before the pop's first frame", async () => {
     await opened();
     frames = [];
@@ -209,6 +261,16 @@ describe("going back", () => {
     await act(async () => { await new Promise((done) => setTimeout(done, 400)); });
     expect(shown()).toBe(null);
     expect(host.querySelector<HTMLElement>(".mobile-nav")!.firstElementChild!.getAttribute("style") ?? "").not.toMatch(/translateX\(-/);
+  });
+
+  it("keeps the list's raised parts under an open page with reduced motion, where the list has no transform to hold them", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce"), addEventListener() {}, removeEventListener() {} }));
+    const list = () => host.querySelector<HTMLElement>(".mobile-nav")!.firstElementChild as HTMLElement;
+    render(false);
+    expect(list().style.isolation).toBe("");
+    await act(async () => render(true));
+    await act(async () => { await new Promise((done) => setTimeout(done, 400)); });
+    expect(list().style.isolation).toBe("isolate");
   });
 });
 

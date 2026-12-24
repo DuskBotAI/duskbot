@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { afterAll, afterEach } from "vitest";
 
 import { LEGACY } from "../../electron/legacy-names.mjs";
+import { flushDeferredSaves } from "../save-batch.ts";
 import { removeTempDir } from "./cleanup.ts";
 
 const home = mkdtempSync(join(tmpdir(), "dusk-test-home-"));
@@ -21,6 +22,8 @@ process.env.DUSK_COMPANION_DIR = join(home, ".duskbot-companion");
 
 // OpenCode Zen's live model list is a network read; fakes never make one.
 process.env.DUSK_ZEN_LIVE_MODELS = "0";
+// Fake OpenCode copies report an old version; the pinned build is never downloaded for one.
+process.env.DUSK_OPENCODE_AUTO_INSTALL = "0";
 // cursor-agent 2026.06.04 probes the macOS login keychain (`cursor-keychain-probe`) on startup when SSH env vars are set,
 // popping a "Keychain Not Found" dialog under the throwaway HOME above.
 process.env.CURSOR_AGENT_CLI_ASSUME_SSH = "0";
@@ -34,6 +37,8 @@ afterEach(closeMessageDb);
 
 // Windows holds a live process's cwd, and a just-killed CLI lets go a beat after the kill returns.
 afterAll(async () => {
+  // a store's bookkeeping save waits a second: written before the home goes, it is not a failed write logged as the worker closes
+  flushDeferredSaves();
   closeMessageDb();
   await removeTempDir(home);
 });

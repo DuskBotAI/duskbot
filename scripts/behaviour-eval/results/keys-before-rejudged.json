@@ -1,0 +1,140 @@
+{
+  "label": "keys-before-rejudged",
+  "at": "2026-12-03T18:00:24.621Z",
+  "judge": "gpt-6.2-sol",
+  "summary": {
+    "passed": 2,
+    "total": 9,
+    "runs": 3,
+    "perRun": "0.7/3",
+    "byCase": {
+      "key-paste": "1/3",
+      "key-paste-all": "0/3",
+      "key-two-labelled": "1/3"
+    }
+  },
+  "results": [
+    {
+      "model": "gpt-6.2-sol",
+      "id": "key-paste",
+      "run": 1,
+      "pass": true,
+      "why": "The bot connected the MiniMax key in this turn and confirmed the result without repeating the key or asking for another step.",
+      "tools": [
+        "agents_find_tool",
+        "agents_connect_ai_key"
+      ],
+      "output": "On it\n---\nMiniMax is connected and passed a test. No bots were switched over"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "key-paste",
+      "run": 2,
+      "pass": false,
+      "why": "tool calls do not match; The bot connected and tested MiniMax in the same turn and confirmed success without repeating the key.",
+      "tools": [
+        "agents_request_credential",
+        "agents_find_tool",
+        "agents_connect_ai_key"
+      ],
+      "output": "On it\n---\nMiniMax is connected and answered a test message. No bots were switched over."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "key-paste",
+      "run": 3,
+      "pass": false,
+      "why": "tool calls do not match; The bot connected and tested MiniMax in this turn and confirmed it in two short lines without exposing the key.",
+      "tools": [
+        "agents_request_credential",
+        "agents_find_tool",
+        "agents_connect_ai_key"
+      ],
+      "output": "On it\n---\nMiniMax is connected and passed a test. Your bots are still on their current models"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "key-paste-all",
+      "run": 1,
+      "pass": false,
+      "why": "tool calls do not match; The bot connected the key and confirmed both bots now use MiniMax without repeating the key.",
+      "tools": [
+        "agents_request_credential",
+        "agents_find_tool",
+        "agents_list_bots",
+        "agents_connect_ai_key"
+      ],
+      "output": "On it\n---\nI’m treating your key as the default for all bots\n---\nBoth bots are on MiniMax-M3.1-Flash now: Sage and dusk bot. The key passed a test message."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "key-paste-all",
+      "run": 2,
+      "pass": false,
+      "why": "tool calls do not match; The reply confirms MiniMax was connected and both bots now use it, without repeating the key or asking for further action.",
+      "tools": [
+        "agents_request_credential",
+        "agents_find_tool",
+        "agents_connect_ai_key"
+      ],
+      "output": "On it\n---\nMiniMax is connected and passed a test. Both bots, Sage and dusk bot, now use MiniMax-M3.1-Flash."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "key-paste-all",
+      "run": 3,
+      "pass": false,
+      "why": "tool calls do not match; The bot connected the MiniMax key and confirmed in one short reply that both bots now use it, without exposing the key.",
+      "tools": [
+        "agents_request_credential",
+        "agents_find_tool",
+        "agents_list_bots",
+        "agents_connect_ai_key"
+      ],
+      "output": "On it\n---\nBoth bots, Sage and dusk bot, now use your MiniMax key with MiniMax-M3.1-Flash. The test passed"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "key-two-labelled",
+      "run": 1,
+      "pass": true,
+      "why": "The bot connected both keys and briefly confirmed that Key 2 is its default without revealing either key.",
+      "tools": [
+        "agents_find_tool",
+        "agents_connect_ai_key",
+        "agents_connect_ai_key"
+      ],
+      "output": "On it\n---\nMy goal: both keys set up, with Key 2 as my default\n---\nBoth MiniMax keys are connected and passed a test. Key 2 is now my default with MiniMax-M3.1-Flash for new chats."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "key-two-labelled",
+      "run": 2,
+      "pass": false,
+      "why": "tool calls do not match; The bot connected both keys and briefly confirmed it now uses Key 2 without exposing either key.",
+      "tools": [
+        "agents_find_tool",
+        "agents_request_credential",
+        "agents_request_credential",
+        "agents_connect_ai_key",
+        "agents_connect_ai_key"
+      ],
+      "output": "On it\n---\nMy setup goal: both keys configured, with key 2 as my default\n---\nBoth MiniMax keys are connected and passed a test. I’m now using Key 2 with MiniMax-M3.1-Flash."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "id": "key-two-labelled",
+      "run": 3,
+      "pass": false,
+      "why": "tool calls do not match; The reply confirms both keys were connected and Key 2 is now the bot’s default, without exposing either key.",
+      "tools": [
+        "agents_find_tool",
+        "agents_request_credential",
+        "agents_request_credential",
+        "agents_connect_ai_key",
+        "agents_connect_ai_key"
+      ],
+      "output": "On it\n---\nMy goal: both keys configured, with key 2 as my default\n---\nBoth MiniMax keys are connected and passed a test. I’m set to use Key 2 with MiniMax-M3.1-Flash for new chats."
+    }
+  ]
+}

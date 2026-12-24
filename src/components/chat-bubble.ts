@@ -2,6 +2,7 @@ import { cn } from "@/lib/cn";
 import { GROK_BOT_FILLS } from "@/lib/user-bubble-tone";
 import { failedTurnCause } from "@/lib/failed-turn";
 import { isStatusActivity } from "@/lib/activity-runs";
+import { isArtifactWriteFailure } from "./artifacts/artifact-live";
 import { peerLine, peerRequest } from "@/lib/peer-message";
 import { localDay } from "@/lib/transcript-derivations";
 import type { TranscriptItem } from "@/lib/activity-runs";
@@ -68,7 +69,7 @@ export function joinedCorners(side: "start" | "end", join: BubbleJoin): string {
 
 /** Which bubble group a transcript row belongs to in Simple mode: this bot's words, the person's own words, or none. */
 export function bubbleGroup(message: Message, botId: string): "bot" | "user" | null {
-  if (message.kind !== "text" || message.publishedPage || message.document || message.automation || message.helperFollowup) return null;
+  if (message.kind !== "text" || message.publishedPage || message.document || message.artifact || message.automation || message.helperFollowup) return null;
   if (message.role === "user") return peerLine(message) ? null : "user";
   if (message.role !== "bot" || peerRequest(message, botId)) return null;
   return isPureLeakedSystemHarnessMessage(message.text) && !message.attachments?.length ? null : "bot";
@@ -78,15 +79,15 @@ export function isBotTextRow(message: Message, botId: string): boolean {
   return bubbleGroup(message, botId) === "bot";
 }
 
-/** A transcript row that draws nothing: a reaction, Dusk's follow-up (drawn under its intro), a failed reply, or a
- * tool step or work summary while tool calls are hidden. */
+/** A transcript row that draws nothing: a reaction, Dusk's follow-up (drawn under its intro), a failed reply, a work
+ * summary (advanced mode's turn line carries its trace), or a tool step while tool calls are hidden. */
 export function quietRow(message: Message, showToolCalls: boolean): boolean {
   if (message.reaction || message.helperFollowup) return true;
-  if (message.kind === "digest") return !showToolCalls;
+  if (message.kind === "digest") return true;
   if (message.kind !== "activity") return false;
   // a reply that never came is said in the card above the composer, not in the chat
   if (message.tool && failedTurnCause(message.tool.name) !== null) return !message.tool.partial;
-  if (showToolCalls) return false;
+  if (showToolCalls || isArtifactWriteFailure(message)) return false;
   if (message.dataResult || message.comm || message.threadRef || message.relay || isStatusActivity(message)) return false;
   return true;
 }

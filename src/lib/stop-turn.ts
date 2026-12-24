@@ -59,6 +59,11 @@ export function turnStartCount(threadId: string): number {
   return turnStarts.get(threadId) ?? 0;
 }
 
+/** The turn this client last saw start in the thread, while it still believes it is live. */
+export function liveTurnId(threadId: string | null | undefined): string | undefined {
+  return threadId ? liveTurns.get(threadId) : undefined;
+}
+
 /** Tests only: start from no live turns and no recent Stops. */
 export function forgetStops(): void {
   forgetLiveTurns();

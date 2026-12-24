@@ -3,7 +3,7 @@ import { routineStartOf } from "../shared/routine-run.ts";
 import { chmodSync, existsSync, mkdirSync, rmSync, statSync, unlinkSync } from "node:fs";
 import { join } from "node:path"; import { isDeepStrictEqual } from "node:util";
 
-import { OwnedFile, writeFileAtomic } from "./atomic.ts"; import { readRegistryFile } from "./registry-file.ts"; import { saveDeferred, saveSoon } from "./save-batch.ts"; import { discardNativeLog } from "./drivers/native.ts";
+import { OwnedFile, writeFileAtomic } from "./atomic.ts"; import { readRegistryFile } from "./registry-file.ts"; import { saveDeferred, saveSoon } from "./save-batch.ts"; import { backupsWithout } from "./own-models.ts"; import { discardNativeLog } from "./drivers/native.ts";
 import { commitRegistryChange, keptRevocation, saveRegistryFor, touchesPermissions } from "./registry-save.ts";
 import { parseToolScope, toolScopeWidens } from "../shared/tool-scope.ts"; import { grantScopedApps } from "../shared/connector-scopes.ts";
 import { reorderStable } from "../shared/bot-order.ts"; import { normalizeGroupDefaultResponder } from "./group-responder.ts";
@@ -16,6 +16,8 @@ import { peerAllowKey, type PeerAction } from "./peer-approval-key.ts";
 import { rebaseStoredFolders } from "./own-folders.ts";
 import { DATA_DIR, EVENTS_DIR, NATIVE_DIR, loadBrowserProfileIdAliases } from "./config.ts";
 import * as mdb from "./message-db.ts";
+import { pruneScreenFrames } from "./screen-frames.ts";
+import { truncateLeaf } from "./truncate-branch.ts";
 import { forgetBotMemoryJournal, journalFile, rotatedJournalFile } from "./memory-journal.ts";
 import { runCommand, type Command } from "./commands.ts";
 import { workspaceDir } from "./workspace.ts";
@@ -38,15 +40,17 @@ import type {
   TaskClosedBy, TaskOpenedBy, TaskUsage, WireBot, WireGroup,
   WireMessage, WireTask, BotProject as BotProjectRecord,
 } from "../shared/wire.ts";
-import { movesThreadToTop, nextOpenThread } from "../shared/wire.ts";
+import { apartThread, movesThreadToTop, nextOpenThread } from "../shared/wire.ts";
 import { parseConnectorTools } from "./connector-tools.ts";
 import { sameModelSelection } from "../shared/thread-model.ts";
 import { initialGreetingMessage } from "./initial-greeting.ts"; import { createDefaultBot, defaultBotRefusal } from "./default-bot.ts";
 import { appsFromCreator } from "./inherited-apps.ts";
 import { ThreadCache, type ThreadState } from "./thread-cache.ts";
 import { pageBefore, tailPage, type ThreadPage } from "./thread-pages.ts";
+import { threadPreviewPages } from "./thread-previews.ts";
 import { parseMemberRun } from "./room-member-runs.ts";
 import { isProjectEmoji } from "./project-emoji.ts";
+import type { QueuedRoomChange } from "./room-change-queue.ts";
 export { isProjectEmoji };
 export type {
   BotActivity, GroupDefaultResponder, OptionCardData,
@@ -64,8 +68,8 @@ export interface GroupPackageStamp {
   parts: Record<RoomPart, PartPair>;
 }
 
-export type GroupRecord = Omit<WireGroup, "working" | "usage"> & { installedPackage?: GroupPackageStamp; respondersAtOnce?: true };
-export type GroupWirePrivateKeys = "installedPackage" | "respondersAtOnce";
+export type GroupRecord = Omit<WireGroup, "working" | "usage"> & { installedPackage?: GroupPackageStamp; respondersAtOnce?: true; queuedChange?: QueuedRoomChange };
+export type GroupWirePrivateKeys = "installedPackage" | "respondersAtOnce" | "queuedChange";
 export type GroupWireProjection = Omit<GroupRecord, GroupWirePrivateKeys> & Pick<WireGroup, "usage"> & { working: boolean };
 export type GroupWireProjectionIsExact = AssertExact<WireGroup, GroupWireProjection> & AssertSameKeys<WireGroup, GroupWireProjection>;
 export const groupWireProjectionIsExact: GroupWireProjectionIsExact = true;
@@ -99,9 +103,9 @@ export function toWireTask(task: TaskRecord, botModel: ModelSelection): WireTask
 const ASK_NOW = { approvalMode: "ask" as const, autoApprove: false, alwaysAllow: [] as string[] };
 
 const TASK_PATCH_FIELDS = [
-  "title", "projectId", "modelSelection", "approvalMode", "autoApprove", "alwaysAllow",
+  "title", "projectId", "modelSelection", "fallback", "approvalMode", "autoApprove", "alwaysAllow",
   "unread", "lastReadMessageId", "rewound", "archivedAt", "pinned", "pinnedMessageId", "resumeCursors", "lastInstanceId", "cwd",
-  "routineRunId", "side", "surface", "surfaceSource", "snoozedUntil", "modelChosen", "link", "linkAuto", "appliedCompactionId", "contextFloor", "lastContextModel", "setupRequest", "botApi", "outside",
+  "routineRunId", "background", "side", "surface", "surfaceSource", "snoozedUntil", "modelChosen", "link", "linkAuto", "appliedCompactionId", "contextFloor", "lastContextModel", "setupRequest", "botApi", "outside",
 ] as const satisfies readonly (keyof TaskRecord)[];
 export type TaskPatch = Partial<Pick<TaskRecord, typeof TASK_PATCH_FIELDS[number]>>;
 
@@ -237,8 +241,8 @@ export function pruneRoomHolds(group: Pick<GroupRecord, "memberIds" | "holds" | 
   }
 }
 
-function taskCountsAsBotUnread(task: { unread?: boolean; routineRunId?: string }): boolean {
-  return Boolean(task.unread) && !task.routineRunId;
+function taskCountsAsBotUnread(task: { unread?: boolean; routineRunId?: string; background?: true }): boolean {
+  return Boolean(task.unread) && !apartThread(task);
 }
 
 export class Store {
@@ -838,7 +842,7 @@ export class Store {
     );
   }
 
-  patchGroup(id: string, patch: Partial<Pick<GroupRecord, "name" | "memberIds" | "defaultResponder" | "bulletin" | "description" | "unread" | "lastReadMessageId" | "busyBotId" | "cwd" | "pinnedMessageId" | "section" | "setupCompletedAt" | "setupSkippedAt" | "audienceFloor" | "installedPackage" | "turnTimeoutMinutes" | "holds" | "heldMessages">>): GroupRecord | null {
+  patchGroup(id: string, patch: Partial<Pick<GroupRecord, "name" | "memberIds" | "defaultResponder" | "bulletin" | "description" | "unread" | "lastReadMessageId" | "busyBotId" | "cwd" | "pinnedMessageId" | "section" | "setupCompletedAt" | "setupSkippedAt" | "audienceFloor" | "installedPackage" | "turnTimeoutMinutes" | "holds" | "heldMessages" | "queuedChange">>): GroupRecord | null {
     const group = this.group(id);
     if (!group) return null;
     if (Object.prototype.hasOwnProperty.call(patch, "section")) {
@@ -855,6 +859,7 @@ export class Store {
       if (Object.prototype.hasOwnProperty.call(stored, "turnTimeoutMinutes") && stored.turnTimeoutMinutes == null) {
         delete group.turnTimeoutMinutes;
       }
+      if (Object.prototype.hasOwnProperty.call(stored, "queuedChange") && stored.queuedChange === undefined) delete group.queuedChange;
       if (!group.dm && Object.prototype.hasOwnProperty.call(stored, "pinnedMessageId")) {
         const active = this.activeGroupTask(group.id);
         if (active) active.pinnedMessageId = stored.pinnedMessageId;
@@ -1111,9 +1116,8 @@ export class Store {
     }
   }
 
-  messagesPreview(threadId: string, limit: number): Message[] {
-    this.messagesTail(threadId, 1);
-    return mdb.readThreadPreview(this.roomThreadOf(threadId), limit);
+  threadPreviews(threadIds: readonly string[], limit: number): Map<string, ThreadPage> {
+    return threadPreviewPages(mdb.conversationsDb(), threadIds, limit, { roomOf: (id) => this.roomThreadOf(id), loaded: (room) => Boolean(this.threads.get(room)), tail: (room, n) => this.messagesTail(room, n) });
   }
 
   messagesTail(threadId: string, limit: number): ThreadPage {
@@ -1145,6 +1149,13 @@ export class Store {
   activeLeaf(threadId: string): string | null {
     threadId = this.roomThreadOf(threadId);
     return this.thread(threadId).activeLeafId;
+  }
+
+  /** The leaf the conversation stored, null when it stored none: activeLeaf then stands on its last row. */
+  storedLeaf(threadId: string): string | null {
+    threadId = this.roomThreadOf(threadId);
+    this.thread(threadId);
+    return mdb.storedLeaf(threadId);
   }
 
   activePath(threadId: string): Message[] {
@@ -1192,7 +1203,7 @@ export class Store {
     t.messages.push(full);
     t.activeLeafId = full.id;
     if (full.kind === "screen") {
-      for (const pruned of this.pruneScreenFrames(t)) {
+      for (const pruned of pruneScreenFrames(t.messages)) {
         mdb.updateMessage(threadId, pruned);
         this.emit({ type: "message.patch", threadId, message: pruned });
       }
@@ -1213,7 +1224,7 @@ export class Store {
     t.messages.push(full);
     mdb.insertMessage(threadId, full);
     if (full.kind === "screen") {
-      for (const pruned of this.pruneScreenFrames(t)) {
+      for (const pruned of pruneScreenFrames(t.messages)) {
         mdb.updateMessage(threadId, pruned);
         this.emit({ type: "message.patch", threadId, message: pruned });
       }
@@ -1235,22 +1246,7 @@ export class Store {
     return this.patchMessage(threadId, card.id, { card: { ...card.card, dismissed: true } });
   }
 
-  private pruneScreenFrames(t: { messages: Message[] }, keep = 4): Message[] {
-    const pruned: Message[] = [];
-    let seen = 0;
-    for (let i = t.messages.length - 1; i >= 0 && seen < t.messages.length; i--) {
-      const m = t.messages[i];
-      if (m.kind !== "screen" || !m.png) continue;
-      seen += 1;
-      if (seen > keep) {
-        m.png = undefined;
-        pruned.push(m);
-      }
-    }
-    return pruned;
-  }
-
-  branchMessage(threadId: string, sourceId: string, text: string, sendId?: string, sender?: Message["sender"], dataContext?: Message["dataContext"]): Message | null {
+  branchMessage(threadId: string, sourceId: string, text: string, sendId?: string, sender?: Message["sender"], dataContext?: Message["dataContext"], refs?: Message["refs"]): Message | null {
     threadId = this.roomThreadOf(threadId);
     const t = this.thread(threadId);
     const source = t.messages.find((m) => m.id === sourceId);
@@ -1266,7 +1262,7 @@ export class Store {
       ...(source.reaction && source.text === text ? { reaction: source.reaction } : {}),
       ...(sendId ? { sendId } : {}),
       ...(sender ? { sender } : {}),
-      ...(dataContext ? { dataContext } : {}),
+      ...(dataContext ? { dataContext } : {}), ...(refs?.length ? { refs } : {}),
     };
     Object.assign(full, withMediaSizes(full));
     t.messages.push(full);
@@ -1293,6 +1289,20 @@ export class Store {
     mdb.setActiveLeaf(threadId, cur);
     this.emit({ type: "thread", threadId, activeLeafId: cur });
     return cur;
+  }
+
+  /** Drop this message and everything after it from the visible branch, without descending into siblings. */
+  truncateFrom(threadId: string, messageId: string): { activeLeafId: string } | null {
+    threadId = this.roomThreadOf(threadId);
+    const cut = truncateLeaf(this.activePath(threadId), messageId);
+    if (!cut) return null;
+    this.thread(threadId).activeLeafId = cut.activeLeafId;
+    mdb.setActiveLeaf(threadId, cut.activeLeafId);
+    this.emit({ type: "thread", threadId, activeLeafId: cut.activeLeafId });
+    const bot = this.botByThread(threadId);
+    const pin = bot ? this.taskByThread(bot.id, threadId)?.pinnedMessageId : undefined;
+    if (bot && pin && cut.removed.has(pin)) this.patchTask(bot.id, threadId, { pinnedMessageId: "" });
+    return { activeLeafId: cut.activeLeafId };
   }
 
   patchMessage(threadId: string, messageId: string, patch: Partial<Message>, command?: Command): Message | null {
@@ -1807,6 +1817,7 @@ export class Store {
           });
         }
         const moved = task.modelSelection ? retired(task.modelSelection) : botMoved;
+        for (const [, kept] of backupsWithout([task], retired)) taskPatch.fallback = kept;
         if (moved) {
           if (!botMoved && computer === undefined && task.surface === undefined && keepsCloud) {
             taskPatch.surface = "cloud";
@@ -2070,6 +2081,7 @@ export class Store {
       threadId: task.threadId,
       approvalGrant: bot.approvalGrant?.threadOnly && bot.approvalGrant.threadId !== threadId ? undefined : bot.approvalGrant,
       modelSelection: structuredClone(task.modelSelection ?? bot.modelSelection),
+      fallback: structuredClone(task.fallback ?? bot.fallback),
       resumeCursors: structuredClone(task.resumeCursors),
       ...threadApproval(task, bot),
       unread: Boolean(task.unread),
@@ -2095,7 +2107,7 @@ export class Store {
       if (task.snoozedUntil === 0 && patch.unread === true) task.snoozedUntil = undefined;
       if (typeof patch.title === "string") task.title = patch.title.trim().slice(0, 80) || UNTITLED_THREAD;
       if (Object.prototype.hasOwnProperty.call(patch, "pinned") && task.pinned !== true) delete task.pinned;
-      if (task.routineRunId) task.unread = false;
+      if (apartThread(task)) task.unread = false;
       if (bot.threadId === threadId) this.mirrorActiveTask(bot, task);
       bot.unread = bot.tasks!.some(taskCountsAsBotUnread);
     }, revocation && (() => Object.assign(task, revocation)), Object.keys(patch).every((key) => TURN_MARKS.has(key)) ? "later" : touchesPermissions(patch) ? "now" : "soon");
@@ -2200,12 +2212,12 @@ export class Store {
   }
 
   createTask(botId: string, title?: string, activate = true, projectId?: string, openedBy?: TaskOpenedBy, approvalMode?: "ask" | "full",
-    modelSelection?: ModelSelection, cwd?: string, side = false): TaskRecord | null {
+    modelSelection?: ModelSelection, cwd?: string, side = false, background = false): TaskRecord | null {
     const bot = this.bot(botId);
     if (!bot) return null;
     if (projectId !== undefined && !this.project(botId, projectId)) return null;
     const task = this.buildTask(bot, title, projectId, openedBy, approvalMode, modelSelection, cwd);
-    if (side) task.side = true;
+    Object.assign(task, side ? { side: true } : {}, background ? { background: true } : {});
     this.commitBotChange(bot, "the new thread", () => {
       bot.tasks = [task, ...(bot.tasks ?? [])];
       if (activate) this.mirrorActiveTask(bot, task);
@@ -2317,7 +2329,7 @@ export class Store {
       const kept = bot.tasks!.filter((t) => !doomed.has(t.threadId));
       const visible = nextOpenThread(kept) ?? this.buildTask(bot);
       bot.tasks = kept.includes(visible) ? kept : [visible, ...kept];
-      if (doomed.has(bot.threadId) || this.taskByThread(botId, bot.threadId)?.routineRunId) this.mirrorActiveTask(bot, visible);
+      if (doomed.has(bot.threadId) || apartThread(this.taskByThread(botId, bot.threadId) ?? {})) this.mirrorActiveTask(bot, visible);
       bot.unread = bot.tasks.some(taskCountsAsBotUnread);
       this.refreshBotActivity(bot);
     }));

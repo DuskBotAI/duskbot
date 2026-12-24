@@ -15,6 +15,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(SpeechRecognizerPlugin.class);
+        registerPlugin(DeviceVoicePlugin.class);
         registerPlugin(PushSetupPlugin.class);
         registerPlugin(HapticsPlugin.class);
         registerPlugin(InsetsPlugin.class);

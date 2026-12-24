@@ -188,7 +188,10 @@ function startProxy(target: string, threads: () => ReturnType<typeof scripted> |
       res.end(stagePicture(Number(picture[1])));
       return;
     }
-    const patch = req.method === "GET" && (/^\/api\/bots(\?|$)/.test(path) || path.startsWith("/api/transcripts?") || path.startsWith("/api/notifications") || path in CONNECTED);
+    // the newest page of one chat, which the phone reads again whenever a bot is opened
+    const newest = /^\/api\/threads\/([^/?]+)\/messages\?/.exec(path);
+    const threadPage = newest && !/[?&](around|before)=(?!newest(&|$))/.test(path) ? decodeURIComponent(newest[1]!) : null;
+    const patch = req.method === "GET" && (/^\/api\/bots(\?|$)/.test(path) || path.startsWith("/api/transcripts?") || path.startsWith("/api/notifications") || path in CONNECTED || threadPage !== null);
     const headers = { ...req.headers, host: upstream.host, ...(patch ? { "accept-encoding": "identity" } : {}) };
     const forward = http.request({ host: upstream.hostname, port: upstream.port, path, method: req.method, headers }, (answer) => {
       const map = threads();
@@ -209,6 +212,10 @@ function startProxy(target: string, threads: () => ReturnType<typeof scripted> |
             if (typeof data.unread === "number") data.unread = 0;
           }
           for (const owner of [...(data.bots ?? []), ...(data.groups ?? [])]) patchOwner(owner, map);
+          if (threadPage && Array.isArray(data.messages)) {
+            const messages = rewrite(threadPage, data.messages, map);
+            if (messages) { data.messages = messages; data.activeLeafId = messages.at(-1)?.id ?? null; data.hasMore = messages.length >= SERVER_PAGE; }
+          }
           for (const thread of data.threads ?? []) {
             const messages = rewrite(thread.threadId, thread.messages ?? [], map);
             if (messages) { thread.messages = messages; if ("activeLeafId" in thread) thread.activeLeafId = messages.at(-1)?.id ?? null; if ("hasMore" in thread) thread.hasMore = messages.length >= SERVER_PAGE; }

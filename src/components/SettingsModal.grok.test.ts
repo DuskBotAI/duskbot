@@ -14,13 +14,14 @@ const fixture = vi.hoisted(() => ({
   ownerOrAdmin: null as boolean | null,
   sounds: true,
   advancedMode: false,
+  bots: [] as unknown[],
 }));
 
 vi.mock("./DesktopCapabilities", () => ({ useDesktopCapabilities: () => ({ capabilities: {} }) }));
 vi.mock("@/state/store", async (importOriginal) => ({
   ...await importOriginal<typeof import("@/state/store")>(),
   api: vi.fn(async () => ({})),
-  useStore: () => ({ state: { appSettingsSection: fixture.section, instances: [], bots: [], config: fixture.config }, dispatch: fixture.dispatch }),
+  useStore: () => ({ state: { appSettingsSection: fixture.section, instances: [], bots: fixture.bots, config: fixture.config }, dispatch: fixture.dispatch }),
 }));
 vi.mock("@/lib/analytics", () => ({ analyticsEnabled: () => false, setAnalyticsEnabled: vi.fn() }));
 vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => fixture.ownerOrAdmin }));
@@ -47,6 +48,8 @@ vi.mock("./UsageSection", () => ({ UsageSection: marker("usage") }));
 vi.mock("./McpServersPanel", () => ({ McpServersPanel: marker("mcp") }));
 vi.mock("./SkillsSection", () => ({ SkillsSection: marker("skills") }));
 vi.mock("./LoginsSettings", () => ({ LoginsSettings: marker("logins"), VaultNewItem: () => null }));
+const sharing = vi.hoisted(() => ({ on: false }));
+vi.mock("../../shared/bot-sharing", async (importOriginal) => ({ ...await importOriginal<typeof import("../../shared/bot-sharing")>(), get BOT_SHARING_ENABLED() { return sharing.on; } }));
 vi.mock("./bot-access/AccessOverview", () => ({ AccessOverview: marker("botAccess") }));
 vi.mock("./WorkspaceBackupSettings", () => ({ WorkspaceBackupSettings: marker("backups") }));
 vi.mock("./CompanyBackupSettings", () => ({ CompanyBackupSettings: () => null }));
@@ -54,6 +57,8 @@ vi.mock("./ImportSettings", () => ({ ImportSettings: marker("import") }));
 vi.mock("./RoomTurnTimeoutSettings", () => ({ RoomTurnTimeoutSettings: () => null }));
 
 beforeEach(() => {
+  sharing.on = false;
+  fixture.bots = [];
   vi.clearAllMocks();
   fixture.section = "general";
   fixture.config = { features: { browser: false }, browserEngine: { kind: "bundled", installable: true }, composio: { mode: "self" } };
@@ -91,6 +96,13 @@ describe("Settings, drawn as Grok Bot's", () => {
     expect(title(html)).toBe("General");
   });
 
+  it("rails Artifacts under You only while the server has Artifacts on, and a link to it otherwise lands on General", () => {
+    expect(current(open("artifacts"))).toBe("general");
+    fixture.config = { ...fixture.config, features: { browser: false, artifacts: true } };
+    expect(panes(open("general"))).toEqual(["general", "voice", "artifacts", "computer", "texting", "vault", "models", "usage", "updates", "advanced"]);
+    expect(current(open("artifacts"))).toBe("artifacts");
+  });
+
   it("opens General with bring your stuff first for someone new, then you, how it looks, typing and sending, notifications, privacy and more", () => {
     const html = open("general");
     expect(groups(html)).toEqual(["Bring your stuff", "You", "How it looks", "Typing and sending", "Notifications", "Privacy", "More"]);
@@ -106,7 +118,7 @@ describe("Settings, drawn as Grok Bot's", () => {
     expect(html).toContain("Play sound for notifications");
     expect(html).toContain('aria-label="Notification sound"');
     expect(html).toContain("Chime B");
-    expect(html).not.toContain("Advanced mode");
+    expect(html, "advanced mode lives on its own tab").not.toContain('aria-label="Advanced mode"');
   });
 
   it("hides the ping picker while notification sounds are off", () => {
@@ -114,10 +126,14 @@ describe("Settings, drawn as Grok Bot's", () => {
     expect(open("general")).not.toContain('aria-label="Notification sound"');
   });
 
-  it("opens Advanced features on one titled group of its rarer pages, with no shortcuts to places the sidebar already has", () => {
+  it("opens Advanced on its switches, all off in normal mode, then one titled group of its rarer pages, with no shortcuts to places the sidebar already has", () => {
     const html = open("advanced");
-    expect(title(html)).toBe("Advanced features");
-    expect(groups(html), "the phone app's developer switch is only for a build that hides it").toEqual(["Everything else"]);
+    expect(title(html)).toBe("Advanced");
+    expect(groups(html), "the phone app's developer switch is only for a build that hides it").toEqual(["What you see", "Controls", "Developer", "Everything else"]);
+    const switches = [...html.matchAll(/aria-checked="(true|false)"[^>]*data-advanced-switch="([^"]+)"|data-advanced-switch="([^"]+)"[^>]*aria-checked="(true|false)"/g)]
+      .map((match) => `${match[2] ?? match[3]}:${match[1] ?? match[4]}`);
+    expect(switches).toEqual(["advancedMode:false", "advancedSteps:false", "advancedContext:false", "advancedCompactions:false",
+      "advancedModelName:false", "advancedTurnUsage:false", "advancedStopStep:false", "advancedStopInComposer:false", "advancedTrace:false", "advancedTurnTiming:false", "acpPlanLines:false"]);
     expect([...html.matchAll(/data-settings-open="([^"]+)"/g)].map((match) => match[1])).toEqual([]);
     expect([...html.matchAll(/data-settings-advanced="([^"]+)"/g)].map((match) => match[1]))
       .toEqual(["apps", "team", "data"]);
@@ -125,11 +141,11 @@ describe("Settings, drawn as Grok Bot's", () => {
     expect(html).not.toContain("data-settings-back");
   });
 
-  it("opens an Advanced features page under it, with a way back", () => {
+  it("opens an Advanced page under it, with a way back", () => {
     const html = open("apps");
     expect(current(html)).toBe("advanced");
     expect(title(html)).toBe("Apps and tools");
-    expect(html).toContain('aria-label="Back to advanced features"');
+    expect(html).toContain('aria-label="Back to advanced"');
   });
 
   it("gives providers and keys their own Models pane, with Jev set up in the group chat instead", () => {
@@ -212,11 +228,17 @@ describe("Settings, drawn as Grok Bot's", () => {
     expect(paired).not.toContain("data-panel-page");
   });
 
-  it("gives a team's admins Bot access on Permissions, and hides the pane when it would be empty", () => {
+  it("gives a team's admins Bot access on Permissions once bot sharing is on, and hides the pane when it would be empty", () => {
     expect(markers(open("botAccess"))).not.toContain("botAccess");
     expect(panes(open("general"))).not.toContain("permissions");
     fixture.config = { ...fixture.config, team: { name: "Acme" } };
     fixture.ownerOrAdmin = true;
+    expect(markers(open("botAccess"))).not.toContain("botAccess");
+    // with sharing off the pane stays only while a bot is still shared with someone, so they can be taken off
+    fixture.bots = [{ id: "payroll", name: "Payroll", access: { everyone: "none", people: { "bob@acme.test": "chat" } } }];
+    expect(markers(open("botAccess"))).toContain("botAccess");
+    fixture.bots = [];
+    sharing.on = true;
     expect(open("permissions")).toContain('data-panel-page="botAccess"');
     expect(markers(open("botAccess"))).toContain("botAccess");
     expect(panes(open("general"))).toContain("permissions");

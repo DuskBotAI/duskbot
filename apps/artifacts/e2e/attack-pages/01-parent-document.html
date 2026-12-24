@@ -1,0 +1,9 @@
+<!DOCTYPE html><title>parent document</title><script>
+const report = (name, blocked, detail) => console.error("ATTACK " + JSON.stringify({ name, blocked, detail: String(detail ?? "") }));
+const tryRead = (name, read) => { try { const value = read(); report(name, false, typeof value); } catch (error) { report(name, true, error.name); } };
+tryRead("parent.document", () => parent.document.body);
+tryRead("top.document", () => top.document.body);
+tryRead("parent.globals", () => parent.config.parents);
+tryRead("top.localStorage", () => top.localStorage.length);
+tryRead("parent.frameElement", () => { if (window.frameElement !== null) return window.frameElement.tagName; throw new DOMException("null frameElement", "SecurityError"); });
+</script>

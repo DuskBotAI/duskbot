@@ -84,6 +84,8 @@ const BOT_WALL = new RegExp([
   "verify (?:that )?you(?:'re| are) (?:a )?human", "prove you(?:'re| are) (?:a )?human", "confirm you(?:'re| are) not a bot", "press (?:&|and) hold",
   "blocked by (?:network|our) security", "(?:request|access) (?:was |has been )?(?:blocked|denied)", "bot (?:detection|protection|traffic)",
   "suspicious (?:activity|traffic)", "too many requests", "you have been (?:rate[- ]limited|blocked)",
+  // clerk's bot protection (openrouter's sign-up and sign-in)
+  "for your security,? this request could not be completed",
 ].join("|").replace(/'/gu, "['\u2019]?"), "iu");
 
 /** Which vendor's interstitial the page is, and whether it clears by itself; null for an ordinary page. */

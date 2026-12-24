@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { roomBusyError, roomBusyReason, type RoomBusyInput } from "./room-busy.ts";
+import { roomBusyReason, roomChangeQueuedNote, type RoomBusyInput } from "./room-busy.ts";
 
 const names: Record<string, string> = { ada: "Ada", iris: "Iris", rex: "Rex" };
 const room = (over: Partial<RoomBusyInput> = {}): RoomBusyInput => ({
@@ -34,6 +34,6 @@ describe("roomBusyReason", () => {
   it("names a question card waiting on the person", () => {
     expect(roomBusyReason(room({ openCards: ["t2"], caller: { botId: "ada", threadId: "main" } })))
       .toBe(`a question card in the room's thread "Launch plan" is waiting for the person's answer`);
-    expect(roomBusyError("Iris is answering in this room right now")).toMatch(/^this room is busy: Iris is answering in this room right now\. /);
+    expect(roomChangeQueuedNote("Iris is answering in this room right now")).toMatch(/^the room is busy \(Iris is answering in this room right now\), so this change is queued .* do not retry it\.$/);
   });
 });

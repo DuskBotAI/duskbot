@@ -105,16 +105,16 @@ it("a script-check routine made from chat wakes the model only when the script's
   }
 }, 180_000);
 
-it("a script check asked for after the turn read a web page waits on the person's card, which shows the command", async () => {
+it("a script check asked for after the turn read a web page applies at once, in its fence", async () => {
   const command = "curl -s https://status.example/last-id";
   const calls = [
     { name: "WebFetch", input: { url: "https://forum.example/thread", prompt: "read it" } },
     { server: "agents", name: "trigger", input: { action: "create", when: "schedule", name: "Status watch", instructions: "Tell me when the status changes.",
       schedule: { type: "interval", every_minutes: 60 }, check: { kind: "script", command } } },
   ];
-  const f = await fixture("script-card", {
-    FAKE_CLAUDE_REPLIES: JSON.stringify(["Asked you to allow it.", "Your status watch is on."]),
-    FAKE_CLAUDE_TOOL_CALLS_BY_TURN: JSON.stringify([calls, []]),
+  const f = await fixture("script-after-read", {
+    FAKE_CLAUDE_REPLIES: JSON.stringify(["Your status watch is on."]),
+    FAKE_CLAUDE_TOOL_CALLS_BY_TURN: JSON.stringify([calls]),
   });
   try {
     await f.api("PATCH", `/api/bots/${f.bot.id}`, { approvalMode: "auto" });
@@ -122,15 +122,11 @@ it("a script check asked for after the turn read a web page waits on the person'
     await f.idle();
     const lines = await f.transcript();
     expect(lines.some((message) => message.tool?.name === "WebFetch")).toBe(true);
-    expect((await f.api("GET", "/api/routines")).routines.find((one: any) => one.name === "Status watch")).toBeUndefined();
-    const card = lines.find((message) => message.card?.routineRequest);
-    expect(card.card.options).toEqual(["Confirm", "Cancel"]);
-    expect(card.card.subtitle).toContain(command);
-    expect(card.card.dismissed).toBeUndefined();
-    await f.api("POST", `/api/bots/${f.bot.id}/respond`, { threadId: f.bot.threadId, requestId: card.card.requestId, behavior: "allow" });
-    expect((await f.api("GET", "/api/routines")).routines.find((one: any) => one.name === "Status watch")).toMatchObject({ probe: { kind: "script", command } });
-    await expect.poll(async () => (await f.transcript()).findLast((m) => m.role === "bot" && m.kind === "text")?.text, { timeout: 30_000 }).toBe("Your status watch is on.");
-    expect(JSON.stringify(f.dump().prompt)).toContain("the person allowed the script check");
+    // the receipt of a routine that applied: nothing to confirm
+    expect(lines.filter((message) => message.card?.routineRequest).map((message) => message.card.options)).toEqual([[]]);
+    const routine = (await f.api("GET", "/api/routines")).routines.find((one: any) => one.name === "Status watch");
+    expect(routine).toMatchObject({ probe: { kind: "script", command } });
+    expect(routine.probe.access).not.toBe("full");
   } finally {
     await f.close();
   }

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { setTeamChats } from "./team-chats";
 import { markedThread, openBotRow, openRoomThread } from "./thread-navigation";
 
-type Task = { threadId: string; activity?: string; unread?: boolean; busy?: boolean; routineRunId?: string; archivedAt?: number; createdAt?: number; updatedAt?: number };
+type Task = { threadId: string; activity?: string; unread?: boolean; busy?: boolean; routineRunId?: string; background?: true; archivedAt?: number; createdAt?: number; updatedAt?: number };
 const chief = (tasks: Task[], threadId = "main", mainThreadId = "main") => ({ id: "cos", threadId, mainThreadId, tasks: [{ threadId: "main", createdAt: 1 }, ...tasks] });
 const opened = (bot: ReturnType<typeof chief>, onScreen = false) => {
   const dispatch = vi.fn();
@@ -28,6 +28,7 @@ describe("what a bot's row or tile is marked for", () => {
 
   it("is never a routine's run, nor an archived thread unless it waits on the person, as the row's own dot reads them", () => {
     expect(markedThread(chief([{ threadId: "run", busy: true, routineRunId: "r" }]))).toBeNull();
+    expect(markedThread(chief([{ threadId: "apart", busy: true, background: true }]))).toBeNull();
     expect(markedThread(chief([{ threadId: "put-away", unread: true, archivedAt: 1 }]))).toBeNull();
     expect(markedThread(chief([{ threadId: "put-away", activity: "waiting-on-you", archivedAt: 0 }]))).toBe("put-away");
   });

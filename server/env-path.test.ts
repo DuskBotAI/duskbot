@@ -16,6 +16,8 @@ import {
   splitCliString,
   throwawayWorkspace,
   userHome,
+  SYSTEM_PATH,
+  withSystemPath,
 } from "./env-path.ts";
 import { resolveCli } from "./procs.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
@@ -308,6 +310,15 @@ describe("augmentedPath", () => {
   });
 });
 
+describe("withSystemPath", () => {
+  it("gives a process spawned with no PATH the system directories, and leaves a PATH it was given alone", () => {
+    expect(withSystemPath({ HOME: "/data" }, "linux").PATH).toBe(SYSTEM_PATH);
+    expect(SYSTEM_PATH.split(":")).toContain("/usr/bin");
+    expect(withSystemPath({ PATH: "/opt/x/bin" }, "linux").PATH).toBe("/opt/x/bin");
+    expect(withSystemPath({}, "win32").PATH).toBeUndefined();
+  });
+});
+
 describe("userHome / harnessHome", () => {
   const realPlatform = process.platform;
   const setPlatform = (value: NodeJS.Platform) => {
@@ -549,7 +560,9 @@ winOnly("resolveCli (Windows)", () => {
     expect(resolved.command.toLowerCase()).toBe(join(root, "System32", "WindowsPowerShell", "v1.0", "powershell.exe").toLowerCase());
     expect(resolved.args).toEqual(["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps1, "--version"]);
     const stdout = await new Promise<string>((resolve, reject) => {
-      execFile(resolved.command, resolved.args, (err, out) => (err ? reject(err) : resolve(out)));
+      // windows powershell can sit on an open stdin pipe after its script ends; close it so the run always exits
+      const child = execFile(resolved.command, resolved.args, { timeout: 30_000, windowsHide: true }, (err, out) => (err ? reject(err) : resolve(out)));
+      child.stdin?.end();
     });
     expect(stdout.trim()).toBe("cursor --version");
   });

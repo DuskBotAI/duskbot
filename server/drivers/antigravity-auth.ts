@@ -11,6 +11,7 @@ import { rm } from "node:fs/promises";
 import { killCliTree, spawnCli } from "../procs.ts";
 import { StderrTail, exitDetail } from "./acp/exit-report.ts";
 import {
+  ANTIGRAVITY_BOX_ALLOW_ENV,
   GRACEFUL_EXIT_MS,
   MAX_DIAGNOSTIC_LINE_CHARS,
   STARTUP_TIMEOUT_MS,
@@ -22,6 +23,7 @@ import {
 import {
   antigravityLoginResponse,
   parseAntigravityAuthorizationUrl,
+  readAntigravityLoginResponse,
   type AntigravityAuthorizationUrl,
 } from "./antigravity-oauth.ts";
 import { acceptNewAntigravitySignIn } from "./antigravity-signin.ts";
@@ -34,8 +36,21 @@ async function rmLegacyAndKeep(profile: AntigravityProfile): Promise<void> {
   await acceptNewAntigravitySignIn(profile).catch(() => {});
 }
 
-const AUTH_TIMEOUT_MS = 5 * 60_000;
+/** How long a link waits after it was last handed out; the onboarding sheet waits as long. */
+const AUTH_TIMEOUT_MS = 15 * 60_000;
+/** One `--login` process is never kept longer than this, however often its link is opened again. */
+const MAX_FLOW_MS = 60 * 60_000;
+/** Closer than this to MAX_FLOW_MS, starting again spawns a new login instead of reopening the old link. */
+const REUSE_MIN_LEFT_MS = 60_000;
 const COMPLETE_TIMEOUT_MS = 90_000;
+const EARLIER_STATES_KEPT = 8;
+
+export const ANTIGRAVITY_SIGNIN_ENDED = "This Google sign-in ended before the code arrived. Start sign-in again and use the code from the page that opens.";
+export const ANTIGRAVITY_CODE_REFUSED = "Google didn't accept that code. A code works once, and only from the Google page dusk bot opened last. Start sign-in again and copy the new code.";
+export const ANTIGRAVITY_GOOGLE_UNREACHABLE = "Google couldn't be reached to finish signing in. Check your connection, then start sign-in again.";
+export const ANTIGRAVITY_EARLIER_PAGE = "That code is from an earlier Google page. Use the code from the page dusk bot opened last, or open Google sign-in again.";
+
+const NETWORK_FAILURE = /dial tcp|no such host|i\/o timeout|connection (?:refused|reset)|network is unreachable|TLS handshake|ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN|context deadline exceeded/iu;
 
 export interface AntigravityAuthStart {
   phase: "waiting" | "succeeded";
@@ -51,9 +66,11 @@ interface LoginFlow {
   completed: Promise<void>;
   exited: Promise<void>;
   pending: AntigravityAuthorizationUrl;
+  startedAt: number;
   expiresAt: number;
-  expiryTimer: ReturnType<typeof setTimeout>;
+  expiryTimer: ReturnType<typeof setTimeout> | undefined;
   submitted: boolean;
+  stderr: StderrTail;
   stop: () => Promise<boolean>;
 }
 
@@ -87,6 +104,8 @@ export function antigravityCliOutdated(stderr: string): boolean {
 
 export class AntigravityAuthController {
   private flow: LoginFlow | null = null;
+  /** `state` of links whose login process ended, newest last: a paste of their page is told apart from a typo. */
+  private readonly earlierStates: string[] = [];
   private startingStop: (() => Promise<boolean>) | null = null;
   private readonly onSignedIn: () => void;
 
@@ -95,6 +114,16 @@ export class AntigravityAuthController {
   }
 
   async start(runtime: AntigravityRuntime, profile: AntigravityProfile): Promise<AntigravityAuthStart> {
+    // Security: the code Google gives works only with the PKCE verifier inside the `--login` process that printed its
+    // link, so a second start must not replace a process whose link the person may already have finished.
+    const live = this.flow;
+    const now = Date.now();
+    if (live && !live.submitted && live.profile.directory === profile.directory && now < live.expiresAt &&
+      live.startedAt + MAX_FLOW_MS - now >= REUSE_MIN_LEFT_MS) {
+      live.expiresAt = Math.min(live.startedAt + MAX_FLOW_MS, Math.max(live.expiresAt, now + AUTH_TIMEOUT_MS));
+      this.armExpiry(live);
+      return { phase: "waiting", flowId: live.id, authorizationUrl: live.pending.authorizationUrl, expiresAt: new Date(live.expiresAt).toISOString() };
+    }
     await this.cancelAndWait();
     const child = spawnCli(
       runtime.executablePath,
@@ -103,7 +132,7 @@ export class AntigravityAuthController {
         cwd: profile.directory,
         env: loginEnvironment(profile.environment, profile.directory),
         stdio: ["pipe", "pipe", "pipe"],
-        box: { net: "shared" as const },
+        box: { net: "shared" as const, allowEnv: [...ANTIGRAVITY_BOX_ALLOW_ENV] },
       },
       "bot",
     );
@@ -232,15 +261,8 @@ export class AntigravityAuthController {
       }
 
       const flowId = randomUUID();
-      const expiresAt = Date.now() + AUTH_TIMEOUT_MS;
-      const expiryTimer = setTimeout(() => {
-        if (this.flow?.id === flowId && !this.flow.submitted) {
-          this.flow = null;
-          void stop();
-        }
-      }, AUTH_TIMEOUT_MS);
-      expiryTimer.unref?.();
-
+      const startedAt = Date.now();
+      const expiresAt = startedAt + AUTH_TIMEOUT_MS;
       const flow: LoginFlow = {
         id: flowId,
         child,
@@ -248,14 +270,18 @@ export class AntigravityAuthController {
         completed,
         exited,
         pending: outcome.request,
+        startedAt,
         expiresAt,
-        expiryTimer,
+        expiryTimer: undefined,
         submitted: false,
+        stderr: stderrTail,
         stop,
       };
       this.flow = flow;
+      this.armExpiry(flow);
       void exited.then(() => {
-        clearTimeout(expiryTimer);
+        clearTimeout(flow.expiryTimer);
+        this.ended(flow);
         if (this.flow === flow) this.flow = null;
       });
       return {
@@ -271,21 +297,42 @@ export class AntigravityAuthController {
     }
   }
 
+  private armExpiry(flow: LoginFlow): void {
+    clearTimeout(flow.expiryTimer);
+    flow.expiryTimer = setTimeout(() => {
+      if (this.flow !== flow || flow.submitted) return;
+      if (Date.now() < flow.expiresAt) return this.armExpiry(flow);
+      this.flow = null;
+      this.ended(flow);
+      void flow.stop();
+    }, Math.max(0, flow.expiresAt - Date.now()));
+    flow.expiryTimer.unref?.();
+  }
+
+  private ended(flow: LoginFlow): void {
+    const { state } = flow.pending;
+    if (this.earlierStates.includes(state)) return;
+    this.earlierStates.push(state);
+    if (this.earlierStates.length > EARLIER_STATES_KEPT) this.earlierStates.shift();
+  }
+
   async complete(flowId: string, response: string): Promise<void> {
     const flow = this.flow;
     if (!flow || flow.id !== flowId || Date.now() >= flow.expiresAt) {
-      throw new Error("This Google sign-in is no longer active. Start again.");
+      if (flow?.id === flowId) this.cancel();
+      throw Object.assign(new Error(ANTIGRAVITY_SIGNIN_ENDED), { status: 404 });
     }
     if (flow.submitted) {
       throw Object.assign(new Error("The sign-in code was already sent. Wait for Google to finish."), { status: 409 });
     }
-    const validated = antigravityLoginResponse(flow.pending, response);
-    if (!validated) {
+    const read = readAntigravityLoginResponse(flow.pending, response, this.earlierStates);
+    if (!("line" in read)) {
       throw Object.assign(
-        new Error("Paste the code from the Antigravity page, or that page's full URL."),
+        new Error(read.refused === "stale" ? ANTIGRAVITY_EARLIER_PAGE : "Paste the code from the Antigravity page, or that page's full URL."),
         { status: 400 },
       );
     }
+    const validated = read.line;
     flow.submitted = true;
     clearTimeout(flow.expiryTimer);
     let completeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -296,8 +343,11 @@ export class AntigravityAuthController {
       });
       flow.child.stdin!.write(`${validated}\n`);
       flow.child.stdin!.end();
-      await Promise.race([flow.completed.catch(() => {
-        throw new Error("Google didn't accept that code. Start sign-in again and paste the whole code from the Antigravity page.");
+      await Promise.race([flow.completed.catch(async () => {
+        // Antigravity CLI can exit non-zero after it already stored the sign-in; that is still a sign-in.
+        if (await antigravityProfileAuthenticated(flow.profile)) return;
+        console.warn(`antigravity: Google sign-in did not finish after the code was sent${exitDetail(flow.child.exitCode, flow.child.signalCode, flow.stderr.text)}`);
+        throw new Error(NETWORK_FAILURE.test(flow.stderr.text) ? ANTIGRAVITY_GOOGLE_UNREACHABLE : ANTIGRAVITY_CODE_REFUSED);
       }), completeTimeout]);
       if (!(await antigravityProfileAuthenticated(flow.profile))) {
         throw new Error("Antigravity finished without saving a Google sign-in. Start sign-in again.");
@@ -320,6 +370,7 @@ export class AntigravityAuthController {
     if (!flow) return;
     this.flow = null;
     clearTimeout(flow.expiryTimer);
+    this.ended(flow);
     void flow.stop();
   }
 
@@ -328,7 +379,7 @@ export class AntigravityAuthController {
     this.startingStop = null;
     const flow = this.flow;
     this.flow = null;
-    if (flow) clearTimeout(flow.expiryTimer);
+    if (flow) { clearTimeout(flow.expiryTimer); this.ended(flow); }
     await Promise.all([
       starting ? starting() : Promise.resolve(true),
       flow ? flow.stop() : Promise.resolve(true),

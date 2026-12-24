@@ -315,8 +315,19 @@ final class RootViewController: UIViewController, UINavigationControllerDelegate
         UIView.animate(withDuration: 0.14, animations: { picture.alpha = 0 }, completion: { _ in picture.removeFromSuperview() })
     }
 
-    func presentSheet(height: CGFloat?, delegate: UIAdaptivePresentationControllerDelegate, shown: @escaping () -> Void) {
+    /// UIKit refuses a present while this controller already presents something (an alert, the share sheet, a browser)
+    /// and then never calls its completion: one on its way out is waited for, any other leaves the page where it was
+    /// and `refused` runs, so the web view is never left detached under a still picture of itself.
+    func presentSheet(height: CGFloat?, delegate: UIAdaptivePresentationControllerDelegate, retries: Int = 4, shown: @escaping () -> Void, refused: @escaping () -> Void) {
         guard sheetNavigation == nil else { shown(); return }
+        if let other = presentedViewController {
+            guard other.isBeingDismissed, retries > 0 else { thaw(); refused(); return }
+            let retry = { [weak self] in
+                DispatchQueue.main.async { self?.presentSheet(height: height, delegate: delegate, retries: retries - 1, shown: shown, refused: refused) }
+            }
+            if let coordinator = other.transitionCoordinator { coordinator.animate(alongsideTransition: nil) { _ in retry() } } else { retry() }
+            return
+        }
         preparingSheet = false
         _ = installFreezeCover()
         glassPlugin?.setMainSheetFreeze(.active)
@@ -360,6 +371,12 @@ final class RootViewController: UIViewController, UINavigationControllerDelegate
         present(navigation, animated: true) { [weak self] in
             self?.reconcileSheetChrome(settled: true)
             shown()
+        }
+        guard presentedViewController === navigation else {
+            sheetEnded()
+            thaw()
+            refused()
+            return
         }
         setNeedsStatusBarAppearanceUpdate()
     }
@@ -824,7 +841,8 @@ public class ChromePlugin: CAPPlugin, CAPBridgedPlugin, UIAdaptivePresentationCo
                 root.mainNavigation.setNavigationBarHidden(true, animated: false)
                 call.resolve()
             }
-            if let sheet = root.sheetNavigation {
+            // a sheet UIKit never presented has no dismissal to wait for
+            if let sheet = root.sheetNavigation, sheet.presentingViewController != nil {
                 sheet.dismiss(animated: false) {
                     root.sheetEnded()
                     clear()
@@ -1129,10 +1147,13 @@ public class ChromePlugin: CAPPlugin, CAPBridgedPlugin, UIAdaptivePresentationCo
         let height = call.getDouble("height").map { CGFloat($0) }
         DispatchQueue.main.async {
             guard let root = self.root else { call.reject("No root.", "unavailable"); return }
-            root.presentSheet(height: height, delegate: self) {
+            root.presentSheet(height: height, delegate: self, shown: {
                 self.focusSearchBar()
                 call.resolve()
-            }
+            }, refused: {
+                self.notifyListeners("sheetDismissed", data: [:])
+                call.resolve()
+            })
         }
     }
 

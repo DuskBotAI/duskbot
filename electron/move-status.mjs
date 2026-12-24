@@ -4,6 +4,7 @@
 import { teamPlan } from "./cloud-team-plan.mjs";
 import { FAILURE_CODES, FAILURE_PHASES, safeSentence } from "./move-failure.mjs";
 import { awayIn } from "./one-home.mjs";
+import { createOutageLog, errorText } from "./outage-log.mjs";
 
 export const MOVE_STATUS_VERSION = 1;
 /** `none`: no move has started on this computer; the rest are the journal's phases (one-home.mjs). */
@@ -116,11 +117,13 @@ export function moveStatus({ journal, state, kept, facts = { noted: null, waitin
 /**
  * Sends `status()` to the Admin with `send` (true once recorded, false when the Admin doesn't take reports yet) for the
  * sign-in `signIn()` names: a moment after it changes, at most once a minute, and every 15 minutes while it doesn't.
- * Fire and forget: a report that fails is only logged, and nothing about the move waits for it or changes with it.
+ * Fire and forget: a report that fails waits longer after each failure (1 minute doubling to 15), is logged once per
+ * outage, and nothing about the move waits for it or changes with it.
  */
 export function createMoveStatusReport({ status, send, signIn, now = Date.now, log = () => {},
   timers = { set: (work, ms) => { const timer = setTimeout(work, ms); timer.unref?.(); return timer; }, clear: (timer) => clearTimeout(timer) } }) {
-  let timer = null, dueAt = Infinity, sent = null, triedAt = -Infinity, offUntil = -Infinity, busy = false, again = false, closed = false;
+  const outage = createOutageLog(log);
+  let timer = null, dueAt = Infinity, sent = null, triedAt = -Infinity, offUntil = -Infinity, failedUntil = -Infinity, failures = 0, busy = false, again = false, closed = false;
   const plan = (ms) => {
     if (closed) return;
     if (timer) timers.clear(timer);
@@ -137,13 +140,20 @@ export function createMoveStatusReport({ status, send, signIn, now = Date.now, l
       try { who = signIn(); body = who ? status() : null; } catch (error) { log(`one home: the move's status could not be read (${error?.message ?? error})`); }
       if (!body) return plan(MOVE_STATUS_HEARTBEAT_MS);
       const at = now(), key = JSON.stringify(body), same = sent?.key === key && sent.who === who;
-      const wait = Math.max(same ? sent.at + MOVE_STATUS_HEARTBEAT_MS - at : 0, triedAt + MOVE_STATUS_GAP_MS - at, offUntil - at);
+      const wait = Math.max(same ? sent.at + MOVE_STATUS_HEARTBEAT_MS - at : 0, triedAt + MOVE_STATUS_GAP_MS - at, offUntil - at, failedUntil - at);
       if (wait > 0) return plan(wait);
       triedAt = at;
       try {
         if (await send(body)) sent = { key, who, at };
         else offUntil = at + MOVE_STATUS_OFF_MS;
-      } catch (error) { log(`one home: the Admin hears where the move stands later (${error?.message ?? error})`); }
+        failures = 0;
+        failedUntil = -Infinity;
+        outage.ok("one home: the Admin hears where the move stands again");
+      } catch (error) {
+        failedUntil = at + Math.min(MOVE_STATUS_HEARTBEAT_MS, MOVE_STATUS_GAP_MS * 2 ** failures);
+        failures += 1;
+        outage.failed(errorText(error), `one home: the Admin hears where the move stands later (${errorText(error)})`);
+      }
       plan(MOVE_STATUS_HEARTBEAT_MS);
     } finally {
       busy = false;

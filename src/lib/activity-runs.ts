@@ -11,7 +11,9 @@ export type ActivityTranscriptItem =
 
 export type TranscriptItem =
   | ActivityTranscriptItem
-  | { kind: "turn"; id: string; turnId: string; label: string; messages: Message[] };
+  | { kind: "turn"; id: string; turnId: string; label: string; messages: Message[]; startedAt: number;
+      /** No reply has ended this turn yet: it may still be running. */
+      unended?: true };
 
 export function statusActivity(message: Message): { kind: "recovery" | "notice" | "stopped"; text: string } | null {
   const name = message.kind === "activity" ? message.tool?.name : undefined;
@@ -76,11 +78,43 @@ function settledTurnFolds(messages: Message[], folded: (message: Message, turnId
     const firstIndex = before.findIndex((message) => message.turnId === turnId);
     const startedAt = turnStartedAt(messages, firstIndex, rows[0].at);
     const label = workedLabel(Math.max(0, terminal.at - startedAt));
-    byAnchorId.set(rows[0].id, { kind: "turn", id: `turn:${turnId}`, turnId, label, messages: rows });
+    byAnchorId.set(rows[0].id, { kind: "turn", id: `turn:${turnId}`, turnId, label, messages: rows, startedAt });
     for (const message of rows) hiddenIds.add(message.id);
   });
 
   return { byAnchorId, hiddenIds };
+}
+
+/** Advanced mode folds every tool step of a turn, failed and running ones too, the bot's lines from its first step on
+ * (so a line that lands mid-turn never moves when the next step comes), and a turn no reply has ended yet. */
+function advancedTurnFolds(messages: Message[]) {
+  const span = new Map<string, { first: number }>();
+  messages.forEach((message, index) => {
+    if (message.turnId && isToolStep(message) && !span.has(message.turnId)) span.set(message.turnId, { first: index });
+  });
+  const inFold = (message: Message, index: number) => {
+    const turn = message.turnId ? span.get(message.turnId) : undefined;
+    if (!turn || index < turn.first) return false;
+    return isToolStep(message) || (message.role === "bot" && message.kind === "text" && !message.turnTerminal && !message.attachments?.length);
+  };
+  const folded = new Set(messages.filter(inFold).map((message) => message.id));
+  const folds = settledTurnFolds(messages, (message, turnId) => message.turnId === turnId && folded.has(message.id));
+  const ended = new Set(messages.filter((one) => one.turnTerminal && one.turnId).map((one) => one.turnId));
+  const open = new Map<string, Message[]>();
+  for (const message of messages) {
+    if (!message.turnId || ended.has(message.turnId) || !folded.has(message.id)) continue;
+    const rows = open.get(message.turnId) ?? [];
+    rows.push(message);
+    open.set(message.turnId, rows);
+  }
+  for (const [turnId, rows] of open) {
+    const firstIndex = messages.findIndex((message) => message.turnId === turnId);
+    const startedAt = turnStartedAt(messages, firstIndex, rows[0]!.at);
+    const label = workedLabel(Math.max(0, rows.at(-1)!.at - startedAt));
+    folds.byAnchorId.set(rows[0]!.id, { kind: "turn", id: `turn:${turnId}`, turnId, label, messages: rows, startedAt, unended: true });
+    for (const message of rows) folds.hiddenIds.add(message.id);
+  }
+  return folds;
 }
 
 /** A conversation keeps the bot's own progress lines and folds only its finished tool steps. */
@@ -88,11 +122,11 @@ function toolStepFolds(messages: Message[]) {
   return settledTurnFolds(messages, (message, turnId) => message.turnId === turnId && foldable(message));
 }
 
-function group(messages: Message[], foldAssistantTurns: boolean): TranscriptItem[] {
+function group(messages: Message[], foldAssistantTurns: boolean, advanced = false): TranscriptItem[] {
   const items: TranscriptItem[] = [];
-  const folds = foldAssistantTurns
-    ? toolStepFolds(messages)
-    : { byAnchorId: new Map<string, TurnFold>(), hiddenIds: new Set<string>() };
+  const folds = !foldAssistantTurns
+    ? { byAnchorId: new Map<string, TurnFold>(), hiddenIds: new Set<string>() }
+    : advanced ? advancedTurnFolds(messages) : toolStepFolds(messages);
   let run: Message[] = [];
   const flush = () => {
     if (run.length > 1) items.push({ kind: "run", id: `run:${run[0].id}`, messages: run });
@@ -131,8 +165,8 @@ export function groupActivityRuns(messages: Message[]): ActivityTranscriptItem[]
   return group(messages, false) as ActivityTranscriptItem[];
 }
 
-export function groupTranscript(messages: Message[]): TranscriptItem[] {
-  return group(messages, true);
+export function groupTranscript(messages: Message[], { advanced = false }: { advanced?: boolean } = {}): TranscriptItem[] {
+  return group(messages, true, advanced);
 }
 
 const MAX_NAMES = 3;

@@ -41,6 +41,7 @@ const tasks: Task[] = [
   task("taxes", "Sort the tax receipts", 9),
   task("gift", "Birthday gift ideas", 10),
   task("run", "Morning brief run", 0, { routineRunId: "run-1" }),
+  task("apart", "Worked apart", 0, { background: true }),
 ];
 const reply = (threadId: string, text: string): Message => ({ id: `${threadId}-reply`, role: "bot", kind: "text", text, at: now });
 const lines: Record<string, string> = {
@@ -239,6 +240,17 @@ describe("a bot's conversations in its panel", () => {
     fixture.dispatch.mockReset();
     click(menuFor("Translate the launch post").find((button) => button.textContent === "Archive")!);
     expect(fixture.dispatch.mock.calls).toEqual([[{ type: "updateTask", botId: "research", threadId: "launch", patch: { archivedAt: expect.any(Number) } }]]);
+  });
+
+  it("never lists a routine's run, open, current or archived", () => {
+    render(research({ threadId: "run", messages: [] }));
+    expect(listed()).not.toContain("run");
+    expect(listed()).not.toContain("apart");
+    render(research({ tasks: tasks.map((one) => one.threadId === "run" ? { ...one, archivedAt: now - 1000 } : one) }));
+    expect(listed()).not.toContain("run");
+    const archived = host.querySelector("[data-conversations-archived]");
+    if (archived) click(archived);
+    expect(listed()).not.toContain("run");
   });
 
   it("keeps the search open when archiving leaves one conversation listed", () => {

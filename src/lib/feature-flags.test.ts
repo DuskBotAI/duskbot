@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { builtInBrowserEnabled, llmThreadTitlesEnabled, parseSkillReviewSteps, phoneAppEnabled, phoneAppPrompted, roomMemoryCaptureEnabled, shareLearnedSkillsMode, showToolCallsEnabled, skillAuthoringEnabled, skillReviewEnabled, skillReviewSteps, skillReviewUnavailableEngines } from "./feature-flags";
+import { ADVANCED_FEATURE_KEYS, advancedModePatch } from "../../shared/advanced-features";
+import { advancedFeature, advancedModeEnabled, composerStopEnabled, builtInBrowserEnabled, llmThreadTitlesEnabled, parseSkillReviewSteps, phoneAppEnabled, phoneAppPrompted, roomMemoryCaptureEnabled, shareLearnedSkillsMode, showToolCallsEnabled, skillAuthoringEnabled, skillReviewEnabled, skillReviewSteps, skillReviewUnavailableEngines } from "./feature-flags";
 
 describe("experimental feature flags", () => {
   it("keeps skill authoring on by default, before and after the config arrives", () => {
@@ -74,9 +75,36 @@ describe("experimental feature flags", () => {
     expect(showToolCallsEnabled({ features: { showToolCalls: true } })).toBe(true);
   });
 
+  it("keeps advanced mode off until switched on, and shows tool steps with it", () => {
+    expect(advancedModeEnabled(null)).toBe(false);
+    expect(advancedModeEnabled({ features: { advancedMode: false } })).toBe(false);
+    expect(advancedModeEnabled({ features: { advancedMode: true } })).toBe(true);
+    expect(showToolCallsEnabled({ features: { advancedMode: true } })).toBe(true);
+  });
+
+  it("starts every Advanced piece off in normal mode and lets each one differ from the top switch", () => {
+    for (const key of ["advancedSteps", "advancedContext", "advancedCompactions", "advancedStopStep", "advancedStopInComposer", "advancedTrace", "acpPlanLines",
+      "advancedModelName", "advancedTurnUsage", "advancedTurnTiming"] as const) {
+      expect(advancedFeature(null, key)).toBe(false);
+    }
+    expect(composerStopEnabled({ features: { advancedMode: true } })).toBe(true);
+    expect(advancedFeature({ features: { advancedMode: true } }, "acpPlanLines")).toBe(false);
+    expect(advancedFeature({ features: { advancedMode: true, advancedTrace: false } }, "advancedTrace")).toBe(false);
+    expect(advancedFeature({ features: { advancedContext: true } }, "advancedContext")).toBe(false);
+    expect(advancedFeature({ features: { advancedContext: true, advancedSteps: true } }, "advancedContext")).toBe(true);
+  });
+
+  it("saves the top switch with its whole set, back to normal mode when off", () => {
+    const on = advancedModePatch(true), off = advancedModePatch(false);
+    expect(on).toMatchObject({ advancedMode: true, advancedSteps: true, advancedTrace: true, advancedStopInComposer: true, advancedModelName: true, advancedTurnUsage: true, advancedTurnTiming: true });
+    expect(off).toMatchObject({ advancedMode: false, advancedSteps: false, advancedTrace: false, advancedStopInComposer: false });
+    expect("acpPlanLines" in on).toBe(false);
+    expect(ADVANCED_FEATURE_KEYS.every((key) => key in on)).toBe(true);
+  });
+
   it("offers Regenerate title only while the server has generated titles on", () => {
-    expect(llmThreadTitlesEnabled(null)).toBe(false);
-    expect(llmThreadTitlesEnabled({ features: {} })).toBe(false);
+    expect(llmThreadTitlesEnabled(null)).toBe(true);
+    expect(llmThreadTitlesEnabled({ features: {} })).toBe(true);
     expect(llmThreadTitlesEnabled({ features: { llmThreadTitles: false } })).toBe(false);
     expect(llmThreadTitlesEnabled({ features: { llmThreadTitles: true } })).toBe(true);
   });

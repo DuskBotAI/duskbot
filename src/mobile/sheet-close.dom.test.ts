@@ -54,6 +54,17 @@ async function opened() {
 }
 
 describe("closing a sheet", () => {
+  it("lets taps through to the page as soon as it starts to close, and takes them again if it opens back", async () => {
+    await opened();
+    const layer = () => host.querySelector(".mobile-sheet-layer")!;
+    expect(layer().classList.contains("pointer-events-none")).toBe(false);
+    render(false);
+    expect(mounted()).toBe(true);
+    expect(layer().classList.contains("pointer-events-none")).toBe(true);
+    render(true);
+    expect(layer().classList.contains("pointer-events-none")).toBe(false);
+  });
+
   it("slides away on the compositor on the same spring it rose on, and unmounts only once it has left", async () => {
     await opened();
     const rise = sheetRuns()[0]!;

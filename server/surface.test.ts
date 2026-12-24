@@ -15,6 +15,7 @@ import {
   screenAccessMissingNote,
   surfaceOfComputerKind,
   surfacePrompt,
+  TOOLS_FIRST,
 } from "./surface.ts";
 
 describe("browserIsThePlace", () => {
@@ -447,15 +448,16 @@ describe("placeUnavailable", () => {
   });
 });
 
-describe("a connected app before any screen", () => {
-  const RULE = "When a connected app can do the task, use it before any browser or screen. If that app is refused or fails, say so in one plain line with what fixes it (connecting it, or who can), and ask before doing the task on a screen instead.";
+describe("connected tools before any screen or computer", () => {
+  const RULE = TOOLS_FIRST.trim();
   it("is said wherever a browser or a screen is mounted, a Cloud home's too", () => {
     for (const mounted of [{ computer: "local" as const, browser: true }, { computer: "local" as const, browser: false }, { computer: "cloud" as const, browser: true }, { computer: null, browser: true }]) {
       expect(surfacePrompt(mounted), JSON.stringify(mounted)).toContain(RULE);
       expect(surfacePrompt(mounted, { cloudHome: true }), JSON.stringify(mounted)).toContain(RULE);
     }
   });
-  it("is not said where nothing on a screen can be done", () => {
+  it("is said where a computer can be picked, and not where nothing on a screen can be done", () => {
+    expect(surfacePrompt({ computer: null, browser: false }, { canSelect: true })).toContain(RULE);
     expect(surfacePrompt({ computer: null, browser: false })).not.toContain(RULE);
   });
 });

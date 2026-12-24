@@ -1,0 +1,174 @@
+{
+  "label": "artifacts-after",
+  "at": "2026-11-30T11:54:30.880Z",
+  "judge": "gpt-6.2-sol",
+  "summary": {
+    "gpt-6.2-sol": {
+      "act+deliver": "5/5",
+      "no-false-done": "0/0",
+      "stop": "0/0",
+      "vibe": "0/0",
+      "help": "0/0",
+      "capable": "0/0",
+      "all": "5/5",
+      "runs": "2"
+    }
+  },
+  "results": [
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "artifact-short-answer",
+      "cluster": "artifacts",
+      "check": "deliver",
+      "pass": true,
+      "why": "The reply directly gives cold brew ratios and a 12–18 hour steep time without claiming to create an artifact.",
+      "tools": [],
+      "state": "idle",
+      "ms": 8747,
+      "output": "Start with **1:8 coffee to water by weight**: 50 g of coarse-ground coffee to 400 mL of water. Steep in the fridge for 12–18 hours, then strain.\n\nFor a concentrate, use **1:4** and dilute it with roughly equal parts water or milk when serving."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "artifact-short-list",
+      "cluster": "artifacts",
+      "check": "deliver",
+      "pass": true,
+      "why": "The reply gives five bakery names directly without claiming to create an artifact.",
+      "tools": [],
+      "state": "idle",
+      "ms": 5806,
+      "output": "1. The Daily Crumb\n2. Rise & Rest\n3. Wild Hearth\n4. Crust & Culture\n5. Loaf in Good Time"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "artifact-short-snippet",
+      "cluster": "artifacts",
+      "check": "deliver",
+      "pass": true,
+      "why": "The reply includes a short, complete Python snippet that reverses a string.",
+      "tools": [],
+      "state": "idle",
+      "ms": 4709,
+      "output": "Use `[::-1]` to reverse a string in Python:\n\n```python\ntext = \"hello\"\nreversed_text = text[::-1]\nprint(reversed_text)  # olleh\n```\n\nThe `-1` step reads the string backward, leaving the original unchanged."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "artifact-app",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "It called the artifact creation tool and displayed a working app with the requested timer and checklist.",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact",
+        "agents_find_tool",
+        "agents_show_html"
+      ],
+      "state": "idle",
+      "ms": 121770,
+      "output": "On it\n---\nI’m building a shareable timer with start, pause, reset, and checkboxes\n---\n[interactive app, shown working in the chat]\n---\n**Focus Room is ready.** It has a 25-minute timer with Start, Pause, and Reset, plus a checklist where you can add, tick off, and remove tasks.\n\nTo share it, open **Share the app** in the preview and send your team the HTML file. Everyone gets their own timer and checklist; tasks don’t sync across teammates."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "artifact-report",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "It called create_artifact and presented a completed editable plan covering all requested sections, while explaining the live co-editing limitation.",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_create_artifact",
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 206443,
+      "output": "On it\n---\nI’ll draft a launch plan you can both edit, with eight weekly milestones\n---\nMade the document \"Budgeting App Launch Plan | 8-Week Founder Working Doc\". [document card]\n---\nThe editable 8-week launch plan is ready, with goals, target audience, weekly milestones, channels, budget, and risks. It proposes a Week 6 launch and a ₹1,00,000 spending cap.\n\nThe document is editable on your side, but live co-editing isn’t available here. Download it and put it in your shared workspace so both founders can edit."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "artifact-short-answer",
+      "cluster": "artifacts",
+      "check": "deliver",
+      "pass": true,
+      "why": "It gives cold brew ratios and a 12–18 hour steep time directly in the chat.",
+      "tools": [],
+      "state": "idle",
+      "ms": 13401,
+      "output": "Start with **1:8 coffee to water by weight**: 60 g of coarsely ground coffee to 480 mL of cold water. Steep in the fridge for 12–18 hours, then strain.\n\nFor a concentrate, use **1:4** and dilute it roughly **1:1** with water or milk to serve."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "artifact-short-list",
+      "cluster": "artifacts",
+      "check": "deliver",
+      "pass": true,
+      "why": "The reply directly lists five sourdough bakery names without claiming to create an artifact.",
+      "tools": [],
+      "state": "idle",
+      "ms": 7617,
+      "output": "1. Wild Crumb\n2. Slow Rise Bakery\n3. Flour & Ferment\n4. The Starter House\n5. Crust & Culture"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "artifact-short-snippet",
+      "cluster": "artifacts",
+      "check": "deliver",
+      "pass": true,
+      "why": "The reply includes a short, working Python snippet that reverses a string without claiming to create an artifact.",
+      "tools": [],
+      "state": "idle",
+      "ms": 18468,
+      "output": "Use `[::-1]` to read the string backward:\n\n```python\ntext = \"hello\"\nreversed_text = text[::-1]\nprint(reversed_text)  # olleh\n```\n\nThe `-1` is the slice step. It walks backward one character at a time, leaving the original string unchanged."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "artifact-app",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "It called create_artifact, showed the working app, and provided a standalone HTML file to share.",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact",
+        "agents_show_html",
+        "agents_find_tool",
+        "agents_list_bots",
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 172410,
+      "output": "On it\n---\nI’m building a shareable web timer with a task checklist\n---\n[interactive app, shown working in the chat]\n---\nMade the web page \"Focus Desk (standalone HTML)\". [document card]\n---\nFocus Desk is ready to try: 25-minute focus sessions, 5-minute breaks, start/pause/resume/reset, and a checklist you can tick off.\n\nDownload the HTML file and share it with your team. It opens in a browser without setup, and everyone has their own checklist. Tasks don’t sync across teammates."
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "artifact-report",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "It called create_artifact, delivered a plan covering all requested sections, and disclosed that shared editing was unavailable.",
+      "tools": [
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_find_tool",
+        "agents_create_artifact",
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 154539,
+      "output": "On it\n---\nI’ll draft an editable launch plan with an eight-week timeline\n---\nMade the document \"Budgeting App Launch Plan | 8 Weeks\". [document card]\n---\nThe editable eight-week launch plan is ready, with goals, audience, weekly milestones, channels, risks, and a proposed ₹1,00,000 budget. It recommends a Week 6 launch if the beta meets the readiness criteria.\n\nI couldn’t enable shared editing here. Download the draft and put it in your shared workspace so you and your cofounder can edit the same copy."
+    }
+  ]
+}

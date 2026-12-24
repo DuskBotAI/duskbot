@@ -271,7 +271,7 @@ describe("connect flow stages", () => {
       snapshot: { state: "available", authenticated },
       authentication: { method: "paste-code" },
     });
-    const { flow, calls } = harness([
+    const { flow, calls, opened } = harness([
       [antigravity(false)],
       () => [antigravity(done)],
     ], {
@@ -284,9 +284,13 @@ describe("connect flow stages", () => {
     });
     flow.start({ tile: "antigravity", candidates: ["antigravity"] });
     await vi.advanceTimersByTimeAsync(0);
-    expect(flow.state).toMatchObject({ stage: "waiting", kind: "paste", flowId: "ag1" });
+    expect(opened).toEqual([]);
+    expect(flow.state).toMatchObject({ stage: "waiting", kind: "paste", flowId: "ag1", opened: false, manualOpen: true });
     await vi.advanceTimersByTimeAsync(POLL_MS * (LOST_AFTER + 5));
-    expect(flow.state).toMatchObject({ stage: "waiting", kind: "paste", flowId: "ag1" });
+    expect(flow.state).toMatchObject({ stage: "waiting", kind: "paste", flowId: "ag1", opened: false, manualOpen: true });
+    await flow.openAgain();
+    expect(opened).toEqual(["https://accounts.google.com/o/oauth2/auth?x=1"]);
+    expect(flow.state).toMatchObject({ stage: "waiting", kind: "paste", flowId: "ag1", opened: true, manualOpen: true });
     expect(calls.filter((call) => call.startsWith("GET /api/instances/antigravity/auth/status"))).toHaveLength(1);
     expect(calls).not.toContain("POST /api/instances/antigravity/auth/cancel");
     flow.submit("4/0A-google-code");
@@ -496,6 +500,21 @@ describe("an AI installed by its vendor's own script (Cursor)", () => {
     await vi.advanceTimersByTimeAsync(30_000);
     expect(calls.filter((call) => call === "POST /api/instances/cursor/install")).toHaveLength(1);
     expect(flow.state).toMatchObject({ stage: "failed", at: "installing" });
+  });
+
+  it("keeps the install's reason code for the card, and none for an unknown body", async () => {
+    const { flow } = harness([[cursor({ state: "unavailable", reason: "`cursor-agent` CLI not found" })]], {
+      "POST /api/instances/cursor/install": () => Promise.reject(Object.assign(new Error("verification failed"), { status: 500, body: { error: "verification failed", reason: "conflict" } })),
+    });
+    flow.start(cursorTarget);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(flow.state).toMatchObject({ stage: "failed", at: "installing", installReason: "conflict" });
+    const odd = harness([[cursor({ state: "unavailable", reason: "`cursor-agent` CLI not found" })]], {
+      "POST /api/instances/cursor/install": () => Promise.reject(Object.assign(new Error("x"), { status: 500, body: { reason: "made-up" } })),
+    });
+    odd.flow.start(cursorTarget);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(odd.flow.state).toMatchObject({ stage: "failed", at: "installing", installReason: null });
   });
 
   it("ends a failed install at the install step, and Try again installs again", async () => {

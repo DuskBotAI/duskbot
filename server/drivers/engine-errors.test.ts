@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { claudeLimitFacts } from "./claude-limits.ts";
 import { codexLimitResetsAt } from "./codex-errors.ts";
+import { failedReplyReason } from "../failed-reply-reason.ts";
 import { engineFailureKind, engineFailureMessage, errorReplyFailure, httpStatusOf, limitResetFromWords, plainFailureMessage, providerReason, stopCause } from "./engine-errors.ts";
 import { classifyError } from "./retry.ts";
 
@@ -191,6 +192,57 @@ describe("errorReplyFailure", () => {
       "403 {not json}",
       `${anthropic(429, "rate_limit_error", "slow down")} retry-after-ms=soon`,
     ]) expect(errorReplyFailure("omp", text), text).toBeNull();
+  });
+});
+
+describe("an engine's error line posted as its reply", () => {
+  const NOW = Date.parse("2026-10-27T06:12:46Z");
+
+  it("fails a signed-out engine's turn for setup, so its card asks to sign in again", () => {
+    for (const [engine, text] of [
+      ["Copilot", "Execution failed: CAPIError: 401 Unauthorized"],
+      ["Gemini", "[API Error: Request had invalid authentication credentials. Expected OAuth 2 access token.]"],
+      ["OpenCode", "Error: ProviderAuthError: Unauthorized: invalid x-api-key"],
+      ["Antigravity", "Error: authentication required, please sign in again"],
+    ]) {
+      const failure = errorReplyFailure(engine!, text!, NOW);
+      expect(failure, text).toMatchObject({ stopReason: "auth_required", setup: true });
+      expect(failedReplyReason(failure!.message, failure!)).toBe("signed_out");
+    }
+  });
+
+  it("names a model the engine can't use, so its card offers another model", () => {
+    for (const text of ["Error: ProviderModelNotFoundError: Model not found: opencode/gpt-9", "API Error: 404 The model `gemini-9-pro` does not exist", "Error: model not supported: o9-preview"]) {
+      const failure = errorReplyFailure("OpenCode", text, NOW);
+      expect(failure, text).toMatchObject({ stopReason: "rpc_error" });
+      expect(failure!.setup).toBeUndefined();
+      expect(failedReplyReason(failure!.message, failure!), text).toBe("model_not_found");
+    }
+  });
+
+  it("reads limits, rate limits, credits and a busy provider by their words", () => {
+    expect(errorReplyFailure("Gemini", "[API Error: You have exhausted your capacity on this model. Your quota will reset after 2h.]", NOW)).toMatchObject({ stopReason: "quota", limit: "engine" });
+    const rate = errorReplyFailure("Copilot", "Execution failed: CAPIError: 429 Too Many Requests", NOW)!;
+    expect(rate).toMatchObject({ stopReason: "rpc_error" });
+    expect(failedReplyReason(rate.message, rate)).toBe("rate_limit");
+    expect(errorReplyFailure("OpenCode", "Error: insufficient balance for this request", NOW)).toMatchObject({ stopReason: "auth_required", setup: true });
+    expect(errorReplyFailure("Gemini", "[API Error: The model is overloaded. Please try again later.]", NOW)).toMatchObject({ message: expect.stringContaining("overloaded") });
+  });
+
+  it("keeps the engine's raw words out of a plain message's shape and redacts keys", () => {
+    const failure = errorReplyFailure("OpenCode", "Error: 401 invalid api key sk-ant-abcdefghijklmnopqrstuvwx", NOW)!;
+    expect(failure.message).not.toContain("abcdefghijklmnop");
+    expect(failure.message.startsWith("OpenCode")).toBe(true);
+  });
+
+  it("leaves a reply that only talks about an error, or names no failure, as the reply", () => {
+    for (const text of [
+      "The build failed with Error: 401 Unauthorized, so I fixed the token in .env and it passes now.",
+      "Error: the file notes.md does not exist yet, so I created it.",
+      "Error: 3 tests failed",
+      "Here is the fix:\nError: 401 Unauthorized comes from the old key.\nI replaced it.",
+      `Error: ${"x ".repeat(600)}unauthorized`,
+    ]) expect(errorReplyFailure("OpenCode", text, NOW), text).toBeNull();
   });
 });
 

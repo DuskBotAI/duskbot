@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { ArrowLeft } from "@/icons";
 import { Link, useLocation } from "../lib/router";
+import { ButtonLink } from "../ui/kit";
+import { SkyEmpty } from "../ui/Sky";
 import { Table, Td, Th } from "../ui/table";
 import { useAdmin } from "./api";
 import { RangePicker, duration, percent, rangeOf, type Range } from "./kit";
@@ -15,6 +17,11 @@ const SORTS: readonly Sort[] = ["visitors", "signups", "trials", "conversion", "
 
 /** one card's dimension as a full table: every row, sortable, with conversion, bounce and visit time */
 export function DetailsPage({ dimension }: { dimension: string }) {
+  if (!Object.hasOwn(TITLE, dimension)) return <SkyEmpty art="cat" title="no admin page here." action={<ButtonLink to="/admin" variant="primary">overview</ButtonLink>}>there's no breakdown called {dimension}.</SkyEmpty>;
+  return <Dimension dimension={dimension} />;
+}
+
+function Dimension({ dimension }: { dimension: string }) {
   const { query } = useLocation();
   const key = (query.get("range") ?? "30d") as Range["key"];
   const [range, setRange] = useState<Range>(() => rangeOf(["today", "7d", "30d", "90d"].includes(key) ? key : "30d"));

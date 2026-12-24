@@ -24,6 +24,7 @@ import {
   MAX_REMOTE_MCP_BYTES,
   McpHttpError,
   McpRpcError,
+  REMOTE_MCP_CALL_MS_ENV,
   REMOTE_MCP_CONFIG_ENV,
   RemoteMcpClient,
   plainHttpProxyFetch,
@@ -260,7 +261,7 @@ function currentCatalog(signal: AbortSignal): Promise<Catalog> {
         withheld: upstream.filter((tool) => !allowed(tool.name)).map((tool) => tool.name),
         check: argumentProblems,
       });
-      searching ||= searchesCatalog(tools.tools);
+      searching ||= searchesCatalog(tools.tools, SCHEMA_PROFILE?.directoryLimits);
       const built = { tools, searched: searching };
       if (generation === started) catalog = built;
       return built;
@@ -307,7 +308,7 @@ async function directed(message: Json, signal: AbortSignal): Promise<unknown> {
   return upstream(message.method as string, message.params, signal);
 }
 
-const CALL_MS = Number(process.env.DUSK_REMOTE_MCP_CALL_MS) > 0 ? Number(process.env.DUSK_REMOTE_MCP_CALL_MS) : 120_000;
+const CALL_MS = Number(process.env[REMOTE_MCP_CALL_MS_ENV]) > 0 ? Number(process.env[REMOTE_MCP_CALL_MS_ENV]) : 120_000;
 function callTimeoutText(ms: number): string {
   const wait = ms >= 60_000 ? `${Math.round(ms / 60_000)} minute${ms >= 90_000 ? "s" : ""}` : `${Math.round(ms / 1000)} seconds`;
   return `This tool did not answer within ${wait}, so dusk bot stopped waiting for it. The service may still be working on it: `

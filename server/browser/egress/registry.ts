@@ -148,6 +148,11 @@ export class BrowserEgress {
     };
   }
 
+  /** The rules, or null before `configure`. */
+  rulesIfSet(): EgressRules | null {
+    return this.setup ? this.rules() : null;
+  }
+
   /** The gate port for `session`'s Chrome, opened on first use. */
   open(session: string): Promise<number> {
     if (!this.setup) return Promise.reject(new Error("The browser's network gate is not set up."));

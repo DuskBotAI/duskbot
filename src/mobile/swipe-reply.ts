@@ -97,6 +97,19 @@ export function installSwipeReply(chat: HTMLElement, glass?: GlassBridge): () =>
   let back: Animation | null = null;
 
   const reset = () => { start = null; mode = null; offset = 0; armed = false; };
+  const begin = () => {
+    if (!start) return;
+    mode = "reply";
+    back?.cancel();
+    back = null;
+    icon?.remove();
+    start.anchor = anchorFor(start.row);
+    icon = nativeBadge ? null : drawIcon(start.row, start.anchor);
+  };
+  const caughtOffset = (row: HTMLElement): number => {
+    if (back?.playState !== "running" || (back.effect as KeyframeEffect | null)?.target !== row) return 0;
+    return Math.max(0, Number.parseFloat(getComputedStyle(row).translate) || 0);
+  };
   const onStart = (event: TouchEvent) => {
     reset();
     if (event.touches.length !== 1) return;
@@ -104,19 +117,22 @@ export function installSwipeReply(chat: HTMLElement, glass?: GlassBridge): () =>
     const row = replyRowAt(event.target, touch.clientX);
     if (!row || !chat.contains(row)) return;
     const outgoing = row.querySelector("[data-own-row]") !== null;
-    start = { x: touch.clientX, y: touch.clientY, row, threshold: outgoing ? REPLY_THRESHOLD.outgoing : REPLY_THRESHOLD.incoming, anchor: null };
+    const caught = caughtOffset(row);
+    start = { x: touch.clientX - caught, y: touch.clientY, row, threshold: outgoing ? REPLY_THRESHOLD.outgoing : REPLY_THRESHOLD.incoming, anchor: null };
+    if (caught > 0) {
+      row.style.translate = `${caught}px 0`;
+      offset = caught;
+      begin();
+    }
   };
   const onMove = (event: TouchEvent) => {
     if (!start || mode === "other") return;
     const touch = event.touches[0]!;
     const dx = touch.clientX - start.x, dy = touch.clientY - start.y;
     if (mode === null) {
-      mode = decideReplyDrag(dx, dy);
-      if (mode !== "reply") return;
-      back?.cancel();
-      icon?.remove();
-      start.anchor = anchorFor(start.row);
-      icon = nativeBadge ? null : drawIcon(start.row, start.anchor);
+      const decided = decideReplyDrag(dx, dy);
+      if (decided !== "reply") { mode = decided; return; }
+      begin();
     }
     if (event.cancelable) event.preventDefault();
     offset = replyOffset(dx, start.threshold);

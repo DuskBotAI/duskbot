@@ -375,6 +375,47 @@ describe("viewers of one browser", () => {
   });
 });
 
+describe("input sent behind a take", () => {
+  const down = { type: "mouse", action: "down", x: 20, y: 20, button: "left", buttons: 1, clickCount: 1 };
+  const pressed = (sent: Array<{ method: string; params: Record<string, unknown> }>) => sent.filter((one) => one.method === "Input.dispatchMouseEvent" && one.params.type === "mousePressed");
+
+  it("waits for the take and runs, so the first press needs no round trip for the grant", async () => {
+    const { watch, chrome, page } = await setup();
+    const { viewer, outputs } = await watch();
+    expect(viewer.controlState()).toMatchObject({ controller: "unclaimed", pipelinedTake: true });
+    const taking = viewer.input({ type: "takeControl" });
+    const pressing = viewer.input(down);
+    await Promise.all([taking, pressing]);
+    expect(pressed(chrome().sentTo(page()))).toHaveLength(1);
+    expect(outputs.some((output) => output.type === "inputDropped")).toBe(false);
+  });
+
+  it("is dropped when bot work ran before the take, and the viewer is told once; an address still opens", async () => {
+    const { watch, chrome, page, call } = await setup();
+    const { viewer, outputs } = await watch();
+    chrome().delay = (method) => (method === "Accessibility.getFullAXTree" ? 300 : 0);
+    const snapshot = call("agent_browser_snapshot");
+    await sleep(30);
+    const taking = viewer.input({ type: "takeControl" });
+    const inputs = [viewer.input(down), viewer.input({ ...down, action: "up", buttons: 0 }), viewer.input({ type: "navigate", url: "https://example.org/next" })];
+    // the take stops the bot's call
+    await Promise.all([taking, ...inputs, snapshot.catch(() => undefined)]);
+    expect(pressed(chrome().sentTo(page()))).toHaveLength(0);
+    expect(outputs.filter((output) => output.type === "inputDropped")).toHaveLength(1);
+    expect(chrome().sentTo(page())).toContainEqual(expect.objectContaining({ method: "Page.navigate", params: expect.objectContaining({ url: "https://example.org/next" }) }));
+    expect(viewer.controlState()).toMatchObject({ controller: "you" });
+  });
+
+  it("is dropped when the take is refused", async () => {
+    const { watch, chrome, page } = await setup();
+    const holder = await watch();
+    const stranger = await watch({ owner: "someone-else" });
+    await holder.viewer.input({ type: "takeControl" });
+    await Promise.all([stranger.viewer.input({ type: "takeControl" }), stranger.viewer.input(down)]);
+    expect(pressed(chrome().sentTo(page()))).toHaveLength(0);
+  });
+});
+
 describe("one person's hold, across their views", () => {
   it("carries on in their next view after their stream dropped, and ends when none comes back in time", async () => {
     const { service, target, watch } = await setup({ holdLimits: { graceMs: 150, idleMs: 60_000 } });

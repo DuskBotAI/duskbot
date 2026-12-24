@@ -4,7 +4,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "./api";
-import { CHAT_ERROR_CLEAR_MS, isNoAiRefusal, refusalConnects, refusalFoundAi, useChatErrorClear } from "./chat-error";
+import { CHAT_ERROR_CLEAR_MS, errorWaitsForFix, isNoAiRefusal, refusalConnects, refusalFoundAi, useChatErrorClear } from "./chat-error";
 
 function Harness({ error, clear }: { error: string | null; clear: () => void }) {
   useChatErrorClear(error, clear);
@@ -47,6 +47,16 @@ describe("useChatErrorClear", () => {
     expect(clear).not.toHaveBeenCalled();
     act(() => { vi.advanceTimersByTime(1); });
     expect(clear).toHaveBeenCalledOnce();
+  });
+
+  it("keeps a send the server turned down for a setting until it is fixed or closed", () => {
+    const clear = vi.fn();
+    act(() => { root.render(createElement(Harness, { error: 'provider instance "gw" is unavailable: pick another model in settings', clear })); });
+    act(() => { vi.advanceTimersByTime(CHAT_ERROR_CLEAR_MS * 10); });
+    expect(clear).not.toHaveBeenCalled();
+    expect(errorWaitsForFix("Your plan includes 3 bots")).toBe(true);
+    expect(errorWaitsForFix("Connect an AI first")).toBe(false);
+    expect(errorWaitsForFix("no images")).toBe(false);
   });
 
   it("does not clear after the error is already gone", () => {

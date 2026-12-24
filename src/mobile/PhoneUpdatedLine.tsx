@@ -26,8 +26,9 @@ export function PhoneUpdatedLine() {
       if (updated) { try { localStorage.setItem(RELEASE_KEY, newest); } catch { /* the next update starts from the same release */ } }
       if (!due) return;
       const releases = notesForUpdate(all, PHONE_AREAS, due.from, due.to);
+      if (!releases.length) return;
       updateTold("phone", due.to);
-      if (releases.length) setNotes(releases);
+      setNotes(releases);
     });
     return () => { active = false; };
   }, [platform.appVersion, platform.native]);

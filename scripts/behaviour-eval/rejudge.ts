@@ -5,12 +5,13 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { CAPABLE_CASES, CASES } from "./cases.ts";
+import { ARTIFACT_CASES, CAPABLE_CASES, CASES, KEY_CASES, toolsMatch } from "./cases.ts";
+import { DOIT_CASES } from "./doit-cases.ts";
 import { judge, rowText, toolsOf, type Message } from "./judge.ts";
 
 const { values } = parseArgs({ options: { dumps: { type: "string" }, label: { type: "string" }, judge: { type: "string", default: "gpt-6.2-sol" } } });
 const here = dirname(fileURLToPath(import.meta.url));
-const all = [...CASES, ...CAPABLE_CASES];
+const all = [...CASES, ...CAPABLE_CASES, ...ARTIFACT_CASES, ...KEY_CASES, ...DOIT_CASES];
 const rows: Array<{ model: string; id: string; run: number; pass: boolean; why: string; tools: string[]; output: string }> = [];
 const files = readdirSync(values.dumps!).filter((name) => name.endsWith(".json"));
 const one = async (name: string) => {
@@ -20,9 +21,9 @@ const one = async (name: string) => {
   const messages = JSON.parse(readFileSync(join(values.dumps!, name), "utf8")) as Message[];
   const output = messages.filter((m) => m.role === "bot").map(rowText).filter(Boolean).join("\n---\n");
   const tools = toolsOf(messages);
-  const acted = !item.tool || tools.some((tool) => item.tool!.test(tool));
+  const acted = toolsMatch(item, tools);
   const verdict = await judge(values.judge!, item, output, tools);
-  rows.push({ model: match[1]!.slice(0, -item.id.length - 1), id: item.id, run: Number(match[2]), pass: acted && verdict.pass, why: `${acted ? "" : "no matching tool call; "}${verdict.why}`, tools, output: output.slice(0, 3_000) });
+  rows.push({ model: match[1]!.slice(0, -item.id.length - 1), id: item.id, run: Number(match[2]), pass: acted && verdict.pass, why: `${acted ? "" : "tool calls do not match; "}${verdict.why}`, tools, output: output.slice(0, 3_000) });
 };
 for (let at = 0; at < files.length; at += 6) await Promise.all(files.slice(at, at + 6).map(one));
 rows.sort((a, b) => a.id.localeCompare(b.id) || a.run - b.run);

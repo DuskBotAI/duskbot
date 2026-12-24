@@ -206,6 +206,13 @@ export function ownCloudPlaces(clouds) {
   return otherOwnClouds(clouds).filter(cloud => cloud.origin).map(cloud => ({ id: cloud.id, role: cloud.role, name: cloud.name, color: swatchColor(cloud.color), origin: cloud.origin }));
 }
 
+/** A Cloud of the person's own besides My Cloud that isn't running and has no address any more (its plan ended, its files
+ * kept until their day): its saved place stays, though nothing new is saved for it. */
+export function keptOwnClouds(clouds) {
+  return otherOwnClouds(clouds).filter(cloud => !cloud.origin && ["ended", "payment"].includes(cloudState(cloud)))
+    .map(cloud => ({ id: cloud.id, role: cloud.role, name: cloud.name, color: swatchColor(cloud.color), origin: null }));
+}
+
 /** The saved places once the session says where the account's own machine is: the place listed as home at another
  * address was My Cloud before this one. It leaves the list when the session's list has it as ended, or not at all;
  * otherwise (still one of the person's Clouds, or an Admin without the list) it stays, as a place of its own. */

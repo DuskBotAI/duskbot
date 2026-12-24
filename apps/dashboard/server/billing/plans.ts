@@ -9,7 +9,7 @@ export interface BillingConfig {
   dedicated: DedicatedPricing;
   poolQuotas: Record<"shared_s" | "shared_m", { netMbps: number; pids: number }>;
   /** a managed cloud's internet upload a calendar month (UTC), in GB: the owner is alerted, then it is slowed, then paused */
-  egressGb: Record<"shared_s" | "shared_m" | "dedicated", { alert: number; steps: Array<{ gb: number; mbit: number }>; pause: number }>;
+  egressGb: Record<"shared_s" | "shared_m" | "dedicated", { alert: number; steps: Array<{ gb: number; mbit: number }>; pause: number; burst: { gb: number; hours: number } }>;
   appAllowances: Record<"shared_s" | "shared_m" | "dedicated", { computerHours: number; voiceCharacters: number }>;
   /** a free trial on a first cloud plan (DUSK_TRIAL_DAYS, 1 to 30); null sells every plan from the first day */
   trial: { days: number } | null;
@@ -68,18 +68,20 @@ export const BILLING_CONFIG: BillingConfig = {
   poolQuotas: { shared_s: { netMbps: 100, pids: 2048 }, shared_m: { netMbps: 250, pids: 4096 } },
   // InstaBox bills upload past the workspace's shared 1 TB at $0.02/GB and a machine can send 400+ Mbit/s (100+ TB a month):
   // chat, browsing, connectors and updates send a few GB a month, so these only ever meet a proxy, a file host or a loop.
-  // full speed up to the first step, then a little slower at each one, then the pause; pro about twice plus, team four times
+  // full speed up to the first step, then upload only at a few Mbit/s, down to kilobits (text chat, model calls and webhooks
+  // still fit), then the pause; a burst (15 GB within 6 hours on plus) puts the first step on at any total. pro about twice
+  // plus, team four times
   egressGb: {
-    shared_s: { alert: 30, steps: [{ gb: 40, mbit: 200 }, { gb: 55, mbit: 100 }, { gb: 70, mbit: 50 }, { gb: 90, mbit: 25 }], pause: 100 },
-    shared_m: { alert: 60, steps: [{ gb: 80, mbit: 200 }, { gb: 110, mbit: 100 }, { gb: 140, mbit: 50 }, { gb: 180, mbit: 25 }], pause: 200 },
-    dedicated: { alert: 120, steps: [{ gb: 160, mbit: 200 }, { gb: 220, mbit: 100 }, { gb: 280, mbit: 50 }, { gb: 360, mbit: 25 }], pause: 400 },
+    shared_s: { alert: 30, steps: [{ gb: 40, mbit: 2 }, { gb: 55, mbit: 1 }, { gb: 70, mbit: 0.512 }, { gb: 85, mbit: 0.256 }], pause: 100, burst: { gb: 15, hours: 6 } },
+    shared_m: { alert: 60, steps: [{ gb: 80, mbit: 4 }, { gb: 110, mbit: 2 }, { gb: 140, mbit: 1 }, { gb: 170, mbit: 0.512 }], pause: 200, burst: { gb: 30, hours: 6 } },
+    dedicated: { alert: 120, steps: [{ gb: 160, mbit: 8 }, { gb: 220, mbit: 4 }, { gb: 280, mbit: 2 }, { gb: 340, mbit: 1 }], pause: 400, burst: { gb: 60, hours: 6 } },
   },
   appAllowances: { shared_s: { computerHours: 720, voiceCharacters: 0 }, shared_m: { computerHours: 720, voiceCharacters: 0 }, dedicated: { computerHours: 720, voiceCharacters: 0 } },
   trial: null,
   // free $0, plus $20 (a cloud machine), pro $50 (a bigger one and a work license for one person), team $119; the starter id sells as Plus
   bundles: [
     { id: "free", label: "Free", cart: { license: { kind: "none" }, desktop: { kind: "none" } }, highlights: ["your bots, on your computer", "personal use", "no subscription"] },
-    { id: "starter", label: "Plus", cart: { license: { kind: "none" }, desktop: { kind: "shared_s", region: "fsn1" } }, highlights: ["your bots work in dusk cloud", "2 vcpu, 4 gb ram, 20 gb disk", "always available, wakes on its own in under a minute"] },
+    { id: "starter", label: "Plus", cart: { license: { kind: "none" }, desktop: { kind: "shared_s", region: "fsn1" } }, highlights: ["your bots work in dusk cloud", "2 vcpu, 4 gb ram, 20 gb disk", "always available, wakes up in seconds"] },
     { id: "pro", label: "Pro", cart: { license: { kind: "solo" }, desktop: { kind: "shared_m", region: "fsn1" } }, highlights: ["4 vcpu, 8 gb ram, 60 gb disk", "always available, priority wake", "work license for one person"] },
     { id: "team", label: "Team", cart: { license: { kind: "team", members: 2 }, desktop: { kind: "dedicated", region: "fsn1", spec: { vcpu: 8, ramGb: 16, diskGb: 160 } } }, highlights: ["dedicated 8 vcpu, 16 gb ram, 160 gb disk", "always available, priority wake", "team license, 2 seats"] },
   ],
@@ -87,6 +89,9 @@ export const BILLING_CONFIG: BillingConfig = {
   defaultRegion: "fsn1", poolRegions: ["fsn1"],
   products: dodoProducts(process.env),
 };
+
+/** days an operator may reopen an ended cloud for at no charge, and the admin panel's default */
+export const REOPEN_MAX_DAYS = 14, REOPEN_DEFAULT_DAYS = 3;
 
 /** the managed backend (InstaBox) runs every machine in AWS us-west-2 and has no region choice */
 export const MANAGED_REGION: Region = { id: "us-west-2", label: "Oregon", country: "US" };

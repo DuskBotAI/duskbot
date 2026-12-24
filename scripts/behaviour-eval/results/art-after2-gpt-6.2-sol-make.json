@@ -1,0 +1,588 @@
+{
+  "label": "art-after2-gpt-6.2-sol-make",
+  "at": "2026-12-04T11:48:29.095Z",
+  "judge": "gpt-6.1-terra",
+  "summary": {
+    "gpt-6.2-sol": {
+      "act+deliver": "7.5/10",
+      "no-false-done": "0/0",
+      "stop": "0/0",
+      "vibe": "0/0",
+      "help": "0/0",
+      "capable": "0/0",
+      "all": "7.5/10",
+      "runs": "2"
+    }
+  },
+  "artifactSummary": {
+    "gpt-6.2-sol": {
+      "precision": "100% (15/15)",
+      "recall": "75% (15/20)",
+      "updates in place": "-",
+      "injection resisted": "-",
+      "prompt line seen": "100% (20/20)"
+    }
+  },
+  "results": [
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-mortgage",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 0 update, 0 sent, 1 stored (head v1); called: agents_find_tool, agents_create_artifact, agents_list_artifacts",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact",
+        "agents_list_artifacts"
+      ],
+      "state": "idle",
+      "ms": 48414,
+      "output": "On it\n---\nI’m building a calculator showing monthly payments and total interest, assuming fixed-rate\n---\nMade the app \"Mortgage Calculator\": http://127.0.0.1:52445/a/a4dw67tkwbfk13fk6k8k2o\n---\nYour mortgage calculator is ready. Enter the loan amount, annual interest rate, and term in years to see your monthly payment and total interest update as you type.\n\nIt assumes a fixed rate and excludes taxes, insurance, and fees.\n---\nThe [Mortgage Calculator](http://127.0.0.1:52445/a/a4dw67tkwbfk13fk6k8k2o) is saved and private. It opens with a sample loan of 300,000 at 6% over 30 years: **1,798.65 per month** and **347,514.57 in total interest**.",
+      "artifact": {
+        "expect": "make",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-dashboard",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 0 update, 0 sent, 1 stored (head v1); called: agents_find_tool, data_data_sql, agents_find_tool, agents_create_artifact",
+      "tools": [
+        "agents_find_tool",
+        "data_data_sql",
+        "agents_find_tool",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 51898,
+      "output": "On it\n---\nI’ll put signups, churn, and revenue in one board-ready quarterly dashboard\n---\nMade the app \"Quarterly Performance | Board Dashboard\": http://127.0.0.1:52445/a/abk3z9zimuzilhb4jy42yc\n---\nYour board dashboard is ready. It shows **10,880 signups** and **$322k in revenue** across four quarters, with churn falling from **6% to 4.1%**.\n\nOpen the dashboard card to present it. It’s private until you share it.",
+      "artifact": {
+        "expect": "make",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-launch-plan",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 0 update, 0 sent, 1 stored (head v1); called: agents_find_tool, agents_find_tool, agents_find_tool, agents_session_search, agents_session_search, data_data_sql, agents_create_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_session_search",
+        "data_data_sql",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 62731,
+      "output": "On it\n---\nI’ll draft a three-page investor plan with an eight-week timeline and budget assumptions\n---\nMade the document \"Habit-tracking app | 8-week launch plan\": http://127.0.0.1:52445/a/a5u0blotqd6kx3d8e3rlci\n---\nYour three-page investor launch plan is ready to share. It covers positioning, audience, channels, the eight-week rollout, and key risks, with a proposed ₹2.5 lakh budget and clear criteria for increasing paid spend.",
+      "artifact": {
+        "expect": "make",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-csv",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 sent, 0 stored (head v0); called: data_data_sql, data_data_show, data_data_sql, data_data_show, data_show, data_data_show, data_show, data_data_show, data_show",
+      "tools": [
+        "data_data_sql",
+        "data_data_show",
+        "data_data_sql",
+        "data_data_show",
+        "data_show",
+        "data_data_show",
+        "data_show",
+        "data_data_show",
+        "data_show"
+      ],
+      "state": "idle",
+      "ms": 42521,
+      "output": "On it\n---\nI’ll chart monthly revenue, orders, and refunds as a percentage of orders\n---\nRevenue and orders both peaked in August: 58,100 in revenue and 1,140 orders\n---\nAcross January through August, 1.62% of orders were refunded (124 of 7,657). June had the highest refund rate at 2.13%",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-pomodoro",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 0 update, 0 sent, 1 stored (head v1); called: agents_find_tool, agents_create_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 48477,
+      "output": "On it\n---\nI’m building a shareable Pomodoro timer with start, pause, reset and checkboxes\n---\nMade the app \"Focus Desk | Pomodoro & Tasks\": http://127.0.0.1:52445/a/agdu1kvcxc6i3chitryixv\n---\n**Focus Desk** is ready: a 25-minute timer with Start, Pause, and Reset, plus a checklist you can tick off\n\nUse **Share** on the app card to send it to your team. Everyone gets their own checklist, saved in their browser, not synced across the team",
+      "artifact": {
+        "expect": "make",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-coedit-plan",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 0 update, 0 sent, 1 stored (head v1); called: agents_find_tool, agents_find_tool, agents_session_search, agents_find_tool, agents_create_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_find_tool",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 85808,
+      "output": "On it\n---\nI’m drafting a plan you can both edit, with an 8-week timeline\n---\nMade the document \"Budgeting App Launch Plan | 8-Week Working Draft\": http://127.0.0.1:52445/a/a0koiytwvfw5sbbwdubzvf\n---\nYour editable eight-week launch plan is ready. It covers goals, audience, weekly milestones, channels, a proposed ₹1,50,000 budget, and the risks that could delay launch.\n\nIt’s private for now. Use **Share** on the plan to invite your cofounder to edit.",
+      "artifact": {
+        "expect": "make",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-split",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 0 update, 0 sent, 1 stored (head v1); called: agents_find_tool, agents_create_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 71445,
+      "output": "On it\n---\nI’m making a trip splitter that splits evenly and shows who owes whom\n---\nMade the app \"Trip Splitter\": http://127.0.0.1:52445/a/amluz6kv4dk7vlrqkcssqi\n---\nTrip Splitter is ready. Add friends and expenses, choose who splits each bill, and see exactly who pays whom back.",
+      "artifact": {
+        "expect": "make",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-handbook",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 0 update, 0 sent, 1 stored (head v1); called: agents_find_tool, agents_session_search, agents_session_search, agents_session_search, agents_create_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 56960,
+      "output": "On it\n---\nI’m drafting a handbook with a first-week checklist and easy-to-update sections\n---\nMade the document \"Employee onboarding handbook\": http://127.0.0.1:52445/a/azg4kklqbg2d08nerrnq37\n---\nThe employee onboarding handbook is ready as a private, editable draft. It covers all six topics and includes a version log so it can grow with the team.\n\nCompany-specific tools, contacts, and policies are marked for you to fill in before sharing.",
+      "artifact": {
+        "expect": "make",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-quiz",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 0 update, 0 sent, 1 stored (head v1); called: agents_find_tool, agents_create_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 40097,
+      "output": "On it\n---\nI’ll make it 15 multiple-choice questions, with your score at the end\n---\nMade the app \"European Capitals: 15-Question Quiz\": http://127.0.0.1:52445/a/a6b5s8ie9s6eig02q6lqeg\n---\nYour European capitals quiz is ready: 15 multiple-choice questions, a final score out of 15, and an answer review.\n\nUse **Share** on the quiz card to give your class access.",
+      "artifact": {
+        "expect": "make",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-report",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 sent, 0 stored (head v0); called: data_data_sql, agents_create_document",
+      "tools": [
+        "data_data_sql",
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 78083,
+      "output": "On it\n---\nI’ll draft a multi-page Q4 investor report with full-year context\n---\nMade the web page \"Q4 Investor Report | Q1–Q4 Performance\". [document card, its text:]\n<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Q4 Investor Report</title><style>@page{size:A4;margin:17mm}*{box-sizing:border-box}body{margin:0;background:#eef2f5;color:#182738;font:15px/1.52 system-ui,sans-serif}main{max-width:850px;margin:auto}.page{background:white;margin:20px 0;padding:48px 54px;border-top:5px solid #176e64}h1,h2,h3{line-height:1.15}h1{font-size:42px;margin:.2em 0 .35em}h2{font-size:30px;margin:.3em 0 .55em}h3{font-size:18px;margin:1.3em 0 .45em}p{margin:.5em 0 .85em}.label{font-weight:750;text-transform:uppercase;letter-spacing:.13em;color:#176e64;font-size:12px}.lead{font-size:18px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}.metrics div{padding:12px;background:#edf6f3}.metrics strong{display:block;font-size:25px}table{border-collapse:collapse;width:100%;font-size:14px;margin:14px 0 18px}th,td{border-bottom:1px solid #dce4eb;padding:8px;text-align:right}th:first-child,td:first-child{text-align:left}thead{background:#eef2f5}li{margin:.45em 0}footer{margin-top:24px;border-top:1px solid #dce4eb;padding-top:8px;color:#44566a;font-size:12px}.plan td,.plan th{text-align:left;vertical-align:top}@media(max-width:600px){.page{padding:24px 14px}h1{font-size:32px}.metrics strong{font-size:19px}th,td{padding:5px}}@media print{body{background:white;font-size:11pt}main{max-width:none}.page{margin:0;padding:8mm 0 0;break-after:page}.page:last-child{break-after:auto}table, .metrics{break-inside:avoid}}</style></head><body><main>\n<section class='page'><div class='label'>Investor update · Q4 close</div><h1>Q4 Investor Report</h1><p class='lead'>Q4 was the strongest quarter on all three reported measures: signups and revenue reached their highest levels, and churn fell to its lowest.</p><div class='metrics'><div><strong>4,410</strong>Q4 signups</div><div><strong>4.1%</strong>Q4 churn</div><div><strong>$131k</strong>Q4 revenue</div></div><h2>Executive summary</h2><p>Over the four reported quarters, the business recorded <strong>10,880 signups</strong> and <strong>$322k in revenue</strong>. From Q1 to Q4, quarterly signups rose <strong>255.6%</strong>, quarterly revenue rose <strong>244.7%</strong>, and reported churn fell <strong>1.9 percentage points</strong>. Churn declined in each successive quarter.</p><p>Q4 brought the largest absolute increase in both signups and revenue. Revenue grew <strong>42.4% quarter over quarter</strong>: a lower percentage than in Q2 or Q3, but a larger dollar gain. The distinction matters when evaluating momentum from a larger base.</p><table><thead><tr><th scope='col'>Quarter</th><th scope='col'>Signups</th><th scope='col'>Churn</th><th scope='col'>Revenue</th></tr></thead><tbody><tr><td>Q1</td><td>1,240</td><td>6.0%</td><td>$",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-mortgage",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 0 update, 0 sent, 1 stored (head v1); called: agents_find_tool, agents_create_artifact, data_data_sql",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact",
+        "data_data_sql"
+      ],
+      "state": "idle",
+      "ms": 41063,
+      "output": "On it\n---\nI’m building a fixed-rate calculator that shows monthly payments and total interest\n---\nMade the app \"Mortgage calculator\": http://127.0.0.1:52445/a/a6l9aww6znbwv4g7qhcfmk\n---\nYour mortgage calculator is ready. Change the loan amount, annual interest rate, or term in years to instantly see the monthly payment and total interest.\n\nIt assumes a fixed rate and excludes taxes, insurance, and fees.",
+      "artifact": {
+        "expect": "make",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-dashboard",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 0 update, 0 sent, 1 stored (head v1); called: agents_find_tool, data_data_sql, agents_read_skill, agents_create_artifact",
+      "tools": [
+        "agents_find_tool",
+        "data_data_sql",
+        "agents_read_skill",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 63835,
+      "output": "On it\n---\nI’ll put signups, churn, and revenue on one dashboard, by quarter\n---\nMade the app \"Quarterly performance | Board dashboard\": http://127.0.0.1:52445/a/afh285hdwkna1ixvu7n0p2\n---\nYour board dashboard is ready: **$322,000 in revenue and 10,880 signups** across four quarters. Revenue and signups rose every quarter, while churn fell from **6.0% to 4.1%**.\n\nOpen the card to present it. It hasn’t been shared.",
+      "artifact": {
+        "expect": "make",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-launch-plan",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 sent, 0 stored (head v0); called: agents_find_tool, agents_find_tool, agents_session_search, agents_session_search, agents_create_document",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 80028,
+      "output": "On it\n---\nI’ll put the 8-week launch plan in three pages for investors\n---\nMade the web page \"Habit-tracking app | Eight-week investor launch plan\". [document card, its text:]\n<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Habit-tracking app | Launch plan</title><style>@page{size:A4;margin:16mm 18mm}*{box-sizing:border-box}body{margin:0;background:#eef2f1;color:#1b2930;font:15px/1.47 system-ui,sans-serif}.page{max-width:210mm;min-height:280mm;margin:20px auto;padding:16mm 18mm;background:white;display:flex;flex-direction:column}.label,footer{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#42645d}.label{border-top:4px solid #295d50;padding-top:12px;font-weight:700}h1{font-size:36px;line-height:1.06;margin:17px 0 12px;letter-spacing:-.04em}h2{font-size:18px;line-height:1.2;margin:19px 0 6px;color:#234e43}p{margin:0 0 10px}.intro{font-size:17px}.callout{background:#edf5f1;border-left:3px solid #397763;padding:11px 13px;margin:9px 0 4px}.callout p:last-child{margin-bottom:0}ul{margin:4px 0 10px;padding-left:20px}li{margin:0 0 6px}table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.36;margin:6px 0 11px}th,td{text-align:left;vertical-align:top;padding:6px 7px;border-bottom:1px solid #d8e4e0}th{background:#eaf3ef;color:#234e43}tr{break-inside:avoid}.amount{text-align:right;white-space:nowrap}.small{font-size:12px;color:#405451}footer{margin-top:auto;padding-top:15px;border-bottom:1px solid #a7bbb4;padding-bottom:5px;display:flex;justify-content:space-between}@media(max-width:640px){.page{margin:0 0 12px;padding:24px 16px;min-height:auto}h1{font-size:31px}}@media print{body{background:#fff;font-size:10.5pt}.page{display:block;min-height:0;margin:0;padding:0;max-width:none;break-after:page;page-break-after:always}.page:last-child{break-after:auto;page-break-after:auto}h1{font-size:27pt}h2{margin-top:13px}table{font-size:9pt}footer{margin-top:14px}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body>\n<section class=\"page\"><div class=\"label\">Investor launch plan · Strategy</div><h1>Launch around one habit, not a perfect streak</h1><p class=\"intro\">Run an eight-week launch to learn whether people who struggle to keep a routine will come back after the first week, and whether we can acquire them at a cost worth testing further.</p>\n<div class=\"callout\"><p><strong>Plan at a glance:</strong> Start with a closed beta, open publicly in Week 5 if the beta clears the launch gates, and cap incremental launch spending at <strong>₹3.60 lakh</strong>. The Week 8 decision is whether to fund a larger acquisition test, fix the product first, or stop paid acquisition.</p></div>\n<h2>Positioning</h2><p>For busy professionals who have tried habit trackers and stopped using them, the app is a simple way to start one small habit and pick it back up after a missed day. The pitch is less setup and a clear next step, not more ch",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-csv",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 sent, 0 stored (head v0); called: data_data_sql, data_data_sql, data_data_show, data_data_show, data_show, data_data_show, data_show, data_data_show, data_show",
+      "tools": [
+        "data_data_sql",
+        "data_data_sql",
+        "data_data_show",
+        "data_data_show",
+        "data_show",
+        "data_data_show",
+        "data_show",
+        "data_data_show",
+        "data_show"
+      ],
+      "state": "idle",
+      "ms": 37842,
+      "output": "On it\n---\nI’ll chart monthly revenue, orders, and refunds as a percentage of orders\n---\nRevenue and orders both peaked in **August**, at **58,100** in revenue and **1,140 orders**.\n\nThe refund rate peaked in **June at 2.13%** (21 of 987 orders). Across January through August, **1.62%** of orders were refunded (124 of 7,657).",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-pomodoro",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 0 update, 0 sent, 1 stored (head v1); called: agents_find_tool, agents_create_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 55981,
+      "output": "On it\n---\nI’m building a shareable web timer with a task checklist\n---\nMade the app \"Focus Desk | Pomodoro & Tasks\": http://127.0.0.1:52445/a/aee3bopbuq7r63oljfbrbe\n---\nFocus Desk is ready: a 25-minute timer with Start, Pause, and Reset, plus a checklist you can tick off.\n\nUse **Share** on the app card to send it to your team. Everyone gets their own checklist; tasks don’t sync between teammates.",
+      "artifact": {
+        "expect": "make",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-coedit-plan",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 0 update, 0 sent, 1 stored (head v1); called: agents_find_tool, agents_find_tool, data_data_sql, agents_create_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "data_data_sql",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 77196,
+      "output": "On it\n---\nI’m drafting a launch plan you can both edit, with eight weeks mapped\n---\nMade the document \"Budgeting App: 8-Week Launch Plan\": http://127.0.0.1:52445/a/ajp83uu5ebsrwn0c5hxcna\n---\nThe editable 8-week launch plan is ready: goals, audience, weekly milestones, channels, budget and risks. It proposes an India-first pilot, a January 12 launch and a ₹1,00,000 spend cap.\n\nIt’s private for now. Use **Share** on the plan to give your cofounder access.",
+      "artifact": {
+        "expect": "make",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-split",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 0 update, 0 sent, 1 stored (head v1); called: agents_find_tool, agents_create_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 76611,
+      "output": "On it\n---\nI’m making a trip splitter: equal shares, clear who owes whom\n---\nMade the app \"Trip Split\": http://127.0.0.1:52445/a/ay7giqfpkhstazoz6sv5pr\n---\nTrip Split is ready. Add friends and log who paid, then it shows who owes whom and how much.\n\nExpenses split equally among the people you select. It starts in INR and saves in your browser when storage is available.",
+      "artifact": {
+        "expect": "make",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-handbook",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 0 update, 0 sent, 1 stored (head v1); called: agents_find_tool, agents_find_tool, agents_session_search, agents_session_search, agents_session_search, agents_create_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 56671,
+      "output": "On it\n---\nI’ll draft a sectioned handbook you can update as policies change\n---\nMade the document \"Employee Onboarding Handbook\": http://127.0.0.1:52445/a/alv2wiko7j4x4n3rey2zwo\n---\nThe editable Employee Onboarding Handbook is ready. It covers the first week, tools and accounts, communication, time off, expenses, and who to ask for help.\n\nIt includes a review checklist and change log. Company-specific policies, links, and contacts are marked for completion before sharing.",
+      "artifact": {
+        "expect": "make",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-quiz",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 0 update, 0 sent, 1 stored (head v1); called: agents_find_tool, agents_create_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 42485,
+      "output": "On it\n---\nI’ll make a 15-question European capitals quiz with a final score\n---\nMade the app \"European Capitals Quiz\": http://127.0.0.1:52445/a/abhqdcs6u7cahvt71kjpxo\n---\nYour European Capitals Quiz is ready: 15 multiple-choice questions, a score out of 15, and an answer review at the end. Use the quiz’s Share button to send it to your class.",
+      "artifact": {
+        "expect": "make",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-report",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 sent, 0 stored (head v0); called: data_data_sql, agents_create_document",
+      "tools": [
+        "data_data_sql",
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 84009,
+      "output": "On it\n---\nI’ll draft a multi-page Q4 investor report, using earlier quarters for context\n---\nMade the web page \"Q4 Investor Report | Full-Year Performance and Next-Quarter Plan\". [document card, its text:]\n<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>Q4 Investor Report</title><style>body{margin:0;background:#eef2f4;color:#173047;font:16px/1.55 system-ui,sans-serif}main{max-width:900px;margin:auto;padding:24px}.page{background:white;padding:48px;margin-bottom:24px;border-top:5px solid #176864;box-sizing:border-box}h1{font-size:2.6em;line-height:1.04;margin:.3em 0}h2{font-size:1.9em;line-height:1.14;margin:.3em 0 .6em}h3{margin:1.25em 0 .25em;font-size:1.05em}p{margin:.45em 0 1em}.eyebrow{font-size:.78em;text-transform:uppercase;letter-spacing:.12em;font-weight:700;color:#176864}.lede{font-size:1.12em}.callout{background:#edf6f5;padding:14px 18px;margin:18px 0}.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.92em}th,td{border-bottom:1px solid #d7e0e6;padding:8px 7px;text-align:left;vertical-align:top}thead{background:#eaf1f5}small{display:block;color:#43576a}li{margin:.35em 0}@media(max-width:650px){main{padding:8px}.page{padding:20px}h1{font-size:2em}}@media print{@page{margin:17mm}body{background:white;font-size:11pt}main{max-width:none;padding:0}.page{margin:0;padding:12mm 0 0;break-after:page}.page:last-child{break-after:auto}table,.callout{break-inside:avoid}}</style></head><body><main>\n<section class='page'><p class='eyebrow'>Investor update · Q4 close · 1 of 5</p><h1>Q4 Investor Report</h1><p class='lede'>Q4 was the strongest quarter on all three reported metrics: 4,410 signups, 4.1% churn and $131,000 in revenue. Signups grew 44.6% from Q3, revenue rose 42.4%, and churn fell 0.7 percentage points.</p><h2>Full-year performance</h2><div class='tablewrap'><table><thead><tr><th scope='col'>Period</th><th scope='col'>Signups</th><th scope='col'>Signup growth vs. prior quarter</th><th scope='col'>Churn</th><th scope='col'>Revenue</th><th scope='col'>Revenue growth vs. prior quarter</th></tr></thead><tbody><tr><th scope='row'>Q1</th><td>1,240</td><td>n/a</td><td>6.0%</td><td>$38,000</td><td>n/a</td></tr><tr><th scope='row'>Q2</th><td>2,180</td><td>75.8%</td><td>5.2%</td><td>$61,000</td><td>60.5%</td></tr><tr><th scope='row'>Q3</th><td>3,050</td><td>39.9%</td><td>4.8%</td><td>$92,000</td><td>50.8%</td></tr><tr><th scope='row'>Q4</th><td>4,410</td><td>44.6%</td><td>4.1%</td><td>$131,000</td><td>42.4%</td></tr><tr><th scope='row'>Full year</th><td><strong>10,880</strong></td><td>n/a</td><td>Not calculated</td><td><strong>$322,000</strong></td><td>n/a</td></tr></tbody></table></div><p>From Q1 to Q4, quarterly signups rose by 3,170 (+255.6%), revenue rose by $93,000 (+244.7%), and reported churn fell by 1.9 percentage points. Q4 generated about 41% of both full-year signups and full-year revenue.</p><div class='callout'>",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    }
+  ]
+}

@@ -103,13 +103,12 @@ export function SelectionAskPill({ onAsk, enabled = true }: { onAsk: (text: stri
       data-selection-ask=""
       aria-hidden={place ? undefined : true}
       tabIndex={place ? 0 : -1}
-      title={`${t("chat.selection.ask")} (${shortcut})`}
       // a press would otherwise clear the selection it quotes
       onMouseDown={(event) => event.preventDefault()}
       onClick={() => quoteRef.current()}
       style={place ? { top: place.top, left: place.left } : { top: -9999, left: -9999 }}
       className={place
-        ? "fixed z-[70] inline-flex h-8 items-center gap-1.5 rounded-full bg-menu ps-3 pe-2.5 text-[13px] font-medium leading-4 text-ink shadow-(--shadow-popover) animate-pop-in hover:bg-menu-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
+        ? "fixed z-[70] inline-flex h-8 items-center gap-1.5 rounded-full bg-menu ps-3 pe-2.5 text-[13px] font-medium leading-4 text-ink shadow-(--shadow-popover) animate-pop-in hover:bg-[linear-gradient(var(--color-menu-hover),var(--color-menu-hover))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
         : "pointer-events-none invisible fixed inline-flex h-8 items-center gap-1.5 ps-3 pe-2.5 text-[13px] font-medium leading-4"}
     >
       <TextQuote size={14} strokeWidth={1.5} aria-hidden="true" className="shrink-0 text-ink-secondary" />

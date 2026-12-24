@@ -83,3 +83,32 @@ it("sends Update now and the idle update preference to the linked workspace", as
   expect(api).toHaveBeenCalledWith("/api/updates/apply", expect.objectContaining({ method: "POST" }));
   expect(entry!.pending).toBe(true);
 });
+
+// a mac on 0.2.32 outside 0.2.33's staged rollout: its server sees 0.2.33 on dusk.bot, its own updater holds it back
+const heldDesktop: ServerUpdateCheck = { current: "0.2.32", install: "desktop", latest: "0.2.33", available: true, releaseUrl: "https://dusk.bot/download" };
+
+it("in a mac app that installs its own updates, checks through that updater and never points at the download page", async () => {
+  f.check = heldDesktop;
+  vi.mocked(api).mockClear();
+  const appUpdate = { state: vi.fn(async () => ({ ready: null, available: null, manual: null, mode: "self" })), download: vi.fn(async () => null), onState: () => () => {}, restart: vi.fn() };
+  const row = await checkedRow({ duskDesktop: { app: { version: "0.2.32", ownPage: true }, appUpdate }, location: { host: "127.0.0.1:8799" } });
+  expect(appUpdate.download).toHaveBeenCalledOnce();
+  expect(api).not.toHaveBeenCalledWith("/api/updates/check", expect.anything());
+  expect(row.label).toBe("You're up to date");
+  expect(row.subtitle ?? "").not.toMatch(/dusk\.bot/);
+});
+
+it("leaves a found update to the app's own updater rather than a download link", async () => {
+  f.check = heldDesktop;
+  const appUpdate = { state: vi.fn(async () => ({ ready: "0.2.33", available: "0.2.33", manual: null, mode: "self" })), download: vi.fn(async () => "0.2.33"), onState: () => () => {}, restart: vi.fn() };
+  const row = await checkedRow({ duskDesktop: { app: { version: "0.2.32", ownPage: true }, appUpdate }, location: { host: "127.0.0.1:8799" } });
+  expect(row).toEqual({ label: "Check for updates", subtitle: undefined, attention: false });
+});
+
+it("keeps the server's download link where the app can't install its own update (a .deb)", async () => {
+  f.check = heldDesktop;
+  const appUpdate = { state: vi.fn(async () => ({ ready: null, mode: "notice" })), download: vi.fn(async () => null), onState: () => () => {}, restart: vi.fn() };
+  const row = await checkedRow({ duskDesktop: { app: { version: "0.2.32", ownPage: true }, appUpdate }, location: { host: "127.0.0.1:8799" } });
+  expect(appUpdate.download).not.toHaveBeenCalled();
+  expect(row.subtitle).toBe("Download it from dusk.bot/download");
+});

@@ -34,5 +34,9 @@ export interface TurnDigest {
   /** First sentence of the terminal assistant text, at most REPLY_CHARS. */
   reply: string;
   usage?: { input: number; output: number; cachedInput?: number; costUsd?: number | null };
+  /** The model id the turn ran on. */
+  model?: string;
+  /** From the turn's start to the first words of its reply. */
+  firstReplyMs?: number;
   hookCoverage: HookCoverage;
 }

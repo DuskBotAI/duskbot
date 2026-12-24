@@ -28,6 +28,7 @@ vi.mock("../PlaceChip", () => ({
     local: { policy: false, reachable: false, view: { line: "" } },
     browser: { policy: true, reachable: true, view: { line: "" } },
     cloud: { policy: true, reachable: true, view: { line: "" } },
+    vm: { policy: false, reachable: false, view: { line: "" } },
   }),
 }));
 vi.mock("@/lib/other-server", () => ({
@@ -64,7 +65,7 @@ beforeEach(() => {
 afterEach(() => { act(() => root.unmount()); host.remove(); });
 
 const render = () => act(async () => {
-  root.render(createElement(ComputerTab, { bot: BOT, derived: DERIVED, onOpen: vi.fn() }));
+  root.render(createElement(ComputerTab, { bot: BOT, derived: DERIVED }));
 });
 
 describe("ComputerTab browser sign-in takeover on server/cloud bots", () => {

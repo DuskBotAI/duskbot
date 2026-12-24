@@ -170,7 +170,11 @@ export interface CloudRow {
   id: string; name: string; accountId: string; owner: string | null; kind: string; plan: string; placement: string; region: string; regionLabel: string; status: string;
   setupStep: string | null; backend: string | null; origin: string | null; spec: { vcpu: number; ramGb: number; diskGb: number }; createdAt: number; provisionedAt: number | null;
   powerSince: number; lastReportAt: number | null; suspended: boolean; ended: boolean; destroyAt: number | null; error: string | null;
-  subscription: { status: string; periodEnd: number | null } | null; actions: { pause: boolean; resume: boolean; delete: boolean; endTrial?: boolean; retrySetup?: boolean };
+  subscription: { status: string; periodEnd: number | null } | null; actions: { pause: boolean; resume: boolean; delete: boolean; endTrial?: boolean; updateNow?: boolean; retrySetup?: boolean; reopen?: boolean; egressAllow?: boolean };
+  /** an operator reopened this ended cloud at no charge until then */
+  reopenedUntil?: number | null;
+  /** the home release "update now" installs, when one is pending on a running managed cloud */
+  updateTo?: string | null;
   /** internet upload this month and what the egress guard did (managed clouds) */
   egress: { bytes: number; state: "ok" | "slowed" | "paused" } | null;
 }
@@ -221,5 +225,22 @@ export interface Health {
   backup: { configured: boolean; at: number | null; ageHours: number | null; ok: boolean | null };
   errors: { service: { hour: number; day: number; sinceStart: number }; page: { hour: number; day: number; sinceStart: number }; spooled: number };
   checks: Array<{ name: string; url: string; ok: boolean; status: number | null; latencyMs: number | null }>;
+  /** customers' clouds with an open health incident; null when the watch is not running or its store could not be read */
+  atRisk?: AtRiskRow[] | null;
+  /** dusk Artifacts and its automatic check; null when the account service has no artifacts link */
+  artifacts?: ArtifactsHealth | null;
+}
+export interface ArtifactsHealth {
+  ok: boolean; problems: string[]; scanning?: boolean; autoHold?: boolean;
+  queue?: { pending: number; oldestOverdueMs: number; dead: number };
+  lastScanAt?: number | null;
+  flags?: { open: { high: number; medium: number; low: number } };
+  underReview?: number;
+  mailFailures?: { total: number; givenUp: number };
+}
+export interface AtRiskRow {
+  id: string; cloudId: string; accountId: string; email: string | null; plan: string; trial: boolean; cloudName: string;
+  signal: string; label: string; value: string; openedAt: number | null; theirs: boolean;
+  lastHeal: { note: string; at: number; ok: boolean | null } | null;
 }
 export interface AuditEntry { id: string; at: number; actor: string; actorEmail: string | null; action: string; target: string | null; detail: Record<string, string | number | boolean | null> }

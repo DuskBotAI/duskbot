@@ -43,16 +43,17 @@ export function directoryCallTarget(name: string, args: unknown): string | undef
   return typeof target === "string" && target.trim() ? target : undefined;
 }
 
-export function searchesCatalog(tools: readonly CatalogTool[]): boolean {
-  if (tools.length > LISTED_TOOLS_MAX || tools.some((tool) => isDirectoryTool(tool.name))) return true;
-  return catalogExceedsSize(tools);
+export function searchesCatalog(tools: readonly CatalogTool[], limits?: { maxTools?: number; maxChars?: number }): boolean {
+  const maxTools = limits?.maxTools ?? LISTED_TOOLS_MAX;
+  if (tools.length > maxTools || tools.some((tool) => isDirectoryTool(tool.name))) return true;
+  return catalogExceedsSize(tools, limits?.maxChars);
 }
 
-export function catalogExceedsSize(tools: readonly CatalogTool[]): boolean {
+export function catalogExceedsSize(tools: readonly CatalogTool[], maxChars = LISTED_CHARS_MAX): boolean {
   let chars = 0;
   for (const tool of tools) {
     chars += JSON.stringify(tool).length + 1;
-    if (chars > LISTED_CHARS_MAX) return true;
+    if (chars > maxChars) return true;
   }
   return false;
 }

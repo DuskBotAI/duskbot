@@ -22,9 +22,18 @@ let host: HTMLDivElement, root: Root;
 
 beforeEach(() => {
   failing = false;
-  vi.stubGlobal("fetch", vi.fn(async () => failing
-    ? reply(500, { error: "disk busy" })
-    : reply(200, { path: "MEMORY.md", text: memory, hash: "h1", exists: true, overview: {} })));
+  vi.stubGlobal("fetch", vi.fn(async (input: string) => {
+    if (failing) return reply(500, { error: "disk busy" });
+    const url = new URL(input, "http://x");
+    if (url.pathname.endsWith("/memory/journal")) return reply(200, { entries: [] });
+    if (url.pathname.endsWith("/memory") && url.searchParams.has("notes")) {
+      return reply(200, {
+        index: { lines: 2, bytes: 40, maxLines: 200, maxBytes: 24_576, loadedLines: 2, loadedBytes: 40, truncated: false, hash: "h1" },
+        topics: [], logs: [], notes: [{ path: "MEMORY.md", text: memory, hash: "h1", exists: true }],
+      });
+    }
+    return reply(200, { path: "MEMORY.md", text: memory, hash: "h1", exists: true, overview: {} });
+  }));
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);

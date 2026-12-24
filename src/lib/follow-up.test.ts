@@ -56,25 +56,26 @@ describe("the other follow-up's key", () => {
 });
 
 describe("the follow-up setting", () => {
-  it("queues until the person picks steer, and remembers the pick on this device", async () => {
+  it("steers until the person picks queue, and remembers the pick on this device", async () => {
     let setting = await import("./follow-up");
-    expect(setting.useFollowUpDefault()).toBe("queue");
-    setting.setFollowUpDefault("steer");
-    expect(local.getItem(setting.FOLLOW_UP_KEY)).toBe("steer");
     expect(setting.useFollowUpDefault()).toBe("steer");
+    setting.setFollowUpDefault("queue");
+    expect(local.getItem(setting.FOLLOW_UP_KEY)).toBe("queue");
+    expect(setting.useFollowUpDefault()).toBe("queue");
     vi.resetModules();
     setting = await import("./follow-up");
-    expect(setting.readFollowUpDefault()).toBe("steer");
-    setting.setFollowUpDefault("queue");
     expect(setting.readFollowUpDefault()).toBe("queue");
+    setting.setFollowUpDefault("steer");
+    expect(setting.readFollowUpDefault()).toBe("steer");
   });
 
-  it("falls back to queuing on a stored value it does not know, or storage it cannot read", async () => {
-    local.setItem("dusk-follow-up", "restart");
+  it("falls back to steering on a stored value it does not know, a queue saved under the old key, or storage it cannot read", async () => {
+    local.setItem("dusk-follow-up-v2", "restart");
+    local.setItem("dusk-follow-up", "queue");
     const setting = await import("./follow-up");
-    expect(setting.readFollowUpDefault()).toBe("queue");
+    expect(setting.readFollowUpDefault()).toBe("steer");
     vi.resetModules();
     vi.stubGlobal("localStorage", { getItem: () => { throw new Error("blocked"); }, setItem: () => {} });
-    expect((await import("./follow-up")).readFollowUpDefault()).toBe("queue");
+    expect((await import("./follow-up")).readFollowUpDefault()).toBe("steer");
   });
 });

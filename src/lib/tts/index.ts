@@ -1,6 +1,7 @@
 // Audio comes from the harness, which holds the voice keys: the renderer never sees them or calls a voice provider.
 
-import { localSystemVoiceActive, remoteSystemVoice, resolveLocalSystemVoice } from "@/lib/local-voice";
+import { deviceSpeaker, speakableChunks, webSpeaker } from "@/lib/device-voice";
+import { localSystemVoiceActive, remoteSystemVoice } from "@/lib/local-voice";
 import { recordBlockTiming, recordPrepared, recordSpeakEnter } from "../voice-latency-probe";
 import { playLouder } from "./loudness";
 
@@ -54,8 +55,6 @@ export class Speaker {
   private objectUrl: string | null = null;
   private settlePlayback: ((finished: boolean) => void) | null = null;
   private request: AbortController | null = null;
-  private localUtterance: SpeechSynthesisUtterance | null = null;
-  private settleLocalSpeech: ((finished: boolean) => void) | null = null;
   /** Identity is the claim object, not the callback, so an older release cannot clear a newer claim. */
   private externalClaim: { pause: () => void } | null = null;
 
@@ -86,10 +85,9 @@ export class Speaker {
     external?.pause();
     this.request?.abort();
     this.request = null;
-    this.settleLocalSpeech?.(false);
-    this.settleLocalSpeech = null;
-    this.localUtterance = null;
-    if (typeof window !== "undefined") window.speechSynthesis?.cancel();
+    const device = deviceSpeaker();
+    device?.stop();
+    if (device !== webSpeaker && typeof window !== "undefined" && window.speechSynthesis) webSpeaker.stop();
     // Pausing or removing an <audio> source does not reliably fire `ended` or `error`.
     if (this.settlePlayback) this.settlePlayback(false);
     else this.teardownAudio();
@@ -142,7 +140,7 @@ export class Speaker {
     const live = () => this.token === mine && !controller.signal.aborted;
 
     this.set({ status: "preparing", botId: opts.botId, messageId: opts.messageId });
-    return localSystemVoiceActive()
+    return localSystemVoiceActive(undefined, opts.voiceId)
       ? this.localStream(opts, live, controller)
       : this.networkStream(opts, live, controller);
   }
@@ -302,59 +300,31 @@ export class Speaker {
     };
   }
 
-  private speakWithLocalSystem(
-    text: string,
-    opts: SpeakOptions,
-    live: () => boolean,
-  ): Promise<void> {
-    if (!live()) return Promise.resolve();
-    const value = text.trim();
-    if (!value) {
-      this.set(IDLE);
-      return Promise.resolve();
+  /** One sentence at a time, so the caption follows the voice and no utterance runs long enough for a browser to cut
+   * it off. */
+  private async speakWithLocalSystem(text: string, opts: SpeakOptions, live: () => boolean): Promise<void> {
+    const device = deviceSpeaker();
+    const chunks = speakableChunks(text);
+    if (!device || !chunks.length) {
+      if (live()) this.set(chunks.length ? { ...IDLE, error: "This device could not start its voice." } : IDLE);
+      return;
     }
-
-    const synth = window.speechSynthesis;
-    const utterance = new window.SpeechSynthesisUtterance(value);
-    const selected = resolveLocalSystemVoice(remoteSystemVoice(opts.botId));
-    if (selected) utterance.voice = selected;
-    this.localUtterance = utterance;
-
-    return new Promise((resolve) => {
-      let settled = false;
-      const finish = (finished: boolean, error?: string) => {
-        if (settled) return;
-        settled = true;
-        utterance.onstart = null;
-        utterance.onend = null;
-        utterance.onerror = null;
-        if (this.localUtterance === utterance) this.localUtterance = null;
-        if (this.settleLocalSpeech === finish) this.settleLocalSpeech = null;
-        if (live()) this.set(finished ? IDLE : { ...IDLE, ...(error ? { error } : {}) });
-        resolve();
-      };
-      this.settleLocalSpeech = finish;
-      utterance.onstart = () => {
-        if (live()) {
-          this.set({
-            status: "speaking",
-            botId: opts.botId,
-            messageId: opts.messageId,
-            caption: value,
-          });
-        }
-      };
-      utterance.onend = () => finish(true);
-      utterance.onerror = (event) => {
-        const interrupted = event.error === "canceled" || event.error === "interrupted";
-        finish(false, interrupted ? undefined : "this Mac could not play its selected voice.");
-      };
-      try {
-        synth.speak(utterance);
-      } catch {
-        finish(false, "This Mac could not start its selected voice.");
+    const voiceId = remoteSystemVoice(opts.botId) || undefined;
+    for (const chunk of chunks) {
+      if (!live()) return;
+      const result = await device.speak(chunk, {
+        voiceId,
+        onStart: () => {
+          if (live()) this.set({ status: "speaking", botId: opts.botId, messageId: opts.messageId, caption: chunk });
+        },
+      });
+      if (result === "stopped") return;
+      if (result === "failed") {
+        if (live()) this.set({ ...IDLE, error: "This device could not play its voice." });
+        return;
       }
-    });
+    }
+    if (live()) this.set(IDLE);
   }
 
   private async prepare(text: string, voiceId: string | undefined, signal: AbortSignal): Promise<string[]> {

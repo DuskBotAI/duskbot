@@ -51,7 +51,7 @@ export class QboPrefsStore {
     return prefs;
   }
 
-  write(patch: Partial<QboPostPrefs> & { defaults?: Partial<QboPostPrefs["defaults"]> }): QboPostPrefs {
+  write(patch: Partial<Omit<QboPostPrefs, "defaults">> & { defaults?: Partial<QboPostPrefs["defaults"]> }): QboPostPrefs {
     const current = this.read();
     const next: QboPostPrefs = {
       autoPost: patch.autoPost ?? current.autoPost,

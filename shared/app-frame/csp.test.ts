@@ -15,7 +15,7 @@ describe("the bot-HTML policy", () => {
       "img-src data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com; " +
       "media-src data: blob:; " +
       "connect-src https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com; " +
-      "worker-src blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'none'",
+      "worker-src blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'none'; webrtc 'block'",
     );
   });
 
@@ -38,7 +38,7 @@ describe("the MCP-app policy", () => {
       "img-src data: blob: https://esm.sh https://*.cdn.example.com; " +
       "media-src data: blob: https://esm.sh https://*.cdn.example.com; " +
       "connect-src https://api.example.com wss://live.example.com; " +
-      "worker-src blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'",
+      "worker-src blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; webrtc 'block'",
     );
   });
 
@@ -46,7 +46,7 @@ describe("the MCP-app policy", () => {
     expect(mcpAppCsp({ connect: [], resources: [] })).toBe(
       "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; " +
       "font-src data:; img-src data: blob:; media-src data: blob:; connect-src 'none'; worker-src blob:; " +
-      "frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'",
+      "frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; webrtc 'block'",
     );
     expect(mcpAppNetwork(undefined, false)).toEqual({ csp: mcpAppCsp({ connect: [], resources: [] }), network: { connect: [], resources: [] } });
   });
@@ -140,7 +140,7 @@ describe("folderPageCsp", () => {
     expect(policy.split(/[ ;]+/).filter((token) => token.startsWith("http://127.0.0.1"))).toEqual(Array(7).fill(files));
     expect(directives["connect-src"]).toContain("https://extensions.duckdb.org");
     expect(policy.match(/extensions\.duckdb\.org/g)).toHaveLength(1);
-    for (const kept of ["default-src 'none'", "frame-src 'none'", "object-src 'none'", "form-action 'none'", "worker-src blob:"]) expect(policy).toContain(kept);
+    for (const kept of ["default-src 'none'", "frame-src 'none'", "object-src 'none'", "form-action 'none'", "worker-src blob:", "webrtc 'block'"]) expect(policy).toContain(kept);
   });
 
   it("takes only a bare web origin from a client", () => {

@@ -4,7 +4,8 @@
 # site. run on the Mac after Release published v<version>.
 #   scripts/publish-downloads.sh v0.1.142
 # env: DUSK_DOWNLOADS_REPO (public, default DuskBotAI/duskbot-releases), DUSK_SOURCE_REPO (private, the
-# release's home), SITE_DIR (default apps/site in this repo), DRY_RUN=1 to stop before uploading.
+# release's home), SITE_DIR (default apps/site in this repo), DRY_RUN=1 to stop before uploading,
+# DUSK_MANIFEST_FROM_RELEASE=1 to check against the release's own signed SHA256SUMS and latest.json (a locally signed mac build).
 set -euo pipefail
 
 TAG="${1:?usage: publish-downloads.sh v<version>}"
@@ -24,8 +25,16 @@ sha=$(gh release view "$TAG" --repo "$SOURCE" --json targetCommitish --jq .targe
 sha=$(gh api "repos/$SOURCE/commits/$sha" --jq .sha)
 run=$(gh run list --repo "$SOURCE" --workflow release.yml --json databaseId,headSha,conclusion --limit 50 \
   --jq "[.[] | select(.headSha == \"$sha\" and .conclusion == \"success\")][0].databaseId")
-[ -n "$run" ] && [ "$run" != null ] || { echo "no successful Release run for $sha" >&2; exit 1; }
-gh run download "$run" --repo "$SOURCE" --name dusk-site --dir "$work/site"
+[ "${DUSK_MANIFEST_FROM_RELEASE:-0}" = 1 ] || { [ -n "$run" ] && [ "$run" != null ]; } || { echo "no successful Release run for $sha" >&2; exit 1; }
+if [ "${DUSK_MANIFEST_FROM_RELEASE:-0}" = 1 ]; then
+  # a mac build signed on this Mac (scripts/release-mac-local.sh) replaced the run's installers: the release's own
+  # SHA256SUMS and latest.json (scripts/release-assets.ts, signed with the release key) vouch for them instead
+  mkdir -p "$work/site"
+  cp "$work/assets/SHA256SUMS" "$work/assets/latest.json" "$work/site/"
+  node -e 'const fs=require("fs"),c=require("crypto");const m=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));const h=c.createHash("sha256").update(fs.readFileSync(process.argv[2])).digest("hex");if(!m.signature){console.error("latest.json is unsigned");process.exit(1)}if(m.sha256sums!==h){console.error("latest.json does not vouch for this SHA256SUMS");process.exit(1)}' "$work/site/latest.json" "$work/site/SHA256SUMS"
+else
+  gh run download "$run" --repo "$SOURCE" --name dusk-site --dir "$work/site"
+fi
 
 # the manifest must vouch for exactly these installers
 (cd "$work/assets" && shasum -a 256 -c "$work/site/SHA256SUMS")
@@ -41,10 +50,10 @@ if [ "${DRY_RUN:-}" = 1 ]; then echo "dry run: verified $TAG (run $run); nothing
 gh repo view "$DOWNLOADS" --json visibility --jq .visibility | grep -qx PUBLIC || { echo "$DOWNLOADS must exist and be public" >&2; exit 1; }
 gh release view "$TAG" --repo "$DOWNLOADS" >/dev/null 2>&1 || gh release create "$TAG" --repo "$DOWNLOADS" --title "dusk bot $VERSION" --notes "dusk bot $VERSION. Download from https://dusk.bot/download"
 # only what people and the apps fetch: the stable installer names the download page links to, the mac update zips and
-# browser parts the apps fetch by version, the checksums, and the signed latest.json (the apps' fallback when dusk.bot
+# browser parts the apps fetch by version, the block maps their delta updates read, the checksums, and the signed latest.json (the apps' fallback when dusk.bot
 # does not answer, at /releases/latest/download/latest.json); the versioned copies of the installers stay on the source release
 shopt -s nullglob
-keep=("$work"/assets/DuskBot{.dmg,-intel.dmg,-setup.exe,-amd64.deb,.AppImage,-windows.zip,.apk} "$work"/assets/DuskBot-"$VERSION"-{arm64,x64}.zip "$work"/assets/DuskBot-"$VERSION"-browser-darwin-*.zip "$work"/assets/duskbot{,-"$VERSION"}.tgz)
+keep=("$work"/assets/DuskBot{.dmg,-intel.dmg,-setup.exe,-amd64.deb,.AppImage,-windows.zip,.apk} "$work"/assets/DuskBot-"$VERSION"-{arm64,x64}.zip "$work"/assets/DuskBot-"$VERSION"-browser-darwin-*.zip "$work"/assets/DuskBot-"$VERSION"-*.blocks "$work"/assets/duskbot{,-"$VERSION"}.tgz)
 shopt -u nullglob
 [ "${#keep[@]}" -ge 7 ] || { echo "missing installers in $TAG: ${keep[*]##*/}" >&2; exit 1; }
 gh release upload "$TAG" --repo "$DOWNLOADS" --clobber "${keep[@]}" "$work/site/SHA256SUMS" "$work/site/latest.json"
@@ -54,7 +63,8 @@ mkdir -p "$SITE/public/landing/releases/$VERSION"
 cp "$work/site/latest.json" "$SITE/public/landing/releases/latest.json"
 cp "$work/site/SHA256SUMS" "$SITE/public/landing/releases/$VERSION/SHA256SUMS"
 (cd "$SITE" && ./deploy.sh landing)
-curl -fsS "https://dusk.bot/releases/latest.json" | grep -q "\"version\": \"$VERSION\"" && echo "dusk.bot announces $VERSION"
+curl -fsS "https://dusk.bot/releases/latest.json" | grep -q "\"version\": \"$VERSION\"" || { echo "dusk.bot does not announce $VERSION after the deploy" >&2; exit 1; }
+echo "dusk.bot announces $VERSION"
 
 # dusk.bot keeps its own copy of the installers and update zips (the apps fall back to it when GitHub fails)
 "$(dirname "$0")/mirror-release.sh" "$TAG"

@@ -1,3 +1,5 @@
+import { markDialogHandoff } from "./dialog-exit";
+
 const OPEN_TEMPLATES = "dusk:open-templates";
 let hosts = 0;
 let handoffAt = 0;
@@ -13,13 +15,29 @@ export function takeTemplatesHandoff(): boolean {
 /** Marks the next Templates open as taking over from another dialog, for a host that renders it itself. */
 export function markTemplatesHandoff(): void {
   handoffAt = Date.now();
+  markDialogHandoff();
+}
+
+let returnAt = 0;
+/** Back from Templates to Connect apps: one window going back a page, so Connect apps takes the dim over in place and
+ * its page slides back in, as a page of Settings does. */
+export function markConnectAppsReturn(): void {
+  returnAt = Date.now();
+  markDialogHandoff();
+}
+
+/** True once, for the Connect apps that opens right after Templates' back arrow. */
+export function takeConnectAppsReturn(): boolean {
+  const fresh = Date.now() - returnAt < 1_000;
+  returnAt = 0;
+  return fresh;
 }
 
 /** Opens the bot Templates library (TeamLibraryPanel) the sidebar hosts, with its import feedback. False when no
  * sidebar is mounted to host it. */
 export function openTemplates(fromDialog = false): boolean {
   if (hosts === 0) return false;
-  if (fromDialog) handoffAt = Date.now();
+  if (fromDialog) markTemplatesHandoff();
   window.dispatchEvent(new Event(OPEN_TEMPLATES));
   return true;
 }

@@ -1754,6 +1754,58 @@ describe("Store", () => {
     expect(store.setActiveLeaf(bot.threadId, "nope")).toBeNull();
   });
 
+  it("truncateFrom cuts the visible path at a message and keeps the old tail as a sibling branch", () => {
+    const store = new Store(selection);
+    const bot = store.createBot({}, { seedMessages: false });
+    store.appendMessage(bot.threadId, { role: "user", kind: "text", text: "keep" });
+    const answer = store.appendMessage(bot.threadId, { role: "bot", kind: "text", text: "kept answer" });
+    const bad = store.appendMessage(bot.threadId, { role: "user", kind: "text", text: "drop me" });
+    store.appendMessage(bot.threadId, { role: "bot", kind: "text", text: "drop answer" });
+    store.patchTask(bot.id, bot.threadId, { pinnedMessageId: bad.id });
+    const events: Array<Record<string, unknown>> = [];
+    store.onChange((e) => events.push(e as unknown as Record<string, unknown>));
+
+    expect(store.truncateFrom(bot.threadId, bad.id)).toEqual({ activeLeafId: answer.id });
+    expect(store.activeLeaf(bot.threadId)).toBe(answer.id);
+    expect(store.activePath(bot.threadId).map((m) => m.text)).toEqual(["keep", "kept answer"]);
+    expect(store.messagesFor(bot.threadId).map((m) => m.text)).toContain("drop me");
+    expect(store.taskByThread(bot.id, bot.threadId)?.pinnedMessageId).toBe("");
+    expect(events).toContainEqual({ type: "thread", threadId: bot.threadId, activeLeafId: answer.id });
+
+    const next = store.appendMessage(bot.threadId, { role: "user", kind: "text", text: "fresh" });
+    expect(next.parentId).toBe(answer.id);
+    expect(store.activePath(bot.threadId).map((m) => m.text)).toEqual(["keep", "kept answer", "fresh"]);
+    expect(store.truncateFrom(bot.threadId, "nope")).toBeNull();
+  });
+
+  it("truncateFrom never cuts the first message, whose null leaf would bring the whole branch back", () => {
+    const store = new Store(selection);
+    const bot = store.createBot({}, { seedMessages: false });
+    const first = store.appendMessage(bot.threadId, { role: "user", kind: "text", text: "only" });
+    const reply = store.appendMessage(bot.threadId, { role: "bot", kind: "text", text: "reply" });
+
+    expect(store.truncateFrom(bot.threadId, first.id)).toBeNull();
+    expect(store.activeLeaf(bot.threadId)).toBe(reply.id);
+    expect(store.activePath(bot.threadId).map((m) => m.text)).toEqual(["only", "reply"]);
+  });
+
+  it("keeps a cut across a restart, and the old tail stays a version beside the next message", () => {
+    const store = new Store(selection);
+    const bot = store.createBot({}, { seedMessages: false });
+    store.appendMessage(bot.threadId, { role: "bot", kind: "text", text: "hi" });
+    const ask = store.appendMessage(bot.threadId, { role: "user", kind: "text", text: "old ask" });
+    store.appendMessage(bot.threadId, { role: "bot", kind: "text", text: "old answer" });
+    store.truncateFrom(bot.threadId, ask.id);
+    const fresh = store.appendMessage(bot.threadId, { role: "user", kind: "text", text: "new ask" });
+    expect(fresh.parentId).toBe(ask.parentId);
+
+    const reloaded = new Store(selection);
+    expect(reloaded.activePath(bot.threadId).map((m) => m.text)).toEqual(["hi", "new ask"]);
+    expect(reloaded.messagesFor(bot.threadId).map((m) => m.text)).toEqual(["hi", "old ask", "old answer", "new ask"]);
+    expect(reloaded.setActiveLeaf(bot.threadId, ask.id)).toBeTruthy();
+    expect(reloaded.activePath(bot.threadId).map((m) => m.text)).toEqual(["hi", "old ask", "old answer"]);
+  });
+
   it("persists the branch tree and active leaf across a restart", () => {
     const store = new Store(selection);
     const bot = store.createBot();

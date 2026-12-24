@@ -144,11 +144,15 @@ it("creates and manages an own-section room through the mounted Chief MCP proxy"
     const other = (await api<{ group: Room }>("POST", "/api/groups", { name: "Second's room", memberIds: [second.id, chief.id], setup: { bulletin: "", defaultResponder: { kind: "member", botId: second.id } } })).group;
     await control(["send-channel", "--channel", other.id, "--text", "Start something long."]);
     await expect.poll(async () => (await rooms()).find((candidate) => candidate.id === other.id)?.working, { timeout: 15_000 }).toBe(true);
-    const refused = await roomTool({ room_id: other.id, action: "set_bulletin", bulletin: "Changed under Second." });
-    expect(refused.isError).toBe(true);
-    expect(refused.content[0]?.text).toMatch(/this room is busy: Fixture Second is answering in this room right now/);
+    const queued = await roomTool({ room_id: other.id, action: "set_bulletin", bulletin: "Changed under Second." });
+    expect(queued.isError, JSON.stringify(queued)).toBeFalsy();
+    expect(queued.content[0]?.text).toMatch(/^the room is busy \(Fixture Second is answering in this room right now\), so this change is queued/);
     expect((await rooms()).find((candidate) => candidate.id === other.id)?.bulletin ?? "").not.toBe("Changed under Second.");
+    const filed = await roomTool({ room_id: room.id, action: "move_section", section: "General" });
+    expect(filed.isError, JSON.stringify(filed)).toBeFalsy();
+    expect((await rooms()).find((candidate) => candidate.id === room.id)?.section).toBeUndefined();
     for (const id of [room.id, other.id]) await control(["interrupt", "--channel", id]);
+    await expect.poll(async () => (await rooms()).find((candidate) => candidate.id === other.id)?.bulletin, { timeout: 15_000 }).toBe("Changed under Second.");
   } finally {
     for (const proxy of proxies) await waitForExit(proxy, { signal: "SIGTERM" });
     await fixture.close();

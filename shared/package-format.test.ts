@@ -8,6 +8,7 @@ import {
   downgradeToV1,
   NEWER_PACKAGE_MESSAGE,
   PACKAGE_MAX_BYTES,
+  PACKAGE_MAX_SKILLS,
   packageBytes,
   packageKeys,
   packageScanFindings,
@@ -115,6 +116,17 @@ describe("package v2 reader", () => {
     expect(parsePackageDocument(input).package.publisher).toBeUndefined();
     expect(parsePackageDocument(input, { trust: "file" }).package.publisher).toBeUndefined();
     expect(parsePackageDocument(input, { trust: "org" }).package.publisher).toEqual(input.package.publisher);
+  });
+
+  it("keeps a pack of many small skills one skill per name, up to the team's skill limit", () => {
+    const probe = parsePackageDocument(fixture("library-only.v2.json"));
+    const entries = probe.package.skills!.entries;
+    for (let i = entries.length; i < PACKAGE_MAX_SKILLS; i += 1) {
+      entries.push({ name: `step-${i}`, description: "A step.", instructions: `---\nname: step-${i}\ndescription: A step.\n---\nDo step ${i}.` });
+    }
+    expect(parsePackageDocument(probe).package.skills!.entries).toHaveLength(PACKAGE_MAX_SKILLS);
+    entries.push({ name: "one-more", description: "A step.", instructions: "---\nname: one-more\ndescription: A step.\n---\nDo it." });
+    expect(() => parsePackageDocument(probe)).toThrow(PackageFormatError);
   });
 
   it("accepts exactly 4 MiB of canonical bytes and refuses one byte more", () => {

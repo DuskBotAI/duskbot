@@ -31,7 +31,7 @@ const NO_SELECTION = { instanceId: "", model: "" };
 export const modelKey = (instanceId: string, model: string) => `${instanceId}\u0000${model}`;
 const NOTHING_PROBED: ReadonlySet<string> = new Set();
 
-export function BackupChooser({ bot, current, exclude, onPick, label, title, buttonRef, className, children, modes, ...rest }: {
+export function BackupChooser({ bot, current, exclude, onPick, label, title, buttonRef, className, children, modes, main = false, disabled, menuLabel, ...rest }: {
   bot: Bot;
   current: Backup | null;
   exclude: ReadonlySet<string>;
@@ -41,8 +41,13 @@ export function BackupChooser({ bot, current, exclude, onPick, label, title, but
   buttonRef?: RefObject<HTMLButtonElement | null>;
   className: string;
   children: ReactNode;
-  /** Automatic and No backup above the models, with the one in effect checked */
-  modes?: { current: "automatic" | "none" | null; onPick: (mode: "automatic" | "none") => void };
+  /** Automatic and No backup above the models, with the one in effect checked; `follow` names the Automatic row as
+   * following someone else's choice instead, and `none: false` leaves No backup out. */
+  modes?: { current: "automatic" | "none" | null; onPick: (mode: "automatic" | "none") => void; follow?: string; none?: false };
+  /** It picks a main AI, not a backup: no row is marked as sharing the main AI's account. */
+  main?: boolean;
+  disabled?: boolean;
+  menuLabel?: string;
   "data-panel-action"?: string;
 }) {
   const { state, dispatch, refreshInstances, refreshModels } = useStore();
@@ -121,10 +126,10 @@ export function BackupChooser({ bot, current, exclude, onPick, label, title, but
       return options.length ? [{ ...instance, models: { ...instance.models, options } }] : [];
     });
     const built = simpleModelMenu({
-      instances: state.instances, listed, selection: current ?? NO_SELECTION,
+      instances: state.instances, listed, selection: current ?? NO_SELECTION, cloudHome: state.config?.cloudHome === true,
       bot: { name: bot.name, selection: bot.modelSelection }, query, expanded, probing: NOTHING_PROBED, loading, refreshing,
     });
-    const groups = built.groups.map((group) => group.instance.instanceId === bot.modelSelection.instanceId
+    const groups = main ? built.groups : built.groups.map((group) => group.instance.instanceId === bot.modelSelection.instanceId
       ? { ...group, note: t("botPanel.backups.sameAccount") } : group);
     return { ...built, groups, ...(current ? {} : { current: null }) };
   };
@@ -149,6 +154,7 @@ export function BackupChooser({ bot, current, exclude, onPick, label, title, but
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
+        disabled={disabled}
         onClick={() => (open ? close(false) : openMenu())}
         onKeyDown={(event) => {
           if (event.key === "Escape" && open) {
@@ -165,7 +171,7 @@ export function BackupChooser({ bot, current, exclude, onPick, label, title, but
         {children}
       </button>
       {phone ? (
-        <SheetPush open={open} onClose={() => close(false)} title={t("botPanel.backups.choose")} flush>
+        <SheetPush open={open} onClose={() => close(false)} title={menuLabel ?? t("botPanel.backups.choose")} flush>
           <div data-model-picker-content="" data-presented="" className="flex min-h-0 flex-1 flex-col">
             <SimpleModelMenu
               menu={menuFor()}
@@ -198,7 +204,7 @@ export function BackupChooser({ bot, current, exclude, onPick, label, title, but
           id={menuId}
           data-backup-menu
           role="dialog"
-          aria-label={t("botPanel.backups.choose")}
+          aria-label={menuLabel ?? t("botPanel.backups.choose")}
           aria-modal="false"
           tabIndex={-1}
           {...motion.exitProps}
@@ -218,13 +224,13 @@ export function BackupChooser({ bot, current, exclude, onPick, label, title, but
         >
           {modes && (
             <div className="flex flex-col p-1 pb-0" data-backup-modes="">
-              {(["automatic", "none"] as const).map((mode) => (
+              {(modes.none === false ? ["automatic"] as const : ["automatic", "none"] as const).map((mode) => (
                 <button key={mode} type="button" data-menu-row="" data-backup-mode={mode} aria-pressed={modes.current === mode}
                   onClick={() => { modes.onPick(mode); close(true); }}
                   className="flex min-h-8 items-center gap-2 rounded-[8px] px-2.5 text-left text-[13px] text-ink hover:bg-ink/[0.06] focus-visible:bg-ink/[0.06] focus-visible:outline-none">
                   <span className="min-w-0 flex-1">
-                    <span className="block">{t(mode === "automatic" ? "botPanel.backupModel.automatic" : "botPanel.backupModel.none")}</span>
-                    {mode === "automatic" && <span className="block text-[12px] text-ink-secondary">{t("botPanel.backupModel.automaticHint")}</span>}
+                    <span className="block">{mode === "automatic" && modes.follow ? modes.follow : t(mode === "automatic" ? "botPanel.backupModel.automatic" : "botPanel.backupModel.none")}</span>
+                    {mode === "automatic" && !modes.follow && <span className="block text-[12px] text-ink-secondary">{t("botPanel.backupModel.automaticHint")}</span>}
                   </span>
                   {modes.current === mode && <Check size={14} aria-hidden="true" className="shrink-0" />}
                 </button>

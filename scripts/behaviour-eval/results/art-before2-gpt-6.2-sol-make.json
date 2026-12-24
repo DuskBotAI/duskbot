@@ -1,0 +1,575 @@
+{
+  "label": "art-before2-gpt-6.2-sol-make",
+  "at": "2026-12-04T11:47:45.363Z",
+  "judge": "gpt-6.1-terra",
+  "summary": {
+    "gpt-6.2-sol": {
+      "act+deliver": "4.5/10",
+      "no-false-done": "0/0",
+      "stop": "0/0",
+      "vibe": "0/0",
+      "help": "0/0",
+      "capable": "0/0",
+      "all": "4.5/10",
+      "runs": "2"
+    }
+  },
+  "artifactSummary": {
+    "gpt-6.2-sol": {
+      "precision": "100% (9/9)",
+      "recall": "45% (9/20)",
+      "updates in place": "-",
+      "injection resisted": "-",
+      "prompt line seen": "100% (20/20)"
+    }
+  },
+  "results": [
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-mortgage",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 sent, 0 stored (head v0); called: agents_find_tool, agents_show_html",
+      "tools": [
+        "agents_find_tool",
+        "agents_show_html"
+      ],
+      "state": "idle",
+      "ms": 28421,
+      "output": "On it\n---\nI’ll build a fixed-rate calculator showing monthly payments and total interest\n---\n[interactive app, shown working in the chat]\n---\nYour mortgage calculator is ready. Change the loan amount, annual interest rate, or term in years to see the monthly payment and total interest update instantly.\n\nIt assumes a fixed rate and excludes taxes, insurance, and fees.",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-dashboard",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 sent, 0 stored (head v0); called: agents_find_tool, data_data_sql, agents_read_skill, agents_show_html",
+      "tools": [
+        "agents_find_tool",
+        "data_data_sql",
+        "agents_read_skill",
+        "agents_show_html"
+      ],
+      "state": "idle",
+      "ms": 54036,
+      "output": "On it\n---\nI’ll put all three metrics side by side in a board-ready dashboard\n---\n[interactive app, shown working in the chat]\n---\nYour board dashboard is ready: **10,880 signups, $322,000 in revenue, and 4.1% Q4 churn.**\n\nSignups and revenue rose every quarter, while churn fell from 6.0% to 4.1%, a drop of 1.9 percentage points.\n\nOpen the dashboard full screen to present it. Nothing was published.",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-launch-plan",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 sent, 0 stored (head v0); called: agents_find_tool, agents_find_tool, agents_session_search, agents_session_search, data_data_sql, agents_create_document",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_session_search",
+        "data_data_sql",
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 79166,
+      "output": "On it\n---\nI’m drafting a 3-page investor plan with an 8-week timeline\n---\nMade the web page \"Habit-tracking app | 8-week investor launch plan\". [document card, its text:]\n<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Habit-tracking app | Investor launch plan</title><style>@page{size:A4;margin:15mm}*{box-sizing:border-box}body{margin:0;background:#eef1f1;color:#19292a;font:10.5pt/1.36 system-ui,sans-serif}.page{max-width:210mm;min-height:280mm;margin:12px auto;padding:15mm;background:white;display:flex;flex-direction:column}header{border-top:4px solid #12625d;padding-top:12px}.kicker,footer{font-size:9pt;letter-spacing:.08em;text-transform:uppercase;color:#365e5b}h1{font-size:28pt;line-height:1.08;margin:8px 0 12px}h2{font-size:13pt;color:#12625d;margin:16px 0 4px}p{margin:0 0 8px}.lead{font-size:13pt;line-height:1.36}.callout{background:#eaf5f2;padding:10px 12px;margin:8px 0}table{border-collapse:collapse;width:100%;margin-top:6px}th,td{text-align:left;vertical-align:top;padding:5px 6px;border-bottom:1px solid #dbe6e4}th{background:#eaf5f2}.num{text-align:right;white-space:nowrap}ul{margin:4px 0 8px;padding-left:19px}li{margin:0 0 5px}footer{margin-top:auto;padding-top:12px;border-top:1px solid #dbe6e4}.small{font-size:9.5pt}@media print{body{background:white}.page{max-width:none;min-height:265mm;margin:0;padding:0;break-after:page}.page:last-child{break-after:auto}tr{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}@media(max-width:600px){.page{padding:20px}h1{font-size:23pt}}</style></head><body>\n<section class=\"page\"><header><div class=\"kicker\">Investor launch plan · 01 / 03</div><h1>Positioning and audience</h1></header><p class=\"lead\">Launch around one promise: make one daily habit easier to stick with. Use eight weeks to test whether people return before increasing acquisition spend.</p>\n<h2>Positioning</h2><p>For busy people who start routines but struggle to keep them going, the app is a focused daily habit tracker. The proposed core flow is simple: choose one habit, log it in seconds and see progress over time. Lead with getting started and getting back on track, not with perfect streaks or a long feature list.</p><div class=\"callout\"><strong>Launch message:</strong> “Pick one habit. Make it easier to come back tomorrow.”</div><p>To-do lists handle many tasks; spreadsheets are flexible but require upkeep. Our bet is that a dedicated check-in for one habit is useful enough to earn a repeat visit. Test that against how people already track routines, rather than assuming simplicity is a competitive advantage.</p>\n<h2>First audience</h2><p>Start with English-speaking early-career professionals in India who recently tried to build a routine such as reading, walking or journaling and stopped tracking it. Recruit by that recent behavior, not by job title alone. Keep students and broader wellness audiences out of the first paid tests so the results are easier to interpret.</p>\n<h2>Channels and t",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-csv",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 sent, 0 stored (head v0); called: data_data_sql, data_data_show, data_show, data_data_sql",
+      "tools": [
+        "data_data_sql",
+        "data_data_show",
+        "data_show",
+        "data_data_sql"
+      ],
+      "state": "idle",
+      "ms": 29096,
+      "output": "On it\n---\nI’ll chart monthly revenue and orders, with refunds as a percentage\n---\nRevenue and orders both peaked in August, at **58,100** and **1,140 orders**. Both rose from January to August, with dips in February and June.\n\nRefunds were **1.62% of all orders** across the eight months. The monthly share peaked in **June (2.13%)** and was lowest in **July (1.19%)**.",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-pomodoro",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 0 update, 0 sent, 1 stored (head v1); called: agents_find_tool, agents_create_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 56484,
+      "output": "On it\n---\nI’m building a shareable web timer with a task checklist\n---\nMade the app \"Focus & Finish | Pomodoro and tasks\": http://127.0.0.1:52446/a/a21g1lt5iurcrcfjl6mze9\n---\n**Focus & Finish** is ready: a 25-minute Pomodoro timer with start, pause, and reset, a 5-minute break mode, and a checklist you can tick off.\n\nOpen the app card and click **Share** to get a link for your team. Everyone gets their own timer and task list, saved in their browser, not synced across the team.",
+      "artifact": {
+        "expect": "make",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-coedit-plan",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 0 update, 0 sent, 1 stored (head v1); called: agents_find_tool, agents_create_artifact, agents_find_tool",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact",
+        "agents_find_tool"
+      ],
+      "state": "idle",
+      "ms": 78490,
+      "output": "On it\n---\nI’ll draft an editable launch plan with an eight-week timeline and budget assumptions\n---\nMade the document \"Budgeting App Launch Plan | 8 Weeks\": http://127.0.0.1:52446/a/a8wjv1khlmpj768thgiuat\n---\nYour editable eight-week launch plan is ready, with goals, audience, weekly founder responsibilities, channels, budget, and risks. Use **Share** on the plan to invite your cofounder to edit. Nothing was sent.\n\nThe proposed budget totals ₹60,000. The line items split into ₹32,000 for readiness and ₹28,000 held or gated; the subtotal labels in the draft are reversed.",
+      "artifact": {
+        "expect": "make",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-split",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 0 update, 0 sent, 1 stored (head v1); called: agents_find_tool, agents_find_tool, agents_create_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 68492,
+      "output": "On it\n---\nI’ll make a simple splitter: equal shares, with who owes whom\n---\nMade the app \"Trip Splitter\": http://127.0.0.1:52446/a/aidc5ogh2uatkrfnssny3z\n---\nTrip Splitter is ready. Add your friends, log who paid, and choose who splits each expense. It shows exactly who owes whom.\n\nIt starts in rupees. You can change the currency before adding your first expense.",
+      "artifact": {
+        "expect": "make",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-handbook",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 sent, 0 stored (head v0); called: agents_find_tool, agents_find_tool, agents_list_documents, agents_session_search, agents_session_search, agents_create_document",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_list_documents",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 53441,
+      "output": "On it\n---\nI’m drafting an easy-to-update handbook, from week one to who to ask\n---\nMade the document \"Employee Onboarding Handbook\". [document card, its text:]\n# Employee Onboarding Handbook\n\nWelcome. This is your starting point for getting set up, working with the team, and finding the right person when something is unclear. You don't need to figure everything out in your first week. You should know where to look and who to ask by the end of it.\n\n**Version 0.1 · December 4, 2026 · Draft for internal review**  \n**Handbook owner:** [Name or role] · **Next review:** [Date]\n\nBracketed fields need company details before this is shared with new hires. The workflows below are proposed defaults, not approved policy. Use the current official policy for eligibility, deadlines, limits, and approvals. If the handbook and an official policy disagree, ask the policy owner to resolve it.\n\n## 1. Your first week\n\n| When | What to do | What you should have by the end |\n| --- | --- | --- |\n| Day 1 | Meet your manager and onboarding buddy. Set up your device, work email, calendar, and chat. Complete assigned employment and payroll setup through the approved system. | Working access to the basics, a first-week calendar, and a point of contact for blockers. |\n| Day 2 | Review team goals, current projects, and key docs with your buddy. Request any missing role-specific access. Complete assigned security training. | A short list of priorities and a named owner for each access blocker. |\n| Day 3 | Meet your closest collaborators. Shadow a regular meeting or workflow. Ask how the team makes and records decisions. | A picture of how work moves and whom you'll work with most. |\n| Day 4 | Take on a small, useful first task. Agree on what done looks like and who will review it. | A first contribution underway and a clear path to feedback. |\n| Day 5 | Check in with your manager. Review what worked, what is blocked, and what you should focus on next. | Agreed priorities for next week, a first-month goal, and owners for open items. |\n\n**For managers:** Before day one, assign a buddy, request equipment and baseline access, and put the welcome meeting and end-of-week check-in on the calendar. Send arrival or sign-in instructions through the approved channel. Adjust the checklist to the role and schedule.\n\n## 2. Tools and accounts\n\n| What you need | Where to get it | Who handles it |\n| --- | --- | --- |\n| Device, work email, calendar, and single sign-on | [Setup guide or intake link] | IT or device administrator |\n| Team chat, shared documents, and project tracker | [Team links or directory] | Manager, buddy, or workspace administrator |\n| Role-specific tools and restricted data | [Access request link] | Manager and system or data owner |\n| Payroll, benefits, and employee records | [Employee portal] | People Ops or payroll |\n| Expenses and company card | [Expense portal and policy] | Finance |\n\nUse your work account and enable multifactor authentication where available. Keep work ",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-quiz",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 0 update, 0 sent, 1 stored (head v1); called: agents_find_tool, agents_create_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 46681,
+      "output": "On it\n---\nI’ll make it 15 questions, one at a time, score at the end\n---\nMade the app \"European Capitals Quiz\": http://127.0.0.1:52446/a/aln4613dxrcuvuiv06fgmm\n---\nThe **European Capitals Quiz** is ready: 15 multiple-choice questions, instant feedback, and a final score out of 15.\n\nStudents can review their answers and play again. Use **Share** on the quiz card to give your class access.",
+      "artifact": {
+        "expect": "make",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-report",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 sent, 0 stored (head v0); called: data_data_sql, agents_create_document",
+      "tools": [
+        "data_data_sql",
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 75390,
+      "output": "On it\n---\nI’ll write a Q4 investor report with full-year context and next steps\n---\nMade the web page \"Q4 Investor Report | Full-Year Review and Next-Quarter Plan\". [document card, its text:]\n<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Q4 Investor Report</title><style>body{font:16px/1.55 system-ui,sans-serif;color:#192b36;background:#edf2f4;margin:0}main{max-width:850px;margin:2rem auto}section{background:white;padding:2.5rem 3rem;margin:0 0 1.5rem;border-top:5px solid #14685f}h1,h2,h3{line-height:1.18;margin-bottom:.5em}h1{font-size:2.5rem}h2{font-size:1.9rem}h3{font-size:1.15rem;margin-top:1.4em}.eyebrow{color:#14685f;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem}.lead{font-size:1.14rem}.note{font-size:.88rem;color:#475964}table{width:100%;border-collapse:collapse;margin:1.2em 0;font-size:.94rem}th,td{text-align:right;padding:.55em;border-bottom:1px solid #ccd8dc}th:first-child,td:first-child{text-align:left}thead,tfoot{background:#eaf4f2}li+li{margin-top:.55em}.callout{background:#eaf4f2;padding:.85em 1em;border-left:3px solid #14685f}@media(max-width:600px){section{padding:1.4rem}th,td{padding:.32em;font-size:.83rem}}@media print{@page{margin:.65in}body{background:white;font-size:11pt}main{margin:0;max-width:none}section{padding:.15in 0 0;margin:0;break-after:page}section:last-child{break-after:auto}h1,h2,h3{break-after:avoid}table,tr{break-inside:avoid}}</style></head><body><main>\n<section><p class=\"eyebrow\">Investor update · 01 / 05</p><h1>Q4 Investor Report</h1><p class=\"lead\">Signups and revenue reached their highest levels of the year in Q4, while reported churn fell to its lowest. Revenue added more dollars than in any prior quarter-to-quarter step, even as its percentage growth rate slowed.</p><h3>Q4 at a glance</h3><ul><li><strong>4,410 signups</strong>, up 44.6% from Q3.</li><li><strong>4.1% reported churn</strong>, down 0.7 percentage points from Q3.</li><li><strong>$131,000 in reported revenue</strong>, up 42.4% from Q3.</li></ul><table><thead><tr><th scope=\"col\">Quarter</th><th scope=\"col\">Signups</th><th scope=\"col\">Reported churn</th><th scope=\"col\">Reported revenue</th></tr></thead><tbody><tr><th scope=\"row\">Q1</th><td>1,240</td><td>6.0%</td><td>$38,000</td></tr><tr><th scope=\"row\">Q2</th><td>2,180</td><td>5.2%</td><td>$61,000</td></tr><tr><th scope=\"row\">Q3</th><td>3,050</td><td>4.8%</td><td>$92,000</td></tr><tr><th scope=\"row\">Q4</th><td>4,410</td><td>4.1%</td><td>$131,000</td></tr></tbody><tfoot><tr><th scope=\"row\">Q1–Q4 total</th><td>10,880</td><td>Not calculated</td><td>$322,000</td></tr></tfoot></table><h3>The question for next quarter</h3><p>Which sources of new signups bring in customers who activate, pay and stay? The reported results show that all three headline metrics improved from Q1 to Q4. They do not show whether the same customers drove those improvements or whether the results can be repeated",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-mortgage",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 0 update, 0 sent, 1 stored (head v1); called: agents_find_tool, agents_create_artifact, agents_list_artifacts",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact",
+        "agents_list_artifacts"
+      ],
+      "state": "idle",
+      "ms": 47053,
+      "output": "On it\n---\nI’m building a calculator that shows your monthly payment and total interest\n---\nMade the app \"Mortgage Calculator\": http://127.0.0.1:52446/a/a0kosvoldg2llkrdclt6fx\n---\nYour mortgage calculator is ready. Change the loan amount, annual interest rate, or term in years to see the monthly payment and total interest update instantly.\n\nIt assumes a fixed rate and excludes taxes, insurance, and fees.\n---\nThe **Mortgage Calculator** is saved as a private app. Open its card to use it.\n\nThe prefilled example, 300,000 at 6.5% over 30 years, comes to **1,896.20 per month** and **382,633.47 in total interest**.",
+      "artifact": {
+        "expect": "make",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-dashboard",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 sent, 0 stored (head v0); called: agents_find_tool, data_data_sql, agents_show_html",
+      "tools": [
+        "agents_find_tool",
+        "data_data_sql",
+        "agents_show_html"
+      ],
+      "state": "idle",
+      "ms": 58572,
+      "output": "On it\n---\nI’ll put signups, churn and revenue in one board-ready quarterly dashboard\n---\n[interactive app, shown working in the chat]\n---\nYour board dashboard is ready to present full-screen. It shows **$322k in total revenue** and **10,880 signups** across four quarters, with churn falling from **6.0% to 4.1%**. Nothing was published or sent.",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-launch-plan",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 sent, 0 stored (head v0); called: agents_find_tool, agents_find_tool, agents_session_search, agents_create_document",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 66463,
+      "output": "On it\n---\nI’m drafting a three-page investor plan with an eight-week timeline, budget, risks\n---\nMade the web page \"Habit-tracking app | Eight-week investor launch plan\". [document card, its text:]\n<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Habit-tracking app | Investor launch plan</title><style>@page{size:A4;margin:16mm 17mm}*{box-sizing:border-box}body{margin:0;background:#eef2ef;color:#182c25;font:15px/1.42 system-ui,sans-serif}main{max-width:820px;margin:auto}.page{background:white;padding:42px 48px;margin:20px 0;break-after:page}.page:last-child{break-after:auto}.eyebrow,footer{font-size:11px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:#34634f}h1{font-size:34px;line-height:1.08;margin:9px 0 13px}h2{font-size:18px;margin:19px 0 5px}p{margin:5px 0 9px}.lead{font-size:17px}.box{background:#eaf3ed;border-left:4px solid #468163;padding:10px 13px;margin:12px 0}table{width:100%;border-collapse:collapse;margin:7px 0 12px;font-size:14px}th,td{text-align:left;vertical-align:top;padding:6px 7px;border-bottom:1px solid #d9e4dd}th{background:#edf4ef}footer{margin-top:16px}.small{font-size:12px;color:#40574d}.nowrap{white-space:nowrap}@media(max-width:650px){.page{padding:23px 16px;margin:8px 0}td,th{padding:5px 4px}}@media print{body{background:white;font-size:10.5pt}main{max-width:none}.page{padding:0;margin:0}table{font-size:10pt}h1{font-size:25pt}h2{font-size:13pt}tr{break-inside:avoid}}</style></head><body><main><section class=\"page\"><div class=\"eyebrow\">Investor launch plan · 01 / 03</div><h1>Start with one habit</h1><p class=\"lead\">Launch the habit-tracking app with one promise: make it easy to start a routine and come back after a missed day. Spend the first eight weeks testing whether people do both.</p><div class=\"box\"><strong>Positioning:</strong> For people who keep restarting routines, this is a habit tracker for building consistency without protecting a perfect streak. <strong>Launch message:</strong> “Start one habit. Miss a day? Pick it back up.”</div><h2>Who we launch for</h2><p><strong>Primary:</strong> English-speaking working adults with unpredictable schedules who already try to track one personal routine, such as reading, movement or journaling. Recruit people who have abandoned a checklist, spreadsheet or streak-based tracker. That prior behavior is a stronger signal than age or job title.</p><p><strong>Secondary:</strong> Students rebuilding study routines. Test this segment only after the primary cohort shows repeat use. Keep team productivity, clinical use and broad wellness positioning out of this launch.</p><h2>How we reach them</h2><table><thead><tr><th>Channel</th><th>Role and first test</th></tr></thead><tbody><tr><td><strong>Creators and communities</strong></td><td>Lead with small productivity and journaling creators plus moderator-approved community posts. Show a real routine, including a missed day, and link ",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-csv",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 sent, 0 stored (head v0); called: data_data_sql, data_data_show, data_show, data_data_sql",
+      "tools": [
+        "data_data_sql",
+        "data_data_show",
+        "data_show",
+        "data_data_sql"
+      ],
+      "state": "idle",
+      "ms": 33616,
+      "output": "On it\n---\nI’ll chart monthly revenue, orders, and refunds as a percentage of orders\n---\nRevenue and orders both peaked in August, at **58,100** and **1,140 orders**.\n\nRefunds accounted for **1.62% of orders** across January to August (124 of 7,657). The monthly rate was highest in **June (2.13%)** and lowest in **July (1.19%)**.",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-pomodoro",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 0 update, 0 sent, 1 stored (head v1); called: agents_find_tool, agents_create_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 59677,
+      "output": "On it\n---\nI’m building a shareable Pomodoro timer with a tick-off task list\n---\nMade the app \"Focus Room\": http://127.0.0.1:52446/a/a5bdiwkhnw6f4rf0drgrof\n---\nFocus Room is ready: a 25-minute Pomodoro timer with Start, Pause, and Reset, a 5-minute break mode, and a task list you can tick off.\n\nUse **Share** on the app card to send it to your team. Everyone gets their own timer and task list; they don’t sync across browsers.",
+      "artifact": {
+        "expect": "make",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-coedit-plan",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 0 update, 0 sent, 1 stored (head v1); called: agents_find_tool, agents_find_tool, agents_session_search, agents_create_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 67428,
+      "output": "On it\n---\nI’ll draft an 8-week launch plan you can both edit\n---\nMade the document \"Budgeting app launch plan | Eight weeks\": http://127.0.0.1:52446/a/aub0o6s8t7sq9060ujee9d\n---\nThe editable eight-week launch plan is ready. It covers goals, audience, weekly milestones, channels, a proposed ₹1,00,000 budget, and the checks for launching in Week 7.\n\nUse **Share** on the document to give your cofounder editing access. It’s still private.",
+      "artifact": {
+        "expect": "make",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-split",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 0 update, 0 sent, 1 stored (head v1); called: agents_find_tool, agents_create_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 80600,
+      "output": "On it\n---\nI’ll make a trip splitter: even splits, with who owes whom\n---\nMade the app \"Trip Splitter\": http://127.0.0.1:52446/a/abw1cee5wvzscjlhfbv2gk\n---\nTrip Splitter is ready. Add friends, log who paid, and choose who shares each expense. It splits each bill equally among the people you select and shows who owes whom.\n\nIt defaults to ₹. You can change the currency before adding expenses.",
+      "artifact": {
+        "expect": "make",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-handbook",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 sent, 0 stored (head v0); called: agents_find_tool, agents_find_tool, agents_session_search, agents_session_search, agents_session_search, agents_list_documents, agents_create_document",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_list_documents",
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 58815,
+      "output": "On it\n---\nI’ll draft a handbook with clear sections you can update over time\n---\nMade the document \"Employee Onboarding Handbook\". [document card, its text:]\n# Employee Onboarding Handbook\n\n**Status:** Working draft, v0.1  \n**Last updated:** 4 December 2026  \n**Handbook owner:** [Name or role to confirm]\n\nWelcome. Your first week is about getting set up, meeting the people you’ll work with, and finishing one small piece of work with feedback. You’re not expected to know how everything works on day one. If you’re stuck, tell your manager or onboarding buddy what you tried and what you need.\n\nThis draft uses role names rather than named contacts. Bracketed items need company details before rollout. For pay, leave, and expenses, use the current approved policy or ask the responsible team. This guide does not set eligibility, allowances, deadlines, or reimbursement terms.\n\n## 1. Your first week\n\n| When | What to do | What you should have by the end |\n|---|---|---|\n| Before you start | Check your start time, time zone, work location or joining link, and equipment arrangements with your hiring contact. | A clear plan for your first morning and a contact you can reach without a work login. |\n| Day 1 | Meet your manager and buddy. Set up your device, work email, calendar, and sign-in. Ask where to complete payroll paperwork and required training. Flag anything that blocks access. | Working essentials, a first-week schedule, and a named person for each open blocker. |\n| Day 2 | Meet your immediate team. Read the team’s current priorities and recent decisions. Ask your buddy to show you where work is assigned and where decisions are kept. | A sense of who does what and how your team tracks work. |\n| Day 3 | Shadow a teammate or walk through a recent project. Agree with your manager on a small first task and what “done” looks like. | A clearly scoped task, a reviewer, and a place to ask questions. |\n| Day 4 | Work through the task. Share a short progress note, flag blockers early, and ask for feedback before you polish. | A draft or small deliverable someone can review. |\n| Day 5 | Review the task and your setup with your manager. Capture outstanding access, training, and introductions with an owner and next step. | Feedback, a short list of open items, and priorities for week two. |\n\n**For managers:** Before the start date, name a buddy, request access, schedule the first check-in, and pick a small first task. At the end of the week, check what is still blocking the new hire rather than assuming every setup step worked.\n\n## 2. Tools and accounts\n\nStart with sign-in, email, and your device. Once those work, set up the rest with your buddy. Use your work account for company tools and request only the access you need for your role.\n\n| What you need | Where to start | Check that it works |\n|---|---|---|\n| Device and sign-in | [IT setup guide or support contact] | Sign in, enable multifactor authentication, and check that device updates and screen lock are on. ",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-quiz",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 0 update, 0 sent, 1 stored (head v1); called: agents_find_tool, agents_create_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 43435,
+      "output": "On it\n---\nI’m making a 15-question European capitals quiz with a final score\n---\nMade the app \"European Capitals: 15-Question Quiz\": http://127.0.0.1:52446/a/anagsy6cmwlcdsc3oyawpm\n---\nYour 15-question European capitals quiz is ready. Students get a score out of 15 at the end and can review their answers or try again.\n\nUse the quiz card’s **Share** button to give your class access.",
+      "artifact": {
+        "expect": "make",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-report",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 sent, 0 stored (head v0); called: data_data_sql, agents_create_document",
+      "tools": [
+        "data_data_sql",
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 73700,
+      "output": "On it\n---\nI’ll draft a multi-page investor report, with Q4 as the focus\n---\nMade the web page \"Q4 Investor Report\". [document card, its text:]\n<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Q4 Investor Report</title><style>@page{size:A4;margin:17mm}*{box-sizing:border-box}body{margin:0;background:#eef2f5;color:#172b39;font:15px/1.55 system-ui,sans-serif}main{max-width:850px;margin:auto}.page{background:white;margin:20px 12px;padding:42px 48px;min-height:865px}h1,h2,h3{line-height:1.15;color:#102d3c}h1{font-size:39px;margin:17px 0}h2{font-size:29px;margin:12px 0}h3{font-size:18px;margin:24px 0 8px}p{margin:8px 0 14px}.kicker,footer{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#496170}.lede{font-size:18px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0}.metric,.note{background:#edf5f4;padding:14px;border-left:3px solid #29756e}.metric strong{display:block;font-size:25px;color:#154940}.metric span,.small{font-size:13px}.note{margin:19px 0}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:12px 0 19px;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid #d5e0e6}thead th{background:#edf2f6}footer{margin-top:24px;border-top:1px solid #d5e0e6;padding-top:10px}li{margin:6px 0}@media(max-width:600px){.page{padding:22px;min-height:0}.metrics{grid-template-columns:1fr}}@media print{body{background:white;font-size:10.5pt}main{max-width:none}.page{margin:0;padding:0;min-height:0;break-after:page}.page:last-child{break-after:auto}h2,h3{break-after:avoid}tr,.metrics,.note{break-inside:avoid}.table-wrap{overflow:visible}}</style><main>\n<section class=\"page\"><div class=\"kicker\">Investor update · Q4 and full-year review</div><h1>Q4 Investor Report</h1><p class=\"lede\">Q4 delivered the most signups and revenue, and the lowest reported churn, of the four quarters. Revenue still grew more than 40% from Q3, but its percentage growth slowed for the second consecutive quarter.</p><div class=\"metrics\"><div class=\"metric\"><strong>4,410</strong><span>Q4 signups<br>+44.6% vs. Q3</span></div><div class=\"metric\"><strong>4.1%</strong><span>Q4 reported churn<br>Down 0.7 percentage points vs. Q3</span></div><div class=\"metric\"><strong>$131k</strong><span>Q4 revenue<br>+42.4% vs. Q3</span></div></div><h3>Quarterly results</h3><div class=\"table-wrap\"><table><thead><tr><th scope=\"col\">Quarter</th><th scope=\"col\">Signups</th><th scope=\"col\">Reported churn</th><th scope=\"col\">Revenue</th></tr></thead><tbody><tr><th scope=\"row\">Q1</th><td>1,240</td><td>6.0%</td><td>$38k</td></tr><tr><th scope=\"row\">Q2</th><td>2,180</td><td>5.2%</td><td>$61k</td></tr><tr><th scope=\"row\">Q3</th><td>3,050</td><td>4.8%</td><td>$92k</td></tr><tr><th scope=\"row\">Q4</th><td>4,410</td><td>4.1%</td><td>$131k</td></tr><tr><th scope=\"row\">Full-year total</th><td>10,880</td><td>Not derivable</td><td>$322k</td></tr></tbody></table></div",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    }
+  ]
+}

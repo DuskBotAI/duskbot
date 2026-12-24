@@ -6,7 +6,7 @@ import { watchStill } from "./ambient-still.mjs";
 import { createChatFiller } from "./ambient-chats.mjs";
 import { createTurnClock } from "./ambient-wake.mjs";
 import { createTrace, traceFolder, traceWanted } from "./ambient-trace.mjs";
-import { applyPrefsChange, parseAct, parsePrefs, parseSnapshot, seenKeys } from "./ambient-state.mjs";
+import { applyPrefsChange, dockPlaceable, parseAct, parsePrefs, parseSnapshot, seenKeys } from "./ambient-state.mjs";
 import { createDockWindow } from "./dock-window.mjs";
 import { createIslandWindow } from "./island-window.mjs";
 
@@ -29,11 +29,13 @@ const PAGE = "/ambient.html";
  * the one that carries out the surfaces' asks. `activity`: what tells the surfaces to hold still (ambient-still.mjs).
  * `openChat` gets the origin of the page whose bots the surfaces show: the chat opens in that place, not This computer.
  */
-export function installAmbient({ ipcMain, BrowserWindow, page, origin, file, openChat, reveal, activity = null, platform = process.platform, log = () => {}, readPage = null, trace: given = undefined }) {
+export function installAmbient({ ipcMain, BrowserWindow, page, origin, file, openChat, reveal, activity = null, platform = process.platform, log = () => {}, readPage = null, trace: given = undefined, placeable = dockPlaceable(platform) }) {
   let throttled = null;
   let prefs = null, snapshot = null, from = null, screen = null, started = false, follow = null, displayId = null, dockCount = -1, stillness = null;
   let target = null, corrections = 0, settleTimer = null;
-  const saved = () => (prefs ??= (() => { try { return parsePrefs(file.read(), platform); } catch { return parsePrefs(null, platform); } })());
+  const stored = () => (prefs ??= (() => { try { return parsePrefs(file.read(), platform); } catch { return parsePrefs(null, platform); } })());
+  // a dock that cannot be placed stays off, whatever was chosen; the choice is kept for a session where it can
+  const saved = () => (placeable ? stored() : { ...stored(), dock: false });
   const save = next => { prefs = next; try { file.write(next); } catch (error) { log(`ambient prefs not saved: ${error?.message ?? error}`); } };
   const address = surface => { const base = origin(); return base ? `${base}${PAGE}?surface=${surface}` : null; };
   const appPage = () => { const contents = page(); return contents && !contents.isDestroyed() ? contents : null; };
@@ -71,13 +73,13 @@ export function installAmbient({ ipcMain, BrowserWindow, page, origin, file, ope
     if (channel === "ambient:seen") {
       const keys = seenKeys(payload).slice(0, 50);
       if (!keys.length) return;
-      const seen = seenKeys([...saved().seen.filter(key => !keys.includes(key)), ...keys]);
-      save({ ...saved(), seen });
+      const seen = seenKeys([...stored().seen.filter(key => !keys.includes(key)), ...keys]);
+      save({ ...stored(), seen });
       island.send("ambient:seen", seen); dock.send("ambient:seen", seen);
       return;
     }
     if (channel === "ambient:order" && surface === "dock") {
-      save(applyPrefsChange(saved(), { order: payload }, platform));
+      save(applyPrefsChange(stored(), { order: payload }, platform));
       relayout("dock order");
     }
   };
@@ -115,13 +117,15 @@ export function installAmbient({ ipcMain, BrowserWindow, page, origin, file, ope
   // the surfaces show bots or nothing: no empty dock or lone "+", no island before the page has said who is there, and
   // none while the app's window is on its first run or the places hub
   const hasBots = () => Boolean(snapshot?.bots.length) && snapshot?.away !== true;
+  // the dock is a column of bots: a room is the island's alone
+  const dockBots = () => snapshot?.bots.filter(bot => !bot.room).length ?? -1;
   function relayout(reason = "") {
     const on = saved();
     target = started && origin() && hasBots() ? display() : null;
     note("relayout", `${reason} bots=${snapshot?.bots.length ?? "none"} island=${Boolean(on.island && target)} dock=${Boolean(on.dock && target)} display=${target?.id ?? "none"}`);
     displayId = target?.id ?? null;
     if (on.island && target) island.layout(target, { size: on.size }); else island.close();
-    dockCount = snapshot?.bots.length ?? -1;
+    dockCount = dockBots();
     const others = target && screen ? screen.getAllDisplays().filter(entry => entry.id !== target.id) : [];
     if (on.dock && target) dock.layout(target, { count: dockCount, order: on.order, others }); else dock.close();
     tellAll();
@@ -173,7 +177,7 @@ export function installAmbient({ ipcMain, BrowserWindow, page, origin, file, ope
   }
 
   const wanted = () => started && (saved().island || saved().dock);
-  const view = () => ({ available: true, platform, ...saved(), seen: undefined, displays: screen ? screen.getAllDisplays().map(entry => ({ id: entry.id, internal: entry.internal === true, label: String(entry.label ?? "") })) : [] });
+  const view = () => ({ available: platform === "darwin" || placeable, platform, ...saved(), seen: undefined, displays: screen ? screen.getAllDisplays().map(entry => ({ id: entry.id, internal: entry.internal === true, label: String(entry.label ?? "") })) : [] });
 
   // the page that publishes going away (reloading, leaving for another place, closing) takes the surfaces with it until a
   // page says who is there again
@@ -206,7 +210,7 @@ export function installAmbient({ ipcMain, BrowserWindow, page, origin, file, ope
     snapshot = clock(next);
     try { from = new URL(event.senderFrame?.url ?? event.sender.getURL()).origin; } catch { from = null; }
     chats.want(snapshot, from);
-    if (hadBots !== hasBots() || (next.bots.length !== dockCount && saved().dock)) relayout(hadBots !== hasBots() ? "bots arrived or left" : "bot count");
+    if (hadBots !== hasBots() || (dockBots() !== dockCount && saved().dock)) relayout(hadBots !== hasBots() ? "bots arrived or left" : "bot count");
     else tellAll();
   });
   // Settings in whichever place the app's window shows; the preload asks a server's page for the person's click
@@ -217,7 +221,7 @@ export function installAmbient({ ipcMain, BrowserWindow, page, origin, file, ope
   ipcMain.handle("ambient:wanted", event => event.sender === appPage() && wanted());
   ipcMain.handle("ambient:prefs", fromApp("ambient:prefs", () => view()));
   ipcMain.handle("ambient:set", fromApp("ambient:set", change => {
-    save(applyPrefsChange(saved(), change, platform));
+    save(applyPrefsChange(stored(), change, platform));
     relayout("settings");
     return view();
   }));

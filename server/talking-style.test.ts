@@ -58,6 +58,28 @@ describe("the talking style in every bot's prompt", () => {
     expect(warm.stable).not.toBe(casual.stable);
   });
 
+  it("makes a longer answer easy to scan in every style, and still keeps a short question short", () => {
+    for (const style of TALKING_STYLES) {
+      for (const voice of ["personal", "work"] as const) {
+        const text = buildSystemPrompt("You are Kiwi.", "", [], undefined, { talkingStyle: style, voice }).text;
+        for (const rule of [
+          "A longer answer (several parts, steps, numbers or options): the point in one plain sentence, then short bullets or a numbered list, one idea per line",
+          "numbers never buried in prose, a bold label only where it helps",
+          "their to-dos and blockers get their own short list",
+          "Short sentences; at most 2 or 3 short paragraphs in a row",
+          "Plain words: no coined terms or metaphors they did not use, a needed technical term said plainly",
+          "Long detail goes in the doc or file when there is one",
+          "A short or yes/no one gets a sentence or two, no definition",
+        ]) expect(text, `${style} ${voice}`).toContain(rule);
+      }
+      // nothing in a guide pushes a long answer into dense prose or caps bold at one item
+      expect(guide(style)).not.toContain("a long reply goes as 2 or 3 messages");
+      expect(guide(style)).not.toContain("at most one bold item");
+    }
+    for (const style of ["casual", "native"]) expect(guide(style)).toContain("A longer answer is the point in one plain sentence, then short bullets, one idea per line, never dense paragraphs.");
+    expect(buildSystemPrompt("You are Kiwi.", "", []).text).toContain("Longer answers, lists, drafts and schedules are exempt; a short question gets a short answer");
+  });
+
   it("leaves tone to the guide: the habits no longer repeat what every guide says", () => {
     expect(REPLY_HABITS_PROMPT).not.toContain("open with the verdict");
     expect(REPLY_HABITS_PROMPT).not.toContain("Never ask for several details at once");

@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
 
 import { launchVerificationServer, runControlDusk, type VerificationServer } from "../scripts/control-dusk.ts";
-import { AUTOMATION_REPLY_PROMPT } from "./system-prompt.ts";
+import { AUTOMATION_IN_CHAT_PROMPT, AUTOMATION_REPLY_PROMPT } from "./system-prompt.ts";
 import { launchRestartableServer } from "./testing/restartable-server.ts";
 import { openSse, type SseRecorder } from "./testing/sse.ts";
 
@@ -70,13 +70,16 @@ async function server(env: NodeJS.ProcessEnv = {}) {
   const notified = () => events!.frames.filter((frame) => frame.kind === "notify").map((frame) => frame.notification as { kind: string; threadId: string; body: string });
   const header = (name: string) => `Routine ${JSON.stringify(name)}, do this now:`;
   /** Whether the turn the script answered with `key` was told that only its last reply leaves the run. */
-  const toldOnlyReplyLeaves = (key: string) => {
+  const told = (key: string, sentence: string) => {
     const turns = readFileSync(`${planPath}.evidence.jsonl`, "utf8").trim().split("\n").map((line) => JSON.parse(line) as { planKey?: string; system?: string; prompt?: unknown });
     const turn = turns.find((candidate) => candidate.planKey === key);
     expect(turn, `no turn answered with ${key}`).toBeTruthy();
-    return `${turn!.system}\n${JSON.stringify(turn!.prompt)}`.includes(AUTOMATION_REPLY_PROMPT.trim());
+    return `${turn!.system}\n${JSON.stringify(turn!.prompt)}`.includes(sentence.trim());
   };
-  return { url, dataDir, api, cli, bot, main, script, messages, lines, runs, run, routine, runNow, settled, reported, savedBot, notified, header, toldOnlyReplyLeaves };
+  const toldOnlyReplyLeaves = (key: string) => told(key, AUTOMATION_REPLY_PROMPT);
+  /** Whether the turn was told it works in the person's chat, where NOTHING NEW shows nothing and NEEDS INPUT asks them. */
+  const toldItWorksInChat = (key: string) => told(key, AUTOMATION_IN_CHAT_PROMPT);
+  return { url, dataDir, api, cli, bot, main, script, messages, lines, runs, run, routine, runNow, settled, reported, savedBot, notified, header, toldOnlyReplyLeaves, toldItWorksInChat };
 }
 
 /** The run's permission broker, reached the way the CLI's proxy reaches it; what it answers lands in the returned list. */
@@ -113,6 +116,7 @@ it("answers each run in the main chat as the bot's own reply, with no conversati
   expect(transcript.find((message) => message.routineStart)).toMatchObject({ role: "user", routineStart: { name: "Inbox watch" } });
   expect(transcript.some((message) => message.automation || message.kind === "routine.run")).toBe(false);
   expect(s.toldOnlyReplyLeaves("run")).toBe(false);
+  expect(s.toldItWorksInChat("run")).toBe(true);
   const saved = await s.savedBot();
   expect(saved.tasks.map((task: any) => task.threadId)).toEqual([s.main]);
   expect(saved.tasks[0].routineRunId).toBeUndefined();

@@ -4,8 +4,9 @@ import { z } from "zod";
 
 import type { AppTrigger } from "../shared/app-triggers.ts";
 import { appWhenText } from "./app-trigger-requests.ts";
-import { canManage, resolveTeammate, type RosterMember } from "./peer-roster.ts";
+import { canManage, peerAllowed, resolveTeammate, type RosterMember } from "./peer-roster.ts";
 import { redactSecretsInText } from "./redact.ts";
+import { similarJob } from "./routine-bot-guard.ts";
 import type { JsonValue } from "./schema.ts";
 import type { Routine, RoutineRun } from "./routines.ts";
 import type { WebhookTrigger } from "./webhooks.ts";
@@ -57,7 +58,7 @@ function agentSchedule(schedule: Routine["schedule"]) {
   return { type: "weekly" as const, time: schedule.time, weekdays: schedule.weekdays.map((day) => WEEKDAY_NAMES[day]) };
 }
 
-export function agentRoutine(routine: Routine, latestRun?: RoutineRun) {
+export function agentRoutine(routine: Routine, latestRun?: RoutineRun, tidy?: string | null) {
   return {
     id: routine.id,
     kind: "schedule" as const,
@@ -80,6 +81,7 @@ export function agentRoutine(routine: Routine, latestRun?: RoutineRun) {
     ...(routine.checkTrouble ? { checkProblem: redactSecretsInText(routine.checkTrouble) } : {}),
     ...(routine.strip?.length ? { lastOutcomes: routine.strip.map((entry) => `${new Date(entry.at).toISOString()} ${entry.outcome}`) } : {}),
     ...(routine.chain ? { chain: routine.chain } : {}),
+    ...(tidy ? { tidy } : {}),
     latestRun: latestRun ? agentRun(latestRun) : null,
   };
 }
@@ -127,6 +129,26 @@ export function agentAppTrigger(trigger: AppTrigger, latestRun?: RoutineRun) {
   };
 }
 
+/** Runs failed in a row after which a routine needs fixing or removing. */
+export const FAILING_STREAK = 3;
+const UNDER_WAY: ReadonlySet<string> = new Set(["queued", "running", "waiting"]);
+
+/** Why one of a bot's routines needs tidying, as the bot reads it, or null: it keeps failing, it has nothing left to
+ * run, or another of its routines reads as the same job (said on the newer of the two). */
+export function tidyReason(routine: Routine, latestRun: RoutineRun | undefined, siblings: readonly Routine[]): string | null {
+  const streak = routine.failureStreak ?? 0;
+  if (streak >= FAILING_STREAK) {
+    const cause = latestRun?.error ? ` (${redactSecretsInText(latestRun.error).slice(0, 160)})` : "";
+    return `failed its last ${streak} runs${cause}: fix the cause with update, or delete it if it cannot work`;
+  }
+  if (latestRun && UNDER_WAY.has(latestRun.status)) return null;
+  if (routine.enabled && routine.nextRunAt === null && routine.schedule.type !== "limit_reset") return "nothing left to run: delete it";
+  if (!routine.enabled || routine.schedule.type === "once") return null;
+  const twin = siblings.find((other) => other.id !== routine.id && other.enabled && other.schedule.type !== "once" &&
+    other.createdAt <= routine.createdAt && similarJob(other, routine));
+  return twin ? `looks like the same job as "${redactSecretsInText(twin.name)}" (trigger_id ${twin.id}): if so, keep one, fold any difference into it with update and delete the other` : null;
+}
+
 function withAddress<T extends ReturnType<typeof agentRoutine>>(shown: T, linked: ReadonlyMap<string, string>, routineId: string): T {
   return [...linked.values()].includes(routineId) ? { ...shown, hasAddress: true } : shown;
 }
@@ -168,13 +190,13 @@ export function listTriggers(input: {
     const app = apps.find((candidate) => candidate.id === input.triggerId);
     if (!routine && !webhook && !app) return { ...header, error: "No trigger with that id belongs to this bot. Call trigger_info without trigger_id to see its ids." };
     const fires = input.runs.filter((run) => ownerOf(run) === input.triggerId).slice(0, FIRES_SHOWN).map(agentRun);
-    const shown = routine ? withAddress(agentRoutine(routine, latest.get(routine.id)), linked, routine.id) : webhook ? agentWebhook(webhook, latest.get(webhook.id)) : agentAppTrigger(app!, latest.get(app!.id));
+    const shown = routine ? withAddress(agentRoutine(routine, latest.get(routine.id), tidyReason(routine, latest.get(routine.id), routines)), linked, routine.id) : webhook ? agentWebhook(webhook, latest.get(webhook.id)) : agentAppTrigger(app!, latest.get(app!.id));
     return { ...header, trigger: { ...shown, recentFires: fires } };
   }
   return {
     ...header,
     triggers: [
-      ...routines.map((routine) => withAddress(agentRoutine(routine, latest.get(routine.id)), linked, routine.id)),
+      ...routines.map((routine) => withAddress(agentRoutine(routine, latest.get(routine.id), tidyReason(routine, latest.get(routine.id), routines)), linked, routine.id)),
       ...webhooks.map((webhook) => agentWebhook(webhook, latest.get(webhook.id))),
       ...apps.map((trigger) => agentAppTrigger(trigger, latest.get(trigger.id))),
     ].slice(0, 100),
@@ -263,7 +285,11 @@ export function parseTriggerRequest(body: unknown, kindOf: (id: string) => "sche
 }
 
 /** An automation is part of a bot's setup: another bot named by for_bot_id needs the sender's authority, not just reach. */
-export function triggerTarget<T extends RosterMember>(from: T, forBotId: unknown, bot: (id: string) => T | null | undefined, bots?: readonly T[]):
+/** `owner`: a turn the owner drove reaches any of their bots with the same audience; `managed`: what the bot manages;
+ * `none`: a turn from outside, where nothing confines what it starts, reaches no other bot's automations. */
+export type TriggerReach = "owner" | "managed" | "none";
+
+export function triggerTarget<T extends RosterMember>(from: T, forBotId: unknown, bot: (id: string) => T | null | undefined, bots?: readonly T[], reach: TriggerReach = "managed"):
   { forBot?: { botId: string; name: string } } | { status: number; error: string } {
   if (forBotId === undefined) return {};
   const id = typeof forBotId === "string" ? forBotId.trim().slice(0, 128) : "";
@@ -274,6 +300,7 @@ export function triggerTarget<T extends RosterMember>(from: T, forBotId: unknown
   const target = bot(named && "id" in named ? named.id : id);
   if (target?.id === from.id) return {};
   if (!target) return { status: 404, error: "no bot with that id: call list_bots and copy the exact id from the result" };
-  if (!canManage(from, target)) return { status: 403, error: "that bot's automations are set up by its Chief, or it is unavailable. You can still hand it the work itself with coordinate_bots, or tell the person what to set up there." };
+  if (reach === "none") return { status: 403, error: "Only a turn the person started sets up another bot's automations. Tell them what you would set up." };
+  if (reach === "owner" ? target.hidden || !peerAllowed({ visibility: from.visibility }, target) : !canManage(from, target)) return { status: 403, error: "that bot's automations are set up by its Chief, or it is unavailable. You can still hand it the work itself with coordinate_bots, or tell the person what to set up there." };
   return { forBot: { botId: target.id, name: target.name } };
 }

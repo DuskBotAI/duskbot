@@ -258,12 +258,15 @@ export function createTelegramPoller(deps: TelegramPollerDeps) {
       }
       failures = 0;
       deps.onState("online");
+      let failed = false;
       for (const update of Array.isArray(updates) ? updates : []) {
         if (!running) return;
         const id = Number(update.update_id);
-        try { await deps.onUpdate(update); } catch { deps.log?.("A Telegram update could not be handled."); }
+        try { await deps.onUpdate(update); }
+        catch { deps.log?.("A Telegram update could not be handled."); failed = true; break; }
         if (Number.isSafeInteger(id)) deps.setOffset(id + 1);
       }
+      if (failed) await sleep(2_000);
     }
   }
   return {

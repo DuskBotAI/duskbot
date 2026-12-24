@@ -28,7 +28,7 @@ async function until<T>(read: () => T | undefined | null | false, ms = 8_000): P
 
 interface Sent { botId: string; threadId: string; text: string; sendId: string; outside: boolean; person: { name: string } }
 
-async function fixture(options: { dataDir?: string; fake?: FakeTelegram; hookBase?: string } = {}) {
+async function fixture(options: { dataDir?: string; fake?: FakeTelegram; hookBase?: string; failThreadOnce?: boolean } = {}) {
   const fake = options.fake ?? await startFakeTelegram({ token: TOKEN });
   if (!options.fake) cleanups.push(() => fake.close());
   const dataDir = options.dataDir ?? mkdtempSync(join(tmpdir(), "dusk-messengers-"));
@@ -39,6 +39,7 @@ async function fixture(options: { dataDir?: string; fake?: FakeTelegram; hookBas
   const sent: Sent[] = [];
   const answers: Array<{ threadId: string; requestId: string; reply: { behavior: string; message?: string } }> = [];
   let threadCount = 0;
+  let failThread = options.failThreadOnce ?? false;
   const compacted: Array<{ botId: string; threadId: string; focus: string }> = [];
   const left: string[] = [];
   const state: { compactOutcome: "started" | "busy" | "failed" } = { compactOutcome: "started" };
@@ -49,7 +50,7 @@ async function fixture(options: { dataDir?: string; fake?: FakeTelegram; hookBas
     bot: (id) => (id === "bot-nova" ? { id, name: "Nova" } : null),
     onStoreChange: (listener) => { listeners.add(listener); return () => listeners.delete(listener); },
     messages: (threadId) => threads.get(threadId) ?? [],
-    createThread: (_botId, title) => { const id = `thread-${++threadCount}`; threads.set(id, []); titles.set(id, title); return id; },
+    createThread: (_botId, title) => { if (failThread) { failThread = false; throw new Error("temporary store failure"); } const id = `thread-${++threadCount}`; threads.set(id, []); titles.set(id, title); return id; },
     threadExists: (_botId, threadId) => threads.has(threadId),
     saveAttachment: async (_bytes, name, mime) => ({ path: `/attachments/${name}`, kind: mime.startsWith("image/") ? "image" : "file", name }),
     readAttachment: (path) => ({ bytes: Buffer.from("png-bytes"), mime: "image/png", name: path.split("/").pop()! }),
@@ -96,6 +97,34 @@ async function claimed() {
 }
 
 describe("Telegram chat channel", () => {
+  it("retries a polling update after a temporary conversation-store failure", async () => {
+    const f = await fixture({ failThreadOnce: true });
+    const status = await f.host.connect("bot-nova", "telegram", TOKEN);
+    f.fake.message({ from: OWNER, text: `/start ${status.pairCode}` });
+    await until(() => f.host.status("bot-nova").platforms[0]!.owner);
+    const update = f.fake.message({ from: OWNER, text: "please keep this" });
+    expect((await until(() => f.sent[0])).text).toBe("please keep this");
+    expect(f.fake.sent("getUpdates").filter((call) => Number(call.params.offset) === update.update_id)).toHaveLength(2);
+  });
+
+  it("asks Telegram to retry a webhook update after a temporary conversation-store failure", async () => {
+    const fake = await startFakeTelegram({ token: TOKEN });
+    cleanups.push(() => fake.close());
+    const f = await fixture({ fake, hookBase: "https://home.example.test", failThreadOnce: true });
+    const door = createServer((req, res) => { void f.host.door(req, res, new URL(req.url ?? "/", "http://x")); });
+    await new Promise<void>((resolve) => door.listen(0, "127.0.0.1", resolve));
+    cleanups.push(() => new Promise<void>((resolve) => door.close(() => resolve())));
+    const status = await f.host.connect("bot-nova", "telegram", TOKEN);
+    const url = `http://127.0.0.1:${(door.address() as AddressInfo).port}/hooks/telegram/bot-nova`;
+    const post = (update: unknown) => fetch(url, { method: "POST", headers: { "x-telegram-bot-api-secret-token": fake.webhook().secret }, body: JSON.stringify(update) });
+    const claim = { update_id: 1, message: { message_id: 5, from: OWNER, chat: { id: OWNER.id, type: "private" }, text: `/start ${status.pairCode}` } };
+    expect((await post(claim)).status).toBe(200);
+    const update = { update_id: 2, message: { message_id: 6, from: OWNER, chat: { id: OWNER.id, type: "private" }, text: "please keep this" } };
+    expect((await post(update)).status).toBe(500);
+    expect((await post(update)).status).toBe(200);
+    expect(f.sent.map((one) => one.text)).toEqual(["please keep this"]);
+  });
+
   it("connects with a token, pairs the owner through the start link and refuses a stranger", async () => {
     const f = await fixture();
     const status = await f.host.connect("bot-nova", "telegram", TOKEN);
@@ -112,6 +141,22 @@ describe("Telegram chat channel", () => {
     expect(after).toMatchObject({ state: "online", delivery: "polling", owner: { id: "501", kind: "person", name: "Sid" } });
     expect(after.pairCode).toBeUndefined();
     expect(after.knocked).toEqual([expect.objectContaining({ id: "777", kind: "person", name: "Mallory" })]);
+  });
+
+  it("answers every pairing try while unclaimed, a bare /start and a wrong code after the stranger line too", async () => {
+    const f = await fixture();
+    const status = await f.host.connect("bot-nova", "telegram", TOKEN);
+    const texts = () => f.fake.sent("sendMessage").map((call) => String(call.params.text));
+    f.fake.message({ from: OWNER, text: "hi" });
+    await until(() => texts().some((text) => /private/.test(text)));
+    f.fake.message({ from: OWNER, text: "/start" });
+    await until(() => texts().some((text) => text.startsWith("Nova isn't claimed yet.")));
+    f.fake.message({ from: OWNER, text: "/start WRONGCODE" });
+    await until(() => texts().some((text) => text.startsWith("That code doesn't match Nova's.")));
+    f.fake.message({ from: OWNER, text: status.pairCode! });
+    await until(() => texts().some((text) => text.startsWith("Connected.")));
+    expect(texts().filter((text) => /private/.test(text))).toHaveLength(1);
+    expect(f.sent).toHaveLength(0);
   });
 
   it("turns the owner's message into a turn and posts the bot's reply, with files both ways", async () => {

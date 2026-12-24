@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { isClientSource } from "./fingerprint.ts";
+import { foreignClientError, isClientSource } from "./fingerprint.ts";
 import type { ClientSource } from "./fingerprint.ts";
 import type { Incidents } from "./index.ts";
 
@@ -50,6 +50,11 @@ export function createIncidentRoutes(options: IncidentRouteOptions) {
     const path = text(input.path, 120) || text(input.page, 120);
     const claimed = text(input.source, 20);
     const source: ClientSource = isClientSource(claimed) ? claimed : path.startsWith("/admin") ? "admin" : "web";
+    if (foreignClientError({ source, message, stack })) {
+      res.writeHead(204, { "cache-control": "no-store" });
+      res.end();
+      return;
+    }
     incidents.report({ source, name, message, stack, path: path || null, route: path || null, version: text(input.version, 40) || null, os: text(input.os, 40) || null });
     if (options.onClientError) {
       const error = new Error(message);

@@ -1,6 +1,6 @@
 import { MongoClient } from "mongodb";
 import { afterAll, describe, expect, it } from "vitest";
-import { holderGone, openMongoBackend } from "./mongo.ts";
+import { holderGone, openMongoBackend, permanentWriteError } from "./mongo.ts";
 
 // needs a replica set; DUSK_TEST_MONGODB_URI names a server whose user may drop DUSK_TEST_MONGODB_DB (default dusk_test)
 const uri = process.env.DUSK_TEST_MONGODB_URI, dbName = process.env.DUSK_TEST_MONGODB_DB || "dusk_test";
@@ -24,6 +24,17 @@ describe("the writer lease's holder", () => {
     // the real check: this process runs, a pid far past any real one does not
     expect(holderGone({ host: "box", pid: process.pid + 0 }, "box")).toBe(false);
     expect(holderGone({ host: "box", pid: 2 ** 22 + 7 }, "box")).toBe(true);
+  });
+});
+
+describe("a write error", () => {
+  it("is permanent only when retrying the same write cannot help", () => {
+    expect(permanentWriteError(Object.assign(new Error("E11000"), { name: "MongoServerError", code: 11000 }))).toBe(true);
+    expect(permanentWriteError(Object.assign(new Error("too large"), { name: "MongoServerError", code: 10334 }))).toBe(true);
+    expect(permanentWriteError(Object.assign(new Error("x"), { name: "BSONError" }))).toBe(true);
+    expect(permanentWriteError(Object.assign(new Error("WriteConflict"), { name: "MongoServerError", code: 112 }))).toBe(false);
+    expect(permanentWriteError(Object.assign(new Error("timed out"), { name: "MongoNetworkTimeoutError" }))).toBe(false);
+    expect(permanentWriteError("down")).toBe(false);
   });
 });
 

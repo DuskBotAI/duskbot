@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Message } from "./store.ts";
-import { callTitleExcerpt, threadTitlePrompt, titleConversationExcerpt, TITLE_INPUT_MAX_CHARS } from "./thread-title.ts";
+import { callTitleExcerpt, sentenceCaseTitle, threadTitlePrompt, titleConversationExcerpt, titleFromLlm, TITLE_INPUT_MAX_CHARS } from "./thread-title.ts";
 
 let next = 0;
 const message = (role: Message["role"], text: string, extra: Partial<Message> = {}): Message => ({
@@ -108,5 +108,19 @@ describe("a Live call's title", () => {
 
   it("is empty when nothing was asked on the call", () => {
     expect(callTitleExcerpt([message("user", "typed")], "c")).toBe("");
+  });
+});
+
+describe("generated title case", () => {
+  it("turns a model's Title Case into sentence case, keeping names, acronyms and mixed-case words", () => {
+    expect(titleFromLlm("Lisbon Weekend Trip Plan", "Can you help me plan a weekend trip to Lisbon in March?")).toBe("Lisbon weekend trip plan");
+    expect(sentenceCaseTitle("Heater Repair Email To Landlord", "Draft an email to my landlord")).toBe("Heater repair email to landlord");
+    expect(sentenceCaseTitle("Fix NASA iPhone Login Bug", "the NASA app on my iPhone")).toBe("Fix NASA iPhone login bug");
+    expect(sentenceCaseTitle("Trip To Lisbon With Ana", "a trip to Lisbon with Ana")).toBe("Trip to Lisbon with Ana");
+  });
+
+  it("leaves a title already in sentence case, and a German one's nouns, alone", () => {
+    expect(sentenceCaseTitle("Quarter numbers for the board")).toBe("Quarter numbers for the board");
+    expect(sentenceCaseTitle("Mail An Vermieter Wegen Heizung", "Schreib dem Vermieter wegen der Heizung")).toBe("Mail an Vermieter wegen Heizung");
   });
 });

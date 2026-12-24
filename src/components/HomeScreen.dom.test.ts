@@ -22,12 +22,13 @@ const click = async (selector: string) => { const element = host.querySelector<H
 beforeEach(() => { setLocale("en"); host = document.createElement("div"); document.body.append(host); Object.assign(window, { duskDesktop: {} }); });
 afterEach(async () => { await act(async () => root?.unmount()); root = null; host.remove(); });
 
-it("an ended Cloud: Buy again on the Cloud page, and Remove from list asked first in plain words; the Admin's no is said", async () => {
+it("an ended Cloud: Buy back on the Cloud page from an app without its own checkout, and Remove from list asked first in plain words; the Admin's no is said", async () => {
   const remove = vi.fn(async () => "refused" as const), manage = vi.fn(async () => {});
   await mount(bridgeOf({ screen: "ended", name: "My Cloud", deleteAt: Date.now() + 2 * 86_400_000, removable: true }, remove), manage);
   expect(host.querySelector("[data-home-screen]")?.getAttribute("data-home-screen")).toBe("ended");
   expect(host.querySelector("[role='status'] span"), "no spinner for a Cloud that isn't running").toBeNull();
-  expect(host.querySelector("[data-home-action='buy']")?.textContent).toBe("Buy again");
+  expect(host.querySelector("[data-home-paused]"), "paused on its own calm sheet").toBeTruthy();
+  expect(host.querySelector("[data-home-action='buy']")?.textContent).toBe("Buy back my cloud");
   await click("[data-home-action='buy']");
   expect(manage).toHaveBeenCalledTimes(1);
   await click("[data-home-remove-ask]");
@@ -36,6 +37,41 @@ it("an ended Cloud: Buy again on the Cloud page, and Remove from list asked firs
   await click("[data-home-remove-confirm]");
   expect(remove).toHaveBeenCalledTimes(1);
   expect(host.querySelector("[data-home-remove] [role='alert']")?.textContent).toBe("It can't be removed right now: it is running again, or still has a plan.");
+});
+
+it("Buy back opens the app's own checkout for the plan it had and says where to finish; a plan the app can't sell goes to the Cloud page", async () => {
+  const manage = vi.fn(async () => {});
+  const opened = { ...bridgeOf({ screen: "ended", name: "My Cloud", deleteAt: Date.now() + 7 * 86_400_000, tier: "pro" }), buyBack: vi.fn(async () => "opened") };
+  await mount(opened, manage);
+  await click("[data-home-action='buy']");
+  expect(opened.buyBack).toHaveBeenCalledTimes(1);
+  expect(manage).not.toHaveBeenCalled();
+  expect([...host.querySelectorAll("[role='status']")].map((node) => node.textContent)).toContain("Finish checking out in your browser. Your cloud comes back as soon as it's paid.");
+  await act(async () => root?.unmount());
+  const custom = { ...bridgeOf({ screen: "ended", name: "My Cloud" }), buyBack: vi.fn(async () => "unsupported") };
+  await mount(custom, manage);
+  await click("[data-home-action='buy']");
+  expect(manage).toHaveBeenCalledTimes(1);
+  await act(async () => root?.unmount());
+  const refused = { ...bridgeOf({ screen: "ended", name: "My Cloud", tier: "pro" }), buyBack: vi.fn(async () => "conflict") };
+  await mount(refused, manage);
+  await click("[data-home-action='buy']");
+  expect(host.querySelector("[role='alert']")?.textContent).toBe("Could not complete this cloud action. Check your connection and try again.");
+});
+
+it("a failed payment and a trial that ended unpaid are paused too, each with its own way back on the Cloud page", async () => {
+  for (const [view, label] of [[{ screen: "payment", name: "My Cloud", deleteAt: Date.now() + 86_400_000 }, "Update card"],
+    [{ screen: "payment", name: "My Cloud", trial: true, deleteAt: Date.now() + 86_400_000 }, "Upgrade"]] as const) {
+    const manage = vi.fn(async () => {}), bridge = { ...bridgeOf(view as HomeView), buyBack: vi.fn(async () => "opened") };
+    await mount(bridge, manage);
+    expect(host.querySelector("[role='status']")?.textContent).toBe("Your cloud is paused");
+    const action = host.querySelector<HTMLElement>("[data-home-action]");
+    expect(action?.textContent).toBe(label);
+    await click("[data-home-action]");
+    expect(manage).toHaveBeenCalledTimes(1);
+    expect(bridge.buyBack, "a new plan is never bought over one that still runs").not.toHaveBeenCalled();
+    await act(async () => root?.unmount());
+  }
 });
 
 it("remove from list shows only where the Admin says so and the app can; a Cloud that didn't answer offers Try again", async () => {

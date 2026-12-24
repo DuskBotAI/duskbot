@@ -1,4 +1,5 @@
 // Each bot has one chat: work a teammate sends it lands there, never in a thread of its own.
+import { apartThread } from "../../shared/wire.ts";
 import { activePath, mergeThread } from "../cloud-chat-merge.ts";
 import type { Message, Store, TaskRecord } from "../store.ts";
 
@@ -14,8 +15,8 @@ export interface OneChatDeps {
   confined(fromThreadId: string, toThreadId: string): boolean;
 }
 
-export const isWorkThread = (task: Pick<TaskRecord, "openedBy" | "routineRunId">): boolean =>
-  task.openedBy?.kind === "work" && !task.openedBy.roomLane && !task.routineRunId;
+export const isWorkThread = (task: Pick<TaskRecord, "openedBy" | "routineRunId" | "background">): boolean =>
+  task.openedBy?.kind === "work" && !task.openedBy.roomLane && !apartThread(task);
 
 /** A page of a chat is its last rows in storage order: the visible path keeps its order, other branches fall in by time. */
 export function storageOrder(rows: readonly Message[], leaf: string | null): Message[] {

@@ -45,6 +45,8 @@ export interface ModelProviderDef {
   driverKinds?: readonly string[];
   /** Added OpenAI-compatible connections whose address is on one of these hosts belong to this provider. */
   hosts?: readonly string[];
+  /** The same API at other addresses, tried in order when `baseUrl` refuses a key: a key works only in its own region. */
+  regions?: readonly string[];
   /** How the server lists the provider's models once a key is set; "none" leaves it to the catalog. */
   listModels: "openai" | "anthropic" | "none";
   /** Extra search words. */
@@ -83,8 +85,11 @@ export const MODEL_PROVIDERS: readonly ModelProviderDef[] = [
     hosts: ["api.moonshot.ai", "api.moonshot.cn"], words: ["kimi", "k2", "moonshotai"] },
   { id: "zhipu", label: "Zhipu GLM", section: "open", wire: "openai", baseUrl: "https://api.z.ai/api/paas/v4", catalogId: "zai",
     keyUrl: "https://z.ai/manage-apikey/apikey-list", listModels: "openai", hosts: ["api.z.ai", "open.bigmodel.cn"], words: ["glm", "z.ai", "zai", "zhipuai", "bigmodel"] },
+  // a key from the China platform (platform.minimax.cn) works only on api.minimax.cn, or its older name api.minimaxi.com
   { id: "minimax", label: "MiniMax", section: "open", wire: "openai", baseUrl: "https://api.minimax.io/v1", catalogId: "minimax",
-    keyUrl: "https://platform.minimax.io/docs/guides/quickstart", listModels: "none", hosts: ["api.minimax.io", "api.minimax.cn"], words: ["m2", "hailuo"] },
+    regions: ["https://api.minimax.cn/v1", "https://api.minimaxi.com/v1"],
+    keyUrl: "https://platform.minimax.io/docs/guides/quickstart", listModels: "none", hosts: ["api.minimax.io", "api.minimax.cn", "api.minimaxi.com"],
+    words: ["m2", "m3", "m4", "hailuo", "token plan", "coding plan", "m plan"] },
   { id: "stepfun", label: "StepFun", section: "open", wire: "openai", baseUrl: "https://api.stepfun.ai/v1", catalogId: "stepfun-ai",
     keyUrl: "https://platform.stepfun.ai/docs/en/overview/concept", listModels: "openai", hosts: ["api.stepfun.ai", "api.stepfun.com"], words: ["step"] },
   { id: "xiaomi", label: "Xiaomi MiMo", section: "open", wire: "openai", baseUrl: "https://api.xiaomimimo.com/v1", catalogId: "xiaomi",
@@ -239,6 +244,8 @@ export function placeFromEnv(env: Record<string, string | undefined>): Place {
 export interface ConnectableInstance {
   instanceId: string;
   driverKind: string;
+  /** The provider a saved connection was made for, as the server describes it (it never sends the address). */
+  providerId?: string;
   /** An added connection's base URL. */
   url?: string;
   enabled?: boolean;
@@ -256,6 +263,8 @@ function onHost(host: string, pattern: string): boolean {
 
 /** The provider an instance connects, if any. */
 export function providerOfInstance(instance: ConnectableInstance): ModelProviderDef | undefined {
+  const named = instance.providerId ? BY_ID.get(instance.providerId) : undefined;
+  if (named) return named;
   const host = instance.url ? hostOf(instance.url) : undefined;
   if (host) {
     const byHost = MODEL_PROVIDERS.find((def) => def.hosts?.some((pattern) => onHost(host, pattern)));
@@ -269,6 +278,12 @@ export function providerOfInstance(instance: ConnectableInstance): ModelProvider
 export function instanceReady(instance: ConnectableInstance): boolean {
   return instance.enabled !== false && instance.snapshot?.state === "available"
     && !(instance.snapshot.authenticated === false && instance.access !== "custom");
+}
+
+/** The provider an address belongs to, by its host. */
+export function providerOfUrl(url: string): ModelProviderDef | undefined {
+  const host = hostOf(url);
+  return host ? MODEL_PROVIDERS.find((def) => def.hosts?.some((pattern) => onHost(host, pattern))) : undefined;
 }
 
 /** Each provider's ready instances, keyed by provider id. OpenCode's free backup is no one's connection. */

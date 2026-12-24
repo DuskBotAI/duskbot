@@ -6,7 +6,7 @@ import { failedReplyReason } from "../failed-reply-reason.ts";
 import { failureOf } from "../../shared/usage-signals.ts";
 import { startFakeHttpMcp, type FakeHttpMcp } from "../testing/fake-http-mcp-server.ts";
 import { OpenAICompatDriver } from "./openai-compat.ts";
-import { unfinishedReply } from "./openai-chat-final.ts";
+import { continuesCut, MAX_CUT_CONTINUES, unfinishedReply } from "./openai-chat-final.ts";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -123,10 +123,23 @@ describe("a finish reason that is not stop", () => {
     expect(failedReplyReason(run.errors[0]!.message, { errorCode: run.errors[0]!.errorCode })).toBeUndefined();
   });
 
-  it("keeps a cut reply on screen and says it was cut", async () => {
-    const run = await turn([frame({ role: "assistant", content: "Part one" }) + frame({}, "length") + done]);
-    expect(run.replies).toEqual(["Part one"]);
-    expect(run.errors[0]).toMatchObject({ errorCode: "finish_length" });
+  it("carries a cut reply on to its end, and says it was cut when it stays cut", async () => {
+    const cut = frame({ role: "assistant", content: "Part one" }) + frame({}, "length") + done;
+    const finished = await turn([cut, say("Part two")]);
+    expect(finished.replies).toEqual(["Part one", "Part two"]);
+    expect(finished.errors).toEqual([]);
+    expect(String(lastUser(finished.sent[1]!))).toMatch(/cut off at the output limit/);
+    const stuck = await turn([cut]);
+    expect(stuck.sent).toHaveLength(3);
+    expect(stuck.replies[0]).toBe("Part one");
+    expect(stuck.errors[0]).toMatchObject({ errorCode: "finish_length" });
+  });
+
+  it("carries on a cut reply at most twice", () => {
+    expect(continuesCut("| a |", "length", 0)).toBe(true);
+    expect(continuesCut("| a |", "length", MAX_CUT_CONTINUES)).toBe(false);
+    expect(continuesCut("", "length", 0)).toBe(false);
+    expect(continuesCut("done", "stop", 0)).toBe(false);
   });
 
   it("says a content filter blocked it", async () => {

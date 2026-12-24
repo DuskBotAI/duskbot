@@ -8,6 +8,7 @@ import { devApiProxy } from "./scripts/testing/dev-api-proxy.ts";
 import { DurationSequencer } from "./scripts/testing/duration-sequencer.ts";
 import { hostE2eOnly, portableE2eFiles } from "./scripts/testing/host-e2e.ts";
 import { hostTimeout } from "./server/testing/host-timeout.ts";
+import { manualChunks, treeshake } from "./scripts/manual-chunks.ts";
 import { PAGES_WITHOUT_THE_APP } from "./src/lib/pages-without-the-app.ts";
 
 // The About dialog's version, inlined at build time: the preload bridge is
@@ -79,6 +80,7 @@ const include = [
   "apps/dashboard/src/admin/**/*.test.ts",
   // the dashboard's pages and pieces in a happy-dom page
   "apps/dashboard/src/**/*.dom.test.ts",
+  "apps/artifacts/**/*.test.ts",
   "apps/cloud-service/**/*.test.ts",
   "server/**/*.test.ts",
   "electron/**/*.test.mjs",
@@ -119,7 +121,11 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), windowPages(), preloadApp(), thirdPartyNotices()],
   worker: { format: "es" },
   build: {
-    rollupOptions: { input: { index: page("./index.html"), ...Object.fromEntries(PAGES.map((name) => [name, page(`./${WINDOWS}/${name}.html`)])) } },
+    rollupOptions: {
+      input: { index: page("./index.html"), ...Object.fromEntries(PAGES.map((name) => [name, page(`./${WINDOWS}/${name}.html`)])) },
+      treeshake,
+      output: { manualChunks },
+    },
   },
   define: {
     __APP_VERSION__: JSON.stringify(version),

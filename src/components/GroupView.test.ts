@@ -44,9 +44,10 @@ describe("RoomToolChip", () => {
     expect(markup).toContain('title="Open #QA PR 245"');
   });
 
-  it("leaves an ordinary step as a plain pill", () => {
+  it("leaves an ordinary step as one folded tool row, not a link to a room", () => {
     const markup = render(chip());
-    expect(markup).not.toContain("<button");
+    expect(markup).toContain('data-testid="tool-activity"');
+    expect(markup).toContain('aria-expanded="false"');
     expect(markup).toContain("posted in Standup");
   });
 

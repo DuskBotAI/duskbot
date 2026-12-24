@@ -19,7 +19,7 @@ const KIND_LABEL: Record<ReleaseKind, "whatsNew.kind.new" | "whatsNew.kind.bette
   new: "whatsNew.kind.new", better: "whatsNew.kind.better", fixed: "whatsNew.kind.fixed",
 };
 
-/** the pixel scene over the notes: dawn over a cloud, with the mascot waking on it */
+/** the pixel scene over the notes: speech-bubble kites in a morning sky, with the mascot waking among them */
 export function UpdateArt({ updated, className, children }: { updated: boolean; className?: string; children?: React.ReactNode }) {
   return (
     <div data-whats-new-art="" className={cn("relative h-[112px] shrink-0 overflow-hidden", className)}>

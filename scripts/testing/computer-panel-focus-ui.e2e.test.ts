@@ -57,6 +57,9 @@ if (!enabled) console.info("skipping computer panel focus UI e2e: set DUSK_UI_E2
       })()`);
     };
 
+    // the computer's status answers late, as Docker's probe does on a Linux runner: the key lands while the button only
+    // queues the wake, so the button it focused leaves and a new one comes back
+    await evaluate(`(() => { const read = window.fetch; window.fetch = async (...args) => { if (String(args[0]).includes("local-computer")) await new Promise(r => setTimeout(r, 4000)); return read(...args); }; return true; })()`);
     await openComputerTab();
     await evaluate(`(() => { document.querySelector(${JSON.stringify(screen)}).focus(); return true; })()`);
     expect(await evaluate("document.activeElement.dataset.panelAction")).toBe("open-computer");

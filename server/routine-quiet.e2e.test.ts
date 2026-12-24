@@ -8,6 +8,7 @@ import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { resetOf, weekStartOf } from "./allowance.ts";
 import { launchVerificationServer, runControlDusk, type VerificationServer } from "../scripts/control-dusk.ts";
 
 let session: VerificationServer | null = null;
@@ -115,7 +116,10 @@ describe("the weekly allowance", () => {
 
     await turn("question 5");
     expect((await f.api("GET", "/api/usage/allowance/notice")).body).toEqual({ notice: "over" });
-    expect((await f.api("GET", "/api/usage/allowance")).body).toMatchObject({ level: "over", spentUsd: 0.05, saver: false, skipped: [{ name: "Morning digest" }] });
+    // on a sunday past 8 AM the digest's next run is after the monday reset, so nothing is held back this week
+    const nextDigest = new Date(); if (nextDigest.getHours() >= 8) nextDigest.setDate(nextDigest.getDate() + 1); nextDigest.setHours(8, 0, 0, 0);
+    const heldBack = nextDigest.getTime() < resetOf(weekStartOf(Date.now())) ? [{ name: "Morning digest" }] : [];
+    expect((await f.api("GET", "/api/usage/allowance")).body).toMatchObject({ level: "over", spentUsd: 0.05, saver: false, skipped: heldBack });
 
     // a new task waits, with the reset time and no amounts; nothing is spent
     const refused = await f.api("POST", `/api/bots/${bot.id}/messages`, { text: "question 6" });

@@ -5,7 +5,7 @@ import { json, readBody } from "../harness/http.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import type { DownloadState } from "../local-voice/models.ts";
 import { decodeWav, encodeWav } from "../local-voice/wav.ts";
-import { createLocalVoiceRoutes, LOCAL_SPEAK_MAX_CHARS, type LocalVoiceDeps } from "./local-voice.ts";
+import { createLocalVoiceRoutes, LOCAL_SPEAK_MAX_CHARS, type HearState, type LocalVoiceDeps } from "./local-voice.ts";
 import { dispatchRoutes } from "./table.ts";
 
 const servers: Server[] = [];
@@ -14,7 +14,15 @@ afterEach(async () => {
 });
 
 async function fixture(over: Partial<LocalVoiceDeps> = {}) {
-  const state = { model: { phase: "ready", hear: true, speak: true } as DownloadState, spoken: [] as Array<[string, string, number]>, heard: [] as number[], prepared: 0 };
+  const state = {
+    model: { phase: "ready", hear: true, speak: true } as DownloadState,
+    parakeet: { phase: "missing" } as HearState,
+    spoken: [] as Array<[string, string, number]>,
+    heard: [] as Array<[number, string]>,
+    prepared: 0,
+    preparedHear: [] as string[],
+    removed: [] as string[],
+  };
   const deps: LocalVoiceDeps = {
     available: async () => true,
     status: () => state.model,
@@ -23,9 +31,21 @@ async function fixture(over: Partial<LocalVoiceDeps> = {}) {
       state.spoken.push([text, voice, speed]);
       return new Float32Array(2400).fill(0.25);
     },
-    transcribe: async (samples) => {
-      state.heard.push(samples.length);
+    transcribe: async (samples, model) => {
+      state.heard.push([samples.length, model]);
       return "hello there";
+    },
+    hearModels: () => [
+      { id: "moonshine-base", bytes: 66_773_687, languages: "en", state: { phase: state.model.hear ? "ready" : "missing" } },
+      { id: "parakeet-v3", bytes: 670_619_706, languages: ["en", "pt"], state: state.parakeet },
+    ],
+    prepareHear: async (model) => {
+      state.preparedHear.push(model);
+      if (model === "parakeet-v3") state.parakeet = { phase: "ready" };
+    },
+    removeHear: async (model) => {
+      state.removed.push(model);
+      state.parakeet = { phase: "missing" };
     },
     ...over,
   };
@@ -85,7 +105,108 @@ describe("built-in voice routes", () => {
     const wav = encodeWav(new Float32Array(16_000).fill(0.1), 16_000);
     const res = await fetch(`${base}/api/voice/local/transcribe`, { method: "POST", headers: { "content-type": "audio/wav" }, body: wav });
     expect(await res.json()).toEqual({ text: "hello there" });
-    expect(state.heard).toEqual([16_000]);
+    expect(state.heard).toEqual([[16_000, "moonshine-base"]]);
+  });
+
+  it("lists the hearing models with their size, languages and state", async () => {
+    const { base, state } = await fixture();
+    state.parakeet = { phase: "downloading", received: 5, total: 670_619_706 };
+    const body = await (await fetch(`${base}/api/voice/local/hear`)).json();
+    expect(body).toEqual({
+      available: true,
+      models: [
+        { id: "moonshine-base", bytes: 66_773_687, languages: "en", state: { phase: "ready" } },
+        { id: "parakeet-v3", bytes: 670_619_706, languages: ["en", "pt"], state: { phase: "downloading", received: 5, total: 670_619_706 } },
+      ],
+    });
+  });
+
+  it("lists every hearing model as missing where the runtime cannot run, and refuses to prepare one", async () => {
+    const { base, state } = await fixture({ available: async () => false });
+    state.parakeet = { phase: "ready" };
+    const body = await (await fetch(`${base}/api/voice/local/hear`)).json() as { available: boolean; models: Array<{ state: HearState }> };
+    expect(body.available).toBe(false);
+    expect(body.models.map((entry) => entry.state)).toEqual([{ phase: "missing" }, { phase: "missing" }]);
+    const res = await fetch(`${base}/api/voice/local/hear/prepare`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ model: "parakeet-v3" }) });
+    expect(res.status).toBe(409);
+    expect(state.preparedHear).toEqual([]);
+  });
+
+  it("prepares the hearing model asked for, and refuses one it does not know", async () => {
+    const { base, state } = await fixture();
+    const post = (body: unknown) => fetch(`${base}/api/voice/local/hear/prepare`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    expect((await post({ model: "whisper" })).status).toBe(400);
+    expect((await post({})).status).toBe(400);
+    const res = await post({ model: "parakeet-v3", wait: true });
+    expect(res.status).toBe(202);
+    expect(await res.json()).toEqual({ state: { phase: "ready" } });
+    expect(state.preparedHear).toEqual(["parakeet-v3"]);
+  });
+
+  it("answers 502 with the state when waiting on a hearing model that fails", async () => {
+    const { base, state } = await fixture({
+      prepareHear: async () => {
+        state.parakeet = { phase: "failed", error: "downloading encoder-model.int8.onnx failed (503)" };
+        throw new Error("downloading encoder-model.int8.onnx failed (503)");
+      },
+    });
+    const res = await fetch(`${base}/api/voice/local/hear/prepare`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ model: "parakeet-v3", wait: true }) });
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({ error: "downloading encoder-model.int8.onnx failed (503)", state: { phase: "failed", error: "downloading encoder-model.int8.onnx failed (503)" } });
+  });
+
+  it("starts each hearing model's download once, however many clients ask", async () => {
+    let finish: () => void = () => {};
+    const { base, state } = await fixture({ prepareHear: (model) => { state.preparedHear.push(model); return new Promise<void>((resolve) => { finish = resolve; }); } });
+    await Promise.all([1, 2, 3].map(() => fetch(`${base}/api/voice/local/hear/prepare`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ model: "parakeet-v3" }) })));
+    expect(state.preparedHear).toEqual(["parakeet-v3"]);
+    finish();
+  });
+
+  it("hears with the model named in the query, ignoring the language hint", async () => {
+    const { base, state } = await fixture();
+    state.parakeet = { phase: "ready" };
+    const wav = encodeWav(new Float32Array(16_000).fill(0.1), 16_000);
+    const res = await fetch(`${base}/api/voice/local/transcribe?model=moonshine-base&language=pt-BR`, { method: "POST", headers: { "content-type": "audio/wav" }, body: wav });
+    expect(res.status).toBe(200);
+    expect(state.heard).toEqual([[16_000, "moonshine-base"]]);
+    await fetch(`${base}/api/voice/local/transcribe?model=parakeet-v3&language=zz-not-a-language`, { method: "POST", headers: { "content-type": "audio/wav" }, body: wav });
+    expect(state.heard.at(-1)).toEqual([16_000, "parakeet-v3"]);
+  });
+
+  it("hears an unnamed turn with Parakeet once it is on this computer, else Moonshine", async () => {
+    const { base, state } = await fixture();
+    const wav = encodeWav(new Float32Array(16_000).fill(0.1), 16_000);
+    const unnamed = () => fetch(`${base}/api/voice/local/transcribe`, { method: "POST", headers: { "content-type": "audio/wav" }, body: wav });
+    state.parakeet = { phase: "downloading", received: 5, total: 670_619_706 };
+    await unnamed();
+    state.parakeet = { phase: "ready" };
+    await unnamed();
+    expect(state.heard).toEqual([[16_000, "moonshine-base"], [16_000, "parakeet-v3"]]);
+  });
+
+  it("answers 409 when the chosen hearing model is not downloaded, and 400 for one it does not know", async () => {
+    const { base, state } = await fixture();
+    const wav = encodeWav(new Float32Array(16_000).fill(0.1), 16_000);
+    const missing = await fetch(`${base}/api/voice/local/transcribe?model=parakeet-v3`, { method: "POST", headers: { "content-type": "audio/wav" }, body: wav });
+    expect(missing.status).toBe(409);
+    expect(await missing.json()).toMatchObject({ error: "The built-in voice is still getting ready.", state: { phase: "missing" } });
+    expect((await fetch(`${base}/api/voice/local/transcribe?model=whisper`, { method: "POST", headers: { "content-type": "audio/wav" }, body: wav })).status).toBe(400);
+    expect(state.heard).toEqual([]);
+  });
+
+  it("removes a downloaded hearing model, but never the default one or one still downloading", async () => {
+    const { base, state } = await fixture();
+    const remove = (model: string) => fetch(`${base}/api/voice/local/hear/${model}`, { method: "DELETE" });
+    expect((await remove("moonshine-base")).status).toBe(400);
+    expect((await remove("whisper")).status).toBe(400);
+    state.parakeet = { phase: "downloading", received: 1, total: 2 };
+    expect((await remove("parakeet-v3")).status).toBe(409);
+    state.parakeet = { phase: "ready" };
+    const res = await remove("parakeet-v3");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ state: { phase: "missing" } });
+    expect(state.removed).toEqual(["parakeet-v3"]);
   });
 
   it("refuses audio that is not a WAV, and answers 409 while the model downloads", async () => {

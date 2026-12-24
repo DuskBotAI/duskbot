@@ -4,7 +4,10 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import {
+  BIG_WORKFLOW_STEPS,
+  bigWorkflowIn,
   createSkillReview,
+  REPEATS_FOR_SKILL,
   DAILY_CHANGE_CAP,
   frontmatterName,
   MAX_FAILED_REVIEWS,
@@ -32,6 +35,9 @@ const tool = (turnId: string, name: string, extra: Partial<NonNullable<ReviewMes
   ({ role: "bot", kind: "activity", turnId, tool: { name, ok: true, ...extra }, ...(from ? { from } : {}) });
 const say = (role: "user" | "bot", text: string, turnId?: string, from?: ReviewMessage["from"]): ReviewMessage =>
   ({ role, kind: "text", text, ...(turnId ? { turnId } : {}), ...(from ? { from } : {}) });
+const bigWorkflow = (turnId: string): ReviewMessage[] =>
+  Array.from({ length: BIG_WORKFLOW_STEPS }, (_, i) => tool(turnId, ["Bash", "Read", "browser_navigate"][i % 3]!));
+const oneOff = (ask = "make me a chart"): ReviewMessage[] => [say("user", ask), tool("t1", "Bash"), say("bot", "Here it is", "t1")];
 
 describe("counting tool steps", () => {
   it("counts the turn's tool rows, without setup chips or other turns", () => {
@@ -102,7 +108,14 @@ describe("the review prompt", () => {
     expect(prompt).toContain("imported-tool (the person's own or imported, read-only)");
     expect(prompt).toContain("huge-skill (learned by you, too long to show: do not update)");
     expect(prompt).toContain("at most 1 change");
-    expect(prompt).toContain("even when the assistant also noted it in memory");
+    expect(prompt).toContain("Memory already keeps those; a skill is not a notebook.");
+    expect(prompt).toContain("or the transcript shows a routine run: change nothing");
+    expect(prompt).not.toContain("even when the assistant also noted it in memory");
+    expect(prompt).toContain("Automations the assistant runs (each one's saved instructions already hold its steps):\n(none)");
+    const withRoutine = skillReviewPrompt({ botName: "Scout", transcript: "", skills, automations: [{ name: "Morning brief", instructions: "Read the news." }] });
+    expect(withRoutine).toContain("- Morning brief: Read the news.");
+    expect(skillReviewPrompt({ botName: "Scout", transcript: "", skills: [{ ...skills[0]!, enabled: false, archived: true }] }))
+      .toContain("weekly-report (learned by you, may update; archived for going unused)");
     // the instructions come before anything that changes between bots or reviews, so a provider's prompt cache can reuse them
     const other = skillReviewPrompt({ botName: "Juno", transcript: "Person: hi", skills: [] });
     const head = prompt.slice(0, prompt.indexOf("The assistant is named"));
@@ -185,7 +198,7 @@ describe("the scheduler", () => {
   const createAnswer = JSON.stringify({ changes: [{ action: "create", skill_md: skillMd("chart-making"), gist: "Charts." }] });
   const updateAnswer = JSON.stringify({ changes: [{ action: "update", skill_name: "weekly-report", skill_md: skillMd("weekly-report", "Ask for the week first.") }] });
 
-  function harness(overrides: Partial<SkillReviewDeps> & { answer?: () => Promise<string> | string } = {}) {
+  function harness(overrides: Partial<SkillReviewDeps> & { answer?: () => Promise<string> | string; messages?: (threadId: string) => ReviewMessage[] } = {}) {
     const state = {
       enabled: true,
       busy: false,
@@ -209,7 +222,7 @@ describe("the scheduler", () => {
         },
       }),
       busy: () => state.busy,
-      transcript: (_botId, threadId) => (threadId === "gone" ? null : { messages: [say("user", "make me a chart"), say("bot", "Here it is", "t1")], room: false }),
+      transcript: (_botId, threadId) => (threadId === "gone" ? null : { messages: overrides.messages?.(threadId) ?? [say("user", "make me a chart"), ...bigWorkflow("t1"), say("bot", "Here it is", "t1")], room: false }),
       skills: () => skills.map((skill) => ({ ...skill, sha256: state.sha.get(skill.name) ?? skill.sha256 })),
       currentSha: (_botId, name) => state.sha.get(name) ?? null,
       apply: (_botId, threadId, change) => {
@@ -222,6 +235,28 @@ describe("the scheduler", () => {
     });
     return { review, state, nextCall };
   }
+
+  it("never writes the model's note about the chat to the log, only that there was one", async () => {
+    const lines: string[] = [];
+    const { review } = harness({ log: (line) => lines.push(line), answer: () => JSON.stringify({ changes: [], note: "the person is planning a surprise for Priya" }) });
+    review.noteTurn(BOT.id, "thread-note", 3);
+    const report = await review.run(BOT.id, "thread-note");
+    expect(report).toEqual(expect.objectContaining({ state: "nothing", note: "the person is planning a surprise for Priya" }));
+    expect(lines.join("\n")).not.toMatch(/surprise|Priya/);
+    expect(lines).toContain(`skill review: ${BOT.id}: left a note (43 chars)`);
+    review.stop();
+  });
+
+  it("logs how many skills changed, never their names (a name is drawn from the chat)", async () => {
+    const lines: string[] = [];
+    const { review, state } = harness({ log: (line) => lines.push(line) });
+    review.noteTurn(BOT.id, "thread-names", 3);
+    await review.run(BOT.id, "thread-names");
+    expect(state.applied).toHaveLength(1);
+    expect(lines.join("\n")).not.toContain("chart-making");
+    expect(lines).toContain(`skill review: ${BOT.id}: changed 1 skill`);
+    review.stop();
+  });
 
   it("counts across turns and restarts, then reviews once the threshold is reached", async () => {
     const first = harness();
@@ -386,6 +421,77 @@ describe("the scheduler", () => {
       now += 16 * 60_000;
     }
     expect(review.status(BOT.id, "thread-a").steps).toBe(2);
+  });
+
+  it("never makes a skill from a one-off simple conversation, even when the model proposes one", async () => {
+    const { review, state } = harness({ messages: () => oneOff() });
+    review.noteTurn(BOT.id, "thread-a", 3);
+    const report = await review.run(BOT.id, "thread-a");
+    expect(report).toMatchObject({ state: "nothing", applied: [] });
+    expect(report.note).toContain(`"chart-making" held back: this kind of work has come up 1 of ${REPEATS_FOR_SKILL} times`);
+    expect(state.applied).toEqual([]);
+    expect(review.status(BOT.id, "thread-a").steps).toBe(0);
+  });
+
+  it("still lets a review update a skill that covers the work, however small the conversation", async () => {
+    const { review, state } = harness({ messages: () => oneOff("do the weekly report"), answer: () => updateAnswer });
+    review.noteTurn(BOT.id, "thread-a", 3);
+    expect(await review.run(BOT.id, "thread-a")).toMatchObject({ state: "applied", applied: ["weekly-report"] });
+    expect(state.applied).toHaveLength(1);
+  });
+
+  it("makes a skill the first time for a big multi-step workflow", async () => {
+    const { review, state } = harness({ messages: () => [say("user", "make me a chart"), ...bigWorkflow("t1"), say("bot", "Here it is", "t1")] });
+    review.noteTurn(BOT.id, "thread-a", BIG_WORKFLOW_STEPS);
+    expect(await review.run(BOT.id, "thread-a")).toMatchObject({ state: "applied", applied: ["chart-making"] });
+    expect(state.applied).toHaveLength(1);
+  });
+
+  it("makes a skill once the same kind of work has come up a third time, counting one conversation on one day once", async () => {
+    let clock = 1_000_000;
+    const first = harness({ now: () => clock, messages: () => oneOff() });
+    for (const thread of ["thread-a", "thread-a", "thread-b"]) {
+      first.review.noteTurn(BOT.id, thread, 3);
+      expect(await first.review.run(BOT.id, thread)).toMatchObject({ state: "nothing" });
+    }
+    expect(first.state.applied).toEqual([]);
+    first.review.stop();
+
+    // the count survives a restart; the third occasion is the same chat on another day
+    clock += 24 * 60 * 60_000;
+    const second = harness({ now: () => clock, messages: () => oneOff() });
+    second.review.noteTurn(BOT.id, "thread-a", 3);
+    expect(await second.review.run(BOT.id, "thread-a")).toMatchObject({ state: "applied", applied: ["chart-making"] });
+  });
+
+  it("does not count different kinds of work toward each other", async () => {
+    let made = 0;
+    const names = ["chart-making", "flight-search", "invoice-filing"];
+    const { review, state } = harness({ messages: () => oneOff(), answer: () => JSON.stringify({ changes: [{ action: "create", skill_md: skillMd(names[made++]!) }] }) });
+    for (const thread of ["thread-a", "thread-b", "thread-c"]) {
+      review.noteTurn(BOT.id, thread, 3);
+      await review.run(BOT.id, thread);
+    }
+    expect(state.applied).toEqual([]);
+  });
+
+  it("makes a skill when the person asked for one in plain words, but not when a routine's text says so", async () => {
+    const asked = harness({ messages: () => [say("user", "find the cheapest flight to Goa"), tool("t1", "browser_navigate"), say("bot", "Found it", "t1"), say("user", "save this as a skill")] });
+    asked.review.noteTurn(BOT.id, "thread-a", 3);
+    expect(await asked.review.run(BOT.id, "thread-a")).toMatchObject({ state: "applied", applied: ["chart-making"] });
+    asked.review.stop();
+
+    const routine = harness({ transcript:() => ({ messages: oneOff("save this as a skill"), room: false, routine: "Morning brief" }) });
+    routine.review.noteTurn(BOT.id, "thread-r", 3);
+    expect(await routine.review.run(BOT.id, "thread-r")).toMatchObject({ state: "nothing" });
+  });
+
+  it("calls a turn big only with enough steps across several tools, among the bot's latest turns", () => {
+    expect(bigWorkflowIn(bigWorkflow("t1"), BOT.id, false)).toBe(true);
+    expect(bigWorkflowIn(Array.from({ length: 30 }, () => tool("t1", "Bash")), BOT.id, false)).toBe(false);
+    expect(bigWorkflowIn(Array.from({ length: 30 }, (_, i) => tool(`t${i}`, ["Bash", "Read", "Edit"][i % 3]!)), BOT.id, false)).toBe(false);
+    const old = [...bigWorkflow("t0"), ...Array.from({ length: 5 }, (_, i) => tool(`t${i + 1}`, "Read"))];
+    expect(bigWorkflowIn(old, BOT.id, false)).toBe(false);
   });
 
   it("tells the engine how long the review may take", async () => {

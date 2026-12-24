@@ -16,10 +16,15 @@ describe("mcpServersPrompt", () => {
     expect(text).not.toContain("MCP server");
   });
 
+  it("names a server's tools as last listed, so the bot knows what it does", () => {
+    const names = Array.from({ length: 10 }, (_, i) => `tool_${i}`);
+    const text = mcpServersPrompt({ mounted: ["xactions"], configured: { xactions: { command: "node" } }, toolsOf: () => names });
+    expect(text).toContain('"xactions" (tools: tool_0, tool_1, tool_2, tool_3, tool_4, tool_5, tool_6, tool_7, and 2 more)');
+  });
+
   it("ends a change on its link, with no habitual offer, over the app's own offer-first notes", () => {
     const text = mcpServersPrompt({ mounted: ["notion"], configured: { notion } });
-    expect(text).toContain("no \"Want me to…?\" after it");
-    expect(text).toContain("only when an obvious, valuable one exists");
+    expect(text).toContain("with no \"Want me to…?\" or other offer after it");
     expect(text).toContain("own notes about offering, suggesting or asking first don't apply here");
   });
 
@@ -40,7 +45,7 @@ describe("mcpServersPrompt", () => {
     const connect = { type: "http", url: "https://connect.composio.dev/mcp", headers: {} };
     expect(mcpServersPrompt({ mounted: ["composio-connect"], configured: { "composio-connect": connect } })).toBe("");
     expect(mcpServersPrompt({ mounted: ["composio-connect", "shop"], configured: { "composio-connect": connect, shop: own } }))
-      .toBe(' The user also added an MCP server for you: "shop". Use their available tools under the engine\'s normal approval rules.');
+      .toBe(' The user also added an MCP server for you: "shop". Use their tools for what they cover before a browser or a computer, under the engine\'s normal approval rules.');
   });
 
   it("is empty with no servers", () => {

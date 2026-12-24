@@ -1,5 +1,6 @@
 // What the chat-completions loop does about a model's reply habits: an announced step with no tool call, a claimed
 // change no tool made, and a provider hiccup in the middle of a turn that already ran tools.
+import { LATER_TIME } from "../announce.ts";
 import { limitResetFromWords } from "./engine-errors.ts";
 import { computeBackoff, RETRY_MAX_ATTEMPTS, type ErrorClassification } from "./retry.ts";
 
@@ -7,8 +8,8 @@ export const NUDGE_ANNOUNCED_ACTION = "[dusk bot: you said what you would do nex
 
 export const NUDGE_CLAIMED_CHANGE = "Your reply says something was done (sent, posted, saved, created, changed or cancelled), but no tool call in this turn did it, so nothing outside this chat changed. Do it now with your tools if you have one for it; otherwise rewrite the reply to say plainly what you did not do and what is ready instead (a draft, the steps), without claiming it is done.";
 
-const STEP_VERB = "execute|send|type|press|launch|open|check|inspect|read|fetch|run|create|write|verify|start|begin|proceed|set up|build|draft|make|put together|prepare|pull|search|look|work|get started|gather|compile|go ahead";
-const ACK_OPENER = /^(?:on it|sure(?: thing)?|ok(?:ay)?|alright|all right|got it|will do|absolutely|of course|no problem|right away|certainly|understood|perfect|great)\b[\s,.!:\u2014\u2013-]*/i;
+const STEP_VERB = "execute|send|type|press|launch|open|check|inspect|read|fetch|run|create|write|verify|start|begin|proceed|set up|build|draft|make|put together|prepare|pull|search|look|work|get started|gather|compile|go ahead|go through|dig|find|continue|finish|post|reply|update|list|summari[sz]e|add|save|collect|review";
+const ACK_OPENER = /^(?:on it|one sec(?:ond)?|just a sec(?:ond)?|give me a (?:sec(?:ond)?|moment|minute)|hang on|taking a look|sure(?: thing)?|ok(?:ay)?|alright|all right|got it|will do|absolutely|of course|no problem|right away|certainly|understood|perfect|great)\b[\s,.!:\u2014\u2013-]*/i;
 const ANNOUNCE_START = /^(?:checking|let me(?! know\b)|i'll|i will|i'm going to|i am going to|opening|pulling|looking|searching|navigating|reading|fetching|loading|now (?:i'll|let me|opening|checking|pulling|reading))\b/i;
 const ANNOUNCE_PROGRESSIVE = /^i(?:['\u2019]m| am) (?:now )?(?:setting|putting|pulling|checking|creating|drafting|making|preparing|building|writing|working|getting|looking|searching|starting|adding|saving|scheduling|opening|gathering|compiling|reading|fetching)\b/i;
 const ANNOUNCE_BARE = /^(?:working on it|starting now|setting|putting|creating|drafting|making|preparing|building|writing|getting|adding|saving|scheduling|gathering|compiling)\b/i;
@@ -22,7 +23,7 @@ export function announcesAction(text: string, acted = true): boolean {
   if (!reply || reply.length > 4_000 || reply.includes("?")) return false;
   if (reply.length > 400) {
     const tail = reply.split(/\n\s*\n/).at(-1)!.trim();
-    return tail.length <= 400 && ANNOUNCE_TAIL.test(tail);
+    return tail.length <= 400 && ANNOUNCE_TAIL.test(tail) && !LATER_TIME.test(tail);
   }
   const opened = reply.replace(ACK_OPENER, "");
   if (!acted && opened !== reply && (!opened || ANNOUNCE_START.test(opened) || ANNOUNCE_TAIL.test(opened) || ANNOUNCE_PROGRESSIVE.test(opened) || ANNOUNCE_BARE.test(opened))) return true;

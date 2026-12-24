@@ -146,3 +146,12 @@ describe("classifyError: usage limits", () => {
     }
   });
 });
+
+describe("classifyError: a provider that serves no requests from the caller's region", () => {
+  it("is terminal for that route, never auth or a retry, and moves the turn on", () => {
+    for (const text of [
+      "upstream HTTP 451: Dagon Inference is not available in your location. Business in the EU or UK? Email eu@example.invalid. (location_blocked)",
+      "upstream HTTP 403: Country, region, or territory not supported (unsupported_country_region_territory)",
+    ]) expect(classifyError({ text }), text).toEqual({ transient: false, reason: "region_blocked" });
+  });
+});

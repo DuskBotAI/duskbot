@@ -1,6 +1,7 @@
 // The v2 live view the desktop panel and the web UI speak: T3 Code's stream protocol over a WebSocket. Every JPEG frame
-// is one binary message and everything else JSON; the client acknowledges each frame as it arrives, and Chromium's own
-// acknowledgement waits for that, so a slow viewer slows its screencast instead of queueing stale frames.
+// is one binary message and everything else JSON; the client acknowledges each frame as it arrives. Frames go while the
+// view's window has room (frame-window.ts) and only the newest waits while it has none, so a far viewer keeps the
+// screencast's rate and a slow one gets fresh frames instead of a queue of stale ones.
 // A client that can decode H.264 asks for it (codec=h264): the server answers with an `encoding` message, and when it
 // has an encoder (h264-encoder.ts) each binary message is then an access unit instead, acknowledged the same way.
 //
@@ -16,6 +17,7 @@ import { WebSocketServer, type RawData, type WebSocket } from "ws";
 import { BrowserHostError, SETUP_COMMAND } from "../chrome/host-setup.ts";
 import type { BrowserService, BrowserTarget } from "../service.ts";
 import { FRAME_CAP_LIMITS, type Viewer, type ViewerOptions, type ViewerOutput } from "./core.ts";
+import { FrameWindow } from "./frame-window.ts";
 import { H264Stream, h264Encoder, VIDEO_LIMITS, type H264Config } from "./h264-encoder.ts";
 
 /** A screencast cap at most VIDEO_LIMITS wide, its height scaled with it. */
@@ -55,8 +57,6 @@ const PING_MS = 15_000;
 const ABNORMAL_CLOSE = 1006;
 /** Input that arrives while the viewer is still attaching (its control state is already on the wire) waits for it. */
 const EARLY_INPUT_LIMIT = 64;
-/** Access units a video client may have unacknowledged before the encoder waits for it. */
-const VIDEO_WINDOW = 3;
 
 export interface StreamRequest {
   target: BrowserTarget;
@@ -109,7 +109,9 @@ export function wireMessage(output: Exclude<ViewerOutput, { type: "frame" | "gon
 class StreamSession {
   readonly request: StreamRequest;
   readonly ws: WebSocket;
-  readonly unacknowledged: Array<() => void> = [];
+  readonly window = new FrameWindow();
+  /** The newest JPEG while the window is full, sent on the next acknowledgement. */
+  #waiting: { data: Buffer; ack: () => void } | null = null;
   viewer: Viewer | null = null;
   closed = false;
   /** Its connection broke, rather than the panel closing it. */
@@ -143,9 +145,9 @@ class StreamSession {
     if (this.closed || this.closing) return;
     this.#video = encoder && H264Stream.open(encoder, {
       config: (config) => this.#tell(config),
-      unit: (data, ack) => this.#frame(data, ack),
+      unit: (data, ack) => this.#send(data, ack),
       failed: () => { const video = this.#video; this.#video = null; video?.close(); this.#tell(null); },
-    }, { canSend: () => this.unacknowledged.length < VIDEO_WINDOW });
+    }, { canSend: () => this.window.canSend() });
     if (!this.#video) this.#tell(null);
   }
 
@@ -156,18 +158,32 @@ class StreamSession {
     this.#json(config ? { type: "encoding", encoding: "h264", ...config } : { type: "encoding", encoding: "jpeg" });
   }
 
-  #frame(data: Buffer, ack: () => void): void {
-    if (this.closed || this.closing) {
-      ack();
+  /** A JPEG goes now if the window has room; otherwise it waits in place of the one waiting before it. */
+  #picture(data: Buffer, ack: () => void): void {
+    if (this.closed || this.closing || this.window.canSend()) {
+      this.#send(data, ack);
       return;
     }
-    if (this.unacknowledged.length >= MAX_UNACKNOWLEDGED_FRAMES || !this.#fits(data.byteLength)) {
-      ack();
+    this.#waiting?.ack();
+    this.#waiting = { data, ack };
+  }
+
+  /** `ack` releases the frame's screencast frame: the window, not the client's acknowledgement, paces the screencast. */
+  #send(data: Buffer, ack: () => void): void {
+    ack();
+    if (this.closed || this.closing) return;
+    if (this.window.unacknowledged >= MAX_UNACKNOWLEDGED_FRAMES || !this.#fits(data.byteLength)) {
       this.kill();
       return;
     }
-    this.unacknowledged.push(ack);
+    this.window.sent();
     this.ws.send(data, { binary: true });
+  }
+
+  #releaseWaiting(): void {
+    const waiting = this.#waiting;
+    this.#waiting = null;
+    waiting?.ack();
   }
 
   #json(message: Record<string, unknown>): void {
@@ -187,7 +203,7 @@ class StreamSession {
     if (output.type === "frame") {
       if (this.#video?.push(output.data, output.ack)) return;
       if (this.#encoding === "h264") this.#tell(null);
-      this.#frame(output.data, output.ack);
+      this.#picture(output.data, output.ack);
       return;
     }
     if (output.type === "gone") {
@@ -207,8 +223,12 @@ class StreamSession {
     if (binary) return;
     const message = parseMessage(data);
     if (isAck(message)) {
-      // Chromium's acknowledgement is paced by the viewer, and never holds up input.
-      this.unacknowledged.shift()?.();
+      this.window.acked();
+      const waiting = this.#waiting;
+      if (waiting && this.window.canSend()) {
+        this.#waiting = null;
+        this.#send(waiting.data, waiting.ack);
+      }
       this.#video?.pump();
       return;
     }
@@ -270,6 +290,7 @@ class StreamSession {
     if (this.closed || this.closing) return;
     this.closing = true;
     this.#video?.close();
+    this.#releaseWaiting();
     void this.viewer?.close({ dropped }).catch(() => undefined);
     try { this.ws.close(code, reason.slice(0, 120)); } catch { this.kill(); return; }
     setTimeout(() => this.kill(), CLOSE_GRACE_MS).unref();
@@ -282,7 +303,8 @@ class StreamSession {
     this.closed = true;
     this.lost = lost;
     this.#video?.close();
-    for (const ack of this.unacknowledged.splice(0)) ack();
+    this.#releaseWaiting();
+    this.window.clear();
     void this.viewer?.close({ dropped: lost && this.theirs() }).catch(() => undefined);
   }
 
@@ -354,6 +376,7 @@ export class StreamV2 {
       authPrompts: true,
       pagePopups: true,
       ...(params.get("together") === "1" ? { together: true } : {}),
+      ...(params.get("motion") === "sharp" ? { sharpScroll: true } : {}),
       ...(size && request.canOperate ? { size } : {}),
     };
     try {

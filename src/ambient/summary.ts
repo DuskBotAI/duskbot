@@ -1,13 +1,14 @@
 // The app page's summary of its bots for the island and the dock: what each is doing, its newest line, and what waits
 // on the person. Read from the store and the live turn statuses the page already keeps.
-import type { Bot, InstanceInfo, Message } from "@/state/store";
+import type { Bot, Group, InstanceInfo, Message } from "@/state/store";
 import type { TurnLive } from "@/state/turn-status";
 import { botShowsUnread, openAsksOf } from "@/lib/bot-unread";
 import { stateForBot } from "@/lib/mascot";
 import { t } from "@/lib/i18n";
 import { turnNowPhrases } from "@/lib/live-activity";
 import { pendingApprovals, type Pending } from "@/components/PendingApproval";
-import { lastLine, lastPreviewable, openWait, sidebarPreviewMessages, waitingLine } from "@/components/sidebar-preview";
+import { groupPreview, lastLine, lastPreviewable, openWait, sidebarPreviewMessages, waitingLine } from "@/components/sidebar-preview";
+import { roomThreadSpeakerId, roomThreadWorking, roomWorkingPreview } from "@/lib/room-threads";
 import { plainPreviewText } from "@/lib/plain-preview";
 import { workingThreadId } from "@/components/SidebarWorkingStep";
 import { toolLabel, titledCard } from "@/components/ApprovalCard";
@@ -150,6 +151,56 @@ export function ambientBot(bot: Bot, instances: InstanceInfo[], turnLive: (threa
   };
 }
 
+/** A group conversation as the surfaces show it: one entry named for the room, drawn as the member speaking now (else its
+ * first member), with the room's own state, line and asks. Its id is the room's, so opening it opens the room. */
+export function ambientRoom(group: Group, bots: Bot[], instances: InstanceInfo[], turnLive: (threadId: string) => TurnLive, viewed = 0): AmbientBot | null {
+  const speakerId = roomThreadSpeakerId(group, group.threadId);
+  const face = bots.find((bot) => bot.id === speakerId) ?? group.memberIds.map((id) => bots.find((bot) => bot.id === id)).find(Boolean);
+  if (!face) return null;
+  const visible = sidebarPreviewMessages(group);
+  const approvals = pendingApprovals(visible);
+  const busy = roomThreadWorking(group, group.threadId);
+  const live = turnLive(group.threadId);
+  const waitingTask = (group.tasks ?? []).some((task) => task.activity === "waiting-on-you");
+  const question = questionOf(visible);
+  const waiting = waitingTask || approvals.length > 0 || Boolean(question);
+  const status: AmbientStatus = waiting ? "needs-you"
+    : busy ? live.status?.activity === "thinking" ? "thinking" : live.status?.activity === "reply" ? "talking" : "working"
+    : group.unread ? "done" : "idle";
+  const inPlace = approvals.find(answerableInPlace);
+  const newest = lastPreviewable(visible);
+  const nameOf = (id: string) => bots.find((bot) => bot.id === id)?.name;
+  const answerable = status === "needs-you" && question && question.card.requestId && (question.choices || question.custom) ? question : null;
+  return {
+    id: group.id,
+    threadId: group.threadId,
+    name: group.name,
+    color: face.color,
+    body: face.mascotBody ?? null,
+    face: face.mascotFaceColor ?? null,
+    avatar: face.avatarCrop && face.avatarCrop !== "mascot" && face.avatarUrl?.startsWith("/") ? face.avatarUrl : null,
+    status,
+    detail: status === "needs-you"
+      ? inPlace ? t("ambient.wantsTo", { action: lowerFirst(toolLabel(inPlace.tool)) }) : ""
+      : busy ? roomWorkingPreview(group, nameOf) ?? t("chat.activity.thinking") : "",
+    line: groupPreview(group, bots, instances),
+    at: Math.max(newest?.at ?? 0, group.turnStartedAt ?? 0),
+    unread: group.unread,
+    asks: approvals.length + (question ? 1 : 0),
+    approval: inPlace ? { requestId: inPlace.requestId, threadId: group.threadId, title: inPlace.detail || toolLabel(inPlace.tool) } : null,
+    waits: status !== "needs-you" ? null : question ? "question" : approvals.length ? "approval" : "other",
+    question: answerable
+      ? { requestId: answerable.card.requestId!, threadId: group.threadId, title: cardQuestions(answerable.card)[0]?.question || answerable.card.title, choices: answerable.choices ?? [], custom: answerable.custom }
+      : null,
+    step: busy ? stepOf(live) : null,
+    ...(busy && group.turnStartedAt ? { since: group.turnStartedAt } : {}),
+    chat: viewed ? chatOf(visible, Math.min(VIEWED_MAX, viewed), VIEWED_CHARS) : chatOf(visible),
+    ...(busy ? streamingOf(group.threadId) : {}),
+    ...(viewed && group.hasMore ? { hasMore: true } : {}),
+    room: true,
+  };
+}
+
 /** Which chat the person has open, whether they are looking at the app, and what they watched there (kept by the page
  * between summaries: bot id to the turn or news it showed). */
 export interface Watch {
@@ -159,28 +210,37 @@ export interface Watch {
 }
 
 /** One running turn (whatever it is doing), or one piece of news: the same until something new happens. */
-function watchKey(bot: Bot, ambient: AmbientBot): string {
-  return bot.busy ? `busy:${bot.turnStartedAt ?? ""}` : `${ambient.status}:${ambient.at}`;
+function watchKey(busy: boolean, turnStartedAt: number | null | undefined, ambient: AmbientBot): string {
+  return busy ? `busy:${turnStartedAt ?? ""}` : `${ambient.status}:${ambient.at}`;
 }
 
-/** A bot is quiet while what it is doing, or what it said, is what the person watched in the focused app or in a
+/** A bot or room is quiet while what it is doing, or what it said, is what the person watched in the focused app or in a
  * surface's chat (the dock's card, an opened island row): opening a chat, switching between chats, or chatting from the
  * dock never changes the island. */
-function watching(bot: Bot, ambient: AmbientBot, watch: Watch, viewed: boolean): AmbientBot {
-  const key = watchKey(bot, ambient);
-  if ((watch.focused && watch.selectedId === bot.id) || viewed) watch.watched.set(bot.id, key);
-  else if (watch.watched.has(bot.id) && watch.watched.get(bot.id) !== key) watch.watched.delete(bot.id);
-  return watch.watched.get(bot.id) === key ? { ...ambient, quiet: true } : ambient;
+function watching(key: string, ambient: AmbientBot, watch: Watch, viewed: boolean): AmbientBot {
+  const id = ambient.id;
+  if ((watch.focused && watch.selectedId === id) || viewed) watch.watched.set(id, key);
+  else if (watch.watched.has(id) && watch.watched.get(id) !== key) watch.watched.delete(id);
+  return watch.watched.get(id) === key ? { ...ambient, quiet: true } : ambient;
 }
 
-/** Every bot the sidebar lists, as the surfaces show them. */
-export function ambientSnapshot(bots: Bot[], instances: InstanceInfo[], turnLive: (threadId: string) => TurnLive, lang: string, watch?: Watch, viewing?: AmbientViewing | null): AmbientSnapshot {
+/** Every bot the sidebar lists, then every group conversation (not a bot-to-bot channel), as the surfaces show them. */
+export function ambientSnapshot(bots: Bot[], instances: InstanceInfo[], turnLive: (threadId: string) => TurnLive, lang: string, watch?: Watch, viewing?: AmbientViewing | null, groups: readonly Group[] = []): AmbientSnapshot {
   const shown = bots.filter((bot) => !bot.hidden && !bot.movedTo);
+  const viewedOf = (id: string) => (viewing?.botId === id ? viewing.limit : 0);
+  const rooms = groups.filter((group) => !group.dm).flatMap((group) => {
+    const room = ambientRoom(group, bots, instances, turnLive, viewedOf(group.id));
+    if (!room) return [];
+    return [watch ? watching(watchKey(roomThreadWorking(group, group.threadId), group.turnStartedAt, room), room, watch, viewing?.botId === group.id) : room];
+  });
   return {
-    bots: shown.map((bot) => {
-      const ambient = ambientBot(bot, instances, turnLive, viewing?.botId === bot.id ? viewing.limit : 0);
-      return watch ? watching(bot, ambient, watch, viewing?.botId === bot.id) : ambient;
-    }),
+    bots: [
+      ...shown.map((bot) => {
+        const ambient = ambientBot(bot, instances, turnLive, viewedOf(bot.id));
+        return watch ? watching(watchKey(Boolean(bot.busy), bot.turnStartedAt, ambient), ambient, watch, viewing?.botId === bot.id) : ambient;
+      }),
+      ...rooms,
+    ],
     labels: ambientLabels(),
     lang,
   };

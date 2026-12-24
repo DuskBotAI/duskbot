@@ -8,15 +8,19 @@ import type { Notification } from "../shared/notification.ts";
 import { flushDecisionLog, readDecisions } from "./decision-log.ts";
 import { OutboundCounts } from "./outbound-counts.ts";
 import { DECLINED_BEFORE, sendKey } from "../shared/declined-sends.ts";
-import { createOutboundHold, type OutboundHold, type OutboundHoldDeps } from "./outbound-hold.ts";
+import { APP_PURCHASE_REFUSAL, createOutboundHold, holdOwnEmail, type OutboundHold, type OutboundHoldDeps } from "./outbound-hold.ts";
 import { OutboundRequestService } from "./outbound-requests.ts";
 
 type HoldBot = Parameters<OutboundHold["hold"]>[0]["bot"];
 
 const dirs: string[] = [];
-afterEach(() => {
+afterEach(async () => {
   vi.useRealTimers();
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  // a held send logs its decision in the background; let it land before the folder goes
+  for (const dir of dirs.splice(0)) {
+    await flushDecisionLog(dir);
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 const calls = [{ slug: "GMAIL_SEND_EMAIL", arguments: { to: "ana@example.com", subject: "Hello" } }];
@@ -222,16 +226,65 @@ describe("Full access with no sending rule of its own", () => {
 describe("purchases and emails on their own cards", () => {
   const requestOf = (held: ReturnType<typeof setup>) => held.appended.at(-1)!.message.card!.requestId as string;
 
-  it("a purchase waits on Confirm purchase at Full access and under a daily allowance", async () => {
+  it("an app call that buys is refused until the person confirms its order summary, at Full access and under a daily allowance", async () => {
     for (const rule of [undefined, { policy: "allow" as const, dailyCap: 25 }]) {
       const held = setup(bot(rule));
       const order = [{ slug: "SHOPIFY_CREATE_ORDER", arguments: { line_items: [{ title: "Mug", quantity: 2 }] } }];
-      const pending = held.hold.hold({ ...held.input, tool: "SHOPIFY_CREATE_ORDER", calls: order, fullAccess: true, active: () => true });
-      expect(held.appended[0]!.message.card).toMatchObject({ title: "Confirm purchase", options: ["Confirm purchase", "Cancel"], outboundRequest: { purchase: true } });
-      held.outboundRequests.resolve({ threadId: "t1", requestId: requestOf(held), behavior: "deny" });
-      await expect(pending).resolves.toEqual({ ok: false, text: expect.stringMatching(/did not buy this: the user declined/) });
+      await expect(held.hold.hold({ ...held.input, tool: "SHOPIFY_CREATE_ORDER", calls: order, fullAccess: true, active: () => true }))
+        .resolves.toEqual({ ok: false, text: APP_PURCHASE_REFUSAL });
+      expect(held.appended, "no card without the order summary").toEqual([]);
       expect(() => held.hold.reserve({ ...held.input, tool: "SHOPIFY_CREATE_ORDER", calls: order, fullAccess: true, approved: false })).toThrow(/Ask for approval again/);
     }
+  });
+
+  it("a confirmed order summary lets one app call that buys go ahead, once", async () => {
+    const held = setup(bot(undefined));
+    const order = [{ slug: "SHOPIFY_CREATE_ORDER", arguments: { line_items: [{ title: "Mug", quantity: 2 }] } }];
+    const summary = { merchant: "Acme", items: [{ name: "Mug", quantity: 2, price: "$9.00" }], total: "$23.00" };
+    const confirming = held.hold.confirmPurchase({ bot: bot(undefined), threadId: "t1", summary, recorded: false, active: () => true });
+    expect(held.appended[0]!.message.card).toMatchObject({ title: "Confirm purchase", options: ["Confirm purchase", "Cancel"], purchase: summary });
+    held.outboundRequests.resolve({ threadId: "t1", requestId: requestOf(held), behavior: "allow" });
+    await confirming;
+    const buy = { ...held.input, tool: "SHOPIFY_CREATE_ORDER", calls: order, fullAccess: false };
+    await expect(held.hold.hold({ ...buy, threadId: "t2", active: () => true }), "another conversation").resolves.toMatchObject({ ok: false });
+    await expect(held.hold.hold({ ...buy, active: () => true })).resolves.toEqual({ ok: true, approved: true });
+    expect(() => held.hold.reserve({ ...buy, approved: true })).not.toThrow();
+    await expect(held.hold.hold({ ...buy, active: () => true }), "the pass is spent").resolves.toEqual({ ok: false, text: APP_PURCHASE_REFUSAL });
+    expect(held.appended).toHaveLength(1);
+  });
+
+  it("a cancelled order summary lets nothing through, and a confirmation runs out", async () => {
+    vi.useFakeTimers();
+    const held = setup(bot(undefined));
+    const order = [{ slug: "STRIPE_CREATE_PAYMENT_INTENT", arguments: { amount: 500 } }];
+    const summary = { merchant: "Acme", items: [{ name: "Mug", quantity: 1 }], total: "$5.00" };
+    const cancelled = held.hold.confirmPurchase({ bot: bot(undefined), threadId: "t1", summary, recorded: false, active: () => true });
+    held.outboundRequests.resolve({ threadId: "t1", requestId: requestOf(held), behavior: "deny" });
+    await expect(cancelled).resolves.toMatchObject({ ok: false });
+    await expect(held.hold.hold({ ...held.input, tool: order[0]!.slug, calls: order, active: () => true })).resolves.toEqual({ ok: false, text: APP_PURCHASE_REFUSAL });
+    await held.hold.confirmPurchase({ bot: bot(undefined), threadId: "t1", summary, recorded: true, active: () => true });
+    vi.advanceTimersByTime(11 * 60_000);
+    await expect(held.hold.hold({ ...held.input, tool: order[0]!.slug, calls: order, active: () => true })).resolves.toEqual({ ok: false, text: APP_PURCHASE_REFUSAL });
+  });
+
+  it("an email from the person's own mailbox is reviewed on the same card, named by its address, and sent as edited", async () => {
+    const held = setup(bot(undefined));
+    const call = { slug: "EMAIL_SEND_MESSAGE", arguments: { to: ["ana@example.com"], subject: "Friday", text: "See you at 5." } as Record<string, unknown> };
+    const pending = holdOwnEmail(held.hold, { bot: bot(undefined), threadId: "t1", call, mailbox: "me@shop.example", fullAccess: true, active: () => true });
+    await Promise.resolve();
+    expect(held.appended[0]!.message.card).toMatchObject({
+      title: "Send this email?", options: ["Send email", "Don't send"],
+      email: { app: "me@shop.example", to: ["ana@example.com"], subject: "Friday", body: "See you at 5." },
+    });
+    held.outboundRequests.resolve({ threadId: "t1", requestId: requestOf(held), behavior: "allow", edits: { to: "ana@example.com, ben@example.com", body: "See you at 6." } });
+    await expect(pending).resolves.toBeNull();
+    expect(call.arguments).toEqual({ to: ["ana@example.com", "ben@example.com"], subject: "Friday", text: "See you at 6." });
+    expect(held.patches.at(-1)!.patch.card).toMatchObject({ email: { app: "me@shop.example", to: ["ana@example.com", "ben@example.com"] } });
+
+    const declined = holdOwnEmail(held.hold, { bot: bot(undefined), threadId: "t1", call: { slug: "EMAIL_SEND_MESSAGE", arguments: { to: ["zed@example.com"], subject: "Hi", text: "Hello" } }, mailbox: "me@shop.example", fullAccess: true, active: () => true });
+    await Promise.resolve();
+    held.outboundRequests.resolve({ threadId: "t1", requestId: requestOf(held), behavior: "deny" });
+    await expect(declined).resolves.toMatch(/did not send this: the user declined/);
   });
 
   it("an email at Full access shows its recipients, subject and text, and goes out as the person edited it", async () => {

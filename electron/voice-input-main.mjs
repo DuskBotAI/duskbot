@@ -8,7 +8,7 @@ import { access, mkdtemp, readdir, rm, stat, writeFile } from "node:fs/promises"
 import { homedir as nodeHomedir, tmpdir as nodeTmpdir } from "node:os";
 import path from "node:path";
 import { VOICE_PROVIDERS, VOICE_PROVIDER_INFO, isVoiceProvider, voiceProviderModel } from "./voice-catalog.mjs";
-import { VoiceProviderError, createPieceSession, transcribeClip } from "./voice-providers.mjs";
+import { VoiceProviderError, createPieceSession, transcribeClip, vocabularyList } from "./voice-providers.mjs";
 
 export const VOICE_KEYS_CREDENTIAL_KEY = "voiceInputKeys";
 const KEY_MAX = 4_096;
@@ -20,6 +20,7 @@ const WHISPER_TIMEOUT_MS = 120_000;
 const WHISPER_OUTPUT_MAX = 1_000_000;
 const WHISPER_PROGRAMS = new Set(["whisper-cli", "whisper-cpp", "whisper", "main", "whisper-cli.exe", "whisper.exe", "main.exe"]);
 const REALTIME_FINISH_MS = 8_000;
+const PREFS_MAX = 16 * 1024;
 
 const keyless = (provider) => VOICE_PROVIDER_INFO[provider].key === "none";
 
@@ -74,7 +75,8 @@ export function sessionOptions(options) {
     const modelFile = text(options.whisperCpp?.model, 2_000);
     whisperCpp = { binary: binary ?? "", model: modelFile ?? "" };
   }
-  return { provider, language, model, realtime: options.realtime === true, baseUrl, whisperCpp };
+  const vocabulary = vocabularyList(options.vocabulary);
+  return { provider, language, model, realtime: options.realtime === true, baseUrl, whisperCpp, ...(vocabulary.length ? { vocabulary } : {}) };
 }
 
 /** The bytes of one audio message, or null when it is not 16-bit PCM. */
@@ -211,19 +213,30 @@ export async function refusedToken(response) {
     : response.status === 429 || TOKEN_CREDIT_STATUSES.has(status) ? "rate-limited" : "service";
   const plain = reason === "bad-key" ? "ElevenLabs did not accept the key." : reason === "rate-limited" ? "ElevenLabs is busy or out of credit right now." : "ElevenLabs could not start listening.";
   const error = new VoiceProviderError(reason, plain, response.status);
+  error.serviceStatus = status;
   error.detail = `ElevenLabs token ${response.status}${status ? ` ${status}` : ""}${said ? `: ${said.slice(0, 200)}` : body && !status ? `: ${body.slice(0, 200)}` : ""}`;
   return error;
 }
 
+/** A refused token that still leaves the key good for the batch endpoint: a key scoped to speech-to-text only, or a
+ * token service that is down. A key ElevenLabs does not know, and credit, fail the batch request the same way. */
+export function batchMayWork(error) {
+  if (!(error instanceof VoiceProviderError) || error.reason === "rate-limited" || error.reason === "network") return false;
+  return error.status !== 401 && error.serviceStatus !== "invalid_api_key" && error.serviceStatus !== "needs_authorization";
+}
+
 /** ElevenLabs Scribe realtime over a WebSocket, behind the same push/finish/stop as a piece session. The key never goes
- * on the socket: a single-use token is minted with it first. */
-export function createRealtimeSession({ key, model, language, onText, onError, fetch = globalThis.fetch, WebSocket = globalThis.WebSocket, finishMs = REALTIME_FINISH_MS }) {
+ * on the socket: a single-use token is minted with it first. When ElevenLabs will not mint one for a key it otherwise
+ * accepts, `fallback()` (the batch piece session) hears the rest, the audio so far included. */
+export function createRealtimeSession({ key, model, language, onText, onError, fallback, log = () => {}, fetch = globalThis.fetch, WebSocket = globalThis.WebSocket, finishMs = REALTIME_FINISH_MS }) {
   const committed = [];
   let partial = "";
   let socket = null;
   let pending = [];
   let stopped = false, failed = false, closed = false;
   let finishing = null;
+  let batch = null;
+  let heard = [];
   const live = () => !stopped && !failed;
   const all = () => [...committed, partial].map((part) => part.trim()).filter(Boolean).join(" ");
 
@@ -275,7 +288,17 @@ export function createRealtimeSession({ key, model, language, onText, onError, f
   const open = async () => {
     const minted = await fetch("https://api.elevenlabs.io/v1/single-use-token/realtime_scribe", { method: "POST", headers: { "xi-api-key": key } })
       .catch(() => { throw new VoiceProviderError("network", "Could not reach ElevenLabs."); });
-    if (!minted.ok) throw await refusedToken(minted);
+    if (!minted.ok) {
+      const refused = await refusedToken(minted);
+      if (!fallback || !batchMayWork(refused)) throw refused;
+      log(`voice input elevenlabs realtime refused, hearing in pieces instead (${refused.detail})`);
+      if (!live()) return;
+      batch = fallback();
+      for (const pcm of heard.splice(0)) batch.push(pcm);
+      pending = [];
+      if (closed) await batch.finish().then(() => finishing?.resolve());
+      return;
+    }
     const { token } = await minted.json().catch(() => ({}));
     if (typeof token !== "string" || !token) throw new VoiceProviderError("service", "ElevenLabs did not open a session.");
     if (!live()) return;
@@ -286,6 +309,7 @@ export function createRealtimeSession({ key, model, language, onText, onError, f
     socket.binaryType = "arraybuffer";
     socket.addEventListener("open", () => {
       if (!live()) return socket.close();
+      heard = [];
       for (const pcm of pending.splice(0)) sendChunk(pcm);
       if (closed) commitAndWait();
     });
@@ -307,22 +331,28 @@ export function createRealtimeSession({ key, model, language, onText, onError, f
   return {
     push(pcm) {
       if (closed || !live() || !(pcm instanceof Int16Array) || !pcm.length) return;
+      if (batch) return batch.push(pcm);
       if (socket?.readyState === 1) sendChunk(pcm);
-      else pending.push(pcm);
+      else {
+        pending.push(pcm);
+        heard.push(pcm);
+      }
     },
     finish() {
       if (closed) return Promise.resolve();
       closed = true;
       if (!live()) return Promise.resolve();
+      if (batch) return batch.finish().then(() => { stopped = true; });
       return new Promise((resolve) => {
         // words still unsettled wait for their commit; otherwise only a moment for a late one
-        const timer = setTimeout(() => finishing?.resolve(), partial.trim() || pending.length ? finishMs : Math.min(finishMs, 1_500));
+        const timer = setTimeout(() => { if (!batch) finishing?.resolve(); }, partial.trim() || pending.length ? finishMs : Math.min(finishMs, 1_500));
         finishing = {
           resolve: () => {
             if (!finishing) return;
             finishing = null;
             clearTimeout(timer);
-            if (live()) {
+            // the batch session reports its own words
+            if (live() && !batch) {
               if (partial.trim()) {
                 committed.push(partial);
                 partial = "";
@@ -343,6 +373,8 @@ export function createRealtimeSession({ key, model, language, onText, onError, f
       stopped = true;
       closed = true;
       pending = [];
+      heard = [];
+      batch?.stop();
       try { socket?.close(); } catch {}
       finishing?.resolve();
     },
@@ -350,17 +382,27 @@ export function createRealtimeSession({ key, model, language, onText, onError, f
 }
 
 /**
- * The voice-input IPC for this computer's own page. `readCredentials()` returns the decrypted credential document;
- * `updateCredentials(derive)` is main.mjs's serialized writer (updateSecureCredentialDocument).
+ * The voice-input IPC for this computer's page and for a place the person chose. `placePage(event)` matches talk's
+ * speech gate. `readCredentials()` returns the decrypted credential document; `updateCredentials(derive)` is
+ * main.mjs's serialized writer (updateSecureCredentialDocument).
  */
+/** Security: a plain object of modest size; keys stay in the credential store, and the page parses it defensively again. */
+export function voicePrefsDocument(raw) {
+  if (typeof raw !== "string" || raw.length > PREFS_MAX) throw new Error("Voice settings could not be kept.");
+  const value = JSON.parse(raw);
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Voice settings could not be kept.");
+  return value;
+}
+
 export function installVoiceInput({
-  ipcMain, localOnly, readCredentials, updateCredentials, log = () => {},
+  ipcMain, localOnly, placePage = () => false, readCredentials, updateCredentials, prefsFile = null, log = () => {},
   fetch = globalThis.fetch, WebSocket = globalThis.WebSocket, spawn = nodeSpawn, tmpdir = nodeTmpdir,
   findWhisper = () => findWhisperCpp(), checkWhisperCpp = checkWhisper, maxMs = SESSION_MAX_MS, maxBytes = SESSION_MAX_BYTES,
 }) {
   const sessions = new Map();
   const bySender = new Map();
   const watched = new WeakSet();
+  const localOrPlace = (channel, handler) => (event, ...args) => (placePage(event) ? handler : localOnly(channel, handler))(event, ...args);
 
   const send = (contents, channel, payload) => {
     try {
@@ -411,13 +453,13 @@ export function installVoiceInput({
     return session && session.contents === event.sender ? session : null;
   };
 
-  ipcMain.handle("voice-input:keys:status", localOnly("voice-input:keys:status", () => voiceKeyStatus(readCredentials())));
-  ipcMain.handle("voice-input:keys:set", localOnly("voice-input:keys:set", async (_event, provider, key) => {
+  ipcMain.handle("voice-input:keys:status", localOrPlace("voice-input:keys:status", () => voiceKeyStatus(readCredentials())));
+  ipcMain.handle("voice-input:keys:set", localOrPlace("voice-input:keys:set", async (_event, provider, key) => {
     const which = keyProvider(provider);
     const value = cleanKey(key);
     await updateCredentials((credentials) => ({ ...credentials, [VOICE_KEYS_CREDENTIAL_KEY]: { ...readVoiceKeys(credentials), [which]: value } }));
   }));
-  ipcMain.handle("voice-input:keys:clear", localOnly("voice-input:keys:clear", async (_event, provider) => {
+  ipcMain.handle("voice-input:keys:clear", localOrPlace("voice-input:keys:clear", async (_event, provider) => {
     const which = keyProvider(provider);
     await updateCredentials((credentials) => {
       const keys = readVoiceKeys(credentials);
@@ -428,9 +470,22 @@ export function installVoiceInput({
       return next;
     });
   }));
-  ipcMain.handle("voice-input:find-whisper", localOnly("voice-input:find-whisper", () => findWhisper()));
+  ipcMain.handle("voice-input:prefs:read", localOrPlace("voice-input:prefs:read", () => {
+    if (!prefsFile) return null;
+    try {
+      return JSON.stringify(voicePrefsDocument(JSON.stringify(prefsFile.read())));
+    } catch (error) {
+      if (error?.code !== "ENOENT") log(`voice input: kept settings unreadable: ${error?.message ?? error}`);
+      return null;
+    }
+  }));
+  ipcMain.handle("voice-input:prefs:write", localOrPlace("voice-input:prefs:write", (_event, raw) => {
+    if (!prefsFile) throw new Error("Voice settings could not be kept.");
+    prefsFile.write(voicePrefsDocument(raw));
+  }));
+  ipcMain.handle("voice-input:find-whisper", localOrPlace("voice-input:find-whisper", () => findWhisper()));
 
-  ipcMain.handle("voice-input:start", localOnly("voice-input:start", async (event, raw) => {
+  ipcMain.handle("voice-input:start", localOrPlace("voice-input:start", async (event, raw) => {
     const options = sessionOptions(raw);
     const contents = event.sender;
     drop(sessions.get(bySender.get(contents)));
@@ -459,15 +514,16 @@ export function installVoiceInput({
       end(session, failure(error));
     };
     const model = voiceProviderModel(options.provider, options.model);
+    const pieces = () => createPieceSession({
+      transcribe: (wav, signal) => transcribeClip({ provider: options.provider, wav, key, model, language: options.language, vocabulary: options.vocabulary, baseUrl: options.baseUrl, signal, fetch }),
+      onText, onError,
+    });
     if (options.provider === "elevenlabs" && options.realtime) {
-      session.engine = createRealtimeSession({ key, model: VOICE_PROVIDER_INFO.elevenlabs.realtimeModel, language: options.language, onText, onError, fetch, WebSocket });
+      session.engine = createRealtimeSession({ key, model: VOICE_PROVIDER_INFO.elevenlabs.realtimeModel, language: options.language, onText, onError, fallback: pieces, log, fetch, WebSocket });
     } else if (options.provider === "whisper-cpp") {
       session.engine = createPieceSession({ transcribe: whisperRunner({ ...options.whisperCpp, language: options.language, spawn, tmpdir }), onText, onError, concurrency: 1, timeoutMs: WHISPER_TIMEOUT_MS + 5_000 });
     } else {
-      session.engine = createPieceSession({
-        transcribe: (wav, signal) => transcribeClip({ provider: options.provider, wav, key, model, language: options.language, baseUrl: options.baseUrl, signal, fetch }),
-        onText, onError,
-      });
+      session.engine = pieces();
     }
     sessions.set(id, session);
     bySender.set(contents, id);
@@ -476,16 +532,16 @@ export function installVoiceInput({
     return { id };
   }));
 
-  ipcMain.handle("voice-input:finish", localOnly("voice-input:finish", async (event, id) => {
+  ipcMain.handle("voice-input:finish", localOrPlace("voice-input:finish", async (event, id) => {
     const session = owned(event, id);
     if (session) await finishSession(session);
   }));
-  ipcMain.handle("voice-input:stop", localOnly("voice-input:stop", (event, id) => {
+  ipcMain.handle("voice-input:stop", localOrPlace("voice-input:stop", (event, id) => {
     drop(owned(event, id));
   }));
 
   // a throw inside an ipcMain.on listener reaches no caller, so refusals here are quiet
-  const audio = localOnly("voice-input:audio", (event, id, pcm) => {
+  const audio = localOrPlace("voice-input:audio", (event, id, pcm) => {
     const session = owned(event, id);
     if (!session || session.finishing) return;
     const samples = pcmOf(pcm);

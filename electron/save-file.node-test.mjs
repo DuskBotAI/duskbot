@@ -6,6 +6,7 @@ import path from "node:path";
 import { after, before, describe, it } from "node:test";
 import { pathToFileURL } from "node:url";
 import { runInNewContext } from "node:vm";
+import { desktopLogDir } from "./dev-log-dir.mjs";
 
 import { collisionFreeDownloadPath, defaultSaveName, htmlCopyName, openHtmlCopy, openLogsFolder, resolveSavablePath, revealDownloadWhenDone, revealInFolder, withSavableFile } from "./save-file.mjs";
 
@@ -290,8 +291,13 @@ describe("openLogsFolder", () => {
     assert.match(main, /ipcMain\.handle\("desktop:open-logs", localOrHome\("desktop:open-logs", \(\) => openLogsFolder\(LOG_DIR, \{ open: \(folder\) => shell\.openPath\(folder\) \}\)\)\);/);
     const declaration = main.match(/^const LOG_DIR = .+;$/m)?.[0];
     assert.ok(declaration);
-    for (const [isPackaged, override, expected] of [[true, undefined, "/app/logs"], [true, "/dev/logs", "/app/logs"], [false, undefined, "/app/logs"], [false, "/dev/logs", "/dev/logs"]]) {
-      assert.equal(runInNewContext(`${declaration} LOG_DIR`, { app: { isPackaged, getPath: () => "/app/logs" }, process: { env: { DUSK_LOG_DIR: override } } }), expected);
+    // a dev run never writes the installed app's logs folder (dev-log-dir.mjs)
+    for (const [isPackaged, override, expected] of [[true, undefined, "/app/logs"], [true, "/dev/logs", "/app/logs"], [false, undefined, path.join("/app", "logs-dev")], [false, "/dev/logs", "/dev/logs"]]) {
+      const env = { DUSK_LOG_DIR: override, HOME: "/home/person" };
+      assert.equal(runInNewContext(`${declaration} LOG_DIR`, {
+        app: { isPackaged, getPath: () => "/app/logs", commandLine: { getSwitchValue: () => "" } }, process: { env },
+        os: { userInfo: () => ({ homedir: "/home/person" }) }, desktopLogDir: (input) => desktopLogDir({ ...input, env }),
+      }), expected);
     }
   });
 });

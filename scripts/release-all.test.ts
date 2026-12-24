@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { signPolicy, verifyPolicy } from "../apps/cloud-service/src/update-policy.ts";
 import type { FleetAnswer } from "../apps/dashboard/server/admin/ops/fleet.ts";
-import { configOf, createRelease, judge, macUpdateSigned, nextPolicy, release, rolloutSteps } from "./release-all.ts";
+import { configOf, createRelease, judge, macUpdateSigned, nextPolicy, release, rolloutSteps, shellQuote } from "./release-all.ts";
 import { releaseAssets } from "./release-assets.ts";
 
 const { privateKey } = generateKeyPairSync("ed25519");
@@ -52,6 +52,11 @@ describe("the release tool's decisions", () => {
     const pending = [cloud("c1", "0.2.26", { trial: "pending" }), cloud("c2", "0.2.25")];
     expect(judge(fleetOf({ canary: pending }), { ...base, now: 31 * MIN }).verdict).toBe("wait");
     expect(judge(fleetOf({ canary: pending }), { ...base, now: 121 * MIN }).verdict).toBe("timeout");
+    // a canary still on the version before's trial installs nothing new until it settles: the wait says why
+    const onTrial = [cloud("c1", "0.2.25", { trial: "passed" })];
+    expect(judge(fleetOf({ canary: onTrial }), { ...base, canary: ["c1"], now: 31 * MIN })).toEqual({ verdict: "wait",
+      why: "no canary cloud is through its self-test yet; c1 is still on its 0.2.25 update trial, and takes 0.2.26 only once that settles (2 runs or 24 h after its install)" });
+    expect(judge(fleetOf({ canary: onTrial }), { ...base, canary: ["c1"], now: 121 * MIN }).why).toMatch(/^no canary cloud took 0\.2\.26; c1 is still on its 0\.2\.25 update trial/);
   });
 
   it("reads errors from one or two installs against a version before that sent none as those installs, not a spread", () => {
@@ -65,6 +70,15 @@ describe("the release tool's decisions", () => {
     // a fleet view from before errorInstalls was counted judges by the ratio alone
     const { errorInstalls: _, ...older } = { version: "0.2.29", installs: 25, errors: 12, errorInstalls: 2 };
     expect(judge(fleetOf({ desktops: [older as never, quiet] }), base)).toMatchObject({ verdict: "halt" });
+  });
+});
+
+describe("remote command quoting", () => {
+  it("keeps a path one word for the remote shell, even with a quote, space or dollar sign in it", () => {
+    expect(shellQuote("/var/lib/dusk-account-prod/home")).toBe("'/var/lib/dusk-account-prod/home'");
+    expect(shellQuote("/tmp/a b/$x")).toBe("'/tmp/a b/$x'");
+    // a single quote ends the quoted word and is re-entered with an escaped one, so the value can never break out
+    expect(shellQuote("/tmp/a'b")).toBe("'/tmp/a'\\''b'");
   });
 });
 

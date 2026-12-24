@@ -1,0 +1,5 @@
+{
+  "extends": "../../../server/tsconfig.json",
+  "compilerOptions": { "lib": ["ES2023", "DOM", "DOM.Iterable"] },
+  "include": [".", "../server/usercontent.ts", "../server/usercontent-main.ts", "../server/usercontent.test.ts"]
+}

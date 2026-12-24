@@ -26,21 +26,37 @@ export type ProviderFields = Partial<Record<ProviderFieldId, string>>;
 
 export const fetchProviders = () => api<ProvidersAnswer>("/api/model-providers");
 
-// the last answer, shown at once the next time the directory opens while a fresh one loads behind it
-let lastProviders: ProvidersAnswer | null = null;
+const PROVIDERS_KEY = "dusk.modelDirectory.v1";
+
+function storedProviders(): ProvidersAnswer | null {
+  try {
+    const value = JSON.parse(localStorage.getItem(PROVIDERS_KEY) ?? "null") as Partial<ProvidersAnswer> | null;
+    return value && typeof value.place === "string" && value.catalog && typeof value.catalog === "object"
+      && Array.isArray(value.providers) && Array.isArray(value.more) ? value as ProvidersAnswer : null;
+  } catch { return null; }
+}
+
+// the last answer, kept across restarts, shown at once when the directory opens while a fresh one loads behind it
+let lastProviders: ProvidersAnswer | null = storedProviders();
+let loadedHere = false;
 let loadingProviders: Promise<ProvidersAnswer> | null = null;
 
 export const cachedProviders = () => lastProviders;
 
 /** One request at a time, kept for the next open. */
 export function loadProviders(): Promise<ProvidersAnswer> {
-  loadingProviders ??= fetchProviders().then((answer) => { lastProviders = answer; return answer; }).finally(() => { loadingProviders = null; });
+  loadingProviders ??= fetchProviders().then((answer) => {
+    lastProviders = answer;
+    loadedHere = true;
+    try { localStorage.setItem(PROVIDERS_KEY, JSON.stringify(answer)); } catch { /* storage full or off */ }
+    return answer;
+  }).finally(() => { loadingProviders = null; });
   return loadingProviders;
 }
 
-/** Starts loading the directory before it is opened, so "More providers" has its list ready. */
+/** Starts loading the directory before it is opened (Settings opening, "More providers"), so it shows with no wait. */
 export function prefetchProviders(): void {
-  if (!lastProviders) loadProviders().catch(() => undefined);
+  if (!loadedHere) loadProviders().catch(() => undefined);
 }
 
 export const searchEverywhere = (query: string, signal?: AbortSignal) =>
@@ -58,8 +74,8 @@ export function listModels(provider: string, fields: ProviderFields, key: string
   return sealedPost<ListAnswer>("/api/model-providers/models", provider, key, { fields: cleanFields(fields) });
 }
 
-export function connectProvider(provider: string, fields: ProviderFields, key: string, models: string[]): Promise<{ instanceId: string; instances: unknown }> {
-  return sealedPost("/api/model-providers/connect", provider, key, { fields: cleanFields(fields), ...(models.length ? { models } : {}) });
+export function connectProvider(provider: string, fields: ProviderFields, key: string, models: string[], displayName?: string): Promise<{ instanceId: string; displayName?: string; instances: unknown }> {
+  return sealedPost("/api/model-providers/connect", provider, key, { fields: cleanFields(fields), ...(models.length ? { models } : {}), ...(displayName ? { displayName } : {}) });
 }
 
 function cleanFields(fields: ProviderFields): ProviderFields {
@@ -80,7 +96,7 @@ export function useModelSearch(query: string, enabled = true): SearchHit[] | nul
     setHits(null);
     const controller = new AbortController();
     const timer = setTimeout(() => {
-      searchEverywhere(trimmed, controller.signal).then((answer) => setHits(answer.hits), () => { if (!controller.signal.aborted) setHits([]); });
+      searchEverywhere(trimmed, controller.signal).then((answer) => setHits(Array.isArray(answer?.hits) ? answer.hits : []), () => { if (!controller.signal.aborted) setHits([]); });
     }, 180);
     return () => { clearTimeout(timer); controller.abort(); };
   }, [trimmed, enabled]);

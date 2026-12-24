@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 
 import { reducedMotion } from "./onboarding";
+import { afterViewTransition, quietViewTransition } from "./view-transition";
 
 /** The bot panel's usual width. */
 export const PANEL_NARROW = 320;
@@ -102,6 +103,6 @@ export function setPanelWide(on: boolean): void {
   const root = document.documentElement;
   if (reducedMotion() || typeof document.startViewTransition !== "function") { apply(next); return; }
   root.classList.add("panel-widening");
-  const transition = document.startViewTransition(() => flushSync(() => apply(next)));
-  void transition.finished.finally(() => root.classList.remove("panel-widening"));
+  const transition = quietViewTransition(document.startViewTransition(() => flushSync(() => apply(next))));
+  afterViewTransition(transition, () => root.classList.remove("panel-widening"));
 }

@@ -50,6 +50,14 @@ describe("when a catalog is searched", () => {
     expect(searchesCatalog([tool(SEARCH_TOOL)])).toBe(true);
   });
 
+  it("honors tighter catalog limits when a provider profile asks for them", () => {
+    const nine = Array.from({ length: 9 }, (_, index) => tool(`tool_${index}`));
+    expect(searchesCatalog(nine)).toBe(false);
+    expect(searchesCatalog(nine.slice(0, 8), { maxTools: 8, maxChars: 12_000 })).toBe(false);
+    expect(searchesCatalog(nine, { maxTools: 8, maxChars: 12_000 })).toBe(true);
+    expect(searchesCatalog([tool("big", "x".repeat(7_000)), tool("bigger", "y".repeat(6_000))], { maxTools: 8, maxChars: 12_000 })).toBe(true);
+  });
+
   it("names the upstream tool each call runs", () => {
     expect(directoryCallTarget(SEARCH_TOOL, { query: "x" })).toBeUndefined();
     expect(directoryCallTarget(DESCRIBE_TOOL, { name: "payments_list" })).toBeUndefined();

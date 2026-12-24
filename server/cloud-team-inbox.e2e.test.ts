@@ -33,7 +33,7 @@ process.env.FAKE_CLAUDE_TEXT_LOG = dir + "/text-log.jsonl";
 if (existsSync(dir + "/hang-mode")) { process.env.FAKE_CLAUDE_MODE = "hang"; process.env.FAKE_CLAUDE_RELEASE = dir + "/release"; }`;
 const TOKEN = `ops_fake-team-${randomBytes(8).toString("hex")}`;
 
-type Row = { id: string; role: string; kind: string; text?: string; card?: { requestId?: string; answered?: string }; replyToId?: string;
+type Row = { id: string; role: string; kind: string; text?: string; setupOffer?: true; card?: { requestId?: string; answered?: string }; replyToId?: string;
   relay?: { kind: string; email: string; name: string }; peerAsk?: { botId: string; name: string };
   inbox?: { kind: string; from: { name: string; email?: string; botId?: string }; via?: { name: string }; origin?: { botId: string; threadId: string; title: string }; replies?: true; answers?: Array<{ by: string; text: string }> } };
 type Task = { threadId: string; title: string; inbox?: true; private?: true; openAsks?: number; inboxChangedAt?: number };
@@ -69,7 +69,8 @@ const inboxTask = async () => (await bots(ben)).find((bot) => bot.id === chief.i
 /** Ben's inbox task in each frame about his Chief that reached his live stream. */
 const inboxFrames = (frames: Frame[]) => frames.filter((frame) => frame.kind === "bot" && frame.bot?.id === chief.id).map((frame) => frame.bot!.tasks?.find((task) => task.inbox));
 const needsYou = async (token: string) => (await team.as(token, "GET", "/api/needs-you")).body.items as Array<{ kind: string; botId?: string; text?: string }>;
-const chiefTurns = async () => (await messages(ben, inbox)).rows.filter((row) => row.role === "bot" && row.kind === "text" && !row.inbox);
+/** What Ben's Chief said in turns of its own: its inbox lines and its greeting are not turns. */
+const chiefTurns = async () => (await messages(ben, inbox)).rows.filter((row) => row.role === "bot" && row.kind === "text" && !row.inbox && !row.setupOffer);
 
 async function until(done: () => Promise<boolean> | boolean, timeoutMs = 60_000): Promise<void> {
   const end = Date.now() + timeoutMs;
@@ -198,7 +199,8 @@ it("lands a bot's \"tell Ben\" in his inbox, his chat with his Chief, with one n
   await turn(cleo, scout, cleoThread, "Tell Ben the launch moved to Friday. (My bonus talk is private.)");
   const tasks = (await bots(ben)).find((bot) => bot.id === chief.id)!.tasks ?? [];
   inbox = tasks.find((task) => task.inbox)!.threadId;
-  expect(tasks.find((task) => task.threadId === inbox)).toMatchObject({ title: "Inbox", private: true, inbox: true });
+  expect(inbox, "his own chat with his Chief, not a new one").toBe(chief.threadId);
+  expect(tasks.filter((task) => task.inbox)).toEqual([expect.objectContaining({ private: true, inbox: true })]);
   await until(async () => (await inboxLines()).length === 1);
   const [line] = await inboxLines();
   expect(line).toMatchObject({ role: "bot", text: "The launch moved to Friday.", inbox: { kind: "message", from: { name: "Cleo", email: CLEO.email }, via: { name: "Scout" }, replies: true } });
@@ -222,7 +224,7 @@ it("brings Ben's reply back to Scout in Cleo's chat, where Scout carries on, and
   expect(rows.find((row) => row.relay?.kind === "reply")).toMatchObject({ role: "user", text: 'Ben replied to your message ("The launch moved to Friday."): Friday works for me.', relay: { email: BEN.email, name: "Ben" }, peerAsk: { botId: chief.id } });
   expect(JSON.stringify(JSON.parse(readFileSync(file("dump.json"), "utf8")).prompt)).toContain("Ben replied to your message");
   const inboxRows = (await messages(ben, inbox)).rows;
-  expect(inboxRows.filter((row) => row.role === "bot" && row.kind === "text" && !row.inbox), "no turn of Ben's Chief").toEqual([]);
+  expect(await chiefTurns(), "no turn of Ben's Chief").toEqual([]);
   expect(inboxRows.at(-1)).toMatchObject({ kind: "activity", relay: { kind: "told", email: CLEO.email } });
   expect(inboxRows.find((row) => row.id === line!.id)!.inbox!.answers).toEqual([expect.objectContaining({ by: "person", text: "Friday works for me." })]);
 }, hostTimeout(120_000));

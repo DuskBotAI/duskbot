@@ -6,6 +6,7 @@
 import { createHash } from "node:crypto";
 import { realpathSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { createServer as createNetServer, type AddressInfo } from "node:net";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
@@ -44,6 +45,16 @@ export interface MountedPreview {
   close(): Promise<void>;
 }
 
+// vite reads port 0 as its default 5173, so parallel previews collided: the OS picks a free port, vite holds it strictly
+export const freeLoopbackPort = (): Promise<number> => new Promise((resolve, reject) => {
+  const probe = createNetServer();
+  probe.once("error", reject);
+  probe.listen(0, "127.0.0.1", () => {
+    const { port } = probe.address() as AddressInfo;
+    probe.close(() => resolve(port));
+  });
+});
+
 const escapeHtml = (text: string) =>
   text.replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char] ?? char);
 
@@ -61,15 +72,17 @@ export async function mountPreview(
 ): Promise<MountedPreview> {
   const { entry, route, title, extraRoutes = [], viewport = "width=device-width, initial-scale=1", logLevel, proxyHeaders } = options;
   const page = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="${escapeHtml(viewport)}"><title>${escapeHtml(title)}</title></head><body><div id="root"></div><script type="module" src="${escapeHtml(entry)}"></script></body></html>`;
-  const ui = await createServer({
+  const serve = async (port: number) => createServer({
     root: REPO_ROOT,
-    cacheDir: join(REPO_ROOT, ".dusk-scratch", "vite-previews", createHash("sha256").update(entry).digest("hex").slice(0, 16)),
+    // one optimizer per cache: two previews of one entry (a gallery and its first-run copy) start at once, and a second
+    // optimizer committing into the first one's deps folder swaps the files under the page it is loading
+    cacheDir: join(REPO_ROOT, ".dusk-scratch", "vite-previews", createHash("sha256").update(`${entry}\n${route}`).digest("hex").slice(0, 16)),
     optimizeDeps: { entries: [join(REPO_ROOT, entry.replace(/^\/+/, ""))] },
     ...(logLevel ? { logLevel } : {}),
     // the app as it ships: no developer-only controls floating over the page (devToolsShown)
     define: { "import.meta.env.VITE_DUSK_DEV_TOOLS": JSON.stringify("0") },
     // A worktree's node_modules may be a link to another checkout's: its files (the fonts) are served from there.
-    server: { host: "127.0.0.1", port: 0, ...(options.hmr === false ? { hmr: false } : {}), fs: { allow: [REPO_ROOT, realpathSync(join(REPO_ROOT, "node_modules"))] }, proxy: {
+    server: { host: "127.0.0.1", port, strictPort: true, ...(options.hmr === false ? { hmr: false } : {}), fs: { allow: [REPO_ROOT, realpathSync(join(REPO_ROOT, "node_modules"))] }, proxy: {
       "/api": { target: fixture.info.url, ws: true, ...(proxyHeaders ? { headers: proxyHeaders } : {}) },
       "/.well-known/duskbot/environment": { target: fixture.info.url, ...(proxyHeaders ? { headers: proxyHeaders } : {}) },
     } },
@@ -95,7 +108,18 @@ export async function mountPreview(
       },
     }],
   });
-  await ui.listen();
+  // another process can take the picked port before vite binds it: pick again
+  let ui!: Awaited<ReturnType<typeof serve>>;
+  for (let attempt = 1; ; attempt++) {
+    ui = await serve(await freeLoopbackPort());
+    try {
+      await ui.listen();
+      break;
+    } catch (error) {
+      await ui.close();
+      if (attempt >= 5 || !/EADDRINUSE|already in use/i.test(String((error as Error)?.message ?? error))) throw error;
+    }
+  }
   const base = ui.resolvedUrls?.local[0];
   if (!base) {
     await ui.close();

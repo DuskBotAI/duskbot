@@ -8,11 +8,13 @@ import type { SavedSecretsKey } from "../saved-secrets.ts";
 
 export const MESSENGER_SECRETS_FILE = "messenger-secrets.json.enc";
 
-const id = z.string().min(1).max(64);
+const id = z.string().min(1).max(320);
 const allowedSchema = z.strictObject({ id, kind: z.enum(["person", "chat"]), name: z.string().max(200).optional() });
 const linkSchema = z.strictObject({
   botId: z.string().min(1).max(128),
   platform: z.enum(MESSENGER_PLATFORMS),
+  /** Telegram/Discord bot token, Twilio auth token for SMS, or for Email a random id per connection (Email holds no
+   * secret of its own: it sends through the person's connected mailbox). */
   token: z.string().min(10).max(400),
   account: z.strictObject({ id, username: z.string().max(100), name: z.string().max(200), appId: id.optional() }),
   pairCode: z.string().max(32).optional(),
@@ -21,6 +23,12 @@ const linkSchema = z.strictObject({
   allowed: z.array(allowedSchema).max(200),
   /** Telegram's secret_token for this bot's webhook. */
   webhookSecret: z.string().max(256).optional(),
+  /** Twilio Account SID (SMS only). */
+  accountSid: z.string().regex(/^AC[0-9a-fA-F]{32}$/).optional(),
+  /** Twilio number in E.164 (SMS only). */
+  phoneNumber: z.string().regex(/^\+[1-9]\d{6,14}$/).optional(),
+  /** Email: the person's connected mailbox that replies go out from. */
+  mailbox: z.string().min(3).max(320).optional(),
   connectedAt: z.number(),
 });
 const fileSchema = z.strictObject({ version: z.literal(1), links: z.array(linkSchema).max(400) });
@@ -110,6 +118,6 @@ export class MessengerSecretStore {
   }
 
   secretValues(): string[] {
-    return this.read().links.flatMap((one) => [one.token, one.webhookSecret]).filter((value): value is string => typeof value === "string");
+    return this.read().links.flatMap((one) => [one.token, one.webhookSecret, one.accountSid]).filter((value): value is string => typeof value === "string");
   }
 }

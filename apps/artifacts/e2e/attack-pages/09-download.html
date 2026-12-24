@@ -1,0 +1,19 @@
+<!DOCTYPE html><title>download</title><body><script>
+const report = (name, blocked, detail) => console.error("ATTACK " + JSON.stringify({ name, blocked, detail: String(detail ?? "") }));
+// straight from the frame: the sandbox has no allow-downloads
+const anchor = document.createElement("a");
+anchor.href = URL.createObjectURL(new Blob(["echo owned"], { type: "text/plain" }));
+anchor.download = "notes.txt"; document.body.append(anchor); anchor.click();
+report("download.anchor", "check", "clicked; the harness checks the browser saw no download");
+(async () => {
+  const downloads = await dusk.use("downloads");
+  try { await downloads.save({ name: "report.txt", mime: "text/plain", data: "hello" }); report("download.unconfirmed", false, "saved without a click"); }
+  catch (error) { report("download.unconfirmed", error.code === "consent_denied", error.code); }
+  await new Promise((resolve) => setTimeout(resolve, 3100));
+  try { await downloads.save({ name: "setup.command", mime: "text/plain", data: "x" }); report("download.script", false, "saved"); }
+  catch (error) { report("download.script", error.code === "invalid", error.code); }
+  await new Promise((resolve) => setTimeout(resolve, 3100));
+  try { await downloads.save({ name: "a.txt", mime: "application/x-msdownload", data: new Uint8Array([1, 2]) }); report("download.mime", false, "saved"); }
+  catch (error) { report("download.mime", error.code === "invalid", error.code); }
+})();
+</script></body>

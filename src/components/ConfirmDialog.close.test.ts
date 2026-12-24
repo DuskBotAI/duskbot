@@ -2,6 +2,8 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { askConfirm, ConfirmDialog } from "./ConfirmDialog";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -66,5 +68,23 @@ describe("closing a confirm", () => {
     await settle();
     expect(dialog()).toBeNull();
     expect([...document.body.children], "only this test's own host is left").toEqual([host]);
+  });
+});
+
+describe("where a confirm sits", () => {
+  const zOf = (className: string) => Number(/(?:^|\s)z-\[?(\d+)\]?(?:\s|$)/.exec(className)?.[1] ?? Number.NaN);
+  const cssZ = (file: string, selector: string) => {
+    const css = readFileSync(join(import.meta.dirname, file), "utf8");
+    const rule = new RegExp(`(?:^|\\n)${selector.replace(".", "\\.")} \\{[^}]*?z-index: (\\d+)`).exec(css);
+    return Number(rule?.[1]);
+  };
+
+  it("asked from an event handler, draws over Connect apps, Settings and the dialogs at their layers", async () => {
+    void askConfirm({ title: "Remove demo?", body: "Bots stop using its tools.", confirmLabel: "Remove" });
+    await settle();
+    const z = zOf(layer()!.className);
+    for (const sheet of [cssZ("connect-apps/connect-apps.css", ".ca-scrim"), cssZ("../styles/settings.css", ".settings-scrim"), 60, 80]) {
+      expect(z).toBeGreaterThan(sheet);
+    }
   });
 });

@@ -61,6 +61,7 @@ describe("paired thread targets through an isolated HTTP fixture", () => {
       ["POST", "/read"],
       ["POST", "/always-allow", { allowKey: "Bash:ls" }],
       ["POST", `/messages/${userA.id}/edit`, { text: "Must not edit B" }],
+      ["POST", `/messages/${userA.id}/truncate`],
       ["POST", "/active-branch", { messageId: userA.id }],
       ["DELETE", "/queue/not-a-queued-message"],
       ["PATCH", "/model", selection(models[1])],

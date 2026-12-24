@@ -22,11 +22,14 @@ export interface MacAskBus {
 }
 
 /** allow-task: allowed, and the rest of this task's asks for outside content are too. */
-export type MacAskAnswer = "allow" | "allow-task" | "deny" | "ended";
+export type MacAskAnswer = "allow" | "allow-task" | "deny" | "ended" | "unanswered";
 
 export const MAC_DENIED_TEXT = "The person said no to this on their Mac. It did not run. Do not ask again in chat; carry on without it or ask what they would like instead.";
 export const MAC_ASK_ENDED_TEXT = "The request ended before the person answered. It did not run.";
-export const MAC_ASK_WAIT_MS = 15 * 60_000;
+export { MAC_ASK_UNANSWERED_TEXT } from "./instructions.ts";
+/** How long a card waits for the person. A command allowed at the last moment still gets its whole timeout: the device
+ * call's budget (MAC_CALL_BUDGET_MS) is this wait plus the longest Mac job, and every engine's limit sits above it. */
+export const MAC_ASK_WAIT_MS = 5 * 60_000;
 export const DEFAULT_MAC_FOLDER = "~";
 const KEY_MAX = 300;
 const PLAIN_COMMAND = /^[A-Za-z0-9_@%+=:,./~-]+(?: [A-Za-z0-9_@%+=:,./~-]+)*$/;
@@ -140,7 +143,7 @@ export function askToUseMac(
       if (!entry) return;
       pending.delete(requestId);
       settle(entry, "deny", "system");
-      resolve("ended");
+      resolve("unanswered");
     }, waitMs);
     timer.unref?.();
     pending.set(requestId, { threadId: owner.threadId, generation: owner.generation, messageId: message.id, botId: bot.id, store,

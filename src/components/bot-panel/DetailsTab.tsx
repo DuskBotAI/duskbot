@@ -13,8 +13,9 @@ import { ConversationsCard } from "./ConversationsCard";
 import { Card, PanelSections, rowCls, RowText } from "./rows";
 import { ModelSelectRow } from "../native/ModelSelectRow";
 import { ModelRowSlot } from "./model-row-slot";
+import { BackupPill } from "./OwnModelPills";
 import { UsageMeterRow } from "../native/UsageMeter";
-import { answeringModel, useThreadBackup } from "@/lib/thread-backup";
+import { answeringModel, ownModel, useThreadBackup } from "@/lib/thread-backup";
 import { setVoicePrefs, useVoicePrefs, VOICE_LANGUAGES, VOICE_SPEEDS } from "./voice-prefs";
 import { useCallPrefs } from "@/lib/voice-call/prefs";
 import { CALL_MODES, parseCallMode, setCallMode, useCallMode } from "@/lib/call-mode";
@@ -70,8 +71,30 @@ export function ModelCard({ bot }: { bot: Bot }) {
           <ModelSelectRow bot={bot} threadId={bot.threadId} title={t("botPanel.page.model")} withThinking />
         </div>
       )}
+      {!HostRow && <ConversationBackupRow bot={bot} />}
       <UsageMeterRow engine={engine} />
     </Card>
+  );
+}
+
+/** The conversation's backup beside its model: its bot's, No backup, or one of its own. */
+function ConversationBackupRow({ bot }: { bot: Bot }) {
+  const { dispatch } = useStore();
+  const task = bot.tasks?.find((candidate) => candidate.threadId === bot.threadId);
+  if (!task) return null;
+  const own = ownModel(bot, bot.threadId);
+  return (
+    <div data-panel-row="backup" className={rowCls}>
+      <RowText title={t("model.backup.row")} />
+      <BackupPill
+        bot={bot}
+        main={own.follows === false ? own.selection : undefined}
+        value={task.fallback}
+        disabled={bot.yourAccess === "view"}
+        onChange={(fallback) => dispatch({ type: "updateTask", botId: bot.id, threadId: bot.threadId, patch: { fallback: fallback ?? null } })}
+        className="-my-[3px] -me-[5px]"
+      />
+    </div>
   );
 }
 

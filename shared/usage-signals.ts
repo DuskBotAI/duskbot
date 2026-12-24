@@ -144,25 +144,33 @@ function cleanToolFailures(value: unknown): UsageToolFailure[] {
 }
 
 export const USAGE_REASONS = ["rate_limit", "quota", "auth", "timeout", "network", "context", "refused", "crashed", "tool", "model_not_found", "bad_request", "provider_down",
-  "cli_missing", "cli_exit_early", "no_reply", "missed", "held", "not_ready", "script", "restarted", "unanswered", "unknown"] as const;
+  "cli_missing", "cli_exit_early", "no_reply", "missed", "held", "not_ready", "script", "restarted", "unanswered", "bot_failed", "unknown"] as const;
 export type UsageReason = (typeof USAGE_REASONS)[number];
 /** why a routine run ended without its work, as its runner knew it: `missed` the computer was off or asleep past the
  * run's window, `held` a plan limit, spend cap or ended watch kept it from starting (not a failure), `not_ready` its AI
  * could not start, `script` its own script failed, `restarted` dusk bot restarted under it twice, `stalled` and
- * `run_limit` it ran out of time, `unanswered` nobody answered its question */
-export const ROUTINE_FAILED_FOR = ["missed", "held", "not_ready", "script", "restarted", "stalled", "run_limit", "unanswered"] as const;
+ * `run_limit` it ran out of time, `unanswered` nobody answered its question, `bot_failed` its own bot ended it as failed
+ * (trigger action=fail): the job could not be done, in the bot's own words, which are never read as dusk bot's failure */
+export const ROUTINE_FAILED_FOR = ["missed", "held", "not_ready", "script", "restarted", "stalled", "run_limit", "unanswered", "bot_failed"] as const;
 export type RoutineFailedFor = (typeof ROUTINE_FAILED_FOR)[number];
 const REASON_OF_FAILED_FOR: Readonly<Record<RoutineFailedFor, UsageReason>> = {
-  missed: "missed", held: "held", not_ready: "not_ready", script: "script", restarted: "restarted", stalled: "timeout", run_limit: "timeout", unanswered: "unanswered",
+  missed: "missed", held: "held", not_ready: "not_ready", script: "script", restarted: "restarted", stalled: "timeout", run_limit: "timeout", unanswered: "unanswered", bot_failed: "bot_failed",
 };
-/** a finished routine run's outcome and, when it did not work, why: the runner's own cause first, else its error's words */
-export function runOutcome(run: { status: string; error?: string; failedFor?: RoutineFailedFor }): { outcome: UsageOutcome; reason?: UsageReason } {
+/** causes whose error is no engine's or server's: their words name no failure code */
+const UNCODED_FAILED_FOR: ReadonlySet<RoutineFailedFor> = new Set(["missed", "held", "unanswered", "bot_failed"]);
+/** what a routine run's failure is read from: its error, the engine's or a refused start's code, and its turn's stop reason */
+export interface RunFailure { status: string; error?: string; failedFor?: RoutineFailedFor; errorCode?: string; stopReason?: string }
+/** a finished routine run's outcome and, when it did not work, why: the runner's own cause first, else its error read as
+ * its turn's is (words, code, stop reason); `detail` is that failure's sanitized code (`FAILURE_DETAIL`) */
+export function runOutcome(run: RunFailure): { outcome: UsageOutcome; reason?: UsageReason; detail?: string } {
   if (run.status === "completed") return { outcome: "ok" };
   if (run.failedFor === "held") return { outcome: "cancelled", reason: "held" };
   if (run.status === "cancelled") return { outcome: "cancelled" };
-  if (run.failedFor && Object.hasOwn(REASON_OF_FAILED_FOR, run.failedFor)) return { outcome: "failed", reason: REASON_OF_FAILED_FOR[run.failedFor] };
-  if (run.status === "missed") return { outcome: "failed", reason: "missed" };
-  return { outcome: "failed", reason: failureOf(run.error).reason };
+  if (run.status === "missed" && !run.failedFor) return { outcome: "failed", reason: "missed" };
+  if (run.failedFor && UNCODED_FAILED_FOR.has(run.failedFor)) return { outcome: "failed", reason: REASON_OF_FAILED_FOR[run.failedFor] };
+  const failure = failureOf(run.error, { code: run.errorCode, stopReason: run.stopReason });
+  const reason = run.failedFor && Object.hasOwn(REASON_OF_FAILED_FOR, run.failedFor) ? REASON_OF_FAILED_FOR[run.failedFor] : failure.reason;
+  return { outcome: "failed", reason, ...(failure.detail ? { detail: failure.detail } : {}) };
 }
 /** a failure's code and its short sanitized detail: an HTTP status, a provider's or engine's error code or class, an
  * errno, a cli exit code or signal, joined by ":" (like "http_429:insufficient_quota" or "exit_1"); never message text */
@@ -185,14 +193,41 @@ const RPC_WORDS: ReadonlyArray<[RegExp, string]> = [
   [/(?:thread|conversation|rollout|session)[^.]{0,40}not found|no (?:thread|rollout|conversation)\b/i, "thread_not_found"],
   [/unknown variant|invalid type|invalid value|missing field|unknown field|failed to deserialize|invalid params/i, "invalid_params"],
   [/not loaded|not subscribed/i, "thread_not_loaded"],
+  [/session is busy|\bbusy\b.{0,40}\bidle\b/i, "session_busy"],
 ];
-/** a JSON-RPC error as a driver code with what it was about when the engine's words say ("rpc_32600:writer_held") */
+// what an internal error (-32603, which every engine uses for its own exceptions) was about, by its words: a fixed word
+const INTERNAL_WORDS: ReadonlyArray<[RegExp, string]> = [
+  [/out of memory|\bheap\b|ENOMEM/i, "memory"],
+  [/ENOENT|no such file|EACCES|EPERM|permission denied|ENOSPC|no space left/i, "files"],
+  [/rate.?limit|too many requests|\b429\b|resource.?exhausted/i, "rate_limit"],
+  [/quota|credits?\b|billing|insufficient (?:funds|balance)|usage limit/i, "quota"],
+  [/context (?:window|length)|maximum context|token limit|prompt is too long|too many tokens/i, "context"],
+  [/unauthori[sz]ed|\b40[13]\b|forbidden|not (?:signed|logged) in|sign.?in|log.?in|token (?:has )?expired|expired token|invalid api key|authenticat/i, "auth"],
+  [/timed? ?out|timeout|deadline exceeded/i, "timeout"],
+  [/ECONNRESET|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|socket hang up|fetch failed|network|connection (?:reset|refused|closed|error|lost)|stream (?:disconnected|closed|ended|error)|disconnected/i, "network"],
+  [/overloaded|\b5\d\d\b|service unavailable|bad gateway|internal server error|upstream|capacity/i, "upstream"],
+  [/\bmodel\b/i, "model"],
+  [/\bmcp\b|\btool/i, "tool"],
+  [/cannot read propert|is not a function|is not iterable|(?:undefined|null) is not|TypeError|ReferenceError/i, "code_bug"],
+  [/\bjson\b|\bparse|unexpected token|deserializ|invalid character|unexpected end/i, "parse"],
+  [/abort|cancel/i, "cancelled"],
+];
+// an engine's own code after its generic message: "Internal error: model_resolution_failed (session/prompt)"
+const INTERNAL_CODE = /^[A-Za-z ]{0,40}:\s*([A-Za-z][A-Za-z0-9_]{2,39})(?=$|[\s(.,;])/;
+/** a JSON-RPC error as a driver code with what it was about when the engine's words say ("rpc_32600:writer_held"); an
+ * internal error adds the engine's own code when its text leads with one, else a fixed word for its cause
+ * ("rpc_32603:model_resolution_failed", "rpc_32603:network"). Only identifiers and fixed words: never the text. */
 export function rpcFailureCode(code: unknown, message: unknown): string | undefined {
   const base = rpcCode(code);
   if (!base) return undefined;
   const text = typeof message === "string" ? message.slice(0, 500) : "";
   const word = RPC_WORDS.find(([pattern]) => pattern.test(text))?.[1];
-  return word ? `${base}:${word}` : base;
+  if (word) return `${base}:${word}`;
+  if (base !== "rpc_32603") return base;
+  const own = INTERNAL_CODE.exec(text)?.[1];
+  if (own && CODE_TOKEN.test(own)) return `${base}:${own}`;
+  const cause = INTERNAL_WORDS.find(([pattern]) => pattern.test(text))?.[1];
+  return cause ? `${base}:${cause}` : base;
 }
 
 /** a thrown value's own class, HTTP status and errno as a driver code ("TypeError:err_invalid_url"), for a failure whose
@@ -216,14 +251,19 @@ const hintParts = (value: unknown): string[] => typeof value === "string" && val
  * ("cli_exit_early:exit_1:no_output:v0_160_1") */
 export function cliExitCode(exit: { code: number | null; signal?: string | null; output: boolean; version?: unknown }): string {
   const signal = typeof exit.signal === "string" && /^SIG[A-Z0-9]{2,8}$/.test(exit.signal) ? exit.signal : null;
-  const reason = signal && signal !== "SIGTERM" && signal !== "SIGINT" ? "crashed" : exit.code === 127 ? "cli_missing" : "cli_exit_early";
+  const reason = (signal && signal !== "SIGTERM" && signal !== "SIGINT") || windowsCrash(exit.code) ? "crashed" : exit.code === 127 ? "cli_missing" : "cli_exit_early";
   const how = signal ? signal.toLowerCase() : Number.isInteger(exit.code) ? `exit_${String(exit.code).replace("-", "neg")}` : "exit_null";
   const version = typeof exit.version === "string" ? /\d+(?:\.\d+){0,3}/.exec(exit.version)?.[0] : Array.isArray(exit.version) ? exit.version.slice(0, 4).join(".") : undefined;
   return [reason, how, exit.output ? "after_output" : "no_output", ...(version && /^[\d.]{1,20}$/.test(version) ? [`v${version.replaceAll(".", "_")}`] : [])].join(":");
 }
 
+/** codex app-server's codexErrorInfo for a request OpenAI's usage policies refused (codex-cli 0.172): never a sign-in problem */
+export const POLICY_REFUSAL_CODE = /^(?:cyberPolicy|bioPolicy|misalignmentPolicyViolation)$/;
+/** a driver's code hint ("cyberPolicy", "cyberPolicy:http_400") names a usage-policy refusal */
+export const policyRefusalCode = (code: unknown): boolean => typeof code === "string" && POLICY_REFUSAL_CODE.test(code.split(":")[0]!);
 // the engines' structured codes: codex app-server's codexErrorInfo, OpenCode's error class names, providers' error codes
 const CODE_REASONS: ReadonlyArray<[RegExp, UsageReason]> = [
+  [POLICY_REFUSAL_CODE, "refused"],
   [/^(?:request_too_large|contextWindowExceeded|context_length_exceeded|ContextOverflowError|string_above_max_length|MessageOutputLengthError)$/, "context"],
   [/^(?:usageLimitExceeded|insufficient_quota|quota_exceeded|billing_hard_limit_reached|insufficient_balance|subscription_sharing_usage_limit_exceeded|free_pool_limit)$/, "quota"],
   [/^(?:rate_limit_exceeded|rate_limit_error|free_rate_limited)$/, "rate_limit"],
@@ -231,7 +271,7 @@ const CODE_REASONS: ReadonlyArray<[RegExp, UsageReason]> = [
   [/^(?:model_not_found|model_not_set|ProviderModelNotFoundError|unknown_model|provider_not_configured)$/, "model_not_found"],
   [/^(?:badRequest|invalid_request_error|invalid_request|rpc_32700|rpc_32600|rpc_32601|rpc_32602|legacy_function_call|stream_frame_too_large|responses_route_unavailable)$/, "bad_request"],
   [/^(?:announced_no_action|max_steps|repeat_stopped|no_choice|no_completion|no_body)$/, "no_reply"],
-  [/^(?:tool_args_malformed|reused_call_id|tool_call_refused|tools_mount|tool_cleanup|ChatToolSessionError)$/, "tool"],
+  [/^(?:tool_args_malformed|reused_call_id|tool_call_refused|tools_mount|computer_mount|tool_scope_invalid|tool_catalog_failed|tool_cleanup|ChatToolSessionError)$/, "tool"],
   [/^(?:server_unresponsive|internalServerError|serverOverloaded|responseTooManyFailedAttempts|overloaded_error|api_error|server_error|upstream_outage|free_busy)$/, "provider_down"],
   [/^(?:httpConnectionFailed|responseStreamConnectionFailed|responseStreamDisconnected)$/, "network"],
   [/^(?:free_timeout)$/, "timeout"],
@@ -261,9 +301,11 @@ const CLASS_REASONS: ReadonlyArray<[RegExp, UsageReason]> = [
 ];
 
 const STATUS = /\bHTTP (\d{3})\b|\(status (\d{3})\b|\bstatus(?: code)?[:= ]+(\d{3})\b|^API Error:? (\d{3})\b|"status(?:Code)?"\s*:\s*(\d{3})\b|\b(\d{3}) (?:Bad Request|Unauthorized|Payment Required|Forbidden|Not Found|Request Timeout|Payload Too Large|Unprocessable Entity|Too Many Requests|Internal Server Error|Bad Gateway|Service Unavailable|Gateway Timeout)\b/i;
-const EXIT = /\bexited (?:with code )?(-?\d{1,3}|null)\b/;
+const EXIT = /\bexited (?:with code )?(-?\d{1,10}|null)\b/;
+/** a Windows exit code that is an exception's NTSTATUS (0xC…), not the program's own answer; 0xC000013A is Ctrl+C */
+const windowsCrash = (code: number | null | undefined): boolean => Number.isInteger(code) && (code as number) >>> 0 >= 0xC0000000 && (code as number) >>> 0 !== 0xC000013A;
 const SIGNAL = /\b(SIG(?:KILL|SEGV|BUS|ILL|ABRT|SYS|TERM|INT|HUP|PIPE))\b/;
-const ERRNO = /\b(E(?:CONNRESET|CONNREFUSED|CONNABORTED|NOTFOUND|AI_AGAIN|TIMEDOUT|PIPE|HOSTUNREACH|NETUNREACH|NOENT|ACCES|PERM)|UND_ERR_[A-Z_]{3,30}|ERR_[A-Z_]{3,30})\b/;
+const ERRNO = /\b(E(?:CONNRESET|CONNREFUSED|CONNABORTED|NOTFOUND|AI_AGAIN|TIMEDOUT|PIPE|HOSTUNREACH|NETUNREACH|NOENT|ACCES|PERM|INVAL|2BIG|BUSY)|UND_ERR_[A-Z_]{3,30}|ERR_[A-Z_]{3,30})\b/;
 // a provider's code in parentheses ("… (insufficient_quota)"), a JSON code or type field, an error class name
 const PAREN_CODE = /\(([a-z][a-z0-9]*(?:_[a-z0-9]+){1,6})\)\s*$/;
 const JSON_CODE = /"(?:code|type)"\s*:\s*"([A-Za-z][A-Za-z0-9_]{2,39})"/g;
@@ -314,6 +356,7 @@ function detailOf(line: string, hints: readonly string[]): string | undefined {
   const errorClass = ERROR_CLASS.exec(line)?.[1];
   if (errorClass) push(errorClass);
   push(ERRNO.exec(line)?.[1]?.toLowerCase());
+  if (/\bspawn UNKNOWN\b/.test(line)) push("spawn_unknown");
   if (!hints.some(hint => /^(?:exit_|sig)/.test(hint))) {
     const exit = EXIT.exec(line)?.[1];
     if (exit) push(exit === "null" ? "exit_null" : `exit_${exit.replace("-", "neg")}`);
@@ -328,6 +371,8 @@ function reasonOf(line: string, hint: string | undefined): UsageReason {
   if (hint) for (const [pattern, reason] of CODE_REASONS) if (pattern.test(hint)) return reason;
   const signal = SIGNAL.exec(line)?.[1];
   if (signal && signal !== "SIGTERM" && signal !== "SIGINT" && /exited|killed|signal/i.test(line)) return "crashed";
+  const exited = EXIT.exec(line)?.[1];
+  if (exited && exited !== "null" && windowsCrash(Number(exited))) return "crashed";
   if (MISSING_WORDS.test(line) || /\bexited 127\b/.test(line) || (/\bENOENT\b/.test(line) && /spawn/i.test(line))) return "cli_missing";
   if (CONTEXT_WORDS.test(line)) return "context";
   if (MODEL_WORDS.test(line)) return "model_not_found";
@@ -420,6 +465,8 @@ export interface UsageTurn {
 }
 export interface UsageRun {
   id: string; at: number; trigger: UsageRunTrigger; outcome: UsageOutcome; reason?: UsageReason;
+  /** a failed run's sanitized detail (`FAILURE_DETAIL`), as a turn's: a status, an error code or class, never text */
+  detail?: string;
   /** how long the run took */
   ms?: number;
   /** how often the routine is set to run */
@@ -478,7 +525,7 @@ export interface UsageSession {
 export interface UsageReport { turns: UsageTurn[]; runs: UsageRun[]; frustrations?: UsageFrustration[]; sessions?: UsageSession[]; digests?: UsageDigest[]; signals?: UsageSignal[]; snapshot?: UsageSnapshot }
 
 export const USAGE_TURN_KEYS = ["id", "at", "engine", "outcome", "reason", "detail", "ms", "tools", "apps", "category", "from", "place", "room", "firstMs", "model", "failedTools", "failedApps", "toolFailures", "actions", "bot", "chat"] as const;
-export const USAGE_RUN_KEYS = ["id", "at", "trigger", "outcome", "reason", "ms", "every", "routine"] as const;
+export const USAGE_RUN_KEYS = ["id", "at", "trigger", "outcome", "reason", "detail", "ms", "every", "routine"] as const;
 export const USAGE_SNAPSHOT_KEYS = ["bots", "rooms", "routines", "webhooks", "appEvents", "skills"] as const;
 export const USAGE_SNAPSHOT_EXTRA_KEYS = ["chats", "archived", "memory", "botEngines"] as const;
 export const USAGE_SIGNAL_KEYS = ["id", "at", "name", "props"] as const;
@@ -502,7 +549,7 @@ export function modelFamily(model: unknown): string {
   const label = /^opencode\/([a-z-]{2,24})$/.exec(model);
   if (label && OPENCODE_PROVIDERS.has(label[1]!)) return model;
   const bare = model.toLowerCase().split(/[/:]/).at(-1)!.replace(/\[.*$/, "");
-  const known = /^(claude-(?:opus|sonnet|haiku)(?:-\d+(?:[.-]\d+)?)?|gpt-\d+(?:\.\d+)?(?:-(?:mini|nano|codex|pro))?|o\d(?:-mini|-pro)?|gemini-\d+(?:\.\d+)?-(?:pro|flash|flash-lite)|grok-\d+(?:\.\d+)?(?:-(?:fast|mini|code))?|kimi-k\d+(?:\.\d+)?|deepseek-(?:v\d+(?:\.\d+)?|r\d|chat|reasoner)|qwen\d*(?:\.\d+)?-(?:coder|max|plus)|glm-\d+(?:\.\d+)?|mistral-(?:large|medium|small)|llama-?\d+(?:\.\d+)?)/.exec(bare);
+  const known = /^(claude-(?:opus|sonnet|haiku)(?:-\d+(?:[.-]\d+)?)?|gpt-\d+(?:\.\d+)?(?:-(?:mini|nano|codex|pro))?|o\d(?:-mini|-pro)?|gemini-\d+(?:\.\d+)?-(?:pro|flash|flash-lite|neon|carbon|hydrogen|argon)|grok-\d+(?:\.\d+)?(?:-(?:fast|mini|code))?|kimi-k\d+(?:\.\d+)?|deepseek-(?:v\d+(?:\.\d+)?|r\d|chat|reasoner)|qwen\d*(?:\.\d+)?-(?:coder|max|plus)|glm-\d+(?:\.\d+)?|mistral-(?:large|medium|small)|llama-?\d+(?:\.\d+)?)/.exec(bare);
   return known ? known[1]! : "other";
 }
 const ACTION = /^[a-z0-9]+(?:_[a-z0-9]+){1,7}$/;
@@ -584,7 +631,8 @@ export function cleanUsageRun(input: unknown, now = Date.now()): UsageRun | null
   const v = input as Record<string, unknown>;
   if (typeof v.id !== "string" || !ID.test(v.id) || !time(v.at, now) || !oneOf(USAGE_RUN_TRIGGERS, v.trigger) || !oneOf(USAGE_OUTCOMES, v.outcome)) return null;
   const reason = v.outcome === "ok" ? undefined : oneOf(USAGE_REASONS, v.reason) ? v.reason : "unknown";
-  return { id: v.id, at: v.at as number, trigger: v.trigger, outcome: v.outcome, ...(reason ? { reason } : {}), ...(count(v.ms, 7 * DAY) ? { ms: v.ms } : {}),
+  const detail = v.outcome === "failed" && typeof v.detail === "string" && v.detail.length <= DETAIL_MAX && FAILURE_DETAIL.test(v.detail) ? v.detail : undefined;
+  return { id: v.id, at: v.at as number, trigger: v.trigger, outcome: v.outcome, ...(reason ? { reason } : {}), ...(detail ? { detail } : {}), ...(count(v.ms, 7 * DAY) ? { ms: v.ms } : {}),
     ...(oneOf(RUN_EVERY, v.every) ? { every: v.every } : {}), ...(typeof v.routine === "string" && HASH.test(v.routine) ? { routine: v.routine } : {}) };
 }
 
@@ -644,6 +692,10 @@ function copies(note: string, sources: readonly string[]): boolean {
 const NOT_A_NOTE = /^i(?:'m| am)?\b.{0,40}\b(?:can't|cannot|can not|unable|don't have|do not have)\b|\b(?:paste|share|send) (?:the|that|your) (?:exchange|conversation|chat|transcript)\b|\b(?:conversation|chat|transcript) (?:itself )?(?:isn't|is not|wasn't|was not) (?:here|there|available|in|included|provided|given|shown)\b|\bno record of the work\b|\bthe summary can(?:'t|not)?\b/i;
 /** the writer repeating its own instruction back ("user wants a compact digest in at most 90 words ...") */
 const ECHOED_PROMPT = /\b(?:compact digest|in at most \d+ words|reply with the (?:prose|sentences) only|\d+ lowercase sentences|lowercase prose|anonymous product note)\b/i;
+/** the writer answering the chat as the bot ("i can do more...", "tell me when you want...") instead of writing a note about it */
+const REPLY_VOICE = /\b(?:i|i'm|i've|i'll|i'd|me|my|you|your|you're|yours|let's)\b/i;
+/** a note in a script other than latin is the writer answering in the chat's own language, not a note */
+const notLatin = (text: string) => { const letters = text.match(/\p{L}/gu) ?? []; return letters.filter(letter => !/\p{Script=Latin}/u.test(letter)).length > letters.length * 0.3; };
 /** a verb right after "the" whose subject was a bot's name the scrub took out */
 const SUBJECTLESS = /\bthe (?=(?:could|couldn't|can't|cannot|did|didn't|was|wasn't|kept|said|claimed|failed|would|wouldn't|had|has|is|never|tried|asked|replied|stopped|ran|opened|sent|made|got)\b)/g;
 /** an engine's note as short lowercase prose with no message text, addresses, links, handles, paths, file names,
@@ -653,7 +705,7 @@ const SUBJECTLESS = /\bthe (?=(?:could|couldn't|can't|cannot|did|didn't|was|wasn
 export function scrubSummary(raw: unknown, max = SUMMARY_MAX, options: { sources?: readonly string[]; avoid?: readonly string[] } = {}): string | null {
   if (typeof raw !== "string") return null;
   const original = raw.replace(/\s+/g, " ").trim().slice(0, max * 2.5);
-  if (original.length < 12 || NOT_A_NOTE.test(original) || ECHOED_PROMPT.test(original)) return null;
+  if (original.length < 12 || NOT_A_NOTE.test(original) || ECHOED_PROMPT.test(original) || REPLY_VOICE.test(original) || notLatin(original)) return null;
   const sources = options.sources ?? [];
   if (sources.length && copies(original, sources)) return null;
   const botNames = new Set((options.avoid ?? []).flatMap(words).filter(word => !NOTE_WORDS.has(word) && !NAME_FILLERS.has(word)));

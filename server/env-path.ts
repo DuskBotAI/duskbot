@@ -117,6 +117,13 @@ export function resetPathCache(): void {
   probed = false;
 }
 
+/** the system directories a process spawned with no PATH at all should still search: an MCP client that hands its server
+ * only the config's env (the computer proxy gets a minimal one) left `docker` unfound on a cloud home (spawn docker ENOENT) */
+export const SYSTEM_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin";
+export function withSystemPath(env: NodeJS.ProcessEnv, platform: NodeJS.Platform = process.platform): NodeJS.ProcessEnv {
+  return env.PATH || platform === "win32" ? env : { ...env, PATH: SYSTEM_PATH };
+}
+
 export function augmentedPath(): string {
   if (cached === null) {
     const fallback = [...bundledAppDirs(), ...fallbackDirs].filter((d) => existsSync(d));
@@ -160,7 +167,7 @@ export function readLoginShellPath(shell: string, timeoutMs = 5000): Promise<str
     let child: ReturnType<typeof spawn>;
     try {
       // -l -i: nvm and friends live in .zshrc/.bashrc, which only interactive shells read; a marker isolates $PATH from rc noise.
-      child = spawn(shell, ["-l", "-i", "-c", 'printf "__DUSK_PATH__%s" "$PATH"'], { detached: true, stdio: ["ignore", "pipe", "ignore"] });
+      child = spawn(shell, ["-l", "-i", "-c", 'printf "__DUSK_PATH__%s" "$PATH"'], { detached: true, stdio: ["ignore", "pipe", "ignore"], windowsHide: true });
     } catch {
       return resolvePath(null);
     }

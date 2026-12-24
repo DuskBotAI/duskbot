@@ -225,3 +225,48 @@ for target selection, an explicitly cloud-targeted routine on the VPS, shared
 setup cancellation and direct-turn mounting. The selected-image and browser
 checks are fixture evidence; real provider authentication and production VPS
 reachability are outside these tests.
+
+## Turn size, cache-friendly prefix and quick questions
+
+An API engine resends the whole turn on every step, so three things keep each
+request small and its start unchanged for the provider's prefix cache:
+
+- **Tool results within a turn** (`server/drivers/chat-turn-budget.ts`): once
+  the results the model already followed pass 48KB, the oldest are cut to their
+  first 3KB plus a note, down to half the budget; the newest step's results stay
+  whole. The cut happens rarely, so the requests between cuts share a prefix.
+- **The replayed window** (`selectReplay`'s `step`, `REPLAY_WINDOW_STEP`): for
+  transcript-replay engines the window's first message moves 12 messages at a
+  time instead of one per turn, so consecutive turns resend the same bytes.
+- **Idle summary of what leaves the window** (`compactConversation`): a
+  transcript-replay engine sees only the replayed window, and its turns never
+  reach the token threshold that folds a Claude or Codex session. So once
+  messages would fall out of the window with no summary covering them, the
+  idle fold (a few minutes after the turn, never on the person's time) writes
+  them into the conversation's checkpoint summary, and later turns replay that
+  summary before the recent messages.
+- **Hints ride one turn**: the long-chat reminder and the quick-answer and
+  venting hints are dropped from a person's message when it replays in later
+  turns (`withoutTurnHints`).
+- **Status questions** (`asksAboutChat` in `server/habit-reminder.ts`): a short
+  yes/no or status question with no request in it ("ur done with the orders
+  right") gets a hint to answer from the chat when it already holds the answer,
+  and its reply may recap earlier turns' work without the claim checks sending
+  the model back to redo it.
+
+```sh
+pnpm exec vitest run server/api-turn-budget.e2e.test.ts
+pnpm exec vitest run server/drivers/chat-turn-budget.test.ts server/context-rebuild.test.ts server/habit-reminder.test.ts server/turn-stop-gates.test.ts
+```
+
+`server/api-turn-budget.e2e.test.ts` replays a 40-turn chat on a fake
+OpenAI-compatible provider, each turn reading four 37KB tool results, then
+asks a status question, pausing between turns so idle summaries run (at 1/100
+of their real delay). It asserts every request stays under 160KB, every turn
+shares at least the system prompt and tool list with the one before and most
+share 95% or more, the first ask still reaches the last turn through the
+summary, and the question is answered in one request with no tool call.
+`API_TURN_BUDGET_REPORT=<file>` writes the per-turn numbers, including a
+modelled first-token time and cached share (prefix shared with the provider's
+recent requests); `API_TURNS=<n>` shortens the chat and
+`API_TURN_BUDGET_DUMP=1` adds the last request's tools and system prompt.

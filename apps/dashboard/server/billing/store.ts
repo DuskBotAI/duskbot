@@ -10,6 +10,8 @@ export interface PendingChange { cart: Cart; totalCents: number; lines: CartLine
   at?: number;
   /** the provider started a new billing cycle with it (monthly to yearly) */
   newCycle?: boolean;
+  /** the change ends a running free trial: its full price is charged now */
+  endsTrial?: boolean;
   /** its machine restarts into the new size as the change applies, not at its next idle sleep; absent on older rows */
   resizeNow?: boolean }
 /** a confirmed change that starts at the next billing date (`at`) */
@@ -25,6 +27,10 @@ export type CloudAction =
   /** `from`: the desktop runs until then (the paid period's end), and `at` deletes it */
   | { kind: "end"; cloudId: string; at: number; from?: number }
   | { kind: "keep"; cloudId: string };
+/** email_sibling: another account that had a trial has the same address but for its trailing digits; declined_first: a
+ *  card was declined on this checkout first */
+export type TrialFlag = "email_sibling" | "declined_first";
+export type TrialRefusal = "card_used" | "prepaid";
 export interface StoredCheckout {
   /** "credits": a retired pack purchase, still readable in older stores; nothing makes one any more */
   id: string; accountId: string; email: string; kind: "cart" | "credits"; cart: Cart | null; cloudId: string | null;
@@ -34,6 +40,10 @@ export interface StoredCheckout {
   providerSessionId: string | null; url: string | null; status: "open" | "completed" | "expired"; source: string | null;
   /** the free trial this checkout's page offered */
   trialDays?: number;
+  /** the card its first payment used: `key` hashes network, last four, issuing country and expiry, so one card is one trial */
+  card?: { key: string; type: "credit" | "debit" | "prepaid" | null; country: string | null };
+  /** why its trial was ended before it ran: the card already had a trial on another account, or is prepaid */
+  trialRefused?: TrialRefusal;
   createdAt: number; openUntil: number; subscriptionId: string | null; amountCents: number; lines: CartLine[];
 }
 export const DUNNING_STEPS = ["first", "day_14", "final"] as const;
@@ -54,6 +64,12 @@ export interface StoredSubscription {
   lastEventAt?: number;
   /** the end of its free trial, the first charge; set when a trial checkout became this subscription */
   trialEndsAt?: number;
+  /** what looked off when its trial started, for the owner's review; nothing is refused for these */
+  trialFlags?: TrialFlag[];
+  /** its trial was ended before it ran, and why (its checkout's `trialRefused`) */
+  trialRefused?: TrialRefusal;
+  /** when the provider ended its subscription while the trial still ran: the plan runs here to the trial's end, then ends */
+  providerEndedAt?: number;
   /** App Review's demo plan (POST /v1/billing/ops/review): never counted as revenue */
   review?: true;
   /** a charge failed: its cloud stops at once; since the first failure, the date its data is deleted unless a payment goes
@@ -95,7 +111,9 @@ export interface BillingState {
   teamInvites?: TeamInvite[];
   teamLeaves?: TeamLeave[];
   closures?: AccountClosure[];
-  providerCancels?: Array<{ id: string; completedAt: number | null }>;
+  /** provider subscriptions to stop renewing; `immediately` cancels it outright (a plan that already ended here, whose
+   *  provider subscription may sit on hold and charge once its card is updated), else at its next billing date */
+  providerCancels?: Array<{ id: string; completedAt: number | null; immediately?: true }>;
   /** a second subscription for a plan the account already has (a stale checkout page paid late, say): ended at the
    *  provider at once and every payment on it refunded */
   duplicates?: Array<{ id: string; accountId: string; checkoutId: string; cancelledAt: number | null; payments: Array<{ id: string; refundedAt: number | null }> }>;
@@ -131,12 +149,12 @@ const cart: Check = shape({ interval: one("month", "year"), license: shape({ kin
   desktop: shape({ kind: one("none", "shared_s", "shared_m", "dedicated"), region: optional(str), spec: optional(shape({ vcpu: int, ramGb: int, diskGb: int })) }) });
 const line = shape({ kind: one("license", "members", "desktop", "discount"), label: str, amountCents: int });
 const plan = shape({ kind: one("shared_s", "shared_m", "dedicated"), placement: one("pool", "dedicated"), spec: shape({ vcpu: int, ramGb: int, diskGb: int }), botComputers: nullable(int) });
-const change = shape({ cart, totalCents: int, lines: array(line), products: shape({ productId: str, addons: array(shape({ addonId: str, quantity: int })) }), cloudId: nullable(str), at: optional(int), newCycle: optional(bool), resizeNow: optional(bool) });
+const change = shape({ cart, totalCents: int, lines: array(line), products: shape({ productId: str, addons: array(shape({ addonId: str, quantity: int })) }), cloudId: nullable(str), at: optional(int), newCycle: optional(bool), endsTrial: optional(bool), resizeNow: optional(bool) });
 const valid = shape({
   teamInvites: optional(array(shape({ id: str, licenseId: str, email: str, tokenHash: str, invitedBy: str, createdAt: int, expiresAt: int, status: one("pending", "accepted", "cancelled"), closedAt: nullable(int), refusedAt: nullable(int) }))),
   teamLeaves: optional(array(shape({ id: str, cloudId: str, email: str, at: int, doneAt: nullable(int), tries: int, nextAt: int }))),
   closures: optional(array(shape({ id: str, accountId: str, anonId: str, startedAt: int, completedAt: nullable(int), destroyDesktopsNow: bool, steps: array(str) }))),
-  providerCancels: optional(array(shape({ id: str, completedAt: nullable(int) }))),
+  providerCancels: optional(array(shape({ id: str, completedAt: nullable(int), immediately: optional(value => value === true) }))),
   duplicates: optional(array(shape({ id: str, accountId: str, checkoutId: str, cancelledAt: nullable(int), payments: array(shape({ id: str, refundedAt: nullable(int) })) }))),
   cloudActions: optional(array(value => {
     if (!value || typeof value !== "object") return false;
@@ -150,8 +168,8 @@ const valid = shape({
   customers: array(shape({ accountId: str, email: str, providerCustomerId: nullable(str), attribution: optional(shape({ source: str, channel: str, campaign: nullable(str), referrer: nullable(str), country: nullable(str), firstSeen: nullable(int) })) })),
   ledger: optional(array(validLedgerEntry)),
   lastSync: optional(nullable(shape({ at: int, added: int, scanned: int }))),
-  checkouts: array(shape({ id: str, accountId: str, email: str, kind: one("cart", "credits"), cart: nullable(cart), cloudId: nullable(str), providerSubscriptionId: optional(str), revive: optional(bool), providerSessionId: nullable(str), url: nullable(str), status: one("open", "completed", "expired"), source: nullable(str), createdAt: int, openUntil: int, subscriptionId: nullable(str), amountCents: int, lines: array(line) })),
-  subscriptions: array(shape({ id: str, accountId: str, providerSubscriptionId: nullable(str), checkoutId: str, cart, totalCents: int, lines: array(line), status: one("pending", "active", "payment_problem", "cancelled", "ended"), mode: optional(one("test", "live")), lastEventAt: optional(int), paymentProblem: optional(shape({ since: int, fixBy: int, sent: array(one(...DUNNING_STEPS)), trial: optional(one(true)), retries: optional(int), retriedAt: optional(int) })), source: optional(nullable(str)), pendingChange: optional(change), scheduledChange: optional(value => change(value) && int((value as { at: unknown }).at)), licenseId: nullable(str), cloudId: nullable(str), currentPeriodStart: nullable(int), currentPeriodEnd: nullable(int), cancelAtPeriodEnd: bool, createdAt: int, updatedAt: int, version: int })),
+  checkouts: array(shape({ id: str, accountId: str, email: str, kind: one("cart", "credits"), cart: nullable(cart), cloudId: nullable(str), providerSubscriptionId: optional(str), revive: optional(bool), providerSessionId: nullable(str), url: nullable(str), status: one("open", "completed", "expired"), source: nullable(str), trialDays: optional(int), card: optional(shape({ key: str, type: nullable(one("credit", "debit", "prepaid")), country: nullable(str) })), trialRefused: optional(one("card_used", "prepaid")), createdAt: int, openUntil: int, subscriptionId: nullable(str), amountCents: int, lines: array(line) })),
+  subscriptions: array(shape({ id: str, accountId: str, providerSubscriptionId: nullable(str), checkoutId: str, cart, totalCents: int, lines: array(line), status: one("pending", "active", "payment_problem", "cancelled", "ended"), mode: optional(one("test", "live")), lastEventAt: optional(int), providerEndedAt: optional(int), paymentProblem: optional(shape({ since: int, fixBy: int, sent: array(one(...DUNNING_STEPS)), trial: optional(one(true)), retries: optional(int), retriedAt: optional(int) })), source: optional(nullable(str)), pendingChange: optional(change), scheduledChange: optional(value => change(value) && int((value as { at: unknown }).at)), trialFlags: optional(array(one("email_sibling", "declined_first"))), trialRefused: optional(one("card_used", "prepaid")), licenseId: nullable(str), cloudId: nullable(str), currentPeriodStart: nullable(int), currentPeriodEnd: nullable(int), cancelAtPeriodEnd: bool, createdAt: int, updatedAt: int, version: int })),
   licenses: array(shape({ id: str, ownerAccountId: str, kind: one("solo", "team"), seats: int, members: array(shape({ email: str, accountId: nullable(str), role: one("owner", "member"), addedAt: int })), priority: bool, subscriptionId: nullable(str), status: one("active", "grace", "expired"), validUntil: nullable(int) })),
   invoices: array(shape({ id: str, accountId: str, providerPaymentId: str, subscriptionId: nullable(str), checkoutId: nullable(str), amountCents: int, taxCents: optional(int), currency: str, status: one("paid", "failed", "refunded"), mode: optional(one("test", "live")), description: str, createdAt: int })),
   webhookEvents: array(shape({ id: str, at: int, type: str })),

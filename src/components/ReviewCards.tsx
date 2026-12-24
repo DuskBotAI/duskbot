@@ -342,6 +342,7 @@ export const showsReviewRecord = (card: OptionCardData | undefined): boolean =>
 export function ProductsMessage({ message }: { message: Message }) {
   const card: ProductsCard | undefined = message.products;
   const [photos, setPhotos] = useState(false);
+  const [broken, setBroken] = useState<ReadonlySet<number>>(new Set());
   if (!card?.items.length) return null;
   const hasPhotos = card.items.some((item) => item.image);
   return (
@@ -361,8 +362,8 @@ export function ProductsMessage({ message }: { message: Message }) {
         {card.items.map((item, index) => (
           <li key={index} className="flex w-44 shrink-0 snap-start flex-col overflow-hidden rounded-[16px] bg-panel pointer-coarse:w-40">
             <div className="flex aspect-[4/3] items-center justify-center overflow-hidden bg-(--card-fill)">
-              {item.image && photos
-                ? <img src={item.image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" draggable={false} className="size-full object-contain" />
+              {item.image && photos && !broken.has(index)
+                ? <img src={item.image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" draggable={false} onError={() => setBroken((gone) => new Set(gone).add(index))} className="size-full object-contain" />
                 : <Store size={22} aria-hidden="true" className="text-ink-tertiary" />}
             </div>
             <div className="flex min-h-0 flex-1 flex-col gap-0.5 px-2.5 pb-2.5 pt-2">

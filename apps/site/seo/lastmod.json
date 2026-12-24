@@ -1,15 +1,15 @@
 {
  "/": {
-  "hash": "cda6bae8d6b49265",
-  "lastmod": "2026-11-27"
+  "hash": "a350461a019b0fb7",
+  "lastmod": "2026-11-28"
  },
  "/download": {
-  "hash": "0709e2858492f476",
-  "lastmod": "2026-11-27"
+  "hash": "3376050a34830415",
+  "lastmod": "2026-12-05"
  },
  "/pricing": {
-  "hash": "1f08b7f99b4ae9dd",
-  "lastmod": "2026-11-27"
+  "hash": "ae3f07d01907ad0b",
+  "lastmod": "2026-11-28"
  },
  "/about": {
   "hash": "c59d064dc745fa33",
@@ -28,8 +28,8 @@
   "lastmod": "2026-11-12"
  },
  "/changelog": {
-  "hash": "9a64d344b90ddf70",
-  "lastmod": "2026-11-27"
+  "hash": "3887fc376c28e559",
+  "lastmod": "2026-12-05"
  },
  "/terms": {
   "hash": "4eda9c133e12035e",
@@ -68,7 +68,7 @@
   "lastmod": "2026-11-27"
  },
  "/docs/dusk-cloud": {
-  "hash": "48776f6184ebd887",
+  "hash": "c61927292384b8e9",
   "lastmod": "2026-11-27"
  },
  "/docs/phone": {

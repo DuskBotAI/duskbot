@@ -94,6 +94,7 @@ const SLUGS: Readonly<Record<string, Fields>> = {
   OUTLOOK_SEND_EMAIL: { app: "Outlook", to: ["to_email", "to"], cc: "cc_emails", subject: "subject", body: "body" },
   OUTLOOK_OUTLOOK_SEND_EMAIL: { app: "Outlook", to: ["to_email", "to"], cc: "cc_emails", subject: "subject", body: "body" },
   OUTLOOK_REPLY_EMAIL: { app: "Outlook", to: [], cc: "cc_emails", body: "comment", reply: true },
+  EMAIL_SEND_MESSAGE: { app: "Email", to: ["to"], cc: "cc", subject: "subject", body: "text" },
 };
 
 const MAX_BODY = 20_000;

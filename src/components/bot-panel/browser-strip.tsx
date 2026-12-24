@@ -272,12 +272,12 @@ export function BrowserHeader({ bot, headline, wide, closing, failed, ready = tr
 }
 
 /** The gray pill a closed browser leaves: the sidebar spot's size and type, in the browser frame's own tone. */
-export const StartPill = forwardRef<HTMLButtonElement, { onStart: () => void; disabled?: boolean }>(function StartPill({ onStart, disabled }, ref) {
+export const StartPill = forwardRef<HTMLButtonElement, { onStart: () => void }>(function StartPill({ onStart }, ref) {
   return (
-    <button ref={ref} type="button" data-local-browser-action="start" disabled={disabled} onClick={onStart}
+    <button ref={ref} type="button" data-local-browser-action="start" onClick={onStart}
       className={cn("flex h-10 w-fit cursor-pointer items-center gap-2.5 rounded-full ps-3.5 pe-4 text-start text-ink", FRAME_TONE,
         "transition-[background-color,transform] duration-150 ease-[ease] hover:bg-[color-mix(in_srgb,var(--color-composer),var(--color-ink)_10%)] active:scale-[0.98] motion-reduce:active:scale-100",
-        "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-progress")}>
+        "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus")}>
       <Globe size={20} aria-hidden="true" className="shrink-0 text-ink-secondary" />
       <span className="truncate text-[14px] font-medium leading-5">{t("localBrowser.start")}</span>
     </button>

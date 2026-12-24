@@ -8,18 +8,22 @@ export const PDF_PREVIEW_MAX_BYTES = 30 * 1024 * 1024;
 /** Pages drawn at first; the rest follow a page at a time as they scroll near. */
 const FIRST_PAGES = 2;
 
-type PdfDocument = { numPages: number; getPage(n: number): Promise<PdfPage>; destroy(): Promise<void> };
+type PdfDocument = { numPages: number; getPage(n: number): Promise<PdfPage> };
+/** pdfjs-dist 6: the document has no destroy(); its loading task frees the document and its worker side. */
+type PdfLoading = { promise: Promise<PdfDocument>; destroy(): Promise<void> };
 type PdfPage = {
   getViewport(options: { scale: number }): { width: number; height: number };
   render(options: { canvas: HTMLCanvasElement; viewport: { width: number; height: number } }): { promise: Promise<void>; cancel(): void };
 };
 
-async function openPdf(data: ArrayBuffer): Promise<PdfDocument> {
+async function openPdf(data: ArrayBuffer): Promise<PdfLoading> {
   const [pdfjs, worker] = await Promise.all([import("pdfjs-dist"), import("pdfjs-dist/build/pdf.worker.min.mjs?worker")]);
   // a bundled .js worker: the app's own file server (Capacitor 8) types each file by its extension
   pdfjs.GlobalWorkerOptions.workerPort ??= new worker.default();
-  return await pdfjs.getDocument({ data }).promise as unknown as PdfDocument;
+  return pdfjs.getDocument({ data }) as unknown as PdfLoading;
 }
+
+const closePdf = (loading: PdfLoading | null) => { void loading?.destroy().catch(() => {}); };
 
 function PdfPageCanvas({ doc, number, width, eager }: { doc: PdfDocument; number: number; width: number; eager: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -64,7 +68,7 @@ export function PdfFileContent({ path, message }: { path: string; message: Messa
   const [width, setWidth] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    let opened: PdfDocument | null = null;
+    let loading: PdfLoading | null = null;
     setError(null);
     setDoc(null);
     void (async () => {
@@ -73,14 +77,15 @@ export function PdfFileContent({ path, message }: { path: string; message: Messa
         if (Number(response.headers.get("content-length")) > PDF_PREVIEW_MAX_BYTES) { await response.body?.cancel(); throw new Error("size"); }
         const data = await response.arrayBuffer();
         if (data.byteLength > PDF_PREVIEW_MAX_BYTES) throw new Error("size");
-        opened = await openPdf(data);
-        if (controller.signal.aborted) return void opened.destroy();
-        setDoc(opened);
+        loading = await openPdf(data);
+        if (controller.signal.aborted) return closePdf(loading);
+        const opened = await loading.promise;
+        if (!controller.signal.aborted) setDoc(opened);
       } catch (reason) {
         if (!controller.signal.aborted) setError(fileGone(reason) ? "gone" : (reason as Error)?.message === "size" ? "size" : "load");
       }
     })();
-    return () => { controller.abort(); void opened?.destroy(); };
+    return () => { controller.abort(); closePdf(loading); };
   }, [path, message.threadId, message.messageId, attempt]);
   useEffect(() => {
     const el = box.current;

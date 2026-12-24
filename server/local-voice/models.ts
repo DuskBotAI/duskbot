@@ -1,6 +1,7 @@
 // The built-in voice's model files, fetched on first use from pinned revisions and checked against their hashes.
 // Licenses: Kokoro-82M weights Apache-2.0 (hexgrad); Moonshine base English MIT (Useful Sensors); misaki lexicons
-// Apache-2.0 (hexgrad); cmu_misaki_us.json Apache-2.0 (KittenML), derived from CMUdict (BSD-style).
+// Apache-2.0 (hexgrad); cmu_misaki_us.json Apache-2.0 (KittenML), derived from CMUdict (BSD-style). Parakeet TDT 0.6B v3
+// CC-BY-4.0 (NVIDIA), ONNX export by istupakov (onnx-asr).
 import { createHash } from "node:crypto";
 import { createReadStream, createWriteStream, existsSync, mkdirSync, renameSync, rmSync, statSync } from "node:fs";
 import { homedir } from "node:os";
@@ -18,6 +19,7 @@ export interface ModelFile {
 const KOKORO = "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231";
 const MOONSHINE = "https://huggingface.co/onnx-community/moonshine-base-ONNX/resolve/b1e9b6aae3c3c7298f10c3798393fdf38e8fbbad";
 const MISAKI = "https://raw.githubusercontent.com/hexgrad/misaki/fba1236595f2d2bf21d414ba6e57d25256afada3/misaki/data";
+const PARAKEET = "https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx/resolve/8f23f0c03c8761650bdb5b40aaf3e40d2c15f1ce";
 const KITTEN = "https://huggingface.co/KittenML/kitten-tts-2-mini/resolve/8e89ae2a718ee4bb893c67d67657e520e6112faf";
 
 const voice = (id: string, sha256: string): ModelFile => ({ path: `kokoro/voices/${id}.bin`, url: `${KOKORO}/voices/${id}.bin`, bytes: 522240, sha256 });
@@ -44,10 +46,29 @@ export const MODEL_FILES: readonly ModelFile[] = [
 
 export const TOTAL_BYTES = MODEL_FILES.reduce((sum, file) => sum + file.bytes, 0);
 
+/** The multilingual hearing model: only fetched when the person picks it, never by the background prefetch. */
+export const PARAKEET_FILES: readonly ModelFile[] = [
+  { path: "parakeet/nemo128.onnx", url: `${PARAKEET}/nemo128.onnx`, bytes: 139764, sha256: "a9fde1486ebfcc08f328d75ad4610c67835fea58c73ba57e3209a6f6cf019e9f" },
+  { path: "parakeet/vocab.txt", url: `${PARAKEET}/vocab.txt`, bytes: 93939, sha256: "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d" },
+  { path: "parakeet/decoder_joint-model.int8.onnx", url: `${PARAKEET}/decoder_joint-model.int8.onnx`, bytes: 18202004, sha256: "eea7483ee3d1a30375daedc8ed83e3960c91b098812127a0d99d1c8977667a70" },
+  { path: "parakeet/encoder-model.int8.onnx", url: `${PARAKEET}/encoder-model.int8.onnx`, bytes: 652183999, sha256: "6139d2fa7e1b086097b277c7149725edbab89cc7c7ae64b23c741be4055aff09" },
+];
+
+export const HEAR_MODELS = ["moonshine-base", "parakeet-v3"] as const;
+export type HearModel = (typeof HEAR_MODELS)[number];
+export const DEFAULT_HEAR_MODEL: HearModel = "moonshine-base";
+
+export function isHearModel(value: unknown): value is HearModel {
+  return HEAR_MODELS.includes(value as HearModel);
+}
+
+/** The languages Parakeet TDT 0.6B v3 was trained to transcribe, ISO 639-1. */
+export const PARAKEET_LANGUAGES = ["bg", "cs", "da", "de", "el", "en", "es", "et", "fi", "fr", "hr", "hu", "it", "lt", "lv", "mt", "nl", "pl", "pt", "ro", "ru", "sk", "sl", "sv", "uk"] as const;
+
 export type ModelGroup = "hear" | "speak";
 
 export function groupOf(file: ModelFile): ModelGroup {
-  return file.path.startsWith("moonshine/") ? "hear" : "speak";
+  return file.path.startsWith("moonshine/") || file.path.startsWith("parakeet/") ? "hear" : "speak";
 }
 
 /** dusk.bot's copy, one folder per hash (scripts/mirror-voice-models.sh); the pinned upstream is the fallback. */
@@ -232,6 +253,20 @@ export class ModelStore {
         await new Promise((resolve) => setTimeout(resolve, 500 * 2 ** attempt));
       }
     }
+  }
+
+  /** Deletes this store's files, part files included. Refused while a download is running. */
+  remove(): void {
+    if (this.running) throw new Error("the download is still running");
+    for (const file of this.files) {
+      rmSync(this.file(file.path), { force: true });
+      rmSync(`${this.file(file.path)}.part`, { force: true });
+    }
+    this.state = this.rest();
+  }
+
+  downloading(): boolean {
+    return this.running !== null;
   }
 
   has(relative: string): boolean {

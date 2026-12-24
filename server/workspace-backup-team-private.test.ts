@@ -9,6 +9,8 @@ import { openRuntimeStore } from "./runtime/store.ts";
 import type { Assignment } from "./runtime/types.ts";
 import { createWorkspaceBackupSnapshot, stagedWorkspaceData, stageWorkspaceBackup } from "./workspace-backup.ts";
 import { ensureMemoryIndex } from "./message-db-memory-index.ts";
+import { searchMessagesInDatabase } from "./message-search-query.ts";
+import { ensureMessageSearchIndex } from "./message-text-index.ts";
 import { omittedAsTeamPrivate, stripTeamPrivate, TEAM_PRIVATE_NOTE, teamPrivateAttachments, teamPrivateThreads, withoutTeamPrivate } from "./workspace-backup-team-private.ts";
 
 const BOB = "p_bobbobbobbobbobbobbob1";
@@ -51,6 +53,7 @@ function teamData(root: string): void {
     + " CREATE TABLE chat_followups(id TEXT PRIMARY KEY, kind TEXT, owner_id TEXT, thread_id TEXT, send_id TEXT, status TEXT, payload TEXT);"
     + " CREATE TABLE notification_log(id TEXT PRIMARY KEY, at INTEGER, kind TEXT, bot_id TEXT, bot_name TEXT, thread_id TEXT, group_id TEXT, title TEXT, body TEXT, avatar_url TEXT, for_person TEXT, read INTEGER);");
   ensureMemoryIndex(db);
+  ensureMessageSearchIndex(db);
   db.exec("CREATE TABLE command_receipts(kind TEXT, key TEXT, at INTEGER, result TEXT, PRIMARY KEY (kind, key))");
   db.prepare("INSERT INTO command_receipts VALUES ('memory', 'k', 1, ?)").run("Bob's receipted secret");
   for (const [bot, text] of [["bot", "team notes"], [`bot--member-${BOB}`, "Bob's noted secret"], ["bobs-own", "Bob's own noted secret"]]) {
@@ -121,6 +124,12 @@ describe("what a Team Cloud's export leaves out (the private sentence: not the O
     expect(table(messages, "SELECT bot_id AS id FROM memory_files").map((row) => row.id)).toEqual(["bot"]);
     expect(textOf(messages).toLowerCase()).not.toContain("secret");
     expect(textOf(messages)).toContain("team question");
+    expect(table(messages, "SELECT name AS id FROM sqlite_master WHERE name LIKE 'messages_search%'")).toEqual([]);
+    const restored = new DatabaseSync(messages);
+    ensureMessageSearchIndex(restored);
+    expect(searchMessagesInDatabase(restored, "question").map((hit) => hit.threadId)).toEqual(["main"]);
+    expect(searchMessagesInDatabase(restored, "secret")).toEqual([]);
+    restored.close();
   });
 
   it("on a Team Cloud the export carries the team's things and nothing of Bob's alone; off a team everything stays", async () => {

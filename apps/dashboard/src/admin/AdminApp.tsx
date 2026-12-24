@@ -55,7 +55,8 @@ const BugReportsPage = pageOf(load.bugReports, (m) => m.BugReportsPage);
 const SubscribersPage = pageOf(load.subscribers, (m) => m.SubscribersPage);
 
 /** what a page reads first with its default view, warmed when its link is pointed at so it opens with its data */
-function warm(to: string) {
+/** a role that isn't known yet warms only what every admin may read, so a growth admin never asks for an owner's data */
+function warm(to: string, role: AdminRole | null) {
   const month = rangeOf("30d"), window = `from=${month.from}&to=${month.to}`;
   const reads: Record<string, { code?: () => Promise<unknown>; data: () => string[] }> = {
     "/admin": { data: () => ["/overview?days=30", "/health", "/retention"] },
@@ -79,7 +80,8 @@ function warm(to: string) {
   const read = reads[to];
   if (!read) return;
   void read.code?.().catch(() => {});
-  for (const path of read.data()) prefetchAdmin(path);
+  if (role !== "owner" && !GROWTH_PAGES.has(to)) return;
+  for (const path of read.data()) if (role === "owner" || !OWNER_ONLY_READS.has(path)) prefetchAdmin(path);
 }
 import { CustomerSheetHost } from "./CustomerSheet";
 import { AnimatePresence, EASE_OUT, GLIDE, m, PageIn, ToastStack } from "../ui/motion";
@@ -118,9 +120,12 @@ const MORE: NavItem[] = [
 ];
 const ALL = [...NAV, ...MORE];
 /** the pages a growth admin sees; the server refuses every other read for that role too */
+/** reads on a growth page that only the owner gets */
+const OWNER_ONLY_READS = new Set(["/health"]);
 const GROWTH_PAGES = new Set(["/admin", "/admin/live", "/admin/waitlist", "/admin/revenue", "/admin/retention", "/admin/subscribers"]);
 const opens = (role: AdminRole, path: string) => role === "owner" || GROWTH_PAGES.has(path) || /^\/admin\/analytics\/[a-z]+$/.test(path);
-const groupsFor = (role: AdminRole) => role === "owner" ? GROUPS : GROUPS.map((group) => ({ ...group, items: group.items.filter((item) => GROWTH_PAGES.has(item.to)) })).filter((group) => group.items.length);
+const groupsFor = (role: AdminRole) => role === "owner" ? GROUPS
+  : [...GROUPS, { label: "more", items: MORE }].map((group) => ({ ...group, items: group.items.filter((item) => GROWTH_PAGES.has(item.to)) })).filter((group) => group.items.length);
 const PEOPLE_TABS = [{ to: "/admin/people", label: "accounts" }, { to: "/admin/people/visitors", label: "visitors and journeys" }];
 const MOVED: Record<string, string> = { "/admin/funnel": "/admin#funnel", "/admin/users": "/admin/people", "/admin/people/waitlist": "/admin/waitlist", "/admin/app": "/admin/product/apps", "/admin/product/retention": "/admin/retention" };
 const prefixes = (item: NavItem) => [item.to, ...(item.also ?? [])];
@@ -189,7 +194,7 @@ function Toasts() {
 export function AdminApp() {
   const { path } = useLocation();
   const me = useAdmin<{ admin: true; role?: AdminRole; email: string; environment: string; version: string | null; live?: string | null }>("/me");
-  const role: AdminRole = me.data?.role ?? "owner";
+  const role: AdminRole = me.data?.role ?? "owner", knownRole = me.data ? role : null;
   const [help, setHelp] = useState(false);
   useShortcuts(() => setHelp(true), role);
   const current = currentItem(path);
@@ -216,13 +221,14 @@ export function AdminApp() {
     document.addEventListener("keydown", key);
     return () => document.removeEventListener("keydown", key);
   }, [drawer]);
-  useEffect(() => { document.title = `${current?.label ?? "admin"} / dusk bot admin`; }, [current]);
+  const title = /^\/admin\/analytics\/([a-z]+)$/.exec(path)?.[1] ?? current?.label ?? "admin";
+  useEffect(() => { document.title = `${title} / dusk bot admin`; }, [title]);
   // once the first page is up, the other pages' code loads quietly and the sidebar's pages read their default view one
   // after another, so the first switch to each opens with its data
   const signedIn = !!me.data;
   // the page opened first reads alongside the sign-in check instead of after it
   const opened = useRef(path);
-  useEffect(() => { const item = currentItem(opened.current); if (item) warm(item.to); }, []);
+  useEffect(() => { const item = currentItem(opened.current); if (item) warm(item.to, null); }, []);
   useEffect(() => {
     if (!signedIn) return;
     let stopped = false;
@@ -230,7 +236,7 @@ export function AdminApp() {
       for (const fn of Object.values(load)) void fn().catch(() => {});
       for (const item of groupsFor(role).flatMap((group) => group.items)) {
         if (stopped) return;
-        warm(item.to);
+        warm(item.to, role);
         await new Promise((resolve) => setTimeout(resolve, 250));
       }
     };
@@ -257,7 +263,7 @@ export function AdminApp() {
               {group.items.map((item) => {
                 const active = current === item;
                 return (
-                  <Link key={item.to} to={item.to} onMouseEnter={() => warm(item.to)} onFocus={() => warm(item.to)} onTouchStart={() => warm(item.to)} aria-current={active ? "page" : undefined} className={cx("relative flex h-9 items-center gap-3 rounded-full px-3 text-14 transition-colors duration-200 ease-out max-lg:h-11", active ? "bg-pop text-ink" : "hover-side text-ink-2")}>
+                  <Link key={item.to} to={item.to} onMouseEnter={() => warm(item.to, knownRole)} onFocus={() => warm(item.to, knownRole)} onTouchStart={() => warm(item.to, knownRole)} aria-current={active ? "page" : undefined} className={cx("relative flex h-9 items-center gap-3 rounded-full px-3 text-14 transition-colors duration-200 ease-out max-lg:h-11", active ? "bg-pop text-ink" : "hover-side text-ink-2")}>
                     <span className={cx("relative", active ? "text-ink" : "text-ink-3")} aria-hidden>{item.icon}</span>
                     <span className="relative flex-1">{item.label}</span>
                   </Link>
@@ -277,7 +283,7 @@ export function AdminApp() {
                   const active = current === item;
                   return (
                     <li key={item.to}>
-                      <Link to={item.to} onMouseEnter={() => warm(item.to)} onFocus={() => warm(item.to)} onTouchStart={() => warm(item.to)} aria-current={active ? "page" : undefined} className={cx("relative flex h-8 items-center gap-3 rounded-full px-3 text-13 transition-colors duration-150 max-lg:h-11", active ? "bg-pop font-medium text-ink" : "hover-side text-ink-3")}>
+                      <Link to={item.to} onMouseEnter={() => warm(item.to, knownRole)} onFocus={() => warm(item.to, knownRole)} onTouchStart={() => warm(item.to, knownRole)} aria-current={active ? "page" : undefined} className={cx("relative flex h-8 items-center gap-3 rounded-full px-3 text-13 transition-colors duration-150 max-lg:h-11", active ? "bg-pop font-medium text-ink" : "hover-side text-ink-3")}>
                             <span aria-hidden className="relative text-ink-4">{item.icon}</span><span className="relative flex-1">{item.label}</span>
                       </Link>
                     </li>

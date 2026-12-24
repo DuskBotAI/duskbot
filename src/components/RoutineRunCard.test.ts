@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { RoutineRunCardData } from "../../shared/routine-run";
 import type { Message } from "@/state/store";
-import { hasRoutineExecutionTask, RoutineRunCard } from "./RoutineRunCard";
+import { hasRoutineExecutionTask, RoutineRunCard, shownInBotChat } from "./RoutineRunCard";
 
 function message(
   status: RoutineRunCardData["status"],
@@ -153,5 +153,10 @@ describe("RoutineRunCard", () => {
     expect(hasRoutineExecutionTask(tasks, "execution-thread")).toBe(true);
     expect(hasRoutineExecutionTask(tasks, "deleted-thread")).toBe(false);
     expect(hasRoutineExecutionTask(undefined, "execution-thread")).toBe(false);
+  });
+
+  it("shows nothing of a bot's routine running in its chat, in any state, and keeps a goal's outcome", () => {
+    for (const status of ["queued", "running", "waiting", "completed", "failed", "missed"] as const) expect(shownInBotChat(message(status))).toBe(false);
+    expect(shownInBotChat(message("completed", { goalStatus: "needs-input" }))).toBe(true);
   });
 });

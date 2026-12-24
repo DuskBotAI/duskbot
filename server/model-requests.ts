@@ -48,6 +48,8 @@ export interface ModelRequestServiceOptions {
   canPersist?: (botId: string, threadId: string, opensCard: boolean) => { ok: true } | { ok: false; status: number; error: string };
   validateTarget?: (proposerBotId: string, targetBotId: string) => string | null;
   validateModel?: (selection: ModelSelection, current: BotRecord) => string | null;
+  /** The engine id a request means when it names a saved key ("key 2", "MiniMax key 2") instead of an id. */
+  resolveInstance?: (named: string, current: BotRecord) => string | undefined;
   driverCapabilities?: (instanceId: string) => DriverCapabilities | undefined;
 }
 
@@ -137,6 +139,7 @@ export class ModelRequestService {
   private readonly validateTarget?: ModelRequestServiceOptions["validateTarget"];
   private readonly validateModel?: ModelRequestServiceOptions["validateModel"];
   private readonly driverCapabilities?: ModelRequestServiceOptions["driverCapabilities"];
+  private readonly resolveInstance?: ModelRequestServiceOptions["resolveInstance"];
 
   constructor(options: ModelRequestServiceOptions) {
     this.store = options.store;
@@ -146,6 +149,7 @@ export class ModelRequestService {
     this.validateTarget = options.validateTarget;
     this.validateModel = options.validateModel;
     this.driverCapabilities = options.driverCapabilities;
+    this.resolveInstance = options.resolveInstance;
   }
 
   propose(args: {
@@ -180,6 +184,7 @@ export class ModelRequestService {
       const refusal = this.validateTarget(args.botId, targetBotId);
       if (refusal) throw new ModelRequestError(refusal, 403);
     }
+    selection.instanceId = this.resolveInstance?.(selection.instanceId, target) ?? selection.instanceId;
     if (sameSelection(selection, target.modelSelection)) throw new ModelRequestError("Nothing would change");
     if (this.validateModel) {
       const refusal = this.validateModel(selection, target);

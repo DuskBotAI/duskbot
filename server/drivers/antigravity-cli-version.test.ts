@@ -191,7 +191,7 @@ process.stdin.once("data", () => { process.stderr.write("oauth2: invalid_grant\\
     try {
       const flow = await controller.start(runtime, profile);
       await expect(controller.complete(flow.flowId!, "4/0AbCdEfGhIjKlMnOp"))
-        .rejects.toThrow("Google didn't accept that code. Start sign-in again and paste the whole code from the Antigravity page.");
+        .rejects.toThrow("Google didn't accept that code. A code works once, and only from the Google page dusk bot opened last. Start sign-in again and copy the new code.");
     } finally {
       await controller.cancelAndWait();
     }

@@ -121,7 +121,7 @@ describe("Dusk, every person's helper", () => {
     expect(restarted.bots.filter((bot) => bot.chiefOfStaff).map((bot) => bot.id)).toEqual([chief.id]);
   });
 
-  it("adopts a new install's renamed Dusk with its history instead of making another, and puts the intro on top of a new conversation", () => {
+  it("adopts a new install's renamed Dusk with its history instead of making another, and puts the intro at the end of its open chat, never a new one", () => {
     const store = new Store(selection);
     const seeded = seededBefore(store);
     const first = seeded.threadId;
@@ -134,9 +134,10 @@ describe("Dusk, every person's helper", () => {
     expect(adopted).toMatchObject({ name: "Jarvis", color: "chrome", chiefOfStaff: true, defaultBot: {} });
     expect(store.bots).toHaveLength(2);
     expect(history).toHaveLength(2);
-    expect(store.messagesFor(first).map((message) => message.id)).toEqual(history);
-    expect(adopted.threadId).not.toBe(first);
-    expect(store.messagesFor(adopted.threadId).map((message) => message.helperIntro)).toEqual([true]);
+    expect(store.messagesFor(first).map((message) => message.id).slice(0, 2)).toEqual(history);
+    expect(adopted.threadId).toBe(first);
+    expect(adopted.tasks).toHaveLength(1);
+    expect(store.messagesFor(first).map((message) => Boolean(message.helperIntro))).toEqual([false, false, true]);
     boot(new Store(selection));
     expect(intros(new Store(selection), new Store(selection).bot(seeded.id)!)).toHaveLength(1);
   });

@@ -26,6 +26,8 @@ else
 fi
 # a home package whose file, signature and sha256 disagree keeps the service from starting: refuse before shipping
 node deploy/account/check-home-package.mjs "$env_file"
+# node runs the service with type stripping only: a parameter property or an enum crash-loops it at start
+node deploy/account/check-strip-types.mjs
 # the account service runs TypeScript directly on Node 24 (/opt/node24 on the VPS; the system node is older)
 "${DEPLOY:-deploy}" . --name "$name" --domain "$domain" --env-file "$env_file" \
   --install "export PATH=/opt/node24/bin:\$PATH COREPACK_ENABLE_DOWNLOAD_PROMPT=0 CI=1; corepack pnpm install --frozen-lockfile --ignore-scripts && DUSK_DASHBOARD_BASE=/dashboard/ DUSK_SITE_URL=$site corepack pnpm build:dashboard" \

@@ -133,6 +133,8 @@ export function pickSessionModel(
     variant: string | undefined;
     reportedModel: string | undefined;
     catalog: ModelCatalog;
+    /** The models the account offers, as last listed (null: unknown). */
+    accountModels?: ReadonlySet<string> | null;
     launchedThisTurn: boolean;
   },
 ): SessionModelPick {
@@ -145,10 +147,16 @@ export function pickSessionModel(
     variant = turn.variant;
   }
   const wanted = turn.model;
-  const accountModels = support.sessionModelEnv && !session.launchModel && offered.length ? new Set(offered) : null;
+  // Only a process started for this turn lists the account's models as they are now; one started on a default it took
+  // unchecked may list that default too, unless the default is plainly missing.
+  const accountModels = support.sessionModelEnv && input.launchedThisTurn && offered.length
+    && (!session.launchModel || !offered.includes(session.launchModel)) ? new Set(offered) : null;
   // A pooled process missing a catalog model predates the catalog: fail and respawn, never run another (the catalog holds picker ids; `wanted` may be the resolved wire id, so check both).
+  // A model the account's own latest list also lacks is gone (Google retired Gemini 3.8 Flash), not new: a fresh process would not offer it either.
+  const known = input.accountModels;
   const staleProcess = Boolean(support.fallbackModel && wanted && !input.launchedThisTurn && offered.length
-    && !offered.includes(wanted) && catalog.options.some((option) => option.id === wanted || option.id === requested.model));
+    && !offered.includes(wanted) && catalog.options.some((option) => option.id === wanted || option.id === requested.model)
+    && (!known || known.has(wanted) || (requested.model !== undefined && known.has(requested.model))));
   let notice: string | null = null;
   // A local injected model is never swapped for the account's fallback.
   if (support.fallbackModel && offered.length && !decodeInjectId(requested.model)

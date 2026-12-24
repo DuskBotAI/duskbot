@@ -3,6 +3,7 @@
 // above the signed floor and not on the signed block list; it waits for an idle moment; it is on trial until its
 // self-test passes and the next runs go through; a failed self-test or the first two runs failing in a row rolls it
 // back to the version before, never below the floor. Pure: the callers fetch, verify signatures, install and restart.
+import { runOutcome, type RunFailure, type UsageReason } from "./usage-signals.ts";
 
 export const SEMVER = /^\d+\.\d+\.\d+$/;
 
@@ -54,8 +55,21 @@ export const idleForUpdate = (busy: readonly string[]) => !busy.some(code => UPD
 export const TRIAL_RUNS = 2;
 export const TRIAL_MS = 24 * 3_600_000;
 
-/** `excused`: runs that failed for want of their computer (docker or its gate not answering), which the version on trial
- * does not own: never counted for or against it */
+/** why a routine run failed that no version owns: its bot ended it as failed (trigger action=fail: a site refused it, an
+ *  input was missing), nobody answered its question, it never started (missed, held), or the person's own AI account
+ *  turned it away (a usage limit, a sign-in) */
+const TASK_REASONS: ReadonlySet<UsageReason> = new Set(["bot_failed", "unanswered", "missed", "held", "rate_limit", "quota", "auth"]);
+const MISSING_TARGET: ReadonlySet<string> = new Set(["The assigned bot no longer exists", "The assigned room or coordinator no longer exists"]);
+/** a failed routine run the version on trial does not own (taskFailure's reasons, or its bot or room was deleted) */
+export function taskFailure(run: RunFailure): boolean {
+  if (run.status === "completed") return false;
+  if (run.error && MISSING_TARGET.has(run.error)) return true;
+  const { reason } = runOutcome(run);
+  return reason !== undefined && TASK_REASONS.has(reason);
+}
+
+/** `excused`: runs that failed for want of their computer (docker or its gate not answering) or for the task itself
+ * (taskFailure), which the version on trial does not own: never counted for or against it */
 export interface UpdateTrial { to: Release; from: Release | null; at: number; selfTest: "pending" | "passed"; runs: Array<{ id: string; ok: boolean }>; excused?: string[] }
 export interface UpdateRecord {
   current: Release | null;
@@ -120,11 +134,12 @@ export function selfTested(record: UpdateRecord, ok: boolean, now: number): Verd
   return review(record, now);
 }
 
-/** a run finished on the version on trial; the same run twice counts once. `infra`: it failed for want of its computer */
-export function sawRun(record: UpdateRecord, run: { id: string; ok: boolean; infra?: boolean }, now: number): Verdict {
+/** a run finished on the version on trial; the same run twice counts once. `infra`: it failed for want of its computer;
+ * `task`: it failed for the task itself (taskFailure) */
+export function sawRun(record: UpdateRecord, run: { id: string; ok: boolean; infra?: boolean; task?: boolean }, now: number): Verdict {
   const trial = record.trial;
   if (!trial) return { action: "wait" };
-  if (!run.ok && run.infra) {
+  if (!run.ok && (run.infra || run.task)) {
     if (!trial.runs.some(r => r.id === run.id) && !trial.excused?.includes(run.id)) trial.excused = [...(trial.excused ?? []), run.id].slice(-50);
     return review(record, now);
   }
@@ -132,6 +147,15 @@ export function sawRun(record: UpdateRecord, run: { id: string; ok: boolean; inf
   if (trial.runs.length < TRIAL_RUNS && !trial.runs.some(r => r.id === run.id)) trial.runs.push({ id: run.id, ok: run.ok });
   if (trial.runs.length >= TRIAL_RUNS && trial.runs.every(r => !r.ok)) return rollback(record, "runs_failed");
   return review(record, now);
+}
+
+/** a run the trial counted turned out to have failed for the task itself (a reconciler from before taskFailure counted
+ *  it): it stops counting, for or against */
+export function excuseRun(record: UpdateRecord, id: string): void {
+  const trial = record.trial;
+  if (!trial || !trial.runs.some(r => r.id === id && !r.ok)) return;
+  trial.runs = trial.runs.filter(r => r.id !== id);
+  if (!trial.excused?.includes(id)) trial.excused = [...(trial.excused ?? []), id].slice(-50);
 }
 
 /** the trial's state now, and a blocked running version */

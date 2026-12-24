@@ -285,6 +285,31 @@ test("a child that says it is listening gets the grace before it times out", asy
   assert.equal((await probe(true)).outcome, "ready");
 });
 
+test("the listening line cuts a slow poll short: the next probe runs right after it", async () => {
+  const clock = fakeClock();
+  const listening = listeningSignal();
+  const startAt = BOOT_PROBE_FAST_WINDOW_MS + 100;
+  const heardAt = startAt + 200;
+  const probes = [];
+  const fetchImpl = async () => {
+    probes.push(clock.t);
+    if (clock.t < heardAt) throw new Error("ECONNREFUSED");
+    return { ok: true, status: 200, json: async () => OUR_BODY() };
+  };
+  // the line arrives in the middle of a 500 ms sleep
+  const sleep = async (ms) => {
+    const before = clock.t;
+    await clock.sleep(ms);
+    if (before < heardAt && clock.t >= heardAt) listening.hear("duskbot server on http://127.0.0.1:8799\n");
+  };
+  const outcome = await pollServerIdentity({
+    port: 8799, pid: () => 4242, bootTimeoutMs: 60_000, now: clock.now, sleep,
+    isListening: listening.heard, fetchImpl,
+  });
+  assert.equal(outcome.outcome, "ready");
+  assert.ok(probes.at(-1) - heardAt <= BOOT_PROBE_FAST_INTERVAL_MS, `probed ${probes.at(-1) - heardAt} ms after the line`);
+});
+
 test("the listening line is heard when stdout splits it across chunks", () => {
   const listening = listeningSignal();
   listening.hear("boot… duskbot ser");

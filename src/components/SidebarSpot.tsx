@@ -50,6 +50,7 @@ export function spotFor(update: AppUpdateState, asked: boolean, restarting: bool
   const version = update.available ?? null;
   const percent = update.progress == null ? null : Math.round(update.progress * 100);
   if (version && update.blocked === "move") return { kind: "move", version };
+  if (version && percent !== null && !update.retrying) return { kind: "downloading", version, percent };
   if (update.manual) return { kind: "manual", version: update.manual.version };
   if (version) {
     if (update.retrying) return { kind: "retrying", version, percent };

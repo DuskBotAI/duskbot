@@ -326,7 +326,7 @@ describe("bots by recent activity", () => {
   const bot = (id: string, at: number, extra: object = {}) => ({ id, tasks: [{ createdAt: 1, lastThreadOrderAt: at }], ...extra });
 
   it("reads a bot's newest conversation, never a routine run or an archived one", () => {
-    expect(botActivityAt({ tasks: [{ createdAt: 5, updatedAt: 9 }, { createdAt: 2, lastThreadOrderAt: 20, routineRunId: "r" }, { createdAt: 3, lastThreadOrderAt: 30, archivedAt: 1 }] })).toBe(9);
+    expect(botActivityAt({ tasks: [{ createdAt: 5, updatedAt: 9 }, { createdAt: 2, lastThreadOrderAt: 40, background: true }, { createdAt: 2, lastThreadOrderAt: 20, routineRunId: "r" }, { createdAt: 3, lastThreadOrderAt: 30, archivedAt: 1 }] })).toBe(9);
     expect(botActivityAt({ tasks: [], createdAt: 4 })).toBe(4);
   });
 

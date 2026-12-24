@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { AppEntry } from "@/components/connect-apps/catalog";
 import { appIsAdded } from "./ConnectorsSheet";
-import { routineResultsThread } from "./RoutinesSheet";
+import { botOpensTo } from "@/state/thread-navigation";
 import { accountRows, shownComputer } from "./SettingsSheet";
 import { LEGAL_LINKS, SUPPORT_EMAIL, supportMail } from "../legal";
 import { swipeOffset, swipeRestingPosition } from "./SwipeRow";
@@ -40,15 +40,14 @@ describe("merged app connections", () => {
 });
 
 describe("routine results navigation", () => {
-  const bot = { threadId: "current-task", mainThreadId: "main-chat" };
+  const tasks = [{ threadId: "current-task" }, { threadId: "main-chat" }];
 
-  it("opens the configured results thread before the bot's main conversation", () => {
-    expect(routineResultsThread({ resultsThreadId: "reports" }, bot)).toBe("reports");
-    expect(routineResultsThread({}, bot)).toBe("main-chat");
+  it("opens the bot's starred chat, where its routines work", () => {
+    expect(botOpensTo({ threadId: "current-task", mainThreadId: "main-chat", tasks })).toBe("main-chat");
   });
 
-  it("falls back to the current conversation when there is no main thread", () => {
-    expect(routineResultsThread({}, { threadId: "current-task" })).toBe("current-task");
+  it("falls back to the current conversation when there is no main chat", () => {
+    expect(botOpensTo({ threadId: "current-task", tasks })).toBe("current-task");
   });
 });
 

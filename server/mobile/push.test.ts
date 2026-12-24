@@ -1,10 +1,10 @@
-import { generateKeyPairSync, verify } from "node:crypto";
+import { createHash, generateKeyPairSync, verify } from "node:crypto";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { connect, createServer, type ClientHttp2Session, type Http2Server, type IncomingHttpHeaders, type ServerHttp2Session, type ServerHttp2Stream } from "node:http2";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { createPushSender, pushRelayBase, READ_KIND, RELAY_RECHECK_MS, RELAY_TIMEOUT_MS, SERVICE_TIMEOUT_MS, type PushMessage } from "./push.ts";
+import { apnsAlertBody, createPushSender, fcmMessage, pushRelayBase, READ_KIND, RELAY_RECHECK_MS, RELAY_TIMEOUT_MS, SERVICE_TIMEOUT_MS, type PushMessage } from "./push.ts";
 
 const ec = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
 const rsa = generateKeyPairSync("rsa", { modulusLength: 2048 });
@@ -17,6 +17,12 @@ let directory: string;
 let apnsEnv: NodeJS.ProcessEnv;
 let fcmEnv: NodeJS.ProcessEnv;
 const timestamp = 1_800_000_000_000;
+
+it("carries the source place in iPhone and Android notification data", () => {
+  const placed = { ...message, environmentId: "env-cloud" };
+  expect(apnsAlertBody(placed)).toMatchObject({ dusk: { environmentId: "env-cloud" } });
+  expect(fcmMessage({ service: "fcm", token: "fixture-token", draws: true }, placed)).toMatchObject({ data: { environmentId: "env-cloud" } });
+});
 
 beforeAll(() => {
   directory = mkdtempSync(join(tmpdir(), "dusk-push-"));
@@ -110,8 +116,11 @@ describe("APNs push", () => {
       ":method": "POST", ":path": "/3/device/fixture-device", "apns-topic": "com.example.dusk",
       "apns-push-type": "alert", "apns-priority": "10",
     });
-    // each message stacks under its conversation instead of replacing the one before
-    expect(headers["apns-collapse-id"]).toBeUndefined();
+    // its own id, so a read takes exactly it away; distinct per message, so each still stacks under its conversation
+    expect(headers["apns-collapse-id"]).toBe(message.id);
+    const long = `n-${"x".repeat(80)}`;
+    expect(await push.send(target, { ...message, id: long })).toBe("sent");
+    expect(received[2].headers["apns-collapse-id"]).toBe(createHash("sha256").update(long).digest("hex"));
     const authorization = String(headers.authorization);
     expect(authorization.startsWith("bearer ")).toBe(true);
     const decoded = checkJwt(authorization.slice(7), "ES256");
@@ -122,6 +131,22 @@ describe("APNs push", () => {
     expect(JSON.parse(body)).toEqual({
       aps: { alert: { title: "Maus", body: "New message" }, sound: "default", "thread-id": "thread-1", "mutable-content": 1 }, dusk: data,
     });
+  });
+
+  it("sends an iPhone a read as a background push that shows nothing, names what it takes away, and carries no count", async () => {
+    expect(await sender().send(target, { ...message, kind: "read", badge: 2, ids: ["n0", message.id] })).toBe("sent");
+    const { headers, body } = received[0];
+    expect(headers).toMatchObject({ "apns-push-type": "background", "apns-priority": "5", "apns-topic": "com.example.dusk" });
+    expect(headers["apns-collapse-id"]).toBeUndefined();
+    const sent = JSON.parse(body);
+    expect(sent.aps).toEqual({ "content-available": 1 });
+    expect(sent.dusk).toMatchObject({ kind: "read", id: message.id, threadId: message.threadId, ids: `n0,${message.id}` });
+  });
+
+  it("sends an iPhone's count alone with its own keys: no alert, no sound, the low priority", async () => {
+    expect(await sender().sendBadge!(target, 0)).toBe("sent");
+    expect(received[0].headers).toMatchObject({ "apns-push-type": "alert", "apns-priority": "5", "apns-topic": "com.example.dusk" });
+    expect(JSON.parse(received[0].body)).toEqual({ aps: { badge: 0 } });
   });
 
   it("carries the sealed preview for the app's extension and the app icon's count", async () => {
@@ -436,6 +461,13 @@ describe("push relay", () => {
     expect(JSON.stringify(sent)).not.toContain("body text");
   });
 
+  it("passes on a push the relay's service refused, so it is not tried again; an older relay's answers read as before", async () => {
+    const refused = createPushSender({}, { fetch: relayFetch(200, { outcome: "refused" }), relay: () => "https://relay.example", log: vi.fn() });
+    expect(await refused.send({ service: "fcm", token: "fixture-token" }, message)).toBe("refused");
+    const odd = createPushSender({}, { fetch: relayFetch(200, { outcome: "something-new" }), relay: () => "https://relay.example", log: vi.fn() });
+    expect(await odd.send({ service: "fcm", token: "fixture-token" }, message)).toBe("failed");
+  });
+
   it("sends a Live Activity push through the relay, and none for FCM", async () => {
     const fetch = relayFetch(200, { outcome: "sent" });
     const push = createPushSender({}, { fetch, relay: () => "https://relay.example", log: vi.fn() });
@@ -443,6 +475,34 @@ describe("push relay", () => {
     expect(await push.sendActivity!({ service: "apns", token: "abcdef0123456789" }, activity)).toBe("sent");
     expect(JSON.parse(String(fetch.mock.calls[0]![1]?.body))).toEqual({ service: "apns", token: "abcdef0123456789", activity });
     expect(await push.sendActivity!({ service: "fcm", token: "abcdef0123456789" }, activity)).toBe("skipped");
+  });
+
+  it("sends an iPhone's count alone through a relay that says it draws one, and never through one that does not", async () => {
+    const answers = (badges: boolean) => vi.fn<typeof fetch>(async (_url, init) => new Response(JSON.stringify(init?.method === "POST" ? { outcome: "sent" } : { services: ["apns"], ...(badges ? { badges: true } : {}) }), { status: 200 }));
+    const older = answers(false);
+    expect(await createPushSender({}, { fetch: older, relay: () => "https://relay.example" }).sendBadge!({ service: "apns", token: "abcdef0123456789" }, 0)).toBe("skipped");
+    expect(older.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(0);
+    const current = answers(true);
+    const push = createPushSender({}, { fetch: current, relay: () => "https://relay.example" });
+    expect(await push.sendBadge!({ service: "apns", token: "abcdef0123456789", environment: "sandbox" }, 3)).toBe("sent");
+    expect(await push.sendBadge!({ service: "apns", token: "abcdef0123456789" }, 0)).toBe("sent");
+    const posts = current.mock.calls.filter(([, init]) => init?.method === "POST").map(([, init]) => JSON.parse(String(init?.body)));
+    expect(posts[0]).toEqual({ service: "apns", token: "abcdef0123456789", environment: "sandbox", message: { id: "badge", kind: "badge", botId: "badge", botName: "dusk bot", threadId: "badge", badge: 3 } });
+    expect(current.mock.calls.filter(([, init]) => init?.method !== "POST")).toHaveLength(1);
+    expect(await push.sendBadge!({ service: "fcm", token: "abcdef0123456789" }, 1)).toBe("skipped");
+  });
+
+  it("sends an iPhone's read through a relay that says it sends one, and never through one that would show it as an alert", async () => {
+    const answers = (reads: boolean) => vi.fn<typeof fetch>(async (_url, init) => new Response(JSON.stringify(init?.method === "POST" ? { outcome: "sent" } : { services: ["apns", "fcm"], badges: true, ...(reads ? { reads: true } : {}) }), { status: 200 }));
+    const read = { id: "n1", kind: "read", title: "", botId: "b1", botName: "Nova", threadId: "t1", ids: ["n0", "n1"] };
+    const older = answers(false);
+    const old = createPushSender({}, { fetch: older, relay: () => "https://relay.example" });
+    expect(await old.send({ service: "apns", token: "abcdef0123456789" }, read)).toBe("skipped");
+    expect(await old.send({ service: "fcm", token: "abcdef0123456789", draws: true }, read)).toBe("sent");
+    expect(older.mock.calls.filter(([, init]) => init?.method === "POST").map(([, init]) => JSON.parse(String(init?.body)).service)).toEqual(["fcm"]);
+    const current = answers(true);
+    expect(await createPushSender({}, { fetch: current, relay: () => "https://relay.example" }).send({ service: "apns", token: "abcdef0123456789" }, read)).toBe("sent");
+    expect(current.mock.calls.filter(([, init]) => init?.method === "POST").map(([, init]) => JSON.parse(String(init?.body)).message)).toEqual([{ id: "n1", kind: "read", botId: "b1", botName: "Nova", threadId: "t1", ids: "n0,n1" }]);
   });
 
   it("keeps its own keys ahead of the relay", async () => {

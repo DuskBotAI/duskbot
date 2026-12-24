@@ -4,6 +4,7 @@ import { dirname } from "node:path";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { z } from "zod";
 import { rollbackKeeping } from "../sqlite-rollback.ts";
+import { ensureRoom } from "../disk-room.ts";
 
 import { APPROVAL_MODES } from "../../shared/approval-mode.ts";
 import { TERMINAL, type Assignment, type AssignmentEvent, type EventKind, type InboxItem, type Owner } from "./types.ts";
@@ -208,6 +209,10 @@ export function openRuntimeStore(path: string): RuntimeStore {
     db.exec("PRAGMA journal_mode = WAL");
     db.exec("PRAGMA synchronous = NORMAL");
   }
+  // node:sqlite is built with SQLITE_TEMP_STORE=1, so a sort or statement journal larger than the page cache goes to a
+  // temp file in /var/tmp; a managed home's root disk past its root-only reserve refused it and this store threw
+  // SQLITE_FULL at every start (2026-12-03). The store is small enough to keep that work in memory.
+  db.exec("PRAGMA temp_store = MEMORY");
   db.exec(SCHEMA);
 
   const statements = {
@@ -248,6 +253,7 @@ export function openRuntimeStore(path: string): RuntimeStore {
         throw error;
       } finally { depth -= 1; }
     }
+    ensureRoom();
     db.exec("BEGIN IMMEDIATE");
     depth = 1;
     try {

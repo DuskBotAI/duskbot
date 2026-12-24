@@ -35,10 +35,7 @@
 .settings-backdrop {
   position: absolute;
   inset: 0;
-  background: rgb(0 0 0 / 0.5);
-}
-@container style(--code-color-scheme: dark) {
-  .settings-backdrop { background: rgb(0 0 0 / 0.7); }
+  background: var(--color-scrim);
 }
 
 /* centred by the scrim, not by a transform, so a dialog opened from a pane can still sit fixed over the window */
@@ -61,6 +58,8 @@
   --color-focus: #1e86fc;
 }
 .settings-dialog:focus-visible { outline: none; }
+/* Connect an AI: a card over the window; on a phone, a page of its own (below) */
+.settings-dialog[data-connect-ai] { width: min(520px, 100vw - 32px); max-height: min(680px, 100vh - 32px); }
 .settings-layout {
   display: flex;
   box-sizing: border-box;
@@ -551,7 +550,7 @@
 @media (min-width: 640px) {
   [data-settings-sheet] .settings-nav { padding-top: 6px; }
   :root [data-settings-sheet] .settings-dialog .settings-pane { gap: 28px; }
-  :root [data-settings-sheet] .settings-dialog .settings-pane [data-settings-rows]:not([data-settings-rows] [data-settings-rows]) {
+  :root [data-settings-sheet] .settings-dialog .settings-pane :is([data-settings-rows], [data-panel-card-surface]):not([data-settings-rows] [data-settings-rows]) {
     padding: 4px;
     border-radius: 14px;
     background-color: color-mix(in srgb, var(--color-ink) 2.75%, transparent);
@@ -559,7 +558,7 @@
   :root [data-settings-sheet] .settings-dialog .settings-pane [class*="bg-composer"][class*="rounded-[12px]"]:not([data-settings-rows]) {
     background-color: color-mix(in srgb, var(--color-ink) 2.75%, transparent);
   }
-  :root [data-settings-sheet] .settings-dialog .settings-pane [data-settings-rows] > :is(button, a, div, label):not(.contents, [hidden], [data-settings-rows]) { border-radius: 10px; }
+  :root [data-settings-sheet] .settings-dialog .settings-pane :is([data-settings-rows], [data-panel-card-surface]) > :is(button, a, div, label):not(.contents, [hidden], [data-settings-rows]) { border-radius: 10px; }
   :root [data-settings-sheet] .settings-dialog .settings-pane [data-settings-group-head] { margin-bottom: 8px; }
   :root [data-settings-sheet] .settings-dialog .settings-pane [data-settings-rows] :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], .bg-transparent), textarea:not(.bg-transparent), :is(div, label):has(> input.bg-transparent):is(.border)) {
     background-color: color-mix(in srgb, var(--color-ink) 7%, transparent);
@@ -655,6 +654,11 @@
   .settings-nav-item > .ui-icon:not(.settings-nav-chevron) { color: color-mix(in srgb, var(--color-ink) 68%, transparent); }
   .settings-nav-chevron { display: block; flex-shrink: 0; margin-inline-start: auto; color: color-mix(in srgb, var(--color-ink) 40%, transparent); }
   .settings-dialog[data-phone-view] .settings-close { display: none; }
+  /* the whole screen, its close under the status bar's safe area beside the title, never a card with a dead strip under it */
+  .settings-dialog[data-connect-ai] { width: 100%; max-height: none; }
+  .settings-dialog[data-connect-ai] .settings-pane-header { padding-top: calc(var(--m-safe-top, env(safe-area-inset-top)) + 12px); }
+  .settings-dialog[data-connect-ai] .settings-close { top: calc(var(--m-safe-top, env(safe-area-inset-top)) + 3px); inset-inline-end: 6px; width: 44px; height: 44px; }
+  .settings-dialog[data-connect-ai] .settings-scroll { padding-bottom: calc(16px + var(--m-safe-bottom, env(safe-area-inset-bottom))); }
   .settings-dialog:not([data-phone-view]) .settings-pane-header { padding-inline-end: 44px; }
   .settings-panel { height: 100%; }
   .settings-wipe { background-color: var(--settings-phone-page); }
@@ -663,6 +667,7 @@
     min-height: 56px;
     padding: env(safe-area-inset-top) 16px 0 8px;
   }
+  .templates-sheet .settings-pane-header { min-height: 0; padding: calc(env(safe-area-inset-top) + 14px) 52px 0 34px; }
   .settings-pane-header [data-settings-back] { width: 44px; height: 44px; margin: 0; border-radius: 9999px; color: var(--color-ink); }
   .settings-pane { padding: 8px 16px calc(32px + env(safe-area-inset-bottom)); }
   :root .settings-dialog .settings-pane,
@@ -724,3 +729,19 @@
 :root .settings-dialog .settings-pane [data-select-pill]:is(:enabled:hover, [aria-expanded="true"]) { background-color: color-mix(in srgb, var(--color-ink) 9%, transparent); }
 :root .settings-dialog .settings-pane [data-select-pill] > svg { transition: rotate 150ms ease-out; }
 :root .settings-dialog .settings-pane [data-select-pill][aria-expanded="true"] > svg { rotate: 180deg; }
+
+/* a fold in a pane (Advanced): its rows open with their height and a fade, as Connect apps' folds do */
+.settings-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 240ms var(--dusk-ease-out), opacity 180ms var(--dusk-ease-out);
+}
+.settings-fold[data-open] { grid-template-rows: 1fr; opacity: 1; }
+/* the fold's own top padding is the gap under its button, so a closed fold leaves no space */
+:root .settings-dialog .settings-pane section[data-settings-block="advanced-fold"] { gap: 0; }
+.settings-fold > * { min-height: 0; overflow: clip; overflow-clip-margin: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .settings-fold { transition: opacity 180ms var(--dusk-ease-out); }
+}
+:root[data-reduced-motion="true"] .settings-fold { transition: opacity 180ms var(--dusk-ease-out); }

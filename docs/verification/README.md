@@ -28,7 +28,12 @@ exception: `DUSK_OPENAI_LIVE_URL` crosses when it is a loopback
 `http://127.0.0.1:PORT` (the fake GPT-Live that
 `node --experimental-strip-types server/testing/fake-openai-live.ts` prints),
 and `DUSK_OPENAI_LIVE_KEY` crosses only with it, so that key can only ever
-reach the fake.
+reach the fake. The chat-app fakes' `DUSK_TELEGRAM_API_URL`, `DUSK_DISCORD_API_URL` and
+`DUSK_TWILIO_API_URL` cross the same way, loopback only, and
+`DUSK_WEBHOOK_PUBLIC_URL` crosses only as an https origin on the reserved
+`.invalid` domain ([SMS](sms.md)). `DUSK_ARTIFACTS=0` or `1` crosses as itself: Artifacts
+(the bot tools, `/api/artifacts`, `features.artifacts` in the config status) are
+on by default, and `DUSK_ARTIFACTS=0` turns them off in the fixture.
 
 Pass the printed URL explicitly from a second terminal:
 
@@ -75,8 +80,11 @@ Use only mapped, tested commands:
 - [The Inbox on every plan](inbox.md)
 - [Reactions](reactions.md)
 - [Slack bots: own apps, Socket Mode, threaded replies](slack-bots.md)
+- [SMS (Twilio) chat channel](sms.md)
+- [Email chat channel](email-chat.md)
 - [Task fidelity: right place, right route, draft first](task-fidelity.md)
 - [Browser bench: hard real-world pages through the real browser](browser-bench.md)
+- [Browser feel: frame rate and latency of the live view](browser-feel.md)
 - [Chat widgets: prompts to try with a real bot](widget-prompts.md)
 - [Phone web app installation and safe areas](phone-web-app.md)
 - [Phone sync: pairing, relay and companion routes](mobile-sync.md)

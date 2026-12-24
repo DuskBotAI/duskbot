@@ -44,6 +44,10 @@ export interface ControlPlaneClient {
   health(): Promise<unknown>;
   requestOTP(email: string): Promise<unknown>;
   verifyOTP(email: string, otp: string): Promise<{ accountToken: string; user: ControlPlaneUser }>;
+  /** the account service's current email sign-in; requestOTP and verifyOTP are the retired control plane's */
+  startEmailSignIn(email: string, device?: { name?: string; platform?: string; appVersion?: string }): Promise<{ email: string; attempt: string; expiresIn: number }>;
+  finishEmailSignIn(email: string, attempt: string, code: string): Promise<{ accountToken: string; user: ControlPlaneUser }>;
+  endAppSession(accountToken: string): Promise<void>;
   me(accountToken: string): Promise<ControlPlaneUser>;
   listInstallations(accountToken: string): Promise<ControlPlaneInstallation[]>;
   ensureInstallation(input: {

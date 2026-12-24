@@ -6,6 +6,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Bot, Group } from "@/state/store";
 import { restoreComposerDraft } from "@/lib/drafts";
+import { clearCompactRefusal, compactRefused } from "@/lib/compact-busy";
 
 const ENGINE = "claude-3f0c2b1e-9d1a-4c55-8a51-0a3a6f1e2b7c";
 const spies = vi.hoisted(() => ({ dispatch: vi.fn(), api: vi.fn(async () => ({ ok: true })) }));
@@ -120,12 +121,16 @@ describe("/new and /compact in the composer", () => {
     expect(input().value).toBe("");
   });
 
-  it("asks to finish the reply first when /compact is sent mid-reply", () => {
+  it("offers to stop the reply when /compact is sent mid-reply, never as an error", () => {
+    clearCompactRefusal();
     render(true);
     fill("/compact ");
     enter();
     expect(spies.api).not.toHaveBeenCalled();
-    expect(actions()).toContainEqual({ type: "error", message: "Finish or stop the current reply first, then compact" });
+    expect(actions().some((action) => action.type === "error")).toBe(false);
+    expect(compactRefused(bot.threadId)).toBe(true);
+    expect(compactRefused("another-thread")).toBe(false);
+    clearCompactRefusal();
   });
 
   it("sends /new with words after it as an ordinary message", () => {

@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { REPLY_HABITS_PROMPT, replyHabitsPrompt, TOOL_HABITS_PROMPT } from "./reply-habits.ts";
 import { CHARACTER_PROMPT } from "./character.ts";
 
@@ -17,7 +17,7 @@ it("prefers batches for independent searches and keeps a native batching fallbac
 it("paces a turn in separate messages and leaves the steps to the status line", () => {
   expect(REPLY_HABITS_PROMPT).toContain("gets the answer at once, in one message, with no ack first");
   expect(REPLY_HABITS_PROMPT).toContain("Promise a check only when a tool you have will do it");
-  expect(REPLY_HABITS_PROMPT).toContain("at most one every 90 seconds");
+  expect(REPLY_HABITS_PROMPT).toContain("at most one a minute");
   expect(REPLY_HABITS_PROMPT).toContain("put a line holding only --- between them");
   expect(REPLY_HABITS_PROMPT).toContain("add a message starting \"Sources:\"");
   expect(TOOL_HABITS_PROMPT).toContain("Do not narrate steps; the status line shows what you are doing. Keep it current with set_status");
@@ -28,8 +28,9 @@ it("paces a turn in separate messages and leaves the steps to the status line", 
 it("finishes the job without asking leave for safe work, keeps a role from becoming a fence, and checks before saying done", () => {
   for (const quick of [false, true]) {
     const habits = replyHabitsPrompt(quick);
-    expect(habits).toContain("Act without asking on whatever is reversible and inside the ask: searching, reading, calculating, drafting, making files, setting up what they asked for.");
-    expect(habits).toContain("Ask once, and only before what cannot be undone or goes out to other people (sending, posting, buying, booking, deleting, publishing), or when your standing instructions say to; when Just do it is on, its line wins.");
+    expect(habits).toContain("Never ask what you can find or decide yourself: make the reasonable call, do the work in this turn and say what you did. Never ask \"want me to…?\" or \"shall I set it up?\" and never end on an offer; a full instruction is the go-ahead to build it.");
+    expect(habits).toContain("Ask only for a value the work needs that is not in this chat, earlier chats, your memory, About the user, your tools or connected apps, or before spending money past what they approved: ask for that one thing with the reason, and do every part that does not need it. Fill other gaps with sensible defaults, named in a few words.");
+    expect(habits).toContain("Send, post, book or delete only what they asked for; their ask is the go-ahead, so never ask again in chat (dusk bot shows an approval card where their settings want one).");
     expect(habits).toContain("Your role is what you are best at, not a fence");
     expect(habits).toContain("Say done only when it reached them or a check showed it; otherwise say where it stands (drafted, waiting and until when, or blocked by what).");
     expect(habits).toContain("An \"Open items\" line lists their earlier asks not yet delivered: deliver them, or say in one line what stops you.");
@@ -51,7 +52,7 @@ it("ends on the result, not a habitual offer, whatever an app's own notes say", 
   for (const quick of [false, true]) {
     const habits = replyHabitsPrompt(quick);
     expect(habits).toContain("Stop when the answer is done: no recap");
-    expect(habits).toContain("Never stall on an offer: when the next step is the obvious rest of what they want, do it instead of asking \"want me to…?\" or \"shall I set it up?\"; a full instruction is the go-ahead to build it. Offer only a truly optional step, in one short line.");
+    expect(habits).toContain("never end on an offer; a full instruction is the go-ahead to build it.");
     expect(habits).toContain("never change this");
     expect(habits).not.toContain("at most one concrete offer");
   }
@@ -107,6 +108,16 @@ it("sounds like a friend, not a help desk: no stock phrases or flattery, wit onl
   }
 });
 
+it("answers a short or yes or no question in a line or two, never a definition paragraph", () => {
+  for (const quick of [false, true]) {
+    const habits = replyHabitsPrompt(quick);
+    expect(habits).toContain("A short or yes/no one gets a sentence or two, no definition");
+    expect(habits).toContain("\"know smm panels?\" \"Yeah, sites selling followers in bulk\"");
+    expect(habits).not.toContain("half a minute");
+  }
+  expect(CHARACTER_PROMPT).toContain("a short question gets a short answer");
+});
+
 it("without a tool that runs code, never claims a run and does the job another way instead of refusing", () => {
   expect(TOOL_HABITS_PROMPT).toContain("With no tool that runs code or commands, never claim to have run anything: do the job with what you have");
   expect(TOOL_HABITS_PROMPT).not.toContain("running it needs a computer connected to you");
@@ -120,7 +131,8 @@ it("runs independent parts at once and keeps a first ask going when a second one
   for (const quick of [false, true]) {
     const prompt = replyHabitsPrompt(quick);
     expect(prompt).toContain("runs them at once, each in its own subagent where you can, then merges;");
-    expect(prompt).toContain("separate jobs they want to read on their own go in start_thread, each named in your reply; clicks and typing in a browser go one at a time.");
+    expect(prompt).toContain("then merges; clicks and typing in a browser go one at a time.");
+    expect(prompt).not.toContain("start_thread");
     expect(prompt).toContain("Stop researching once what you read supports the answer.");
     expect(prompt).toContain("A separate new ask does not replace the first: do both, and send each result when it is ready, opening with which ask it finishes.");
   }
@@ -138,4 +150,22 @@ it("leads an angry person with the fix, never a sorry or a confession it cannot 
     expect(replyHabitsPrompt(quick)).toContain("a quick comeback or the fix first, never a corporate apology or a defence");
     expect(replyHabitsPrompt(quick)).toContain("Own a mistake you can see you made in a few words (\"That's on me.\")");
   }
+});
+
+it("turns a longer answer into a point, then short lines in plain words, whichever app updates are on", () => {
+  for (const quick of [false, true]) {
+    const habits = replyHabitsPrompt(quick);
+    expect(habits).toContain("A longer answer (several parts, steps, numbers or options): the point in one plain sentence, then short bullets or a numbered list, one idea per line");
+    expect(habits).toContain("no coined terms or metaphors they did not use");
+    expect(habits).toContain("A short or yes/no one gets a sentence or two");
+  }
+  expect(CHARACTER_PROMPT).toContain("Longer answers, lists, drafts and schedules are exempt");
+});
+
+describe("acks and greetings", () => {
+  it("asks for varied acks and a specific line for bigger work; a mid-chat time-of-day greeting is removed in code, not asked for in the prompt", () => {
+    expect(REPLY_HABITS_PROMPT).toContain("never \"On it\"");
+    expect(REPLY_HABITS_PROMPT).toContain("for a bigger job one line on what you will do");
+    expect(REPLY_HABITS_PROMPT).not.toContain("Good morning");
+  });
 });

@@ -49,7 +49,7 @@ import { moveBetweenTabs, PANEL_TABS, panelTabProps, scrollTabsWithWheel, TAB_PA
 import { releaseComputerPanelFocus, useComputerPanelEntry } from "@/lib/computer-panel-focus";
 import { useComputerPanelResize } from "./computer-panel-resize";
 import {
-  computerPanelTabs,
+  computerPanelTabs, panelTakesSignIn,
   readComputerPanelView,
   resolveComputerPanelView,
   writeComputerPanelView,
@@ -138,11 +138,14 @@ export function ComputerPanel({
   fullscreen,
   inline = false,
   visible = true,
+  addComputer = true,
   onReport,
 }: {
   bot: Bot;
   inline?: boolean;
   visible?: boolean;
+  /** Inline, with no computer to show: offer to add one (dusk cloud). Off, it draws nothing and reports `noComputer`. */
+  addComputer?: boolean;
   /** Inline: the screen's stage and the server's own words for a problem, for the tab's status and its Advanced. */
   onReport?: (report: InlineReport) => void;
   /** Grok's full view of the screen over the whole window, opened from the bot panel; `wake` wakes a sleeping desktop. */
@@ -276,6 +279,13 @@ export function ComputerPanel({
   // the card wakes from its first frame: a click before the status (or this code) arrived waits here for it
   const wakeKey = `${profileBot.id}:${profileBot.threadId}`;
   const [queuedWake, setQueuedWake] = useState<string | null>(() => inline && takeQueuedComputerWake(profileBot.id) ? wakeKey : null);
+  // the wake button leaves while a wake waits and a new one comes back if it never woke: the keyboard goes back onto it
+  const refocusWake = useRef(false);
+  const wakeButton = useCallback((node: HTMLButtonElement | null) => {
+    if (!node || !refocusWake.current) return;
+    refocusWake.current = false;
+    if (!document.activeElement || document.activeElement === document.body) node.focus({ preventScroll: true });
+  }, []);
   const [storedPanelView, setPanelView] = useState<ComputerPanelView>(() => readComputerPanelView(bot.id));
   const tabsContext = { browser: storedPanelView === "browser" || profileBot.computer === "browser" };
   const panelTabs = computerPanelTabs(tabsContext);
@@ -364,14 +374,14 @@ export function ComputerPanel({
   const [pageRequest, setPageRequest] = useState<PanelPage>();
   usePanelPage(fullscreen ? "" : bot.id, (page) => { selectPanelView("browser"); setPageRequest(page); });
   useEffect(() => {
-    if (fullscreen || !requestedSignIn || requestedSignIn.consumed) return;
+    if (!requestedSignIn || requestedSignIn.consumed || !panelTakesSignIn(requestedSignIn.place, { fullscreen: Boolean(fullscreen), inline })) return;
     const view = requestedSignIn.place === "browser" ? "browser" : "computer";
     explicitPanelView.current = true;
     setPanelView(view);
     writeComputerPanelView(bot.id, view);
     if (view === "browser") setSignInRequest({ url: requestedSignIn.url, site: requestedSignIn.site, nonce: requestedSignIn.requestId });
     dispatch({ type: "signInFocusConsumed", requestId: requestedSignIn.requestId });
-  }, [bot.id, dispatch, requestedSignIn, fullscreen]);
+  }, [bot.id, dispatch, requestedSignIn, fullscreen, inline]);
 
   useEffect(() => {
     let alive = true;
@@ -1236,9 +1246,12 @@ export function ComputerPanel({
       else if (wakeVm) void runVmAction("vm-start");
       else { setError(null); setRetry(value => value + 1); }
     };
-    // no computer to show: the bot gets its own (from the browser it was set to), or one is added; never a browser-only card
+    // no computer to show: the bot gets its own (from the browser it was set to), or one is added where that is offered
     const noComputer = phase === "browser" || phase === "auto-unavailable" || (phase === "off" && profileBot.computer !== "off");
     const ownComputer = noComputer && profileBot.computer === "browser" && Boolean(state.config?.vps?.configured);
+    if (noComputer && !ownComputer && !addComputer && !remoteFrame) {
+      return onReport ? <InlineReporter stage="asleep" detail={null} noComputer onReport={onReport} /> : null;
+    }
     const needsAdmin = placeSeat.role !== "admin" && (noComputer || phase === "vps-stopped" || phase === "vps-unconfigured" || phase === "vps-incompatible");
     const wake = () => {
       if (checking) setQueuedWake(wakeKey);
@@ -1269,7 +1282,7 @@ export function ComputerPanel({
       <div data-inline-computer="" data-stage={stage}>
         <div data-panel-screen="" aria-busy={stage === "loading" || undefined} className={COMPUTER_FRAME_CLASS} style={{ aspectRatio: String(screenAspect) }}>
           {wakeRequested ? null : frame ?? (
-            <button type="button" data-panel-action="open-computer" data-stage={stage} onClick={wake} disabled={waking || (phase === "off" && !noComputer) || needsAdmin || (phase === "error" && !vpsStatus?.configured)}
+            <button type="button" ref={wakeButton} data-panel-action="open-computer" data-stage={stage} onClick={(event) => { refocusWake.current = document.activeElement === event.currentTarget; wake(); }} disabled={waking || (phase === "off" && !noComputer) || needsAdmin || (phase === "error" && !vpsStatus?.configured)}
               aria-label={frameActionLabel}
               className={COMPUTER_WAKE_BUTTON_CLASS}>
               <AsleepMascot bot={bot} />
@@ -1280,7 +1293,7 @@ export function ComputerPanel({
         </div>
         {problem && <ProblemLine problem={problem} name={bot.name} lineShown={phase === "vps-incompatible" && !frame} disabled={needsAdmin} onFix={() => fix(problem.fix, problem.keepsFiles)} />}
         {/* an update needs no explanation: the server's own words stay out of the panel */}
-        {onReport && <InlineReporter stage={stage} detail={phase === "vps-incompatible" ? null : errorText || null} onReport={onReport} />}
+        {onReport && <InlineReporter stage={stage} detail={phase === "vps-incompatible" ? null : errorText || null} noComputer={false} onReport={onReport} />}
       </div>
     );
   }
@@ -1654,10 +1667,11 @@ export function ComputerPanel({
   );
 }
 
-export interface InlineReport { stage: "screen" | "loading" | "asleep" | "off"; detail: string | null }
+/** `noComputer`: nothing drawn, as the bot has no computer here and none is offered (`addComputer` off). */
+export interface InlineReport { stage: "screen" | "loading" | "asleep" | "off"; detail: string | null; noComputer: boolean }
 
-function InlineReporter({ stage, detail, onReport }: InlineReport & { onReport: (report: InlineReport) => void }) {
-  useEffect(() => { onReport({ stage, detail }); }, [stage, detail, onReport]);
+function InlineReporter({ stage, detail, noComputer, onReport }: InlineReport & { onReport: (report: InlineReport) => void }) {
+  useEffect(() => { onReport({ stage, detail, noComputer }); }, [stage, detail, noComputer, onReport]);
   return null;
 }
 

@@ -554,7 +554,22 @@ describe("the v1 input queue", () => {
     queue.enqueue(key("keyDown", "a"));
     queue.enqueue(key("keyDown", "shift")); queue.enqueue(key("keyDown", "b")); queue.enqueue(key("keyUp", "b")); queue.enqueue(up); queue.enqueue(key("keyUp", "shift"));
     first.resolve(); await queue.settle();
-    expect(send.mock.calls.slice(2).map(([body]) => body)).toEqual([key("keyUp", "b"), up, key("keyUp", "shift")]);
+    expect(send.mock.calls.slice(2).flatMap(([body]) => (body.events as Record<string, unknown>[] | undefined) ?? [body])).toEqual([key("keyUp", "b"), up, key("keyUp", "shift")]);
+    expect(onError).toHaveBeenCalledOnce();
+  });
+
+  it("takes later clicks right after a refused one, without a reconnect", async () => {
+    const onError = vi.fn();
+    const send = vi.fn<(body: Record<string, unknown>) => Promise<void>>().mockRejectedValueOnce(new Error("Pepper is busy. Try again.")).mockResolvedValue();
+    const queue = createLiveInputQueue(send, onError);
+    const down = { type: "input_mouse", eventType: "mousePressed", x: 5, y: 5, button: "left", clickCount: 1, modifiers: 0 };
+    queue.enqueue(down); queue.enqueue(up);
+    await queue.drain();
+    expect(onError).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ message: "Pepper is busy. Try again." }));
+    expect(queue.stopped()).toBe(false);
+    queue.enqueue({ ...down, x: 9 }); queue.enqueue(up);
+    await queue.drain();
+    expect(send.mock.calls.map(([body]) => body)).toEqual([down, up, { ...down, x: 9 }, up]);
     expect(onError).toHaveBeenCalledOnce();
   });
 

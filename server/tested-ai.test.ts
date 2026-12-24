@@ -427,6 +427,18 @@ describe("testing an AI with one tiny message before a new bot's default trusts 
     }
   });
 
+  it("tests a saved key past an AI only found on this computer, so bots on the free backup move to the key once it answers", async () => {
+    const gemini = { ...ready("gemini", "openai-compat"), access: "api" as const };
+    answers.gemini = async () => "OK";
+    instances = [{ ...ready("claude", "claudeAgent"), found: true }, gemini, ready("opencodeGo", "opencodeGo", { freeFallback: true })];
+    tested = make();
+    await boot();
+    await wait(10 * MINUTE);
+    expect(sent("claude"), "a found AI is never picked, so its test decides nothing").toBe(0);
+    expect(sent("gemini")).toBe(1);
+    expect(leavesFreeBackup(instances, { modelSelection: on("opencodeGo") }, { answered: tested.answered })).toBe(true);
+  });
+
   it("with a saved default, tests no AI that signs in on its own: its sign-in already counts", async () => {
     saved = on("opencodeGo");
     instances = [ready("opencodeGo", "opencodeGo", { freeFallback: true }), ready("claude", "claudeAgent")];

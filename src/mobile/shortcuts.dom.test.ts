@@ -6,7 +6,10 @@ import { askForCall, takeCallAsk } from "@/lib/call";
 import { initialState, type AppState, type Bot } from "@/state/store";
 import type { MobileConnectionRecord } from "../../shared/mobile-link";
 import type { MobilePlatform } from "./platform";
-import { shortcutAction, useShortcuts, type ShortcutAction, type ShortcutsBridge } from "./shortcuts";
+import { getDraft } from "@/lib/drafts";
+import { installSystemDialogs } from "@/lib/system-dialog";
+import { useOfferedComposerFiles } from "@/lib/composer-offers";
+import { shareBot, shortcutAction, useShortcuts, type ShortcutAction, type ShortcutsBridge } from "./shortcuts";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -21,7 +24,7 @@ beforeEach(() => {
   setBots = vi.fn<ShortcutsBridge["setBots"]>(); forget = vi.fn<ShortcutsBridge["forget"]>();
   bridge = { setBots, forget, onAction: (listener) => { fire = listener; return () => {}; } };
 });
-afterEach(() => { act(() => root.unmount()); });
+afterEach(() => { act(() => root.unmount()); installSystemDialogs(null); });
 
 function mount(state: Partial<AppState>, connections = linked) {
   const dispatch = vi.fn(), switchTo = vi.fn(async () => {}), openChat = vi.fn();
@@ -74,6 +77,96 @@ describe("Siri and Shortcuts runs", () => {
     expect(app.switchTo).toHaveBeenCalledWith("cloud");
     expect(JSON.parse(sessionStorage.getItem("dusk.mobile.shortcut.held")!)).toEqual({ kind: "send", place: "env-cloud", botId: "nova", text: "Hi" });
     expect(app.dispatch).not.toHaveBeenCalled();
+  });
+});
+
+describe("a share from another app", () => {
+  const nova = { id: "nova", name: "Nova", threadId: "t-nova", messages: [], defaultBot: {} } as unknown as Bot;
+  const PIXEL = btoa("jpeg-bytes");
+
+  it("reads text, base64 pictures and a picked bot, and drops an empty share", () => {
+    expect(shortcutAction({ kind: "share", text: " https://example.com ", images: [] })).toEqual({ kind: "share", text: "https://example.com", images: [] });
+    expect(shortcutAction({ kind: "share", place: "env-home", botId: "kiln", text: "", images: [PIXEL, "not base64!", 3] }))
+      .toEqual({ kind: "share", place: "env-home", botId: "kiln", text: "", images: [PIXEL] });
+    expect(shortcutAction({ kind: "share", place: "env-home", botId: "../x", text: "hi", images: [] })).toBeNull();
+    expect(shortcutAction({ kind: "share", text: "  ", images: [] })).toBeNull();
+  });
+
+  it("goes to the place's default bot when none was picked", () => {
+    expect(shareBot([kiln, nova])?.id).toBe("nova");
+    expect(shareBot([{ ...nova, hidden: true } as Bot, kiln])?.id).toBe("kiln");
+  });
+
+  it("opens the bot's chat with the words in its draft and the pictures offered to its composer", () => {
+    const app = mount({ bots: [kiln, nova] });
+    const taken: File[][] = [];
+    const Composer = () => { useOfferedComposerFiles("bot:nova:t-nova", (files) => taken.push(files)); return null; };
+    act(() => fire({ kind: "share", text: "Look at this https://example.com", images: [PIXEL] }));
+    expect(app.openChat).toHaveBeenCalledWith("nova");
+    expect(app.dispatch).not.toHaveBeenCalled();
+    expect(getDraft(localStorage, "bot:nova:t-nova")).toBe("Look at this https://example.com");
+    const composer = createRoot(document.createElement("div"));
+    act(() => composer.render(createElement(Composer)));
+    expect(taken).toHaveLength(1);
+    expect(taken[0]![0]).toMatchObject({ name: "shared-1.jpg", type: "image/jpeg" });
+    act(() => composer.unmount());
+  });
+
+  it("a picked bot on another place switches there first", () => {
+    const app = mount({});
+    act(() => fire({ kind: "share", place: "env-cloud", botId: "nova", text: "Hi", images: [] }));
+    expect(app.switchTo).toHaveBeenCalledWith("cloud");
+    expect(app.openChat).not.toHaveBeenCalled();
+  });
+
+  it("does not open another bot when the picked bot is no longer in this place", () => {
+    const alert = vi.fn(async () => "confirm" as const);
+    installSystemDialogs({ alert, form: vi.fn() });
+    const app = mount({ bots: [kiln] });
+    act(() => fire({ kind: "share", place: "env-home", botId: "removed", text: "private note", images: [] }));
+    expect(app.openChat).not.toHaveBeenCalled();
+    expect(app.dispatch).toHaveBeenCalledWith({ type: "error", message: "That bot is no longer available. Share again after opening the right bot." });
+    expect(alert).toHaveBeenCalledWith({ title: "That bot is no longer available. Share again after opening the right bot.", confirmLabel: "OK", singleAction: true, tone: "neutral" });
+    expect(getDraft(localStorage, "bot:kiln:t-kiln")).toBe("");
+  });
+
+  it("keeps this place open and explains when an image-only share cannot be retained", () => {
+    const alert = vi.fn(async () => "confirm" as const);
+    installSystemDialogs({ alert, form: vi.fn() });
+    const app = mount({});
+    vi.stubGlobal("sessionStorage", {
+      getItem: () => null,
+      setItem: () => { throw new DOMException("Quota exceeded", "QuotaExceededError"); },
+      removeItem: () => {},
+    });
+    try {
+      act(() => fire({ kind: "share", place: "env-cloud", botId: "nova", text: "", images: [PIXEL] }));
+      expect(app.switchTo).not.toHaveBeenCalled();
+      expect(app.dispatch).toHaveBeenCalledWith({ type: "error", message: "Couldn't carry that action to the other place. Open the place first, then try again." });
+      expect(alert).toHaveBeenCalledWith({ title: "Couldn't carry that action to the other place. Open the place first, then try again.", confirmLabel: "OK", singleAction: true, tone: "neutral" });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("does not carry only the text when a shared image exceeds storage", () => {
+    const app = mount({});
+    const saved: string[] = [];
+    vi.stubGlobal("sessionStorage", {
+      getItem: () => null,
+      setItem: (_key: string, value: string) => {
+        if (JSON.parse(value).images.length) throw new DOMException("Quota exceeded", "QuotaExceededError");
+        saved.push(value);
+      },
+      removeItem: () => {},
+    });
+    try {
+      act(() => fire({ kind: "share", place: "env-cloud", botId: "nova", text: "See this", images: [PIXEL] }));
+      expect(app.switchTo).not.toHaveBeenCalled();
+      expect(saved).toEqual([]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 

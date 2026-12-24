@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { Bot, Message } from "@/state/store";
+import type { Bot, Group, Message } from "@/state/store";
 import { noteTurnEvent, resetTurnLive, turnLive } from "@/state/turn-status";
 import { noteReplyEvent, resetLiveReplies } from "@/state/live-reply";
-import { ambientBot, ambientSnapshot } from "./summary";
+import { ambientBot, ambientRoom, ambientSnapshot } from "./summary";
 
 let at = 0;
 const message = (fields: Partial<Message>): Message => ({ id: `m${++at}`, at, role: "bot", kind: "text", ...fields }) as Message;
@@ -106,5 +106,39 @@ describe("the summary the island and the dock draw", () => {
     expect(snapshot.bots.map((entry) => [entry.id, entry.avatar])).toEqual([["nova", "/api/bots/nova/avatar.png"], ["far", null]]);
     expect(snapshot.labels.idle).toBe("Idle");
     expect(snapshot.lang).toBe("en");
+  });
+
+  describe("group conversations", () => {
+    const room = (fields: Partial<Group> = {}): Group => ({ id: "room1", threadId: "rt1", name: "Launch crew", memberIds: ["nova", "quill"], defaultResponder: "all", bulletin: "", unread: false, createdAt: 1, messages: [], ...fields }) as unknown as Group;
+    const members = [bot(), bot({ id: "quill", name: "Quill", color: "orange", threadId: "t2" } as Partial<Bot>)];
+
+    it("feed the island the room like a bot: named for the room, drawn as the member speaking now", () => {
+      const working = ambientRoom(room({ busyBotId: "quill", turnStartedAt: 50 }), members, [], turnLive)!;
+      expect(working).toMatchObject({ id: "room1", threadId: "rt1", name: "Launch crew", color: "orange", status: "working", room: true, since: 50 });
+      expect(working.detail).toContain("Quill");
+      const resting = ambientRoom(room({ unread: true, messages: [message({ text: "Shipped the build", from: { botId: "nova", name: "Nova" } } as Partial<Message>)] }), members, [], turnLive)!;
+      expect(resting).toMatchObject({ status: "done", color: "blue", unread: true, line: "Nova: Shipped the build" });
+      expect(resting.chat?.map((entry) => entry.text)).toEqual(["Shipped the build"]);
+    });
+
+    it("wait on the person for a question or an approval in the room, answerable in place", () => {
+      const asking = ambientRoom(room({ messages: [approval()] }), members, [], turnLive)!;
+      expect(asking).toMatchObject({ status: "needs-you", waits: "approval", approval: { requestId: "r1", threadId: "rt1" } });
+      const waiting = ambientRoom(room({ tasks: [{ threadId: "rt1", title: "x", createdAt: 1, activity: "waiting-on-you" }] }), members, [], turnLive)!;
+      expect(waiting).toMatchObject({ status: "needs-you", waits: "other" });
+    });
+
+    it("join the snapshot after the bots, without bot-to-bot channels or rooms with no member left", () => {
+      const snapshot = ambientSnapshot(members, [], turnLive, "en", undefined, null, [
+        room(), room({ id: "dm1", threadId: "dt", dm: true }), room({ id: "empty", threadId: "et", memberIds: ["gone"] }),
+      ]);
+      expect(snapshot.bots.map((entry) => [entry.id, entry.room ?? false])).toEqual([["nova", false], ["quill", false], ["room1", true]]);
+    });
+
+    it("stay quiet while the person has the room open in the focused app", () => {
+      const watch = { selectedId: "room1", focused: true, watched: new Map<string, string>() };
+      const [, , shown] = ambientSnapshot(members, [], turnLive, "en", watch, null, [room({ unread: true })]).bots;
+      expect(shown).toMatchObject({ id: "room1", quiet: true });
+    });
   });
 });

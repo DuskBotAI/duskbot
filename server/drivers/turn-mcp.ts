@@ -1,11 +1,13 @@
 // The stdio MCP servers a turn hands an agent (harness proxies and the person's own), shared by the ACP
 // family and Muse Code so the owner's tool selection applies alike.
 import type { SendTurnInput } from "../contracts.ts";
+import { outboundSendKey } from "../../shared/declined-sends.ts";
 import { canUseMcpServer } from "../../shared/tool-scope.ts";
 import { harnessMcpTokenEnv } from "../harness-mcp-token.ts";
+import { CALL_TOOL, directoryCallTarget } from "../mcp-directory.ts";
 import { appMountFor, gateServer, mcpStdioServer, type AppMount } from "../mcp-gate-config.ts";
 import { AGENTS_ENV_HEADER, OWN_MCP_HTTP_PATH } from "../routes/own-mcp-http-path.ts";
-import { TOOL_SCHEMA_PROFILE_ENV, toolSchemaProfileFor, type ToolSchemaProfileId } from "../tool-schema-profile.ts";
+import { TOOL_SCHEMA_PROFILE_ENV, toolSchemaProfile, toolSchemaProfileFor, type ToolSchemaProfileId } from "../tool-schema-profile.ts";
 import { AGENTS_MCP_ENV } from "./agents-mcp-env.ts";
 import { OWN_APPS_SERVER } from "../../shared/own-apps.ts";
 import { shareToolBudget, TOOL_LIMIT_ENV, TOOL_LIMIT_HEADER } from "../tool-count-limit.ts";
@@ -36,14 +38,30 @@ export function turnStdioMcpServers(turn: SendTurnInput, options: { schemaProfil
   add("email", turn.integrations?.email);
   add("device", turn.integrations?.device);
   add("computer", turn.integrations?.localComputer);
+  const remoteDirectory = Boolean(toolSchemaProfile(schemaProfile)?.directoryLimits);
+  const rawRemotes = new Map<string, { server: unknown; apps?: AppMount }>();
   // User servers after the built-ins: a residual name collision keeps the built-in.
   for (const [name, server] of Object.entries(turn.integrations?.custom ?? {})) {
     if (servers.some((existing) => existing.name === name)) continue;
     const apps = appMountFor(name, turn);
-    if (apps && !("url" in server)) observedCommands.set(name, apps);
-    const stdio = "url" in server ? mcpStdioServer(server, { nodeEnv: { ELECTRON_RUN_AS_NODE: "1" }, ...(apps ? { apps } : {}) })
-      : (apps || schemaProfile) && turn.toolScope === undefined
-        ? gateServer({ name, server, threadId: turn.threadId, budget: 0, nodeEnv: { ELECTRON_RUN_AS_NODE: "1" }, ...(apps ? { apps } : {}), schemaProfile })
+    if ("url" in server) {
+      if (turn.toolScope !== undefined) {
+        rawRemotes.set(name, { server, ...(apps ? { apps } : {}) });
+        servers.push({ name, command: "", args: [], env: {} });
+        continue;
+      }
+      const stdio = mcpStdioServer(server, {
+        nodeEnv: { ELECTRON_RUN_AS_NODE: "1" },
+        ...(remoteDirectory ? { directory: { name } } : {}),
+        ...(apps ? { apps } : {}),
+      });
+      if (!stdio) continue;
+      servers.push({ name, command: stdio.command, args: stdio.args ?? [], env: stdio.env ?? {} });
+      continue;
+    }
+    if (apps) observedCommands.set(name, apps);
+    const stdio = (apps || schemaProfile) && turn.toolScope === undefined
+      ? gateServer({ name, server, threadId: turn.threadId, budget: 0, nodeEnv: { ELECTRON_RUN_AS_NODE: "1" }, ...(apps ? { apps } : {}), schemaProfile })
       : server;
     if (!stdio) continue;
     servers.push({ name, command: stdio.command, args: stdio.args ?? [], env: stdio.env ?? {} });
@@ -51,9 +69,19 @@ export function turnStdioMcpServers(turn: SendTurnInput, options: { schemaProfil
   const profiled = (server: TurnStdioMcpServer) =>
     schemaProfile ? { ...server, env: { ...server.env, [TOOL_SCHEMA_PROFILE_ENV]: schemaProfile } } : server;
   const fitted = turn.toolScope === undefined ? servers.map(profiled) : servers.filter((server) => canUseMcpServer(turn.toolScope, server.name)).map((server) => {
-    const apps = observedCommands.get(server.name);
-    const gated = gateServer({ name: server.name, server: { command: server.command, args: server.args, env: server.env },
-      threadId: turn.threadId, budget: 0, toolScope: turn.toolScope, nodeEnv: { ELECTRON_RUN_AS_NODE: "1" }, ...(apps ? { apps } : {}), schemaProfile });
+    const remote = rawRemotes.get(server.name);
+    const apps = remote ? remote.apps : observedCommands.get(server.name);
+    const gated = gateServer({
+      name: server.name,
+      server: remote ? remote.server : { command: server.command, args: server.args, env: server.env },
+      threadId: turn.threadId,
+      budget: 0,
+      toolScope: turn.toolScope,
+      nodeEnv: { ELECTRON_RUN_AS_NODE: "1" },
+      ...(apps ? { apps } : {}),
+      ...(remote && remoteDirectory ? { directory: true } : {}),
+      schemaProfile,
+    });
     if (!gated) throw new Error("Tool selection requires an MCP gate.");
     return profiled({ name: server.name, command: gated.command, args: gated.args, env: gated.env });
   });
@@ -138,6 +166,42 @@ function withoutOwnBearers(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(withoutOwnBearers);
   if (!value || typeof value !== "object") return value;
   return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, OWN_BEARER.test(key) ? "" : withoutOwnBearers(inner)]));
+}
+
+/** Names of mounted ACP servers that expose remote tools through the proxy's tool directory. */
+export function directoryMcpServers(servers: readonly AcpMcpServer[]): ReadonlySet<string> {
+  const names = new Set<string>();
+  for (const server of servers) {
+    if ("url" in server) continue;
+    if (server.env.some(({ name, value }) => (name === "DUSK_REMOTE_MCP_DIRECTORY" && Boolean(value)) || (name === "DUSK_GATE_DIRECTORY" && value === "1"))) {
+      names.add(server.name);
+    }
+  }
+  return names;
+}
+
+/** Resolves an ACP permission request's summary, outbound sendKey and session-allow flag, blocking session-wide allow on directory `call_tool` calls. */
+export function acpDirectoryPermission(
+  toolCall: { title?: unknown; rawInput?: Record<string, unknown> },
+  tool: string,
+  directoryServers: ReadonlySet<string>,
+  isQuestion: boolean,
+): { rawSummary: string; sendKey?: string; isDirectoryCall: boolean } {
+  const baseSummary = String(toolCall.rawInput?.command ?? toolCall.title ?? tool);
+  if (isQuestion) return { rawSummary: baseSummary, isDirectoryCall: false };
+  const title = typeof toolCall.title === "string" ? toolCall.title.trim() : "";
+  const isDirectoryCall = Boolean(directoryServers.size && title) && (
+    title.toLowerCase() === CALL_TOOL || [...directoryServers].some((server) => {
+      const escaped = server.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/-/g, "[_-]");
+      return new RegExp(`(?:^|\\s)(?:mcp(?:__|_|\\.|:))?${escaped}(?:__|_|\\.|:)${CALL_TOOL}(?:$|\\b)`, "i").test(title);
+    })
+  );
+  if (!isDirectoryCall) return { rawSummary: baseSummary, sendKey: outboundSendKey(tool, toolCall.rawInput), isDirectoryCall: false };
+  const target = directoryCallTarget(CALL_TOOL, toolCall.rawInput);
+  const args = toolCall.rawInput && typeof toolCall.rawInput === "object" && !Array.isArray(toolCall.rawInput) ? toolCall.rawInput.arguments : undefined;
+  const rawSummary = target && !baseSummary.includes(target) ? `${baseSummary} (${target})` : baseSummary;
+  const sendKey = (target ? outboundSendKey(target, args) : undefined) ?? outboundSendKey(tool, toolCall.rawInput);
+  return { rawSummary, ...(sendKey ? { sendKey } : {}), isDirectoryCall: true };
 }
 
 /** What the turn's MCP servers offer the engine: which servers, how each starts, and the app tools, accounts and limits

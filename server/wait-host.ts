@@ -1,7 +1,8 @@
 import type { Notification } from "../shared/notification.ts";
 import { buildNotification } from "./notify.ts";
-import type { RoutineManager, RoutineRun } from "./routines.ts";
+import type { RoutineManager } from "./routines.ts";
 import type { BotRecord, Store } from "./store.ts";
+import { orderStandsNote } from "./turn-stop-gates.ts";
 import type { WaitManager, WaitManagerOptions } from "./waits.ts";
 
 export interface WaitHostDeps {
@@ -12,18 +13,9 @@ export interface WaitHostDeps {
   wrote(bot: BotRecord, threadId: string): void;
   notify(notification: Notification | null): void;
   enqueue(input: Parameters<RoutineManager["enqueueWebhook"]>[0]): { id: string };
-  cloudHome: boolean;
+  /** The person's orders to act in this chat that no turn has carried out yet. */
+  orders?(threadId: string): readonly string[];
   now?: () => number;
-}
-
-/** The chat a wait's follow-up run works in: the one it was asked in, never on a Cloud home or in a room. */
-export function waitRunChat(
-  run: Pick<RoutineRun, "botId" | "resultsThreadId">,
-  directChat: (botId: string, threadId: string) => boolean,
-  cloudHome: boolean,
-): string | null {
-  if (cloudHome || !run.resultsThreadId) return null;
-  return directChat(run.botId, run.resultsThreadId) ? run.resultsThreadId : null;
 }
 
 type CardStore = Pick<Store, "messagesFor" | "patchMessage">;
@@ -69,16 +61,17 @@ export function createWaitHost(deps: WaitHostDeps): Pick<WaitManagerOptions, "so
       return true;
     },
     followUp(wait) {
+      const orders = deps.orders?.(wait.threadId) ?? [];
       deps.enqueue({
         webhookId: `wait:${wait.id}`,
         webhookName: wait.label,
-        prompt: `[Wait finished: ${wait.label}] ${wait.followUp}`,
+        prompt: `[Wait finished: ${wait.label}] ${wait.followUp}${orders.length ? `\n\n${orderStandsNote(orders)}` : ""}`,
         botId: wait.botId,
         runOn: "maus",
         deliveryId: wait.id,
         receivedAt: now(),
         eventSource: "wait",
-        ...(deps.cloudHome ? {} : { resultsThreadId: wait.threadId }),
+        resultsThreadId: wait.threadId,
       });
     },
     showCard(wait) {

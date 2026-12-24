@@ -33,6 +33,14 @@ export function client(base: string) {
       await call("PATCH", `/api/bots/${bot.id}`, { name, modelSelection: { instanceId: "gw", model }, computer: "off", browser: false });
       return { id: bot.id, threadId: bot.threadId };
     },
+    /** Uploads a file as the composer does; put `attachedFileTag(saved)` on its own line in a message to attach it. */
+    async upload(name: string, mime: string, bytes: Uint8Array): Promise<{ path: string; name: string }> {
+      const q = new URLSearchParams({ name, uploadId: crypto.randomUUID() });
+      const res = await fetch(`${base}/api/files?${q}`, { method: "POST", headers: { "content-type": mime, origin: base }, body: bytes });
+      const parsed = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(`POST /api/files -> ${res.status}: ${parsed.error ?? "?"}`);
+      return { path: parsed.path, name: parsed.name ?? name };
+    },
     async bots(): Promise<Array<{ id: string; name: string }>> {
       return (await call("GET", "/api/bots?messages=0")).bots;
     },
@@ -89,3 +97,8 @@ export function client(base: string) {
     },
   };
 }
+
+const attribute = (value: string) => value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
+/** The line the composer adds for an attached file. */
+export const attachedFileTag = (file: { path: string; name: string }) => `<attached-file path="${attribute(file.path)}" name="${attribute(file.name)}" />`;

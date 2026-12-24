@@ -291,3 +291,28 @@ describe("groupTranscript", () => {
     ]);
   });
 });
+
+describe("advanced mode's turn folds", () => {
+  const turn = (message: Message, turnId = "adv"): Message => ({ ...message, turnId });
+  it("folds every step of an ended turn, failed ones and the lines between steps too, and keeps the lead line and the answer out", () => {
+    const ask: Message = { id: `u${++seq}`, at: seq, role: "user", kind: "text", text: "go" };
+    const lead = turn(text("On it."));
+    const read = turn(tool("Read"));
+    const between = turn(text("Found it, fixing."));
+    const failed = turn(tool("Bash", false));
+    const answer: Message = { ...turn(text("Done.")), turnTerminal: true };
+    const items = groupTranscript([ask, lead, read, between, failed, answer], { advanced: true });
+    expect(items.map((item) => item.kind === "message" ? item.message.id : item.kind)).toEqual([ask.id, lead.id, "turn", answer.id]);
+    const fold = items[2]!;
+    expect(fold.kind === "turn" && fold.messages.map((one) => one.id)).toEqual([read.id, between.id, failed.id]);
+    expect(fold.kind === "turn" && fold.unended).toBeUndefined();
+    expect(groupTranscript([ask, lead, read, between, failed, answer]).map((item) => item.kind === "message" ? item.message.id : item.kind))
+      .toEqual([ask.id, lead.id, "turn", between.id, failed.id, answer.id]);
+  });
+  it("folds a turn no reply has ended yet, its running step too", () => {
+    const steps = [turn(tool("Read"), "live"), turn(running("Bash"), "live")];
+    const items = groupTranscript(steps, { advanced: true });
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({ kind: "turn", unended: true });
+  });
+});

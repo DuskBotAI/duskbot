@@ -1,7 +1,8 @@
 // The box's way to the internet: an HTTP proxy (CONNECT for TLS, absolute-URI for plain HTTP) on a unix socket that a
 // loopback port inside the box is bridged to. Like the browser's SOCKS gate (server/browser/egress/gate.ts) it resolves
 // names itself and connects only to public addresses, so a bot's shell reaches neither this server's loopback routes,
-// the local network, the cloud metadata service nor Fly's private network, whatever name it uses.
+// the local network, the cloud metadata service nor Fly's private network, whatever name it uses. A self-hosted server's
+// box opens what its owner opened for the bots' browsers (boxDecider).
 import { createServer, request as httpRequest, type ClientRequest, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { connect, type Socket } from "node:net";
 import type { Duplex } from "node:stream";
@@ -33,6 +34,16 @@ export const BOX_EGRESS_RULES: EgressRules = {
 };
 
 export const boxRefusal = (target: { host: string; port: number }, addresses: readonly ResolvedAddress[]) => refusalFor(target, addresses, BOX_EGRESS_RULES);
+
+/** A self-hosted server's box follows that server's own egress settings (`browserEngine.egress`: the allow-list and the
+ * "Open sites on this server" switch), which never open dusk bot's own ports, cloud metadata or link-local addresses.
+ * Any other host, or a server whose rules are not set up yet, gets the box's public-only rules. */
+export function boxDecider(serverRules: () => EgressRules | null): NonNullable<EgressGateOptions["decide"]> {
+  return (target, addresses) => {
+    const rules = serverRules();
+    return refusalFor(target, addresses, rules?.host === "server" ? rules : BOX_EGRESS_RULES);
+  };
+}
 
 const HOP_BY_HOP = new Set(["proxy-connection", "proxy-authorization", "connection", "keep-alive", "transfer-encoding", "te", "trailer", "upgrade"]);
 

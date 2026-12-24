@@ -23,6 +23,7 @@ import { writeFileAtomic } from "../atomic.ts";
 import { DATA_DIR } from "../config.ts";
 import { antigravityRuntimesRoot } from "../engine-roots.ts";
 import { augmentedPath } from "../env-path.ts";
+import { InstallFailure, installFailureReason } from "../install-failure.ts";
 import { downloadMeter, type ProgressSink } from "../install-progress.ts";
 import {
   compareSemver,
@@ -325,6 +326,33 @@ export async function resolveAntigravityRuntime(
     : "Antigravity is not installed. Install the official Google runtime to continue.");
 }
 
+let replacedBinaryWaitMs = 2_000;
+
+export function setAntigravityReplacedBinaryWait(ms: number): void {
+  replacedBinaryWaitMs = ms;
+}
+
+const resolvedThisRun = new Set<string>();
+
+/** An Antigravity CLI update on Windows replaces agy.exe in place, so for a moment nothing runs at its path: one more
+ * look after a short wait finds the new binary. Only a binary that ran earlier is waited for; a missing install fails at once. */
+export async function resolveAntigravityRuntimeAfterUpdate(
+  binaryPath?: string,
+  env: NodeJS.ProcessEnv = process.env,
+  baseDir = DATA_DIR,
+): Promise<AntigravityRuntime> {
+  const key = `${baseDir}\0${binaryPath ?? ""}`;
+  try {
+    const runtime = await resolveAntigravityRuntime(binaryPath, env, baseDir);
+    resolvedThisRun.add(key);
+    return runtime;
+  } catch (error) {
+    if (!(error instanceof AntigravitySetupError) || !resolvedThisRun.has(key)) throw error;
+    await new Promise((settle) => setTimeout(settle, replacedBinaryWaitMs));
+    return resolveAntigravityRuntime(binaryPath, env, baseDir);
+  }
+}
+
 async function unlockDirectoryTree(directory: string): Promise<void> {
   if (process.platform === "win32") return;
   try {
@@ -405,12 +433,20 @@ async function pruneInactiveReleases(versionsDirectory: string, activeReleaseId:
   } catch {}
 }
 
+/** Anything that stops the download, short of a full disk, is the network's: a proxy, VPN or filter between here and Google. */
+function downloadFailure(error: unknown): InstallFailure {
+  if (error instanceof InstallFailure) return error;
+  const reason = installFailureReason(error);
+  const message = error instanceof Error ? error.message : String(error);
+  return new InstallFailure(reason === "disk" || reason === "permission" ? reason : "network", `Antigravity download failed: ${message}`, { cause: error });
+}
+
 async function installOnce(options: AntigravityInstallOptions): Promise<AntigravityRuntime> {
   const asset = options.asset === undefined
     ? await fetchAntigravityCliRelease({ fetchImpl: options.fetchImpl })
     : options.asset;
   if (!asset) {
-    throw new Error(`Google does not publish an Antigravity runtime for ${process.platform}-${process.arch}.`);
+    throw new InstallFailure("unsupported", `Google does not publish an Antigravity runtime for ${process.platform}-${process.arch}.`);
   }
   const releaseId = asset.sha512.slice(0, 64).toLowerCase();
   if (!RELEASE_ID_PATTERN.test(releaseId)) {
@@ -435,10 +471,10 @@ async function installOnce(options: AntigravityInstallOptions): Promise<Antigrav
     const disk = await statfs(versions, { bigint: true });
     const required = BigInt(MAX_DOWNLOAD_BYTES + MAX_EXECUTABLE_BYTES + FREE_SPACE_MARGIN);
     if (disk.bavail * disk.bsize < required) {
-      throw new Error(`Antigravity needs at least ${Math.ceil(Number(required) / 1024 / 1024)} MiB of free space to install.`);
+      throw new InstallFailure("disk", `Antigravity needs at least ${Math.ceil(Number(required) / 1024 / 1024)} MiB of free space to install.`);
     }
   } catch (error) {
-    if (error instanceof Error && error.message.includes("Antigravity needs")) throw error;
+    if (error instanceof InstallFailure) throw error;
     // statfs is unavailable on a few filesystems.
   }
 
@@ -492,9 +528,11 @@ async function installOnce(options: AntigravityInstallOptions): Promise<Antigrav
         await handle.close();
       }
       if (downloaded <= 0 || hash.digest("hex") !== asset.sha512.toLowerCase()) {
-        throw new Error("The Antigravity download failed its SHA-512 checksum check. Nothing was installed.");
+        throw new InstallFailure("checksum", "The Antigravity download failed its SHA-512 checksum check. Nothing was installed.");
       }
       meter.setup();
+    } catch (error) {
+      throw downloadFailure(error);
     } finally {
       clearTimeout(timeout);
     }

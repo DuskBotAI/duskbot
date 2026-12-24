@@ -226,26 +226,31 @@ export class RuntimeRouter {
 
   async agentRpc(session: string, spec: BrowserSpawnSpec, method: "tools/list" | "tools/call", params: unknown, beforeDispatch?: () => void, ctx?: StepContext): Promise<unknown> {
     const refusal = method === "tools/call" ? this.#refusal?.(session, spec, params) ?? purchaseGate.check(session, toolNameOf(params), await withPointNames(toolNameOf(params), (params as { arguments?: unknown } | null)?.arguments,
-      async (x, y) => pointName(await this.agentRpc(session, spec, "tools/call", { name: "agent_browser_eval", arguments: { script: pointNameScript(x, y), timeoutMs: 3_000 } }).catch(() => null)))) : null;
+      async (x, y) => pointName(await this.agentRpc(session, spec, "tools/call", { name: "agent_browser_eval", arguments: { script: pointNameScript(x, y), timeoutMs: 3_000 } }).catch(() => null))), ctx) : null;
     if (refusal) return { isError: true, content: [{ type: "text", text: refusal }] };
     const afterClaim = method === "tools/call" ? this.#afterClaim : undefined;
-    const dispatch = afterClaim ? () => {
+    // security: a purchase pass comes back only for a call refused before its first dispatch; both engines dispatch
+    // before anything of the call reaches the browser
+    let checkedIn = false;
+    const dispatch = method === "tools/call" && (afterClaim || ctx) ? () => {
       beforeDispatch?.();
-      const text = afterClaim(session, spec);
+      const text = afterClaim?.(session, spec);
       if (text) throw new ClaimRefused(text);
+      checkedIn = true;
     } : beforeDispatch;
     const target = chromeTarget(session, spec);
     let result: unknown;
     try {
       result = await (target ? this.#chrome.service.agentRpc(target, method, params, dispatch) : this.#old.agentRpc(session, spec, method, params, dispatch, ctx));
     } catch (error) {
-      if (method === "tools/call") purchaseGate.observe(session, { isError: true, content: [] });
+      if (method === "tools/call") purchaseGate.settle(session, ctx, !checkedIn);
       if (error instanceof ClaimRefused) return { isError: true, content: [{ type: "text", text: error.message }] };
       const refusal = method === "tools/call" ? browserRefusal(error) : null;
       if (refusal !== null) return { isError: true, content: [{ type: "text", text: refusal }] };
       throw error;
     }
     if (method !== "tools/call") return result;
+    purchaseGate.settle(session, ctx, !checkedIn && (result as { isError?: unknown } | null)?.isError === true);
     purchaseGate.observe(session, result);
     const annotated = this.#annotate ? this.#annotate(spec, result) : result;
     return this.#afterCall ? this.#afterCall(session, spec, annotated) : annotated;

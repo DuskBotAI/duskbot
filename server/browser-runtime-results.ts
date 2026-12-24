@@ -17,6 +17,11 @@ export function stillBusyToolError(call: string): { isError: true; content: Arra
   return { isError: true, content: [{ type: "text", text: `The browser is still busy with an earlier ${call} call that did not answer. This call did not run. Try again in a moment. If the browser stays busy, call ${BROWSER_RESTART_TOOL}; ${RESTART_COST}.` }] };
 }
 
+/** The engine never answered again after a lost call, so the runtime restarted the browser itself. */
+export function stuckRestartedResult(call: string, keepsSignIns: boolean): { content: Array<{ type: "text"; text: string }> } {
+  return { content: [{ type: "text", text: `The browser stopped answering after the earlier ${call} call, so dusk bot restarted it. This call did not run. Open pages were closed and anything typed into their forms is gone${keepsSignIns ? "; saved sign-ins are kept" : "; it is a temporary browser, so its sign-ins are gone too"}. Open the page you need again, fill its form again, and check whether the interrupted ${call} already happened before repeating it.` }] };
+}
+
 export function recoveredResult(call: string, url: string): { content: Array<{ type: "text"; text: string }> } {
   return { content: [{ type: "text", text: `The browser answers again: the earlier ${call} call that did not answer has ended, and it may have taken effect. This call did not run. The current page is ${url || "unknown"}. Check the page before you repeat the earlier action, then call again what you need.` }] };
 }

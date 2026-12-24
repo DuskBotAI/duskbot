@@ -316,22 +316,31 @@ public final class ChatStore {
     historyMissing = false
   }
 
-  /// Unsent messages of the open thread kept from an earlier launch show as local rows until the place has them.
+  /// Unsent messages of the open thread kept from an earlier launch, waiting or handed back, show as local rows until
+  /// the place has them.
   private func showHeld() {
     guard let outbox, let threadId else { return }
-    for entry in outbox.entries() where entry.kind == "bot" && entry.threadId == threadId && entry.ownerId == botId {
-      guard !messages.contains(where: { $0.sendId == entry.sendId }) else {
-        outbox.release(entry.sendId)
+    let held = outbox.entries().map { ($0, Self.notSentYet) } + outbox.notSent().map { ($0, Self.handedBack) }
+    for (entry, failure) in held where entry.kind == "bot" && entry.threadId == threadId && entry.ownerId == botId {
+      if isStored(entry.sendId) {
+        settle(entry.sendId)
         continue
       }
-      let parent = activeLeafId.flatMap { leaf in messages.contains { $0.id == leaf } ? leaf : nil }
-        ?? messages.last { !$0.id.hasPrefix(Self.localPrefix) }?.id
-      let local = WireMessage(id: Self.localPrefix + entry.sendId, role: "user", text: entry.text, at: entry.at, parentId: parent, sendId: entry.sendId)
-      messages.append(local)
-      activeLeafId = local.id
-      if sendStates[entry.sendId] == nil { sendStates[entry.sendId] = .failed(.network(code: -1, description: "not sent yet")) }
+      if !messages.contains(where: { $0.sendId == entry.sendId }) {
+        let parent = activeLeafId.flatMap { leaf in messages.contains { $0.id == leaf } ? leaf : nil }
+          ?? messages.last { !$0.id.hasPrefix(Self.localPrefix) }?.id
+        let local = WireMessage(id: Self.localPrefix + entry.sendId, role: "user", text: entry.text, at: entry.at, parentId: parent, sendId: entry.sendId)
+        messages.append(local)
+        activeLeafId = local.id
+      }
+      if sendStates[entry.sendId] == nil { sendStates[entry.sendId] = .failed(failure) }
     }
   }
+
+  /// Waiting in the outbox, sent again on its own when the place answers.
+  static let notSentYet = DuskError.network(code: -1, description: "not sent yet")
+  /// Handed back by the outbox: sent again only when the person retries it.
+  static let handedBack = DuskError.http(status: 0, code: "not_sent", message: nil)
 
   /// Starts a new thread in a bot and opens it.
   public func newThread(botId: String) async throws(DuskError) {
@@ -431,7 +440,7 @@ public final class ChatStore {
 
   /// Sends a failed message again with the same `sendId` (the place answers a duplicate with the same message).
   public func retry(sendId: String) async {
-    if outgoing[sendId] == nil, let held = outbox?.entries().first(where: { $0.sendId == sendId }), held.kind == "bot" {
+    if outgoing[sendId] == nil, let outbox, let held = (outbox.entries() + outbox.notSent()).first(where: { $0.sendId == sendId }), held.kind == "bot" {
       outgoing[sendId] = (held.ownerId, held.message, [])
     }
     guard outgoing[sendId] != nil else { return }
@@ -439,12 +448,14 @@ public final class ChatStore {
   }
 
   /// Sends what is waiting (on reconnect or resume): this launch's failed sends, then the place's persisted outbox
-  /// oldest first, one at a time, so a conversation gets its messages in the order they were written.
+  /// oldest first, one at a time, so a conversation gets its messages in the order they were written. What was handed
+  /// back waits for the person's retry.
   func flushOutbox() async {
     guard !flushing else { return }
     flushing = true
     defer { flushing = false }
-    for (sendId, state) in sendStates where outgoing[sendId] != nil {
+    let handedBack = Set(outbox?.notSent().map(\.sendId) ?? [])
+    for (sendId, state) in sendStates where outgoing[sendId] != nil && !handedBack.contains(sendId) {
       if case .failed = state { await deliver(sendId: sendId) }
     }
     guard let outbox else { return }
@@ -461,8 +472,11 @@ public final class ChatStore {
         }
       } catch {
         if !error.isTransient || tries >= Outbox.maxTries {
-          outbox.release(entry.sendId)
-          if entry.threadId == threadId, !isStored(entry.sendId) { sendStates[entry.sendId] = .failed(error); outgoing[entry.sendId] = (entry.ownerId, entry.message, []) }
+          outbox.handBack(entry.sendId)
+          if entry.threadId == threadId, entry.ownerId == botId, !isStored(entry.sendId) {
+            sendStates[entry.sendId] = .failed(Self.handedBack)
+            outgoing[entry.sendId] = (entry.ownerId, entry.message, [])
+          }
           continue
         }
         return
@@ -499,9 +513,11 @@ public final class ChatStore {
         dropLocal(sendId: sendId)
       }
     } catch {
-      guard outgoing[sendId] != nil else { return }
+      guard let current = outgoing[sendId] else { return }
       sendStates[sendId] = .failed(error)
-      if !error.isTransient && error != .cancelled { outbox?.release(sendId) }
+      if !error.isTransient && error != .cancelled && current.attachments.isEmpty {
+        outbox?.handBack(sendId, fallback: OutboxEntry(botId: current.botId, message: current.message))
+      }
     }
   }
 

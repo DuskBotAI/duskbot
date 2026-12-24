@@ -252,6 +252,20 @@ it("an archive whose save is still in the provider's queue past its wait is a wa
   expect(api.requests.filter(r => r.method === "POST" && r.path.endsWith("/snapshots"))).toHaveLength(1);
 });
 
+it("an archive whose save's operation ended but whose snapshot never appears is a failure, counted like any other, not a wait", async () => {
+  const api = await startFakeInstaboxApi({ setupPolls: 1 }); apis.push(api);
+  const provider = createInstaboxProvider({ apiKey: api.key, baseUrl: api.baseUrl, scope: SCOPE, pollMs: 1, settleMs: 40 });
+  const server = await provider.create(input);
+  await provider.power(server.id, "off");
+  api.slowSnapshots(1_000_000);
+  for (const state of ["succeeded", "cancelled"]) {
+    api.snapshotOperation(state);
+    const error = await provider.archive(server.id, `dusk-lost-${state}`).then(() => null, (failure: unknown) => failure);
+    expect(error).toBeInstanceOf(RetryableCloudError);
+    expect(error).not.toBeInstanceOf(ProviderPendingError);
+  }
+});
+
 it("treats limits, cooldowns and conflicts as waiting, deletes only with confirmation and a receipt, and never names the key", async () => {
   const { api, provider } = await fixture();
   const server = await provider.create(input);

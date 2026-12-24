@@ -26,7 +26,7 @@ export async function startFakeInstaboxApi(options: { now?: () => number; key?: 
   // the operation still under way on a machine: InstaBox runs one at a time and names it in the machine's `operationId`
   const active = new Map<string, Record<string, unknown>>();
   let queueStarts = false, queueSuspends = false;
-  let failNext = 0, limitNext = 0, busyNext = 0, startsBlockedUntil = 0, coldResume = false, refuseResume: string | null = null, stuckResume: string | null = null, stuckStarts = false, workspacePaused: string | null = null, growNeedsStop = false, usedGiB = 0, snapshotListReads = 0;
+  let failNext = 0, limitNext = 0, busyNext = 0, startsBlockedUntil = 0, coldResume = false, refuseResume: string | null = null, stuckResume: string | null = null, stuckStarts = false, workspacePaused: string | null = null, growNeedsStop = false, usedGiB = 0, snapshotListReads = 0, snapshotOpState = "running";
   // downloads cut part way: after this many bytes, the connection drops (InstaBox drops a download idle for 60 s)
   const cuts: number[] = [];
   let noEtag = false;
@@ -249,7 +249,7 @@ export async function startFakeInstaboxApi(options: { now?: () => number; key?: 
       if (m.state === "suspended") return error(res, 409, "operation_conflict");
       const s = { id: ident("sn"), name: body.name, status: "ready", createdAt: now(), source: m.id, volume: new Map(m.volume), files: new Map(m.files), diskGiB: m.diskGiB }; snapshots.set(s.id, s); saved.add(m.id);
       if (snapshotListReads > 0) {
-        const op = { ...operation(m, "snapshot"), state: "running" }; operations.set(op.id, op);
+        const op = { ...operation(m, "snapshot"), state: snapshotOpState }; operations.set(op.id, op);
         unlisted.set(s.id, { reads: snapshotListReads, operationId: op.id });
         return send(res, 202, op);
       }
@@ -288,6 +288,8 @@ export async function startFakeInstaboxApi(options: { now?: () => number; key?: 
     growNeedsStop(on = true) { growNeedsStop = on; },
     /** a snapshot save answers 202 with a running operation, and the snapshot stays out of every read for this many list reads */
     slowSnapshots(listReads: number) { snapshotListReads = listReads; },
+    /** the state the save's operation of a slowSnapshots save reads with ("succeeded": done, yet its snapshot never listed) */
+    snapshotOperation(state: string) { snapshotOpState = state; },
     /** a snapshot held out of the list by slowSnapshots is listed now, its save's operation succeeded */
     listSnapshot(snapshotId: string) { const wait = unlisted.get(snapshotId); if (wait) { unlisted.delete(snapshotId); Object.assign(operations.get(wait.operationId)!, { state: "succeeded", updatedAt: iso(now()) }); } },
     /** GiB of data on every machine's /data, for shrinks */

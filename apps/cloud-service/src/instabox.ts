@@ -147,6 +147,8 @@ export const SNAPSHOT_READ_MAX_MS = 2 * 3_600_000;
 export function snapshotReadMs(bytes: number): number {
   return Math.min(SNAPSHOT_READ_MAX_MS, Math.max(30 * 60_000, Math.ceil(bytes / (1024 * 1024)) * 1000));
 }
+/** an operation InstaBox has not finished, either way */
+const OPERATION_UNDER_WAY = new Set<unknown>(["queued", "pending", "running"]);
 /** how soon an archive whose snapshot is still being saved is looked at again */
 export const SNAPSHOT_PENDING_RETRY_MS = 60_000;
 /** times a cut backup read is continued before the backup counts as broken off */
@@ -325,7 +327,7 @@ export function createInstaboxProvider(options: InstaboxProviderOptions): Machin
       if (operationId) {
         const op = await call("GET", `/v1/operations/${operationId}`, { missingOk: true });
         if (op?.state === "failed") throw new InstaboxError(409, "snapshot_failed");
-        underWay = op !== null;
+        underWay = OPERATION_UNDER_WAY.has(op?.state);
       }
       if (Date.now() > end) {
         if (underWay) throw new ProviderPendingError("InstaBox snapshot still saving.", SNAPSHOT_PENDING_RETRY_MS);

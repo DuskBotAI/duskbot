@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { SNAPSHOT_PENDING_RETRY_MS } from "./instabox.ts";
 import { OWNER_SLEEP_GRACE_MS, WAKE_PATIENCE_MS } from "./lifecycle.ts";
 import { ProviderPendingError } from "./provider.ts";
+import { RetryableCloudError } from "../../dashboard/server/clouds/http.ts";
 import { pooledCostProfile } from "./power/pooled-profile.ts";
 import { DAY_MS, deletionVerdict, entitlementOf } from "./retention.ts";
 import { createSealer } from "../../dashboard/server/clouds/seal.ts";
@@ -291,6 +292,19 @@ it("an ended plan's archive still saving at the provider is looked at again late
   expect(warn.mock.calls.map(call => String(call[0])).filter(line => line.includes("step failed"))).toEqual([]);
   await f.settle(c, x => x.managed!.archive?.serverId === null, 20, SNAPSHOT_PENDING_RETRY_MS);
   expect(archive).toHaveBeenCalledTimes(2);
+  warn.mockRestore();
+});
+
+it("an ended plan's archive whose snapshot never appears is counted, and the operator hears at the eighth failure", async () => {
+  const f = await homeFixture();
+  const { c, sub } = await f.paid();
+  sub.status = "ended"; sub.currentPeriodEnd = f.now(); sub.lastEventAt = f.now();
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const archive = vi.spyOn(f.provider, "archive").mockRejectedValue(new RetryableCloudError("InstaBox snapshot not found after saving it."));
+  for (let n = 0; n < 60 && c.attempts < 8; n++) { f.advance(16 * 60_000); c.nextAttemptAt = 0; await f.service.reconcile(); }
+  expect(archive.mock.calls.length).toBeGreaterThanOrEqual(8);
+  expect(c.attempts).toBe(8);
+  expect(warn.mock.calls.map(call => String(call[0])).filter(line => line.startsWith(`clouds: ALERT cloud ${c.id}: its lifecycle step failed 8 times`))).toHaveLength(1);
   warn.mockRestore();
 });
 

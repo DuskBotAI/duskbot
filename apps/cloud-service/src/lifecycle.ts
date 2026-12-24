@@ -285,7 +285,7 @@ export function createLifecycle(deps: LifecycleDeps) {
       throw new StartHeldError(refused.reason, refused.recheckAt);
     }
     deps.starts?.admit();
-    const worst = deps.spend?.worst ?? 0;
+    const worst = deps.spend?.worst ?? 0, wasUp = deps.spend?.book(c.id).current?.up;
     if (deps.spend) {
       if (extra) spendNote(c, { e: "extra", cents: worst + extraCents, why: `retired_${kind}` });
       else {
@@ -298,9 +298,14 @@ export function createLifecycle(deps: LifecycleDeps) {
     let result: T;
     try { result = await run(); }
     catch (error) {
-      // refused outright (a limit, busy, a 4xx): nothing started, so nothing is owed; anything else may have been billed
-      const refusedByProvider = error instanceof ProviderLimitError || error instanceof ProviderBusyError || error instanceof ProviderError && error.status < 500;
-      if (deps.spend && refusedByProvider) spendNote(c, extra ? { e: "extra", cents: -(worst + extraCents), why: "refused" } : { e: "settle", cents: worst, void: true });
+      // refused outright (a limit, busy, a 4xx), or still carrying out what it took with no machine started on the way: nothing
+      // started, so nothing is owed; anything else may have been billed
+      const nothingStarted = error instanceof ProviderLimitError || error instanceof ProviderBusyError || error instanceof ProviderError && error.status < 500
+        || error instanceof ProviderPendingError && !error.started;
+      if (deps.spend && nothingStarted) {
+        spendNote(c, extra ? { e: "extra", cents: -(worst + extraCents), why: "refused" } : { e: "settle", cents: worst, void: true });
+        if (wasUp === false) spendMark(c, false);
+      }
       if (error instanceof ProviderLimitError) { if (error.info.nextStartAt !== null) deps.starts?.block(error.info.nextStartAt); }
       // a person's wake the provider failed to take (a 5xx, a timeout) is asked again in seconds: those are not counted as
       // starts that failed to come up, or a short provider blip would hold their next tries minutes apart

@@ -14,6 +14,7 @@ import { ProviderPendingError } from "./provider.ts";
 import { RetryableCloudError } from "../../dashboard/server/clouds/http.ts";
 import { tapConsole } from "../../dashboard/server/incidents/process.ts";
 import { pooledCostProfile } from "./power/pooled-profile.ts";
+import { createSpendLedger, fileSpendStore } from "./spend.ts";
 import { DAY_MS, deletionVerdict, entitlementOf } from "./retention.ts";
 import { createSealer } from "../../dashboard/server/clouds/seal.ts";
 import { BACKUP_SECRET, homeFixture, plan, SHA } from "./test-fixture.ts";
@@ -651,6 +652,28 @@ it("free starts keep no reserve: a home the provider restarted five times still 
   expect(c.status).toBe("sleeping");
   expect(c.managed!.stayReason).not.toBe("cost_reserve_used");
   expect(f.audit.entries(c.id).filter(e => e.action === "cost_ceiling_alert")).toHaveLength(0);
+});
+
+it("an ended plan's archive waiting on the provider books no start it did not make; one that resumed the machine keeps its booking", async () => {
+  const f = await homeFixture({ costProfile: pooledCostProfile() });
+  const { c, sub } = await f.paid();
+  sub.status = "ended"; sub.currentPeriodEnd = f.now(); sub.lastEventAt = f.now();
+  // the book as the log on disk replays it
+  const book = () => {
+    const b = createSpendLedger({ store: fileSpendStore(f.dataDir, "spend"), profile: pooledCostProfile(), reserveStarts: 5, now: f.now }).book(c.id).current!;
+    return { startCents: b.startCents, starts: b.starts, unplanned: b.unplanned, up: b.up, prepaid: b.prepaid };
+  };
+  const pending = (started = false) => new ProviderPendingError("InstaBox snapshot still saving.", SNAPSHOT_PENDING_RETRY_MS, started);
+  const archive = vi.spyOn(f.provider, "archive").mockRejectedValue(pending());
+  for (let n = 0; n < 30 && !archive.mock.calls.length; n++) { f.advance(15_000); c.nextAttemptAt = 0; await f.service.reconcile(); }
+  const before = book();
+  for (let n = 0; n < 8; n++) { f.advance(SNAPSHOT_PENDING_RETRY_MS); await f.service.reconcile(); }
+  expect(archive.mock.calls.length).toBeGreaterThanOrEqual(9);
+  expect(book()).toEqual(before);
+  expect(f.audit.entries(c.id).filter(e => e.action === "cost_ceiling_alert")).toEqual([]);
+  archive.mockRejectedValueOnce(pending(true));
+  f.advance(SNAPSHOT_PENDING_RETRY_MS); await f.service.reconcile();
+  expect(book()).toMatchObject({ starts: before.starts + 1, startCents: before.startCents + 7 });
 });
 
 it("the operator deletes an ended plan's cloud at once, never a paid one, and keeps its archive and backups for the retention days", async () => {

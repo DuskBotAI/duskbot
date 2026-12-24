@@ -128,29 +128,29 @@ impl AppState {
     pub fn append(&self, chat_id: &str, message: Message) -> Result<Message> {
         let mut ws = self.ws();
         let next = self.replies.waiting_ids(chat_id).into_iter().next();
-        self.place(find_chat(&mut ws, chat_id)?, message, next.as_deref())
+        place(&self.store, find_chat(&mut ws, chat_id)?, message, next.as_deref())
     }
 
     /// Adds a message above the one with the id `next`.
     pub fn insert_before(&self, chat_id: &str, message: Message, next: &str) -> Result<Message> {
-        self.place(find_chat(&mut self.ws(), chat_id)?, message, Some(next))
+        place(&self.store, find_chat(&mut self.ws(), chat_id)?, message, Some(next))
     }
+}
 
-    fn place(&self, chat: &mut Chat, message: Message, next: Option<&str>) -> Result<Message> {
-        match chat.messages.iter().position(|m| Some(m.id.as_str()) == next) {
-            Some(position) => {
-                let mut changed = chat.clone();
-                changed.messages.insert(position, message.clone());
-                self.store.upsert_chat(&changed)?;
-                *chat = changed;
-            }
-            None => {
-                self.store.append_message(&chat.id, &message)?;
-                chat.messages.push(message.clone());
-            }
+fn place(store: &Store, chat: &mut Chat, message: Message, next: Option<&str>) -> Result<Message> {
+    match chat.messages.iter().position(|m| Some(m.id.as_str()) == next) {
+        Some(position) => {
+            let mut changed = chat.clone();
+            changed.messages.insert(position, message.clone());
+            store.upsert_chat(&changed)?;
+            *chat = changed;
         }
-        Ok(message)
+        None => {
+            store.append_message(&chat.id, &message)?;
+            chat.messages.push(message.clone());
+        }
     }
+    Ok(message)
 }
 
 pub fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -191,5 +191,30 @@ impl Shared {
         let state = Arc::new(AppState::open().map_err(text)?);
         *slot = Some(state.clone());
         Ok(state)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_reply_lands_above_the_messages_it_has_not_read() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = Store::open(&dir.path().join("silas.db")).unwrap();
+        let mut chat = Chat { id: "chat".into(), title: "Jobs".into(), ..Chat::default() };
+        store.upsert_chat(&chat).unwrap();
+        for text in ["Find jobs", "Only Sydney"] {
+            place(&store, &mut chat, new_message("user", text.into()), None).unwrap();
+        }
+        let unread = chat.messages[1].id.clone();
+        place(&store, &mut chat, new_message("assistant", "Searching.".into()), Some(&unread)).unwrap();
+        place(&store, &mut chat, new_message("assistant", "Done.".into()), None).unwrap();
+        let expected = ["Find jobs", "Searching.", "Only Sydney", "Done."];
+        let texts = |chat: &Chat| chat.messages.iter().map(|m| m.text.clone()).collect::<Vec<_>>();
+        assert_eq!(texts(&chat), expected);
+        let saved = store.load().unwrap();
+        assert_eq!(texts(&saved.chats[0]), expected);
+        assert_eq!(saved.chats[0].title, "Jobs");
     }
 }

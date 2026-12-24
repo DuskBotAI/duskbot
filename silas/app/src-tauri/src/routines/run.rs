@@ -12,10 +12,10 @@ use tauri_plugin_notification::NotificationExt;
 use super::approver::RoutineApprover;
 use super::view::{detail, run_view};
 use crate::commands::replies::{answer_waiting, picked_up};
-use crate::running::ChatInbox;
 use crate::dto::{message_view, ReplyDelta, ReplyDone, ReplyError, ToolEvent};
 use crate::host::{AppToolHost, ApplicationBrowser};
 use crate::prompt::{system_prompt, SkillAccess};
+use crate::running::ChatInbox;
 use crate::state::{lock, new_id, new_message, now_ms, AppState};
 use crate::tool_lessons::with_note;
 
@@ -190,7 +190,7 @@ impl RunGuard {
             Err(error) => eprintln!("Could not record the routine run: {error:#}"),
         }
         self.cleanup();
-        }
+    }
 
     fn cleanup(&self) {
         let state = &self.state;

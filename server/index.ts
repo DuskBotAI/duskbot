@@ -312,7 +312,7 @@ import { decideRoomPost, emptyRoomPostBudget, roomPostsPerTurn, type RoomPostAtt
 import { messagePages, pageMessage, pageSize, slimMessage } from "./host/message-pages.ts";
 import { createTeammatePrompts } from "./host/teammate-prompts.ts"; import { createDuskOwnChat } from "./host/dusk-own-chat.ts"; import { moveMemoryLayer } from "./memory-move.ts";
 import { createQueuedReason } from "./host/queued-reason.ts";
-import { ReplayBuffer } from "./host/sse-replay.ts";
+import { ReplayBuffer } from "./host/sse-replay.ts"; import { createReplySoFar } from "./host/reply-so-far.ts";
 import {
   mentionedBots,
   roomResponders,
@@ -5004,7 +5004,7 @@ const SSE_HEARTBEAT_MS =
     ? configuredSseHeartbeatMs
     : 15_000;
 let lastSeq = 0;
-const replayBuffer = new ReplayBuffer();
+const replayBuffer = new ReplayBuffer(); const replySoFar = createReplySoFar();
 
 const wants = (client: SseClient, kind: string) => kind !== "screen" || client.screens;
 
@@ -5028,7 +5028,7 @@ function broadcast(payload: Record<string, unknown>, options: { adminOnly?: bool
   // Members get config as configured-or-not and every bot without its server alias.
   const clientPayload = options.adminOnly ? null : kind === "config" ? configForAccess(payload as ReturnType<typeof configStatus>, false) : memberFramePayload(payload);
   const clientFrame = clientPayload === null ? null : clientPayload === payload ? frame : `id: ${STREAM_ID}:${seq}\ndata: ${JSON.stringify({ ...clientPayload, seq })}\n\n`;
-  replayBuffer.push({ seq, kind, frame, clientFrame, payload, ...(options.person ? { person: options.person } : {}) });
+  replayBuffer.push({ seq, kind, frame, clientFrame, payload, ...(options.person ? { person: options.person } : {}) }); if (!options.adminOnly && !options.person) replySoFar.note(payload, seq);
   const ownGroups: OwnGroupFrames = new Map();
   for (const client of Array.from(sseClients)) {
     if (!wants(client, kind) || !teamOwners.reaches(client.ask, payload) || !streamFor(client, options.person)) continue;
@@ -16111,7 +16111,7 @@ const handleRequestInner = async (req: IncomingMessage, res: ServerResponse) => 
           resumed,
         })}\n\n`,
       );
-      if (resumed) {
+      for (const sofar of replySoFar.frames(resumed ? since : null, replayBuffer)) { if (!teamOwners.reaches(client.ask, sofar)) continue; const frame = memberFrame(client, lastSeq, sofar, `data: ${JSON.stringify(sofar)}\n\n`); if (frame) out.write(frame); } if (resumed) {
         for (const buffered of replayBuffer) {
           if (buffered.seq <= since || !wants(client, buffered.kind) || (buffered.payload && !teamOwners.reaches(client.ask, buffered.payload)) || !streamFor(client, buffered.person)) continue;
           const frame = CLOUD_TEAM && buffered.kind === "config" && buffered.clientFrame !== null && buffered.payload

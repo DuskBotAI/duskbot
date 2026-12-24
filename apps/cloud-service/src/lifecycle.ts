@@ -285,7 +285,7 @@ export function createLifecycle(deps: LifecycleDeps) {
       throw new StartHeldError(refused.reason, refused.recheckAt);
     }
     deps.starts?.admit();
-    const worst = deps.spend?.worst ?? 0;
+    const worst = deps.spend?.worst ?? 0, wasUp = deps.spend?.book(c.id).current?.up;
     if (deps.spend) {
       if (extra) spendNote(c, { e: "extra", cents: worst + extraCents, why: `retired_${kind}` });
       else {
@@ -298,9 +298,14 @@ export function createLifecycle(deps: LifecycleDeps) {
     let result: T;
     try { result = await run(); }
     catch (error) {
-      // refused outright (a limit, busy, a 4xx): nothing started, so nothing is owed; anything else may have been billed
-      const refusedByProvider = error instanceof ProviderLimitError || error instanceof ProviderBusyError || error instanceof ProviderError && error.status < 500;
-      if (deps.spend && refusedByProvider) spendNote(c, extra ? { e: "extra", cents: -(worst + extraCents), why: "refused" } : { e: "settle", cents: worst, void: true });
+      // refused outright (a limit, busy, a 4xx), or still carrying out what it took with no machine started on the way: nothing
+      // started, so nothing is owed; anything else may have been billed
+      const nothingStarted = error instanceof ProviderLimitError || error instanceof ProviderBusyError || error instanceof ProviderError && error.status < 500
+        || error instanceof ProviderPendingError && !error.started;
+      if (deps.spend && nothingStarted) {
+        spendNote(c, extra ? { e: "extra", cents: -(worst + extraCents), why: "refused" } : { e: "settle", cents: worst, void: true });
+        if (wasUp === false) spendMark(c, false);
+      }
       if (error instanceof ProviderLimitError) { if (error.info.nextStartAt !== null) deps.starts?.block(error.info.nextStartAt); }
       // a person's wake the provider failed to take (a 5xx, a timeout) is asked again in seconds: those are not counted as
       // starts that failed to come up, or a short provider blip would hold their next tries minutes apart
@@ -316,14 +321,6 @@ export function createLifecycle(deps: LifecycleDeps) {
     deps.starts?.record(c.id, kind);
     noteStart(m, now()); deps.save(c);
     return result;
-  }
-  /** a wake whose provider operation has run past the wake's patience: the operator hears once per operation */
-  const wakeStuckSeen = new Map<string, string>();
-  function wakeUnderWay(c: StoredCloud, operationId: string, detail: string) {
-    const b = state(c);
-    if (b.wakeStartedAt === null || now() - b.wakeStartedAt < WAKE_PATIENCE_MS || wakeStuckSeen.get(c.id) === operationId) return;
-    wakeStuckSeen.set(c.id, operationId);
-    opsAlert(c, "wake_stuck", detail, `cloud ${c.id}: its machine still reads as stopped ${Math.round((now() - b.wakeStartedAt) / MINUTE)} minutes after its wake, the provider's operation still under way (${detail})`);
   }
   /** the provider's own pause of the workspace refuses every machine alike: one outage for the whole fleet (the operator is
    *  mailed once when it opens and once when a resume works again), however many clouds meet it */
@@ -1112,9 +1109,10 @@ export function createLifecycle(deps: LifecycleDeps) {
       // the provider accepts a start before its machine stops reading as stopped: asking again would be a second start,
       // charged and counted against the month's reserve. one that never happened is asked again after the settle time
       if (b.wakeStartedAt !== null && now() - b.wakeStartedAt < WAKE_SETTLE_MS) return;
-      // InstaBox refuses any other change while an operation runs (operation_conflict, swallowed as busy): a start asked
-      // again would be no start at all, so the one under way is waited for (seen 2026-12-22: one resume over 7 minutes)
-      if (b.wakeStartedAt !== null && s.operationId) { wakeUnderWay(c, s.operationId, s.detail ?? "stopped"); return; }
+      // InstaBox refuses any other change while an operation runs (operation_conflict, swallowed as busy), so the one under
+      // way is waited for through the wake's patience (seen 2026-12-22: one resume over 7 minutes); past it, it may be one
+      // that never runs, and the fresh start below is asked
+      if (b.wakeStartedAt !== null && s.operationId && now() - b.wakeStartedAt < WAKE_PATIENCE_MS) return;
       const m = memory(c), wanted = c.wantPower === "on";
       // a routine's pre-wake comes from the policy (its spread, the rails); a person's wake is never held for one
       const plan = wanted ? null : deps.sleepPolicy.wake({ now: now(), cloudId: c.id, nextDueAt: b.nextDueAt, upcoming: b.upcoming ?? null, memory: m, spend: spendView(c) });

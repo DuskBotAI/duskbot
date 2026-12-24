@@ -3,7 +3,8 @@ import { isTestAddress, MailDeliveryError, type Mailer, type MailMessage } from 
 
 /** which provider sends what: transactional mail (codes, receipts, cloud ready) through resend, which adds no tracking and
  *  no list-unsubscribe, so gmail files it in primary; everything else through brevo. each provider has a daily and a
- *  monthly cap counted here (mongodb in production, per service); at a cap, or when a provider fails, the other one sends */
+ *  monthly cap counted here (mongodb in production, per service); at a cap, or when a provider fails, the other one sends,
+ *  for other mail only a required notice */
 export type MailProviderId = "resend" | "brevo";
 export const MAIL_PROVIDERS: readonly MailProviderId[] = ["resend", "brevo"];
 export interface MailCaps { daily: number; monthly: number }
@@ -97,7 +98,7 @@ export const worthAnotherTry = (error: unknown) => error instanceof MailDelivery
  *  or 422 is about the message, and resend checks an address more strictly than brevo */
 export const failedOnItsSide = (error: unknown) => error instanceof MailDeliveryError
   && (error.status === null || error.status === 401 || error.status === 403 || error.status === 429 || error.status >= 500);
-/** other mail takes resend only within this share of its caps, so codes keep the rest of resend's day */
+/** a required notice takes resend only within this share of its caps, so codes keep the rest of resend's day */
 export const OTHER_MAIL_SHARE_OF_RESEND = 0.5;
 
 export interface RoutedMailer extends Mailer {
@@ -156,9 +157,10 @@ export function createMailRouter(options: {
   }
 
   return {
-    // transactional: resend, then brevo when resend is full or failing. everything else: brevo, then resend (within its
-    // share) when brevo is full or failing on its side
-    send: message => message.transactional ? deliver(["resend", "brevo"], message, worthAnotherTry) : deliver(["brevo", "resend"], message, failedOnItsSide),
+    // transactional: resend, then brevo when resend is full or failing. a required notice: brevo, then resend (within its
+    // share) when brevo is full or failing on its side. everything else: brevo only
+    send: message => message.transactional ? deliver(["resend", "brevo"], message, worthAnotherTry)
+      : deliver(message.required ? ["brevo", "resend"] : ["brevo"], message, failedOnItsSide),
     only: id => configured(id) ? { send: message => deliver([id], message, () => false) } : null,
     async usage() {
       const day = dayOf(now());

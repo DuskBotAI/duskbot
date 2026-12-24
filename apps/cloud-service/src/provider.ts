@@ -76,10 +76,14 @@ export class ProviderPausedError extends ProviderError {
 export class ProviderBusyError extends RetryableCloudError {
   constructor(code: string) { super(`The provider is busy: ${code}.`); this.name = "ProviderBusyError"; }
 }
-/** the provider accepted the request and is still carrying it out: a wait, not a failure, looked at again after `retryAfterMs` */
+/** the provider accepted the request and is still carrying it out: a wait, not a failure, looked at again after `retryAfterMs`.
+ *  `started`: this call resumed or started a machine on the way, so it is billed as a start */
 export class ProviderPendingError extends RetryableCloudError {
   readonly retryAfterMs: number;
-  constructor(message: string, retryAfterMs: number) { super(message); this.name = "ProviderPendingError"; this.retryAfterMs = retryAfterMs; }
+  readonly started: boolean;
+  constructor(message: string, retryAfterMs: number, started = false) {
+    super(message); this.name = "ProviderPendingError"; this.retryAfterMs = retryAfterMs; this.started = started;
+  }
 }
 export interface ProviderLimitInfo { nextStartAt: number | null; window: "minute" | "hour" | "day" | null; cause: string | null; startLimit: boolean }
 export class ProviderLimitError extends RetryableCloudError {

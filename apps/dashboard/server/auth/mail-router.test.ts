@@ -6,7 +6,8 @@ afterEach(() => vi.restoreAllMocks());
 
 const AT = Date.UTC(2026, 10, 14, 12);
 const code = (to = "person@example.test") => codeMessage(to, "01234567");
-const notice = (to = "person@example.test"): MailMessage => ({ to, subject: "a note about your cloud", text: "t", html: "<p>t</p>" });
+const notice = (to = "person@example.test"): MailMessage => ({ to, subject: "a note about your cloud", text: "t", html: "<p>t</p>", required: true });
+const welcome = (to = "person@example.test"): MailMessage => ({ to, subject: "welcome to dusk bot", text: "t", html: "<p>t</p>", kind: "welcome" });
 function outbox(fail?: () => Error) {
   const sent: MailMessage[] = [];
   const mailer: Mailer = { async send(message) { const error = fail?.(); if (error) throw error; sent.push(message); } };
@@ -120,6 +121,16 @@ describe("mail router", () => {
     const t = setup({ brevoFails: () => new MailDeliveryError(status, `http ${status} invalid_parameter`) });
     await expect(t.router.send(notice())).rejects.toMatchObject({ status, provider: "brevo" });
     expect(t.resend).toHaveLength(0);
+  });
+
+  it("keeps mail a person can do without (welcome, a download link) off resend, at brevo's cap and when brevo fails", async () => {
+    const capped = setup({ caps: { brevo: { daily: 1, monthly: 10_000 } } });
+    await capped.router.send(welcome());
+    await expect(capped.router.send(welcome())).rejects.toThrow("Email delivery failed.");
+    const failing = setup({ brevoFails: () => new MailDeliveryError(503, "http 503") });
+    await expect(failing.router.send(welcome())).rejects.toMatchObject({ status: 503, provider: "brevo" });
+    expect([...capped.resend, ...failing.resend]).toEqual([]);
+    expect((await failing.counts()).brevo!.today).toEqual({ sent: 0, fallbacks: 0 });
   });
 
   it("keeps half of resend's day and month for transactional mail when other mail passes to it", async () => {

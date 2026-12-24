@@ -245,7 +245,7 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
   }
   function streakEnded(c: StoredCloud) {
     if (!failing.delete(c.id)) return;
-    console.warn(`clouds: cloud ${c.id} steps again after ${c.attempts} failed attempts`);
+    console.warn(`clouds: cloud ${c.id} works again after ${c.attempts} failed attempts`);
   }
   function retry(c: StoredCloud, error: unknown) {
     // the backend's own timing first (a provider limit backs off and never counts against the cloud, even in setup)

@@ -158,11 +158,11 @@ export function createIncidents(options: IncidentsOptions) {
   }
   async function deliver(job: Outgoing): Promise<boolean> {
     for (const mailer of options.mailers) {
-      try {
-        await Promise.all(job.to.map(address => mailer.send({ to: address, ...job.message })));
-        stats.mailed++;
-        return true;
-      } catch { stats.mailFailed++; }
+      // an address that got it is never sent it again, by the next mailer or a retry: one email per incident each
+      const sent = await Promise.allSettled(job.to.map(address => mailer.send({ to: address, ...job.message })));
+      job.to = job.to.filter((_, i) => sent[i]!.status === "rejected");
+      if (!job.to.length) { stats.mailed++; return true; }
+      stats.mailFailed++;
     }
     log(`an alert email failed; it is retried every minute for ${RULES.retryMs / MINUTE} minutes`);
     return false;

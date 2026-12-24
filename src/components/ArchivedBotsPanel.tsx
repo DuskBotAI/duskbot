@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Loader2, Trash2, X } from "../icons";
 
-import { backOnSidebar } from "@/lib/default-bot";
 import { activeLocale, t } from "@/lib/i18n";
 import { api, openBot, useStore, type Bot } from "@/state/store";
 
@@ -81,8 +80,7 @@ export function ArchivedBotRow({
   deleting: boolean;
   disabled: boolean;
   onRestore: () => void;
-  /** Absent for a bot that was only taken off the sidebar (Dusk): it is restored, never deleted from here. */
-  onDelete?: () => void;
+  onDelete: () => void;
 }) {
   return (
     <div className="flex min-w-0 items-center gap-3 rounded-lg px-2 py-1.5">
@@ -96,7 +94,7 @@ export function ArchivedBotRow({
           {restoring && <Loader2 size={12} className="animate-spin" />}
           {t("sidebar.archived.restore")}
         </button>
-        {onDelete && <button
+        <button
           type="button"
           onClick={onDelete}
           disabled={disabled || deleting}
@@ -105,7 +103,7 @@ export function ArchivedBotRow({
         >
           {deleting ? <Loader2 size={12} className="animate-spin" /> : <Trash2 size={12} />}
           {t("common.delete")}
-        </button>}
+        </button>
       </div>
     </div>
   );
@@ -137,7 +135,6 @@ export function ArchivedBotsPanel({
   const [restoringAll, setRestoringAll] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<Bot | "all" | null>(null);
   const [error, setError] = useState("");
-  const archived = bots.filter((bot) => bot.hidden);
   const deleting = bots.some((bot) => Boolean(state.deletingBots[bot.id]));
   const confirming = pendingDelete !== null;
   const locked = restoringAll || Boolean(busyId) || deleting || confirming;
@@ -167,7 +164,7 @@ export function ArchivedBotsPanel({
     try {
       const response = await api(`/api/bots/${bot.id}`, {
         method: "PATCH",
-        body: JSON.stringify(backOnSidebar(bot)),
+        body: JSON.stringify({ hidden: false }),
       });
       dispatch({ type: "botPatched", bot: response.bot });
       openBot(dispatch, response.bot);
@@ -187,7 +184,7 @@ export function ArchivedBotsPanel({
       bots.map((bot) =>
         api(`/api/bots/${bot.id}`, {
           method: "PATCH",
-          body: JSON.stringify(backOnSidebar(bot)),
+          body: JSON.stringify({ hidden: false }),
         }),
       ),
     );
@@ -238,7 +235,7 @@ export function ArchivedBotsPanel({
                   {t("sidebar.archived.restoreAll")}
                 </button>
               )}
-              {archived.length > 0 && (
+              {bots.length > 0 && (
                 <button type="button" onClick={() => setPendingDelete("all")} disabled={locked} className={dangerPillCls}>
                   <Trash2 size={12} />
                   {t("sidebar.archived.deleteAll")}
@@ -259,7 +256,7 @@ export function ArchivedBotsPanel({
                       deleting={Boolean(state.deletingBots[bot.id])}
                       disabled={locked}
                       onRestore={() => void restore(bot)}
-                      onDelete={bot.hidden ? () => setPendingDelete(bot) : undefined}
+                      onDelete={() => setPendingDelete(bot)}
                     />
                   ))}
                 </div>
@@ -280,7 +277,7 @@ export function ArchivedBotsPanel({
           const target = pendingDelete;
           setPendingDelete(null);
           if (target === "all") {
-            for (const bot of archived) dispatch({ type: "deleteBot", botId: bot.id });
+            for (const bot of bots) dispatch({ type: "deleteBot", botId: bot.id });
             return;
           }
           dispatch({ type: "deleteBot", botId: target.id });

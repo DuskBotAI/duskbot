@@ -149,7 +149,9 @@ function placeRow(entry, { myCloud, checked, onSwitch, sublabels, iconFor, kindI
 /** Native menu choices, never renderer-supplied destinations or callbacks. `iconFor`: a saved colour's small dot, when main can draw one;
  * `kindIcon`: a template icon per kind of place (computer, cloud, server), used instead where main has them (macOS).
  * `places`: the one line saying which side has which bots, shown first; `copyToCloud`: the send line under the list. `foldSublabels`: Windows and Linux, whose menus size a row by its label alone and clip
- * a sublabel: no sublabels there, and My Cloud's status line joins its name instead. `myCloudId`: My Cloud's saved place, named dusk cloud; `platform`: This Mac or This computer. */
+ * a sublabel: no sublabels there, and My Cloud's status line joins its name instead. `myCloudId`: My Cloud's saved place, named dusk cloud; `platform`: This Mac or This computer.
+ * `onLocal`: how this computer opens from another place, the same handler Settings uses (bots that moved to a server leave it
+ * a fresh workspace, never the frozen copy). */
 function workspaceMenuTemplate(state, { onSwitch, onConnect, onForget, onAddCloud, onCloudMove = null, sublabels = {}, iconFor = null, kindIcon = null, places = null, copyToCloud = null, foldSublabels = false, homeOrigin = null, myCloudId = null, platform = null, onLocal = null, localShown = false }) {
   const active = activeEnvironment(state);
   // the server on screen is the person's own and can move: its move sheet, with the rail gone the menu's to offer
@@ -164,7 +166,7 @@ function workspaceMenuTemplate(state, { onSwitch, onConnect, onForget, onAddClou
   const localIcon = kindIcon ? kindIcon("computer") : iconFor && cleanColor(state.localColor) ? iconFor(state.localColor) : null;
   return [
     ...(places ? [{ id: "workspace-places", label: places, enabled: false }, { type: "separator" }] : []),
-    { id: "workspace-local", label: hereName(platform), type: "radio", checked: !active, ...(localIcon ? { icon: localIcon } : {}), click: () => onSwitch(LOCAL_ID) },
+    { id: "workspace-local", label: hereName(platform), type: "radio", checked: !active, ...(localIcon ? { icon: localIcon } : {}), click: active && onLocal ? onLocal : () => onSwitch(LOCAL_ID) },
     ...[...state.environments].sort((a, b) => isMine(b) - isMine(a) || listedPlace(b) - listedPlace(a))
       .map((entry) => placeRow(entry, { myCloud: isMine(entry), checked: entry.id === state.activeId, onSwitch, sublabels, iconFor, kindIcon, foldSublabels })),
     ...(copyToCloud ? [{ id: "workspace-copy-to-cloud", label: copyToCloud.label, click: copyToCloud.click }] : []),

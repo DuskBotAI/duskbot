@@ -59,7 +59,7 @@ describe("the window frame's top bar", () => {
     expect(bar()!.hasAttribute("data-window-drag"), "the drag region every header marks (window-drag-regions.test.ts)").toBe(true);
     expect(host.querySelector("[data-frame-bar-start]")!.className).toContain("pl-20");
     const buttons = [...bar()!.querySelectorAll("button")].map((button) => button.getAttribute("aria-label"));
-    expect(buttons, "the app's settings alone: no rail button, and no update while there is none").toEqual(["App settings"]);
+    expect(buttons, "the place on screen and the app's settings: no rail button, and no update while there is none").toEqual(["Switch server: My Cloud", "App settings"]);
   });
 
   it("spans the window under its rail, so the place it names sits in the window's middle with equal sides", async () => {
@@ -72,12 +72,30 @@ describe("the window frame's top bar", () => {
       .toEqual(["start", "place", "end"]);
   });
 
-  it("names the place on screen in its middle, with its mark, quiet and in one line, and keeps it part of the drag region", async () => {
+  it("names the place on screen in its middle, with its mark, quiet and in one line", async () => {
     await mount(createElement(WindowFrameBar));
     expect(middle()!.textContent).toBe("MCMy Cloud");
     expect(middle()!.className.split(" ")).toEqual(expect.arrayContaining(["text-ink-secondary", "min-w-0"]));
     expect(middle()!.querySelector("span:last-child")!.className).toContain("truncate");
     expect(middle()!.querySelector("[aria-hidden='true']")!.getAttribute("style"), "the rail's tile, small, in the place's colour").toContain("width: 16px; height: 16px");
+  });
+
+  it("opens the Server menu from the place's name, the framed window's only switcher, so a server's window always has a way back to This computer", async () => {
+    const menu = vi.fn(async () => {});
+    place = { local: false, name: "780546b093412098ca", origin: "https://vps.example" };
+    Object.assign(window, { duskDesktop: { workspaces: { state: async () => place, onChanged: () => () => {}, menu } } });
+    await mount(createElement(WindowFrameBar));
+    const name = middle()!;
+    expect(name.tagName).toBe("BUTTON");
+    expect(name.getAttribute("aria-label")).toBe("Switch server: 780546b093412098ca");
+    expect(name.getAttribute("aria-haspopup")).toBe("menu");
+    await act(async () => { name.click(); await Promise.resolve(); });
+    expect(menu).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps My Cloud alone as home a plain name in the drag region: there is nothing to switch to", async () => {
+    place = { local: false, name: "My Cloud", home: true };
+    await mount(createElement(WindowFrameBar));
     expect(middle()!.closest("button, a, [role='button']"), "no control: it drags the window like the rest of the bar").toBeNull();
   });
 

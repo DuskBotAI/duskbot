@@ -2107,6 +2107,68 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     expect(next).toEqual(first);
   });
 
+  it("never adds an up-front server to a session already cached, so its prompt start stays byte-identical", async () => {
+    await create();
+    const dump = join(scratch, "cached-start.json");
+    process.env.FAKE_CLAUDE_DUMP = dump;
+    const stdio = (name: string) => ({ command: process.execPath, args: [`/fake/${name}.js`], env: {} });
+    const threadId = "t-cached-start";
+    let sessionId = "";
+    type Dump = { pid: number; argv: string[]; systemPromptFile: string | null; mcpConfig: { mcpServers: Record<string, { alwaysLoad?: boolean; args?: string[] }> } };
+    const turn = async (text: string, opts: { browser?: boolean; preload?: boolean; resume?: boolean }) => {
+      const { turnId } = await instance.adapter.sendTurn({
+        threadId, text, cwd: scratch, systemStable: "You are Chief.", systemVolatile: "", system: "You are Chief.",
+        ...(opts.resume ? { resumeCursor: sessionId } : { sessionReset: true }),
+        ...(opts.preload ? { preloadBrowserTools: true } : {}),
+        integrations: { agents: stdio("agents"), ...(opts.browser ? { browser: stdio("browser") } : {}) },
+      });
+      await recorder.until((e) => e.type === "turn.completed" && e.turnId === turnId);
+      return JSON.parse(readFileSync(dump, "utf8")) as Dump;
+    };
+    // what the engine renders ahead of the conversation: the model, its built-in tools, the system prompt and the servers it loads up front
+    const flag = (seen: Dump, name: string) => seen.argv.includes(name) ? seen.argv[seen.argv.indexOf(name) + 1] : null;
+    const promptStart = (seen: Dump) => JSON.stringify({
+      model: flag(seen, "--model"), tools: flag(seen, "--tools"), disallowed: flag(seen, "--disallowedTools"),
+      system: seen.systemPromptFile,
+      upFront: Object.entries(seen.mcpConfig.mcpServers).filter(([, server]) => server.alwaysLoad === true).map(([name]) => name).sort(),
+    });
+
+    const first = await turn("hi", { resume: false });
+    sessionId = first.argv[first.argv.indexOf("--session-id") + 1]!;
+    expect(Object.keys(first.mcpConfig.mcpServers)).not.toContain("browser");
+    // the next turn mounts a browser and plans to browse: it is reachable through tool search, not loaded up front
+    const toggled = await turn("open the site", { resume: true, browser: true, preload: true });
+    expect(toggled.mcpConfig.mcpServers.browser).toBeDefined();
+    expect(toggled.mcpConfig.mcpServers.browser?.alwaysLoad).toBeUndefined();
+    expect(promptStart(toggled)).toBe(promptStart(first));
+    const back = await turn("thanks", { resume: true, browser: true });
+    expect(back.pid, "a preload flip no longer restarts the engine").toBe(toggled.pid);
+    expect(promptStart(back)).toBe(promptStart(first));
+  });
+
+  it("keeps the up-front servers a session started with, even after its engine exits", async () => {
+    await create();
+    const dump = join(scratch, "started-with.json");
+    process.env.FAKE_CLAUDE_DUMP = dump;
+    const integrations = { browser: { command: process.execPath, args: ["/fake/browser.js"], env: {} } };
+    const sessionId = "33333333-3333-4333-8333-333333333333";
+    const turn = async (text: string, preloadBrowserTools: boolean, resume: boolean) => {
+      const { turnId } = await instance.adapter.sendTurn({ threadId: "t-started-with", text, cwd: scratch, preloadBrowserTools, integrations, ...(resume ? { resumeCursor: sessionId } : {}) });
+      await recorder.until((e) => e.type === "turn.completed" && e.turnId === turnId);
+      const seen = JSON.parse(readFileSync(dump, "utf8")) as { argv: string[]; mcpConfig: { mcpServers: Record<string, { alwaysLoad?: boolean }> } };
+      return { preloaded: seen.mcpConfig.mcpServers.browser?.alwaysLoad === true, argv: seen.argv };
+    };
+    const started = await turn("browse", true, false);
+    expect(started.preloaded).toBe(true);
+    const launched = started.argv[started.argv.indexOf("--session-id") + 1]!;
+    // a later turn of that session that does not plan to browse still loads them, so nothing it cached changes
+    const { turnId } = await instance.adapter.sendTurn({ threadId: "t-started-with", text: "chat", cwd: scratch, integrations, resumeCursor: launched });
+    await recorder.until((e) => e.type === "turn.completed" && e.turnId === turnId);
+    expect((JSON.parse(readFileSync(dump, "utf8")) as { mcpConfig: { mcpServers: Record<string, { alwaysLoad?: boolean }> } }).mcpConfig.mcpServers.browser?.alwaysLoad).toBe(true);
+    // a session this process never started loads nothing more up front
+    expect((await turn("other session", true, true)).preloaded).toBe(false);
+  });
+
   it("honours a person who turned Claude Code's tool search off, and restarts when they change it", async () => {
     const account = join(scratch, "account");
     mkdirSync(account);

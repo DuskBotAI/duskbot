@@ -55,6 +55,15 @@ describe("markdown round trip", () => {
     expect(docToMarkdown(doc)).toContain("const a = 1;\n\nfunction b() {\n  return a;\n}");
   });
 
+  it("keeps every blank line inside a code block, and still one blank line between blocks", () => {
+    const md = "Intro\n\n```python\ntext = '''first\n\n\nsecond'''\n```\n\n- item\n\n  ```\n  a\n\n\n  b\n  ```\n";
+    const out = docToMarkdown(markdownToDoc(md));
+    expect(out).toContain("```python\ntext = '''first\n\n\nsecond'''\n```");
+    expect(out).toMatch(/a\n *\n *\n *b/);
+    expect(out).not.toMatch(/Intro\n{3,}/);
+    expect(docToMarkdown(markdownToDoc(out))).toBe(out);
+  });
+
   it("reads a soft line break as a space", () => {
     expect(docText(markdownToDoc("one\ntwo"))).toBe("one two");
   });

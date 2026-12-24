@@ -29,8 +29,7 @@ import { BotDefaultsRows } from "./SettingsBots";
 import { ActivitySection } from "./ActivitySection";
 import { AdvancedSwitches } from "./AdvancedSettings";
 import { ArchivedBotsPanel } from "./ArchivedBotsPanel";
-import { restorableBots } from "./SidebarArchived";
-import { useViewerEmail } from "@/lib/default-bot";
+import { archivedSidebarBots } from "./SidebarArchived";
 import { AttachmentStorageSettings } from "./AttachmentStorageSettings";
 import { AccessOverview } from "./bot-access/AccessOverview";
 import { BuiltInBrowserRow, ServerSitesRow } from "./BrowserSettingsRows";
@@ -452,8 +451,7 @@ const ADVANCED_HINTS: Record<AdvancedPage, LocaleKey> = {
 export function AdvancedIndex({ pages, remoteActive, onOpen }: { pages: readonly AdvancedPage[]; remoteActive: boolean; onOpen: (page: AdvancedPage) => void }) {
   const { state } = useStore();
   const [archivedOpen, setArchivedOpen] = useState(false);
-  const viewer = useViewerEmail();
-  const archived = remoteActive ? [] : restorableBots(state.bots, viewer);
+  const archived = remoteActive ? [] : archivedSidebarBots(state.bots);
   return (
     <>
       {!remoteActive && <AdvancedSwitches />}

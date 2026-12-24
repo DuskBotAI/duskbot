@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { backOnSidebar, chiefChoices, chiefFor, chiefStepFits, createChiefPatch, hiddenFromSidebar, INTRO_CHIPS, introAsks, introAsksOffered, introChips, myDefaultBot, offSidebar, someoneElsesDefaultBot } from "./default-bot";
+import { chiefChoices, chiefFor, chiefStepFits, createChiefPatch, hiddenFromSidebar, INTRO_CHIPS, introAsks, introAsksOffered, introChips, myDefaultBot, someoneElsesDefaultBot } from "./default-bot";
 import { partitionSidebarBots } from "./sidebar-layout";
 import type { DefaultBotFields } from "../../shared/default-bot";
 
@@ -21,17 +21,6 @@ describe("Dusk in the sidebar", () => {
     expect(shown(null)).toEqual(["writer"]);
     expect(hiddenFromSidebar(bots[0]!, null)).toBe(true);
     expect(someoneElsesDefaultBot(bots[2]!, "ADA@example.com".toLowerCase())).toBe(true);
-  });
-
-  it("counts the viewer's own Dusk switched off the sidebar among the bots offered back, never someone else's", () => {
-    expect(offSidebar({ hidden: true }, null)).toBe(true);
-    expect(offSidebar({ hidden: true, movedTo: {} }, null)).toBe(false);
-    expect(offSidebar({ defaultBot: {}, sidebarHidden: true }, null)).toBe(true);
-    expect(offSidebar({ defaultBot: { person: "ada@example.com" }, sidebarHidden: true }, "ada@example.com")).toBe(true);
-    expect(offSidebar({ defaultBot: { person: "bea@example.com" }, sidebarHidden: true }, "ada@example.com")).toBe(false);
-    expect(offSidebar({ defaultBot: {} }, null)).toBe(false);
-    expect(backOnSidebar({ hidden: true })).toEqual({ hidden: false });
-    expect(backOnSidebar({ hidden: false })).toEqual({ sidebarHidden: false });
   });
 
   it("finds the viewer's own Dusk: their own on a team, the place's otherwise, none until the viewer is known", () => {

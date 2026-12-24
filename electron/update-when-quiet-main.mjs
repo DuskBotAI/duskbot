@@ -9,6 +9,29 @@ async function answer(response) {
 }
 
 /**
+ * Whether the main window shows this computer's failure page because its server gave up: a window on My Cloud, a team
+ * or a VPS keeps the person working even when this computer's server could not start.
+ * @param {{ ending(): boolean, failurePages: WeakSet<object>, remote(): unknown }} deps `failurePages`: the windows given
+ * the failure page; `remote`: the place the window shows instead of this computer, if any.
+ */
+export function ownServerFailure({ ending, failurePages, remote }) {
+  let failed = false;
+  return {
+    gaveUp() {
+      if (!ending()) failed = true;
+      return false;
+    },
+    recovered() {
+      failed = false;
+    },
+    shown(win) {
+      if (!failed || remote() || !win || win.isDestroyed() || !failurePages.has(win)) return false;
+      return win.webContents.getURL().startsWith("data:");
+    },
+  };
+}
+
+/**
  * @param {{
  *   focused(): boolean,
  *   powerMonitor: { getSystemIdleTime(): number, getSystemIdleState(threshold: number): string, on(event: string, listener: () => void): unknown },
@@ -36,7 +59,7 @@ export function quietSignals({ focused = () => false, powerMonitor, window, last
       return Boolean(win && !win.isDestroyed() && (win.isVisible() || win.isMinimized()));
     },
     busy,
-    /** This computer's own server could not start (its failure page shows). */
+    /** The main window shows this computer's failure page (ownServerFailure). */
     serverFailed,
     /** What runs on this computer's server (what the move waits for: a bot's turn, a routine run, a room, a hand-off, a
      * sign-in), or a Live call here or on the Cloud the window shows. */

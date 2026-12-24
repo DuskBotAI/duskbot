@@ -82,7 +82,7 @@ describe("routine guard", () => {
     expect(paused.enabled).toBe(false);
     expect(paused.pausedFor).toMatchObject({ by: "failures", error: "Gmail is not connected" });
     expect(h.told).toHaveLength(1);
-    expect(h.told[0]!.text).toContain("after 3 runs failed the same way: Gmail is not connected");
+    expect(h.told[0]!.text).toContain("after 3 failed runs in a row: Gmail is not connected");
 
     h.manager.update(routine.id, { enabled: true });
     expect(h.manager.listRoutines().find((one) => one.id === routine.id)!.pausedFor).toBeUndefined();
@@ -101,7 +101,8 @@ describe("routine guard", () => {
     const paused = h.manager.listRoutines().find((one) => one.id === routine.id)!;
     expect(paused).toMatchObject({ enabled: false, pausedFor: { by: "failures", error: reasons[2] } });
     expect(h.told).toHaveLength(1);
-    expect(h.told[0]!.text).toContain(reasons[2]);
+    expect(h.told[0]!.text).toContain(`after 3 failed runs in a row: ${reasons[2]}`);
+    expect(h.told[0]!.text).not.toContain("the same way");
   });
 
   it("does not pause for failures that differ, or for test runs", async () => {

@@ -1,0 +1,201 @@
+import Foundation
+import Testing
+@testable import DuskKit
+
+/// A message the outbox gives up on (refused, unanswered six times, a day old) stays on the phone as not sent, in its
+/// own chat, across launches, with its own `sendId`, until the person retries it.
+@MainActor
+@Suite(.serialized) struct OutboxHandBackTests {
+  let host = "outbox-hand-back.test"
+
+  private func routes(_ extra: [String: (Int, String)] = [:]) {
+    var table: [String: (Int, String)] = [
+      "POST /api/bots/b1/tasks/t1": (200, """
+        {"bot":{"id":"b1","name":"Nova","threadId":"t1","tasks":[],"activeLeafId":"u1","messages":[
+          {"id":"u1","role":"user","kind":"text","text":"one","at":1}]}}
+        """),
+      "POST /api/bots/b1/tasks/t2": (200, #"{"bot":{"id":"b1","name":"Nova","threadId":"t2","tasks":[],"messages":[]}}"#),
+    ]
+    table.merge(extra) { $1 }
+    StubProtocol.reset(host: host, table)
+  }
+
+  private static let refused = (400, #"{"error":"bad request"}"#)
+  private static func stored(_ sendId: String, text: String = "two") -> (Int, String) {
+    (200, #"{"ok":true,"threadId":"t1","message":{"id":"m-\#(sendId)","role":"user","kind":"text","text":"\#(text)","at":5,"parentId":"u1","sendId":"\#(sendId)"}}"#)
+  }
+
+  private func client() throws -> APIClient {
+    try APIClient(baseURL: URL(string: "https://\(host)")!, token: "dusk_sess_x", session: StubProtocol.session())
+  }
+
+  private struct Place {
+    let places: PlaceStore
+    let cache: DiskCache
+
+    init() throws {
+      places = PlaceStore(defaults: try #require(UserDefaults(suiteName: "outbox-hand-back-\(UUID().uuidString)")), secrets: MemorySecretStore())
+      cache = DiskCache(scope: "outbox-hand-back-\(UUID().uuidString)")
+    }
+
+    var outbox: Outbox { Outbox(store: places, placeId: "p1") }
+
+    /// A fresh store over the same disk, as after a relaunch.
+    @MainActor func chat(client: APIClient?) -> ChatStore {
+      let chat = ChatStore(live: LiveTurnsStore())
+      chat.client = client
+      chat.outbox = outbox
+      chat.cache = cache
+      return chat
+    }
+
+    /// Held from an earlier launch.
+    func hold(_ sendId: String, botId: String = "b1", threadId: String = "t1", text: String = "two", at: Date = Date(), tries: Int = 0) {
+      var entry = OutboxEntry(botId: botId, message: OutgoingMessage(text: text, threadId: threadId, sendId: sendId), at: at)
+      entry.tries = tries
+      outbox.hold(entry)
+    }
+
+    /// The place's not-sent list as stored on disk.
+    var notSentOnDisk: [String] {
+      guard let json = places.local("notsent.p1"), let list = try? JSONDecoder().decode([OutboxEntry].self, from: Data(json.utf8)) else { return [] }
+      return list.map(\.sendId)
+    }
+  }
+
+  private func rows(_ chat: ChatStore, _ sendId: String) -> Int { chat.messages.filter { $0.sendId == sendId }.count }
+
+  private func isNotSent(_ chat: ChatStore, _ sendId: String) -> Bool {
+    if case .failed(let error) = chat.sendStates[sendId] { !error.isTransient } else { false }
+  }
+
+  private func posted(_ path: String) -> [String] {
+    StubProtocol.seen(host: host).filter { $0.method == "POST" && $0.url.path == path }.compactMap {
+      if case .object(let body) = $0.body, case .string(let sendId) = body["sendId"] { sendId } else { nil }
+    }
+  }
+
+  /// Opens the thread in a relaunched store, then retries the not-sent row; the place must get the original `sendId`.
+  private func retriesAfterRelaunch(_ place: Place, _ sendId: String) async throws {
+    let relaunched = place.chat(client: try client())
+    await relaunched.open(botId: "b1", threadId: "t1")
+    #expect(rows(relaunched, sendId) == 1)
+    #expect(isNotSent(relaunched, sendId))
+
+    StubProtocol.set(host: host, "POST /api/bots/b1/messages", Self.stored(sendId))
+    await relaunched.retry(sendId: sendId)
+    #expect(posted("/api/bots/b1/messages").last == sendId)
+    #expect(relaunched.sendStates[sendId] == nil)
+    #expect(place.notSentOnDisk.isEmpty)
+    #expect(place.outbox.entries().isEmpty)
+  }
+
+  @Test func `a message refused after a reconnect stays not sent on disk and in its chat after a relaunch`() async throws {
+    routes(["POST /api/bots/b1/messages": Self.refused])
+    let place = try Place()
+    defer { place.cache.remove() }
+    place.hold("send-refused-0001")
+    let chat = place.chat(client: try client())
+    await chat.open(botId: "b1", threadId: "t1")
+
+    await chat.flushOutbox()
+    #expect(isNotSent(chat, "send-refused-0001"))
+    #expect(place.notSentOnDisk == ["send-refused-0001"])
+    // a later reconnect does not send it on its own, and it is never listed twice
+    await chat.flushOutbox()
+    #expect(posted("/api/bots/b1/messages") == ["send-refused-0001"])
+    #expect(place.notSentOnDisk == ["send-refused-0001"])
+
+    try await retriesAfterRelaunch(place, "send-refused-0001")
+  }
+
+  @Test func `a message unanswered six times stays not sent instead of disappearing`() async throws {
+    routes(["POST /api/bots/b1/messages": (503, #"{"error":"unavailable"}"#)])
+    let place = try Place()
+    defer { place.cache.remove() }
+    place.hold("send-unanswered-01", tries: Outbox.maxTries - 1)
+    let chat = place.chat(client: try client())
+
+    await chat.flushOutbox()
+    #expect(place.outbox.entries().isEmpty)
+    #expect(place.notSentOnDisk == ["send-unanswered-01"])
+
+    try await retriesAfterRelaunch(place, "send-unanswered-01")
+  }
+
+  @Test func `a day-old message is handed back, not dropped, and not sent on its own`() async throws {
+    routes(["POST /api/bots/b1/messages": Self.stored("send-day-old-0001")])
+    let place = try Place()
+    defer { place.cache.remove() }
+    place.hold("send-day-old-0001", at: Date(timeIntervalSinceNow: -(Outbox.maxAge + 3600)))
+    let chat = place.chat(client: try client())
+
+    await chat.flushOutbox()
+    #expect(posted("/api/bots/b1/messages").isEmpty)
+    #expect(place.notSentOnDisk == ["send-day-old-0001"])
+
+    try await retriesAfterRelaunch(place, "send-day-old-0001")
+  }
+
+  @Test func `a message queued when the app quit shows once and is still sent after reopening its chat`() async throws {
+    routes(["POST /api/bots/b1/messages": (503, #"{"error":"unavailable"}"#)])
+    let place = try Place()
+    defer { place.cache.remove() }
+    place.hold("send-relaunch-0001")
+    let chat = place.chat(client: try client())
+    await chat.open(botId: "b1", threadId: "t1")
+    await chat.open(botId: "b1", threadId: "t2")
+    await chat.open(botId: "b1", threadId: "t1")
+    #expect(rows(chat, "send-relaunch-0001") == 1)
+    #expect(place.outbox.entries().map(\.sendId) == ["send-relaunch-0001"])
+
+    let relaunched = place.chat(client: try client())
+    await relaunched.open(botId: "b1", threadId: "t1")
+    #expect(rows(relaunched, "send-relaunch-0001") == 1)
+    StubProtocol.set(host: host, "POST /api/bots/b1/messages", Self.stored("send-relaunch-0001"))
+    await relaunched.flushOutbox()
+    #expect(posted("/api/bots/b1/messages").last == "send-relaunch-0001")
+    #expect(relaunched.sendStates["send-relaunch-0001"] == nil)
+    #expect(place.outbox.entries().isEmpty)
+  }
+
+  @Test func `of two queued messages the refused first is kept and the second is still delivered`() async throws {
+    routes([
+      "POST /api/bots/b1/messages": Self.refused,
+      "POST /api/bots/b2/messages": (200, #"{"ok":true,"threadId":"t9","message":{"id":"m9","role":"user","kind":"text","text":"hey","at":5,"sendId":"send-second-00001"}}"#),
+    ])
+    let place = try Place()
+    defer { place.cache.remove() }
+    place.hold("send-first-000001", at: Date(timeIntervalSinceNow: -60))
+    place.hold("send-second-00001", botId: "b2", threadId: "t9", text: "hey")
+    let chat = place.chat(client: try client())
+
+    await chat.flushOutbox()
+    #expect(posted("/api/bots/b2/messages") == ["send-second-00001"])
+    #expect(place.outbox.entries().isEmpty)
+    #expect(place.notSentOnDisk == ["send-first-000001"])
+
+    try await retriesAfterRelaunch(place, "send-first-000001")
+  }
+
+  @Test func `a message for a chat that is not open is kept and shows when that chat opens`() async throws {
+    routes(["POST /api/bots/b1/messages": Self.refused])
+    let place = try Place()
+    defer { place.cache.remove() }
+    place.hold("send-other-chat-01")
+    let chat = place.chat(client: try client())
+    await chat.open(botId: "b1", threadId: "t2")
+
+    await chat.flushOutbox()
+    #expect(chat.sendStates["send-other-chat-01"] == nil)
+    #expect(place.notSentOnDisk == ["send-other-chat-01"])
+
+    await chat.open(botId: "b1", threadId: "t1")
+    #expect(rows(chat, "send-other-chat-01") == 1)
+    #expect(isNotSent(chat, "send-other-chat-01"))
+    StubProtocol.set(host: host, "POST /api/bots/b1/messages", Self.stored("send-other-chat-01"))
+    await chat.retry(sendId: "send-other-chat-01")
+    #expect(posted("/api/bots/b1/messages").last == "send-other-chat-01")
+    #expect(place.notSentOnDisk.isEmpty)
+  }
+}

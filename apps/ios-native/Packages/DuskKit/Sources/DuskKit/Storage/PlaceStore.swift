@@ -81,6 +81,7 @@ public final class PlaceStore: Sendable {
     defaults.removeObject(forKey: prefix + "route.\(id)")
     defaults.removeObject(forKey: prefix + "push.\(id)")
     defaults.removeObject(forKey: prefix + "outbox.\(id)")
+    defaults.removeObject(forKey: prefix + "notsent.\(id)")
     if activePlaceId == id { activePlaceId = nil }
     try secrets.delete("token.\(id)")
     try secrets.delete("relay.\(id)")

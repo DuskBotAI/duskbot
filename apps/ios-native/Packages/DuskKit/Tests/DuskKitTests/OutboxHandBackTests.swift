@@ -137,15 +137,22 @@ import Testing
     try await retriesAfterRelaunch(place, "send-day-old-0001")
   }
 
-  @Test func `a message queued when the app quit shows once and is still sent after reopening its chat`() async throws {
-    routes(["POST /api/bots/b1/messages": (503, #"{"error":"unavailable"}"#)])
+  @Test func `a message queued when the app quit stays queued once its chat's history loads and goes out on the next reconnect`() async throws {
+    routes([
+      "POST /api/bots/b1/tasks/t1": (503, #"{"error":"unavailable"}"#),
+      "POST /api/bots/b1/messages": (503, #"{"error":"unavailable"}"#),
+    ])
     let place = try Place()
     defer { place.cache.remove() }
     place.hold("send-relaunch-0001")
     let chat = place.chat(client: try client())
     await chat.open(botId: "b1", threadId: "t1")
-    await chat.open(botId: "b1", threadId: "t2")
-    await chat.open(botId: "b1", threadId: "t1")
+    #expect(rows(chat, "send-relaunch-0001") == 1)
+
+    routes(["POST /api/bots/b1/messages": (503, #"{"error":"unavailable"}"#)])
+    await chat.flushOutbox()
+    await chat.loadHistoryIfMissing()
+    #expect(chat.messages.contains { $0.id == "u1" })
     #expect(rows(chat, "send-relaunch-0001") == 1)
     #expect(place.outbox.entries().map(\.sendId) == ["send-relaunch-0001"])
 
@@ -154,7 +161,7 @@ import Testing
     #expect(rows(relaunched, "send-relaunch-0001") == 1)
     StubProtocol.set(host: host, "POST /api/bots/b1/messages", Self.stored("send-relaunch-0001"))
     await relaunched.flushOutbox()
-    #expect(posted("/api/bots/b1/messages").last == "send-relaunch-0001")
+    #expect(posted("/api/bots/b1/messages").filter { $0 == "send-relaunch-0001" }.count == 2)
     #expect(relaunched.sendStates["send-relaunch-0001"] == nil)
     #expect(place.outbox.entries().isEmpty)
   }

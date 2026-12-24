@@ -1,6 +1,5 @@
 
-import { hiddenFromSidebar } from "@/lib/default-bot";
-import type { DefaultBotFields } from "../../shared/default-bot";
+import { hiddenFromSidebar, type DefaultBotFields } from "../../shared/default-bot";
 import { apartThread } from "../../shared/wire";
 
 type UnreadBot = {

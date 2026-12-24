@@ -30,6 +30,16 @@ export interface HelperIntroField extends HelperFollowupField {
 
 export const defaultBotPerson = (bot: DefaultBotFields): string => bot.defaultBot?.person?.trim().toLowerCase() ?? "";
 
+/** Someone else's Dusk on a Team Cloud: an Admin may open it, but it is never in their sidebar. */
+export function someoneElsesDefaultBot(bot: DefaultBotFields, viewer: string | null | undefined): boolean {
+  const person = defaultBotPerson(bot);
+  return Boolean(bot.defaultBot && person && person !== (viewer ?? ""));
+}
+
+export function hiddenFromSidebar(bot: DefaultBotFields, viewer: string | null | undefined): boolean {
+  return Boolean(bot.sidebarHidden) || someoneElsesDefaultBot(bot, viewer);
+}
+
 /** The Dusk a viewer sees as theirs: their own on a Team Cloud (by email), else the place's. */
 export function viewersDefaultBot<T extends DefaultBotFields>(bots: readonly T[], email?: string | null): T | undefined {
   const person = email?.trim().toLowerCase() ?? "";

@@ -22,6 +22,7 @@ import {
   type ViewerGlassState,
 } from "./native-glass-overlays";
 import { kbTrace } from "./keyboard";
+import { idleFrameLoop } from "./frame-loop";
 
 export {
   isGlassDark,
@@ -701,7 +702,6 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
       glyphsAsked ??= glass.glyphs();
       void glyphsAsked.then((glyphs) => applyGlassGlyphs(html, glyphs), () => {});
     }
-    let frame = 0;
     let last: GlassState | null = null;
     let elements: HTMLElement[] = [];
     let field: HTMLTextAreaElement | null = null;
@@ -859,27 +859,8 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
       syncPageText();
       return wanted();
     };
-    // frames only while something moves or is typed: an endless loop keeps the web view drawing every frame, which is battery
-    let idle = 0;
-    const tick = () => {
-      frame = 0;
-      if (document.hidden) return;
-      if (step(false)) frame = requestAnimationFrame(tick);
-      else idle = window.setTimeout(poll, IDLE_POLL_MS);
-    };
-    const poll = () => {
-      idle = 0;
-      if (document.hidden) return;
-      if (step(true)) frame = requestAnimationFrame(tick);
-      else idle = window.setTimeout(poll, IDLE_POLL_MS);
-    };
-    function wake() {
-      fresh = FRESH_FRAMES;
-      if (frame || document.hidden) return;
-      window.clearTimeout(idle);
-      idle = 0;
-      frame = requestAnimationFrame(tick);
-    }
+    const loop = idleFrameLoop((polled) => step(polled), IDLE_POLL_MS);
+    const wake = () => { fresh = FRESH_FRAMES; loop.wake(); };
     wakeRef.current = wake;
 
     const click = (el: Element | null | undefined) => (el instanceof HTMLElement ? el : null)?.click();
@@ -986,10 +967,9 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
     document.addEventListener("focus", onFocus, true);
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("resize", onResize);
-    frame = requestAnimationFrame(tick);
+    loop.wake();
     return () => {
-      cancelAnimationFrame(frame);
-      window.clearTimeout(idle);
+      loop.stop();
       if (wakeRef.current === wake) wakeRef.current = null;
       changed.disconnect();
       skinChanged.disconnect();

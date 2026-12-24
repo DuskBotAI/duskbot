@@ -1,6 +1,7 @@
 import { useEffect, type RefObject } from "react";
 import { covered, cssHex, darkGround, restingFrame, type GlassFrame } from "./native-glass";
 import { launchScreenGone, whenLaunchScreenGone } from "./first-content";
+import { idleFrameLoop } from "./frame-loop";
 import type { MobilePlatform } from "./platform";
 
 export type HomeGlassKind = "search" | "newBot";
@@ -44,8 +45,6 @@ export function useNativeHomeGlass(platform: MobilePlatform, rootRef: RefObject<
     const root = rootRef.current;
     if (!glass?.home || !root) return;
     const html = document.documentElement;
-    let frame = 0;
-    let idle = 0;
     let fresh = FRESH_FRAMES;
     let last = "";
     /** Reads the buttons and hands them over when they changed; true when it sent something. */
@@ -65,27 +64,13 @@ export function useNativeHomeGlass(platform: MobilePlatform, rootRef: RefObject<
       glass.home!(state);
       return true;
     };
-    // frames only for a moment after a change: an endless loop keeps the web view drawing every frame, which is battery
-    const tick = () => {
-      frame = 0;
-      if (document.hidden) return;
-      check();
-      if (fresh > 0) { fresh -= 1; frame = requestAnimationFrame(tick); return; }
-      idle = window.setTimeout(poll, IDLE_POLL_MS);
-    };
-    const poll = () => {
-      idle = 0;
-      if (document.hidden) return;
-      if (check()) wake();
-      else idle = window.setTimeout(poll, IDLE_POLL_MS);
-    };
-    const wake = () => {
-      fresh = FRESH_FRAMES;
-      if (frame || document.hidden) return;
-      window.clearTimeout(idle);
-      idle = 0;
-      frame = requestAnimationFrame(tick);
-    };
+    const loop = idleFrameLoop((polled) => {
+      if (check() && polled) fresh = FRESH_FRAMES;
+      if (fresh <= 0) return false;
+      fresh -= 1;
+      return true;
+    }, IDLE_POLL_MS);
+    const wake = () => { fresh = FRESH_FRAMES; loop.wake(); };
     const changed = new MutationObserver(wake);
     changed.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style", "data-moving", "data-sheet-open", "aria-hidden"] });
     const onVisible = () => { if (!document.hidden) wake(); };
@@ -96,10 +81,9 @@ export function useNativeHomeGlass(platform: MobilePlatform, rootRef: RefObject<
       if (event.type !== "tap" || (event.target !== "search" && event.target !== "newBot")) return;
       root.querySelector<HTMLElement>(`[data-home-bar] [data-home-glass="${event.target}"]`)?.click();
     });
-    frame = requestAnimationFrame(tick);
+    loop.wake();
     return () => {
-      cancelAnimationFrame(frame);
-      window.clearTimeout(idle);
+      loop.stop();
       changed.disconnect();
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("resize", wake);

@@ -29,3 +29,22 @@ export function sessionPreloads(
   if (started?.sessionId === continued) return started;
   return { sessionId: continued, ...NONE };
 }
+
+/** Sets the up-front mark on the computer and browser servers a turn mounts. */
+export function markPreloads(servers: Record<string, unknown>, preloads: ClaudePreloads): void {
+  for (const [name, upFront] of [["computer", preloads.computer], ["browser", preloads.browser]] as const) {
+    const server = servers[name] as { alwaysLoad?: boolean } | undefined;
+    if (!server) continue;
+    if (upFront) server.alwaysLoad = true;
+    else delete server.alwaysLoad;
+  }
+}
+
+const STARTS_KEPT = 1_000;
+
+/** Records a thread's launch, keeping only the latest threads: a forgotten one resumes as a start this process never saw. */
+export function rememberStart(starts: Map<string, SessionPreloads>, threadId: string, started: SessionPreloads): void {
+  starts.delete(threadId);
+  starts.set(threadId, started);
+  if (starts.size > STARTS_KEPT) starts.delete(starts.keys().next().value!);
+}

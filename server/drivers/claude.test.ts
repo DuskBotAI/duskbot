@@ -2169,6 +2169,26 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     expect((await turn("other session", true, true)).preloaded).toBe(false);
   });
 
+  it("starts a brand-new session with its own turn's up-front servers, not those of the warm session it replaces", async () => {
+    await create();
+    const dump = join(scratch, "new-session-preload.json");
+    process.env.FAKE_CLAUDE_DUMP = dump;
+    const integrations = { browser: { command: process.execPath, args: ["/fake/browser.js"], env: {} } };
+    const turn = async (system: string, preloadBrowserTools: boolean) => {
+      const { turnId } = await instance.adapter.sendTurn({ threadId: "t-new-session-preload", text: "hi", cwd: scratch, system, preloadBrowserTools, integrations });
+      await recorder.until((e) => e.type === "turn.completed" && e.turnId === turnId);
+      const seen = JSON.parse(readFileSync(dump, "utf8")) as { pid: number; argv: string[]; mcpConfig: { mcpServers: Record<string, { alwaysLoad?: boolean }> } };
+      return { pid: seen.pid, session: seen.argv[seen.argv.indexOf("--session-id") + 1], preloaded: seen.mcpConfig.mcpServers.browser?.alwaysLoad === true };
+    };
+    const first = await turn("You are Scout.", false);
+    expect(first.preloaded).toBe(false);
+    const warm = await turn("You are Scout.", true);
+    expect(warm, "the warm session keeps what it started with").toEqual(first);
+    const relaunched = await turn("You are Scout, renamed.", true);
+    expect(relaunched.session).not.toBe(first.session);
+    expect(relaunched.preloaded).toBe(true);
+  });
+
   it("honours a person who turned Claude Code's tool search off, and restarts when they change it", async () => {
     const account = join(scratch, "account");
     mkdirSync(account);

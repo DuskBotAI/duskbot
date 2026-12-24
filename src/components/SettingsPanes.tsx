@@ -29,7 +29,7 @@ import { BotDefaultsRows } from "./SettingsBots";
 import { ActivitySection } from "./ActivitySection";
 import { AdvancedSwitches } from "./AdvancedSettings";
 import { ArchivedBotsPanel } from "./ArchivedBotsPanel";
-import { archivedSidebarBots } from "./SidebarArchived";
+import { restorableBots } from "./SidebarArchived";
 import { useViewerEmail } from "@/lib/default-bot";
 import { AttachmentStorageSettings } from "./AttachmentStorageSettings";
 import { AccessOverview } from "./bot-access/AccessOverview";
@@ -453,7 +453,7 @@ export function AdvancedIndex({ pages, remoteActive, onOpen }: { pages: readonly
   const { state } = useStore();
   const [archivedOpen, setArchivedOpen] = useState(false);
   const viewer = useViewerEmail();
-  const archived = remoteActive ? [] : archivedSidebarBots(state.bots, viewer);
+  const archived = remoteActive ? [] : restorableBots(state.bots, viewer);
   return (
     <>
       {!remoteActive && <AdvancedSwitches />}

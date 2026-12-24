@@ -239,6 +239,7 @@ export class RuntimeRouter {
     try {
       result = await (target ? this.#chrome.service.agentRpc(target, method, params, dispatch) : this.#old.agentRpc(session, spec, method, params, dispatch, ctx));
     } catch (error) {
+      if (method === "tools/call") purchaseGate.observe(session, { isError: true, content: [] });
       if (error instanceof ClaimRefused) return { isError: true, content: [{ type: "text", text: error.message }] };
       const refusal = method === "tools/call" ? browserRefusal(error) : null;
       if (refusal !== null) return { isError: true, content: [{ type: "text", text: refusal }] };

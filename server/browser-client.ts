@@ -15,6 +15,13 @@ export class TransportError extends Error {}
 
 type Pending = { resolve: (result: unknown) => void; reject: (error: Error) => void; timer: NodeJS.Timeout };
 
+/** How a request that never answered stops its MCP process: on Windows `taskkill /T` would stop the daemon and its Chrome
+ * with it, closing every tab, so only the MCP process goes there; the lost call keeps new calls out until the engine
+ * answers or the browser restarts. On macOS and Linux the daemon is outside the MCP process's group. */
+export function timeoutStopScope(platform: NodeJS.Platform = process.platform): "transport" | "tree" {
+  return platform === "win32" ? "transport" : "tree";
+}
+
 /** Neither the child's stderr nor its environment is ever returned to the agent. */
 export class BrowserClient {
   readonly child: ReturnType<typeof spawnCli>;
@@ -118,7 +125,7 @@ export class BrowserClient {
       const timer = setTimeout(() => {
         // Seal the gate synchronously, before stop(): the rejection can surface through the ready handshake, outside agentRpc's classifier.
         this.onRequestTimeout(params);
-        void this.stop(new TransportError("Browser request timed out; restart the browser before taking control."));
+        void this.stop(new TransportError("Browser request timed out; restart the browser before taking control."), timeoutStopScope());
       }, timeoutMs);
       timer.unref();
       this.pending.set(id, { resolve, reject, timer });

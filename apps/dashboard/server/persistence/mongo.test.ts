@@ -66,6 +66,23 @@ describe.skipIf(!uri)("mongodb backend", () => {
     await second.close();
   }, 90_000);
 
+  it("writes state while every connection of the service's shared pool is busy", async () => {
+    await empty();
+    const backend = await openMongoBackend({ uri: uri!, db: dbName, layouts, log: () => {} });
+    const slow = backend.db.collection("slow");
+    await slow.insertOne({ _id: "one" } as never);
+    const hogs = Array.from({ length: 12 }, () => slow.find({ $where: "sleep(4000) || true" }).toArray());
+    await new Promise(resolve => setTimeout(resolve, 300));
+    const store = backend.backend.open<Auth>("auth", () => ({ accounts: [], v: 1 }), valid);
+    store.state.accounts.push({ id: "a1", email: "one@example.test" });
+    store.commit();
+    const started = Date.now();
+    await backend.backend.settled(2500);
+    expect(Date.now() - started).toBeLessThan(2500);
+    await Promise.all(hogs);
+    await backend.close();
+  }, 30_000);
+
   it("a start that died holding the lease on this host is not waited out", async () => {
     await empty();
     const client = await MongoClient.connect(uri!);

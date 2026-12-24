@@ -56,6 +56,11 @@ import Testing
       outbox.hold(entry)
     }
 
+    /// Already on the not-sent list when the app starts.
+    func keepNotSent(_ list: [OutboxEntry]) throws {
+      places.setLocal("notsent.p1", String(decoding: try JSONEncoder().encode(list), as: UTF8.self))
+    }
+
     /// The place's not-sent list as stored on disk.
     var notSentOnDisk: [String] {
       guard let json = places.local("notsent.p1"), let list = try? JSONDecoder().decode([OutboxEntry].self, from: Data(json.utf8)) else { return [] }
@@ -204,5 +209,52 @@ import Testing
     await chat.retry(sendId: "send-other-chat-01")
     #expect(posted("/api/bots/b1/messages").last == "send-other-chat-01")
     #expect(place.notSentOnDisk.isEmpty)
+  }
+
+  @Test func `a not-sent message leaves its chat and the phone a week after it was written`() async throws {
+    routes()
+    let place = try Place()
+    defer { place.cache.remove() }
+    let weekOld = Date(timeIntervalSinceNow: -(Outbox.notSentMaxAge + 3600))
+    place.hold("send-week-old-001", at: weekOld)
+    try place.keepNotSent([OutboxEntry(botId: "b1", message: OutgoingMessage(text: "two", threadId: "t1", sendId: "send-week-old-002"), at: weekOld)])
+    place.hold("send-six-days-001", text: "three", at: Date(timeIntervalSinceNow: -(Outbox.notSentMaxAge - 24 * 3600)))
+    let chat = place.chat(client: try client())
+    await chat.open(botId: "b1", threadId: "t1")
+
+    #expect(rows(chat, "send-week-old-001") == 0)
+    #expect(rows(chat, "send-week-old-002") == 0)
+    #expect(isNotSent(chat, "send-six-days-001"))
+    #expect(place.notSentOnDisk == ["send-six-days-001"])
+  }
+
+  @Test func `the not-sent list keeps only its newest fifty`() throws {
+    let place = try Place()
+    defer { place.cache.remove() }
+    let sendIds = (0..<60).map { "send-many-\(1000 + $0)" }
+    for sendId in sendIds { place.hold(sendId, at: Date(timeIntervalSinceNow: -(Outbox.maxAge + 3600))) }
+
+    #expect(place.outbox.entries().isEmpty)
+    #expect(place.outbox.notSent().map(\.sendId) == Array(sendIds.suffix(Outbox.maxEntries)))
+    #expect(place.notSentOnDisk == Array(sendIds.suffix(Outbox.maxEntries)))
+  }
+
+  @Test func `a day-old room message is dropped, not kept where no chat shows it`() async throws {
+    routes()
+    let place = try Place()
+    defer { place.cache.remove() }
+    func room(_ sendId: String, at: Date = Date()) -> OutboxEntry {
+      var entry = OutboxEntry(botId: "g1", message: OutgoingMessage(text: "hi all", threadId: "g1", sendId: sendId), at: at)
+      entry.kind = "group"
+      return entry
+    }
+    place.outbox.hold(room("send-room-day-old", at: Date(timeIntervalSinceNow: -(Outbox.maxAge + 3600))))
+    place.outbox.hold(room("send-room-fresh-1"))
+    try place.keepNotSent([room("send-room-kept-01")])
+    let chat = place.chat(client: try client())
+
+    await chat.flushOutbox()
+    #expect(place.notSentOnDisk.isEmpty)
+    #expect(place.outbox.entries().map(\.sendId) == ["send-room-fresh-1"])
   }
 }

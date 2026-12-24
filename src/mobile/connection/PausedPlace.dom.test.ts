@@ -26,14 +26,14 @@ async function render(platform: MobilePlatform, kind: "ended" | "payment" | "tri
 
 describe("a saved place that is a paused cloud of the account in use", () => {
   it("reads an ended cloud's kept day, a failed payment's and an unpaid trial's", () => {
-    expect(pausedOf({ origin: ORIGIN }, parseOwnClouds([entry({ status: "ended", deleteAfter: DAY })]))).toEqual({ kind: "ended", deleteAt: DAY });
-    expect(pausedOf({ origin: ORIGIN }, parseOwnClouds([entry({ status: "payment_problem", payment: { fixBy: DAY } })]))).toEqual({ kind: "payment", deleteAt: DAY });
-    expect(pausedOf({ origin: ORIGIN }, parseOwnClouds([entry({ status: "payment_problem", payment: { fixBy: DAY, trial: true } })]))?.kind).toBe("trial");
+    expect(pausedOf({ origin: ORIGIN, label: "My Cloud" }, [{ clouds: parseOwnClouds([entry({ status: "ended", deleteAfter: DAY })]) }])).toEqual({ kind: "ended", deleteAt: DAY });
+    expect(pausedOf({ origin: ORIGIN, label: "My Cloud" }, [{ clouds: parseOwnClouds([entry({ status: "payment_problem", payment: { fixBy: DAY } })]) }])).toEqual({ kind: "payment", deleteAt: DAY });
+    expect(pausedOf({ origin: ORIGIN, label: "My Cloud" }, [{ clouds: parseOwnClouds([entry({ status: "payment_problem", payment: { fixBy: DAY, trial: true } })]) }])?.kind).toBe("trial");
   });
 
   it("is none for a cloud that runs or sleeps, or that is another place", () => {
-    for (const status of ["ready", "stopped", "setting_up"]) expect(pausedOf({ origin: ORIGIN }, parseOwnClouds([entry({ status })])), status).toBeNull();
-    expect(pausedOf({ origin: "https://other.dusk.cloud" }, parseOwnClouds([entry({ status: "ended" })]))).toBeNull();
+    for (const status of ["ready", "stopped", "setting_up"]) expect(pausedOf({ origin: ORIGIN, label: "My Cloud" }, [{ clouds: parseOwnClouds([entry({ status })]) }]), status).toBeNull();
+    expect(pausedOf({ origin: "https://other.dusk.cloud", label: "My Cloud" }, [{ clouds: parseOwnClouds([entry({ status: "ended" })]) }])).toBeNull();
   });
 
   it("the web app says it is paused with its date and offers to buy it back on the account page", async () => {

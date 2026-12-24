@@ -84,7 +84,7 @@ export function createDodoProvider(options: DodoProviderOptions): BillingProvide
   }
   const prefix = options.mode === "test" ? "test." : "";
   // dodo sends a scheduled change only with full_immediately; prevent_change keeps the old plan until a charge goes through
-  const PRORATION = { trial: "do_not_bill", keep_cycle: "prorated_immediately_keep_cycle", new_cycle: "prorated_immediately", scheduled: "full_immediately" } as const;
+  const PRORATION = { trial: "do_not_bill", keep_cycle: "prorated_immediately_keep_cycle", new_cycle: "prorated_immediately", scheduled: "full_immediately", end_trial: "full_immediately" } as const;
   const changeBody = (input: Parameters<BillingProvider["changePlan"]>[0]) => ({ product_id: input.productId, quantity: 1, proration_billing_mode: PRORATION[input.mode],
     ...(input.mode === "scheduled" ? { effective_at: "next_billing_date" } : {}), on_payment_failure: "prevent_change", cancel_scheduled_change_plan: true,
     addons: input.addons.map(addon => ({ addon_id: addon.addonId, quantity: addon.quantity })) });

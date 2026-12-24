@@ -182,6 +182,15 @@ describe("the inbox of a place that is no team's", () => {
     expect(f.inbox.count(OWNER)).toBe(0);
   });
 
+  it("tells a bot in a room that its message is posted in the room too, so it never reads as private", () => {
+    const f = setup();
+    expect(f.inbox.message("eli", "eli-main", "Setup steps").text).toBe("It is in their Inbox and they were notified. Their answer comes back here, and you carry on from it.");
+    Object.assign(f.store, { groupByThread: (threadId: string) => (threadId === "room-thread" ? { id: "room", memberIds: ["eli"] } : undefined) });
+    const sent = f.inbox.message("eli", "room-thread", "Setup steps");
+    expect(sent).toEqual({ status: 200, text: "It is posted in this room, where everyone in it sees it, and in their Inbox, and they were notified. Their answer comes back here, and you carry on from it." });
+    expect(f.said.get("room-thread")!.map((line) => line.text)).toEqual(["Setup steps"]);
+  });
+
   it("stops a loop of messages from one conversation, and refuses a conversation that isn't the bot's", () => {
     const f = setup();
     for (let index = 0; index < PLACE_MESSAGES_HOURLY; index++) expect(f.inbox.message("eli", "eli-main", `m${index}`).status).toBe(200);

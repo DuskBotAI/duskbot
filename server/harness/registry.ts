@@ -10,8 +10,9 @@ import { withLocalContext } from "../drivers/local-inject.ts";
 import { engineStatusFile, snapshotFrom } from "./engine-status-file.ts";
 import { withUnaskedStops } from "./unasked-stop.ts";
 import { withWslNotice } from "./wsl-launch.ts";
-import { DuskModelCatalog } from "../model-catalog/dusk-models.ts";
-import { refreshStaleModelLists } from "../startup-model-catalog.ts";
+import { DuskModelCatalog, type CodexUpdatePolicy } from "../model-catalog/dusk-models.ts";
+import { onBatteryPower } from "../power-source.ts";
+import { CLI_ENGINE_LIST_REFRESH_MS, ENGINE_LIST_REFRESH_MS, refreshStaleModelLists } from "../startup-model-catalog.ts";
 export { engineMemory } from "../engine-memory.ts";
 import { clientInstall } from "../contracts.ts";
 import { DEFAULT_FLEET } from "../instance-fleets.ts";
@@ -130,6 +131,9 @@ export class ProviderRegistry {
   private readonly installStandalone: InstallStandalone;
   private readonly installScript: InstallScript;
   private readonly modelCatalog: DuskModelCatalog | null;
+  private readonly modelsChanged: (() => void) | undefined;
+  private freshening: Promise<boolean> | null = null;
+  private lastFreshen = -Infinity;
 
   constructor(
     drivers: readonly AnyProviderDriver[],
@@ -138,6 +142,10 @@ export class ProviderRegistry {
       /** Where dusk.bot's model catalog is cached; given, it is fetched now and every few hours, and stale engine lists are read again. */
       modelCatalogDir?: string;
       modelCatalog?: DuskModelCatalog;
+      /** A model list changed in the background (a new model upstream): the app reads the engines again. */
+      onModelsChanged?: () => void;
+      /** True while this machine runs on battery: background reads then leave out lists that start an engine's CLI. */
+      onBattery?: () => boolean;
     } = {},
   ) {
     this.enginesBaseDir = options.enginesBaseDir;
@@ -147,7 +155,54 @@ export class ProviderRegistry {
     this.installScript = options.installScript ?? installScriptEngine;
     this.driversByKind = new Map(drivers.map((d) => [d.driverKind, d]));
     this.modelCatalog = options.modelCatalog ?? (options.modelCatalogDir ? new DuskModelCatalog({ dataDir: options.modelCatalogDir }) : null);
-    if (options.modelCatalogDir) this.modelCatalog?.start(() => refreshStaleModelLists(this.instances()));
+    this.modelsChanged = options.onModelsChanged;
+    const onBattery = options.onBattery ?? onBatteryPower;
+    if (options.modelCatalogDir) this.modelCatalog?.start(async () => { await this.freshenModelLists({ skipCli: onBattery() }); });
+  }
+
+  /**
+   * dusk.bot's catalog and every engine list read again once over its age: a cheap HTTP list (a provider's `/models`)
+   * after `httpMaxAgeMs`, one that starts the engine's CLI (Codex, Antigravity, OpenCode) after `cliMaxAgeMs`, and none of
+   * those with `skipCli`. True when a list changed, which is then announced. One run at a time (a caller joins the one
+   * running), and none within `minGapMs` of the last start.
+   */
+  freshenModelLists(options: { httpMaxAgeMs?: number; cliMaxAgeMs?: number; minGapMs?: number; skipCli?: boolean } = {}): Promise<boolean> {
+    if (this.freshening) return this.freshening;
+    const now = Date.now();
+    if (now - this.lastFreshen < (options.minGapMs ?? 0)) return Promise.resolve(false);
+    this.lastFreshen = now;
+    const httpMaxAgeMs = options.httpMaxAgeMs ?? ENGINE_LIST_REFRESH_MS;
+    const cliMaxAgeMs = options.cliMaxAgeMs ?? CLI_ENGINE_LIST_REFRESH_MS;
+    this.freshening = (async () => {
+      const before = this.modelSignature();
+      await this.modelCatalog?.refresh({ maxAgeMs: httpMaxAgeMs }).catch(() => undefined);
+      await refreshStaleModelLists(this.instances(), Date.now(), (instance) => this.cliTarget(instance.instanceId)?.cli
+        ? options.skipCli ? null : cliMaxAgeMs
+        : httpMaxAgeMs);
+      const changed = this.modelSignature() !== before;
+      if (changed) {
+        this.forgetSnapshots();
+        try { this.modelsChanged?.(); } catch {}
+      }
+      return changed;
+    })().finally(() => { this.freshening = null; });
+    return this.freshening;
+  }
+
+  /** dusk.bot's hold on Codex updates, null when its catalog says nothing. */
+  codexPolicy(): CodexUpdatePolicy | null {
+    return this.modelCatalog?.get().codex ?? null;
+  }
+
+  private modelSignature(): string {
+    return JSON.stringify(this.instances().map((instance) => {
+      try {
+        const models = instance.models;
+        return [instance.instanceId, models.default, models.options.map((option) => [option.id, option.label])];
+      } catch {
+        return [instance.instanceId];
+      }
+    }));
   }
 
   /** The instance's `models` read through dusk.bot's catalog, on the instance itself so every decorator sees it. */

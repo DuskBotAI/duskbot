@@ -41,7 +41,6 @@ import { useRoomPanelShown } from "@/lib/room-panel";
 import { WorkspaceBackupRecovery } from "@/components/WorkspaceBackupSettings";
 import { AppNotices } from "@/components/AppNotices";
 import { EgressFallbackNotice } from "@/components/EgressFallbackNotice";
-import { CloudAsleepStrip } from "@/components/CloudAsleepStrip";
 import { useCloudLastSeen, useHeldSend } from "@/lib/cloud-last-seen";
 import { LiveConnectionStrip } from "@/components/LiveConnectionStrip";
 import { ConfigFileStrip } from "@/components/ConfigFileStrip";
@@ -73,7 +72,8 @@ import { PanelPlaceholder } from "@/components/bot-panel/PanelPlaceholder";
 import { TitleTooltips } from "@/components/TitleTooltips";
 import { botCycleStep, shouldOpenKeyboardShortcuts } from "@/lib/keyboard-shortcuts";
 import { effectiveLanguage, useLanguageChoice, usePageLanguage } from "@/lib/language-preference";
-import { botUnreadCount, showBrowserUnread } from "@/lib/bot-unread";
+import { appUnreadCount, showBrowserUnread } from "@/lib/bot-unread";
+import { useViewerEmail } from "@/lib/default-bot";
 import { phonePairingSettingsAction, takePhonePairingRequest } from "@/lib/phone-pairing"; import { phoneAppEnabled } from "@/lib/feature-flags"; import { takeConnectRequest } from "@/lib/connect-link";
 import { useDesktopNotificationOpens, useExternalChatLinks } from "@/hooks/use-external-chat-links"; import { useNotesFromDownloads, useNotesReminder } from "@/components/NotesWaiting"; import { useSlackOAuthLinks } from "@/lib/slack-oauth-link";
 import { useReadShownChatOnFocus } from "@/hooks/use-read-shown-chat";
@@ -118,9 +118,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
   useWarmChatImages(state.bots);
   const { capabilities } = useDesktopCapabilities();
   const captionChrome = useCaptionChrome();
-  const unreadCount =
-    state.bots.filter((bot) => !bot.hidden).reduce((sum, bot) => sum + botUnreadCount(bot), 0) +
-    state.groups.filter((group) => group.unread).length;
+  const unreadCount = appUnreadCount(state.bots, state.groups, useViewerEmail());
   const remoteClient = window.duskDesktop?.remoteClient?.active === true;
   // the bot's panel docks beside the sidebar only while the chat keeps its minimum width beside it
   const botPanelDocks = useMediaQuery(`(min-width: ${PANEL_DOCKS_AT}px)`, true);
@@ -329,7 +327,6 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
   const framed = windowFramed(capabilities);
   const pastLights = narrowPastLights(capabilities);
   const strips = <>
-    <CloudAsleepStrip />
     <LiveConnectionStrip connected={state.connected} hydrated={state.hydrated === true} />
     <ConfigFileStrip />
     <CloudSendStrip cloudHome={state.config?.cloudHome === true} />

@@ -353,3 +353,15 @@ describe("engine install route", () => {
     warn.mockRestore();
   });
 });
+
+describe("model list refresh on demand", () => {
+  it("answers at once and asks the registry for HTTP lists over a minute old and CLI lists over two, at most every 30 seconds", async () => {
+    const { base, registry } = await serve();
+    const freshen = vi.spyOn(registry, "freshenModelLists").mockResolvedValue(false);
+    const post = (headers: Record<string, string>) => fetch(`${base}/api/instances/refresh-models`, { method: "POST", headers, body: "{}" });
+    expect((await post({ "content-type": "application/json" })).status).toBe(202);
+    expect(freshen).toHaveBeenCalledWith({ httpMaxAgeMs: 60_000, cliMaxAgeMs: 120_000, minGapMs: 30_000 });
+    expect((await post({ "content-type": "text/plain" })).status).toBe(415);
+    expect(freshen).toHaveBeenCalledTimes(1);
+  });
+});

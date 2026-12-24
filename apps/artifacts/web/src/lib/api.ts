@@ -96,9 +96,10 @@ export function createApi(transport: Transport) {
       call<{ ok: true }>("POST", route(ARTIFACT_ROUTES.report, { id }), input),
     /** Counts a non-owner view; only the owner ever sees the count. */
     view: (id: string) => call<{ ok: true }>("POST", route(ARTIFACT_ROUTES.view, { id })),
-    /** A refusal may only mean the CSRF token went stale, so it reads a fresh one and asks once more before giving up. */
-    async liveToken(id: string) {
-      const ask = () => call<{ token: string; expiresAt: number }>("POST", route(ARTIFACT_ROUTES.liveToken, { id }), {}, true);
+    /** `guest`: the name and colour someone not signed in goes by; the server ignores it for a signed-in person. A refusal
+     *  may only mean the CSRF token went stale, so it reads a fresh one and asks once more before giving up. */
+    async liveToken(id: string, guest?: { name: string; color: string }) {
+      const ask = () => call<{ token: string; expiresAt: number }>("POST", route(ARTIFACT_ROUTES.liveToken, { id }), guest ?? {}, true);
       try {
         return await ask();
       } catch (error) {

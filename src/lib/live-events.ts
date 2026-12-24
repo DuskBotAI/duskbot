@@ -1,10 +1,10 @@
 // EventSource hides SSE comment keepalives, so liveness comes from the server's visible `ping` frame.
 import type { ServerFrame } from "../../shared/wire";
-import { asleepAnswer, BACKGROUND_HEADERS, cloudAsleep, cloudGone, goneAnswer, markCloudAsleep, markCloudGone, noteCloudAwake, onCloudGone, onCloudPower, sleepingFrame } from "./cloud-power";
+import { asleepAnswer, BACKGROUND_HEADERS, cloudAsleep, cloudGone, goneAnswer, markCloudAsleep, markCloudGone, noteCloudAnswered, noteCloudAwake, onCloudGone, onCloudPower, sleepingFrame } from "./cloud-power";
 import { recordBotTextMessage, recordRuntimeEvent } from "./voice-latency-probe";
 import { noteTurnEvent } from "@/state/turn-status";
 import { noteContextEvent } from "@/state/thread-context";
-import { noteReplyEvent, noteReplyLanded } from "@/state/live-reply";
+import { noteReplyEvent, noteReplyLanded, restoreLiveReply } from "@/state/live-reply";
 
 export const LIVE_EVENTS_PATH = "/api/events";
 export const LIVE_EVENTS_STALE_MS = 40_000;
@@ -189,6 +189,9 @@ function tapLiveFrame(frame: ServerFrame): void {
     noteContextEvent(frame.event);
     noteReplyEvent(frame.event);
     recordRuntimeEvent(frame.event);
+  } else if (frame.kind === "reply.sofar") {
+    for (const event of frame.status) noteTurnEvent(event);
+    restoreLiveReply(frame.threadId, frame.text);
   } else if (frame.kind === "message" && frame.message?.role === "bot" && frame.message?.kind === "text") {
     noteReplyLanded(frame.threadId, frame.message.id);
     recordBotTextMessage(frame.message, frame.threadId);
@@ -383,6 +386,7 @@ export function openLiveEvents(
       lastHeardAt = platform.now();
       handlers.onOpen?.();
       lastLiveAt = Date.now();
+      noteCloudAnswered();
       for (const listener of openListeners) listener();
     };
     current.onerror = () => connectionLost(current);

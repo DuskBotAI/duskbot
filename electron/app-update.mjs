@@ -158,7 +158,7 @@ export function assetIn(sums, name) {
  * whether the running app is signed with a Developer ID (the only kind Squirrel.Mac will update): `codesign -dv` on the
  * bundle names a Developer ID Application authority and a team
  */
-export function developerIdSigned(bundle, run = (file, args) => new Promise((resolve) => execFile(file, args, { timeout: 15_000 }, (_error, stdout, stderr) => resolve(`${stdout}\n${stderr}`)))) {
+export function developerIdSigned(bundle, run = (file, args) => new Promise((resolve) => execFile(file, args, { timeout: 15_000, windowsHide: true }, (_error, stdout, stderr) => resolve(`${stdout}\n${stderr}`)))) {
   return run("/usr/bin/codesign", ["-dv", "--verbose=4", bundle]).then((out) => /^Authority=Developer ID Application: /m.test(out) && /^TeamIdentifier=[A-Z0-9]{10}$/m.test(out), () => false);
 }
 
@@ -277,10 +277,12 @@ export function squirrelInstaller({ autoUpdater, timeoutMs = 15 * 60_000, longes
 /**
  * quiet enough to restart: nothing runs on this computer's server or in a call (update-when-quiet-main.mjs quietSignals),
  * and the screen is locked, or no window of this app is focused and nobody touched this mac or typed in the app for
- * QUIET_IDLE_MS
+ * QUIET_IDLE_MS; or this computer's own server could not start, so nothing runs that a restart would end and the newer
+ * version may be what starts it
  */
 export async function quietNow(signals, now = Date.now(), { skewed = false } = {}) {
   if (signals.busy?.()) return false;
+  if (signals.serverFailed?.()) return true;
   const wait = skewed ? SKEWED_IDLE_MS : QUIET_IDLE_MS;
   const away = signals.locked() || ((skewed || !signals.focused?.()) && signals.idleMs() >= wait && now - (signals.typedAt() ?? 0) >= wait);
   if (!away) return false;

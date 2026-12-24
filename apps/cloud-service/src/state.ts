@@ -58,6 +58,8 @@ export interface HomeLifecycleState {
   /** why the power policy or the rails last kept a home up (or a sleeping one asleep), for the operator */
   stayReason?: string | null;
   wakeStartedAt: number | null;
+  /** when a pass first read the woken machine as running: the provider's share of the wake, in the `awake` audit */
+  wakeUpAt?: number | null;
   /** a client reached the machine's public port and met the provider's pause page while this service read it as running:
    *  not an awake home until a pass confirms it, and the next pass resumes it */
   pausedSeenAt?: number | null;
@@ -67,6 +69,10 @@ export interface HomeLifecycleState {
   backups: Array<{ file: string; at: number; bytes: number; sha256: string; verifiedAt: number | null; snapshotAt: number }>;
   lastBackupTryAt: number | null;
   backupProblem: string | null;
+  /** backups in a row that broke off (a provider error, a read cut part way): each doubles the wait to the next */
+  backupFailures?: number;
+  /** the smallest tar a backup was found too large at, under the size limit then: a snapshot as big is not read again */
+  tooLarge?: { tar: number; max: number } | null;
   /** the billing record's end of the plan, as first seen: the retention clock */
   endedAt: number | null;
   notices: Array<{ kind: string; at: number }>;

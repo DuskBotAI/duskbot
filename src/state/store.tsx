@@ -7,6 +7,7 @@ import { cloudAsleep, onCloudPower } from "../lib/cloud-power";
 import { cloudWakingLoad, WAKING_LOAD_MS } from "./waking-load"; import { onDeviceBack } from "./device-back";
 import { awayFromChat, chatInFront, noteChatInFront } from "@/lib/chat-in-front";
 import { api, ApiError, snapshotArrays } from "./api";
+import { nudgeModelLists } from "@/lib/model-lists-fresh";
 import { QueuedBehindError, sendOutbox } from "./send-outbox"; import { inThreadOrder } from "./send-order";
 import { chatSnapshotPath, MESSAGE_PAGE_SIZE } from "./boot-reads";
 import { bootPart, loadSnapshotBoundary, normalizeSnapshotFailure, readFirstChat, type SyncPart, type SyncState } from "./startup-reads";
@@ -14,7 +15,7 @@ export { backgroundSyncing, loadSnapshotBoundary } from "./startup-reads";
 import { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import type { BotMovedTo, BotVisibility, CardAnswerer, CloudBackend, ConnectorToolGrant, EffortLevel, InstalledPackageMetadata, LiveCallState, ServerFrame, GroupThreadUsage, SteerQueueReason, WireBot, WireGroup, WireTask, OptionCardData as WireOptionCard } from "../../shared/wire";
-import { movesThreadToTop } from "../../shared/wire"; import type { DefaultBotFields } from "../../shared/default-bot";
+import { movesThreadToTop } from "../../shared/wire"; import { withKnownColors } from "./known-colors"; import type { DefaultBotFields } from "../../shared/default-bot";
 import { reorderStable } from "../../shared/bot-order";
 import { withOneChief } from "../../shared/bot-owner";
 import { DATA_ROUTES, type DataSheet, type DataTable } from "../../shared/data-surface";
@@ -24,7 +25,7 @@ import { bumpThreadUpdatedAt, mergeTaskStamps, previewOtherThread, rewindThreadU
 import { botOpensTo, openBot } from "./thread-navigation";
 import { patchGroupTask } from "./thread-edits";
 import { afterSendMotion, releaseSendHold } from "./send-hold"; import { noteSentHere } from "./optimistic-id";
-import { optimisticMessageId, optimisticUserMessage, sendAnswerLost, sendArrived, sendNotDelivered, sendReconciled } from "./optimistic-send";
+import { optimisticMessageId, optimisticUserMessage, cloudWakingAnswer, sendAnswerLost, sendArrived, sendNotDelivered, sendReconciled } from "./optimistic-send";
 import { dropSentTurn, followSendReceipt, noteSentTurn } from "./sent-turn";
 import { applySendReceipt } from "./send-receipt";
 import { foldSnapshotOntoStreamed, patchedGroups, roomAnswers, snapshotPatch } from "./room-frames";
@@ -441,7 +442,7 @@ export type { BrowserEngineSummary, BrowserProfile, ConfigStatus, ManagedPolicyS
 // A section left out here is wiped from state.config whenever a config frame lands.
 export type ConfigStatusFrame = Pick<
   ConfigStatus,
-  "configFile" | "xai" | "mistral" | "cerebras" | "groq" | "greenference" | "meta" | "deepseek" | "xResearch" | "treg" | "anthropic" | "openai" | "openrouter" | "openaiCompat" | "composio" | "box" | "vps" | "rooms" | "mcp" | "threads" | "automaticRecovery" | "cacheKeepWarm" | "localVm" | "opencodeGo" | "tts" | "decider" | "helpers" | "imageGen" | "live" | "savedKeys" | "profile" | "language" | "talkingStyle" | "spokenProgress" | "computerName" | "newBots" | "features" | "onboarding" | "browserEngine" | "browserProfiles" | "managedPolicy" | "cloudHome" | "team" | "workspaceBanner"
+  "configFile" | "xai" | "mistral" | "cerebras" | "groq" | "greenference" | "meta" | "deepseek" | "xResearch" | "treg" | "anthropic" | "openai" | "openrouter" | "openaiCompat" | "composio" | "box" | "vps" | "rooms" | "mcp" | "threads" | "automaticRecovery" | "cacheKeepWarm" | "localVm" | "opencodeGo" | "tts" | "decider" | "helpers" | "imageGen" | "live" | "savedKeys" | "profile" | "language" | "talkingStyle" | "spokenProgress" | "voiceInput" | "computerName" | "newBots" | "features" | "onboarding" | "browserEngine" | "browserProfiles" | "managedPolicy" | "cloudHome" | "team" | "workspaceBanner"
 >;
 
 export function configStatusFromFrame(frame: ConfigStatusFrame): ConfigStatus {
@@ -471,7 +472,7 @@ export function configStatusFromFrame(frame: ConfigStatusFrame): ConfigStatus {
     live: frame.live, savedKeys: frame.savedKeys,
     profile: frame.profile,
     language: frame.language,
-    talkingStyle: frame.talkingStyle, spokenProgress: frame.spokenProgress, computerName: frame.computerName, newBots: frame.newBots,
+    talkingStyle: frame.talkingStyle, spokenProgress: frame.spokenProgress, voiceInput: frame.voiceInput, computerName: frame.computerName, newBots: frame.newBots,
     features: frame.features,
     onboarding: frame.onboarding,
     browserEngine: frame.browserEngine,
@@ -484,7 +485,7 @@ export function configStatusFromFrame(frame: ConfigStatusFrame): ConfigStatus {
 export type { EngineInstall } from "./engine-install";
 
 export type { InstanceInfo } from "./instance-info";
-import type { InstanceInfo } from "./instance-info"; import { noteHostVoice } from "@/lib/local-voice";
+import type { InstanceInfo } from "./instance-info"; import { noteHostVoice } from "@/lib/local-voice"; import { noteServerVoiceInput } from "@/lib/voice-input/sync";
 
 export type AppSettingsSection =
   | "general"
@@ -881,7 +882,7 @@ function dismissOnboardingCard(state: AppState, botId: string): AppState {
 
 export const CLOUD_LINK_SETTINGS = { type: "toggleAppSettings", open: true, section: "cloudAccount", cloudLink: true } as const satisfies Action;
 
-export function reducer(state: AppState, action: Action): AppState {
+export function reducer(state: AppState, received: Action): AppState { const action = withKnownColors(received);
   if (action.type === "messageAdded" || action.type === "messagePatched" || action.type === "threadActive" || action.type === "optimisticMessageRemoved") {
     const owner = state.bots.find((bot) => (bot.threadId !== action.threadId || bot.awaitingThreadSnapshot) && bot.tasks?.some((task) => task.threadId === action.threadId));
     if (owner) {
@@ -2093,7 +2094,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [[preread, transcriptCache]] = useState(() => { const read = takeSavedStart(shelfScope); return [read, createTranscriptCache(read?.shelf ?? indexedDbShelf(globalThis.indexedDB, shelfScope), { opensOn: (saved) => savedSelection(saved, readLastConversation()), started: read?.started })] as const; });
   const [state, rawDispatch] = useReducer(reducer, initialState, (first) => withSavedStart(withLastBotSection(first), preread?.value, reducer));
   const stateRef = useRef(state), selectionRevision = useRef(0);
-  stateRef.current = state; const hostTts = state.config?.tts; useEffect(() => noteHostVoice(hostTts), [hostTts]);
+  stateRef.current = state; const hostTts = state.config?.tts; useEffect(() => noteHostVoice(hostTts), [hostTts]); const sharedVoiceInput = state.config?.voiceInput; useEffect(() => noteServerVoiceInput(sharedVoiceInput), [sharedVoiceInput]);
   const invalidateTranscripts = useSelectedTranscript(state, rawDispatch, MESSAGE_PAGE_SIZE, transcriptCache);
   useTranscriptCache(state, rawDispatch, transcriptCache);
   const clearChatError = useCallback(() => {
@@ -2485,7 +2486,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             .then(() => sendReconciled((signal) => api(`/api/bots/${action.botId}/messages`, {
                 method: "POST", signal,
                 body: JSON.stringify({ text: action.text, replyToId: action.replyToId, threadId, sendId, ...(action.dataContext ? { dataContext: action.dataContext } : {}), ...(action.pointed?.length ? { pointed: action.pointed } : {}), ...(action.refs?.length ? { refs: action.refs } : {}), ...(action.mode === "goal" ? { mode: "goal" } : {}), ...(action.followUp ? { followUp: action.followUp } : {}), ...(action.mentions?.length ? { mentions: action.mentions } : {}), ...(action.voiceCall ? { voiceCall: action.voiceCall } : {}) }),
-              }).catch((error: unknown) => { if (threadId && sendNotDelivered(error)) dropSentTurn(threadId, sendId); throw error; }), arrived, undefined, threadId ? { threadId, sendId, text: action.text, replyToId: action.replyToId, channelMode: action.mode } : undefined)))
+              }).catch((error: unknown) => { if (threadId && sendNotDelivered(error) && !cloudWakingAnswer(error)) dropSentTurn(threadId, sendId); throw error; }), arrived, undefined, threadId ? { threadId, sendId, text: action.text, replyToId: action.replyToId, channelMode: action.mode } : undefined)))
             .then((sent) => {
               outbox?.release(sendId);
               afterSendMotion(() => { if (threadId) followSendReceipt(sent, threadId, sendId); applySendReceipt(sent, sendId, action.text, rawDispatch); action.onSettled?.(); });
@@ -3400,7 +3401,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const now = Date.now();
       if (now - lastFocusProbe.current < 30_000) return; // a status read can run engine CLIs, and a Keychain prompt refocuses the window
       lastFocusProbe.current = now;
-      void refreshInstances({ cached: true });
+      void refreshInstances({ cached: true }); nudgeModelLists();
     };
     window.addEventListener("focus", onFocus);
     const onVisible = () => { if (document.visibilityState === "visible") onFocus(); };

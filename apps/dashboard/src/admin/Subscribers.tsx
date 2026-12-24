@@ -19,6 +19,7 @@ export interface SubscriberRow {
   messages7d: number; messages: number; turns: number; turns7d: number; failed: number; engines: string[]; apps: number; routines: number; bots: number;
   lastActive: number | null; platforms: string[]; places: string[]; cloud: string | null;
   atRisk?: "dispute" | null;
+  trialCheck?: string | null;
 }
 const atRisk = (row: SubscriberRow) => row.atRisk ? <span data-at-risk={row.atRisk} className="inline-flex h-6 items-center whitespace-nowrap rounded-full bg-wash-pink px-2.5 text-12 text-ink">at risk: dispute</span> : null;
 interface Launch { since: number; label: string; accounts: number; mrrCents: number; atRiskCents?: number; trial: number; paying: number; paymentProblem?: number; cancelling: number; cancelled: number; receivedCents?: number; collectedCents?: number }
@@ -176,7 +177,7 @@ export function SubscribersPage() {
     switch (key) {
       case "person": return <span className="block max-w-[240px]"><span className="block truncate text-14 text-ink">{who(row)}</span><span className="block truncate text-12 text-ink-3">{row.country ?? "somewhere"}{row.email ? ` · ${row.handle}` : ""}</span></span>;
       case "plan": return <span className="text-13">{row.plan}<span className="block text-12 text-ink-3">{usd(row.monthlyCents)}/mo</span></span>;
-      case "status": return <span><span className={cx("inline-flex h-6 items-center whitespace-nowrap rounded-full px-2.5 text-12 text-ink", WASH[row.bucket])}>{row.status}</span>{row.atRisk && <span className="mt-1 block">{atRisk(row)}</span>}{row.reason && <span className="mt-0.5 block max-w-[200px] truncate text-12 text-ink-3" title={row.reason}>{row.reason}</span>}</span>;
+      case "status": return <span><span className={cx("inline-flex h-6 items-center whitespace-nowrap rounded-full px-2.5 text-12 text-ink", WASH[row.bucket])}>{row.status}</span>{row.atRisk && <span className="mt-1 block">{atRisk(row)}</span>}{row.trialCheck && <span data-trial-check="" className="mt-0.5 block max-w-[200px] truncate text-12 text-ink-3" title={row.trialCheck}>{row.trialCheck}</span>}{row.reason && <span className="mt-0.5 block max-w-[200px] truncate text-12 text-ink-3" title={row.reason}>{row.reason}</span>}</span>;
       case "started": return <span className="t-id whitespace-nowrap text-ink-2">{day(row.started)}</span>;
       case "ends": return <span className="t-id whitespace-nowrap text-ink-2">{day(row.trialEndsAt ?? row.renewsAt) ?? <Nil />}</span>;
       case "messages": return <span className="font-mono num">{n(row.messages7d)} <span className="text-ink-3">/ {n(row.messages)}</span></span>;

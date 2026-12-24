@@ -45,6 +45,7 @@ export const KNOWN = Object.freeze([
   { re: /^http 503 POST \/v1\/channels\/<id>\/to-vps$/, note: "server_away: a phone wrote to a computer that is asleep or offline; the phone shows it, by design" },
   { re: /step failed \(attempt <n>\): RetryableCloudError: Cloud provider temporarily unavailable\./, note: "InstaBox errors thrown without a cause (apps/cloud-service/src/instabox.ts): handed to fix/cloud-freeze-backup" },
   { re: /direct path did not connect \(connect ENETUNREACH/, note: "this network has no ipv4 route to the server (nat64): expected" },
+  { re: /persistence: .*dropped .*a write has run/, note: "mongod-dusk's 1 GB WiredTiger cache is smaller than its 1.2 GB data and indexes: the account collections are evicted and re-read (2026-12-20: workspaces 19 MB, 751 MB read into cache), so a transaction takes seconds. Fix: raise cacheSizeGB" },
 ]);
 
 export function parseArgs(argv) {
@@ -114,10 +115,25 @@ export function parseBracketed(line) {
   return match ? { at: Date.parse(match[1]), text: match[2] } : null;
 }
 
-/** "iso OUT|ERR message" (prozessor's per-project logs) */
+/** a service's own trail event, printed as one JSON line; null for any other text */
+function trailEvent(text) {
+  if (!text.startsWith('{"ts":"')) return null;
+  try {
+    const event = JSON.parse(text);
+    return typeof event?.ev === "string" ? event : null;
+  } catch { return null; }
+}
+
+/** "iso OUT|ERR message" (prozessor's per-project logs); a trail event in it counts as on this computer: only what went wrong or slowly */
 export function parseProzessor(line) {
   const match = /^(\d{4}-\d\d-\d\dT[\d:.]+Z)\s+(OUT|ERR)\s?(.*)$/.exec(line);
-  return match ? { at: Date.parse(match[1]), text: match[3], hint: match[2] === "ERR" ? "error" : null } : null;
+  if (!match) return null;
+  const at = Date.parse(match[1]), event = trailEvent(match[3]);
+  if (event) {
+    const said = trailLine(event);
+    return said ? { ...said, at } : null;
+  }
+  return { at, text: match[3], hint: match[2] === "ERR" ? "error" : null };
 }
 
 /** nginx's error.log: "2026/11/14 00:18:24 [error] pid#tid: *conn message, client: ..., server: host, ..." */

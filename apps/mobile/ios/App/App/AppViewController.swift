@@ -62,6 +62,7 @@ class AppViewController: CAPBridgeViewController {
         didSet {
             guard landscapeAllowed != oldValue else { return }
             setNeedsUpdateOfSupportedInterfaceOrientations()
+            view.window?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
             if !landscapeAllowed { rotate(to: .portrait) }
         }
     }

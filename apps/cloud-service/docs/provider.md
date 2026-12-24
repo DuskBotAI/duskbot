@@ -24,6 +24,9 @@ and checked on live machines, 2026-11-11.
 - A public port answers 503 while its machine is paused by us and does not wake it. The port proxy reaches the machine
   from its own loopback with `Host: 127.0.0.1:<port>` and the public name in `X-Forwarded-Host` (the edge, `@proxied`,
   takes that name as the Host only from a loopback peer and only when it is one of the machine's own names).
+- A file download (`files/content`) is dropped after 60 s without a byte moving and cut off after 2 hours; a cut one
+  continues with `Range` and `If-Range` (its `ETag`). A backup's read does (`snapshotTar`, up to 8 times within one time
+  limit for the whole tar) and holds the machine's lease while it reads.
 - An activity lease (30 s to 1 h) keeps the machine's own idle pause off; the idle pause (5 to 30 minutes) is our
   dead-man switch if this service stops.
 - Limits: 30 starts (create, start, resume) a minute per Pro workspace (50 Builder, 100 Team). Prices: vCPU 0.4 c/h,

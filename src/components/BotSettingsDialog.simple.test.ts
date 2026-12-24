@@ -802,6 +802,17 @@ describe("the Computer tab", () => {
     expect(rendered.nodes.some((node) => node.type === LocalBrowserSection)).toBe(false);
   });
 
+  it("on this computer shows the screen of a cloud desktop the person already has, not the browser", () => {
+    fixture.otherServer = null;
+    fixture.storeState = { ...fixture.storeState, config: { ...(fixture.storeState.config as object), vps: { configured: true, sshAlias: "nas" } } };
+    const rendered = computer(cloudBot());
+    expect(rendered.nodes.some((node) => node.props.inline === true)).toBe(true);
+    expect(rendered.html).toContain('data-panel-screen-of=""');
+    expect(rendered.nodes.some((node) => node.type === LocalBrowserSection && node.props.onlyWhileOpen !== true)).toBe(false);
+    const own = computer(cloudBot({ vpsAlias: "nas" }));
+    expect(own.nodes.some((node) => node.props.inline === true)).toBe(true);
+  });
+
   it("on this computer drops the screen choice and preview, and offers dusk cloud through checkout", () => {
     fixture.otherServer = null;
     const rendered = computer(cloudBot());
@@ -1207,6 +1218,12 @@ describe("the drill-in pages", () => {
     click(find(rendered, "data-panel-action", "remove-skill:triage"));
     await settle();
     expect(fixture.skills.putAssignments).toHaveBeenCalledWith("triage", true);
+
+    fixture.skills.skills = [skill("from-computer", true, "imported"), skill("built-in", true, "native")];
+    const theirs = body("skills");
+    expect(has(theirs, "data-panel-action", "remove-skill:from-computer")).toBe(false);
+    expect(has(theirs, "data-panel-action", "remove-skill:built-in")).toBe(false);
+    fixture.skills.skills = [shared, off];
 
     (find(rendered, "data-panel-form", "skill-import").props.onChange as (value: string) => void)("owner/repo");
     (find(body("skills"), "data-panel-form", "skill-import").props.onSubmit as () => void)();

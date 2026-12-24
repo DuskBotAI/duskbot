@@ -76,3 +76,16 @@ test("a remembered team whose place is gone from the file is still remembered by
   assert.deepEqual(bad.places.remembered(), { team: "team-acme" }, "kept in memory for this run");
   assert.equal(environments.reconcileTeams({ environments: [], activeId: "local" }, [], () => "x", HOME).state.activeId, "local");
 });
+
+test("another Cloud of theirs whose plan ended and has no address stays a saved place and stays remembered, so its window says it ended", () => {
+  const CLIENT = "https://dusk-c-a.fly.dev";
+  const own = { id: "c-a", name: "Client A", color: null, role: "owner", status: "ready", origin: CLIENT, teamId: null, primary: false };
+  const w = world({ state: { environments: [{ id: "c", kind: "remote", name: "My Cloud", origin: HOME, home: true }, { id: "a", kind: "remote", name: "Client A", origin: CLIENT, cloud: { id: "c-a", role: "owner" } }], activeId: "a" } });
+  w.places.remember({ cloud: "c-a" });
+  w.places.sync({ ...connected([]), clouds: [{ ...own, status: "ended", origin: null, deleteAfter: 1_900_000_000_000 }] });
+  assert.deepEqual(w.state.environments.map((entry) => entry.id), ["c", "a"]);
+  assert.equal(w.places.remembered()?.cloud, "c-a");
+  w.places.sync({ ...connected([]), clouds: [] });
+  assert.deepEqual(w.state.environments.map((entry) => entry.id), ["c"], "off the list: gone");
+  assert.equal(w.places.remembered(), null);
+});

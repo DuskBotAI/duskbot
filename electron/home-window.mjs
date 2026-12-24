@@ -10,7 +10,7 @@
 // Admin's team pairing (its claims are the Admin's), never an address a page supplied.
 import { cloudHomeConnectUrl, cloudSetupOf, cloudUnreachableText, machineSetup, readyCloudOrigin } from "./cloud-home.mjs";
 import { cloudMachine, otherOwnClouds, ownCloud } from "./cloud-list.mjs";
-import { buyBack, cloudScreen } from "./listed-cloud-screen.mjs";
+import { buyBack, cloudScreen, endedAt } from "./listed-cloud-screen.mjs";
 import { asleepAnswer, BACKGROUND_HEADERS, goneAnswer, providerPausePage, SIGNED_IN_MS } from "./cloud-power.mjs";
 import { awayIn, parseJournal } from "./one-home.mjs";
 
@@ -554,7 +554,7 @@ export function createHomeWindow(deps) {
     opening = place;
     const machine = otherPlace(place) ? place.machine : state()?.status === "connected" ? state().machine : null;
     // My Cloud the session's list says isn't running: its own screen, never its address, and nothing to look again for.
-    const listed = place.kind === "cloud" ? cloudScreen(myListed()) : null;
+    const listed = place.kind === "cloud" ? cloudScreen(myListed()) ?? (myListed() ? endedAt(state().clouds, origin) : null) : null;
     if (listed && NOT_RUNNING.has(listed.screen)) { clearRetry(); return toScreen(listed); }
     if (machine && (PLAN_PROBLEMS.has(machine.status) || (place.kind === "team" && machine.hold))) {
       toScreen(planScreen(PLAN_PROBLEMS.has(machine.status) ? machine.status : "stopped", place)); later(); return;

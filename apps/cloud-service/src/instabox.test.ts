@@ -1,14 +1,15 @@
 import { execFileSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { closeSync, existsSync, fstatSync, mkdtempSync, openSync, readFileSync, readSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { RetryableCloudError } from "../../dashboard/server/clouds/http.ts";
 import { makeTar, tarEntries } from "./backups.ts";
 import { startFakeInstaboxApi, type FakeInstaboxApi } from "./fake-instabox-api.ts";
-import { createInstaboxProvider, uploadTimeoutMs, instaboxCostProfile, instaboxHourlyCents, instaboxSize, instaboxUsageCents, InstaboxError, workspaceCostOf } from "./instabox.ts";
+import { createInstaboxProvider, SNAPSHOT_PENDING_RETRY_MS, SNAPSHOT_READ_MAX_MS, SNAPSHOT_READ_RESUMES, snapshotReadMs, uploadTimeoutMs, instaboxCostProfile, instaboxHourlyCents, instaboxSize, instaboxUsageCents, InstaboxError, workspaceCostOf } from "./instabox.ts";
 import { HOME_IMAGE as INSTABOX_IMAGE, homeControlScript, INSTABOX_BOOT_FILE, INSTABOX_SETUP_FILE, INSTABOX_SNAPSHOT_FILE, SNAPSHOT_DONE_COMMAND, snapshotDoneCommand, controlRefresh } from "./home.ts";
-import { ProviderBusyError, ProviderLimitError } from "./provider.ts";
+import { ProviderBusyError, ProviderLimitError, ProviderPendingError } from "./provider.ts";
 
 const apis: FakeInstaboxApi[] = [];
 afterEach(async () => { for (const api of apis.splice(0)) await api.close(); });
@@ -104,6 +105,8 @@ it("reads a live backup of the volume and removes it from the machine once read;
   const stream = await provider.snapshotTar(snap!.id, INSTABOX_IMAGE.homeVolume);
   const chunks: Uint8Array[] = [];
   for await (const chunk of stream as unknown as AsyncIterable<Uint8Array>) chunks.push(chunk);
+  // its size is the tar's, known before a byte of it is read
+  expect(snap!.bytes).toBe(Buffer.concat(chunks).length);
   const names = tarEntries(Buffer.concat(chunks)).map(e => e.name);
   expect(names).toEqual(expect.arrayContaining(["data/.omb-cloud-home.json", "data/.openmausbot/bots.json"]));
   await new Promise(r => setTimeout(r, 50));
@@ -133,6 +136,60 @@ it("removes the live backup from the machine when its read fails or stops part w
   await reader.read(); await reader.cancel();
   await settle();
   expect(m.files.has(INSTABOX_SNAPSHOT_FILE)).toBe(false);
+});
+
+it("continues a cut snapshot read where it stopped, byte for byte, only for the same tar and only so many times", async () => {
+  const { api, provider } = await fixture();
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const server = await provider.create(input);
+  const m = api.machines.get(server.id)!;
+  m.volume.set("data/.omb-cloud-home.json", Buffer.from(JSON.stringify({ version: 1, machine: CLOUD })));
+  m.volume.set("data/.openmausbot/big.bin", randomBytes(2 * 1024 * 1024));
+  const settle = () => new Promise(r => setTimeout(r, 50));
+  const readAll = async (stream: ReadableStream<Uint8Array>) => { const chunks: Uint8Array[] = []; for await (const c of stream as unknown as AsyncIterable<Uint8Array>) chunks.push(c); return Buffer.concat(chunks); };
+  // cut three times: the tar arrives whole and exact, then leaves the machine
+  let snap = await provider.latestSnapshot(server.id);
+  const tar = Buffer.from(m.files.get(INSTABOX_SNAPSHOT_FILE)!);
+  api.cutDownloads(300_000, 400_000, 500_000);
+  expect((await readAll(await provider.snapshotTar(snap!.id, INSTABOX_IMAGE.homeVolume))).equals(tar)).toBe(true);
+  await settle();
+  expect(m.files.has(INSTABOX_SNAPSHOT_FILE)).toBe(false);
+  expect(warn.mock.calls.filter(call => /was cut at \d+ of \d+ bytes \(terminated \(UND_ERR_SOCKET\)\)/.test(String(call[0])))).toHaveLength(3);
+
+  // the tar was made again in between: its rest cannot follow the old one's start
+  snap = await provider.latestSnapshot(server.id);
+  api.cutDownloads(300_000);
+  let reader = (await provider.snapshotTar(snap!.id, INSTABOX_IMAGE.homeVolume)).getReader();
+  await reader.read();
+  m.files.set(INSTABOX_SNAPSHOT_FILE, Buffer.concat([m.files.get(INSTABOX_SNAPSHOT_FILE)!, Buffer.alloc(512)]));
+  await expect((async () => { for (;;) if ((await reader.read()).done) return; })()).rejects.toThrow(InstaboxError);
+  await settle();
+  expect(m.files.has(INSTABOX_SNAPSHOT_FILE)).toBe(false);
+
+  // no ETag to hold the version to: the cut is the read's end
+  api.noEtag();
+  snap = await provider.latestSnapshot(server.id);
+  api.cutDownloads(300_000);
+  await expect(readAll(await provider.snapshotTar(snap!.id, INSTABOX_IMAGE.homeVolume))).rejects.toThrow("terminated");
+  await settle();
+  expect(m.files.has(INSTABOX_SNAPSHOT_FILE)).toBe(false);
+  api.noEtag(false);
+
+  // cut more often than it may continue: broken off, the tar removed
+  snap = await provider.latestSnapshot(server.id);
+  api.cutDownloads(...Array(SNAPSHOT_READ_RESUMES + 1).fill(10_000));
+  reader = (await provider.snapshotTar(snap!.id, INSTABOX_IMAGE.homeVolume)).getReader();
+  await expect((async () => { for (;;) if ((await reader.read()).done) return; })()).rejects.toThrow("terminated");
+  await settle();
+  expect(m.files.has(INSTABOX_SNAPSHOT_FILE)).toBe(false);
+  const reads = api.requests.filter(r => r.method === "GET" && decodeURIComponent(r.path).includes(INSTABOX_SNAPSHOT_FILE));
+  expect(reads.slice(-(SNAPSHOT_READ_RESUMES + 1)).map(r => r.headers.range === undefined)).toEqual([true, ...Array(SNAPSHOT_READ_RESUMES).fill(false)]);
+});
+
+it("gives a backup read the time a big tar needs at 1 MiB/s, from 30 minutes up to 2 hours", () => {
+  expect(snapshotReadMs(0)).toBe(30 * 60_000);
+  expect(snapshotReadMs(6_148_618_240)).toBe(5_864_000);
+  expect(snapshotReadMs(20 * 1024 ** 3)).toBe(SNAPSHOT_READ_MAX_MS);
 });
 
 it("empties the tar before removing it only when it is a plain file, never through a link put in its place", () => {
@@ -176,6 +233,23 @@ it("archives in one call when the save is accepted as an operation and the snaps
   expect(api.snapshots.get(snap!.id)!.name).toBe("dusk-slow-save");
   expect(api.requests.filter(r => r.method === "POST" && r.path.endsWith("/snapshots"))).toHaveLength(1);
   expect(await provider.archive(server.id, "dusk-slow-save")).toEqual(snap);
+});
+
+it("an archive whose save is still in the provider's queue past its wait is a wait to look at again, not a failure, and never saves twice", async () => {
+  const api = await startFakeInstaboxApi({ setupPolls: 1 }); apis.push(api);
+  const provider = createInstaboxProvider({ apiKey: api.key, baseUrl: api.baseUrl, scope: SCOPE, pollMs: 1, settleMs: 40 });
+  const server = await provider.create(input);
+  await provider.power(server.id, "off");
+  api.slowSnapshots(1_000_000);
+  const pending = await provider.archive(server.id, "dusk-queued-save").then(() => null, (error: unknown) => error);
+  expect(pending).toBeInstanceOf(ProviderPendingError);
+  expect(pending).toMatchObject({ retryAfterMs: SNAPSHOT_PENDING_RETRY_MS, message: "InstaBox snapshot still saving." });
+  api.slowSnapshots(0);
+  const listed = [...api.snapshots.values()].find(x => x.name === "dusk-queued-save")!;
+  // listed once the queue reached it: the next try finds it and asks for no second save
+  api.listSnapshot(listed.id);
+  expect((await provider.archive(server.id, "dusk-queued-save"))?.id).toBe(listed.id);
+  expect(api.requests.filter(r => r.method === "POST" && r.path.endsWith("/snapshots"))).toHaveLength(1);
 });
 
 it("treats limits, cooldowns and conflicts as waiting, deletes only with confirmation and a receipt, and never names the key", async () => {

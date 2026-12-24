@@ -71,7 +71,7 @@ describe("new bot", () => {
 
 describe("setup navigation", () => {
   it.each([false, true])("preserves the current selection only for nested team creation (%s)", preserveSelection => {
-    const bot = { id: "created", name: "Scout", messages: [] } as unknown as Bot;
+    const bot = { id: "created", name: "Scout", color: "chrome", messages: [] } as unknown as Bot;
     const state = { ...initialState, activeView: "files" as const, selectedId: "existing" };
     const next = reducer(state, { type: "botAdded", bot, preserveSelection });
     expect(next.bots).toContain(bot);

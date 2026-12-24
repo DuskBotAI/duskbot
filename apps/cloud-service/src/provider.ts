@@ -15,6 +15,8 @@ export interface MachineRecord {
   createdAt: number | null;
   /** the provider's own word for its state and the operation under way, for logs only */
   detail?: string;
+  /** the provider operation still under way on the machine: until it ends, the provider refuses any other change */
+  operationId?: string | null;
 }
 export interface MachineCommandResult { ok: boolean; exitCode: number | null; stdout: string }
 export interface MachineDeletion { id: string; status: "pending" | "processing" | "blocked" | "completed" }
@@ -44,7 +46,8 @@ export interface MachineProvider extends CloudProvider {
   origin(serverId: string): Promise<string>;
   run(serverId: string, command: string, timeoutSeconds?: number): Promise<MachineCommandResult>;
   lease(serverId: string, ttlSeconds: number | null): Promise<void>;
-  latestSnapshot(serverId: string): Promise<{ id: string; at: number } | null>;
+  /** `bytes`: the size of the tar the read will stream, when the provider knows it */
+  latestSnapshot(serverId: string): Promise<{ id: string; at: number; bytes?: number | null } | null>;
   snapshotTar(snapshotId: string, path: string): Promise<ReadableStream<Uint8Array>>;
   /** a file onto the machine: bytes in memory, or a stream of a known length (a restore's tar, a piece at a time) */
   upload(serverId: string, path: string, body: Uint8Array | UploadStream): Promise<void>;
@@ -72,6 +75,11 @@ export class ProviderPausedError extends ProviderError {
 }
 export class ProviderBusyError extends RetryableCloudError {
   constructor(code: string) { super(`The provider is busy: ${code}.`); this.name = "ProviderBusyError"; }
+}
+/** the provider accepted the request and is still carrying it out: a wait, not a failure, looked at again after `retryAfterMs` */
+export class ProviderPendingError extends RetryableCloudError {
+  readonly retryAfterMs: number;
+  constructor(message: string, retryAfterMs: number) { super(message); this.name = "ProviderPendingError"; this.retryAfterMs = retryAfterMs; }
 }
 export interface ProviderLimitInfo { nextStartAt: number | null; window: "minute" | "hour" | "day" | null; cause: string | null; startLimit: boolean }
 export class ProviderLimitError extends RetryableCloudError {
@@ -123,3 +131,10 @@ export interface MachineImage {
 
 /** a body read a piece at a time, `bytes` long in all */
 export interface UploadStream { stream: AsyncIterable<Uint8Array>; bytes: number }
+
+/** why a read was cut, for the log: fetch's "terminated" says nothing until its cause is read */
+export function readFailure(error: unknown): string {
+  const e = error as { message?: unknown; cause?: { code?: unknown; message?: unknown } } | null;
+  const cause = e?.cause ? String(e.cause.code ?? e.cause.message ?? "") : "";
+  return `${String(e?.message ?? error)}${cause ? ` (${cause})` : ""}`;
+}

@@ -12,16 +12,19 @@ import { watchNetwork } from "./network-change.mjs";
 import { createLinkAwake } from "./vps-link-awake.mjs";
 import { createMacExecutor, servesMacJobs } from "./mac-control-tools.mjs";
 import { cloudConnector, cloudRegister, cloudRelayUrl, newDirectKey, sshConnector, wssConnector } from "./vps-link-direct.mjs";
-import { closeThenRelease, loadDataChannel, rtcConnector } from "./vps-link-rtc.mjs";
+import { loadDataChannel, rtcConnector } from "./vps-link-rtc.mjs";
 
 /** webrtc for the whole link where this app carries node-datachannel; turn servers from the signed-in account */
 function rtcWay(screenIce) {
   const ndc = loadDataChannel();
   if (!ndc) return null;
+  let tried = false;
   return {
-    connector: ({ signal }) => rtcConnector({ ndc, signal, turn: async () => (await screenIce?.()) ?? [] }),
-    // closes every peer and channel left before node tears down, where node-datachannel 0.33 can deadlock the exit
-    release: () => { try { ndc.cleanup?.(); } catch { /* already gone */ } },
+    connector: ({ signal }) => {
+      const connect = rtcConnector({ ndc, signal, turn: async () => (await screenIce?.()) ?? [] });
+      return () => { tried = true; return connect(); };
+    },
+    tried: () => tried,
   };
 }
 import { createEgressDialer, createEgressEndpoint, seenAsCache } from "./vps-link-egress.mjs";
@@ -73,7 +76,7 @@ export function createPins() {
 /** `claude setup-token` on this mac: it opens the browser itself and prints a long-lived token for headless use */
 export function claudeSetupToken(cli, signal, { spawnImpl = spawn, timeoutMs = 10 * 60_000 } = {}) {
   return new Promise((resolve, reject) => {
-    const child = spawnImpl(cli, ["setup-token"], { stdio: ["pipe", "pipe", "pipe"], env: { ...process.env, FORCE_COLOR: "0" } });
+    const child = spawnImpl(cli, ["setup-token"], { stdio: ["pipe", "pipe", "pipe"], env: { ...process.env, FORCE_COLOR: "0" }, windowsHide: true });
     let output = "";
     const done = (error, token) => { clearTimeout(timer); signal.removeEventListener("abort", stop); if (error) reject(error); else resolve(token); };
     const stop = () => { child.kill(); done(new Error("cancelled")); };
@@ -308,6 +311,7 @@ export function installVpsLink(deps) {
     log,
   }) : null;
   const closeLink = link.close;
-  link.close = closeThenRelease(() => { closedLink = true; stopNetwork(); macHost?.close(); homeEgress?.close(); awake?.close(); return closeLink(); }, () => rtc?.release());
+  link.triedDirect = () => rtc?.tried() === true;
+  link.close = () => { closedLink = true; stopNetwork(); macHost?.close(); homeEgress?.close(); awake?.close(); return closeLink(); };
   return link;
 }

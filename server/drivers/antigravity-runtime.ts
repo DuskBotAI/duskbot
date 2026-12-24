@@ -151,11 +151,25 @@ async function inspectManagedRelease(directory: string, expectedReleaseId: strin
     }
     const executablePath = join(directory, record.executable.name);
     if (await isSymlink(executablePath)) return null;
-    if (!(await executableFile(executablePath, record.executable.bytes))) return null;
-    return { executablePath, source: "managed", version: record.version };
+    if (await executableFile(executablePath, record.executable.bytes)) return { executablePath, source: "managed", version: record.version };
+    return await selfUpdatedRelease(executablePath);
   } catch {
     return null;
   }
+}
+
+/** The CLI's own updater rewrote the managed binary in place (Windows has no read-only lock on it), so its size no longer
+ * matches the install record. It is still this install's Antigravity when it runs and reports an ACP-capable version;
+ * a cut-short or foreign file does not, and reads as missing. */
+async function selfUpdatedRelease(executablePath: string): Promise<AntigravityRuntime | null> {
+  if (!(await executableFile(executablePath))) return null;
+  const version = await versionProbe(executablePath, process.env);
+  if (!version || compareSemver(version, ANTIGRAVITY_MIN_ACP_VERSION) < 0) return null;
+  if (!warnedSelfUpdated.has(executablePath)) {
+    warnedSelfUpdated.add(executablePath);
+    console.warn(`antigravity: the managed runtime updated itself to ${version}; using it`);
+  }
+  return { executablePath, source: "managed", version };
 }
 
 async function activeManagedRelease(baseDir = DATA_DIR): Promise<AntigravityRuntime | null> {
@@ -205,6 +219,7 @@ export const ANTIGRAVITY_MIN_ACP_VERSION = "1.5.0";
 const VERSION_PROBE_MS = 60_000;
 const versionProbes = new Map<string, Promise<string | null>>();
 const warnedOld = new Set<string>();
+const warnedSelfUpdated = new Set<string>();
 const refusedAcp = new Set<string>();
 
 /** A CLI dusk bot did not install that turned `agy acp --login` away as an unknown command is skipped from now on,
@@ -324,6 +339,33 @@ export async function resolveAntigravityRuntime(
   throw new AntigravitySetupError(hadLegacy
     ? "Antigravity now uses Google's official Antigravity CLI. Choose Install official Antigravity, then Sign in with Google."
     : "Antigravity is not installed. Install the official Google runtime to continue.");
+}
+
+let replacedBinaryWaitMs = 2_000;
+
+export function setAntigravityReplacedBinaryWait(ms: number): void {
+  replacedBinaryWaitMs = ms;
+}
+
+const resolvedThisRun = new Set<string>();
+
+/** An Antigravity CLI update on Windows replaces agy.exe in place, so for a moment nothing runs at its path: one more
+ * look after a short wait finds the new binary. Only a binary that ran earlier is waited for; a missing install fails at once. */
+export async function resolveAntigravityRuntimeAfterUpdate(
+  binaryPath?: string,
+  env: NodeJS.ProcessEnv = process.env,
+  baseDir = DATA_DIR,
+): Promise<AntigravityRuntime> {
+  const key = `${baseDir}\0${binaryPath ?? ""}`;
+  try {
+    const runtime = await resolveAntigravityRuntime(binaryPath, env, baseDir);
+    resolvedThisRun.add(key);
+    return runtime;
+  } catch (error) {
+    if (!(error instanceof AntigravitySetupError) || !resolvedThisRun.has(key)) throw error;
+    await new Promise((settle) => setTimeout(settle, replacedBinaryWaitMs));
+    return resolveAntigravityRuntime(binaryPath, env, baseDir);
+  }
 }
 
 async function unlockDirectoryTree(directory: string): Promise<void> {

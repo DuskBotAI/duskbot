@@ -22,7 +22,7 @@ export type Place = "this computer" | "own server" | "dusk cloud";
 /** a short name for a person that says nothing about who they are; the same account always gets the same one */
 export const handleOf = (accountId: string) => `p-${createHash("sha256").update(accountId).digest("hex").slice(0, 6)}`;
 
-type Sub = Pick<StoredSubscription, "id" | "accountId" | "status" | "cancelAtPeriodEnd" | "trialEndsAt" | "createdAt" | "currentPeriodStart" | "currentPeriodEnd" | "totalCents" | "cart" | "mode" | "review" | "source"> & Partial<Pick<StoredSubscription, "paymentProblem">>;
+type Sub = Pick<StoredSubscription, "id" | "accountId" | "status" | "cancelAtPeriodEnd" | "trialEndsAt" | "createdAt" | "currentPeriodStart" | "currentPeriodEnd" | "totalCents" | "cart" | "mode" | "review" | "source"> & Partial<Pick<StoredSubscription, "paymentProblem" | "trialFlags" | "trialRefused">>;
 /** a subscription that counts: bought (no grant or review plan) and past its checkout; the view it is read through already holds one money mode */
 export const countsAsBought = (sub: Sub) => !isOpsMade(sub) && sub.status !== "pending";
 
@@ -95,6 +95,13 @@ export interface SubscriberRow {
   lastActive: number | null; platforms: string[]; places: Place[]; cloud: "running" | "asleep" | "starting" | "stopped" | null;
   /** a payment of theirs is disputed and the dispute is still open: only the operator sees this, nothing changes for them */
   atRisk: "dispute" | null;
+  /** their trial was refused before it ran, or started with signs of a repeat trial; nothing else changes for them */
+  trialCheck: string | null;
+}
+const FLAG_LABEL: Record<NonNullable<Sub["trialFlags"]>[number], string> = { email_sibling: "address like another trial's", declined_first: "a card declined first" };
+function trialCheck(sub: Sub): string | null {
+  if (sub.trialRefused) return sub.trialRefused === "prepaid" ? "trial refused: prepaid card" : "trial refused: card had a trial";
+  return sub.trialFlags?.length ? `flagged: ${sub.trialFlags.map(flag => FLAG_LABEL[flag]).join(", ")}` : null;
 }
 export interface SubscribersInput {
   now: number;
@@ -184,7 +191,7 @@ export function subscriberRows(input: SubscribersInput): SubscriberRow[] {
       renewsAt: bucket === "paid" || bucket === "trial" || bucket === "payment_problem" ? sub.currentPeriodEnd ?? sub.trialEndsAt ?? null : null,
       messages7d: msg.week, messages: msg.all, turns: use.turns, turns7d: use.week, failed: use.failed, engines: [...snap.engines].sort(), apps: appsOf.get(accountId) ?? 0,
       routines: snap.routines, bots: snap.bots, lastActive, platforms: [...platforms(accountId)].sort(), places: [...places(accountId)].sort(), cloud: clouds.get(accountId) ?? null,
-      atRisk: disputed.has(accountId) ? "dispute" : null,
+      atRisk: disputed.has(accountId) ? "dispute" : null, trialCheck: trialCheck(sub),
     });
   }
   return rows.sort((a, b) => b.started - a.started);

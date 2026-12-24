@@ -50,6 +50,16 @@ describe("Cartesia voice", () => {
     expect((form.get("file") as File).size).toBe(2);
   });
 
+  it("tells Ink the spoken language, so other speech is not translated into English", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ type: "transcript", text: "hola" }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await transcribe(new Uint8Array([1]), "audio/wav", "sk_car_k", "es-MX");
+    await transcribe(new Uint8Array([1]), "audio/wav", "sk_car_k", "fil-PH");
+    await transcribe(new Uint8Array([1]), "audio/wav", "sk_car_k");
+    const sent = fetchMock.mock.calls.map(c => ((c as unknown as [string, RequestInit])[1].body as FormData).get("language"));
+    expect(sent).toEqual(["es", null, null]);
+  });
+
   describe("key check", () => {
     it("accepts a good key", async () => {
       const fetchMock = vi.fn(async () => new Response("{}", { status: 200 }));

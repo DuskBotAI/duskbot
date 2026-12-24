@@ -3,7 +3,7 @@
 // time, and brings them level (electron/settings-sync.mjs): the last change wins, wherever it was made.
 //
 // What follows the person is listed below (SYNCED): appearance and the rest of the app's own preferences (kept here for
-// the page, `ui.*`), language, voice, default model and new-bot defaults, data sharing, each app's default account,
+// the page, `ui.*`), language, voice and dictation, default model and new-bot defaults, data sharing, each app's default account,
 // and the person's API keys. What belongs to one computer (MACHINE) stays: paths, its engines, its browser, its
 // computers, addresses only it reaches. A bot's own settings move with the bot and are not here.
 //
@@ -30,7 +30,7 @@ const KEY = /^[\w.:-]{1,160}$/u;
 const MAX_VALUE = 64 * 1024;
 
 /** Whole settings, as one. */
-const WHOLE = ["language", "talkingStyle", "spokenProgress", "defaultModelSelection", "automaticRecovery", "cacheKeepWarm", "newBotDefaults", "newBots", "rooms", "mcp", "context", "memory", "loopGuard", "safetyFloor"] as const;
+const WHOLE = ["language", "talkingStyle", "spokenProgress", "voiceInput", "defaultModelSelection", "automaticRecovery", "cacheKeepWarm", "newBotDefaults", "newBots", "rooms", "mcp", "context", "memory", "loopGuard", "safetyFloor"] as const;
 /** One field of a section, the rest of which may belong to this computer or hold a secret. In order: a voice provider
  * goes before its voice, which a change of provider clears. */
 const FIELDS = [

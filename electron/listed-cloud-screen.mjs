@@ -1,4 +1,4 @@
-import { cloudState } from "./cloud-list.mjs";
+import { cloudState, ownCloud } from "./cloud-list.mjs";
 
 /**
  * This computer's screen for a Cloud the session's list says isn't running, so its address is never looked up: it has ended
@@ -13,6 +13,18 @@ export function cloudScreen(cloud) {
   return { screen: state, name: cloud.name, ...(state === "ended" && cloud.deleteAfter ? { deleteAt: cloud.deleteAfter } : {}),
     ...(state === "payment" && cloud.payment ? { deleteAt: cloud.payment.fixBy, ...(cloud.payment.trial ? { trial: true } : {}) } : {}), ...(cloud.removable ? { removable: true } : {}),
     ...(state === "ended" && cloud.tier ? { tier: cloud.tier } : {}) };
+}
+
+/** The screen for a place at `origin` that no Cloud of the person's own is at, when exactly one of theirs ended and has no
+ * address any more: that Cloud's ended screen (without Remove from list, which acts on My Cloud). Null otherwise. */
+export function endedAt(clouds, origin) {
+  if (!Array.isArray(clouds) || !origin) return null;
+  const own = clouds.filter(ownCloud);
+  if (own.some((cloud) => cloud.origin === origin)) return null;
+  const ended = own.filter((cloud) => !cloud.origin && cloudState(cloud) === "ended");
+  if (ended.length !== 1) return null;
+  const { removable: _removable, ...screen } = cloudScreen(ended[0]);
+  return screen;
 }
 
 /** Buy back the ended Cloud on `screen`: the plan it had, at this app's checkout; the checkout's outcome, or "unsupported"

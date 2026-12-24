@@ -39,7 +39,8 @@ export function onThisNetwork(url: string): boolean {
     const [a, b] = host.split(".").map(Number);
     return a === 10 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31);
   }
-  return /^f[cd][0-9a-f]{2}:/i.test(host);
+  // security: only fd00::/8 is assigned unique-local space (rfc 4193); fc00::/8 is unassigned, so it needs https
+  return /^fd[0-9a-f]{2}:/i.test(host);
 }
 
 const VISION_NAME = /vision|(?:^|[^a-z])vl|llava|bakllava|pixtral|moondream|minicpm-v|gemma-?3|llama-?4|llama3\.2-vision|qwen.*vl|internvl|gpt-4o|gpt-4\.1|gpt-[5-9]|claude|gemini|grok-4|kimi-k2\.5|mistral-(?:small|medium)/i;
@@ -283,6 +284,7 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
         if (nativeUrl) {
           try {
             const native = await fetch(nativeUrl, {
+              redirect: "error",
               headers: { authorization: `Bearer ${apiKey}` },
               signal: AbortSignal.timeout(8_000),
             });
@@ -312,6 +314,7 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
           }
         }
         const response = await fetch(`${config.url}/models`, {
+          redirect: "error",
           headers: { authorization: `Bearer ${apiKey}` },
           signal: AbortSignal.timeout(8_000),
         });

@@ -11,7 +11,7 @@ import { haptic } from "../haptics";
 import { PixelArt, PixelMascot } from "../Illustration";
 import { useKeyboardSync } from "../keyboard";
 import { usePlatform, type CameraPermission } from "../platform";
-import { LINK_DEADLINE_MS, linkDeadline, PairError, readScanned, redeemPairing, resolveTypedCode, type TypedPairing } from "../connection/pair";
+import { LINK_DEADLINE_MS, linkDeadline, PairError, pairingLinkIsNewer, readScanned, redeemPairing, resolveTypedCode, type TypedPairing } from "../connection/pair";
 import { followSignInService, signInServiceSwitch } from "../account/environment";
 import { Scanner } from "./Scanner";
 import { CloudPicker, placeChoices, type PlaceChoice } from "../account/CloudPicker";
@@ -183,6 +183,8 @@ export function Onboarding({ initial = null, initialSignIn, reason = null, start
       if (typeof text === "string") {
         const scanned = readScanned(text);
         if (scanned?.kind === "store") throw new PairError("store-qr");
+        // A link from a newer app is not a broken code: the phone must say so and ask to be updated.
+        if (pairingLinkIsNewer(text)) throw new PairError("newer-app");
         if (scanned?.kind === "signin" && followSignInService(text, scanned.service, account)) {
           if (from === "scan") setStep(home);
           return;

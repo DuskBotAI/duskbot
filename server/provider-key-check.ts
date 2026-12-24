@@ -30,6 +30,15 @@ export function isLoopback(hostname: string): boolean {
   return host === "localhost" || host === "127.0.0.1" || host === "::1" || host.startsWith("127.");
 }
 
+/** Security: a provider key travels in an Authorization header on every turn, so it goes over https, or over plain
+ * http to this machine only. */
+export function requireHttpsOrLoopback(url: string, label: string): void {
+  let parsed: URL;
+  try { parsed = new URL(url); } catch { throw new Error(`${label} needs a full web address, starting with https://.`); }
+  if (parsed.protocol === "https:" || (parsed.protocol === "http:" && isLoopback(parsed.hostname))) return;
+  throw new Error(`${label} requires HTTPS, except for a local test endpoint.`);
+}
+
 export function providerBaseUrl(provider: ProviderKeyKind, base?: string | null): string {
   return (base?.trim() || DEFAULT_URLS[provider]).replace(/\/+$/, "");
 }

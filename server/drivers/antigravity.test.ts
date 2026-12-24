@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -41,7 +41,7 @@ import {
   resolveAntigravityReleaseAsset,
   type AntigravityReleaseAsset,
 } from "./antigravity-release.ts";
-import { installAntigravityRuntime, resolveAntigravityRuntime, setAntigravityVersionProbe } from "./antigravity-runtime.ts";
+import { installAntigravityRuntime, resolveAntigravityRuntime, setAntigravityReplacedBinaryWait, setAntigravityVersionProbe } from "./antigravity-runtime.ts";
 import * as antigravityTemp from "./antigravity-temp.ts";
 import { VERIFICATION_TEMP_KEY, antigravityTempDir, sweepAntigravityTemp } from "./antigravity-temp.ts";
 import {
@@ -873,6 +873,49 @@ describe("official Antigravity runtime", () => {
     expect(readdirSync(versions).filter((name) => name.startsWith(".install-"))).toEqual([".install-other-active"]);
   });
 
+  it("keeps using a managed install whose CLI updated its own binary in place, and still drops a broken one", async () => {
+    const baseDir = mkdtempSync(join(tmpdir(), "dusk-antigravity-selfupdate-"));
+    scratch.push(baseDir);
+    const exeName = process.platform === "win32" ? "agy.exe" : "antigravity";
+    const payload = Buffer.from("#!/bin/sh\nexit 0\n");
+    let archive: Buffer = payload;
+    if (process.platform !== "win32") {
+      const packDir = join(baseDir, "pack");
+      mkdirSync(packDir, { recursive: true });
+      writeFileSync(join(packDir, exeName), payload, { mode: 0o755 });
+      const tarPath = join(baseDir, "cli.tar.gz");
+      await tar.c({ gzip: true, cwd: packDir, file: tarPath }, [exeName]);
+      archive = readFileSync(tarPath);
+    }
+    const asset: AntigravityReleaseAsset = {
+      version: "1.5.31",
+      url: `https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.31-1/test/${exeName}`,
+      sha512: createHash("sha512").update(archive).digest("hex"),
+      archiveBytes: archive.length,
+      executable: { name: exeName },
+      format: process.platform === "win32" ? "executable" : "tar.gz",
+    };
+    const installed = await installAntigravityRuntime({
+      baseDir, asset, validate: async () => {},
+      fetchImpl: async () => new Response(new Uint8Array(archive), { headers: { "content-length": String(archive.length) } }),
+    });
+    // the Windows updater replaces agy.exe with the next release, a file of another size
+    const releaseDir = dirname(installed.executablePath);
+    if (process.platform !== "win32") { chmodSync(releaseDir, 0o700); chmodSync(installed.executablePath, 0o755); }
+    writeFileSync(installed.executablePath, "#!/bin/sh\n# the next Antigravity release\nexit 0\n");
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      setAntigravityVersionProbe(async (path) => path === installed.executablePath ? "1.5.32" : null);
+      await expect(resolveAntigravityRuntime("agy", { PATH: "" }, baseDir))
+        .resolves.toEqual({ executablePath: installed.executablePath, source: "managed", version: "1.5.32" });
+
+      setAntigravityVersionProbe(async () => null);
+      await expect(resolveAntigravityRuntime("agy", { PATH: "" }, baseDir)).rejects.toThrow(/Install/u);
+    } finally {
+      setAntigravityVersionProbe(null);
+    }
+  });
+
   it("isolates profiles by instance, sets SSH_CONNECTION and disables CLI auto-update, and strips ambient Google credentials", async () => {
     const fake = fakeRuntime();
     const runtime = await resolveAntigravityRuntime(fake.executable);
@@ -1312,6 +1355,49 @@ describe("Antigravity driver over shared ACP", () => {
     expect(done).toMatchObject({ ok: false });
     const error = recorder.events.find((event) => event.type === "runtime.error" && event.turnId === turnId);
     expect(error).toMatchObject({ message: ANTIGRAVITY_INELIGIBLE_ACCOUNT });
+  });
+
+  it("keeps a signed-in account signed in while a CLI update has its binary out of place, and fails a missing install at once", async () => {
+    ensureDirs();
+    const fake = fakeRuntime();
+    const instanceId = "antigravity-cli-update";
+    const tokenDirectory = join(antigravityProfileDirectory(instanceId), "antigravity-acp");
+    mkdirSync(tokenDirectory, { recursive: true });
+    writeFileSync(join(tokenDirectory, "antigravity-oauth-token"), JSON.stringify({ token: { access_token: "ok" } }), { mode: 0o600 });
+    instance = await AntigravityDriver.create({
+      instanceId,
+      displayName: "Antigravity",
+      environment: { FAKE_ACP_AUTH_METHOD: "oauth-personal", FAKE_ACP_MODES: "default" },
+      enabled: true,
+      config: { cli: fake.executable, fullAuto: false },
+    });
+    recorder = recordEvents(instance.adapter);
+    const moved = `${fake.executable}.old`;
+    const turn = async (threadId: string) => {
+      const { turnId } = await instance!.adapter.sendTurn({ threadId, text: "hello", approvalMode: "ask", cwd: fake.directory });
+      await recorder!.until((event) => event.type === "turn.completed" && event.turnId === turnId);
+      return recorder!.events.filter((event) => event.turnId === turnId);
+    };
+    try {
+      setAntigravityReplacedBinaryWait(5_000);
+      renameSync(fake.executable, moved);
+      const startedMissing = Date.now();
+      const missing = await turn("thread-update-missing");
+      expect(Date.now() - startedMissing).toBeLessThan(4_000);
+      expect(missing.at(-1)).toMatchObject({ type: "turn.completed", ok: false, stopReason: "setup_required" });
+      expect(missing.find((event) => event.type === "runtime.error")).not.toMatchObject({ message: expect.stringMatching(/Sign in with Google/u) });
+
+      renameSync(moved, fake.executable);
+      expect((await turn("thread-update-before")).at(-1)).toMatchObject({ type: "turn.completed", ok: true });
+      setAntigravityReplacedBinaryWait(1_000);
+      renameSync(fake.executable, moved);
+      const swapped = turn("thread-update-swapped");
+      setTimeout(() => renameSync(moved, fake.executable), 200);
+      expect((await swapped).at(-1)).toMatchObject({ type: "turn.completed", ok: true });
+    } finally {
+      setAntigravityReplacedBinaryWait(2_000);
+      if (existsSync(moved)) renameSync(moved, fake.executable);
+    }
   });
 
   it("tells Google's verify-your-account hold from an ineligible account, and keeps only Google's own link", () => {
@@ -1902,6 +1988,47 @@ describe("Antigravity driver over shared ACP", () => {
     expect(existsSync(cliToken)).toBe(true);
     expect(existsSync(legacyToken)).toBe(false);
     expect(JSON.parse(readFileSync(dump, "utf8")).env.AGY_CLI_FORCE_FILE_TOKEN_STORAGE).toBe("1");
+  });
+
+  it("refuses a second sign-in to a Google account another Antigravity provider already holds, and keeps a different one", async () => {
+    ensureDirs();
+    const fake = fakeRuntime();
+    const firstId = "antigravity-same-account-first";
+    const tokenDirectory = join(antigravityProfileDirectory(firstId), "antigravity-acp");
+    mkdirSync(tokenDirectory, { recursive: true });
+    writeFileSync(join(tokenDirectory, "antigravity-oauth-token"),
+      JSON.stringify({ token: { access_token: "a", refresh_token: "r" }, id_token_email: "Person@Example.test" }), { mode: 0o600 });
+    const create = (instanceId: string, displayName: string, email: string) => AntigravityDriver.create({
+      instanceId, displayName,
+      environment: { FAKE_ACP_AUTH_METHOD: "oauth-personal", FAKE_ACP_LOGIN_EMAIL: email },
+      enabled: true,
+      config: { cli: fake.executable, fullAuto: false },
+    });
+    instance = await create(firstId, "Work", "person@example.test");
+    const second = await create("antigravity-same-account-second", "Work again", "person@example.test");
+    try {
+      const started = await second.startAuthentication!();
+      await expect(second.completeAuthentication!(started.flowId!, "synthetic-code-same")).rejects.toMatchObject({
+        message: 'This Google account is already connected as "Work". Use that one, or sign in with a different Google account.',
+      });
+      expect((await second.snapshot()).authenticated).toBe(false);
+      expect((await instance.snapshot()).authenticated).toBe(true);
+    } finally {
+      await second.dispose();
+    }
+
+    const other = await create("antigravity-same-account-other", "Personal", "someone-else@example.test");
+    try {
+      const started = await other.startAuthentication!();
+      await other.completeAuthentication!(started.flowId!, "synthetic-code-other");
+      expect(await other.snapshot()).toMatchObject({ authenticated: true, account: { email: "someone-else@example.test" } });
+      // signing the same provider in again refreshes it, never counts as a second one
+      const again = await instance.startAuthentication!();
+      if (again.phase === "waiting") await instance.completeAuthentication!(again.flowId!, "synthetic-code-again");
+      expect((await instance.snapshot()).authenticated).toBe(true);
+    } finally {
+      await other.dispose();
+    }
   });
 
   it("stays in default mode on Antigravity CLI 1.5+ sessions that do not advertise yolo or auto_edit", async () => {

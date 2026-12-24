@@ -88,10 +88,29 @@ describe("routine guard", () => {
     expect(h.manager.listRoutines().find((one) => one.id === routine.id)!.pausedFor).toBeUndefined();
   });
 
+  it("pauses after three runs its bot ended as failed, though it words the reason afresh each time, and says so once", async () => {
+    const h = harness();
+    const routine = h.routine();
+    const reasons = ["No Gmail or Outlook mailbox is connected.", "Can't triage: no mailbox connected.", "No mailbox is connected, so there is nothing to triage."];
+    for (const reason of reasons) {
+      const run = await h.run(routine.id);
+      expect(h.manager.failOnTurnEnd(run.id, reason)).toBe(true);
+      h.complete(run.threadId!, reason);
+    }
+    expect(h.manager.listRuns().map((run) => [run.status, run.failedFor])).toEqual(reasons.map(() => ["failed", "bot_failed"]));
+    const paused = h.manager.listRoutines().find((one) => one.id === routine.id)!;
+    expect(paused).toMatchObject({ enabled: false, pausedFor: { by: "failures", error: reasons[2] } });
+    expect(h.told).toHaveLength(1);
+    expect(h.told[0]!.text).toContain(reasons[2]);
+  });
+
   it("does not pause for failures that differ, or for test runs", async () => {
     const h = harness();
     const routine = h.routine();
     for (const message of ["one", "two", "two"]) h.fail((await h.run(routine.id)).threadId!, message);
+    const own = await h.run(routine.id);
+    h.manager.failOnTurnEnd(own.id, "no mailbox connected");
+    h.complete(own.threadId!, "no mailbox connected");
     for (let i = 0; i < 3; i += 1) h.fail((await h.run(routine.id, true)).threadId!, "two");
     expect(h.manager.listRoutines()[0]!.enabled).toBe(true);
     expect(failedAlike(h.manager.listRuns(), routine.id)).toBeNull();

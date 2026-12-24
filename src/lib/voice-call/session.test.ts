@@ -8,7 +8,7 @@ import { voiceVocabulary, type VocabTerm } from "../voice-input/vocabulary";
 const QUIET = 0.0005;
 const VOICE = 0.05;
 
-function harness(opts: { vocabulary?: VocabTerm[]; heard?: string[]; micError?: MicError; model?: "ready" | "downloading"; listener?: boolean; language?: string; serverHears?: boolean; accountVoice?: boolean; accountService?: boolean } = {}) {
+function harness(opts: { vocabulary?: VocabTerm[]; heard?: string[]; micError?: MicError; model?: "ready" | "downloading"; listener?: boolean; language?: string; serverHears?: boolean; accountVoice?: boolean; accountService?: boolean; transcribeFails?: boolean; runtimeGone?: boolean } = {}) {
   let clock = 0;
   let feed: ((frame: Float32Array) => void) | null = null;
   const heard = [...(opts.heard ?? ["what's on my calendar"])];
@@ -27,6 +27,7 @@ function harness(opts: { vocabulary?: VocabTerm[]; heard?: string[]; micError?: 
   let downloads = opts.model === "downloading" ? 3 : 0;
   let system: SystemVoice | null = null;
   let said: ((text: string) => void) | null = null;
+  let listenerFailed: ((reason?: string) => void) | undefined;
   const languages: { voice?: string; listener?: string } = {};
   let render: ((text: string, signal: AbortSignal) => Promise<ArrayBuffer>) | null = null;
   let idle: (() => void) | null = null;
@@ -36,11 +37,11 @@ function harness(opts: { vocabulary?: VocabTerm[]; heard?: string[]; micError?: 
     if (url === "/api/voice/local") {
       const model = downloads > 0 ? { phase: "downloading", received: 50, total: 100, hear: false, speak: false } : { phase: "ready", hear: true, speak: true };
       if (downloads > 0) downloads -= 1;
-      return Response.json({ available: true, model });
+      return Response.json({ available: !opts.runtimeGone || requests.filter((line) => line === "GET /api/voice/local").length < 2, model });
     }
     if (url === "/api/voice/local/prepare") return Response.json({ model: { phase: "ready" } }, { status: 202 });
     if (url === "/api/voice/local/transcribe?partial=1") return Response.json({ text: heard[0] ?? "" });
-    if (url === "/api/voice/local/transcribe") return Response.json({ text: heard.shift() ?? "" });
+    if (url === "/api/voice/local/transcribe") return opts.transcribeFails ? Response.json({ error: "x" }, { status: 500 }) : Response.json({ text: heard.shift() ?? "" });
     if (url.startsWith("/api/tts/transcribe")) return Response.json({ text: heard.shift() ?? "" });
     if (url === "/api/tts/speak") return new Response(new ArrayBuffer(8));
     if (url === "/api/voice/local/speak") return new Response(new ArrayBuffer(8));
@@ -67,8 +68,9 @@ function harness(opts: { vocabulary?: VocabTerm[]; heard?: string[]; micError?: 
       languages.voice = language;
       return { use: () => true, speak: async () => {} };
     },
-    systemListener: (onSaid, language) => {
+    systemListener: (onSaid, language, _vocabulary, onFailed) => {
       languages.listener = language;
+      listenerFailed = onFailed;
       if (!opts.listener) return null;
       said = onSaid;
       return listener;
@@ -91,7 +93,7 @@ function harness(opts: { vocabulary?: VocabTerm[]; heard?: string[]; micError?: 
   const settle = async () => {
     for (let i = 0; i < 10; i += 1) await vi.advanceTimersByTimeAsync(0);
   };
-  return { session, actions, player, mic, frames, settle, requests, chimes, listener, languages, render: (text: string) => render!(text, new AbortController().signal), playerIdle: () => idle?.(), systemVoice: () => system, saySystem: (text: string) => said?.(text), advance: async (ms: number) => { clock += ms; await vi.advanceTimersByTimeAsync(ms); } };
+  return { session, actions, player, mic, frames, settle, requests, chimes, listener, languages, render: (text: string) => render!(text, new AbortController().signal), playerIdle: () => idle?.(), systemVoice: () => system, saySystem: (text: string) => said?.(text), failListener: (reason?: string) => { listener.failed = true; listener.active = false; listenerFailed?.(reason); }, advance: async (ms: number) => { clock += ms; await vi.advanceTimersByTimeAsync(ms); } };
 }
 
 beforeEach(() => vi.useFakeTimers());
@@ -536,6 +538,53 @@ describe("VoiceCallSession", () => {
       expect(actions.sent).toHaveLength(1);
       expect(requests).toContain("POST /api/voice/local/transcribe");
       expect(requests.some((line) => line.startsWith("POST /api/tts/transcribe"))).toBe(false);
+    });
+  });
+
+  describe("a call that can no longer hear says so", () => {
+    it("hands over to Take turns once the built-in voice stops running here mid-call", async () => {
+      const { session, actions, frames, settle } = harness({ transcribeFails: true, runtimeGone: true });
+      await session.start();
+      await frames(QUIET, 15);
+      await frames(VOICE, 25);
+      await frames(QUIET, 40);
+      await settle();
+      expect(actions.sent).toEqual([]);
+      expect(session.state.phase).toBe("error");
+      expect(session.state.error?.kind).toBe("unsupported");
+    });
+
+    it("keeps listening after one failed turn while the built-in voice still runs", async () => {
+      const { session, frames, settle } = harness({ transcribeFails: true });
+      await session.start();
+      await frames(QUIET, 15);
+      await frames(VOICE, 25);
+      await frames(QUIET, 40);
+      await settle();
+      expect(session.state.phase).toBe("listening");
+    });
+
+    it("shows a microphone problem when the computer's recognizer, the call's only hearer, refuses", async () => {
+      const blocked = harness({ language: "ru", listener: true });
+      await blocked.session.start();
+      await blocked.settle();
+      blocked.failListener("mic-denied");
+      expect(blocked.session.state.error?.kind).toBe("microphone-blocked");
+
+      const failed = harness({ language: "ru", listener: true });
+      await failed.session.start();
+      await failed.settle();
+      failed.failListener("recognizer-unavailable");
+      expect(failed.session.state.phase).toBe("error");
+      expect(failed.session.state.error?.kind).toBe("microphone-failed");
+    });
+
+    it("waits for the built-in hearer when only the stand-in recognizer refuses", async () => {
+      const { session, settle, failListener } = harness({ model: "downloading", listener: true });
+      await session.start();
+      await settle();
+      failListener("recognizer-unavailable");
+      expect(session.state.phase).toBe("listening");
     });
   });
 });

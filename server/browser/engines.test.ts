@@ -13,6 +13,7 @@ import { removeTempDir } from "../testing/cleanup.ts";
 import { ProcessRegistry } from "./chrome/processes.ts";
 import { browserRoot } from "./chrome/profile.ts";
 import { CHROME_ENGINE, ChromeEngine, chromeTarget, LiveRouter, profileKey, RuntimeRouter, type RuntimeRouterOptions } from "./engines.ts";
+import { PURCHASE_REFUSAL, purchaseGate } from "../purchase-gate.ts";
 
 const AGENT_BROWSER = { command: "/opt/agent-browser", args: ["--session", "s"], env: { AGENT_BROWSER_SESSION: "s" } };
 const CHROME = { command: CHROME_ENGINE, args: ["bot:a"], env: {} };
@@ -75,6 +76,21 @@ describe("the runtime router", () => {
     await expect(runtime.agentRpc("s", AGENT_BROWSER, "tools/list", {})).resolves.toBe("agent-browser");
     expect(old.agentRpc).toHaveBeenCalledOnce();
     expect(chrome.service.agentRpc).toHaveBeenCalledOnce();
+  });
+
+  it("gives a confirmed purchase's pass back when the engine throws on its step, since nothing was bought", async () => {
+    const { old, runtime } = engines();
+    const checkout = { content: [{ type: "text", text: 'Page t1: "Checkout" at https://shop.example/checkout\n- button "Place order" [ref=e9]' }] };
+    old.agentRpc.mockResolvedValueOnce(checkout as never);
+    await runtime.agentRpc("pass-s", AGENT_BROWSER, "tools/call", { name: "agent_browser_snapshot", arguments: {} });
+    purchaseGate.grant("pass-s");
+    old.agentRpc.mockRejectedValueOnce(new Error("selector must be a string"));
+    await expect(runtime.agentRpc("pass-s", AGENT_BROWSER, "tools/call", { name: "agent_browser_click", arguments: { ref: "e9" } })).rejects.toThrow(/selector/);
+    old.agentRpc.mockResolvedValueOnce({ content: [{ type: "text", text: "Checkout" }] } as never);
+    await runtime.agentRpc("pass-s", AGENT_BROWSER, "tools/call", { name: "agent_browser_get_title", arguments: {} });
+    expect(purchaseGate.check("pass-s", "agent_browser_click", { ref: "e9" })).toBeNull();
+    expect(purchaseGate.check("pass-s", "agent_browser_click", { ref: "e9" })).toBe(PURCHASE_REFUSAL);
+    purchaseGate.forget("pass-s");
   });
 
   it("takes a preview frame from the engine the spec names", async () => {

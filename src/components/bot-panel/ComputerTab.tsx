@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 import { builtInBrowserEnabled } from "@/lib/feature-flags";
 import { writeComputerPanelView, type ComputerPanelView } from "@/lib/computer-panel-view";
 import { t } from "@/lib/i18n";
-import type { Place } from "@/lib/place";
+import { ownsCloudDesktop, type Place } from "@/lib/place";
 import { desktopShowsOtherServer, useOtherServerName } from "@/lib/other-server";
 import { placeHasIssue } from "@/lib/place-view";
 import { useStore, type Bot } from "@/state/store";
@@ -299,7 +299,7 @@ export function ComputerTab({ bot, derived, cloudFor }: {
   const addComputer = host.kind === "cloud";
   // a bot leads with its browser on this computer, and on a server when its computer is that browser; the dusk cloud card follows it
   const cloudOffer = local && cloudBots.length > 0 && !storeApp() && <CloudCtaCard bot={cloudBots[0]!} group={cloudBots} stage={stage} cloudDesktop={cloudDesktop} />;
-  const ownScreen = current === "vm" || liveSurface === "vm" || (!local && current !== "browser");
+  const ownScreen = current === "vm" || liveSurface === "vm" || ownsCloudDesktop(bot, state.config) || (!local && current !== "browser");
   const signInBrowser = state.signInFocus?.botId === bot.id && !state.signInFocus.consumed && state.signInFocus.place === "browser";
   const helpBrowser = state.computerControl[bot.id]?.help?.place === "browser";
   const [browserTakeover, setBrowserTakeover] = useState(signInBrowser);

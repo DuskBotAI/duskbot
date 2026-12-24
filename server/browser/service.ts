@@ -179,7 +179,7 @@ function reopenedNote(reopened: NonNullable<Reopened>, temporary: boolean): stri
   const pages = reopened.pages.length ? ` It reopened your pages: ${reopened.pages.join(", ")}.` : "";
   const refs = " Refs from before are gone: take a snapshot before acting on refs.";
   if (reopened.kind === "restart") return `The browser was restarted; this call ran in the fresh browser, on one blank tab.${refs} Check whether an interrupted action already happened before repeating it.`;
-  if (reopened.kind === "crash") return `Your browser stopped unexpectedly, and this call started it again.${pages}${refs}`;
+  if (reopened.kind === "crash") return `Your browser stopped unexpectedly, and this call started it again.${pages} A reopened form keeps only what was typed into it a few seconds before the stop: check its fields before you submit it.${refs}`;
   return `Your browser sat unused and was closed to free memory; this call opened it again.${temporary ? " It is a temporary browser, so its sign-ins are gone too." : pages}${refs}`;
 }
 
@@ -499,7 +499,7 @@ export class BrowserService {
     if (name === RESTART_TOOL) {
       beforeDispatch?.();
       await this.#agentRestart(profile);
-      return textResult("Browser restarted. Open pages were closed back to one blank tab; sign-ins are kept. Open the page you need again and check whether the interrupted action already happened before repeating it.");
+      return textResult("Browser restarted. Open pages were closed back to one blank tab, and anything typed into their forms is gone; sign-ins are kept. Open the page you need again, fill its form again and check whether the interrupted action already happened before repeating it.");
     }
     if (control.uncertain) {
       if (control.signingIn) throw new Error(BROWSER_CONTROL_REFUSAL);

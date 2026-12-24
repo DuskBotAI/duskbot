@@ -47,6 +47,27 @@ describe("a sign-in page the browser did not open", () => {
     await draw(handle(waiting("paste", true)));
     expect(host.textContent).toContain("Sign in on the Claude page that opened in your browser, then copy the code");
     expect(host.querySelector("[data-connect-open]")).toBeNull();
+    expect(host.querySelector("[data-connect-copy-link]")?.textContent).toBe("Copy link");
+  });
+
+  it("Antigravity paste-code offers Open in browser and Copy link without claiming the browser failed to open", async () => {
+    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
+    const flow = handle({
+      stage: "waiting", since: Date.now(), kind: "paste", flowId: "ag1",
+      link: "https://accounts.google.com/o/oauth2/auth?x=1", code: null, opened: false, manualOpen: true,
+    });
+    await act(async () => root.render(createElement(ConnectPanel, { flow, name: "Antigravity", driverKind: "antigravityAgent" })));
+    expect(host.textContent).toContain("Open Google in your browser or copy the link");
+    expect(host.textContent).not.toContain("Your browser didn't open");
+    const open = host.querySelector<HTMLButtonElement>("[data-connect-open]");
+    const copy = host.querySelector<HTMLButtonElement>("[data-connect-copy-link]");
+    expect(open?.textContent).toBe("Open in browser");
+    expect(copy?.textContent).toBe("Copy link");
+    await act(async () => copy!.click());
+    expect(writeText).toHaveBeenCalledWith("https://accounts.google.com/o/oauth2/auth?x=1");
+    expect(copy?.textContent).toBe("Copied");
+    await act(async () => open!.click());
+    expect(flow.openAgain).toHaveBeenCalledOnce();
   });
 });
 

@@ -31,6 +31,7 @@ const OAUTH: readonly Row[] = [
   ["airtable", "Airtable", "https://mcp.airtable.com/mcp", "airtable.com", "database", "Bases, tables and records"],
   ["zapier", "Zapier", "https://mcp.zapier.com/api/mcp/mcp", "zapier.com", "automation", "Thousands of apps through your Zapier account"],
   ["clickup", "ClickUp", "https://mcp.clickup.com/mcp", "clickup.com", "project management", "Tasks, lists and docs"],
+  ["taskade", "Taskade", "https://www.taskade.com/mcp", "taskade.com", "project management", "Projects, tasks, AI agents and automations"],
   ["granola", "Granola", "https://mcp.granola.ai/mcp", "granola.ai", "meeting notes", "Your meeting notes and transcripts"],
   ["close", "Close", "https://mcp.close.com/mcp", "close.com", "crm", "Leads, contacts and deals"],
   ["attio", "Attio", "https://mcp.attio.com/mcp", "attio.com", "crm", "Records, lists and notes in your CRM"],
@@ -46,6 +47,7 @@ const OAUTH: readonly Row[] = [
   ["honeycomb", "Honeycomb", "https://mcp.honeycomb.io/mcp", "honeycomb.io", "developer monitoring", "Traces, queries and SLOs"],
   ["buildkite", "Buildkite", "https://mcp.buildkite.com/mcp", "buildkite.com", "developer", "Pipelines, builds and jobs"],
   ["railway", "Railway", "https://mcp.railway.com/mcp", "railway.com", "developer hosting", "Projects, services and deploys"],
+  ["floo", "Floo", "https://api.getfloo.com/mcp", "getfloo.com", "developer hosting", "Hosted web apps with Postgres, auth, jobs and storage"],
   ["mercury", "Mercury", "https://mcp.mercury.com/mcp", "mercury.com", "banking", "Accounts, balances and transactions"],
   ["ramp", "Ramp", "https://mcp.ramp.com/mcp", "ramp.com", "finance", "Cards, spend and reimbursements"],
   ["todoist", "Todoist", "https://ai.todoist.net/mcp", "todoist.com", "productivity task", "Tasks, projects and due dates"],
@@ -61,6 +63,7 @@ const OAUTH: readonly Row[] = [
   ["contentful", "Contentful", "https://mcp.contentful.com/mcp", "contentful.com", "content cms", "Entries, assets and content types"],
   ["wordpress", "WordPress.com", "https://public-api.wordpress.com/wpcom/v2/mcp/v1", "wordpress.com", "content blog", "Posts, pages and site stats on WordPress.com"],
   ["jotform", "Jotform", "https://mcp.jotform.com/mcp", "jotform.com", "forms", "Forms and their submissions"],
+  ["questionpunk", "QuestionPunk", "https://app.questionpunk.com/api/v1", "questionpunk.com", "forms", "Surveys, AI interviews and their responses"],
   ["otter", "Otter", "https://mcp.otter.ai/mcp", "otter.ai", "meeting notes", "Meeting transcripts and summaries from Otter"],
   ["tldv", "tl;dv", "https://mcp.tldv.io/mcp", "tldv.io", "meeting notes", "Meeting recordings, notes and highlights"],
   ["semrush", "Semrush", "https://mcp.semrush.com/v1/mcp", "semrush.com", "marketing seo", "Keyword, backlink and traffic data"],
@@ -85,6 +88,7 @@ const OPEN: readonly Row[] = [
   ["deepwiki", "DeepWiki", "https://mcp.deepwiki.com/mcp", "deepwiki.com", "developer research", "Ask about any public GitHub repository"],
   ["microsoftlearn", "Microsoft Learn", "https://learn.microsoft.com/api/mcp", "learn.microsoft.com", "developer research", "Search Microsoft's official docs and code samples"],
   ["cloudflaredocs", "Cloudflare Docs", "https://docs.mcp.cloudflare.com/mcp", "developers.cloudflare.com", "developer", "Search Cloudflare's developer docs"],
+  ["keenable", "Keenable", "https://api.keenable.ai/mcp-public", "keenable.ai", "search", "Web search and any page as clean markdown"],
 ];
 
 const app = (auth: "oauth" | "none") => ([id, label, url, domain, category, description]: Row): DirectoryApp => ({

@@ -51,12 +51,15 @@ export function pairedButUnreachable(error: unknown): boolean {
   return !(error instanceof PairError && error.code === "refused");
 }
 
-/** which signed-in account lists this dusk cloud, the one in use asked first */
-async function cloudOwner(account: { accounts: { id: string; email: string }[]; places(accountId?: string): Promise<AccountPlaces | null> },
-  record: MobileConnectionRecord): Promise<{ id: string; email: string } | null> {
-  for (const one of account.accounts) {
+/** which signed-in account lists this dusk cloud, the one it was saved with asked first, and the id of its own cloud there */
+export async function cloudOwner(account: { accounts: { id: string; email: string }[]; places(accountId?: string): Promise<AccountPlaces | null> },
+  record: MobileConnectionRecord): Promise<{ owner: { id: string; email: string }; cloudId?: string } | null> {
+  const saved = record.account?.id;
+  for (const one of [...account.accounts].sort((a, b) => Number(b.id === saved) - Number(a.id === saved))) {
     const places = await account.places(one.id).catch(() => null);
-    if (places && [...places.clouds, ...places.teams].some((cloud) => linkedHere(cloud, [record]))) return { id: one.id, email: one.email };
+    const own = places?.clouds.find((cloud) => linkedHere(cloud, [record]));
+    if (own) return { owner: { id: one.id, email: one.email }, cloudId: own.id };
+    if (places?.teams.some((cloud) => linkedHere(cloud, [record]))) return { owner: { id: one.id, email: one.email } };
   }
   return null;
 }
@@ -258,8 +261,11 @@ export function ConnectionGate({ children, forcePair }: { children: ReactNode; f
     void (async () => {
       const record = (await store.list()).find((entry) => entry.id === placeId);
       if (!record) return;
-      const owner = record.account && account.accounts.some((one) => one.id === record.account!.id) ? record.account : placeKind(record) === "cloud" ? await cloudOwner(account, record) : null;
-      if (owner && (record.account?.id !== owner.id || record.account.email !== owner.email)) await store.setAccount(record.id, owner);
+      const known = record.account && account.accounts.some((one) => one.id === record.account!.id) ? record.account : null;
+      const found = placeKind(record) === "cloud" && (!known || !record.cloudId) ? await cloudOwner(account, record) : null;
+      const owner = found?.owner ?? known;
+      const cloudId = found?.cloudId ?? record.cloudId;
+      if (owner && (record.account?.id !== owner.id || record.account.email !== owner.email || cloudId !== record.cloudId)) await store.setAccount(record.id, owner, cloudId);
       if (owner && owner.id !== account.account?.id) await account.switchAccount(owner.id);
       setPlaceAccount({ id: placeId, owner: owner?.id ?? record.account?.id ?? null });
     })().catch(() => {});
@@ -355,10 +361,11 @@ export function ConnectionGate({ children, forcePair }: { children: ReactNode; f
     </Suspense>
   );
   const onboarding = state.kind !== "ready" || (forcePair && !entered);
-  const paused = usePausedPlace(state.kind === "offline" && !state.gone ? state.record : null);
+  const paused = usePausedPlace(state.kind === "offline" ? state.record : null, state.kind === "offline" ? state.attempts : 0);
   if (state.kind === "loading" && !incoming && !forcePair) return <div className="dusk-mobile flex size-full items-center justify-center bg-app"><MascotLoader naps={false} /></div>;
   if (state.kind === "offline" && !forcePair) {
     const addPlace = () => { setAddingStep(account?.account ? "signin" : "welcome"); setAdding((n) => n + 1); };
+    if (!incoming && adding === 0 && paused === undefined) return <>{success}<div className="dusk-mobile flex size-full items-center justify-center bg-app"><MascotLoader naps={false} /></div></>;
     if (!incoming && adding === 0 && paused) return <>{success}<PausedPlace paused={paused} onRetry={retry} onRemove={() => removeGone(state.record.id, state.others[0]?.id)} onAddPlace={addPlace} /></>;
     if (!incoming && adding === 0) return <>{success}<Unreachable record={state.record} others={state.others} attempts={state.attempts} trying={state.trying} gone={state.gone === true} refused={state.refused === true} onRetry={retry} onSwitch={switchTo} onRemove={() => removeGone(state.record.id, state.others[0]?.id)}
       onLinkAgain={() => { setAddingStep("welcome"); setAdding((n) => n + 1); }}

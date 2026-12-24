@@ -102,9 +102,11 @@ export class Browser {
     });
   }
 
-  /** A fresh page with every frame, worker and request reported, including out-of-process frames. */
-  async newPage(): Promise<Page> {
-    const { targetId } = await this.send("Target.createTarget", { url: "about:blank" }) as { targetId: string };
+  /** A fresh page with every frame, worker and request reported, including out-of-process frames. `isolated`: in its own
+   * browser context, with cookies and storage no other page shares, as a second person on another computer. */
+  async newPage(options: { isolated?: boolean } = {}): Promise<Page> {
+    const context = options.isolated ? (await this.send("Target.createBrowserContext", { disposeOnDetach: true }) as { browserContextId: string }).browserContextId : undefined;
+    const { targetId } = await this.send("Target.createTarget", { url: "about:blank", ...(context ? { browserContextId: context } : {}) }) as { targetId: string };
     const { sessionId } = await this.send("Target.attachToTarget", { targetId, flatten: true }) as { sessionId: string };
     const page = new Page(this, sessionId, targetId);
     await page.instrument(sessionId);

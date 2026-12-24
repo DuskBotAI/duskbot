@@ -20,6 +20,8 @@ export function authRoutes(deps: Deps): Route<Ctx>[] {
         // null once link and public sharing are open; until is null when the account's age is unknown
         shareGate: createdAt !== null && Date.now() - createdAt >= SHARE_GATE_ACCOUNT_AGE_MS ? null : { until: createdAt === null ? null : createdAt + SHARE_GATE_ACCOUNT_AGE_MS },
         admin: config.adminEmails.includes(account.email),
+        // whether this service lets a doc's link edit (DUSK_ARTIFACTS_LINK_EDIT); the share dialog offers it only then
+        linkEdit: config.linkEdit,
       });
     }),
     // a browser navigation: every failure lands on the web app's sign-in notice, never a JSON body

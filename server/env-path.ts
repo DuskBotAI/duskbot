@@ -167,7 +167,7 @@ export function readLoginShellPath(shell: string, timeoutMs = 5000): Promise<str
     let child: ReturnType<typeof spawn>;
     try {
       // -l -i: nvm and friends live in .zshrc/.bashrc, which only interactive shells read; a marker isolates $PATH from rc noise.
-      child = spawn(shell, ["-l", "-i", "-c", 'printf "__DUSK_PATH__%s" "$PATH"'], { detached: true, stdio: ["ignore", "pipe", "ignore"] });
+      child = spawn(shell, ["-l", "-i", "-c", 'printf "__DUSK_PATH__%s" "$PATH"'], { detached: true, stdio: ["ignore", "pipe", "ignore"], windowsHide: true });
     } catch {
       return resolvePath(null);
     }

@@ -20,6 +20,7 @@ import {
   ANTIGRAVITY_BOX_ALLOW_ENV,
   antigravityAcpArgs,
   antigravityProfileAuthenticated,
+  antigravityTokenPaths,
   logoutAntigravity,
   prepareAntigravityProfile,
   probeAntigravityModels,
@@ -29,6 +30,7 @@ import {
   antigravityManagedInstallAvailable,
   installAntigravityRuntime,
   resolveAntigravityRuntime,
+  resolveAntigravityRuntimeAfterUpdate,
 } from "./antigravity-runtime.ts";
 import { resolveAntigravityReleaseAsset } from "./antigravity-release.ts";
 import { VERIFICATION_TEMP_KEY, scheduleAntigravityTempSweep } from "./antigravity-temp.ts";
@@ -310,7 +312,7 @@ const support: AcpSupport = {
   sanitizePromptText: neutralizeAntigravitySlashCommands,
 
   resolveCommand: async (env, config, instanceId) => {
-    const runtime = await resolveAntigravityRuntime(config.cli, env);
+    const runtime = await resolveAntigravityRuntimeAfterUpdate(config.cli, env);
     const profile = await prepareAntigravityProfile({ instanceId, runtime, baseEnv: env });
     await ensureAntigravitySignIn(profile).catch(() => {});
     if (profile.tempDirectory) scheduleAntigravityTempSweep(instanceId);
@@ -353,15 +355,7 @@ const support: AcpSupport = {
   describeAccountError: (code, _model, message) => code === "invalid_credentials" ? support.loginNote
     : code === "quota_or_region_restriction" ? (antigravityAccountCheck(message ?? "") ? ANTIGRAVITY_VERIFY_ACCOUNT : ANTIGRAVITY_INELIGIBLE_ACCOUNT)
       : undefined,
-  isAuthenticated: async (env, config, instanceId) => {
-    try {
-      const runtime = await resolveAntigravityRuntime(config.cli, env);
-      const profile = await prepareAntigravityProfile({ instanceId, runtime, baseEnv: env });
-      return antigravityProfileAuthenticated(profile);
-    } catch {
-      return false;
-    }
-  },
+  isAuthenticated: (_env, _config, instanceId) => antigravityProfileAuthenticated(antigravityTokenPaths(instanceId)),
   snapshot: async (env, config, instanceId): Promise<ProviderSnapshot> => {
     try {
       const runtime = await resolveAntigravityRuntime(config.cli, env);
@@ -397,6 +391,24 @@ const support: AcpSupport = {
 
 const AcpAntigravityDriver = createAcpDriver(support);
 
+const liveAccounts = new Map<string, { displayName: string }>();
+
+export const antigravityAccountTaken = (name: string): string =>
+  `This Google account is already connected as "${name}". Use that one, or sign in with a different Google account.`;
+
+/** One Google account is one provider: a second profile signed in to it would double its limits and fail over to itself. */
+async function sameAccountElsewhere(instanceId: string, tokenPath: string): Promise<string | undefined> {
+  clearAntigravityAccountCache(tokenPath);
+  const mine = (await antigravityAccount(tokenPath))?.email.toLowerCase();
+  if (!mine) return undefined;
+  for (const [otherId, other] of liveAccounts) {
+    if (otherId === instanceId) continue;
+    const paths = antigravityTokenPaths(otherId);
+    if ((await antigravityAccount(paths.tokenPath, paths.legacyTokenPath))?.email.toLowerCase() === mine) return antigravityAccountTaken(other.displayName);
+  }
+  return undefined;
+}
+
 export const AntigravityDriver: ProviderDriver<AcpConfig> = {
   ...AcpAntigravityDriver,
   async create(input: DriverCreateInput<AcpConfig>): Promise<ProviderInstance> {
@@ -404,10 +416,12 @@ export const AntigravityDriver: ProviderDriver<AcpConfig> = {
     scheduleAntigravityTempSweep(input.instanceId);
     scheduleAntigravityTempSweep(VERIFICATION_TEMP_KEY);
     let lastProfilePaths: { tokenPath: string; legacyTokenPath: string } | null = null;
+    const account = { displayName: input.displayName?.trim() || support.displayName };
+    liveAccounts.set(input.instanceId, account);
     const auth = new AntigravityAuthController(() => {
       if (lastProfilePaths) clearAntigravityAccountCache(lastProfilePaths.tokenPath, lastProfilePaths.legacyTokenPath);
       void base.refreshModels?.();
-    });
+    }, (profile) => sameAccountElsewhere(input.instanceId, profile.tokenPath));
     let installFailure: string | undefined;
     let signingOut = false;
     const runtimeAndProfile = async () => {
@@ -478,6 +492,7 @@ export const AntigravityDriver: ProviderDriver<AcpConfig> = {
         }
       },
       dispose: async () => {
+        if (liveAccounts.get(input.instanceId) === account) liveAccounts.delete(input.instanceId);
         await auth.cancelAndWait();
         await base.dispose();
       },

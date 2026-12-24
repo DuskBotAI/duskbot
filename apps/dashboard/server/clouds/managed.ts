@@ -69,6 +69,9 @@ export interface ManagedCloud {
   backupNow?(cloud: StoredCloud): Promise<boolean>;
   /** a client met the provider's own pause page at a running home's address: it reads as waking, not awake, and the next pass resumes it; false when the cloud is not running */
   providerPageSeen?(cloud: StoredCloud): boolean;
+  /** the public address its home answers at whenever it has a machine, kept while it has none (an ended plan's archive);
+   *  null when it was never given one */
+  publicOrigin?(cloud: StoredCloud): string | null;
   /** apply a pending plan change now instead of at the next idle sleep */
   resizeNow(cloud: StoredCloud): void;
   resizing(cloud: StoredCloud): boolean;

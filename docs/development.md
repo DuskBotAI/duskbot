@@ -173,7 +173,7 @@ together with every reader below, and make the older side refuse rather than mis
 |---|---|---|---|
 | `SERVER_API_LEVEL` | `shared/server-api.ts` | the API level a server advertises, and the features `levelHas` proves | `server/environment.ts` (advertises it), `src/lib/server-compat.ts` (reads it) |
 | `DASHBOARD_PROTOCOL` | `shared/dashboard-protocol.ts` | the `dusk-dashboard-v<n>` prefix of every signed dashboard request | the two sides of `signedPayload`: a workspace, and the dashboard service under `apps/dashboard/server/` |
-| `PACKAGE_VERSION` | `shared/package-format.ts` | the bot-package format | writers `shared/package-format.ts`, `server/package-export.ts`, `server/presets.ts`, `shared/grok-import.ts`; readers that refuse a newer one `server/org-library.ts`, `server/bot-package.ts`, `src/lib/team-import.ts`, `electron/org-library.mjs` |
+| `PACKAGE_VERSION` | `shared/package-format.ts` | the bot-package format | writers `shared/package-format.ts`, `server/package-export.ts`, `server/presets.ts`, `shared/grok-import.ts`; readers that refuse a newer one `server/org-library.ts`, `server/bot-package.ts`, `src/lib/team-import.ts`, `electron/org-library.mjs` (whose `LIBRARY_FORMAT_SUPPORTED` is its own copy, since Electron main cannot import the TypeScript constant: `electron/org-library.node-test.mjs` keeps the two equal) |
 | `APP_PROTOCOL_VERSION` | `shared/app.ts` | the version a chat app's helper and bridge report to the window embedding them | `shared/app-frame/helper.ts`, `shared/app-frame/bridge.ts` |
 | `MOBILE_LINK_VERSION` | `shared/mobile-link.ts` | the `v` of a pairing link, and the payload a phone accepts | the writer `server/mobile/link.ts`, and every phone app already installed |
 

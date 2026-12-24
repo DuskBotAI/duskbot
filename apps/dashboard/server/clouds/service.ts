@@ -39,6 +39,8 @@ export interface CloudsConfig {
   /** how long a pass waits on one dusk cloud's step; a slower one (an archive's snapshot can take 10 min) finishes on
    *  its own while later passes go on without that cloud, so wakes and power reads never wait for it */
   upkeepStepWaitMs?: number;
+  /** how often a waking dusk cloud is looked at, first quickly and then calmly, until it answers or the wake gives up */
+  wakeLookMs?: { fast: number; fastForMs: number; calm: number; patienceMs: number };
 }
 export interface CloudWorkspaces {
   register(input: { accountId: string; name: string; publicKey: string }): string;
@@ -75,7 +77,11 @@ interface State { v: 1; clouds: StoredCloud[] }
  *  enough to stay gentle on the shared box (each backup streams through a small buffer) and on the provider's start limits */
 const UPKEEP_CONCURRENCY = 4;
 const UPKEEP_STEP_WAIT_MS = 20_000;
+const WAKE_LOOK = { fast: 1_000, fastForMs: 90_000, calm: 3_000, patienceMs: 10 * 60_000 };
 const PAIR_RETRY_MS = [15_000, 30_000, 60_000, 120_000], PAIR_SLOW_RETRY_MS = [3_000, 15_000, 30_000, 60_000, 120_000];
+/** a retryable failure (a provider 5xx, a timeout, a busy machine) is logged only once this many tries in a row failed */
+const QUIET_RETRYABLE_FAILURES = 3;
+const retryableError = (error: unknown) => error instanceof RetryableCloudError || !!error && typeof error === "object" && "retryable" in error && error.retryable === true;
 const failureOf = (error: unknown) => error instanceof Error ? `${error.name}: ${error.message}`.replace(/\s+/g, " ").slice(0, 300) : String(error).slice(0, 300);
 const KIND_DISK_RANK: Record<DesktopPlan["kind"], number> = { shared_s: 1, shared_m: 2, dedicated: 3 };
 const sameSpec = (a: MachineSpec, b: MachineSpec) => a.vcpu === b.vcpu && a.ramGb === b.ramGb && a.diskGb === b.diskGb;
@@ -109,11 +115,16 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
   const powerChanges = new Map<string, number[]>();
   const statusOf = new Map(store.state.clouds.map(c => [c.id, c.status]));
   let pending = Promise.resolve(), reconciling: Promise<void> | null = null, closed = false;
-  const detached = new Set<string>(), stepping = new Set<string>();
-  async function stepCloud(c: StoredCloud) {
-    if (closed || c.nextAttemptAt > now() || stepping.has(c.id)) return;
-    stepping.add(c.id);
-    try { await reconcileCloud(c); } catch (error) { retry(c, error); } finally { stepping.delete(c.id); }
+  const detached = new Set<string>(), stepping = new Map<string, Promise<void>>();
+  function stepCloud(c: StoredCloud): Promise<void> {
+    const running = stepping.get(c.id);
+    if (running) return running;
+    if (closed || c.nextAttemptAt > now()) return Promise.resolve();
+    const run = (async () => {
+      try { await reconcileCloud(c); } catch (error) { retry(c, error); } finally { stepping.delete(c.id); }
+    })();
+    stepping.set(c.id, run);
+    return run;
   }
   function exclusive<T>(fn: () => Promise<T>): Promise<T> { const result = pending.then(fn); pending = result.then(() => {}, () => {}); return result; }
   function save(c: StoredCloud) {
@@ -201,27 +212,47 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
     c.desiredSpec = { ...plan.spec, diskGb };
   }
   function kick() { void service.reconcile().catch(() => {}); }
-  // a wake is a few provider steps (resume, ready, start, health): followed every second, not every 15 s, until it answers
+  // a wake is a few provider steps (resume, ready, start, health): its own cloud is stepped every second, never a whole
+  // fleet pass, which ran back to back and looked at the waking cloud once per pass (seen 2026-12-21: 3 to 22 s lost)
   const hurried = new Map<string, number>();
   function hurry(cloudId: string) {
+    const look = config.wakeLookMs ?? WAKE_LOOK;
     // a wall-clock deadline: the service's own clock may be a test's
-    if (hurried.has(cloudId)) { hurried.set(cloudId, Date.now() + 90_000); return; }
-    hurried.set(cloudId, Date.now() + 90_000);
+    const started = Date.now(), wasHurried = hurried.has(cloudId);
+    hurried.set(cloudId, started + look.patienceMs);
+    if (wasHurried) return;
     const step = () => {
       const c = get(cloudId), until = hurried.get(cloudId) ?? 0;
-      if (closed || !c || (c.status === "running" && c.wantPower === "on" && !managed?.resizing(c)) || Date.now() > until) { hurried.delete(cloudId); return; }
+      if (closed || !c || Date.now() > until) { hurried.delete(cloudId); return; }
+      if (c.status === "running" && c.wantPower === "on" && !managed?.resizing(c)) { hurried.delete(cloudId); kick(); return; }
       c.nextAttemptAt = Math.min(c.nextAttemptAt, now());
-      const own = reconciling !== null && Boolean(c.backend) && !stepping.has(c.id) && !detached.has(c.id);
-      void (own ? stepCloud(c) : service.reconcile()).catch(() => {}).finally(() => { const t = setTimeout(step, 1_000); t.unref(); });
+      const own = Boolean(c.backend) && !detached.has(c.id);
+      const next = () => { const t = setTimeout(step, Date.now() - started < look.fastForMs ? look.fast : look.calm); t.unref(); };
+      void (own ? stepCloud(c) : c.backend ? Promise.resolve() : service.reconcile()).catch(() => {}).finally(next);
     };
     step();
+  }
+  /** the cause each failing cloud's streak was logged with: one line when a streak starts or changes cause, one when it ends */
+  const failing = new Map<string, string>();
+  function noteFailure(c: StoredCloud, error: unknown) {
+    if (error instanceof PoolFullError) return;
+    const cause = failureOf(error), attempt = c.attempts + 1;
+    // a provider blip that the next try gets past is no incident (InstaBox, 2026-11 to 12: about 18 a day across the fleet, a 5xx
+    // or a timeout on one call, each gone on the next try)
+    if (retryableError(error) && attempt < QUIET_RETRYABLE_FAILURES || failing.get(c.id) === cause) return;
+    failing.set(c.id, cause);
+    console.warn(`clouds: cloud ${c.id} step failed (attempt ${attempt}): ${cause}`);
+  }
+  function streakEnded(c: StoredCloud) {
+    if (!failing.delete(c.id)) return;
+    console.warn(`clouds: cloud ${c.id} steps again after ${c.attempts} failed attempts`);
   }
   function retry(c: StoredCloud, error: unknown) {
     // the backend's own timing first (a provider limit backs off and never counts against the cloud, even in setup)
     const backendAt = c.backend ? managed?.retryAt(c, error) ?? null : null;
     if (backendAt !== null) { c.nextAttemptAt = backendAt; save(c); return; }
     const cause = failureOf(error);
-    if (!(error instanceof PoolFullError)) console.warn(`clouds: cloud ${c.id} step failed (attempt ${c.attempts + 1}): ${cause}`);
+    noteFailure(c, error);
     if (c.backend && c.status !== "provisioning") {
       c.attempts++; c.nextAttemptAt = now() + Math.min(15_000 * 2 ** Math.min(c.attempts - 1, 6), 900_000);
       if (c.attempts === 8) console.warn(`clouds: ALERT cloud ${c.id}: its lifecycle step failed 8 times in a row (${cause}); it is tried again every 15 min`);
@@ -233,8 +264,7 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
       else c.nextAttemptAt = now() + 30_000;
     } else {
       c.attempts++;
-      const retryable = error instanceof RetryableCloudError || (error && typeof error === "object" && "retryable" in error && error.retryable === true);
-      if (!retryable || c.attempts >= (config.maxAttempts ?? 8)) { c.status = "error"; c.error = "Setup failed. We are on it."; }
+      if (!retryableError(error) || c.attempts >= (config.maxAttempts ?? 8)) { c.status = "error"; c.error = "Setup failed. We are on it."; }
       else c.nextAttemptAt = now() + Math.min(30_000 * 2 ** (c.attempts - 1), 900_000);
     }
     if (c.suspended !== null && (c.destroyAt === null || c.destroyAt > now())) {
@@ -269,7 +299,7 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
     try { await home.entitle(c.origin, sealer.unseal(c.bootstrapSecret), token, options.linkGrant?.(c) ?? null); c.entitledAt = now(); save(c); }
     catch (error) { console.warn(`clouds: the entitlement push to ${c.id} failed (${homeFailure(error)}); it is tried again`); }
   }
-  function succeeded(c: StoredCloud) { c.attempts = 0; c.nextAttemptAt = 0; c.poolFullSince = undefined; c.error = null; save(c); }
+  function succeeded(c: StoredCloud) { streakEnded(c); c.attempts = 0; c.nextAttemptAt = 0; c.poolFullSince = undefined; c.error = null; save(c); }
   /** a cloud past the time its plan (or an operator's reopen) paid it to: ended from then */
   function lapse(c: StoredCloud) {
     if (c.ended || c.endsAt === undefined || c.endsAt > now()) return;
@@ -282,6 +312,9 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
       if (c.reopenedUntil !== undefined) lapse(c);
       await managed.reconcile(c);
       if (c.status === "running" || c.status === "sleeping") succeeded(c);
+      // a step that ran through ends a failing streak whatever the status (an ended plan's home stays stopped); a setup's
+      // tries still count up to its limit
+      else if (c.attempts && c.status !== "provisioning") { streakEnded(c); c.attempts = 0; save(c); }
       return;
     }
     const provider = providers[c.placement];

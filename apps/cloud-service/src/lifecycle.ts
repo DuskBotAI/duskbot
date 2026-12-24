@@ -11,10 +11,10 @@ import { nextRun, plannedRuns, runnableFrom } from "./power/schedule.ts";
 import { StartCapError, type StartKind, type StartLedger } from "./starts.ts";
 import type { SpendInit, SpendLedger } from "./spend.ts";
 import { linkKeys } from "../../dashboard/server/clouds/bootstrap.ts";
-import { ProviderBusyError, ProviderError, ProviderLimitError, ProviderPausedError, type MachineProvider, type MachineImage } from "./provider.ts";
+import { ProviderBusyError, ProviderError, ProviderLimitError, ProviderPausedError, ProviderPendingError, readFailure, type MachineProvider, type MachineImage } from "./provider.ts";
 import type { ReleaseKey } from "./release-signing.ts";
 import { homeBackupKey, homeVolumeScan, skippedPath, tarWithout, type BackupStore } from "./backups.ts";
-import { STREAM_SKIPPED } from "./home.ts";
+import { SNAPSHOT_DONE_COMMAND, STREAM_SKIPPED } from "./home.ts";
 import { volumeLayer } from "./bundle.ts";
 import { DAY_MS, DEFAULT_DELETE_DELAY_DAYS, DEFAULT_RETENTION_DAYS, deletionVerdict, dueNotice, keptDays, prunableBackups, type Entitlement, type NoticeKind, type Verdict } from "./retention.ts";
 import { outageEntry } from "./audit.ts";
@@ -35,6 +35,10 @@ export const OWNER_SLEEP_GRACE_MS = 10_000;
 /** a dashboard view (its live pulse, polled only while the page shows an awake cloud) counts as an open app this long */
 export const VIEW_FRESH_MS = 2 * 60_000;
 const skippedInBackup = skippedPath(STREAM_SKIPPED);
+/** failures the next try would repeat: tried again only once a backup period has passed */
+const BACKUP_REPEATS = new Set(["too_large", "cost_ceiling"]);
+/** where a backup is, for the problem it records if it breaks off there */
+interface BackupProgress { step: "snapshot_failed" | "snapshot_read" | "read_failed" | "keep_failed"; read: number }
 /** how often a backup being written looks at the disk again, in bytes of tar */
 const DISK_CHECK_BYTES = 128 * 1024 ** 2;
 /** a home whose control script could not be put in is tried again after this */
@@ -313,6 +317,14 @@ export function createLifecycle(deps: LifecycleDeps) {
     noteStart(m, now()); deps.save(c);
     return result;
   }
+  /** a wake whose provider operation has run past the wake's patience: the operator hears once per operation */
+  const wakeStuckSeen = new Map<string, string>();
+  function wakeUnderWay(c: StoredCloud, operationId: string, detail: string) {
+    const b = state(c);
+    if (b.wakeStartedAt === null || now() - b.wakeStartedAt < WAKE_PATIENCE_MS || wakeStuckSeen.get(c.id) === operationId) return;
+    wakeStuckSeen.set(c.id, operationId);
+    opsAlert(c, "wake_stuck", detail, `cloud ${c.id}: its machine still reads as stopped ${Math.round((now() - b.wakeStartedAt) / MINUTE)} minutes after its wake, the provider's operation still under way (${detail})`);
+  }
   /** the provider's own pause of the workspace refuses every machine alike: one outage for the whole fleet (the operator is
    *  mailed once when it opens and once when a resume works again), however many clouds meet it */
   const PAUSE_OUTAGE = "provider-paused", PAUSE_TITLE = "dusk cloud: the provider paused its machines";
@@ -358,6 +370,10 @@ export function createLifecycle(deps: LifecycleDeps) {
     const b = state(c);
     b.upstream = upstream;
     c.origin = settings.publicDomain ? `https://${label(c)}.${settings.publicDomain}` : upstream;
+  }
+  function publicOrigin(c: StoredCloud): string | null {
+    const kept = c.managed?.label;
+    return settings.publicDomain && kept ? `https://${kept}.${settings.publicDomain}` : null;
   }
   /** a hosted home serves no client without a fresh entitlement: pushed when it comes up, refreshed hourly. A refused
    *  refresh is logged with its cause when the cause changes and tried again on a growing interval, not every power read */
@@ -447,20 +463,57 @@ export function createLifecycle(deps: LifecycleDeps) {
   let control: { sha256: string; command: string } | null = null;
   const controlOf = () => (control ??= image.controlRefresh!({ releaseKeys: deps.releaseKeys, requireSigned: settings.requireSigned }));
 
-  /** a backup of the volume, read from the running home */
+  /** `ms` after the last try; a backup period after a failure the next try would repeat; after reads that broke off,
+   *  twice as long for each in a row, up to a backup period */
+  function backupTryDue(b: HomeLifecycleState, ms = BACKUP_RETRY_MS) {
+    const period = Math.max(ms, settings.backupEveryMs), failures = b.backupFailures ?? 0;
+    const wait = BACKUP_REPEATS.has(b.backupProblem ?? "") ? period : Math.min(period, Math.max(ms, BACKUP_RETRY_MS * 2 ** failures));
+    return (b.lastBackupTryAt ?? 0) + wait <= now();
+  }
+
+  /** a backup of the volume, read from the running home; one that breaks off is recorded and logged, then thrown */
   async function backup(c: StoredCloud, reason: string): Promise<boolean> {
-    const b = state(c), serverId = c.serverId;
-    if (!serverId) return false;
+    const b = state(c);
+    if (!c.serverId) return false;
     b.lastBackupTryAt = now(); deps.save(c);
+    const at: BackupProgress = { step: "snapshot_failed", read: 0 };
+    try {
+      const done = await readBackup(c, c.serverId, reason, at);
+      b.backupFailures = 0; deps.save(c);
+      return done;
+    } catch (error) {
+      b.backupProblem = at.step; b.backupFailures = (b.backupFailures ?? 0) + 1; deps.save(c);
+      log(c, "backup_failed", "reconciler", at.step, { error: (error as Error).name, read: at.read, failures: b.backupFailures });
+      console.warn(`managed: the backup of ${c.id} broke off (${at.step}, ${at.read} bytes read): ${readFailure(error)}`);
+      throw error;
+    }
+  }
+  async function readBackup(c: StoredCloud, serverId: string, reason: string, at: BackupProgress): Promise<boolean> {
+    const b = state(c);
     if (!diskRoomFor(c)) return false;
     // the volume is read from the running home as of now: what it held before this moment is in it
     const takenAt = now(), snapshot = await provider.latestSnapshot(serverId);
     if (!snapshot) { b.backupProblem = "no_snapshot"; deps.save(c); return false; }
+    // a snapshot as big as one already found too large under this size limit is not read again; its tar holds the
+    // home's secrets in clear and is removed at once
+    const tar = snapshot.bytes ?? null, known = b.tooLarge;
+    if (tar !== null && known && known.max === settings.maxBackupBytes && tar >= known.tar) {
+      await provider.run(serverId, SNAPSHOT_DONE_COMMAND, 60).catch(() => null);
+      b.backupProblem = "too_large"; deps.save(c); log(c, "backup_skipped", "reconciler", "too_large", { tar, unread: true });
+      return false;
+    }
+    at.step = "snapshot_read";
     // the read leaves through the machine's own link: never slowed by its owner's upload limit, never counted as their upload
     const readDone = await egress.backupWindow(c);
+    // a read can take up to 2 hours (instabox.ts snapshotReadMs), past the lease a wake gave, and a final backup's wake
+    // gives none: the machine's own idle pause must not cut it, so the lease is held while it reads
+    let leasedAt = -Infinity;
+    const hold = () => { if (now() - leasedAt >= 20 * MINUTE) { leasedAt = now(); void provider.lease(serverId, settings.leaseSeconds).catch(() => {}); } };
+    hold();
     let stream: ReadableStream<Uint8Array>, moved = 0;
     try { stream = await provider.snapshotTar(snapshot.id, image.homeVolume); }
-    catch (error) { await readDone(0); b.backupProblem = "snapshot_read"; deps.save(c); log(c, "backup_failed", "reconciler", "snapshot_read"); throw error; }
+    catch (error) { await readDone(0); throw error; }
+    at.step = "read_failed";
     // streamed to disk as it is read, sealed and hashed on the way, and checked as a tar on the way too: memory stays at
     // a chunk or two whatever the volume's size
     const layers: Record<string, number> = {};
@@ -471,7 +524,7 @@ export function createLifecycle(deps: LifecycleDeps) {
       for (;;) {
         const { done, value } = await reader.read();
         if (done) return;
-        moved += value.length;
+        moved += value.length; at.read = moved; hold();
         yield value;
       }
     }
@@ -487,10 +540,15 @@ export function createLifecycle(deps: LifecycleDeps) {
       }, bytes => { if (bytes > settings.maxBackupBytes) { stopped = "too_large"; throw new Error(stopped); } });
     } catch (error) {
       await reader.cancel().catch(() => {});
-      if (stopped === "too_large") { b.backupProblem = "too_large"; deps.save(c); log(c, "backup_skipped", "reconciler", "too_large", { bytes_tar: size }); return false; }
+      if (stopped === "too_large") {
+        if (tar !== null) b.tooLarge = { tar, max: settings.maxBackupBytes };
+        b.backupProblem = "too_large"; deps.save(c); log(c, "backup_skipped", "reconciler", "too_large", { bytes_tar: size, tar });
+        return false;
+      }
       if (stopped === "disk_low") { diskLow(c); return false; }
       throw error;
     } finally { reader.releaseLock(); await readDone(moved); }
+    at.step = "keep_failed";
     const { plainBytes, ...record } = written, problem = scan.end();
     if (problem) { deps.backups.remove(c.id, record.file); b.backupProblem = problem; deps.save(c); log(c, "backup_refused", "reconciler", problem); return false; }
     // its storage until the month ends is charged before it is kept (the pruning after only gives some back)
@@ -506,7 +564,7 @@ export function createLifecycle(deps: LifecycleDeps) {
     const opened = await deps.backups.check(c.id, key, record.file);
     const verified = opened.problem === null && opened.sha256 === record.sha256;
     b.backups.push({ ...record, verifiedAt: verified ? now() : null, snapshotAt: takenAt });
-    b.backupProblem = verified ? null : "unverified";
+    b.backupProblem = verified ? null : "unverified"; b.tooLarge = null;
     log(c, "backup", "reconciler", reason, { file: record.file, bytes: record.bytes, verified, bytes_tar: plainBytes, bytes_skipped: kept.stats.skippedBytes, ...Object.fromEntries(Object.entries(layers).map(([k, v]) => [`bytes_${k}`, v])) });
     pruneBackups(c);
     syncBytes(c);
@@ -1054,6 +1112,9 @@ export function createLifecycle(deps: LifecycleDeps) {
       // the provider accepts a start before its machine stops reading as stopped: asking again would be a second start,
       // charged and counted against the month's reserve. one that never happened is asked again after the settle time
       if (b.wakeStartedAt !== null && now() - b.wakeStartedAt < WAKE_SETTLE_MS) return;
+      // InstaBox refuses any other change while an operation runs (operation_conflict, swallowed as busy): a start asked
+      // again would be no start at all, so the one under way is waited for (seen 2026-12-22: one resume over 7 minutes)
+      if (b.wakeStartedAt !== null && s.operationId) { wakeUnderWay(c, s.operationId, s.detail ?? "stopped"); return; }
       const m = memory(c), wanted = c.wantPower === "on";
       // a routine's pre-wake comes from the policy (its spread, the rails); a person's wake is never held for one
       const plan = wanted ? null : deps.sleepPolicy.wake({ now: now(), cloudId: c.id, nextDueAt: b.nextDueAt, upcoming: b.upcoming ?? null, memory: m, spend: spendView(c) });
@@ -1070,7 +1131,7 @@ export function createLifecycle(deps: LifecycleDeps) {
         // over 20 minutes for one wake). each such start is logged with the provider's word, and the operator hears once
         const again = asking ? (b.wakeAgain ?? 0) + 1 : 0;
         if (again === 3) opsAlert(c, "wake_stuck", s.detail ?? "stopped", `cloud ${c.id}: its machine still reads as stopped after its wake and 3 more starts (${s.detail ?? "stopped"})`);
-        b.wakeStartedAt = now(); b.wakeFailureNoted = false; c.wantPower = "on"; b.wakeAgain = again;
+        b.wakeStartedAt = now(); b.wakeUpAt = null; b.wakeFailureNoted = false; c.wantPower = "on"; b.wakeAgain = again;
         log(c, "wake", intent ? "owner" : "reconciler", due ? "routine_due" : "asked", again ? { again, provider: s.detail ?? null } : undefined);
         b.wokeFor = !intent && due ? "routine" : "person";
         deps.save(c); return;
@@ -1086,6 +1147,10 @@ export function createLifecycle(deps: LifecycleDeps) {
       return;
     }
     if (!up) return;
+    // the pause this service just asked for: InstaBox reads the machine as running until its suspend lands, and refuses
+    // the start command a woken home gets (operation_conflict) or runs it on a home about to pause
+    if (c.status !== "running" && c.wantPower === "off" && b.wakeStartedAt === null && b.sleptAt !== null && (s.operationId || now() - b.sleptAt < WAKE_SETTLE_MS)) return;
+    if (b.wakeStartedAt !== null && b.wakeUpAt == null) b.wakeUpAt = now();
     if (egress.paused(c)) return sleepNow(c, "egress", "reconciler");
     if (!c.origin || !b.upstream) publish(c, b.upstream ?? c.origin ?? await provider.origin(c.serverId));
     if (b.pausedSeenAt != null && b.wakeStartedAt === null && c.status === "running") {
@@ -1099,7 +1164,9 @@ export function createLifecycle(deps: LifecycleDeps) {
       if (b.wakeStartedAt !== null && c.status !== "running") await deps.updates?.wake(c, woken).catch(error => console.warn(`managed: cloud ${c.id}: the update on wake failed; it wakes on its version: ${(error as Error).message}`));
       if (relayExits(homeVersion(c))) await deps.updates?.asideRelay(c);
       // a resume that kept memory finds the home running (the start command says so); a cold boot starts it
+      const startAt = now();
       const started = await provider.run(c.serverId, image.startCommand(c.origin!, homeOrigin(c)), START_COMMAND_SECONDS);
+      const startMs = now() - startAt;
       let up = started.ok && await deps.home.healthy(homeOrigin(c), secret(c));
       // InstaBox's guest agent resets the clock after a resume, but not always (seen 2026-11-25): a home left hours
       // behind refuses every signed request as stale, health included, while it runs fine
@@ -1117,10 +1184,12 @@ export function createLifecycle(deps: LifecycleDeps) {
         throw new RetryableCloudError("Cloud home not answering after a wake.");
       }
       noteHealthy(memory(c)); b.wakeFailureNoted = false;
+      const entitleAt = now();
       await entitle(c, true);
-      log(c, "awake", "reconciler", "healthy", { ms: b.wakeStartedAt === null ? null : now() - b.wakeStartedAt, ...(b.wakeAgain ? { again: b.wakeAgain } : {}) });
+      const timing: Record<string, number | null> = b.wakeStartedAt === null ? { ms: null } : { ms: now() - b.wakeStartedAt, upMs: (b.wakeUpAt ?? now()) - b.wakeStartedAt, startMs, entitleMs: now() - entitleAt };
+      log(c, "awake", "reconciler", "healthy", { ...timing, ...(b.wakeAgain ? { again: b.wakeAgain } : {}) });
       b.wakeAgain = 0;
-      c.status = "running"; c.powerSince = now(); b.wakeStartedAt = null; b.pausedSeenAt = null; providerResumed(c); b.sleptAt = null; b.sleepReason = null; b.lastPowerAt = now(); b.leaseAt = now();
+      c.status = "running"; c.powerSince = now(); b.wakeStartedAt = null; b.wakeUpAt = null; b.pausedSeenAt = null; providerResumed(c); b.sleptAt = null; b.sleepReason = null; b.lastPowerAt = now(); b.leaseAt = now();
       await provider.lease(c.serverId, settings.leaseSeconds);
       deps.save(c);
       await deps.computer?.check(c, "wake", now());
@@ -1135,7 +1204,7 @@ export function createLifecycle(deps: LifecycleDeps) {
         if (c.wantPower === "off" && deps.home.sleep && await ownerSleepNotice(c)) return;
         // the due backup is read from the home before it sleeps, as before an idle sleep
         const last = b.backups.at(-1), quiet = now();
-        if ((!last || now() - last.at >= settings.backupEveryMs) && (b.lastBackupTryAt ?? 0) + BACKUP_RETRY_MS <= now()) await backup(c, "before_sleep").catch(() => false);
+        if ((!last || now() - last.at >= settings.backupEveryMs) && backupTryDue(b)) await backup(c, "before_sleep").catch(() => false);
         return sleepNow(c, "owner", "owner", quiet);
       }
       costHeld(c, held.reason, "owner_stop");
@@ -1176,7 +1245,7 @@ export function createLifecycle(deps: LifecycleDeps) {
     if (power.idle && decision.action === "stop" && !held && deps.home.sleep) {
       // backups are read from the running home: the due one is taken now, while it is idle
       const last = b.backups.at(-1), quiet = now();
-      if ((!last || now() - last.at >= settings.backupEveryMs) && (b.lastBackupTryAt ?? 0) + BACKUP_RETRY_MS <= now()) await backup(c, "before_sleep").catch(() => false);
+      if ((!last || now() - last.at >= settings.backupEveryMs) && backupTryDue(b)) await backup(c, "before_sleep").catch(() => false);
       const agreed = await deps.home.sleep(homeOrigin(c), secret(c), decision.idleMinutes);
       if (agreed.ok) {
         b.nextDueAt = agreed.nextDueAt ?? power.nextDueAt;
@@ -1186,7 +1255,7 @@ export function createLifecycle(deps: LifecycleDeps) {
     }
     // a home that never sleeps still gets a backup
     const last = b.backups.at(-1);
-    if (now() - (last?.at ?? c.provisionedAt ?? c.createdAt) >= 2 * settings.backupEveryMs && (b.lastBackupTryAt ?? 0) + 6 * HOUR <= now()) await backup(c, "awake_overdue").catch(() => false);
+    if (now() - (last?.at ?? c.provisionedAt ?? c.createdAt) >= 2 * settings.backupEveryMs && backupTryDue(b, 6 * HOUR)) await backup(c, "awake_overdue").catch(() => false);
     deps.save(c);
   }
 
@@ -1220,6 +1289,7 @@ export function createLifecycle(deps: LifecycleDeps) {
   }
   return {
     redeemClaim,
+    publicOrigin,
     /** the edge's lookup: the machine's own hosted URL behind a public label */
     upstreamFor(value: string): string | null { return edgeCloud(value)?.managed?.upstream ?? null; },
     cloudOfLabel(value: string): string | undefined { return edgeCloud(value)?.id; },
@@ -1299,10 +1369,11 @@ export function createLifecycle(deps: LifecycleDeps) {
     },
     backup: (c: StoredCloud) => backup(c, "manual"),
     /** a backup now, asked by its owner's app once a move into it was checked: only while it runs, and at most once per
-     *  BACKUP_RETRY_MS whoever asks, so asking again never costs more than the schedule's own tries */
+     *  BACKUP_RETRY_MS whoever asks (a backup period after a failure the next try would repeat, longer after reads that
+     *  broke off), so asking again never costs more than the schedule's own tries */
     async backupNow(c: StoredCloud): Promise<boolean> {
       const b = state(c);
-      if (!c.managed || c.status !== "running" || (b.lastBackupTryAt ?? 0) + BACKUP_RETRY_MS > now()) return false;
+      if (!c.managed || c.status !== "running" || !backupTryDue(b)) return false;
       return backup(c, "after_move");
     },
     requestDelete(c: StoredCloud, link: (token: string) => string) {
@@ -1362,6 +1433,8 @@ export function createLifecycle(deps: LifecycleDeps) {
       const b = state(c);
       // the rails held a start back, or the pool is full: waiting, not failing
       if (error instanceof StartHeldError || error instanceof StartCapError) return Math.max(now() + 5_000, error.retryAt);
+      // the provider still carries out what it accepted (a snapshot in its save queue): waiting, not failing
+      if (error instanceof ProviderPendingError) return now() + error.retryAfterMs;
       // the provider's own pause is no failure of this home: asked again every 2 minutes, never counted
       if (error instanceof ProviderPausedError) return now() + 2 * MINUTE;
       if (!(error instanceof ProviderLimitError)) {

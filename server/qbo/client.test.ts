@@ -54,6 +54,11 @@ async function mockIntuit() {
 
     if (path.endsWith("/vendor") && req.method === "POST") {
       const body = JSON.parse(await readBody(req)) as { DisplayName?: string };
+      if (typeof body.DisplayName !== "string") {
+        res.writeHead(400);
+        res.end();
+        return;
+      }
       const Id = String(++state.nextId);
       const Vendor = { Id, DisplayName: body.DisplayName };
       state.vendors.push(Vendor);

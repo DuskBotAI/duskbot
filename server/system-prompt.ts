@@ -330,7 +330,7 @@ export const AUTOMATION_REPLY_PROMPT =
 export const AUTOMATION_IN_CHAT_PROMPT =
   " This run works in your chat with the person, who sees your reply here. Open with the finding itself, never with the automation, the check or the run. If nothing needs their attention this time, reply with just NOTHING NEW and nothing is shown: NOTHING NEW is the whole reply or nothing. If you need something only they can give, end with a line that starts with NEEDS INPUT: and the question; they answer here.";
 const ROUTINE_FAIL_PROMPT =
-  " If the job could not be done (its data is broken, a push was refused), call trigger action=fail with a one-line reason so this run counts as failed; never use it because nothing is new.";
+  " If the job could not be done (its data is broken, a push was refused, an app it needs is not connected), call trigger action=fail with a one-line reason so this run counts as failed; never use it because nothing is new.";
 export const READ_ONLY_ROUTINE_EXECUTION_PROMPT = " Execute this automation now within its read-and-draft limits." + ROUTINE_FAIL_PROMPT;
 export const ROUTINE_EXECUTION_PROMPT =
   " Execute this routine now. These instructions already run on a schedule: do the work now, never set up an automation because they mention a time or a repeat and never save them as a skill, and use coordinate_bots for required handoffs rather than merely announcing that you will wait; after an accepted hand-off, end this turn for automatic resumption, and report a concrete blocker if no handoff is possible." + ROUTINE_FAIL_PROMPT + AUTOMATION_COMPLETION_PROMPT;

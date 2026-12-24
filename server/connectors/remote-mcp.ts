@@ -24,6 +24,7 @@ const OAUTH: readonly Row[] = [
   ["canva", "Canva", "https://mcp.canva.com/mcp", "canva.com", "design", "Find, create and export Canva designs"],
   ["webflow", "Webflow", "https://mcp.webflow.com/mcp", "webflow.com", "design", "Sites, pages and CMS collections"],
   ["wix", "Wix", "https://mcp.wix.com/mcp", "wix.com", "design", "Sites, stores and bookings on Wix"],
+  ["mint", "Mint", "https://mcp.mint.gg/mcp", "mint.gg", "design", "Create 3D models, images, video and audio with paid Credits"],
   ["monday", "monday.com", "https://mcp.monday.com/mcp", "monday.com", "project management", "Boards, items and updates"],
   ["jam", "Jam", "https://mcp.jam.dev/mcp", "jam.dev", "developer", "Bug reports with logs and network requests"],
   ["netlify", "Netlify", "https://netlify-mcp.netlify.app/mcp", "netlify.com", "developer hosting", "Sites, deploys and environment settings"],

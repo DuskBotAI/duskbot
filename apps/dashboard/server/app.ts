@@ -309,7 +309,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
   analytics.onUsageChange(id => { for (const ws of state.workspaces) if (ws.ownerAccountId === id) waits.get(ws.id)?.finish(); });
   analytics.carryOver(options.analytics?.notesCarryOver ?? null);
   const send = (to: string | null | undefined, message: Rendered) => {
-    if (to) void mailer.send({ to, ...message }).catch(error => console.warn(`account: an email failed (${mailFailure(error)})`));
+    if (to) void mailer.send({ to, ...message }).catch(error => console.warn(`account: an email failed (${mailFailure(error, message)})`));
   };
   const emailOf = (accountId: string) => auth.account(accountId)?.email;
   const sendTo = (accountId: string, kind: "required" | keyof NotificationPrefs, message: Rendered) => {

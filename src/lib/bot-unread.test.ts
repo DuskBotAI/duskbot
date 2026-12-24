@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { botShowsUnread, botUnreadCount, showBrowserUnread, titleWithUnread } from "./bot-unread";
+import { appUnreadCount, botShowsUnread, botUnreadCount, showBrowserUnread, titleWithUnread } from "./bot-unread";
 
 describe("what one bot adds to the unread count", () => {
   it("adds one while it shows unread, and nothing once read, as it always did", () => {
@@ -14,6 +14,20 @@ describe("what one bot adds to the unread count", () => {
     expect(botUnreadCount({ tasks: [{ unread: false, openAsks: 2 }] })).toBe(2);
     expect(botUnreadCount({ tasks: [{ unread: true, openAsks: 1 }] })).toBe(1);
     expect(botUnreadCount({ tasks: [{ unread: false }] }), "all settled").toBe(0);
+  });
+});
+
+describe("the count on the app's icon", () => {
+  it("counts only what the sidebar lists, so a reply in a Dusk taken off it or in someone else's Dusk cannot keep it lit", () => {
+    const bots = [
+      { unread: true },
+      { unread: true, hidden: true },
+      { unread: true, defaultBot: {}, sidebarHidden: true },
+      { unread: true, defaultBot: { person: "bea@example.com" } },
+      { unread: true, defaultBot: { person: "ada@example.com" } },
+    ];
+    expect(appUnreadCount(bots, [{ unread: true }, { unread: false }], "ada@example.com")).toBe(3);
+    expect(appUnreadCount(bots.slice(0, 3), [], null)).toBe(1);
   });
 });
 

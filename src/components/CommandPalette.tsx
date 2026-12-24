@@ -8,7 +8,9 @@ import { botUnreadCount } from "@/lib/bot-unread";
 import { shortcutBots, shortcutTargets, shownBotIds, shownRowIds } from "@/lib/sidebar-shortcut-order";
 import { applySkinChoice, THEME_SKINS } from "@/lib/skins";
 import { openNewGroup } from "@/lib/new-group-request";
+import { backOnSidebar, useViewerEmail } from "@/lib/default-bot";
 import { t } from "@/lib/i18n";
+import { archivedSidebarBots } from "./SidebarArchived";
 import { withoutCitationTraces } from "@/lib/citations";
 import { BotAvatar } from "./Avatar";
 import { GroupAvatar, useGroupYou } from "./GroupAvatar";
@@ -85,6 +87,7 @@ function conversationOf(hit: SearchHit): string {
 
 export function CommandPalette({ onOpenChange }: { onOpenChange?: (open: boolean) => void }) {
   const { state, dispatch } = useStore();
+  const viewer = useViewerEmail();
   const you = useGroupYou();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -194,7 +197,7 @@ export function CommandPalette({ onOpenChange }: { onOpenChange?: (open: boolean
     .map((target, index) => [target.kind === "bot" ? target.bot.id : target.group.id, index + 1]));
   const bots = q ? ranked(liveBots, (bot) => bot.name, q) : liveBots;
   const rooms = ranked(state.groups, (group) => group.name, q);
-  const archived = q ? ranked(state.bots.filter((b) => b.hidden), (bot) => bot.name, q) : [];
+  const archived = q ? ranked(archivedSidebarBots(state.bots, viewer), (bot) => bot.name, q) : [];
   const entries: PaletteEntry[] = [
     ...bots.map((bot): PaletteEntry => ({ kind: "bot", bot })),
     ...archived.map((bot): PaletteEntry => ({ kind: "archived", bot })),
@@ -217,7 +220,7 @@ export function CommandPalette({ onOpenChange }: { onOpenChange?: (open: boolean
       openBot(dispatch, entry.bot);
     } else if (entry.kind === "archived") {
       try {
-        const response = await api(`/api/bots/${entry.bot.id}`, { method: "PATCH", body: JSON.stringify({ hidden: false }) });
+        const response = await api(`/api/bots/${entry.bot.id}`, { method: "PATCH", body: JSON.stringify(backOnSidebar(entry.bot)) });
         dispatch({ type: "botPatched", bot: response.bot });
         openBot(dispatch, response.bot);
       } catch (error) {

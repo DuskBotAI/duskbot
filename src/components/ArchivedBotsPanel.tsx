@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Loader2, Trash2, X } from "../icons";
 
+import { backOnSidebar } from "@/lib/default-bot";
 import { activeLocale, t } from "@/lib/i18n";
 import { api, openBot, useStore, type Bot } from "@/state/store";
 
@@ -164,7 +165,7 @@ export function ArchivedBotsPanel({
     try {
       const response = await api(`/api/bots/${bot.id}`, {
         method: "PATCH",
-        body: JSON.stringify({ hidden: false }),
+        body: JSON.stringify(backOnSidebar(bot)),
       });
       dispatch({ type: "botPatched", bot: response.bot });
       openBot(dispatch, response.bot);
@@ -184,7 +185,7 @@ export function ArchivedBotsPanel({
       bots.map((bot) =>
         api(`/api/bots/${bot.id}`, {
           method: "PATCH",
-          body: JSON.stringify({ hidden: false }),
+          body: JSON.stringify(backOnSidebar(bot)),
         }),
       ),
     );

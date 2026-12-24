@@ -436,7 +436,7 @@ const serverSupervisor = createServerSupervisor({
   stop: stopUtilityServer,
   onReady(proc) {
     serverProc = proc;
-    serverReady = true;
+    serverReady = true; localServerFailed = false;
     ownOriginSettled();
     slog(`server ready pid=${proc.pid} port=${SERVER_PORT}`);
     syncUsageSignals(); syncHookOrigin({ status: managedCompanionConnector?.getStatus(), wanted: companionDesiredThisLaunch, request: localServerRequest });
@@ -463,7 +463,7 @@ const serverSupervisor = createServerSupervisor({
     routineWake.stop();
   },
   onExhausted() {
-    slog("server recovery paused after repeated failures; quit and reopen to retry");
+    slog("server recovery paused after repeated failures; quit and reopen to retry"); localServerFailed = true;
     if (earlyVpsOpened && activeRemote(environmentsState)?.id === earlyVpsOpened && mainWindow && !mainWindow.isDestroyed()) return;
     serverFailure = "crashed";
     if (app.isPackaged && !desktopRemoteAccess && showsLocalPage(mainWindow)) return void serverFailurePage(mainWindow);
@@ -888,7 +888,7 @@ async function gatherDiagnostics() {
 }
 
 /** Why the background server isn't up (a key of SERVER_FAILURES), once it failed. */
-let serverFailure = "timeout"; let lastServerExit = null;
+let serverFailure = "timeout"; let lastServerExit = null; let localServerFailed = false; const gaveUp = () => { if (!desktopShutdownStarted) localServerFailed = true; return false; };
 let serverRestarting = null;
 
 function showsLocalPage(win) {
@@ -1378,12 +1378,12 @@ async function startServerPackaged() {
       SERVER_PORT = port;
       if (serverSupervisor.ready(started.proc)) return true;
     }
-    if (started.abort) return false;
+    if (started.abort) return gaveUp();
     skipped.add(port);
     serverFailure = started.reason === "timeout" ? "timeout" : started.reason === "foreign-owner" ? "ports" : "stopped";
-    if (started.reason === "timeout") return false;
+    if (started.reason === "timeout") return gaveUp();
   }
-  return false;
+  return gaveUp();
 }
 
 async function startDevServer() {
@@ -3704,7 +3704,7 @@ function startAppUpdates(notice) {
   }
   const onFailed = (message, info) => productEvents.action("update_failed", { stage: info?.stage ?? updateFailStage(message), reason: info?.reason });
   const signals = quietSignals({ focused: () => Boolean(BrowserWindow.getFocusedWindow()), powerMonitor, window: () => mainWindow, lastInput: () => oneHome.lastInput(), local: localServerRequest, place: () => null,
-    cloudFetch: cloudFetch, asleep: () => true, busy: () => (speechBusy() ? "dictation" : null) });
+    cloudFetch: cloudFetch, asleep: () => true, busy: () => (speechBusy() ? "dictation" : null), serverFailed: () => localServerFailed && !serverReady && !serverRestarting && !desktopRemoteAccess });
   if (process.platform === "win32") windowsInstaller = nsisInstaller({ dir: updateDir, current: app.getVersion(), quit: () => app.quit(), log: slog });
   const own = windowsInstaller ? { platform: "win32", signed: async () => true, blocked: async () => windowsPlace(app.getPath("exe")), asset: setupIn, sources: setupSources, keep: [TRIED], installer: windowsInstaller } : process.platform === "linux" && process.env.APPIMAGE ? appImageUpdates({ app, dir: updateDir, log: slog }) : null;
   if (own) {

@@ -873,6 +873,49 @@ describe("official Antigravity runtime", () => {
     expect(readdirSync(versions).filter((name) => name.startsWith(".install-"))).toEqual([".install-other-active"]);
   });
 
+  it("keeps using a managed install whose CLI updated its own binary in place, and still drops a broken one", async () => {
+    const baseDir = mkdtempSync(join(tmpdir(), "dusk-antigravity-selfupdate-"));
+    scratch.push(baseDir);
+    const exeName = process.platform === "win32" ? "agy.exe" : "antigravity";
+    const payload = Buffer.from("#!/bin/sh\nexit 0\n");
+    let archive: Buffer = payload;
+    if (process.platform !== "win32") {
+      const packDir = join(baseDir, "pack");
+      mkdirSync(packDir, { recursive: true });
+      writeFileSync(join(packDir, exeName), payload, { mode: 0o755 });
+      const tarPath = join(baseDir, "cli.tar.gz");
+      await tar.c({ gzip: true, cwd: packDir, file: tarPath }, [exeName]);
+      archive = readFileSync(tarPath);
+    }
+    const asset: AntigravityReleaseAsset = {
+      version: "1.5.31",
+      url: `https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.31-1/test/${exeName}`,
+      sha512: createHash("sha512").update(archive).digest("hex"),
+      archiveBytes: archive.length,
+      executable: { name: exeName },
+      format: process.platform === "win32" ? "executable" : "tar.gz",
+    };
+    const installed = await installAntigravityRuntime({
+      baseDir, asset, validate: async () => {},
+      fetchImpl: async () => new Response(new Uint8Array(archive), { headers: { "content-length": String(archive.length) } }),
+    });
+    // the Windows updater replaces agy.exe with the next release, a file of another size
+    const releaseDir = dirname(installed.executablePath);
+    if (process.platform !== "win32") { chmodSync(releaseDir, 0o700); chmodSync(installed.executablePath, 0o755); }
+    writeFileSync(installed.executablePath, "#!/bin/sh\n# the next Antigravity release\nexit 0\n");
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      setAntigravityVersionProbe(async (path) => path === installed.executablePath ? "1.5.32" : null);
+      await expect(resolveAntigravityRuntime("agy", { PATH: "" }, baseDir))
+        .resolves.toEqual({ executablePath: installed.executablePath, source: "managed", version: "1.5.32" });
+
+      setAntigravityVersionProbe(async () => null);
+      await expect(resolveAntigravityRuntime("agy", { PATH: "" }, baseDir)).rejects.toThrow(/Install/u);
+    } finally {
+      setAntigravityVersionProbe(null);
+    }
+  });
+
   it("isolates profiles by instance, sets SSH_CONNECTION and disables CLI auto-update, and strips ambient Google credentials", async () => {
     const fake = fakeRuntime();
     const runtime = await resolveAntigravityRuntime(fake.executable);

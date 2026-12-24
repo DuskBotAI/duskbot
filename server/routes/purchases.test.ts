@@ -11,19 +11,21 @@ const checkout = { content: [{ type: "text", text: 'Page t1: "Checkout" at https
 
 function call(body: unknown, messages: Message[], answer: { ok: true; approved: true } | { ok: false; text: string } = { ok: true, approved: true }) {
   const confirmPurchase = vi.fn(async () => answer);
-  const route = createPurchaseRoutes({ hold: { confirmPurchase }, bot: () => ({ id: "b1", name: "Scout", color: "green" }) as never, messagesFor: () => messages });
+  const browserSessions = vi.fn((_botId: string, _threadId: string, _generation: string | undefined) => ["route-s1"]);
+  const route = createPurchaseRoutes({ hold: { confirmPurchase }, bot: () => ({ id: "b1", name: "Scout", color: "green" }) as never, messagesFor: () => messages, browserSessions });
   const sent: Array<{ status: number; body: Record<string, unknown> }> = [];
   const json = ((_res: ServerResponse, status: number, payload: Record<string, unknown>) => { sent.push({ status, body: payload }); }) as never;
-  const done = route({ method: "POST", path: CONFIRM_PURCHASE_PATH, res: {} as ServerResponse, json, botId: "b1", threadId: "t1", readBody: async () => body, browserSession: "route-s1" });
-  return { done, sent, confirmPurchase };
+  const done = route({ method: "POST", path: CONFIRM_PURCHASE_PATH, res: {} as ServerResponse, json, botId: "b1", threadId: "t1", readBody: async () => body, generation: "g1" });
+  return { done, sent, confirmPurchase, browserSessions };
 }
 
 describe("confirm_purchase", () => {
   it("lets the browser take the purchase's last step once the person confirmed", async () => {
     purchaseGate.observe("route-s1", checkout);
     expect(purchaseGate.check("route-s1", "agent_browser_click", { ref: "e9" })).toBe(PURCHASE_REFUSAL);
-    const { done, sent, confirmPurchase } = call({ summary }, [said("buy the kettle")]);
+    const { done, sent, confirmPurchase, browserSessions } = call({ summary }, [said("buy the kettle")]);
     await done;
+    expect(browserSessions).toHaveBeenCalledWith("b1", "t1", "g1");
     expect(confirmPurchase).toHaveBeenCalledWith(expect.objectContaining({ recorded: false, summary: expect.objectContaining({ merchant: "Acme" }) }));
     expect(sent).toEqual([{ status: 200, body: { text: expect.stringMatching(/confirmed/) } }]);
     expect(purchaseGate.check("route-s1", "agent_browser_click", { ref: "e9" })).toBeNull();
@@ -51,9 +53,11 @@ describe("confirm_purchase", () => {
     expect(refused.sent[0]).toMatchObject({ status: 400 });
     expect(refused.confirmPurchase).not.toHaveBeenCalled();
 
+    purchaseGate.observe("route-s1", checkout);
     const recorded = call({ summary, without_asking: true, quote: "no need to ask me first" }, latest);
     await recorded.done;
     expect(recorded.confirmPurchase).toHaveBeenCalledWith(expect.objectContaining({ recorded: true }));
+    expect(purchaseGate.check("route-s1", "agent_browser_click", { ref: "e9" })).toBeNull();
     purchaseGate.forget("route-s1");
   });
 

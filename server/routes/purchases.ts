@@ -17,6 +17,9 @@ export interface PurchaseRouteDeps {
   hold: Pick<OutboundHold, "confirmPurchase">;
   bot(id: string): OutboundHoldBot | undefined;
   messagesFor(threadId: string): readonly Message[];
+  /** The browser sessions this bot's turn on the thread drives, which a confirmation lets finish the purchase. The
+   * confirm call comes through the agents tools, whose capability is not the browser's, so the host looks them up. */
+  browserSessions(botId: string, threadId: string, generation: string | undefined): readonly string[];
 }
 
 export interface PurchaseRouteContext {
@@ -27,8 +30,7 @@ export interface PurchaseRouteContext {
   botId: string;
   threadId: string;
   readBody: () => Promise<unknown>;
-  /** The browser session this turn drives, which a confirmation lets finish the purchase. */
-  browserSession?: string;
+  generation?: string;
   active?: () => boolean;
 }
 
@@ -57,7 +59,7 @@ export function createPurchaseRoutes(deps: PurchaseRouteDeps) {
     const recorded = body.without_asking === true;
     const answer = await deps.hold.confirmPurchase({ bot, threadId: ctx.threadId, summary: parsed.value, recorded, active: ctx.active ?? (() => true) });
     if (!answer.ok) return void ctx.json(ctx.res, 409, { error: answer.text });
-    if (ctx.browserSession) purchaseGate.grant(ctx.browserSession);
+    for (const session of new Set(deps.browserSessions(ctx.botId, ctx.threadId, ctx.generation))) purchaseGate.grant(session);
     computerPurchasePasses.grant(ctx.threadId);
     return void ctx.json(ctx.res, 200, {
       text: recorded

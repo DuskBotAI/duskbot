@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
+import { backOnSidebar, offSidebar, useViewerEmail } from "@/lib/default-bot";
 import { friendlyError } from "@/lib/plain-error";
 import { api, openBot, useStore, visibleMessages, type Bot } from "@/state/store";
 
@@ -34,15 +35,16 @@ function saveOpen(open: boolean) {
   }
 }
 
-export function archivedSidebarBots(bots: readonly Bot[]): Bot[] {
-  return bots.filter((bot) => bot.hidden && !bot.movedTo);
+export function archivedSidebarBots(bots: readonly Bot[], viewer: string | null | undefined): Bot[] {
+  return bots.filter((bot) => offSidebar(bot, viewer));
 }
 
 export function useUnarchiveBot() {
-  const { dispatch } = useStore();
+  const { state, dispatch } = useStore();
   return async (bot: Pick<Bot, "id">) => {
+    const known = state.bots.find((candidate) => candidate.id === bot.id) ?? { hidden: true };
     try {
-      const response = await api(`/api/bots/${bot.id}`, { method: "PATCH", body: JSON.stringify({ hidden: false }) });
+      const response = await api(`/api/bots/${bot.id}`, { method: "PATCH", body: JSON.stringify(backOnSidebar(known)) });
       dispatch({ type: "botPatched", bot: response.bot });
     } catch (cause) {
       dispatch({ type: "error", message: friendlyError(cause) });
@@ -113,7 +115,7 @@ export function SidebarArchivedSection({ bots }: { bots: readonly Bot[] }) {
   const [menu, setMenu] = useState<{ botId: string; x: number; y: number } | null>(null);
   const motion = useHeldMenuMotion(menu);
   const unarchive = useUnarchiveBot();
-  const archived = archivedSidebarBots(bots);
+  const archived = archivedSidebarBots(bots, useViewerEmail());
   if (archived.length === 0) return null;
   const toggle = () => setOpen((was) => { saveOpen(!was); return !was; });
   const shown = motion.value;

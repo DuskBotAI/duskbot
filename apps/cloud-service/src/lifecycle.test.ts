@@ -331,7 +331,7 @@ it("a provider blip the next try gets past logs nothing; a streak of them logs o
   expect(lines().at(-1)).toBe(`clouds: cloud ${c.id} works again after 6 failed attempts`);
   expect(lines()).toHaveLength(2);
   // the incident tap files the streak's start, never its end
-  const report = vi.fn(), tapped = { error: () => {}, warn: () => {} };
+  const report = vi.fn(), tapped = { error: (..._args: unknown[]) => {}, warn: (..._args: unknown[]) => {} };
   tapConsole({ report }, tapped);
   for (const line of lines()) tapped.warn(line);
   expect(report.mock.calls.map(call => call[0].message)).toEqual([lines()[0]!.replace(/^clouds:\s*/, "")]);

@@ -472,8 +472,12 @@ public final class ChatStore {
         }
       } catch {
         if !error.isTransient || tries >= Outbox.maxTries {
+          if entry.threadId == threadId, entry.ownerId == botId, isStored(entry.sendId) {
+            settle(entry.sendId)
+            continue
+          }
           outbox.handBack(entry.sendId)
-          if entry.threadId == threadId, entry.ownerId == botId, !isStored(entry.sendId) {
+          if entry.threadId == threadId, entry.ownerId == botId {
             sendStates[entry.sendId] = .failed(Self.handedBack)
             outgoing[entry.sendId] = (entry.ownerId, entry.message, [])
           }

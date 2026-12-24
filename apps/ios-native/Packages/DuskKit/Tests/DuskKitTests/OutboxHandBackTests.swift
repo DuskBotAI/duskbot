@@ -257,4 +257,22 @@ import Testing
     #expect(place.notSentOnDisk.isEmpty)
     #expect(place.outbox.entries().map(\.sendId) == ["send-room-fresh-1"])
   }
+
+  @Test func `a message the open chat already holds as stored is settled, not kept as not sent`() async throws {
+    routes(["POST /api/bots/b1/messages": Self.refused])
+    let place = try Place()
+    defer { place.cache.remove() }
+    place.hold("send-stored-00001")
+    let chat = place.chat(client: try client())
+    chat.present(botId: "b1", threadId: "t1", page: MessagesPage(messages: [
+      WireMessage(id: "u1", role: "user", text: "one", at: 1),
+      WireMessage(id: "u2", role: "user", text: "two", at: 5, parentId: "u1", sendId: "send-stored-00001"),
+    ], hasMore: false, activeLeafId: "u2"))
+
+    await chat.flushOutbox()
+    #expect(place.notSentOnDisk.isEmpty)
+    #expect(place.outbox.entries().isEmpty)
+    #expect(chat.sendStates["send-stored-00001"] == nil)
+    #expect(rows(chat, "send-stored-00001") == 1)
+  }
 }

@@ -82,6 +82,25 @@ describe("additive portable team backups", () => {
     expect(() => parseTeamBackup(invalid)).toThrow();
   });
 
+  it("leaves a turn's digest out of a backup, so a restored chat shows the same lines the original did", () => {
+    const store = new Store(selection);
+    const routines = new RoutineManager({ store, runTurn: vi.fn(), publish: vi.fn() } as never);
+    const bot = store.createBot({ name: "Basil" }, { seedMessages: false });
+    store.appendMessage(bot.threadId, { role: "user", kind: "text", text: "Morning", at: 1 });
+    store.appendMessage(bot.threadId, { role: "bot", kind: "text", text: "Hello", at: 2 });
+    store.appendMessage(bot.threadId, { role: "bot", kind: "digest", text: "[digest] no tool activity", at: 3 });
+    const later = store.appendMessage(bot.threadId, { role: "user", kind: "text", text: "And then?", at: 4 });
+    const backup = parseTeamBackup(JSON.parse(JSON.stringify(createTeamBackup(store, routines.listRoutines(), "Digest"))));
+    const task = backup.bots.find((entry) => entry.name === "Basil")!.tasks[0]!;
+    expect(task.messages.map((message) => message.text)).toEqual(["Morning", "Hello", "And then?"]);
+    const hello = task.messages.find((message) => message.text === "Hello")!;
+    expect(task.messages.find((message) => message.text === "And then?")!.parentId).toBe(hello.id);
+    expect(task.activeLeafId).toBe(later.id);
+    store.appendMessage(bot.threadId, { role: "bot", kind: "digest", text: "[digest] last", at: 5 });
+    const ended = createTeamBackup(store, routines.listRoutines(), "Digest").bots.find((entry) => entry.name === "Basil")!.tasks[0]!;
+    expect(ended.activeLeafId).toBe(later.id);
+  });
+
   it("backs up and restores a silver bot in silver", () => {
     const { store, routines } = fixture();
     const maus = store.createBot({ name: "Dusk", color: "silver" }, { seedMessages: false });

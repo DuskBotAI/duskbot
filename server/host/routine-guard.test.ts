@@ -101,8 +101,9 @@ describe("routine guard", () => {
     const paused = h.manager.listRoutines().find((one) => one.id === routine.id)!;
     expect(paused).toMatchObject({ enabled: false, pausedFor: { by: "failures", error: reasons[2] } });
     expect(h.told).toHaveLength(1);
-    expect(h.told[0]!.text).toContain(`after 3 failed runs in a row: ${reasons[2]}`);
+    expect(h.told[0]!.text).toContain(`after 3 failed runs in a row: ${reasons[2]} Turn it back on`);
     expect(h.told[0]!.text).not.toContain("the same way");
+    expect(h.told[0]!.text).not.toContain("..");
   });
 
   it("does not pause for failures that differ, or for test runs", async () => {

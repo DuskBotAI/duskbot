@@ -178,7 +178,7 @@ export function createRoutineGuard(deps: RoutineGuardDeps) {
       if (!routine || !error) return;
       pause(routine, { by: "failures", error: error.slice(0, 300), at: now() });
       const thread = resultsThread(routine);
-      deps.tell(routine.botId, thread, serverLine(deps.language(thread), "server.routine.fatigue", { routine: routine.name, count: FATIGUE_RUNS, error: error.slice(0, 300) }));
+      deps.tell(routine.botId, thread, serverLine(deps.language(thread), "server.routine.fatigue", { routine: routine.name, count: FATIGUE_RUNS, error: error.slice(0, 300).replace(/[.\s]+$/u, "") }));
     },
 
     /** A finished run whose input had not arrived is checked again before its next scheduled time, with backoff. */

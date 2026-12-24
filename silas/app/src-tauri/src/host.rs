@@ -19,6 +19,7 @@ use crate::attachments;
 use crate::commands::replies::apply_action;
 use crate::documents::FileTools;
 use crate::dto::BrowserEvent;
+use crate::sandbox::{self, CommandTools};
 use crate::state::AppState;
 use crate::vault_gate::VaultGate;
 
@@ -219,6 +220,8 @@ pub struct AppToolHost {
     pub connectors: Option<ConnectorHub>,
     /// The person's files folder, when bots may use it.
     pub files: Option<FileTools>,
+    /// The sandbox's tools, when this bot may run commands and the sandbox is ready.
+    pub commands: Option<CommandTools>,
     /// Offers `ask_bot`; off for a bot that is itself answering another bot.
     pub can_ask_bots: bool,
 }
@@ -333,9 +336,14 @@ impl AppToolHost {
 
 #[async_trait]
 impl ToolHost for AppToolHost {
+    fn always_asks(&self, call: &ToolCall) -> bool {
+        sandbox::always_asks(call)
+    }
+
     fn specs(&self) -> Vec<ToolSpec> {
         let mut specs = all_specs(self.app_actions(), self.application, self.browser.as_ref().map(|b| b.tools.as_ref()), self.connectors.as_ref());
         specs.extend(self.files.as_ref().map(FileTools::specs).unwrap_or_default());
+        specs.extend(self.commands.as_ref().map(CommandTools::specs).unwrap_or_default());
         specs.extend(self.ask_bot_spec());
         specs.extend(crate::commands::rooms::tool_specs(self));
         specs
@@ -355,6 +363,9 @@ impl ToolHost for AppToolHost {
             if let Some(result) = files.call(call).await {
                 return result;
             }
+        }
+        if let Some(commands) = self.commands.as_ref().filter(|_| sandbox::TOOLS.contains(&call.name.as_str())) {
+            return commands.call(call).await;
         }
         let arguments = &call.arguments;
         match call.name.as_str() {

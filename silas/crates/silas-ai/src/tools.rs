@@ -37,6 +37,10 @@ pub struct ToolCall {
 pub trait ToolHost: Send + Sync {
     fn specs(&self) -> Vec<ToolSpec>;
     async fn call(&self, call: &ToolCall) -> Result<String>;
+    /// Whether this call waits for the person's approval even when the bot may act alone.
+    fn always_asks(&self, _call: &ToolCall) -> bool {
+        false
+    }
 }
 
 /// Asks the user whether a call may run. Waits as long as the user takes.

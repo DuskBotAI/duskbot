@@ -191,6 +191,10 @@ impl ToolHost for Host {
         specs
     }
 
+    fn always_asks(&self, call: &ToolCall) -> bool {
+        call.arguments["q"] == "online"
+    }
+
     async fn call(&self, call: &ToolCall) -> Result<String> {
         self.calls.lock().unwrap().push(call.clone());
         if call.arguments["q"] == "fail" {
@@ -387,6 +391,22 @@ async fn run_alone_never_asks_and_ask_every_time_asks_for_safe_calls_too() {
             assert_eq!(outcome.steps.len(), 2);
             assert_eq!(outcome.text, "Done.");
         }
+    }
+}
+
+#[tokio::test]
+async fn a_call_that_always_asks_waits_for_approval_even_when_the_bot_runs_alone() {
+    for proto in ALL {
+        let host = Host::new();
+        let approver = Answer::new(false);
+        let turns = vec![
+            model_turn(proto, "", &[call("c1", "lookup", r#"{"q":"offline"}"#), call("c2", "lookup", r#"{"q":"online"}"#)]),
+            model_turn(proto, "Done.", &[]),
+        ];
+        let ran = run_with(proto, turns, Autonomy::RunAlone, 12, &host, &approver).await;
+        ran.outcome.unwrap_or_else(|error| panic!("{proto:?}: {error}"));
+        assert_eq!(approver.asked(), ["lookup"], "{proto:?}");
+        assert_eq!(host.called(), [r#"lookup{"q":"offline"}"#], "{proto:?}");
     }
 }
 

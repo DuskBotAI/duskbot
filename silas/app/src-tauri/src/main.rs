@@ -16,6 +16,7 @@ mod tool_lessons;
 mod vault_gate;
 mod rooms;
 mod routines;
+mod sandbox;
 mod running;
 mod updates;
 
@@ -120,6 +121,10 @@ fn main() {
         commands::updates::update_check,
         commands::updates::update_dismiss,
         commands::updates::update_install,
+        sandbox::sandbox_status,
+        sandbox::sandbox_set_up,
+        sandbox::sandbox_remove,
+        sandbox::sandbox_bot_set,
         remote::remote_status,
         remote::remote_set_enabled,
         remote::remote_new_code,

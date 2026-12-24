@@ -5,6 +5,7 @@ members = [
     "crates/silas-ai",
     "crates/silas-browser",
     "crates/silas-connectors",
+    "crates/silas-sandbox",
     "app/src-tauri",
 ]
 
@@ -26,3 +27,4 @@ silas-core = { path = "crates/silas-core" }
 silas-ai = { path = "crates/silas-ai" }
 silas-browser = { path = "crates/silas-browser" }
 silas-connectors = { path = "crates/silas-connectors" }
+silas-sandbox = { path = "crates/silas-sandbox" }

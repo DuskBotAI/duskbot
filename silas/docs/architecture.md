@@ -11,6 +11,7 @@ silas/
                            subscriptions (Codex CLI, Claude Code), streaming, API keys, app actions
   crates/silas-browser     bot browser over the Chrome DevTools protocol (job application flow)
   crates/silas-connectors  vault, Gmail (OAuth + IMAP app password), job boards, tracker (CSV / Sheets)
+  crates/silas-sandbox     bots' commands: a WSL 2 distribution on Windows, Bubblewrap on Linux
   app/                     Svelte front end (Vite) + app/src-tauri (Tauri shell, commands, events)
 ```
 

@@ -281,9 +281,10 @@ async fn turn(app: &AppHandle, state: &Arc<AppState>, routine: &Routine, bot: &B
             notify(app, &Note { title: format!("{} needs you", routine.name), body: format!("{bot_name} wants to use {}. Open Silas to approve or decline.", request.tool) });
         })
     };
+    let commands = crate::sandbox::for_turn(app, state, bot);
     let request = AgentRequest {
         connection: bot.connection.clone(),
-        instructions: with_note(&instructions, &state.tool_lessons.note(&bot.id)),
+        instructions: crate::sandbox::with_note(with_note(&instructions, &state.tool_lessons.note(&bot.id)), commands.as_ref()),
         history,
         session_key,
         openai_default_model,
@@ -294,7 +295,7 @@ async fn turn(app: &AppHandle, state: &Arc<AppState>, routine: &Routine, bot: &B
     let application = if lock(&state.local).external_browser { ApplicationBrowser::External } else { ApplicationBrowser::Embedded };
     let job_folder = state.ws().job_folder.clone();
     let connectors = state.connections.hub_for(&state.store, &job_folder, &bot.id).await.map_err(|error| eprintln!("Connectors are unavailable this run: {error:#}")).ok();
-    let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id: chat_id.to_owned(), bot: bot.clone(), own_chat: true, browser, application, connectors, files: crate::documents::for_turn(app, state), can_ask_bots: true };
+    let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id: chat_id.to_owned(), bot: bot.clone(), own_chat: true, browser, application, connectors, files: crate::documents::for_turn(app, state), commands, can_ask_bots: true };
     let inbox = ChatInbox { state: state.clone(), chat_id: chat_id.to_owned() };
     let (emitter, worker, id, bot_id) = (app.clone(), state.clone(), chat_id.to_owned(), bot.id.clone());
     let outcome = agent::run(request, &host, &approver, &inbox, move |event| emit_event(&emitter, &worker, &id, &bot_id, event)).await?;

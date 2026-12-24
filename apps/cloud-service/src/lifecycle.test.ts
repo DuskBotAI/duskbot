@@ -9,7 +9,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { SNAPSHOT_PENDING_RETRY_MS } from "./instabox.ts";
-import { OWNER_SLEEP_GRACE_MS } from "./lifecycle.ts";
+import { OWNER_SLEEP_GRACE_MS, WAKE_PATIENCE_MS } from "./lifecycle.ts";
 import { ProviderPendingError } from "./provider.ts";
 import { pooledCostProfile } from "./power/pooled-profile.ts";
 import { DAY_MS, deletionVerdict, entitlementOf } from "./retention.ts";
@@ -806,10 +806,11 @@ it("asks the provider once per wake while the machine still reads as stopped rig
   for (let pass = 0; pass < 5; pass++) { f.advance(1_000); c.nextAttemptAt = 0; await f.service.reconcile(); }
   expect(starts() - before).toBe(1);
   expect(wakes() - wakesBefore).toBe(1);
-  // past the settle time the provider still carries out that start (its operation under way): asking again would only be
-  // refused as a conflict, so it is not asked
+  // its operation still under way, the start is waited for through the wake's patience, then asked again, once
   f.advance(2 * 60_000); c.nextAttemptAt = 0; await f.service.reconcile();
   expect(starts() - before).toBe(1);
+  f.advance(WAKE_PATIENCE_MS); c.nextAttemptAt = 0; await f.service.reconcile();
+  expect(starts() - before).toBe(2);
   f.api.queueStarts(false); f.api.finishStarts();
   await f.settle(c, c => c.status === "running");
 });

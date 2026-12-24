@@ -56,6 +56,14 @@ import Testing
       outbox.hold(entry)
     }
 
+    /// Makes a held message `age` old, as when the app stayed alive that long.
+    func age(_ sendId: String, by age: TimeInterval) throws {
+      var list = try JSONDecoder().decode([OutboxEntry].self, from: Data(try #require(places.local("outbox.p1")).utf8))
+      let index = try #require(list.firstIndex { $0.sendId == sendId })
+      list[index].at = EpochMillis((Date().timeIntervalSince1970 - age) * 1000)
+      places.setLocal("outbox.p1", String(decoding: try JSONEncoder().encode(list), as: UTF8.self))
+    }
+
     /// Already on the not-sent list when the app starts.
     func keepNotSent(_ list: [OutboxEntry]) throws {
       places.setLocal("notsent.p1", String(decoding: try JSONEncoder().encode(list), as: UTF8.self))
@@ -274,5 +282,24 @@ import Testing
     #expect(place.outbox.entries().isEmpty)
     #expect(chat.sendStates["send-stored-00001"] == nil)
     #expect(rows(chat, "send-stored-00001") == 1)
+  }
+
+  @Test func `a send that failed in an app left open for a day is not sent on its own`() async throws {
+    routes(["POST /api/bots/b1/messages": (503, #"{"error":"unavailable"}"#)])
+    let place = try Place()
+    defer { place.cache.remove() }
+    let chat = place.chat(client: try client())
+    await chat.open(botId: "b1", threadId: "t1")
+    let sendId = try #require(await chat.send("two"))
+    #expect(place.outbox.entries().map(\.sendId) == [sendId])
+
+    try place.age(sendId, by: Outbox.maxAge + 3600)
+    StubProtocol.set(host: host, "POST /api/bots/b1/messages", Self.stored(sendId))
+    await chat.flushOutbox()
+    #expect(posted("/api/bots/b1/messages") == [sendId])
+    #expect(isNotSent(chat, sendId))
+    #expect(place.notSentOnDisk == [sendId])
+
+    try await retriesAfterRelaunch(place, sendId)
   }
 }

@@ -2,7 +2,7 @@ import Foundation
 
 /// One unsent message, in the Capacitor app's outbox shape (src/state/outbox-queue.ts), so a migrated outbox reads as is.
 public struct OutboxEntry: Sendable, Hashable, Codable {
-  /// `bot` (a bot's thread) or `group` (a room; held for a day, never sent or shown by this client yet).
+  /// `bot` (a bot's thread) or `group` (a room; held for a day, not sent or shown by this client yet).
   public var kind: String
   /// The bot (or room) id.
   public var ownerId: String
@@ -81,6 +81,8 @@ public struct Outbox: Sendable {
 
   /// The messages handed back, oldest first, until a retry delivers them or they are a week old.
   public func notSent(now: Date = Date()) -> [OutboxEntry] {
+    // a held message that turned a day old is on this list before anyone reads it
+    _ = entries(now: now)
     let list = read(notSentKey)
     let kept = Self.bounded(list, now: now)
     if kept.count != list.count { write(kept, to: notSentKey) }

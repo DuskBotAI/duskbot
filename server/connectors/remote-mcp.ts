@@ -31,6 +31,7 @@ const OAUTH: readonly Row[] = [
   ["airtable", "Airtable", "https://mcp.airtable.com/mcp", "airtable.com", "database", "Bases, tables and records"],
   ["zapier", "Zapier", "https://mcp.zapier.com/api/mcp/mcp", "zapier.com", "automation", "Thousands of apps through your Zapier account"],
   ["clickup", "ClickUp", "https://mcp.clickup.com/mcp", "clickup.com", "project management", "Tasks, lists and docs"],
+  ["taskade", "Taskade", "https://www.taskade.com/mcp", "taskade.com", "project management", "Projects, tasks, AI agents and automations"],
   ["granola", "Granola", "https://mcp.granola.ai/mcp", "granola.ai", "meeting notes", "Your meeting notes and transcripts"],
   ["close", "Close", "https://mcp.close.com/mcp", "close.com", "crm", "Leads, contacts and deals"],
   ["attio", "Attio", "https://mcp.attio.com/mcp", "attio.com", "crm", "Records, lists and notes in your CRM"],

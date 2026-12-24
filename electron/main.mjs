@@ -97,7 +97,7 @@ import {
 import capabilitiesModule from "./capabilities.cjs";
 import environmentsModule from "./environments.cjs";
 import localOriginModule from "./local-origin.cjs"; import { createLocalOriginAnswer } from "./local-origin-answer.mjs";
-import { aboutPanelOptions, buildApplicationMenu } from "./menu.mjs"; import { installDesktopBots } from "./desktop-bots.mjs"; import { installReloadKeys } from "./reload-keys.mjs"; import { startDesktopErrorReporting } from "./desktop-errors.mjs"; import { createUpdateNotice } from "./update-notice.mjs"; import { createAppUpdater, createPolicyGuard, storedBucket, developerIdSigned, macBundleId, quietNow, squirrelBytes, squirrelInstaller, justUpdated, updatePlace, setupIn, setupSources, DOWNLOAD_PAGE } from "./app-update.mjs"; import { nsisInstaller, startAfterWindowsInstall, TRIED, windowsPlace } from "./app-update-windows.mjs"; import { appImageUpdates, swappedVersion } from "./app-update-linux.mjs"; import { createAppImageMenuEntry, installAppImageMenuEntry } from "./appimage-menu-entry.mjs"; import { quietSignals } from "./update-when-quiet-main.mjs"; import { createDemoUpdater, demoUpdateFlag } from "./app-update-demo.mjs";
+import { aboutPanelOptions, buildApplicationMenu } from "./menu.mjs"; import { installDesktopBots } from "./desktop-bots.mjs"; import { installReloadKeys } from "./reload-keys.mjs"; import { startDesktopErrorReporting } from "./desktop-errors.mjs"; import { createUpdateNotice } from "./update-notice.mjs"; import { createAppUpdater, createPolicyGuard, storedBucket, developerIdSigned, macBundleId, quietNow, squirrelBytes, squirrelInstaller, justUpdated, updatePlace, setupIn, setupSources, DOWNLOAD_PAGE } from "./app-update.mjs"; import { nsisInstaller, startAfterWindowsInstall, TRIED, windowsPlace } from "./app-update-windows.mjs"; import { appImageUpdates, swappedVersion } from "./app-update-linux.mjs"; import { createAppImageMenuEntry, installAppImageMenuEntry } from "./appimage-menu-entry.mjs"; import { ownServerFailure, quietSignals } from "./update-when-quiet-main.mjs"; import { createDemoUpdater, demoUpdateFlag } from "./app-update-demo.mjs";
 import { acquireDataDirLease } from "./data-dir-lease.mjs";
 import { offerMoveToApplications } from "./move-to-applications.mjs";
 import { switchLocalEnvironment } from "./environment-switch.mjs";
@@ -436,7 +436,7 @@ const serverSupervisor = createServerSupervisor({
   stop: stopUtilityServer,
   onReady(proc) {
     serverProc = proc;
-    serverReady = true; localServerFailed = false;
+    serverReady = true; ownFailure.recovered();
     ownOriginSettled();
     slog(`server ready pid=${proc.pid} port=${SERVER_PORT}`);
     syncUsageSignals(); syncHookOrigin({ status: managedCompanionConnector?.getStatus(), wanted: companionDesiredThisLaunch, request: localServerRequest });
@@ -449,9 +449,7 @@ const serverSupervisor = createServerSupervisor({
       if (!serverUnavailableWindows.has(win) || activeRemote(environmentsState)) continue;
       void win.loadURL(`http://127.0.0.1:${SERVER_PORT}`).then(() => {
         serverUnavailableWindows.delete(win);
-      }).catch((error) => {
-        slog(`recovered server window failed to load: ${error?.message ?? error}`);
-      });
+      }).catch((error) => slog(`recovered server window failed to load: ${error?.message ?? error}`));
     }
   },
   onStopped() { slog("server process stopped by itself (exit 0); starting it again"); }, onCrash() { const exit = lastServerExit, props = crashProps("server", "crashed", { ending: appEnding(), exitCode: exit?.code }); if (props) productEvents.action("crash", props); if (!appEnding()) accountErrors.capture(new Error(stoppedText("server process stopped", exit ?? {}))); },
@@ -463,7 +461,8 @@ const serverSupervisor = createServerSupervisor({
     routineWake.stop();
   },
   onExhausted() {
-    slog("server recovery paused after repeated failures; quit and reopen to retry"); localServerFailed = true;
+    slog("server recovery paused after repeated failures; quit and reopen to retry");
+    ownFailure.gaveUp();
     if (earlyVpsOpened && activeRemote(environmentsState)?.id === earlyVpsOpened && mainWindow && !mainWindow.isDestroyed()) return;
     serverFailure = "crashed";
     if (app.isPackaged && !desktopRemoteAccess && showsLocalPage(mainWindow)) return void serverFailurePage(mainWindow);
@@ -888,7 +887,8 @@ async function gatherDiagnostics() {
 }
 
 /** Why the background server isn't up (a key of SERVER_FAILURES), once it failed. */
-let serverFailure = "timeout"; let lastServerExit = null; let localServerFailed = false; const gaveUp = () => { if (!desktopShutdownStarted) localServerFailed = true; return false; };
+let serverFailure = "timeout"; let lastServerExit = null;
+const ownFailure = ownServerFailure({ ending: () => desktopShutdownStarted, failurePages: serverUnavailableWindows, remote: () => activeRemote(environmentsState) });
 let serverRestarting = null;
 
 function showsLocalPage(win) {
@@ -1378,12 +1378,12 @@ async function startServerPackaged() {
       SERVER_PORT = port;
       if (serverSupervisor.ready(started.proc)) return true;
     }
-    if (started.abort) return gaveUp();
+    if (started.abort) return ownFailure.gaveUp();
     skipped.add(port);
     serverFailure = started.reason === "timeout" ? "timeout" : started.reason === "foreign-owner" ? "ports" : "stopped";
-    if (started.reason === "timeout") return gaveUp();
+    if (started.reason === "timeout") return ownFailure.gaveUp();
   }
-  return gaveUp();
+  return ownFailure.gaveUp();
 }
 
 async function startDevServer() {
@@ -3704,7 +3704,7 @@ function startAppUpdates(notice) {
   }
   const onFailed = (message, info) => productEvents.action("update_failed", { stage: info?.stage ?? updateFailStage(message), reason: info?.reason });
   const signals = quietSignals({ focused: () => Boolean(BrowserWindow.getFocusedWindow()), powerMonitor, window: () => mainWindow, lastInput: () => oneHome.lastInput(), local: localServerRequest, place: () => null,
-    cloudFetch: cloudFetch, asleep: () => true, busy: () => (speechBusy() ? "dictation" : null), serverFailed: () => localServerFailed && !serverReady && !serverRestarting && !desktopRemoteAccess });
+    cloudFetch: cloudFetch, asleep: () => true, busy: () => (speechBusy() ? "dictation" : null), serverFailed: () => !serverReady && !serverRestarting && !desktopRemoteAccess && ownFailure.shown(mainWindow) });
   if (process.platform === "win32") windowsInstaller = nsisInstaller({ dir: updateDir, current: app.getVersion(), quit: () => app.quit(), log: slog });
   const own = windowsInstaller ? { platform: "win32", signed: async () => true, blocked: async () => windowsPlace(app.getPath("exe")), asset: setupIn, sources: setupSources, keep: [TRIED], installer: windowsInstaller } : process.platform === "linux" && process.env.APPIMAGE ? appImageUpdates({ app, dir: updateDir, log: slog }) : null;
   if (own) {

@@ -20,7 +20,7 @@ import { botSettingsFor, withBotSettings } from "./claude-bot-settings.ts";
 import { claudeBilling, claudeCallUsage } from "./claude-billing.ts";
 import { claudeAuthFailure, claudeAuthRecovery } from "./claude-auth-recovery.ts";
 import { claudeModelExtras } from "./claude-model-extras.ts";
-import { AGENTS_DEFERRED_NOTE, claudeToolSearchSetting } from "./claude-tool-search.ts"; import { AGENTS_DEFER_ENV } from "./agents-mcp-env.ts"; import { unusableBuiltIns } from "./claude-unusable-tools.ts"; import { sessionPreloads, type SessionPreloads } from "./claude-preload.ts"; import { EMAIL_READ_TOOL_NAMES } from "../../shared/email.ts";
+import { AGENTS_DEFERRED_NOTE, claudeToolSearchSetting } from "./claude-tool-search.ts"; import { AGENTS_DEFER_ENV } from "./agents-mcp-env.ts"; import { unusableBuiltIns } from "./claude-unusable-tools.ts"; import { ownPreloads, rememberStart, sessionPreloads, type SessionPreloads } from "./claude-preload.ts"; import { EMAIL_READ_TOOL_NAMES } from "../../shared/email.ts";
 import { cliExitCode } from "../../shared/usage-signals.ts";
 import { claudeElicitations } from "./claude-elicitation.ts";
 import { classifyResumeFailure, mayReplay, rebuiltSessionNotice, recoveryPromptFor } from "../resume-recovery.ts";
@@ -1026,7 +1026,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
         if (bridge) { mcpServers[name] = { ...bridge }; allowed.push(`mcp__${name}`); }
       }
       // Behind tool search the first screen or browser action costs a ToolSearch model step.
-      const preloads = sessionPreloads(startedPreloads.get(threadId), sessionId ?? (turn.sessionReset ? null : sessions.get(threadId)?.sessionId ?? null), newSessionId, turn);
+      let preloads = sessionPreloads(startedPreloads.get(threadId), sessionId ?? (turn.sessionReset ? null : sessions.get(threadId)?.sessionId ?? null), newSessionId, turn);
       if (turn.integrations?.localComputer) {
         const local = turn.integrations.localComputer;
         const preload = preloads.computer;
@@ -1153,7 +1153,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
       const commandCwd = permissionLaunchCwd(cwd);
       const privateFileFlags = new Set(["--mcp-config", "--settings"]);
       const keyArgs = args.filter((a, i) => !privateFileFlags.has(a) && !privateFileFlags.has(args[i - 1] ?? ""));
-      const argsKey = JSON.stringify({
+      const keyOf = () => JSON.stringify({
         args: keyArgs,
         system: turn.systemStable ?? turn.system ?? null,
         mcpServers,
@@ -1171,9 +1171,8 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
           env: Object.fromEntries(CLAUDE_ACCOUNT_ENV_KEYS.map((key) => [key, env[key]])),
         })).digest("hex"),
       });
-
       const live = sessions.get(threadId);
-      if (!turn.sessionReset && live && !live.turn && !live.closing && live.child.exitCode === null && live.argsKey === argsKey && (!sessionId || sessionId === live.sessionId)) {
+      if (!turn.sessionReset && live && !live.turn && !live.closing && live.child.exitCode === null && live.argsKey === keyOf() && (!sessionId || sessionId === live.sessionId)) {
         if (live.idleTimer) clearTimeout(live.idleTimer);
         live.turn = { turnId, input: turn, retryAbort, settled: false, sawStreamDelta: false, awaitingInit: true, pendingSteers: new Set(), deferred: null, continuationGrace: null, continuationSilence: null };
         active.set(threadId, { stop: () => {
@@ -1200,6 +1199,8 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
         return { turnId };
       }
       if (live) closeSession(threadId, turn.sessionReset ? "context reset" : "spawn contract changed");
+      if (!sessionId) preloads = ownPreloads(preloads, newSessionId, turn, mcpServers);
+      const argsKey = keyOf();
       // A new process gets the stable half only; the volatile half rides its first message, so a relaunch reuses the cached prefix.
       const halves = promptHalves(turn);
       const stableSystem = halves.stable ?? turn.system;
@@ -1294,7 +1295,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
         }
         if (sessionId) args.push("--resume", sessionId);
         else args.push("--session-id", newSessionId!);
-        startedPreloads.set(threadId, { ...preloads, sessionId: sessionId ?? newSessionId! });
+        rememberStart(startedPreloads, threadId, { ...preloads, sessionId: sessionId ?? newSessionId! });
       } catch (error) {
         cleanupUnownedLaunch();
         throw error;

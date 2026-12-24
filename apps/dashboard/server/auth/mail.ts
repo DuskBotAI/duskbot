@@ -2,8 +2,9 @@ import { codeEmail, emailConfig, magicLinkEmail, recoveryEmail } from "../email/
 import type { EmailConfig } from "../email/templates.ts";
 import { createMailRouter, mailCapsFromEnv, memoryMailUsage, type MailUsageStore, type RoutedMailer } from "./mail-router.ts";
 /** transactional: a code, a receipt or "cloud ready" (templates.ts); it goes through resend first (auth/mail-router.ts).
+ *  required: a notice the person must get, which may take resend when brevo cannot send it; other mail never does.
  *  kind: the template's label ("welcome", "receipt"), for log lines, which never carry the subject */
-export interface MailMessage { to: string; subject: string; text: string; html: string; transactional?: boolean; kind?: string }
+export interface MailMessage { to: string; subject: string; text: string; html: string; transactional?: boolean; required?: boolean; kind?: string }
 export interface Mailer { send(message: MailMessage): Promise<void> }
 /** a provider refused or never answered. `status` is its http status (null: no answer); `reason` is a short, secret-free
  *  label for admin ops ("http 429 rate_limit_exceeded"); `provider` is set by the router (auth/mail-router.ts); the message

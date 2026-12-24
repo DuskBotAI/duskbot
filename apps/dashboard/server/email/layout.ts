@@ -53,9 +53,12 @@ export interface Email {
   /** a code, a receipt or "cloud ready": sent through resend (no tracking pixel, no wrapped links, no list-unsubscribe)
    *  with a footer of no links, so gmail files it in primary (auth/mail-router.ts) */
   transactional?: boolean;
+  /** a notice the person must get (billing, a plan ending, a cloud stopping or going, the account's own security): when
+   *  brevo cannot send it, it takes resend within the share codes leave (auth/mail-router.ts) */
+  required?: boolean;
 }
 /** kind: the tag in lower-case letters only ("welcome", "dusk cloud"), for log lines that must not carry the subject */
-export interface Rendered { subject: string; html: string; text: string; transactional?: boolean; kind?: string }
+export interface Rendered { subject: string; html: string; text: string; transactional?: boolean; required?: boolean; kind?: string }
 
 const C = {
   page: "#fdfdfd", off: "#f6f6f4", ink: "#1b1b1f", body: "#222228", muted: "#73737c", kit: "#894ef0", log: "#232328",
@@ -258,5 +261,5 @@ ${cfg.address ? `<p style="margin:8px 0 0">${esc(cfg.address)}</p>` : ""}
   const footer = [email.reason, ...links.map(([label, href]) => `${label}: ${href}`), ...(cfg.address ? [cfg.address] : [])].join("\n");
   const text = [...(email.status ? [`[ ${email.status[0]} ]`] : []), ...email.blocks.map(blockText), "--", `dusk bot\n${footer}`].join("\n\n");
   const kind = email.tag.toLowerCase().replace(/[^a-z ]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 24).trim() || "notice";
-  return { subject: email.subject, html, text, kind, ...(email.transactional ? { transactional: true } : {}) };
+  return { subject: email.subject, html, text, kind, ...(email.transactional ? { transactional: true } : {}), ...(email.required ? { required: true } : {}) };
 }

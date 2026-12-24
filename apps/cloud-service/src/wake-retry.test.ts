@@ -72,17 +72,17 @@ it("a resume the provider takes but never runs is asked again as a start, which 
   expect(wakes.at(-1)?.detail).toMatchObject({ again: 1, provider: "suspended" });
   expect(f.audit.entries(c.id).filter(e => e.action === "wake_stuck")).toEqual([]);
 
-  // a machine whose starts the provider takes and never carries out: one alert at the third start asked again
+  // a machine no start brings up, its operation under way for good: one alert at the third start asked again
   await f.asleep(c);
   f.power.idle = false; f.power.busy = ["recent-activity"];
-  f.api.stuckResume(c.serverId!, true);
+  f.api.queueStarts(true);
   await f.service.power(c.accountId, c.id, "on");
-  for (let n = 0; n < 6; n++) { f.advance(61_000); c.nextAttemptAt = 0; await f.service.reconcile(); }
+  for (let n = 0; n < 6; n++) { f.advance(WAKE_PATIENCE_MS + 1_000); c.nextAttemptAt = 0; await f.service.reconcile(); }
   expect(f.audit.entries(c.id).filter(e => e.action === "wake_stuck")).toHaveLength(1);
   expect(f.audit.entries(c.id).filter(e => e.action === "wake").length).toBeGreaterThanOrEqual(5);
 });
 
-it("a wake whose resume the provider is still carrying out is waited for, never asked again, and alerted once only past the wake's patience", async () => {
+it("a wake whose resume the provider is still carrying out is waited for through the wake's patience, then asked again as a fresh start", async () => {
   const f = await homeFixture();
   const { c } = await f.paid();
   await f.asleep(c);
@@ -91,16 +91,16 @@ it("a wake whose resume the provider is still carrying out is waited for, never 
   f.api.queueStarts(true);
   await f.service.power(c.accountId, c.id, "on");
   for (let n = 0; n < 6; n++) { f.advance(61_000); c.nextAttemptAt = 0; await f.service.reconcile(); }
-  expect(starts() - before, "the provider refuses another change while its operation runs").toBe(1);
+  expect(starts() - before, "waited for within the wake's patience").toBe(1);
   expect(f.audit.entries(c.id).filter(e => e.action === "wake" && e.detail?.again)).toEqual([]);
   expect(f.audit.entries(c.id).filter(e => e.action === "wake_stuck")).toEqual([]);
   expect(c.attempts).toBe(0);
+  // past the patience the provider may never carry it out: asked again as a fresh start, once per patience
   f.advance(WAKE_PATIENCE_MS);
   for (let n = 0; n < 4; n++) { f.advance(61_000); c.nextAttemptAt = 0; await f.service.reconcile(); }
-  const stuck = f.audit.entries(c.id).filter(e => e.action === "wake_stuck");
-  expect(stuck).toHaveLength(1);
-  expect(stuck[0]!.reason).toMatch(/^suspended.op_/);
-  expect(starts() - before).toBe(1);
+  expect(starts() - before).toBe(2);
+  expect(f.api.requests.filter(r => r.method === "POST" && /\/(start|resume)$/.test(r.path)).at(-1)!.path).toMatch(/\/start$/);
+  expect(f.audit.entries(c.id).filter(e => e.action === "wake" && e.detail?.again)).toHaveLength(1);
   f.api.queueStarts(false); f.api.finishStarts();
   for (let n = 0; n < 4 && c.status !== "running"; n++) { f.advance(3_000); c.nextAttemptAt = 0; await f.service.reconcile(); }
   expect(c.status).toBe("running");

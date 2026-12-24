@@ -57,28 +57,3 @@ it("restore all keeps the bots it did restore when another one fails, and names 
   expect(alert?.textContent).toContain("Crumpet");
   expect(onClose).not.toHaveBeenCalled();
 });
-
-it("offers a Dusk taken off the sidebar back with Restore only, and Delete all removes only the archived bots", async () => {
-  const waffle = bot("waffle", "Waffle");
-  const dusk: Bot = { ...bot("dusk", "Chief"), hidden: false, defaultBot: {}, sidebarHidden: true, chiefOfStaff: true };
-  await act(async () => {
-    root.render(createElement(ArchivedBotsPanel, { bots: [waffle, dusk], onClose: vi.fn(), onRestored: vi.fn() }));
-  });
-  expect(document.querySelector('[aria-label="Delete Waffle"]')).not.toBeNull();
-  expect(document.querySelector('[aria-label="Delete Chief"]')).toBeNull();
-  const deleteAll = [...document.querySelectorAll("button")].find((button) => button.textContent === "Delete all")!;
-  await act(async () => { deleteAll.click(); });
-  const confirm = [...document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button, [role="dialog"] button')].filter((button) => button.textContent === "Delete all").at(-1)!;
-  await act(async () => { confirm.click(); });
-  expect(fixture.dispatch).toHaveBeenCalledWith({ type: "deleteBot", botId: "waffle" });
-  expect(fixture.dispatch).not.toHaveBeenCalledWith({ type: "deleteBot", botId: "dusk" });
-});
-
-it("shows no Delete all when the only bot offered back is a Dusk taken off the sidebar", async () => {
-  const dusk: Bot = { ...bot("dusk", "Chief"), hidden: false, defaultBot: {}, sidebarHidden: true };
-  await act(async () => {
-    root.render(createElement(ArchivedBotsPanel, { bots: [dusk], onClose: vi.fn(), onRestored: vi.fn() }));
-  });
-  expect([...document.querySelectorAll("button")].some((button) => button.textContent === "Delete all")).toBe(false);
-  expect([...document.querySelectorAll("button")].some((button) => button.textContent === "Restore")).toBe(true);
-});

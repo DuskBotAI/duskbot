@@ -6,11 +6,10 @@ import { landOnSearchHit } from "@/lib/focus-message";
 import { imeComposing } from "@/lib/send-key";
 import { botUnreadCount } from "@/lib/bot-unread";
 import { shortcutBots, shortcutTargets, shownBotIds, shownRowIds } from "@/lib/sidebar-shortcut-order";
+import { someoneElsesDefaultBot, useViewerEmail } from "@/lib/default-bot";
 import { applySkinChoice, THEME_SKINS } from "@/lib/skins";
 import { openNewGroup } from "@/lib/new-group-request";
-import { backOnSidebar, useViewerEmail } from "@/lib/default-bot";
 import { t } from "@/lib/i18n";
-import { restorableBots } from "./SidebarArchived";
 import { withoutCitationTraces } from "@/lib/citations";
 import { BotAvatar } from "./Avatar";
 import { GroupAvatar, useGroupYou } from "./GroupAvatar";
@@ -87,7 +86,7 @@ function conversationOf(hit: SearchHit): string {
 
 export function CommandPalette({ onOpenChange }: { onOpenChange?: (open: boolean) => void }) {
   const { state, dispatch } = useStore();
-  const viewer = useViewerEmail();
+  const viewerEmail = useViewerEmail();
   const you = useGroupYou();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -192,13 +191,14 @@ export function CommandPalette({ onOpenChange }: { onOpenChange?: (open: boolean
   // With nothing typed: the bots, those with news first, then grok's short list; the rest wait for a query.
   const shownCommands = q ? ranked(commands, (command) => (command.also ? `${command.name} ${command.also}` : command.name), q) : commands.filter((command) => IDLE_COMMANDS.has(command.id));
   // The sidebar's order, as ⌘1 to ⌘9 count it, so each row names the shortcut that opens it from anywhere.
-  const offered = restorableBots(state.bots, viewer);
-  const liveBots = shortcutBots(state.bots.filter((b) => !b.hidden && !offered.includes(b)), shownBotIds(document.querySelector("[data-sidebar-root]")));
+  const liveBots = shortcutBots(state.bots.filter((b) => !b.hidden), shownBotIds(document.querySelector("[data-sidebar-root]")));
   const slot = new Map(shortcutTargets(liveBots, state.groups, shownRowIds(document.querySelector("[data-sidebar-root]")))
     .map((target, index) => [target.kind === "bot" ? target.bot.id : target.group.id, index + 1]));
-  const bots = q ? ranked(liveBots, (bot) => bot.name, q) : liveBots;
+  // the viewer's own bot taken off the sidebar has no row there: a typed name still finds it
+  const offSidebar = q ? state.bots.filter((b) => b.sidebarHidden && !b.hidden && !someoneElsesDefaultBot(b, viewerEmail) && !liveBots.some((live) => live.id === b.id)) : [];
+  const bots = q ? ranked([...liveBots, ...offSidebar], (bot) => bot.name, q) : liveBots;
   const rooms = ranked(state.groups, (group) => group.name, q);
-  const archived = q ? ranked(offered, (bot) => bot.name, q) : [];
+  const archived = q ? ranked(state.bots.filter((b) => b.hidden), (bot) => bot.name, q) : [];
   const entries: PaletteEntry[] = [
     ...bots.map((bot): PaletteEntry => ({ kind: "bot", bot })),
     ...archived.map((bot): PaletteEntry => ({ kind: "archived", bot })),
@@ -221,7 +221,7 @@ export function CommandPalette({ onOpenChange }: { onOpenChange?: (open: boolean
       openBot(dispatch, entry.bot);
     } else if (entry.kind === "archived") {
       try {
-        const response = await api(`/api/bots/${entry.bot.id}`, { method: "PATCH", body: JSON.stringify(backOnSidebar(entry.bot)) });
+        const response = await api(`/api/bots/${entry.bot.id}`, { method: "PATCH", body: JSON.stringify({ hidden: false }) });
         dispatch({ type: "botPatched", bot: response.bot });
         openBot(dispatch, response.bot);
       } catch (error) {

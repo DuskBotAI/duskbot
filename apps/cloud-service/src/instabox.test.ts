@@ -243,13 +243,38 @@ it("an archive whose save is still in the provider's queue past its wait is a wa
   api.slowSnapshots(1_000_000);
   const pending = await provider.archive(server.id, "dusk-queued-save").then(() => null, (error: unknown) => error);
   expect(pending).toBeInstanceOf(ProviderPendingError);
-  expect(pending).toMatchObject({ retryAfterMs: SNAPSHOT_PENDING_RETRY_MS, message: "InstaBox snapshot still saving." });
+  // the paused machine was resumed to be saved: that try is billed as a start
+  expect(pending).toMatchObject({ retryAfterMs: SNAPSHOT_PENDING_RETRY_MS, message: "InstaBox snapshot still saving.", started: true });
   api.slowSnapshots(0);
   const listed = [...api.snapshots.values()].find(x => x.name === "dusk-queued-save")!;
   // listed once the queue reached it: the next try finds it and asks for no second save
   api.listSnapshot(listed.id);
   expect((await provider.archive(server.id, "dusk-queued-save"))?.id).toBe(listed.id);
   expect(api.requests.filter(r => r.method === "POST" && r.path.endsWith("/snapshots"))).toHaveLength(1);
+});
+
+it("an archive of a stopped machine still saving starts nothing, and says so", async () => {
+  const api = await startFakeInstaboxApi({ setupPolls: 1 }); apis.push(api);
+  const provider = createInstaboxProvider({ apiKey: api.key, baseUrl: api.baseUrl, scope: SCOPE, pollMs: 1, settleMs: 40 });
+  const server = await provider.create(input);
+  api.machines.get(server.id)!.state = "stopped";
+  api.slowSnapshots(1_000_000);
+  expect(await provider.archive(server.id, "dusk-stopped-save").then(() => null, (error: unknown) => error)).toMatchObject({ name: "ProviderPendingError", started: false });
+  expect(api.requests.filter(r => r.method === "POST" && /\/(start|resume)$/.test(r.path))).toEqual([]);
+});
+
+it("an archive whose save's operation ended but whose snapshot never appears is a failure, counted like any other, not a wait", async () => {
+  const api = await startFakeInstaboxApi({ setupPolls: 1 }); apis.push(api);
+  const provider = createInstaboxProvider({ apiKey: api.key, baseUrl: api.baseUrl, scope: SCOPE, pollMs: 1, settleMs: 40 });
+  const server = await provider.create(input);
+  await provider.power(server.id, "off");
+  api.slowSnapshots(1_000_000);
+  for (const state of ["succeeded", "cancelled"]) {
+    api.snapshotOperation(state);
+    const error = await provider.archive(server.id, `dusk-lost-${state}`).then(() => null, (failure: unknown) => failure);
+    expect(error).toBeInstanceOf(RetryableCloudError);
+    expect(error).not.toBeInstanceOf(ProviderPendingError);
+  }
 });
 
 it("treats limits, cooldowns and conflicts as waiting, deletes only with confirmation and a receipt, and never names the key", async () => {

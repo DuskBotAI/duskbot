@@ -905,9 +905,22 @@ describe("official Antigravity runtime", () => {
     writeFileSync(installed.executablePath, "#!/bin/sh\n# the next Antigravity release\nexit 0\n");
     vi.spyOn(console, "warn").mockImplementation(() => {});
     try {
-      setAntigravityVersionProbe(async (path) => path === installed.executablePath ? "1.5.32" : null);
-      await expect(resolveAntigravityRuntime("agy", { PATH: "" }, baseDir))
+      const probedWith: NodeJS.ProcessEnv[] = [];
+      setAntigravityVersionProbe(async (path, env) => { probedWith.push(env); return path === installed.executablePath ? "1.5.32" : null; });
+      const turnEnv = { PATH: "" };
+      await expect(resolveAntigravityRuntime("agy", turnEnv, baseDir))
         .resolves.toEqual({ executablePath: installed.executablePath, source: "managed", version: "1.5.32" });
+      expect(probedWith.length > 0 && probedWith.every((env) => env === turnEnv), "the turn's own environment, not the server's").toBe(true);
+
+      // Install official Antigravity puts the published release back over the rewritten file
+      const reinstalled = await installAntigravityRuntime({
+        baseDir, asset, validate: async () => {},
+        fetchImpl: async () => new Response(new Uint8Array(archive), { headers: { "content-length": String(archive.length) } }),
+      });
+      expect(reinstalled).toEqual({ executablePath: installed.executablePath, source: "managed", version: "1.5.31" });
+      expect(readFileSync(installed.executablePath)).toEqual(payload);
+      if (process.platform !== "win32") { chmodSync(releaseDir, 0o700); chmodSync(installed.executablePath, 0o755); }
+      writeFileSync(installed.executablePath, "#!/bin/sh\n# the next Antigravity release\nexit 0\n");
 
       setAntigravityVersionProbe(async () => null);
       await expect(resolveAntigravityRuntime("agy", { PATH: "" }, baseDir)).rejects.toThrow(/Install/u);

@@ -50,6 +50,13 @@ function messageText(message: Message): string {
 
 /** `shown`: on a Team Cloud someone else's private chat is never in the exporting person's backup. */
 export function createTeamBackup(store: Store, routines: Routine[], name: string, shown: (threadId: string) => boolean = () => true): TeamBackup {
+  // a turn's digest is the server's own record, never a chat line: what hung under one hangs under its parent
+  const shownId = (threadId: string, id: string | null): string | null => {
+    const byId = new Map(store.messagesFor(threadId).map((message) => [message.id, message]));
+    let at = id;
+    while (at && byId.get(at)?.kind === "digest") at = byId.get(at)!.parentId ?? null;
+    return at;
+  };
   const warnings: string[] = [];
   const history = (record: BotRecord | GroupRecord): BackupTask[] => {
     const tasks = record.tasks?.length ? record.tasks : [{ threadId: record.threadId, title: "Conversation", createdAt: record.createdAt }];
@@ -68,10 +75,10 @@ export function createTeamBackup(store: Store, routines: Routine[], name: string
       turnTimeoutMinutes: "turnTimeoutMinutes" in task && typeof task.turnTimeoutMinutes === "number"
         ? task.turnTimeoutMinutes
         : undefined,
-      activeLeafId: store.activeLeaf(task.threadId),
-      messages: store.messagesFor(task.threadId).map((message) => ({
+      activeLeafId: shownId(task.threadId, store.activeLeaf(task.threadId)),
+      messages: store.messagesFor(task.threadId).filter((message) => message.kind !== "digest").map((message) => ({
         id: message.id, role: message.role, text: messageText(message), at: message.at,
-        parentId: message.parentId ?? null, replyToId: message.replyToId,
+        parentId: shownId(task.threadId, message.parentId ?? null), replyToId: message.replyToId,
         from: message.from, peerPost: message.peerPost, ...(message.serverCard ? { serverCard: true as const } : {}),
       })),
     }));

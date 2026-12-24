@@ -59,16 +59,30 @@ describe("Command palette and archived bots", () => {
     expect(fixture.api).toHaveBeenCalledWith("/api/bots/basil", { method: "PATCH", body: JSON.stringify({ hidden: false }) });
   });
 
-  it("finds the viewer's Dusk switched off the sidebar, also while the app shows another computer, and switches it back on", async () => {
-    vi.stubGlobal("duskDesktop", { remoteClient: { active: true } });
-    fixture.api.mockImplementation(async (path: string) => (path.startsWith("/api/bots/") ? { bot: { ...dusk, sidebarHidden: false } } : { hits: [] }));
+  it("finds a Dusk taken off the sidebar as the bot it is, and opens it without putting it back", async () => {
+    const input = search("chi");
+    const row = [...document.querySelectorAll('[role="option"]')].find((option) => option.textContent?.includes("Chief"));
+    expect(row?.textContent).not.toContain("Archived");
+    flushSync(() => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })));
+    await vi.waitFor(() => expect(fixture.dispatch).toHaveBeenCalledWith({ type: "select", id: "dusk" }));
+    expect(fixture.api).not.toHaveBeenCalledWith("/api/bots/dusk", expect.anything());
+  });
+
+  it("still finds a Dusk taken off the sidebar when the sidebar is on screen, where it has no row", async () => {
+    const sidebar = document.createElement("div");
+    sidebar.dataset.sidebarRoot = "";
+    sidebar.innerHTML = '<div data-sidebar-bot-row="someone-else"></div>';
+    document.body.append(sidebar);
     try {
       const input = search("chi");
       const row = [...document.querySelectorAll('[role="option"]')].find((option) => option.textContent?.includes("Chief"));
-      expect(row?.textContent).toContain("Archived. Pick it to bring it back.");
+      expect(row?.textContent).not.toContain("Archived");
       flushSync(() => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })));
-      await vi.waitFor(() => expect(fixture.api).toHaveBeenCalledWith("/api/bots/dusk", { method: "PATCH", body: JSON.stringify({ sidebarHidden: false }) }));
-    } finally { vi.unstubAllGlobals(); }
+      await vi.waitFor(() => expect(fixture.dispatch).toHaveBeenCalledWith({ type: "select", id: "dusk" }));
+      expect(fixture.api).not.toHaveBeenCalledWith("/api/bots/dusk", expect.anything());
+    } finally {
+      sidebar.remove();
+    }
   });
 
   it("lists no hidden bots before anything is typed", () => {

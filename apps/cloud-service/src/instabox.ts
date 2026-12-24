@@ -316,7 +316,7 @@ export function createInstaboxProvider(options: InstaboxProviderOptions): Machin
   /** InstaBox (seen 2026-11-20) lists a stopped machine's new snapshot only minutes after the save was asked for, and its
    *  answer may be an operation rather than the snapshot. Its saves wait their turn in a save queue that "can take several
    *  minutes" (createSnapshot, read 2026-12-24); seen 2026-12-22 listed 10 to 12 minutes after the save was asked for */
-  async function snapshotSaved(name: string, answer: Record<string, any> | null, end: number) {
+  async function snapshotSaved(name: string, answer: Record<string, any> | null, end: number, started: boolean) {
     const operationId = typeof answer?.id === "string" && OPERATION_ID.test(answer.id) ? answer.id : null;
     let underWay = false;
     for (;;) {
@@ -325,10 +325,10 @@ export function createInstaboxProvider(options: InstaboxProviderOptions): Machin
       if (operationId) {
         const op = await call("GET", `/v1/operations/${operationId}`, { missingOk: true });
         if (op?.state === "failed") throw new InstaboxError(409, "snapshot_failed");
-        underWay = op !== null;
+        underWay = op?.state === "running";
       }
       if (Date.now() > end) {
-        if (underWay) throw new ProviderPendingError("InstaBox snapshot still saving.", SNAPSHOT_PENDING_RETRY_MS);
+        if (underWay) throw new ProviderPendingError("InstaBox snapshot still saving.", SNAPSHOT_PENDING_RETRY_MS, started);
         throw new RetryableCloudError("InstaBox snapshot not found after saving it.");
       }
       await sleep(pollMs);
@@ -533,10 +533,10 @@ export function createInstaboxProvider(options: InstaboxProviderOptions): Machin
       let m = await get(serverId);
       if (!m) return null;
       const end = Date.now() + settleMs * 5;
-      let snap = await snapshotNamed(name);
+      let snap = await snapshotNamed(name), resumed = false;
       if (!snap) {
         // a paused machine can be neither saved nor stopped: resumed first; a stopped one saves at once, with nothing copied
-        if (m.state === "suspended") { await call("POST", `/v1/machines/${serverId}/resume`, { body: {}, idempotent: true }); m = await settle(serverId, awake); }
+        if (m.state === "suspended") { resumed = true; await call("POST", `/v1/machines/${serverId}/resume`, { body: {}, idempotent: true }); m = await settle(serverId, awake); }
         if (m.state !== "stopped") {
           if (awake(m)) await exec(serverId, "sync", 30).catch(() => {});
           await call("POST", `/v1/machines/${serverId}/stop`, { body: {}, idempotent: true });
@@ -548,10 +548,10 @@ export function createInstaboxProvider(options: InstaboxProviderOptions): Machin
           // a lost or timed-out answer, or the name taken by the first request: the save may still be running
           if (!(error instanceof RetryableCloudError || error instanceof InstaboxError && error.status === 409)) throw error;
         }
-        snap = snapshotOf(answer) ?? await snapshotSaved(name, answer, end);
+        snap = snapshotOf(answer) ?? await snapshotSaved(name, answer, end, resumed);
       }
       while (snap.status === "pending") {
-        if (Date.now() > end) throw new ProviderPendingError("InstaBox snapshot still saving.", SNAPSHOT_PENDING_RETRY_MS);
+        if (Date.now() > end) throw new ProviderPendingError("InstaBox snapshot still saving.", SNAPSHOT_PENDING_RETRY_MS, resumed);
         await sleep(pollMs);
         snap = snapshotOf(await call("GET", `/v1/snapshots/${snap.id}`, { missingOk: true }));
         if (!snap) throw new RetryableCloudError("InstaBox snapshot vanished while saving.");

@@ -8948,7 +8948,7 @@
   "mobile.settings.addPlace": "Add a computer or server",
   "mobile.clouds.err.asleep": "{name} is still starting up. Try again in a minute.",
   "mobile.clouds.err.unavailable": "{name} isn't running right now.",
-  "mobile.clouds.err.unreachable": "{name} is on, but your phone can't reach it yet. Turn on phone access in dusk bot on {name}.",
+  "mobile.clouds.err.unreachable": "{name} is on, but your phone can't reach it right now.",
   "mobile.clouds.err.signed-out": "Sign in again to see your clouds.",
   "mobile.clouds.err.failed": "Couldn't connect to {name}.",
   "mobile.clouds.err.limited": "Too many tries for {name}. Wait a minute, then try again.",

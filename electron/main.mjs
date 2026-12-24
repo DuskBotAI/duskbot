@@ -436,8 +436,7 @@ const serverSupervisor = createServerSupervisor({
   stop: stopUtilityServer,
   onReady(proc) {
     serverProc = proc;
-    serverReady = true;
-    ownFailure.recovered();
+    serverReady = true; ownFailure.recovered();
     ownOriginSettled();
     slog(`server ready pid=${proc.pid} port=${SERVER_PORT}`);
     syncUsageSignals(); syncHookOrigin({ status: managedCompanionConnector?.getStatus(), wanted: companionDesiredThisLaunch, request: localServerRequest });
@@ -448,7 +447,9 @@ const serverSupervisor = createServerSupervisor({
     routineWake.start();
     for (const win of appWindows()) {
       if (!serverUnavailableWindows.has(win) || activeRemote(environmentsState)) continue;
-      void win.loadURL(`http://127.0.0.1:${SERVER_PORT}`).then(() => serverUnavailableWindows.delete(win)).catch((error) => slog(`recovered server window failed to load: ${error?.message ?? error}`));
+      void win.loadURL(`http://127.0.0.1:${SERVER_PORT}`).then(() => {
+        serverUnavailableWindows.delete(win);
+      }).catch((error) => slog(`recovered server window failed to load: ${error?.message ?? error}`));
     }
   },
   onStopped() { slog("server process stopped by itself (exit 0); starting it again"); }, onCrash() { const exit = lastServerExit, props = crashProps("server", "crashed", { ending: appEnding(), exitCode: exit?.code }); if (props) productEvents.action("crash", props); if (!appEnding()) accountErrors.capture(new Error(stoppedText("server process stopped", exit ?? {}))); },

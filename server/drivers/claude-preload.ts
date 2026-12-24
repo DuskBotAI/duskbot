@@ -40,6 +40,14 @@ export function markPreloads(servers: Record<string, unknown>, preloads: ClaudeP
   }
 }
 
+/** A brand-new session, started because the warm one could not be reused, takes its own turn's up-front servers. */
+export function ownPreloads(current: SessionPreloads, fresh: string | null, turn: Parameters<typeof sessionPreloads>[3], servers: Record<string, unknown>): SessionPreloads {
+  const own = sessionPreloads(undefined, null, fresh, turn);
+  if (own.browser === current.browser && own.computer === current.computer) return current;
+  markPreloads(servers, own);
+  return own;
+}
+
 const STARTS_KEPT = 1_000;
 
 /** Records a thread's launch, keeping only the latest threads: a forgotten one resumes as a start this process never saw. */

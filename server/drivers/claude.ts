@@ -20,7 +20,7 @@ import { botSettingsFor, withBotSettings } from "./claude-bot-settings.ts";
 import { claudeBilling, claudeCallUsage } from "./claude-billing.ts";
 import { claudeAuthFailure, claudeAuthRecovery } from "./claude-auth-recovery.ts";
 import { claudeModelExtras } from "./claude-model-extras.ts";
-import { AGENTS_DEFERRED_NOTE, claudeToolSearchSetting } from "./claude-tool-search.ts"; import { AGENTS_DEFER_ENV } from "./agents-mcp-env.ts"; import { unusableBuiltIns } from "./claude-unusable-tools.ts"; import { markPreloads, rememberStart, sessionPreloads, type SessionPreloads } from "./claude-preload.ts"; import { EMAIL_READ_TOOL_NAMES } from "../../shared/email.ts";
+import { AGENTS_DEFERRED_NOTE, claudeToolSearchSetting } from "./claude-tool-search.ts"; import { AGENTS_DEFER_ENV } from "./agents-mcp-env.ts"; import { unusableBuiltIns } from "./claude-unusable-tools.ts"; import { ownPreloads, rememberStart, sessionPreloads, type SessionPreloads } from "./claude-preload.ts"; import { EMAIL_READ_TOOL_NAMES } from "../../shared/email.ts";
 import { cliExitCode } from "../../shared/usage-signals.ts";
 import { claudeElicitations } from "./claude-elicitation.ts";
 import { classifyResumeFailure, mayReplay, rebuiltSessionNotice, recoveryPromptFor } from "../resume-recovery.ts";
@@ -1171,10 +1171,8 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
           env: Object.fromEntries(CLAUDE_ACCOUNT_ENV_KEYS.map((key) => [key, env[key]])),
         })).digest("hex"),
       });
-
-      let argsKey = keyOf();
       const live = sessions.get(threadId);
-      if (!turn.sessionReset && live && !live.turn && !live.closing && live.child.exitCode === null && live.argsKey === argsKey && (!sessionId || sessionId === live.sessionId)) {
+      if (!turn.sessionReset && live && !live.turn && !live.closing && live.child.exitCode === null && live.argsKey === keyOf() && (!sessionId || sessionId === live.sessionId)) {
         if (live.idleTimer) clearTimeout(live.idleTimer);
         live.turn = { turnId, input: turn, retryAbort, settled: false, sawStreamDelta: false, awaitingInit: true, pendingSteers: new Set(), deferred: null, continuationGrace: null, continuationSilence: null };
         active.set(threadId, { stop: () => {
@@ -1201,14 +1199,8 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
         return { turnId };
       }
       if (live) closeSession(threadId, turn.sessionReset ? "context reset" : "spawn contract changed");
-      if (!sessionId) {
-        const own = sessionPreloads(undefined, null, newSessionId, turn);
-        if (own.browser !== preloads.browser || own.computer !== preloads.computer) {
-          preloads = own;
-          markPreloads(mcpServers, own);
-          argsKey = keyOf();
-        }
-      }
+      if (!sessionId) preloads = ownPreloads(preloads, newSessionId, turn, mcpServers);
+      const argsKey = keyOf();
       // A new process gets the stable half only; the volatile half rides its first message, so a relaunch reuses the cached prefix.
       const halves = promptHalves(turn);
       const stableSystem = halves.stable ?? turn.system;

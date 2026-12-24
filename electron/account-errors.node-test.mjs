@@ -48,6 +48,23 @@ test("watches the main process and page crashes", () => {
   assert.deepEqual(calls.map(call => call.body.message), ["bad", "page process crashed (exit 9)"]);
 });
 
+test("a crashed page names which of the app's pages it was, and only in fixed words", () => {
+  const { errors, calls } = setup();
+  const app = new EventEmitter();
+  const main = { name: "main" }, panel = { name: "panel" }, odd = { name: "odd" }, broken = { name: "broken" };
+  const surface = contents => {
+    if (contents === broken) throw new Error("destroyed");
+    return contents === main ? "main window" : contents === panel ? "panel" : contents === odd ? "C:\\Users\\someone" : null;
+  };
+  errors.watch(app, new EventEmitter(), { platform: "win32", surface });
+  for (const contents of [main, panel, odd, broken]) app.emit("render-process-gone", {}, contents, { reason: "crashed", exitCode: -2147483645 });
+  assert.deepEqual(calls.map(call => call.body.message), [
+    "main window page process crashed (exit 0x80000003 breakpoint)",
+    "panel page process crashed (exit 0x80000003 breakpoint)",
+    "page process crashed (exit 0x80000003 breakpoint)",
+  ]);
+});
+
 test("a gone child names its process and reads its Windows exit code", () => {
   const { errors, calls } = setup();
   const app = new EventEmitter();

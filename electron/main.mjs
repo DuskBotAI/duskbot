@@ -567,7 +567,9 @@ ipcMain.handle("product-events:clear", localOrHome("product-events:clear", () =>
 ipcMain.handle("product-events:last", localOrHome("product-events:last", (_event, batch) => productEvents.last(batch)));
 const accountErrors = createAccountErrors({ fetch: accountFetch, origin: cloudTarget(process.env).origin, platform: process.platform, release: process.getSystemVersion?.(), version: app.getVersion(),
   enabled: () => app.isPackaged && process.env.DUSK_ERROR_REPORTS !== "0" && (desktopPrefs?.errorReports() ?? false) });
-accountErrors.watch(app, process, { ending: () => appEnding() });
+const CONTENTS_SURFACE = { window: "another window", browserView: "panel", webview: "embedded" };
+accountErrors.watch(app, process, { ending: () => appEnding(),
+  surface: contents => (mainWindow && !mainWindow.isDestroyed() && contents === mainWindow.webContents ? "main window" : CONTENTS_SURFACE[contents?.getType?.()] ?? null) });
 ipcMain.handle("error-reports:send", localOrHome("error-reports:send", (_event, report) => accountErrors.send(report)));
 
 const companionWake = createCompanionWakeHold({ blocker: powerSaveBlocker, isOnBattery: () => app.isReady() && powerMonitor.isOnBatteryPower(), log: (line) => slog(line) });

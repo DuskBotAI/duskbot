@@ -14,6 +14,10 @@ use crate::{
 };
 
 const MAX_OLLAMA_ERROR_BYTES: usize = 64 * 1024;
+/// Tool results kept in full however long the turn gets.
+const RECENT_RESULTS: usize = 6;
+const SHORT_RESULT_BYTES: usize = 600;
+const SHORTENED_NOTE: &str = "\n[Shortened: an older result. Call the tool again if you need the rest.]";
 
 pub(crate) struct ModelCall {
     pub(crate) id: String,
@@ -243,6 +247,51 @@ impl Conversation {
         }
     }
 
+    /// Appends messages the person sent while the turn was running.
+    pub(crate) fn add_messages(&mut self, messages: &[Message]) {
+        for message in messages {
+            let Some((_, text)) = ollama::chat_turn(message) else { continue };
+            let images = images::latest(std::slice::from_ref(message));
+            match self.wire {
+                Wire::Ollama => {
+                    let mut entry = json!({"role": "user", "content": text});
+                    if !images.is_empty() {
+                        entry["images"] = json!(images.iter().map(|i| i.base64.as_str()).collect::<Vec<_>>());
+                    }
+                    self.messages.push(entry);
+                }
+                Wire::Api(protocol) => {
+                    let content = if images.is_empty() && protocol != Protocol::Claude { json!(text) } else { with_images(protocol, &text, &images) };
+                    let last = self.messages.last_mut().filter(|last| protocol == Protocol::Claude && last["role"] == "user");
+                    match (last.and_then(|last| last["content"].as_array_mut()), content) {
+                        (Some(blocks), Value::Array(parts)) => blocks.extend(parts),
+                        (_, content) => self.messages.push(json!({"role": "user", "content": content})),
+                    }
+                }
+            }
+        }
+    }
+
+    /// Shortens older tool results once the conversation outgrows the context budget. It shortens
+    /// down to half the budget, so the prefix a provider caches changes rarely.
+    pub(crate) fn shorten_old_results(&mut self) {
+        let mut size: usize = self.messages.iter().map(text_bytes).sum();
+        if size <= ollama::MAX_CONTEXT_BYTES {
+            return;
+        }
+        let mut results: Vec<&mut Value> = self.messages.iter_mut().flat_map(tool_outputs).collect();
+        let old = results.len().saturating_sub(RECENT_RESULTS);
+        for output in &mut results[..old] {
+            if size <= ollama::MAX_CONTEXT_BYTES / 2 {
+                break;
+            }
+            let Some(text) = output.as_str().filter(|text| text.len() > SHORT_RESULT_BYTES + SHORTENED_NOTE.len()) else { continue };
+            let short = format!("{}{SHORTENED_NOTE}", ollama::clip(text, SHORT_RESULT_BYTES));
+            size = size.saturating_sub(text.len() - short.len());
+            **output = json!(short);
+        }
+    }
+
     /// Appends the model's turn and the results of its calls, in the order the calls were made.
     pub(crate) fn record(&mut self, turn: &ModelTurn, results: &[ToolResult]) {
         let arguments_text = |call: &ModelCall| match &call.arguments {
@@ -272,7 +321,9 @@ impl Conversation {
                 for call in &turn.calls {
                     content.push(json!({"type": "tool_use", "id": call.id, "name": call.name, "input": arguments_value(call)}));
                 }
-                self.messages.push(json!({"role": "assistant", "content": content}));
+                if !content.is_empty() {
+                    self.messages.push(json!({"role": "assistant", "content": content}));
+                }
                 let results: Vec<_> = results
                     .iter()
                     .map(|result| {
@@ -283,7 +334,9 @@ impl Conversation {
                         block
                     })
                     .collect();
-                self.messages.push(json!({"role": "user", "content": results}));
+                if !results.is_empty() {
+                    self.messages.push(json!({"role": "user", "content": results}));
+                }
             }
             Wire::Api(Protocol::Completions) => {
                 let calls: Vec<_> = turn
@@ -300,8 +353,12 @@ impl Conversation {
                         entry
                     })
                     .collect();
-                let content = if turn.text.is_empty() { Value::Null } else { json!(turn.text) };
-                self.messages.push(json!({"role": "assistant", "content": content, "tool_calls": calls}));
+                if !calls.is_empty() {
+                    let content = if turn.text.is_empty() { Value::Null } else { json!(turn.text) };
+                    self.messages.push(json!({"role": "assistant", "content": content, "tool_calls": calls}));
+                } else if !turn.text.is_empty() {
+                    self.messages.push(json!({"role": "assistant", "content": turn.text}));
+                }
                 for result in results {
                     self.messages.push(json!({"role": "tool", "tool_call_id": result.id, "content": result.output}));
                 }
@@ -312,12 +369,39 @@ impl Conversation {
                     .iter()
                     .map(|call| json!({"function": {"name": call.name, "arguments": arguments_value(call)}}))
                     .collect();
-                self.messages.push(json!({"role": "assistant", "content": turn.text, "tool_calls": calls}));
+                if !calls.is_empty() {
+                    self.messages.push(json!({"role": "assistant", "content": turn.text, "tool_calls": calls}));
+                } else if !turn.text.is_empty() {
+                    self.messages.push(json!({"role": "assistant", "content": turn.text}));
+                }
                 for result in results {
                     self.messages.push(json!({"role": "tool", "tool_name": result.name, "content": result.output}));
                 }
             }
         }
+    }
+}
+
+fn tool_outputs(message: &mut Value) -> Vec<&mut Value> {
+    if message["type"] == "function_call_output" {
+        return message.get_mut("output").into_iter().collect();
+    }
+    if message["role"] == "tool" {
+        return message.get_mut("content").into_iter().collect();
+    }
+    let blocks = message.get_mut("content").and_then(Value::as_array_mut).into_iter().flatten();
+    blocks.filter(|block| block["type"] == "tool_result").filter_map(|block| block.get_mut("content")).collect()
+}
+
+/// The size of a message's text and tool arguments; images have their own limits.
+fn text_bytes(value: &Value) -> usize {
+    match value {
+        Value::String(text) => text.len(),
+        Value::Array(items) => items.iter().map(text_bytes).sum(),
+        Value::Object(fields) => {
+            fields.iter().filter(|(key, _)| !matches!(key.as_str(), "images" | "image_url" | "source")).map(|(_, value)| text_bytes(value)).sum()
+        }
+        _ => 0,
     }
 }
 

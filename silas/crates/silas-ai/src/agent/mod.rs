@@ -18,9 +18,10 @@ use crate::{
 };
 use wire::{Conversation, ModelCall, ToolResult};
 
-pub const DEFAULT_MAX_STEPS: usize = 12;
+pub const DEFAULT_MAX_STEPS: usize = 60;
 pub const MAX_TOOL_OUTPUT_BYTES: usize = 16 * 1024;
 pub const DECLINED_OUTPUT: &str = "The user declined this step.";
+pub const INTERRUPTED_OUTPUT: &str = "Not run: the user sent a new message first. Read it, then decide what to do next.";
 const MAX_CALLS_PER_STEP: usize = 16;
 const PREVIEW_BYTES: usize = 300;
 const CLIPPED_NOTE: &str = "\n[Output clipped at 16 KiB.]";
@@ -39,7 +40,7 @@ pub struct AgentRequest {
     /// Used when an OpenAI bot has no model of its own.
     pub openai_default_model: String,
     pub autonomy: Autonomy,
-    /// The most model requests in one turn; a turn still asking for tools at the limit ends with a note.
+    /// The most model requests in one turn, counted again from each message picked up; a turn still asking for tools at the limit ends with a note.
     pub max_steps: usize,
 }
 
@@ -57,14 +58,37 @@ impl Default for AgentRequest {
     }
 }
 
-/// Emitted in the order things happen. The `Delta`s of a turn concatenate to the outcome's text
-/// before the connector marker is removed and the text trimmed.
+/// Messages the person sends while a turn runs.
+pub trait Inbox: Send + Sync {
+    fn has_message(&self) -> bool;
+    /// Takes the waiting messages, oldest first.
+    fn take(&self) -> Vec<Message>;
+}
+
+/// An inbox for turns nobody can write to while they run.
+pub struct NoInbox;
+
+impl Inbox for NoInbox {
+    fn has_message(&self) -> bool {
+        false
+    }
+
+    fn take(&self) -> Vec<Message> {
+        Vec::new()
+    }
+}
+
+/// Emitted in the order things happen. The `Delta`s after the last `PickedUp` concatenate to the
+/// outcome's text before the connector marker is removed and the text trimmed.
 #[derive(Clone, Debug, PartialEq)]
 pub enum AgentEvent {
     Delta(String),
     ToolStarted { id: String, name: String, arguments: Value },
     ToolFinished { id: String, name: String, ok: bool, output_preview: String },
     Declined { id: String, name: String },
+    /// The model reads these messages next. `said` is the bot's text since the turn began or the
+    /// previous `PickedUp`; it may be empty.
+    PickedUp { said: String, messages: Vec<Message> },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -99,6 +123,7 @@ pub async fn run(
     req: AgentRequest,
     host: &dyn ToolHost,
     approver: &dyn Approver,
+    inbox: &dyn Inbox,
     mut on_event: impl FnMut(AgentEvent) + Send,
 ) -> Result<AgentOutcome> {
     let AgentRequest { connection, instructions, history, session_key, openai_default_model, autonomy, max_steps } = req;
@@ -118,7 +143,7 @@ pub async fn run(
         conversation.key = provider::resolve_key(connection.provider, session_key).await?;
         conversation
     };
-    drive(conversation, Policy::new(autonomy, max_steps, specs), host, approver, &mut on_event).await
+    drive(conversation, Policy::new(autonomy, max_steps, specs), host, approver, inbox, &mut on_event).await
 }
 
 fn drives_browser(specs: &[ToolSpec]) -> bool {
@@ -171,7 +196,7 @@ impl Policy {
     }
 }
 
-/// The turn's text so far, kept equal to the concatenated `Delta` events.
+/// The text since the turn began or the last message was picked up, kept equal to the concatenated `Delta` events.
 struct Transcript<'a, F: FnMut(AgentEvent)> {
     text: String,
     on_event: &'a mut F,
@@ -193,6 +218,7 @@ async fn drive<F: FnMut(AgentEvent) + Send>(
     policy: Policy,
     host: &dyn ToolHost,
     approver: &dyn Approver,
+    inbox: &dyn Inbox,
     on_event: &mut F,
 ) -> Result<AgentOutcome> {
     let mut transcript = Transcript { text: String::new(), on_event };
@@ -200,7 +226,11 @@ async fn drive<F: FnMut(AgentEvent) + Send>(
     let mut failed: HashMap<String, String> = HashMap::new();
     let mut connected_task = None;
     let max_steps = policy.max_steps;
-    for step in 1..=max_steps {
+    let offered = |task: &ConnectedTask| !(policy.browser && task.is_job_site());
+    let mut step = 0;
+    loop {
+        step += 1;
+        conversation.shorten_old_results();
         let separate = !transcript.text.is_empty();
         let mut begun = false;
         let turn = conversation
@@ -213,9 +243,16 @@ async fn drive<F: FnMut(AgentEvent) + Send>(
             })
             .await?;
         if turn.calls.is_empty() {
-            break;
+            let messages = inbox.take();
+            if messages.is_empty() {
+                break;
+            }
+            conversation.record(&turn, &[]);
+            connected_task = connected_task.or(pick_up(&mut conversation, &mut transcript, messages).filter(offered));
+            step = 0;
+            continue;
         }
-        if step == max_steps {
+        if step >= max_steps && !inbox.has_message() {
             let separator = if transcript.text.is_empty() { "" } else { "\n\n" };
             transcript.push(&format!(
                 "{separator}I stopped after {max_steps} steps before finishing. Send a message if you want me to continue."
@@ -225,12 +262,14 @@ async fn drive<F: FnMut(AgentEvent) + Send>(
         let mut results = Vec::with_capacity(turn.calls.len());
         for (position, call) in turn.calls.iter().enumerate() {
             let key = call_key(call);
-            let (step, ok) = if position >= MAX_CALLS_PER_STEP {
+            let (step, ok) = if inbox.has_message() {
+                interrupted(call, &mut transcript)
+            } else if position >= MAX_CALLS_PER_STEP {
                 skipped(call, &mut transcript)
             } else if let Some(earlier) = failed.get(&key) {
                 repeated(call, earlier, &mut transcript)
             } else {
-                let ran = run_call(call, &policy, host, approver, &mut transcript, &mut connected_task).await;
+                let ran = run_call(call, &policy, host, approver, inbox, &mut transcript, &mut connected_task).await;
                 if ran.0.status == StepStatus::Failed {
                     failed.insert(key, ran.0.output.clone());
                 }
@@ -240,14 +279,28 @@ async fn drive<F: FnMut(AgentEvent) + Send>(
             steps.push(step);
         }
         conversation.record(&turn, &results);
+        let messages = inbox.take();
+        if !messages.is_empty() {
+            connected_task = connected_task.or(pick_up(&mut conversation, &mut transcript, messages).filter(offered));
+            step = 0;
+        }
     }
     let mut text = transcript.text;
-    let marker = connector_request(&mut text).filter(|task| !(policy.browser && task.is_job_site()));
+    let marker = connector_request(&mut text).filter(offered);
     let connected_task = connected_task.or(marker);
     if text.trim().is_empty() && steps.is_empty() && connected_task.is_none() {
         bail!("The provider returned an empty reply.");
     }
     Ok(AgentOutcome { text: text.trim().to_owned(), steps, connected_task })
+}
+
+/// Hands the waiting messages to the model and returns the connection the text so far asked for.
+fn pick_up<F: FnMut(AgentEvent)>(conversation: &mut Conversation, transcript: &mut Transcript<'_, F>, messages: Vec<Message>) -> Option<ConnectedTask> {
+    conversation.add_messages(&messages);
+    let mut said = std::mem::take(&mut transcript.text);
+    let marker = connector_request(&mut said);
+    transcript.emit(AgentEvent::PickedUp { said: said.trim().to_owned(), messages });
+    marker
 }
 
 fn finished<F: FnMut(AgentEvent)>(
@@ -282,6 +335,11 @@ fn skipped<F: FnMut(AgentEvent)>(call: &ModelCall, transcript: &mut Transcript<'
     finished(transcript, call, StepStatus::Failed, output)
 }
 
+fn interrupted<F: FnMut(AgentEvent)>(call: &ModelCall, transcript: &mut Transcript<'_, F>) -> (ToolStep, bool) {
+    let call = ToolCall { id: call.id.clone(), name: call.name.clone(), arguments: arguments_of(call) };
+    finished(transcript, call, StepStatus::Declined, INTERRUPTED_OUTPUT.into())
+}
+
 fn call_key(call: &ModelCall) -> String {
     let arguments = match &call.arguments {
         Ok(value) => value.to_string(),
@@ -312,6 +370,7 @@ async fn run_call<F: FnMut(AgentEvent) + Send>(
     policy: &Policy,
     host: &dyn ToolHost,
     approver: &dyn Approver,
+    inbox: &dyn Inbox,
     transcript: &mut Transcript<'_, F>,
     connected_task: &mut Option<ConnectedTask>,
 ) -> (ToolStep, bool) {
@@ -332,7 +391,8 @@ async fn run_call<F: FnMut(AgentEvent) + Send>(
         return finished(transcript, call, status, output);
     }
     if needs_approval(policy.autonomy, spec.risk) && !approver.approve(&call, spec).await {
-        return finished(transcript, call, StepStatus::Declined, DECLINED_OUTPUT.into());
+        let output = if inbox.has_message() { INTERRUPTED_OUTPUT } else { DECLINED_OUTPUT };
+        return finished(transcript, call, StepStatus::Declined, output.into());
     }
     started(transcript, &call);
     match host.call(&call).await {

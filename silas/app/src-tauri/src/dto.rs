@@ -69,6 +69,9 @@ pub struct MessageView {
     pub at: i64,
     pub speaker_bot_id: Option<String>,
     pub attachments: Vec<AttachmentView>,
+    /// Sent while a reply was running, which has not read it yet.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub waiting: bool,
 }
 
 /// A file sent with a message, without the text read from it.
@@ -100,6 +103,7 @@ pub fn message_view(message: &Message, group_members: &[&Bot]) -> MessageView {
         at: message.at,
         speaker_bot_id: None,
         attachments: message.attachments.iter().map(AttachmentView::from).collect(),
+        waiting: false,
     };
     if matches!(message.role.as_str(), "assistant" | "bot") {
         for bot in group_members {
@@ -335,6 +339,16 @@ pub struct ToolEvent<'a> {
     pub preview: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub arguments: Option<serde_json::Value>,
+}
+
+/// The bot reads these messages next, so text that follows answers them.
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ReplyPickedUp {
+    pub chat_id: String,
+    /// What the bot had said before reading them, now a message of its own above them.
+    pub said: Option<MessageView>,
+    pub message_ids: Vec<String>,
 }
 
 #[derive(Clone, Serialize)]

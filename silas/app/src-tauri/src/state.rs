@@ -10,14 +10,14 @@ use silas_browser::Session;
 use silas_core::migration::Preview;
 use silas_core::model::{Attachment, Chat, Message, Provider, Workspace};
 use silas_core::{paths, Store};
-use tokio::task::AbortHandle;
 use uuid::Uuid;
 
 use crate::approval::Approvals;
 use crate::browser::EmbeddedBrowsers;
 use crate::connections::Connections;
-use crate::dto::WorkspaceView;
+use crate::dto::{ChatView, WorkspaceView};
 use crate::local_settings::LocalSettings;
+use crate::running::Replies;
 
 pub enum Pending {
     Model(Action),
@@ -41,7 +41,7 @@ pub struct AppState {
     pub workspace: Mutex<Workspace>,
     /// Keys entered with "Use for this session"; never written anywhere.
     pub session_keys: Mutex<HashMap<Provider, String>>,
-    pub replies: Mutex<HashMap<String, AbortHandle>>,
+    pub replies: Replies,
     pub actions: Mutex<HashMap<String, Vec<PendingAction>>>,
     /// Files added to a draft and not sent yet, by attachment id.
     pub staged: Mutex<HashMap<String, Attachment>>,
@@ -70,7 +70,7 @@ impl AppState {
             store,
             workspace: Mutex::new(workspace),
             session_keys: Mutex::default(),
-            replies: Mutex::default(),
+            replies: Replies::default(),
             actions: Mutex::default(),
             staged: Mutex::default(),
             previews: Mutex::default(),
@@ -92,13 +92,15 @@ impl AppState {
 
     pub fn view(&self, workspace: &Workspace) -> WorkspaceView {
         let local = lock(&self.local).clone();
+        let mut view = WorkspaceView::from(workspace);
+        view.chats.iter_mut().for_each(|chat| self.mark_waiting(chat));
         WorkspaceView {
             external_browser: local.external_browser,
             sign_up_email: local.sign_up_email,
             save_typed_passwords: local.save_typed_passwords,
             bot_files: local.bot_files,
             files_folder: local.files_folder,
-            ..WorkspaceView::from(workspace)
+            ..view
         }
     }
 
@@ -114,11 +116,39 @@ impl AppState {
         lock(&self.session_keys).get(&provider).cloned()
     }
 
+    /// Marks the messages the running reply has not read yet.
+    pub fn mark_waiting(&self, chat: &mut ChatView) {
+        let waiting = self.replies.waiting_ids(&chat.id);
+        for message in &mut chat.messages {
+            message.waiting = waiting.contains(&message.id);
+        }
+    }
+
+    /// Adds a message at the end of the chat, above any the running reply has not read yet.
     pub fn append(&self, chat_id: &str, message: Message) -> Result<Message> {
         let mut ws = self.ws();
-        let chat = find_chat(&mut ws, chat_id)?;
-        self.store.append_message(chat_id, &message)?;
-        chat.messages.push(message.clone());
+        let next = self.replies.waiting_ids(chat_id).into_iter().next();
+        self.place(find_chat(&mut ws, chat_id)?, message, next.as_deref())
+    }
+
+    /// Adds a message above the one with the id `next`.
+    pub fn insert_before(&self, chat_id: &str, message: Message, next: &str) -> Result<Message> {
+        self.place(find_chat(&mut self.ws(), chat_id)?, message, Some(next))
+    }
+
+    fn place(&self, chat: &mut Chat, message: Message, next: Option<&str>) -> Result<Message> {
+        match chat.messages.iter().position(|m| Some(m.id.as_str()) == next) {
+            Some(position) => {
+                let mut changed = chat.clone();
+                changed.messages.insert(position, message.clone());
+                self.store.upsert_chat(&changed)?;
+                *chat = changed;
+            }
+            None => {
+                self.store.append_message(&chat.id, &message)?;
+                chat.messages.push(message.clone());
+            }
+        }
         Ok(message)
     }
 }

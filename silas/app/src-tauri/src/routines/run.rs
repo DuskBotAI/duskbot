@@ -11,6 +11,8 @@ use tauri_plugin_notification::NotificationExt;
 
 use super::approver::RoutineApprover;
 use super::view::{detail, run_view};
+use crate::commands::replies::{answer_waiting, picked_up};
+use crate::running::ChatInbox;
 use crate::dto::{message_view, ReplyDelta, ReplyDone, ReplyError, ToolEvent};
 use crate::host::{AppToolHost, ApplicationBrowser};
 use crate::prompt::{system_prompt, SkillAccess};
@@ -132,18 +134,19 @@ pub fn start_run(app: AppHandle, state: Arc<AppState>, routine: Routine, run: Ro
     };
     let routine = state.store.routine_get(&routine.id).ok().flatten().unwrap_or(routine);
     emit_routine(&app, &state, &routine.id);
-    let mut replies = lock(&state.replies);
-    if replies.get(&chat_id).is_some_and(|reply| !reply.is_finished()) {
-        drop(replies);
-        return end_early(&app, &state, &routine, &run, RunStatus::Skipped, "Skipped: a reply was still running in the routine’s chat.");
-    }
-    let guard = RunGuard { app: app.clone(), state: state.clone(), routine: routine.clone(), run_id: run.id.clone(), chat_id: chat_id.clone(), done: false };
-    let task = tokio::spawn(async move {
-        let mut guard = guard;
-        let result = turn(&guard.app, &guard.state, &guard.routine, &bot, &guard.chat_id, &guard.run_id).await;
-        guard.complete(&bot.id, result);
+    let guard = || RunGuard { app: app.clone(), state: state.clone(), routine: routine.clone(), run_id: run.id.clone(), chat_id: chat_id.clone(), done: false };
+    let started = state.replies.start(&chat_id, || {
+        let mut guard = guard();
+        let task = tokio::spawn(async move {
+            let result = turn(&guard.app, &guard.state, &guard.routine, &bot, &guard.chat_id, &guard.run_id).await;
+            guard.complete(&bot.id, result);
+            answer_waiting(&guard.app, &guard.state, &guard.chat_id).await;
+        });
+        task.abort_handle()
     });
-    replies.insert(chat_id, task.abort_handle());
+    if !started {
+        end_early(&app, &state, &routine, &run, RunStatus::Skipped, "Skipped: a reply was still running in the routine’s chat.");
+    }
 }
 
 /// Records the run's end even when the task is aborted by `reply_stop`.
@@ -187,8 +190,7 @@ impl RunGuard {
             Err(error) => eprintln!("Could not record the routine run: {error:#}"),
         }
         self.cleanup();
-        lock(&state.replies).remove(chat_id);
-    }
+        }
 
     fn cleanup(&self) {
         let state = &self.state;
@@ -233,8 +235,9 @@ fn history(state: &AppState, chat_id: &str, routine: &Routine) -> Vec<Message> {
     messages
 }
 
-fn emit_event(app: &AppHandle, chat_id: &str, bot_id: &str, event: AgentEvent) {
+fn emit_event(app: &AppHandle, state: &AppState, chat_id: &str, bot_id: &str, event: AgentEvent) {
     let tool = match event {
+        AgentEvent::PickedUp { said, messages } => return picked_up(app, state, chat_id, said, &messages),
         AgentEvent::Delta(text) => {
             let _ = app.emit("reply:delta", ReplyDelta { chat_id, bot_id, text: &text });
             return;
@@ -305,8 +308,9 @@ async fn turn(app: &AppHandle, state: &Arc<AppState>, routine: &Routine, bot: &B
     let job_folder = state.ws().job_folder.clone();
     let connectors = state.connections.hub_for(&state.store, &job_folder, &bot.id).await.map_err(|error| eprintln!("Connectors are unavailable this run: {error:#}")).ok();
     let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id: chat_id.to_owned(), bot: bot.clone(), own_chat: true, browser, application, connectors, files: crate::documents::for_turn(app, state), can_ask_bots: true };
-    let (emitter, id, bot_id) = (app.clone(), chat_id.to_owned(), bot.id.clone());
-    let outcome = agent::run(request, &host, &approver, move |event| emit_event(&emitter, &id, &bot_id, event)).await?;
+    let inbox = ChatInbox { state: state.clone(), chat_id: chat_id.to_owned() };
+    let (emitter, worker, id, bot_id) = (app.clone(), state.clone(), chat_id.to_owned(), bot.id.clone());
+    let outcome = agent::run(request, &host, &approver, &inbox, move |event| emit_event(&emitter, &worker, &id, &bot_id, event)).await?;
     state.tool_lessons.learn(&bot.id, &outcome.steps);
     Ok(outcome.text)
 }

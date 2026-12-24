@@ -120,7 +120,7 @@ pub(crate) fn clip(text: &str, max_bytes: usize) -> &str {
     &text[..end]
 }
 
-fn chat_turn(message: &Message) -> Option<(&'static str, String)> {
+pub(crate) fn chat_turn(message: &Message) -> Option<(&'static str, String)> {
     if !matches!(message.kind.as_str(), "" | "text") {
         return None;
     }

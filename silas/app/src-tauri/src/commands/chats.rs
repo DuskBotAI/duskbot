@@ -175,7 +175,9 @@ fn update_chat(shared: &Shared, chat_id: &str, change: impl FnOnce(&mut Chat)) -
     state.store.upsert_chat(&next).map_err(text)?;
     *chat = next;
     let chat = ws.chats.iter().find(|c| c.id == chat_id).expect("chat was just updated");
-    Ok(chat_view(chat, &ws.bots))
+    let mut view = chat_view(chat, &ws.bots);
+    state.mark_waiting(&mut view);
+    Ok(view)
 }
 
 #[tauri::command]
@@ -203,9 +205,7 @@ pub async fn chat_set_members(shared: State<'_, Shared>, chat_id: String, member
 #[tauri::command]
 pub async fn chat_delete(shared: State<'_, Shared>, chat_id: String) -> Res<()> {
     let state = shared.get()?;
-    if let Some(reply) = lock(&state.replies).remove(&chat_id) {
-        reply.abort();
-    }
+    state.replies.stop(&chat_id);
     lock(&state.actions).remove(&chat_id);
     state.store.delete_chat(&chat_id).map_err(text)?;
     state.ws().chats.retain(|c| c.id != chat_id);

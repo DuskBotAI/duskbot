@@ -84,6 +84,13 @@ jobs:
         with:
           workspaces: silas
 
+      # Ubuntu 26.04's AppArmor profile for Bubblewrap takes every capability from what it starts, even for
+      # root, so the launcher can't switch to the bot's account.
+      - name: Match the WSL kernel, which has no AppArmor
+        run: |
+          profile=/etc/apparmor.d/bwrap-userns-restrict
+          if [ -e "$profile" ]; then sudo apparmor_parser --remove "$profile"; fi
+
       # Inside the Windows sandbox the launcher runs as root, which is also what the firewall needs.
       - name: Test as root
         run: |

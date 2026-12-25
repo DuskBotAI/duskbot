@@ -111,7 +111,12 @@ public final class PhoneNotifications {
         while (ids.size() > 20) ids.remove(0);
         count++;
 
-        IconCompat avatar = IconCompat.createWithBitmap(avatar(context, botId, botName));
+        boolean isRoom = notEmpty(data.get("groupId"));
+        BotNotificationIcons.Meta meta = notEmpty(botId) ? BotNotificationIcons.loadMeta(context, botId) : null;
+        String bodyId = notEmpty(data.get("body")) ? data.get("body") : (meta != null ? meta.body : null);
+        Integer accentColor = meta != null ? BotNotificationIcons.parseColor(meta.color) : null;
+        Bitmap avatarBitmap = avatar(context, botId, botName, accentColor);
+        IconCompat avatar = IconCompat.createWithBitmap(avatarBitmap);
         Person bot = new Person.Builder().setName(botName).setKey("bot:" + botId).setIcon(avatar).setImportant(true).build();
         Person you = new Person.Builder().setName(context.getString(R.string.notification_you)).build();
         NotificationCompat.MessagingStyle style = new NotificationCompat.MessagingStyle(you);
@@ -129,7 +134,8 @@ public final class PhoneNotifications {
         extras.putString(EXTRA_BOT, botName);
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, NotificationChannels.MESSAGES)
-            .setSmallIcon(R.drawable.ic_stat_duskbot)
+            .setSmallIcon(BotNotificationIcons.smallIconFor(isRoom ? null : bodyId))
+            .setLargeIcon(avatarBitmap)
             .setContentTitle(botName)
             .setContentText(body)
             .setStyle(style)
@@ -142,7 +148,7 @@ public final class PhoneNotifications {
             .setGroup(GROUP)
             .setContentIntent(tapIntent(context, threadId, tap))
             .addExtras(extras);
-        if (Build.VERSION.SDK_INT < 28) builder.setLargeIcon(avatar(context, botId, botName));
+        if (accentColor != null) builder.setColor(accentColor);
         String shortcut = conversationShortcut(context, threadId, botName, bot, avatar, tap);
         if (shortcut != null) builder.setShortcutId(shortcut);
         manager.notify(threadId, MESSAGE_ID, builder.build());
@@ -298,7 +304,11 @@ public final class PhoneNotifications {
         if (files != null) for (File file : files) if (!keep.contains(file.getName())) file.delete();
     }
 
-    private static Bitmap avatar(Context context, String botId, String botName) {
+    static void cacheBotMeta(Context context, Map<String, BotNotificationIcons.Meta> meta) {
+        BotNotificationIcons.saveMeta(context, meta);
+    }
+
+    private static Bitmap avatar(Context context, String botId, String botName, Integer accentColor) {
         int size = Math.round(64 * context.getResources().getDisplayMetrics().density);
         Bitmap cached = botId.isEmpty() ? null : BitmapFactory.decodeFile(avatarFile(context, botId).getPath());
         Bitmap out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
@@ -312,8 +322,7 @@ public final class PhoneNotifications {
             canvas.drawBitmap(cached, from, new Rect(0, 0, size, size), paint);
             return out;
         }
-        // neutral tonal circle with the bot's first letter
-        paint.setColor(0xFF6E6B68);
+        paint.setColor(accentColor != null ? accentColor : 0xFF6E6B68);
         canvas.drawOval(new RectF(0, 0, size, size), paint);
         String letter = botName.trim().isEmpty() ? "d" : new String(Character.toChars(botName.trim().codePointAt(0))).toUpperCase(Locale.getDefault());
         paint.setColor(0xFFF6F5F3);

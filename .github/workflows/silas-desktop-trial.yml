@@ -45,9 +45,11 @@ jobs:
         run: cargo test -p silas-desktop --lib --locked
 
       - name: Use real windows
+        if: ${{ !cancelled() }}
+        timeout-minutes: 15
         env:
           SILAS_TRIAL_PICTURES: ${{ runner.temp }}/pictures
-        run: cargo test -p silas-desktop --locked --test windows -- --ignored --exact the_windows_desktop_works --nocapture
+        run: cargo test -p silas-desktop --locked --test windows -- --ignored --nocapture --test-threads=1 --skip other_program
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()

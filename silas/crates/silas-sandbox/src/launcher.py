@@ -298,7 +298,8 @@ def bubblewrap(request, root, uid, work, home, filter_fd, passwd_fd, group_fd):
             args += ["--symlink", os.readlink(path), path]
         elif os.path.isdir(path):
             args += ["--ro-bind", path, path]
-    for folder in ("/etc", "/home", "/var"):
+    # A parent folder bwrap makes by itself is closed to everyone but root.
+    for folder in ("/etc", "/etc/ssl", "/home", "/var"):
         args += ["--perms", "0755", "--dir", folder]
     for name in ETC:
         args += ["--ro-bind-try", os.path.realpath(f"/etc/{name}"), f"/etc/{name}"]

@@ -131,6 +131,15 @@ async fn only_the_bots_own_folder_is_visible() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn the_folders_a_command_needs_are_open_to_it() {
+    let world = world!();
+    let closed = world.run("a", "find / -path /proc -prune -o -path /usr -prune -o -type d ! -executable -print 2>/dev/null").await;
+    assert_eq!(closed.output, "");
+    let certificates = world.run("a", "python3 -c 'import os, ssl; print(len(os.listdir(ssl.get_default_verify_paths().openssl_capath)) > 0)'").await;
+    assert_eq!(certificates.output, "True\n");
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn each_bot_keeps_its_own_home_until_a_reset() {
     let world = world!();
     world.run("a", "echo tool > ~/kept").await;

@@ -10,6 +10,7 @@ use windows::Win32::UI::Accessibility::*;
 use windows::Win32::UI::WindowsAndMessaging::{GetCursorPos, GetLastActivePopup, SetForegroundWindow, ShowWindowAsync, SW_RESTORE};
 
 use super::{input, window, Live};
+use crate::policy::Use;
 use crate::{Action, Direction, Element, Place, Reading, Window};
 
 /// Milliseconds UI Automation waits for an app to answer one question.
@@ -270,6 +271,11 @@ impl Care<'_> {
     fn real_click(&self, known: &Known, right: bool, double: bool) -> Result<()> {
         self.point_at(self.middle(known)?)?;
         self.unchanged(known)?;
+        if right {
+            let mut at = POINT::default();
+            unsafe { GetCursorPos(&mut at) }?;
+            window::part_allowed(window::part_at(at), Use::Menu)?;
+        }
         self.live.check()?;
         input::click(right, double)
     }
@@ -307,6 +313,7 @@ impl Care<'_> {
         self.may_act()?;
         let focused = unsafe { self.uia.GetFocusedElement() }.context("Silas can't tell where the typing would go, so nothing was typed")?;
         ensure!(!is_password(&focused), PASSWORD);
+        window::part_allowed(window::focused_part()?, Use::Keyboard)?;
         Ok(focused)
     }
 
@@ -324,6 +331,8 @@ impl Care<'_> {
     }
 
     fn type_text(&self, known: &Known, text: &str, replace: bool, enter: bool) -> Result<()> {
+        // A field without a window of its own answers with none.
+        window::part_allowed(unsafe { known.element.CurrentNativeWindowHandle() }.unwrap_or_default(), Use::Keyboard)?;
         let value = unsafe { known.element.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId) }.ok();
         let value = value.filter(|pattern| unsafe { pattern.CurrentIsReadOnly() }.is_ok_and(|read_only| !read_only.as_bool()));
         let set = replace && value.is_some_and(|pattern| {
@@ -470,6 +479,9 @@ impl Automation {
             (Action::Press { combo, times }, _) => {
                 for _ in 0..*times {
                     care.may_type()?;
+                    if combo.opens_menu() {
+                        window::part_allowed(window::focused_part()?, Use::Menu)?;
+                    }
                     input::nothing_held()?;
                     input::press(combo)?;
                     std::thread::sleep(Duration::from_millis(25));

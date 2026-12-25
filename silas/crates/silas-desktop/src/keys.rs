@@ -16,6 +16,11 @@ impl Combo {
     pub fn extended(&self) -> bool {
         matches!(self.key, 0x21..=0x28 | 0x2D | 0x2E)
     }
+
+    /// Whether Windows opens the menu of the selected thing for it.
+    pub fn opens_menu(&self) -> bool {
+        self.key == MENU || (self.key == F10 && self.shift)
+    }
 }
 
 const NAMED: &[(&str, u16)] = &[
@@ -24,6 +29,8 @@ const NAMED: &[(&str, u16)] = &[
     ("right", 0x27), ("arrowright", 0x27), ("down", 0x28), ("arrowdown", 0x28), ("menu", 0x5D), ("f1", 0x70), ("f2", 0x71), ("f3", 0x72), ("f4", 0x73), ("f5", 0x74), ("f6", 0x75), ("f7", 0x76),
     ("f8", 0x77), ("f9", 0x78), ("f10", 0x79), ("f11", 0x7A), ("f12", 0x7B),
 ];
+const MENU: u16 = 0x5D;
+const F10: u16 = 0x79;
 const TAB: u16 = 0x09;
 const ESCAPE: u16 = 0x1B;
 const SPACE: u16 = 0x20;
@@ -94,6 +101,7 @@ mod tests {
         assert_eq!(parse("Alt+F4").unwrap().key, 0x73);
         assert_eq!(parse("Escape").unwrap().key, ESCAPE);
         assert!(!parse("Enter").unwrap().extended());
+        assert!(["Menu", "Shift+F10"].iter().all(|keys| parse(keys).unwrap().opens_menu()) && !parse("F10").unwrap().opens_menu());
     }
 
     #[test]

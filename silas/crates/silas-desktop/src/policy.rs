@@ -15,6 +15,7 @@ const REFUSED: &[(&str, &[&str])] = &[
         "windowsterminal", "wt", "openconsole", "conhost", "cmd", "powershell", "powershell_ise", "pwsh", "wsl", "wslhost", "wslg", "msrdc", "bash", "sh", "zsh", "fish", "nu",
         "ubuntu", "debian", "kali", "mintty", "git-bash", "git-cmd", "msys2", "cygwin", "conemu", "conemu64", "conemuc", "conemuc64", "cmder", "alacritty", "wezterm", "wezterm-gui",
         "hyper", "tabby", "terminus", "kitty", "putty", "plink", "securecrt", "mobaxterm", "xshell", "termius", "warp", "rio", "ghostty", "wscript", "cscript", "mshta", "ftp", "telnet", "ssh",
+        "python", "pythonw", "py", "pyw", "rgui",
     ]),
     (REMOTE, &["mstsc", "vmconnect", "teamviewer", "anydesk", "rustdesk", "parsecd", "vncviewer", "tvnviewer", "quickassist", "remotedesktop"]),
     (PASSWORDS, &[
@@ -36,10 +37,11 @@ const REFUSED: &[(&str, &[&str])] = &[
     (SHELL, &[
         "explorer", "shellexperiencehost", "startmenuexperiencehost", "searchhost", "searchapp", "searchui", "textinputhost", "sihost", "dwm", "applicationframehost", "pickerhost",
         "powertoys.powerlauncher", "powertoys.cmdpal.ui", "microsoft.cmdpal.ui", "raycast", "everything", "listary", "flow.launcher", "wox", "totalcmd64", "totalcmd", "dopus",
+        "files", "doublecmd", "freecommander", "xyplorer", "onecommander",
     ]),
     (EDITOR, &[
         "code", "code - insiders", "vscodium", "codium", "cursor", "windsurf", "kiro", "zed", "devenv", "idea", "idea64", "pycharm", "pycharm64", "webstorm64", "rider64", "clion64", "goland64",
-        "phpstorm64", "rubymine64", "rustrover64", "datagrip64", "studio64", "fleet", "antigravity", "trae", "positron", "rstudio",
+        "phpstorm64", "rubymine64", "rustrover64", "datagrip64", "studio64", "fleet", "antigravity", "trae", "positron", "rstudio", "gvim", "emacs", "runemacs",
     ]),
 ];
 
@@ -49,6 +51,29 @@ const REFUSED_CLASSES: &[(&str, &[&str])] = &[
     (SHELL, &["progman", "workerw", "shell_traywnd", "shell_secondarytraywnd", "cabinetwclass", "explorewclass", "windows.ui.core.corewindow.shell"]),
     (SYSTEM, &["$$$secure uap dummy window class for interim dialog", "credential dialog xaml host"]),
 ];
+
+/// The parts of Windows' Open and Save dialogs that start programs, by window class.
+const ADDRESS_BAR: &str = "address band root";
+const FILE_LISTS: [&str; 2] = ["shelldll_defview", "namespacetreecontrol"];
+
+/// What a bot is about to do in a part of a window.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Use {
+    Keyboard,
+    /// A right-click or a key that opens the same menu.
+    Menu,
+}
+
+/// Security invariant: the Open and Save dialogs of an allowed app are Explorer inside, so what
+/// starts programs there is refused like Explorer itself. `classes` are those of the part and of
+/// the windows around it.
+pub fn part_refusal(classes: &[String], wanted: Use) -> Option<&'static str> {
+    let inside = |part: &str| classes.iter().any(|class| class.eq_ignore_ascii_case(part));
+    if inside(ADDRESS_BAR) {
+        return Some("The address bar of this window can start programs, so it is not available. Type the full path in the file name field instead.");
+    }
+    (wanted == Use::Menu && FILE_LISTS.into_iter().any(inside)).then_some("The menu of files and folders can start programs, so it is not available.")
+}
 
 /// The program's file name without its folder and ending, in lower case.
 pub fn program(path: &str) -> String {
@@ -115,6 +140,7 @@ mod tests {
             (r"C:\Windows\System32\conhost.exe", TERMINAL),
             (r"C:\Windows\System32\wsl.exe", TERMINAL),
             (r"C:\Users\a\AppData\Local\Microsoft\WindowsApps\ubuntu2404.exe", TERMINAL),
+            (r"C:\Users\a\AppData\Local\Programs\Python\Python313\pythonw.exe", TERMINAL),
             (r"C:\Windows\regedit.exe", SYSTEM),
             (r"C:\Windows\System32\Taskmgr.exe", SYSTEM),
             (r"C:\Program Files\WindowsApps\Microsoft.SecHealthUI_1000\SecHealthUI.exe", SYSTEM),
@@ -152,6 +178,17 @@ mod tests {
         assert!(refusal(&elevated).unwrap().contains("administrator"));
         // The title is not part of the decision, so a window can't name itself out of it or into it.
         assert_eq!(refusal(&AppFacts { name: "Windows PowerShell".into(), ..app(r"C:\x\notes.exe") }), None);
+    }
+
+    #[test]
+    fn a_file_dialog_starts_no_programs() {
+        let classes = |list: &[&str]| list.iter().map(|class| (*class).to_owned()).collect::<Vec<_>>();
+        let address = classes(&["Edit", "ComboBox", "ComboBoxEx32", "Address Band Root", "WorkerW", "ReBarWindow32", "#32770"]);
+        assert!(part_refusal(&address, Use::Keyboard).is_some() && part_refusal(&address, Use::Menu).is_some());
+        let files = classes(&["DirectUIHWND", "SHELLDLL_DefView", "DUIViewWndClassName", "#32770"]);
+        assert!(part_refusal(&files, Use::Menu).is_some() && part_refusal(&files, Use::Keyboard).is_none());
+        let name = classes(&["Edit", "ComboBox", "FloatNotifySink", "DirectUIHWND", "DUIViewWndClassName", "#32770"]);
+        assert!(part_refusal(&name, Use::Keyboard).is_none() && part_refusal(&name, Use::Menu).is_none());
     }
 
     #[test]

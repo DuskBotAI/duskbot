@@ -1,5 +1,5 @@
 //! Top-level windows and the programs behind them.
-use anyhow::{bail, ensure, Result};
+use anyhow::{bail, ensure, Context, Result};
 use windows::core::{BOOL, PCWSTR, PWSTR};
 use windows::Win32::Foundation::{CloseHandle, COLORREF, HANDLE, HWND, LPARAM, POINT, RECT};
 use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_CLOAKED};
@@ -8,8 +8,8 @@ use windows::Win32::Storage::FileSystem::{GetFileVersionInfoSizeW, GetFileVersio
 use windows::Win32::System::StationsAndDesktops::{CloseDesktop, GetUserObjectInformationW, OpenInputDesktop, DESKTOP_CONTROL_FLAGS, DESKTOP_READOBJECTS, UOI_NAME};
 use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcess, OpenProcessToken, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION};
 use windows::Win32::UI::WindowsAndMessaging::{
-    EnumChildWindows, EnumWindows, GetAncestor, GetClassNameW, GetForegroundWindow, GetWindow, GetWindowLongW, GetWindowRect, GetWindowTextW, GetWindowThreadProcessId, IsIconic, IsWindow,
-    IsWindowVisible, SetLayeredWindowAttributes, WindowFromPoint, GA_ROOT, GA_ROOTOWNER, GWL_EXSTYLE, GW_OWNER, LWA_ALPHA, WS_EX_APPWINDOW, WS_EX_TOOLWINDOW,
+    EnumChildWindows, EnumWindows, GetAncestor, GetClassNameW, GetForegroundWindow, GetGUIThreadInfo, GetWindow, GetWindowLongW, GetWindowRect, GetWindowTextW, GetWindowThreadProcessId, IsIconic, IsWindow,
+    IsWindowVisible, SetLayeredWindowAttributes, WindowFromPoint, GA_PARENT, GA_ROOT, GA_ROOTOWNER, GUITHREADINFO, GWL_EXSTYLE, GW_OWNER, LWA_ALPHA, WS_EX_APPWINDOW, WS_EX_TOOLWINDOW,
 };
 
 use crate::{policy, AppFacts, Window};
@@ -209,9 +209,30 @@ pub(super) fn in_front(window: &Window) -> bool {
     !front.is_invalid() && family(window).contains(&front)
 }
 
+/// The classes of a window and of those around it.
+fn classes(hwnd: HWND) -> Vec<String> {
+    std::iter::successors(Some(hwnd), |inner| Some(unsafe { GetAncestor(*inner, GA_PARENT) })).take_while(|hwnd| !hwnd.is_invalid()).map(class).collect()
+}
+
+pub(super) fn part_allowed(part: HWND, wanted: policy::Use) -> Result<()> {
+    policy::part_refusal(&classes(part), wanted).map_or(Ok(()), |reason| bail!(reason))
+}
+
+/// The part of the front window that has the keyboard.
+pub(super) fn focused_part() -> Result<HWND> {
+    let mut info = GUITHREADINFO { cbSize: size_of::<GUITHREADINFO>() as u32, ..Default::default() };
+    unsafe { GetGUIThreadInfo(0, &mut info) }.context("Silas can't tell where the typing would go, so nothing was typed")?;
+    Ok(info.hwndFocus)
+}
+
+/// The innermost window at a point of the screen.
+pub(super) fn part_at(point: POINT) -> HWND {
+    unsafe { WindowFromPoint(point) }
+}
+
 /// The top-level window at a point of the screen.
 pub(super) fn at(point: POINT) -> HWND {
-    unsafe { GetAncestor(WindowFromPoint(point), GA_ROOT) }
+    unsafe { GetAncestor(part_at(point), GA_ROOT) }
 }
 
 pub(crate) fn draw_layered(window: isize) -> Result<()> {

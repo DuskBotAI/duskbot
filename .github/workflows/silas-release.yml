@@ -110,15 +110,13 @@ jobs:
             os: windows-latest
             args: ""
           - name: macOS universal
-            os: macos-latest
+            os: macos-15-intel
             args: "--target universal-apple-darwin"
           - name: Linux
             os: ubuntu-22.04
             args: ""
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
-    # GitHub sometimes has no macOS runner free and gives the job up.
-    continue-on-error: ${{ matrix.name == 'macOS universal' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -167,6 +165,8 @@ jobs:
           releaseId: ${{ needs.draft.outputs.release-id }}
           args: ${{ matrix.args }}
           includeUpdaterJson: true
+          # hdiutil on GitHub's macOS 15 runners sometimes can't eject the new disk image ("Resource busy").
+          retryAttempts: ${{ runner.os == 'macOS' && 2 || 0 }}
 
   # Silas reads latest.json from the release, which GitHub serves only once the release is published.
   # GitHub's hosted macOS runners are sometimes never assigned, so a missing macOS build alone does not

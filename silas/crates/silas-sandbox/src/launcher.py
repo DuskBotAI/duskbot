@@ -40,7 +40,7 @@ PRIVATE_IPV4 = [
 
 EPERM, ENOSYS, EAFNOSUPPORT = 1, 38, 97
 AF_UNIX, AF_INET, AF_INET6, AF_NETLINK = 1, 2, 10, 16
-SOCK_DGRAM = 2
+SOCK_STREAM, SOCK_SEQPACKET = 1, 5
 CLONE_NEWUSER = 0x10000000
 SYSCALLS = {
     "x86_64": (0xC000003E, {
@@ -113,7 +113,8 @@ def syscall_filter(internet):
     op(0x45, CLONE_NEWUSER, 0, 1)
     give(fail(EPERM))
     give(allow)
-    # With internet the network namespace, and so every abstract unix socket in it, is shared.
+    # With internet the network namespace, and so every abstract unix socket in it, is shared. Only pairs that
+    # stay connected are allowed: datagram ones, which SOCK_RAW also makes, can send to any abstract address.
     families = [AF_INET, AF_INET6, AF_NETLINK] + ([] if internet else [AF_UNIX])
     op(0x15, numbers["socket"], 0, len(families) + 3)
     load(16)
@@ -122,10 +123,11 @@ def syscall_filter(internet):
     give(fail(EAFNOSUPPORT))
     give(allow)
     if internet:
-        op(0x15, numbers["socketpair"], 0, 4)
+        op(0x15, numbers["socketpair"], 0, 5)
         load(24)
         op(0x54, 0xF)
-        op(0x15, SOCK_DGRAM, 0, 1)
+        op(0x15, SOCK_STREAM, 2, 0)
+        op(0x15, SOCK_SEQPACKET, 1, 0)
         give(fail(EPERM))
     give(allow)
     return b"".join(program)
@@ -153,17 +155,21 @@ def nameservers():
 
 
 def firewall_rules(uid, dns, verb):
+    """Every WSL distribution shares these rules. `skuid` matches nothing for a packet whose socket its program has
+    already closed, so the rules name the sandbox user and never "everyone else", or they would cut others off."""
     lookups = f"ip daddr {{ {', '.join(sorted(set(dns)))} }} meta l4proto {{ tcp, udp }} th dport 53 accept" if dns else ""
     return f"""
 table inet silas_sandbox
 delete table inet silas_sandbox
 table inet silas_sandbox {{
-  chain out {{
-    type filter hook output priority -10; policy accept;
-    meta skuid != {uid} accept
+  chain sandbox {{
     {lookups}
     meta nfproto ipv6 {verb}
     ip daddr {{ {', '.join(PRIVATE_IPV4)} }} {verb}
+  }}
+  chain out {{
+    type filter hook output priority -10; policy accept;
+    meta skuid {uid} jump sandbox
   }}
 }}
 """
@@ -189,15 +195,21 @@ def mount_windows_folder(path, uid):
     subprocess.run(["mount", "--make-rprivate", "/"], check=True, capture_output=True)
     os.makedirs(MOUNTED_WORK, mode=0o700, exist_ok=True)
     options = f"uid={uid},gid={uid},umask=077,nosuid,nodev,noatime"
-    problem = ""
+    problems = []
     # Which of WSL's two file servers runs depends on whether Silas started as administrator.
     for elevated in (None, "0", "1"):
         env = {**os.environ, **({"WSL_DRVFS_ELEVATED": elevated} if elevated else {})}
-        done = subprocess.run(["mount", "-t", "drvfs", path, MOUNTED_WORK, "-o", options], capture_output=True, text=True, env=env)
+        try:
+            done = subprocess.run(
+                ["mount", "-t", "drvfs", path, MOUNTED_WORK, "-o", options], capture_output=True, text=True, errors="replace", env=env, timeout=15
+            )
+        except subprocess.TimeoutExpired:
+            problems.append("Windows did not answer")
+            continue
         if done.returncode == 0 and os.path.ismount(MOUNTED_WORK):
             return MOUNTED_WORK
-        problem = (done.stderr or done.stdout).strip()[:300] or problem
-    raise Refused(f"The bot's work folder could not be opened in the sandbox: {problem}")
+        problems.append((done.stderr or done.stdout).strip()[:200] or f"mount ended with {done.returncode}")
+    raise Refused(f"The bot's work folder could not be opened in the sandbox: {'; '.join(dict.fromkeys(problems))}")
 
 
 def make_cgroup(limits):

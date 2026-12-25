@@ -18,6 +18,8 @@ const HOMES: &str = "/var/lib/silas/homes";
 const SETUP_BASE: &str = include_str!("setup-base.sh");
 const SETUP_PACKAGES: &str = include_str!("setup-packages.sh");
 const QUICK: Duration = Duration::from_secs(30);
+/// `--terminate` waits for running programs to end before it forces them to.
+const STOP: Duration = Duration::from_secs(2 * 60);
 const SLOW: Duration = Duration::from_secs(10 * 60);
 const INSTALL: Duration = Duration::from_secs(45 * 60);
 const MAX_IMAGE_BYTES: u64 = 200 * 1024 * 1024;
@@ -104,6 +106,7 @@ fn boot_args(name: &str) -> Vec<String> {
 }
 
 /// Asks Windows to run `wsl --install` as administrator; Windows shows its own permission prompt.
+/// Exit code 3010 is Windows's "done, restart needed".
 fn elevated_install_args() -> Vec<String> {
     args([
         "-NoProfile",
@@ -111,6 +114,7 @@ fn elevated_install_args() -> Vec<String> {
         "-Command",
         "$ErrorActionPreference='Stop'; \
          $p = Start-Process -FilePath \"$env:SystemRoot\\System32\\wsl.exe\" -ArgumentList '--install','--no-distribution' -Verb RunAs -Wait -PassThru; \
+         if ($p.ExitCode -eq 3010) { exit 0 }; \
          exit $p.ExitCode",
     ])
 }
@@ -190,7 +194,10 @@ impl Wsl {
 
     async fn script(&self, script: &str, limit: Duration) -> Result<()> {
         let ran = self.run(self.command(&script_args(&self.name)), script, limit).await?;
-        ensure!(ran.ok, "Setting up the sandbox failed: {}", last_lines(&ran.text));
+        if !ran.ok {
+            eprintln!("Sandbox setup output:\n{}", ran.text);
+            bail!("Setting up the sandbox failed: {}", last_lines(&ran.text));
+        }
         Ok(())
     }
 
@@ -264,7 +271,8 @@ impl Backend for Wsl {
     }
 
     async fn build(&self, progress: &Progress<'_>) -> Result<Built> {
-        if self.missing().await {
+        let just_installed = self.missing().await;
+        if just_installed {
             progress(Step::InstallingWsl, None);
             self.turn_on_wsl().await?;
             if self.missing().await {
@@ -279,8 +287,11 @@ impl Backend for Wsl {
         progress(Step::Creating, None);
         let imported = self.wsl(&import_args(&self.name, &self.disk(), &image), SLOW).await?;
         if !imported.ok {
+            eprintln!("wsl.exe --import said:\n{}", imported.text);
             if needs_windows_feature(&imported.text) {
-                self.turn_on_wsl().await?;
+                if !just_installed {
+                    self.turn_on_wsl().await?;
+                }
                 return Ok(Built::NeedsRestart);
             }
             bail!("Windows could not create the sandbox: {}", last_lines(&imported.text));
@@ -289,7 +300,7 @@ impl Backend for Wsl {
         self.script(SETUP_BASE, SLOW).await?;
         // wsl.conf takes effect when the distribution next starts, so Windows drives and programs
         // are already cut off when packages from the internet are installed.
-        let stopped = self.wsl(&args(["--terminate", &self.name]), QUICK).await?;
+        let stopped = self.wsl(&args(["--terminate", &self.name]), STOP).await?;
         ensure!(stopped.ok, "Windows could not restart the sandbox: {}", last_lines(&stopped.text));
 
         progress(Step::InstallingTools, None);
@@ -395,7 +406,7 @@ esac
     #[cfg(unix)]
     fn fake(dir: &Path) -> Wsl {
         use std::os::unix::fs::PermissionsExt;
-        for (name, body) in [("wsl", FAKE), ("powershell", "#!/bin/sh\necho powershell >> \"$(dirname \"$0\")/log\"\n")] {
+        for (name, body) in [("wsl", FAKE), ("powershell", "#!/bin/sh\nhere=$(dirname \"$0\")\necho powershell >> \"$here/log\"\n[ ! -e \"$here/installs\" ] || rm \"$here/missing\"\n")] {
             std::fs::write(dir.join(name), body).unwrap();
             std::fs::set_permissions(dir.join(name), std::fs::Permissions::from_mode(0o755)).unwrap();
         }
@@ -436,13 +447,16 @@ esac
     #[cfg(unix)]
     #[tokio::test]
     async fn turning_on_a_windows_feature_ends_in_a_restart() {
-        for cause in ["missing", "off"] {
+        for causes in [["missing"].as_slice(), &["off"], &["missing", "installs", "off"]] {
             let dir = tempfile::tempdir().unwrap();
             let wsl = fake(dir.path());
-            std::fs::write(dir.path().join(cause), "").unwrap();
-            assert_eq!(wsl.build(&|_, _| {}).await.unwrap(), Built::NeedsRestart, "{cause}");
+            for cause in causes {
+                std::fs::write(dir.path().join(cause), "").unwrap();
+            }
+            assert_eq!(wsl.build(&|_, _| {}).await.unwrap(), Built::NeedsRestart, "{causes:?}");
             let log = std::fs::read_to_string(dir.path().join("log")).unwrap();
-            assert!(log.contains("powershell") && !log.contains("--distribution"));
+            assert!(!log.contains("--distribution"));
+            assert_eq!(log.matches("powershell").count(), 1, "Windows asks for permission once: {causes:?}");
         }
     }
 }

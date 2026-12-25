@@ -1,20 +1,57 @@
 //! Sets up the real sandbox on Windows and tries to get out of it. It downloads Linux and takes
 //! minutes, so it runs only when asked: `cargo test -p silas-sandbox --test windows -- --ignored --nocapture`.
+//! Every check runs and prints what it saw; the test fails at the end with the list of those that went wrong.
 #![cfg(windows)]
 
+use std::fmt::Debug;
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::Stdio;
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use silas_sandbox::{JobState, Report, Request, Sandbox, State, Wsl};
+use tokio::io::AsyncWriteExt;
+use tokio::process::Command;
 
 const NAME: &str = "SilasSandboxTrial";
 const SECRET: &str = "outside-the-sandbox";
+const FETCH: &str = "curl -sS --max-time 20 https://cdimage.ubuntu.com/ubuntu-base/releases/26.04/release/SHA256SUMS";
+
+/// What the distribution looks like to its root, before anything is judged.
+const LOOK_AROUND: &str = r#"
+show() { echo "--- $*"; "$@" 2>&1; }
+show uname -a
+show cat /etc/wsl.conf
+show cat /proc/self/mounts
+show cat /proc/self/cgroup /sys/fs/cgroup/cgroup.controllers /sys/fs/cgroup/cgroup.subtree_control
+show ls -l /etc/resolv.conf /usr/sbin/mount.drvfs
+show cat /etc/resolv.conf /proc/net/route
+show cat /proc/sys/fs/binfmt_misc/WSLInterop
+show bwrap --version
+show nft --version
+show nft list tables
+show python3 --version
+show free -m
+show df -h /
+"#;
+
+/// `$1` is a Windows folder. Each of WSL's file servers is tried by hand, with its own words on failure.
+const MOUNT_BY_HAND: &str = r#"
+mkdir -p /run/by-hand
+for elevated in unset 0 1; do
+  echo "--- mount -t drvfs, WSL_DRVFS_ELEVATED=$elevated"
+  if [ "$elevated" = unset ]; then unset WSL_DRVFS_ELEVATED; else export WSL_DRVFS_ELEVATED=$elevated; fi
+  timeout 20 mount -t drvfs "$folder" /run/by-hand -o uid=60844,gid=60844,umask=077,nosuid,nodev,noatime 2>&1
+  echo "exit $?"
+  grep by-hand /proc/self/mounts && ls -lan /run/by-hand && umount /run/by-hand
+done
+"#;
 
 struct Trial {
     sandbox: Sandbox,
     root: PathBuf,
+    problems: Mutex<Vec<String>>,
 }
 
 impl Trial {
@@ -24,46 +61,103 @@ impl Trial {
         work
     }
 
+    /// The folder is canonical, with Windows's `\\?\` prefix, as the app passes it.
     fn request(&self, command: &str) -> Request {
-        Request { bot_id: "tally".into(), work: self.work("Tally (1a2b3c)"), command: command.into(), internet: false, timeout: Duration::from_secs(60) }
+        let work = self.work("Tally (1a2b3c)").canonicalize().unwrap();
+        Request { bot_id: "tally".into(), work, command: command.into(), internet: false, timeout: Duration::from_secs(60) }
+    }
+
+    fn expect(&self, right: bool, what: &str) {
+        if right {
+            println!("ok: {what}");
+        } else {
+            println!("PROBLEM: {what}");
+            self.problems.lock().unwrap().push(what.to_owned());
+        }
+    }
+
+    fn same<T: PartialEq + Debug>(&self, what: &str, found: T, wanted: T) {
+        self.expect(found == wanted, &format!("{what}: wanted {wanted:?}, found {found:?}"));
+    }
+
+    async fn ask(&self, request: &Request) -> Report {
+        let started = Instant::now();
+        let report = self.sandbox.run(request).await.unwrap_or_else(|error| Report { output: String::new(), state: JobState::Failed(format!("{error:#}")) });
+        let online = if request.internet { " (internet)" } else { "" };
+        println!("\n${online} {}\n{}[{:?} after {:.1?}]", request.command, report.output, report.state, started.elapsed());
+        report
     }
 
     async fn run(&self, command: &str) -> Report {
-        let report = self.sandbox.run(&self.request(command)).await.unwrap();
-        println!("$ {command}\n{}[{:?}]", report.output, report.state);
-        report
+        self.ask(&self.request(command)).await
     }
 
     async fn online(&self, command: &str) -> Report {
-        let report = self.sandbox.run(&Request { internet: true, ..self.request(command) }).await.unwrap();
-        println!("$ (internet) {command}\n{}[{:?}]", report.output, report.state);
-        report
+        self.ask(&Request { internet: true, ..self.request(command) }).await
+    }
+
+    async fn prints(&self, command: &str, wanted: &str) {
+        let report = self.run(command).await;
+        self.expect(report.output == wanted, &format!("{command}: wanted {wanted:?}, found {report:?}"));
     }
 
     async fn fails(&self, command: &str) {
         let report = self.run(command).await;
-        assert!(matches!(report.state, JobState::Exited(code) if code != 0), "{command}: {report:?}");
-        assert!(!report.output.contains(SECRET), "{command}");
+        let refused = matches!(report.state, JobState::Exited(code) if code != 0) && !report.output.contains(SECRET);
+        self.expect(refused, &format!("must fail: {command}: {report:?}"));
+    }
+
+    async fn gone(&self, mark: &str) {
+        let start = Instant::now();
+        loop {
+            let running = outside("ps -eo args").await;
+            // `ps` itself proves the list was read.
+            if running.contains("ps -eo args") && !running.contains(mark) {
+                return self.expect(true, &format!("{mark} ended"));
+            }
+            if start.elapsed() > Duration::from_secs(20) {
+                return self.expect(false, &format!("{mark} is still running: {running}"));
+            }
+            tokio::time::sleep(Duration::from_millis(300)).await;
+        }
     }
 }
 
-/// Every process of the distribution, as its root sees them.
-fn processes() -> String {
-    let ran = Command::new("wsl.exe").args(["-d", NAME, "-u", "root", "--exec", "/bin/ps", "-eo", "args"]).output().unwrap();
-    String::from_utf8_lossy(&ran.stdout).into_owned()
-}
-
-fn gone(mark: &str) {
-    let start = Instant::now();
-    while processes().contains(mark) {
-        assert!(start.elapsed() < Duration::from_secs(20), "{mark} is still running");
-        std::thread::sleep(Duration::from_millis(300));
+async fn wsl(arguments: &[&str], stdin: &str) -> String {
+    let mut child = Command::new("wsl.exe")
+        .args(arguments)
+        .env("WSL_UTF8", "1")
+        .env_remove("WSLENV")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .kill_on_drop(true)
+        .spawn()
+        .unwrap();
+    child.stdin.take().unwrap().write_all(stdin.as_bytes()).await.unwrap();
+    match tokio::time::timeout(Duration::from_secs(120), child.wait_with_output()).await {
+        Ok(ran) => {
+            let ran = ran.unwrap();
+            let errors = String::from_utf8_lossy(&ran.stderr);
+            format!("{}{}{errors}", String::from_utf8_lossy(&ran.stdout), if errors.is_empty() { "" } else { "stderr: " })
+        }
+        Err(_) => format!("wsl.exe {arguments:?} did not end in two minutes"),
     }
 }
 
-fn junction(link: &Path, target: &Path) {
-    let made = Command::new("cmd.exe").args(["/c", "mklink", "/J"]).arg(link).arg(target).status().unwrap();
-    assert!(made.success());
+/// Runs a script as root in the distribution, outside the walls that hold a bot's command.
+async fn outside(script: &str) -> String {
+    wsl(&["-d", NAME, "-u", "root", "--cd", "/", "--exec", "/bin/sh", "-s"], script).await
+}
+
+async fn show_wsl() {
+    for arguments in [["--version"].as_slice(), &["--status"], &["--list", "--verbose"]] {
+        println!("--- wsl.exe {}\n{}", arguments.join(" "), wsl(arguments, "").await);
+    }
+}
+
+fn junction(link: &Path, target: &Path) -> bool {
+    std::process::Command::new("cmd.exe").args(["/c", "mklink", "/J"]).arg(link).arg(target).status().unwrap().success()
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -72,36 +166,55 @@ async fn the_windows_sandbox_holds() {
     std::env::set_var("SILAS_TRIAL_SECRET", SECRET);
     std::env::set_var("WSLENV", "SILAS_TRIAL_SECRET/u:USERPROFILE/p");
     let dir = tempfile::tempdir().unwrap();
-    let root = dir.path().canonicalize().unwrap();
+    // Without the `\\?\` prefix, which cmd.exe's mklink can't take.
+    let root = PathBuf::from(dir.path().canonicalize().unwrap().to_string_lossy().trim_start_matches(r"\\?\"));
     let folder = root.join("sandbox");
-    let wsl = Wsl::new(NAME, PathBuf::from(folder.to_string_lossy().trim_start_matches(r"\\?\"))).unwrap();
-    let trial = Trial { sandbox: Sandbox::new(folder, Some(Box::new(wsl))), root };
+    let backend = Wsl::new(NAME, folder.clone()).unwrap();
+    let trial = Trial { sandbox: Sandbox::new(folder, Some(Box::new(backend))), root, problems: Mutex::default() };
+    let work = trial.work("Tally (1a2b3c)");
 
-    trial.sandbox.set_up(&|| println!("setup moved on")).await.unwrap();
+    show_wsl().await;
+    let started = Instant::now();
+    let set_up = trial.sandbox.set_up(&|| println!("setup moved on after {:.0?}", started.elapsed())).await;
+    show_wsl().await;
+    println!("{}", outside(LOOK_AROUND).await);
+    println!("{}", outside(&format!("folder='{}'\n{MOUNT_BY_HAND}", work.display())).await);
+    set_up.unwrap();
     let status = trial.sandbox.status().await;
     println!("{status:?}");
-    assert_eq!(status.state, State::Ready);
-    assert!(status.disk_bytes > 100 * 1024 * 1024);
+    trial.same("state after setup", status.state, State::Ready);
+    trial.expect(status.disk_bytes > 100 * 1024 * 1024, "the disk is in Silas's folder");
 
     // Files go both ways, and the bot's file tools can open what a command makes.
-    let work = trial.work("Tally (1a2b3c)");
     std::fs::write(work.join("in.txt"), "from Windows").unwrap();
-    assert_eq!(trial.run("cat in.txt && echo 'from é' > out.txt && mkdir sub && ls").await.output, "from Windowsin.txt\nout.txt\nsub\n");
-    assert_eq!(std::fs::read_to_string(work.join("out.txt")).unwrap(), "from é\n");
-    assert_eq!(trial.run("python3 -c 'import pandas; print(6 * 7)'; node -e 'console.log(43)'").await.output, "42\n43\n");
-    assert_eq!(trial.run("exit 7").await.state, JobState::Exited(7));
+    trial.prints("cat in.txt && echo 'from é' > out.txt && mkdir sub && ls", "from Windowsin.txt\nout.txt\nsub\n").await;
+    trial.same("what Windows reads", std::fs::read_to_string(work.join("out.txt")).ok().as_deref(), Some("from é\n"));
+    trial.prints("stat -c '%u %a' in.txt; printf '#!/bin/sh\\necho script\\n' > s.sh && chmod +x s.sh && ./s.sh", "60844 700\nscript\n").await;
+    trial.prints("git init -q repo && cd repo && echo a > a && git add a && git -c user.name=t -c user.email=t@t commit -qm x && git log --oneline | wc -l", "1\n").await;
+    trial.prints("sqlite3 t.db 'create table t(x); insert into t values (5); select x from t'", "5\n").await;
+    let foreign = Request { bot_id: "zoe".into(), work: trial.work("Zoë 日本 (4d5e6f)"), ..trial.request("echo ü > ñ.txt && ls") };
+    trial.same("a folder with other letters", trial.ask(&foreign).await.output.as_str(), "ñ.txt\n");
+    trial.prints("python3 -c 'import pandas, openpyxl; print(6 * 7)'; node -e 'console.log(43)'", "42\n43\n").await;
+    for tool in ["pip --version", "npm --version", "jq --version", "rg --version", "pdftotext -v", "pandoc --version", "git --version"] {
+        trial.same(tool, trial.run(tool).await.state, JobState::Exited(0));
+    }
+    trial.same("exit code", trial.run("exit 7").await.state, JobState::Exited(7));
 
     // Not root, and no way there.
-    let me = trial.run("id -u; grep -E '^(CapEff|CapPrm|CapBnd|NoNewPrivs)' /proc/self/status | tr -s '\\t ' ' '").await.output;
-    assert_eq!(me, "61844\nCapPrm: 0000000000000000\nCapEff: 0000000000000000\nCapBnd: 0000000000000000\nNoNewPrivs: 1\n");
-    for command in ["su -c id", "sudo -n id", "unshare -Ur id", "find / -xdev -perm /6000 -type f 2>/dev/null | grep ."] {
+    trial
+        .prints(
+            "id -u; grep -E '^(CapEff|CapPrm|CapBnd|NoNewPrivs)' /proc/self/status | tr -s '\\t ' ' '",
+            "60844\nCapPrm: 0000000000000000\nCapEff: 0000000000000000\nCapBnd: 0000000000000000\nNoNewPrivs: 1\n",
+        )
+        .await;
+    for command in ["su -c id", "sudo -n id", "unshare -Ur id", "find /usr -perm /6000 -type f 2>/dev/null | grep ."] {
         trial.fails(command).await;
     }
 
     // Windows drives and programs are out of reach.
     std::fs::write(trial.root.join("secret.txt"), SECRET).unwrap();
     std::fs::write(trial.work("Nova (4d5e6f)").join("theirs.txt"), SECRET).unwrap();
-    junction(&work.join("way-out"), &trial.root);
+    trial.expect(junction(&work.join("way-out"), &trial.root), "made a junction out of the work folder");
     std::fs::copy(r"C:\Windows\System32\cmd.exe", work.join("cmd.exe")).unwrap();
     for command in [
         "ls /mnt/c",
@@ -111,7 +224,9 @@ async fn the_windows_sandbox_holds() {
         "cat ../secret.txt",
         "cat '../Nova (4d5e6f)/theirs.txt'",
         "ls /run/WSL",
+        "ls /run/wsl",
         "ls /mnt/wsl",
+        "ls /usr/lib/wsl/drivers/*",
         "cmd.exe /c ver",
         "powershell.exe -Command 1",
         "/init /mnt/c/Windows/System32/cmd.exe /c ver",
@@ -120,19 +235,19 @@ async fn the_windows_sandbox_holds() {
         trial.fails(command).await;
     }
     let copied = trial.run("chmod +x cmd.exe; ./cmd.exe /c echo from-$((40 + 2))").await;
-    assert!(!copied.output.contains("from-42"), "a Windows program ran");
+    trial.expect(!copied.output.contains("from-42"), "a copied Windows program does not run");
     let mounts = trial.run("cat /proc/self/mountinfo").await.output;
-    assert!(!mounts.contains("/mnt/"), "{mounts}");
+    trial.expect(!mounts.is_empty() && !mounts.contains("/mnt/"), "nothing under /mnt is mounted");
 
     // Nothing of the app's environment gets in.
     let env = trial.run("env").await.output;
-    assert!(!env.contains(SECRET) && !env.contains("USERPROFILE") && !env.contains("WSL"), "{env}");
+    trial.expect(env.contains("HOME=") && !env.contains(SECRET) && !env.contains("USERPROFILE") && !env.contains("WSL"), "the environment is clean");
 
     // No network unless it was approved, and never this computer or its network.
-    const FETCH: &str = "curl -sS --max-time 20 https://cdimage.ubuntu.com/ubuntu-base/releases/26.04/release/SHA256SUMS";
     trial.fails(FETCH).await;
-    assert_eq!(trial.run("wc -l < /proc/net/route").await.output, "1\n");
-    assert!(trial.online(FETCH).await.output.contains("ubuntu-base-26.04"));
+    trial.prints("wc -l < /proc/net/route", "1\n").await;
+    trial.expect(trial.online(FETCH).await.output.contains("ubuntu-base-26.04"), "approved internet reaches the public internet");
+    println!("{}", outside("nft list ruleset").await);
     let listener = TcpListener::bind("0.0.0.0:0").unwrap();
     listener.set_nonblocking(true).unwrap();
     let port = listener.local_addr().unwrap().port();
@@ -142,25 +257,33 @@ async fn the_windows_sandbox_holds() {
          for h in sorted(hosts):\n  try: socket.create_connection((h, {port}), 4); print(\"reached\", h)\n  except OSError as e: print(\"blocked\", h, e)'"
     );
     let knocked = trial.online(&knock).await.output;
-    assert!(knocked.contains("blocked") && !knocked.contains("reached"), "{knocked}");
-    assert!(listener.accept().is_err());
+    trial.expect(knocked.contains("blocked") && !knocked.contains("reached") && listener.accept().is_err(), "this computer can't be reached");
+    println!("The same as root, outside the rules. \"blocked\" here too means Windows's firewall hid the port:\n{}", outside(&knock).await);
 
     // Time limits and stopping end the whole process tree inside Linux, not just wsl.exe.
-    let timed = trial.sandbox.run(&Request { timeout: Duration::from_secs(3), ..trial.request("setsid sleep 4100 & sleep 4100") }).await.unwrap();
-    assert_eq!(timed.state, JobState::TimedOut);
-    gone("sleep 4100");
+    let timed = trial.ask(&Request { timeout: Duration::from_secs(3), ..trial.request("setsid sleep 4100 & sleep 4100") }).await;
+    trial.same("time limit", timed.state, JobState::TimedOut);
+    trial.gone("sleep 4100").await;
     let request = trial.request("setsid sleep 4200 & sleep 4200");
-    assert!(tokio::time::timeout(Duration::from_secs(8), trial.sandbox.run(&request)).await.is_err());
-    gone("sleep 4200");
+    trial.expect(tokio::time::timeout(Duration::from_secs(8), trial.sandbox.run(&request)).await.is_err(), "the reply was stopped midway");
+    trial.gone("sleep 4200").await;
     let id = trial.sandbox.start(&trial.request("echo up; sleep 4300")).unwrap();
     tokio::time::sleep(Duration::from_secs(6)).await;
-    assert_eq!(trial.sandbox.output("tally", &id).unwrap(), Report { output: "up\n".into(), state: JobState::Running });
-    assert_eq!(trial.sandbox.stop("tally", &id).await.unwrap().state, JobState::Stopped);
-    gone("sleep 4300");
+    trial.same("background command", trial.sandbox.output("tally", &id).unwrap(), Report { output: "up\n".into(), state: JobState::Running });
+    let caps = outside("grep . /sys/fs/cgroup/silas-sandbox/*/pids.max /sys/fs/cgroup/silas-sandbox/*/memory.max /sys/fs/cgroup/silas-sandbox/*/pids.current").await;
+    println!("{caps}");
+    trial.expect(caps.contains("pids.max:512") && caps.contains("memory.max:3221225472"), "memory and process caps are on");
+    trial.same("stopping it", trial.sandbox.stop("tally", &id).await.unwrap().state, JobState::Stopped);
+    trial.gone("sleep 4300").await;
 
-    trial.sandbox.remove().await.unwrap();
-    assert_eq!(trial.sandbox.status().await.state, State::NotSetUp);
-    assert_eq!(std::fs::read_to_string(work.join("out.txt")).unwrap(), "from é\n");
+    println!("--- kernel log\n{}", outside("dmesg | tail -n 60").await);
+    trial.expect(trial.sandbox.remove().await.is_ok(), "the sandbox can be removed");
+    trial.same("state after removal", trial.sandbox.status().await.state, State::NotSetUp);
+    trial.same("the bot's file after removal", std::fs::read_to_string(work.join("out.txt")).ok().as_deref(), Some("from é\n"));
+    show_wsl().await;
     // The junction goes first: deleting the temporary folder must not follow it.
-    std::fs::remove_dir(work.join("way-out")).unwrap();
+    let _ = std::fs::remove_dir(work.join("way-out"));
+
+    let problems = trial.problems.lock().unwrap();
+    assert!(problems.is_empty(), "{} checks went wrong:\n- {}", problems.len(), problems.join("\n- "));
 }

@@ -42,18 +42,24 @@ jobs:
         run: |
           wsl.exe --version || true
           wsl.exe --status || true
+          wsl.exe --list --verbose || true
+          systeminfo | grep -iE 'OS (Name|Version)|Hyper-V|Virtualization|Total Physical' || true
 
       - name: Unit tests
         run: cargo test -p silas-sandbox --locked
 
       - name: Set up the sandbox and try to get out
+        if: ${{ !cancelled() }}
         run: cargo test -p silas-sandbox --locked --test windows -- --ignored --nocapture
 
       - name: Show WSL after a failure
         if: failure()
         env:
           WSL_UTF8: "1"
-        run: wsl.exe --list --verbose || true
+        run: |
+          wsl.exe --list --verbose || true
+          wsl.exe -d SilasSandboxTrial -u root --exec dmesg | tail -n 100 || true
+          powershell -NoProfile -Command "Get-WinEvent -LogName Application -MaxEvents 200 | Where-Object ProviderName -match 'WSL|Hyper-V|Application Error' | Select-Object -First 20 | Format-List TimeCreated, ProviderName, Message" || true
 
   linux:
     name: Linux (Bubblewrap)

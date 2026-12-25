@@ -1,8 +1,8 @@
 set -eu
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 
-groupadd --gid 61844 silas
-useradd --uid 61844 --gid 61844 --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin silas
+groupadd --gid 60844 silas
+useradd --uid 60844 --gid 60844 --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin silas
 passwd --lock root >/dev/null
 passwd --lock silas >/dev/null
 

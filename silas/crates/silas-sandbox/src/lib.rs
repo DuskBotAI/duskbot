@@ -21,9 +21,10 @@ pub use job::{JobState, Report};
 pub use local::Local;
 pub use wsl::{Wsl, DISTRO};
 
-/// The user bots' commands run as. An unusual number, because the firewall rule that protects the
-/// home network matches it in the virtual machine every WSL distribution shares.
-pub const BOT_UID: u32 = 61844;
+/// The user bots' commands run as. The firewall rule that protects the home network matches this number
+/// in the virtual machine every WSL distribution shares, so it is one that systemd leaves unused
+/// (60706 to 61183): it never belongs to a service or person of another distribution.
+pub const BOT_UID: u32 = 60844;
 pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(2 * 60);
 pub const MAX_TIMEOUT: Duration = Duration::from_secs(30 * 60);
 pub const MAX_COMMAND_BYTES: usize = 100 * 1024;

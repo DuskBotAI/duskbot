@@ -2,8 +2,8 @@
 //! With `SILAS_SANDBOX_TESTS=required` a computer that can't run them fails instead of skipping.
 #![cfg(target_os = "linux")]
 
-use std::io::Write;
-use std::net::TcpListener;
+use std::io::{Read, Write};
+use std::net::{TcpListener, TcpStream};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -208,12 +208,35 @@ async fn there_is_no_network_unless_it_was_approved() {
             assert_eq!(*state, JobState::Exited(1), "{}", report.output);
             let socket = Request { internet: true, ..world.request("a", "python3 -c 'import socket; socket.socket(socket.AF_UNIX)'") };
             assert!(world.sandbox.run(&socket).await.unwrap().output.contains("Errno 97"));
+            for kind in ["DGRAM", "RAW"] {
+                let pair = Request { internet: true, ..world.request("a", &format!("python3 -c 'import socket; socket.socketpair(socket.AF_UNIX, socket.SOCK_{kind})'")) };
+                assert!(world.sandbox.run(&pair).await.unwrap().output.contains("Errno 1]"), "{kind}");
+            }
             let children = Request { internet: true, ..world.request("a", "python3 -c 'import subprocess; print(subprocess.check_output([\"echo\", \"ok\"]))'") };
             assert_eq!(world.sandbox.run(&children).await.unwrap().output, "b'ok\\n'\n");
         }
     }
     listener.set_nonblocking(true).unwrap();
     assert!(listener.accept().is_err(), "nothing reached this computer");
+    tokio::task::spawn_blocking(others_keep_their_connections).await.unwrap();
+}
+
+/// The firewall is shared with every other program: one that sends and closes at once must still deliver everything.
+fn others_keep_their_connections() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let mut reader = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+    let mut writer = listener.accept().unwrap().0;
+    writer.set_nonblocking(true).unwrap();
+    let mut sent = 0;
+    while let Ok(count) = writer.write(&[b'x'; 65536]) {
+        sent += count;
+    }
+    drop(writer);
+    std::thread::sleep(Duration::from_millis(300));
+    reader.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+    let mut received = Vec::new();
+    reader.read_to_end(&mut received).expect("the connection of another program was cut off");
+    assert_eq!(received.len(), sent);
 }
 
 #[tokio::test(flavor = "multi_thread")]

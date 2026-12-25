@@ -4,6 +4,7 @@
 
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
+use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -31,9 +32,11 @@ impl World {
         Some(Self { dir, sandbox })
     }
 
+    /// Closed to everyone but the bot, like a Windows folder in the real sandbox.
     fn work(&self, bot: &str) -> PathBuf {
         let work = self.dir.path().join("files").join(bot);
         std::fs::create_dir_all(&work).unwrap();
+        std::fs::set_permissions(&work, std::fs::Permissions::from_mode(0o700)).unwrap();
         work
     }
 

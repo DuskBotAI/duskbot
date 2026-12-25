@@ -312,13 +312,14 @@ def bubblewrap(request, root, uid, work, home, filter_fd, passwd_fd, group_fd):
     for folder in ("/dev/shm", "/tmp"):
         args += ["--perms", "1777", "--size", size, "--tmpfs", folder]
     args += ["--symlink", "/tmp", "/var/tmp"]
-    args += ["--bind", home, "/home/bot", "--bind", work, "/work", "--chdir", "/work", "--remount-ro", "/", "--"]
+    args += ["--bind", home, "/home/bot", "--bind", work, "/work", "--chdir", "/", "--remount-ro", "/", "--"]
     if root:
         args += [
             "setpriv", "--reuid", str(uid), "--regid", str(uid), "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all",
             "--bounding-set=-all", "--no-new-privs", "--",
         ]
-    return args + ["bash", "-c", request["command"]]
+    # The bot's folder is closed to everyone else, even to root without capabilities, so only the bot's account can enter it.
+    return args + ["env", "--chdir=/work", "bash", "-c", request["command"]]
 
 
 def run(request):

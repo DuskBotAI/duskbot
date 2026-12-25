@@ -534,8 +534,8 @@ const __APP_VERSION__: string;
        * bridge is absent in the browser. "cloud" is the
        * duskbot://cloud link (Settings → dusk cloud, opened by the link). */
       onOpenAppSettings?(cb: (section?: "organization" | "cloud" | "cloud-settings" | "cloud-add" | "cloud-add-howto") => void): () => void;
-      /** Updates the native Dock/taskbar unread indicator. */
-      setUnreadCount?(count: number): void;
+      /** Updates the native Dock/taskbar unread indicator (and optional latest unread bot icon on Windows). */
+      setUnreadCount?(count: number, indicator?: { botName?: string; iconDataUrl?: string }): void;
       /** Opens a live desktop as a sandboxed window owned by dusk bot. */
       desktopViewer?: {
         open(url: string, title: string, contextId: string): Promise<boolean>;

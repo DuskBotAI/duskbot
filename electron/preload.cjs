@@ -512,7 +512,7 @@ const bridge = {
     }
     return () => slackOAuthListeners.delete(cb);
   },
-  setUnreadCount: (count) => ipcRenderer.send("desktop:unread-count", count),
+  setUnreadCount: (count, indicator) => ipcRenderer.send("desktop:unread-count", count, indicator),
   desktopViewer: {
     open: (url, title, contextId) => ipcRenderer.invoke("desktop-viewer:open", url, title, contextId),
     close: (contextId) => ipcRenderer.invoke("desktop-viewer:close", contextId),

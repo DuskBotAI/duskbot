@@ -4,6 +4,7 @@ use anyhow::Result;
 use async_trait::async_trait;
 use serde_json::Value;
 use silas_ai::{Risk, ToolCall, ToolHost, ToolSpec};
+use silas_connectors::builtin::{GoogleConnector, JobsConnector, TrackerConnector};
 use silas_connectors::framework::ConnectorHub;
 use silas_core::model::{Autonomy, Routine};
 use silas_core::triggers::{Event, Source};
@@ -22,6 +23,7 @@ const ASK_FROM_OUTSIDE: [&str; 10] = [
 fn offered(spec: &ToolSpec) -> bool {
     !crate::apps::TOOLS.contains(&spec.name.as_str())
 }
+const BUILT_IN: [&str; 3] = [GoogleConnector::ID, JobsConnector::ID, TrackerConnector::ID];
 
 /// Security invariant: outside text can reach the runs of a routine with an event trigger, also its
 /// scheduled ones through the chat's history, so none of them runs without asking.
@@ -43,10 +45,12 @@ pub struct CarefulHost<'a> {
 }
 
 impl<'a> CarefulHost<'a> {
-    /// Connector tools the person marked as safe count as risky again.
+    /// Security invariant: connector tools the person marked as safe count as risky again, and so do
+    /// all tools of added servers: only the server itself says that one is read only, and its
+    /// arguments still reach it.
     pub fn new(inner: &'a dyn ToolHost, connectors: Option<&ConnectorHub>) -> Self {
         let connectors = connectors.map(ConnectorHub::tools).unwrap_or_default();
-        let risky = connectors.into_iter().filter(|t| t.default_risk == Risk::Risky).map(|t| t.name);
+        let risky = connectors.into_iter().filter(|t| t.default_risk == Risk::Risky || !BUILT_IN.contains(&t.connector_id.as_str())).map(|t| t.name);
         Self { inner, risky: risky.chain(ASK_FROM_OUTSIDE.map(str::to_owned)).collect() }
     }
 }
@@ -134,7 +138,7 @@ Now do the routine's task as the person wrote it above the data.",
 mod tests {
     use serde_json::json;
     use silas_ai::tools::needs_approval;
-    use silas_connectors::builtin::GoogleConnector;
+    use silas_connectors::framework::{Connector, ConnectorStatus};
     use silas_core::connectors::{ToolOverride, ToolRisk};
     use silas_core::triggers::Triggers;
 
@@ -183,6 +187,35 @@ mod tests {
         fn always_asks(&self, call: &ToolCall) -> bool {
             crate::sandbox::always_asks(call)
         }
+    }
+
+    struct Added;
+
+    #[async_trait]
+    impl Connector for Added {
+        fn id(&self) -> &str {
+            "my-server"
+        }
+        fn name(&self) -> &str {
+            "My server"
+        }
+        async fn status(&self) -> ConnectorStatus {
+            unreachable!()
+        }
+        fn specs(&self) -> Vec<ToolSpec> {
+            vec![ToolSpec { name: "fetch".into(), description: String::new(), parameters: json!({}), risk: Risk::Safe }]
+        }
+        async fn call(&self, _: &ToolCall) -> Result<String> {
+            unreachable!()
+        }
+    }
+
+    #[test]
+    fn tools_that_an_added_server_calls_read_only_ask_but_reading_google_does_not() {
+        let hub = ConnectorHub::new(vec![std::sync::Arc::new(Added), std::sync::Arc::new(GoogleConnector::new())]);
+        let careful = CarefulHost::new(&hub, Some(&hub));
+        let risk = |name: &str| careful.specs().into_iter().find(|s| s.name.contains(name)).unwrap().risk;
+        assert_eq!((risk("fetch"), risk("search")), (Risk::Risky, Risk::Safe));
     }
 
     #[test]

@@ -384,7 +384,9 @@ for (const page of pages) {
 if (!WAITLIST_HOME) {
   const home = pages.find((page) => page.name === 'home');
   const body = fs.readFileSync(path.join(here, 'pages', 'home.html'), 'utf8');
-  write('/dark', layout({ ...home, page: 'home', at: '/dark', body, noindex: true, dark: true }), { index: false });
+  // the day and dark button, a pixel sun and a pixel moon, sits beside sign in on every width
+  const lamp = `<button class="lamp" type="button" aria-label="switch to day"><svg class="lamp-sun" viewBox="0 0 16 16" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 4h4v1h1v1h1v4h-1v1h-1v1H6v-1H5v-1H4V6h1V5h1zM7 1h2v2H7zM7 13h2v2H7zM1 7h2v2H1zM13 7h2v2h-2zM3 3h1v1H3zM12 3h1v1h-1zM3 12h1v1H3zM12 12h1v1h-1z"/></svg><svg class="lamp-moon" viewBox="0 0 16 16" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 2h3v1H8v1H7v4h1v1h1v1h4V9h1v2h-1v1h-1v1h-1v1H6v-1H4v-1H3v-1H2V6h1V4h1V3h2z"/></svg></button>`;
+  write('/dark', layout({ ...home, page: 'home', at: '/dark', body, noindex: true, dark: true }).replace(/(<header class="bar">[\s\S]*?)(<a class="cta")/, (_, lead, cta) => lead + lamp + cta), { index: false });
 }
 
 // the changelog is releases/changelog.json (written at release time, newest first): per release its version, date, an

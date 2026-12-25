@@ -11,11 +11,32 @@ html[data-theme="dark"] a { text-decoration-color: #5a5a62; }
 /* the turn: two pages, one seam, and the blocks that ride it */
 .sweep { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 100; pointer-events: none; view-transition-name: sweep; }
 ::view-transition-old(root) { animation: none; }
-::view-transition-new(root) { animation: hold 4s linear; clip-path: var(--cut); mix-blend-mode: normal; }
+::view-transition-new(root) { animation: hold 4s linear; clip-path: var(--cut); mix-blend-mode: normal; } /* taste-ok: only keeps the old and new page on screen, the script ends it */
 ::view-transition-group(sweep) { animation: none; z-index: 2; }
 ::view-transition-old(sweep) { display: none; }
 ::view-transition-new(sweep) { animation: none; mix-blend-mode: normal; }
 @keyframes hold { from { opacity: 1; } to { opacity: 1; } }
+
+/* the sun and moon button: the sun shows in the dark (press for day), the moon by day */
+.lamp { position: relative; display: grid; place-items: center; width: 40px; height: 40px; margin-left: 8px; border: 0; padding: 0; border-radius: 50%; background: var(--wash); color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: scale var(--mk-dur-press) var(--mk-ease-out), background-color var(--mk-dur-press) ease; }
+.lamp::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; }
+.lamp:active { scale: 0.96; }
+.lamp svg { grid-area: 1 / 1; transition: opacity var(--mk-dur-hover) ease, rotate var(--mk-dur-spring-ui) var(--mk-ease-out), scale var(--mk-dur-spring-ui) var(--mk-ease-out); }
+html:not([data-theme="dark"]) .lamp-sun, html[data-theme="dark"] .lamp-moon { opacity: 0; rotate: -90deg; scale: 0.6; }
+@media (hover: hover) { .lamp:hover { background: color-mix(in oklab, var(--ink) 12%, var(--bg)); } }
+.bar nav .lamp + a.cta { margin-left: 8px; }
+
+/* the bar that picks how the page turns; only this demo page has it */
+.turnbar { position: fixed; left: 50%; bottom: 20px; z-index: 40; translate: -50% 0; display: flex; max-width: calc(100vw - 24px); padding: 4px; border-radius: 999px; background: var(--ink); overflow-x: auto; scrollbar-width: none; }
+.turnbar::-webkit-scrollbar { display: none; }
+.turnbar > i { position: absolute; left: 0; top: 4px; bottom: 4px; border-radius: 999px; background: var(--bg); transition: translate var(--mk-dur-spring-ui) var(--mk-ease-spring-ui), width var(--mk-dur-spring-ui) var(--mk-ease-spring-ui); }
+.turnbar button { position: relative; flex: none; height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: color-mix(in oklab, var(--bg) 72%, var(--ink)); font: 500 14px/1 var(--sans); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--mk-dur-press) ease, scale var(--mk-dur-press) var(--mk-ease-out); }
+.turnbar button:active { scale: 0.96; }
+.turnbar button[aria-checked="true"] { color: var(--ink); }
+@media (hover: hover) { .turnbar button:not([aria-checked="true"]):hover { color: var(--bg); } }
+:is(.lamp, .turnbar button):focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+@media (max-width: 640px) { .turnbar button { height: 40px; padding: 0 8px; } }
+@media (prefers-reduced-motion: reduce) { .lamp, .lamp svg, .turnbar > i, .turnbar button { transition: none; } }
 
 html[data-theme="dark"] {
   .skip, .btn.dark, .button.primary, .bar nav a.cta, .menu > nav a.cta, .pick-tag { background: var(--ink); color: var(--night); }

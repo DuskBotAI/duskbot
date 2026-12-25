@@ -35,6 +35,8 @@ export interface ActivityPush {
   dismissAt?: number;
   /** start only */
   attributes?: TurnActivityAttributes;
+  /** FCM only: identifies the conversation when one device token receives updates for multiple threads */
+  threadId?: string;
   /** 10 for what the person must see now (an ask, the end), 5 for a step */
   priority: 5 | 10;
 }
@@ -58,7 +60,7 @@ export interface PushSender {
   send(target: PushTarget, message: PushMessage): Promise<PushOutcome>;
   /** APNs only: the app icon's count and nothing else, no alert and no sound */
   sendBadge?(target: PushTarget, badge: number): Promise<PushOutcome>;
-  /** APNs only; `target.token` is the activity's own token, or the push-to-start one */
+  /** APNs or FCM; `target.token` is the activity's own token (iOS) or device FCM token (Android) */
   sendActivity?(target: PushTarget, push: ActivityPush): Promise<PushOutcome>;
   /** where pushes leave from now: this server's own keys, and the relay with the services it says it has (null when it
    * could not be asked) */
@@ -78,6 +80,39 @@ export function activityApnsBody(push: ActivityPush): object {
         alert: { title: push.attributes.botName, body: "Waiting for you" },
       } : {}),
     },
+  };
+}
+
+/** The data-only FCM message for an Android Live Update push. */
+export function fcmActivityMessage(token: string, push: ActivityPush): object {
+  const data: Record<string, string> = {
+    dusk_activity: "1",
+    event: push.event,
+    phase: push.state.phase,
+    steps: String(push.state.steps),
+    startedAt: String(push.state.startedAt),
+    timestamp: String(push.timestamp),
+  };
+  const threadId = push.threadId ?? push.attributes?.threadId;
+  if (threadId) data.threadId = threadId;
+  if (push.state.step) data.step = push.state.step;
+  if (push.state.ask) {
+    data.askKind = push.state.ask.kind;
+    data.requestId = push.state.ask.requestId;
+  }
+  if (push.state.sealed) data.sealed = push.state.sealed;
+  if (push.dismissAt !== undefined) data.dismissAt = String(push.dismissAt);
+  if (push.attributes) {
+    data.botId = push.attributes.botId;
+    data.botName = push.attributes.botName;
+    if (push.attributes.groupId) data.groupId = push.attributes.groupId;
+    data.color = push.attributes.color;
+    data.body = push.attributes.body;
+  }
+  return {
+    token,
+    data,
+    android: { priority: push.priority === 10 ? "high" : "normal", ttl: "300s" },
   };
 }
 
@@ -307,12 +342,12 @@ export function createPushSender(env: NodeJS.ProcessEnv = process.env, deps: {
     try { return await tokenExchange; } finally { tokenExchange = undefined; }
   }
 
-  async function sendFcm(target: PushTarget, message: PushMessage): Promise<PushOutcome> {
+  async function sendFcmPayload(payload: object): Promise<PushOutcome> {
     const token = await fcmToken();
     const origin = env.DUSK_FCM_HOST ?? "https://fcm.googleapis.com";
     const response = await fetch(`${origin}/v1/projects/${encodeURIComponent(fcm!.projectId)}/messages:send`, {
       method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-      body: JSON.stringify({ message: fcmMessage(target, message) }),
+      body: JSON.stringify({ message: payload }),
       signal: AbortSignal.timeout(serviceTimeoutMs),
     });
     if (response.status === 200) return "sent";
@@ -322,6 +357,10 @@ export function createPushSender(env: NodeJS.ProcessEnv = process.env, deps: {
     if (Array.isArray(error?.details) && error.details.some((detail: { errorCode?: string }) => detail?.errorCode === "UNREGISTERED")) return "gone";
     if (response.status === 400 && error?.status === "INVALID_ARGUMENT" && typeof error.message === "string" && /registration[\s_-]*token/i.test(error.message)) return "gone";
     return "failed";
+  }
+
+  async function sendFcm(target: PushTarget, message: PushMessage): Promise<PushOutcome> {
+    return sendFcmPayload(fcmMessage(target, message));
   }
 
   /** the relay sees the device token, the bot's name and the ids a tap opens; never a title or message text */
@@ -360,12 +399,12 @@ export function createPushSender(env: NodeJS.ProcessEnv = process.env, deps: {
   };
   /** what each relay says it sends besides alerts (`badges`, `reads`: an older one would show either as an alert), and
    * when it was asked: asked again after RELAY_RECHECK_MS */
-  const relayKinds = new Map<string, { kinds: Promise<{ badges?: unknown; reads?: unknown } | null>; at: number }>();
-  const relayDraws = async (base: string, kind: "badges" | "reads"): Promise<boolean> => {
+  const relayKinds = new Map<string, { kinds: Promise<{ badges?: unknown; reads?: unknown; fcmActivity?: unknown } | null>; at: number }>();
+  const relayDraws = async (base: string, kind: "badges" | "reads" | "fcmActivity"): Promise<boolean> => {
     let known = relayKinds.get(base);
     if (!known || now() - known.at >= RELAY_RECHECK_MS) {
       const kinds = fetch(`${base}/v1/push`, { signal: AbortSignal.timeout(5_000) })
-        .then(async (response) => response.ok ? await response.json().catch(() => null) as { badges?: unknown; reads?: unknown } | null : null, () => null);
+        .then(async (response) => response.ok ? await response.json().catch(() => null) as { badges?: unknown; reads?: unknown; fcmActivity?: unknown } | null : null, () => null);
       known = { kinds, at: now() };
       relayKinds.set(base, known);
     }
@@ -420,11 +459,15 @@ export function createPushSender(env: NodeJS.ProcessEnv = process.env, deps: {
       return { own: [...configured], relay, relayServices };
     },
     async sendActivity(target, activity) {
-      if (target.service !== "apns") return "skipped";
-      const relay = relayFor("apns");
-      if (!configured.includes("apns") && !relay) return "skipped";
+      if (target.service !== "apns" && target.service !== "fcm") return "skipped";
+      const relay = relayFor(target.service);
+      if (!configured.includes(target.service) && !relay) return "skipped";
       try {
-        if (relay) return await sendRelay(relay, target, { activity });
+        if (relay) {
+          if (target.service === "fcm" && !await relayDraws(relay, "fcmActivity")) return "skipped";
+          return await sendRelay(relay, target, { activity });
+        }
+        if (target.service === "fcm") return await sendFcmPayload(fcmActivityMessage(target.token, activity));
         return await sendApns(target, { type: "liveactivity", priority: activity.priority }, activityApnsBody(activity));
       } catch {
         return "failed";

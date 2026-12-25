@@ -8,12 +8,14 @@ export interface RelayActivityPush {
   priority: 5 | 10;
   dismissAt?: number;
   attributes?: TurnActivityAttributes;
+  threadId?: string;
 }
 
 export function pushMessage(value: unknown): RelayPushMessage | null;
 export function pushCategory(push: { kind: string; requestId?: string; groupId?: string }): string | undefined;
 export function activityMessage(value: unknown): RelayActivityPush | null;
 export function activityBody(push: RelayActivityPush): object;
+export function fcmActivityBody(token: string, push: RelayActivityPush): object;
 export function alertBody(message: RelayPushMessage): object;
 export function fcmBody(token: string, message: RelayPushMessage, draws: boolean): object;
 export const SERVICE_TIMEOUT_MS: number;

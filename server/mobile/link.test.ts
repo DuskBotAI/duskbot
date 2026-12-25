@@ -382,6 +382,28 @@ describe("mobile link", () => {
     expect(sent.at(-1)?.message).toMatchObject({ kind: "approval", requestId: "req-1" });
   });
 
+  it("registers an Android phone's Live Update FCM token and dispatches activity updates with threadId", async () => {
+    const pushed: Array<{ target: PushTarget; activity: unknown }> = [];
+    const mobile = link({
+      push: {
+        configured: ["fcm"],
+        send: async (target, message) => { sent.push({ target, message }); return "sent"; },
+        sendActivity: async (target, activity) => { pushed.push({ target, activity }); return "sent"; },
+      },
+    });
+    const answer = (await call(mobile, owner, "POST", "/api/mobile/pairing")).body as MobilePairingResponse;
+    const phone = (await redeem(mobile, { secret: answer.payload.grant.secret, attemptId: "attempt-0006", device: { name: "Pixel", platform: "android" } })).body as MobileRedeemResponse;
+    const auth: RequestAuth = { kind: "session", session: sessions.authenticate(phone.token)!, via: "bearer", scopes: phone.scopes };
+    expect((await call(mobile, auth, "PUT", "/api/mobile/activity", { threadId: "t1", token: "bad token" })).status).toBe(400);
+    expect((await call(mobile, auth, "PUT", "/api/mobile/activity", { threadId: "t1", token: "fcm-token:abc_123" })).status).toBe(200);
+    expect((await call(mobile, auth, "PUT", "/api/mobile/activity-start", { token: "fcm-token:abc_123" })).status).toBe(200);
+    mobile.turnActivity("t1", { type: "step", activity: "command" });
+    expect(pushed.at(-1)).toMatchObject({
+      target: { service: "fcm", token: "fcm-token:abc_123" },
+      activity: { event: "update", threadId: "t1", state: { phase: "working", step: "command", steps: 1 } },
+    });
+  });
+
   describe("away phones", () => {
     afterEach(() => { vi.useRealTimers(); });
     async function pushPhone(mobile: ReturnType<typeof link>, attempt: string) {

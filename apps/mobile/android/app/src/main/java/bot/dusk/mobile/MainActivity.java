@@ -22,6 +22,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ShortcutsPlugin.class);
         registerPlugin(SseStreamPlugin.class);
         registerPlugin(NotificationsPlugin.class);
+        registerPlugin(TurnActivityPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         NotificationChannels.ensure(this);

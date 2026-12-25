@@ -43,7 +43,7 @@ afterEach(async () => { if (server) await new Promise((resolve) => server.close(
 describe("push relay", () => {
   it("says which services it delivers and refuses one it has no keys for", async () => {
     await start(createPushRelay({ env: {}, fetch: fakeFetch(), readFile }));
-    expect(await (await fetch(`${base}/v1/push`)).json()).toEqual({ services: [], badges: true, reads: true });
+    expect(await (await fetch(`${base}/v1/push`)).json()).toEqual({ services: [], badges: true, reads: true, fcmActivity: true });
     const answer = await post({ service: "fcm", token: "fixture-token", message });
     expect(answer.status).toBe(503);
     expect((await answer.json()).code).toBe("not_configured");
@@ -291,7 +291,7 @@ describe("push relay", () => {
     expect(activityMessage({ ...start, attributes: { ...start.attributes, botName: "" } })).toBeNull();
   });
 
-  it("sends a Live Activity push on the liveactivity topic, and refuses one for FCM", async () => {
+  it("sends a Live Activity push on APNs liveactivity and as data-only FCM for Android", async () => {
     const requests = [];
     const http2Connect = () => {
       const session = Object.assign(new EventEmitter(), { closed: false, destroyed: false, unref() {}, close() {}, destroy() {} });
@@ -302,13 +302,23 @@ describe("push relay", () => {
       };
       return session;
     };
-    await start(createPushRelay({ env: { DUSK_APNS_KEY_FILE: "/keys/apns.p8", DUSK_APNS_KEY_ID: "key", DUSK_APNS_TEAM_ID: "team", DUSK_APNS_TOPIC: "com.example.omb" }, http2Connect, readFile }));
-    const end = { event: "end", timestamp: at, dismissAt: at + 240, priority: 10, state: { phase: "done", steps: 3, startedAt: at - 60 } };
+    await start(createPushRelay({
+      env: { DUSK_APNS_KEY_FILE: "/keys/apns.p8", DUSK_APNS_KEY_ID: "key", DUSK_APNS_TEAM_ID: "team", DUSK_APNS_TOPIC: "com.example.omb", DUSK_FCM_SERVICE_ACCOUNT_FILE: "/keys/account.json", DUSK_FCM_HOST: "https://fcm.example" },
+      http2Connect, readFile, fetch: fakeFetch(),
+    }));
+    const end = { event: "end", threadId: "t1", timestamp: at, dismissAt: at + 240, priority: 10, state: { phase: "done", steps: 3, startedAt: at - 60 } };
     expect(await (await post({ service: "apns", token: "abcdef0123456789", activity: end })).json()).toEqual({ outcome: "sent" });
     expect(requests[0].headers["apns-topic"]).toBe("com.example.omb.push-type.liveactivity");
     expect(requests[0].headers["apns-push-type"]).toBe("liveactivity");
     expect(requests[0].headers["apns-priority"]).toBe("10");
     expect(requests[0].body).toEqual({ aps: { timestamp: at, event: "end", "content-state": end.state, "dismissal-date": at + 240 } });
-    expect((await post({ service: "fcm", token: "abcdef0123456789", activity: end })).status).toBe(400);
+
+    expect(await (await post({ service: "fcm", token: "fcm-token-0123456789", activity: end })).json()).toEqual({ outcome: "sent" });
+    const fcmSent = JSON.parse(calls.filter((one) => one.url.startsWith("https://fcm.example")).at(-1).body).message;
+    expect(fcmSent).toEqual({
+      token: "fcm-token-0123456789",
+      data: { dusk_activity: "1", event: "end", phase: "done", steps: "3", startedAt: String(at - 60), timestamp: String(at), threadId: "t1", dismissAt: String(at + 240) },
+      android: { priority: "high", ttl: "300s" },
+    });
   });
 });

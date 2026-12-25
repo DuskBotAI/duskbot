@@ -138,7 +138,7 @@ impl Desktop for WindowsDesktop {
     async fn start(&self, exe: &str, permit: Permit) -> Result<()> {
         const DETACHED_PROCESS: u32 = 0x8;
         let exe = exe.to_owned();
-        self.run(LIST_LIMIT, Some(permit), move |_, live| {
+        self.run(STEP_LIMIT, Some(permit), move |_, live| {
             window::unlocked()?;
             live.check()?;
             let mut command = Command::new(&exe);

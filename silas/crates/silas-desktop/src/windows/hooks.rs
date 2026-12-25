@@ -4,6 +4,7 @@ use std::sync::mpsc::channel;
 
 use anyhow::{Context, Result};
 use windows::Win32::Foundation::{LPARAM, LRESULT, POINT, WPARAM};
+use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Threading::GetCurrentThreadId;
 use windows::Win32::UI::Input::KeyboardAndMouse::VK_ESCAPE;
 use windows::Win32::UI::WindowsAndMessaging::{
@@ -90,7 +91,12 @@ pub(super) fn watch(sink: InputSink) -> Result<Box<dyn Send>> {
         let mut at = POINT::default();
         unsafe { drop(GetCursorPos(&mut at)) };
         WATCHER.set(Some(Watcher { sink, at }));
-        let hooks = unsafe { SetWindowsHookExW(WH_KEYBOARD_LL, Some(keyboard), None, 0).and_then(|keys| SetWindowsHookExW(WH_MOUSE_LL, Some(mouse), None, 0).map(|mouse| [keys, mouse])) };
+        let hooks = unsafe {
+            GetModuleHandleW(None).and_then(|module| {
+                let keys = SetWindowsHookExW(WH_KEYBOARD_LL, Some(keyboard), Some(module.into()), 0)?;
+                Ok([keys, SetWindowsHookExW(WH_MOUSE_LL, Some(mouse), Some(module.into()), 0)?])
+            })
+        };
         let mut message = MSG::default();
         match hooks {
             Ok(hooks) => {

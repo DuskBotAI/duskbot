@@ -217,6 +217,7 @@ impl Care<'_> {
         }
         let since = Instant::now();
         loop {
+            input::be_last_input()?;
             let _ = unsafe { SetForegroundWindow(GetLastActivePopup(hwnd)) };
             std::thread::sleep(Duration::from_millis(80));
             if window::in_front(self.window) {
@@ -404,11 +405,21 @@ impl Automation {
         let tools = self.tools()?;
         let mut walk = Walk { tools, live, until: Instant::now() + READ_TIME, root: HWND::default(), reading: Reading { snapshot, ..Reading::default() }, known: Vec::new() };
         for hwnd in window::family(window) {
-            let element = unsafe { tools.uia.ElementFromHandleBuildCache(hwnd, &tools.cache) }.context("The app does not answer")?;
-            let Ok(described) = tools.describe(&element, 0) else { continue };
-            walk.root = hwnd;
-            walk.keep(&element, Element { usable: false, ..described });
-            walk.below(&element, 1)?;
+            let mut read = || -> Result<()> {
+                let element = unsafe { tools.uia.ElementFromHandleBuildCache(hwnd, &tools.cache) }?;
+                let described = tools.describe(&element, 0)?;
+                walk.root = hwnd;
+                walk.keep(&element, Element { usable: false, ..described });
+                walk.below(&element, 1)
+            };
+            if let Err(error) = read() {
+                live.check()?;
+                // A menu or tip can close while it is read.
+                if hwnd == window::handle(window.id) {
+                    return Err(error.context("The app does not answer"));
+                }
+                walk.reading.clipped = true;
+            }
         }
         let Walk { reading, known, .. } = walk;
         self.readings.push_back((snapshot, window.id, known));

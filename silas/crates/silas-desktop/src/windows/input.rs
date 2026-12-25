@@ -44,6 +44,12 @@ pub(super) fn move_to(point: POINT) -> Result<()> {
     send(&[input])
 }
 
+/// Windows lets a background program raise a window while that program sent the last input, so
+/// `SetForegroundWindow` needs this first. It moves and presses nothing.
+pub(super) fn be_last_input() -> Result<()> {
+    send(&[mouse(MOUSE_EVENT_FLAGS(0), 0)])
+}
+
 pub(super) fn click(right: bool, double: bool) -> Result<()> {
     let (down, up) = if right { (MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP) } else { (MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP) };
     let once = [mouse(down, 0), mouse(up, 0)];

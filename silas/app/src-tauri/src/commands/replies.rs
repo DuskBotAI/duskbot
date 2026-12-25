@@ -1,12 +1,13 @@
 use std::future::Future;
 use std::path::{Path, PathBuf};
+use std::pin::Pin;
 use std::sync::Arc;
 
-use anyhow::{bail, ensure, Context, Result};
+use anyhow::{ensure, Context, Result};
 use serde::Serialize;
 use serde_json::json;
 use silas_ai::agent::{self, AgentEvent, AgentRequest};
-use silas_ai::{Action, ConnectedTask, ReplyRequest, ToolCall};
+use silas_ai::{Action, ConnectedTask, Inbox, NoInbox, ReplyRequest, ToolCall};
 use silas_core::model::{Attachment, Bot, Chat, Message, Provider, Routine};
 use silas_core::skills;
 use silas_connectors::builtin::JobsConnector;
@@ -17,9 +18,10 @@ use tauri_plugin_opener::OpenerExt;
 
 use crate::approval::AppApprover;
 use crate::attachments;
-use crate::dto::{message_view, AttachmentView, MessageView, ProposedAction, ReplyDelta, ReplyDone, ReplyError, ToolEvent, WorkspaceView};
+use crate::dto::{message_view, AttachmentView, MessageView, ProposedAction, ReplyDelta, ReplyDone, ReplyError, ReplyPickedUp, ToolEvent, WorkspaceView};
 use crate::documents::FileTools;
 use crate::host::{AppToolHost, ApplicationBrowser};
+use crate::running::ChatInbox;
 use crate::prompt::{system_prompt, SkillAccess};
 use crate::tool_lessons::with_note;
 use crate::state::{find_chat, lock, new_id, new_message, text, AppState, Pending, PendingAction, Res, Shared};
@@ -32,8 +34,9 @@ fn conversation(message: &Message) -> bool {
         && !message.text.trim().is_empty()
 }
 
-fn history(chat: &Chat) -> Vec<Message> {
-    let messages: Vec<Message> = chat.messages.iter().filter(|m| conversation(m)).cloned().collect();
+/// The recent conversation without the messages still waiting to be read.
+fn history(chat: &Chat, waiting: &[String]) -> Vec<Message> {
+    let messages: Vec<Message> = chat.messages.iter().filter(|m| conversation(m) && !waiting.contains(&m.id)).cloned().collect();
     messages[messages.len().saturating_sub(HISTORY)..].to_vec()
 }
 
@@ -64,15 +67,11 @@ pub(crate) fn take_staged(state: &AppState, ids: &[String]) -> Result<Vec<Attach
 }
 
 /// Saves the person's message, or returns their last one to answer again when they send nothing.
-pub(crate) fn save_or_resend(state: &AppState, chat_id: &str, body: &str, attachments: Vec<Attachment>) -> Result<Message> {
+/// With `queue`, a message sent while a reply runs is left for that reply, and the second value is true.
+pub(crate) fn save_or_resend(state: &AppState, chat_id: &str, body: &str, attachments: Vec<Attachment>, queue: bool) -> Result<(Message, bool)> {
     if body.is_empty() && attachments.is_empty() {
-        last_user_message(state, chat_id)
-    } else {
-        save_user_message(state, chat_id, body, attachments)
+        return Ok((last_user_message(state, chat_id)?, false));
     }
-}
-
-pub(crate) fn save_user_message(state: &AppState, chat_id: &str, body: &str, attachments: Vec<Attachment>) -> Result<Message> {
     let title = if body.is_empty() { attachments.first().map(|a| a.name.clone()).unwrap_or_default() } else { body.to_owned() };
     let message = Message { attachments, ..new_message("user", body.to_owned()) };
     let mut ws = state.ws();
@@ -88,7 +87,8 @@ pub(crate) fn save_user_message(state: &AppState, chat_id: &str, body: &str, att
         state.store.append_message(chat_id, &message)?;
         chat.messages.push(message.clone());
     }
-    Ok(message)
+    let waiting = queue && state.replies.queue(chat_id, &message);
+    Ok((message, waiting))
 }
 
 pub(crate) fn last_user_message(state: &AppState, chat_id: &str) -> Result<Message> {
@@ -97,20 +97,54 @@ pub(crate) fn last_user_message(state: &AppState, chat_id: &str) -> Result<Messa
     chat.messages.iter().rev().find(|m| m.role == "user").cloned().context("Write a message first.")
 }
 
-pub(crate) fn begin(state: &Arc<AppState>, chat_id: &str, work: impl Future<Output = ()> + Send + 'static) -> Result<()> {
-    let mut replies = lock(&state.replies);
-    if replies.get(chat_id).is_some_and(|r| !r.is_finished()) {
-        bail!("A reply is already on its way. Stop it or wait for it to finish.");
-    }
-    let state_for_cleanup = state.clone();
-    let id = chat_id.to_owned();
-    let handle = tokio::spawn(async move {
-        work.await;
-        lock(&state_for_cleanup.replies).remove(&id);
-        state_for_cleanup.approvals.cancel_chat(&id);
+pub(crate) type Work = Pin<Box<dyn Future<Output = ()> + Send>>;
+
+pub(crate) fn begin(app: &AppHandle, state: &Arc<AppState>, chat_id: &str, work: Work) -> Result<()> {
+    let (app, worker, id) = (app.clone(), state.clone(), chat_id.to_owned());
+    let started = state.replies.start(chat_id, || {
+        let task = tokio::spawn(async move {
+            work.await;
+            answer_waiting(&app, &worker, &id).await;
+        });
+        task.abort_handle()
     });
-    replies.insert(chat_id.to_owned(), handle.abort_handle());
+    ensure!(started, "A reply is already on its way. Stop it or wait for it to finish.");
     Ok(())
+}
+
+/// Answers the messages the finished reply never read, then ends the chat's reply.
+pub(crate) async fn answer_waiting(app: &AppHandle, state: &Arc<AppState>, chat_id: &str) {
+    loop {
+        state.approvals.cancel_chat(chat_id);
+        let is_group = state.ws().chats.iter().any(|c| c.id == chat_id && c.is_group);
+        let waiting = state.replies.next(chat_id, is_group);
+        let Some(last) = waiting.last() else { return };
+        emit_picked_up(app, chat_id, None, &waiting);
+        let work = if is_group { crate::commands::rooms::room_work(app, state, chat_id, last) } else { reply_work(app, state, chat_id, &last.text) };
+        match work {
+            Ok(work) => work.await,
+            Err(error) => emit_error(app, chat_id, error),
+        }
+    }
+}
+
+fn emit_picked_up(app: &AppHandle, chat_id: &str, said: Option<MessageView>, messages: &[Message]) {
+    let message_ids = messages.iter().map(|m| m.id.clone()).collect();
+    let _ = app.emit("reply:picked_up", ReplyPickedUp { chat_id: chat_id.to_owned(), said, message_ids });
+}
+
+/// Keeps what the bot said before it read the messages as a message of its own above them.
+pub(crate) fn picked_up(app: &AppHandle, state: &AppState, chat_id: &str, said: String, messages: &[Message]) {
+    let next = messages.first().map(|m| m.id.as_str()).unwrap_or_default();
+    let said = if said.is_empty() { None } else { Some(state.insert_before(chat_id, new_message("assistant", said), next)) };
+    let said = match said.transpose() {
+        Ok(saved) => saved.map(|message| view(state, chat_id, &message)),
+        Err(error) => {
+            eprintln!("The start of the reply could not be saved: {error:#}");
+            None
+        }
+    };
+    emit_picked_up(app, chat_id, said, messages);
 }
 
 pub(crate) fn emit_done(app: &AppHandle, done: ReplyDone) {
@@ -121,13 +155,11 @@ pub(crate) fn emit_error(app: &AppHandle, chat_id: &str, error: String) {
     let _ = app.emit("reply:error", ReplyError { chat_id: chat_id.to_owned(), error });
 }
 
-fn device_task(app: AppHandle, state: Arc<AppState>, chat_id: String, task: impl Future<Output = Result<String>> + Send + 'static) -> Result<()> {
-    let id = chat_id.clone();
-    let worker = state.clone();
-    begin(&state, &id, async move {
-        match task.await.and_then(|body| worker.append(&chat_id, new_message("app", body))) {
+fn device_work(app: AppHandle, state: Arc<AppState>, chat_id: String, task: impl Future<Output = Result<String>> + Send + 'static) -> Work {
+    Box::pin(async move {
+        match task.await.and_then(|body| state.append(&chat_id, new_message("app", body))) {
             Ok(message) => {
-                let message = view(&worker, &chat_id, &message);
+                let message = view(&state, &chat_id, &message);
                 emit_done(&app, ReplyDone { chat_id, bot_id: None, message: Some(message), actions: Vec::new(), more: false });
             }
             Err(error) => emit_error(&app, &chat_id, text(error)),
@@ -221,7 +253,7 @@ pub(crate) fn turn(state: &AppState, bot: &Bot, chat: &Chat, openai_default: &st
         request: AgentRequest {
             connection: bot.connection.clone(),
             instructions: system_prompt(&bot.instructions, &user_name, &notes, &skills, access),
-            history: history(chat),
+            history: history(chat, &state.replies.waiting_ids(&chat.id)),
             session_key: state.session_key(bot.connection.provider),
             openai_default_model: openai_default.to_owned(),
             autonomy: bot.autonomy,
@@ -230,8 +262,9 @@ pub(crate) fn turn(state: &AppState, bot: &Bot, chat: &Chat, openai_default: &st
     }
 }
 
-fn emit_tool(app: &AppHandle, chat_id: &str, bot_id: &str, event: AgentEvent) {
+fn emit_tool(app: &AppHandle, state: &AppState, chat_id: &str, bot_id: &str, event: AgentEvent) {
     let tool = match event {
+        AgentEvent::PickedUp { said, messages } => return picked_up(app, state, chat_id, said, &messages),
         AgentEvent::Delta(text) => {
             let _ = app.emit("reply:delta", ReplyDelta { chat_id, bot_id, text: &text });
             return;
@@ -297,10 +330,12 @@ pub(crate) async fn run_turn(app: &AppHandle, state: &Arc<AppState>, turn: Turn)
         }
     };
     let files = crate::documents::for_turn(app, state);
+    let inbox: Box<dyn Inbox> = if own_chat && !asked { Box::new(ChatInbox { state: state.clone(), chat_id: chat_id.clone() }) } else { Box::new(NoInbox) };
+    let worker = state.clone();
     let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id, bot, own_chat, browser, application, connectors, files, can_ask_bots: !asked };
-    let outcome = agent::run(request, &host, &approver, move |event| {
+    let outcome = agent::run(request, &host, &approver, inbox.as_ref(), move |event| {
         if !asked {
-            emit_tool(&emitter, &id, &bot_id, event);
+            emit_tool(&emitter, &worker, &id, &bot_id, event);
         }
     })
     .await?;
@@ -337,43 +372,46 @@ pub async fn message_send(
     let state = shared.get()?;
     let body = text.trim().to_owned();
     let files = take_staged(&state, &attachments.unwrap_or_default()).map_err(crate::state::text)?;
-    let saved = save_or_resend(&state, &chat_id, &body, files).map_err(crate::state::text)?;
-    let reply_view = view(&state, &chat_id, &saved);
-
-    let entry = lock(&state.browsers).get(&chat_id).cloned();
-    if let Some(entry) = entry.filter(|e| e.session.accepts_reply(&chat_id, &body)) {
+    let entry = lock(&state.browsers).get(&chat_id).cloned().filter(|e| e.session.accepts_reply(&chat_id, &body));
+    let (saved, waiting) = save_or_resend(&state, &chat_id, &body, files, entry.is_none()).map_err(crate::state::text)?;
+    let reply_view = MessageView { waiting, ..view(&state, &chat_id, &saved) };
+    if waiting {
+        state.approvals.cancel_chat(&chat_id);
+        return Ok(reply_view);
+    }
+    if let Some(entry) = entry {
         entry.session.resume();
         emit_done(&app, ReplyDone { chat_id, bot_id: None, message: None, actions: Vec::new(), more: false });
         return Ok(reply_view);
     }
-    if gmail::gmail_request(&body) {
-        device_task(app, state.clone(), chat_id, gmail_confirmations()).map_err(crate::state::text)?;
-        return Ok(reply_view);
-    }
-    if jobs::scan_request(&body) {
-        let folder = state.ws().job_folder.clone();
-        device_task(app, state.clone(), chat_id, job_scan(folder)).map_err(crate::state::text)?;
-        return Ok(reply_view);
-    }
+    begin(&app, &state, &chat_id, reply_work(&app, &state, &chat_id, &body)?).map_err(crate::state::text)?;
+    Ok(reply_view)
+}
 
+/// The answer to the person's newest message, `body`, in a bot's own chat.
+fn reply_work(app: &AppHandle, state: &Arc<AppState>, chat_id: &str, body: &str) -> Res<Work> {
+    let (app, worker, id) = (app.clone(), state.clone(), chat_id.to_owned());
+    if gmail::gmail_request(body) {
+        return Ok(device_work(app, worker, id, gmail_confirmations()));
+    }
+    if jobs::scan_request(body) {
+        let folder = state.ws().job_folder.clone();
+        return Ok(device_work(app, worker, id, job_scan(folder)));
+    }
     let next = {
         let ws = state.ws();
         let chat = ws.chats.iter().find(|c| c.id == chat_id).ok_or("This chat no longer exists.")?;
         let bot_id = chat.bot_id.clone().ok_or("This imported chat is read only.")?;
         let bot = ws.bots.iter().find(|b| b.id == bot_id).ok_or("This chat's bot no longer exists.")?;
-        turn(&state, bot, chat, &ws.openai_default_model)
+        turn(state, bot, chat, &ws.openai_default_model)
     };
-    let worker = state.clone();
-    let id = chat_id.clone();
-    begin(&state, &chat_id, async move {
+    Ok(Box::pin(async move {
         let bot_id = next.bot.id.clone();
         match run_turn(&app, &worker, next).await {
             Ok(reply) => finish_bot_reply(&app, &worker, &id, &bot_id, reply),
-            Err(error) => emit_error(&app, &id, crate::state::text(error)),
+            Err(error) => emit_error(&app, &id, text(error)),
         }
-    })
-    .map_err(crate::state::text)?;
-    Ok(reply_view)
+    }))
 }
 
 fn finish_bot_reply(app: &AppHandle, state: &AppState, chat_id: &str, bot_id: &str, reply: TurnReply) {
@@ -409,9 +447,7 @@ pub async fn group_send(
 #[tauri::command]
 pub async fn reply_stop(shared: State<'_, Shared>, chat_id: String) -> Res<()> {
     let state = shared.get()?;
-    if let Some(handle) = lock(&state.replies).remove(&chat_id) {
-        handle.abort();
-    }
+    state.replies.stop(&chat_id);
     state.approvals.cancel_chat(&chat_id);
     Ok(())
 }
@@ -478,7 +514,7 @@ pub async fn actions_resolve(
                     _ => gmail_confirmations().await,
                 }
             };
-            device_task(app, state.clone(), chat_id.clone(), work).map_err(text)?;
+            begin(&app, &state, &chat_id, device_work(app.clone(), state.clone(), chat_id.clone(), work)).map_err(text)?;
             Ok(outcome(&state, None, None))
         }
         Pending::Model(model) => {
@@ -625,7 +661,7 @@ mod tests {
         for i in 0..50 {
             chat.messages.push(new_message(if i % 2 == 0 { "user" } else { "assistant" }, format!("m{i}")));
         }
-        let kept = history(&chat);
+        let kept = history(&chat, &[]);
         assert_eq!(kept.len(), HISTORY);
         assert_eq!(kept.last().unwrap().text, "m49");
         assert!(kept.iter().all(|m| m.role != "app"));

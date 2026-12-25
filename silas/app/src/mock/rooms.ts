@@ -11,6 +11,8 @@ export interface RoomHelpers {
   tool: (chatId: string, botId: string, event: Omit<ToolEvent, "chatId" | "botId">) => void;
   approvals: Map<string, { chatId: string; resume: (approve: boolean) => void }>;
   stopTimers: (chatId: string) => void;
+  place: (c: Chat, message: Message) => void;
+  pickUp: (c: Chat, messages: Message[]) => void;
 }
 
 const LIMIT = 6;
@@ -70,6 +72,7 @@ function mentioned(text: string, members: Bot[]): string[] {
 export function createRooms(h: RoomHelpers) {
   const settings = new Map<string, RoomSettings>([["chat-room-1", { leadBotId: "bot-nova", autoHandoff: true }]]);
   const status = new Map<string, RoomStatus>();
+  const queues = new Map<string, Message[]>();
 
   const of = (chatId: string): RoomSettings => settings.get(chatId) ?? { leadBotId: null, autoHandoff: true };
 
@@ -78,10 +81,14 @@ export function createRooms(h: RoomHelpers) {
     if (running) status.set(chatId, value);
     else status.delete(chatId);
     void emit("room:state", value);
+    const message = running ? undefined : queues.get(chatId)?.shift();
+    if (!message) return;
+    h.pickUp(h.chat(chatId), [message]);
+    run(h.chat(chatId), message.text);
   }
 
   function post(c: Chat, message: Message, more = true) {
-    c.messages.push(message);
+    h.place(c, message);
     void emit("reply:done", { chatId: c.id, botId: null, message, actions: [], more });
   }
 
@@ -117,6 +124,16 @@ export function createRooms(h: RoomHelpers) {
   function send(c: Chat, text: string): Message {
     const user = said(text, Date.now(), null);
     if (text) c.messages.push(user);
+    if (text && status.has(c.id)) {
+      user.waiting = true;
+      queues.set(c.id, [...(queues.get(c.id) ?? []), user]);
+      return { ...user };
+    }
+    run(c, text);
+    return user;
+  }
+
+  function run(c: Chat, text: string) {
     const members = c.memberIds.map((id) => h.workspace.bots.find((b) => b.id === id)).filter((b): b is Bot => !!b);
     const lead = of(c.id).leadBotId;
     const named = mentioned(text, members);
@@ -127,7 +144,7 @@ export function createRooms(h: RoomHelpers) {
     if (!others.length) {
       h.stream(c.id, starter.id, "On it — I’ll handle this one myself.", done(c, starter.id, false));
       h.later(c.id, 2200, () => setStatus(c.id, null, 0, false));
-      return user;
+      return;
     }
     const writer = others.find((b) => b.id === "bot-quill") ?? others[0];
     const planner = others.find((b) => b.id !== writer.id) ?? null;
@@ -171,7 +188,6 @@ export function createRooms(h: RoomHelpers) {
         });
       });
     });
-    return user;
   }
 
   function command(cmd: string, args: Record<string, any>): unknown {
@@ -191,6 +207,8 @@ export function createRooms(h: RoomHelpers) {
         const running = status.get(args.chatId);
         h.stopTimers(args.chatId);
         if (!running) return null;
+        queues.delete(args.chatId);
+        for (const message of h.chat(args.chatId).messages) message.waiting = false;
         setStatus(args.chatId, null, 0, false);
         const n = running.handoffs;
         const note = row("room_note", n ? `You stopped the room after ${n} ${n === 1 ? "handoff" : "handoffs"}.` : "You stopped the room.", Date.now());

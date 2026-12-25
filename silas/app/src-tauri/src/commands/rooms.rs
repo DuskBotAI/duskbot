@@ -6,7 +6,7 @@ use silas_core::model::{Autonomy, Bot, Message};
 use tauri::{AppHandle, Emitter, State};
 
 use crate::approval::AppApprover;
-use crate::commands::replies::{begin, emit_done, emit_error, run_turn, save_or_resend, take_staged, turn, view};
+use crate::commands::replies::{begin, emit_done, emit_error, run_turn, save_or_resend, take_staged, turn, view, Work};
 use crate::dto::{speaker_prefix, MessageView, ReplyDone};
 use crate::host::AppToolHost;
 use crate::rooms::{self, Chain, Member, Notify, RoomSettings, RoomStatus, Step, StepOutcome};
@@ -28,20 +28,35 @@ fn notifier(app: &AppHandle) -> Notify {
 /// Saves the person's message and runs the room: the addressed bots, then the handoffs they make.
 pub async fn send(app: AppHandle, state: Arc<AppState>, chat_id: String, text: String, attachments: Vec<String>) -> Res<MessageView> {
     let body = text.trim().to_owned();
-    let members = members_of(&state, &chat_id)?;
+    require_members(&members_of(&state, &chat_id)?)?;
+    let files = take_staged(&state, &attachments).map_err(crate::state::text)?;
+    let (saved, waiting) = save_or_resend(&state, &chat_id, &body, files, true).map_err(crate::state::text)?;
+    if !waiting {
+        begin(&app, &state, &chat_id, room_work(&app, &state, &chat_id, &saved)?).map_err(crate::state::text)?;
+    }
+    Ok(MessageView { waiting, ..view(&state, &chat_id, &saved) })
+}
+
+fn require_members(members: &[Bot]) -> Res<()> {
     if members.is_empty() {
         return Err("Add at least one bot under Members to chat in this group.".into());
     }
-    let files = take_staged(&state, &attachments).map_err(crate::state::text)?;
-    let saved = save_or_resend(&state, &chat_id, &body, files).map_err(crate::state::text)?;
-    let settings = state.rooms.settings(&chat_id);
+    Ok(())
+}
+
+/// The room's answer to one message: the bots it addresses, then the handoffs they make.
+pub(crate) fn room_work(app: &AppHandle, state: &Arc<AppState>, chat_id: &str, message: &Message) -> Res<Work> {
+    let members = members_of(state, chat_id)?;
+    require_members(&members)?;
+    let settings = state.rooms.settings(chat_id);
     let room: Vec<Member> = members.iter().map(Member::from).collect();
-    let first = rooms::addressed(&saved.text, &room, settings.lead_bot_id.as_deref());
+    let first = rooms::addressed(&message.text, &room, settings.lead_bot_id.as_deref());
     let chain = Chain::new(room, &first);
     let worker = state.clone();
-    let id = chat_id.clone();
+    let app = app.clone();
+    let id = chat_id.to_owned();
     let notify = notifier(&app);
-    begin(&state, &chat_id, async move {
+    Ok(Box::pin(async move {
         let failures = Arc::new(Mutex::new(Vec::new()));
         let lead = settings.lead_bot_id.clone();
         let rooms = worker.rooms.clone();
@@ -60,9 +75,7 @@ pub async fn send(app: AppHandle, state: Arc<AppState>, chat_id: String, text: S
         if !failed.is_empty() {
             emit_error(&app, &id, format!("Some members could not reply. {}", failed.join(" · ")));
         }
-    })
-    .map_err(crate::state::text)?;
-    Ok(view(&state, &chat_id, &saved))
+    }))
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -210,10 +223,11 @@ pub async fn room_status(shared: State<'_, Shared>, chat_id: String) -> Res<Room
 pub async fn room_stop(shared: State<'_, Shared>, chat_id: String) -> Res<Option<MessageView>> {
     let state = shared.get()?;
     let handoffs = state.rooms.status(&chat_id).handoffs;
-    let running = lock(&state.replies).remove(&chat_id);
+    let stopped = state.replies.stop(&chat_id);
     state.approvals.cancel_chat(&chat_id);
-    let Some(handle) = running else { return Ok(None) };
-    handle.abort();
+    if !stopped {
+        return Ok(None);
+    }
     let note = match handoffs {
         0 => "You stopped the room.".to_owned(),
         1 => "You stopped the room after 1 handoff.".to_owned(),

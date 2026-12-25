@@ -57,6 +57,8 @@ export interface Message {
   /** In a group chat, the member that wrote this reply. */
   speakerBotId: string | null;
   attachments: AttachmentView[];
+  /** Sent while a reply was running, which has not read it yet. */
+  waiting?: boolean;
 }
 
 /** A file sent with, or waiting to be sent with, a message. */
@@ -472,6 +474,14 @@ export interface ReplyDone {
   actions: ProposedAction[];
   /** True while another group member still has to reply. */
   more: boolean;
+}
+
+/** `reply:picked_up`: the bot reads these messages next, so text that follows answers them. */
+export interface ReplyPickedUp {
+  chatId: string;
+  /** What the bot had said before reading them, now a message of its own above them. */
+  said: Message | null;
+  messageIds: string[];
 }
 
 export interface ReplyError {

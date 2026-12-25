@@ -14,6 +14,7 @@ pub const EVENTS: &[&str] = &[
     "reply:delta",
     "reply:done",
     "reply:error",
+    "reply:picked_up",
     "room:state",
     "routine:changed",
     "routine:removed",

@@ -10,14 +10,14 @@ use silas_browser::Session;
 use silas_core::migration::Preview;
 use silas_core::model::{Attachment, Chat, Message, Provider, Workspace};
 use silas_core::{paths, Store};
-use tokio::task::AbortHandle;
 use uuid::Uuid;
 
 use crate::approval::Approvals;
 use crate::browser::EmbeddedBrowsers;
 use crate::connections::Connections;
-use crate::dto::WorkspaceView;
+use crate::dto::{ChatView, WorkspaceView};
 use crate::local_settings::LocalSettings;
+use crate::running::Replies;
 
 pub enum Pending {
     Model(Action),
@@ -41,7 +41,7 @@ pub struct AppState {
     pub workspace: Mutex<Workspace>,
     /// Keys entered with "Use for this session"; never written anywhere.
     pub session_keys: Mutex<HashMap<Provider, String>>,
-    pub replies: Mutex<HashMap<String, AbortHandle>>,
+    pub replies: Replies,
     pub actions: Mutex<HashMap<String, Vec<PendingAction>>>,
     /// Files added to a draft and not sent yet, by attachment id.
     pub staged: Mutex<HashMap<String, Attachment>>,
@@ -70,7 +70,7 @@ impl AppState {
             store,
             workspace: Mutex::new(workspace),
             session_keys: Mutex::default(),
-            replies: Mutex::default(),
+            replies: Replies::default(),
             actions: Mutex::default(),
             staged: Mutex::default(),
             previews: Mutex::default(),
@@ -92,13 +92,15 @@ impl AppState {
 
     pub fn view(&self, workspace: &Workspace) -> WorkspaceView {
         let local = lock(&self.local).clone();
+        let mut view = WorkspaceView::from(workspace);
+        view.chats.iter_mut().for_each(|chat| self.mark_waiting(chat));
         WorkspaceView {
             external_browser: local.external_browser,
             sign_up_email: local.sign_up_email,
             save_typed_passwords: local.save_typed_passwords,
             bot_files: local.bot_files,
             files_folder: local.files_folder,
-            ..WorkspaceView::from(workspace)
+            ..view
         }
     }
 
@@ -114,13 +116,41 @@ impl AppState {
         lock(&self.session_keys).get(&provider).cloned()
     }
 
+    /// Marks the messages the running reply has not read yet.
+    pub fn mark_waiting(&self, chat: &mut ChatView) {
+        let waiting = self.replies.waiting_ids(&chat.id);
+        for message in &mut chat.messages {
+            message.waiting = waiting.contains(&message.id);
+        }
+    }
+
+    /// Adds a message at the end of the chat, above any the running reply has not read yet.
     pub fn append(&self, chat_id: &str, message: Message) -> Result<Message> {
         let mut ws = self.ws();
-        let chat = find_chat(&mut ws, chat_id)?;
-        self.store.append_message(chat_id, &message)?;
-        chat.messages.push(message.clone());
-        Ok(message)
+        let next = self.replies.waiting_ids(chat_id).into_iter().next();
+        place(&self.store, find_chat(&mut ws, chat_id)?, message, next.as_deref())
     }
+
+    /// Adds a message above the one with the id `next`.
+    pub fn insert_before(&self, chat_id: &str, message: Message, next: &str) -> Result<Message> {
+        place(&self.store, find_chat(&mut self.ws(), chat_id)?, message, Some(next))
+    }
+}
+
+fn place(store: &Store, chat: &mut Chat, message: Message, next: Option<&str>) -> Result<Message> {
+    match chat.messages.iter().position(|m| Some(m.id.as_str()) == next) {
+        Some(position) => {
+            let mut changed = chat.clone();
+            changed.messages.insert(position, message.clone());
+            store.upsert_chat(&changed)?;
+            *chat = changed;
+        }
+        None => {
+            store.append_message(&chat.id, &message)?;
+            chat.messages.push(message.clone());
+        }
+    }
+    Ok(message)
 }
 
 pub fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -161,5 +191,30 @@ impl Shared {
         let state = Arc::new(AppState::open().map_err(text)?);
         *slot = Some(state.clone());
         Ok(state)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_reply_lands_above_the_messages_it_has_not_read() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = Store::open(&dir.path().join("silas.db")).unwrap();
+        let mut chat = Chat { id: "chat".into(), title: "Jobs".into(), ..Chat::default() };
+        store.upsert_chat(&chat).unwrap();
+        for text in ["Find jobs", "Only Sydney"] {
+            place(&store, &mut chat, new_message("user", text.into()), None).unwrap();
+        }
+        let unread = chat.messages[1].id.clone();
+        place(&store, &mut chat, new_message("assistant", "Searching.".into()), Some(&unread)).unwrap();
+        place(&store, &mut chat, new_message("assistant", "Done.".into()), None).unwrap();
+        let expected = ["Find jobs", "Searching.", "Only Sydney", "Done."];
+        let texts = |chat: &Chat| chat.messages.iter().map(|m| m.text.clone()).collect::<Vec<_>>();
+        assert_eq!(texts(&chat), expected);
+        let saved = store.load().unwrap();
+        assert_eq!(texts(&saved.chats[0]), expected);
+        assert_eq!(saved.chats[0].title, "Jobs");
     }
 }

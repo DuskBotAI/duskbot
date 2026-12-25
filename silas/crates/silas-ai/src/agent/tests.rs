@@ -238,7 +238,40 @@ struct Outcome {
     requests: Vec<String>,
 }
 
+#[derive(Default)]
+struct Late {
+    waiting: Mutex<Vec<Message>>,
+}
+
+impl Late {
+    fn send(&self, text: &str) {
+        self.waiting.lock().unwrap().push(Message { role: "user".into(), text: text.into(), ..Message::default() });
+    }
+}
+
+impl Inbox for Late {
+    fn has_message(&self) -> bool {
+        !self.waiting.lock().unwrap().is_empty()
+    }
+
+    fn take(&self) -> Vec<Message> {
+        std::mem::take(&mut self.waiting.lock().unwrap())
+    }
+}
+
 async fn run_with(proto: Proto, turns: Vec<(u16, String, Vec<u8>)>, autonomy: Autonomy, max_steps: usize, host: &Host, approver: &Answer) -> Outcome {
+    run_with_inbox(proto, turns, autonomy, max_steps, host, approver, &NoInbox).await
+}
+
+async fn run_with_inbox(
+    proto: Proto,
+    turns: Vec<(u16, String, Vec<u8>)>,
+    autonomy: Autonomy,
+    max_steps: usize,
+    host: &dyn ToolHost,
+    approver: &dyn Approver,
+    inbox: &dyn Inbox,
+) -> Outcome {
     let mut responses = turns;
     if proto == Proto::Ollama {
         responses.insert(0, (200, "application/json".into(), br#"{"models":[{"name":"llama3:latest"}]}"#.to_vec()));
@@ -255,7 +288,7 @@ async fn run_with(proto: Proto, turns: Vec<(u16, String, Vec<u8>)>, autonomy: Au
     };
     let mut events = Vec::new();
     let mut deltas = String::new();
-    let outcome = drive(conversation, Policy::new(autonomy, max_steps, specs), host, approver, &mut |event| {
+    let outcome = drive(conversation, Policy::new(autonomy, max_steps, specs), host, approver, inbox, &mut |event| {
         match &event {
             AgentEvent::Delta(text) => {
                 deltas.push_str(text);
@@ -266,6 +299,10 @@ async fn run_with(proto: Proto, turns: Vec<(u16, String, Vec<u8>)>, autonomy: Au
             AgentEvent::ToolStarted { name, .. } => events.push(format!("started {name}")),
             AgentEvent::ToolFinished { name, ok, .. } => events.push(format!("finished {name} {ok}")),
             AgentEvent::Declined { name, .. } => events.push(format!("declined {name}")),
+            AgentEvent::PickedUp { said, messages } => {
+                deltas.clear();
+                events.push(format!("picked up {} after {said:?}", messages.iter().map(|m| m.text.as_str()).collect::<Vec<_>>().join(" + ")));
+            }
         }
     })
     .await;
@@ -472,7 +509,7 @@ async fn use_connector_and_the_marker_become_the_connected_task() {
         ..AgentRequest::default()
     };
     let mut deltas = String::new();
-    let outcome = run(request, &Host::new(), &Answer::new(true), |event| {
+    let outcome = run(request, &Host::new(), &Answer::new(true), &NoInbox, |event| {
         if let AgentEvent::Delta(text) = event {
             deltas.push_str(&text);
         }
@@ -511,7 +548,7 @@ async fn a_bot_with_its_own_browser_searches_job_sites_itself() {
             session_key: Some("sk-session".into()),
             ..AgentRequest::default()
         };
-        run(request, &host, &Answer::new(true), |_| {}).await.unwrap();
+        run(request, &host, &Answer::new(true), &NoInbox, |_| {}).await.unwrap();
         let raw = server.await.unwrap();
         let first_words = serde_json::to_string(&note[..60]).unwrap();
         assert!(raw.contains(first_words.trim_matches('"')), "{raw}");
@@ -549,19 +586,19 @@ async fn stream_errors_and_setup_problems_are_reported() {
         history: history(),
         ..AgentRequest::default()
     };
-    let error = run(request, &host, &approver, |_| {}).await.unwrap_err();
+    let error = run(request, &host, &approver, &NoInbox, |_| {}).await.unwrap_err();
     assert!(error.to_string().contains("server address"));
 }
 
 #[test]
-fn the_turn_future_is_send_and_requests_default_to_twelve_steps() {
+fn the_turn_future_is_send_and_requests_default_to_sixty_steps() {
     fn assert_send<T: Send>(_: &T) {}
     let (host, approver) = (Host::new(), Answer::new(true));
-    let future = run(AgentRequest::default(), &host, &approver, |_| {});
+    let future = run(AgentRequest::default(), &host, &approver, &NoInbox, |_| {});
     assert_send(&future);
     assert_eq!(AgentRequest::default().max_steps, DEFAULT_MAX_STEPS);
     let request: AgentRequest = serde_json::from_value(json!({"autonomy": "run_alone"})).unwrap();
-    assert_eq!((request.autonomy, request.max_steps), (Autonomy::RunAlone, 12));
+    assert_eq!((request.autonomy, request.max_steps), (Autonomy::RunAlone, 60));
 }
 
 #[tokio::test]
@@ -583,5 +620,108 @@ async fn a_call_that_failed_is_not_run_again_in_the_same_reply() {
         assert!(outcome.steps[1].output.starts_with("Not run: this exact call already failed"), "{proto:?}");
         assert!(outcome.steps[1].output.contains("disk is full"), "{proto:?}");
         assert!(ran.requests[2].contains("Not run: this exact call already failed"), "{proto:?}");
+    }
+}
+
+/// Sends a message while its tool runs, as the person would during a long step.
+struct Interrupting<'a> {
+    host: Host,
+    inbox: &'a Late,
+    text: Mutex<Option<&'static str>>,
+}
+
+#[async_trait]
+impl ToolHost for Interrupting<'_> {
+    fn specs(&self) -> Vec<ToolSpec> {
+        self.host.specs()
+    }
+
+    async fn call(&self, call: &ToolCall) -> Result<String> {
+        if let Some(text) = self.text.lock().unwrap().take() {
+            self.inbox.send(text);
+        }
+        self.host.call(call).await
+    }
+}
+
+#[async_trait]
+impl Approver for Late {
+    async fn approve(&self, _: &ToolCall, _: &ToolSpec) -> bool {
+        self.send("Keep the file");
+        false
+    }
+}
+
+#[tokio::test]
+async fn a_message_sent_during_a_tool_step_is_read_before_the_next_one() {
+    for proto in ALL {
+        let inbox = Late::default();
+        let host = Interrupting { host: Host::new(), inbox: &inbox, text: Mutex::new(Some("Only Sydney")) };
+        let turns = vec![
+            model_turn(proto, "Searching.", &[call("c1", "lookup", r#"{"q":"jobs"}"#), call("c2", "lookup", r#"{"q":"more"}"#)]),
+            model_turn(proto, "Sydney only.", &[call("c3", "lookup", r#"{"q":"sydney"}"#)]),
+            model_turn(proto, "Done.", &[]),
+        ];
+        let ran = run_with_inbox(proto, turns, Autonomy::RunAlone, 12, &host, &Answer::new(true), &inbox).await;
+        let outcome = ran.outcome.unwrap_or_else(|error| panic!("{proto:?}: {error}"));
+        assert_eq!(host.host.called(), [r#"lookup{"q":"jobs"}"#, r#"lookup{"q":"sydney"}"#], "{proto:?}");
+        assert_eq!(ran.events[1..5], ["started lookup", "finished lookup true", "declined lookup", r#"picked up Only Sydney after "Searching.""#], "{proto:?}");
+        assert_eq!(outcome.text, "Sydney only.\n\nDone.", "{proto:?}");
+        assert_eq!(ran.deltas, outcome.text, "{proto:?}");
+        let second = &ran.requests[1];
+        assert!(second.rfind("Only Sydney").unwrap() > second.rfind(INTERRUPTED_OUTPUT).unwrap(), "{proto:?}: {second}");
+        if proto == Proto::Anthropic {
+            let body: Value = serde_json::from_str(second).unwrap();
+            let roles: Vec<_> = body["messages"].as_array().unwrap().iter().map(|m| m["role"].as_str().unwrap().to_owned()).collect();
+            assert_eq!(roles, ["user", "assistant", "user"]);
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_message_sent_as_the_model_finishes_is_answered_in_the_same_turn() {
+    for proto in ALL {
+        let inbox = Late::default();
+        inbox.send("And the second one?");
+        let turns = vec![model_turn(proto, "Here is the first.", &[]), model_turn(proto, "Here is the second.", &[])];
+        let ran = run_with_inbox(proto, turns, Autonomy::RunAlone, 1, &Host::new(), &Answer::new(true), &inbox).await;
+        assert_eq!(ran.outcome.unwrap().text, "Here is the second.", "{proto:?}");
+        assert_eq!(ran.events, ["text", r#"picked up And the second one? after "Here is the first.""#, "text"], "{proto:?}");
+        let body: Value = serde_json::from_str(&ran.requests[1]).unwrap();
+        let sent = body.get("messages").or(body.get("input")).unwrap().as_array().unwrap();
+        let [.., said, asked] = &sent[..] else { panic!("{proto:?}") };
+        assert_eq!((said["role"].as_str(), asked["role"].as_str()), (Some("assistant"), Some("user")), "{proto:?}");
+        assert!(said.get("tool_calls").is_none(), "{proto:?}");
+    }
+}
+
+#[tokio::test]
+async fn a_message_instead_of_an_approval_tells_the_model_why_the_step_did_not_run() {
+    for proto in ALL {
+        let inbox = Late::default();
+        let host = Host::new();
+        let turns = vec![model_turn(proto, "", &[call("c1", "delete_file", r#"{"q":"a.txt"}"#)]), model_turn(proto, "Kept it.", &[])];
+        let ran = run_with_inbox(proto, turns, Autonomy::AskForRisky, 12, &host, &inbox, &inbox).await;
+        assert_eq!(ran.outcome.unwrap().text, "Kept it.", "{proto:?}");
+        assert!(host.called().is_empty());
+        assert!(ran.requests[1].contains(INTERRUPTED_OUTPUT) && ran.requests[1].contains("Keep the file") && !ran.requests[1].contains(DECLINED_OUTPUT), "{proto:?}");
+    }
+}
+
+#[tokio::test]
+async fn a_long_job_finishes_and_its_older_results_are_shortened_to_fit() {
+    for proto in ALL {
+        let mut host = Host::new();
+        host.output = "x".repeat(MAX_TOOL_OUTPUT_BYTES);
+        let mut turns: Vec<_> = (0..30).map(|step| model_turn(proto, "", &[call(&format!("c{step}"), "lookup", &format!(r#"{{"q":"{step}"}}"#))])).collect();
+        turns.push(model_turn(proto, "All 30 done.", &[]));
+        let ran = run_with(proto, turns, Autonomy::RunAlone, DEFAULT_MAX_STEPS, &host, &Answer::new(true)).await;
+        assert_eq!(ran.outcome.unwrap().text, "All 30 done.", "{proto:?}");
+        assert_eq!(host.called().len(), 30);
+        let last = ran.requests.last().unwrap();
+        assert!(last.len() < ollama::MAX_CONTEXT_BYTES + 32 * 1024, "{proto:?}: {}", last.len());
+        assert_eq!(last.matches(proto.result_marker()).count(), 30, "{proto:?}: every call keeps its result");
+        assert!(last.contains("Shortened: an older result"), "{proto:?}");
+        assert!(last.matches(&host.output).count() >= 6, "{proto:?}: recent results stay whole");
     }
 }

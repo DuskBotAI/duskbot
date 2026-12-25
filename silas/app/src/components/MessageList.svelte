@@ -33,8 +33,17 @@
   const visible = $derived(chat.messages.filter((m) => isConversationMessage(m) || (chat.isGroup && isRoomRow(m))));
   const start = $derived(Math.max(0, visible.length - PAGE * pages));
   const shown = $derived(visible.slice(start));
-  const lastId = $derived(shown.at(-1)?.id);
   const reply = $derived(app.replies[chat.id]);
+  /** Messages the running reply has not read stay below what it is doing. */
+  const waiting = $derived(reply ? shown.filter((m) => m.waiting) : []);
+  const read = $derived(waiting.length ? shown.filter((m) => !m.waiting) : shown);
+  const items = $derived.by(() => {
+    const ordered = [...read, ...waiting];
+    const list: { id: string; message?: Message; previous?: Message }[] = ordered.map((message, i) => ({ id: message.id, message, previous: ordered[i - 1] }));
+    list.splice(read.length, 0, { id: "live" });
+    return list;
+  });
+  const lastId = $derived(read.at(-1)?.id);
   const actions = $derived(app.actions[chat.id] ?? []);
   const approvals = $derived(app.approvals[chat.id] ?? []);
   const rows = $derived((app.tools[chat.id] ?? []).filter((r) => !chat.isGroup || !ROOM_TOOLS.has(r.name)));
@@ -52,6 +61,10 @@
   /** The typing row already names the step in progress, so this turn's list waits until it ends. */
   const thisTurn = $derived(typing ? lastId : undefined);
   const chatBot = $derived(app.bot(chat.botId));
+  const waitingNote = $derived.by(() => {
+    if (chat.isGroup) return "Will be read when the room finishes";
+    return chatBot?.connection.provider.endsWith("_plan") ? "Will be read after this reply" : "Will be read next";
+  });
   const actionsBlocked = $derived(
     !chatBot || chatBot.connection.provider === "ollama" || !chatBot.connection.workspaceActions
       ? "App actions are turned off for this bot. Turn them on in its model settings to approve."
@@ -104,89 +117,96 @@
   });
 </script>
 
+{#snippet row(message: Message, previous: Message | undefined)}
+  {@const divider = dayDivider(previous, message)}
+  {#if divider}<div class="divider"><span>{divider}</span></div>{/if}
+  {#if chat.isGroup && isRoomRow(message)}
+    <HandoffRow {message} members={app.workspace.bots} fresh={message.at > openedAt} />
+  {:else if message.role === "user"}
+    <div class="user" class:enter={message.at > openedAt} class:waiting={reply && message.waiting}>
+      {#if message.attachments?.length}
+        <div class="files">
+          {#each message.attachments as file (file.id)}<AttachmentChip {file} />{/each}
+        </div>
+      {/if}
+      {#if message.text.trim()}<div class="bubble"><Markdown text={message.text} plain /></div>{/if}
+      {#if message.id === waiting.at(-1)?.id}<span class="when">{waitingNote}</span>{/if}
+    </div>
+  {:else}
+    {@const speaker = speakerOf(message)}
+    <div class="bot" class:enter={message.at > openedAt}>
+      <span class="gutter">
+        {#if speaker}<BotAvatar index={avatarFor(speaker)} size={36} motion={message.id !== lastId || reply ? "still" : approvals.length ? "waiting" : message.at > openedAt ? "done" : "idle"} />{/if}
+      </span>
+      <div class="content">
+        {#if chat.isGroup && speaker}<span class="speaker">{app.bot(speaker)?.name ?? "Bot"}</span>{/if}
+        {#if message.text.trim()}<Markdown text={message.text} />{/if}
+        {#if message.attachments?.length}
+          <div class="files made">
+            {#each message.attachments as file (file.id)}<AttachmentChip {file} />{/each}
+          </div>
+        {/if}
+      </div>
+    </div>
+  {/if}
+  {@const after = rowsAfter.byMessage.get(message.id)}
+  {#if after && message.id !== thisTurn}<ToolActivity rows={after} />{/if}
+{/snippet}
+
+{#snippet live()}
+  {#if rowsAfter.loose.length && !typing}<ToolActivity rows={rowsAfter.loose} />{/if}
+
+  {#if reply}
+    {#if reply.partial}
+      <div class="bot enter">
+        <span class="gutter"><BotAvatar index={avatarFor(reply.botId)} size={36} motion={app.chatMotion(chat.id)} /></span>
+        <div class="content streaming">
+          {#if chat.isGroup && reply.botId}<span class="speaker">{app.bot(reply.botId)?.name}</span>{/if}
+          <Markdown text={reply.partial} />
+        </div>
+      </div>
+    {:else if typing}
+      <TypingRow chatId={chat.id} botId={reply.botId ?? (chat.isGroup ? (chat.memberIds[0] ?? null) : chat.botId)} />
+    {/if}
+  {/if}
+
+  {#each approvals as request (request.requestId)}
+    {#if request.tool === "save_routine"}
+      <RoutineApprovalCard {request} />
+    {:else}
+    <ApprovalCard
+      tool={request.tool}
+      args={request.arguments}
+      risk={request.risk}
+      botName={app.bot(request.botId)?.name ?? null}
+      onDecide={(approve) => app.resolveApproval(request, approve)}
+    />
+    {/if}
+  {/each}
+
+  {#each actions as action (action.id)}
+    {@const call = actionAsTool(action)}
+    <ApprovalCard
+      tool={call.tool}
+      args={call.args}
+      risk={null}
+      botName={chatBot?.name ?? null}
+      title={action.kind === "use_connector" ? action.label : undefined}
+      note={actionNote(action)}
+      blocked={action.kind === "use_connector" ? null : actionsBlocked}
+      onDecide={(approve) => app.resolveAction(chat.id, action, approve)}
+    />
+  {/each}
+{/snippet}
+
 <div class="scroller" bind:this={scroller} onscroll={onScroll}>
   <div class="column" bind:this={column}>
     {#if start > 0}
       <button class="btn small older" onclick={older}>Show older messages ({start})</button>
     {/if}
 
-    {#each shown as message, i (message.id)}
-      {@const divider = dayDivider(shown[i - 1], message)}
-      {#if divider}<div class="divider"><span>{divider}</span></div>{/if}
-      {#if chat.isGroup && isRoomRow(message)}
-        <HandoffRow {message} members={app.workspace.bots} fresh={message.at > openedAt} />
-      {:else if message.role === "user"}
-        <div class="user" class:enter={message.at > openedAt}>
-          {#if message.attachments?.length}
-            <div class="files">
-              {#each message.attachments as file (file.id)}<AttachmentChip {file} />{/each}
-            </div>
-          {/if}
-          {#if message.text.trim()}<div class="bubble"><Markdown text={message.text} plain /></div>{/if}
-        </div>
-      {:else}
-        {@const speaker = speakerOf(message)}
-        <div class="bot" class:enter={message.at > openedAt}>
-          <span class="gutter">
-            {#if speaker}<BotAvatar index={avatarFor(speaker)} size={36} motion={message.id !== lastId || reply ? "still" : approvals.length ? "waiting" : message.at > openedAt ? "done" : "idle"} />{/if}
-          </span>
-          <div class="content">
-            {#if chat.isGroup && speaker}<span class="speaker">{app.bot(speaker)?.name ?? "Bot"}</span>{/if}
-            {#if message.text.trim()}<Markdown text={message.text} />{/if}
-            {#if message.attachments?.length}
-              <div class="files made">
-                {#each message.attachments as file (file.id)}<AttachmentChip {file} />{/each}
-              </div>
-            {/if}
-          </div>
-        </div>
-      {/if}
-      {@const after = rowsAfter.byMessage.get(message.id)}
-      {#if after && message.id !== thisTurn}<ToolActivity rows={after} />{/if}
-    {/each}
-
-    {#if rowsAfter.loose.length && !typing}<ToolActivity rows={rowsAfter.loose} />{/if}
-
-    {#if reply}
-      {#if reply.partial}
-        <div class="bot enter">
-          <span class="gutter"><BotAvatar index={avatarFor(reply.botId)} size={36} motion={app.chatMotion(chat.id)} /></span>
-          <div class="content streaming">
-            {#if chat.isGroup && reply.botId}<span class="speaker">{app.bot(reply.botId)?.name}</span>{/if}
-            <Markdown text={reply.partial} />
-          </div>
-        </div>
-      {:else if typing}
-        <TypingRow chatId={chat.id} botId={reply.botId ?? (chat.isGroup ? (chat.memberIds[0] ?? null) : chat.botId)} />
-      {/if}
-    {/if}
-
-    {#each approvals as request (request.requestId)}
-      {#if request.tool === "save_routine"}
-        <RoutineApprovalCard {request} />
-      {:else}
-      <ApprovalCard
-        tool={request.tool}
-        args={request.arguments}
-        risk={request.risk}
-        botName={app.bot(request.botId)?.name ?? null}
-        onDecide={(approve) => app.resolveApproval(request, approve)}
-      />
-      {/if}
-    {/each}
-
-    {#each actions as action (action.id)}
-      {@const call = actionAsTool(action)}
-      <ApprovalCard
-        tool={call.tool}
-        args={call.args}
-        risk={null}
-        botName={chatBot?.name ?? null}
-        title={action.kind === "use_connector" ? action.label : undefined}
-        note={actionNote(action)}
-        blocked={action.kind === "use_connector" ? null : actionsBlocked}
-        onDecide={(approve) => app.resolveAction(chat.id, action, approve)}
-      />
+    {#each items as item (item.id)}
+      {#if item.message}{@render row(item.message, item.previous)}{:else}{@render live()}{/if}
     {/each}
 
     {#if error && !reply}
@@ -252,6 +272,17 @@
     flex-direction: column;
     align-items: flex-end;
     padding-left: 18%;
+  }
+
+  .waiting .bubble,
+  .waiting .files {
+    opacity: 0.65;
+  }
+
+  .when {
+    margin: 5px 6px 0 0;
+    font-size: 11.5px;
+    color: var(--muted);
   }
 
   .files {

@@ -16,6 +16,7 @@ mod tool_lessons;
 mod vault_gate;
 mod rooms;
 mod routines;
+mod running;
 mod updates;
 
 use commands::{browser as pane, chats, connectors, knowledge, providers, replies, vault, workspace};

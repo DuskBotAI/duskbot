@@ -27,6 +27,11 @@
   const draftKey = $derived(chat?.id ?? `new:${bot?.id ?? ""}`);
   const empty = $derived(!chat || !chat.messages.some(isConversationMessage));
   const busy = $derived(!!chat && !!app.replies[chat.id]);
+  const onPlan = $derived(!!bot?.connection.provider.endsWith("_plan"));
+  const placeholder = $derived.by(() => {
+    if (!busy) return `Message ${bot?.name}`;
+    return onPlan ? `Message ${bot?.name} (read after this reply)` : `Send a message to redirect ${bot?.name}`;
+  });
   const avatar = $derived(app.avatars.get(bot?.id ?? "") ?? 0);
   const threads = $derived(bot ? app.botChats(bot.id) : []);
   const connectionLine = $derived.by(() => {
@@ -53,7 +58,7 @@
     if (!bot) return false;
     app.openPane();
     if (url) await app.paneCommand(() => api.browserNavigate(bot.id, url));
-    if (bot.connection.provider.endsWith("_plan")) return true;
+    if (onPlan) return true;
     return app.send(target, text);
   }
 
@@ -67,7 +72,7 @@
     const target = await ensureChat();
     if (!target) return false;
     if (files.length) return app.send(target, text, files);
-    const apply = applicationRequest(text);
+    const apply = busy && !onPlan ? null : applicationRequest(text);
     if (apply && !app.workspace.externalBrowser) return applyInPane(target, apply.url, text);
     if (apply) {
       app.browserDialog = { chatId: target.id, url: apply.url };
@@ -85,7 +90,7 @@
   }
 
   async function retry() {
-    if (!chat) return;
+    if (!chat || busy) return;
     delete app.errors[chat.id];
     delete app.failed[chat.id];
     app.replies[chat.id] ??= { botId: chat.botId, partial: "", startedAt: Date.now() };
@@ -248,7 +253,7 @@
         <div class="hero-composer">
           <Composer
             {draftKey}
-            placeholder="Message {bot.name}"
+            {placeholder}
             {bot}
             chatId={chat?.id ?? null}
             {busy}
@@ -278,7 +283,7 @@
       {#if bot}
         <Composer
           {draftKey}
-          placeholder="Message {bot.name}"
+          {placeholder}
           {bot}
           chatId={chat.id}
           {busy}

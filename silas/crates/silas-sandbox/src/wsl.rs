@@ -58,9 +58,10 @@ pub fn image_for(arch: &str) -> Option<Image> {
 /// wsl.exe writes UTF-16 unless `WSL_UTF8=1` reaches a version that knows it.
 pub(crate) fn decode(bytes: &[u8]) -> String {
     let body = bytes.strip_prefix(&[0xFF, 0xFE]).unwrap_or(bytes);
-    let wide = body.len() != bytes.len() || body.chunks_exact(2).take(64).any(|pair| pair[0] != 0 && pair[1] == 0);
+    let (pairs, _) = body.as_chunks::<2>();
+    let wide = body.len() != bytes.len() || pairs.iter().take(64).any(|pair| pair[0] != 0 && pair[1] == 0);
     let text = if wide {
-        let units: Vec<u16> = body.chunks_exact(2).map(|pair| u16::from_le_bytes([pair[0], pair[1]])).collect();
+        let units: Vec<u16> = pairs.iter().map(|pair| u16::from_le_bytes(*pair)).collect();
         String::from_utf16_lossy(&units)
     } else {
         String::from_utf8_lossy(body).into_owned()

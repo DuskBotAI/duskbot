@@ -1910,22 +1910,27 @@ impl Store {
             }
             RunStatus::Skipped | RunStatus::Running => {}
         }
-        crate::triggers::forget_contents(&transaction, run_id)?;
+        if status != RunStatus::NeedsApproval {
+            crate::triggers::forget_contents(&transaction, run_id)?;
+        }
         let finished = get_run(&transaction, run_id)?.context("The finished run vanished")?;
         transaction.commit()?;
         Ok(finished)
     }
 
-    /// Marks runs still `running` (the app closed during them) as failed, without counting them
-    /// towards an automatic pause. Returns how many there were.
+    /// Marks runs still `running` or waiting for an approval (the app closed during them) as failed,
+    /// without counting them towards an automatic pause. Returns how many there were.
     pub fn runs_close_interrupted(&self, finished_at: i64, summary: &str) -> Result<usize> {
-        let connection = self.lock()?;
-        connection.execute("UPDATE routine_events SET payload = '' WHERE state = 'taken'", [])?;
-        Ok(connection.execute(
+        let mut connection = self.lock()?;
+        let transaction = connection.transaction()?;
+        crate::triggers::retry_interrupted(&transaction)?;
+        let closed = transaction.execute(
             "UPDATE routine_runs SET status = 'failed', finished_at = ?1, summary = ?2
-             WHERE status = 'running'",
+             WHERE status IN ('running', 'needs_approval')",
             params![finished_at, summary],
-        )?)
+        )?;
+        transaction.commit()?;
+        Ok(closed)
     }
 
     /// A routine's newest runs first.

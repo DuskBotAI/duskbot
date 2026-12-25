@@ -18,6 +18,9 @@ pub const MAX_PER_RUN: usize = 25;
 const HOUR_MS: i64 = 3_600_000;
 /// Handled events remembered per routine, so an email seen again does not start a second run.
 const REMEMBERED: i64 = 1_000;
+/// Gmail lists mail again from its history, typically kept for a week and often longer, so newer
+/// handled events are remembered however many there are.
+const REMEMBERED_MS: i64 = 30 * 24 * HOUR_MS;
 const FIELD_CHARS: usize = 300;
 const TERMS: usize = 10;
 
@@ -217,12 +220,15 @@ CREATE TABLE routine_events (
     payload TEXT NOT NULL,
     state TEXT NOT NULL,
     run_id TEXT,
+    stored_at INTEGER NOT NULL,
+    retried INTEGER NOT NULL DEFAULT 0,
     UNIQUE (routine_id, source, event_key)
 );
 CREATE INDEX routine_events_state ON routine_events(routine_id, state, received_at);
 CREATE TABLE routine_watches (
     routine_id TEXT PRIMARY KEY,
     since_ms INTEGER NOT NULL,
+    account TEXT,
     history_start TEXT,
     history_next TEXT,
     dropped INTEGER NOT NULL DEFAULT 0
@@ -273,6 +279,8 @@ pub struct Watch {
 /// list a new message a little after its history does.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct HistoryCursor {
+    /// The mailbox the ids belong to; they mean nothing in another one.
+    pub account: String,
     pub start: String,
     pub next: String,
 }
@@ -345,13 +353,26 @@ pub(crate) fn forget_removed(transaction: &Transaction<'_>) -> Result<()> {
     Ok(())
 }
 
+/// Gives the events of runs that Silas closing cut off back to the queue, once each, so an event that
+/// itself ends Silas cannot do so forever. Call it before those runs are marked as ended.
+pub(crate) fn retry_interrupted(connection: &Connection) -> Result<()> {
+    connection.execute(
+        "UPDATE routine_events SET state = 'waiting', run_id = NULL, retried = 1
+         WHERE state = 'taken' AND retried = 0 AND payload != ''
+           AND run_id IN (SELECT id FROM routine_runs WHERE status IN ('running', 'needs_approval'))",
+        [],
+    )?;
+    connection.execute("UPDATE routine_events SET payload = '' WHERE state = 'taken'", [])?;
+    Ok(())
+}
+
 /// Removes the contents of events whose run ended; their keys stay to recognise them again.
 pub(crate) fn forget_contents(connection: &Connection, run_id: &str) -> Result<()> {
     connection.execute("UPDATE routine_events SET payload = '' WHERE run_id = ?1", [run_id])?;
     Ok(())
 }
 
-fn add_events(transaction: &Transaction<'_>, routine_id: &str, events: &[Event]) -> Result<Added> {
+fn add_events(transaction: &Transaction<'_>, routine_id: &str, events: &[Event], now: i64) -> Result<Added> {
     let mut waiting: usize = transaction.query_row(
         "SELECT COUNT(*) FROM routine_events WHERE routine_id = ?1 AND state = 'waiting'",
         [routine_id],
@@ -360,11 +381,15 @@ fn add_events(transaction: &Transaction<'_>, routine_id: &str, events: &[Event])
     let mut added = Added::default();
     for event in events {
         let full = waiting >= MAX_WAITING;
+        if full && event.source == Source::Webhook {
+            added.dropped += 1;
+            continue;
+        }
         let payload = if full { String::new() } else { serde_json::to_string(&event.payload)? };
         let new = transaction.execute(
-            "INSERT OR IGNORE INTO routine_events (routine_id, source, event_key, received_at, payload, state)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-            params![routine_id, event.source.as_str(), event.key, event.received_at, payload, if full { "dropped" } else { "waiting" }],
+            "INSERT OR IGNORE INTO routine_events (routine_id, source, event_key, received_at, payload, state, stored_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+            params![routine_id, event.source.as_str(), event.key, event.received_at, payload, if full { "dropped" } else { "waiting" }, now],
         )? > 0;
         match (new, full) {
             (true, true) => added.dropped += 1,
@@ -403,13 +428,15 @@ impl Store {
         let mut watches = Vec::new();
         for routine in routines.into_iter().filter(|r| r.enabled) {
             let Some(filter) = routine.triggers.email else { continue };
-            let row: Option<(i64, Option<String>, Option<String>)> = connection
-                .query_row("SELECT since_ms, history_start, history_next FROM routine_watches WHERE routine_id = ?1", [&routine.id], |row| {
-                    Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+            let row = connection
+                .query_row("SELECT since_ms, account, history_start, history_next FROM routine_watches WHERE routine_id = ?1", [&routine.id], |row| {
+                    let since_ms: i64 = row.get(0)?;
+                    let ids: (Option<String>, Option<String>, Option<String>) = (row.get(1)?, row.get(2)?, row.get(3)?);
+                    Ok((since_ms, ids))
                 })
                 .optional()?;
-            let Some((since_ms, start, next)) = row else { continue };
-            let cursor = start.zip(next).map(|(start, next)| HistoryCursor { start, next });
+            let Some((since_ms, ids)) = row else { continue };
+            let cursor = if let (Some(account), Some(start), Some(next)) = ids { Some(HistoryCursor { account, start, next }) } else { None };
             watches.push(Watch { routine_id: routine.id, filter, since_ms, cursor });
         }
         Ok(watches)
@@ -429,18 +456,18 @@ impl Store {
         if !current {
             return Ok(Added::default());
         }
-        let added = add_events(&transaction, &watch.routine_id, emails)?;
+        let added = add_events(&transaction, &watch.routine_id, emails, now)?;
         for key in ignored {
             transaction.execute(
-                "INSERT OR IGNORE INTO routine_events (routine_id, source, event_key, received_at, payload, state)
-                 VALUES (?1, 'email', ?2, ?3, '', 'ignored')",
+                "INSERT OR IGNORE INTO routine_events (routine_id, source, event_key, received_at, payload, state, stored_at)
+                 VALUES (?1, 'email', ?2, ?3, '', 'ignored', ?3)",
                 params![watch.routine_id, key, now],
             )?;
         }
         if let Some((cursor, since)) = advance {
             transaction.execute(
-                "UPDATE routine_watches SET history_start = ?1, history_next = ?2, since_ms = ?3 WHERE routine_id = ?4",
-                params![cursor.start, cursor.next, since, watch.routine_id],
+                "UPDATE routine_watches SET history_start = ?1, history_next = ?2, since_ms = ?3, account = ?4 WHERE routine_id = ?5",
+                params![cursor.start, cursor.next, since, cursor.account, watch.routine_id],
             )?;
         }
         transaction.commit()?;
@@ -458,7 +485,7 @@ impl Store {
     pub fn event_add(&self, routine_id: &str, event: &Event) -> Result<Added> {
         let mut connection = self.lock()?;
         let transaction = connection.transaction()?;
-        let added = add_events(&transaction, routine_id, std::slice::from_ref(event))?;
+        let added = add_events(&transaction, routine_id, std::slice::from_ref(event), event.received_at)?;
         transaction.commit()?;
         Ok(added)
     }
@@ -510,9 +537,9 @@ impl Store {
             events.push(Event { source, key, received_at, payload: serde_json::from_str(&payload).context("Read a stored event")? });
         }
         transaction.execute(
-            "DELETE FROM routine_events WHERE routine_id = ?1 AND state != 'waiting' AND run_id IS NOT ?2 AND seq NOT IN
+            "DELETE FROM routine_events WHERE routine_id = ?1 AND state != 'waiting' AND run_id IS NOT ?2 AND stored_at < ?4 AND seq NOT IN
                (SELECT seq FROM routine_events WHERE routine_id = ?1 AND state != 'waiting' ORDER BY seq DESC LIMIT ?3)",
-            params![routine_id, run.id, REMEMBERED],
+            params![routine_id, run.id, REMEMBERED, now - REMEMBERED_MS],
         )?;
         transaction.commit()?;
         Ok(Some((run, events)))
@@ -632,7 +659,9 @@ mod tests {
         let store = Store::open(&path)?;
         store.runs_close_interrupted(NOW + 3, "closed")?;
         assert_eq!(found(&store, &[email("m1", NOW), email("m2", NOW), email("m3", NOW)]), Added::default());
-        assert!(store.events_take(&id, NOW + 4)?.is_none());
+        assert_eq!(store.events_take(&id, NOW + 4)?.unwrap().1, events, "a run that Silas closing cut off is tried again");
+        store.runs_close_interrupted(NOW + 5, "closed")?;
+        assert!(store.events_take(&id, NOW + 6)?.is_none(), "but only once");
         let kept: i64 = store.lock()?.query_row("SELECT COUNT(*) FROM routine_events WHERE payload != ''", [], |row| row.get(0))?;
         assert_eq!(kept, 0, "contents go once the run ended");
         Ok(())
@@ -690,6 +719,75 @@ mod tests {
     }
 
     #[test]
+    fn events_of_a_run_that_waited_for_approval_survive_a_restart() -> Result<()> {
+        let (_dir, store) = open();
+        let id = add(&store, true).id;
+        found(&store, &[email("m1", NOW)]);
+        let (run, events) = store.events_take(&id, NOW)?.unwrap();
+        store.run_finish(&run.id, RunStatus::NeedsApproval, "asks", None, NOW)?;
+        assert_eq!(store.runs_close_interrupted(NOW + 1, "closed")?, 1);
+        assert_eq!(store.runs_list(&id, 1)?[0].status, RunStatus::Failed);
+        let (run, again) = store.events_take(&id, NOW + 2)?.unwrap();
+        assert_eq!(again, events);
+        store.run_finish(&run.id, RunStatus::Ok, "done", None, NOW + 3)?;
+        assert_eq!(store.runs_close_interrupted(NOW + 4, "closed")?, 0);
+        assert!(store.events_take(&id, NOW + 5)?.is_none());
+        Ok(())
+    }
+
+    #[test]
+    fn a_long_backlog_is_remembered_whole_and_forgotten_a_month_later() -> Result<()> {
+        let (_dir, store) = open();
+        let id = add(&store, true).id;
+        let many: Vec<Event> = (0..REMEMBERED + 500).map(|n| email(&format!("m{n}"), NOW)).collect();
+        found(&store, &many);
+        while store.events_take(&id, NOW)?.is_some() {}
+        assert_eq!(found(&store, &many), Added::default(), "reading the backlog again starts nothing");
+        let later = NOW + REMEMBERED_MS + 1;
+        let watch = store.email_watches()?.remove(0);
+        store.email_found(&watch, &[email("new", later)], &[], None, later)?;
+        store.events_take(&id, later)?.unwrap();
+        assert!(!store.event_known(&id, Source::Email, "m0")?);
+        Ok(())
+    }
+
+    #[test]
+    fn webhook_calls_to_a_full_queue_leave_nothing_behind() -> Result<()> {
+        let (_dir, store) = open();
+        let id = add(&store, true).id;
+        for n in 0..MAX_WAITING + 50 {
+            store.event_add(&id, &Event { source: Source::Webhook, ..email(&format!("h{n}"), NOW) })?;
+        }
+        assert_eq!(store.queue_state(&id, NOW)?.dropped, 50);
+        let rows: i64 = store.lock()?.query_row("SELECT COUNT(*) FROM routine_events", [], |row| row.get(0))?;
+        assert_eq!(rows, MAX_WAITING as i64);
+        Ok(())
+    }
+
+    #[test]
+    fn a_version_5_database_keeps_its_routines_and_runs() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let path = dir.path().join("silas.db");
+        let store = Store::open(&path)?;
+        let schedule = Schedule::parse_natural("every weekday at 8").map_err(|error| anyhow::anyhow!(error.0))?;
+        let routine = store.routine_upsert_at(&Routine { name: "Brief".into(), enabled: true, schedule_v2: Some(schedule), ..Routine::default() }, NOW)?;
+        let run = store.run_start(&routine.id, NOW)?;
+        let run = store.run_finish(&run.id, RunStatus::Ok, "done", None, NOW + 1)?;
+        let before = store.load()?;
+        store.lock()?.execute_batch(
+            "ALTER TABLE routines DROP COLUMN triggers; ALTER TABLE routine_runs DROP COLUMN event_count;
+             DROP TABLE routine_events; DROP TABLE routine_watches; DROP TABLE routine_hooks; UPDATE schema_version SET version = 5;",
+        )?;
+        drop(store);
+
+        let store = Store::open(&path)?;
+        assert_eq!(serde_json::to_value(store.load()?)?, serde_json::to_value(before)?);
+        assert_eq!(store.runs_list(&routine.id, 5)?, [run]);
+        assert_eq!(add(&store, true).triggers, both());
+        Ok(())
+    }
+
+    #[test]
     fn turning_a_routine_on_starts_fresh_and_a_reset_beats_a_check_in_progress() -> Result<()> {
         let (_dir, store) = open();
         let routine = add(&store, false);
@@ -697,7 +795,7 @@ mod tests {
         let on = store.routine_upsert_at(&Routine { enabled: true, ..routine }, NOW)?;
         let watch = store.email_watches()?.remove(0);
         assert_eq!((watch.since_ms, watch.cursor.clone()), (NOW, None));
-        let cursor = HistoryCursor { start: "1".into(), next: "2".into() };
+        let cursor = HistoryCursor { account: "me".into(), start: "1".into(), next: "2".into() };
         store.email_found(&watch, &[email("m1", NOW)], &["draft".into()], Some((&cursor, NOW + 5)), NOW)?;
         assert!(store.event_known(&on.id, Source::Email, "draft")?);
         let moved = store.email_watches()?.remove(0);

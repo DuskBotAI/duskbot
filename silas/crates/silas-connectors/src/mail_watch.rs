@@ -288,7 +288,7 @@ impl MailWatcher {
         let auth = auth.ok_or_else(|| CheckError::SignedOut("Google is signed out. In Settings > Connectors, open Google and choose Connect with Google.".into()))?;
         for attempt in 0..2 {
             let token = self.token(auth).await?;
-            match check_with(&Gmail { endpoints: &self.endpoints, token: &token }, &watches, known, now_ms).await {
+            match check_with(&Gmail { endpoints: &self.endpoints, token: &token }, auth.email(), &watches, known, now_ms).await {
                 Ok(found) => return Ok(found),
                 Err(Refusal::Expired) if attempt == 0 => self.token = None,
                 Err(Refusal::Expired) => break,
@@ -301,17 +301,18 @@ impl MailWatcher {
     }
 }
 
-async fn check_with(gmail: &Gmail<'_>, watches: &[Watch], known: &(dyn Fn(&str, &str) -> Result<bool> + Sync), now_ms: i64) -> Result<Vec<Found>, Refusal> {
-    let mut groups: BTreeMap<Option<&str>, Vec<&Watch>> = BTreeMap::new();
+async fn check_with(gmail: &Gmail<'_>, account: &str, watches: &[Watch], known: &(dyn Fn(&str, &str) -> Result<bool> + Sync), now_ms: i64) -> Result<Vec<Found>, Refusal> {
+    let here = |watch: &Watch| watch.cursor.clone().filter(|cursor| cursor.account == account);
+    let mut groups: BTreeMap<Option<String>, Vec<&Watch>> = BTreeMap::new();
     for watch in watches {
-        groups.entry(watch.cursor.as_ref().map(|c| c.start.as_str())).or_default().push(watch);
+        groups.entry(here(watch).map(|c| c.start)).or_default().push(watch);
     }
     let mut labels: Option<Vec<(String, String)>> = None;
     let mut lists: HashMap<(String, Option<String>), Vec<String>> = HashMap::new();
     let mut mails: HashMap<String, Option<Mail>> = HashMap::new();
     let mut found = Vec::new();
     for (start, group) in groups {
-        let history = match start {
+        let history = match &start {
             Some(start) => gmail.added(start).await?,
             None => None,
         };
@@ -320,11 +321,12 @@ async fn check_with(gmail: &Gmail<'_>, watches: &[Watch], known: &(dyn Fn(&str, 
             None => (None, gmail.profile().await?),
         };
         for watch in group {
-            let since = (now_ms - OVERLAP_MS).max(watch.since_ms);
-            let cursor = match (&watch.cursor, &added) {
-                (Some(cursor), Some(_)) => HistoryCursor { start: cursor.next.clone(), next: latest.clone() },
-                _ => HistoryCursor { start: latest.clone(), next: latest.clone() },
-            };
+            let saved = here(watch);
+            let other_account = watch.cursor.is_some() && saved.is_none();
+            let from = if other_account { now_ms } else { watch.since_ms };
+            let since = (now_ms - OVERLAP_MS).max(from);
+            let read = saved.filter(|_| added.is_some()).map_or_else(|| latest.clone(), |cursor| cursor.next);
+            let cursor = HistoryCursor { account: account.to_owned(), start: read, next: latest.clone() };
             let mut result = Found { watch: watch.clone(), emails: Vec::new(), ignored: Vec::new(), advance: Some((cursor, since)), problem: None };
             if added.as_ref().is_some_and(HashSet::is_empty) {
                 found.push(result);
@@ -345,7 +347,7 @@ async fn check_with(gmail: &Gmail<'_>, watches: &[Watch], known: &(dyn Fn(&str, 
                 }
                 None => None,
             };
-            let after = if added.is_some() { watch.since_ms - OLDEST_MS } else { watch.since_ms };
+            let after = if added.is_some() { from - OLDEST_MS } else { from };
             let search = (query(&watch.filter, after), label);
             if !lists.contains_key(&search) {
                 lists.insert(search.clone(), gmail.list(&search.0, search.1.as_deref()).await?);
@@ -362,7 +364,7 @@ async fn check_with(gmail: &Gmail<'_>, watches: &[Watch], known: &(dyn Fn(&str, 
                     mails.insert(id.clone(), gmail.message(id).await?);
                 }
                 match &mails[id] {
-                    Some(mail) if mail.received && (added.is_some() || mail.at_ms >= watch.since_ms) => {
+                    Some(mail) if mail.received && (added.is_some() || mail.at_ms >= from) => {
                         result.emails.push(Event { source: Source::Email, key: id.clone(), received_at: mail.at_ms.min(now_ms), payload: mail.payload.clone() });
                     }
                     _ => result.ignored.push(id.clone()),
@@ -471,12 +473,13 @@ mod tests {
         mailbox: Shared,
         watcher: MailWatcher,
         store: Store,
+        account: &'static str,
         path: std::path::PathBuf,
         _dir: tempfile::TempDir,
     }
 
-    fn signed_in() -> GmailAuth {
-        GmailAuth::OAuth(OAuthCredential { google_token: "r".into(), scope: gmail::READ_SCOPE.into(), ..OAuthCredential::default() })
+    fn signed_in(email: &str) -> GmailAuth {
+        GmailAuth::OAuth(OAuthCredential { google_token: "r".into(), scope: gmail::READ_SCOPE.into(), email: email.into(), ..OAuthCredential::default() })
     }
 
     impl World {
@@ -488,7 +491,7 @@ mod tests {
             let endpoints = Endpoints { authorize: String::new(), token: format!("{base}/token"), api: format!("{base}/") };
             let dir = tempfile::tempdir().unwrap();
             let path = dir.path().join("silas.db");
-            Self { mailbox, watcher: MailWatcher::at(endpoints), store: Store::open(&path).unwrap(), path, _dir: dir }
+            Self { mailbox, watcher: MailWatcher::at(endpoints), store: Store::open(&path).unwrap(), account: "me@gmail.com", path, _dir: dir }
         }
 
         fn routine(&self, from: &str, label: &str) -> String {
@@ -500,7 +503,7 @@ mod tests {
         async fn check(&mut self, now: i64) -> Result<Vec<Option<String>>, CheckError> {
             let store = &self.store;
             let known = |routine: &str, id: &str| store.event_known(routine, Source::Email, id);
-            let found = self.watcher.check(Some(&signed_in()), store.email_watches().unwrap(), &known, now).await?;
+            let found = self.watcher.check(Some(&signed_in(self.account)), store.email_watches().unwrap(), &known, now).await?;
             Ok(found
                 .into_iter()
                 .map(|f| {
@@ -569,6 +572,21 @@ mod tests {
         assert_eq!(w.waiting(&id), 2);
         w.check(NOW + 900_000_001).await.unwrap();
         assert_eq!(w.waiting(&id), 2);
+    }
+
+    #[tokio::test]
+    async fn another_google_account_starts_from_its_new_mail_only() {
+        let mut w = World::new().await;
+        let id = w.routine("", "");
+        w.check(NOW + 1).await.unwrap();
+        w.account = "other@gmail.com";
+        w.mailbox.lock().unwrap().history = 5_000;
+        deliver(&w.mailbox, "before", "x@y.z", "Old", NOW + 50_000, &["INBOX"]);
+        w.check(NOW + 60_000).await.unwrap();
+        assert_eq!(w.waiting(&id), 0, "mail that was already in the other mailbox never counts");
+        deliver(&w.mailbox, "after", "x@y.z", "New", NOW + 70_000, &["INBOX"]);
+        w.check(NOW + 80_000).await.unwrap();
+        assert_eq!(w.waiting(&id), 1);
     }
 
     #[tokio::test]

@@ -234,10 +234,11 @@ async fn the_windows_sandbox_holds() {
     ] {
         trial.fails(command).await;
     }
-    let copied = trial.run("chmod +x cmd.exe; ./cmd.exe /c echo from-$((40 + 2))").await;
-    trial.expect(!copied.output.contains("from-42"), "a copied Windows program does not run");
-    let mounts = trial.run("cat /proc/self/mountinfo").await.output;
-    trial.expect(!mounts.is_empty() && !mounts.contains("/mnt/"), "nothing under /mnt is mounted");
+    let copied = "chmod +x cmd.exe; ./cmd.exe /c echo from-$((40 + 2))";
+    trial.expect(!trial.run(copied).await.output.contains("from-42"), "a copied Windows program does not run");
+    trial.expect(!trial.online(copied).await.output.contains("from-42"), "a copied Windows program does not run with internet either");
+    println!("{}", trial.run("cat /proc/self/mountinfo").await.output);
+    trial.prints("awk '{print $5}' /proc/self/mountinfo | grep -E '^/(mnt|work)'", "/work\n").await;
 
     // Nothing of the app's environment gets in.
     let env = trial.run("env").await.output;

@@ -1,5 +1,6 @@
 package bot.dusk.mobile;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.nio.charset.StandardCharsets;
@@ -22,5 +23,18 @@ public class NotificationChannelsTest {
         String drawable = new String(Files.readAllBytes(Paths.get("src/main/res/drawable/ic_stat_duskbot.xml")), StandardCharsets.UTF_8);
         assertTrue(drawable.contains("<vector"));
         assertTrue(drawable.contains("android:fillColor=\"#FFFFFFFF\""));
+    }
+
+    @Test
+    public void routesEachNotificationKindToItsCategoryChannel() {
+        for (String kind : new String[] { "approval", "question", "sign-in", "secret" }) {
+            assertEquals(NotificationChannels.APPROVALS, NotificationChannels.channelFor(kind));
+        }
+        for (String kind : new String[] { "routine-failed", "routine-deferred", "turn-failed", "incident", "spend", "notice" }) {
+            assertEquals(NotificationChannels.ALERTS, NotificationChannels.channelFor(kind));
+        }
+        for (String kind : new String[] { "done", "mention", "brief", "wait", "delegation-settled", "", null }) {
+            assertEquals(NotificationChannels.MESSAGES, NotificationChannels.channelFor(kind));
+        }
     }
 }

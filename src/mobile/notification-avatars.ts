@@ -2,6 +2,7 @@ import { createElement, useEffect, useRef } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { BotAvatar, type BotAvatarProps } from "@/components/Avatar";
 import { MASCOT_INK } from "@/lib/mascot";
+import { duskBody } from "../../shared/body-migration";
 import { botAvatarProfile, clampAvatarFocus, clampAvatarZoom } from "../../shared/bot-avatar";
 import type { MobilePlatform, NotificationAvatar } from "./platform";
 
@@ -9,8 +10,13 @@ type AvatarBot = BotAvatarProps["bot"] & { id: string };
 
 /** The notification icon's edge, in pixels: what Android's conversation icon and iOS's attachment thumbnail draw. */
 export const NOTIFICATION_AVATAR_PX = 128;
-const KEY = "dusk.mobile.notificationAvatars";
+const KEY = "dusk.mobile.notificationAvatars.v2";
 const SETTLE_MS = 1500;
+
+/** Normalized mascot body id and hex accent paint cached alongside a bot's notification avatar PNG. */
+export function notificationAvatarMeta(bot: Pick<AvatarBot, "color" | "mascotBody">): { body: string; color: string } {
+  return { body: duskBody(bot.mascotBody), color: MASCOT_INK[bot.color] ?? MASCOT_INK.green };
+}
 
 /** What the picture depends on, so it is drawn again only when the bot's look changes. */
 export function avatarLook(bot: AvatarBot): string {
@@ -94,7 +100,7 @@ export function useNotificationAvatars(platform: MobilePlatform, bots: readonly 
       for (const bot of latest.current) {
         if (stopped) return;
         const png = await drawNotificationAvatar(bot).catch(() => null);
-        if (png) avatars.push({ botId: bot.id, png });
+        if (png) avatars.push({ botId: bot.id, png, ...notificationAvatarMeta(bot) });
       }
       if (stopped) return;
       await cache(avatars);

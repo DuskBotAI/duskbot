@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avatarLook, mascotSvg, NOTIFICATION_AVATAR_PX } from "./notification-avatars";
+import { avatarLook, mascotSvg, notificationAvatarMeta, NOTIFICATION_AVATAR_PX } from "./notification-avatars";
 
 const nova = { id: "b1", name: "Nova", color: "green" as const };
 
@@ -15,5 +15,10 @@ describe("notification avatars", () => {
     expect(avatarLook(nova)).toBe(avatarLook({ ...nova, name: "Nova two" }));
     expect(avatarLook(nova)).not.toBe(avatarLook({ ...nova, color: "blue" }));
     expect(avatarLook(nova)).not.toBe(avatarLook({ ...nova, avatarUrl: "/api/attachments/a.png" }));
+  });
+
+  it("exports normalized mascot body id and hex accent colour for Android notification icons", () => {
+    expect(notificationAvatarMeta({ color: "blue", mascotBody: "house" })).toEqual({ body: "boxo", color: "#286ef9" });
+    expect(notificationAvatarMeta({ color: "green" })).toEqual({ body: "kit", color: "#10a760" });
   });
 });

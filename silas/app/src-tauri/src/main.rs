@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod approval;
+mod apps;
 mod attachments;
 mod browser;
 mod commands;
@@ -19,6 +20,8 @@ mod routines;
 mod sandbox;
 mod running;
 mod updates;
+
+use tauri::Manager;
 
 use commands::{browser as pane, chats, connectors, knowledge, providers, replies, vault, workspace};
 
@@ -125,6 +128,9 @@ fn main() {
         sandbox::sandbox_set_up,
         sandbox::sandbox_remove,
         sandbox::sandbox_bot_set,
+        apps::apps_status,
+        apps::apps_bot_set,
+        apps::apps_forget,
         remote::remote_status,
         remote::remote_set_enabled,
         remote::remote_new_code,
@@ -141,6 +147,12 @@ fn main() {
         .setup(|app| {
             remote::setup(app.handle());
             Ok(())
+        })
+        .on_window_event(|window, event| {
+            if matches!(event, tauri::WindowEvent::Destroyed) && window.label() == MAIN_WEBVIEW {
+                // The banner of a bot that uses an app is a window too, and must not keep Silas alive.
+                window.app_handle().exit(0);
+            }
         })
         .invoke_handler(move |invoke| {
             // Security invariant: bots' browser webviews load web pages and must never reach app commands.

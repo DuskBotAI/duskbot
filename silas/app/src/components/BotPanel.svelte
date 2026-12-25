@@ -8,6 +8,7 @@
   import Icon, { type IconName } from "./Icon.svelte";
   import MemoryTab from "./MemoryTab.svelte";
   import RunCommands from "./RunCommands.svelte";
+  import UseApps from "./UseApps.svelte";
   import SkillsTab from "./SkillsTab.svelte";
   import RoutinesTab from "./routines/RoutinesTab.svelte";
   import { routines as routineStore } from "../lib/routines.svelte";
@@ -38,7 +39,7 @@
   const AUTONOMY: { id: Autonomy; label: string; detail: string }[] = [
     { id: "ask_every_time", label: "Ask every time", detail: "Approve each tool before it runs, even reading memory." },
     { id: "ask_for_risky", label: "Ask for changes", detail: "Reading and remembering run on their own; anything that changes your chats, routines or browser waits for you." },
-    { id: "run_alone", label: "Run on its own", detail: "Tools run without asking, except commands that want internet. You still see each step in the chat." },
+    { id: "run_alone", label: "Run on its own", detail: "Tools run without asking, except commands that want internet and the first use of an app on this PC. You still see each step in the chat." },
   ];
 
   async function setAutonomy(autonomy: Autonomy) {
@@ -402,6 +403,7 @@
           <p class="note" class:ok-text={autonomyNote.ok} class:warn-text={!autonomyNote.ok}>{autonomyNote.text}</p>
         {/if}
         <RunCommands {bot} />
+        <UseApps {bot} />
       {/if}
     {:else if app.panelTab === "memory"}
       <MemoryTab {bot} />

@@ -175,6 +175,17 @@ export interface ApprovalRequest {
   tool: string;
   arguments: Record<string, unknown>;
   risk: Risk;
+  /** The app on the computer that the step uses, as Silas sees it and not as the bot describes it. */
+  about?: AboutApp | null;
+}
+
+export interface AboutApp {
+  app: string;
+  exe: string;
+  /** Approving lets the bot use this app from now on; only possible on the computer itself. */
+  allow: boolean;
+  /** What the step uses, such as `button "Save"`. */
+  element: string | null;
 }
 
 export type ToolPhase = "started" | "finished" | "declined";
@@ -638,6 +649,20 @@ export interface RemoteStatus {
   qrSvg: string | null;
   devices: RemoteDevice[];
   error: string | null;
+}
+
+export interface AllowedApp {
+  botId: string;
+  name: string;
+  exe: string;
+}
+
+/** Bots' use of the apps on this computer. */
+export interface AppsStatus {
+  supported: boolean;
+  /** Ids of the bots that may use apps. */
+  bots: string[];
+  allowed: AllowedApp[];
 }
 
 export type SandboxStep = "installing_wsl" | "downloading" | "creating" | "installing_tools" | "checking";

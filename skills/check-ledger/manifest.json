@@ -1,21 +1,19 @@
 {
   "id": "check-ledger",
-  "name": "Check ledger",
+  "name": "Check and statement ledger",
   "version": "1.0.0",
-  "description": "Turn check photos into a validated spreadsheet ledger with human confirmation.",
+  "description": "Review check photos, reconcile bank statements and prepare approved QuickBooks entries.",
   "defaultEnabled": true,
   "triggerTerms": [
-    "check photo",
-    "check image",
-    "handwritten check",
-    "deposit check",
-    "check to spreadsheet",
-    "check to csv",
     "check ledger",
-    "scan this check",
-    "read this check",
-    "checks into a sheet",
-    "checks into a spreadsheet"
+    "check photo",
+    "check to csv",
+    "checks into a spreadsheet",
+    "reconcile bank statement",
+    "bank statement pdf",
+    "post to quickbooks",
+    "to quickbooks online",
+    "to qbo"
   ],
   "requiredCapabilities": []
 }

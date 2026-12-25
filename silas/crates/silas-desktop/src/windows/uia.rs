@@ -66,9 +66,20 @@ fn kind_name(kind: UIA_CONTROLTYPE_ID) -> &'static str {
     .map_or("item", |(_, name)| name)
 }
 
-fn is_password(element: &IUIAutomationElement) -> bool {
-    // An element that doesn't answer is treated as one.
-    unsafe { element.CurrentIsPassword() }.map_or(true, |password| password.as_bool())
+/// Security invariant: an element that doesn't say whether it is a password field is not used either.
+fn no_password(element: &IUIAutomationElement) -> Result<()> {
+    let password = unsafe { element.CurrentIsPassword() }.context("Silas can't tell whether that field is for a password, so nothing was done. Read the window again with app_read")?;
+    ensure!(!password.as_bool(), PASSWORD);
+    Ok(())
+}
+
+/// The elements of a search. Microsoft documents NULL, with success, for `FindAllBuildCache` without a match.
+fn found(search: windows::core::Result<IUIAutomationElementArray>) -> windows::core::Result<Vec<IUIAutomationElement>> {
+    match search {
+        Ok(array) => (0..unsafe { array.Length() }?).map(|index| unsafe { array.GetElement(index) }).collect(),
+        Err(none) if none.code().is_ok() => Ok(Vec::new()),
+        Err(error) => Err(error),
+    }
 }
 
 impl Tools {
@@ -167,14 +178,12 @@ impl Walk<'_> {
     }
 
     fn below(&mut self, parent: &IUIAutomationElement, depth: usize) -> Result<()> {
-        let found = unsafe { parent.FindAllBuildCache(TreeScope_Children, &self.tools.children, &self.tools.cache) }?;
-        for index in 0..unsafe { found.Length() }? {
+        for element in found(unsafe { parent.FindAllBuildCache(TreeScope_Children, &self.tools.children, &self.tools.cache) })? {
             self.live.check()?;
             if self.known.len() >= MAX_ELEMENTS || Instant::now() > self.until {
                 self.reading.clipped = true;
                 return Ok(());
             }
-            let element = unsafe { found.GetElement(index) }?;
             if unsafe { element.CachedIsOffscreen() }.is_ok_and(|hidden| hidden.as_bool()) {
                 continue;
             }
@@ -234,7 +243,7 @@ impl Care<'_> {
         let element = &known.element;
         let now = unsafe { element.CurrentControlType().and_then(|kind| Ok((kind_name(kind), element.CurrentName()?.to_string(), element.CurrentIsEnabled()?.as_bool()))) };
         let Ok((kind, name, enabled)) = now else { bail!(CHANGED) };
-        ensure!(!is_password(element), PASSWORD);
+        no_password(element)?;
         ensure!(kind == known.kind && name == known.name && window::family(self.window).contains(&known.root), CHANGED);
         ensure!(enabled, "That element is disabled right now.");
         Ok(())
@@ -254,7 +263,7 @@ impl Care<'_> {
         self.may_act()?;
         ensure!(ours(at), "Something else covers that place on the screen, so nothing was done.");
         let under = unsafe { self.uia.ElementFromPoint(at) }.context(CHANGED)?;
-        ensure!(!is_password(&under), PASSWORD);
+        no_password(&under)?;
         Ok(())
     }
 
@@ -312,7 +321,7 @@ impl Care<'_> {
     fn may_type(&self) -> Result<IUIAutomationElement> {
         self.may_act()?;
         let focused = unsafe { self.uia.GetFocusedElement() }.context("Silas can't tell where the typing would go, so nothing was typed")?;
-        ensure!(!is_password(&focused), PASSWORD);
+        no_password(&focused)?;
         window::part_allowed(window::focused_part()?, Use::Keyboard)?;
         Ok(focused)
     }
@@ -441,9 +450,9 @@ impl Automation {
     pub(super) fn no_password_shown(&mut self, window: &Window) -> Result<()> {
         let tools = self.tools()?;
         for hwnd in window::family(window) {
-            let shown = unsafe { tools.uia.ElementFromHandle(hwnd).and_then(|root| root.FindAll(TreeScope_Subtree, &tools.password)?.Length()) };
+            let shown = unsafe { tools.uia.ElementFromHandle(hwnd).and_then(|root| found(root.FindAll(TreeScope_Subtree, &tools.password))) };
             let shown = shown.context("Silas can't tell whether the window shows a password field, so it took no picture")?;
-            ensure!(shown == 0, "The window shows a password field, so no picture was taken. Read it with app_read.");
+            ensure!(shown.is_empty(), "The window shows a password field, so no picture was taken. Read it with app_read.");
         }
         Ok(())
     }

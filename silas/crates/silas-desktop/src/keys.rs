@@ -56,9 +56,35 @@ pub fn parse(text: &str) -> Result<Combo> {
     Ok(Combo { ctrl, alt, shift, key, name: text.trim().to_owned() })
 }
 
+/// Text in pieces of at most `most` characters, each typed after its own look at the focus.
+/// Security invariant: Tab and Enter can move the focus, so nothing follows them in their piece.
+pub fn pieces(text: &str, most: usize) -> Vec<String> {
+    let mut pieces = vec![String::new()];
+    let mut length = 0;
+    for c in text.chars() {
+        if length == most || pieces.last().is_some_and(|piece| piece.ends_with(['\t', '\n'])) {
+            pieces.push(String::new());
+            length = 0;
+        }
+        if let Some(piece) = pieces.last_mut() {
+            piece.push(c);
+            length += 1;
+        }
+    }
+    pieces.retain(|piece| !piece.is_empty());
+    pieces
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn nothing_is_typed_blindly_after_a_key_that_moves_the_focus() {
+        assert_eq!(pieces("ab\tcd\n\nefgh", 3), ["ab\t", "cd\n", "\n", "efg", "h"]);
+        assert_eq!(pieces("Café ✓", 16), ["Café ✓"]);
+        assert!(pieces("", 16).is_empty());
+    }
 
     #[test]
     fn everyday_shortcuts_are_understood() {

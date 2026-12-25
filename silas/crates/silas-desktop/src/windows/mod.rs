@@ -22,6 +22,8 @@ use uia::Automation;
 
 /// UI Automation itself gives up on an app after [`uia::ANSWER_LIMIT`]; this is for everything else.
 const STEP_LIMIT: Duration = Duration::from_secs(25);
+/// Added to [`STEP_LIMIT`] for each character typed.
+const TYPING_LIMIT: Duration = Duration::from_millis(10);
 const LIST_LIMIT: Duration = Duration::from_secs(5);
 const NOT_ANSWERING: &str = "The app is not answering. Wait a moment, or ask the person to look at it.";
 
@@ -118,7 +120,8 @@ impl Desktop for WindowsDesktop {
 
     async fn act(&self, window: &Window, place: Option<Place>, action: &Action, permit: Permit) -> Result<()> {
         let (window, action) = (window.clone(), action.clone());
-        self.run(STEP_LIMIT, Some(permit), move |automation, live| automation.act(&window, place, &action, live)).await
+        let typing = if let Action::Type { text, .. } = &action { TYPING_LIMIT * u32::try_from(text.chars().count())? } else { Duration::ZERO };
+        self.run(STEP_LIMIT + typing, Some(permit), move |automation, live| automation.act(&window, place, &action, live)).await
     }
 
     async fn picture(&self, window: &Window) -> Result<Picture> {

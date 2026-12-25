@@ -327,7 +327,8 @@ impl Care<'_> {
         let value = unsafe { known.element.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId) }.ok();
         let value = value.filter(|pattern| unsafe { pattern.CurrentIsReadOnly() }.is_ok_and(|read_only| !read_only.as_bool()));
         let set = replace && value.is_some_and(|pattern| {
-            let text = BSTR::from(text);
+            // Edit controls break lines only at a carriage return with a line feed.
+            let text = BSTR::from(text.replace('\n', "\r\n"));
             unsafe { pattern.SetValue(&text) }.is_ok()
         });
         if !set || enter {
@@ -345,11 +346,10 @@ impl Care<'_> {
             if replace {
                 input::press(&crate::keys::parse("Ctrl+A")?)?;
             }
-            let characters: Vec<char> = text.chars().collect();
-            for part in characters.chunks(TYPED_AT_ONCE) {
+            for piece in crate::keys::pieces(text, TYPED_AT_ONCE) {
                 self.may_type()?;
-                input::text(&part.iter().collect::<String>())?;
-                std::thread::sleep(Duration::from_millis(15));
+                input::text(&piece)?;
+                std::thread::sleep(Duration::from_millis(if piece.ends_with(['\t', '\n']) { 60 } else { 15 }));
             }
         }
         if enter {

@@ -286,7 +286,7 @@ export function appApproval(tool: string, args: Args, about: AboutApp, bot: stri
     title: titles[tool] ?? toolCopy(tool, args).ask,
     note: "This happens on your real computer. Press Esc or move the mouse to take back control.",
     args: {
-      text: plainCommand(typed),
+      text: plainCommand(typed).replace(/\t/g, " [Tab] "),
       times: typeof args.times === "number" && args.times > 1 ? String(args.times) : "",
       enter: args.enter === true ? "Pressed after typing" : "",
       program: about.exe,

@@ -432,7 +432,9 @@ async fn run_call<F: FnMut(AgentEvent) + Send>(
         let (status, output) = request_connection(&call.arguments, policy.browser, connected_task);
         return finished(transcript, call, status, output);
     }
-    if needs_approval(policy.autonomy, spec.risk) && !approver.approve(&call, spec).await {
+    let always_asks = host.always_asks(&call);
+    let spec = ToolSpec { risk: if always_asks { Risk::Risky } else { spec.risk }, ..spec.clone() };
+    if (always_asks || needs_approval(policy.autonomy, spec.risk)) && !approver.approve(&call, &spec).await {
         let output = if inbox.has_message() { INTERRUPTED_OUTPUT } else { DECLINED_OUTPUT };
         return finished(transcript, call, StepStatus::Declined, output.into());
     }

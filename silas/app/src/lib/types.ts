@@ -639,3 +639,17 @@ export interface RemoteStatus {
   devices: RemoteDevice[];
   error: string | null;
 }
+
+export type SandboxStep = "installing_wsl" | "downloading" | "creating" | "installing_tools" | "checking";
+
+/** The Linux sandbox on this computer where bots run commands. */
+export interface SandboxStatus {
+  state: "unsupported" | "not_set_up" | "wsl_missing" | "setting_up" | "needs_restart" | "ready";
+  step: SandboxStep | null;
+  percent: number | null;
+  /** Why the last setup or removal failed. */
+  error: string | null;
+  diskBytes: number;
+  /** Ids of the bots that may run commands. */
+  bots: string[];
+}

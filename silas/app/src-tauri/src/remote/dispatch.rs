@@ -19,6 +19,7 @@ pub const EVENTS: &[&str] = &[
     "routine:changed",
     "routine:removed",
     "routine:run",
+    "sandbox:changed",
     "update:available",
 ];
 
@@ -121,6 +122,8 @@ pub async fn run(app: &AppHandle, command: &str, a: &Value) -> Res<Value> {
         "routine_save_approve" => {
             out(routines::routine_save_approve(s(), arg(a, "requestId")?, arg(a, "callId")?, arg(a, "enable")?).await)
         }
+
+        "sandbox_status" => out(crate::sandbox::sandbox_status(s()).await),
 
         "update_status" => out(updates::update_status(app, s()).await),
         "update_overview" => out(updates::update_overview(app, s()).await),

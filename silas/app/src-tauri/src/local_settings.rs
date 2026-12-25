@@ -17,6 +17,8 @@ pub struct LocalSettings {
     pub bot_files: bool,
     /// The folder bots' file tools work in; empty means the person's Documents folder.
     pub files_folder: String,
+    /// Bots, by id, that may run commands in this computer's sandbox.
+    pub command_bots: Vec<String>,
 }
 
 impl Default for LocalSettings {
@@ -27,6 +29,7 @@ impl Default for LocalSettings {
             save_typed_passwords: true,
             bot_files: true,
             files_folder: String::new(),
+            command_bots: Vec::new(),
         }
     }
 }
@@ -61,11 +64,13 @@ mod tests {
             save_typed_passwords: false,
             bot_files: false,
             files_folder: "D:/Resumes".into(),
+            command_bots: vec!["tally".into()],
         };
         changed.save(dir.path()).unwrap();
         assert_eq!(LocalSettings::load(dir.path()), changed);
         std::fs::write(file(dir.path()), r#"{"externalBrowser":true}"#).unwrap();
         assert!(LocalSettings::load(dir.path()).save_typed_passwords);
+        assert!(LocalSettings::load(dir.path()).command_bots.is_empty(), "running commands is off until the person turns it on");
         std::fs::write(file(dir.path()), r#"{"siteBrowser":"system"}"#).unwrap();
         assert_eq!(LocalSettings::load(dir.path()), LocalSettings::default());
         assert!(LocalSettings::load(dir.path()).bot_files);

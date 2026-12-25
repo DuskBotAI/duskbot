@@ -327,9 +327,11 @@ pub(crate) async fn run_turn(app: &AppHandle, state: &Arc<AppState>, turn: Turn)
         }
     };
     let files = crate::documents::for_turn(app, state);
+    let commands = crate::sandbox::for_turn(app, state, &bot);
+    request.instructions = crate::sandbox::with_note(request.instructions, commands.as_ref());
     let inbox: Box<dyn Inbox> = if own_chat && !asked { Box::new(ChatInbox { state: state.clone(), chat_id: chat_id.clone() }) } else { Box::new(NoInbox) };
     let worker = state.clone();
-    let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id, bot, own_chat, browser, application, connectors, files, can_ask_bots: !asked };
+    let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id, bot, own_chat, browser, application, connectors, files, commands, can_ask_bots: !asked };
     let outcome = agent::run(request, &host, &approver, inbox.as_ref(), move |event| {
         if !asked {
             emit_tool(&emitter, &worker, &id, &bot_id, event);

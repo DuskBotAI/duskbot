@@ -28,6 +28,7 @@ import type {
 } from "../lib/types";
 import { routinesMock } from "./routines";
 import { createRooms, seedRoom } from "./rooms";
+import { createSandbox } from "./sandbox";
 
 const params = new URLSearchParams(location.search);
 
@@ -475,6 +476,13 @@ function tool(chatId: string, botId: string, event: Omit<ToolEvent, "chatId" | "
   void emit("agent:tool", { chatId, botId, ...event });
 }
 
+const MOCK_COMMAND = `pip install pdfplumber && python3 - <<'EOF'
+import glob, pdfplumber
+for path in sorted(glob.glob("invoices/*.pdf")):
+    with pdfplumber.open(path) as pdf:
+        print(path, pdf.pages[0].extract_text().splitlines()[-1])
+EOF`;
+
 /** Messages sent to a bot's own chat while its reply runs; the entry exists as long as the reply does. */
 const inbox = new Map<string, Message[]>();
 
@@ -545,7 +553,9 @@ function agentTurn(c: Chat, text: string) {
           schedule: "Fridays 16:00",
         },
       }
-    : { tool: "rename_chat", arguments: { title: "Beta launch plan" } };
+    : /command|script/i.test(text)
+      ? { tool: "run_command", arguments: { command: MOCK_COMMAND, internet: /internet/i.test(text), timeout_seconds: 300 } }
+      : { tool: "rename_chat", arguments: { title: "Beta launch plan" } };
   const intro = "I checked your notes and the launch checklist. One change needs your OK.";
   later(c.id, at, () => {
     void emit("reply:delta", { chatId: c.id, botId, text: intro });
@@ -566,6 +576,8 @@ function agentTurn(c: Chat, text: string) {
           if (call.tool === "rename_chat") {
             c.title = String(call.arguments.title);
             preview = `Renamed this chat to “${c.title}”.`;
+          } else if (call.tool === "run_command") {
+            preview = "Exit code 0.\n12 invoices, total 4,310.50";
           } else {
             workspace.routines.push({ id: id("r"), name: String(call.arguments.name), prompt: String(call.arguments.prompt), botId, schedule: { suggested: call.arguments.schedule }, wasEnabled: false, createdHere: true });
             preview = `Saved the routine “${call.arguments.name}”.`;
@@ -582,6 +594,8 @@ function agentTurn(c: Chat, text: string) {
               botId,
               call.tool === "rename_chat"
                 ? "Done — this chat is now **Beta launch plan**, and I noted the Friday review habit in memory."
+                : call.tool === "run_command"
+                ? "Done — there are **12 invoices** for a total of **4,310.50**."
                 : "Done — the **Friday launch review** routine is saved. You’ll find it under Routines.",
               (message) => finish(c, message),
               0,
@@ -686,7 +700,7 @@ function answer(c: Chat, text: string) {
   const provider = workspace.bots.find((b) => b.id === c.botId)?.connection.provider;
   const toolBot = provider && status(provider).tools;
   if (toolBot && /apply|browse|job page/i.test(text)) return browserTurn(c, text);
-  if (toolBot && /rename|routine|plan|remember/i.test(text)) return agentTurn(c, text);
+  if (toolBot && /rename|routine|plan|remember|command|script/i.test(text)) return agentTurn(c, text);
   const wantsAction = /legacy/i.test(text);
   const wantsLinkedIn = /linkedin/i.test(text);
   const said = wantsLinkedIn ? "I'll open LinkedIn Jobs for you." : wantsAction ? "Sure — I can rename this chat. Approve the change below." : STREAM_REPLY;
@@ -727,6 +741,8 @@ const roomMock = createRooms({
   place,
   pickUp,
 });
+
+const sandboxMock = createSandbox(params, bots[0].id);
 
 const remote = {
   enabled: false,
@@ -1136,6 +1152,11 @@ mockIPC(
         return "/home/me/Downloads/conversations.json";
       case "plugin:opener|open_url":
         return null;
+      case "sandbox_status":
+      case "sandbox_set_up":
+      case "sandbox_remove":
+      case "sandbox_bot_set":
+        return sandboxMock(cmd, args);
       case "remote_status":
         return { ...remote };
       case "remote_set_enabled":

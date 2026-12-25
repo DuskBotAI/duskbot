@@ -12,6 +12,8 @@ export interface ToolCopy {
   running: string;
   /** Extra context for the approval card. */
   note?: string;
+  /** The exact command this step runs, always shown in full. */
+  command?: string;
 }
 
 type Args = Record<string, unknown>;
@@ -32,6 +34,11 @@ function host(url: string): string {
   } catch {
     return url;
   }
+}
+
+/** Writes out characters that are invisible or reorder text, so a command can't look like another one. */
+export function plainCommand(text: string): string {
+  return text.replace(/(?![\n\t])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, (c) => `\\u{${c.codePointAt(0)!.toString(16)}}`);
 }
 
 /** Connector tools arrive as `server__tool_name`. */
@@ -198,6 +205,25 @@ export function toolCopy(name: string, args: Args): ToolCopy {
         note: `${to} answers in the room, then the asking bot continues.`,
       };
     }
+    case "run_command": {
+      const command = typeof args.command === "string" ? plainCommand(args.command) : "";
+      const internet = args.internet !== undefined && args.internet !== null && args.internet !== false;
+      const where = internet ? "with internet access" : "in the sandbox";
+      return {
+        icon: "terminal",
+        ask: `Run a command ${where}`,
+        running: `Running a command ${where}`,
+        done: `Ran a command ${where}`,
+        command,
+        note: internet
+          ? "It can download from the internet and send out anything in this bot’s work folder. It can’t reach your other files, this computer or your home network."
+          : "It runs without internet and sees only this bot’s work folder.",
+      };
+    }
+    case "command_output":
+      return { icon: "terminal", ask: "Check on a background command", running: "Checking on a background command", done: "Checked on a background command" };
+    case "command_stop":
+      return { icon: "terminal", ask: "Stop a background command", running: "Stopping a background command", done: "Stopped a background command" };
     case "use_connector":
       return {
         icon: "link",
@@ -225,6 +251,7 @@ const LABELS: Record<string, string> = {
   to_bot: "To",
   task: "Task",
   question: "Question",
+  timeout_seconds: "Time limit",
 };
 
 /** The arguments as label / value pairs, long values kept whole for the card to scroll. */

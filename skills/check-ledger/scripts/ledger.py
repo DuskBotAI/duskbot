@@ -29,7 +29,7 @@ def preview(batch):
     ), "Supply rows and, for a statement, both balances")
     rows = batch["rows"]
     require(isinstance(rows, list) and rows, "Missing rows")
-    seen, checks, posted = set(), set(), set()
+    seen, unnumbered, checks, posted = set(), set(), set(), set()
     total = 0
     result = []
     for i, row in enumerate(rows, 1):
@@ -49,12 +49,19 @@ def preview(batch):
         txn = row.get("qbo_txn_id", "")
         require(isinstance(txn, str) and re.fullmatch(r"[0-9]{0,32}", txn),
                 f"Row {i}: invalid transaction ID")
-        key = day, amount, " ".join(party.casefold().split()), check.lstrip("0")
-        require(key not in seen and (not check or int(check) not in checks)
-                and (not txn or txn not in posted), f"Row {i}: possible duplicate")
-        seen.add(key)
+        name = " ".join(party.casefold().split())
+        key = day, amount, name
+        duplicate = key in (unnumbered if check else seen)
         if check:
-            checks.add(int(check))
+            issuer = name if amount > 0 else None
+            number = issuer, int(check)
+            duplicate = duplicate or number in checks
+            checks.add(number)
+        else:
+            unnumbered.add(key)
+        require(not duplicate and (not txn or txn not in posted),
+                f"Row {i}: possible duplicate")
+        seen.add(key)
         if txn:
             posted.add(txn)
         if party.startswith(("=", "+", "-", "@")):

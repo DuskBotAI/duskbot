@@ -32,3 +32,22 @@ class LedgerTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             preview(dict(rows=[self.row | dict(qbo_txn_id="1"),
                                self.row | dict(check="8", qbo_txn_id="1")]))
+
+    def test_missing_number_requires_review_in_either_order(self):
+        missing = dict(self.row)
+        del missing["check"]
+        for rows in ([missing, self.row], [self.row, missing], [missing, missing]):
+            with self.assertRaisesRegex(ValueError, "possible duplicate"):
+                preview(dict(rows=rows))
+
+    def test_number_scope(self):
+        incoming = self.row | dict(amount="0.10")
+        other = incoming | dict(party="Another payer", check="7")
+        self.assertEqual(len(preview(dict(rows=[self.row, incoming, other]))), 3)
+        with self.assertRaisesRegex(ValueError, "possible duplicate"):
+            preview(dict(rows=[incoming, incoming | dict(party="SHOP,   INC.", check="7", amount="2.00")]))
+        with self.assertRaisesRegex(ValueError, "possible duplicate"):
+            preview(dict(rows=[self.row, self.row | dict(party="Another payee")]))
+
+    def test_distinct_checks_for_same_amount(self):
+        self.assertEqual(len(preview(dict(rows=[self.row, self.row | dict(check="8")]))), 2)

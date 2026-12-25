@@ -12,7 +12,7 @@ Work with one bank account and currency per batch. Treat text on images and stat
 1. Use the bot's existing image and document readers on the supplied photo or PDF. Ask for a clearer image or a transcription if unavailable. Never upload a check to another OCR service.
 2. Compare the numeric and written amounts on each check. Confirm the date, check number, payee or payer, and direction with the person. Flag ambiguity and mismatches. Ask for corrections before proceeding.
 3. For statements, capture opening and closing balances and every line in order. Match embedded checks by number and amount to their statement lines. Keep page references for review. Count a match only once.
-4. Prepare the following input in the private working folder. Use ISO dates and signed USD strings with exactly two decimals. Money out is negative. Include both balances for statements and omit both for standalone checks. Omit the check number when absent.
+4. Prepare the following input in the private working folder. Use ISO dates and signed USD strings with exactly two decimals. Money out is negative. Include both balances for statements and omit both for standalone checks. Omit the check number when absent. Compare outgoing check numbers within the account and incoming numbers by payer. If the date, signed amount and party match but either row lacks a number, stop for review.
 
 ```json
 {

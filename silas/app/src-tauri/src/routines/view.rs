@@ -192,6 +192,7 @@ pub fn routine_from_draft(draft: RoutineDraft, existing: Option<&Routine>, bots:
     }
     let mut routine = existing.cloned().unwrap_or_else(|| Routine { created_here: true, ..Routine::default() });
     let moved_bot = routine.bot_id.as_deref() != Some(draft.bot_id.as_str());
+    let lost_events = routine.triggers.any() && !draft.triggers.any();
     routine.name = name.to_owned();
     routine.prompt = prompt.to_owned();
     routine.bot_id = Some(draft.bot_id);
@@ -201,7 +202,8 @@ pub fn routine_from_draft(draft: RoutineDraft, existing: Option<&Routine>, bots:
     routine.schedule_v2 = draft.schedule;
     routine.triggers = draft.triggers;
     routine.autonomy_override = draft.autonomy_override;
-    if moved_bot {
+    // Security invariant: without a trigger the routine may run alone, so it leaves the chat that outside text shaped.
+    if moved_bot || lost_events {
         routine.chat_id = None;
     }
     Ok(routine)
@@ -247,6 +249,15 @@ mod tests {
         assert!(routine.enabled && routine.was_enabled && routine.created_here);
         assert_eq!(routine.schedule_v2, Some(daily("UTC")));
         assert_eq!(Schedule::from_legacy(&routine.schedule), Some(daily("UTC")));
+    }
+
+    #[test]
+    fn a_routine_that_loses_its_events_starts_a_new_chat() {
+        let hook = Triggers { webhook: true, email: None };
+        let stored = Routine { id: "r".into(), bot_id: Some("nova".into()), chat_id: Some("c".into()), triggers: hook.clone(), ..Routine::default() };
+        let edit = |triggers: Triggers| routine_from_draft(RoutineDraft { id: "r".into(), triggers, ..draft() }, Some(&stored), &bots(), 0).unwrap();
+        assert_eq!(edit(hook).chat_id.as_deref(), Some("c"));
+        assert_eq!(edit(Triggers::default()).chat_id, None);
     }
 
     #[test]

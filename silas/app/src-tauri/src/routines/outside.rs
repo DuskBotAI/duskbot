@@ -19,11 +19,12 @@ const ASK_FROM_OUTSIDE: [&str; 10] = [
     "browser_open", "browser_click", "browser_type", "browser_select", "browser_press", "memory_save", "memory_forget", "ask_bot", "use_connector", "run_command",
 ];
 
+const BUILT_IN: [&str; 3] = [GoogleConnector::ID, JobsConnector::ID, TrackerConnector::ID];
+
 /// Security invariant: the person's apps are never offered to these runs, not even with approval.
 fn offered(spec: &ToolSpec) -> bool {
     !crate::apps::TOOLS.contains(&spec.name.as_str())
 }
-const BUILT_IN: [&str; 3] = [GoogleConnector::ID, JobsConnector::ID, TrackerConnector::ID];
 
 /// Security invariant: outside text can reach the runs of a routine with an event trigger, also its
 /// scheduled ones through the chat's history, so none of them runs without asking.

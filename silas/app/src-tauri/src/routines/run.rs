@@ -321,7 +321,10 @@ async fn turn(app: &AppHandle, state: &Arc<AppState>, routine: &Routine, bot: &B
         emit_event(&emitter, &worker, &id, &bot_id, event);
     })
     .await?;
-    state.tool_lessons.learn(&bot.id, &outcome.steps);
+    // Security invariant: a failed call's arguments go into the bot's later instructions, which outside text must not reach.
+    if !asks_always {
+        state.tool_lessons.learn(&bot.id, &outcome.steps);
+    }
     Ok(outcome.text)
 }
 

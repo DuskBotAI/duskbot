@@ -49,7 +49,7 @@ fn encode(rgb: &[u8], width: usize, height: usize) -> Result<Vec<u8>> {
 /// Makes a picture from Windows' pixels: blue, green, red and an unused byte, top row first.
 pub fn from_bgra(pixels: &[u8], width: usize, height: usize) -> Result<Picture> {
     ensure!(width > 0 && height > 0 && pixels.len() == width * height * 4, "The picture came back empty.");
-    let rgb: Vec<u8> = pixels.chunks_exact(4).flat_map(|p| [p[2], p[1], p[0]]).collect();
+    let rgb: Vec<u8> = pixels.as_chunks::<4>().0.iter().flat_map(|p| [p[2], p[1], p[0]]).collect();
     let mut side = MAX_SIDE;
     loop {
         let longest = width.max(height);

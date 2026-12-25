@@ -408,6 +408,39 @@ describe("WaitManager", () => {
     expect(changed).toHaveBeenCalledTimes(2);
   });
 
+  it("notifies changed once when a wait fires, expires, or loses its source thread", async () => {
+    const changed = vi.fn();
+    const h = harness({ changed });
+    await h.create({ kind: "time", at: T0 + 60_000 }, { label: "Photo check", followUp: "Check photos." });
+    expect(changed).toHaveBeenCalledTimes(1);
+    h.advance(60_000); await h.manager.tick();
+    expect(changed).toHaveBeenCalledTimes(2);
+    expect(h.manager.list("bot-1")).toEqual([]);
+
+    h.postOk = false;
+    await h.create({ kind: "file_exists", path: "/late" }, { label: "Late build" });
+    expect(changed).toHaveBeenCalledTimes(3);
+    h.stamp = { size: 1, mtimeMs: 1 };
+    h.advance(5_000); await h.manager.tick();
+    expect(changed).toHaveBeenCalledTimes(4);
+    expect(h.manager.list("bot-1")).toEqual([]);
+    h.postOk = true;
+    await h.manager.tick();
+    expect(changed).toHaveBeenCalledTimes(4);
+
+    h.stamp = null;
+    await h.create({ kind: "file_exists", path: "/never" }, { label: "Never ships", hours: 1 });
+    expect(changed).toHaveBeenCalledTimes(5);
+    h.advance(3_600_000); await h.manager.tick();
+    expect(changed).toHaveBeenCalledTimes(6);
+
+    await h.create({ kind: "file_exists", path: "/gone-thread" }, { label: "Gone thread", threadId: "t-gone" });
+    expect(changed).toHaveBeenCalledTimes(7);
+    h.alive = false;
+    await h.manager.tick();
+    expect(changed).toHaveBeenCalledTimes(8);
+  });
+
   it("removes a deleted bot's waits and nobody else's", async () => {
     const h = harness();
     await h.create({ kind: "file_exists", path: "/a" }); await h.create({ kind: "file_exists", path: "/b" });

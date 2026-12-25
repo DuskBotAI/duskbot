@@ -264,7 +264,7 @@ const ld = (data) => `<script type="application/ld+json">${JSON.stringify(data).
 // kind: extra classes on <main>; scripts, styles: more files after the shared ones; jsonld: structured data for search engines
 // email_off: cloudflare's scrape shield email obfuscation leaves addresses between these comments as written, so crawlers
 // and pages without js see hello@dusk.bot instead of [email protected]
-export function layout({ title, description, body, page, at, section = page, og = section, ogImage: ogFile, ogType = 'website', ogAlt, kind = '', scripts = [], styles = [], jsonld = [], noindex = false }) {
+export function layout({ title, description, body, page, at, section = page, og = section, ogImage: ogFile, ogType = 'website', ogAlt, kind = '', scripts = [], styles = [], jsonld = [], noindex = false, dark = false }) {
   const home = page === 'home';
   const card = ogFile ? { wide: ogFile, alt: ogAlt } : ogCard(og);
   const address = at ?? (home ? '/' : `/${page}`);
@@ -272,18 +272,18 @@ export function layout({ title, description, body, page, at, section = page, og 
   const links = (list) => list.map(([href, label]) => `<a href="${href}"${here_(href)}>${label}</a>`).join('');
   const foot = ([head, list]) => `<div><h2>${head}</h2>${list.map(([href, label]) => `<a href="${href}"${href === address ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</div>`;
   const brand = '<a class="brand" href="/"><img src="/art/logo-96.webp" alt="" width="28" height="28">dusk bot</a>';
-  const css = home ? ['site.css', 'motion-kit-v2.css', 'home.css', ...(has('home-window.css') ? ['home-window.css'] : [])] : ['site.css', 'pages.css', ...styles.filter(has)];
+  const css = home ? ['site.css', 'motion-kit-v2.css', 'home.css', ...(has('home-window.css') ? ['home-window.css'] : []), ...(dark ? ['home-dark.css'] : [])] : ['site.css', 'pages.css', ...styles.filter(has)];
   const tail = home
     ? `<script src="${stamped('motion.min.js')}" defer></script>\n<script src="${stamped('motion-kit-v2.js')}" defer></script>\n<script src="${stamped('home.js')}" defer></script>${has('mascot.js') ? `\n<script src="${stamped('mascot.js')}" defer></script>` : ''}\n<script src="${stamped('site.js')}" defer></script>`
     : ['mascot.js', 'site.js', 'pages.js', ...scripts].filter(has).map((file) => `<script src="${stamped(file)}" defer></script>`).join('\n');
   return `<!doctype html>
-<html lang="en">
+<html lang="en"${dark ? ' data-theme="dark"' : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<meta name="theme-color" content="#ffffff">${noindex ? '\n<meta name="robots" content="noindex">' : `\n<meta name="robots" content="max-image-preview:large">\n<link rel="canonical" href="${SITE_URL}${address === '/' ? '/' : address}">`}
+<meta name="theme-color" content="${dark ? '#0b0a12' : '#ffffff'}">${noindex ? '\n<meta name="robots" content="noindex">' : `\n<meta name="robots" content="max-image-preview:large">\n<link rel="canonical" href="${SITE_URL}${address === '/' ? '/' : address}">`}
 <meta property="og:site_name" content="dusk bot">
 <meta property="og:type" content="${ogType}">
 <meta property="og:url" content="${SITE_URL}${address}">
@@ -302,7 +302,7 @@ export function layout({ title, description, body, page, at, section = page, og 
 <link rel="apple-touch-icon" href="${stamped('art/apple-touch-icon.png')}">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/fonts/general-sans.woff2" as="font" type="font/woff2" crossorigin>
-${css.map((file) => `<link rel="stylesheet" href="${stamped(file)}">`).join('\n')}${jsonld.map((data) => `\n${ld(data)}`).join('')}
+${css.map((file) => `<link rel="stylesheet" href="${stamped(file)}">`).join('\n')}${jsonld.map((data) => `\n${ld(data)}`).join('')}${dark ? `\n<script src="${stamped('home-dark.js')}"></script>` : ''}
 </head>
 <body${home ? ' class="is-home"' : ''}>
 <!--email_off-->
@@ -377,6 +377,16 @@ for (const page of pages) {
   const noindex = page.noindex === true || page.name === '404';
   const html = layout({ ...page, page: page.name, at, kind: page.kind || `p-${page.name.replace(/\//g, '-')}`, body, jsonld, noindex });
   write(at, page.name === 'waitlist' ? soloWaitlist(html) : html, { index: !noindex });
+}
+
+// /dark is the home page after sunset, for demos: the same page and words with home-dark.css and home-dark.js on top. it
+// is not linked from anywhere and stays out of search. each scene carries its day picture, so the page can turn back
+if (!WAITLIST_HOME) {
+  const home = pages.find((page) => page.name === 'home');
+  const body = fs.readFileSync(path.join(here, 'pages', 'home.html'), 'utf8');
+  write('/dark', layout({ ...home, page: 'home', at: '/dark', body, noindex: true, dark: true })
+    .replace(/src="\/art\/([\w-]+)\.webp(\?v=\w+)?"/g, (src, name, v = '') => has(`art/dusk/${name}.webp`) ? `src="${stamped(`art/dusk/${name}.webp`)}" data-day="/art/${name}.webp${v}"` : src)
+    .replace('data-skin="grok"', 'data-skin="grok-dark"'), { index: false });
 }
 
 // the changelog is releases/changelog.json (written at release time, newest first): per release its version, date, an

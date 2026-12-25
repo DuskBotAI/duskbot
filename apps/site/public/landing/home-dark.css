@@ -1,0 +1,115 @@
+/* the home page after sunset (/dark), on top of home.css. night is the ground, one step up is a panel, two steps up is a
+   piece of the app; the colour is left to the cells, the scenes and the bots */
+html[data-theme="dark"] {
+  color-scheme: dark; background: #0b0a12;
+  --bg: #0b0a12; --wash: #17151f; --line: #2b2836; --ink: #f7f5fb; --ink-2: #c1bdcd; --ink-3: #a19daf; --blue: #2f7bf2;
+  --up: #23202d; --up-2: #312d3d; --night: #0b0a12;
+}
+html[data-theme="dark"] .home { --text: #b9b5c6; --t-sky: #1d3350; --t-lemon: #4a3a12; --lift: none; }
+html[data-theme="dark"] a { text-decoration-color: #55505f; }
+
+/* the cells */
+.sky { position: absolute; inset: 0 0 auto; height: 100vh; pointer-events: none; z-index: 0; }
+.cells { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+html:not([data-theme="dark"]) :is(.sky, .cells, .steps-art) { display: none; }
+body.is-home { position: relative; overflow-x: clip; }
+main.home { position: relative; }
+.sweep { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 100; pointer-events: none; view-transition-name: sweep; }
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: hold 4s linear; clip-path: var(--cut); mix-blend-mode: normal; }
+::view-transition-group(sweep) { animation: none; z-index: 2; }
+::view-transition-old(sweep) { display: none; }
+::view-transition-new(sweep) { animation: none; mix-blend-mode: normal; }
+@keyframes hold { from { opacity: 1; } to { opacity: 1; } }
+
+html[data-theme="dark"] {
+  /* buttons: the dark pill turns light */
+  .skip, .btn.dark, .button.primary, .bar nav a.cta, .menu > nav a.cta, .pick-tag { background: var(--ink); color: var(--night); }
+  .btn.dark:is(:hover, :focus-visible), .bar nav a.cta:is(:hover, :focus-visible) { background: #dcd8e6; color: var(--night); }
+  .btn { background: var(--up); }
+  .btn:not(.dark):hover { background: var(--up-2); }
+  .home .btn.light { background: var(--up-2); }
+  .home .btn.light:hover { background: #3d394b; }
+  .home .cloud-cta { background: var(--up); }
+  .home .cloud-cta:hover { background: var(--up-2); }
+  .home .split-more { box-shadow: inset 1px 0 0 rgb(11 10 18 / 0.16); }
+  .menu > nav, .dl-menu { background: var(--up); box-shadow: none; }
+  .dl-menu a:is(:hover, :focus-visible) { background: var(--up-2); }
+  .home .tag.avail { background: var(--wash); }
+  .hero .m { background: var(--up); }
+  .hero a.m:hover { background: var(--up-2); }
+
+  /* the app window stands on the horizon, straight on the bands */
+  .hero-stage { max-width: 1240px; margin-top: 150px; padding: 0 60px; }
+  .stage { background: none; overflow: visible; border-radius: 0; padding: 0; clip-path: none !important; }
+  .stage > img { display: none; }
+  .win { background: #121212; box-shadow: none; }
+  .win-bar { background: #1c1b21; }
+  .dw-win { background: #121212; }
+  .runs { margin-top: 240px; }
+
+  .team-card { background: var(--night); }
+  .fig { background: var(--up); }
+  .fares li.hot em { color: #7fc0ff; }
+  .fares li.hot { background: var(--wash); }
+  .fares u { background: var(--up-2); }
+  .fares li.hot u { background: var(--up-2); }
+  .live, .fares li u.held { background: #12402a; color: #7fe5ac; }
+  .chip-btn { background: var(--up-2); }
+  .chip-btn:not([aria-pressed="true"]):hover { background: #3d394b; }
+  .chip-btn[aria-pressed="true"] { background: var(--ink); color: var(--night); }
+  .toggle { background: #45404f; }
+  .toggle[aria-checked="true"] { background: var(--blue); }
+  .notes { border-left-color: #ff5f98; }
+  .meta b { color: #ffd98a; }
+  .at.yellow { background: #4a3a12; color: #ffd98a; } .at.pink { background: #541a35; color: #ffb3d0; } .at.you { color: #a9d6ff; }
+  .apps li { box-shadow: none; }
+  .apps .more { background: var(--up); }
+
+  .wa-panel { background: #121212; color: #f5f5f5; --wa-2: rgb(245 245 245 / 0.66); --wa-line: rgb(245 245 245 / 0.08); }
+  .wa-panel .wa-card { background: #1f1f1f; }
+  .wa-dot { background: #459ffe; }
+
+  .tape { background: #6a36c4; color: #fff; }
+  .tape .lg { color: #131316; }
+  .zero { background: none; position: relative; }
+
+  .seg em { color: #a9d6ff; }
+  .seg-ind, .seg:not(.is-on) [aria-pressed="true"] { background: var(--up-2); }
+
+  .strip { background: var(--bg); }
+  .terr-art > img { display: none; }
+  .steps-art { position: absolute; inset: 0; }
+  .tchip { background: var(--up); }
+
+  .px-how { --ink9: #f7f5fb; --mute: #b9b5c6; --u-lemon: #ffd04a; --u-pink: #ff5f98; --u-sky: #ff8a3d; --u-lilac: #b04fdc; --u-lime: #5a30c4; }
+  .px-chip { background: var(--up); }
+  .px-btn { background: var(--ink); color: var(--night); box-shadow: inset 0 -5px 0 rgb(11 10 18 / 0.2); }
+  .px-btn:is(:hover, :focus-visible) { background-color: #dcd8e6; color: var(--night); }
+
+  .ev-scene { background: #271a74; }
+  .ev-frame { --cream: #3a3549; --cream-2: #2f2b3d; --cream-3: #252131; }
+  .ev-body { box-shadow: none; }
+  .ev-keys i { background: #4d4760; }
+  .ev-keys i:nth-child(5n + 1) { background: #ff5f98; } .ev-keys i:nth-child(7n + 3) { background: #5a30c4; } .ev-keys i:nth-child(6n + 5) { background: #ff8a3d; } .ev-keys i:nth-child(8n + 2) { background: #b04fdc; }
+  .ev-app { background: #121212; color: #f5f5f5; --e2: rgb(245 245 245 / 0.62); }
+  .ev-side { background: #0e0e0e; }
+  .ev-side > .on { background: #202020; }
+  .ev-msg { background: #262626; }
+  .ev-input { background: #1f1f1f; }
+  .ev-tag { background: var(--up); }
+
+  .qs summary .i { background: var(--up-2); }
+
+  .end { background: #2b1d7d; }
+  .end-sky { background: var(--bg); }
+
+  /* single colour marks are drawn in black, so they flip where they sit on the night */
+  :is(.m, .runs, .px-chip, .tchip) .logo:is([src*="chatgpt"], [src*="grok"], [src*="cursor"], [src*="copilot"], [src*="github"], [src*="notion"]) { filter: invert(1); }
+}
+@media (max-width: 760px) {
+  html[data-theme="dark"] {
+    .hero-stage { margin-top: 108px; padding: 0 20px; }
+    .runs { margin-top: 124px; }
+  }
+}

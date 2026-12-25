@@ -283,7 +283,7 @@ export function layout({ title, description, body, page, at, section = page, og 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<meta name="theme-color" content="${dark ? '#0b0a12' : '#ffffff'}">${noindex ? '\n<meta name="robots" content="noindex">' : `\n<meta name="robots" content="max-image-preview:large">\n<link rel="canonical" href="${SITE_URL}${address === '/' ? '/' : address}">`}
+<meta name="theme-color" content="${dark ? '#131316' : '#ffffff'}">${noindex ? '\n<meta name="robots" content="noindex">' : `\n<meta name="robots" content="max-image-preview:large">\n<link rel="canonical" href="${SITE_URL}${address === '/' ? '/' : address}">`}
 <meta property="og:site_name" content="dusk bot">
 <meta property="og:type" content="${ogType}">
 <meta property="og:url" content="${SITE_URL}${address}">
@@ -379,14 +379,12 @@ for (const page of pages) {
   write(at, page.name === 'waitlist' ? soloWaitlist(html) : html, { index: !noindex });
 }
 
-// /dark is the home page after sunset, for demos: the same page and words with home-dark.css and home-dark.js on top. it
-// is not linked from anywhere and stays out of search. each scene carries its day picture, so the page can turn back
+// /dark is the home page on ink, for demos: the same page, words and pictures with home-dark.css and home-dark.js on top.
+// it is not linked from anywhere and stays out of search
 if (!WAITLIST_HOME) {
   const home = pages.find((page) => page.name === 'home');
   const body = fs.readFileSync(path.join(here, 'pages', 'home.html'), 'utf8');
-  write('/dark', layout({ ...home, page: 'home', at: '/dark', body, noindex: true, dark: true })
-    .replace(/src="\/art\/([\w-]+)\.webp(\?v=\w+)?"/g, (src, name, v = '') => has(`art/dusk/${name}.webp`) ? `src="${stamped(`art/dusk/${name}.webp`)}" data-day="/art/${name}.webp${v}"` : src)
-    .replace('data-skin="grok"', 'data-skin="grok-dark"'), { index: false });
+  write('/dark', layout({ ...home, page: 'home', at: '/dark', body, noindex: true, dark: true }), { index: false });
 }
 
 // the changelog is releases/changelog.json (written at release time, newest first): per release its version, date, an

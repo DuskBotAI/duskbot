@@ -106,6 +106,52 @@ describe("outbox", () => {
     expect(outbox.pending()).toEqual([]);
   });
 
+  it("hands back the oldest waiting send at capacity and keeps an active delivery", async () => {
+    const { prefs } = memoryPrefs();
+    const handBack = vi.fn();
+    const outbox = createOutbox(prefs, "k", () => 2_000, handBack);
+    const dispatch = vi.fn();
+    await outbox.flush(dispatch);
+    outbox.hold(send("active"));
+    for (let i = 0; i < 50; i++) {
+      outbox.hold(send(String(i)));
+      outbox.keep(String(i));
+    }
+    expect(handBack.mock.calls).toEqual([[send("0")]]);
+    expect(dispatch.mock.calls).toEqual([[{ type: "optimisticMessageRemoved", threadId: "thread", sendId: "0" }]]);
+    expect(outbox.pending()).toHaveLength(50);
+    expect(outbox.pending()[0]).toEqual(send("active"));
+    outbox.release("active");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const reopened = createOutbox(prefs, "k", () => 2_000, handBack);
+    await reopened.ready;
+    expect(reopened.pending()).toEqual(Array.from({ length: 49 }, (_, i) => send(String(i + 1))));
+    expect(handBack).toHaveBeenCalledOnce();
+  });
+
+  it("waits for a delivery result when every send is in flight", async () => {
+    const { prefs } = memoryPrefs();
+    const handBack = vi.fn();
+    const outbox = createOutbox(prefs, "k", () => 2_000, handBack);
+    await outbox.ready;
+    for (let i = 0; i < 51; i++) outbox.hold(send(String(i)));
+    expect(handBack).not.toHaveBeenCalled();
+    outbox.keep("12");
+    expect(handBack.mock.calls).toEqual([[send("12")]]);
+    expect(outbox.pending()).toHaveLength(50);
+  });
+
+  it("applies the queue limit when saved sends arrive after a new send", async () => {
+    const { prefs, values } = memoryPrefs();
+    values.set("k", JSON.stringify(Array.from({ length: 50 }, (_, i) => ({ ...send(String(i)), threadId: "reopened", tries: 1 }))));
+    const outbox = createOutbox(prefs, "k", () => 2_000);
+    outbox.hold(send("new"));
+    await outbox.ready;
+    expect(failedComposerSends("bot:bot:reopened")).toEqual([expect.objectContaining({ sendId: "0", requestText: "text 0" })]);
+    expect(outbox.pending()).toHaveLength(50);
+    expect(outbox.pending().at(-1)).toEqual(send("new"));
+  });
+
   it("ignores a saved list it cannot read", async () => {
     const { prefs, values } = memoryPrefs();
     values.set("k", "{not json");

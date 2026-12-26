@@ -157,9 +157,13 @@ final class ComposerDrafts {
     return model
   }
 
-  /// Drops the drafts of a forgotten place's bots.
-  func forget(botIds: [String]) {
-    let prefixes = botIds.map { "\($0)|" }
+  /// A room's unsent words.
+  func words(inRoom id: String) -> String { saved["room|\(id)"] ?? "" }
+  func keep(_ text: String, inRoom id: String) { save(text, for: "room|\(id)") }
+
+  /// Drops the drafts of a forgotten place's bots and rooms.
+  func forget(botIds: [String], roomIds: [String]) {
+    let prefixes = botIds.map { "\($0)|" } + roomIds.map { "room|\($0)" }
     let gone = Set(saved.keys.filter { key in prefixes.contains { key.hasPrefix($0) } } + models.keys.filter { key in prefixes.contains { key.hasPrefix($0) } })
     guard !gone.isEmpty else { return }
     for key in gone {

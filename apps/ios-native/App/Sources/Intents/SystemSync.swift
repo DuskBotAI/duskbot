@@ -110,7 +110,7 @@ private struct ChatInboxTaker: ViewModifier {
 private enum PlaceCleanup {
   static func install(_ session: DuskSession) {
     session.onForgetPlace = { [weak session] forgotten in
-      ComposerDrafts.shared.forget(botIds: forgotten.botIds)
+      ComposerDrafts.shared.forget(botIds: forgotten.botIds, roomIds: forgotten.roomIds)
       ChatReadMarks.forget(threads: forgotten.threadIds)
       SystemShelf.forget(environmentId: forgotten.record.environmentId)
       WidgetCenter.shared.reloadAllTimelines()

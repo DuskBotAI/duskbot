@@ -60,6 +60,10 @@ struct ChatView: View {
   @State private var flight = SendFlight()
   /// The thread whose read mark was already applied on open.
   @State private var restoredThread: String?
+  /// The column has been laid out under the bars.
+  @State private var measured = false
+  /// The column is where it was left.
+  @State private var placed = false
   /// Rows the first layout of a chat holds: a screenful, so the push lands at once; older ones join as the reader nears
   /// the top, a jump to a message or the read mark asks for them.
   @State private var openPage = 12
@@ -142,6 +146,8 @@ struct ChatView: View {
     .contentMargins(.bottom, jumpShown ? Self.jumpRoom : 0, for: .scrollContent)
     .readableScrollColumn()
     .animation(ChatMotion.jumpIn, value: jumpShown)
+    // the app opening on this chat draws its first frame before the rows are measured: they show once in place
+    .opacity(navigator.comingBack && !placed ? 0 : 1)
     .scrollPosition($position)
     .defaultScrollAnchor(.bottom, for: .initialOffset)
     .defaultScrollAnchor(.top, for: .alignment)
@@ -157,6 +163,10 @@ struct ChatView: View {
     .onScrollGeometryChange(for: ChatScrollGeometry.self) { ChatScrollGeometry($0) } action: { old, now in
       scroll.geometry = now
       if now.overflows != overflowing { overflowing = now.overflows }
+      if !measured, now.insetTop > 0, !transcript.rows.isEmpty {
+        measured = true
+        if navigator.comingBack { putInPlace() }
+      }
       if now.width > 0 { flight.columnWidth = now.width }
       // the column moved to keep a change in view: the rows are drawn back where they were, then eased up; a reader
       // brought down from far up rises the last screen of the way
@@ -493,7 +503,8 @@ struct ChatView: View {
   private func riseColumn(scrollDown: Bool = false, _ change: () -> Void) {
     var quiet = Transaction()
     quiet.disablesAnimations = true
-    guard !reduceMotion, following || scrollDown else {
+    // before the first layout the rows have no place to rise from
+    guard !reduceMotion, measured, following || scrollDown else {
       if reduceMotion { flight.settle() }
       withTransaction(quiet) {
         change()
@@ -589,17 +600,37 @@ struct ChatView: View {
     restoredThread = thread
     guard let mark = ChatReadMarks.mark(thread: thread),
           let index = transcript.rows.firstIndex(where: { $0.id == mark }), index < transcript.rows.count - 1 else { return }
-    openPage = Self.rowsPerPage
-    if index < shownStart { firstShownId = transcript.rows[max(0, index - 6)].id }
-    following = false
     readerScrolled = true
     var quiet = Transaction()
     quiet.disablesAnimations = true
-    withTransaction(quiet) { position.scrollTo(id: mark, anchor: .bottom) }
+    withTransaction(quiet) {
+      openPage = Self.rowsPerPage
+      if index < shownStart { firstShownId = transcript.rows[max(0, index - 6)].id }
+      following = false
+      position.scrollTo(id: mark, anchor: .bottom)
+    }
     // same as pinToEnd: during the push the first ask can be dropped
     DispatchQueue.main.async {
       guard !following, !userScrolling else { return }
       withTransaction(quiet) { position.scrollTo(id: mark, anchor: .bottom) }
+    }
+  }
+
+  /// A cold start drops the scrolls asked for in its first layout, so they are asked again until the column is there.
+  private func putInPlace() {
+    var quiet = Transaction()
+    quiet.disablesAnimations = true
+    Task {
+      for _ in 0..<30 where !userScrolling {
+        let mark = following ? nil : session.chat.threadId.flatMap(ChatReadMarks.mark(thread:))
+        if mark.map(scroll.visibleIds.contains) ?? (scroll.geometry.fromBottom <= 4 || !scroll.geometry.overflows) { break }
+        withTransaction(quiet) {
+          position = ScrollPosition()
+          if let mark { position.scrollTo(id: mark, anchor: .bottom) } else { position.scrollTo(edge: .bottom) }
+        }
+        try? await Task.sleep(for: .milliseconds(16))
+      }
+      placed = true
     }
   }
 

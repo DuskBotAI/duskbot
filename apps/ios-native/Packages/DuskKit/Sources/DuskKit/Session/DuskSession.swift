@@ -187,6 +187,7 @@ public final class DuskSession {
     direct = nil
     if let current = place, current.id != target.id { leave() }
     place = target
+    cachedPlaceId = nil
     useCache(scope: target.id)
     phase = .connecting
     checkingPaused = false
@@ -381,8 +382,13 @@ public final class DuskSession {
       useCache(scope: Self.directScope(directURL))
     } else if let active = store.activePlaceId.flatMap({ id in places.first { $0.id == id } }) ?? places.first {
       useCache(scope: active.id)
+      if home.loaded { cachedPlaceId = active.id }
     }
   }
+
+  /// The place whose list is on screen: the one in use, or before it is opened the one the kept list belongs to.
+  public var shownPlaceId: String? { place?.id ?? (direct == nil ? cachedPlaceId : nil) }
+  private var cachedPlaceId: String?
 
   private static func directScope(_ url: URL) -> String { "direct-\(url.host() ?? "")-\(url.port ?? 0)" }
 
@@ -636,7 +642,9 @@ public final class DuskSession {
     for record in store.places() where ids.contains(record.id) {
       let cache = DiskCache(scope: record.id)
       let bots = leavingActive && record.id == place?.id ? home.bots : cache.cachedBots()
-      onForgetPlace?(ForgottenPlace(record: record, botIds: bots.map(\.id), threadIds: bots.flatMap { [$0.threadId] + $0.tasks.map(\.threadId) }.filter { !$0.isEmpty }))
+      let rooms = leavingActive && record.id == place?.id ? home.groups : cache.loadHome()?.groups ?? []
+      onForgetPlace?(ForgottenPlace(record: record, botIds: bots.map(\.id), threadIds: bots.flatMap { [$0.threadId] + $0.tasks.map(\.threadId) }.filter { !$0.isEmpty },
+                                    roomIds: rooms.map(\.id)))
       try? store.remove(record.id)
       store.setLocal("account.enrolled.\(record.id)", nil)
       CapacitorLeftovers.forget(placeId: record.id)
@@ -650,6 +658,7 @@ public final class DuskSession {
     home.forget()
     live.forgetAll()
     place = nil
+    cachedPlaceId = nil
     await start()
   }
 

@@ -31,6 +31,18 @@ enum CapacitorFixture {
 }
 
 @Suite struct MigrationTests {
+  @Test @MainActor func `the open chat comes back only while it is still there`() throws {
+    let store = PlaceStore(defaults: UserDefaults(suiteName: "duskkit-open-\(UUID().uuidString)")!, secrets: MemorySecretStore())
+    let home = HomeStore()
+    home.apply(BotsSnapshot(bots: [try JSONDecoder().decode(WireBot.self, from: Data(#"{"id":"b1","threadId":"t1","name":"Nova"}"#.utf8))], groups: [], sections: []))
+    store.setOpenChat(.bot(id: "b1", threadId: "t2"), for: "p1")
+    #expect(store.openChat(for: "p1") == .bot(id: "b1", threadId: "t2") && store.openChat(for: "p2") == nil)
+    #expect(store.openChat(for: "p1")?.isListed(in: home) == true)
+    #expect(!OpenChat.bot(id: "gone", threadId: nil).isListed(in: home) && !OpenChat.room(id: "gone").isListed(in: home))
+    store.setOpenChat(nil, for: "p1")
+    #expect(store.openChat(for: "p1") == nil)
+  }
+
   @Test func `forgetting a place takes what the old app kept for it, and only that`() throws {
     let legacy = UserDefaults(suiteName: "duskkit-left-\(UUID().uuidString)")!
     let prefix = "CapacitorStorage.dusk.mobile."

@@ -22,6 +22,30 @@ final class Navigator {
     return path.last?.botId
   }
 
+  /// The app has just opened on the chat it was closed on.
+  private(set) var comingBack = false
+
+  func comeBack(_ open: () -> Void) {
+    comingBack = true
+    var quiet = Transaction()
+    quiet.disablesAnimations = true
+    withTransaction(quiet, open)
+    Task {
+      try? await Task.sleep(for: .seconds(2))
+      comingBack = false
+    }
+  }
+
+  /// The chat or room on screen, to come back to.
+  var openNow: OpenChat? {
+    if isSplit { return selectedBotId.map { .bot(id: $0, threadId: selectedThreadId) } ?? selectedRoomId.map { .room(id: $0) } }
+    return switch path.last {
+    case .chat(let botId, let threadId)?: .bot(id: botId, threadId: threadId)
+    case .room(let groupId)?: .room(id: groupId)
+    case nil: nil
+    }
+  }
+
   /// A message the next chat opened should land on (a search hit).
   var focusMessageId: String?
 

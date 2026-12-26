@@ -122,6 +122,7 @@ import Testing
     let mac = OpenRouteTests.place("mac-\(UUID().uuidString)", env: "env-m", host: "mac-out.test")
     try store.save(cloud, token: "t-cloud")
     try store.save(mac, token: "t-mac")
+    for id in [cloud.id, mac.id] { store.setOpenChat(.room(id: "g1"), for: id) }
     let cache = DiskCache(scope: cloud.id)
     cache.saveHome(BotsSnapshot(bots: [], groups: [], sections: []))
     Outbox(store: store, placeId: cloud.id).hold(OutboxEntry(botId: "b1", message: OutgoingMessage(text: "unsent", threadId: "t1")))
@@ -134,6 +135,7 @@ import Testing
     #expect(!StubProtocol.seen(host: "mac-out.test").contains { $0.method == "DELETE" })
     #expect(try store.token(for: cloud.id) == nil && store.places().map(\.id) == [mac.id])
     #expect(try store.token(for: mac.id) == "t-mac")
+    #expect(store.openChat(for: cloud.id) == nil && store.openChat(for: mac.id) == .room(id: "g1"))
     #expect(cache.loadHome() == nil && Outbox(store: store, placeId: cloud.id).entries().isEmpty && gone == [cloud.id])
   }
 

@@ -82,6 +82,7 @@ public final class PlaceStore: Sendable {
     defaults.removeObject(forKey: prefix + "push.\(id)")
     defaults.removeObject(forKey: prefix + "outbox.\(id)")
     defaults.removeObject(forKey: prefix + "notsent.\(id)")
+    setOpenChat(nil, for: id)
     if activePlaceId == id { activePlaceId = nil }
     try secrets.delete("token.\(id)")
     try secrets.delete("relay.\(id)")
@@ -152,6 +153,29 @@ public final class PlaceStore: Sendable {
   }
 
   /// A synced value kept on the phone only (collapsed folders, last push registration JSON, …).
+  /// The chat or room open on a place, so a phone that closed the app in the background comes back to it.
+  public func openChat(for placeId: String) -> OpenChat? {
+    defaults.data(forKey: prefix + "openChat.\(placeId)").flatMap { try? JSONDecoder().decode(OpenChat.self, from: $0) }
+  }
+
+  public func setOpenChat(_ chat: OpenChat?, for placeId: String) {
+    defaults.set(chat.flatMap { try? JSONEncoder().encode($0) }, forKey: prefix + "openChat.\(placeId)")
+  }
+
   public func local(_ name: String) -> String? { defaults.string(forKey: prefix + name) }
   public func setLocal(_ name: String, _ value: String?) { defaults.set(value, forKey: prefix + name) }
+}
+
+/// What was open: a bot's chat, or a room.
+public enum OpenChat: Codable, Sendable, Hashable {
+  case bot(id: String, threadId: String?)
+  case room(id: String)
+
+  /// It is still there to open.
+  @MainActor public func isListed(in home: HomeStore) -> Bool {
+    switch self {
+    case .bot(let id, _): home.bot(id).map { !$0.hidden } ?? false
+    case .room(let id): home.groups.contains { $0.id == id }
+    }
+  }
 }

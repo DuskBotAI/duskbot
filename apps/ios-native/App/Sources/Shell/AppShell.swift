@@ -45,6 +45,7 @@ struct AppShell: View {
       session.chat.prepare = { messages in
         await MarkdownBlocks.prewarm(messages.filter(\.isBot).map { ChatAttachmentTags.strip($0.text ?? "") })
       }
+      reopen()
       DuskPerf.mark("shell.appear bots=\(session.home.bots.count)")
     }
     .task { await PerfScript.runIfAsked(session: session, navigator: navigator) }
@@ -55,10 +56,26 @@ struct AppShell: View {
     } message: {
       Text("Opening another chat ends the call.")
     }
-    .onChange(of: session.place?.id) { navigator.reset() }
+    .onChange(of: session.shownPlaceId) { navigator.reset() }
+    .onChange(of: navigator.openNow) { _, open in
+      if let placeId = session.shownPlaceId { session.store.setOpenChat(open, for: placeId) }
+    }
     .onChange(of: PushCenter.shared.pendingOpen, initial: true) { openPending() }
     .onChange(of: session.home.loaded) { openPending() }
     .onChange(of: session.phase) { openPending() }
+  }
+
+  /// Comes back to the chat that was open when the system closed the app, in place in the first frame. A notification or
+  /// link that opened the app goes to its own chat instead.
+  private func reopen() {
+    guard navigator.openNow == nil, PushCenter.shared.pendingOpen == nil, let placeId = session.shownPlaceId,
+          let kept = session.store.openChat(for: placeId), kept.isListed(in: session.home) else { return }
+    navigator.comeBack {
+      switch kept {
+      case .bot(let id, let threadId): navigator.openChat(id, threadId: threadId)
+      case .room(let id): navigator.openRoom(id)
+      }
+    }
   }
 
   /// Opens the chat a notification or an open link asked for (protocol.md 2.12 Taps): its place first, then the chat

@@ -99,6 +99,9 @@ struct RoomView: View {
     }
     .sheet(isPresented: $showMembers) { RoomMembersSheet(groupId: groupId) }
     .sheet(isPresented: $consent.asking, onDismiss: { consent.answered(allowed: AIConsentStore.shared.allows(session)) }) { AIConsentSheet() }
+    .onChange(of: session.phase) { if !loaded { Task { await load() } } }
+    .onAppear { if draft.isEmpty { draft = ComposerDrafts.shared.words(inRoom: groupId) } }
+    .onChange(of: draft) { ComposerDrafts.shared.keep(draft, inRoom: groupId) }
     .task(id: groupId) {
       await load()
       if let client = session.client { try? await client.readRoom(groupId: groupId) }
@@ -120,7 +123,8 @@ struct RoomView: View {
 
   private func load() async {
     guard let client = session.client, let threadId = group?.threadId, !threadId.isEmpty else {
-      failed = !loaded
+      // the app may open on this room before its place has answered
+      failed = !loaded && session.phase != .connecting
       return
     }
     do throws(DuskError) {

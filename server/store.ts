@@ -1278,12 +1278,27 @@ export class Store {
   setActiveLeaf(threadId: string, messageId: string): string | null {
     threadId = this.roomThreadOf(threadId);
     const t = this.thread(threadId);
-    if (!t.messages.some((m) => m.id === messageId)) return null;
-    let cur = messageId;
-    for (;;) {
-      const children = t.messages.filter((m) => m.parentId === cur);
-      if (!children.length) break;
-      cur = children.reduce((a, b) => (b.at >= a.at ? b : a)).id;
+    let found = false;
+    let first: Message | undefined;
+    for (const message of t.messages) {
+      if (message.id === messageId) found = true;
+      if (message.parentId === messageId && (!first || message.at >= first.at)) first = message;
+    }
+    if (!found) return null;
+    let cur = first?.id ?? messageId;
+    if (first && t.messages.some((m) => m.parentId === cur)) {
+      const newest = new Map<string, Message>();
+      for (const message of t.messages) {
+        if (message.parentId == null) continue;
+        const previous = newest.get(message.parentId);
+        if (!previous || message.at >= previous.at) newest.set(message.parentId, message);
+      }
+      for (let depth = 0; ; depth++) {
+        const child = newest.get(cur);
+        if (!child) break;
+        if (depth >= newest.size) return null;
+        cur = child.id;
+      }
     }
     t.activeLeafId = cur;
     mdb.setActiveLeaf(threadId, cur);

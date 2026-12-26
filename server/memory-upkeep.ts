@@ -519,7 +519,7 @@ export function createMemoryUpkeep(deps: UpkeepDeps): MemoryUpkeep {
   }
 
   /** Where a captured fact came from: the words quoted, and the message they were said in. */
-  function noteProvenance(owner: string, file: string, candidate: Candidate, conversation: CaptureBatch): void {
+  function noteProvenance(owner: string, file: string, candidate: Candidate, conversation: CaptureBatch, previous?: FactRow): void {
     const quote = candidate.evidence ?? "";
     const folded = foldForMatch(quote);
     const said = (entry: CaptureTurn) => (candidate.kind === "outcome" ? entry.bot : entry.room ? entry.room.map((line) => line.text).join("\n") : entry.person);
@@ -529,6 +529,7 @@ export function createMemoryUpkeep(deps: UpkeepDeps): MemoryUpkeep {
       : candidate.kind === "outcome" ? "bot-verified" : byOther ? "other-person" : "person-said";
     try {
       annotateFact(owner, file, candidate.text, {
+        ...(candidate.verdict === "change" && previous?.owner === owner && previous.text !== candidate.text ? { replaces: [previous.id] } : {}),
         source,
         ...(quote ? { quote } : {}),
         refs: { threadId: conversation.threadId, ...(turn?.messageId ? { messageIds: [turn.messageId] } : {}) },
@@ -591,7 +592,6 @@ export function createMemoryUpkeep(deps: UpkeepDeps): MemoryUpkeep {
       queue.unshift(...conversations.map((batch) => ({ batch })));
       return { at, added: 0, topics: 0, aboutMe: 0, note: "deferred until the backup finishes" };
     }
-    // Re-read after the await; from here to the journal rows there is no await, so no write interleaves.
     if (!upkeepEnabled(deps.bot(id))) return off;
     const still = conversations.map((conversation) => allowed(conversation.threadId));
     if (!still.some(Boolean)) return refused;
@@ -634,7 +634,7 @@ export function createMemoryUpkeep(deps: UpkeepDeps): MemoryUpkeep {
         topics += result.topics;
         for (const kept of result.kept) {
           const item = own.find((candidate) => candidate.text === kept.text);
-          if (item) noteProvenance(id, kept.where, item, conversation);
+          if (item) noteProvenance(id, kept.where, item, conversation, item.target ? byKey.get(item.target) : undefined);
         }
       });
       const endedNotes = ended.filter((fact) => fact.file !== ABOUT_FILE).map((fact) => fact.text);

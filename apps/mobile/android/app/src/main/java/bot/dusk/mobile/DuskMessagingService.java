@@ -12,10 +12,18 @@ public class DuskMessagingService extends MessagingService {
 
     @Override
     public void onMessageReceived(@NonNull RemoteMessage message) {
-        if (message.getNotification() == null && PhoneNotifications.isDusk(message.getData())) {
-            try {
-                PhoneNotifications.show(this, message.getData());
-            } catch (RuntimeException ignored) {}
+        if (message.getNotification() == null) {
+            if (LiveTurnNotifications.isActivityPush(message.getData())) {
+                try {
+                    LiveTurnNotifications.handlePush(this, message.getData());
+                } catch (RuntimeException ignored) {}
+                return;
+            }
+            if (PhoneNotifications.isDusk(message.getData())) {
+                try {
+                    PhoneNotifications.show(this, message.getData());
+                } catch (RuntimeException ignored) {}
+            }
         }
         super.onMessageReceived(message);
     }

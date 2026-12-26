@@ -47,6 +47,7 @@ struct WorkingMascotView: View {
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.displayScale) private var displayScale
+  @Environment(\.scenePhase) private var scenePhase
   @State private var driver = GlanceDriver()
   @State private var visible = false
 
@@ -64,7 +65,7 @@ struct WorkingMascotView: View {
       if reduceMotion {
         canvas(driver.still(body: bodyId, mood: mood))
       } else {
-        TimelineView(.animation(minimumInterval: 1.0 / 60, paused: !visible)) { context in
+        TimelineView(.animation(minimumInterval: 1.0 / 60, paused: !visible || scenePhase == .background)) { context in
           canvas(driver.frame(at: context.date.timeIntervalSinceReferenceDate, body: bodyId, seed: seed, mood: mood))
         }
       }

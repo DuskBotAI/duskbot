@@ -257,6 +257,7 @@ extension DuskSession {
 /// sleeping cloud. Until then the place pill's own glyph is the only sign.
 struct ConnectionProblemCard: View {
   @Environment(DuskSession.self) private var session
+  @Environment(\.scenePhase) private var scenePhase
   @State private var trying = false
   private var grace: ConnectionGrace { .shared }
 
@@ -265,7 +266,7 @@ struct ConnectionProblemCard: View {
 
   var body: some View {
     Group {
-      if grace.downSince != nil {
+      if grace.downSince != nil, scenePhase != .background {
         TimelineView(.periodic(from: .now, by: 1)) { context in
           let stage = session.checkingPaused ? .fine : grace.stage(at: context.date, gaveUp: session.placeGaveUp)
           let slowWake = session.cloudPower != nil && context.date.timeIntervalSince(grace.downSince ?? context.date) >= 90

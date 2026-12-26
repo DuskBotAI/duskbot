@@ -116,11 +116,12 @@ private struct LineExit: ViewModifier {
 /// left to right every 2.2s in 60 steps.
 private struct ShimmerText: View {
   let text: String
+  @Environment(\.scenePhase) private var scenePhase
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
     let label = Text(text).font(DuskFont.geist(DuskFont.bubbleSize)).lineLimit(1).fixedSize()
-    if reduceMotion {
+    if reduceMotion || scenePhase == .background {
       label.foregroundStyle(DuskColor.inkSecondary)
     } else {
       TimelineView(.periodic(from: .now, by: ChatMotion.shimmerPeriod / ChatMotion.shimmerSteps)) { context in

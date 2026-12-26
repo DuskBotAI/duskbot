@@ -259,11 +259,12 @@ enum ChatPresence {
 private struct ConnectionPill: View {
   let lineSpeaks: Bool
   @Environment(DuskSession.self) private var session
+  @Environment(\.scenePhase) private var scenePhase
   private var grace: ConnectionGrace { .shared }
 
   var body: some View {
     Group {
-      if grace.downSince != nil {
+      if grace.downSince != nil, scenePhase != .background {
         TimelineView(.periodic(from: .now, by: 1)) { context in
           let stage = grace.stage(at: context.date, gaveUp: session.placeGaveUp)
           Group {

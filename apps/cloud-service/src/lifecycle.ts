@@ -1188,7 +1188,7 @@ export function createLifecycle(deps: LifecycleDeps) {
       if (b.wakeStartedAt !== null && s.operationId && now() - b.wakeStartedAt < WAKE_PATIENCE_MS) return;
       const m = memory(c), wanted = c.wantPower === "on";
       // a routine's pre-wake comes from the policy (its spread, the rails); a person's wake is never held for one
-      const plan = wanted ? null : deps.sleepPolicy.wake({ now: now(), cloudId: c.id, nextDueAt: b.nextDueAt, upcoming: b.upcoming ?? null, memory: m, spend: spendView(c) });
+      const plan = wanted ? null : deps.sleepPolicy.wake({ now: now(), cloudId: c.id, nextDueAt: b.nextDueAt, upcoming: b.upcoming ?? null, memory: m, spend: spendView(c), missedSince: b.sleptAt === null ? null : Math.max(b.sleptAt, b.lateRunAt ?? 0) });
       const due = plan?.start === true;
       if (plan && !plan.start && b.stayReason !== plan.reason && !["not_yet", "nothing_due"].includes(plan.reason)) { b.stayReason = plan.reason; deps.save(c); }
       if (wanted || due) {
@@ -1203,7 +1203,8 @@ export function createLifecycle(deps: LifecycleDeps) {
         const again = asking ? (b.wakeAgain ?? 0) + 1 : 0;
         if (again === 3) opsAlert(c, "wake_stuck", s.detail ?? "stopped", `cloud ${c.id}: its machine still reads as stopped after its wake and 3 more starts (${s.detail ?? "stopped"})`);
         b.wakeStartedAt = now(); b.wakeUpAt = null; b.wakeFailureNoted = false; c.wantPower = "on"; b.wakeAgain = again;
-        log(c, "wake", intent ? "owner" : "reconciler", due ? "routine_due" : "asked", again ? { again, provider: s.detail ?? null } : undefined);
+        if (plan?.missed !== undefined) b.lateRunAt = plan.missed;
+        log(c, "wake", intent ? "owner" : "reconciler", due ? plan!.reason : "asked", again ? { again, provider: s.detail ?? null } : undefined);
         b.wokeFor = !intent && due ? "routine" : "person";
         deps.save(c); return;
       }

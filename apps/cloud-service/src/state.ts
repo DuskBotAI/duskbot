@@ -44,6 +44,8 @@ export interface HomeLifecycleState {
   wokeFor?: "routine" | "person" | null;
   /** the power policy's memory of this home: its starts, stops, failed starts, breaker and learned activity */
   power?: PowerMemory;
+  /** the newest missed run it was already woken for: never woken for it again */
+  lateRunAt?: number | null;
   /** the runs ahead as the home last reported them */
   upcoming?: PlannedRun[] | null;
   /** what asked for the pending wake: a webhook (a connector) or the app */

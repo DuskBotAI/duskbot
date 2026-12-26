@@ -1248,12 +1248,12 @@ export function createCloudAccountClient({ store, openBrowser, platform, deviceN
 export function cloudMenuSublabel(state, date) {
   if (state?.status !== "connected") return null;
   const trial = state.trial;
-  if (state.entitlement?.plan === "pro" && state.entitlement.status === "active") {
+  if (state.machine?.status !== "stopped" && state.entitlement?.plan === "pro" && state.entitlement.status === "active") {
     if (state.waking || state.machine?.power?.state === "waking") return "Waking…";
     if (trial?.state === "active" || trial?.state === "ending") return `Free trial until ${date(trial.endsAt)}`;
     return state.machine?.power?.sleeps ? "Sleeps when idle" : "Always on";
   }
-  return state.machine || trial ? "Stopped" : null;
+  return state.machine?.status === "ready" ? (state.machine.power?.sleeps ? "Sleeps when idle" : null) : state.machine || trial ? "Stopped" : null;
 }
 
 /** Who runs My Cloud's machine, as the session's list says (`provider`); nothing from an Admin that doesn't say. */

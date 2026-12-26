@@ -179,6 +179,18 @@ describe("billing service isolated fixture", () => {
     deliver(provider.expire(sub.providerSubscriptionId!)); expect(sub.status).toBe("ended"); expect(service.licenses(owner.id)[0].status).toBe("expired");
     expect(clouds.end).toHaveBeenLastCalledWith(sub.cloudId, time + 30 * day); expect(service.appState(owner).primary).toBeNull();
   });
+  it("keeps an active plan whose renewal is late paid for in the app, and stops it once it was cancelled, failed or ended", async () => {
+    const { sub } = await buy(); const until = sub.currentPeriodEnd!;
+    time = until + 3 * day;
+    expect(service.appState(owner).entitlement).toMatchObject({ plan: "pro", status: "active", expiresAt: time + day });
+    deliver(provider.renew(sub.providerSubscriptionId!));
+    expect(service.appState(owner).entitlement).toMatchObject({ status: "active", expiresAt: sub.currentPeriodEnd });
+    time = sub.currentPeriodEnd! + 1;
+    sub.cancelAtPeriodEnd = true; expect(service.appState(owner).entitlement.status).toBe("inactive"); sub.cancelAtPeriodEnd = false;
+    expect(service.appState(owner).entitlement.status).toBe("active");
+    deliver(provider.fail(sub.providerSubscriptionId!)); expect(service.appState(owner).entitlement.status).toBe("inactive");
+    expect(service.licenseCheck(owner).license).toBeNull();
+  });
   it("enforces open checkout, license exclusivity, desktop cap, and account rate limits", async () => {
     await service.checkout(owner, { kind: "cart", cart: preset(2) });
     await service.checkout(owner, { kind: "cart", cart: licensedDesktop() });

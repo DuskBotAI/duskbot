@@ -14,6 +14,7 @@ export const CRAWL_CAP = 200_000;
 export interface Note { id: string; at: number; text: string; by: string; createdAt: number }
 /** the most raw events one dashboard read scans; beyond it the read uses the newest ones and says so */
 export const SCAN_LIMIT = 400_000;
+const SCAN_BATCH = 2_000;
 /** a scan's events, oldest first; `partialBefore` is set when the read stopped at its limit: events before that time were left out */
 export type Scanned = StoredEvent[] & { partialBefore?: number };
 export const partialOf = (events: readonly StoredEvent[]): number | null => (events as Scanned).partialBefore ?? null;
@@ -308,9 +309,13 @@ function sinkOf(db: Db, key: string): AnalyticsSink {
     async scan(since, until, names, byTime) {
       const filter = { at: { $gte: new Date(since), $lt: new Date(until) }, ...(names ? { name: { $in: [...names] } } : {}) };
       const query = events.find(filter).sort({ at: -1 }).limit(SCAN_LIMIT + 1).maxTimeMS(READ_TIMEOUT_MS);
-      const docs = await (byTime ? query.hint({ at: 1 }) : query).toArray();
-      const hit = docs.length > SCAN_LIMIT;
-      return capped(docs.slice(0, SCAN_LIMIT).reverse().map(toEvent), hit);
+      // read a small batch at a time: the driver decodes a whole batch in one go, and its default is up to 16 MB of events
+      const cursor = (byTime ? query.hint({ at: 1 }) : query).batchSize(SCAN_BATCH), found: StoredEvent[] = [];
+      try { while (await cursor.hasNext()) for (const doc of cursor.readBufferedDocuments()) found.push(toEvent(doc)); }
+      finally { await cursor.close(); }
+      const hit = found.length > SCAN_LIMIT;
+      if (hit) found.length = SCAN_LIMIT;
+      return capped(found.reverse(), hit);
     },
     async notes(since, until) {
       return (await notes.find({ at: { $gte: new Date(since), $lt: new Date(until) } }).sort({ at: 1 }).toArray())

@@ -83,6 +83,11 @@ function warm(to: string, role: AdminRole | null) {
   if (role !== "owner" && !GROWTH_PAGES.has(to)) return;
   for (const path of read.data()) if (role === "owner" || !OWNER_ONLY_READS.has(path)) prefetchAdmin(path);
 }
+const REST_MS = 150;
+let resting: ReturnType<typeof setTimeout> | undefined;
+/** warms a page once its link is rested on; passing over the sidebar on the way somewhere reads nothing */
+function warmOnRest(to: string, role: AdminRole | null) { clearTimeout(resting); resting = setTimeout(() => warm(to, role), REST_MS); }
+const warmOff = () => clearTimeout(resting);
 import { CustomerSheetHost } from "./CustomerSheet";
 import { AnimatePresence, EASE_OUT, GLIDE, m, PageIn, ToastStack } from "../ui/motion";
 
@@ -223,28 +228,19 @@ export function AdminApp() {
   }, [drawer]);
   const title = /^\/admin\/analytics\/([a-z]+)$/.exec(path)?.[1] ?? current?.label ?? "admin";
   useEffect(() => { document.title = `${title} / dusk bot admin`; }, [title]);
-  // once the first page is up, the other pages' code loads quietly and the sidebar's pages read their default view one
-  // after another, so the first switch to each opens with its data
+  // once the first page is up, the other pages' code loads quietly. Never their data: those reads go over every record on
+  // the server that also answers customers, so a page reads its own when it opens or its link is rested on
   const signedIn = !!me.data;
   // the page opened first reads alongside the sign-in check instead of after it
   const opened = useRef(path);
   useEffect(() => { const item = currentItem(opened.current); if (item) warm(item.to, null); }, []);
   useEffect(() => {
     if (!signedIn) return;
-    let stopped = false;
-    const all = async () => {
-      for (const fn of Object.values(load)) void fn().catch(() => {});
-      for (const item of groupsFor(role).flatMap((group) => group.items)) {
-        if (stopped) return;
-        warm(item.to, role);
-        await new Promise((resolve) => setTimeout(resolve, 250));
-      }
-    };
-    const start = () => void all();
-    if (typeof requestIdleCallback === "function") { const id = requestIdleCallback(start, { timeout: 4000 }); return () => { stopped = true; cancelIdleCallback(id); }; }
+    const start = () => { for (const fn of Object.values(load)) void fn().catch(() => {}); };
+    if (typeof requestIdleCallback === "function") { const id = requestIdleCallback(start, { timeout: 4000 }); return () => cancelIdleCallback(id); }
     const id = setTimeout(start, 1500);
-    return () => { stopped = true; clearTimeout(id); };
-  }, [signedIn, role]);
+    return () => clearTimeout(id);
+  }, [signedIn]);
   useEffect(() => { const to = MOVED[path]; if (to) navigate(to, { replace: true }); }, [path]);
   const side = (close?: () => void) => (
     <>
@@ -263,7 +259,7 @@ export function AdminApp() {
               {group.items.map((item) => {
                 const active = current === item;
                 return (
-                  <Link key={item.to} to={item.to} onMouseEnter={() => warm(item.to, knownRole)} onFocus={() => warm(item.to, knownRole)} onTouchStart={() => warm(item.to, knownRole)} aria-current={active ? "page" : undefined} className={cx("relative flex h-9 items-center gap-3 rounded-full px-3 text-14 transition-colors duration-200 ease-out max-lg:h-11", active ? "bg-pop text-ink" : "hover-side text-ink-2")}>
+                  <Link key={item.to} to={item.to} onMouseEnter={() => warmOnRest(item.to, knownRole)} onMouseLeave={warmOff} onFocus={() => warmOnRest(item.to, knownRole)} onBlur={warmOff} onTouchStart={() => warm(item.to, knownRole)} aria-current={active ? "page" : undefined} className={cx("relative flex h-9 items-center gap-3 rounded-full px-3 text-14 transition-colors duration-200 ease-out max-lg:h-11", active ? "bg-pop text-ink" : "hover-side text-ink-2")}>
                     <span className={cx("relative", active ? "text-ink" : "text-ink-3")} aria-hidden>{item.icon}</span>
                     <span className="relative flex-1">{item.label}</span>
                   </Link>
@@ -283,7 +279,7 @@ export function AdminApp() {
                   const active = current === item;
                   return (
                     <li key={item.to}>
-                      <Link to={item.to} onMouseEnter={() => warm(item.to, knownRole)} onFocus={() => warm(item.to, knownRole)} onTouchStart={() => warm(item.to, knownRole)} aria-current={active ? "page" : undefined} className={cx("relative flex h-8 items-center gap-3 rounded-full px-3 text-13 transition-colors duration-150 max-lg:h-11", active ? "bg-pop font-medium text-ink" : "hover-side text-ink-3")}>
+                      <Link to={item.to} onMouseEnter={() => warmOnRest(item.to, knownRole)} onMouseLeave={warmOff} onFocus={() => warmOnRest(item.to, knownRole)} onBlur={warmOff} onTouchStart={() => warm(item.to, knownRole)} aria-current={active ? "page" : undefined} className={cx("relative flex h-8 items-center gap-3 rounded-full px-3 text-13 transition-colors duration-150 max-lg:h-11", active ? "bg-pop font-medium text-ink" : "hover-side text-ink-3")}>
                             <span aria-hidden className="relative text-ink-4">{item.icon}</span><span className="relative flex-1">{item.label}</span>
                       </Link>
                     </li>

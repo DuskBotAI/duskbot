@@ -45,7 +45,7 @@ async function until(what, test, ms = 40_000) {
 
 function client(url) {
   return async (method, path, body) => {
-    const res = await fetch(url + path, { method, headers: { "content-type": "application/json" }, body: body && JSON.stringify(body) });
+    const res = await fetch(url + path, { method, headers: { "content-type": "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}) });
     if (!res.ok) throw new Error(`${method} ${path}: ${res.status} ${(await res.text()).slice(0, 200)}`);
     return res.json().catch(() => ({}));
   };

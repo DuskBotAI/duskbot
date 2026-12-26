@@ -140,7 +140,7 @@ struct CardSlider: View {
   let color: Color
   @State private var place: Double
   @State private var pressed = false
-  @State private var from: Double?
+  @State private var held: SliderDrag?
   @State private var width: CGFloat = 1
   @State private var stir = CardStir()
   @State private var stirs = 0
@@ -166,12 +166,13 @@ struct CardSlider: View {
         .frame(height: live.curve == nil ? 44 : 128)
         .contentShape(.rect)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = max(1, $0 - CardMarks.width) }
+        // a finger resting on a slider is not a hold on the message, whose menu would also keep the chat from scrolling
+        .contextMenu {}
         .gesture(CardSlideGesture(onPress: press, onDrag: drag, onRelease: release, onTap: tap))
         .animation(reduceMotion ? nil : DuskMotion.outB(0.15), value: pressed)
     }
     .padding(.bottom, -8)
-    .onChange(of: value) { if from == nil { settle() } }
-    .onDisappear { live.touched = false }
+    .onChange(of: value) { if held == nil { settle() } }
     .task(id: stirs) {
       guard stirs > 0 else { return }
       stirring = true
@@ -188,16 +189,16 @@ struct CardSlider: View {
   }
 
   private func press(_ down: Bool) {
-    live.touched = down
     pressed = down
     if down { Haptics.prepare(.selection) }
   }
 
   private func drag(_ distance: CGFloat, _ speed: CGFloat) {
+    let ahead = Double(direction == .rightToLeft ? -distance : distance)
     // a handle caught on its way home carries on from where it is
-    let start = from ?? stir.place
-    if from == nil { from = start }
-    let next = min(1, max(0, start + Double(distance / width) * (direction == .rightToLeft ? -1 : 1)))
+    var hold = held ?? SliderDrag(from: stir.place, distance: ahead)
+    let next = hold.place(ahead, width: width)
+    held = hold
     if !reduceMotion, abs(speed) > 60 {
       stir.cross(from: place, to: next, speed: speed)
       stirs += 1
@@ -208,9 +209,10 @@ struct CardSlider: View {
     report(next)
   }
 
-  private func release() {
-    guard from != nil else { return }
-    from = nil
+  private func release(_ distance: CGFloat?) {
+    guard let hold = held else { return }
+    held = nil
+    if let distance { report(hold.end(Double(direction == .rightToLeft ? -distance : distance), width: width)) }
     settle()
   }
 
@@ -237,9 +239,10 @@ struct CardSlider: View {
 /// reply, the pull for times and the swipe back, which all wait for it to give up.
 private struct CardSlideGesture: UIGestureRecognizerRepresentable {
   let onPress: (Bool) -> Void
-  /// How far the finger went since the drag began, and how fast it goes.
+  /// How far the finger is from where it came down, and how fast it goes.
   let onDrag: (CGFloat, CGFloat) -> Void
-  let onRelease: () -> Void
+  /// Where it lifted, or nil when the drag was taken away.
+  let onRelease: (CGFloat?) -> Void
   let onTap: (CGFloat) -> Void
 
   func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator(converter: converter) }
@@ -261,12 +264,9 @@ private struct CardSlideGesture: UIGestureRecognizerRepresentable {
 
   func handleUIGestureRecognizerAction(_ pan: CardSlidePan, context: Context) {
     switch pan.state {
-    case .began:
-      // the drag starts here, so the handle never leaps by the distance it took to tell a drag from a scroll
-      pan.setTranslation(.zero, in: nil)
-      onDrag(0, 0)
-    case .changed: onDrag(pan.translation(in: nil).x, pan.velocity(in: nil).x)
-    case .ended, .cancelled, .failed: onRelease()
+    case .began, .changed: onDrag(pan.distance, pan.velocity(in: nil).x)
+    case .ended: onRelease(pan.distance)
+    case .cancelled, .failed: onRelease(nil)
     default: break
     }
   }
@@ -294,6 +294,9 @@ final class CardSlidePan: ContentSidewaysPan {
   private var down: (at: CGPoint, time: TimeInterval)?
   /// The finger came down to stop a chat that was still moving, so lifting it is no tap.
   private var stopsScroll = false
+
+  /// How far the finger is from where it came down.
+  var distance: CGFloat { down.map { location(in: nil).x - $0.at.x } ?? 0 }
 
   override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
     super.touchesBegan(touches, with: event)

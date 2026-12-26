@@ -150,10 +150,11 @@ private struct BotBubble: View {
       if let pieces = CardReply.pieces(of: message) {
         let plain = CardReply.plain(text)
         if !attachments.isEmpty { bubble("", of: plain, attachments) }
-        ForEach(Array(pieces.enumerated()), id: \.offset) { _, piece in
+        ForEach(Array(pieces.enumerated()), id: \.offset) { index, piece in
+          let first = index == 0 && attachments.isEmpty
           switch piece {
-          case .markdown(let words): bubble(words, of: plain, [])
-          case .card(let card, let source): cardBubble(CardMemory.live(card, source: source, message: message.id), of: plain)
+          case .markdown(let words): bubble(words, of: plain, [], asks: first)
+          case .card(let card, let source): cardBubble(CardMemory.live(card, source: source, message: message.id), of: plain, asks: first)
           }
         }
       } else {
@@ -164,12 +165,12 @@ private struct BotBubble: View {
   }
 
   /// Some of the message's words, held and swiped as the whole message.
-  private func bubble(_ words: String, of whole: String, _ attachments: [ChatAttachmentTags.File]) -> some View {
+  private func bubble(_ words: String, of whole: String, _ attachments: [ChatAttachmentTags.File], asks: Bool = true) -> some View {
     HStack(spacing: 0) {
       BubbleContent(text: words, attachments: attachments, media: ChatMedia.sizes(message), isUser: false, message: message)
         .modifier(BotBubbleShape())
         .modifier(FocusRing(messageId: message.id))
-        .modifier(MessageHold(message: message, text: whole, isUser: false) {
+        .modifier(MessageHold(message: message, text: whole, isUser: false, asks: asks) {
           AnyView(BubbleContent(text: words, attachments: attachments, media: ChatMedia.sizes(message), isUser: false, message: message)
             .modifier(BotBubbleShape()))
         })
@@ -178,10 +179,10 @@ private struct BotBubble: View {
     }
   }
 
-  @ViewBuilder private func cardBubble(_ live: CardLive, of whole: String) -> some View {
+  @ViewBuilder private func cardBubble(_ live: CardLive, of whole: String, asks: Bool) -> some View {
     CardBubble(live: live, look: look, arrives: lands)
       .modifier(FocusRing(messageId: message.id))
-      .modifier(MessageHold(message: message, text: whole, isUser: false, preview: { AnyView(CardBubble(live: live, look: look)) }, busy: { live.touched }))
+      .modifier(MessageHold(message: message, text: whole, isUser: false, asks: asks) { AnyView(CardBubble(live: live, look: look)) })
       .modifier(SwipeToReply(isUser: false) { reply.target = message })
     ChatCardKeys(live: live, look: look)
   }
@@ -627,10 +628,10 @@ private struct MessageHold: ViewModifier {
   let message: WireMessage
   let text: String
   let isUser: Bool
+  /// Shows the question before a delete: once per message, on the first of its bubbles.
+  var asks = true
   /// A fresh copy of a long bubble to lift instead of the bubble itself, cut to `previewHeight`.
   var preview: (() -> AnyView)?
-  /// The finger is on something in the bubble that a hold belongs to.
-  var busy: () -> Bool = { false }
   @Environment(ChatReplyState.self) private var reply
   @Environment(ChatActions.self) private var actions
   @Environment(DuskSession.self) private var session
@@ -642,7 +643,7 @@ private struct MessageHold: ViewModifier {
         content
           .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
           .contextMenu {
-            if !busy() { MessageMenu(message: message, text: text, isUser: isUser) }
+            MessageMenu(message: message, text: text, isUser: isUser)
           } preview: {
             preview()
               .environment(session)
@@ -656,7 +657,7 @@ private struct MessageHold: ViewModifier {
       }
     }
     // iOS 26 draws a confirmation dialog as a popover pointing at the view it is attached to
-    .confirmationDialog("Delete from here down?", isPresented: truncating, titleVisibility: .visible) {
+    .confirmationDialog("Delete from here down?", isPresented: asks ? truncating : .constant(false), titleVisibility: .visible) {
       Button("Delete", role: .destructive) { actions.truncate(from: message, chat: session.chat) }
     } message: {
       Text("This message and everything after it leave the chat, and the bot won't see them when it next replies.")

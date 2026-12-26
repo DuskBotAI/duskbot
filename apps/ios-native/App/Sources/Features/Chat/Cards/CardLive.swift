@@ -21,8 +21,6 @@ final class CardLive {
   private(set) var values: [String: Double]
   /// Each button that was just pressed, until it can be pressed again.
   private(set) var resting: Set<Int> = []
-  /// A finger is on a slider: a hold there is a hold on the slider, not on the message.
-  @ObservationIgnored var touched = false
   @ObservationIgnored private let key: String
 
   init(card: ChatCard, source: String, key: String, kept: CardMemory.Kept?) {

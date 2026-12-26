@@ -128,7 +128,7 @@ struct RoomCardReply<Bubble: View, Menu: View>: View {
         case .markdown(let words): bubble(words)
         case .card(let card, let source):
           let live = CardMemory.live(card, source: source, message: message.id)
-          CardBubble(live: live, look: look).contextMenu { if !live.touched { menu() } }
+          CardBubble(live: live, look: look).contextMenu { menu() }
           CardKeys(live: live, look: look, send: say)
         }
       }

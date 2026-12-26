@@ -137,6 +137,21 @@ private enum CardJSON {
     #expect(bill.place(110) == 0.5)
   }
 
+  @Test func `a dragged handle never leaps and ends up under the finger`() {
+    var slow = SliderDrag(from: 0.2, distance: 10)
+    #expect(slow.place(10, width: 400) == 0.2)
+    #expect(abs(slow.place(34, width: 400) - (0.2 + 29.0 / 400)) < 1e-9)
+    #expect(slow.place(58, width: 400) == 0.2 + 58.0 / 400)
+    // caught up, it stays so on the way back
+    #expect(slow.place(20, width: 400) == 0.2 + 20.0 / 400)
+    // a flick is known late, and still arrives
+    var flick = SliderDrag(from: 1, distance: -107)
+    #expect(flick.place(-107, width: 360) == 1)
+    #expect(flick.place(-378, width: 360) == 0)
+    #expect(SliderDrag(from: 0.5, distance: 40).end(40, width: 400) == 0.6)
+    #expect(SliderDrag(from: 0.5, distance: 40).end(4000, width: 400) == 1)
+  }
+
   @Test func `a formula never runs anything but arithmetic`() {
     for source in ["alert(1)", "constructor", "a.b", "1 +", "(1", "2 3", "x => 1", "1; 2", "FUNCTION(self, 'x')", String(repeating: "(", count: 300), String(repeating: "A", count: 400)] {
       #expect(CardFormulaReader.compile(source, FormulaNames()) == nil, "\(source)")

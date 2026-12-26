@@ -22,7 +22,7 @@ const CODES: Record<string, string> = {
   invalid_request: "that date or plan didn't work. pick a date after today.",
 };
 const ACTION: Record<string, string> = {
-  "plan.grant": "gave a plan", "plan.change": "changed the plan", "plan.interval": "changed how often it bills", "plan.set_end": "moved the end date", "plan.cancel_now": "ended the plan now",
+  "plan.grant": "gave a plan", "plan.change": "changed the plan", "plan.interval": "changed how often it bills", "plan.set_end": "moved the end date", "plan.comp": "made it a free comp", "plan.cancel_now": "ended the plan now",
   "plan.cancel_at_end": "set it to end at the period end", "plan.keep": "kept the plan going", "person.note": "note",
   "cloud.pause": "paused a cloud", "cloud.resume": "resumed a cloud", "cloud.delete": "deleted a cloud",
 };
@@ -161,6 +161,12 @@ export function PlanEditor({ detail, onChange }: { detail: UserDetail; onChange(
                     </m.div>
                   )}
                 </AnimatePresence>
+              </Line>
+            )}
+            {live.leftover && (
+              <Line label="test plan">
+                <Confirm label="make it a free comp" question="made in dodo's test mode, so nothing renews it. make it free and open-ended?" yes="make it free" disabled={busy !== null}
+                  onYes={() => void run("comp", { action: "comp", subscription: live.id }, "now a free comp, open-ended.")} />
               </Line>
             )}
             <Line label="stop">

@@ -14,7 +14,7 @@ import { paymentsOf, revenueReport } from "../analytics/revenue.ts";
 import { aligned, firstSeenOf, newVsReturningTally, peakHoursTally } from "../analytics/insights.ts";
 import { billingSteps, firstSourceOf, sessionsOf, spendOf, timeToPayOf, whereOf } from "../analytics/profile.ts";
 import type { StoredSubscription } from "../billing/store.ts";
-import { billingCardOf, paysOf, receivedIn, refundsOf, subscriptionReport, type SubscriptionsInput } from "../analytics/subscriptions.ts";
+import { billingCardOf, moneyTotalsOf, paysOf, receivedIn, refundsOf, subscriptionReport, type SubscriptionsInput } from "../analytics/subscriptions.ts";
 import { LEDGER_LABELS } from "../billing/ledger.ts";
 import { BILLING_CONFIG } from "../billing/plans.ts";
 import { quote } from "../billing/pricing.ts";
@@ -438,24 +438,25 @@ export function createAnalyticsRoutes(options: AnalyticsRoutesOptions) {
   /** the money records this server holds were made in its provider's mode unless stamped otherwise: preview's dodo is test */
   const serverMode = (): MoneyMode => billing.operator.mode ?? "live";
   const scoped = (input: SubscriptionsInput, want: MoneyMode | "all"): SubscriptionsInput => moneyIn(input, want, serverMode());
-  function moneyTotals(input: SubscriptionsInput) {
-    const report = subscriptionReport(input);
-    return { mrr: report.headline.mrr, customers: report.headline.customers, gross: report.cash.gross, payments: report.cash.payments };
-  }
+  /** customers whose events name no first touch, and when that was read: not read again for a day */
+  const noTouch = new Map<string, number>();
   /** each paying customer's first touch, kept on the billing record once known so it outlives the raw events: read from their own
    *  page views (the account's and its visitors', by index), never a scan of everyone's */
   async function attribute(paying: ReadonlySet<string>, identity: ReturnType<typeof identityOf>, since: number) {
-    const missing = billing.store.state.customers.filter(row => paying.has(row.accountId) && !row.attribution).map(row => row.accountId);
-    await Promise.all(missing.map(async accountId => {
+    const time = now(), missing = billing.store.state.customers.filter(row => paying.has(row.accountId) && !row.attribution && (noTouch.get(row.accountId) ?? -Infinity) <= time - DAY).map(row => row.accountId);
+    const pause = pacer();
+    // one person at a time: hundreds of these at once kept the service from answering anyone else
+    for (const accountId of missing) {
+      await pause();
       const visitors = [...(identity.visitorsOf.get(accountId) ?? [])];
       const events = (await sink.person({ accountId, visitors, installs: [], since, limit: PERSON_EVENTS })).filter(event => event.name === "site_view" || event.name === "page_view");
       const mine = new Set([accountId, ...visitors]);
       const visits = visitsOf(events, ["site", "account"]).filter(visit => mine.has(visit.visitor) || identity.accountOf.get(visit.visitor) === accountId);
       const first = firstSourceOf(visits);
-      if (!first) return;
+      if (!first) { noTouch.set(accountId, time); continue; }
       const visit = visits.find(item => item.start === first.at);
       billing.service.setAttribution(accountId, { source: first.source, channel: first.channel, campaign: first.campaign, referrer: first.referrer, country: visit?.country ?? null, firstSeen: first.at });
-    }));
+    }
   }
   async function revenueData() {
     const time = now(), since = time - 400 * DAY;
@@ -495,7 +496,7 @@ export function createAnalyticsRoutes(options: AnalyticsRoutesOptions) {
     const input = scoped(every, asked), state = billing.store.state;
     const pays = paysOf(input), time = now();
     return { ...subscriptionReport(input), funnel: revenueFunnel(input, seen, identity, days), received: receivedIn(pays, refundsOf(input, pays), time + 1 - days * DAY, time + 1), mode: asked, serverMode: serverMode(),
-      modes: { live: moneyTotals(scoped(every, "live")), test: moneyTotals(scoped(every, "test")) }, sync: { available: billing.operator.provider === "dodo", last: state.lastSync ?? null },
+      modes: { live: moneyTotalsOf(scoped(every, "live")), test: moneyTotalsOf(scoped(every, "test")) }, sync: { available: billing.operator.provider === "dodo", last: state.lastSync ?? null },
       cancelFlow: cancelFlowSummary(state.retention ?? [], now() - 90 * DAY, now() + 1) };
   }
   function ledgerSteps(accountId: string): Step[] {

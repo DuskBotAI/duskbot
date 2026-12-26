@@ -484,3 +484,16 @@ it("answers a home's pairing refusal with 503, logs its cause once and waits bef
   expect(await f.service.pair("a", c.id)).toMatchObject({ code: "ABCD-EFGH-JKLM" });
   warn.mockRestore();
 });
+it("shows no not-configured error on a managed cloud, whether a pass runs during its checkout or an older one saved it", async () => {
+  const managed = { kinds: ["shared_s"], fresh: () => ({}), reconcile: async () => {}, retryAt: () => null, view: () => ({}), afterPass: async () => {}, close: () => {} } as unknown as ManagedCloud;
+  const f = fixture();
+  f.service.close();
+  const service = createCloudsService({ ...f.deps, config: { ...f.deps.config, configured: { pool: false, dedicated: false } }, managed: { kinds: ["shared_s"], create: () => managed } });
+  cleanup.push(() => service.close());
+  const c = service.order({ ...poolPlan, accountId: "a", name: "My desktop", color: "blue", region: "eu" });
+  await service.reconcile();
+  expect(c).toMatchObject({ status: "checkout", error: null });
+  c.error = "dusk cloud is not configured.";
+  service.activate(c.id, "sub1", poolPlan);
+  expect(c).toMatchObject({ status: "provisioning", backend: "managed", error: null });
+});

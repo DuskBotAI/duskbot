@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { RoutineRequestDefinition } from "../shared/routine-request.ts";
-import { duplicateOf, duplicateRefusal, endsOnReport, guardBotDefinition, jitter, jitterTime, looksOneOff, MAX_PENDING_ONCE, onceSiblingOf, PENDING_ONCE_DAYS, onceSiblingRefusal, repeatRefusal, WATCH_MAX_DAYS, watchExpired } from "./routine-bot-guard.ts";
+import { duplicateOf, duplicateRefusal, endsOnReport, guardBotDefinition, jitter, jitterTime, looksOneOff, MAX_PENDING_ONCE, onceSiblingOf, PENDING_ONCE_DAYS, onceSiblingRefusal, pendingOncePerBot, repeatRefusal, WATCH_MAX_DAYS, watchExpired } from "./routine-bot-guard.ts";
 
 const NOW = Date.parse("2026-11-20T10:00:00Z");
 const DAY = 24 * 60 * 60_000;
@@ -142,6 +142,15 @@ describe("one job is one automation", () => {
     const edge = { ...made("e0", "Book dentist", "Remind them to book the dentist."), schedule: once(NOW + PENDING_ONCE_DAYS * DAY), sourceThreadId: "c7" };
     const soon = ["Pay rent", "Send invoice", "Renew passport"].map((name, i) => ({ ...made(`s${i}`, name, `Remind them: ${name}.`), sourceThreadId: `d${i}` }));
     expect(repeatRefusal([...far, today, edge, ...soon], "b1", "c9", tomorrow, NOW)).toContain(`${MAX_PENDING_ONCE} one-time routines waiting to run in the next ${PENDING_ONCE_DAYS} days`);
+  });
+
+  it("lets the owner change how many one-time routines a bot may have waiting", () => {
+    const jobs = ["Call mom", "Pay rent", "Renew passport", "Book dentist", "Send invoice"].map((name, i) => ({ ...made(`j${i}`, name, `Remind them: ${name}.`), sourceThreadId: `c${i}` }));
+    const next = def({ name: "Water plants", instructions: "Remind them to water the plants.", schedule: once(NOW + 3 * DAY) });
+    expect(pendingOncePerBot({})).toBe(MAX_PENDING_ONCE);
+    expect(pendingOncePerBot({ features: { routinePendingOnce: 8 } })).toBe(8);
+    expect(repeatRefusal(jobs, "b1", "c9", next, NOW, pendingOncePerBot({ features: { routinePendingOnce: 8 } }))).toBeNull();
+    expect(repeatRefusal(jobs.slice(0, 2), "b1", "c9", next, NOW, 2)).toContain("2 one-time routines waiting to run");
   });
 
   it("still refuses a same-name one-time sibling that is months away", () => {

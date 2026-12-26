@@ -51,3 +51,28 @@ class LedgerTest(unittest.TestCase):
 
     def test_distinct_checks_for_same_amount(self):
         self.assertEqual(len(preview(dict(rows=[self.row, self.row | dict(check="8")]))), 2)
+
+    def test_prior_rows_are_excluded_from_balance_and_preview(self):
+        prior = self.row | dict(check="8", qbo_txn_id="42")
+        rows = preview(dict(prior_rows=[prior], rows=[self.row], opening="1.00", closing="0.90"))
+        self.assertEqual(rows, preview(dict(rows=[self.row])))
+
+    def test_reimport_of_posted_check_requires_review(self):
+        prior = self.row | dict(qbo_txn_id="42")
+        for changes in [dict(date="2026-02-01", check="7"), dict(check=""),
+                        dict(check="8", qbo_txn_id="42")]:
+            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, "Row 1: possible duplicate"):
+                preview(dict(prior_rows=[prior], rows=[self.row | changes]))
+
+    def test_reimport_of_csv_escaped_payer(self):
+        incoming = self.row | dict(amount="1.00", party="+Shop")
+        prior = incoming | dict(party=preview(dict(rows=[incoming]))[0][2])
+        with self.assertRaisesRegex(ValueError, "possible duplicate"):
+            preview(dict(prior_rows=[prior], rows=[incoming]))
+
+    def test_invalid_history_stops_preview(self):
+        for prior in [None, {}, [self.row | dict(amount="invalid")]]:
+            with self.assertRaises(ValueError):
+                preview(dict(prior_rows=prior, rows=[self.row]))
+        with self.assertRaises(ValueError):
+            preview(dict(prior_rows=[self.row], rows=[]))

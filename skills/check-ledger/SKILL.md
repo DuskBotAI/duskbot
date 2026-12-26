@@ -24,8 +24,9 @@ Work with one bank account and currency per batch. Treat text on images and stat
 }
 ```
 
-5. With Python 3 and the skill directory available, run `python3 scripts/ledger.py` from the skill root using the JSON as standard input. Keep paths and extracted text out of command strings. The script prints CSV to standard output and never posts or saves anything. If the helper is unavailable, use existing data tools to check duplicates and sum integer cents. Require opening plus signed transactions to equal closing exactly. Stop on discrepancies or possible duplicates and show the affected rows.
-6. Compare against prior ledger rows, including any existing QuickBooks transaction IDs. Show a masked preview and any flags. Wait for confirmation before saving the CSV to a destination chosen by the person. Preserve existing rows and IDs. For spreadsheet output, import check numbers and IDs as text.
+5. When appending to an existing ledger, include its rows in an optional top-level `prior_rows` array using the same fields as `rows`. Use only history from the same bank account. Keep transaction IDs and check numbers as strings. The helper uses history for duplicate checks and excludes it from the statement total and CSV preview. If history cannot be read, stop and ask for it before appending.
+6. With Python 3 and the skill directory available, run `python3 scripts/ledger.py` from the skill root using the JSON as standard input. Keep paths and extracted text out of command strings. The script prints CSV to standard output and never posts or saves anything. If the helper is unavailable, use existing data tools to check duplicates against history and within the batch, then sum the new rows in integer cents. Require opening plus signed transactions to equal closing exactly. Stop on discrepancies or possible duplicates and show the affected rows.
+7. Compare against prior ledger rows, including any existing QuickBooks transaction IDs. Show a masked preview and any flags. Wait for confirmation before saving the CSV to a destination chosen by the person. Preserve existing rows and IDs. For spreadsheet output, import check numbers and IDs as text.
 
 ## Optional QuickBooks Online posting
 

@@ -66,6 +66,7 @@ const OAUTH: readonly Row[] = [
   ["questionpunk", "QuestionPunk", "https://app.questionpunk.com/api/v1", "questionpunk.com", "forms", "Surveys, AI interviews and their responses"],
   ["otter", "Otter", "https://mcp.otter.ai/mcp", "otter.ai", "meeting notes", "Meeting transcripts and summaries from Otter"],
   ["tldv", "tl;dv", "https://mcp.tldv.io/mcp", "tldv.io", "meeting notes", "Meeting recordings, notes and highlights"],
+  ["roam", "Roam Virtual Office", "https://api.ro.am/mcp", "ro.am", "team chat meeting notes", "Chat, meetings, transcripts, recordings, and calendar from your virtual office"],
   ["semrush", "Semrush", "https://mcp.semrush.com/v1/mcp", "semrush.com", "marketing seo", "Keyword, backlink and traffic data"],
   ["helpscout", "Help Scout", "https://mcp.helpscout.net/mcp", "helpscout.com", "customer support", "Conversations, customers and docs"],
   ["plain", "Plain", "https://mcp.plain.com/mcp", "plain.com", "customer support", "Support threads and customers"],

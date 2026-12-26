@@ -165,7 +165,7 @@ export function createBilling(options: BillingOptions) {
   const service = createBillingService({ ...(options.trials ? { trials: { ...options.trials, mode: trialChecks, rules, mail: createMailLookup(options.trials.resolver ?? (loopback ? null : systemResolver), now) } } : {}),
     store, provider, clouds, config, publicUrl: url.origin, now, notify: options.notify, onLedger: options.onLedger, onRetention: options.onRetention, mode, retry });
   abuseLocked = service.abuseLocked;
-  if (options.accountExists) service.scrubDeleted(options.accountExists);
+  if (options.accountExists) { service.scrubDeleted(options.accountExists); service.withdrawStalled(options.accountExists); }
   // a deleted account's clouds left over from before (or by a failed step) are destroyed at start, then every 10 minutes
   service.destroyDeleted();
   const teams = createTeams({ store, clouds, config, now, mail: options.teamMail, accountName: options.accountName, accountEmail: options.accountEmail });

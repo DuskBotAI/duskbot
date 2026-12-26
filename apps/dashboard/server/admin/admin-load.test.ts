@@ -41,7 +41,7 @@ describe("admin reads beside customers' requests", () => {
     const { attempt } = await (await post("/v1/auth/start", { email: "owner@example.test" })).json() as { attempt: string };
     const code = mailer.outbox.findLast(mail => /\b\d{8}\b/.test(mail.text))!.text.match(/\b\d{8}\b/)![0];
     const cookie = (await post("/v1/auth/verify", { attempt, code })).headers.get("set-cookie")!.split(";")[0]!;
-    const directory = app.auth.directory(), session = directory.sessions[0]!, state = app.billing.store.state;
+    const directory = app.auth.directory() as unknown as { accounts: unknown[]; sessions: Array<Record<string, unknown>> }, session = directory.sessions[0]!, state = app.billing.store.state;
     const { subscriptions, invoices } = money(2_000, now);
     for (const [i, sub] of subscriptions.entries()) {
       directory.accounts.push({ id: sub.accountId, email: `person${i}@people.dev`, name: null, createdAt: sub.createdAt } as never);

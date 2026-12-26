@@ -291,6 +291,12 @@ export function withoutBitmapTwin(files: File[], now = Date.now()): File[] {
   return named.length > 0 ? named : files;
 }
 
+/** Every copied file, images among them, once one of them is not an image; else none, and the images paste as images. */
+export function copiedDocuments(files: Iterable<File> | null | undefined): File[] {
+  const copied = withoutBitmapTwin(Array.from(files ?? []));
+  return copied.some((file) => !isImageFile(file)) ? copied : [];
+}
+
 /** Items first: Chromium on macOS exposes screenshots via items while clipboardData.files may stay empty. */
 export function clipboardImageFiles(
   clipboardData: {

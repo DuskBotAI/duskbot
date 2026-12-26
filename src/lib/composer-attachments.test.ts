@@ -9,6 +9,7 @@ import {
   clipboardHasImages,
   clipboardImageFiles,
   withoutBitmapTwin,
+  copiedDocuments,
   composeMessage,
   documentMime,
   textFileMime,
@@ -423,6 +424,12 @@ describe("a copied image file that also carries its picture", () => {
   it("comes in once", () => {
     const shot = onDisk("CleanShot 2026-12-26.png");
     expect(withoutBitmapTwin([shot, bitmap()])).toEqual([shot]);
+  });
+
+  it("leaves a copied document's preview picture behind", () => {
+    const pdf = new File(["x"], "plan.pdf", { type: "application/pdf", lastModified: 1 });
+    expect(copiedDocuments([pdf, bitmap()])).toEqual([pdf]);
+    expect(copiedDocuments([onDisk("a.png")])).toEqual([]);
   });
 
   it("keeps a lone picture, several files, and a real file named image.png", () => {

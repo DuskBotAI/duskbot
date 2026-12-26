@@ -35,7 +35,7 @@ export const ChatBusyContext = createContext(false);
 
 export const MESSAGE_ROW = "data-message-row";
 
-const INTERACTIVE = "[role='slider'], a, button, input, textarea, select, summary, label, [role=button], [contenteditable=true]";
+const INTERACTIVE = "[role='slider'], [role='checkbox'], a, button, input, textarea, select, summary, label, [role=button], [contenteditable=true]";
 const LONG_PRESS_MS = 450;
 
 function focusVisible(target: EventTarget | null): boolean {

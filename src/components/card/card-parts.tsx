@@ -97,7 +97,7 @@ const WITH_UNIT = /^(.*\d[.,:/\d]*)(\s+[^\s\d][^\d]*)$/u;
 /** A number set large, its unit smaller beside it. */
 export function Figure({ label, value, size = "lead" }: { label: string; value: string; size?: "lead" | "grid" }) {
   const plain = plainWords(value), parts = WITH_UNIT.exec(plain);
-  return <div className="ck-figure" data-size={size}><span dir="auto" className="ck-number">{parts ? <>{parts[1]}<span className="ck-unit">{parts[2]}</span></> : plain || value}</span><span dir="auto" className="ck-note">{label}</span></div>;
+  return <div className="ck-figure" data-size={size}><span className="ck-number">{parts ? <>{parts[1]} <span className="ck-unit">{parts[2]!.trim()}</span></> : plain || value}</span><span dir="auto" className="ck-note">{label}</span></div>;
 }
 
 function MarkRow({ lit, count, heights }: { lit: boolean; count: number; heights?: readonly number[] }) {

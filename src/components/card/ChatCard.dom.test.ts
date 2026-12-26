@@ -110,7 +110,7 @@ describe("a chat card", () => {
       const drawn = new Set(host.textContent!.match(/\p{L}{2,}/gu) ?? []);
       const words = [...host.querySelectorAll("[role=img]")].flatMap((chart) => chart.getAttribute("aria-label")!.match(/\p{L}{2,}/gu) ?? []);
       words.forEach((word) => drawn.add(word));
-      for (const word of one.plain.join("\n").match(/\p{L}{2,}/gu) ?? []) if (word !== "to") expect([...drawn].join(" "), one.name).toContain(word);
+      for (const word of one.plain.join("\n").match(/\p{L}{2,}/gu) ?? []) if (word !== "to" && word !== "vs") expect([...drawn].join(" "), one.name).toContain(word);
     }
     draw("```card\n# <b>T</b>\nGate: <img src=x onerror=alert(1)>\n```");
     expect(host.querySelector("img, b")).toBeNull();

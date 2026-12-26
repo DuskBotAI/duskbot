@@ -14003,7 +14003,7 @@ const handleRequestInner = async (req: IncomingMessage, res: ServerResponse) => 
     if (tracksWorkspaceRequest(method, path)) releaseWorkspaceRequest = workspaceMaintenance.request();
 
     // Route modules are tried here, behind the gate; do not add route `if`s below.
-    if (await dispatchRoutes(ROUTES, { req, res, url, path, method, auth, json, readBody })) return;
+    if (await dispatchRoutes(ROUTES, { req, res, url, path, method, auth, json, readBody, releaseWorkspaceRequest: () => { releaseWorkspaceRequest?.(); releaseWorkspaceRequest = undefined; } })) return;
 
     if (method === "GET" && path === "/api/auth/session") {
       return json(

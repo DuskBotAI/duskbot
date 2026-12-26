@@ -625,7 +625,7 @@ export function createMobileLink(deps: MobileLinkDeps) {
     return true;
   }
 
-  async function sync(body: Record<string, unknown>, closed: AbortSignal): Promise<{ status: number; body: unknown }> {
+  async function sync(body: Record<string, unknown>, closed: AbortSignal, releaseWorkspaceRequest?: () => void): Promise<{ status: number; body: unknown }> {
     const base = typeof body.base === "string" && /^https?:\/\/[^/\s]+$/.test(body.base) ? body.base : null;
     const tunnel = typeof body.tunnel === "string" && /^[a-z2-7]{10}$/.test(body.tunnel) ? body.tunnel : null;
     const pub = typeof body.pub === "string" && B64URL_KEY.test(body.pub) ? body.pub : null;
@@ -642,6 +642,7 @@ export function createMobileLink(deps: MobileLinkDeps) {
     prune();
     const wait = Math.min(SYNC_WAIT_MAX_S, Math.max(0, Number(body.wait) || 0)) * 1000;
     if (rev <= done && wait > 0) {
+      releaseWorkspaceRequest?.();
       await new Promise<void>((resolve) => {
         const finish = () => { clearTimeout(timer); syncWaiters.delete(finish); closed.removeEventListener("abort", finish); resolve(); };
         const timer = setTimeout(finish, wait);
@@ -811,7 +812,7 @@ export function createMobileLink(deps: MobileLinkDeps) {
       return true;
     },
     /** behind the auth gate */
-    async route(ctx: { req: IncomingMessage; res: import("node:http").ServerResponse; path: string; method: string; auth: RequestAuth; json: Json; readBody: ReadBody }): Promise<boolean> {
+    async route(ctx: { req: IncomingMessage; res: import("node:http").ServerResponse; path: string; method: string; auth: RequestAuth; json: Json; readBody: ReadBody; releaseWorkspaceRequest?: () => void }): Promise<boolean> {
       const { req, res, path, method, auth, json } = ctx;
       if (!path.startsWith("/api/mobile/")) return false;
       const body = async () => { const value = await ctx.readBody(req, 64_000); return value && typeof value === "object" ? value as Record<string, unknown> : {}; };
@@ -937,7 +938,7 @@ export function createMobileLink(deps: MobileLinkDeps) {
         if (auth.kind !== "loopback" || auth.trust === "service" || auth.companionDevice) { json(res, 403, { error: "only the link agent on this server" }); return true; }
         const closed = new AbortController();
         res.once("close", () => closed.abort());
-        const answer = await sync(await body(), closed.signal);
+        const answer = await sync(await body(), closed.signal, ctx.releaseWorkspaceRequest);
         if (!res.writableEnded && !res.destroyed) json(res, answer.status, answer.body);
         return true;
       }

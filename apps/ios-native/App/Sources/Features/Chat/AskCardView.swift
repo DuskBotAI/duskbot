@@ -500,7 +500,7 @@ final class CardTyping {
   }
 }
 
-enum CardSpace { static let name = "card" }
+nonisolated enum CardSpace { static let name = "card" }
 
 extension EnvironmentValues {
   @Entry var cardRowId: String?

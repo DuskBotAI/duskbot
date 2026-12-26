@@ -5237,5 +5237,7 @@
   "chat.setupCard.close": "Đóng câu hỏi",
   "giveFeedback.history": "Phản hồi đã gửi",
   "giveFeedback.historyOneImage": "1 hình ảnh",
-  "giveFeedback.historyImages": "{n} hình ảnh"
+  "giveFeedback.historyImages": "{n} hình ảnh",
+  "settings.docs.ws.showThisMac": "Hiện máy Mac này trong menu máy chủ",
+  "settings.docs.ws.showThisComputer": "Hiện máy tính này trong menu máy chủ"
 }

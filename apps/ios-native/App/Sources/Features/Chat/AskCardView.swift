@@ -101,7 +101,8 @@ extension WireBot {
   var alwaysAllow: [String] { raw["alwaysAllow"]?.arrayValue?.compactMap(\.stringValue) ?? [] }
 }
 
-private extension View {
+extension View {
+  /// The surface every card a bot leaves in the chat sits on.
   func askSurface() -> some View {
     padding(16)
       .frame(maxWidth: .infinity, alignment: .leading)
@@ -287,6 +288,7 @@ private struct ReviewBlock: View {
     }), axis: tall ? .vertical : .horizontal)
       .font(DuskFont.bubble)
       .lineLimit(tall ? 3...12 : 1...1)
+      .tellsCardTyping()
       .padding(.horizontal, 12)
       .padding(.vertical, 10)
       .frame(minHeight: DuskMetric.touch)
@@ -453,6 +455,7 @@ private struct QuestionCard: View {
         .font(DuskFont.bubble)
         .lineLimit(1...6)
         .focused($typing)
+        .tellsCardTyping()
         .padding(.leading, 14)
         .padding(.vertical, 12)
         .accessibilityLabel(question.options.isEmpty ? question.question : "Something else")
@@ -480,13 +483,44 @@ private struct QuestionCard: View {
   }
 }
 
-private extension EnvironmentValues {
+extension EnvironmentValues {
   /// A card's answers sit one under another, each as wide as the card.
   @Entry var askAnswersStacked = true
 }
 
+/// The row whose card is being typed into: the chat rests that card above the keyboard instead of its newest message.
+@MainActor @Observable
+final class CardTyping {
+  private(set) var rowId: String?
+
+  func changed(_ rowId: String?, typing: Bool) {
+    if typing { self.rowId = rowId } else if self.rowId == rowId { self.rowId = nil }
+  }
+}
+
+extension EnvironmentValues {
+  @Entry var cardRowId: String?
+}
+
+extension View {
+  /// Tells the chat while this field, inside a card, has the keyboard.
+  func tellsCardTyping() -> some View { modifier(TellsCardTyping()) }
+}
+
+private struct TellsCardTyping: ViewModifier {
+  @Environment(CardTyping.self) private var typing: CardTyping?
+  @Environment(\.cardRowId) private var rowId
+  @FocusState private var focused: Bool
+
+  func body(content: Content) -> some View {
+    content
+      .focused($focused)
+      .onChange(of: focused) { _, on in typing?.changed(rowId, typing: on) }
+  }
+}
+
 /// A card's answer: 44pt capsules, the one that goes ahead in ink, the lasting one tonal, No as plain words.
-private struct AskButtonStyle: ButtonStyle {
+struct AskButtonStyle: ButtonStyle {
   enum Kind { case filled, tonal, quiet }
   let kind: Kind
   @Environment(\.isEnabled) private var enabled

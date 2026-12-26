@@ -94,11 +94,13 @@ extension APIClient {
   }
 
   /// `PUT /api/bots/:id/memory/file {path, text, expectedHash}`; a 409 means the file changed since it was read.
-  public func saveMemory(botId: String, path: String, text: String, expectedHash: String?) async throws(DuskError) -> MemorySave {
+  public func saveMemory(botId: String, path: String, text: String, expectedHash: String?, removing: Bool = false) async throws(DuskError) -> MemorySave {
     var body: JSONObject = ["path": .string(path), "text": .string(text)]
     if let expectedHash { body["expectedHash"] = .string(expectedHash) }
     do throws(DuskError) {
-      let answer = try await decode(JSONObject.self, .json("PUT", "/api/bots/\(try pathId(botId))/memory/file", body))
+      var request = APIRequest.json("PUT", "/api/bots/\(try pathId(botId))/memory/file", body)
+      request.saysNothingNew = removing
+      let answer = try await decode(JSONObject.self, request)
       return MemoryDoc(raw: answer).map(MemorySave.saved) ?? .conflict
     } catch {
       if case .http(let status, _, _) = error, status == 409 { return .conflict }

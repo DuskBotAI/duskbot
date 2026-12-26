@@ -27,6 +27,7 @@
 		186F33FC7E667A44BF823927 /* ChatWorkingLine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F74B52EAA858459830CD4988 /* ChatWorkingLine.swift */; };
 		1E43915CFA98A9CADFE647DE /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F448AB5877F7640C8A251F51 /* PrivacyInfo.xcprivacy */; };
 		1E5F5B1FDD449C1CF0E5233F /* Navigator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD9C8AE05D400BD3A53BE51B /* Navigator.swift */; };
+		1F6CC2F5AA4B778839CCD0B4 /* WaitCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 816E198208D74D26E1432B8B /* WaitCardView.swift */; };
 		1F9A7642381D0C82E5B48C54 /* PushPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB692D1F78311646B84AC1FD /* PushPresentation.swift */; };
 		1FD905943612A2727E57B62D /* AccountProviders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09B0ED9151C3CCE7C6258F55 /* AccountProviders.swift */; };
 		204D7AE7D2D1887D8A1B5A1C /* OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 3EDA6AA19855A2864D38D64F /* OFL.txt */; };
@@ -332,6 +333,7 @@
 		80490111B69EC589CB4784A8 /* AttachmentNormalizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttachmentNormalizer.swift; sourceTree = "<group>"; };
 		806C94B77D5DFA5E3DBD8EEF /* FeedbackPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackPane.swift; sourceTree = "<group>"; };
 		815739771C046169028BF3F2 /* ChatTranscript.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatTranscript.swift; sourceTree = "<group>"; };
+		816E198208D74D26E1432B8B /* WaitCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaitCardView.swift; sourceTree = "<group>"; };
 		8373BB184ED40231745F12CB /* HomeModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeModel.swift; sourceTree = "<group>"; };
 		839A25A4417EC678C4380460 /* ComposerTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerTextView.swift; sourceTree = "<group>"; };
 		83EE34D7B60DA092C68799EE /* VaultPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultPane.swift; sourceTree = "<group>"; };
@@ -865,6 +867,7 @@
 				BD56FD9CE003DBDDC129A4A3 /* MessageMarkdown.swift */,
 				7BFEA6A3DA5B8E2D518672BB /* RoomView.swift */,
 				86E10F6A527AD6776EAFD7C1 /* SendFlight.swift */,
+				816E198208D74D26E1432B8B /* WaitCardView.swift */,
 			);
 			path = Chat;
 			sourceTree = "<group>";
@@ -1273,6 +1276,7 @@
 				FE15420D5A6EA6FE44378945 /* VoiceCall.swift in Sources */,
 				DBB872B3CBDF824B99D60993 /* VoiceCallView.swift in Sources */,
 				616A4C9E9DE22B36CD69586E /* VoiceStrip.swift in Sources */,
+				1F6CC2F5AA4B778839CCD0B4 /* WaitCardView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

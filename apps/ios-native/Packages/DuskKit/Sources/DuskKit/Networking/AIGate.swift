@@ -23,12 +23,20 @@ public struct AIGate: Sendable {
     "POST /api/files",
     "POST /api/voice/local/transcribe",
     "POST /api/tts/transcribe",
+    "POST /api/routines/:id/run",
+    "PUT /api/bots/:id/memory/file",
+    "POST /api/bots/:id/skills",
   ]
   /// Answers a bot's question or permission: guarded when it carries the person's words (an answer, an edited mail), open for a plain allow or deny.
   static let answerRoute = "POST /api/threads/:id/respond"
 
+  /// A bot's settings: guarded when they carry its instructions, which its AI reads before every reply.
+  static let botRoute = "PATCH /api/bots/:id"
+
   static func guards(_ request: APIRequest) -> Bool {
+    if request.saysNothingNew { return false }
     let route = Self.route(request.method, request.path)
+    if route == botRoute { return request.body.flatMap { try? JSONDecoder().decode(JSONObject.self, from: $0) }?["soul"].isTruthy == true }
     if route == answerRoute {
       let body = request.body.flatMap { try? JSONDecoder().decode(JSONObject.self, from: $0) }
       return body?["edits"].isTruthy == true || (body?["behavior"]?.stringValue == "answer" && body?["message"].isTruthy == true)
@@ -39,7 +47,7 @@ public struct AIGate: Sendable {
   /// `POST /api/bots/b1/messages/m1/edit` as `POST /api/bots/:id/messages/:id/edit`.
   static func route(_ method: String, _ path: String) -> String {
     var parts = path.split(separator: "/", omittingEmptySubsequences: false).map(String.init)
-    for index in parts.indices.dropFirst() where ["bots", "groups", "threads", "messages"].contains(parts[index - 1]) { parts[index] = ":id" }
+    for index in parts.indices.dropFirst() where ["bots", "groups", "threads", "messages", "routines"].contains(parts[index - 1]) { parts[index] = ":id" }
     return "\(method.uppercased()) \(parts.joined(separator: "/"))"
   }
 }

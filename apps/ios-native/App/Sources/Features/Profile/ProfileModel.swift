@@ -111,7 +111,7 @@ final class ProfileModel {
         var lines = doc.text.components(separatedBy: "\n")
         guard lines.indices.contains(line) else { return false }
         lines.remove(at: line)
-        if case .conflict = try await client.saveMemory(botId: botId, path: doc.path, text: lines.joined(separator: "\n"), expectedHash: doc.exists ? doc.hash : nil) {
+        if case .conflict = try await client.saveMemory(botId: botId, path: doc.path, text: lines.joined(separator: "\n"), expectedHash: doc.exists ? doc.hash : nil, removing: true) {
           problem = "That note changed since it was read. Here's the latest."
         }
       } else {

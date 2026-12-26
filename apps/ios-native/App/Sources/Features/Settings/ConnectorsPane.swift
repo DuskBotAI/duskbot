@@ -350,7 +350,7 @@ struct ConnectorDetailPane: View {
   }
 }
 
-private struct BrowserPage: Identifiable {
+struct BrowserPage: Identifiable {
   let url: URL
   var id: String { url.absoluteString }
 }

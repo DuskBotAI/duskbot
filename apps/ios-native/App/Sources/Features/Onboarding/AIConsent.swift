@@ -182,3 +182,17 @@ struct AIConsentSheet: View {
     }
   }
 }
+
+extension View {
+  /// Asks "Before you chat" when `hold` needs it, then goes on with what waited.
+  func asksConsent(_ hold: ConsentHold) -> some View { modifier(ConsentAsker(hold: hold)) }
+}
+
+private struct ConsentAsker: ViewModifier {
+  @Bindable var hold: ConsentHold
+  @Environment(DuskSession.self) private var session
+
+  func body(content: Content) -> some View {
+    content.sheet(isPresented: $hold.asking, onDismiss: { hold.answered(allowed: AIConsentStore.shared.allows(session)) }) { AIConsentSheet() }
+  }
+}

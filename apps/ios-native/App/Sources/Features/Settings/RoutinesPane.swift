@@ -72,6 +72,7 @@ struct RoutinesPane: View {
   @Environment(DuskSession.self) private var session
   @Environment(Navigator.self) private var navigator
   @State private var model = RoutinesModel()
+  @State private var consent = ConsentHold()
   @State private var deleting: BotRoutine?
 
   var body: some View {
@@ -84,7 +85,7 @@ struct RoutinesPane: View {
             ForEach(list.routines) { routine in
               row(routine)
                 .contextMenu {
-                  Button("Run now", systemImage: "play") { Task { _ = await model.run(routine, session: session) } }
+                  Button("Run now", systemImage: "play") { consent.run(allowed: AIConsentStore.shared.allows(session)) { Task { _ = await model.run(routine, session: session) } } }
                   Button("Delete", systemImage: "trash", role: .destructive) { deleting = routine }
                 }
             }
@@ -101,6 +102,7 @@ struct RoutinesPane: View {
       }
     }
     .profilePage("Routines")
+    .asksConsent(consent)
     .task { await model.load(session) }
     .refreshable { await model.load(session) }
     .animation(.easeOut(duration: 0.2), value: model.problem)
@@ -197,6 +199,7 @@ struct RoutineDetailPane: View {
   @State private var running = false
   @State private var started = false
   @State private var confirmDelete = false
+  @State private var consent = ConsentHold()
   @State private var problem: String?
 
   var body: some View {
@@ -215,11 +218,13 @@ struct RoutineDetailPane: View {
         }
         ProfileGroup(footnote: started ? "Started. Its result lands in the chat." : nil) {
           ProfileActionRow(title: "Run now", busy: running) {
-            running = true
-            problem = nil
-            Task {
-              if await model.run(routine, session: session) { started = true; Haptics.play(.success) } else { problem = "Couldn't start it. Try again." }
-              running = false
+            consent.run(allowed: AIConsentStore.shared.allows(session)) {
+              running = true
+              problem = nil
+              Task {
+                if await model.run(routine, session: session) { started = true; Haptics.play(.success) } else { problem = "Couldn't start it. Try again." }
+                running = false
+              }
             }
           }
           if let bot {
@@ -245,6 +250,7 @@ struct RoutineDetailPane: View {
       }
     }
     .profilePage("Routine")
+    .asksConsent(consent)
     .refreshable { await model.load(session) }
   }
 

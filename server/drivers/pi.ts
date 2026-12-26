@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { PROVIDER_CREDENTIAL_ENV, stripWorkspaceCredentialEnv } from "../config.ts";
 import { openStartupModelCatalog, unconfirmedModelCatalog, writeStartupModelCache } from "../startup-model-catalog.ts";
 import { augmentedPath } from "../env-path.ts";
-import { describeSpawnFailure, execCli, killCliTree, spawnCli } from "../procs.ts";
+import { describeSpawnFailure, killCliTree, spawnCli } from "../procs.ts";
 import { earlyExitReport } from "./acp/exit-report.ts";
 import {
   deletePromptSplitReceipt,
@@ -50,14 +50,11 @@ import { buildMcpServers } from "./pi-mcp-servers.ts";
 
 import { decodePiFrame, PiRpcChunks, piLineReader, readPiPromptImages } from "./pi-rpc.ts";
 import { PiRunUsage, type PiUsage, type TurnUsage } from "./pi-usage.ts";
+import { askPiModels, PI_ARGS, PI_NEEDS_LOGIN, PI_NEGOTIATE_FRAME, piRefusal, PiRpcRefusalError, updatePiModelCatalog, type PiModelEntry } from "./pi-models.ts";
 export { decodePiFrame, PiRpcChunks, piLineReader } from "./pi-rpc.ts";
+export { fetchPiModels, parsePiCatalog, updatePiModelCatalog } from "./pi-models.ts";
 
 const DRIVER_KIND = "piAgent";
-const PI_ARGS = ["--mode", "rpc", "--no-session"];
-const PI_MODEL_UPDATE_ARGS = ["update", "--models", "--no-approve"];
-/** omp's RPC transport caps a frame at 1 MiB and chunks bigger ones only after the client
- *  negotiates protocol 2. Vanilla pi has no handshake frame to wait for. */
-const PI_NEGOTIATE_FRAME = { id: "negotiate", type: "negotiate_protocol", protocolVersion: 2 };
 const PI_PROMPT_RE_ANCHOR_TURNS = 8;
 /** How long to wait after a finished turn_end for agent_end, which some runtimes never send. */
 const PI_AGENT_END_GRACE_MS = 60_000;
@@ -65,9 +62,6 @@ const PI_AGENT_END_GRACE_MS = 60_000;
  *  for that answer however long it takes, and says so in the chat after this long. */
 const PI_SESSION_SLOW_MS = 20_000;
 const PI_SESSION_SLOW = "Taking longer than usual to start. Press Stop to cancel.";
-
-/** pi answered success:false: an explicit refusal from a live runtime, not a transport failure. */
-class PiRpcRefusalError extends Error {}
 
 /** Native logs go into bug reports: keep the RPC shape and size, never image bytes. */
 function piNativeLogMessage(message: Record<string, unknown>): Record<string, unknown> {
@@ -88,51 +82,11 @@ export function piThinkingLevel(effort: EffortLevel): (typeof EFFORT_LEVELS)[num
   return effort === "none" ? "off" : effort;
 }
 
-interface PiModelEntry {
-  provider: string;
-  id: string;
-  name?: string;
-}
-
 function piModelId(model: unknown): string | null {
   const entry = model as Partial<PiModelEntry> | null | undefined;
   return typeof entry?.provider === "string" && entry.provider && typeof entry.id === "string" && entry.id
     ? `${entry.provider}/${entry.id}` : null;
 }
-interface PiModelsResponse {
-  type: "response";
-  command: "get_available_models";
-  success: boolean;
-  data?: { models?: PiModelEntry[] };
-}
-
-function piCatalogFromFrame(frame: unknown, fallbackDefault: string): ModelCatalog | null {
-  const res = frame as PiModelsResponse;
-  if (res?.type !== "response" || res.command !== "get_available_models" || !res.success) return null;
-  const options: Array<{ id: string; label: string; custom: true; provider: string }> = [];
-  for (const m of res.data?.models ?? []) {
-    if (!m?.provider || !m?.id) continue;
-    const id = `${m.provider}/${m.id}`;
-    options.push({ id, label: m.name ?? m.id, custom: true, provider: m.provider });
-  }
-  return { default: fallbackDefault || (options[0]?.id ?? ""), options };
-}
-
-export function parsePiCatalog(stdout: string, fallbackDefault = ""): ModelCatalog {
-  for (const line of stdout.split("\n")) {
-    if (!line.trim()) continue;
-    let msg: unknown;
-    try {
-      msg = JSON.parse(line);
-    } catch {
-      continue;
-    }
-    const catalog = piCatalogFromFrame(msg, fallbackDefault);
-    if (catalog) return catalog;
-  }
-  return { default: fallbackDefault, options: [] };
-}
-
 export function splitPiModel(id: string): { provider: string; modelId: string } | null {
   const inject = decodeInjectId(id);
   if (inject) return { provider: inject.host, modelId: inject.model };
@@ -249,71 +203,6 @@ export function ensurePiInjectModel(
   return split;
 }
 
-function readPiDefaultModel(env: Record<string, string | undefined>): string {
-  const home = env.HOME || env.USERPROFILE || homedir();
-  try {
-    const s = JSON.parse(readFileSync(`${home}/.pi/agent/settings.json`, "utf8")) as {
-      defaultProvider?: string;
-      defaultModel?: string;
-    };
-    return s.defaultProvider && s.defaultModel ? `${s.defaultProvider}/${s.defaultModel}` : "";
-  } catch {
-    return "";
-  }
-}
-
-export async function fetchPiModels(
-  cli: string,
-  env: Record<string, string | undefined>,
-): Promise<ModelCatalog> {
-  const child = spawnCli(cli, PI_ARGS, { stdio: ["pipe", "pipe", "pipe"], env });
-  return new Promise((resolve) => {
-    let done = false;
-    const fallbackDefault = readPiDefaultModel(env);
-    const finish = (catalog: ModelCatalog) => {
-      if (done) return;
-      done = true;
-      try {
-        killCliTree(child);
-      } catch {}
-      resolve(catalog);
-    };
-    const timer = setTimeout(() => finish({ default: "", options: [] }), 15_000);
-    timer.unref?.();
-    const chunks = new PiRpcChunks();
-    child.stdout.setEncoding("utf8");
-    child.stdout.on("data", piLineReader((line) => {
-      const frame = decodePiFrame(line, chunks);
-      if (frame?.command !== "get_available_models") return false;
-      clearTimeout(timer);
-      finish(piCatalogFromFrame(frame, fallbackDefault) ?? { default: fallbackDefault, options: [] });
-      return true;
-    }));
-    child.on("error", () => finish({ default: "", options: [] }));
-    child.on("close", () => finish({ default: "", options: [] }));
-    try {
-      child.stdin.write(`${JSON.stringify(PI_NEGOTIATE_FRAME)}\n`);
-      child.stdin.write(JSON.stringify({ id: "catalog", type: "get_available_models" }) + "\n");
-    } catch {
-      finish({ default: "", options: [] });
-    }
-  });
-}
-
-export async function updatePiModelCatalog(
-  cli: string,
-  env: Record<string, string | undefined>,
-): Promise<boolean> {
-  return new Promise((resolve) => {
-    execCli(
-      cli,
-      PI_MODEL_UPDATE_ARGS,
-      { env, timeout: 60_000, maxBuffer: 1024 * 1024 },
-      (error) => resolve(!error),
-    );
-  });
-}
-
 export interface PiConfig {
   cli: string;
   /** Full-auto: never ask before an action. Host control is unavailable in this mode. */
@@ -338,6 +227,7 @@ interface PiEvent {
   type: string;
   command?: string;
   success?: boolean;
+  error?: unknown;
   data?: unknown;
   assistantMessageEvent?: { type?: string; delta?: string };
   toolCallId?: string;
@@ -374,6 +264,7 @@ export const PiDriver: ProviderDriver<PiConfig> = {
       win32: "npm install -g @earendil-works/pi-coding-agent",
     },
     needsNode: true,
+    signInCommand: "pi",
     docsUrl: "https://pi.dev",
   },
   models: EMPTY,
@@ -384,14 +275,16 @@ export const PiDriver: ProviderDriver<PiConfig> = {
     const { instanceId, config } = input;
     const catalogEnv = piEnvironment({ ...process.env, ...input.environment });
     let models = EMPTY;
+    let nothingToRunOn = false;
     const readModels = async () => {
-      let base = models, listed = false;
+      let base = models, listed = false, answeredNone = false;
       try {
-        const resolved = await fetchPiModels(config.cli, catalogEnv);
-        if (resolved.options.length) [base, listed] = [resolved, true];
+        const resolved = await askPiModels(config.cli, catalogEnv);
+        if (resolved) [base, listed, answeredNone] = [resolved, resolved.options.length > 0, resolved.options.length === 0];
       } catch {}
       try {
         const next = await applyPiLocalCatalog(base, catalogEnv);
+        nothingToRunOn = answeredNone && next.options.length === 0;
         if (next.options.length) models = next;
       } catch {
         if (base.options.length) models = base;
@@ -634,7 +527,7 @@ export const PiDriver: ProviderDriver<PiConfig> = {
               responseWaiters.delete(key);
               clearTimeout(waiter.timer);
               if (evt.success) waiter.resolve(evt.data);
-              else waiter.reject(new PiRpcRefusalError(`pi ${evt.command} failed`));
+              else waiter.reject(Object.assign(new PiRpcRefusalError(), piRefusal(String(evt.command), evt.error)));
             }
             return;
           }
@@ -842,7 +735,7 @@ export const PiDriver: ProviderDriver<PiConfig> = {
           if (!confirmedModel) throw new Error("Pi did not confirm the selected model");
         } catch (error) {
           if (!settled) {
-            emit({ ...base(threadId, turnId), type: "runtime.error", message: String((error as Error).message) });
+            emit({ ...base(threadId, turnId), type: "runtime.error", message: String((error as Error).message), setup: (error as { setup?: true }).setup });
             await settle(false);
           }
           return { turnId };
@@ -913,11 +806,12 @@ export const PiDriver: ProviderDriver<PiConfig> = {
               writePromptSplitReceipt("pi", pendingReceipt.key, pendingReceipt.receipt);
             } catch {}
           },
-          (err: Error) => {
+          (err: Error & { setup?: true }) => {
             if (settled) return;
             emit({
               ...base(threadId, turnId),
               type: "runtime.error",
+              setup: err.setup,
               message: String(err?.message ?? err).slice(0, 2_000),
             });
             settle(false);
@@ -961,8 +855,8 @@ export const PiDriver: ProviderDriver<PiConfig> = {
         });
       });
       if (!version) return { state: "unavailable", reason: `\`${config.cli}\` CLI not found` };
-      // pi manages its own credentials; there is no sign-in to probe.
-      return { state: "available", version, authenticated: true };
+      if (nothingToRunOn) await readModels();
+      return { state: "available", version, authenticated: !nothingToRunOn, ...(nothingToRunOn ? { reason: PI_NEEDS_LOGIN } : {}) };
     };
 
     return {

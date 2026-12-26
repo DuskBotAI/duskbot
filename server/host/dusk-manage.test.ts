@@ -43,6 +43,7 @@ describe("manage_dusk", () => {
   it("reads a bot's settings and the models to pick from on any turn", async () => {
     const h = harness("The owner did not start this turn.");
     const got = await h.call({ action: "get", bot: "quill" });
+    expect(got.body.text).toContain('fallback takes a list, up to 5 of {"instanceId", "model"}');
     expect(got.status).toBe(200);
     expect(got.body.text).toContain("@Quill (id quill)");
     expect(got.body.text).toContain("Claude (instanceId claude, ready): sonnet, haiku");

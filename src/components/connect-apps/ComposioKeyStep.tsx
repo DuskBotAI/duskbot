@@ -4,6 +4,7 @@ import { useStore } from "@/state/store";
 import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { reserveConnectionPage } from "@/lib/connector-oauth";
+import { composioKeyRefused } from "../../../shared/connector-availability";
 import { Icon } from "../Icon";
 import { cleanKey, looksLikeKey, saveCredential } from "../keys/key-save";
 import type { Connectors } from "./use-connectors";
@@ -22,7 +23,7 @@ export const COMPOSIO_API_KEYS_URL = "https://dashboard.composio.dev/~/project/s
 /** What went wrong saving a key, in one short line: Composio said no, or it could not be reached. */
 export function keyProblem(cause: unknown): LocaleKey {
   const message = cause instanceof Error ? cause.message : String(cause);
-  return /rejected|project API keys start with|\b40[13]\b|unauthori[sz]ed|invalid/i.test(message) ? "connectApps.key.rejected" : "connectApps.key.offline";
+  return composioKeyRefused(message) || /rejected|project API keys start with|\b40[13]\b|unauthori[sz]ed|invalid/i.test(message) ? "connectApps.key.rejected" : "connectApps.key.offline";
 }
 
 /** The sentence for where an app's Composio Connect sign-in stands, when there is one to say. */

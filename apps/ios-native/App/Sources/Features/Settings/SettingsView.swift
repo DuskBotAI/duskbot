@@ -63,7 +63,7 @@ struct SettingsView: View {
 
   var body: some View {
     Form {
-      if visible(.account) { identity }
+      if visible(.account) || (showsUsage && visible(.usage)) { identity }
       if visible(.places) { places }
       phone
       bots
@@ -120,12 +120,13 @@ struct SettingsView: View {
 
   /// Every row the search can find, with the words people might type for it (including what its pane holds).
   enum Row: CaseIterable {
-    case account, places, notifications, appearance, textSize, haptics, glass, models, sharing, routines, connectors, vault, advanced,
+    case account, usage, places, notifications, appearance, textSize, haptics, glass, models, sharing, routines, connectors, vault, advanced,
          updates, whatsNew, feedback, help, contact, privacy, terms, signOut, delete
 
     var words: String {
       switch self {
       case .account: "account profile email name sign in log in switch account add another dusk cloud"
+      case .usage: "ai usage limits left used reset claude codex gemini"
       case .places: "computers clouds servers vps mac pc places link add remove wake asleep online status connection"
       case .notifications: "notifications inbox unread push alerts live activity lock screen test notification"
       case .appearance: "appearance dark light mode theme system"
@@ -178,9 +179,14 @@ struct SettingsView: View {
 
   // MARK: identity
 
+  private var showsUsage: Bool { account.isSignedIn && session.place != nil }
+
   @ViewBuilder private var identity: some View {
     Section {
       identityCard
+      if showsUsage && visible(.usage) {
+        NavigationLink("AI usage") { AIUsagePane() }
+      }
       if account.isSignedIn {
         Button {
           Haptics.play(.selection)

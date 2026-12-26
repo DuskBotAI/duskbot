@@ -334,10 +334,9 @@ export class VoiceCallSession {
 
   /** With nothing else to hear the call, a recognizer that refused would leave it listening to nobody. */
   private listenerFailed(reason?: string, service?: string): void {
-    const blocked = reason === "mic-denied" || reason === "microphone-blocked";
     if (this.closed) return;
-    // on a phone the built-in hearer needs the same microphone
-    if (this.hearing !== "system" && !(this.oneMic && blocked)) return this.syncMic();
+    if (this.hearing !== "system") return this.syncMic();
+    const blocked = reason === "mic-denied" || reason === "microphone-blocked";
     if (service && reason?.startsWith("service-")) return this.set({ phase: "error", error: { kind: "service-failed", service } });
     this.set({ phase: "error", error: { kind: blocked ? "microphone-blocked" : "microphone-failed" } });
   }

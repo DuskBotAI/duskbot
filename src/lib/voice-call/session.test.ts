@@ -640,10 +640,24 @@ describe("VoiceCallSession", () => {
     });
 
     it("says the microphone is off when the phone refused it, even while the voice downloads", async () => {
-      const { session, failListener } = harness({ oneMic: true, listener: true, model: "downloading" });
+      const { session, failListener, settle } = harness({ oneMic: true, listener: true, model: "downloading", micError: new MicError("microphone-blocked") });
+      await session.start();
+      expect(session.state.phase).toBe("listening");
+      failListener("microphone-blocked");
+      await settle();
+      expect(session.state).toMatchObject({ phase: "error", error: { kind: "microphone-blocked" } });
+      session.close();
+    });
+
+    it("still hears when only speech recognition was refused, once the voice has arrived", async () => {
+      const { session, actions, failListener, frames, advance } = harness({ oneMic: true, listener: true, model: "downloading" });
       await session.start();
       failListener("microphone-blocked");
-      expect(session.state).toMatchObject({ phase: "error", error: { kind: "microphone-blocked" } });
+      await advance(2_000);
+      await frames(QUIET, 15);
+      await frames(VOICE, 25);
+      await frames(QUIET, 80);
+      expect(actions.sent.map(([text]) => text)).toEqual(["what's on my calendar"]);
       session.close();
     });
 

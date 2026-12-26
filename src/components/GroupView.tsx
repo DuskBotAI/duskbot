@@ -36,7 +36,7 @@ import { roomActivityVisible } from "@/lib/room-activity";
 import { StatusActivityRow } from "@/components/StatusActivityRow"; import { BugReportNote } from "@/components/BugReportNote";
 import { normalizeState } from "@/lib/mascot";
 import { groupResponseHint, jevRoomRoutingOn } from "@/lib/group-routing";
-import { ChatMarkdown } from "./ChatMarkdown";
+import { ChatMarkdown } from "./ChatMarkdown"; import { CardChat } from "./card/card-host";
 import { FailedTurnRow, MessageBoundary, SIMPLE_STATUS_SLOT, SIMPLE_TRAILING_GAP } from "./ChatView";
 import { statusMarkFor } from "./status-mark";
 import { presenceKind, turnWorked, useHeldPresence, workingMark } from "@/lib/presence-mark";
@@ -187,7 +187,7 @@ function RoomTextMessage({
   const user = m.role === "user";
   const reactor = useReactor();
   const speaker = otherSpeaker(m, state.config?.team && reactor !== "user" ? reactor : null);
-  const rawText = user ? (m.text ?? "") : botTextForDisplay(m.text ?? "");
+  const rawText = user ? (m.text ?? "") : botTextForDisplay(m.written ?? m.text ?? "");
   const attachments = user && m.text ? splitTranscriptAttachments(withoutCitationMarkers(m.text)) : null;
   const display = attachments?.display ?? rawText;
   const [expanded, setExpanded] = useState(false);
@@ -215,7 +215,7 @@ function RoomTextMessage({
   noteMediaSizes(m.media);
   const replyGroup = useMemo(() => !user && botText.trim() ? replyAttachmentGroup(botText, m.attachments) : null, [user, botText, m.attachments]);
   const blocks = useMemo(() => !user && botText.trim() ? splitReplyBlocks(botText) : null, [user, botText]);
-  const tabled = Boolean(blocks?.some((block) => block.kind === "table"));
+  const tabled = Boolean(blocks?.some((block) => block.kind !== "prose"));
   const bubbleGroup = Boolean(tabled || (!user && !m.text?.trim() && !m.replyToId && m.attachments?.length) || (mediaRow && !display.trim() && !m.replyToId));
   const botActions = !user && (
     <MessageActions side="bot" forceOpen={speaking} menu={botMenu}>
@@ -296,8 +296,8 @@ function RoomTextMessage({
               )}
               {!botText.trim() && <MessageAttachmentGallery media={m.media} text={botText} attachments={m.attachments} message={{ threadId: group.threadId, messageId: m.id }} className={m.text ? undefined : "mb-0"} eager={eager} />}
               {tabled && blocks ? (
-                <ReplyBlocks blocks={blocks} tray={botActions}
-                  render={(block) => <ChatMarkdown text={block} mentionPeers={peers} everyone={!group.dm} mentionPerson={{ profileName: state.config?.profile?.name }} message={{ threadId: group.threadId, messageId: m.id }} delivered={replyGroup?.delivered} />} />
+                <CardChat color={speakerBot?.color} groupId={group.id} threadId={group.threadId} canSend={canReact} dispatch={dispatch}><ReplyBlocks blocks={blocks} tray={botActions}
+                  render={(block) => <ChatMarkdown text={block} mentionPeers={peers} everyone={!group.dm} mentionPerson={{ profileName: state.config?.profile?.name }} message={{ threadId: group.threadId, messageId: m.id }} delivered={replyGroup?.delivered} />} /></CardChat>
               ) : botText ? (
                 <ChatMarkdown text={botText} mentionPeers={peers} everyone={!group.dm} mentionPerson={{ profileName: state.config?.profile?.name }} message={{ threadId: group.threadId, messageId: m.id }} delivered={replyGroup?.delivered} />
               ) : null}

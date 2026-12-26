@@ -1,3 +1,5 @@
+import { cardsAsText } from "../../shared/chat-card.ts";
+
 function escapeText(text: string): string {
   return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 }
@@ -7,7 +9,7 @@ export function toSlackMrkdwn(markdown: string): string {
   let marker = "\u0000slack";
   while (markdown.includes(marker)) marker += "_";
   const keep = (text: string) => `${marker}${saved.push(text) - 1}\u0000`;
-  let text = markdown.replace(/^([ \t]*)```[^\n]*\n[\s\S]*?(?:^[ \t]*```[ \t]*(?=\n|$)|$(?![\s\S]))/gm,
+  let text = cardsAsText(markdown).replace(/^([ \t]*)```[^\n]*\n[\s\S]*?(?:^[ \t]*```[ \t]*(?=\n|$)|$(?![\s\S]))/gm,
     (block) => keep(block.replace(/^([ \t]*)```[^\n]*/, "$1```")));
   const lines = text.split("\n");
   const separator = (line: string) => /^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|?\s*$/.test(line);

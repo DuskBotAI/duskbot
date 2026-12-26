@@ -82,7 +82,7 @@ import { forgetLateRow, isLateRow, isSettledRow, noteLateRow, noteSettledRow, us
 import { sendCancelTool } from "@/lib/cancel-tool";
 import { friendlyError } from "@/lib/plain-error";
 import { shownReplyText } from "@/state/live-reply";
-import { ChatMarkdown } from "./ChatMarkdown";
+import { ChatMarkdown } from "./ChatMarkdown"; import { CardChat } from "./card/card-host";
 import { TranscriptStaging } from "./transcript-staging";
 import { LiveToolsContext, useLiveToolIds } from "@/hooks/use-live-tool-ids";
 import { VoiceNoteBubble, type VoiceNoteAttachment } from "./VoiceNoteBubble";
@@ -389,7 +389,7 @@ const Bubble = memo(function Bubble({
   const focusedSearch = focus?.messageId === message.id && Boolean(focus.matchText);
   const speech = useSpeech();
   const speaking = speech.messageId === message.id && speech.status !== "idle";
-  const rawText = peer ? peer.body : (message.text ?? "");
+  const rawText = peer ? peer.body : (message.written ?? message.text ?? "");
   const text = user ? rawText : botTextForDisplay(rawText);
   const truncate = canReact && message.kind === "text" && message.parentId && !message.id.startsWith("optimistic-")
     ? () => dispatch({ type: "truncateFrom", botId, threadId, messageId: message.id }) : undefined;
@@ -428,9 +428,9 @@ const Bubble = memo(function Bubble({
   const fresh = !emerging && message.at > openedAt && !isSettledRow(message.id);
   const reply = useReplySegments(conversational && !user && !peer && !replyTarget && message.kind === "text", text);
   const split = reply.segments.length > 1;
-  // each table of a reply draws as its own card between the reply's prose bubbles
+  // each table or card of a reply draws on its own between the reply's prose bubbles
   const blocks = useMemo(() => !user && !peer && !split && text ? splitReplyBlocks(text) : null, [user, peer, split, text]);
-  const tabled = Boolean(blocks?.some((block) => block.kind === "table"));
+  const tabled = Boolean(blocks?.some((block) => block.kind !== "prose"));
   const webhookView = user ? webhookMessageView(text) : null;
   const cited = user && !webhookView ? withoutCitationMarkers(text) : text;
   const attachments = user && !webhookView ? splitTranscriptAttachments(cited) : null;
@@ -1398,7 +1398,7 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
             <div ref={topSentinelRef} className="h-2 w-full pointer-events-none" aria-hidden="true" />
           ) : null}
           {(windowedMessages.length === 0 || (latestVisibleIndex === -1 && hiddenCount === 0 && !bot.hasMore)) && !bot.busy && !transcriptPending && !greetingWritten && <EmptyChat bot={bot} />}
-          <ChatRowsContext.Provider value={rows}><LiveToolsContext value={liveTools}><ChatBusyContext value={busy}><FoldedNoticesContext value={folded}>
+          <ChatRowsContext.Provider value={rows}><CardChat color={bot.color} botId={bot.id} threadId={bot.threadId} canSend={canWrite !== false} dispatch={dispatch}><LiveToolsContext value={liveTools}><ChatBusyContext value={busy}><FoldedNoticesContext value={folded}>
             <MessagesList
               messages={stoppedShown && !presenceShown && stopTail.note ? paintedMessages.filter((message) => message !== stopTail.note) : paintedMessages}
               transcript={messages}
@@ -1420,7 +1420,7 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
               onReply={selectReply}
               seamId={lastRowIsBubble && presenceShown && !artifactDraft ? lastShownRow?.id ?? null : null}
             />
-          </FoldedNoticesContext></ChatBusyContext></LiveToolsContext></ChatRowsContext.Provider>{artifactDraft && laterCount === 0 && <div className="contents" data-tuck={lastRowIsBubble ? "" : undefined}><ArtifactLiveRow draft={artifactDraft} /></div>}
+          </FoldedNoticesContext></ChatBusyContext></LiveToolsContext></CardChat></ChatRowsContext.Provider>{artifactDraft && laterCount === 0 && <div className="contents" data-tuck={lastRowIsBubble ? "" : undefined}><ArtifactLiveRow draft={artifactDraft} /></div>}
           {laterCount > 0 && (
             // clear of the jump-to-latest button, which floats over the transcript's last 40px while this shows
             <div className="mb-10 flex justify-center">

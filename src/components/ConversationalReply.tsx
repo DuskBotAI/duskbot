@@ -1,3 +1,4 @@
+import { cardBlocks } from "../../shared/chat-card";
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -8,7 +9,7 @@ export { isConversational } from "../../shared/reply-style";
 
 /** A reply that arrives while its thread is open plays its parts in; parts already shown never replay. */
 export function useReplySegments(show: boolean, text: string): { segments: string[]; firstNew: number } {
-  const segments = useMemo(() => (show ? splitConversationalReply(text) : []), [show, text]);
+  const segments = useMemo(() => (show && !cardBlocks(text).some((block) => block.kind === "card") ? splitConversationalReply(text) : []), [show, text]);
   // a message that arrives whole rises as one row; only parts added to it later rise on their own
   const shown = useRef(segments.length);
   const firstNew = shown.current;

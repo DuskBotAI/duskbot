@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+import { cardWords } from "./ambient-chats.mjs";
 
 export const TALK_PANEL = Object.freeze({ width: 400, margin: 24, minHeight: 56, maxHeight: 240, fadeMs: 180 });
 const MASCOT_PX = 28;
@@ -33,8 +34,7 @@ export function talkPanelBounds(workArea, height) {
 }
 
 export function replyPreview(text, limit = 400) {
-  const plain = String(text ?? "")
-    .slice(0, limit * 4)
+  const plain = cardWords(String(text ?? "").slice(0, limit * 4))
     .replace(/```/g, " ")
     .replace(/^[ \t]*#{1,6}[ \t]+/gm, "")
     .replace(/^[ \t]*(?:[-*+]|\d+[.)])[ \t]+/gm, "")

@@ -134,6 +134,7 @@ it("runs independent parts at once and keeps a first ask going when a second one
     expect(prompt).toContain("then merges; clicks and typing in a browser go one at a time.");
     expect(prompt).not.toContain("start_thread");
     expect(prompt).toContain("Stop researching once what you read supports the answer.");
+    expect(prompt).toContain("A new message while you work: answer it first, in a sentence, and keep earlier promises in view.");
     expect(prompt).toContain("A separate new ask does not replace the first: do both, and send each result when it is ready, opening with which ask it finishes.");
   }
 });

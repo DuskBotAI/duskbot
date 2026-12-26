@@ -47,6 +47,19 @@ describe("dragging the chat to see each message's time", () => {
     stop();
   });
 
+  it("leaves a slider in a message to the finger on it", () => {
+    document.body.innerHTML = `<div id="chat"><div role="log"><div data-message-row data-sent-at="1"><div role="slider" id="text"></div></div></div></div>`;
+    const stop = installMessageTimes(document.getElementById("chat")!);
+    for (const [type, x] of [["touchstart", 200], ["touchmove", 120]] as const) {
+      const event = new Event(type, { bubbles: true, cancelable: true }) as Event & { touches: Array<{ clientX: number; clientY: number }> };
+      event.touches = [{ clientX: x, clientY: 300 }];
+      document.getElementById("text")!.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
+    }
+    expect(document.querySelector<HTMLElement>("[role='log']")!.style.transform).toBe("");
+    stop();
+  });
+
   it("leaves a drag from the left edge to the page's swipe back", () => {
     document.body.innerHTML = `<div id="chat"><div role="log"><div data-message-row data-sent-at="1"><p id="text">hi</p></div></div></div>`;
     const chat = document.getElementById("chat")!;

@@ -13,6 +13,7 @@ import { speakerOf, type PersonName } from "../replies.ts";
 import type { Coordinator } from "../coordinator.ts";
 import type { GroupUsageReader } from "../group-thread-usage.ts";
 import { readMessage, searchMessagesAsync } from "../message-db.ts";
+import { cardsAsText } from "../../shared/chat-card.ts";
 import { pageMessage } from "../host/message-pages.ts";
 import {
   listMessageFolder, messageAttachmentName, messageFileDisposition, messageFileDownloadName, messageFolderEntryName,
@@ -601,7 +602,7 @@ export function createThreadRoutes(deps: ThreadRouteDeps): RouteHandler {
       const filename = (title.replace(/[^\w\- ]+/g, "").trim() || "conversation").slice(0, 60);
       const messages = store.activePath(threadId);
       if (format === "json") {
-        const slim = messages.map(({ png: _png, mime: _mime, ...rest }) => rest);
+        const slim = messages.map((message) => { const { png: _png, mime: _mime, ...rest } = message; return message.role === "bot" && message.text ? { ...rest, text: cardsAsText(message.text) } : rest; });
         res.writeHead(200, {
           "content-type": "application/json",
           "content-disposition": `attachment; filename="${filename}.json"`,
@@ -615,7 +616,7 @@ export function createThreadRoutes(deps: ThreadRouteDeps): RouteHandler {
         const who = msg.role === "user"
           ? msg.via === "api" ? `${sentBy} (via the local API)` : sentBy
           : (msg.from?.name ?? bot?.name ?? "Bot");
-        if ((msg.kind === "text" || msg.kind === "widget" || msg.kind === "app") && msg.text) lines.push(`**${who}:**`, "", msg.text, "");
+        if ((msg.kind === "text" || msg.kind === "widget" || msg.kind === "app") && msg.text) lines.push(`**${who}:**`, "", msg.role === "bot" ? cardsAsText(msg.text) : msg.text, "");
         else if (msg.kind === "activity" && msg.tool) lines.push(`> ${msg.tool.name}`, "");
         else if (msg.kind === "screen") lines.push("> [screen capture]", "");
         else if (msg.kind === "options" && msg.card) {

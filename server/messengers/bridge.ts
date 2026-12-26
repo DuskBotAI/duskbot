@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
+import { cardsAsText } from "../../shared/chat-card.ts";
 import { MESSENGER_LABELS, MESSENGER_PLATFORMS, type MessengerPlatform } from "../../shared/messengers.ts";
 import { isErrorDump } from "../../shared/failed-turn.ts";
 import { parseChatCommand } from "../../shared/chat-commands.ts";
@@ -182,7 +183,7 @@ export function createMessengerBridge(deps: MessengerBridgeDeps) {
     const started = generation(p.botId, p.platform);
     const active = () => !stopped && started === generation(p.botId, p.platform) && deps.link(p.botId, p.platform) !== null;
     if (!transport || !active()) return;
-    const words = isErrorDump(text) ? TURN_FAILED : text.trim();
+    const words = isErrorDump(text) ? TURN_FAILED : cardsAsText(text).trim();
     if (words) {
       try { await transport.sendText(p.botId, p.chatId, words, p.replyTo); } catch { log(`${MESSENGER_LABELS[p.platform]} reply could not be posted.`); }
     }

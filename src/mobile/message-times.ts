@@ -27,7 +27,7 @@ export function clockTime(at: number, locale?: string): string {
   return new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" }).format(at);
 }
 
-const IGNORED = "textarea, input, [contenteditable='true'], [data-tour='composer'], nav, [role='dialog']";
+const IGNORED = "textarea, input, [contenteditable='true'], [data-tour='composer'], nav, [role='dialog'], [data-no-swipe], [role='slider']";
 
 /** Drag the chat to the left and every message shows when it was sent beside it, as Messages does; let go and it slides
  * back. Rows carry their time in `data-sent-at`; the text is written when a drag begins. Returns the stop. */

@@ -1,5 +1,5 @@
 // Security: model output never reaches the DOM as raw HTML (no rehype-raw); Shiki's output is generator-escaped.
-import { createContext, memo, use, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { createContext, memo, use, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import Markdown, { defaultUrlTransform, type Components, type ExtraProps, type Options as MarkdownOptions } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
@@ -30,6 +30,9 @@ import { MentionChip } from "./MentionText";
 import { CodeBlock, CodePlate, codeHash } from "./CodeBlock";
 export { CodeBlock, HIGHLIGHT_CACHE_MAX, HIGHLIGHT_CACHE_MAX_CHARS, HIGHLIGHT_MAX_CHARS, type CodeBlockProps } from "./CodeBlock";
 import { FilePreviewButton } from "./FilePreviewButton";
+import { ChatCard } from "./card/ChatCard";
+import { cardKey } from "./card/card-memory";
+import { cardBlocks, cardFallback, isCardFence, parseCard, type CardTemplate } from "../../shared/chat-card";
 import { MermaidViewer } from "./MermaidViewer";
 import { SaveIconButton, useFilePreview } from "./HtmlFilePreview";
 import "./chat.css";
@@ -580,7 +583,22 @@ function MarkdownCode({ node, children }: BlockProps) {
   if (lang.trim().toLowerCase() === "mermaid") {
     return <MermaidDiagram code={code} />;
   }
+  if (isCardFence(lang)) {
+    const meta = (node as { children?: { data?: { meta?: unknown } }[] })?.children?.[0]?.data?.meta;
+    const [block] = cardBlocks(`~~~~${lang} ${typeof meta === "string" ? meta : ""}\n${code}\n~~~~`);
+    return <CardFence source={block!.body ?? code} open={block!.open ?? false} template={block!.template} />;
+  }
   return <CodeBlock code={code} lang={lang} initialWrap={wrap} />;
+}
+
+/** A block that holds no card shows as what it is: its words in Markdown, or code. */
+function CardFence({ source, open, template }: { source: string; open: boolean; template?: CardTemplate }) {
+  const { message } = useContext(MessageScopeContext);
+  const card = useMemo(() => parseCard(source, { open, template }), [source, open, template]);
+  const renderText = useCallback((text: string) => <ChatMarkdown text={text} message={message} />, [message]);
+  if (card) return <ChatCard card={card} memoryKey={cardKey(message?.messageId, source)} open={open} dir={textDirection(source)} renderText={renderText} />;
+  if (cardFallback(source).code) return <CodeBlock code={source} lang="" />;
+  return source.trim() ? <ChatMarkdown text={source} message={message} /> : null;
 }
 
 function MarkdownImage(props: ComponentProps<"img"> & ExtraProps) {

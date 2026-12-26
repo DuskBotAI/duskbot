@@ -1,3 +1,4 @@
+import { cardsAsText } from "../../shared/chat-card";
 import type { Message } from "@/state/store";
 import { splitTranscriptAttachments, transcriptFileName } from "./composer-attachments";
 import { copyText } from "./copy-text";
@@ -81,7 +82,7 @@ export function formatTranscriptMarkdown(options: ExportTranscriptOptions): stri
     const userContent = isUser ? splitTranscriptAttachments(message.text ?? "", false, false) : null;
     const text = userContent?.display ?? message.text;
     if (text?.trim()) {
-      messageLines.push(text);
+      messageLines.push(isUser ? text : cardsAsText(text));
     }
 
     // Export display names, never private storage paths or actionable image URLs.

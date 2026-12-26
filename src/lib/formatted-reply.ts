@@ -1,5 +1,7 @@
+import { cardBlocks, parseCard } from "../../shared/chat-card";
+
 export interface ReplyBlock {
-  kind: "prose" | "table";
+  kind: "prose" | "table" | "card";
   text: string;
 }
 
@@ -7,10 +9,27 @@ const PIPE_ROW = /^ {0,3}\|/;
 const DELIMITER_ROW = /^ {0,3}\|?(?: *:?-+:? *\|)+(?: *:?-+:? *)?$/;
 const FENCE = /^ {0,3}(```|~~~)/;
 
+/** A reply as prose, tables and chat cards; a card block that holds no card stays in the prose around it. */
+export function splitReplyBlocks(text: string): ReplyBlock[] {
+  const cards = cardBlocks(text);
+  if (!cards.some((block) => block.kind === "card")) return splitTables(text);
+  const blocks: ReplyBlock[] = [];
+  let prose = "";
+  const flush = () => { if (prose.trim()) blocks.push(...splitTables(prose)); prose = ""; };
+  for (const block of cards) {
+    if (block.kind === "card" && parseCard(block.body!, block)) {
+      flush();
+      blocks.push({ kind: "card", text: block.text });
+    } else prose += `${prose && "\n\n"}${block.text}`;
+  }
+  flush();
+  return blocks.length ? blocks : [{ kind: "prose", text }];
+}
+
 /** Splits a reply into prose and its tables, so Simple mode can draw each table as its own card. A table starts at a
  * top-level line opening with "|" that a delimiter row follows, and runs while its lines open with "|"; nothing inside a
  * code fence counts. A reply with no table comes back as one prose block. */
-export function splitReplyBlocks(text: string): ReplyBlock[] {
+function splitTables(text: string): ReplyBlock[] {
   const lines = text.split(/\r?\n/);
   const blocks: ReplyBlock[] = [];
   const push = (kind: ReplyBlock["kind"], chunk: string[]) => {

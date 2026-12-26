@@ -64,14 +64,19 @@ for (const bundle of BUNDLES) {
   const binary = join(dir, info.CFBundleExecutable);
   const archs = run("lipo", ["-archs", binary]).trim();
   check("built for 64-bit devices", archs.split(" ").includes("arm64"), archs);
-  const strings = run("strings", ["-a", "-n", "8", binary]);
+  // a Debug build keeps its code in <name>.debug.dylib beside a stub executable
+  const libraries = readdirSync(dir).filter((name) => name.endsWith(".dylib"));
+  check("a Release build", !libraries.some((name) => name.endsWith(".debug.dylib")), libraries.join(", "));
+  const code = [binary, ...libraries.map((name) => join(dir, name)), ...attempt(() => readdirSync(join(dir, "Frameworks")), []).filter((name) => name.endsWith(".framework")).map((name) => join(dir, "Frameworks", name, name.slice(0, -10)))];
+  const strings = code.map((file) => run("strings", ["-a", "-n", "8", file])).join("\n");
   // Swift stores string literals of 15 bytes or fewer inside instructions, so only longer names can be seen here;
   // build-release.sh also checks that Release defines neither DEBUG nor DUSK_PERF
   const debug = [...new Set(strings.match(/\bdusk(?:ExportPreviewKey|AccountOrigin|LiveActivity|PlaceVariant)\b|\bdusk-perf\b/g) ?? [])];
   check("no debug launch arguments", !debug.length, debug.join(", "));
 
   const manifest = attempt(() => plistFile(join(dir, "PrivacyInfo.xcprivacy")), null);
-  const used = REASON_APIS.filter(([, symbol]) => [...run("nm", ["-u", binary]).split("\n").map((line) => line.trim()), ...strings.split("\n")].some((name) => symbol.test(name))).map(([category]) => category);
+  const names = [...code.flatMap((file) => run("nm", ["-u", file]).split("\n").map((line) => line.trim())), ...strings.split("\n")];
+  const used = REASON_APIS.filter(([, symbol]) => names.some((name) => symbol.test(name))).map(([category]) => category);
   const declared = (manifest?.NSPrivacyAccessedAPITypes ?? []).filter((entry) => entry.NSPrivacyAccessedAPITypeReasons?.length).map((entry) => entry.NSPrivacyAccessedAPIType);
   const undeclared = used.filter((category) => !declared.includes(category));
   const short = (list) => list.map((category) => category.replace("NSPrivacyAccessedAPICategory", "")).join(", ");

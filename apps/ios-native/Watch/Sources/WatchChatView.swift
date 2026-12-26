@@ -16,7 +16,8 @@ struct WatchChatView: View {
 
   var body: some View {
     ScrollView {
-      LazyVStack(spacing: 6) {
+      // not lazy: a lazy stack guesses the heights of long replies and opens scrolled past the last one
+      VStack(spacing: 6) {
         if rows.isEmpty && !session.chat.isWorking {
           Text("No messages yet")
             .font(.footnote)

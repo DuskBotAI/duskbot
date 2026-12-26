@@ -9,6 +9,13 @@ struct WatchTalkView: View {
   @Environment(WatchTalk.self) private var talk
   let botId: String
   @State private var tape = DialTape()
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  /// The height between the clock and the call keys, and what the caption takes of it.
+  @State private var room: CGFloat = 116
+  @State private var captionHeight: CGFloat = 16
+
+  /// The large dial gives way so the caption under it stays clear of the call keys, on a small watch or with large text.
+  private var largeDial: CGFloat { min(92, max(48, room - captionHeight - 18)) }
 
   private var bot: WireBot? { session.home.bot(botId) }
   private var name: String { bot?.name ?? "your bot" }
@@ -74,11 +81,13 @@ struct WatchTalkView: View {
           }
         }
         .padding(.bottom, compact ? 40 : 0)
-        .animation(WatchMotion.settle, value: compact)
+        .scenePadding(.horizontal)
+        .animation(reduceMotion ? nil : WatchMotion.settle, value: compact)
         .animation(WatchMotion.state, value: talk.phase)
       }
+      .onScrollGeometryChange(for: CGFloat.self) { $0.containerSize.height } action: { _, height in room = height }
       .onChange(of: talk.said) { _, _ in
-        withAnimation(WatchMotion.move) { proxy.scrollTo("top", anchor: .top) }
+        withAnimation(reduceMotion ? nil : WatchMotion.move) { proxy.scrollTo("top", anchor: .top) }
       }
     }
     .navigationTitle(name)
@@ -89,6 +98,7 @@ struct WatchTalkView: View {
         } onSubmit: { text in
           Task { await talk.send(text) }
         }
+        .hushesOnTap(talk)
         .accessibilityLabel("Type to \(name)")
       }
       ToolbarItemGroup(placement: .bottomBar) {
@@ -112,7 +122,7 @@ struct WatchTalkView: View {
 
   @ViewBuilder
   private var head: some View {
-    let dialSize: CGFloat = compact ? 44 : 92
+    let dialSize: CGFloat = compact ? 44 : largeDial
     HStack(spacing: 10) {
       Button {
         tapDial()
@@ -127,7 +137,7 @@ struct WatchTalkView: View {
         Text(caption)
           .font(.footnote)
           .foregroundStyle(captionTint)
-          .lineLimit(2)
+          .lineLimit(3)
           .contentTransition(.opacity)
           .frame(maxWidth: .infinity, alignment: .leading)
       }
@@ -142,6 +152,7 @@ struct WatchTalkView: View {
         .multilineTextAlignment(.center)
         .contentTransition(.opacity)
         .frame(maxWidth: .infinity)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { captionHeight = $0 }
         .padding(.top, 2)
       if !talk.said.isEmpty {
         Text(talk.said)
@@ -167,7 +178,7 @@ struct WatchTalkView: View {
     case .replying:
       if talk.isSpeaking { return "Speaking" }
       return session.chat.isWorking ? (StatusWords.line(for: session.chat.turn)?.text ?? "Working") : name
-    case .asking(let ask): return ask.isPermission ? "Needs your OK" : "Asks you"
+    case .asking(let ask): return talk.unclear ? "Say yes or no" : ask.isPermission ? "Needs your OK" : "Asks you"
     case .failed(let problem): return problem.title
     }
   }
@@ -316,6 +327,7 @@ private struct DialPress: ButtonStyle {
 /// Four answers a thumb can give without talking.
 struct WatchQuickReplies: View {
   @Environment(WatchTalk.self) private var talk
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   let name: String
   static let replies = ["Yes", "No", "Thanks", "Not now"]
 
@@ -333,7 +345,7 @@ struct WatchQuickReplies: View {
       }
     }
     .padding(.top, 6)
-    .transition(.opacity.combined(with: .offset(y: 8)))
+    .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 8)))
   }
 
   private func quick(_ text: String) -> some View {
@@ -353,17 +365,20 @@ struct WatchQuickReplies: View {
 /// The bot's question or approval: its words, then its answers.
 struct WatchAskCard: View {
   @Environment(WatchTalk.self) private var talk
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   let ask: WatchAsk
   let bot: WireBot?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       Text(ask.title)
+        .hiddenWhenDimmed()
         .font(.title3)
         .foregroundStyle(WatchColor.ink)
         .frame(maxWidth: .infinity, alignment: .leading)
       if let detail = ask.detail, !detail.isEmpty {
         Text(detail)
+          .hiddenWhenDimmed()
           .font(.footnote)
           .foregroundStyle(WatchColor.inkSecondary)
       }
@@ -381,6 +396,7 @@ struct WatchAskCard: View {
             Task { await talk.answer(ask, behavior: "answer", message: option) }
           } label: {
             Text(option)
+              .hiddenWhenDimmed()
               .frame(maxWidth: .infinity, alignment: .leading)
           }
           .buttonStyle(.glass)
@@ -391,11 +407,12 @@ struct WatchAskCard: View {
         } onSubmit: { text in
           Task { await talk.answer(ask, behavior: "answer", message: text) }
         }
+        .hushesOnTap(talk)
         .buttonStyle(.glass)
       }
     }
     .padding(.top, 4)
-    .transition(.opacity.combined(with: .offset(y: 8)))
+    .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 8)))
   }
 }
 
@@ -417,6 +434,12 @@ struct WatchProblemCard: View {
       case .resend(let words):
         Button(problem.fixLabel) { Task { await talk.send(words) } }
           .buttonStyle(.glass)
+      case .hearAgain:
+        Button(problem.fixLabel) { talk.hearTake() }
+          .buttonStyle(.glass)
+      case .answerAgain(let ask, let behavior, let message):
+        Button(problem.fixLabel) { Task { await talk.answer(ask, behavior: behavior, message: message) } }
+          .buttonStyle(.glass)
       case .listen:
         Button(problem.fixLabel) { Task { await talk.listen() } }
           .buttonStyle(.glass)
@@ -431,5 +454,12 @@ struct WatchProblemCard: View {
       }
     }
     .padding(.top, 4)
+  }
+}
+
+extension View {
+  /// Opening the system's text input stops the dial's microphone first, so it never hears the dictation too.
+  func hushesOnTap(_ talk: WatchTalk) -> some View {
+    simultaneousGesture(TapGesture().onEnded { talk.hush() })
   }
 }

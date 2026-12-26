@@ -70,10 +70,12 @@ struct WatchDial: View {
   let tape: DialTape
   var face: WatchFace = .rest
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.isLuminanceReduced) private var dimmed
 
   var body: some View {
-    let live = mode != .rest
-    TimelineView(.animation(minimumInterval: nil, paused: !live)) { timeline in
+    let live = mode != .rest && !dimmed
+    // the working run moves one tick at a time, so it needs no more frames than ticks
+    TimelineView(.animation(minimumInterval: mode == .working ? DialTape.step : 1.0 / 30, paused: !live)) { timeline in
       let now = timeline.date.timeIntervalSinceReferenceDate
       let voice: DialVoice = switch mode {
       case .listening: .person
@@ -116,7 +118,8 @@ struct WatchDial: View {
       case .rest:
         break
       case .working:
-        let lead = Double(tape.head)
+        // reduced motion: the lit run stands still at the top
+        let lead = reduceMotion ? 4 : Double(tape.head)
         let behind = (lead - Double(index) + Double(count)).truncatingRemainder(dividingBy: Double(count))
         if behind < 9 {
           let strength = 1 - behind / 9

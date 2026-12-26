@@ -114,6 +114,7 @@ struct BotStatusView: View {
               .font(.caption2)
               .foregroundStyle(tint(bot))
               .lineLimit(1)
+              .fixedSize()
               .widgetAccentable()
           }
         }
@@ -130,6 +131,7 @@ struct BotStatusView: View {
             .font(.caption2)
             .foregroundStyle(.tertiary)
             .lineLimit(1)
+            .minimumScaleFactor(0.7)
         }
       } else {
         Text("dusk bot")

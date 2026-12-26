@@ -69,6 +69,15 @@ const PI_SESSION_SLOW = "Taking longer than usual to start. Press Stop to cancel
 /** pi answered success:false: an explicit refusal from a live runtime, not a transport failure. */
 class PiRpcRefusalError extends Error {}
 
+const PI_NEEDS_LOGIN = "Pi has no AI to use yet. Run `pi` in a terminal, sign in with /login, then try again.";
+
+/** pi 1.12 words a refused prompt or set_model this way when no provider is signed in; the lines after it are file paths. */
+function piRefusal(command: string, said: unknown): { message: string; setup?: true } {
+  const reason = typeof said === "string" ? said.split("\n")[0]!.trim().slice(0, 300) : "";
+  if (/^No (?:API key found|models? (?:available|selected))/i.test(reason)) return { message: PI_NEEDS_LOGIN, setup: true };
+  return { message: reason ? `Pi stopped: ${reason}` : `pi ${command} failed` };
+}
+
 /** Native logs go into bug reports: keep the RPC shape and size, never image bytes. */
 function piNativeLogMessage(message: Record<string, unknown>): Record<string, unknown> {
   if (!Array.isArray(message.images)) return message;
@@ -262,15 +271,17 @@ function readPiDefaultModel(env: Record<string, string | undefined>): string {
   }
 }
 
-export async function fetchPiModels(
-  cli: string,
-  env: Record<string, string | undefined>,
-): Promise<ModelCatalog> {
+export async function fetchPiModels(cli: string, env: Record<string, string | undefined>): Promise<ModelCatalog> {
+  return await askPiModels(cli, env) ?? { default: readPiDefaultModel(env), options: [] };
+}
+
+/** pi's own answer, which may list nothing; null when it gave none. */
+async function askPiModels(cli: string, env: Record<string, string | undefined>): Promise<ModelCatalog | null> {
   const child = spawnCli(cli, PI_ARGS, { stdio: ["pipe", "pipe", "pipe"], env });
   return new Promise((resolve) => {
     let done = false;
     const fallbackDefault = readPiDefaultModel(env);
-    const finish = (catalog: ModelCatalog) => {
+    const finish = (catalog: ModelCatalog | null) => {
       if (done) return;
       done = true;
       try {
@@ -278,7 +289,7 @@ export async function fetchPiModels(
       } catch {}
       resolve(catalog);
     };
-    const timer = setTimeout(() => finish({ default: "", options: [] }), 15_000);
+    const timer = setTimeout(() => finish(null), 15_000);
     timer.unref?.();
     const chunks = new PiRpcChunks();
     child.stdout.setEncoding("utf8");
@@ -286,16 +297,16 @@ export async function fetchPiModels(
       const frame = decodePiFrame(line, chunks);
       if (frame?.command !== "get_available_models") return false;
       clearTimeout(timer);
-      finish(piCatalogFromFrame(frame, fallbackDefault) ?? { default: fallbackDefault, options: [] });
+      finish(piCatalogFromFrame(frame, fallbackDefault));
       return true;
     }));
-    child.on("error", () => finish({ default: "", options: [] }));
-    child.on("close", () => finish({ default: "", options: [] }));
+    child.on("error", () => finish(null));
+    child.on("close", () => finish(null));
     try {
       child.stdin.write(`${JSON.stringify(PI_NEGOTIATE_FRAME)}\n`);
       child.stdin.write(JSON.stringify({ id: "catalog", type: "get_available_models" }) + "\n");
     } catch {
-      finish({ default: "", options: [] });
+      finish(null);
     }
   });
 }
@@ -338,6 +349,7 @@ interface PiEvent {
   type: string;
   command?: string;
   success?: boolean;
+  error?: unknown;
   data?: unknown;
   assistantMessageEvent?: { type?: string; delta?: string };
   toolCallId?: string;
@@ -384,14 +396,16 @@ export const PiDriver: ProviderDriver<PiConfig> = {
     const { instanceId, config } = input;
     const catalogEnv = piEnvironment({ ...process.env, ...input.environment });
     let models = EMPTY;
+    let nothingToRunOn = false;
     const readModels = async () => {
-      let base = models, listed = false;
+      let base = models, listed = false, answeredNone = false;
       try {
-        const resolved = await fetchPiModels(config.cli, catalogEnv);
-        if (resolved.options.length) [base, listed] = [resolved, true];
+        const resolved = await askPiModels(config.cli, catalogEnv);
+        if (resolved) [base, listed, answeredNone] = [resolved, resolved.options.length > 0, resolved.options.length === 0];
       } catch {}
       try {
         const next = await applyPiLocalCatalog(base, catalogEnv);
+        nothingToRunOn = answeredNone && next.options.length === 0;
         if (next.options.length) models = next;
       } catch {
         if (base.options.length) models = base;
@@ -634,7 +648,7 @@ export const PiDriver: ProviderDriver<PiConfig> = {
               responseWaiters.delete(key);
               clearTimeout(waiter.timer);
               if (evt.success) waiter.resolve(evt.data);
-              else waiter.reject(new PiRpcRefusalError(`pi ${evt.command} failed`));
+              else waiter.reject(Object.assign(new PiRpcRefusalError(), piRefusal(String(evt.command), evt.error)));
             }
             return;
           }
@@ -842,7 +856,7 @@ export const PiDriver: ProviderDriver<PiConfig> = {
           if (!confirmedModel) throw new Error("Pi did not confirm the selected model");
         } catch (error) {
           if (!settled) {
-            emit({ ...base(threadId, turnId), type: "runtime.error", message: String((error as Error).message) });
+            emit({ ...base(threadId, turnId), type: "runtime.error", message: String((error as Error).message), setup: (error as { setup?: true }).setup });
             await settle(false);
           }
           return { turnId };
@@ -913,11 +927,12 @@ export const PiDriver: ProviderDriver<PiConfig> = {
               writePromptSplitReceipt("pi", pendingReceipt.key, pendingReceipt.receipt);
             } catch {}
           },
-          (err: Error) => {
+          (err: Error & { setup?: true }) => {
             if (settled) return;
             emit({
               ...base(threadId, turnId),
               type: "runtime.error",
+              setup: err.setup,
               message: String(err?.message ?? err).slice(0, 2_000),
             });
             settle(false);
@@ -961,8 +976,8 @@ export const PiDriver: ProviderDriver<PiConfig> = {
         });
       });
       if (!version) return { state: "unavailable", reason: `\`${config.cli}\` CLI not found` };
-      // pi manages its own credentials; there is no sign-in to probe.
-      return { state: "available", version, authenticated: true };
+      if (nothingToRunOn) await readModels();
+      return { state: "available", version, authenticated: !nothingToRunOn, ...(nothingToRunOn ? { reason: PI_NEEDS_LOGIN } : {}) };
     };
 
     return {

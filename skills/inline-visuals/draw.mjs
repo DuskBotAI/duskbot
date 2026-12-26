@@ -213,7 +213,7 @@ async function withBrowser(work) {
   const profile = mkdtempSync(join(tmpdir(), "inline-visual-"));
   const posix = process.platform !== "win32";
   // A bot's shell can be a sandbox already, and Chrome can't start its own inside one. It only opens the page written here.
-  const flags = ["--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run", "--disable-extensions", "--disable-background-networking"];
+  const flags = ["--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run", "--disable-extensions", "--disable-background-networking", "--use-mock-keychain", "--password-store=basic"];
   const child = spawn(browser, [...flags, `--user-data-dir=${profile}`, "--window-size=1200,1500", "--remote-debugging-pipe", "about:blank"], {
     detached: posix,
     stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"],

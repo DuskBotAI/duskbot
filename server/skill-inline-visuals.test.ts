@@ -18,29 +18,50 @@ describe("inline-visuals skill", () => {
   const draw = (args: string[], input?: string) =>
     spawnSync(process.execPath, [join(folder, "draw.mjs"), ...args], { cwd: work, input, encoding: "utf8", env: { ...process.env, CHROME: join(work, "no-browser") } });
 
-  it("mounts when someone wants to see how something works, and stays out of other talk about pictures", () => {
-    for (const text of [
-      "Visualize how far a ball flies when I change the angle",
-      "visualise the water cycle for me",
-      "Explain visually how binary search finds a number",
-      "How does a TCP handshake work? Draw me a diagram",
-      "simulate a queue at a shop",
-      "can you illustrate how a lens makes things sharp",
-      "make an interactive graph of compound interest",
-      "give me a step-through of how a DNS lookup works",
-    ]) {
-      expect(ids(text), text).toContain("inline-visuals");
-    }
-    for (const text of [
-      "draw up a contract for the flat",
-      "generate a photo of a cat",
-      "show me how to export the invoices",
-      "the interactive login fails",
-      "fix the flight simulator settings",
-      "send the drawings to the architect",
-    ]) {
-      expect(ids(text), text).not.toContain("inline-visuals");
-    }
+  it.each([
+    "explain visually how a lens works",
+    "Explain visually how binary search finds a number",
+    "can you visually explain recursion",
+    "give me a visual explanation of compound interest",
+    "show me how a lens works",
+    "show me how an engine turns fuel into motion",
+    "show me visually what a transformer does",
+    "make an interactive visual of projectile motion",
+    "make an interactive diagram of the water cycle",
+    "step me through how TCP works visually",
+    "give me a step-through of how a DNS lookup works",
+    "Visualize how far a ball flies when I change the angle",
+    "visualise how the tides follow the moon",
+    "How does a TCP handshake work? Draw me a diagram",
+    "draw me how a heart pumps blood",
+    "can you illustrate how a lens makes things sharp",
+  ])("loads for: %s", (text) => {
+    expect(ids(text)).toContain("inline-visuals");
+  });
+
+  it.each([
+    "fix the diagram in my README",
+    "run the simulation script in this repo",
+    "write a mermaid diagram of our auth flow",
+    "illustrate this blog post with a photo",
+    "draw me a cat",
+    "add a simulated delay to the test",
+    "simulate a click in the playwright test",
+    "can you update the architecture diagram",
+    "visualize my sales by month",
+    "make a dashboard to visualize signups",
+    "make an interactive visualization of our revenue",
+    "build an interactive demo page for our launch",
+    "show me how to install node",
+    "show me how to export the invoices",
+    "how much can I withdraw, and how",
+    "draw up a contract for the flat",
+    "generate a photo of a cat",
+    "the interactive login fails",
+    "fix the flight simulator settings",
+    "send the drawings to the architect",
+  ])("stays out of: %s", (text) => {
+    expect(ids(text)).not.toContain("inline-visuals");
   });
 
   it("keeps the guide short and pointing at what is in its folder", () => {

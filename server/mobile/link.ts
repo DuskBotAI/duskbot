@@ -853,6 +853,7 @@ export function createMobileLink(deps: MobileLinkDeps) {
           device: publicDevice(device),
           delivering: device.push ? push.delivers?.(device.push.service) ?? push.configured.includes(device.push.service) : null,
           previewKey: device.push ? Boolean(device.push.previewKey) : null,
+          draws: device.push?.service === "fcm" ? Boolean(device.push.draws) : null,
         } : { error: "this session is not a paired phone", code: NOT_PAIRED });
         return true;
       }

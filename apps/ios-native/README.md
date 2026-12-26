@@ -29,6 +29,11 @@ xcodebuild -project DuskBot.xcodeproj -scheme DuskWatch -destination 'generic/pl
 
 Device builds need a signing team: set `DEVELOPMENT_TEAM` in `project.yml` (kept empty here) and regenerate.
 
+## Release
+
+`scripts/build-release.sh` archives, signs, checks and (with `--upload`) uploads the App Store build, and
+`scripts/capture-store.mjs` retakes the store screenshots. Both are described in `docs/store-launch.md`, Version 2.0.
+
 ## Test DuskKit
 
 ```sh

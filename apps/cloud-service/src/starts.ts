@@ -10,8 +10,9 @@ import type { PoolView, StartKind } from "./power/rails.ts";
 
 export type { StartKind } from "./power/rails.ts";
 interface Day { day: string; starts: number; byKind: Partial<Record<StartKind, number>>; extraCents: number; alerted?: number[] }
-/** v2: start times in seconds for the last day, the provider's not-before time, a day-by-day summary, alerts by share */
-interface State { v: 2; times: number[]; blockedUntil: number | null; days: Day[]; alerted: Record<string, number> }
+/** `accountLimit`: the hold came from the account's own limit; a stored one without it may be a single machine's refusal.
+ *  v2: start times in seconds for the last day, the provider's not-before time, a day-by-day summary, alerts by share */
+interface State { v: 2; times: number[]; blockedUntil: number | null; accountLimit?: boolean; days: Day[]; alerted: Record<string, number> }
 /** shares of the rolling day's included starts that alert the operator, at most once a day each */
 export const START_ALERTS = [0.7, 1, 1.5, 2, 5] as const;
 const DAY_MS = 86_400_000;
@@ -31,7 +32,7 @@ export function createStartLedger(options: { dataDir: string; profile: ProviderC
   // a v1 file kept per-UTC-day counts only: its days stay as history, the rolling windows start empty
   if ((store.state as { v: number }).v === 1) Object.assign(store.state, { v: 2, times: [], blockedUntil: null, alerted: {} }, { wakes: undefined });
   const pool = createRollingPool(store.state.times.map(s => s * 1000));
-  if (store.state.blockedUntil !== null) store.state.blockedUntil = Math.min(store.state.blockedUntil, now() + SHARED_HOLD_MAX_MS);
+  if (store.state.blockedUntil !== null) { store.state.blockedUntil = store.state.accountLimit ? Math.min(store.state.blockedUntil, now() + SHARED_HOLD_MAX_MS) : null; store.commit(); }
   /** the cloud whose refusal the last hold came from */
   let heldFor: string | null = null;
   const dayOf = (t: number) => new Date(t).toISOString().slice(0, 10);
@@ -72,7 +73,7 @@ export function createStartLedger(options: { dataDir: string; profile: ProviderC
      *  one. A cloud refused again and again does not hold the others again until another cloud was refused too */
     block(until: number, cloudId: string) {
       if (!Number.isFinite(until) || until <= now() || until > now() + DAY_MS || heldFor === cloudId) return;
-      heldFor = cloudId;
+      heldFor = cloudId; store.state.accountLimit = true;
       store.state.blockedUntil = Math.max(store.state.blockedUntil ?? 0, Math.min(until, now() + SHARED_HOLD_MAX_MS)); store.commit();
     },
     /** starts in the rolling day, and the last days by UTC day, for the next-tier decision */

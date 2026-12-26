@@ -1,6 +1,6 @@
 // one machine the provider paused for abuse: tried at most once, left for the operator with one mail, and never in the
 // way of the other clouds; the account's own start limit still holds everyone, a bounded time per refusal
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it, vi } from "vitest";
@@ -134,7 +134,7 @@ it("one account limit refusal holds the fleet at most 15 minutes, and the same c
   expect(starts.view().blockedUntil).toBeNull();
   starts.block(at + HOUR, "b");
   expect(starts.view().blockedUntil).toBe(at + SHARED_HOLD_MAX_MS);
-  // a hold an older version stored for an hour is cut to the same bound
+  // the account's hold survives a restart, inside the same bound
   starts.close();
   at -= 45 * MINUTE;
   starts = make();
@@ -150,4 +150,18 @@ it("a machine refused with nothing that names it as its own holds the others onc
   await passes(f, c, 6, 16 * MINUTE);
   await f.service.power(other.accountId, other.id, "on");
   await f.settle(other, x => x.status === "running");
+});
+
+it("a hold the version before stored, which may be one machine's refusal, is dropped when the service starts", async () => {
+  const { f, other } = await two();
+  const path = join(f.dataDir, "provider-starts.json");
+  f.service.close();
+  const { accountLimit: _new, ...old } = JSON.parse(readFileSync(path, "utf8")) as Record<string, unknown>;
+  writeFileSync(path, JSON.stringify({ ...old, blockedUntil: f.now() + 55 * MINUTE }));
+  const service = f.reopen(), waiting = service.get(other.id)!;
+  expect(JSON.parse(readFileSync(path, "utf8")).blockedUntil).toBeNull();
+  await service.power(waiting.accountId, waiting.id, "on");
+  for (let n = 0; n < 10 && waiting.status !== "running"; n++) { waiting.nextAttemptAt = 0; await service.reconcile(); }
+  expect(waiting.status).toBe("running");
+  expect((JSON.parse(readFileSync(path, "utf8")) as { times: number[] }).times.length).toBeGreaterThan(1);
 });

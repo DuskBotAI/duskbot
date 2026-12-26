@@ -2,6 +2,7 @@ import { rmSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DATA_DIR } from "./config.ts";
+import { annotateFact, factsOf, syncWorkspaceFacts } from "./memory-facts.ts";
 import { closeMessageDb, insertMessage, recallMatchTerm, recallTerms } from "./message-db.ts";
 import { buildRecall, enoughMatches, otherRoomsHidden, RECALL_CLOSE, RECALL_NONE, RECALL_OPEN, recallQuery, renderRecall } from "./recall.ts";
 import { appendMemoryLog, loadMemory, searchMemoryFiles, writeMemoryFile, writeMemoryTopic, WORKSPACES_DIR } from "./workspace.ts";
@@ -192,6 +193,25 @@ describe("recall from memory files", () => {
     // a day later the chat still holds the old words; a question about the past still reaches them
     const before = (await ask("which days did I go to the gym before I changed them?"))?.text ?? "";
     expect(before).toMatch(/monday/i);
+  });
+
+  it("uses the recorded correction before word overlap and respects hidden history", async () => {
+    writeMemoryFile(BOT, [
+      "- 2026-01-01 · ~~Training was on Monday.~~ · superseded 2026-11-20",
+      "- 2026-02-01 · ~~Your gym days included swimming.~~ · superseded 2026-11-21",
+      "- 2026-11-20 · Your gym days are Tuesday and Friday.",
+    ].join("\n") + "\n");
+    syncWorkspaceFacts(BOT);
+    const previous = factsOf([BOT], ["superseded"]).find((fact) => fact.text.includes("Training"))!;
+    annotateFact(BOT, "MEMORY.md", "Your gym days are Tuesday and Friday.", { replaces: [previous.id] });
+    const ask = (hidden: boolean) => buildRecall({
+      botId: BOT, message: "which days do I go to the gym?", threadIds: [], label: () => "", author: () => "",
+      loaded: [loadMemory(BOT)!.text], today: "2026-11-22", hides: (fact) => hidden && fact.id === previous.id,
+    });
+    const visible = (await ask(false))?.text ?? "";
+    expect(visible).toContain("Training was on Monday.");
+    expect(visible).not.toContain("swimming");
+    expect((await ask(true))?.text ?? "").not.toMatch(/Training|swimming/);
   });
 
   it("an earlier chat newer than the note still comes back: it may hold what the note does not", async () => {

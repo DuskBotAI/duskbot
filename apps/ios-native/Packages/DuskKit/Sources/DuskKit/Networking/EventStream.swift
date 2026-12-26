@@ -204,7 +204,10 @@ public struct EventStream: Sendable {
           let started = clock.now
           var askedFor: ContinuousClock.Instant?
           while true {
-            try await Task.sleep(for: .seconds(1))
+            // one wake per quiet stretch rather than one a second: a phone's battery pays for every timer
+            let seen = state.value
+            let untilOverdue = seen.hello && askedFor != seen.last ? timing.pingOverdue - (clock.now - seen.last) : .zero
+            try await Task.sleep(for: max(.seconds(1), untilOverdue))
             let activity = state.value
             let last = activity.last, hello = activity.hello
             if !hello && clock.now - started > timing.helloTimeout { throw DuskError.network(code: -1001, description: "no hello") }

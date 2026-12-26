@@ -29,7 +29,7 @@ final class Navigator {
   var callBotId: String?
   /// The running voice call. It lives here, above the narrow and wide layouts, so the chat's screen being rebuilt when
   /// the iPhone Duo folds or opens never ends it.
-  var call: VoiceCall?
+  var call: VoiceCall? { didSet { AppModel.shared.call = call } }
   /// A chat waiting on "End the call?".
   var leavingCall: Route?
 

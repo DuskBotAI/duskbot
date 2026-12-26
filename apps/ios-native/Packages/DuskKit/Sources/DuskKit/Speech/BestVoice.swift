@@ -143,6 +143,17 @@ public enum BestVoice {
   /// The person's own language and region, for when a reply's language can't be told.
   public static var personLanguage: String { Locale.preferredLanguages.first ?? Locale.current.identifier(.bcp47) }
 
+  /// The languages the person set on the phone, first choice first, each with the phone's region when it names none.
+  /// `Locale.current` is no use here: iOS gives an app the language it is translated into, English, whatever the person speaks.
+  public static var personLocales: [Locale] {
+    let region = Locale.current.region?.identifier
+    return Locale.preferredLanguages.map { tag in
+      let locale = Locale(identifier: tag)
+      guard locale.region == nil, let region else { return locale }
+      return Locale(identifier: "\(tag)-\(region)")
+    }
+  }
+
   /// The device voice to say `text` with, its language read from the words (`hint` when they are too few).
   @MainActor public static func voice(for text: String, hint: String? = nil) -> AVSpeechSynthesisVoice? {
     let language = language(of: text, hint: hint) ?? personLanguage

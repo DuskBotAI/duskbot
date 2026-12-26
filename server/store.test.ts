@@ -1754,6 +1754,32 @@ describe("Store", () => {
     expect(store.setActiveLeaf(bot.threadId, "nope")).toBeNull();
   });
 
+  it("setActiveLeaf follows each newest child, breaking ties by transcript order", () => {
+    const store = new Store(selection);
+    const { threadId } = store.createBot({}, { seedMessages: false });
+    const row = (id: string, parentId: string | null, at: number) =>
+      ({ id, parentId, at, role: "user", kind: "text", text: id } as const);
+    store.replaceTranscript(threadId, [
+      row("root", null, 1), row("first", "root", 3), row("older", "root", 2),
+      row("a", "first", 4), row("b", "first", 4), row("other", "a", 8), row("tail", "b", 5),
+    ], "older");
+    expect(store.setActiveLeaf(threadId, "root")).toBe("tail");
+    expect(store.setActiveLeaf(threadId, "first")).toBe("tail");
+    expect(store.setActiveLeaf(threadId, "older")).toBe("older");
+  });
+
+  it("setActiveLeaf leaves the previous branch selected on a parent cycle", () => {
+    const store = new Store(selection);
+    const { threadId } = store.createBot({}, { seedMessages: false });
+    store.replaceTranscript(threadId, [
+      { id: "valid", parentId: null, at: 1, role: "user", kind: "text", text: "valid" },
+      { id: "a", parentId: "b", at: 2, role: "user", kind: "text", text: "a" },
+      { id: "b", parentId: "a", at: 3, role: "user", kind: "text", text: "b" },
+    ], "valid");
+    expect(store.setActiveLeaf(threadId, "a")).toBeNull();
+    expect(store.activeLeaf(threadId)).toBe("valid");
+  });
+
   it("truncateFrom cuts the visible path at a message and keeps the old tail as a sibling branch", () => {
     const store = new Store(selection);
     const bot = store.createBot({}, { seedMessages: false });

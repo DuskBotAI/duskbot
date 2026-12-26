@@ -1,5 +1,6 @@
 import AVFAudio
 import Foundation
+import Synchronization
 
 /// The wrist's microphone for one turn: records 16 kHz mono WAV for the place to hear, meters it for the dial, and
 /// decides by itself when the person started and stopped talking.
@@ -18,6 +19,8 @@ final class WatchMic {
   enum Failure: Error {
     case denied
     case unavailable
+    /// Stopped, or started again, while the microphone was still being set up.
+    case superseded
   }
 
   /// 0 to 1: how far the sound stands over the room, for the dial.
@@ -28,24 +31,43 @@ final class WatchMic {
 
   /// How long to wait for a first word.
   @ObservationIgnored var patience: Duration = .seconds(8)
-  static let longest: Duration = .seconds(30)
+  /// The place takes 2 MB of sound at most (64 s of 16 kHz mono).
+  static let longest: Duration = .seconds(60)
 
   @ObservationIgnored private var recorder: AVAudioRecorder?
   @ObservationIgnored private var script: WatchScript?
   @ObservationIgnored private var activity = WatchVoiceActivity()
   @ObservationIgnored private var loop: Task<Void, Never>?
   @ObservationIgnored private var startedAt = ContinuousClock.now
+  /// Bumped by every start and stop, so a start that waited (the permission question, a slow route) never turns the
+  /// microphone on after the person left.
+  @ObservationIgnored private var turn = 0
+  /// A start is still being set up.
+  @ObservationIgnored private(set) var isStarting = false
   @ObservationIgnored private let file = FileManager.default.temporaryDirectory.appending(path: "dusk-turn.wav")
 
   /// Starts listening. A script stands in for the microphone in simulator runs.
   func start(script: WatchScript? = nil) async throws(Failure) {
     stop()
+    let mine = turn
     heardSpeech = false
     activity = WatchVoiceActivity()
     self.script = script
     if script == nil {
+      isStarting = true
+      defer { if mine == turn { isStarting = false } }
       guard await AVAudioApplication.requestRecordPermission() else { throw .denied }
-      guard await WatchAudio.open(), let recorder = await WatchAudio.record(to: file) else { throw .unavailable }
+      guard mine == turn else { throw .superseded }
+      let opened = await WatchAudio.hold(.mic)
+      guard mine == turn else { throw .superseded }
+      guard opened, let recorder = await WatchAudio.record(to: file) else {
+        WatchAudio.release(.mic)
+        throw .unavailable
+      }
+      guard mine == turn else {
+        recorder.stop()
+        throw .superseded
+      }
       self.recorder = recorder
     }
     startedAt = .now
@@ -56,24 +78,30 @@ final class WatchMic {
   /// Ends the turn now; returns the recording (nil in a scripted run or when nothing was taken).
   @discardableResult
   func finish() -> Data? {
-    loop?.cancel()
-    loop = nil
-    isOn = false
-    level = 0
-    guard let recorder else { return nil }
-    recorder.stop()
-    self.recorder = nil
-    return try? Data(contentsOf: file)
+    let taken = recorder
+    end()
+    guard let taken else { return nil }
+    let sound = try? Data(contentsOf: file)
+    taken.deleteRecording()
+    return sound
   }
 
   func stop() {
+    let taken = recorder
+    end()
+    taken?.deleteRecording()
+  }
+
+  private func end() {
+    turn += 1
+    isStarting = false
     loop?.cancel()
     loop = nil
     isOn = false
     level = 0
     recorder?.stop()
-    recorder?.deleteRecording()
     recorder = nil
+    WatchAudio.release(.mic)
   }
 
   private func run() async {
@@ -196,21 +224,51 @@ struct WatchScript {
 
 /// The audio session and recorder, set up off the main thread: the simulator and a busy watch can take a moment to
 /// switch the route, and the dial must keep moving meanwhile. One play-and-record session serves the whole
-/// conversation, so turns never wait on a category change.
+/// conversation, so turns never wait on a category change; it closes shortly after nobody holds it.
 nonisolated enum WatchAudio {
-  @concurrent static func open() async -> Bool {
-    let session = AVAudioSession.sharedInstance()
-    do {
-      if session.category != .playAndRecord { try session.setCategory(.playAndRecord, mode: .default) }
-      try session.setActive(true)
-      return true
-    } catch {
-      return false
+  enum Holder: Hashable {
+    case mic
+    case speaker
+  }
+
+  /// Every session change runs here in the order it was asked for.
+  private static let queue = DispatchQueue(label: "bot.dusk.watch.audio", qos: .userInitiated)
+  private static let holders = Mutex<Set<Holder>>([])
+  /// Long enough for the bot's reply to start right after a short wait without the route going away in between.
+  private static let linger: DispatchTimeInterval = .seconds(2)
+
+  /// Opens the session for `holder`; false when the system refuses it (a call is using it).
+  static func hold(_ holder: Holder) async -> Bool {
+    holders.withLock { _ = $0.insert(holder) }
+    return await withCheckedContinuation { done in
+      queue.async {
+        let session = AVAudioSession.sharedInstance()
+        do {
+          if session.category != .playAndRecord { try session.setCategory(.playAndRecord, mode: .default) }
+          try session.setActive(true)
+          done.resume(returning: true)
+        } catch {
+          done.resume(returning: false)
+        }
+      }
     }
   }
 
-  @concurrent static func close() async {
+  static func release(_ holder: Holder) {
+    let last = holders.withLock { $0.remove(holder) != nil && $0.isEmpty }
+    guard last else { return }
+    queue.asyncAfter(deadline: .now() + linger) { closeIfUnused() }
+  }
+
+  /// Closes the session at once when nothing plays or records (the app leaves).
+  static func closeNow() {
+    queue.async { closeIfUnused() }
+  }
+
+  private static func closeIfUnused() {
+    guard holders.withLock({ $0.isEmpty }) else { return }
     try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    talkLog.info("audio closed")
   }
 
   /// A recorder already recording 16 kHz mono 16-bit WAV into `file`.

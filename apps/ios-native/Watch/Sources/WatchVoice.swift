@@ -24,7 +24,8 @@ struct WatchHearing: Sendable {
   }
 
   func transcribe(_ wav: Data) async throws(Failure) -> String {
-    let language = Locale.current.language.languageCode?.identifier ?? "en"
+    // the app itself is only in English, so `Locale.current` would call every person's speech English
+    let language = Locale(identifier: BestVoice.personLanguage).language.languageCode?.identifier ?? "en"
     if await localHears() {
       var request = APIRequest("POST", "/api/voice/local/transcribe", body: wav, contentType: "audio/wav", timeout: 30)
       request.timeout = 30
@@ -83,7 +84,8 @@ final class WatchSpeaker: NSObject {
   /// Plays at zero volume (simulator runs), so a test never makes a sound.
   @ObservationIgnored var silent = false
   @ObservationIgnored var source: WatchVoiceSource = .device
-  @ObservationIgnored var client: APIClient?
+  /// The place's client now; it changes with every reconnect.
+  @ObservationIgnored var client: () -> APIClient? = { nil }
   @ObservationIgnored var onFinished: (() -> Void)?
 
   @ObservationIgnored private let synthesizer = AVSpeechSynthesizer()
@@ -95,6 +97,10 @@ final class WatchSpeaker: NSObject {
   @ObservationIgnored private var pulse: Float = 0
   @ObservationIgnored private var pulseAt: Date = .distantPast
   @ObservationIgnored private var language: String?
+  /// What is being said now; a late end of an earlier utterance must not end this one.
+  @ObservationIgnored private var current: ObjectIdentifier?
+  /// The place's voice failed in this reply: the watch's own says the rest, rather than waiting on every sentence.
+  @ObservationIgnored private var placeVoiceFailed = false
 
   override init() {
     super.init()
@@ -116,6 +122,7 @@ final class WatchSpeaker: NSObject {
   func begin(language: String? = nil) {
     stop()
     closed = false
+    placeVoiceFailed = false
     self.language = language
   }
 
@@ -123,15 +130,28 @@ final class WatchSpeaker: NSObject {
     let text = sentence.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !text.isEmpty else { return }
     if language == nil { language = BestVoice.language(of: text, hint: BestVoice.personLanguage) }
-    queue.append(text)
-    talkLog.info("say \(text, privacy: .public)")
+    queue += Self.pieces(text)
+    talkLog.debug("say \(text, privacy: .private)")
     if !speaking { speaking = true }
     if running == nil { running = Task { await drain() } }
   }
 
+  /// The place says 500 characters at most at a time: a longer run is cut at its spaces, never dropped.
+  private static func pieces(_ text: String, limit: Int = 450) -> [String] {
+    var out: [String] = []
+    var rest = Substring(text)
+    while rest.count > limit {
+      let head = rest.prefix(limit)
+      let cut = head.lastIndex(where: \.isWhitespace) ?? head.endIndex
+      out.append(String(rest[..<cut]))
+      rest = rest[cut...].drop(while: \.isWhitespace)
+    }
+    if !rest.isEmpty { out.append(String(rest)) }
+    return out
+  }
+
   /// No more sentences for this reply.
   func close() {
-    talkLog.info("speaker close running=\(self.running != nil)")
     closed = true
     if running == nil { finish() }
   }
@@ -143,14 +163,16 @@ final class WatchSpeaker: NSObject {
     player?.stop()
     player = nil
     synthesizer.stopSpeaking(at: .immediate)
+    current = nil
     utteranceDone?.resume()
     utteranceDone = nil
     closed = true
     if speaking { speaking = false }
+    WatchAudio.release(.speaker)
   }
 
   private func drain() async {
-    _ = await WatchAudio.open()
+    _ = await WatchAudio.hold(.speaker)
     while !Task.isCancelled, !queue.isEmpty {
       let sentence = queue.removeFirst()
       if !silent, let audio = await placeAudio(sentence), !Task.isCancelled {
@@ -169,18 +191,20 @@ final class WatchSpeaker: NSObject {
   }
 
   private func finish() {
-    talkLog.info("speaker finish speaking=\(self.speaking) running=\(self.running != nil)")
     guard speaking || running == nil else { return }
     speaking = false
+    WatchAudio.release(.speaker)
     onFinished?()
   }
 
   private func placeAudio(_ sentence: String) async -> Data? {
-    guard let client, source != .device else { return nil }
+    guard let client = client(), source != .device, !placeVoiceFailed else { return nil }
     let path = source == .chosen ? "/api/tts/speak" : "/api/voice/local/speak"
-    var request = APIRequest.json("POST", path, ["text": .string(String(sentence.prefix(500)))])
-    request.timeout = 20
-    return try? await client.data(request)
+    var request = APIRequest.json("POST", path, ["text": .string(sentence)])
+    request.timeout = 12
+    let audio = try? await client.data(request)
+    if audio == nil, !Task.isCancelled { placeVoiceFailed = true }
+    return audio
   }
 
   private func play(_ audio: Data) async {
@@ -188,30 +212,43 @@ final class WatchSpeaker: NSObject {
     player.isMeteringEnabled = true
     player.delegate = self
     self.player = player
+    current = ObjectIdentifier(player)
     guard player.play() else { return }
-    await withCheckedContinuation { utteranceDone = $0 }
+    await ended(ObjectIdentifier(player), limit: .seconds(player.duration + 2)) { player.isPlaying }
     self.player = nil
   }
 
   private func say(_ sentence: String) async {
     let utterance = BestVoice.utterance(sentence, language: language)
     if silent { utterance.volume = 0 }
+    current = ObjectIdentifier(utterance)
+    pulseAt = Date()
     synthesizer.speak(utterance)
-    // a synthesizer that never reports the end must not hold the conversation: give up well after it should be done
-    let limit = Duration.seconds(4 + Double(sentence.count) / 8)
+    await ended(ObjectIdentifier(utterance), limit: .seconds(4 + Double(sentence.count) / 8)) {
+      // a slow rate or a script with few, long characters takes longer; words still starting mean it is still talking
+      Date().timeIntervalSince(self.pulseAt) < 5
+    }
+  }
+
+  /// Waits for the end of `id`. A player or synthesizer that never reports it must not hold the conversation: past
+  /// `limit` it is given up as soon as it is no longer making progress.
+  private func ended(_ id: ObjectIdentifier, limit: Duration, progressing: @escaping () -> Bool) async {
     let watchdog = Task { [weak self] in
       try? await Task.sleep(for: limit)
-      guard !Task.isCancelled, let self, self.utteranceDone != nil else { return }
+      while !Task.isCancelled, progressing() { try? await Task.sleep(for: .seconds(1)) }
+      guard !Task.isCancelled, let self, self.current == id else { return }
       talkLog.info("utterance overran")
+      self.player?.stop()
       self.synthesizer.stopSpeaking(at: .immediate)
-      self.utteranceEnded()
+      self.utteranceEnded(id)
     }
     await withCheckedContinuation { utteranceDone = $0 }
     watchdog.cancel()
   }
 
-  private func utteranceEnded() {
-    talkLog.info("utterance ended")
+  private func utteranceEnded(_ id: ObjectIdentifier) {
+    guard id == current else { return }
+    current = nil
     utteranceDone?.resume()
     utteranceDone = nil
   }
@@ -224,11 +261,13 @@ final class WatchSpeaker: NSObject {
 
 extension WatchSpeaker: AVSpeechSynthesizerDelegate {
   nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-    Task { @MainActor in self.utteranceEnded() }
+    let id = ObjectIdentifier(utterance)
+    Task { @MainActor in self.utteranceEnded(id) }
   }
 
   nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
-    Task { @MainActor in self.utteranceEnded() }
+    let id = ObjectIdentifier(utterance)
+    Task { @MainActor in self.utteranceEnded(id) }
   }
 
   nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, willSpeakRangeOfSpeechString characterRange: NSRange, utterance: AVSpeechUtterance) {
@@ -239,10 +278,12 @@ extension WatchSpeaker: AVSpeechSynthesizerDelegate {
 
 extension WatchSpeaker: AVAudioPlayerDelegate {
   nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
-    Task { @MainActor in self.utteranceEnded() }
+    let id = ObjectIdentifier(player)
+    Task { @MainActor in self.utteranceEnded(id) }
   }
 
   nonisolated func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: (any Error)?) {
-    Task { @MainActor in self.utteranceEnded() }
+    let id = ObjectIdentifier(player)
+    Task { @MainActor in self.utteranceEnded(id) }
   }
 }

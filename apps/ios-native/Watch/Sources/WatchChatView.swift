@@ -131,6 +131,7 @@ struct WatchTypeKey: View {
     } onSubmit: { text in
       Task { await talk.send(text) }
     }
+    .hushesOnTap(talk)
     .buttonStyle(.glass)
   }
 }

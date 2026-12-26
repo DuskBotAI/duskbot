@@ -64,6 +64,7 @@ nonisolated struct Glance: Codable, Sendable, Equatable {
   var unread: Int { bots.count { $0.state == .newReply } }
 
   static let empty = Glance(bots: [], focusId: nil, reachable: true)
+  static let signedOut = Glance(bots: [], focusId: nil, reachable: false)
 }
 
 /// The glance in the Keychain group the watch app and its complications share (an app group would need its own

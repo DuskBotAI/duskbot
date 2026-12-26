@@ -18,7 +18,19 @@ struct WatchRootView: View {
       if loaded { entry.openDefault(session: session) }
     }
     .onChange(of: entry.path) { _, path in
-      if path.isEmpty { talk.close() }
+      if path.isEmpty { talk.leave() }
+    }
+    .onChange(of: closes) { _, closes in
+      if closes { entry.closeConversation() }
+    }
+  }
+
+  /// The open conversation has nowhere to go: this watch was signed out, or the bot is gone from the place.
+  private var closes: Bool {
+    guard let botId = entry.path.last else { return false }
+    switch session.phase {
+    case .unpaired, .refused: return true
+    default: return session.home.loaded && session.home.bot(botId) == nil
     }
   }
 
@@ -150,9 +162,10 @@ private struct WatchBotRow: View {
 struct WatchSpinner: View {
   let color: Color
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.isLuminanceReduced) private var dimmed
 
   var body: some View {
-    TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { timeline in
+    TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || dimmed)) { timeline in
       let turn = timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.1) / 1.1
       Circle()
         .trim(from: 0, to: 0.28)

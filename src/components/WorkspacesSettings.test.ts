@@ -3,6 +3,7 @@ import { act, createElement, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { currentKind, placeHealth, placeTitle, withThisComputer } from "./WorkspacesSettings";
+import { refreshPlaces, usePlaces } from "@/lib/places";
 import { Segmented } from "./ui/Segmented";
 
 it("dots a place green while it answers, gray while asleep or setting up, red when it needs the person", () => {
@@ -63,4 +64,33 @@ it("names a server by its kind when all it has is a machine id, and keeps every 
   expect(placeTitle("nas-at-home", "Your server")).toBe("nas-at-home");
   expect(placeTitle("DESKTOP-CD9J3KM", "Your server")).toBe("DESKTOP-CD9J3KM");
   expect(placeTitle("cafe", "Your server")).toBe("cafe");
+});
+
+it("surfaces a readable error when loading places fails instead of failing silently", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  window.duskDesktop = {
+    workspaces: {
+      places: vi.fn().mockRejectedValue(new Error("places offline")),
+    },
+  } as unknown as Window["duskDesktop"];
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  let latestError: string | null | undefined;
+  function Probe() {
+    const places = usePlaces();
+    latestError = places.error;
+    return createElement("span", null, places.error ?? "");
+  }
+  try {
+    await act(async () => { root.render(createElement(Probe)); });
+    await act(async () => { await refreshPlaces(); });
+    expect(latestError).toBe("places offline");
+    expect(host.textContent).toBe("places offline");
+  } finally {
+    await act(async () => root.unmount());
+    delete window.duskDesktop;
+    host.remove();
+    vi.unstubAllGlobals();
+  }
 });

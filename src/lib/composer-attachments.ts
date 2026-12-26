@@ -280,6 +280,17 @@ export function isImageFile(file: { type: string; size?: number }): boolean {
   );
 }
 
+/** Chromium names a clipboard bitmap image.png and dates it now; a file on disk keeps its own name and date. */
+function isClipboardBitmap(file: File, now: number): boolean {
+  return file.name === "image.png" && file.type === "image/png" && now - file.lastModified < 5_000;
+}
+
+/** A clipboard holding a copied file and its picture (screenshot tools put both there) gives the file alone. */
+export function withoutBitmapTwin(files: File[], now = Date.now()): File[] {
+  const named = files.filter((file) => !isClipboardBitmap(file, now));
+  return named.length > 0 ? named : files;
+}
+
 /** Items first: Chromium on macOS exposes screenshots via items while clipboardData.files may stay empty. */
 export function clipboardImageFiles(
   clipboardData: {
@@ -298,10 +309,10 @@ export function clipboardImageFiles(
         }
       }
     }
-    if (fromItems.length > 0) return fromItems;
+    if (fromItems.length > 0) return withoutBitmapTwin(fromItems);
   }
   if (clipboardData.files) {
-    return Array.from(clipboardData.files).filter(isImageFile);
+    return withoutBitmapTwin(Array.from(clipboardData.files).filter(isImageFile));
   }
   return [];
 }

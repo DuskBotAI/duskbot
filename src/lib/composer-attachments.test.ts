@@ -8,6 +8,7 @@ import {
   attachmentImageUrl,
   clipboardHasImages,
   clipboardImageFiles,
+  withoutBitmapTwin,
   composeMessage,
   documentMime,
   textFileMime,
@@ -414,6 +415,23 @@ function mockClipboardItem(kind: string, type: string, file: File | null = null)
   }
   return { kind, type, getAsFile };
 }
+
+describe("a copied image file that also carries its picture", () => {
+  const onDisk = (name: string) => new File(["x"], name, { type: "image/png", lastModified: Date.now() - 3_600_000 });
+  const bitmap = () => new File(["y"], "image.png", { type: "image/png", lastModified: Date.now() });
+
+  it("comes in once", () => {
+    const shot = onDisk("CleanShot 2026-12-26.png");
+    expect(withoutBitmapTwin([shot, bitmap()])).toEqual([shot]);
+  });
+
+  it("keeps a lone picture, several files, and a real file named image.png", () => {
+    const picture = bitmap();
+    expect(withoutBitmapTwin([picture])).toEqual([picture]);
+    const files = [onDisk("a.png"), onDisk("image.png")];
+    expect(withoutBitmapTwin(files)).toEqual(files);
+  });
+});
 
 describe("clipboardImageFiles", () => {
   it("returns empty array for empty or null clipboard", () => {

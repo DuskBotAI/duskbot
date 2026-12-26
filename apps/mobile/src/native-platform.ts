@@ -381,6 +381,9 @@ export async function nativeFiles(list: readonly NativeFile[], read: typeof fetc
 
 export function glassBridge(plugin: GlassPlugin, caps: GlassCapabilities = {}): GlassBridge {
   const quiet = (work: Promise<unknown>) => { void work.catch(() => {}); };
+  quiet(plugin.addListener("glass", (event) => {
+    if (event.type === "paste") void nativeFiles(event.files).then(attachToComposer);
+  }));
   return {
     acks: caps.acks === true,
     jump: caps.jump === true,
@@ -413,8 +416,7 @@ export function glassBridge(plugin: GlassPlugin, caps: GlassCapabilities = {}): 
         quiet(plugin.pill({ slot, state, clearId, instant })),
     } : {}),
     onEvent: (listener) => unsubscribe([plugin.addListener("glass", (event) => {
-      if (event.type === "paste") void nativeFiles(event.files).then(attachToComposer);
-      else listener(event);
+      if (event.type !== "paste") listener(event);
     })]),
   };
 }

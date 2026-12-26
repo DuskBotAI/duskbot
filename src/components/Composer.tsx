@@ -51,6 +51,7 @@ import {
   attachmentUnsent,
   clipboardHasImages,
   clipboardImageFiles,
+  withoutBitmapTwin,
   composeMessage,
   discardUnsentUpload,
   composerShouldRefocus,
@@ -812,7 +813,7 @@ export const Composer = memo(function Composer({
   }, [recording]);
 
   const handlePaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
-    const copiedFiles = Array.from(e.clipboardData.files ?? []);
+    const copiedFiles = withoutBitmapTwin(Array.from(e.clipboardData.files ?? []));
     if (copiedFiles.some((file) => !isImageFile(file))) {
       // a file copied in Finder, such as the dusk-bot-notes.md another AI made
       e.preventDefault();

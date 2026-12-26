@@ -21,6 +21,8 @@ struct RoomView: View {
   @State private var queued: [RoomQueuedLine] = []
   @State private var consent = ConsentHold()
   @State private var asks = AskDesk()
+  @State private var steps = WaitDesk()
+  @State private var cardTyping = CardTyping()
   @FocusState private var focused: Bool
 
   private var group: WireGroup? { session.home.groups.first { $0.id == groupId } }
@@ -48,8 +50,9 @@ struct RoomView: View {
           ForEach(Array(messages.enumerated()), id: \.element.id) { index, message in
             row(message, opensGroup: index == 0 || Self.sender(messages[index - 1]) != Self.sender(message))
               .id(message.id)
+              .environment(\.cardRowId, message.id)
           }
-          if group?.working == true, messages.last.map(AskCard.waits) != true {
+          if group?.working == true, messages.last.map(ChatRowShape.waits) != true {
             HStack(spacing: 8) {
               WorkingDots().foregroundStyle(DuskColor.inkSecondary)
               Text(workingName.map { "\($0) is answering" } ?? "Answering")
@@ -67,6 +70,14 @@ struct RoomView: View {
       .defaultScrollAnchor(.bottom)
       .scrollDismissesKeyboard(.interactively)
       .refreshable { await load() }
+      .environment(cardTyping)
+      .onChange(of: cardTyping.rowId) { _, rowId in
+        guard let rowId else { return }
+        Task {
+          try? await Task.sleep(for: .milliseconds(450))
+          if cardTyping.rowId == rowId { withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(rowId, anchor: .bottom) } }
+        }
+      }
       .onChange(of: messages.last?.id) { withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo("end", anchor: .bottom) } }
     }
     .background(DuskColor.app)
@@ -114,13 +125,19 @@ struct RoomView: View {
     }
     do throws(DuskError) {
       let page = try await client.messages(threadId: threadId, limit: 60)
-      messages = page.messages.filter { $0.kind == "text" || $0.kind.isEmpty || (AskCard($0, botName: "") != nil && !ChatRowFilter.isHidden($0, botId: "")) }
+      messages = page.messages.filter { Self.shows($0) }
       dropLanded()
       loaded = true
       failed = false
     } catch {
       failed = true
     }
+  }
+
+  private static func shows(_ message: WireMessage) -> Bool {
+    if message.kind == "text" || message.kind.isEmpty { return true }
+    guard message.kind != "activity", !ChatRowFilter.isHidden(message, botId: "") else { return false }
+    return ChatRowShape.of(message, botName: "", text: ChatAttachmentTags.strip(message.text ?? "")) != .none
   }
 
   /// Who wrote it: a bot's id, or "you".
@@ -154,16 +171,23 @@ struct RoomView: View {
               .foregroundStyle(DuskColor.inkSecondary)
           }
         }
-        if let ask = AskCard(message, botName: name) {
+        switch ChatRowShape.of(message, botName: name, text: text) {
+        case .ask(let ask):
           AskCardView(ask: ask, name: name, desk: asks, threadId: group?.threadId, botId: ask.askerId, inRoom: true, consent: consent) { Task { await load() } }
-        } else if let pieces = CardReply.pieces(of: message) {
-          RoomCardReply(message: message, pieces: pieces, look: ChatBotLook(bot: bot), say: say) {
-            bubble($0, of: message, text)
-          } menu: {
-            menu(message, text)
+        case .wait(let card):
+          WaitCardView(card: card, name: name, desk: steps, threadId: group?.threadId, botId: card.askerId) { Task { await load() } }
+        case .standIn(let standIn):
+          StandInView(standIn: standIn)
+        case .message, .none:
+          if let pieces = CardReply.pieces(of: message) {
+            RoomCardReply(message: message, pieces: pieces, look: ChatBotLook(bot: bot), say: say) {
+              bubble($0, of: message, text)
+            } menu: {
+              menu(message, text)
+            }
+          } else {
+            bubble(text, of: message, text)
           }
-        } else {
-          bubble(text, of: message, text)
         }
       }
       .padding(.horizontal, DuskMetric.sideInset)

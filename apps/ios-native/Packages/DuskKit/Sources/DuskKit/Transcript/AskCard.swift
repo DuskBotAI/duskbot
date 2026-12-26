@@ -34,7 +34,7 @@ public struct AskCard: Sendable, Hashable, Identifiable {
     askerId = message.from?["botId"]?.stringValue
     isStructured = card["questionRequest"].isTruthy
     let name = message.from?["name"]?.stringValue ?? botName
-    if words(card["tool"]) == nil, card["requestType"]?.stringValue == "question" || card["questionRequest"].isTruthy {
+    if words(card["tool"]) == nil {
       let questions = Self.questions(card)
       guard !questions.isEmpty else { return nil }
       ask = .questions(questions)

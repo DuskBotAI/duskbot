@@ -66,6 +66,8 @@ public struct APIRequest: Sendable {
   /// Sends `x-dusk-background: 1` so a dusk cloud may sleep (presence, routes, probes).
   public var background: Bool
   public var timeout: TimeInterval
+  /// Only takes away or copies what the place already holds, so nothing new of the person's reaches an AI.
+  var saysNothingNew = false
 
   public init(_ method: String, _ path: String, query: [URLQueryItem] = [], body: Data? = nil, contentType: String? = nil, background: Bool = false, timeout: TimeInterval = 30) {
     self.method = method
@@ -454,8 +456,10 @@ extension APIClient {
   }
 
   /// `PATCH /api/bots/:botId` (`section`, `pinned`, `unread`, bot settings).
-  public func patchBot(botId: String, _ fields: JSONObject) async throws(DuskError) -> WireBot {
-    try await decode(Envelope<WireBot>.self, .json("PATCH", "/api/bots/\(try pathId(botId))", fields)).bot
+  public func patchBot(botId: String, _ fields: JSONObject, copied: Bool = false) async throws(DuskError) -> WireBot {
+    var request = APIRequest.json("PATCH", "/api/bots/\(try pathId(botId))", fields)
+    request.saysNothingNew = copied
+    return try await decode(Envelope<WireBot>.self, request).bot
   }
 
   /// `PUT /api/bots/order`: the home list order.

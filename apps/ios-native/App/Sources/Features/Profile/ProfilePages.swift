@@ -126,6 +126,8 @@ extension ChatBotLook {
 
 private struct ProfileRoutinePage: View {
   let model: ProfileModel
+  @Environment(DuskSession.self) private var session
+  @State private var consent = ConsentHold()
   let id: String
   @Environment(\.dismiss) private var dismiss
   @State private var running = false
@@ -145,11 +147,13 @@ private struct ProfileRoutinePage: View {
         }
         ProfileGroup(footnote: ran ? "Started. Its result lands in the chat." : nil) {
           ProfileActionRow(title: "Run now", busy: running) {
-            running = true
-            problem = nil
-            Task {
-              if await model.runRoutine(routine) { ran = true; Haptics.play(.success) } else { problem = "Couldn't start it. Try again." }
-              running = false
+            consent.run(allowed: AIConsentStore.shared.allows(session)) {
+              running = true
+              problem = nil
+              Task {
+                if await model.runRoutine(routine) { ran = true; Haptics.play(.success) } else { problem = "Couldn't start it. Try again." }
+                running = false
+              }
             }
           }
           ProfileActionRow(title: "Delete routine", role: .destructive) { confirmDelete = true }
@@ -162,6 +166,7 @@ private struct ProfileRoutinePage: View {
               }
             }
           } message: { Text("It stops running. Past results stay in the chat.") }
+          .asksConsent(consent)
       } else {
         ProfileGroup { ProfileNoteRow(text: "This routine was deleted.") }
       }
@@ -308,6 +313,8 @@ private struct ProfileNameRolePage: View {
 
 private struct ProfileInstructionsPage: View {
   let model: ProfileModel
+  @Environment(DuskSession.self) private var session
+  @State private var consent = ConsentHold()
   @Environment(\.dismiss) private var dismiss
   @State private var draft: String
   @State private var loaded: Bool
@@ -335,10 +342,12 @@ private struct ProfileInstructionsPage: View {
     .toolbar {
       ToolbarItem(placement: .confirmationAction) {
         Button("Save") {
-          model.patch(["soul": .string(draft)])
-          model.soul = draft
-          Haptics.play(.success)
-          dismiss()
+          consent.run(allowed: draft.isEmpty || AIConsentStore.shared.allows(session)) {
+            model.patch(["soul": .string(draft)])
+            model.soul = draft
+            Haptics.play(.success)
+            dismiss()
+          }
         }
         .disabled(!loaded || draft.count > Self.limit || draft == model.soul)
       }
@@ -350,11 +359,14 @@ private struct ProfileInstructionsPage: View {
         loaded = true
       }
     }
+    .asksConsent(consent)
   }
 }
 
 private struct ProfileMemoryPage: View {
   let model: ProfileModel
+  @Environment(DuskSession.self) private var session
+  @State private var consent = ConsentHold()
   let push: (ProfileRoute) -> Void
   @State private var adding = false
   @State private var draft = ""
@@ -381,9 +393,10 @@ private struct ProfileMemoryPage: View {
       Button("Add") {
         let text = draft
         draft = ""
-        Task { if await model.addNote(text) { Haptics.play(.success) } }
+        consent.run(allowed: AIConsentStore.shared.allows(session)) { Task { if await model.addNote(text) { Haptics.play(.success) } } }
       }
     }
+    .asksConsent(consent)
   }
 }
 
@@ -441,6 +454,8 @@ private struct ProfileNotesPage: View {
 
 private struct ProfileSkillsPage: View {
   let model: ProfileModel
+  @Environment(DuskSession.self) private var session
+  @State private var consent = ConsentHold()
   @State private var adding = false
   @State private var link = ""
   @State private var addProblem: String?
@@ -483,15 +498,18 @@ private struct ProfileSkillsPage: View {
       Button("Add") {
         let source = link
         link = ""
-        installing = true
-        addProblem = nil
-        Task {
-          addProblem = await model.addSkill(from: source)
-          if addProblem == nil { Haptics.play(.success) }
-          installing = false
+        consent.run(allowed: AIConsentStore.shared.allows(session)) {
+          installing = true
+          addProblem = nil
+          Task {
+            addProblem = await model.addSkill(from: source)
+            if addProblem == nil { Haptics.play(.success) }
+            installing = false
+          }
         }
       }
     }
+    .asksConsent(consent)
   }
 }
 

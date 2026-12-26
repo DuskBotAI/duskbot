@@ -30,8 +30,13 @@ struct ChatRowView: View, Equatable {
         ChatNoticeView(notice: notice)
       case .ask(let ask):
         ChatAskRow(ask: ask, name: look.name)
+      case .wait(let card):
+        ChatWaitRow(card: card, name: look.name)
+      case .standIn(let standIn):
+        StandInView(standIn: standIn)
       }
     }
+    .environment(\.cardRowId, row.id)
     .padding(.horizontal, DuskMetric.sideInset)
     .background(alignment: .trailing) { RowTime(at: row.message?.at) }
     .padding(.top, row.opensGroup ? DuskMetric.groupGap : DuskMetric.inGroupGap)
@@ -54,6 +59,20 @@ private struct ChatAskRow: View {
 
   var body: some View {
     AskCardView(ask: ask, name: name, desk: desk, threadId: session.chat.threadId, botId: session.chat.botId, consent: consent) {
+      Task { await session.chat.reload() }
+    }
+  }
+}
+
+/// A step the bot waits on the person for, in its own chat.
+private struct ChatWaitRow: View {
+  let card: WaitCard
+  let name: String
+  @Environment(DuskSession.self) private var session
+  @Environment(WaitDesk.self) private var desk
+
+  var body: some View {
+    WaitCardView(card: card, name: name, desk: desk, threadId: session.chat.threadId, botId: session.chat.botId) {
       Task { await session.chat.reload() }
     }
   }

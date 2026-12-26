@@ -291,7 +291,7 @@ public final class HomeStore {
       if let value = source.raw[key] { profile[key] = value }
     }
     if let soul = try? await client.soul(botId: botId), !soul.isEmpty { profile["soul"] = .string(soul) }
-    let copy = (try? await client.patchBot(botId: made.id, profile)) ?? made
+    let copy = (try? await client.patchBot(botId: made.id, profile, copied: true)) ?? made
     upsert(copy)
     return copy
   }

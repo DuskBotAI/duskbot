@@ -46,6 +46,7 @@ struct ChatView: View {
   @State private var lineRoom = false
   /// The rows are taller than the screen between the bars.
   @State private var overflowing = false
+  @State private var cardTyping = CardTyping()
   /// The keyboard is rising or falling.
   @State private var keyboardMoving = false
   /// What the live turn last said about the bot working.
@@ -176,6 +177,12 @@ struct ChatView: View {
       } else if userScrolling && following {
         following = false
       } else if following && scroll.atRest && now.overflows {
+        // a slow drag reports no phase until it ends (iOS 27.2): a column that moved with its sizes as they were was
+        // moved by the reader's finger
+        if now.contentHeight == old.contentHeight && now.visibleHeight == old.visibleHeight && now.overflows == old.overflows {
+          if now.fromBottom > old.fromBottom { following = false }
+          return
+        }
         // the bottom anchor holds only a column that already overflowed: a first page, or a column the bars or the
         // text size made taller than the screen, is put at its end
         pinToEnd()
@@ -245,6 +252,9 @@ struct ChatView: View {
     .environment(actions)
     .environment(consent)
     .environment(presented.asks)
+    .environment(presented.steps)
+    .environment(cardTyping)
+    .onChange(of: cardTyping.rowId) { _, rowId in if let rowId { restCard(rowId) } }
     .background { LongTurnActivity(botId: botId) }
     .background {
       LiveTurnWatch(onReply: apply, onWorking: turnWorking)
@@ -359,6 +369,18 @@ struct ChatView: View {
       try? await Task.sleep(for: .milliseconds(60))
       withAnimation(reduceMotion ? nil : ChatMotion.jumpGlide) { position.scrollTo(id: rowId, anchor: .center) }
       focus.ring(messageId)
+    }
+  }
+
+  /// A card being typed into rests just above the field once the keyboard is up; the newest row does so by itself.
+  private func restCard(_ rowId: String) {
+    guard rowId != transcript.rows.last?.id else { return }
+    following = false
+    readerScrolled = true
+    Task {
+      repeat { try? await Task.sleep(for: .milliseconds(60)) } while keyboardMoving
+      guard cardTyping.rowId == rowId, !userScrolling else { return }
+      withAnimation(reduceMotion ? nil : ChatSpring.animation) { position.scrollTo(id: rowId, anchor: .bottom) }
     }
   }
 

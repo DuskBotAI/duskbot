@@ -20,6 +20,11 @@ import Testing
     #expect(notes[0].title == nil)
   }
 
+  @Test func `a page limit says how to make room, never to upgrade`() throws {
+    let row = try JSONDecoder().decode(WireMessage.self, from: Data(#"{"id":"m","role":"bot","kind":"text","at":1,"text":"Upgrade to Pro for more pages.","publishedPage":{"state":"limit","title":"Menu","message":"Upgrade your plan","usage":{"pages":5,"limit":5},"upgrade":true}}"#.utf8))
+    #expect(ChatRowShape.of(row, botName: "Nova", text: row.text ?? "") == .standIn(StandIn(title: "Menu", sentence: "You've used all 5 pages. Unpublish a page to make room.")))
+  }
+
   @Test func `no screen names a plan, a price or a way to buy`() throws {
     let app = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../../../").standardizedFileURL
     let forbidden = /(?i)"[^"\n]*\b(manage plan|plans? and billing|upgrade|free trial|paid until|subscribe|buy|bot limit|per month|a month)\b[^"\n]*"|webPage\(|dusk\.bot\/(pricing|billing|cloud|plans)/

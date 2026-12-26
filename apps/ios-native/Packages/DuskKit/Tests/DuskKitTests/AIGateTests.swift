@@ -25,6 +25,10 @@ import Testing
     ("photo", { _ = try await $0.uploadImage(Data([1]), mime: "image/png") }),
     ("file", { _ = try await $0.uploadFile(Data([1]), name: "a.txt", mime: "text/plain") }),
     ("watch voice", { _ = try await $0.data(APIRequest("POST", "/api/voice/local/transcribe", body: Data([1]))) }),
+    ("run a routine", { try await $0.runRoutine(id: "r1") }),
+    ("a note in a bot's memory", { _ = try await $0.saveMemory(botId: "b1", path: "MEMORY.md", text: "- likes tea", expectedHash: nil) }),
+    ("a skill", { try await $0.addSkill(botId: "b1", source: "github.com/a/b") }),
+    ("a bot's instructions", { _ = try await $0.patchBot(botId: "b1", ["soul": .string("be brief")]) }),
     ("watch voice, voice service", { _ = try await $0.data(APIRequest("POST", "/api/tts/transcribe", body: Data([1]))) }),
   ]
 
@@ -45,6 +49,15 @@ import Testing
     await #expect(throws: DuskError.consentNeeded) { try await bare.send(botId: "b1", OutgoingMessage(text: "hi", threadId: "t1")) }
     try await bare.respond(threadId: "t1", requestId: "r1", behavior: "deny")
     #expect(StubProtocol.seen(host: Self.host).count == 1)
+  }
+
+  @Test func `taking a note away, copying a bot and its other settings need no Allow`() async throws {
+    let shut = try client(.closed)
+    StubProtocol.reset(host: Self.host, [:])
+    _ = try? await shut.saveMemory(botId: "b1", path: "MEMORY.md", text: "", expectedHash: nil, removing: true)
+    _ = try? await shut.patchBot(botId: "b1", ["soul": .string("kept")], copied: true)
+    _ = try? await shut.patchBot(botId: "b1", ["pinned": .bool(true)])
+    #expect(StubProtocol.seen(host: Self.host).count == 3)
   }
 
   @Test func `a session asks the app each time, and unsent messages wait while sharing is off`() async throws {
@@ -144,17 +157,19 @@ import Testing
   }
 
   /// Writes that carry nothing the person says to an AI: settings, the chat order (`PUT /api/bots/order`), the phone's own
-  /// registration, reading marks, and hurrying or running what is already on the place. A bot's memory, instructions and skills are settings of the place, read by its AI later.
+  /// registration, reading marks, and hurrying what is already on the place, and a secret, sealed for the place and never shown to an AI.
   static let quiet: Set<String> = [
-    "PATCH /api/bots/:id", "PATCH /api/bots/:id/skills/:x", "PATCH /api/bots/:id/tasks/:x", "PATCH /api/config", "PATCH /api/groups/:id", "PATCH /api/routines/:x",
+    "PATCH /api/bots/:id", "PATCH /api/bots/:id/skills/:x", "PATCH /api/bots/:id/tasks/:x", "PATCH /api/config", "PATCH /api/groups/:id", "PATCH /api/routines/:id",
     "POST /api/bots", "POST /api/bots/:id/always-allow", "POST /api/bots/:id/active-branch", "POST /api/bots/:id/browser/action", "POST /api/bots/:id/computer/control", "POST /api/bots/:id/computer/join",
-    "POST /api/bots/:id/interrupt", "POST /api/bots/:id/messages/:id/truncate", "POST /api/bots/:id/queue/:x", "POST /api/bots/:id/read", "POST /api/bots/:id/skills", "POST /api/bots/:id/tasks",
-    "POST /api/bots/:id/tasks/:x", "POST /api/bots/:id/tasks/delete", "POST /api/cloud/wake", "POST /api/connectors/:x/authorize", "POST /api/dashboard/link", "POST /api/feedback",
+    "POST /api/bots/:id/interrupt", "POST /api/bots/:id/messages/:id/truncate", "POST /api/bots/:id/queue/:x", "POST /api/bots/:id/read", "POST /api/bots/:id/tasks",
+    "POST /api/bots/:id/tasks/:x", "POST /api/bots/:id/secret-cards/:x/save",
+    // a waiting card's Done, Skip and Continue (WaitDesk.take)
+    "POST /api/bots/:id/\\(route)/:x/\\(verb)", "POST /api/bots/:id/connector-cards/:x/authorize", "POST /api/logins/1password", "POST /api/bots/:id/tasks/delete", "POST /api/cloud/wake", "POST /api/connectors/:x/authorize", "POST /api/dashboard/link", "POST /api/feedback",
     "POST /api/groups/:id/interrupt", "POST /api/groups/:id/queue/:x/steer", "POST /api/groups/:id/read", "POST /api/mobile/device", "POST /api/mobile/push/test",
-    "POST /api/mobile/redeem", "POST /api/mobile/relay", "POST /api/notifications/:x/read", "POST /api/notifications/read-all", "POST /api/pair", "POST /api/routines/:x/run",
+    "POST /api/mobile/redeem", "POST /api/mobile/relay", "POST /api/notifications/:x/read", "POST /api/notifications/read-all", "POST /api/pair",
     "POST /api/threads/:id/messages/:id/file", "POST /api/threads/:id/messages/:id/reactions", "POST /api/tts/prepare", "POST /api/tts/speak", "POST /api/updates/apply",
     "POST /api/voice/local/speak",
-    "PUT /api/bots/:id/memory/file", "PUT /api/bots/:id", "PUT /api/config", "PUT /api/mobile/activity", "PUT /api/mobile/presence", "PUT /api/mobile/push", "PUT /api/settings-sync/ui",
+    "PUT /api/bots/:id", "PUT /api/config", "PUT /api/mobile/activity", "PUT /api/mobile/presence", "PUT /api/mobile/push", "PUT /api/settings-sync/ui",
   ]
 
   /// Reads the app's own source: a write added later must be put on one side or the other here before this passes.

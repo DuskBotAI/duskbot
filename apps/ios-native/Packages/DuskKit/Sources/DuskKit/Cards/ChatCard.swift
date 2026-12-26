@@ -610,7 +610,7 @@ enum CardReader {
   private static let reckonable = CardPattern(#"\d\s*[-+*/^×÷]|\("#)
   private static let unitInResult = CardPattern(#"\(([^)]{2,8}|[%°$€£₹mgshLWVANJ])\)\s*$"#)
   private static let bracketTail = CardPattern(#"\s*\([^)]*\)\s*$"#)
-  private static let asksForLive = CardPattern(#"^(?:re-?)?(?:calculate|compute|update|submit|reset)(?:\s+(?:it|now|again|my \w+))?$"#, ignoreCase: true)
+  private static let asksForLive = CardPattern(#"^(?:re-?)?(?:(?:calculate|compute)\b.{0,30}|(?:update|submit|reset)(?:\s+(?:it|now|again|my \w+))?)$"#, ignoreCase: true)
   private static let noArithmetic = CardPattern(#"^[^-+*/^()=]+$"#)
 
   static func read(_ source: String, asked given: ChatCard.Template?, open: Bool) -> ChatCard? {

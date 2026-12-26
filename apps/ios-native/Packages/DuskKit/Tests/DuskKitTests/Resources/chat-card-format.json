@@ -1,0 +1,1227 @@
+[
+ {
+  "name": "calculator",
+  "fence": "card",
+  "lines": "# Dinner bill\nBill: $20 to $200, $60\nTip: 0% to 30%, 18%\nPeople: 1 to 10, 2\nTotal = Bill * (1 + Tip / 100)\nEach = Total / People\n[Split it by 4]",
+  "card": {
+   "template": "calculator",
+   "items": [
+    {
+     "kind": "title",
+     "text": "Dinner bill"
+    },
+    {
+     "kind": "slider",
+     "key": "bill",
+     "label": "Bill",
+     "min": 20,
+     "max": 200,
+     "step": 1,
+     "start": 60,
+     "prefix": "$",
+     "suffix": "",
+     "shown": "$60"
+    },
+    {
+     "kind": "slider",
+     "key": "tip",
+     "label": "Tip",
+     "min": 0,
+     "max": 30,
+     "step": 1,
+     "start": 18,
+     "prefix": "",
+     "suffix": "%",
+     "shown": "18%"
+    },
+    {
+     "kind": "slider",
+     "key": "people",
+     "label": "People",
+     "min": 1,
+     "max": 10,
+     "step": 1,
+     "start": 2,
+     "prefix": "",
+     "suffix": "",
+     "shown": "2"
+    },
+    {
+     "kind": "result",
+     "key": "total",
+     "label": "Total",
+     "sum": [
+      "*",
+      {
+       "name": "bill"
+      },
+      [
+       "+",
+       1,
+       [
+        "/",
+        {
+         "name": "tip"
+        },
+        100
+       ]
+      ]
+     ],
+     "prefix": "$",
+     "unit": "",
+     "shown": "$70.80"
+    },
+    {
+     "kind": "result",
+     "key": "each",
+     "label": "Each",
+     "sum": [
+      "/",
+      {
+       "name": "total"
+      },
+      {
+       "name": "people"
+      }
+     ],
+     "prefix": "$",
+     "unit": "",
+     "shown": "$35.40"
+    },
+    {
+     "kind": "button",
+     "text": "Split it by 4"
+    }
+   ],
+   "constants": {}
+  },
+  "plain": [
+   "**Dinner bill**",
+   "Bill: $60",
+   "Tip: 18%",
+   "People: 2",
+   "Total: $70.80",
+   "Each: $35.40",
+   "→ Split it by 4"
+  ],
+  "move": {
+   "people": 4,
+   "tip": 20
+  },
+  "moved": {
+   "total": "$72",
+   "each": "$18"
+  }
+ },
+ {
+  "name": "calculator with a curve",
+  "fence": "card",
+  "lines": "# Ball range\nAngle: 0° to 90°, 45°\nRange = 20^2 * sin(2 * Angle) / 9.8 m",
+  "card": {
+   "template": "calculator",
+   "items": [
+    {
+     "kind": "title",
+     "text": "Ball range"
+    },
+    {
+     "kind": "slider",
+     "key": "angle",
+     "label": "Angle",
+     "min": 0,
+     "max": 90,
+     "step": 1,
+     "start": 45,
+     "prefix": "",
+     "suffix": "°",
+     "shown": "45°"
+    },
+    {
+     "kind": "result",
+     "key": "range",
+     "label": "Range",
+     "sum": [
+      "/",
+      [
+       "*",
+       [
+        "^",
+        20,
+        2
+       ],
+       [
+        "sin",
+        [
+         "*",
+         [
+          "*",
+          2,
+          {
+           "name": "angle"
+          }
+         ],
+         0.017453292519943295
+        ]
+       ]
+      ],
+      9.8
+     ],
+     "prefix": "",
+     "unit": "m",
+     "shown": "40.82 m"
+    }
+   ],
+   "constants": {}
+  },
+  "plain": [
+   "**Ball range**",
+   "Angle: 45°",
+   "Range: 40.82 m"
+  ],
+  "move": {
+   "angle": 30
+  },
+  "moved": {
+   "range": "35.35 m"
+  }
+ },
+ {
+  "name": "calculator with working steps",
+  "fence": "card",
+  "lines": "Loan: $5,000 to $50,000, $20,000\nRate: 1% to 15%, 6%\nYears: 1 to 10, 5\nr = Rate / 1200\nn = Years * 12\nMonthly = Loan * r / (1 - (1 + r)^(-n))",
+  "card": {
+   "template": "calculator",
+   "items": [
+    {
+     "kind": "slider",
+     "key": "loan",
+     "label": "Loan",
+     "min": 5000,
+     "max": 50000,
+     "step": 200,
+     "start": 20000,
+     "prefix": "$",
+     "suffix": "",
+     "shown": "$20,000"
+    },
+    {
+     "kind": "slider",
+     "key": "rate",
+     "label": "Rate",
+     "min": 1,
+     "max": 15,
+     "step": 1,
+     "start": 6,
+     "prefix": "",
+     "suffix": "%",
+     "shown": "6%"
+    },
+    {
+     "kind": "slider",
+     "key": "years",
+     "label": "Years",
+     "min": 1,
+     "max": 10,
+     "step": 1,
+     "start": 5,
+     "prefix": "",
+     "suffix": "",
+     "shown": "5"
+    },
+    {
+     "kind": "result",
+     "key": "r",
+     "label": "r",
+     "working": true,
+     "sum": [
+      "/",
+      {
+       "name": "rate"
+      },
+      1200
+     ],
+     "prefix": "",
+     "unit": "",
+     "shown": "0.005"
+    },
+    {
+     "kind": "result",
+     "key": "n",
+     "label": "n",
+     "working": true,
+     "sum": [
+      "*",
+      {
+       "name": "years"
+      },
+      12
+     ],
+     "prefix": "",
+     "unit": "",
+     "shown": "60"
+    },
+    {
+     "kind": "result",
+     "key": "monthly",
+     "label": "Monthly",
+     "sum": [
+      "/",
+      [
+       "*",
+       {
+        "name": "loan"
+       },
+       {
+        "name": "r"
+       }
+      ],
+      [
+       "-",
+       1,
+       [
+        "^",
+        [
+         "+",
+         1,
+         {
+          "name": "r"
+         }
+        ],
+        [
+         "-",
+         {
+          "name": "n"
+         }
+        ]
+       ]
+      ]
+     ],
+     "prefix": "$",
+     "unit": "",
+     "shown": "$386.66"
+    }
+   ],
+   "constants": {}
+  },
+  "plain": [
+   "Loan: $20,000",
+   "Rate: 6%",
+   "Years: 5",
+   "Monthly: $386.66"
+  ],
+  "move": {
+   "years": 3
+  },
+  "moved": {
+   "r": "0.005",
+   "n": "36",
+   "monthly": "$608.44"
+  }
+ },
+ {
+  "name": "stat",
+  "fence": "card",
+  "lines": "# This week\nSteps: 59,100\nDaily average: 8,443",
+  "card": {
+   "template": "stat",
+   "items": [
+    {
+     "kind": "title",
+     "text": "This week"
+    },
+    {
+     "kind": "fact",
+     "label": "Steps",
+     "value": "59,100"
+    },
+    {
+     "kind": "fact",
+     "label": "Daily average",
+     "value": "8,443"
+    }
+   ],
+   "constants": {
+    "steps": 59100,
+    "dailyaverage": 8443
+   }
+  },
+  "plain": [
+   "**This week**",
+   "Steps: 59,100",
+   "Daily average: 8,443"
+  ]
+ },
+ {
+  "name": "a percentage among other numbers",
+  "fence": "card",
+  "lines": "Sales: $48,200\nOrders: 1,284\nReturns: 3.1%\nNew people: 412",
+  "card": {
+   "template": "stat",
+   "items": [
+    {
+     "kind": "fact",
+     "label": "Sales",
+     "value": "$48,200"
+    },
+    {
+     "kind": "fact",
+     "label": "Orders",
+     "value": "1,284"
+    },
+    {
+     "kind": "fact",
+     "label": "Returns",
+     "value": "3.1%"
+    },
+    {
+     "kind": "fact",
+     "label": "New people",
+     "value": "412"
+    }
+   ],
+   "constants": {
+    "sales": 48200,
+    "orders": 1284,
+    "returns": 3.1,
+    "newpeople": 412
+   }
+  },
+  "plain": [
+   "Sales: $48,200",
+   "Orders: 1,284",
+   "Returns: 3.1%",
+   "New people: 412"
+  ]
+ },
+ {
+  "name": "facts",
+  "fence": "card",
+  "lines": "# Flight TP1234\nRoute: Lisbon to London\nTime: Tomorrow, 09:40\nGate: B12\nSeat: 14A\nStatus: On time\n[Check in]",
+  "card": {
+   "template": "facts",
+   "items": [
+    {
+     "kind": "title",
+     "text": "Flight TP1234"
+    },
+    {
+     "kind": "fact",
+     "label": "Route",
+     "value": "Lisbon to London"
+    },
+    {
+     "kind": "fact",
+     "label": "Time",
+     "value": "Tomorrow, 09:40"
+    },
+    {
+     "kind": "fact",
+     "label": "Gate",
+     "value": "B12"
+    },
+    {
+     "kind": "fact",
+     "label": "Seat",
+     "value": "14A"
+    },
+    {
+     "kind": "fact",
+     "label": "Status",
+     "value": "On time"
+    },
+    {
+     "kind": "button",
+     "text": "Check in"
+    }
+   ],
+   "constants": {
+    "seat": 14
+   }
+  },
+  "plain": [
+   "**Flight TP1234**",
+   "Route: Lisbon to London",
+   "Time: Tomorrow, 09:40",
+   "Gate: B12",
+   "Seat: 14A",
+   "Status: On time",
+   "→ Check in"
+  ]
+ },
+ {
+  "name": "progress",
+  "fence": "card",
+  "lines": "# Website move\nPages: 14/20\nTesting: 50%\nSpent: $400 of $1,000\nNeeds (50%): $2,100",
+  "card": {
+   "template": "progress",
+   "items": [
+    {
+     "kind": "title",
+     "text": "Website move"
+    },
+    {
+     "kind": "progress",
+     "label": "Pages",
+     "value": "14/20",
+     "ratio": 0.7
+    },
+    {
+     "kind": "progress",
+     "label": "Testing",
+     "value": "50%",
+     "ratio": 0.5
+    },
+    {
+     "kind": "progress",
+     "label": "Spent",
+     "value": "$400 of $1,000",
+     "ratio": 0.4
+    },
+    {
+     "kind": "progress",
+     "label": "Needs",
+     "value": "$2,100 (50%)",
+     "ratio": 0.5
+    }
+   ],
+   "constants": {
+    "testing": 50
+   }
+  },
+  "plain": [
+   "**Website move**",
+   "Pages: 14/20",
+   "Testing: 50%",
+   "Spent: $400 of $1,000",
+   "Needs: $2,100 (50%)"
+  ]
+ },
+ {
+  "name": "checklist",
+  "fence": "card",
+  "lines": "# Beach\n- [x] Sunscreen\n- [ ] Towel\n✅ Hat",
+  "card": {
+   "template": "checklist",
+   "items": [
+    {
+     "kind": "title",
+     "text": "Beach"
+    },
+    {
+     "kind": "step",
+     "text": "Sunscreen",
+     "done": true
+    },
+    {
+     "kind": "step",
+     "text": "Towel",
+     "done": false
+    },
+    {
+     "kind": "step",
+     "text": "Hat",
+     "done": true
+    }
+   ],
+   "constants": {}
+  },
+  "plain": [
+   "**Beach**",
+   "☑ Sunscreen",
+   "☐ Towel",
+   "☑ Hat"
+  ]
+ },
+ {
+  "name": "checklist by name",
+  "fence": "card checklist",
+  "asked": "checklist",
+  "lines": "- Sunscreen\n- Towel",
+  "card": {
+   "template": "checklist",
+   "items": [
+    {
+     "kind": "step",
+     "text": "Sunscreen",
+     "done": false
+    },
+    {
+     "kind": "step",
+     "text": "Towel",
+     "done": false
+    }
+   ],
+   "constants": {}
+  },
+  "plain": [
+   "☐ Sunscreen",
+   "☐ Towel"
+  ]
+ },
+ {
+  "name": "plan",
+  "fence": "card",
+  "lines": "# Friday\n9:00: Freeze the build\n10:30 - 11:30: Demo\nEvening: Dinner with Ana",
+  "card": {
+   "template": "plan",
+   "items": [
+    {
+     "kind": "title",
+     "text": "Friday"
+    },
+    {
+     "kind": "event",
+     "when": "9:00",
+     "text": "Freeze the build"
+    },
+    {
+     "kind": "event",
+     "when": "10:30 - 11:30",
+     "text": "Demo"
+    },
+    {
+     "kind": "event",
+     "when": "Evening",
+     "text": "Dinner with Ana"
+    }
+   ],
+   "constants": {}
+  },
+  "plain": [
+   "**Friday**",
+   "9:00: Freeze the build",
+   "10:30 - 11:30: Demo",
+   "Evening: Dinner with Ana"
+  ]
+ },
+ {
+  "name": "plan from numbered lines",
+  "fence": "card",
+  "lines": "# Pancakes\n1. Whisk the dry things\n2. Stir in the milk\n3. Fry until golden",
+  "card": {
+   "template": "plan",
+   "items": [
+    {
+     "kind": "title",
+     "text": "Pancakes"
+    },
+    {
+     "kind": "event",
+     "when": "1",
+     "text": "Whisk the dry things"
+    },
+    {
+     "kind": "event",
+     "when": "2",
+     "text": "Stir in the milk"
+    },
+    {
+     "kind": "event",
+     "when": "3",
+     "text": "Fry until golden"
+    }
+   ],
+   "constants": {}
+  },
+  "plain": [
+   "**Pancakes**",
+   "1. Whisk the dry things",
+   "2. Stir in the milk",
+   "3. Fry until golden"
+  ]
+ },
+ {
+  "name": "compare",
+  "fence": "card",
+  "lines": "# iPhone 17 vs Pixel 10\n| | iPhone 17 | Pixel 10 |\n|---|---|---|\n| Camera | 48MP | 50MP |\n| Price | $799 | $799 |",
+  "card": {
+   "template": "compare",
+   "items": [
+    {
+     "kind": "title",
+     "text": "iPhone 17 vs Pixel 10"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       "",
+       "iPhone 17",
+       "Pixel 10"
+      ],
+      [
+       "Camera",
+       "48MP",
+       "50MP"
+      ],
+      [
+       "Price",
+       "$799",
+       "$799"
+      ]
+     ],
+     "head": true
+    }
+   ],
+   "constants": {}
+  },
+  "plain": [
+   "**iPhone 17 vs Pixel 10**",
+   "iPhone 17 / Pixel 10",
+   "Camera, 48MP, 50MP",
+   "Price, $799, $799"
+  ]
+ },
+ {
+  "name": "compare from facts",
+  "fence": "card",
+  "lines": "# iPhone 17 vs Pixel 10\nCamera: 48MP vs 50MP\nPrice: $799 vs $799",
+  "card": {
+   "template": "compare",
+   "items": [
+    {
+     "kind": "title",
+     "text": "iPhone 17 vs Pixel 10"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       "",
+       "iPhone 17",
+       "Pixel 10"
+      ],
+      [
+       "Camera",
+       "48MP",
+       "50MP"
+      ],
+      [
+       "Price",
+       "$799",
+       "$799"
+      ]
+     ],
+     "head": true
+    }
+   ],
+   "constants": {}
+  },
+  "plain": [
+   "**iPhone 17 vs Pixel 10**",
+   "iPhone 17 / Pixel 10",
+   "Camera, 48MP, 50MP",
+   "Price, $799, $799"
+  ]
+ },
+ {
+  "name": "chart",
+  "fence": "card",
+  "lines": "# Rain\nRain: Mon 2 mm, Tue 8 mm, Wed 4 mm\nSales: 1,200, 3,400, 2,100",
+  "card": {
+   "template": "chart",
+   "items": [
+    {
+     "kind": "title",
+     "text": "Rain"
+    },
+    {
+     "kind": "chart",
+     "label": "Rain",
+     "points": [
+      {
+       "label": "Mon",
+       "value": 2,
+       "text": "2 mm"
+      },
+      {
+       "label": "Tue",
+       "value": 8,
+       "text": "8 mm"
+      },
+      {
+       "label": "Wed",
+       "value": 4,
+       "text": "4 mm"
+      }
+     ]
+    },
+    {
+     "kind": "chart",
+     "label": "Sales",
+     "points": [
+      {
+       "label": "",
+       "value": 1200,
+       "text": "1,200"
+      },
+      {
+       "label": "",
+       "value": 3400,
+       "text": "3,400"
+      },
+      {
+       "label": "",
+       "value": 2100,
+       "text": "2,100"
+      }
+     ]
+    }
+   ],
+   "constants": {}
+  },
+  "plain": [
+   "**Rain**",
+   "Rain: Mon 2 mm, Tue 8 mm, Wed 4 mm",
+   "Sales: 1,200, 3,400, 2,100"
+  ]
+ },
+ {
+  "name": "chart from a week of lines",
+  "fence": "card",
+  "lines": "Mon: 8,200\nTue: 5,400\nWed: 10,300\nThu: 7,600\nTotal: 31,500",
+  "card": {
+   "template": "chart",
+   "items": [
+    {
+     "kind": "chart",
+     "label": "",
+     "points": [
+      {
+       "label": "Mon",
+       "value": 8200,
+       "text": "8,200"
+      },
+      {
+       "label": "Tue",
+       "value": 5400,
+       "text": "5,400"
+      },
+      {
+       "label": "Wed",
+       "value": 10300,
+       "text": "10,300"
+      },
+      {
+       "label": "Thu",
+       "value": 7600,
+       "text": "7,600"
+      }
+     ]
+    },
+    {
+     "kind": "fact",
+     "label": "Total",
+     "value": "31,500"
+    }
+   ],
+   "constants": {
+    "mon": 8200,
+    "tue": 5400,
+    "wed": 10300,
+    "thu": 7600,
+    "total": 31500
+   }
+  },
+  "plain": [
+   "Mon 8,200, Tue 5,400, Wed 10,300, Thu 7,600",
+   "Total: 31,500"
+  ]
+ },
+ {
+  "name": "forecast",
+  "fence": "card",
+  "lines": "# Lisbon\nMon: 14°C to 22°C, Sunny\nTue: 21°C, Cloudy\nWed: Rain, 18° / 12°",
+  "card": {
+   "template": "summary",
+   "items": [
+    {
+     "kind": "title",
+     "text": "Lisbon"
+    },
+    {
+     "kind": "day",
+     "label": "Mon",
+     "value": "14°C to 22°C, Sunny",
+     "text": "Sunny",
+     "low": 14,
+     "high": 22,
+     "unit": "°C"
+    },
+    {
+     "kind": "day",
+     "label": "Tue",
+     "value": "21°C, Cloudy",
+     "text": "Cloudy",
+     "high": 21,
+     "unit": "°C"
+    },
+    {
+     "kind": "day",
+     "label": "Wed",
+     "value": "Rain, 18° / 12°",
+     "text": "Rain",
+     "low": 12,
+     "high": 18,
+     "unit": "°"
+    }
+   ],
+   "constants": {}
+  },
+  "plain": [
+   "**Lisbon**",
+   "Mon: 14°C to 22°C, Sunny",
+   "Tue: 21°C, Cloudy",
+   "Wed: Rain, 18° / 12°"
+  ]
+ },
+ {
+  "name": "score",
+  "fence": "card",
+  "lines": "Arsenal 2 - 1 Chelsea\nScorers: Saka, Havertz",
+  "card": {
+   "template": "summary",
+   "items": [
+    {
+     "kind": "score",
+     "label": "",
+     "sides": [
+      {
+       "name": "Arsenal",
+       "score": 2
+      },
+      {
+       "name": "Chelsea",
+       "score": 1
+      }
+     ]
+    },
+    {
+     "kind": "fact",
+     "label": "Scorers",
+     "value": "Saka, Havertz"
+    }
+   ],
+   "constants": {}
+  },
+  "plain": [
+   "Arsenal 2 – 1 Chelsea",
+   "Scorers: Saka, Havertz"
+  ]
+ },
+ {
+  "name": "choices",
+  "fence": "card",
+  "lines": "# How many are you?\n[Two] [Three] [Four]",
+  "card": {
+   "template": "choices",
+   "items": [
+    {
+     "kind": "title",
+     "text": "How many are you?"
+    },
+    {
+     "kind": "button",
+     "text": "Two"
+    },
+    {
+     "kind": "button",
+     "text": "Three"
+    },
+    {
+     "kind": "button",
+     "text": "Four"
+    }
+   ],
+   "constants": {}
+  },
+  "plain": [
+   "**How many are you?**",
+   "→ Two",
+   "→ Three",
+   "→ Four"
+  ]
+ },
+ {
+  "name": "a slider nothing uses",
+  "fence": "card",
+  "lines": "Monthly: $50 to $1,000, $200\nWater: 0 to 8, 5\nSaved: ~$13,600",
+  "card": {
+   "template": "facts",
+   "items": [
+    {
+     "kind": "fact",
+     "label": "Monthly",
+     "value": "$200 ($50 – $1,000)"
+    },
+    {
+     "kind": "progress",
+     "label": "Water",
+     "value": "5/8",
+     "ratio": 0.625
+    },
+    {
+     "kind": "fact",
+     "label": "Saved",
+     "value": "~$13,600"
+    }
+   ],
+   "constants": {}
+  },
+  "plain": [
+   "Monthly: $200 ($50 – $1,000)",
+   "Water: 5/8",
+   "Saved: ~$13,600"
+  ]
+ },
+ {
+  "name": "a slider while still being written",
+  "fence": "card",
+  "open": true,
+  "lines": "# Savings\nMonthly: $50 to $1,000, $200",
+  "card": {
+   "template": "calculator",
+   "items": [
+    {
+     "kind": "title",
+     "text": "Savings"
+    },
+    {
+     "kind": "slider",
+     "key": "monthly",
+     "label": "Monthly",
+     "min": 50,
+     "max": 1000,
+     "step": 2,
+     "start": 200,
+     "prefix": "$",
+     "suffix": "",
+     "shown": "$200"
+    }
+   ],
+   "constants": {}
+  },
+  "plain": [
+   "**Savings**",
+   "Monthly: $200"
+  ]
+ },
+ {
+  "name": "a sum it cannot reckon",
+  "fence": "card",
+  "lines": "People: 4\nTotal = Bill * rate",
+  "card": {
+   "template": "stat",
+   "items": [
+    {
+     "kind": "fact",
+     "label": "People",
+     "value": "4"
+    },
+    {
+     "kind": "text",
+     "text": "Total = Bill * rate"
+    }
+   ],
+   "constants": {
+    "people": 4
+   }
+  },
+  "plain": [
+   "People: 4",
+   "Total = Bill * rate"
+  ]
+ },
+ {
+  "name": "right to left",
+  "fence": "card",
+  "lines": "# وجبات اليوم\nالفطور: بيض وتوست\nالغداء: دجاج مشوي\nالسعرات: 1,500",
+  "card": {
+   "template": "facts",
+   "items": [
+    {
+     "kind": "title",
+     "text": "وجبات اليوم"
+    },
+    {
+     "kind": "fact",
+     "label": "الفطور",
+     "value": "بيض وتوست"
+    },
+    {
+     "kind": "fact",
+     "label": "الغداء",
+     "value": "دجاج مشوي"
+    },
+    {
+     "kind": "fact",
+     "label": "السعرات",
+     "value": "1,500"
+    }
+   ],
+   "constants": {
+    "السعرات": 1500
+   }
+  },
+  "plain": [
+   "**وجبات اليوم**",
+   "الفطور: بيض وتوست",
+   "الغداء: دجاج مشوي",
+   "السعرات: 1,500"
+  ]
+ },
+ {
+  "name": "loose spelling",
+  "fence": "card",
+  "lines": "> **Gate:** B12\r\n* **Seat**: 14A\r\n\r\n---\r\n[ x ] Pack\r\nSee you there!",
+  "card": {
+   "template": "facts",
+   "items": [
+    {
+     "kind": "fact",
+     "label": "Gate",
+     "value": "B12"
+    },
+    {
+     "kind": "fact",
+     "label": "Seat",
+     "value": "14A"
+    },
+    {
+     "kind": "step",
+     "text": "Pack",
+     "done": true
+    },
+    {
+     "kind": "text",
+     "text": "See you there!"
+    }
+   ],
+   "constants": {
+    "seat": 14
+   }
+  },
+  "plain": [
+   "Gate: B12",
+   "Seat: 14A",
+   "☑ Pack",
+   "See you there!"
+  ]
+ },
+ {
+  "name": "a wrong template name",
+  "fence": "card fancy",
+  "lines": "Gate: B12\nSeat: 14A",
+  "card": {
+   "template": "facts",
+   "items": [
+    {
+     "kind": "title",
+     "text": "fancy"
+    },
+    {
+     "kind": "fact",
+     "label": "Gate",
+     "value": "B12"
+    },
+    {
+     "kind": "fact",
+     "label": "Seat",
+     "value": "14A"
+    }
+   ],
+   "constants": {
+    "seat": 14
+   }
+  },
+  "plain": [
+   "**fancy**",
+   "Gate: B12",
+   "Seat: 14A"
+  ]
+ },
+ {
+  "name": "a title on the fence's line",
+  "fence": "card Trip to Kyoto",
+  "lines": "Days: 3",
+  "card": {
+   "template": "stat",
+   "items": [
+    {
+     "kind": "title",
+     "text": "Trip to Kyoto"
+    },
+    {
+     "kind": "fact",
+     "label": "Days",
+     "value": "3"
+    }
+   ],
+   "constants": {
+    "days": 3
+   }
+  },
+  "plain": [
+   "**Trip to Kyoto**",
+   "Days: 3"
+  ]
+ },
+ {
+  "name": "not a card: prose",
+  "fence": "card",
+  "lines": "Just words here.",
+  "card": null
+ },
+ {
+  "name": "not a card: code",
+  "fence": "card",
+  "lines": "{\n  \"a\": 1\n}",
+  "card": null
+ },
+ {
+  "name": "a reply",
+  "reply": "Here you go:\n\n```card\nGate: B12\n```\n\nAnything else?\n\n[Check in] [Not yet]",
+  "blocks": [
+   {
+    "kind": "markdown",
+    "text": "Here you go:\n"
+   },
+   {
+    "kind": "card",
+    "lines": "Gate: B12"
+   },
+   {
+    "kind": "markdown",
+    "text": "\nAnything else?\n\n"
+   },
+   {
+    "kind": "card",
+    "lines": "[Check in] [Not yet]"
+   }
+  ]
+ },
+ {
+  "name": "a reply cut before its closing fence",
+  "reply": "Here:\n```Card\nGate: B12",
+  "blocks": [
+   {
+    "kind": "markdown",
+    "text": "Here:"
+   },
+   {
+    "kind": "card",
+    "lines": "Gate: B12"
+   }
+  ]
+ },
+ {
+  "name": "a reply with real code",
+  "reply": "```js\nGate: 1\n```",
+  "blocks": [
+   {
+    "kind": "markdown",
+    "text": "```js\nGate: 1\n```"
+   }
+  ]
+ }
+]

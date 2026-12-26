@@ -23,6 +23,9 @@ struct WatchAsk: Equatable {
     isPermission = card["requestType"]?.stringValue == "permission"
   }
 
+  /// The place's stock titles, which say no more than the state row does.
+  var titleIsGeneric: Bool { ["Approval needed", "Your bot has a question"].contains(title) }
+
   /// What to say aloud: the title, the question under it and, for a short list, its choices.
   var spoken: String {
     var line = [title, detail].compactMap { part -> String? in
@@ -473,6 +476,7 @@ final class WatchTalk {
         guard !Task.isCancelled else { return }
         phase = switch error {
         case .cannotHear: .failed(.cannotHear)
+        case .failed(.consentNeeded): .failed(.notAllowed)
         case .failed(.network): .failed(.takeNotReached)
         case .failed: .failed(.notHeard)
         }

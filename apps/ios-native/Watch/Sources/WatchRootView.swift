@@ -7,13 +7,17 @@ struct WatchRootView: View {
   @Environment(DuskSession.self) private var session
   @Environment(WatchTalk.self) private var talk
   @State private var entry = WatchEntry.shared
+  @Environment(\.dynamicTypeSize) private var textSize
 
   var body: some View {
     NavigationStack(path: $entry.path) {
       content
         .navigationTitle("dusk bot")
-        .navigationDestination(for: String.self) { WatchTalkView(botId: $0) }
+        .navigationDestination(for: String.self) { WatchTalkView(botId: $0).environment(\.dynamicTypeSize, textSize) }
+        .environment(\.dynamicTypeSize, textSize)
     }
+    // the clock never grows, so a title that does runs into it; everything under the title keeps the person's size
+    .dynamicTypeSize(...DynamicTypeSize.large)
     .onChange(of: session.home.loaded, initial: true) { _, loaded in
       if loaded { entry.openDefault(session: session) }
     }

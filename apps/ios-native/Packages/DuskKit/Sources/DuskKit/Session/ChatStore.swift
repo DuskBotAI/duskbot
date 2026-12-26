@@ -121,6 +121,15 @@ public final class ChatStore {
     return bot.tasks.first { $0.threadId == threadId }?.busy ?? (bot.threadId == threadId && bot.busy)
   }
 
+  /// The bot does nothing until the person answers its card: the card is the newest row, or only words the person has
+  /// written since stand below it and the place still says the bot waits.
+  public var waitsOnPerson: Bool {
+    guard let newest = messages.last(where: { $0.kind == "text" || $0.kind == "options" }) else { return false }
+    guard newest.isUser else { return AskCard.waits(newest) }
+    guard botId.flatMap({ home?.bot($0) })?.activity == "waiting-on-you" else { return false }
+    return messages.last { !$0.isUser && ($0.kind == "text" || $0.kind == "options") }.map(AskCard.waits) ?? false
+  }
+
   /// Opens a bot's thread (its current one when nil): newest page, marked read. Joins an open of the same thread that
   /// `prefetch` started moments ago instead of asking twice.
   public func open(botId: String, threadId: String? = nil) async {

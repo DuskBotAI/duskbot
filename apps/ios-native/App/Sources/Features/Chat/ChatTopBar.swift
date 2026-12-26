@@ -240,6 +240,7 @@ private struct NamePillLabel: View {
 enum ChatPresence {
   static func status(session: DuskSession) -> String? {
     let chat = session.chat
+    if chat.waitsOnPerson { return "Waiting on you" }
     if chat.isWorking {
       if let line = StatusWords.line(for: chat.turn), line.specific || chat.turn?.label != nil { return line.text }
       return chat.turn?.status == .reply ? "Writing" : "Working"

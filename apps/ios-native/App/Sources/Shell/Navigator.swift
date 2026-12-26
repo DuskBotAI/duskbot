@@ -184,6 +184,8 @@ final class ChatPresentations {
   var sheet: ChatSheet?
   let consent = ConsentHold()
   let actions = ChatActions()
+  /// Answers to the bot's permissions and questions.
+  let asks = AskDesk()
   /// Starts a new conversation the way the chat's own key does; the chat sets it each time its screen appears.
   @ObservationIgnored var startConversation: () -> Void = {}
 

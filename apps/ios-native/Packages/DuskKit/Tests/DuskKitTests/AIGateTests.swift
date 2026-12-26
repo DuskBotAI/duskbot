@@ -19,6 +19,7 @@ import Testing
     ("edit", { _ = try await $0.editMessage(botId: "b1", messageId: "m1", text: "hi", threadId: "t1", sendId: UUID().uuidString) }),
     ("room", { _ = try await $0.sendToRoom(groupId: "g1", threadId: "t1", text: "hi", mentions: []) }),
     ("answer to a question", { try await $0.respond(threadId: "t1", requestId: "r1", behavior: "answer", message: "hi") }),
+    ("edited mail", { try await $0.respond(threadId: "t1", requestId: "r1", behavior: "allow", edits: ["body": .string("hi")]) }),
     ("photo", { _ = try await $0.uploadImage(Data([1]), mime: "image/png") }),
     ("file", { _ = try await $0.uploadFile(Data([1]), name: "a.txt", mime: "text/plain") }),
     ("watch voice", { _ = try await $0.data(APIRequest("POST", "/api/voice/local/transcribe", body: Data([1]))) }),
@@ -76,7 +77,7 @@ import Testing
   /// registration, reading marks, and hurrying or running what is already on the place. A bot's memory, instructions and skills are settings of the place, read by its AI later.
   static let quiet: Set<String> = [
     "PATCH /api/bots/:id", "PATCH /api/bots/:id/skills/:x", "PATCH /api/bots/:id/tasks/:x", "PATCH /api/config", "PATCH /api/groups/:id", "PATCH /api/routines/:x",
-    "POST /api/bots", "POST /api/bots/:id/active-branch", "POST /api/bots/:id/browser/action", "POST /api/bots/:id/computer/control", "POST /api/bots/:id/computer/join",
+    "POST /api/bots", "POST /api/bots/:id/always-allow", "POST /api/bots/:id/active-branch", "POST /api/bots/:id/browser/action", "POST /api/bots/:id/computer/control", "POST /api/bots/:id/computer/join",
     "POST /api/bots/:id/interrupt", "POST /api/bots/:id/messages/:id/truncate", "POST /api/bots/:id/queue/:x", "POST /api/bots/:id/read", "POST /api/bots/:id/skills", "POST /api/bots/:id/tasks",
     "POST /api/bots/:id/tasks/:x", "POST /api/bots/:id/tasks/delete", "POST /api/cloud/wake", "POST /api/connectors/:x/authorize", "POST /api/dashboard/link", "POST /api/feedback",
     "POST /api/groups/:id/interrupt", "POST /api/groups/:id/queue/:x/steer", "POST /api/groups/:id/read", "POST /api/mobile/device", "POST /api/mobile/push/test",

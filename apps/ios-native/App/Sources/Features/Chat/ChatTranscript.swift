@@ -7,6 +7,8 @@ struct ChatRow: Identifiable, Equatable {
   enum Content: Equatable {
     case message(WireMessage)
     case notice(ChatNotice)
+    /// A permission or question, waiting or answered.
+    case ask(AskCard)
   }
 
   /// Stable across an optimistic send being confirmed (keyed by `sendId`), so the swap never rebuilds the row.
@@ -85,7 +87,7 @@ final class ChatTranscript {
         sent = true
         arrived.insert(id)
       }
-      if settled, !isUser, message.kind == "text", !known.contains(id), message.at >= seenUpTo {
+      if settled, !isUser, message.kind == "text" || message.kind == "options", !known.contains(id), message.at >= seenUpTo {
         landing.insert(id)
         landed = true
       }
@@ -118,6 +120,7 @@ final class ChatTranscript {
       let label = message.tool?.label ?? message.tool?.summary ?? String(name.drop(while: { $0 != ":" }).dropFirst()).trimmingCharacters(in: .whitespaces)
       return label.isEmpty ? nil : .notice(.info(label))
     }
+    if message.kind == "options", let ask = AskCard(message, botName: botName) { return .ask(ask) }
     let text = ChatAttachmentTags.strip(message.text ?? "")
     if text.isEmpty && message.attachments.isEmpty && ChatAttachmentTags.names(message.text ?? "").isEmpty { return nil }
     return .message(message)

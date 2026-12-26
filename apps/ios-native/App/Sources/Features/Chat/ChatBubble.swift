@@ -28,6 +28,8 @@ struct ChatRowView: View, Equatable {
         }
       case .notice(let notice):
         ChatNoticeView(notice: notice)
+      case .ask(let ask):
+        ChatAskRow(ask: ask, name: look.name)
       }
     }
     .padding(.horizontal, DuskMetric.sideInset)
@@ -39,6 +41,21 @@ struct ChatRowView: View, Equatable {
     .transition(.identity)
     .accessibilityElement(children: .contain)
     .accessibilityLabel(row.isUser ? "You" : look.name)
+  }
+}
+
+/// A card in a bot's own chat, answered in the open conversation.
+private struct ChatAskRow: View {
+  let ask: AskCard
+  let name: String
+  @Environment(DuskSession.self) private var session
+  @Environment(ConsentHold.self) private var consent
+  @Environment(AskDesk.self) private var desk
+
+  var body: some View {
+    AskCardView(ask: ask, name: name, desk: desk, threadId: session.chat.threadId, botId: session.chat.botId, consent: consent) {
+      Task { await session.chat.reload() }
+    }
   }
 }
 

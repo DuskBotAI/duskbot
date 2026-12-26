@@ -479,12 +479,32 @@ extension APIClient {
     return answer["activeLeafId"]?.stringValue
   }
 
-  /// `POST /api/threads/:threadId/respond`: answer a card or approval (`allow`, `deny`, `answer`).
-  public func respond(threadId: String, requestId: String, behavior: String, message: String? = nil, always: Bool? = nil) async throws(DuskError) {
+  /// What the place did with an answer.
+  public enum RespondOutcome: Sendable, Hashable {
+    case taken
+    /// Nobody waits on the card any more; the answer was not used.
+    case unavailable
+  }
+
+  /// `POST /api/threads/:threadId/respond`: answer a card or approval (`allow`, `deny`, `answer`). `edits` is what the
+  /// person changed in a mail or message before it goes out.
+  @discardableResult
+  public func respond(threadId: String, requestId: String, behavior: String, message: String? = nil, always: Bool? = nil, rememberCommand: Bool? = nil,
+                      reviewedSha256: String? = nil, edits: JSONObject? = nil) async throws(DuskError) -> RespondOutcome {
     var body: JSONObject = ["requestId": .string(requestId), "behavior": .string(behavior)]
     if let message { body["message"] = .string(message) }
     if let always { body["always"] = .bool(always) }
-    _ = try await data(.json("POST", "/api/threads/\(try pathId(threadId))/respond", body))
+    if let rememberCommand { body["rememberCommand"] = .bool(rememberCommand) }
+    if let reviewedSha256 { body["reviewedSha256"] = .string(reviewedSha256) }
+    if let edits { body["edits"] = .object(edits) }
+    let answer = try await data(.json("POST", "/api/threads/\(try pathId(threadId))/respond", body))
+    let outcome = (try? JSONDecoder().decode(JSONObject.self, from: answer))?["outcome"]?.stringValue
+    return outcome == "unavailable" ? .unavailable : .taken
+  }
+
+  /// `POST /api/bots/:botId/always-allow`: the bot stops asking about what a waiting card names.
+  public func alwaysAllow(botId: String, threadId: String, key: String) async throws(DuskError) {
+    _ = try await data(.json("POST", "/api/bots/\(try pathId(botId))/always-allow", ["threadId": .string(try pathId(threadId)), "allowKey": .string(key)]))
   }
 
   /// `GET /api/instances`: the AI engines and their models.

@@ -244,6 +244,7 @@ struct ChatView: View {
     .environment(flight)
     .environment(actions)
     .environment(consent)
+    .environment(presented.asks)
     .background { LongTurnActivity(botId: botId) }
     .background {
       LiveTurnWatch(onReply: apply, onWorking: turnWorking)
@@ -457,7 +458,7 @@ struct ChatView: View {
     if !keepRoom { lineRoom = false }
     Task {
       try? await Task.sleep(for: ChatMotion.lineBackAfterReply)
-      if session.chat.isWorking && !showLine {
+      if session.chat.isWorking && !session.chat.waitsOnPerson && !showLine {
         setLine(true)
       } else if !showLine && lineRoom {
         riseColumn { lineRoom = false }
@@ -764,7 +765,8 @@ private struct LiveTurnWatch: View {
     // pick it up; offline, the line says the send is waiting for the connection
     let sending = session.phase == .connected && session.chat.sendStates.values.contains(.sending)
     // the reply is being written until it is stored, so the line holds through the whole write
-    let working = session.chat.isWorking || streaming || sending || session.chat.waitsForNetwork(live: session.isLive)
+    // a bot that waits on the person's answer is not at work: its card says so
+    let working = ((session.chat.isWorking || streaming) && !session.chat.waitsOnPerson) || sending || session.chat.waitsForNetwork(live: session.isLive)
     Color.clear
       .onChange(of: streaming) { onReply() }
       .onChange(of: working, initial: true) { _, now in onWorking(now) }

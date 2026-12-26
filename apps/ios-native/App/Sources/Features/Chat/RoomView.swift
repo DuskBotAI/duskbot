@@ -20,6 +20,7 @@ struct RoomView: View {
   @State private var picked: [String: String] = [:]
   @State private var queued: [RoomQueuedLine] = []
   @State private var consent = ConsentHold()
+  @State private var asks = AskDesk()
   @FocusState private var focused: Bool
 
   private var group: WireGroup? { session.home.groups.first { $0.id == groupId } }
@@ -48,7 +49,7 @@ struct RoomView: View {
             row(message, opensGroup: index == 0 || Self.sender(messages[index - 1]) != Self.sender(message))
               .id(message.id)
           }
-          if group?.working == true {
+          if group?.working == true, messages.last.map(AskCard.waits) != true {
             HStack(spacing: 8) {
               WorkingDots().foregroundStyle(DuskColor.inkSecondary)
               Text(workingName.map { "\($0) is answering" } ?? "Answering")
@@ -113,7 +114,7 @@ struct RoomView: View {
     }
     do throws(DuskError) {
       let page = try await client.messages(threadId: threadId, limit: 60)
-      messages = page.messages.filter { $0.kind == "text" || $0.kind.isEmpty }
+      messages = page.messages.filter { $0.kind == "text" || $0.kind.isEmpty || (AskCard($0, botName: "") != nil && !ChatRowFilter.isHidden($0, botId: "")) }
       dropLanded()
       loaded = true
       failed = false
@@ -153,18 +154,22 @@ struct RoomView: View {
               .foregroundStyle(DuskColor.inkSecondary)
           }
         }
-        MessageMarkdown(text: text)
-          .padding(.horizontal, 14)
-          .padding(.vertical, 9)
-          .background(DuskColor.ink.opacity(0.05), in: .rect(cornerRadius: 19, style: .continuous))
-          .contentShape(.contextMenuPreview, .rect(cornerRadius: 19, style: .continuous))
-          .contextMenu {
-            Button("Copy message", systemImage: "doc.on.doc") { UIPasteboard.general.string = text }
-            Button("Report this reply", systemImage: "exclamationmark.bubble") {
-              Task { if await !ReplyReport.send(messageId: message.id, text: text) { problem = ReplyReport.failedSentence } }
+        if let ask = AskCard(message, botName: name) {
+          AskCardView(ask: ask, name: name, desk: asks, threadId: group?.threadId, botId: ask.askerId, inRoom: true, consent: consent) { Task { await load() } }
+        } else {
+          MessageMarkdown(text: text)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 9)
+            .background(DuskColor.ink.opacity(0.05), in: .rect(cornerRadius: 19, style: .continuous))
+            .contentShape(.contextMenuPreview, .rect(cornerRadius: 19, style: .continuous))
+            .contextMenu {
+              Button("Copy message", systemImage: "doc.on.doc") { UIPasteboard.general.string = text }
+              Button("Report this reply", systemImage: "exclamationmark.bubble") {
+                Task { if await !ReplyReport.send(messageId: message.id, text: text) { problem = ReplyReport.failedSentence } }
+              }
             }
-          }
-          .padding(.trailing, 32)
+            .padding(.trailing, 32)
+        }
       }
       .padding(.horizontal, DuskMetric.sideInset)
       .padding(.top, opensGroup ? DuskMetric.groupGap : DuskMetric.inGroupGap)

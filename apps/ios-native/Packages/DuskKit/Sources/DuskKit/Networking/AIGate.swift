@@ -24,14 +24,14 @@ public struct AIGate: Sendable {
     "POST /api/voice/local/transcribe",
     "POST /api/tts/transcribe",
   ]
-  /// Answers a bot's question or approval: guarded when it carries words, open for a plain allow or deny.
+  /// Answers a bot's question or permission: guarded when it carries the person's words (an answer, an edited mail), open for a plain allow or deny.
   static let answerRoute = "POST /api/threads/:id/respond"
 
   static func guards(_ request: APIRequest) -> Bool {
     let route = Self.route(request.method, request.path)
     if route == answerRoute {
       let body = request.body.flatMap { try? JSONDecoder().decode(JSONObject.self, from: $0) }
-      return !(body?["message"]?.stringValue ?? "").isEmpty
+      return body?["edits"].isTruthy == true || (body?["behavior"]?.stringValue == "answer" && body?["message"].isTruthy == true)
     }
     return routes.contains(route)
   }

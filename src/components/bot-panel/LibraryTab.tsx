@@ -11,6 +11,7 @@ import { Icon } from "../Icon";
 import { chipNameAction, useFilePreview } from "../HtmlFilePreview";
 import { shortcutInText } from "../ShortcutHint";
 import { FileKindIcon } from "./FileKindIcon";
+import { libraryTimes } from "./library-times";
 import type { SimplePageId } from "./page-registry";
 import { Card, LabelAction, PanelEmpty } from "./rows";
 
@@ -190,27 +191,22 @@ function useLibraryEntries(bot: Bot): Entry[] {
   };
 
   const messages = visibleMessages(bot);
-  const atOf = (messageId: string) => messages.find((message) => message.id === messageId)?.at;
-  const changedAt = new Map<string, number>();
-  for (const message of messages) {
-    const files = message.digest?.files;
-    if (files) for (const path of [...files.added, ...files.changed]) changedAt.set(path, message.at);
-  }
+  const { messageAt, changedAt } = useMemo(() => libraryTimes(messages), [messages]);
 
   return [
     ...items.pages.map((page): Entry => ({
       key: `page:${page.url}`,
-      at: atOf(page.messageId),
+      at: messageAt.get(page.messageId),
       render: (age) => <ActionRow data-panel-row="page" name={page.title} lead={<Icon name="globe" size={16} />} age={age} onClick={() => openPage(page.url)} />,
     })),
     ...items.apps.map((app): Entry => ({
       key: `app:${app.messageId}`,
-      at: atOf(app.messageId),
+      at: messageAt.get(app.messageId),
       render: (age) => <ActionRow data-panel-row="app" name={app.title} lead={<Icon name="sparkle" size={16} />} age={age} onClick={() => showInChat(app.messageId)} />,
     })),
     ...items.shared.map((reference): Entry => ({
       key: `file:${reference.message.messageId}:${reference.file.path}`,
-      at: atOf(reference.message.messageId),
+      at: messageAt.get(reference.message.messageId),
       render: (age) => <FileRow reference={reference} age={age} />,
     })),
     ...items.unshared.map((path): Entry => ({

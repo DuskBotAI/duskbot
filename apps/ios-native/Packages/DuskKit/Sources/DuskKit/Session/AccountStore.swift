@@ -88,6 +88,7 @@ public final class AccountStore {
   }
 
   public func signOut() async {
+    CapacitorLeftovers.forgetAccount()
     await client.signOut()
     places = nil
     plan = nil
@@ -97,6 +98,7 @@ public final class AccountStore {
   public func deleteAccount() async throws(AccountError) {
     defer { refreshProfile() }
     try await client.deleteAccount()
+    CapacitorLeftovers.forgetAccount()
     places = nil
     plan = nil
   }

@@ -23,6 +23,8 @@ struct WatchAsk: Equatable {
     detail = card["subtitle"]?.stringValue
     options = card["options"]?.arrayValue?.compactMap(\.stringValue) ?? []
     approval = WatchApproval(message)
+    // what it costs is said beside Confirm: the order under it may need a turn of the crown
+    if let total = approval?.total { title = "Confirm \(total)" }
   }
 
   /// The place's stock titles, which say no more than the state row does.

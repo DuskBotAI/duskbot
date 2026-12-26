@@ -174,7 +174,7 @@ import Testing
     #expect(plain.decision(for: "yes", spoken: false) == nil)
     // as the server stores it: no requestType
     let buy = try approval(#"{"title":"Confirm purchase","subtitle":"Total $38.00","options":["Confirm purchase","Cancel"],"requestId":"r1","tool":"confirm_purchase","purchase":{"merchant":"Daunt Books","items":[],"total":"$38.00"},"outboundRequest":{"tool":"confirm_purchase","app":null,"purchase":true}}"#)
-    #expect(buy.buys && buy.needsTap && buy.canAllow)
+    #expect(buy.buys && buy.needsTap && buy.canAllow && buy.total == "$38.00" && plain.total == nil)
     let team = try approval(Self.command(#","teamSetupRequest":{"x":1}"#))
     let skill = try approval(Self.command(#","skillRequest":{"action":"create"}"#))
     #expect(team.needsTap && team.canAllow && skill.needsTap && !skill.canAllow)

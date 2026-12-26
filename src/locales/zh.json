@@ -3611,6 +3611,7 @@
   "settings.botOrder.custom": "自定义顺序",
   "settings.peerReplies.title": "显示机器人之间的回复",
   "settings.peerReplies.hint": "关闭后，机器人之间的回复会折叠在各自那条消息下，直到你展开。",
+  "settings.sidebarApps.title": "在侧边栏显示“连接应用”按钮",
   "settings.sidebarFeedback.title": "在侧边栏显示反馈按钮",
   "settings.sidebarFeedback.hint": "你仍可以从账户菜单中提供反馈。",
   "engines.found.title": "在这台电脑上找到",

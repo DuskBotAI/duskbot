@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { catalogProfileFromEnv } from "./agents-catalog-profile.ts";
-import { BRIDGE_HOT_TOOL_NAMES } from "./agents-bridge.ts";
+import { BRIDGE_HOT_TOOL_NAMES, TOOL_BRIDGE_ENV } from "./agents-bridge.ts";
 import { AGENTS_DEFER_ENV, AGENTS_MCP_ENV } from "./agents-mcp-env.ts";
-import { agentsMcp, agentsToolList } from "./agents-mcp.ts";
+import { agentsMcp, agentsToolCount, agentsToolList } from "./agents-mcp.ts";
 import { TOOL_SCHEMA_PROFILE_ENV } from "../tool-schema-profile.ts";
 
 describe("the agents server's settings", () => {
@@ -12,6 +12,16 @@ describe("the agents server's settings", () => {
     catalogProfileFromEnv(new Proxy({}, { get: (_target, key) => { if (typeof key === "string") read.add(key); return undefined; } }));
     expect(read.size).toBeGreaterThan(10);
     for (const key of read) expect(AGENTS_MCP_ENV, key).toContain(key);
+  });
+
+  it("budgets the exact list across profile changes and repeated turns", () => {
+    const env: NodeJS.ProcessEnv = { DUSK_BOT_ID: "b" };
+    for (const flag of ["DUSK_CHIEF_OF_STAFF", "DUSK_ROOM", "DUSK_SLACK", "DUSK_MEMORY_ENABLED", TOOL_BRIDGE_ENV, AGENTS_DEFER_ENV]) {
+      for (const value of ["0", "1", "0"]) {
+        env[flag] = value;
+        expect(agentsToolCount(env)).toBe(agentsToolList(env).listed.length);
+      }
+    }
   });
 
   it("defer: only the hot tools stay always loaded for Claude, the rest are marked for tool search", () => {

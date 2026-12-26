@@ -766,6 +766,84 @@ describe("cancel flow and the stay-on discount", () => {
     await expect(service.closeAccount(stranger, { destroyDesktopsNow: true })).rejects.toMatchObject({ status: 503, code: "unavailable" });
     expect(refuse.mock.calls).toEqual([[renewing.sub.providerSubscriptionId, true]]);
   });
+  describe("a deletion that failed", () => {
+    const closureOf = (id: string) => store.state.closures!.find(row => row.accountId === id) ?? null;
+    beforeEach(() => { vi.spyOn(console, "warn").mockImplementation(() => {}); });
+
+    it("before it changed anything is withdrawn: the plan stays editable, its cloud untouched, and a retry uses today's choice and date", async () => {
+      const { sub, answer } = await buy(), cloud = structuredClone(clouds.get(answer.cloudId!)!);
+      const cancel = vi.spyOn(provider, "cancelAtPeriodEnd").mockRejectedValueOnce(new BillingProviderError("refused"));
+      await expect(service.closeAccount(owner, { destroyDesktopsNow: true })).rejects.toMatchObject({ code: "unavailable" });
+      expect(closureOf(owner.id)).toBeNull();
+      expect((JSON.parse(readFileSync(join(dataDir, "billing.json"), "utf8")) as typeof store.state).closures).toEqual([]);
+      expect(clouds.get(answer.cloudId!)).toEqual(cloud);
+      await service.cancel(owner, sub.id); await service.keep(owner, sub.id);
+      time += 10 * day;
+      await service.closeAccount(owner, { destroyDesktopsNow: false });
+      expect(closureOf(owner.id)).toMatchObject({ destroyDesktopsNow: false, startedAt: time, completedAt: time });
+      expect(clouds.end).not.toHaveBeenCalled();
+      expect(clouds.scheduleDestroy).toHaveBeenLastCalledWith(answer.cloudId, sub.currentPeriodEnd! + config.graceDays * day);
+      expect(cancel).toHaveBeenCalled();
+    });
+
+    it("retried over a record an older version left uses today's choice, not the stored one", async () => {
+      const { answer } = await buy();
+      store.state.closures!.push({ id: "closure_old", accountId: owner.id, anonId: "anon_old", startedAt: time - 40 * day, completedAt: null, destroyDesktopsNow: false, steps: ["checkouts"] });
+      await service.closeAccount(owner, { destroyDesktopsNow: true });
+      expect(store.state.closures).toHaveLength(1);
+      expect(clouds.end).toHaveBeenCalledWith(answer.cloudId, time + config.graceDays * day);
+    });
+
+    it("after a plan was cancelled, or part way through the desktops, stays and resumes with its own choice", async () => {
+      await buy(); await buy(desktopOnly());
+      const real = provider.cancelAtPeriodEnd.bind(provider);
+      vi.spyOn(provider, "cancelAtPeriodEnd").mockImplementationOnce(real).mockRejectedValueOnce(new BillingProviderError("refused"));
+      await expect(service.closeAccount(owner, { destroyDesktopsNow: true })).rejects.toThrow();
+      expect(service.withdrawStalled(() => true)).toBe(0);
+      expect(closureOf(owner.id)!.steps).toEqual(["checkouts", expect.stringMatching(/^cancel:/)]);
+      await service.closeAccount(owner, { destroyDesktopsNow: false });
+      expect(clouds.end).toHaveBeenCalledTimes(2); expect(clouds.scheduleDestroy).not.toHaveBeenCalled();
+
+      for (const cart of [licensedDesktop(), desktopOnly()]) (await buy(cart, stranger)).sub.mode = "live";
+      const end = vi.mocked(clouds.end).getMockImplementation()!;
+      vi.mocked(clouds.end).mockImplementationOnce(end).mockImplementationOnce(() => { throw new Error("disk full"); });
+      await expect(service.closeAccount(stranger, { destroyDesktopsNow: true })).rejects.toThrow();
+      expect(closureOf(stranger.id)!.steps).toEqual(["checkouts"]);
+      expect(service.withdrawStalled(() => true)).toBe(0);
+      await service.closeAccount(stranger, { destroyDesktopsNow: false });
+      expect(clouds.list(stranger.id, true).every(cloud => cloud.ended)).toBe(true);
+    });
+
+    it("whose cancel the provider had taken, as its own event said before the answer was lost, stays and resumes", async () => {
+      const { sub, answer } = await buy();
+      vi.spyOn(provider, "cancelAtPeriodEnd").mockImplementationOnce(async () => {
+        const held = provider.subscriptions.get(sub.providerSubscriptionId!)!;
+        deliver([signed("subscription.updated", { subscription_id: sub.providerSubscriptionId, customer: { customer_id: held.customerId }, metadata: { checkoutId: sub.checkoutId, accountId: owner.id },
+          product_id: held.input.cart[0].productId, addons: [], status: "active", next_billing_date: new Date(sub.currentPeriodEnd!).toISOString(), cancel_at_next_billing_date: true })]);
+        throw new Error("timed out");
+      });
+      await expect(service.closeAccount(owner, { destroyDesktopsNow: true })).rejects.toThrow();
+      expect(sub.status).toBe("ended");
+      expect(service.withdrawStalled(() => true)).toBe(0);
+      await service.closeAccount(owner, { destroyDesktopsNow: true });
+      expect(clouds.get(answer.cloudId!)!.ended).toBe(true);
+    });
+
+    it("is never withdrawn while it runs, nor for an account that is gone", async () => {
+      await buy();
+      let answer: () => void = () => {};
+      vi.spyOn(provider, "cancelAtPeriodEnd").mockImplementationOnce(() => new Promise<void>(resolve => { answer = resolve; }));
+      const running = service.closeAccount(owner, { destroyDesktopsNow: true });
+      await vi.waitFor(() => expect(closureOf(owner.id)?.steps).toEqual(["checkouts"]));
+      expect(service.withdrawStalled(() => true)).toBe(0);
+      answer(); await running;
+      expect(closureOf(owner.id)!.completedAt).toBe(time);
+      store.state.closures!.push({ id: "closure_gone", accountId: "gone", anonId: "anon_gone", startedAt: time, completedAt: null, destroyDesktopsNow: true, steps: ["checkouts"] });
+      expect(service.withdrawStalled(id => id !== "gone")).toBe(0);
+      service.scrubDeleted(id => id !== "gone");
+      expect(store.state.closures!.find(row => row.id === "closure_gone")).toMatchObject({ accountId: "anon_gone", completedAt: time, steps: ["checkouts", "scrubbed"] });
+    });
+  });
   it("records each step and a cancel with its reason, and validates the step", async () => {
     const { sub } = await buy();
     const seen: unknown[] = [];

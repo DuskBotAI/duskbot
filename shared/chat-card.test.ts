@@ -59,7 +59,7 @@ describe("parseCard", () => {
   });
 
   it("drops a key that asks for what is already live, and a still copy of a moving number", () => {
-    expect(kinds("Bill: 10 to 90, 50\nTotal = Bill * 2\nTotal = 100\n[Recalculate]\n[Explain it]")).toEqual(["slider", "result", "button"]);
+    expect(kinds("Bill: 10 to 90, 50\nTotal = Bill * 2\nTotal = 100\n[Recalculate] [Calculate range]\n[Explain it]")).toEqual(["slider", "result", "button"]);
     expect(kinds("Bill: $50\n[Calculate]")).toEqual(["fact", "button"]);
   });
 

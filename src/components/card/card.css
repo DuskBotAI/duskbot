@@ -162,8 +162,8 @@ html:not([dir="rtl"]) .chat-card[dir="rtl"] .ck-keys, html[dir="rtl"] .chat-card
 @keyframes ck-in { from { opacity: 0; transform: translateY(8px); } }
 @keyframes ck-grow { from { transform: scaleY(0); } }
 :is([data-arrival="start"] .chat-card[data-fresh], [data-live-reply]) .ck-part { animation: ck-in var(--ck-slow) var(--ck-out) backwards; }
-[data-arrival="start"] .chat-card[data-fresh] .ck-part { animation-delay: calc(min(var(--n), 6) * 40ms); }
-[data-arrival="start"] .chat-card[data-fresh] .ck-bar { animation: ck-grow calc(var(--dusk-duration-drawer, 500ms) * var(--motion-scale, 1)) var(--ck-out) calc(120ms + var(--n) * 24ms) backwards; }
+[data-arrival="start"] .chat-card[data-fresh] .ck-part { animation-delay: calc(min(var(--n), 6) * 40ms); } /* taste-ok: a 40ms step between parts, not a duration */
+[data-arrival="start"] .chat-card[data-fresh] .ck-bar { animation: ck-grow calc(var(--dusk-duration-drawer, 500ms) * var(--motion-scale, 1)) var(--ck-out) calc(120ms + var(--n) * 24ms) backwards; } /* taste-ok: a 24ms step between bars */
 
 @media (prefers-reduced-motion: reduce) {
   .chat-card *, .chat-card *::before { animation: none !important; transition-property: opacity, background-color, color !important; }

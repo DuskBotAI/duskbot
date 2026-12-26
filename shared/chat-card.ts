@@ -492,7 +492,7 @@ export function parseCard(source: string, { open = false, template: asked }: Rea
   const items: CardItem[] = [];
   for (const draft of drafts) {
     // a live answer needs no key that asks for it
-    if (draft.kind === "button" && results.size && /^(?:re-?)?(?:calculate|compute|update|submit|reset)(?:\s+(?:it|now|again|my \w+))?$/i.test(draft.text)) continue;
+    if (draft.kind === "button" && results.size && /^(?:re-?)?(?:(?:calculate|compute)\b.{0,30}|(?:update|submit|reset)(?:\s+(?:it|now|again|my \w+))?)$/i.test(draft.text)) continue;
     if (draft.kind === "equation") {
       const result = results.get(draft);
       const written = result ? null : pair(draft.line.replace(BULLET, "")) ?? (/^[^-+*/^()=]+$/.test(draft.source) ? [draft.label, draft.source] as const : null);

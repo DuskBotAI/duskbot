@@ -38,7 +38,7 @@
 }
 .composer-stack-list {
   position: absolute;
-  inset: auto 0 0;
+  inset-inline: 0;
   display: flex;
   flex-direction: column-reverse;
   overflow: hidden;
@@ -72,7 +72,11 @@
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-/* the slot clips itself while its height moves; the open list reaches out of it */
+/* the slot clips itself while its height moves; the sheets reach down behind the message box, and the open list up */
+.composer-sheets {
+  overflow: clip !important;
+  overflow-clip-margin: 22px;
+}
 .composer-sheets:has(.composer-stack[data-open]) { overflow: visible !important; }
 @media (prefers-reduced-motion: reduce) {
   .composer-stack-list, .composer-stack .composer-sheet { transition: none; }

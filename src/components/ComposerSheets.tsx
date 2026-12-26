@@ -62,11 +62,11 @@ export function ComposerSheets({ sends, usageEngine, onSeeUsage, ...actions }: F
     );
   };
   return (
-    <ComposerNoticeSlot className="composer-sheets z-[1] -mb-[22px]">
-      <div className="min-h-[22px]">
+    <ComposerNoticeSlot className="composer-sheets z-[1]">
+      <div>
         {count > 0 && (
-          <div ref={stack} data-open={open ? "" : undefined} className="composer-stack" style={{ height: closed + TUCK }}>
-            <div data-scrolls={scrolls ? "" : undefined} className="composer-stack-list" style={{ height: (scrolls ? MOST_ROWS * ROW + EDGE : open ? full : closed) + TUCK }}>
+          <div ref={stack} data-open={open ? "" : undefined} className="composer-stack" style={{ height: closed }}>
+            <div data-scrolls={scrolls ? "" : undefined} className="composer-stack-list" style={{ bottom: -TUCK, height: (scrolls ? MOST_ROWS * ROW + EDGE : open ? full : closed) + TUCK }}>
               <div className="relative w-full shrink-0" style={{ height: (open ? full : closed) + TUCK }}>
                 {sends.map((failed, index) => sheet(index, "danger",
                   <FailedSend failed={failed} all={!open && index === 0 && sends.length > 1 ? sends : undefined} sheet asleep={!open && index > 0} {...actions}

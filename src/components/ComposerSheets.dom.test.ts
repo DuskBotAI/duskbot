@@ -52,7 +52,7 @@ it("takes the same room closed for two kinds of notice however many messages wai
   const height = stack().style.height;
   show(["one", "two", "three", "four", "five", "six"], 92);
   expect(stack().style.height).toBe(height);
-  expect(height).toBe("68px");
+  expect(height).toBe("46px");
 });
 
 it("lists every notice over the chat, four rows at a time, without taking more room", () => {

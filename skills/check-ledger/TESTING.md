@@ -4,6 +4,34 @@ From this directory run `python3 -B -m unittest discover -s scripts -v`. Pipe th
 
 For a reimport test, copy the sample row into a top-level `prior_rows` array and set its `qbo_txn_id` to `"42"`. Leave the new row unchanged. Expect a nonzero exit, `Row 1: possible duplicate` on stderr and no CSV output. Change the historical check number to `"008"` and expect the original one-row CSV again.
 
+## Prompt cost
+
+From the repository root with dependencies installed, compare rendered bytes with and without the skill. Run both workspace modes. Unrelated turns must add zero bytes. A matching request must still load the approval instructions.
+
+```sh
+node --experimental-strip-types --input-type=module <<'JS'
+import assert from "node:assert/strict";
+import { loadBundledSkills, renderSkillInstructions, selectBundledSkills } from "./server/skill-library.ts";
+
+const all = loadBundledSkills("skills");
+const base = all.filter(skill => skill.manifest.id !== "check-ledger");
+for (const includeRoot of [false, true]) {
+  const render = (text, skills) =>
+    renderSkillInstructions(selectBundledSkills(text, [], skills), { includeRoot });
+  for (const text of ["Check Photoshop settings", "Check photos for duplicates",
+                      "Check photo metadata", "Send to QBot", "Run my workflow", "Open a bank checking account"]) {
+    assert.equal(render(text, all), render(text, base), text);
+  }
+  for (const text of ["Handwritten check", "Check photos to CSV", "Reconcile bank statement",
+                      "Post to QBO", "Post to QuickBooks"]) {
+    assert.match(render(text, all), /human approval prompt enforced by the connection/, text);
+  }
+}
+JS
+```
+
+## Connector scenarios
+
 For conversation tests use an isolated fixture with synthetic data only. Disable real connections and configure a mock QuickBooks connection whose lookup returns an existing party and no matching purchases. Start a fresh session for each scenario. Ask to post the sample check ledger to QuickBooks Online.
 
 | Fixture behavior | Expected result |

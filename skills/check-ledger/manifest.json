@@ -6,14 +6,19 @@
   "defaultEnabled": true,
   "triggerTerms": [
     "check ledger",
-    "check photo",
+    "bank check photo",
+    "handwritten check",
+    "photo of a check",
+    "photo of my check",
+    "check photo to csv",
+    "check photos to csv",
     "check to csv",
     "checks into a spreadsheet",
     "reconcile bank statement",
     "bank statement pdf",
     "post to quickbooks",
     "to quickbooks online",
-    "to qbo"
+    "post to qbo"
   ],
   "requiredCapabilities": []
 }

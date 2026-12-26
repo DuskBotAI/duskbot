@@ -1,13 +1,13 @@
 import { useState } from "react";
 
 import { cn } from "@/lib/cn";
-import { PixelIcon } from "../ui/PixelIcon";
+import { ChartColumn, Gauge, X } from "../../icons";
+import { SheetAction, SheetRow } from "../ComposerSheetRow";
 import { t } from "@/lib/i18n";
 import { upperFirst } from "@/lib/lower-first";
 import { reportsUsage, rowShare, usageRows, useEngineLimits, windowLabel, type EngineLimit } from "@/lib/limit-resets";
 import { shownShare, useUsageDisplay } from "@/lib/usage-display";
 import { NEAR_LIMIT_PERCENT } from "../../../shared/limit-reset";
-import { Icon } from "../Icon";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -121,9 +121,11 @@ export function UsageMeterRow({ engine }: { engine: string | undefined }) {
 const dismissed = new Set<string>();
 const dismissKey = (limit: EngineLimit) => `${limit.engine}:${limit.resetsAt ?? ""}`;
 
-/** Grok's composer-dock usage warning, shown near or at the engine's limit until dismissed for that reset. */
-export function UsageBanner({ engine, onSeeUsage }: { engine: string | undefined; onSeeUsage: () => void }) {
-  const limit = useEngineLimits().find((candidate) => candidate.engine === engine);
+interface UsageWarning { out: boolean; text: string; reset: string | null; dismiss: () => void }
+
+/** The engine's usage warning, near or at its limit until dismissed for that reset. */
+export function useUsageWarning(engine: string | undefined): UsageWarning | null {
+  const limit = useEngineLimits(Boolean(engine)).find((candidate) => candidate.engine === engine);
   const display = useUsageDisplay();
   const [, setHidden] = useState(0);
   if (!reportsUsage(limit) || dismissed.has(dismissKey(limit))) return null;
@@ -131,27 +133,28 @@ export function UsageBanner({ engine, onSeeUsage }: { engine: string | undefined
   if (!limit.blocked && used < NEAR_LIMIT_PERCENT) return null;
   const now = Date.now();
   const out = limit.blocked || used >= 100;
-  const reset = limit.resetsAt !== null && limit.resetsAt > now ? resetsIn(limit.resetsAt, now) : null;
+  return {
+    out,
+    text: out ? t("nativeUsage.banner.out", { engine: limit.name })
+      : t(display === "left" ? "nativeUsage.banner.nearLeft" : "nativeUsage.banner.near", { engine: limit.name, percent: shownShare(used, display) }),
+    reset: limit.resetsAt !== null && limit.resetsAt > now ? resetsIn(limit.resetsAt, now) : null,
+    dismiss: () => { dismissed.add(dismissKey(limit)); setHidden((count) => count + 1); },
+  };
+}
+
+export function UsageRow({ usage, sheet, asleep, onSeeUsage }: { usage: UsageWarning; sheet?: boolean; asleep?: boolean; onSeeUsage: () => void }) {
   return (
-    <div role="status" data-usage-banner={out ? "danger" : "warning"}
-      className={cn("flex items-center gap-2.5 rounded-[14px] py-2 pe-2 ps-3 backdrop-blur-md", out ? "bg-[color-mix(in_srgb,color-mix(in_srgb,var(--color-danger)_7%,var(--color-app))_85%,transparent)]" : "bg-[color-mix(in_srgb,color-mix(in_srgb,var(--color-ink)_4%,var(--color-app))_85%,transparent)]")}>
-      <PixelIcon name={out ? "batteryFull" : "battery"} />
-      <div className="min-w-0 flex-1">
-        <div className="text-[13px] leading-[18px] tracking-[-0.08px] text-ink">
-          {out ? t("nativeUsage.banner.out", { engine: limit.name })
-            : t(display === "left" ? "nativeUsage.banner.nearLeft" : "nativeUsage.banner.near", { engine: limit.name, percent: shownShare(used, display) })}
-        </div>
-        {reset && <div className="text-[13px] leading-[18px] tracking-[-0.08px] text-ink-secondary">{reset}</div>}
-      </div>
-      <button type="button" data-usage-see="" onClick={onSeeUsage}
-        className="h-7 shrink-0 cursor-pointer rounded-full bg-ink/[0.07] px-3 text-[12px] font-medium leading-4 text-ink transition-colors duration-[120ms] ease-out hover:bg-ink/[0.11] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus">
-        {t("nativeUsage.banner.see")}
-      </button>
-      <button type="button" aria-label={t("nativeUsage.banner.dismiss")} title={t("nativeUsage.banner.dismiss")}
-        onClick={() => { dismissed.add(dismissKey(limit)); setHidden((count) => count + 1); }}
-        className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink/[0.56] transition-colors duration-[120ms] ease-out hover:bg-ink/[0.06] hover:text-ink-secondary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus">
-        <Icon name="close" size={12} />
-      </button>
+    <div role="status" data-usage-banner={usage.out ? "reached" : "near"}>
+      <SheetRow sheet={sheet} wraps={!sheet} asleep={asleep} icon={<Gauge size={16} strokeWidth={1.75} className="text-warning" />} text={usage.text} detail={usage.reset}>
+        <SheetAction icon={ChartColumn} label={t("nativeUsage.banner.see")} onClick={onSeeUsage} data-usage-see="" />
+        <SheetAction icon={X} label={t("nativeUsage.banner.dismiss")} onClick={usage.dismiss} />
+      </SheetRow>
     </div>
   );
+}
+
+/** The usage warning as a card above a phone's message box. */
+export function UsageBanner({ usageEngine, onSeeUsage }: { usageEngine: string | undefined; onSeeUsage: () => void }) {
+  const usage = useUsageWarning(usageEngine);
+  return usage && <div data-composer-sheet="warning" className="composer-sheet mb-2 px-2"><UsageRow usage={usage} onSeeUsage={onSeeUsage} /></div>;
 }

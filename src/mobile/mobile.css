@@ -136,7 +136,7 @@ html[data-mobile-app] [data-selectable] :is(button, [role="button"]) { -webkit-u
 .dusk-mobile .side-panel [data-panel-share],
 .dusk-mobile [data-mobile-chat] form button { min-width: 44px; min-height: 44px; }
 /* small dismiss buttons inside composer strips keep their compact size and answer 44 through the coarse-pointer rule below */
-.dusk-mobile [data-mobile-chat] [data-grok-inset] :is([data-composer-attachment], [data-composer-reply], [data-composer-selection-quote]) button:not([role="menuitem"]) { min-width: 0; min-height: 0; }
+.dusk-mobile [data-mobile-chat] [data-grok-inset] :is([data-composer-attachment], [data-composer-reply], [data-composer-selection-quote], [data-failed-send]) button:not([role="menuitem"]) { min-width: 0; min-height: 0; }
 
 /* the rest (a code block's copy, a message's actions, a panel switch, an inline link) answer a 44px square around
    their centre without changing how they look; in the base layer, so a control placed with a position utility keeps it */

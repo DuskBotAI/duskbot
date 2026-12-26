@@ -280,21 +280,25 @@ export function isImageFile(file: { type: string; size?: number }): boolean {
   );
 }
 
-/** Chromium names a clipboard bitmap image.png and dates it now; a file on disk keeps its own name and date. */
-function isClipboardBitmap(file: File, now: number): boolean {
-  return file.name === "image.png" && file.type === "image/png" && now - file.lastModified < 5_000;
+/** Chromium names a clipboard bitmap image.png and dates it when it is read; a file on disk keeps its own name and date. */
+function clipboardBitmap(files: readonly File[], now: number): File | undefined {
+  return files.filter((file) => file.name === "image.png" && file.type === "image/png" && now - file.lastModified < 1_000)
+    .sort((a, b) => b.lastModified - a.lastModified)[0];
 }
 
 /** A clipboard holding a copied file and its picture (screenshot tools put both there) gives the file alone. */
 export function withoutBitmapTwin(files: File[], now = Date.now()): File[] {
-  const named = files.filter((file) => !isClipboardBitmap(file, now));
-  return named.length > 0 ? named : files;
+  const bitmap = files.length > 1 ? clipboardBitmap(files, now) : undefined;
+  return bitmap ? files.filter((file) => file !== bitmap) : files;
 }
 
-/** Every copied file, images among them, once one of them is not an image; else none, and the images paste as images. */
+/** Every copied file, images among them, once one of them is not an image; else none, and the images paste as images.
+ * An image bots cannot read (a TIFF) with its picture beside it pastes as the picture. */
 export function copiedDocuments(files: Iterable<File> | null | undefined): File[] {
-  const copied = withoutBitmapTwin(Array.from(files ?? []));
-  return copied.some((file) => !isImageFile(file)) ? copied : [];
+  const all = Array.from(files ?? []);
+  const copied = withoutBitmapTwin(all);
+  const pictured = copied.length < all.length;
+  return copied.some((file) => !isImageFile(file) && !(pictured && file.type.startsWith("image/"))) ? copied : [];
 }
 
 /** Items first: Chromium on macOS exposes screenshots via items while clipboardData.files may stay empty. */

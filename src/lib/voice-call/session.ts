@@ -74,7 +74,7 @@ export interface CallIo {
   /** Null where the computer has no voice of its own. */
   systemVoice: (speed: () => number, language?: string) => SystemVoice | null;
   /** Null where the computer has no recognizer of its own. */
-  systemListener: (onSaid: (text: string) => void, language?: string, vocabulary?: string[], onFailed?: (reason?: string, service?: string) => void, onLevel?: (level: number) => void) => FallbackListener | null;
+  systemListener: (onSaid: (text: string) => void, language?: string, vocabulary?: string[], onFailed?: (reason?: string, service?: string) => void, onLevel?: (level: number) => void, onWords?: (text: string) => void) => FallbackListener | null;
   /** iOS and Android give the microphone to one listener at a time: with the page's open, the phone's own recognizer or
    * voice silences it or hears nothing. */
   oneMic: () => boolean;
@@ -98,7 +98,7 @@ const defaultIo = (): CallIo => ({
   player: (render, prepare, events, system) => new CallPlayer(render, prepare, events, system),
   now: () => performance.now(),
   systemVoice: (speed, language) => (systemVoiceAvailable() ? { use: () => true, speak: (text, signal) => systemSpeak(text, { speed: speed(), signal, language }) } : null),
-  systemListener: (onSaid, language, vocabulary, onFailed, onLevel) => (systemListenerAvailable() ? new SystemListener(onSaid, language, vocabulary, onFailed, onLevel) : null),
+  systemListener: (onSaid, language, vocabulary, onFailed, onLevel, onWords) => (systemListenerAvailable() ? new SystemListener(onSaid, language, vocabulary, onFailed, onLevel, onWords) : null),
   oneMic: () => phoneVoice() !== null,
   pollMs: 1_500,
   chime: (kind) => playChime(kind),
@@ -117,6 +117,10 @@ export class VoiceCallSession {
   private micOpening: Promise<boolean> | null = null;
   /** Settles once the recognizer has let go of the microphone. */
   private listenerGone: Promise<void> = Promise.resolve();
+  /** The phone's recognizer has words of a turn it has not finished; with the page's microphone closed, only it can tell
+   * that the person is talking. */
+  private recognizerMidTurn = false;
+  private readonly deviceVoice: boolean;
   private release: (() => void) | null = null;
   private closed = false;
   private ready = false;
@@ -197,6 +201,7 @@ export class VoiceCallSession {
     this.speed = opts.speed;
     this.callId = `vc-${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`;
     const system = this.io.systemVoice(() => this.speed, opts.language);
+    this.deviceVoice = system !== null;
     this.player = this.io.player(
       (text, signal) => this.render(text, signal),
       (text, signal) => this.prepareText(text, signal),
@@ -205,10 +210,14 @@ export class VoiceCallSession {
         onIdle: () => this.refresh(),
         onError: () => {},
       },
-      system ? { use: () => !this.speaksWithAccount() && !this.halves.speak, speak: (text, signal) => this.speakWithSystem(system, text, signal) } : null,
+      system ? { use: () => this.usesDeviceVoice(), speak: (text, signal) => this.speakWithSystem(system, text, signal) } : null,
     );
     this.listener = this.io.systemListener((text) => this.heardBySystem(text), opts.language, vocabularyHints(this.vocabulary), (reason, service) => this.listenerFailed(reason, service), (level) => {
       if (this.oneMic && !this.mic) this.micLevel = level;
+    }, (text) => {
+      if (!this.oneMic || this.closed) return;
+      this.recognizerMidTurn = true;
+      this.set({ heard: [this.heardPrefix, text].filter(Boolean).join(" ") });
     });
   }
 
@@ -235,6 +244,10 @@ export class VoiceCallSession {
     if (this.voice === "account" || (!this.builtInSpeaks && this.accountVoice)) return true;
     if (this.accountService && this.voiceKnown && !this.halves.speak) this.accountKept = true;
     return this.accountKept;
+  }
+
+  private usesDeviceVoice(): boolean {
+    return this.deviceVoice && !this.speaksWithAccount() && !this.halves.speak;
   }
 
   /** Whether the page's own turns are turned into text, rather than the computer's recognizer hearing on its own. */
@@ -267,7 +280,7 @@ export class VoiceCallSession {
   private syncListener(): void {
     const listener = this.listener;
     if (!listener) return this.syncMic();
-    const want = this.ready && !this.closed && !this.pageHears() && !listener.failed && !this.snapshot.muted && (!this.player.speaking || this.replyUnheard);
+    const want = this.ready && !this.closed && (!this.pageHears() || this.recognizerMidTurn) && !listener.failed && !this.snapshot.muted && (!this.player.speaking || this.replyUnheard);
     if (want && !listener.active) {
       if (this.oneMic) this.closeMic();
       listener.start();
@@ -277,6 +290,8 @@ export class VoiceCallSession {
 
   private stopListener(): void {
     if (this.oneMic) this.micLevel = 0;
+    this.recognizerMidTurn = false;
+    this.armHold();
     this.listenerGone = Promise.resolve(this.listener?.stop()).catch(() => undefined);
   }
 
@@ -284,6 +299,10 @@ export class VoiceCallSession {
     this.mic?.close();
     this.mic = null;
     this.utterance = null;
+    if (this.barging) {
+      this.barging = false;
+      this.player.duck(false);
+    }
     this.vad.reset();
   }
 
@@ -291,7 +310,9 @@ export class VoiceCallSession {
   private pageMicWanted(): boolean {
     if (this.closed || this.snapshot.phase === "error") return false;
     if (!this.oneMic) return true;
-    return !this.player.systemSpeaking && (this.pageHears() || !this.listener || this.listener.failed);
+    // it stays closed between the sentences of a reply the phone's own voice reads
+    if (this.player.systemSpeaking || (this.player.speaking && this.usesDeviceVoice()) || this.recognizerMidTurn) return false;
+    return this.pageHears() || !this.listener || this.listener.failed;
   }
 
   private syncMic(): void {
@@ -302,6 +323,7 @@ export class VoiceCallSession {
   private openMic(): Promise<boolean> {
     return (this.micOpening ??= this.takeMic().finally(() => {
       this.micOpening = null;
+      this.syncMic();
     }));
   }
 
@@ -326,8 +348,10 @@ export class VoiceCallSession {
   private async speakWithSystem(system: SystemVoice, text: string, signal: AbortSignal): Promise<void> {
     if (this.oneMic) {
       await this.micOpening;
+      if (signal.aborted) return this.syncMic();
       this.closeMic();
       await this.listenerGone;
+      if (signal.aborted) return this.syncMic();
     }
     await system.speak(text, signal);
   }
@@ -335,6 +359,8 @@ export class VoiceCallSession {
   /** With nothing else to hear the call, a recognizer that refused would leave it listening to nobody. */
   private listenerFailed(reason?: string, service?: string): void {
     if (this.closed) return;
+    this.recognizerMidTurn = false;
+    this.armHold();
     if (this.hearing !== "system") return this.syncMic();
     const blocked = reason === "mic-denied" || reason === "microphone-blocked";
     if (service && reason?.startsWith("service-")) return this.set({ phase: "error", error: { kind: "service-failed", service } });
@@ -358,13 +384,15 @@ export class VoiceCallSession {
   }
 
   private heardBySystem(heard: string): void {
-    if (this.closed || this.pageHears()) return;
+    if (this.closed || (this.pageHears() && !this.recognizerMidTurn)) return;
+    this.recognizerMidTurn = false;
     const text = this.mend(heard);
     this.utterance = null;
     this.vad.reset();
     const now = this.io.now();
     const stoppedAt = Math.max(this.vad.lastVoiceAt, now - SYSTEM_ENDPOINT_MS);
     this.hold([this.heardPrefix, text].filter(Boolean).join(" ").trim(), { stoppedAt, endpointAt: now, transcribedAt: now });
+    if (this.oneMic) this.syncListener();
   }
 
   /** Keeps what was heard until the person has been quiet for a real pause; words they add before then join it. */
@@ -378,12 +406,12 @@ export class VoiceCallSession {
   private armHold(): void {
     if (this.holdTimer) clearTimeout(this.holdTimer);
     this.holdTimer = null;
-    if (!this.heardPrefix || !this.heldAt || this.utterance || this.closed) return;
+    if (!this.heardPrefix || !this.heldAt || this.utterance || this.recognizerMidTurn || this.closed) return;
     const quiet = turnQuietMs(this.heardPrefix);
     const lastWord = Math.max(this.vad.lastVoiceAt, this.heldAt.stoppedAt);
     this.holdTimer = setTimeout(() => {
       this.holdTimer = null;
-      if (this.utterance || this.closed || !this.heldAt) return;
+      if (this.utterance || this.recognizerMidTurn || this.closed || !this.heldAt) return;
       // a voice just starting again counts from its own last sound
       if (this.vad.lastVoiceAt > lastWord) return this.armHold();
       const said = this.heardPrefix;
@@ -422,7 +450,7 @@ export class VoiceCallSession {
     // the phone's recognizer takes the audio session, which would cut the chime off
     if (this.oneMic && !this.mic) {
       await this.chimed;
-      if (this.closed) return;
+      if (this.closed || this.state.error) return;
     }
     this.ready = true;
     this.set({ phase: "listening", startedAt: Date.now() });
@@ -510,7 +538,7 @@ export class VoiceCallSession {
 
   /** The person is not in the middle of a turn: nothing being said, nothing heard waiting to be sent. */
   private floorFree(): boolean {
-    return this.closed || (!this.utterance && !this.heardPrefix);
+    return this.closed || (!this.utterance && !this.recognizerMidTurn && !this.heardPrefix);
   }
 
   /** A reply's first words wait for the connect chime and for the person to finish what they are saying. */

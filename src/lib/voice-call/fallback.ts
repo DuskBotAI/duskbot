@@ -50,10 +50,12 @@ export class SystemListener {
   private readonly vocabulary: string[];
   private readonly onFailed: (reason?: string, service?: string) => void;
   private readonly onLevel: (level: number) => void;
+  private readonly onWords: (text: string) => void;
 
-  constructor(onSaid: (text: string) => void, language?: string, vocabulary: string[] = [], onFailed: (reason?: string, service?: string) => void = () => {}, onLevel: (level: number) => void = () => {}) {
+  constructor(onSaid: (text: string) => void, language?: string, vocabulary: string[] = [], onFailed: (reason?: string, service?: string) => void = () => {}, onLevel: (level: number) => void = () => {}, onWords: (text: string) => void = () => {}) {
     this.onSaid = onSaid;
     this.onLevel = onLevel;
+    this.onWords = onWords;
     this.onFailed = onFailed;
     this.language = language;
     this.vocabulary = vocabulary;
@@ -82,8 +84,12 @@ export class SystemListener {
     };
     this.offs = [
       bridge.onSpeechTranscript((line) => {
-        if (!this.running || line.error || typeof line.text !== "string" || line.partial !== false) return;
+        if (!this.running || line.error || typeof line.text !== "string") return;
         const said = line.text.trim();
+        if (line.partial !== false) {
+          if (said) this.onWords(said);
+          return;
+        }
         if (said) this.onSaid(said);
       }),
       bridge.onSpeechEnd(({ code, reason }) => {

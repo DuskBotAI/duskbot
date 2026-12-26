@@ -29,6 +29,7 @@ function harness(opts: { vocabulary?: VocabTerm[]; heard?: string[]; micError?: 
   let downloads = opts.model === "downloading" ? 3 : 0;
   let system: SystemVoice | null = null;
   let said: ((text: string) => void) | null = null;
+  let words: ((text: string) => void) | undefined;
   let listenerFailed: ((reason?: string, service?: string) => void) | undefined;
   const languages: { voice?: string; listener?: string } = {};
   let render: ((text: string, signal: AbortSignal) => Promise<ArrayBuffer>) | null = null;
@@ -72,7 +73,8 @@ function harness(opts: { vocabulary?: VocabTerm[]; heard?: string[]; micError?: 
       languages.voice = language;
       return { use: () => true, speak: async () => { owners.push("voice"); } };
     },
-    systemListener: (onSaid, language, _vocabulary, onFailed) => {
+    systemListener: (onSaid, language, _vocabulary, onFailed, _onLevel, onWords) => {
+      words = onWords;
       languages.listener = language;
       listenerFailed = onFailed;
       if (!opts.listener) return null;
@@ -97,7 +99,7 @@ function harness(opts: { vocabulary?: VocabTerm[]; heard?: string[]; micError?: 
   const settle = async () => {
     for (let i = 0; i < 10; i += 1) await vi.advanceTimersByTimeAsync(0);
   };
-  return { owners, session, actions, player, mic, frames, settle, requests, chimes, listener, languages, render: (text: string) => render!(text, new AbortController().signal), playerIdle: () => idle?.(), systemVoice: () => system, saySystem: (text: string) => said?.(text), failListener: (reason?: string, service?: string) => { listener.failed = true; listener.active = false; listenerFailed?.(reason, service); }, advance: async (ms: number) => { clock += ms; await vi.advanceTimersByTimeAsync(ms); } };
+  return { owners, session, actions, player, mic, frames, settle, requests, chimes, listener, languages, render: (text: string) => render!(text, new AbortController().signal), playerIdle: () => idle?.(), systemVoice: () => system, saySystem: (text: string) => said?.(text), hearWords: (text: string) => words?.(text), failListener: (reason?: string, service?: string) => { listener.failed = true; listener.active = false; listenerFailed?.(reason, service); }, advance: async (ms: number) => { clock += ms; await vi.advanceTimersByTimeAsync(ms); } };
 }
 
 beforeEach(() => vi.useFakeTimers());
@@ -658,6 +660,23 @@ describe("VoiceCallSession", () => {
       await frames(VOICE, 25);
       await frames(QUIET, 80);
       expect(actions.sent.map(([text]) => text)).toEqual(["what's on my calendar"]);
+      session.close();
+    });
+
+    it("keeps the recognizer until the sentence being said is finished, and joins it to what came before", async () => {
+      const { session, owners, hearWords, saySystem, actions, advance } = harness({ oneMic: true, listener: true, model: "downloading" });
+      await session.start();
+      saySystem("I want to go to");
+      await advance(300);
+      hearWords("the station");
+      expect(session.state.heard).toBe("I want to go to the station");
+      await advance(5_000);
+      expect(actions.sent).toEqual([]);
+      expect(owners).toEqual(["recognizer"]);
+      saySystem("the station today.");
+      await advance(3_000);
+      expect(actions.sent.map(([text]) => text)).toEqual(["I want to go to the station today."]);
+      expect(owners).toEqual(["recognizer", "recognizer off", "page"]);
       session.close();
     });
 

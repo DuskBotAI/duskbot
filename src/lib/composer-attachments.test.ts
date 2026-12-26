@@ -426,6 +426,25 @@ describe("a copied image file that also carries its picture", () => {
     expect(withoutBitmapTwin([shot, bitmap()])).toEqual([shot]);
   });
 
+  it("comes in once through the clipboard's items and its files", () => {
+    const shot = onDisk("shot.png");
+    const twin = bitmap();
+    expect(clipboardImageFiles({ items: [shot, twin].map((file) => ({ kind: "file", type: file.type, getAsFile: () => file })), files: [] })).toEqual([shot]);
+    expect(clipboardImageFiles({ files: [shot, twin] })).toEqual([shot]);
+  });
+
+  it("comes in once even when the file itself is a fresh image.png", () => {
+    const now = Date.now();
+    const saved = new File(["x"], "image.png", { type: "image/png", lastModified: now - 200 });
+    expect(withoutBitmapTwin([saved, new File(["y"], "image.png", { type: "image/png", lastModified: now })], now)).toEqual([saved]);
+  });
+
+  it("pastes the picture of an image bots cannot read", () => {
+    const tiff = new File(["x"], "scan.tiff", { type: "image/tiff", lastModified: 1 });
+    expect(copiedDocuments([tiff, bitmap()])).toEqual([]);
+    expect(copiedDocuments([tiff])).toEqual([tiff]);
+  });
+
   it("leaves a copied document's preview picture behind", () => {
     const pdf = new File(["x"], "plan.pdf", { type: "application/pdf", lastModified: 1 });
     expect(copiedDocuments([pdf, bitmap()])).toEqual([pdf]);

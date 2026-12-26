@@ -288,10 +288,7 @@ private struct ReviewBlock: View {
     }), axis: tall ? .vertical : .horizontal)
       .font(DuskFont.bubble)
       .lineLimit(tall ? 3...12 : 1...1)
-      .tellsCardTyping()
-      .padding(.horizontal, 12)
-      .padding(.vertical, 10)
-      .frame(minHeight: DuskMetric.touch)
+      .cardField(insets: EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12))
       .background(DuskColor.app, in: .rect(cornerRadius: 10, style: .continuous))
       .accessibilityLabel(label)
   }
@@ -455,9 +452,7 @@ private struct QuestionCard: View {
         .font(DuskFont.bubble)
         .lineLimit(1...6)
         .focused($typing)
-        .tellsCardTyping()
-        .padding(.leading, 14)
-        .padding(.vertical, 12)
+        .cardField(insets: EdgeInsets(top: 12, leading: 14, bottom: 12, trailing: 0))
         .accessibilityLabel(question.options.isEmpty ? question.question : "Something else")
       if questions.count == 1, !question.multiSelect || question.options.isEmpty {
         Button {
@@ -503,11 +498,13 @@ extension EnvironmentValues {
 }
 
 extension View {
-  /// Tells the chat while this field, inside a card, has the keyboard.
-  func tellsCardTyping() -> some View { modifier(TellsCardTyping()) }
+  /// A field inside a card: a tap anywhere in its box starts typing, not only on its line of text, and the chat hears
+  /// that the card is being typed into.
+  func cardField(insets: EdgeInsets) -> some View { modifier(CardField(insets: insets)) }
 }
 
-private struct TellsCardTyping: ViewModifier {
+private struct CardField: ViewModifier {
+  let insets: EdgeInsets
   @Environment(CardTyping.self) private var typing: CardTyping?
   @Environment(\.cardRowId) private var rowId
   @FocusState private var focused: Bool
@@ -515,6 +512,10 @@ private struct TellsCardTyping: ViewModifier {
   func body(content: Content) -> some View {
     content
       .focused($focused)
+      .padding(insets)
+      .frame(minHeight: DuskMetric.touch)
+      .contentShape(.rect)
+      .onTapGesture { focused = true }
       .onChange(of: focused) { _, on in typing?.changed(rowId, typing: on) }
   }
 }

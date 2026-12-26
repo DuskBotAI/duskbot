@@ -31,6 +31,21 @@ enum CapacitorFixture {
 }
 
 @Suite struct MigrationTests {
+  @Test func `forgetting a place takes what the old app kept for it, and only that`() throws {
+    let legacy = UserDefaults(suiteName: "duskkit-left-\(UUID().uuidString)")!
+    let prefix = "CapacitorStorage.dusk.mobile."
+    legacy.set(#"[{"id":"a","label":"Cloud"},{"id":"b","label":"Mac"}]"#, forKey: prefix + "connections.v1")
+    legacy.set("a", forKey: prefix + "active.v1")
+    for id in ["a", "b"] { legacy.set("[unsent words]", forKey: prefix + "outbox." + id) }
+    CapacitorLeftovers.forget(placeId: "a", in: legacy)
+    #expect(legacy.string(forKey: prefix + "outbox.a") == nil && legacy.string(forKey: prefix + "active.v1") == nil)
+    #expect(legacy.string(forKey: prefix + "outbox.b") != nil)
+    let left = try JSONDecoder().decode([JSONValue].self, from: Data(try #require(legacy.string(forKey: prefix + "connections.v1")).utf8))
+    #expect(left.map { $0["label"]?.stringValue } == ["Mac"])
+    CapacitorLeftovers.forget(placeId: "b", in: legacy)
+    #expect(legacy.string(forKey: prefix + "connections.v1") == nil)
+  }
+
   @Test func `connections parse into native records with routes, relay and scopes`() {
     let places = CapacitorMigration.places(fromConnections: CapacitorFixture.connections)
     #expect(places.map(\.id).count == 4)

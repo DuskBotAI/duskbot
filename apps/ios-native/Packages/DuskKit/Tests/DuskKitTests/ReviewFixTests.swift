@@ -112,6 +112,31 @@ import Testing
     #expect(reported.first?.record.id == gone.id && reported.first?.botIds == ["b1"] && Set(reported.first?.threadIds ?? []) == ["t1", "t2"])
   }
 
+  @Test func `signing out tells the cloud to drop this phone, and leaves nothing of it here`() async throws {
+    let host = "d0signout.dusk.bot"
+    StubProtocol.reset(host: host, ["DELETE /api/mobile/devices/dev-cloud": (200, "{}")])
+    StubProtocol.reset(host: "mac-out.test", [:])
+    let store = PlaceStore(defaults: UserDefaults(suiteName: "duskkit-out-\(UUID().uuidString)")!, secrets: MemorySecretStore())
+    var cloud = OpenRouteTests.place("cloud-\(UUID().uuidString)", env: "env-c", host: host)
+    cloud.deviceId = "dev-cloud"
+    let mac = OpenRouteTests.place("mac-\(UUID().uuidString)", env: "env-m", host: "mac-out.test")
+    try store.save(cloud, token: "t-cloud")
+    try store.save(mac, token: "t-mac")
+    let cache = DiskCache(scope: cloud.id)
+    cache.saveHome(BotsSnapshot(bots: [], groups: [], sections: []))
+    Outbox(store: store, placeId: cloud.id).hold(OutboxEntry(botId: "b1", message: OutgoingMessage(text: "unsent", threadId: "t1")))
+    let s = DuskSession(store: store, deviceName: "Test", appVersion: "0.1", migrate: false, network: StubProtocol.session())
+    var gone: [String] = []
+    s.onForgetPlace = { gone.append($0.record.id) }
+    await s.signOutAccount()
+    DiskCache.settle()
+    #expect(StubProtocol.seen(host: host).filter { $0.method == "DELETE" }.map(\.url.path) == ["/api/mobile/devices/dev-cloud"])
+    #expect(!StubProtocol.seen(host: "mac-out.test").contains { $0.method == "DELETE" })
+    #expect(try store.token(for: cloud.id) == nil && store.places().map(\.id) == [mac.id])
+    #expect(try store.token(for: mac.id) == "t-mac")
+    #expect(cache.loadHome() == nil && Outbox(store: store, placeId: cloud.id).entries().isEmpty && gone == [cloud.id])
+  }
+
   @Test func `sign-out forgets only the account's clouds, by their addresses`() throws {
     let (_, store) = try session()
     let cloud = OpenRouteTests.place("cloud-\(UUID().uuidString)", env: "env-c", host: "d0123.dusk.bot")

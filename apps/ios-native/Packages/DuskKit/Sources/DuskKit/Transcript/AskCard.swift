@@ -92,7 +92,11 @@ public struct AskCard: Sendable, Hashable, Identifiable {
     guard !answered.isEmpty else { return card["dismissed"].isTruthy ? line("Cancelled") : nil }
     let allowed = answered == "allow"
     if permission.buys { return .line(allowed ? "You confirmed this purchase" : "Cancelled, nothing was bought") }
-    if permission.review != nil { return line(allowed ? "Sent" : "Not sent") }
+    switch permission.review {
+    case .email: return .line(allowed ? "Email sent" : "Email not sent")
+    case .message(_, _, _, let post, _, _, _): return .line(post ? (allowed ? "Posted" : "Not posted") : (allowed ? "Message sent" : "Message not sent"))
+    case .purchase, nil: break
+    }
     if card["undone"].isTruthy { return line("Undone") }
     return line(allowed ? "Allowed" : applies ? "Cancelled" : "Denied")
   }

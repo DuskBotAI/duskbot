@@ -410,13 +410,8 @@ struct PlaceDetailPane: View {
     }
   }
 
-  /// The open place unpairs through the session; another one is forgotten here with everything kept for it.
   private func remove(_ place: PlaceRecord) async {
-    if place.id == session.place?.id {
-      await session.forgetPlace()
-    } else {
-      await session.forget(placeIds: [place.id])
-    }
+    await session.unpair(placeIds: [place.id])
     dismiss()
   }
 }

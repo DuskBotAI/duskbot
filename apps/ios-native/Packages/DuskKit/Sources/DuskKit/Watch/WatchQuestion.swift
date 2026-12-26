@@ -26,12 +26,15 @@ public struct WatchApproval: Sendable, Equatable {
   /// False when the wrist can't show what would be allowed (a skill's text): it can only be denied here.
   public var canAllow: Bool
   public var buys: Bool
+  /// What a purchase comes to, shipping and tax included.
+  public var total: String?
 
   /// Nil for a question, which takes a choice or the person's own words.
   public init?(_ message: WireMessage) {
     guard let card = AskCard(message, botName: "") else { return nil }
     guard case .permission(let permission) = card.ask else { return nil }
     buys = permission.buys
+    if case .purchase(_, _, _, let sum, _, _, _) = permission.review, !sum.isEmpty { total = sum }
     needsTap = permission.buys || permission.kind != .tool
     canAllow = permission.kind != .skill
   }

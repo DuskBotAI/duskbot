@@ -110,10 +110,7 @@ private extension View {
     font(DuskFont.bubble)
       .textInputAutocapitalization(.never)
       .autocorrectionDisabled()
-      .tellsCardTyping()
-      .padding(.horizontal, 12)
-      .padding(.vertical, 10)
-      .frame(minHeight: DuskMetric.touch)
+      .cardField(insets: EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12))
       .background(DuskColor.app, in: .rect(cornerRadius: 10, style: .continuous))
       // keys, addresses and passwords read left to right in any language
       .environment(\.layoutDirection, .leftToRight)

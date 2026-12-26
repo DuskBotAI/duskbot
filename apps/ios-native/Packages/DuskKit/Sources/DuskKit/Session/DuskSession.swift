@@ -588,11 +588,37 @@ public final class DuskSession {
     if (try? await client.data(.json("POST", "/api/dashboard/link", body, background: true))) != nil { store.setLocal(key, "1") }
   }
 
-  /// Unpairs the active place: removes this phone on the place (best effort, 5 s) and forgets it here.
+  /// Unpairs the active place.
   public func forgetPlace() async {
-    guard let place else { return }
-    if let client, let deviceId = place.deviceId { try? await client.removeDevice(id: deviceId) }
-    await forget(placeIds: [place.id])
+    if let place { await unpair(placeIds: [place.id]) }
+  }
+
+  /// Unpairs places: each drops this phone (best effort, 5 s), so its session ends and it sends no more notifications,
+  /// and is forgotten here.
+  public func unpair(placeIds: [String]) async {
+    let ids = Set(placeIds)
+    let leaving = store.places().filter { ids.contains($0.id) }
+    await withTaskGroup(of: Void.self) { group in
+      for record in leaving {
+        guard let deviceId = record.deviceId else { continue }
+        if record.id == place?.id, let client {
+          group.addTask { try? await client.removeDevice(id: deviceId) }
+        } else if let token = try? store.token(for: record.id) {
+          let clients = record.via.compactMap { route -> APIClient? in
+            guard let url = route.directURL, url.scheme == "https" else { return nil }
+            return try? APIClient(baseURL: url, token: token, session: network)
+          }
+          group.addTask {
+            for client in clients {
+              do throws(DuskError) { return try await client.removeDevice(id: deviceId) } catch {
+                if [401, 404].contains(error.status) { return }
+              }
+            }
+          }
+        }
+      }
+    }
+    await forget(placeIds: placeIds)
   }
 
   /// Forgets saved places on this phone only: record, token and relay keys (the old app's copies too), unsent
@@ -613,8 +639,7 @@ public final class DuskSession {
       onForgetPlace?(ForgottenPlace(record: record, botIds: bots.map(\.id), threadIds: bots.flatMap { [$0.threadId] + $0.tasks.map(\.threadId) }.filter { !$0.isEmpty }))
       try? store.remove(record.id)
       store.setLocal("account.enrolled.\(record.id)", nil)
-      CapacitorKeychain().remove("token.\(record.id)")
-      CapacitorKeychain().remove("relay.\(record.id)")
+      CapacitorLeftovers.forget(placeId: record.id)
       cache.remove()
       #if os(iOS)
       WatchLink.shared.forget(placeId: record.id)
@@ -644,21 +669,23 @@ public final class DuskSession {
   public func signOutAccount() async {
     let clouds = await accountCloudsHere()
     await account.signOut()
-    await forget(placeIds: clouds)
+    await unpair(placeIds: clouds)
   }
 
   /// Deletes the account and forgets its dusk clouds here.
   public func deleteAccount() async throws(AccountError) {
     let clouds = await accountCloudsHere()
     try await account.deleteAccount()
-    await forget(placeIds: clouds)
+    await unpair(placeIds: clouds)
   }
 
   private func accountCloudsHere() async -> [String] {
     if account.places == nil { try? await account.loadPlaces() }
-    if let known = account.places { return Self.accountCloudPlaceIds(known, in: places) }
+    let owner = account.profile?.id
+    let theirs = places.filter { $0.cloud != nil && $0.cloud?.accountId == owner }.map(\.id)
+    if let known = account.places { return Array(Set(Self.accountCloudPlaceIds(known, in: places) + theirs)) }
     // the account's list could not be read: dusk clouds are the places served from dusk.bot
-    return places.filter { record in record.via.contains { $0.directURL?.host()?.lowercased().hasSuffix(".dusk.bot") ?? false } }.map(\.id)
+    return places.filter { record in record.via.contains { $0.directURL?.host()?.lowercased().hasSuffix(".dusk.bot") ?? false } }.map(\.id) + theirs
   }
 
   // MARK: live stream

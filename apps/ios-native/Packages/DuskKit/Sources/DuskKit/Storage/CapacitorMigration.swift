@@ -35,6 +35,25 @@ public struct CapacitorKeychain: SecretStore {
   }
 }
 
+/// What the old app kept goes with the thing it was for: a place forgotten here, an account signed out.
+public enum CapacitorLeftovers {
+  public static func forget(placeId: String, in defaults: UserDefaults = .standard) {
+    for key in ["token", "relay"] { CapacitorKeychain().remove("\(key).\(placeId)") }
+    let prefix = "CapacitorStorage.dusk.mobile."
+    for key in ["outbox", "route"] { defaults.removeObject(forKey: "\(prefix)\(key).\(placeId)") }
+    if defaults.string(forKey: prefix + "active.v1") == placeId { defaults.removeObject(forKey: prefix + "active.v1") }
+    guard let text = defaults.string(forKey: prefix + "connections.v1"), let saved = try? JSONDecoder().decode([JSONValue].self, from: Data(text.utf8)) else { return }
+    let left = saved.filter { $0["id"]?.stringValue != placeId }
+    if left.isEmpty {
+      defaults.removeObject(forKey: prefix + "connections.v1")
+    } else if left.count < saved.count, let data = try? JSONEncoder().encode(left) {
+      defaults.set(String(decoding: data, as: UTF8.self), forKey: prefix + "connections.v1")
+    }
+  }
+
+  public static func forgetAccount() { CapacitorKeychain().remove("dusk.account") }
+}
+
 /// First-launch move of what the Capacitor app saved, so a person updating to the native app keeps their places, sign-in
 /// and unsent messages without pairing again (protocol.md, open points). Reads `@capacitor/preferences` 8.0.1 items
 /// (`UserDefaults.standard`, keys `CapacitorStorage.<key>`) and the old Keychain items; never deletes either. Runs until

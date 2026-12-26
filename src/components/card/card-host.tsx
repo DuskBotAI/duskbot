@@ -33,13 +33,14 @@ export const CARD_TINT = 0.24;
 const WORDS_MIN = 4.5;
 
 function wordsOn(color: MausColor, scheme: "light" | "dark"): string {
-  const { bubble } = grokFill(color, scheme);
-  return [GROUND[scheme], FURTHEST[scheme]].reduce((words, ground) => toneForSurface(words, mixSrgb(bubble, ground, CARD_TINT), WORDS_MIN), bubble);
+  const { button } = grokFill(color, scheme);
+  return [GROUND[scheme], FURTHEST[scheme]].reduce((words, ground) => toneForSurface(words, mixSrgb(button, ground, CARD_TINT), WORDS_MIN), button);
 }
 
-/** The bot's own colour, as its person's bubbles wear it, and that colour as words that read on its own tint. */
+/** The bot's own colour, as its buttons wear it, and that colour as words that read on its own tint. A grey bot's bubble
+ * is as dark as a card's unlit marks at night; its button is near white there, and every other colour has one tone for both. */
 export function cardHue(color: MausColor | undefined): Record<string, string> {
   if (!color) return {};
   const light = grokFill(color, "light"), dark = grokFill(color, "dark");
-  return { "--card-hue": bothSchemes(light.bubble, dark.bubble), "--card-hue-ink": bothSchemes(light.ink, dark.ink), "--card-hue-text": bothSchemes(wordsOn(color, "light"), wordsOn(color, "dark")) };
+  return { "--card-hue": bothSchemes(light.button, dark.button), "--card-hue-ink": bothSchemes(light.buttonInk, dark.buttonInk), "--card-hue-text": bothSchemes(wordsOn(color, "light"), wordsOn(color, "dark")) };
 }

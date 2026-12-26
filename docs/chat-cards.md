@@ -87,7 +87,9 @@ or none from 10,000. A slider's own value is what the person set: never rounded 
 ## Drawing rules every app keeps
 
 - The card takes the message's full width; no text is smaller than the chat's own small size; every control is 44 points.
-- Colour is the bot's. A card reads right to left when its first letter does.
+- Colour is the bot's, in its button tone, not its bubble's: a grey bot's marks are near white (`#f5f5f5`, dark tick)
+  at night, where its bubble (`#3b3b3b`) would vanish among the unlit ones. Lit against unlit is 4.5:1 for grey.
+- A card reads right to left when its first letter does.
 - A slider follows the finger exactly and snaps on release; it never takes a vertical scroll. Its place, and a step the
   person ticked, are kept for that message on that device.
 - Haptics: a light tick as a slider passes a step, on a button and on a step ticked; success when the last step is

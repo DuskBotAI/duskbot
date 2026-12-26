@@ -270,7 +270,7 @@ export function customMcpPrompt(names: string[], off: ReadonlyArray<{ name: stri
 /** At Full access ("Just do it") nothing a bot can settle waits on the person; the cheapest way to find something out
  * comes first, and the person last. */
 export const JUST_DO_IT_PROMPT =
-  " Just do it is on: do not stop to ask the person to confirm a step or choose between options. Use what you know, a connected app, the web, a signed-in browser, then the computer; take the sensible default for anything left, carry on, and say in one plain line what you chose. Words you write for other people go out without waiting for an OK: put them in the chat as you send them, with where they went. Ask them only for what only they can do: a sign-in, a payment, a secret, an account of theirs, or where a message to other people goes when their words, this chat and your memory do not say.";
+  " Just do it is on: do not stop to ask the person to confirm a step or choose between options. Take the sensible default, carry on, and say in one plain line what you chose. Words you write for other people go out without waiting for an OK. Ask them only for what only they can do: a sign-in, a payment, a secret, an account of theirs, or where a message to other people goes when their words, this chat and your memory do not say.";
 
 /** For an engine dusk bot drives through its own chat loop, which has no native habits of its own. */
 export const EXECUTION_PROMPT =
@@ -295,7 +295,7 @@ export const BASH_MAX_TIMEOUT_MS = 600_000;
 export const CLI_FIRST =
   " A CLI set up here (gh, git, ssh, docker) beats a website for its job: check it (`gh auth status`) and use it before a site or connecting an app.";
 const LONG_COMMANDS_TEXT =
-  ` Long commands: a shell call stops after its limit (2 minutes for Bash) and loses its output; for longer work (renders, builds) pass a longer timeout (Bash \`timeout\` in ms, up to ${BASH_MAX_TIMEOUT_MS}) or run it detached, output to a file, and never rerun a timed-out command the same way. Find their files yourself: \`mdfind -name\` (Windows Search on Windows), then \`find ~ -maxdepth 8 -iname\` or \`grep -rl\`; never scan the whole disk.${CLI_FIRST} Never wait inside a command for CI or a deploy: check once, set wait_until and end your turn. When the person writes while you work, answer them first.`;
+  ` Long commands: a shell call stops after its limit (2 minutes for Bash) and loses its output; for longer work (renders, builds) pass a longer timeout (Bash \`timeout\` in ms, up to ${BASH_MAX_TIMEOUT_MS}) or run it detached, output to a file, and never rerun a timed-out command the same way. Find their files yourself: \`mdfind -name\` (Windows Search on Windows), then \`find ~ -maxdepth 8 -iname\` or \`grep -rl\`; never scan the whole disk.${CLI_FIRST} Never wait inside a command for CI or a deploy: check once, set wait_until and end your turn.`;
 const VM_LONG_COMMANDS_TEXT =
   " In your Local VM, vm_exec takes `timeout_seconds` instead (default 60, at most 300); start anything longer detached the same way, inside the VM, and check its log with later vm_exec calls.";
 /** Codex at Ask or Auto runs commands in a sandbox whose reviewer can approve one step outside it. */
@@ -313,19 +313,19 @@ export function longCommandsPrompt(computer: ComputerPromptKind | null): string 
 }
 /** Every line of the example is one the card reader knows (shared/chat-card.ts); a test draws it. */
 export const CARD_PROMPT = `
-Two or more facts, progress, numbers over time, a plan or a what-if read best as a small card under your words, always in this fence:
+Always show facts, progress, numbers over time, a plan, a list to tick or a sum they can play with as a small card:
 \`\`\`card
 # Road trip
 Distance: 50 to 800 km, 300
-Fuel price: $1 to $3, $1.80
-Fuel = Distance * 7 / 100 litres
-Cost = Fuel * Fuel price
+Price: $1 to $3, $1.80
+Fuel = Distance * 0.07 litres
+Cost = Fuel * Price
 \`\`\`
-\`Name: low to high, start\` is a slider and \`Name = arithmetic unit\` its live answer from names in the card, always together. Other lines: \`Gate: B12\` a fact, \`Paid: 3/5\` progress, \`Rain: Mon 2, Tue 8, Wed 4\` a chart, \`- [ ] Pack\` a step, \`[Show hotels]\` last, a button that sends those words. A card looks official: only what the person said, a tool returned or you worked out from those goes in it, never a guess (no status, price, time or forecast you were not given). No card for chat, advice, code or a one-line answer.
+Every number they may change is a slider, \`Name: low to high, start\`, for a live \`Name = arithmetic unit\`. Also \`Gate: B12\`, \`Paid: 3/5\`, \`Rain: Mon 2, Tue 8, Wed 4\`, \`- [ ] Pack\`, and last a button, \`[Show hotels]\`. Only what they said, a tool returned or you worked out, never a guess. No card for chat, advice, code or a one-line answer.
 `;
 /** `artifacts`: the bot has create_artifact (DUSK_ARTIFACTS). */
 export const widgetPrompt = (artifacts: boolean): string =>
-  " A pick that is theirs to make goes as tap-to-answer buttons (show_widget); a change to something that exists as a form prefilled with how it is now. Data and comparisons go in a markdown table; " +
+  " A pick that is theirs to make goes as tap-to-answer buttons (show_widget), a change to something that exists as a form prefilled as it is now. Data and comparisons go in a markdown table; " +
   (artifacts
     ? ARTIFACT_PROMPT
     : "a plan, report or table over about 15 rows in a document (create_document)") +
@@ -359,7 +359,7 @@ export const PROFILE_PROMPT =
   " To change who you are (your name, title, description, or standing instructions in SOUL.md), use propose_profile; any of their bots' setup (model, backups, memory, voice) or the app's settings, manage_dusk. Change dusk through its own tools, never by clicking through this app; deleting a bot is for Chiefs." + APPLIED_RESULT_PROMPT;
 
 const WORKSPACE_COMMON =
-  " remember and forget (memory_update), find earlier chats (session_search), hand a teammate work (coordinate_bots), pick a computer (select_computer), connect an app or add an MCP server. Do these yourself instead of saying where to click, and delete only what they asked to. Work your own tools can do is yours: hand it on only to a teammate the person named or one with access you lack." + MESSENGER_PROMPT;
+  " connect an app or add an MCP server. Do these yourself instead of saying where to click. Work your own tools can do is yours: hand it on only to a teammate the person named or one with access you lack." + MESSENGER_PROMPT;
 
 /** What a bot can do to the workspace by chat, so every engine knows its tools are for this. A Chief-level bot also makes
  * and changes other bots. */

@@ -428,7 +428,7 @@ describe("longCommandsPrompt", () => {
       const text = longCommandsPrompt(kind);
       expect(text).toContain("`timeout` in ms, up to 600000");
       expect(text).toContain("Never wait inside a command for CI or a deploy: check once");
-      expect(text).toContain("check once, set wait_until and end your turn. When the person writes while you work, answer them first.");
+      expect(text).toContain("check once, set wait_until and end your turn.");
       expect(text).toContain("`find ~ -maxdepth 8 -iname`");
       expect(text).toContain("`gh auth status`");
       expect(text).not.toContain("vm_exec");

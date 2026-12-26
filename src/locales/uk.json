@@ -3715,5 +3715,7 @@
   "chat.setupCard.close": "Закрити питання",
   "giveFeedback.history": "Надіслані відгуки",
   "giveFeedback.historyOneImage": "1 зображення",
-  "giveFeedback.historyImages": "Зображень: {n}"
+  "giveFeedback.historyImages": "Зображень: {n}",
+  "settings.docs.ws.showThisMac": "Показувати цей Mac у меню серверів",
+  "settings.docs.ws.showThisComputer": "Показувати цей комп’ютер у меню серверів"
 }

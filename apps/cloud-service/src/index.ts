@@ -22,6 +22,7 @@ import { entitlementOf, noticeText, type Entitlement, type NoticeKind } from "./
 import { parseReleaseKeys, PINNED_RELEASE_KEYS, verifyRelease, type ReleaseKey } from "./release-signing.ts";
 import { createSweep } from "./sweep.ts";
 import { createStartLedger } from "./starts.ts";
+import { createStartHoldWatch } from "./start-hold.ts";
 import { createSpendLedger, fileSpendStore } from "./spend.ts";
 import { createPowerPolicy, DEFAULT_POLICY, type PolicyParams } from "./power/policy.ts";
 import type { RailSettings } from "./power/rails.ts";
@@ -118,6 +119,8 @@ export function createManagedCloud(deps: ManagedCloudDeps): ManagedCloudFactory 
       const lifecycle: Lifecycle = createLifecycle({ ...deps, provider, settings, updates, computer, disk, image: HOME_IMAGE, starts, spend, sleepPolicy, costProfile: profile, rails: params.rails, home: ctx.home, now: ctx.now, save: ctx.save, stored: ctx.stored, unseal: ctx.unseal, seal: ctx.seal,
         dashboardUrl: ctx.dashboardUrl, adminOrigin: ctx.adminOrigin, removeWorkspace: ctx.removeWorkspace, clouds: ctx.clouds, entitle: ctx.entitlement, ...(ctx.linkGrant ? { linkGrant: ctx.linkGrant } : {}), releaseKeys, labelKey });
       const sweep = createSweep({ dataDir: ctx.dataDir, file: "machine-sweep.json", provider, audit: deps.audit, retentionDays: settings.retentionDays, now: ctx.now });
+      const holdWatch = createStartHoldWatch({ now: ctx.now, blockedUntil: () => starts.view().blockedUntil, ...(deps.alert ? { alert: deps.alert } : {}),
+        skip: c => lifecycle.providerLocked(c) || lifecycle.egress(c)?.state === "paused" });
       const claimLimits = new Map<string, { count: number; until: number }>();
       /** failed redemptions per address: 60 per 15 minutes; a machine's own successful boot never counts */
       function limited(key: string): boolean {
@@ -192,7 +195,7 @@ export function createManagedCloud(deps: ManagedCloudDeps): ManagedCloudFactory 
             egress: egress && { bytes: egress.bytes, state: egress.state === "alerted" ? "ok" : egress.state, until: egress.until },
             ...(c.status !== "destroyed" ? { destroyAt: retained.earliestAt } : {}) };
         },
-        afterPass: async clouds => { lifecycle.dailyCheck(clouds); await sweep.sweep(clouds); },
+        afterPass: async clouds => { holdWatch.check(clouds); lifecycle.dailyCheck(clouds); await sweep.sweep(clouds); },
         revivable: c => lifecycle.revivable(c),
         requestDelete: (c, link) => lifecycle.requestDelete(c, link),
         confirmDelete: (c, token) => lifecycle.confirmDelete(c, token),

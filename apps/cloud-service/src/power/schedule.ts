@@ -28,6 +28,17 @@ export function nextRun(runs: readonly PlannedRun[], now: number): PlannedRun | 
   return runs.find(r => r.at + r.flexMs >= now) ?? null;
 }
 
+/** how long after its time a run that came due while its home was asleep still wakes it (a home itself starts a missed run
+ *  up to 12 hours late unless its routine says otherwise) */
+export const LATE_RUN_MAX_MS = 6 * 60 * MINUTE;
+/** the newest run that came due after `since` with its home asleep the whole time and is over its window; null for none */
+export function lateRun(nextDueAt: number | null, upcoming: readonly PlannedRun[] | null | undefined, since: number, now: number): number | null {
+  const over = [...(upcoming ?? []), ...(nextDueAt === null ? [] : [{ at: nextDueAt, flexMs: 0 }])]
+    .filter(r => Number.isFinite(r.at) && r.at > since && r.at >= now - LATE_RUN_MAX_MS && r.at + (Number.isFinite(r.flexMs) ? Math.max(0, Math.min(60 * MINUTE, r.flexMs)) : 0) < now)
+    .map(r => r.at);
+  return over.length ? Math.max(...over) : null;
+}
+
 /** when the home must start waking at the latest, for this run to begin within its window */
 export const wakeBy = (run: PlannedRun, params: ScheduleParams) => run.at + run.flexMs - params.leadMs;
 /** from when an awake home can run it */

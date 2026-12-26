@@ -95,6 +95,11 @@ export function createManagedCloud(deps: ManagedCloudDeps): ManagedCloudFactory 
       const settings = deps.settings, provider = deps.provider, profile = deps.costProfile ?? instaboxCostProfile();
       const params: PolicyParams = { ...base, schedule: { ...base.schedule, leadMs: settings.wakeLeadMs }, rails: { ...base.rails, ...(deps.rails ?? INSTABOX_RAILS), minIdleMs: settings.idleMinutes * 60_000 } };
       const starts = createStartLedger({ dataDir: ctx.dataDir, file: "provider-starts.json", profile, now: ctx.now,
+        holdCut: (was, until) => {
+          // a cloud a hold kept waiting was given the hold's own end as its next try
+          for (const c of ctx.clouds()) if (c.backend && Math.abs(c.nextAttemptAt - was) <= 1_000) c.nextAttemptAt = until ?? 0;
+          ctx.commit();
+        },
         alert: text => { console.warn(`managed: ${text}`); deps.alert?.({ at: ctx.now(), cloudId: "fleet", action: "starts_alert", actor: "reconciler", reason: text.slice(0, 120) }); } });
       const sleepPolicy = createPowerPolicy({ profile, params, pool: () => starts.view() });
       // each home's monthly cost book: nothing is charged to a home past its ceiling (power/ceiling.ts, docs/power.md)

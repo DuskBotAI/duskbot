@@ -199,6 +199,8 @@ export interface PlanSubscription {
   mode?: "test" | "live";
   /** dodo bills it, so its length moves at dodo */
   dodo?: boolean;
+  /** made in dodo's other mode: nothing renews it, and it can become a free comp */
+  leftover?: boolean;
 }
 export type PlanChange =
   | { action: "grant"; plan: string; until: number | null }
@@ -207,6 +209,7 @@ export type PlanChange =
   | { action: "set_end"; until: number | null; subscription: string }
   | { action: "cancel"; when: "now" | "period_end"; subscription: string }
   | { action: "keep"; subscription: string }
+  | { action: "comp"; subscription: string }
   | { action: "note"; text: string };
 /** what a plan-length change will do, from the server, before it is made */
 export interface PlanPreview { action: "interval" | "set_end"; subscription: string; before: string; after: string; chargeNowCents: number | null; effects: string[] }

@@ -25,14 +25,20 @@ export class StartCapError extends Error {
   constructor(retryAt: number) { super("The provider's starts are used up for now."); this.name = "StartCapError"; this.retryAt = retryAt; }
 }
 
-export function createStartLedger(options: { dataDir: string; profile: ProviderCostProfile; now?: () => number; alert?: (text: string) => void; file?: string }) {
+export function createStartLedger(options: { dataDir: string; profile: ProviderCostProfile; now?: () => number; alert?: (text: string) => void; file?: string;
+  /** a stored hold was dropped (`until` null) or cut at start, before that is stored: whoever waits for `was` can go earlier */
+  holdCut?: (was: number, until: number | null) => void }) {
   const now = options.now ?? Date.now, { profile } = options;
   const store = createJsonStore<State>(join(options.dataDir, options.file ?? "provider-starts.json"), () => ({ v: 2, times: [], blockedUntil: null, days: [], alerted: {} }),
     (v): v is State => !!v && typeof v === "object" && ((v as State).v === 2 && Array.isArray((v as State).times) || (v as { v?: unknown }).v === 1) && Array.isArray((v as State).days));
   // a v1 file kept per-UTC-day counts only: its days stay as history, the rolling windows start empty
   if ((store.state as { v: number }).v === 1) Object.assign(store.state, { v: 2, times: [], blockedUntil: null, alerted: {} }, { wakes: undefined });
   const pool = createRollingPool(store.state.times.map(s => s * 1000));
-  if (store.state.blockedUntil !== null) { store.state.blockedUntil = store.state.accountLimit ? Math.min(store.state.blockedUntil, now() + SHARED_HOLD_MAX_MS) : null; store.commit(); }
+  if (store.state.blockedUntil !== null) {
+    const was = store.state.blockedUntil, until = store.state.accountLimit ? Math.min(was, now() + SHARED_HOLD_MAX_MS) : null;
+    if (until !== was) options.holdCut?.(was, until);
+    store.state.blockedUntil = until; store.commit();
+  }
   /** the cloud whose refusal the last hold came from */
   let heldFor: string | null = null;
   const dayOf = (t: number) => new Date(t).toISOString().slice(0, 10);

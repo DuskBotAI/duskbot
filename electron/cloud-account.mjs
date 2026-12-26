@@ -1248,11 +1248,13 @@ export function createCloudAccountClient({ store, openBrowser, platform, deviceN
 export function cloudMenuSublabel(state, date) {
   if (state?.status !== "connected") return null;
   const trial = state.trial;
-  if (state.entitlement?.plan === "pro" && state.entitlement.status === "active") {
+  if (state.machine?.status !== "stopped" && state.entitlement?.plan === "pro" && state.entitlement.status === "active") {
     if (state.waking || state.machine?.power?.state === "waking") return "Waking…";
     if (trial?.state === "active" || trial?.state === "ending") return `Free trial until ${date(trial.endsAt)}`;
     return state.machine?.power?.sleeps ? "Sleeps when idle" : "Always on";
   }
+  // the machine itself is up: a plan whose date is behind (a renewal on its way) has not stopped it
+  if (state.machine?.status === "ready") return state.machine.power?.sleeps ? "Sleeps when idle" : null;
   return state.machine || trial ? "Stopped" : null;
 }
 

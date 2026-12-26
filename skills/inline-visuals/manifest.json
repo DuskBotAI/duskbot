@@ -1,0 +1,30 @@
+{
+  "id": "inline-visuals",
+  "name": "Inline Visuals",
+  "version": "1.0.0",
+  "description": "Explain something with one interactive drawing in the chat: diagrams, simulations, step-throughs.",
+  "defaultEnabled": true,
+  "triggerTerms": [
+    "visualiz",
+    "visualis",
+    "inline visual",
+    "interactive visual",
+    "interactive graph",
+    "interactive demo",
+    "interactive expl",
+    "explain visually",
+    "show me visually",
+    "visual expl",
+    "diagram",
+    "simulate",
+    "simulation",
+    "illustrate",
+    "draw me",
+    "draw how",
+    "draw a picture",
+    "draw a graph",
+    "step-through",
+    "step through how"
+  ],
+  "requiredCapabilities": []
+}

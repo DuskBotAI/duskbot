@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { compileFormula, nameKey, type FormulaName } from "./card-formula.ts";
+import { compileFormula, nameKey, reckon, type FormulaName } from "./card-formula.ts";
 import { CARD_LIMITS, cardBlocks, cardLines, cardsAsText, cardValues, formatQuantity, isCardFence, parseCard, type Card, type CardItem } from "./chat-card.ts";
 
 const items = (source: string): CardItem[] => parseCard(source)?.items ?? [];
@@ -77,7 +77,10 @@ describe("parseCard", () => {
 describe("formulas", () => {
   const names = (...list: (FormulaName | string)[]) => new Map(list.map((name) => (typeof name === "string" ? { label: name } : name)).map((name) => [nameKey(name.label), name]));
   const run = (source: string, values: Record<string, number> = {}, given = names(...Object.keys(values))) =>
-    compileFormula(source, given)?.run(new Map(Object.entries(values).map(([name, value]) => [nameKey(name), value])));
+  {
+    const formula = compileFormula(source, given);
+    return formula && reckon(formula.sum, new Map(Object.entries(values).map(([name, value]) => [nameKey(name), value])));
+  };
 
   it("reckons in the usual order", () => {
     expect(run("2 + 3 * 4 ^ 2 / 8")).toBe(8);

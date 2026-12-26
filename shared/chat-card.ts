@@ -11,7 +11,7 @@
  *
  * The reader is total: any text gives a card, or null for a block better shown as Markdown. A line it does not
  * know stays as text, so no word is lost. */
-import { compileFormula, nameKey, type Formula, type FormulaName } from "./card-formula.ts";
+import { compileFormula, nameKey, reckon, type Formula, type FormulaName } from "./card-formula.ts";
 
 export interface CardPoint { label: string; value: number; text: string }
 export interface CardSlider {
@@ -26,17 +26,48 @@ export type CardItem =
   | { kind: "chart"; label: string; points: CardPoint[] }
   | { kind: "step"; text: string; done: boolean }
   | { kind: "table"; rows: string[][]; head: boolean }
+  /** One stop of a plan: "Day 1", "9:00" or a step's number, and what happens then. */
+  | { kind: "event"; when: string; text: string }
+  /** One day of a forecast; `value` is the line as written, `low` is absent when one temperature was given. */
+  | { kind: "day"; label: string; value: string; text: string; low?: number; high: number; unit: string }
+  | { kind: "score"; label: string; sides: [CardSide, CardSide] }
   | CardSlider
   | CardResult;
-export type CardKind = CardItem["kind"];
-export interface Card { items: CardItem[]; constants: ReadonlyMap<string, number> }
+export interface CardSide { name: string; score: number }
+export interface Card { items: CardItem[]; constants: ReadonlyMap<string, number>; template: CardTemplate }
+
+/** What a card mostly is. The reader decides from the lines; a name after the fence only settles a close call. */
+export type CardTemplate = "calculator" | "summary" | "compare" | "plan" | "checklist" | "chart" | "progress" | "stat" | "facts" | "choices";
+const TEMPLATE_NAMES: Record<string, CardTemplate> = {
+  calculator: "calculator", calc: "calculator", slider: "calculator", summary: "summary", weather: "summary", forecast: "summary", score: "summary",
+  compare: "compare", comparison: "compare", versus: "compare", table: "compare", plan: "plan", timeline: "plan", schedule: "plan", itinerary: "plan", steps: "plan",
+  checklist: "checklist", todo: "checklist", tasks: "checklist", list: "checklist", chart: "chart", graph: "chart", progress: "progress",
+  stat: "stat", stats: "stat", metric: "stat", metrics: "stat", facts: "facts", info: "facts", details: "facts", choices: "choices", options: "choices", buttons: "choices",
+};
 
 export const CARD_LIMITS = { source: 6_000, lines: 80, buttons: 3, buttonText: 60, sliders: 4, results: 6, charts: 3, points: 31, rows: 14, steps: 14, tableRows: 12, tableColumns: 5, label: 48, title: 90 } as const;
 
 const FENCE_NAMES = new Set(["card", "cards", "ui", "chatcard", "infocard", "uicard", "cardui", "minicard", "duskcard"]);
 /** The word after the fence that marks a card still being written; the live reply adds it. */
 export const CARD_OPEN = "open";
-export const isCardFence = (lang: string): boolean => lang.length <= 24 && FENCE_NAMES.has(lang.toLowerCase().replace(/[^a-z]/g, "")) && /^[\W_]*\p{L}[\p{L}_\s-]*[\W_]*$/u.test(lang);
+const lettersOf = (text: string) => text.toLowerCase().replace(/[^a-z]/g, "");
+export const isCardFence = (lang: string): boolean => {
+  if (lang.length > 24 || !/^[\W_]*\p{L}[\p{L}_:/\s-]*[\W_]*$/u.test(lang)) return false;
+  const name = lettersOf(lang);
+  return FENCE_NAMES.has(name) || (/^card[\W_]/i.test(lang) && Object.hasOwn(TEMPLATE_NAMES, name.slice(4)));
+};
+
+export interface CardFence { template?: CardTemplate; open: boolean; title: string }
+/** Reads a fence's own words: `card`, `card plan`, `card:plan`, or a title written on the fence's line. */
+export function cardFence(lang: string, info = ""): CardFence {
+  const words = info.trim().split(/\s+/).filter(Boolean);
+  const open = words.at(-1) === CARD_OPEN;
+  if (open) words.pop();
+  const named = (word: string | undefined) => (word && Object.hasOwn(TEMPLATE_NAMES, lettersOf(word)) && !word.startsWith("#") ? TEMPLATE_NAMES[lettersOf(word)] : undefined);
+  const template = named(lettersOf(lang).slice(4)) ?? named(words.length === 1 || words[1]?.startsWith("#") ? words[0] : undefined);
+  if (template && named(words[0])) words.shift();
+  return { ...(template ? { template } : {}), open, title: words.join(" ") };
+}
 
 const CODE = /^\s*(?:\{\s*["}\n]|\[\s*[{"\]]|<(?:!|\/?[a-z][\w-]*[\s/>])|(?:import|export|const|let|var|function|class|def|return|SELECT|#include|#!)\b(?!\s*:))/;
 const NUM = String.raw`(?:(?<=^|[\s(,])[-−+])?(?:\d{1,3}(?:,\d{3})+(?!\d)|\d+)(?:\.\d+)?`;
@@ -226,28 +257,106 @@ function compileEquation(source: string, names: ReadonlyMap<string, FormulaName>
 }
 
 const TICK_LABEL = /^(?:.{1,4}|(?:19|20)\d\d|(?:mon|tues|wednes|thurs|fri|satur|sun)day|(?:day|week|month|year|round|q)\s?\d{1,3})$/iu;
-/** "Mon: 8,200", "Tue: 5,400" and so on, one a line, is a chart written the long way. */
-function mergeSeries(items: CardItem[]): CardItem[] {
+const WHEN = /^(?:(?:day|week|month|step|phase|stage|part|hour|minute|year)\s?\d{1,3}(?:\s?[-–]\s?\d{1,3})?|\d{1,2}(?:[:.]\d\d)?\s?(?:[ap]\.?m\.?)?(?:\s?[-–]\s?\d{1,2}(?:[:.]\d\d)?\s?(?:[ap]\.?m\.?)?)?|(?:early |late |mid-?)?(?:morning|afternoon|evening|night|noon|midday|lunch|dinner|breakfast)|today|tomorrow|tonight|now|next|then|later|(?:mon|tues|wednes|thurs|fri|satur|sun)day|mon|tue|wed|thu|fri|sat|sun|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2})(?:\s?\(.{1,20}\))?$/i;
+const WARMTH = /([-−]?\d{1,3}(?:\.\d)?)\s*°\s?([CF]?)/g;
+const SCORE = /^(\p{L}[^\d:]{0,28}?)\s+(\d{1,3})\s*[-–:]\s*(\d{1,3})\s+(\p{L}[^\d:]{0,28})$/u;
+const COUNTED = /^(?:days?|weeks?|months?|years?|hours?|hrs?|min(?:ute)?s?|people|persons?|times|am|pm|km|miles?|percent|steps?|nights?|guests?|items?)\b/i;
+
+function scoreOf(text: string, label = ""): CardItem | null {
+  const found = SCORE.exec(plainWords(text));
+  if (!found || COUNTED.test(found[4]!)) return null;
+  return { kind: "score", label, sides: [{ name: found[1]!.trim(), score: Number(found[2]) }, { name: found[4]!.trim(), score: Number(found[3]) }] };
+}
+
+function dayOf(item: CardItem): CardItem | null {
+  if (item.kind !== "fact" || !(TICK_LABEL.test(item.label) || WHEN.test(item.label))) return null;
+  const value = plainWords(item.value), marks = [...value.matchAll(WARMTH)];
+  if (!marks.length || marks.length > 2) return null;
+  const degrees = marks.map((mark) => toNumber(mark[1]!));
+  const text = value.replace(WARMTH, " ").replace(/\b(?:to|high|low|and|of)\b/gi, " ").replace(/^[\s,;/|–-]+|[\s,;/|–-]+$/g, "").replace(/\s+/g, " ");
+  return { kind: "day", label: item.label, value: item.value, text: /^[\s,;/|–:-]*$/.test(text) ? "" : text, ...(degrees.length > 1 ? { low: Math.min(...degrees) } : {}), high: Math.max(...degrees), unit: `°${marks.find((mark) => mark[2])?.[2] ?? ""}` };
+}
+
+function eventOf(item: CardItem): CardItem | null {
+  return item.kind === "fact" && WHEN.test(item.label) && /\p{L}{2}/u.test(item.value) ? { kind: "event", when: item.label, text: item.value } : null;
+}
+
+/** Lines that only mean something together: a week of numbers is a chart, a week of weather a forecast, times and what
+ * happens then a plan, "48MP vs 50MP" down a column a comparison. */
+function gather(items: CardItem[], asked?: CardTemplate): CardItem[] {
   const out: CardItem[] = [];
-  for (let index = 0; index < items.length; index++) {
-    const points: CardPoint[] = [];
-    let unit: string | undefined;
-    for (let at = index; at < items.length && points.length < CARD_LIMITS.points; at++) {
-      const item = items[at]!;
-      const read = item.kind === "fact" && TICK_LABEL.test(item.label) ? quantity(plainWords(item.value)) : null;
-      if (item.kind !== "fact" || !read || (unit ??= read.prefix + read.suffix) !== read.prefix + read.suffix) break;
-      points.push({ label: item.label, value: read.value, text: plainWords(item.value) });
+  const title = items.find((item) => item.kind === "title");
+  /** The run from `index` that `read` accepts, if it is long enough. */
+  const run = <T>(index: number, least: number, read: (item: CardItem) => T | null): T[] | null => {
+    const found: T[] = [];
+    for (let at = index; at < items.length; at++) {
+      const one = read(items[at]!);
+      if (one === null) break;
+      found.push(one);
     }
-    if (points.length < 4) { out.push(items[index]!); continue; }
-    out.push({ kind: "chart", label: "", points });
-    index += points.length - 1;
+    return found.length >= least ? found : null;
+  };
+  for (let index = 0; index < items.length; index++) {
+    const item = items[index]!;
+    const score = item.kind === "title" || item.kind === "text" ? scoreOf(item.text) : item.kind === "fact" ? scoreOf(item.value, item.label) : null;
+    if (score) { out.push(score); continue; }
+    if (item.kind === "text") {
+      const steps = item.text.split("\n").map((line) => /^(\d{1,3})[.)]\s+(\S.*)$/.exec(line));
+      if (steps.length >= 2 && steps.every(Boolean)) { out.push(...steps.map((step): CardItem => ({ kind: "event", when: step![1]!, text: step![2]! }))); continue; }
+    }
+    let unit: string | undefined;
+    const points = run(index, 4, (one): CardPoint | null => {
+      const read = one.kind === "fact" && TICK_LABEL.test(one.label) ? quantity(plainWords(one.value)) : null;
+      if (one.kind !== "fact" || !read || (unit ??= read.prefix + read.suffix) !== read.prefix + read.suffix) return null;
+      return { label: one.label, value: read.value, text: plainWords(one.value) };
+    });
+    if (points && points.length <= CARD_LIMITS.points) { out.push({ kind: "chart", label: "", points }); index += points.length - 1; continue; }
+    const days = run(index, 3, dayOf);
+    if (days) { out.push(...days); index += days.length - 1; continue; }
+    const events = run(index, 2, (one): CardItem | null => eventOf(one) ?? (asked === "plan" && one.kind === "fact" ? { kind: "event", when: one.label, text: one.value } : null));
+    if (events) { out.push(...events); index += events.length - 1; continue; }
+    const sides = run(index, 2, (one) => {
+      const parts = one.kind === "fact" ? one.value.split(/\s+(?:vs\.?|versus)\s+|\s+\|\s+/i) : [];
+      return one.kind === "fact" && parts.length === 2 ? [one.label, ...parts] : null;
+    });
+    if (sides) {
+      const heads = title?.kind === "title" ? title.text.split(/\s+(?:vs\.?|versus)\s+/i) : [];
+      out.push({ kind: "table", rows: [...(heads.length === 2 ? [["", ...heads]] : []), ...sides], head: heads.length === 2 });
+      index += sides.length - 1;
+      continue;
+    }
+    out.push(item);
   }
   return out;
 }
 
+const FIGURE = /^[^\p{L}\d]{0,3}\d[\d.,:/]*\s*[^\s\d]{0,8}(?:\/[\p{L}]{1,6})?$/u;
+/** A value short enough to be set large: "8,442", "$59.00", "12 km/h". */
+export const isFigure = (value: string): boolean => { const plain = plainWords(value); return plain.length <= 14 && FIGURE.test(plain); };
+
+function templateOf(items: readonly CardItem[], asked?: CardTemplate): CardTemplate {
+  const has = (...kinds: CardItem["kind"][]) => items.some((item) => kinds.includes(item.kind));
+  if (has("slider", "result")) return "calculator";
+  if (has("day", "score")) return "summary";
+  const facts = items.filter((item): item is Extract<CardItem, { kind: "fact" }> => item.kind === "fact");
+  const counts: [CardTemplate, number][] = [
+    ["compare", items.reduce((sum, item) => sum + (item.kind === "table" ? item.rows.length : 0), 0)],
+    ["plan", items.filter((item) => item.kind === "event").length],
+    ["checklist", items.filter((item) => item.kind === "step").length],
+    ["chart", items.some((item) => item.kind === "chart") ? 6 : 0],
+    ["progress", items.filter((item) => item.kind === "progress").length],
+  ];
+  const [most, size] = counts.reduce((best, one) => (one[1] > best[1] ? one : best));
+  if (size >= Math.max(1, facts.length)) return most;
+  if (facts.length) return asked === "stat" ? "stat" : asked === "facts" || facts.length > 4 || !facts.every((fact) => isFigure(fact.value)) ? "facts" : "stat";
+  return size ? most : "choices";
+}
+
 const DEGREES = /\b(?:angle|deg(?:rees?)?|theta|tilt|slope|pitch|bearing|latitude)\b|[θ°]|winkel|ángulo|angolo|угол/i;
 
-export function parseCard(source: string, { open = false }: { open?: boolean } = {}): Card | null {
+export interface ReadOptions { open?: boolean; template?: CardTemplate }
+
+export function parseCard(source: string, { open = false, template: asked }: ReadOptions = {}): Card | null {
   if (source.length > CARD_LIMITS.source || CODE.test(source)) return null;
   const lines = source.replace(/\r\n?/g, "\n").split("\n").map((line) => line.replace(/^\s*>\s?/, "").trim());
   if (lines.filter(Boolean).length > CARD_LIMITS.lines) return null;
@@ -261,6 +370,9 @@ export function parseCard(source: string, { open = false }: { open?: boolean } =
   };
   const count = (kind: Draft["kind"]) => drafts.filter((draft) => draft.kind === kind).length;
   const unsure = new Map<Draft, CardItem>();
+  const first = lines.findIndex(Boolean);
+  const said = /^(?:template|layout|type|card)\s*:\s*([a-z]+)$/i.exec(lines[first] ?? "")?.[1]?.toLowerCase();
+  if (said && Object.hasOwn(TEMPLATE_NAMES, said)) { asked ??= TEMPLATE_NAMES[said]; lines[first] = ""; }
   let blank = false;
   for (let index = 0; index < lines.length; index++) {
     const line = lines[index]!;
@@ -275,6 +387,8 @@ export function parseCard(source: string, { open = false }: { open?: boolean } =
       index = table.next - 1;
       continue;
     }
+
+    if (asked === "checklist" && /^[-*+•]\s+(?!\[)/.test(line) && count("step") < CARD_LIMITS.steps) { drafts.push({ kind: "step", text: line.replace(BULLET, ""), done: false }); continue; }
 
     const heading = /^#{1,6}\s*(?=[^\s#\d])(.+?)\s*#*$/.exec(line) ?? /^#{1,6}\s+(.+?)\s*#*$/.exec(line) ?? /^(?:\*\*|__)([^*_]+?):?(?:\*\*|__):?$/.exec(line) ?? /^title\s*[:=]\s*(.+)$/i.exec(line);
     if (heading) {
@@ -385,9 +499,9 @@ export function parseCard(source: string, { open = false }: { open?: boolean } =
     } else if (draft.kind === "slider" && unsure.has(draft) && !used.has(draft.key)) items.push(unsure.get(draft)!);
     else items.push(draft);
   }
-  const shown = mergeSeries(items);
+  const shown = gather(items, asked);
   // a card still being written may have only its title yet
-  return shown.some((item) => item.kind !== "text" && (open || (item.kind !== "title" && item.kind !== "section"))) ? { items: shown, constants } : null;
+  return shown.some((item) => item.kind !== "text" && (open || (item.kind !== "title" && item.kind !== "section"))) ? { items: shown, constants, template: templateOf(shown, asked) } : null;
 }
 
 /** Every live result for these slider positions. */
@@ -399,7 +513,7 @@ export function cardValues(card: Card, at: ReadonlyMap<string, number>): Map<str
     for (let index = 0; index < waiting.length; index++) {
       const { key, formula } = waiting[index]!;
       if ([...formula.uses].some((name) => !values.has(name))) continue;
-      values.set(key, formula.run(values));
+      values.set(key, reckon(formula.sum, values));
       waiting.splice(index--, 1);
     }
   }
@@ -428,6 +542,9 @@ export function cardLines(card: Card, { buttons = true }: { buttons?: boolean } 
     else if (item.kind === "text") lines.push(item.text);
     else if (item.kind === "fact" || item.kind === "progress") lines.push(`${item.label}: ${item.value}`);
     else if (item.kind === "chart") lines.push(`${item.label && `${item.label}: `}${item.points.map((point) => `${point.label} ${point.text}`.trim()).join(", ")}`);
+    else if (item.kind === "event") lines.push(`${item.when}${/^\d+$/.test(item.when) ? "." : ":"} ${item.text}`);
+    else if (item.kind === "day") lines.push(`${item.label}: ${item.value}`);
+    else if (item.kind === "score") lines.push(`${item.label && `${item.label}: `}${item.sides[0].name} ${item.sides[0].score} – ${item.sides[1].score} ${item.sides[1].name}`);
     else if (item.kind === "step") lines.push(`${item.done ? "☑" : "☐"} ${item.text}`);
     else if (item.kind === "slider") lines.push(`${item.label}: ${sliderText(item, item.start)}`);
     else if (item.kind === "result" && item.working) continue;
@@ -440,7 +557,7 @@ export function cardLines(card: Card, { buttons = true }: { buttons?: boolean } 
 
 const OPENING = /^ {0,3}(`{3,}|~{3,})[ \t]{0,8}([^\s`]*)(.*)$/;
 /** A card's `text` is the block written out whole: its fences, with a title or keys written outside them moved in. */
-export interface CardBlock { kind: "card" | "markdown"; text: string; body?: string }
+export interface CardBlock { kind: "card" | "markdown"; text: string; body?: string; template?: CardTemplate; open?: boolean }
 
 /** Cuts a reply at its card blocks. */
 export function cardBlocks(markdown: string): CardBlock[] {
@@ -461,10 +578,12 @@ export function cardBlocks(markdown: string): CardBlock[] {
       let after = end + 1;
       while (after < lines.length && !lines[after]!.trim()) after++;
       const keys = end < lines.length && after < lines.length && buttonsOf(lines[after]!.trim()) ? lines[after]!.trim() : "";
-      const title = opened[3]!.trim();
-      const open = title === CARD_OPEN;
-      const body = [...(title && !open ? [title] : []), ...lines.slice(index + 1, end), ...(keys ? [keys] : [])].join("\n");
-      blocks.push({ kind: "card", text: `${mark}card${open ? ` ${CARD_OPEN}` : ""}\n${body}\n${mark}`, body });
+      const { title, open, template } = cardFence(opened[2]!, opened[3]);
+      const own = lines.slice(index + 1, end);
+      // a word on the fence's line that is no template is the title, unless the card has one of its own
+      const named = title && !own.some((line) => /^\s*(?:#|title\s*:)/i.test(line)) ? [title.startsWith("#") ? title : `# ${title}`] : [];
+      const body = [...named, ...own, ...(keys ? [keys] : [])].join("\n");
+      blocks.push({ kind: "card", text: `${mark}card${template ? ` ${template}` : ""}${open ? ` ${CARD_OPEN}` : ""}\n${body}\n${mark}`, body, open, ...(template ? { template } : {}) });
       if (keys) end = after;
     } else prose.push(...lines.slice(index, end + 1));
     index = end;
@@ -487,9 +606,24 @@ export function cardsAsText(markdown: string, options?: { buttons?: boolean }): 
   if (!blocks.some((block) => block.kind === "card")) return markdown;
   return blocks.map((block) => {
     if (block.kind === "markdown") return block.text.replace(/^\n+|\n+$/g, "");
-    const card = parseCard(block.body!);
+    const card = parseCard(block.body!, block);
     return card ? cardLines(card, options).join("\n") : CODE.test(block.body!) ? block.text : block.body!.trim();
   }).filter(Boolean).join("\n\n");
+}
+
+/** One card as plain data: what docs/chat-cards.md describes and every other app draws. */
+export function cardData(card: Card) {
+  const start = cardValues(card, new Map());
+  return {
+    template: card.template,
+    items: card.items.map((item) => {
+      if (item.kind === "slider") return { ...item, shown: sliderText(item, item.start) };
+      if (item.kind !== "result") return item;
+      const { formula, prefix, ...rest } = item;
+      return { ...rest, sum: formula.sum, prefix, unit: formula.unit, shown: formatQuantity(start.get(item.key) ?? NaN, prefix, formula.unit) };
+    }),
+    constants: Object.fromEntries(card.constants),
+  };
 }
 
 /** What a block that is not a card shows as: its own words in Markdown, or code when that is what it holds. */

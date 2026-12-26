@@ -31,7 +31,7 @@ import { CodeBlock, CodePlate, codeHash } from "./CodeBlock";
 export { CodeBlock, HIGHLIGHT_CACHE_MAX, HIGHLIGHT_CACHE_MAX_CHARS, HIGHLIGHT_MAX_CHARS, type CodeBlockProps } from "./CodeBlock";
 import { FilePreviewButton } from "./FilePreviewButton";
 import { ChatCard } from "./card/ChatCard";
-import { CARD_OPEN, cardFallback, isCardFence, parseCard } from "../../shared/chat-card";
+import { cardBlocks, cardFallback, isCardFence, parseCard, type CardTemplate } from "../../shared/chat-card";
 import { MermaidViewer } from "./MermaidViewer";
 import { SaveIconButton, useFilePreview } from "./HtmlFilePreview";
 import "./chat.css";
@@ -583,16 +583,17 @@ function MarkdownCode({ node, children }: BlockProps) {
     return <MermaidDiagram code={code} />;
   }
   if (isCardFence(lang)) {
-    const meta = String((node as { children?: { data?: { meta?: unknown } }[] })?.children?.[0]?.data?.meta ?? "").trim();
-    return <CardFence source={meta && meta !== CARD_OPEN ? `${meta}\n${code}` : code} open={meta === CARD_OPEN} />;
+    const meta = (node as { children?: { data?: { meta?: unknown } }[] })?.children?.[0]?.data?.meta;
+    const [block] = cardBlocks(`~~~~${lang} ${typeof meta === "string" ? meta : ""}\n${code}\n~~~~`);
+    return <CardFence source={block!.body ?? code} open={block!.open ?? false} template={block!.template} />;
   }
   return <CodeBlock code={code} lang={lang} initialWrap={wrap} />;
 }
 
 /** A block that holds no card shows as what it is: its words in Markdown, or code. */
-function CardFence({ source, open }: { source: string; open: boolean }) {
+function CardFence({ source, open, template }: { source: string; open: boolean; template?: CardTemplate }) {
   const { message } = useContext(MessageScopeContext);
-  const card = useMemo(() => parseCard(source, { open }), [source, open]);
+  const card = useMemo(() => parseCard(source, { open, template }), [source, open, template]);
   if (card) return <ChatCard card={card} dir={textDirection(source)} renderText={(text) => <ChatMarkdown text={text} message={message} />} />;
   if (cardFallback(source).code) return <CodeBlock code={source} lang="" />;
   return source.trim() ? <ChatMarkdown text={source} message={message} /> : null;

@@ -44,9 +44,9 @@ function closeOpenCard(text: string): string | null {
   const opened = OPEN_CARD.exec(first);
   if (!body.length && first.startsWith("```")) return text.slice(0, at).trimEnd();
   if (!opened || !isCardFence(opened[2]!)) return null;
-  const lines = [opened[3]!.trim(), ...body.slice(0, -1)].filter((line, index) => index || line);
+  const lines = body.slice(0, -1);
   if (!lines.some((line) => line.trim())) return text.slice(0, at).trimEnd();
-  return `${text.slice(0, at)}\`\`\`card ${CARD_OPEN}\n${lines.join("\n")}\n\`\`\``;
+  return `${text.slice(0, at)}${first.trimEnd()} ${CARD_OPEN}\n${lines.join("\n")}\n\`\`\``;
 }
 
 /** A prefix of a reply cut mid-markdown, closed so it draws as it will once whole: an open code fence, inline code or

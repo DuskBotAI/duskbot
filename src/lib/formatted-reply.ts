@@ -1,4 +1,4 @@
-import { CARD_OPEN, cardBlocks, parseCard } from "../../shared/chat-card";
+import { cardBlocks, parseCard } from "../../shared/chat-card";
 
 export interface ReplyBlock {
   kind: "prose" | "table" | "card";
@@ -17,7 +17,7 @@ export function splitReplyBlocks(text: string): ReplyBlock[] {
   let prose = "";
   const flush = () => { if (prose.trim()) blocks.push(...splitTables(prose)); prose = ""; };
   for (const block of cards) {
-    if (block.kind === "card" && parseCard(block.body!, { open: block.text.split("\n", 1)[0]!.endsWith(CARD_OPEN) })) {
+    if (block.kind === "card" && parseCard(block.body!, block)) {
       flush();
       blocks.push({ kind: "card", text: block.text });
     } else prose += `${prose && "\n\n"}${block.text}`;

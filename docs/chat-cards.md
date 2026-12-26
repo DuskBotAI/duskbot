@@ -1,0 +1,81 @@
+# Chat cards
+
+A bot puts a small card in its reply by writing a fenced block named `card`, one plain line per thing. There is no
+tool call, no JSON and no HTML, so the smallest model can write one, and nothing it writes can fail: any text gives a
+card or ordinary words.
+
+The reader is `shared/chat-card.ts` with `shared/card-formula.ts`. Every app must read a card as
+[`shared/fixtures/chat-card-format.json`](../shared/fixtures/chat-card-format.json) says. That file is the test for a
+native reader: `lines` in, `card` out.
+
+## The block
+
+- Opening fence: three or more backticks or tildes, then `card`. `Card`, `cards`, `ui` and `chat-card` count too. Any
+  other language is a code block and stays one.
+- After the name there may be a template name (`card plan`, `card:plan`) or a title (`card Trip to Kyoto`). A template
+  name only settles a close call; an unknown one is the title, or is ignored when the card has a title of its own.
+- A missing closing fence runs the card to the end of the reply.
+- Buttons on a line of their own right after the card belong to it. As the last line of a reply with a card, they are a
+  card of buttons where they stand.
+
+## Lines
+
+| Line | Item | Notes |
+|---|---|---|
+| `# Dinner bill` | `title`, later ones `section` | also a first line of plain words, or `**bold**` alone |
+| `Gate: B12` | `fact` | bullets, bold marks and a full-width colon are fine |
+| `Paid: 3/5`, `Done: 60%`, `Spent: $400 of $1,000` | `progress` | `ratio` is 0 to 1; dates and rates stay facts |
+| `Rain: Mon 2, Tue 8, Wed 4` | `chart` | 3 to 31 numbers with one unit; also one `Mon: 2` per line, four or more |
+| `- [x] Pack` | `step` | also ✅ and ☐ |
+| `9:00: Demo`, `Day 1: Kyoto`, `1. Whisk` | `event` | two or more in a row |
+| `Mon: 14° to 22°, Sunny` | `day` | three or more in a row |
+| `Arsenal 2 - 1 Chelsea` | `score` | |
+| a Markdown table, or `Camera: 48MP vs 50MP` twice or more | `table` | up to 5 columns and 12 rows |
+| `Angle: 0 to 90, 45` | `slider` | low, high, start; a fact or progress when no result uses it |
+| `Range = 20^2 * sin(2*Angle) / 9.8 m` | `result` | `working` ones are reckoned but not shown |
+| `[Show hotels]` | `button` | at most 3; sends its words as the person's next message |
+| anything else | `text` | Markdown; never dropped |
+
+Past a cap (`CARD_LIMITS`) a line shows as text. A block with only prose is `null`: show its words as Markdown. A block
+holding code is `null` too: show it as code.
+
+## Results
+
+`sum` is the arithmetic as data, so an app needs no formula reader if the server sends cards read, and a small walker
+if it does not: a number, `{ "name": key }`, or `[operator, ...parts]`.
+
+- Operators: `+ - * / % ^` (one part after `-` negates) and `sqrt cbrt abs floor ceil ceiling exp ln log log10 log2 pow
+  round min max sum avg sin cos tan asin acos atan`. `log` is base 10; `round` may take decimal places.
+- Angles are radians and percentages are shares by then: the reader put the conversion into the sum.
+- A name is a slider, a fact in `constants`, or another result. Reckon in any order until all are known.
+- Never run a formula as code. A value that is not finite shows as `–`.
+
+Show a number as `prefix`, digits with grouping, then `unit` (a space before it, none before `%` or `°`). Whole numbers
+have no decimals; money has two below 10,000; anything else has 0 decimals from 1,000, 1 from 100, 2 from 1, else 3.
+
+## Templates
+
+`template` says what the card mostly is, so its main thing can lead. Items keep their order.
+
+| Template | When | Leads with |
+|---|---|---|
+| `calculator` | a slider or a result | the last result, large |
+| `summary` | a forecast or a score | the days on one scale, or the two sides |
+| `compare` | mostly a table | the columns side by side |
+| `plan` | mostly events | the times down a line |
+| `checklist` | mostly steps | how many are done |
+| `chart` | a chart | the bars, the highest marked |
+| `progress` | mostly progress | how far |
+| `stat` | up to 4 facts that are all short numbers | the numbers, large |
+| `facts` | other facts | label and value |
+| `choices` | only buttons | the buttons |
+
+## Drawing rules every app keeps
+
+- The card takes the message's full width; no text is smaller than the chat's own small size; every control is 44 points.
+- Colour is the bot's. A card reads right to left when its first letter does.
+- A slider follows the finger exactly and snaps on release; it never takes a vertical scroll. Its place, and a step the
+  person ticked, are kept for that message on that device.
+- Haptics: a light tick as a slider passes a step, on a button and on a step ticked; success when the last step is
+  ticked. None when a card appears or scrolls.
+- Away from the chat (notifications, messengers, copy, speech, a watch face) a card is the `plain` lines.

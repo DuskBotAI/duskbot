@@ -10,8 +10,13 @@ export interface FormulaName {
   money?: boolean;
 }
 
+/** Arithmetic as plain data, so every app can run it: a number, a name's key, or an operator with its parts.
+ * Angles are radians and percentages are already shares by the time they are here. */
+export type Sum = number | { name: string } | [Operator, ...Sum[]];
+export type Operator = "+" | "-" | "*" | "/" | "%" | "^" | keyof typeof FUNCTIONS;
+
 export interface Formula {
-  run(values: ReadonlyMap<string, number>): number;
+  sum: Sum;
   uses: ReadonlySet<string>;
   /** The words after the arithmetic, e.g. "m" in `20 / 4 m`. */
   unit: string;
@@ -21,9 +26,8 @@ export interface Formula {
   money: boolean;
 }
 
-type Values = ReadonlyMap<string, number>;
 interface Node {
-  run(values: Values): number;
+  sum: Sum;
   /** Power of money in the value: price * count is 1, price / price is 0. */
   money: number;
   percent?: boolean;
@@ -36,15 +40,36 @@ const MAX_SOURCE = 320;
 const MAX_DEPTH = 24;
 const RAD = Math.PI / 180;
 const CURRENCY = /[$€£¥₹₩₺₽₴₫฿₱₦]/gu;
-const FUNCTIONS: Record<string, (...args: number[]) => number> = {
+const FUNCTIONS = {
   sqrt: Math.sqrt, cbrt: Math.cbrt, abs: Math.abs, floor: Math.floor, ceil: Math.ceil, ceiling: Math.ceil, exp: Math.exp,
   ln: Math.log, log: Math.log10, log10: Math.log10, log2: Math.log2, pow: Math.pow,
-  round: (x, places = 0) => { const by = 10 ** Math.max(0, Math.min(8, Math.trunc(places))); return Math.round(x * by) / by; },
-  min: (...all) => Math.min(...all), max: (...all) => Math.max(...all),
-  sum: (...all) => all.reduce((a, b) => a + b, 0), avg: (...all) => all.reduce((a, b) => a + b, 0) / all.length,
-};
-const TURNS: Record<string, (x: number) => number> = { sin: Math.sin, cos: Math.cos, tan: Math.tan };
-const UNTURNS: Record<string, (x: number) => number> = { asin: Math.asin, acos: Math.acos, atan: Math.atan, arcsin: Math.asin, arccos: Math.acos, arctan: Math.atan };
+  sin: Math.sin, cos: Math.cos, tan: Math.tan, asin: Math.asin, acos: Math.acos, atan: Math.atan,
+  round: (x: number, places = 0) => { const by = 10 ** Math.max(0, Math.min(8, Math.trunc(places))); return Math.round(x * by) / by; },
+  min: (...all: number[]) => Math.min(...all), max: (...all: number[]) => Math.max(...all),
+  sum: (...all: number[]) => all.reduce((a, b) => a + b, 0), avg: (...all: number[]) => all.reduce((a, b) => a + b, 0) / all.length,
+} satisfies Record<string, (...args: number[]) => number>;
+const TURNS = new Set(["sin", "cos", "tan"]);
+const UNTURNS: Record<string, "asin" | "acos" | "atan"> = { asin: "asin", acos: "acos", atan: "atan", arcsin: "asin", arccos: "acos", arctan: "atan" };
+
+/** What a sum comes to for these values; NaN when a name has none. */
+export function reckon(sum: Sum, values: ReadonlyMap<string, number>): number {
+  if (typeof sum === "number") return sum;
+  if (!Array.isArray(sum)) return values.get(sum.name) ?? NaN;
+  const [operator, ...parts] = sum;
+  const [a = NaN, b = NaN, ...more] = parts.map((part) => reckon(part, values));
+  switch (operator) {
+    case "+": return a + b;
+    case "-": return parts.length === 1 ? -a : a - b;
+    case "*": return a * b;
+    case "/": return a / b;
+    case "%": return a % b;
+    case "^": return a ** b;
+    default: {
+      const found = (FUNCTIONS[operator] as (...args: number[]) => number)(...[a, b, ...more].slice(0, parts.length));
+      return Math.abs(found) < 1e-12 ? 0 : found;
+    }
+  }
+}
 
 const WORD = /[\p{L}\p{M}\p{N}]+/gu;
 const wordsOf = (name: string): string[] => name.replace(/\([^)]*\)/g, " ").normalize("NFKC").toLowerCase().match(WORD) ?? [];
@@ -92,12 +117,12 @@ class Reader {
       const op = this.peek();
       if (op !== "+" && op !== "-") break;
       this.at++;
-      const a = left, b = this.product(), sign = op === "+" ? 1 : -1;
+      const a = left, b = this.product(), sign = op;
       // "Bill + 18%" adds 18% of the bill, as a calculator does
       const share = b.percent && !a.percent;
       left = {
         ...join(a, b), money: Math.max(a.money, b.money), percent: a.percent && b.percent,
-        run: share ? (v) => a.run(v) * (1 + sign * b.run(v)) : (v) => a.run(v) + sign * b.run(v),
+        sum: share ? ["*", a.sum, [sign, 1, b.sum]] : [sign, a.sum, b.sum],
       };
     }
     this.depth--;
@@ -113,20 +138,20 @@ class Reader {
         this.at++;
         const a = left, b = this.signed();
         left = op === "*"
-          ? { ...join(a, b), money: a.money + b.money, run: (v) => a.run(v) * b.run(v) }
-          : { ...join(a, b), money: a.money - b.money, run: (v) => a.run(v) / b.run(v) };
+          ? { ...join(a, b), money: a.money + b.money, sum: ["*", a.sum, b.sum] }
+          : { ...join(a, b), money: a.money - b.money, sum: ["/", a.sum, b.sum] };
         continue;
       }
       if (op === "%") {
         this.at++;
         const a = left, b = this.signed();
-        left = { ...join(a, b), money: a.money, run: (v) => a.run(v) % b.run(v) };
+        left = { ...join(a, b), money: a.money, sum: ["%", a.sum, b.sum] };
         continue;
       }
       if (/^of\s/i.test(this.text.slice(this.at))) this.at += 2;
       else if (!op || /[-+^,)=;:]/.test(op) || !(op === "(" || this.nameHere() || this.functionHere())) { this.at = start; break; }
       const a = left, b = this.powered();
-      left = { ...join(a, b), money: a.money + b.money, run: (v) => a.run(v) * b.run(v) };
+      left = { ...join(a, b), money: a.money + b.money, sum: ["*", a.sum, b.sum] };
     }
     return left;
   }
@@ -138,7 +163,7 @@ class Reader {
     if (op === "-" || op === "+") {
       this.at++;
       const a = this.signed();
-      node = op === "-" ? { ...a, run: (v) => -a.run(v) } : a;
+      node = op === "-" ? { ...a, sum: ["-", a.sum] } : a;
     } else node = this.powered();
     this.depth--;
     return node;
@@ -149,7 +174,7 @@ class Reader {
     if (this.peek() !== "^") return base;
     this.at++;
     const power = this.signed();
-    return { ...join(base, power), money: base.money, run: (v) => base.run(v) ** power.run(v) };
+    return { ...join(base, power), money: base.money, sum: ["^", base.sum, power.sum] };
   }
 
   private percented(): Node {
@@ -160,7 +185,7 @@ class Reader {
     if (after && !/^[-+*/^),]|^of\s/i.test(after)) return a;
     this.at++;
     // a name that already counts as a percentage is not divided twice
-    return a.percent ? a : { ...a, percent: true, run: (v) => a.run(v) / 100 };
+    return a.percent ? a : { ...a, percent: true, sum: ["/", a.sum, 100] };
   }
 
   private atom(): Node {
@@ -178,20 +203,20 @@ class Reader {
       this.uses.add(name.key);
       const { percent, money } = this.names.get(name.key)!;
       const by = percent && this.scalePercent ? 100 : 1;
-      return { run: (v) => (v.get(name.key) ?? NaN) / by, money: money ? 1 : 0, percent: by === 100, names: [name.key], largest: 0 };
+      return { sum: by === 1 ? { name: name.key } : ["/", { name: name.key }, by], money: money ? 1 : 0, percent: by === 100, names: [name.key], largest: 0 };
     }
     const number = /^(?:\d{1,3}(?:,\d{3})+(?!\d)|\d+)(?:\.\d+)?(?:e[-+]?\d{1,3})?|^\.\d+/i.exec(this.calls ? this.text.slice(this.at).replace(/,/g, ";") : this.text.slice(this.at));
     if (number) {
       this.at += number[0].length;
       const value = Number(number[0].replace(/,/g, ""));
-      return { run: () => value, money: 0, names: [], largest: value };
+      return { sum: value, money: 0, names: [], largest: value };
     }
     const fn = this.functionHere();
     if (fn) { this.at += fn.length; return this.call(fn); }
     const constant = /^(?:pi|e)(?![\p{L}\p{N}])/iu.exec(this.text.slice(this.at))?.[0].toLowerCase();
     if (constant) {
       this.at += constant.length;
-      return { run: () => (constant === "pi" ? Math.PI : Math.E), money: 0, names: [], largest: 0, pi: constant === "pi" };
+      return { sum: constant === "pi" ? Math.PI : Math.E, money: 0, names: [], largest: 0, pi: constant === "pi" };
     }
     throw new Unreadable();
   }
@@ -213,20 +238,19 @@ class Reader {
     if (!args.length) throw new Unreadable();
     const all = args.reduce(join);
     const [a] = args as [Node, ...Node[]];
-    if (TURNS[fn]) {
+    if (TURNS.has(fn)) {
       const degrees = !all.pi && (all.largest > 6.3 && !all.names.length || all.names.some((key) => this.names.get(key)?.degrees));
-      return { ...all, money: 0, run: (v) => clean(TURNS[fn]!(a.run(v) * (degrees ? RAD : 1))) };
+      return { ...all, money: 0, sum: [fn as Operator, degrees ? ["*", a.sum, RAD] : a.sum] };
     }
-    if (UNTURNS[fn]) return { ...all, money: 0, run: (v) => UNTURNS[fn]!(a.run(v)) / RAD };
-    if (fn === "rad" || fn === "radians") return { ...all, pi: true, run: (v) => a.run(v) * RAD };
+    if (UNTURNS[fn]) return { ...all, money: 0, sum: ["/", [UNTURNS[fn]!, a.sum], RAD] };
+    if (fn === "rad" || fn === "radians") return { ...all, pi: true, sum: ["*", a.sum, RAD] };
     if (fn === "deg" || fn === "degrees") return a;
-    const run = FUNCTIONS[fn]!;
-    return { ...all, percent: false, money: fn === "pow" || fn === "sqrt" ? 0 : Math.max(...args.map((arg) => arg.money)), run: (v) => run(...args.map((arg) => arg.run(v))) };
+    return { ...all, percent: false, money: fn === "pow" || fn === "sqrt" ? 0 : Math.max(...args.map((arg) => arg.money)), sum: [fn as Operator, ...args.map((arg) => arg.sum)] };
   }
 
   private functionHere(): string {
     const word = /^[a-z]+(?:10|2)?/i.exec(this.text.slice(this.at))?.[0].toLowerCase() ?? "";
-    return Object.hasOwn(FUNCTIONS, word) || Object.hasOwn(TURNS, word) || Object.hasOwn(UNTURNS, word) || ["rad", "radians", "deg", "degrees"].includes(word) ? word : "";
+    return Object.hasOwn(FUNCTIONS, word) || Object.hasOwn(UNTURNS, word) || ["rad", "radians", "deg", "degrees"].includes(word) ? word : "";
   }
 
   /** The longest known name that starts here; failing that, the one name this whole word belongs to ("people" for "Number of people"). */
@@ -253,10 +277,9 @@ class Reader {
 }
 
 function join(a: Node, b: Node): Node {
-  return { run: a.run, money: 0, names: [...a.names, ...b.names].slice(0, 64), pi: a.pi || b.pi, largest: Math.max(a.largest, b.largest) };
+  return { sum: a.sum, money: 0, names: [...a.names, ...b.names].slice(0, 64), pi: a.pi || b.pi, largest: Math.max(a.largest, b.largest) };
 }
 
-const clean = (value: number): number => (Math.abs(value) < 1e-12 ? 0 : value);
 /** What may follow the arithmetic: a unit or a short remark, never another operator. */
 const UNIT = /^\(?(?=[^\d\s])[\p{L}\p{M}°%/²³.\s'’]{1,28}(?:\^?[23])?\)?$/u;
 /** A formula that turns a percentage into a share itself. */
@@ -284,7 +307,7 @@ function compileWhole(source: string, names: ReadonlyMap<string, FormulaName>): 
     // "monthly savings growth formula" is a phrase that happens to start with a name
     const sum = unit ? text.slice(0, text.length - unit.length) : text;
     if (unit && (!UNIT.test(unit) || unit.split(/\s+/).length > 3 || !/[\d+*/^()-]/.test(sum))) return null;
-    return { run: node.run, uses: reader.uses, unit: unit.replace(/^\((.*)\)$/, "$1").trim(), currency, money: Boolean(currency) || node.money === 1 };
+    return { sum: node.sum, uses: reader.uses, unit: unit.replace(/^\((.*)\)$/, "$1").trim(), currency, money: Boolean(currency) || node.money === 1 };
   } catch (error) {
     if (error instanceof Unreadable) return null;
     throw error;

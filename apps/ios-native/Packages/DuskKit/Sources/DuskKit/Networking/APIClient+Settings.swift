@@ -196,6 +196,12 @@ public struct ReleaseNotes: Sendable, Hashable, Identifiable {
   public var items: [Item]
   public var id: String { version }
 
+  /// A line about plans, trials or prices. The app sells nothing and names none of them (App Store guideline 3.1.1), so a
+  /// note that might be one is left out.
+  static func speaksOfMoney(_ text: String) -> Bool {
+    text.firstMatch(of: /(?i)\b(plans?|trials?|price[sd]?|pricing|billing|billed|paid|pay|pays|paying|payments?|subscri\w*|upgrad\w*|starter|buy|buys|bought|purchas\w*|refund\w*|invoices?|checkout|discount\w*|coupons?|(?:debit|credit|prepaid) (?:or credit )?cards?)\b|[$€£₹]\s?\d/) != nil
+  }
+
   /// Every release with notes for `areas`, newest first.
   public static func parse(_ raw: JSONObject, areas: Set<String> = ["phone", "server", "all"]) -> [ReleaseNotes] {
     (raw["releases"]?.arrayValue ?? []).compactMap { value in
@@ -203,11 +209,11 @@ public struct ReleaseNotes: Sendable, Hashable, Identifiable {
       let items: [Item] = (object["items"]?.arrayValue ?? []).compactMap { item in
         guard let text = item["text"]?.stringValue, !text.isEmpty else { return nil }
         let area = item["area"]?.stringValue ?? "all"
-        guard areas.contains(area) else { return nil }
+        guard areas.contains(area), !speaksOfMoney(text) else { return nil }
         return Item(text: text, area: area, kind: item["kind"]?.stringValue ?? "new")
       }
       guard !items.isEmpty else { return nil }
-      return ReleaseNotes(version: version, date: object["date"]?.stringValue, title: object["title"]?.stringValue, items: items)
+      return ReleaseNotes(version: version, date: object["date"]?.stringValue, title: object["title"]?.stringValue.flatMap { speaksOfMoney($0) ? nil : $0 }, items: items)
     }
     .sorted { compareVersions($0.version, $1.version) > 0 }
   }

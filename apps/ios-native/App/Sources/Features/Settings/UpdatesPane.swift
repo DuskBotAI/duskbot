@@ -52,7 +52,7 @@ struct UpdatesPane: View {
         ProfileValueRow(title: title, hint: "\(latest) is out.", value: "")
         ProfileActionRow(title: "Update now") { apply() }
       case .pinned(let latest, let image):
-        ProfileValueRow(title: title, hint: "\(latest) is out. The operator pinned \(image). Change the pin on the host to upgrade.", value: "")
+        ProfileValueRow(title: title, hint: "\(latest) is out. The operator pinned \(image). Change the pin on the host to update.", value: "")
       case .copy(let latest, let command):
         ProfileValueRow(title: title, hint: "\(latest) is out. Update with: \(command)", value: "")
         ProfileActionRow(title: copied ? "Copied" : "Copy the command") {

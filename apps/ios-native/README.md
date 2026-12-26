@@ -81,4 +81,5 @@ place over WatchConnectivity (`WatchLink`).
 - `Watch/Sources`: the watch app and its placeholder views.
 - `Packages/DuskKit`: `Models`, `Networking` (`APIClient`, `EventStream`, `DuskError`), `Pairing`, `Storage`
   (`KeychainStore`, `PlaceStore`), `Connection` (route race), `Transcript` (row filter, turn status, live reply,
-  branches), `Session` (`DuskSession` and its stores), `Watch` (`WatchHandoff`, `WatchLink`).
+  branches), `Cards` (chat cards, read as `docs/chat-cards.md` says; `chat-card-format.json` in the tests is a copy of
+  `shared/fixtures/chat-card-format.json`), `Session` (`DuskSession` and its stores), `Watch` (`WatchHandoff`, `WatchLink`).

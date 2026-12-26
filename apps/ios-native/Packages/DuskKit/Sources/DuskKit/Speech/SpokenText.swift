@@ -10,6 +10,8 @@ public enum SpokenText {
     text = text.replacing(/\[([^\]]+)\]\([^)]*\)/) { String($0.output.1) }
     text = text.replacing(/`([^`]*)`/) { String($0.output.1) }
     text = text.replacing(/(\*\*|__|\*|_|~~)/, with: "")
+    // a chat card's steps and buttons in plain lines: their words, not their marks
+    text = text.replacing(/(?m)^[☑☐→]\s+/, with: "")
     text = text.replacing(/(?m)^\s{0,3}(#{1,6}\s+|>\s?|[-*+]\s+|\d+[.)]\s+)/, with: "")
     text = text.replacing(/(?m)^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/, with: "")
     text = text.replacing(/\|/, with: " ")

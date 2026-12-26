@@ -161,6 +161,17 @@ private enum CardJSON {
       == "Here you go:\n\n**Dinner**\nBill: $60\n☑ Book\n→ Split it\n\nAnything else?")
   }
 
+  @Test func `a message is drawn from what the bot wrote and said from its plain lines`() throws {
+    let written = "Here:\n\n```card\nGate: B12\n- [ ] Pack\n[Check in]\n```"
+    let json = try JSONSerialization.data(withJSONObject: ["id": "m", "role": "bot", "kind": "text", "at": 1, "text": CardReply.plain(written), "written": written])
+    let message = try JSONDecoder().decode(WireMessage.self, from: json)
+    #expect(CardReply.pieces(of: message)?.count == 2)
+    #expect(message.text == "Here:\n\nGate: B12\n☐ Pack\n→ Check in")
+    #expect(SpokenText.sentences(of: message.text ?? "") == ["Here:", "Gate:", "B12", "Pack", "Check in"])
+    let person = try JSONDecoder().decode(WireMessage.self, from: JSONSerialization.data(withJSONObject: ["id": "u", "role": "user", "kind": "text", "at": 1, "text": written]))
+    #expect(CardReply.pieces(of: person) == nil)
+  }
+
   @Test(.timeLimit(.minutes(1))) func `any text at all is read, and quickly`() {
     let bits = ["#", " ", "\n", ":", "=", "[", "]", "(", ")", "x", "-", "*", "|", "%", "$", "0", "12", "3.5", ",", " to ", "sin", "ab", "é", "شمس", "😀", "`", "```", "\r\n", "/", "^", "\\", "°", "{", "<", "Angle", "1,200", "—", "1e999", "\u{0}", "\u{301}"]
     var seed = 11.0
@@ -182,7 +193,6 @@ private enum CardJSON {
         _ = ChatCard.read(source)
         _ = CardReply.plain(source)
       }
-      print("took \(source.prefix(12)) \(took)")
       #expect(took < .seconds(1), "\(source.prefix(20)) took \(took)")
     }
   }

@@ -171,6 +171,7 @@ struct CardSlider: View {
     }
     .padding(.bottom, -8)
     .onChange(of: value) { if from == nil { settle() } }
+    .onDisappear { live.touched = false }
     .task(id: stirs) {
       guard stirs > 0 else { return }
       stirring = true
@@ -291,16 +292,19 @@ final class CardSlidePan: ContentSidewaysPan {
   var onPress: (Bool) -> Void = { _ in }
   var onTap: (CGPoint) -> Void = { _ in }
   private var down: (at: CGPoint, time: TimeInterval)?
+  /// The finger came down to stop a chat that was still moving, so lifting it is no tap.
+  private var stopsScroll = false
 
   override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
     super.touchesBegan(touches, with: event)
     guard down == nil, let touch = touches.first else { return }
     down = (touch.location(in: nil), touch.timestamp)
+    stopsScroll = sequence(first: view, next: { $0?.superview }).contains { ($0 as? UIScrollView).map { $0.isDecelerating || $0.isDragging } ?? false }
     onPress(true)
   }
 
   override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
-    if state == .possible, let down, let touch = touches.first, touch.timestamp - down.time < 0.5 {
+    if state == .possible, !stopsScroll, let down, let touch = touches.first, touch.timestamp - down.time < 0.5 {
       let point = touch.location(in: nil)
       if hypot(point.x - down.at.x, point.y - down.at.y) < 10 { onTap(point) }
     }

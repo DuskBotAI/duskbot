@@ -323,6 +323,7 @@ private struct CardStep: View {
         .opacity(done ? 1 : 0)
     }
     .frame(width: side, height: side)
+    .accessibilityHidden(true)
     .animation(reduceMotion ? .easeOut(duration: 0.16) : done ? .spring(response: 0.3, dampingFraction: 0.62) : DuskMotion.outB(0.15), value: done)
     .alignmentGuide(.firstTextBaseline) { [box] in $0[VerticalAlignment.center] + box * 0.23 }
   }
@@ -374,6 +375,8 @@ private struct CardPlan: View {
   let color: Color
   let words: Color
   @ScaledMetric(relativeTo: .body) private var disc: CGFloat = 25
+  /// The size of the words a stop stands beside.
+  @ScaledMetric(relativeTo: .footnote) private var line: CGFloat = 13
 
   var body: some View {
     let counted = events.allSatisfy { !$0.when.isEmpty && $0.when.allSatisfy(\.isNumber) }
@@ -391,7 +394,7 @@ private struct CardPlan: View {
               .padding(.top, -2)
           } else {
             VStack(spacing: 4) {
-              Circle().fill(color).frame(width: 9, height: 9).padding(.top, 4)
+              Circle().fill(color).frame(width: 9, height: 9).padding(.top, max(0, line * 0.6 - 4.5))
               if !last { Capsule().fill(DuskColor.ink.opacity(0.14)).frame(width: 2).padding(.bottom, -2) }
             }
             .accessibilityHidden(true)

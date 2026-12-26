@@ -254,7 +254,7 @@ describe("Settings → General → Appearance", () => {
     setLocale("ja");
     fixture.section = "looks";
     const html = render();
-    for (const key of ["settings.section.appearance", "settings.language.title"] as const) {
+    for (const key of ["settings.docs.look", "settings.language.title"] as const) {
       expect(locales.ja[key], key).toBeTruthy();
       expect(locales.ja[key], key).not.toBe(en[key]);
       expect(html, key).toContain(locales.ja[key]!);

@@ -22,9 +22,12 @@ struct RoomView: View {
   @State private var consent = ConsentHold()
   @State private var asks = AskDesk()
   @State private var steps = WaitDesk()
+  @Environment(Navigator.self) private var navigator
   @State private var cardTyping = CardTyping()
   /// How far the newest message's end is below the screen.
-  @State private var fromEnd: CGFloat = 0
+  @State private var fromEnd = CGFloat.infinity
+  /// The app opened on this room and its rows are where they belong.
+  @State private var placed = false
   @FocusState private var focused: Bool
 
   private var group: WireGroup? { session.home.groups.first { $0.id == groupId } }
@@ -34,7 +37,7 @@ struct RoomView: View {
       ScrollView {
         // at most 60 messages, measured rather than estimated: the end of a tall reply is where the scroll says it is
         VStack(alignment: .leading, spacing: 0) {
-          if !loaded && !failed {
+          if !loaded && !failed && messages.isEmpty {
             ProgressView().frame(maxWidth: .infinity).padding(.top, 40)
           } else if failed && messages.isEmpty {
             Text("Couldn't load this room. Pull down to try again.")
@@ -71,6 +74,17 @@ struct RoomView: View {
         .padding(.top, 8)
       }
       .defaultScrollAnchor(.bottom)
+      .opacity(navigator.comingBack && !placed ? 0 : 1)
+      .task {
+        // a cold start drops the scrolls asked for in its first layout
+        for _ in 0..<60 where navigator.comingBack && (messages.isEmpty || fromEnd > 4) {
+          var quiet = Transaction()
+          quiet.disablesAnimations = true
+          withTransaction(quiet) { proxy.scrollTo("end", anchor: .bottom) }
+          try? await Task.sleep(for: .milliseconds(16))
+        }
+        placed = true
+      }
       .scrollDismissesKeyboard(.interactively)
       .refreshable { await load() }
       .environment(cardTyping)
@@ -82,6 +96,14 @@ struct RoomView: View {
         }
       }
       .onScrollGeometryChange(for: CGFloat.self) { max(0, $0.contentSize.height - ($0.visibleRect.maxY - $0.contentInsets.bottom)) } action: { _, now in fromEnd = now }
+      .onChange(of: focused) {
+        // the keyboard takes the end's room: someone reading it keeps it in view
+        guard focused, fromEnd < 120 else { return }
+        Task {
+          try? await Task.sleep(for: .milliseconds(300))
+          showEnd(proxy)
+        }
+      }
       .onChange(of: messages.last?.id) {
         // someone reading further up stays there, unless the news is their own message
         guard fromEnd < 120 || messages.last?.isUser == true else { return }
@@ -108,6 +130,10 @@ struct RoomView: View {
     .sheet(isPresented: $showMembers) { RoomMembersSheet(groupId: groupId) }
     .sheet(isPresented: $consent.asking, onDismiss: { consent.answered(allowed: AIConsentStore.shared.allows(session)) }) { AIConsentSheet() }
     .onChange(of: session.phase) { if !loaded { Task { await load() } } }
+    .onAppear {
+      guard !loaded, let threadId = group?.threadId else { return }
+      messages = session.chat.keptRoom(threadId: threadId).filter { Self.shows($0) }
+    }
     .onAppear { if draft.isEmpty { draft = ComposerDrafts.shared.words(inRoom: groupId) } }
     .onChange(of: draft) { ComposerDrafts.shared.keep(draft, inRoom: groupId) }
     .task(id: groupId) {
@@ -137,6 +163,7 @@ struct RoomView: View {
     }
     do throws(DuskError) {
       let page = try await client.messages(threadId: threadId, limit: 60)
+      session.chat.keepRoom(threadId: threadId, page: page)
       messages = page.messages.filter { Self.shows($0) }
       dropLanded()
       loaded = true

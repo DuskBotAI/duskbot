@@ -382,6 +382,10 @@ public final class ChatStore {
     }
   }
 
+  /// A room's newest messages as this phone last had them, so it opens on them while the place answers.
+  public func keptRoom(threadId: String) -> [WireMessage] { cache?.loadThread(threadId)?.messages ?? [] }
+  public func keepRoom(threadId: String, page: MessagesPage) { cache?.saveThread(threadId, page: page) }
+
   /// Loads the page before the oldest loaded row.
   public func loadOlder(limit: Int = 50) async {
     guard let client, let threadId, hasMore, !isLoadingOlder, let oldest = messages.first(where: { !$0.id.hasPrefix(Self.localPrefix) }) else { return }

@@ -687,17 +687,32 @@ describe("useNativeGlass", () => {
   });
 
   it("tells the native side its chrome again every second, so a composer it lost comes back", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     let clock = 5000;
     vi.spyOn(performance, "now").mockImplementation(() => clock);
     const { glass } = mount();
     for (let i = 0; i < 31; i += 1) runFrame();
     const sent = glass.update.mock.calls.length;
-    for (let i = 0; i < 15; i += 1) runFrame();
+    vi.advanceTimersByTime(750);
     expect(glass.update).toHaveBeenCalledTimes(sent);
     clock += REASSERT_MS + 1;
-    for (let i = 0; i < 15; i += 1) runFrame();
+    vi.advanceTimersByTime(250);
     expect(glass.update).toHaveBeenCalledTimes(sent + 1);
     expect(glass.update.mock.lastCall![0].composer).not.toBeNull();
+    vi.useRealTimers();
+  });
+
+  // a frame loop that never ends keeps the phone's screen drawing at full rate while the chat only sits there
+  it("asks for no more frames once a chat is still, and starts them again when the native side speaks", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const { send } = mount();
+    for (let i = 0; i < 40; i += 1) runFrame();
+    expect(frames, "asleep on a still chat").toHaveLength(0);
+    send({ type: "focus", focused: true });
+    expect(frames.length, "the native side's word wakes the frames").toBe(1);
+    for (let i = 0; i < 40; i += 1) runFrame();
+    expect(frames.length, "typing keeps them coming").toBe(1);
+    vi.useRealTimers();
   });
 
   it("tells the native side everything again when the app comes back to the front", () => {

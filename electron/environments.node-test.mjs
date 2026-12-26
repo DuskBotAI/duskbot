@@ -534,6 +534,18 @@ test("with My Cloud home, this computer still leads the switcher and opens on it
   assert.equal(env.workspaceMenuTemplate(state, { onSwitch() {}, onConnect() {}, onForget() {}, homeOrigin: home, onLocal() {}, localShown: true })[0].checked, true);
 });
 
+test("from a server's window, This computer opens on the handler Settings uses, so bots moved to that server leave a fresh workspace here", () => {
+  const state = { environments: [{ id: "vps", kind: "remote", name: "780546b093412098ca", origin: "https://vps.example" }], activeId: "vps" };
+  const calls = [];
+  const base = { onSwitch: (id) => calls.push(["switch", id]), onConnect() {}, onForget() {}, platform: "win32", onLocal: () => calls.push(["local"]) };
+  const items = env.workspaceMenuTemplate(state, base);
+  const here = items.find((item) => item.id === "workspace-local");
+  assert.deepEqual([here.label, here.checked], ["This computer", false]);
+  here.click();
+  env.workspaceMenuTemplate({ ...state, activeId: "local" }, base).find((item) => item.id === "workspace-local").click();
+  assert.deepEqual(calls, [["local"], ["switch", "local"]], "already on this computer: the plain switch, which leaves the page as it is");
+});
+
 test("a pasted link to this app's own server is told apart from an SSH tunnel to another one", () => {
   assert.equal(env.isThisAppsServer("http://127.0.0.1:8799", 8799), true);
   assert.equal(env.isThisAppsServer("http://localhost:8799", 8799), true);
@@ -545,4 +557,13 @@ test("a person who already has dusk cloud is never offered Add dusk cloud…", (
   const state = { environments: [{ id: "cloud", name: "My Cloud", origin: "https://dusk-u-1.fly.dev" }], activeId: "local" };
   const items = env.workspaceMenuTemplate(state, { onSwitch() {}, onConnect() {}, onForget() {}, onAddCloud() {}, myCloudId: "cloud" });
   assert.equal(items.some(item => item.id === "workspace-add-cloud"), false);
+});
+
+test("another Cloud of the person's own whose plan ended keeps its saved place while the list still has it, address or not", () => {
+  const saved = { environments: [{ id: "a", kind: "remote", name: "Client A", origin: "https://client-a.example.test", cloud: { id: "c-a", role: "owner" } }], activeId: "a" };
+  const ended = env.reconcileOwnClouds(saved, [{ id: "c-a", role: "owner", name: "Client A", origin: null, status: "ended" }], () => "x");
+  assert.deepEqual(ended.environments.map((entry) => entry.id), ["a"], "its files are kept until its day: the place stays");
+  assert.equal(ended.activeId, "a");
+  const gone = env.reconcileOwnClouds(saved, [], () => "x");
+  assert.deepEqual(gone.environments, [], "one the list no longer has is gone");
 });

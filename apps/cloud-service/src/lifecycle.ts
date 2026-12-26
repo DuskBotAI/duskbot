@@ -11,7 +11,7 @@ import { nextRun, plannedRuns, runnableFrom } from "./power/schedule.ts";
 import { StartCapError, type StartKind, type StartLedger } from "./starts.ts";
 import type { SpendInit, SpendLedger } from "./spend.ts";
 import { linkKeys } from "../../dashboard/server/clouds/bootstrap.ts";
-import { ProviderBusyError, ProviderError, ProviderLimitError, ProviderPausedError, readFailure, type MachineProvider, type MachineImage } from "./provider.ts";
+import { ProviderBusyError, ProviderError, ProviderLimitError, ProviderPausedError, ProviderPendingError, readFailure, type MachineProvider, type MachineImage } from "./provider.ts";
 import type { ReleaseKey } from "./release-signing.ts";
 import { homeBackupKey, homeVolumeScan, skippedPath, tarWithout, type BackupStore } from "./backups.ts";
 import { SNAPSHOT_DONE_COMMAND, STREAM_SKIPPED } from "./home.ts";
@@ -285,7 +285,7 @@ export function createLifecycle(deps: LifecycleDeps) {
       throw new StartHeldError(refused.reason, refused.recheckAt);
     }
     deps.starts?.admit();
-    const worst = deps.spend?.worst ?? 0;
+    const worst = deps.spend?.worst ?? 0, wasUp = deps.spend?.book(c.id).current?.up;
     if (deps.spend) {
       if (extra) spendNote(c, { e: "extra", cents: worst + extraCents, why: `retired_${kind}` });
       else {
@@ -298,9 +298,14 @@ export function createLifecycle(deps: LifecycleDeps) {
     let result: T;
     try { result = await run(); }
     catch (error) {
-      // refused outright (a limit, busy, a 4xx): nothing started, so nothing is owed; anything else may have been billed
-      const refusedByProvider = error instanceof ProviderLimitError || error instanceof ProviderBusyError || error instanceof ProviderError && error.status < 500;
-      if (deps.spend && refusedByProvider) spendNote(c, extra ? { e: "extra", cents: -(worst + extraCents), why: "refused" } : { e: "settle", cents: worst, void: true });
+      // refused outright (a limit, busy, a 4xx), or still carrying out what it took with no machine started on the way: nothing
+      // started, so nothing is owed; anything else may have been billed
+      const nothingStarted = error instanceof ProviderLimitError || error instanceof ProviderBusyError || error instanceof ProviderError && error.status < 500
+        || error instanceof ProviderPendingError && !error.started;
+      if (deps.spend && nothingStarted) {
+        spendNote(c, extra ? { e: "extra", cents: -(worst + extraCents), why: "refused" } : { e: "settle", cents: worst, void: true });
+        if (wasUp === false) spendMark(c, false);
+      }
       if (error instanceof ProviderLimitError) { if (error.info.nextStartAt !== null) deps.starts?.block(error.info.nextStartAt); }
       // a person's wake the provider failed to take (a 5xx, a timeout) is asked again in seconds: those are not counted as
       // starts that failed to come up, or a short provider blip would hold their next tries minutes apart
@@ -362,6 +367,10 @@ export function createLifecycle(deps: LifecycleDeps) {
     const b = state(c);
     b.upstream = upstream;
     c.origin = settings.publicDomain ? `https://${label(c)}.${settings.publicDomain}` : upstream;
+  }
+  function publicOrigin(c: StoredCloud): string | null {
+    const kept = c.managed?.label;
+    return settings.publicDomain && kept ? `https://${kept}.${settings.publicDomain}` : null;
   }
   /** a hosted home serves no client without a fresh entitlement: pushed when it comes up, refreshed hourly. A refused
    *  refresh is logged with its cause when the cause changes and tried again on a growing interval, not every power read */
@@ -1100,6 +1109,10 @@ export function createLifecycle(deps: LifecycleDeps) {
       // the provider accepts a start before its machine stops reading as stopped: asking again would be a second start,
       // charged and counted against the month's reserve. one that never happened is asked again after the settle time
       if (b.wakeStartedAt !== null && now() - b.wakeStartedAt < WAKE_SETTLE_MS) return;
+      // InstaBox refuses any other change while an operation runs (operation_conflict, swallowed as busy), so the one under
+      // way is waited for through the wake's patience (seen 2026-12-22: one resume over 7 minutes); past it, it may be one
+      // that never runs, and the fresh start below is asked
+      if (b.wakeStartedAt !== null && s.operationId && now() - b.wakeStartedAt < WAKE_PATIENCE_MS) return;
       const m = memory(c), wanted = c.wantPower === "on";
       // a routine's pre-wake comes from the policy (its spread, the rails); a person's wake is never held for one
       const plan = wanted ? null : deps.sleepPolicy.wake({ now: now(), cloudId: c.id, nextDueAt: b.nextDueAt, upcoming: b.upcoming ?? null, memory: m, spend: spendView(c) });
@@ -1132,6 +1145,9 @@ export function createLifecycle(deps: LifecycleDeps) {
       return;
     }
     if (!up) return;
+    // the pause this service just asked for: InstaBox reads the machine as running until its suspend lands, and refuses
+    // the start command a woken home gets (operation_conflict) or runs it on a home about to pause
+    if (c.status !== "running" && c.wantPower === "off" && b.wakeStartedAt === null && b.sleptAt !== null && (s.operationId || now() - b.sleptAt < WAKE_SETTLE_MS)) return;
     if (b.wakeStartedAt !== null && b.wakeUpAt == null) b.wakeUpAt = now();
     if (egress.paused(c)) return sleepNow(c, "egress", "reconciler");
     if (!c.origin || !b.upstream) publish(c, b.upstream ?? c.origin ?? await provider.origin(c.serverId));
@@ -1271,6 +1287,7 @@ export function createLifecycle(deps: LifecycleDeps) {
   }
   return {
     redeemClaim,
+    publicOrigin,
     /** the edge's lookup: the machine's own hosted URL behind a public label */
     upstreamFor(value: string): string | null { return edgeCloud(value)?.managed?.upstream ?? null; },
     cloudOfLabel(value: string): string | undefined { return edgeCloud(value)?.id; },
@@ -1414,6 +1431,8 @@ export function createLifecycle(deps: LifecycleDeps) {
       const b = state(c);
       // the rails held a start back, or the pool is full: waiting, not failing
       if (error instanceof StartHeldError || error instanceof StartCapError) return Math.max(now() + 5_000, error.retryAt);
+      // the provider still carries out what it accepted (a snapshot in its save queue): waiting, not failing
+      if (error instanceof ProviderPendingError) return now() + error.retryAfterMs;
       // the provider's own pause is no failure of this home: asked again every 2 minutes, never counted
       if (error instanceof ProviderPausedError) return now() + 2 * MINUTE;
       if (!(error instanceof ProviderLimitError)) {

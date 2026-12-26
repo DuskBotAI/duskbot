@@ -1,6 +1,7 @@
 // Keeps routines from spending on work that cannot pay off: a weekly cap holds a bot's or routine's unattended runs back
-// with one notice, three runs failing the same way pause the routine with one alert, and a run whose input has not
-// arrived ("Not yet") is checked again with backoff before its next scheduled time instead of reported as failed.
+// with one notice, three runs failing the same way (or each ended as failed by its bot) pause the routine with one alert,
+// and a run whose input has not arrived ("Not yet") is checked again with backoff before its next scheduled time instead
+// of reported as failed.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -56,11 +57,13 @@ function clock(at: number, language: string | undefined): string {
   }
 }
 
-/** The three newest outcomes failed with the same words, none of them a test run. */
+/** The three newest outcomes failed with the same words, or were each ended as failed by the bot itself (trigger
+ * action=fail), whose one-line reason it writes afresh every run; none of them a test run. Returns the newest reason. */
 export function failedAlike(runs: readonly RoutineRun[], routineId: string): string | null {
   const recent = outcomesNewestFirst(runs.filter((run) => !run.dryRun), routineId).slice(0, FATIGUE_RUNS);
   if (recent.length < FATIGUE_RUNS || recent.some((run) => run.status !== "failed" || !run.error)) return null;
-  return recent.every((run) => run.error === recent[0]!.error) ? recent[0]!.error! : null;
+  const alike = recent.every((run) => run.error === recent[0]!.error) || recent.every((run) => run.failedFor === "bot_failed");
+  return alike ? recent[0]!.error! : null;
 }
 
 /** The app every one of the three newest outcomes found signed out, none of them a test run. */
@@ -175,7 +178,7 @@ export function createRoutineGuard(deps: RoutineGuardDeps) {
       if (!routine || !error) return;
       pause(routine, { by: "failures", error: error.slice(0, 300), at: now() });
       const thread = resultsThread(routine);
-      deps.tell(routine.botId, thread, serverLine(deps.language(thread), "server.routine.fatigue", { routine: routine.name, count: FATIGUE_RUNS, error: error.slice(0, 300) }));
+      deps.tell(routine.botId, thread, serverLine(deps.language(thread), "server.routine.fatigue", { routine: routine.name, count: FATIGUE_RUNS, error: error.slice(0, 300).replace(/[.\s]+$/u, "") }));
     },
 
     /** A finished run whose input had not arrived is checked again before its next scheduled time, with backoff. */

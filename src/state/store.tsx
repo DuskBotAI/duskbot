@@ -15,7 +15,7 @@ export { backgroundSyncing, loadSnapshotBoundary } from "./startup-reads";
 import { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import type { BotMovedTo, BotVisibility, CardAnswerer, CloudBackend, ConnectorToolGrant, EffortLevel, InstalledPackageMetadata, LiveCallState, ServerFrame, GroupThreadUsage, SteerQueueReason, WireBot, WireGroup, WireTask, OptionCardData as WireOptionCard } from "../../shared/wire";
-import { movesThreadToTop } from "../../shared/wire"; import type { DefaultBotFields } from "../../shared/default-bot";
+import { movesThreadToTop } from "../../shared/wire"; import { withKnownColors } from "./known-colors"; import type { DefaultBotFields } from "../../shared/default-bot";
 import { reorderStable } from "../../shared/bot-order";
 import { withOneChief } from "../../shared/bot-owner";
 import { DATA_ROUTES, type DataSheet, type DataTable } from "../../shared/data-surface";
@@ -673,7 +673,7 @@ export type Action =
       replyToId?: string;
       threadId?: string;
       mode?: "chat" | "goal"; mentions?: string[]; refs?: import("../../shared/references").MessageRefInput[];
-      onError?: () => void;
+      onError?: (error?: unknown) => void;
       /** The server answered the send, or it failed: the composer lets go of its Send button. */
       onSettled?: () => void;
     }
@@ -707,7 +707,7 @@ export type Action =
       replyToId?: string;
       threadId?: string;
       dataContext?: import("../../shared/data-context").DataContext; pointed?: import("../../shared/app-frame/point").PointedElement[]; mode?: "chat" | "goal";
-      followUp?: import("../../shared/follow-up").FollowUp; mentions?: string[]; refs?: import("../../shared/references").MessageRefInput[]; onError?: () => void; voiceCall?: { callId: string };
+      followUp?: import("../../shared/follow-up").FollowUp; mentions?: string[]; refs?: import("../../shared/references").MessageRefInput[]; onError?: (error?: unknown) => void; voiceCall?: { callId: string };
       /** The server answered the send, or it failed: the composer lets go of its Send button. */
       onSettled?: () => void;
     }
@@ -882,7 +882,7 @@ function dismissOnboardingCard(state: AppState, botId: string): AppState {
 
 export const CLOUD_LINK_SETTINGS = { type: "toggleAppSettings", open: true, section: "cloudAccount", cloudLink: true } as const satisfies Action;
 
-export function reducer(state: AppState, action: Action): AppState {
+export function reducer(state: AppState, received: Action): AppState { const action = withKnownColors(received);
   if (action.type === "messageAdded" || action.type === "messagePatched" || action.type === "threadActive" || action.type === "optimisticMessageRemoved") {
     const owner = state.bots.find((bot) => (bot.threadId !== action.threadId || bot.awaitingThreadSnapshot) && bot.tasks?.some((task) => task.threadId === action.threadId));
     if (owner) {
@@ -2500,7 +2500,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                 rawDispatch({ type: "optimisticMessageRemoved", threadId, sendId });
               }
               showError(error);
-              action.onError?.();
+              action.onError?.(error);
             });
           break;
         }
@@ -2740,7 +2740,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                 rawDispatch({ type: "optimisticMessageRemoved", threadId, sendId });
               }
               showError(error);
-              action.onError?.();
+              action.onError?.(error);
             });
           break;
         }

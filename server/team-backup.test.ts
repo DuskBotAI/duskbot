@@ -9,6 +9,8 @@ import { createTeamBackup, importTeamBackup } from "./team-backup.ts";
 import { parseTeamBackup } from "../shared/team-backup.ts";
 import { approvalModeFor } from "../shared/approval-mode.ts";
 import { WIDGET_SAMPLES } from "../shared/widget-samples.ts";
+import { MAUS_COLOR_NAMES } from "../shared/wire.ts";
+import { DEFAULT_BOT_BODY } from "../shared/bot-body.ts";
 import { soulFile, soulHash } from "./bot-folder.ts";
 import { appendMemoryLog, readMemoryFile, readMemoryLog, readMemoryTopic, searchMemoryFiles, updateMemory, workspaceDir, writeMemoryTopic } from "./workspace.ts";
 
@@ -57,6 +59,10 @@ function fixture() {
   return { store, routines, chief, scout, otherChief, archived, group };
 }
 
+type RawRoom = { key: string; tasks: Array<{ messages: Array<{ text: string; from?: { color: string } }> }> };
+const roomPost = (backup: { groups: RawRoom[] }, groupId: string) =>
+  backup.groups.find((room) => room.key === groupId)!.tasks.flatMap((task) => task.messages).find((message) => message.text === "Room answer")! as { from: { color: string } };
+
 describe("additive portable team backups", () => {
   beforeEach(() => rmSync(DATA_DIR, { recursive: true, force: true }));
 
@@ -74,6 +80,25 @@ describe("additive portable team backups", () => {
     const invalid = structuredClone(backup) as unknown as { bots: Array<{ toolScope: unknown }> };
     invalid.bots[0].toolScope = { allow: null };
     expect(() => parseTeamBackup(invalid)).toThrow();
+  });
+
+  it("leaves a turn's digest out of a backup, so a restored chat shows the same lines the original did", () => {
+    const store = new Store(selection);
+    const routines = new RoutineManager({ store, runTurn: vi.fn(), publish: vi.fn() } as never);
+    const bot = store.createBot({ name: "Basil" }, { seedMessages: false });
+    store.appendMessage(bot.threadId, { role: "user", kind: "text", text: "Morning", at: 1 });
+    store.appendMessage(bot.threadId, { role: "bot", kind: "text", text: "Hello", at: 2 });
+    store.appendMessage(bot.threadId, { role: "bot", kind: "digest", text: "[digest] no tool activity", at: 3 });
+    const later = store.appendMessage(bot.threadId, { role: "user", kind: "text", text: "And then?", at: 4 });
+    const backup = parseTeamBackup(JSON.parse(JSON.stringify(createTeamBackup(store, routines.listRoutines(), "Digest"))));
+    const task = backup.bots.find((entry) => entry.name === "Basil")!.tasks[0]!;
+    expect(task.messages.map((message) => message.text)).toEqual(["Morning", "Hello", "And then?"]);
+    const hello = task.messages.find((message) => message.text === "Hello")!;
+    expect(task.messages.find((message) => message.text === "And then?")!.parentId).toBe(hello.id);
+    expect(task.activeLeafId).toBe(later.id);
+    store.appendMessage(bot.threadId, { role: "bot", kind: "digest", text: "[digest] last", at: 5 });
+    const ended = createTeamBackup(store, routines.listRoutines(), "Digest").bots.find((entry) => entry.name === "Basil")!.tasks[0]!;
+    expect(ended.activeLeafId).toBe(later.id);
   });
 
   it("backs up and restores a silver bot in silver", () => {
@@ -422,5 +447,42 @@ describe("additive portable team backups", () => {
     const restoredDm = restored.groups.find((room) => room.name === "Old direct message 2")!;
     expect(store.messagesFor(restoredDm.threadId)[0]).toMatchObject({ text: "Mira:\nKeep this old reply" });
     expect(store.group(group.id)?.memberIds).toEqual([chief.id, scout.id]);
+  });
+
+  it("lands a bot whose file names an unknown colour or face colour in a palette colour instead of refusing the file", () => {
+    const { store, routines, scout, group } = fixture();
+    const backup = JSON.parse(JSON.stringify(createTeamBackup(store, routines.listRoutines(), "My team")));
+    const source = backup.bots.find((bot: { key: string }) => bot.key === scout.id);
+    Object.assign(source, { color: "ultraviolet", mascotFaceColor: "plaid", mascotBody: "not-a-body" });
+    roomPost(backup, group.id).from.color = "ultraviolet";
+    const restored = importTeamBackup(store, routines, backup, selection());
+    const imported = restored.bots.find((bot) => bot.name === "Scout 2")!;
+    expect(MAUS_COLOR_NAMES).toContain(imported.color);
+    expect(imported.mascotFaceColor).toBeUndefined();
+    expect(imported.mascotBody).toBe(DEFAULT_BOT_BODY);
+    const restoredRoom = restored.groups.find((entry) => entry.name === "Project room 2")!;
+    const post = store.messagesFor(restoredRoom.threadId).find((message) => message.text === "Room answer")!;
+    expect(post.from).toMatchObject({ botId: imported.id, color: imported.color });
+  });
+
+  it("never restores a room post in a colour the palette has no entry for", () => {
+    const { store, routines, group } = fixture();
+    const backup = JSON.parse(JSON.stringify(createTeamBackup(store, routines.listRoutines(), "My team")));
+    roomPost(backup, group.id).from.color = "ultraviolet";
+    const restored = importTeamBackup(store, routines, backup, selection());
+    const imported = restored.bots.find((bot) => bot.name === "Scout 2")!;
+    const restoredRoom = restored.groups.find((entry) => entry.name === "Project room 2")!;
+    const post = store.messagesFor(restoredRoom.threadId).find((message) => message.text === "Room answer")!;
+    expect(post.from).toMatchObject({ botId: imported.id, color: imported.color });
+  });
+
+  it("keeps a room post's own palette colour on import", () => {
+    const { store, routines, scout, group } = fixture();
+    const backup = JSON.parse(JSON.stringify(createTeamBackup(store, routines.listRoutines(), "My team")));
+    roomPost(backup, group.id).from.color = "brown";
+    const restored = importTeamBackup(store, routines, backup, selection());
+    const restoredRoom = restored.groups.find((entry) => entry.name === "Project room 2")!;
+    const post = store.messagesFor(restoredRoom.threadId).find((message) => message.text === "Room answer")!;
+    expect(post.from).toMatchObject({ name: scout.name, color: "brown" });
   });
 });

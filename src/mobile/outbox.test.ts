@@ -1,6 +1,7 @@
 import { createElement, type Dispatch } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { failedComposerSends } from "@/lib/drafts";
 import { initialState, StoreProvider, useStore, type Action } from "@/state/store";
 import { installSendOutbox, type OutboxSend } from "@/state/send-outbox";
 import { createOutbox, onBackOnline, OUTBOX_MAX_AGE_MS, OUTBOX_MAX_TRIES, replayAction } from "./outbox";
@@ -15,6 +16,17 @@ const settle = async () => { for (let i = 0; i < 10; i++) await Promise.resolve(
 afterEach(() => { initialState.bots = []; vi.clearAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe("outbox", () => {
+  // the phone chat draws the shared composer, whose Not sent cards read this list for `bot:<bot>:<thread>`
+  it("hands a message it gives up on to the chat's Not sent list, which the phone chat shows", async () => {
+    const { prefs, values } = memoryPrefs();
+    values.set("k", JSON.stringify([{ ...send("old", 1_000), tries: 1 }]));
+    const outbox = createOutbox(prefs, "k", () => 1_000 + OUTBOX_MAX_AGE_MS);
+    await outbox.ready;
+    await outbox.flush(() => {});
+    expect(outbox.pending()).toEqual([]);
+    expect(failedComposerSends("bot:bot:thread")).toEqual([expect.objectContaining({ sendId: "old", text: "text old", threadId: "thread" })]);
+  });
+
   it("keeps an unsent message across a restart and sends it again with the same sendId, oldest first, one at a time", async () => {
     const { prefs } = memoryPrefs();
     const first = createOutbox(prefs, "k", () => 2_000);
@@ -28,7 +40,7 @@ describe("outbox", () => {
     const second = createOutbox(prefs, "k", () => 3_000);
     const dispatched: Action[] = [];
     await second.flush((action) => { dispatched.push(action); if ("sendId" in action && action.sendId) second.hold(send(action.sendId)); });
-    expect(dispatched).toEqual([replayAction(send("a"))]);
+    expect(dispatched).toEqual([{ ...replayAction(send("a")), onError: expect.any(Function) }]);
     second.release("a");
     expect(dispatched.map((action) => "sendId" in action && action.sendId)).toEqual(["a", "b"]);
     second.release("b");
@@ -92,6 +104,52 @@ describe("outbox", () => {
     now += OUTBOX_MAX_AGE_MS;
     expect(outbox.keep("b")).toBe(false);
     expect(outbox.pending()).toEqual([]);
+  });
+
+  it("hands back the oldest waiting send at capacity and keeps an active delivery", async () => {
+    const { prefs } = memoryPrefs();
+    const handBack = vi.fn();
+    const outbox = createOutbox(prefs, "k", () => 2_000, handBack);
+    const dispatch = vi.fn();
+    await outbox.flush(dispatch);
+    outbox.hold(send("active"));
+    for (let i = 0; i < 50; i++) {
+      outbox.hold(send(String(i)));
+      outbox.keep(String(i));
+    }
+    expect(handBack.mock.calls).toEqual([[send("0")]]);
+    expect(dispatch.mock.calls).toEqual([[{ type: "optimisticMessageRemoved", threadId: "thread", sendId: "0" }]]);
+    expect(outbox.pending()).toHaveLength(50);
+    expect(outbox.pending()[0]).toEqual(send("active"));
+    outbox.release("active");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const reopened = createOutbox(prefs, "k", () => 2_000, handBack);
+    await reopened.ready;
+    expect(reopened.pending()).toEqual(Array.from({ length: 49 }, (_, i) => send(String(i + 1))));
+    expect(handBack).toHaveBeenCalledOnce();
+  });
+
+  it("waits for a delivery result when every send is in flight", async () => {
+    const { prefs } = memoryPrefs();
+    const handBack = vi.fn();
+    const outbox = createOutbox(prefs, "k", () => 2_000, handBack);
+    await outbox.ready;
+    for (let i = 0; i < 51; i++) outbox.hold(send(String(i)));
+    expect(handBack).not.toHaveBeenCalled();
+    outbox.keep("12");
+    expect(handBack.mock.calls).toEqual([[send("12")]]);
+    expect(outbox.pending()).toHaveLength(50);
+  });
+
+  it("applies the queue limit when saved sends arrive after a new send", async () => {
+    const { prefs, values } = memoryPrefs();
+    values.set("k", JSON.stringify(Array.from({ length: 50 }, (_, i) => ({ ...send(String(i)), threadId: "reopened", tries: 1 }))));
+    const outbox = createOutbox(prefs, "k", () => 2_000);
+    outbox.hold(send("new"));
+    await outbox.ready;
+    expect(failedComposerSends("bot:bot:reopened")).toEqual([expect.objectContaining({ sendId: "0", requestText: "text 0" })]);
+    expect(outbox.pending()).toHaveLength(50);
+    expect(outbox.pending().at(-1)).toEqual(send("new"));
   });
 
   it("ignores a saved list it cannot read", async () => {

@@ -14,7 +14,7 @@ import { boundedJson, RetryableCloudError } from "../../dashboard/server/clouds/
 import type { ProviderServer } from "../../dashboard/server/clouds/types.ts";
 import { INSTABOX_HOME_VOLUME, INSTABOX_SETUP_FILE, INSTABOX_SETUP_LOG, INSTABOX_SETUP_STATUS, INSTABOX_SNAPSHOT_FILE, INSTABOX_USER_HOME, SNAPSHOT_COMMAND, SNAPSHOT_DONE_COMMAND } from "./home.ts";
 import type { ProviderCostProfile } from "./power/cost.ts";
-import { ProviderBusyError, ProviderError, ProviderLimitError, ProviderPausedError, type MachineCreateInput, type MachineProvider, type MachineRecord, type MachineState, readFailure, type UploadStream, type WorkspaceCost } from "./provider.ts";
+import { ProviderBusyError, ProviderError, ProviderLimitError, ProviderPausedError, ProviderPendingError, type MachineCreateInput, type MachineProvider, type MachineRecord, type MachineState, readFailure, type UploadStream, type WorkspaceCost } from "./provider.ts";
 
 export const INSTABOX_SIZES = [
   { vcpu: 2, memMiB: 4096 }, { vcpu: 4, memMiB: 8192 }, { vcpu: 8, memMiB: 16384 }, { vcpu: 16, memMiB: 32768 }, { vcpu: 32, memMiB: 65536 },
@@ -100,7 +100,7 @@ function recordOf(m: RawMachine, setup: MachineRecord["setup"]): MachineRecord {
   const state = m.state === "running" && !m.ready ? "starting" : LIFECYCLE[m.state] ?? "starting";
   const cloud = m.metadata["omb.cloud"];
   return { id: m.id, state, cloudId: cloud && CLOUD_ID.test(cloud) ? cloud : null, scope: m.metadata["omb.scope"] ?? null, type: `${m.vcpus}x${m.memMiB}`,
-    stoppedAt: asleep ? m.updatedAt : null, setup, createdAt: m.createdAt, detail: `${m.state}${m.operationId ? ` ${m.operationId}` : ""}` };
+    stoppedAt: asleep ? m.updatedAt : null, setup, createdAt: m.createdAt, detail: `${m.state}${m.operationId ? ` ${m.operationId}` : ""}`, operationId: m.operationId };
 }
 function serverOf(m: RawMachine): ProviderServer {
   const states: Record<string, ProviderServer["state"]> = { creating: "creating", starting: "starting", resuming: "starting", running: "running", stopping: "stopping",
@@ -147,6 +147,8 @@ export const SNAPSHOT_READ_MAX_MS = 2 * 3_600_000;
 export function snapshotReadMs(bytes: number): number {
   return Math.min(SNAPSHOT_READ_MAX_MS, Math.max(30 * 60_000, Math.ceil(bytes / (1024 * 1024)) * 1000));
 }
+/** how soon an archive whose snapshot is still being saved is looked at again */
+export const SNAPSHOT_PENDING_RETRY_MS = 60_000;
 /** times a cut backup read is continued before the backup counts as broken off */
 export const SNAPSHOT_READ_RESUMES = 8;
 /** an upload's time limit: 30 minutes, or longer for a body that needs it at 2 MiB/s (a large home's restore) */
@@ -312,17 +314,23 @@ export function createInstaboxProvider(options: InstaboxProviderOptions): Machin
     return null;
   }
   /** InstaBox (seen 2026-11-20) lists a stopped machine's new snapshot only minutes after the save was asked for, and its
-   *  answer may be an operation rather than the snapshot */
-  async function snapshotSaved(name: string, answer: Record<string, any> | null, end: number) {
+   *  answer may be an operation rather than the snapshot. Its saves wait their turn in a save queue that "can take several
+   *  minutes" (createSnapshot, read 2026-12-24); seen 2026-12-22 listed 10 to 12 minutes after the save was asked for */
+  async function snapshotSaved(name: string, answer: Record<string, any> | null, end: number, started: boolean) {
     const operationId = typeof answer?.id === "string" && OPERATION_ID.test(answer.id) ? answer.id : null;
+    let underWay = false;
     for (;;) {
       const snap = await snapshotNamed(name);
       if (snap) return snap;
       if (operationId) {
         const op = await call("GET", `/v1/operations/${operationId}`, { missingOk: true });
         if (op?.state === "failed") throw new InstaboxError(409, "snapshot_failed");
+        underWay = op?.state === "running";
       }
-      if (Date.now() > end) throw new RetryableCloudError("InstaBox snapshot not found after saving it.");
+      if (Date.now() > end) {
+        if (underWay) throw new ProviderPendingError("InstaBox snapshot still saving.", SNAPSHOT_PENDING_RETRY_MS, started);
+        throw new RetryableCloudError("InstaBox snapshot not found after saving it.");
+      }
       await sleep(pollMs);
     }
   }
@@ -525,10 +533,10 @@ export function createInstaboxProvider(options: InstaboxProviderOptions): Machin
       let m = await get(serverId);
       if (!m) return null;
       const end = Date.now() + settleMs * 5;
-      let snap = await snapshotNamed(name);
+      let snap = await snapshotNamed(name), resumed = false;
       if (!snap) {
         // a paused machine can be neither saved nor stopped: resumed first; a stopped one saves at once, with nothing copied
-        if (m.state === "suspended") { await call("POST", `/v1/machines/${serverId}/resume`, { body: {}, idempotent: true }); m = await settle(serverId, awake); }
+        if (m.state === "suspended") { resumed = true; await call("POST", `/v1/machines/${serverId}/resume`, { body: {}, idempotent: true }); m = await settle(serverId, awake); }
         if (m.state !== "stopped") {
           if (awake(m)) await exec(serverId, "sync", 30).catch(() => {});
           await call("POST", `/v1/machines/${serverId}/stop`, { body: {}, idempotent: true });
@@ -540,10 +548,10 @@ export function createInstaboxProvider(options: InstaboxProviderOptions): Machin
           // a lost or timed-out answer, or the name taken by the first request: the save may still be running
           if (!(error instanceof RetryableCloudError || error instanceof InstaboxError && error.status === 409)) throw error;
         }
-        snap = snapshotOf(answer) ?? await snapshotSaved(name, answer, end);
+        snap = snapshotOf(answer) ?? await snapshotSaved(name, answer, end, resumed);
       }
       while (snap.status === "pending") {
-        if (Date.now() > end) throw new RetryableCloudError("InstaBox snapshot still saving.");
+        if (Date.now() > end) throw new ProviderPendingError("InstaBox snapshot still saving.", SNAPSHOT_PENDING_RETRY_MS, resumed);
         await sleep(pollMs);
         snap = snapshotOf(await call("GET", `/v1/snapshots/${snap.id}`, { missingOk: true }));
         if (!snap) throw new RetryableCloudError("InstaBox snapshot vanished while saving.");

@@ -197,6 +197,29 @@ describe("customer health watch", () => {
     expect(stopped({ endedAt: null }).breach).toBe(true);
   });
 
+  it("a cloud whose workspace is reported by the person's own computer is never judged on that computer", async () => {
+    const c = cloud({ powerSince: START - DAY, managed: { busy: [], backups: [{ at: START }], power: { failures: [], breaker: null } } });
+    const failed = [{ outcome: "failed" as const, reason: "timeout" as const, count: 10 }];
+    const mac = (time: number): StoredWorkspace => {
+      const ws = workspace(time, [{ busy: true, lastActiveAt: START - 5 * HOUR }], { usedBytes: 232e9, totalBytes: 245e9 });
+      return { ...ws, kind: "mac", version: "0.2.1", report: { ...ws.report!, workspace: { name: "Studio Mac", kind: "mac", version: "0.2.1", platform: "darwin" } } };
+    };
+    for (const lastReportAt of [START, START - 2 * HOUR]) {
+      const readings = assess({ customer: customerOf(c, { ...mac(START), lastReportAt }, { pendingUpdate: "0.2.33" }), turns: failed, runs: failed, now: START });
+      expect(Object.fromEntries(readings.map(row => [row.signal, row.breach])))
+        .toEqual({ replies: null, routines: null, stale_busy: null, backups: false, wakes: false, version: false, silent: null, disk: null });
+      expect(JSON.stringify(readings)).not.toContain("245");
+    }
+
+    let time = (at: number) => workspace(at, [], { usedBytes: 95e9, totalBytes: 100e9 });
+    const r = rig({ customer: at => [customerOf(c, time(at))] });
+    await r.watch.tick();
+    time = mac; r.time.now += 5 * MINUTE; await r.watch.tick();
+    time = at => workspace(at, [], { usedBytes: 95e9, totalBytes: 100e9 }); r.time.now += 5 * MINUTE; await r.watch.tick();
+    expect(r.subjects(), "the cloud's own full disk stays one incident").toEqual(["cloud at risk: pay@example.com (disk nearly full)"]);
+    r.close();
+  });
+
   it("other signals: version behind is never healed nor mailed alone, wake retried, silent and disk mailed", async () => {
     const c = cloud({ managed: { busy: [], backups: [{ at: START }], update: { guard: { current: { version: "0.2.31" } } }, power: { failures: [], breaker: null } } });
     const asleep = cloud({ id: "c0123456789abcdef0123456a", status: "sleeping", wakeRequestedAt: START - 20 * MINUTE,

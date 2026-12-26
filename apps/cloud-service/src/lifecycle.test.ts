@@ -8,8 +8,13 @@ import { CLOCK_CHECK_MARK, clockCheckCommand, INSTABOX_BOOT_FILE, INSTABOX_PACKA
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { OWNER_SLEEP_GRACE_MS } from "./lifecycle.ts";
+import { SNAPSHOT_PENDING_RETRY_MS } from "./instabox.ts";
+import { OWNER_SLEEP_GRACE_MS, WAKE_PATIENCE_MS } from "./lifecycle.ts";
+import { ProviderPendingError } from "./provider.ts";
+import { RetryableCloudError } from "../../dashboard/server/clouds/http.ts";
+import { tapConsole } from "../../dashboard/server/incidents/process.ts";
 import { pooledCostProfile } from "./power/pooled-profile.ts";
+import { createSpendLedger, fileSpendStore } from "./spend.ts";
 import { DAY_MS, deletionVerdict, entitlementOf } from "./retention.ts";
 import { createSealer } from "../../dashboard/server/clouds/seal.ts";
 import { BACKUP_SECRET, homeFixture, plan, SHA } from "./test-fixture.ts";
@@ -269,10 +274,68 @@ it("a failed lifecycle step is logged with its cause, not only counted", async (
   const f = await homeFixture();
   const { c } = await f.paid();
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-  f.api.failNext(50);
+  vi.spyOn(f.provider, "machine").mockRejectedValue(new Error("unexpected answer"));
   c.nextAttemptAt = 0; await f.service.reconcile();
   expect(c.attempts).toBe(1);
-  expect(warn).toHaveBeenCalledWith(expect.stringMatching(new RegExp(`^clouds: cloud ${c.id} step failed \\(attempt 1\\): \\w*Error: .+`)));
+  expect(warn).toHaveBeenCalledWith(expect.stringMatching(new RegExp(`^clouds: cloud ${c.id} step failed \\(attempt 1\\): Error: unexpected answer`)));
+  warn.mockRestore();
+});
+
+it("an ended plan's archive still saving at the provider is looked at again later, never counted or logged as a failure", async () => {
+  const f = await homeFixture();
+  const { c, sub } = await f.paid();
+  sub.status = "ended"; sub.currentPeriodEnd = f.now(); sub.lastEventAt = f.now();
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const archive = vi.spyOn(f.provider, "archive").mockRejectedValueOnce(new ProviderPendingError("InstaBox snapshot still saving.", SNAPSHOT_PENDING_RETRY_MS));
+  for (let n = 0; n < 30 && !archive.mock.calls.length; n++) { f.advance(15_000); c.nextAttemptAt = 0; await f.service.reconcile(); }
+  expect(archive).toHaveBeenCalledTimes(1);
+  expect(c.attempts).toBe(0);
+  expect(c.nextAttemptAt - f.now()).toBe(SNAPSHOT_PENDING_RETRY_MS);
+  expect(warn.mock.calls.map(call => String(call[0])).filter(line => line.includes("step failed"))).toEqual([]);
+  await f.settle(c, x => x.managed!.archive?.serverId === null, 20, SNAPSHOT_PENDING_RETRY_MS);
+  expect(archive).toHaveBeenCalledTimes(2);
+  warn.mockRestore();
+});
+
+it("an ended plan's archive whose snapshot never appears is counted, and the operator hears at the eighth failure", async () => {
+  const f = await homeFixture();
+  const { c, sub } = await f.paid();
+  sub.status = "ended"; sub.currentPeriodEnd = f.now(); sub.lastEventAt = f.now();
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const archive = vi.spyOn(f.provider, "archive").mockRejectedValue(new RetryableCloudError("InstaBox snapshot not found after saving it."));
+  for (let n = 0; n < 60 && c.attempts < 8; n++) { f.advance(16 * 60_000); c.nextAttemptAt = 0; await f.service.reconcile(); }
+  expect(archive.mock.calls.length).toBeGreaterThanOrEqual(8);
+  expect(c.attempts).toBe(8);
+  expect(warn.mock.calls.map(call => String(call[0])).filter(line => line.startsWith(`clouds: ALERT cloud ${c.id}: its lifecycle step failed 8 times`))).toHaveLength(1);
+  warn.mockRestore();
+});
+
+it("a provider blip the next try gets past logs nothing; a streak of them logs once when it starts and once when it ends", async () => {
+  const f = await homeFixture();
+  const { c } = await f.paid();
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const lines = () => warn.mock.calls.map(call => String(call[0])).filter(line => line.includes(c.id) && /step failed|works again/.test(line));
+  const pass = async () => { f.advance(16 * 60_000); c.nextAttemptAt = 0; await f.service.reconcile(); };
+  f.api.failNext(1);
+  await pass();
+  expect(c.attempts).toBe(1);
+  await pass();
+  expect(c.attempts).toBe(0);
+  expect(lines()).toEqual([]);
+  f.api.failNext(1_000);
+  for (let n = 0; n < 6; n++) await pass();
+  expect(c.attempts).toBe(6);
+  expect(lines()).toEqual([`clouds: cloud ${c.id} step failed (attempt 3): RetryableCloudError: Cloud provider temporarily unavailable.`]);
+  f.api.failNext(0);
+  await pass();
+  expect(c.attempts).toBe(0);
+  expect(lines().at(-1)).toBe(`clouds: cloud ${c.id} works again after 6 failed attempts`);
+  expect(lines()).toHaveLength(2);
+  // the incident tap files the streak's start, never its end
+  const report = vi.fn(), tapped = { error: (..._args: unknown[]) => {}, warn: (..._args: unknown[]) => {} };
+  tapConsole({ report }, tapped);
+  for (const line of lines()) tapped.warn(line);
+  expect(report.mock.calls.map(call => call[0].message)).toEqual([lines()[0]!.replace(/^clouds:\s*/, "")]);
   warn.mockRestore();
 });
 
@@ -367,6 +430,31 @@ it("a new subscription within retention revives the paused home with its data; o
   f.advance(31 * DAY_MS);
   expect(f.service.revivable(other.c.id, plan)).toBe(false);
   expect(f.service.revive(other.c.id, "sub_late", plan)).toBe(false);
+});
+
+it("a home bought back from its archive answers at the public address it had before, kept for its owner's apps while archived", async () => {
+  const f = await homeFixture({ settings: { publicDomain: "desktops.example.test" } });
+  const { c, sub } = await f.paid();
+  const saved = c.origin!;
+  expect(saved).toMatch(/^https:\/\/d[0-9a-f]{20}\.desktops\.example\.test$/);
+  sub.status = "ended"; sub.currentPeriodEnd = f.now(); sub.lastEventAt = f.now();
+  f.service.end(c.id, f.now() + 7 * DAY_MS);
+  await f.settle(c, x => x.managed!.archive?.serverId === null && x.serverId === null, 40, 15_000);
+  expect(c.origin).toBeNull();
+  expect(f.service.managed!.publicOrigin!(c)).toBe(saved);
+  const next: StoredSubscription = { ...sub, id: "sub_back", status: "active", currentPeriodStart: f.now(), currentPeriodEnd: f.now() + 30 * DAY_MS };
+  f.subscriptions.push(next);
+  expect(f.service.revive(c.id, next.id, plan)).toBe(true);
+  await f.settle(c, x => x.status === "running", 20, 1_000);
+  expect(f.audit.entries(c.id).map(e => e.action)).toContain("restore_archive");
+  expect(c.origin).toBe(saved);
+  expect(f.service.managed!.publicOrigin!(c)).toBe(saved);
+});
+
+it("keeps no public address for a home with no public domain", async () => {
+  const f = await homeFixture();
+  const { c } = await f.paid();
+  expect(f.service.managed!.publicOrigin!(c)).toBeNull();
 });
 
 it("a provider outage while running never marks the cloud failed", async () => {
@@ -566,6 +654,28 @@ it("free starts keep no reserve: a home the provider restarted five times still 
   expect(f.audit.entries(c.id).filter(e => e.action === "cost_ceiling_alert")).toHaveLength(0);
 });
 
+it("an ended plan's archive waiting on the provider books no start it did not make; one that resumed the machine keeps its booking", async () => {
+  const f = await homeFixture({ costProfile: pooledCostProfile() });
+  const { c, sub } = await f.paid();
+  sub.status = "ended"; sub.currentPeriodEnd = f.now(); sub.lastEventAt = f.now();
+  // the book as the log on disk replays it
+  const book = () => {
+    const b = createSpendLedger({ store: fileSpendStore(f.dataDir, "spend"), profile: pooledCostProfile(), reserveStarts: 5, now: f.now }).book(c.id).current!;
+    return { startCents: b.startCents, starts: b.starts, unplanned: b.unplanned, up: b.up, prepaid: b.prepaid };
+  };
+  const pending = (started = false) => new ProviderPendingError("InstaBox snapshot still saving.", SNAPSHOT_PENDING_RETRY_MS, started);
+  const archive = vi.spyOn(f.provider, "archive").mockRejectedValue(pending());
+  for (let n = 0; n < 30 && !archive.mock.calls.length; n++) { f.advance(15_000); c.nextAttemptAt = 0; await f.service.reconcile(); }
+  const before = book();
+  for (let n = 0; n < 8; n++) { f.advance(SNAPSHOT_PENDING_RETRY_MS); await f.service.reconcile(); }
+  expect(archive.mock.calls.length).toBeGreaterThanOrEqual(9);
+  expect(book()).toEqual(before);
+  expect(f.audit.entries(c.id).filter(e => e.action === "cost_ceiling_alert")).toEqual([]);
+  archive.mockRejectedValueOnce(pending(true));
+  f.advance(SNAPSHOT_PENDING_RETRY_MS); await f.service.reconcile();
+  expect(book()).toMatchObject({ starts: before.starts + 1, startCents: before.startCents + 7 });
+});
+
 it("the operator deletes an ended plan's cloud at once, never a paid one, and keeps its archive and backups for the retention days", async () => {
   const f = await homeFixture();
   const { c, sub } = await f.paid();
@@ -739,8 +849,10 @@ it("asks the provider once per wake while the machine still reads as stopped rig
   for (let pass = 0; pass < 5; pass++) { f.advance(1_000); c.nextAttemptAt = 0; await f.service.reconcile(); }
   expect(starts() - before).toBe(1);
   expect(wakes() - wakesBefore).toBe(1);
-  // a start the provider never carried out is asked again, once, after the settle time
+  // its operation still under way, the start is waited for through the wake's patience, then asked again, once
   f.advance(2 * 60_000); c.nextAttemptAt = 0; await f.service.reconcile();
+  expect(starts() - before).toBe(1);
+  f.advance(WAKE_PATIENCE_MS); c.nextAttemptAt = 0; await f.service.reconcile();
   expect(starts() - before).toBe(2);
   f.api.queueStarts(false); f.api.finishStarts();
   await f.settle(c, c => c.status === "running");

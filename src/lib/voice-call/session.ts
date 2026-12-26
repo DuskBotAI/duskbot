@@ -14,7 +14,7 @@ import { turnQuietMs } from "./turn-end";
 import { crestOf, levelDb, Vad } from "./vad";
 
 export type CallPhase = "connecting" | "listening" | "hearing" | "thinking" | "speaking" | "error";
-export type CallErrorKind = "microphone-blocked" | "microphone-missing" | "microphone-failed" | "voice-failed" | "unsupported";
+export type CallErrorKind = "microphone-blocked" | "microphone-missing" | "microphone-failed" | "voice-failed" | "service-failed" | "unsupported";
 
 export interface CallSnapshot {
   phase: CallPhase;
@@ -23,7 +23,8 @@ export interface CallSnapshot {
   heard: string;
   /** The sentence the bot is saying. */
   caption: string;
-  error: { kind: CallErrorKind; message?: string } | null;
+  /** `service`: the speech service picked in Settings > Voice, for `service-failed`. */
+  error: { kind: CallErrorKind; message?: string; service?: string } | null;
   startedAt: number | null;
   /** The last answered turn's timings. */
   lastTurn: TurnTiming | null;
@@ -72,7 +73,7 @@ export interface CallIo {
   /** Null where the computer has no voice of its own. */
   systemVoice: (speed: () => number, language?: string) => SystemVoice | null;
   /** Null where the computer has no recognizer of its own. */
-  systemListener: (onSaid: (text: string) => void, language?: string, vocabulary?: string[]) => FallbackListener | null;
+  systemListener: (onSaid: (text: string) => void, language?: string, vocabulary?: string[], onFailed?: (reason?: string, service?: string) => void) => FallbackListener | null;
   /** How often to look again while the models are still on their way. */
   pollMs: number;
   chime: (kind: ChimeKind) => Promise<void>;
@@ -92,7 +93,7 @@ const defaultIo = (): CallIo => ({
   player: (render, prepare, events, system) => new CallPlayer(render, prepare, events, system),
   now: () => performance.now(),
   systemVoice: (speed, language) => (systemVoiceAvailable() ? { use: () => true, speak: (text, signal) => systemSpeak(text, { speed: speed(), signal, language }) } : null),
-  systemListener: (onSaid, language, vocabulary) => (systemListenerAvailable() ? new SystemListener(onSaid, language, vocabulary) : null),
+  systemListener: (onSaid, language, vocabulary, onFailed) => (systemListenerAvailable() ? new SystemListener(onSaid, language, vocabulary, onFailed) : null),
   pollMs: 1_500,
   chime: (kind) => playChime(kind),
 });
@@ -195,7 +196,7 @@ export class VoiceCallSession {
       },
       system ? { use: () => !this.speaksWithAccount() && !this.halves.speak, speak: (text, signal) => system.speak(text, signal) } : null,
     );
-    this.listener = this.io.systemListener((text) => this.heardBySystem(text), opts.language, vocabularyHints(this.vocabulary));
+    this.listener = this.io.systemListener((text) => this.heardBySystem(text), opts.language, vocabularyHints(this.vocabulary), (reason, service) => this.listenerFailed(reason, service));
   }
 
   subscribe(fn: () => void): () => void {
@@ -256,6 +257,26 @@ export class VoiceCallSession {
     const want = this.ready && !this.closed && !this.pageHears() && !listener.failed && !this.snapshot.muted && (!this.player.speaking || this.replyUnheard);
     if (want && !listener.active) listener.start();
     else if (!want && listener.active) listener.stop();
+  }
+
+  /** With nothing else to hear the call, a recognizer that refused would leave it listening to nobody. */
+  private listenerFailed(reason?: string, service?: string): void {
+    if (this.closed || this.hearing !== "system") return;
+    if (service && reason?.startsWith("service-")) return this.set({ phase: "error", error: { kind: "service-failed", service } });
+    this.set({ phase: "error", error: { kind: reason === "mic-denied" ? "microphone-blocked" : "microphone-failed" } });
+  }
+
+  /** A turn the built-in hearer could not take: when the built-in voice stopped running here, the call hands over to
+   * Take turns instead of dropping every turn after it. */
+  private async hearingFailed(): Promise<void> {
+    if (this.closed || this.hearing !== "built-in") return;
+    const res = await this.io.fetch("/api/voice/local").catch(() => null);
+    if (!res?.ok || this.closed) return;
+    const body = (await res.json().catch(() => null)) as { available?: boolean } | null;
+    if (body?.available !== false || this.closed) return;
+    this.mic?.close();
+    this.mic = null;
+    this.set({ phase: "error", error: { kind: "unsupported" } });
   }
 
   private mend(text: string): string {
@@ -550,6 +571,7 @@ export class VoiceCallSession {
       text = await this.transcribe(samples);
     } catch {
       text = "";
+      void this.hearingFailed();
     }
     if (this.closed || turn !== this.turn) return;
     const transcribedAt = this.io.now();

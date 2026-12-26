@@ -161,8 +161,12 @@ export function createBugReports(options: BugReportsOptions) {
         { t: "log", text: report.description.slice(0, 2_000) },
         { t: "button", label: "open bug reports", href: mail.panelUrl }],
       reason: "you got this because your address gets the dusk bot alert emails. one email per report, never a repeat." });
+    // an address that got it is never sent it again by the next mailer
+    let to = mail.to();
     for (const mailer of mail.mailers) {
-      try { await Promise.all(mail.to().map(to => mailer.send({ to, subject, text: body, html }))); return; } catch { /* the next mailer */ }
+      const sent = await Promise.allSettled(to.map(address => mailer.send({ to: address, subject, text: body, html })));
+      to = to.filter((_, i) => sent[i]!.status === "rejected");
+      if (!to.length) return;
     }
     log(`the email for report ${report.id} failed`);
   }

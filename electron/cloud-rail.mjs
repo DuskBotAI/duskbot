@@ -10,7 +10,7 @@ import environments from "./environments.cjs";
 import { CHECKOUT_SOURCES } from "./cloud-account.mjs";
 import { cleanCloudListName, CLOUD_SWATCHES, cloudSetupProgress, cloudState, olderRelease, otherOwnClouds, ownCloud, signedInServers, stepProgress, swatchColor } from "./cloud-list.mjs";
 import { machineSetup } from "./cloud-home.mjs";
-import { listedLook, placeLook, railPaint, SIGNED_IN } from "./place-look.mjs";
+import { listedCloudOf, listedLook, placeLook, railPaint, SIGNED_IN } from "./place-look.mjs";
 import { withAccounts } from "./rail-accounts.mjs";
 
 export const RAIL_MIN_PLACES = 2;
@@ -31,8 +31,8 @@ const machineProgress = machine => {
  * the session's word for it. */
 function circle(entry, { activeId, mine, state, offers, cloudMoves }) {
   const connected = state?.status === "connected" ? state : null;
-  const listed = connected?.clouds?.find(cloud => cloud.origin === entry.origin) ?? null;
   const kind = entry.origin === mine || entry.home || entry.cloud ? "cloud" : entry.team ? "team" : "server";
+  const listed = connected?.clouds?.find(cloud => cloud.origin === entry.origin) ?? (kind === "cloud" ? addressless(listedCloudOf(entry, { clouds: connected?.clouds ?? null, homeOrigin: mine })) : null);
   const team = entry.team ? connected?.teams?.find(candidate => candidate?.id === entry.team.id) ?? null : null;
   const machine = entry.origin === mine ? connected?.machine ?? null : team?.machine ?? null;
   const progress = listed ? cloudSetupProgress(listed) : machineProgress(machine);
@@ -45,10 +45,14 @@ function circle(entry, { activeId, mine, state, offers, cloudMoves }) {
     ...(kind === "server" && offers(entry) ? { makeHome: true } : {}), ...(kind === "server" && cloudMoves(entry) ? { cloudMove: true } : {}) };
 }
 
+/** A listed Cloud that has no address any more because it isn't running (its plan ended): still the Cloud a saved place was. */
+const addressless = cloud => (cloud && !cloud.origin && ["ended", "payment"].includes(cloudState(cloud)) ? cloud : null);
+
 /** My Cloud's saved place that the verified session's list no longer has (its owner removed it from their list, or the Admin
- * lists nothing at its address any more): no circle, unless it is home. An Admin without the list leaves it as it was. */
+ * lists nothing at its address any more, unless My Cloud ended and has no address): no circle, unless it is home. An Admin
+ * without the list leaves it as it was. */
 const unlisted = (entry, { clouds, home, mine }) => Array.isArray(clouds) && (entry.home === true || entry.origin === mine) && entry.origin !== home
-  && !clouds.some(cloud => cloud.origin === entry.origin);
+  && !clouds.some(cloud => cloud.origin === entry.origin) && !addressless(clouds.find(cloud => cloud.primary));
 
 /**
  * The circles, in the Server menu's order: This computer while it is a place (before the move made My Cloud home, `home`

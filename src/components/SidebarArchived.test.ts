@@ -16,7 +16,8 @@ vi.mock("@/lib/sidebar-preferences", async (importOriginal) => ({
 }));
 
 import { Sidebar } from "./Sidebar";
-import { ARCHIVED_OPEN_KEY, SidebarArchivedSection } from "./SidebarArchived";
+import { AdvancedIndex } from "./SettingsPanes";
+import { ARCHIVED_OPEN_KEY, archivedSidebarBots, SidebarArchivedSection } from "./SidebarArchived";
 
 const bot = (id: string, name: string, hidden: boolean): Bot => ({ id, threadId: `${id}-thread`, name, title: "", description: "", color: "green",
   notifications: true, unread: false, messages: [], hidden, modelSelection: { instanceId: "fake", model: "test" } });
@@ -73,6 +74,29 @@ describe("the sidebar's Archived section", () => {
     expect(item.textContent).toContain("Unarchive");
     flushSync(() => item.click());
     await expect.poll(() => state.bots.find((entry) => entry.id === "gone")!.hidden).toBe(false);
+  });
+
+  it("leaves a Dusk switched off the sidebar out of it, so with nothing archived the sidebar has no Archived section", () => {
+    localStorage.setItem(ARCHIVED_OPEN_KEY, "1");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { headers: { "content-type": "application/json" } })));
+    const dusk: Bot = { ...bot("dusk", "Chief", false), defaultBot: {}, sidebarHidden: true, chiefOfStaff: true };
+    state = { ...state, bots: [bot("kept", "Kept", false), dusk] };
+    draw();
+    expect(header()).toBeNull();
+    expect(renderToStaticMarkup(store(createElement(Sidebar, { open: true, onClose: () => {} })))).not.toContain('data-section="Archived"');
+    state = { ...state, bots: [...state.bots, bot("old", "Oldie", true)] };
+    draw();
+    expect([...document.querySelectorAll("[data-sidebar-archived-row]")].map((row) => row.getAttribute("data-sidebar-archived-row"))).toEqual(["old"]);
+  });
+
+  it("is the one list of archived bots: Settings, the Archived panel and the profile menu's count leave a Dusk taken off the sidebar out", () => {
+    const dusk: Bot = { ...bot("dusk", "Chief", false), defaultBot: {}, sidebarHidden: true, chiefOfStaff: true };
+    state = { ...state, bots: [bot("kept", "Kept", false), dusk] };
+    const settings = () => renderToStaticMarkup(store(createElement(AdvancedIndex, { pages: [], remoteActive: false, onOpen: () => {} })));
+    expect(settings()).not.toContain('data-settings-open="archived"');
+    state = { ...state, bots: [...state.bots, bot("old", "Oldie", true)] };
+    expect(settings()).toContain('data-settings-open="archived"');
+    expect(archivedSidebarBots([bot("kept", "Kept", false), dusk, bot("old", "Oldie", true)]).map((entry) => entry.id)).toEqual(["old"]);
   });
 
   it("is not drawn without archived bots, nor in the column of avatars", () => {

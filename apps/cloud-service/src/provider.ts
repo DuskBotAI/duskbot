@@ -15,6 +15,8 @@ export interface MachineRecord {
   createdAt: number | null;
   /** the provider's own word for its state and the operation under way, for logs only */
   detail?: string;
+  /** the provider operation still under way on the machine: until it ends, the provider refuses any other change */
+  operationId?: string | null;
 }
 export interface MachineCommandResult { ok: boolean; exitCode: number | null; stdout: string }
 export interface MachineDeletion { id: string; status: "pending" | "processing" | "blocked" | "completed" }
@@ -73,6 +75,15 @@ export class ProviderPausedError extends ProviderError {
 }
 export class ProviderBusyError extends RetryableCloudError {
   constructor(code: string) { super(`The provider is busy: ${code}.`); this.name = "ProviderBusyError"; }
+}
+/** the provider accepted the request and is still carrying it out: a wait, not a failure, looked at again after `retryAfterMs`.
+ *  `started`: this call resumed or started a machine on the way, so it is billed as a start */
+export class ProviderPendingError extends RetryableCloudError {
+  readonly retryAfterMs: number;
+  readonly started: boolean;
+  constructor(message: string, retryAfterMs: number, started = false) {
+    super(message); this.name = "ProviderPendingError"; this.retryAfterMs = retryAfterMs; this.started = started;
+  }
 }
 export interface ProviderLimitInfo { nextStartAt: number | null; window: "minute" | "hour" | "day" | null; cause: string | null; startLimit: boolean }
 export class ProviderLimitError extends RetryableCloudError {

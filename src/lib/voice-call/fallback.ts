@@ -1,7 +1,7 @@
 // What a call uses until the built-in voice's models are on this computer: the computer's own voice and recognizer.
 // Neither goes through the page's echo canceller, so while they are in use the call takes turns.
 import { bestSystemVoice, deviceSpeaker, deviceVoiceAvailable, speakableChunks } from "../device-voice";
-import { speechBridge } from "../speech";
+import { callListener, callService, deviceListener, type CallListener } from "./hearing";
 
 export { bestSystemVoice };
 
@@ -30,7 +30,7 @@ export async function systemSpeak(text: string, { speed, signal, onStart, langua
 
 /** Whether this computer has a recognizer of its own the call can lean on. */
 export function systemListenerAvailable(): boolean {
-  return typeof speechBridge()?.speechStart === "function";
+  return typeof callListener()?.speechStart === "function";
 }
 
 /** The computer's recognizer ends its own turn after this much quiet. */
@@ -39,15 +39,20 @@ export const SYSTEM_ENDPOINT_MS = 800;
 /** The computer's recognizer, one turn at a time: it ends a turn after its own pause and hands over the words. */
 export class SystemListener {
   private running = false;
+  private bridge: CallListener | null = null;
   /** The recognizer could not run: the call waits for the built-in one. */
   failed = false;
+  /** The picked speech service failed once: the rest of the call is heard by the device's own recognizer. */
+  private serviceFailed = false;
   private offs: Array<() => void> = [];
   private readonly onSaid: (text: string) => void;
   private readonly language: string | undefined;
   private readonly vocabulary: string[];
+  private readonly onFailed: (reason?: string, service?: string) => void;
 
-  constructor(onSaid: (text: string) => void, language?: string, vocabulary: string[] = []) {
+  constructor(onSaid: (text: string) => void, language?: string, vocabulary: string[] = [], onFailed: (reason?: string, service?: string) => void = () => {}) {
     this.onSaid = onSaid;
+    this.onFailed = onFailed;
     this.language = language;
     this.vocabulary = vocabulary;
   }
@@ -57,36 +62,45 @@ export class SystemListener {
   }
 
   start(): void {
-    const bridge = speechBridge();
-    if (this.running || this.failed || !bridge?.speechStart) return;
+    if (this.running || this.failed) return;
+    const service = this.serviceFailed ? null : callService();
+    const bridge = service?.bridge ?? deviceListener();
+    if (!bridge?.speechStart) return;
     this.running = true;
+    this.bridge = bridge;
+    const fail = (reason?: string) => {
+      this.running = false;
+      this.release();
+      if (service && deviceListener()?.speechStart) {
+        this.serviceFailed = true;
+        return this.start();
+      }
+      this.failed = true;
+      this.onFailed(reason, service?.name);
+    };
     this.offs = [
       bridge.onSpeechTranscript((line) => {
         if (!this.running || line.error || typeof line.text !== "string" || line.partial !== false) return;
         const said = line.text.trim();
         if (said) this.onSaid(said);
       }),
-      bridge.onSpeechEnd(({ code }) => {
+      bridge.onSpeechEnd(({ code, reason }) => {
         if (!this.running) return;
+        // A turn ended cleanly: listen for the next one. A failure (no permission, no recognizer) stays stopped.
+        if (code) return fail(reason);
         this.running = false;
         this.release();
-        // A turn ended cleanly: listen for the next one. A failure (no permission, no recognizer) stays stopped.
-        if (!code) this.start();
-        else this.failed = true;
+        this.start();
       }),
     ];
-    void bridge.speechStart({ endpointMs: SYSTEM_ENDPOINT_MS, ...(this.language ? { locale: this.language } : {}), ...(this.vocabulary.length ? { vocabulary: this.vocabulary } : {}) }).catch(() => {
-      this.running = false;
-      this.failed = true;
-      this.release();
-    });
+    void bridge.speechStart({ endpointMs: SYSTEM_ENDPOINT_MS, ...(this.language ? { locale: this.language } : {}), ...(this.vocabulary.length ? { vocabulary: this.vocabulary } : {}) }).catch(() => fail());
   }
 
   stop(): void {
     if (!this.running) return;
     this.running = false;
     this.release();
-    void speechBridge()?.speechStop();
+    void this.bridge?.speechStop();
   }
 
   private release(): void {

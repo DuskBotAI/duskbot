@@ -171,6 +171,27 @@ test("a session that ends while the page is open is renewed by itself, back on t
   assert.equal(w.home.view().screen, "offline", "no code because nothing answered: the offline screen");
 });
 
+test("pairing the Admin refuses (a timeout or 503 at the Cloud) is tried again by itself until My Cloud opens, with nothing pressed", async () => {
+  const w = world({ cloud: { signedIn: false, pairRefusals: 4 } });
+  await w.home.show();
+  w.url = `${LOCAL}${HOME_SCREEN_PATH}`;
+  assert.equal(w.pairs, 1);
+  assert.notEqual(w.went.at(-1)?.[1], CLOUD, "no page without a sign-in code");
+  for (let i = 0; i < 12 && w.went.at(-1)?.[1] !== CLOUD; i++) await w.later(10_000);
+  assert.equal(w.pairs, 5, "asked again after each refusal");
+  assert.equal(w.went.at(-1)?.[1], CLOUD, "the fifth answer opens My Cloud");
+  assert.equal(w.signIns.length, 0, "a refused pairing never signs the device out or asks it to sign in");
+
+  const ended = world({ cloud: { signedIn: false } });
+  await ended.home.show();
+  ended.url = `${CLOUD}/`;
+  ended.cloud.pairRefusals = 2;
+  await ended.home.repair();
+  assert.equal(ended.home.view().screen, "offline", "a session that ended while pairing is refused: the offline screen, which looks again");
+  for (let i = 0; i < 12 && ended.home.view().screen !== "opening"; i++) await ended.later(10_000);
+  assert.equal(ended.went.at(-1)?.[1], CLOUD, "and opens My Cloud again by itself");
+});
+
 test("an ended Admin grant opens My Cloud while its session lasts, and shows the one Sign in when it doesn't", async () => {
   const w = world({ state: { status: "reauth-required", account: ACCOUNT, lastPlan: { tier: "pro", active: true } } });
   await w.home.show();

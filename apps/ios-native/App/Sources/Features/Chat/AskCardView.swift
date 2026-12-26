@@ -55,7 +55,8 @@ struct AskCardView: View {
       .accessibilityLabel(isQuestion ? "Question from \(name)" : "\(name) is waiting for your permission")
       .task(id: desk.states[ask.requestId]) {
         // the row settles by the live stream; one that missed it is read again
-        guard desk.states[ask.requestId] == .sent || isClosed else { return }
+        // (a failed one too: the answer may have landed and only its receipt been lost)
+        guard let state = desk.states[ask.requestId], state != .sending else { return }
         onAnswered()
         try? await Task.sleep(for: .seconds(3))
         if !Task.isCancelled { onAnswered() }
@@ -64,7 +65,6 @@ struct AskCardView: View {
   }
 
   private var isQuestion: Bool { if case .questions = ask.ask { true } else { false } }
-  private var isClosed: Bool { if case .closed = desk.states[ask.requestId] { true } else { false } }
 
   private func showsAlways(_ permission: AskCard.Permission) -> Bool {
     permission.always != nil && (!permission.alwaysNeedsAdmin || session.place?.canWriteSettings == true)

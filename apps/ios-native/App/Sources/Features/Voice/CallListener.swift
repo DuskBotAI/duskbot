@@ -197,7 +197,7 @@ final class RecognizerListener: CallListener {
   static func make(vocabulary: [String], locale: Locale = .current) async throws -> RecognizerListener {
     let status = await Self.speechAuthorization()
     guard status == .authorized else { throw CallListenerFailure.speechDenied }
-    guard let recognizer = SFSpeechRecognizer(locale: locale) ?? BestVoice.personLocales.lazy.compactMap { SFSpeechRecognizer(locale: $0) }.first ?? SFSpeechRecognizer(), recognizer.isAvailable else {
+    guard let recognizer = SFSpeechRecognizer(locale: locale) ?? BestVoice.personLocales.lazy.compactMap({ SFSpeechRecognizer(locale: $0) }).first ?? SFSpeechRecognizer(), recognizer.isAvailable else {
       throw CallListenerFailure.unavailable
     }
     return RecognizerListener(recognizer: recognizer, vocabulary: vocabulary)

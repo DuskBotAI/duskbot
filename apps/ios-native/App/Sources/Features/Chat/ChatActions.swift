@@ -33,11 +33,10 @@ final class ChatActions {
   // MARK: report
 
   func report(messageId: String, text: String) {
+    let again = { [weak self] () -> Void in self?.report(messageId: messageId, text: text) }
     Task {
       if await ReplyReport.send(messageId: messageId, text: text) { return }
-      problem = ChatProblem(title: ReplyReport.failedTitle, sentence: ReplyReport.failedSentence) { [weak self] in
-        self?.report(messageId: messageId, text: text)
-      }
+      problem = ChatProblem(title: ReplyReport.failedTitle, sentence: ReplyReport.failedSentence, retry: again)
     }
   }
 

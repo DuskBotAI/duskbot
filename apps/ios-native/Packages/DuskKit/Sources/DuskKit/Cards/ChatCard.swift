@@ -31,7 +31,7 @@ public struct ChatCard: Equatable, Sendable {
     public var label: String
     public var formula: CardFormula
     public var prefix: String
-    /// A step another result uses (a letter, or a count on the way to an amount), reckoned but not shown.
+    /// A step another result uses (a letter, a name_like_this, or a count on the way to an amount), reckoned but not shown.
     public var working = false
   }
 
@@ -98,6 +98,9 @@ extension ChatCard {
 
   /// A value short enough to be set large: "8,442", "$59.00", "12 km/h".
   public static func isFigure(_ value: String) -> Bool { CardReader.isFigure(value) }
+
+  /// The two names of an "A vs B" title.
+  public static func rivals(_ title: String) -> [String] { CardReader.rivals(title) }
 
   /// A line's words without Markdown marks; a link keeps its words and its address.
   public static func plainWords(_ text: String) -> String { CardReader.plainWords(text) }
@@ -291,10 +294,15 @@ enum CardReader {
                             start: first?.value ?? middle, prefix: prefix, suffix: suffix), first != nil)
   }
 
+  private static let startsWithLetter = CardPattern(#"^\p{L}"#)
+
   /// A slider no result uses would move nothing, so it shows where it stands: "14/20", or "$200 ($50 – $1,000)".
-  private static func standing(_ slider: ChatCard.Slider) -> Item {
-    let low = slider.shown(slider.min), now = slider.shown(slider.start), high = slider.shown(slider.max)
-    if slider.min <= 1, slider.min >= 0, slider.prefix.isEmpty, !slider.suffix.hasPrefix("°"), slider.suffix != "%" || slider.max == 100 {
+  private static func standing(_ slider: ChatCard.Slider, asFact: Bool = false) -> Item {
+    let now = slider.shown(slider.start)
+    var ends = slider
+    if startsWithLetter.matches(slider.suffix) { ends.suffix = "" }
+    let low = ends.shown(slider.min), high = ends.shown(slider.max)
+    if !asFact, slider.min <= 1, slider.min >= 0, slider.prefix.isEmpty, !slider.suffix.hasPrefix("°"), slider.suffix != "%" || slider.max == 100 {
       return .progress(label: slider.label, value: slider.suffix == "%" ? now : "\(CardNumber.format(slider.start, prefix: "", unit: ""))/\(high)", ratio: slider.start / slider.max)
     }
     return .fact(label: slider.label, value: "\(now) (\(low) – \(high))")
@@ -624,6 +632,9 @@ enum CardReader {
     for case .item(.slider(let slider)) in drafts { moving.insert(slider.key) }
     unsure = unsure.filter { if case .item(.slider(let slider)) = drafts[$0.key] { !used.contains(slider.key) } else { false } }
 
+    // with a sum nobody could reckon, a slider was one of its numbers, not how far something is
+    let lost = drafts.enumerated().contains { if case .equation = $0.element { results[$0.offset] == nil } else { false } }
+
     var items: [Item] = []
     for (index, draft) in drafts.enumerated() {
       switch draft {
@@ -631,10 +642,10 @@ enum CardReader {
         // a live answer needs no key that asks for it
         continue
       case .item(let item):
-        items.append(unsure[index] ?? item)
+        if lost, case .slider(let slider) = item, case .progress = unsure[index] { items.append(standing(slider, asFact: true)) } else { items.append(unsure[index] ?? item) }
       case .equation(let line, let sum):
         if var result = results[index] {
-          let aside = result.label.scalarCount <= 2 || (!result.formula.money && result.formula.unit.isEmpty && results.values.contains { $0.formula.money })
+          let aside = result.label.scalarCount <= 2 || result.label.contains("_") || (!result.formula.money && result.formula.unit.isEmpty && results.values.contains { $0.formula.money })
           result.working = used.contains(result.key) && aside
           items.append(.result(result))
           continue

@@ -43,7 +43,7 @@ private final class PopGate: NSObject, UIGestureRecognizerDelegate {
 }
 
 /// A sideways drag that belongs to the content it starts on; the full-width back swipe goes only once it has failed.
-final class ContentSidewaysPan: UIPanGestureRecognizer {}
+class ContentSidewaysPan: UIPanGestureRecognizer {}
 
 extension View {
   /// Puts the navigation bar back in view when this screen reappears.

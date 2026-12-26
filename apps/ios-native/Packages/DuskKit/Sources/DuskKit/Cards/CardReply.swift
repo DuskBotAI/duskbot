@@ -8,6 +8,19 @@ public enum CardReply {
     case card(ChatCard, source: String)
   }
 
+  private static let kept = Locked(RecentValues<[Piece]>(limit: 300))
+  private static let attached = CardPattern(#"<attached-(?:image|file)\s[^>]*\/>"#)
+
+  /// The pieces of a bot's message that holds a card, nil for any other. The place sends the reply as the bot wrote it in
+  /// `written`, beside a `text` of plain lines for everything that reads instead of draws. Read once per text.
+  public static func pieces(of message: WireMessage) -> [Piece]? {
+    guard message.isBot, let written = message.raw["written"]?.stringValue ?? message.text, hasFence(written) else { return nil }
+    if let hit = kept.withLock({ $0[written] }) { return hit.isEmpty ? nil : hit }
+    let read = pieces(attached.replace(written, with: ""))
+    kept.withLock { $0[written] = read ?? [] }
+    return read
+  }
+
   struct Block: Equatable {
     /// Markdown words, or a card's own lines.
     var text: String
@@ -16,23 +29,23 @@ public enum CardReply {
     var open = false
   }
 
-  /// The reply's pieces in order, or nil when it holds no card and is drawn as it always was. A card block that cannot
+  /// The reply's pieces in order, or nil when it holds no card block and is drawn as it always was. A card block that cannot
   /// be read as one joins the words around it, so a broken card is plain text.
   public static func pieces(_ markdown: String) -> [Piece]? {
     guard hasFence(markdown) else { return nil }
     var out: [Piece] = []
     var found = false
     for block in blocks(markdown) {
+      found = found || block.isCard
       if block.isCard, let card = ChatCard.read(block.text, asked: block.asked, open: block.open) {
         out.append(.card(card, source: block.text))
-        found = true
         continue
       }
       let words = block.isCard ? fallback(block.text) : block.text
       guard !words.cardTrimmed.isEmpty else { continue }
       if case .markdown(let before) = out.last { out[out.count - 1] = .markdown("\(before)\n\n\(words)") } else { out.append(.markdown(words)) }
     }
-    return found || out.count > 0 && blocks(markdown).contains(where: \.isCard) ? out : nil
+    return found ? out : nil
   }
 
   /// The reply with each card written out as plain lines: for a copy, a voice, a preview and a watch.

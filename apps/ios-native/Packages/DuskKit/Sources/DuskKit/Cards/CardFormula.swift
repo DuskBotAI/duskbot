@@ -115,10 +115,12 @@ enum CardFormulaReader {
     word.all(bracketed.replace(name, with: " ").precomposedStringWithCompatibilityMapping.lowercased()).map(\.whole)
   }
 
-  /// Two spellings of one name share a key: "Loan amount ($)", "loan_amount" and "LoanAmount".
+  private static let share = CardPattern(#"%\s*$"#)
+
+  /// Two spellings of one name share a key: "Loan amount ($)", "loan_amount" and "LoanAmount". "Tip %" and "Tip" are two.
   static func key(_ name: String) -> String {
     let joined = words(of: name).joined()
-    return joined.isEmpty ? name.cardTrimmed.lowercased() : joined
+    return joined.isEmpty ? name.cardTrimmed.lowercased() : share.matches(name) ? "\(joined)%" : joined
   }
 
   private static let remark = CardPattern(#"^(.*\S)\s*\(([\p{L}][\p{L}\s.%]{0,27})\)$"#)
@@ -202,13 +204,17 @@ enum CardFormulaReader {
   private static let nameStart = CardPattern(#"^[\p{L}\p{N}]"#)
   private static let nameGap = CardPattern(#"^[\s_.-]*"#)
   private static let nameGoesOn = CardPattern(#"^[\p{L}\p{N}_]"#)
+  private static let shareAhead = CardPattern(#"^[^+*/^()-]*%"#)
+  private static let shareAfter = CardPattern(#"^\s*%"#)
+  private static let unitAfter = CardPattern(#"^\s*\(\s*[\p{L}%°$€£/ ]{1,12}\s*\)(?!\s*[\p{L}\d(])"#)
+  private static let unitMarks = CardPattern(#"[\s()]"#)
   private static let oneWord = CardPattern(#"^[\p{L}\p{M}][\p{L}\p{M}\p{N}]*"#)
 
   private struct Reader {
     private let text: NSString
     private let names: FormulaNames
     private let scalePercent: Bool
-    private let known: [(key: String, words: [String])]
+    private let known: [(key: String, words: [String], share: Bool)]
     private var at = 0
     private var depth = 0
     private var calls = 0
@@ -218,7 +224,7 @@ enum CardFormulaReader {
       self.text = text as NSString
       self.names = names
       self.scalePercent = scalePercent
-      let all = names.keys.map { (key: $0, words: CardFormulaReader.words(of: names[$0]?.label ?? "")) }.filter { !$0.words.isEmpty }
+      let all = names.keys.map { (key: $0, words: CardFormulaReader.words(of: names[$0]?.label ?? ""), share: share.matches(names[$0]?.label ?? "")) }.filter { !$0.words.isEmpty }
       let sized = all.enumerated().map { (order: $0.offset, size: $0.element.words.joined().utf16.count, name: $0.element) }
       known = sized.sorted { $0.size != $1.size ? $0.size > $1.size : $0.order < $1.order }.map(\.name)
     }
@@ -406,7 +412,8 @@ enum CardFormulaReader {
       guard nameStart.matches(here) else { return nil }
       let lower = here.lowercased() as NSString
       func from(_ index: Int) -> String { index < lower.length ? lower.substring(from: index) : "" }
-      for (key, words) in known {
+      // "Tip %" is meant before "Tip" where both are names, and either way where only one is
+      for (key, words, isShare) in (shareAhead.matches(lower as String) ? known.filter(\.share) : []) + known {
         var length = 0
         var fits = true
         for (index, word) in words.enumerated() {
@@ -415,7 +422,11 @@ enum CardFormulaReader {
           guard length + size <= lower.length, lower.substring(with: NSRange(location: length, length: size)) == word else { fits = false; break }
           length += size
         }
-        if fits, !nameGoesOn.matches(from(length)) { return (key, length) }
+        guard fits, !nameGoesOn.matches(from(length)) else { continue }
+        // the name written out with its unit: "Loan term (years) * 12", "Tip %"
+        let after = (isShare ? shareAfter : unitAfter).first(from(length))?.whole ?? ""
+        let inside = unitMarks.replace(after, with: "")
+        return (key, length + (known.contains { $0.key == inside } ? 0 : after.utf16.count))
       }
       guard let word = oneWord.first(here)?.whole, word.utf16.count >= 3, function() != word.lowercased() else { return nil }
       let owners = known.filter { $0.words.contains(word.lowercased()) }

@@ -156,23 +156,35 @@ struct RoomView: View {
         }
         if let ask = AskCard(message, botName: name) {
           AskCardView(ask: ask, name: name, desk: asks, threadId: group?.threadId, botId: ask.askerId, inRoom: true, consent: consent) { Task { await load() } }
+        } else if let pieces = CardReply.pieces(of: message) {
+          RoomCardReply(message: message, pieces: pieces, look: ChatBotLook(bot: bot), say: say) {
+            bubble($0, of: message, text)
+          } menu: {
+            menu(message, text)
+          }
         } else {
-          MessageMarkdown(text: text)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 9)
-            .background(DuskColor.ink.opacity(0.05), in: .rect(cornerRadius: 19, style: .continuous))
-            .contentShape(.contextMenuPreview, .rect(cornerRadius: 19, style: .continuous))
-            .contextMenu {
-              Button("Copy message", systemImage: "doc.on.doc") { UIPasteboard.general.string = text }
-              Button("Report this reply", systemImage: "exclamationmark.bubble") {
-                Task { if await !ReplyReport.send(messageId: message.id, text: text) { problem = ReplyReport.failedSentence } }
-              }
-            }
-            .padding(.trailing, 32)
+          bubble(text, of: message, text)
         }
       }
       .padding(.horizontal, DuskMetric.sideInset)
       .padding(.top, opensGroup ? DuskMetric.groupGap : DuskMetric.inGroupGap)
+    }
+  }
+
+  private func bubble(_ words: String, of message: WireMessage, _ text: String) -> some View {
+    MessageMarkdown(text: words)
+      .padding(.horizontal, 14)
+      .padding(.vertical, 9)
+      .background(DuskColor.ink.opacity(0.05), in: .rect(cornerRadius: 19, style: .continuous))
+      .contentShape(.contextMenuPreview, .rect(cornerRadius: 19, style: .continuous))
+      .contextMenu { menu(message, text) }
+      .padding(.trailing, 32)
+  }
+
+  @ViewBuilder private func menu(_ message: WireMessage, _ text: String) -> some View {
+    Button("Copy message", systemImage: "doc.on.doc") { UIPasteboard.general.string = text }
+    Button("Report this reply", systemImage: "exclamationmark.bubble") {
+      Task { if await !ReplyReport.send(messageId: message.id, text: text) { problem = ReplyReport.failedSentence } }
     }
   }
 
@@ -371,24 +383,34 @@ struct RoomView: View {
     consent.run(allowed: allowed) { sendNow() }
   }
 
-  private func sendNow() {
-    let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+  /// A card's button says its words to the room; the draft stays as it is.
+  private func say(_ words: String, went: @escaping (Bool) -> Void) {
+    consent.run(allowed: AIConsentStore.shared.allows(session)) {
+      went(!sending)
+      if !sending { sendNow(words) }
+    } declined: {
+      went(false)
+    }
+  }
+
+  private func sendNow(_ words: String? = nil) {
+    let text = (words ?? draft).trimmingCharacters(in: .whitespacesAndNewlines)
     guard !text.isEmpty, let client = session.client, let group else { return }
     Haptics.play(.light)
     sending = true
     problem = nil
     let kept = draft
-    let mentions = RoomMentions.picks(text, picked: picked)
-    draft = ""
+    let mentions = words == nil ? RoomMentions.picks(text, picked: picked) : []
+    if words == nil { draft = "" }
     Task {
       defer { sending = false }
       do throws(DuskError) {
         let sent = try await client.sendToRoom(groupId: group.id, threadId: group.threadId, text: text, mentions: mentions)
-        picked = [:]
+        if words == nil { picked = [:] }
         if case .queued(let queueId, _) = sent { queued.append(RoomQueuedLine(queueId: queueId, text: text)) }
         await load()
       } catch {
-        draft = kept
+        if words == nil { draft = kept }
         roomLog.error("room send failed: \(String(describing: error), privacy: .public)")
         problem = if case .http(409, _, _) = error { "The room is busy for a moment. Try again in a few seconds." } else { "That didn't send. Check your connection and try again." }
       }

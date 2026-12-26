@@ -243,7 +243,15 @@ struct WatchTalkView: View {
     }
   }
 
-  private var reply: some View {
+  @ViewBuilder private var reply: some View {
+    if let pieces = WatchCardReply.pieces(saying: talk.reply, in: session.chat.visibleMessages) {
+      WatchCardReply(pieces: pieces, fill: WatchColor.identity(bot?.color), large: true)
+    } else {
+      words
+    }
+  }
+
+  private var words: some View {
     Text(Self.markdown(talk.reply))
       .hiddenWhenDimmed()
       .font(.body.weight(.medium))

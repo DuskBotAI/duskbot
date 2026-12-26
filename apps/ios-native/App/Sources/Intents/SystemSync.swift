@@ -112,6 +112,7 @@ private enum PlaceCleanup {
     session.onForgetPlace = { [weak session] forgotten in
       ComposerDrafts.shared.forget(botIds: forgotten.botIds)
       ChatReadMarks.forget(threads: forgotten.threadIds)
+      CardMemory.forget()
       SystemShelf.forget(environmentId: forgotten.record.environmentId)
       WidgetCenter.shared.reloadAllTimelines()
       ControlCenter.shared.reloadAllControls()

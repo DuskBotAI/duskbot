@@ -24,7 +24,7 @@ struct ChatRowView: View, Equatable {
           UserBubble(message: message, look: look, sendState: sending ? message.sendId.flatMap { session.chat.sendStates[$0] } : nil)
         } else {
           let text = ChatAttachmentTags.strip(message.text ?? "")
-          BotBubble(message: message, text: text)
+          BotBubble(message: message, text: text, look: look, lands: row.lands)
         }
       case .notice(let notice):
         ChatNoticeView(notice: notice)
@@ -121,24 +121,50 @@ private struct ArrivalFade: ViewModifier {
 private struct BotBubble: View {
   let message: WireMessage
   let text: String
+  let look: ChatBotLook
+  let lands: Bool
   @Environment(ChatReplyState.self) private var reply
 
   var body: some View {
     let attachments = ChatAttachmentTags.names(message.text ?? "") + ChatAttachmentTags.attached(message)
     VStack(alignment: .leading, spacing: 4) {
-      HStack(spacing: 0) {
-        BubbleContent(text: text, attachments: attachments, media: ChatMedia.sizes(message), isUser: false, message: message)
-          .modifier(BotBubbleShape())
-          .modifier(FocusRing(messageId: message.id))
-          .modifier(MessageHold(message: message, text: text, isUser: false) {
-            AnyView(BubbleContent(text: text, attachments: attachments, media: ChatMedia.sizes(message), isUser: false, message: message)
-              .modifier(BotBubbleShape()))
-          })
-          .modifier(SwipeToReply(isUser: false) { reply.target = message })
-        Spacer(minLength: DuskMetric.botBubbleRoom)
+      if let pieces = CardReply.pieces(of: message) {
+        let plain = CardReply.plain(text)
+        if !attachments.isEmpty { bubble("", of: plain, attachments) }
+        ForEach(Array(pieces.enumerated()), id: \.offset) { _, piece in
+          switch piece {
+          case .markdown(let words): bubble(words, of: plain, [])
+          case .card(let card, let source): cardBubble(CardMemory.live(card, source: source, message: message.id), of: plain)
+          }
+        }
+      } else {
+        bubble(text, of: text, attachments)
       }
       ReactionChips(message: message)
     }
+  }
+
+  /// Some of the message's words, held and swiped as the whole message.
+  private func bubble(_ words: String, of whole: String, _ attachments: [ChatAttachmentTags.File]) -> some View {
+    HStack(spacing: 0) {
+      BubbleContent(text: words, attachments: attachments, media: ChatMedia.sizes(message), isUser: false, message: message)
+        .modifier(BotBubbleShape())
+        .modifier(FocusRing(messageId: message.id))
+        .modifier(MessageHold(message: message, text: whole, isUser: false) {
+          AnyView(BubbleContent(text: words, attachments: attachments, media: ChatMedia.sizes(message), isUser: false, message: message)
+            .modifier(BotBubbleShape()))
+        })
+        .modifier(SwipeToReply(isUser: false) { reply.target = message })
+      Spacer(minLength: DuskMetric.botBubbleRoom)
+    }
+  }
+
+  @ViewBuilder private func cardBubble(_ live: CardLive, of whole: String) -> some View {
+    CardBubble(live: live, look: look, arrives: lands)
+      .modifier(FocusRing(messageId: message.id))
+      .modifier(MessageHold(message: message, text: whole, isUser: false, preview: { AnyView(CardBubble(live: live, look: look)) }, busy: { live.touched }))
+      .modifier(SwipeToReply(isUser: false) { reply.target = message })
+    ChatCardKeys(live: live, look: look)
   }
 }
 
@@ -584,6 +610,8 @@ private struct MessageHold: ViewModifier {
   let isUser: Bool
   /// A fresh copy of a long bubble to lift instead of the bubble itself, cut to `previewHeight`.
   var preview: (() -> AnyView)?
+  /// The finger is on something in the bubble that a hold belongs to.
+  var busy: () -> Bool = { false }
   @Environment(ChatReplyState.self) private var reply
   @Environment(ChatActions.self) private var actions
   @Environment(DuskSession.self) private var session
@@ -595,7 +623,7 @@ private struct MessageHold: ViewModifier {
         content
           .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
           .contextMenu {
-            MessageMenu(message: message, text: text, isUser: isUser)
+            if !busy() { MessageMenu(message: message, text: text, isUser: isUser) }
           } preview: {
             preview()
               .environment(session)

@@ -25,7 +25,11 @@ struct WatchChatView: View {
             .padding(.vertical, 12)
         }
         ForEach(rows) { row in
-          WatchBubble(row: row, fill: WatchColor.identity(bot?.color))
+          if let pieces = row.pieces {
+            WatchCardReply(pieces: pieces, fill: WatchColor.identity(bot?.color))
+          } else {
+            WatchBubble(row: row, fill: WatchColor.identity(bot?.color))
+          }
         }
         if session.chat.isWorking {
           Text(StatusWords.line(for: session.chat.turn)?.text ?? "Thinking")
@@ -54,13 +58,15 @@ struct WatchChatRow: Identifiable, Equatable {
   let id: String
   let isUser: Bool
   let text: String
+  /// The reply cut at its cards, when it holds one.
+  var pieces: [CardReply.Piece]?
 
   static func recent(_ messages: [WireMessage], limit: Int) -> [WatchChatRow] {
     let rows = messages.compactMap { message -> WatchChatRow? in
       guard message.kind == "text", message.isUser || message.isBot else { return nil }
       let text = WatchText.readable(message.text ?? "")
       guard !text.isEmpty else { return nil }
-      return WatchChatRow(id: message.id, isUser: message.isUser, text: text)
+      return WatchChatRow(id: message.id, isUser: message.isUser, text: text, pieces: CardReply.pieces(of: message))
     }
     return Array(rows.suffix(limit))
   }

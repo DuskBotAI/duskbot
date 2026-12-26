@@ -17,6 +17,7 @@ import { rebaseStoredFolders } from "./own-folders.ts";
 import { DATA_DIR, EVENTS_DIR, NATIVE_DIR, loadBrowserProfileIdAliases } from "./config.ts";
 import * as mdb from "./message-db.ts";
 import { pruneScreenFrames } from "./screen-frames.ts";
+import { selectBranchLeaf } from "./select-branch.ts";
 import { truncateLeaf } from "./truncate-branch.ts";
 import { forgetBotMemoryJournal, journalFile, rotatedJournalFile } from "./memory-journal.ts";
 import { runCommand, type Command } from "./commands.ts";
@@ -1278,28 +1279,8 @@ export class Store {
   setActiveLeaf(threadId: string, messageId: string): string | null {
     threadId = this.roomThreadOf(threadId);
     const t = this.thread(threadId);
-    let found = false;
-    let first: Message | undefined;
-    for (const message of t.messages) {
-      if (message.id === messageId) found = true;
-      if (message.parentId === messageId && (!first || message.at >= first.at)) first = message;
-    }
-    if (!found) return null;
-    let cur = first?.id ?? messageId;
-    if (first && t.messages.some((m) => m.parentId === cur)) {
-      const newest = new Map<string, Message>();
-      for (const message of t.messages) {
-        if (message.parentId == null) continue;
-        const previous = newest.get(message.parentId);
-        if (!previous || message.at >= previous.at) newest.set(message.parentId, message);
-      }
-      for (let depth = 0; ; depth++) {
-        const child = newest.get(cur);
-        if (!child) break;
-        if (depth >= newest.size) return null;
-        cur = child.id;
-      }
-    }
+    const cur = selectBranchLeaf(t.messages, messageId);
+    if (cur === null) return null;
     t.activeLeafId = cur;
     mdb.setActiveLeaf(threadId, cur);
     this.emit({ type: "thread", threadId, activeLeafId: cur });

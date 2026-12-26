@@ -37,6 +37,12 @@ struct WatchTalkView: View {
     }
   }
 
+  /// Keys float under the words: the call's, or an approval's.
+  private var keysBelow: Bool {
+    if case .asking(let ask) = talk.phase { return ask.isPermission }
+    return !showsCardButtons
+  }
+
   private var mode: DialMode {
     if talk.isListening || talk.mic.isOn { return .listening }
     if talk.isSpeaking { return .speaking }
@@ -61,18 +67,8 @@ struct WatchTalkView: View {
   var body: some View {
     ScrollViewReader { proxy in
       ScrollView {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: compact ? 4 : 8) {
           head
-          if !talk.said.isEmpty, compact {
-            Text(talk.said)
-              .hiddenWhenDimmed()
-              .font(.footnote)
-              .foregroundStyle(WatchColor.inkSecondary)
-              .lineLimit(3)
-              .frame(maxWidth: .infinity, alignment: .trailing)
-              .multilineTextAlignment(.trailing)
-              .transition(.opacity)
-          }
           content
             .id("content")
           if compact {
@@ -80,12 +76,16 @@ struct WatchTalkView: View {
               .padding(.top, 4)
           }
         }
-        .padding(.bottom, compact ? 40 : 0)
+        .padding(.bottom, compact ? 16 : 0)
         .scenePadding(.horizontal)
         .animation(reduceMotion ? nil : WatchMotion.settle, value: compact)
         .animation(WatchMotion.state, value: talk.phase)
       }
       .onScrollGeometryChange(for: CGFloat.self) { $0.containerSize.height } action: { _, height in room = height }
+      .mask { WatchKeysFade(shown: compact && keysBelow) }
+      .safeAreaInset(edge: .bottom, spacing: 0) {
+        if case .asking(let ask) = talk.phase, ask.isPermission { WatchApprovalKeys(ask: ask, bot: bot) }
+      }
       .onChange(of: talk.said) { _, _ in
         withAnimation(reduceMotion ? nil : WatchMotion.move) { proxy.scrollTo("top", anchor: .top) }
       }
@@ -104,7 +104,7 @@ struct WatchTalkView: View {
       ToolbarItemGroup(placement: .bottomBar) {
         WatchCallKeys.Mute()
         Spacer()
-        WatchCallKeys.End {
+        WatchCallKeys.End(size: compact ? 34 : 44) {
           talk.end()
           WatchEntry.shared.path = []
         }
@@ -122,24 +122,36 @@ struct WatchTalkView: View {
 
   @ViewBuilder
   private var head: some View {
-    let dialSize: CGFloat = compact ? 44 : largeDial
+    let dialSize: CGFloat = compact ? 32 : largeDial
     HStack(spacing: 10) {
       Button {
         tapDial()
       } label: {
         WatchDial(bot: bot, mode: mode, size: dialSize, level: { talk.level }, tape: tape, face: face)
-          .contentShape(.circle)
+          .contentShape(.circle.inset(by: compact ? -6 : 0))
       }
       .buttonStyle(DialPress())
       .handGestureShortcut(.primaryAction)
       .accessibilityLabel(dialLabel)
       if compact {
-        Text(caption)
-          .font(.footnote)
-          .foregroundStyle(captionTint)
-          .lineLimit(3)
-          .contentTransition(.opacity)
-          .frame(maxWidth: .infinity, alignment: .leading)
+        // one tight row while there is something to read: the state, and under it what the person said
+        VStack(alignment: .leading, spacing: 0) {
+          Text(caption)
+            .foregroundStyle(captionTint)
+            .lineLimit(talk.said.isEmpty ? 2 : 1)
+            .minimumScaleFactor(0.8)
+            .contentTransition(.opacity)
+          if !talk.said.isEmpty {
+            Text(talk.said)
+              .hiddenWhenDimmed()
+              .foregroundStyle(WatchColor.inkSecondary)
+              .lineLimit(1)
+              .transition(.opacity)
+          }
+        }
+        .font(.footnote)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .frame(maxWidth: .infinity, alignment: .leading)
       }
     }
     .frame(maxWidth: .infinity, alignment: compact ? .leading : .center)
@@ -211,7 +223,7 @@ struct WatchTalkView: View {
   private var content: some View {
     switch talk.phase {
     case .asking(let ask):
-      WatchAskCard(ask: ask, bot: bot)
+      WatchAskCard(ask: ask)
     case .failed(let problem):
       WatchProblemCard(problem: problem, name: name)
     case .listening:
@@ -284,6 +296,8 @@ extension WatchCallKeys {
 
   /// Hangs up and goes back to the bots.
   struct End: View {
+    /// Smaller while there is a reply to read; the tap area stays 44.
+    let size: CGFloat
     let action: () -> Void
 
     var body: some View {
@@ -291,8 +305,9 @@ extension WatchCallKeys {
         Image(systemName: "phone.down.fill")
           .font(.system(size: 17, weight: .semibold))
           .foregroundStyle(WatchColor.onFill)
-          .frame(width: 44, height: 44)
+          .frame(width: size, height: size)
           .background(WatchColor.danger, in: .circle)
+          .contentShape(.circle.inset(by: (size - 44) / 2))
       }
       .buttonStyle(DialPress())
       .accessibilityLabel("End")
@@ -367,30 +382,31 @@ struct WatchAskCard: View {
   @Environment(WatchTalk.self) private var talk
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   let ask: WatchAsk
-  let bot: WireBot?
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      Text(ask.title)
-        .hiddenWhenDimmed()
-        .font(.title3)
-        .foregroundStyle(WatchColor.ink)
-        .frame(maxWidth: .infinity, alignment: .leading)
+    VStack(alignment: .leading, spacing: 4) {
       if let detail = ask.detail, !detail.isEmpty {
+        // the state row already says "Needs your OK" or "Asks you": a title that only repeats it makes way for the words
+        if !ask.titleIsGeneric {
+          Text(ask.title)
+            .hiddenWhenDimmed()
+            .font(.headline)
+            .foregroundStyle(WatchColor.ink)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
         Text(detail)
           .hiddenWhenDimmed()
-          .font(.footnote)
-          .foregroundStyle(WatchColor.inkSecondary)
-      }
-      if ask.isPermission {
-        HStack(spacing: 6) {
-          Button("Deny") { Task { await talk.answer(ask, behavior: "deny", message: nil) } }
-            .buttonStyle(.glass)
-          Button("Allow") { Task { await talk.answer(ask, behavior: "allow", message: nil) } }
-            .buttonStyle(.glassProminent)
-            .tint(WatchColor.identity(bot?.color))
-        }
+          .font(ask.titleIsGeneric ? .body.weight(.medium) : .footnote)
+          .foregroundStyle(ask.titleIsGeneric ? WatchColor.ink : WatchColor.inkSecondary)
+          .frame(maxWidth: .infinity, alignment: .leading)
       } else {
+        Text(ask.title)
+          .hiddenWhenDimmed()
+          .font(.headline)
+          .foregroundStyle(WatchColor.ink)
+          .frame(maxWidth: .infinity, alignment: .leading)
+      }
+      if !ask.isPermission {
         ForEach(ask.options, id: \.self) { option in
           Button {
             Task { await talk.answer(ask, behavior: "answer", message: option) }
@@ -411,8 +427,51 @@ struct WatchAskCard: View {
         .buttonStyle(.glass)
       }
     }
-    .padding(.top, 4)
     .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 8)))
+  }
+}
+
+/// Deny and Allow stay in reach under the action's words, however long those are.
+private struct WatchApprovalKeys: View {
+  @Environment(WatchTalk.self) private var talk
+  let ask: WatchAsk
+  let bot: WireBot?
+
+  var body: some View {
+    HStack(spacing: 6) {
+      Button { Task { await talk.answer(ask, behavior: "deny", message: nil) } } label: {
+        Text("Deny").lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
+      }
+      .buttonStyle(.glass)
+      Button { Task { await talk.answer(ask, behavior: "allow", message: nil) } } label: {
+        Text("Allow").lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
+      }
+      .buttonStyle(.glassProminent)
+      .tint(WatchColor.identity(bot?.color))
+    }
+    .controlSize(.small)
+    .scenePadding(.horizontal)
+    // the system keeps more room under a bar than two round keys need to clear the corners
+    .padding(.bottom, -10)
+  }
+}
+
+/// Words fade out fully above the keys, so none show behind or between them; at the top they run on under the clock.
+private struct WatchKeysFade: View {
+  let shown: Bool
+
+  var body: some View {
+    VStack(spacing: 0) {
+      Rectangle()
+      if shown {
+        LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
+          .frame(height: 10)
+        Color.clear.frame(height: 4)
+      }
+    }
+    .padding(.top, -80)
+    .padding(.bottom, shown ? 0 : -80)
+    .padding(.horizontal, -20)
   }
 }
 

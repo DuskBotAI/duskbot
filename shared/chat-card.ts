@@ -614,6 +614,9 @@ export function cardBlocks(markdown: string): CardBlock[] {
   return blocks;
 }
 
+/** A message's `written`: the reply as its bot wrote it, when that holds a card. `text` is then the same reply in plain
+ * lines, for every client that cannot draw one. Made as the message leaves the server, never stored. */
+export type WrittenReply = string;
 export const hasCard = (markdown: string): boolean => cardBlocks(markdown).some((block) => block.kind === "card");
 
 /** The reply with each card written out as ordinary Markdown lines, for a messenger, a notification, a copy or a voice. */

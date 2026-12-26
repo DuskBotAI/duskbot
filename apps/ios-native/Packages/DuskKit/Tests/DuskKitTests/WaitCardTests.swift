@@ -155,6 +155,16 @@ import Testing
     #expect(desk.states["m1"] == .failed(WaitDesk.untrusted) && StubProtocol.seen(host: Self.host).count == 1)
   }
 
+  @Test func `a mailbox whose server is unknown points to the computer, where its name can be typed`() async throws {
+    StubProtocol.reset(host: Self.host, ["POST /api/bots/b1/secret-cards/m1/save": (400, #"{"error":"We couldn't find your mail server. Type its name, which your mail provider's help pages list.","needsServer":true}"#)])
+    let ask = try card("secret", #""secret":{"target":"customSecret","label":"Mailbox","description":"d","placeholder":"","helpUrl":"","delivery":"email","address":"me@shop.example","requestKey":"k"}"#)
+    let desk = WaitDesk()
+    var typed = WaitDesk.Typed()
+    typed.value = "p"
+    #expect(await !desk.submit(ask, typed, client: try client(), botId: "b1", threadId: "t1"))
+    #expect(desk.states["m1"] == .failed(WaitDesk.mailServerUnknown))
+  }
+
   @Test func `a provider key goes sealed into the place's settings, then the bot goes on`() async throws {
     let place = Place()
     StubProtocol.reset(host: Self.host, ["GET /api/seal-key": (200, try place.offer()), "PUT /api/config": (200, "{}"), "POST /api/bots/b1/secret-cards/m1/provided": (200, "{}")])

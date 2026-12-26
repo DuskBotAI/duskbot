@@ -126,7 +126,14 @@ private struct SecretStep: View {
   let botId: String?
   let skip: () -> Void
   @Environment(DuskSession.self) private var session
-  @State private var typed = WaitDesk.Typed()
+  @State private var typed: WaitDesk.Typed
+
+  init(card: WaitCard, secret: WaitCard.Secret, desk: WaitDesk, threadId: String?, botId: String?, skip: @escaping () -> Void) {
+    (self.card, self.secret, self.desk, self.threadId, self.botId, self.skip) = (card, secret, desk, threadId, botId, skip)
+    var typed = WaitDesk.Typed()
+    if case .email(let address) = secret.use { typed.address = address }
+    _typed = State(initialValue: typed)
+  }
 
   private var busy: Bool { desk.isBusy(card.id) }
   private var allowed: Bool { !secret.needsAdmin || session.place?.canWriteSettings == true }
@@ -140,10 +147,10 @@ private struct SecretStep: View {
     if allowed {
       VStack(spacing: 8) {
         if isEmail {
-          TextField("Email address", text: $typed.address).keyboardType(.emailAddress).textContentType(.emailAddress).stepField()
+          TextField("Email address", text: $typed.address).keyboardType(.emailAddress).textContentType(.emailAddress).stepField().accessibilityLabel("Email address")
         }
         if secret.isLogin {
-          TextField("Username or email", text: $typed.username).textContentType(.username).stepField()
+          TextField("Username or email", text: $typed.username).textContentType(.username).stepField().accessibilityLabel("Username or email")
         }
         SecureField(secret.isLogin ? "Password" : secret.placeholder.isEmpty ? secret.label : secret.placeholder, text: $typed.value)
           .textContentType(.password)
@@ -152,7 +159,8 @@ private struct SecretStep: View {
           .stepField()
           .accessibilityLabel(secret.isLogin ? "Password" : secret.label)
         if secret.isLogin {
-          SecureField("Authenticator setup key (optional)", text: $typed.totp).stepField()
+          // a second hidden field makes iOS take this for a sign-up and offer to invent a new password
+          TextField("Setup key (optional)", text: $typed.totp).stepField().accessibilityLabel("Authenticator setup key, optional")
         }
       }
       if secret.canBeKept {
@@ -177,7 +185,6 @@ private struct SecretStep: View {
       }
     }
     .disabled(busy)
-    .onAppear { if case .email(let address) = secret.use, typed.address.isEmpty { typed.address = address } }
   }
 
   private func send() {

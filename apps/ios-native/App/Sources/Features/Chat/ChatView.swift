@@ -388,9 +388,14 @@ struct ChatView: View {
     following = false
     readerScrolled = true
     Task {
-      repeat { try? await Task.sleep(for: .milliseconds(60)) } while keyboardMoving
-      guard cardTyping.rowId == rowId, !userScrolling else { return }
-      withAnimation(reduceMotion ? nil : ChatSpring.animation) { position.scrollTo(id: rowId, anchor: .bottom) }
+      // the first keyboard after a cold start can begin its move well after the field takes focus, so look twice
+      for wait in [60, 600] {
+        try? await Task.sleep(for: .milliseconds(wait))
+        while keyboardMoving { try? await Task.sleep(for: .milliseconds(60)) }
+        guard cardTyping.rowId == rowId, !userScrolling else { return }
+        position = ScrollPosition()
+        withAnimation(reduceMotion ? nil : ChatSpring.animation) { position.scrollTo(id: rowId, anchor: .bottom) }
+      }
     }
   }
 

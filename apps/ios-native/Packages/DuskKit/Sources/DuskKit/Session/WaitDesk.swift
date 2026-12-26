@@ -30,6 +30,7 @@ public final class WaitDesk {
 
   public static let secretFailed = "Couldn't send that securely. Try again."
   public static let untrusted = "This place couldn't prove it is the one you linked, so nothing was sent."
+  public static let mailServerUnknown = "We couldn't reach your mail server. Finish this card in dusk bot on your computer, where you can add its name."
   public static let stepFailed = "That didn't go through. Try again."
 
   public func isBusy(_ id: String) -> Bool { states[id] == .working || states[id] == .sent }
@@ -37,7 +38,7 @@ public final class WaitDesk {
   /// Seals and sends a secret; true once the place has it.
   public func submit(_ card: WaitCard, _ typed: Typed, client: APIClient?, botId: String?, threadId: String?) async -> Bool {
     guard case .secret(let secret) = card.step, card.isWaiting, !isBusy(card.id), !typed.value.isEmpty else { return false }
-    return await run(card.id, otherwise: Self.secretFailed) {
+    let saved = await run(card.id, otherwise: Self.secretFailed) {
       guard let client, let botId, let threadId else { throw DuskError.network(code: -1, description: "no connection") }
       switch secret.use {
       case .setting(let path): try await client.saveSettingSecret(path: path, typed.value.trimmingCharacters(in: .whitespacesAndNewlines))
@@ -48,6 +49,9 @@ public final class WaitDesk {
       }
       try await client.cardStep("secret-cards", "provided", botId: botId, threadId: threadId, messageId: card.id)
     }
+    // the place asks for the server's name, which only the computer's card has room for
+    if case .email = secret.use, case .failed(let words)? = states[card.id], words.contains("mail server") { states[card.id] = .failed(Self.mailServerUnknown) }
+    return saved
   }
 
   public enum Move: Sendable, Hashable { case done, skip, resume }

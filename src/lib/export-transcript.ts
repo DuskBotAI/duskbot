@@ -1,6 +1,6 @@
 import { cardsAsText } from "../../shared/chat-card";
 import type { Message } from "@/state/store";
-import { splitTranscriptAttachments } from "./composer-attachments";
+import { splitTranscriptAttachments, transcriptFileName } from "./composer-attachments";
 import { copyText } from "./copy-text";
 
 export interface ExportTranscriptOptions {
@@ -91,7 +91,8 @@ export function formatTranscriptMarkdown(options: ExportTranscriptOptions): stri
     }
     if (message.attachments && message.attachments.length > 0) {
       for (const att of message.attachments) {
-        messageLines.push(`📎 _Attachment:_ ${inlineCode(att.kind === "file" ? att.name : att.path)}`);
+        const name = transcriptFileName(att.path, att.kind === "audio" ? undefined : att.name);
+        messageLines.push(`📎 _Attachment:_ ${inlineCode(name)}`);
       }
     }
 

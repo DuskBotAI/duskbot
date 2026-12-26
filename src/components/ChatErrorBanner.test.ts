@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
+import { forgetFailedComposerSend, rememberFailedComposerSend } from "@/lib/drafts";
 import { ChatErrorBanner, ChatNotice } from "./ChatErrorBanner";
 
 const source = (name: string) => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
@@ -40,6 +41,17 @@ describe("ChatErrorBanner", () => {
   it("wraps a long message instead of widening the banner", () => {
     const markup = renderToStaticMarkup(createElement(ChatErrorBanner, { message: "Failed to fetch", onDismiss: () => undefined }));
     expect(markup).toContain('class="min-w-0 flex-1 break-words"');
+  });
+
+  it("leaves a failed send's reason to that send's own card, but only in its chat", () => {
+    const failed = rememberFailedComposerSend("bot:a:t", { sendId: "lost", text: "hi", requestText: "hi", threadId: "t" });
+    const banner = (props: Partial<Parameters<typeof ChatErrorBanner>[0]>) =>
+      renderToStaticMarkup(createElement(ChatErrorBanner, { message: "This message was refused.", sendId: "lost", draftId: "bot:a:t", onDismiss: () => undefined, ...props }));
+    expect(banner({})).toBe("");
+    expect(banner({ sendId: undefined }), "an error about something else").toContain("This message was refused.");
+    expect(banner({ draftId: "bot:b:t2" }), "another chat is open").toContain("This message was refused.");
+    forgetFailedComposerSend("bot:a:t", failed.id);
+    expect(banner({}), "the words went back to the composer").toContain("This message was refused.");
   });
 
   it("is the banner both the chat and the room render", () => {

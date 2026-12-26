@@ -37,7 +37,7 @@ function mount(limit: EngineLimit) {
     createElement(UsageDisplayRow),
     createElement(ProviderSummary, { limits: [limit], now: NOW }),
     createElement(UsageMeterRow, { engine: "claude" }),
-    createElement(UsageBanner, { engine: "claude", onSeeUsage: () => {} }),
+    createElement(UsageBanner, { usageEngine: "claude", onSeeUsage: () => {} }),
   )));
   return container;
 }
@@ -123,5 +123,17 @@ describe("show usage as", () => {
     expect(agCard.textContent).toContain("Weekly");
     expect(agCard.textContent).toContain("30%Used");
     expect(agCard.querySelector("[data-usage-window='5-hour']")?.textContent).toBe("5-hour 10%");
+  });
+
+  it("warns on one yellow sheet near the limit and at it, with See usage and Dismiss as named icons", () => {
+    for (const [used, words] of [[92, "92%"], [100, "reached"]] as const) {
+      const sheet = mount(engine(used, 12)).querySelector("[data-usage-banner]")!;
+      expect(sheet.closest("[data-composer-sheet]")?.getAttribute("data-composer-sheet")).toBe("warning");
+      expect(sheet.textContent).toContain(words);
+      expect([...sheet.querySelectorAll("button")].map((button) => [button.textContent, button.getAttribute("aria-label")]))
+        .toEqual([["", "See usage"], ["", "Dismiss usage warning"]]);
+      root?.unmount();
+      document.body.innerHTML = "";
+    }
   });
 });

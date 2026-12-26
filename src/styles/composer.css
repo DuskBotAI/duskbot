@@ -20,6 +20,79 @@
   transition-duration: 0s, 300ms, 150ms;
 }
 
+/* frosted glass behind the pill: the chat scrolls under it, and its tint says what kind of news it holds */
+.composer-sheet {
+  border-radius: 14px;
+  background: linear-gradient(rgb(255 255 255 / 0.05), transparent 60%), color-mix(in srgb, var(--sheet-tone) 90%, transparent);
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  backdrop-filter: blur(28px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+.composer-sheet[data-composer-sheet="danger"] { --sheet-tone: color-mix(in srgb, var(--color-danger) 11%, var(--color-notice)); }
+.composer-sheet[data-composer-sheet="warning"] { --sheet-tone: color-mix(in srgb, #f5b300 18%, var(--color-notice)); }
+@container style(--code-color-scheme: dark) {
+  .composer-sheet[data-composer-sheet="warning"] { --sheet-tone: color-mix(in srgb, #f5a800 12%, var(--color-notice)); }
+}
+.composer-stack {
+  position: relative;
+}
+.composer-stack-list {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column-reverse;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 20px 20px 0 0;
+  scrollbar-width: none;
+  transition: height 280ms var(--composer-glyph-ease);
+}
+.composer-stack-list[data-scrolls] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.composer-stack .composer-sheet {
+  position: absolute;
+  bottom: 0;
+  border-radius: 20px 20px 0 0;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 -2px 8px -3px rgb(0 0 0 / 0.22);
+  transition: transform 280ms var(--composer-glyph-ease), inset 280ms var(--composer-glyph-ease), opacity 180ms ease;
+}
+@starting-style {
+  .composer-stack .composer-sheet { transform: translateY(24px); }
+}
+.composer-sheet[data-edge] { cursor: pointer; }
+.composer-sheet[data-edge] > * { opacity: 0; }
+/* a blurred sheet inside a blurred list would blur only the list, so the open list alone is the glass */
+.composer-stack[data-open] .composer-stack-list {
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  backdrop-filter: blur(28px) saturate(140%);
+}
+.composer-stack[data-open] .composer-sheet {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* the slot clips itself while its height moves; the open list reaches out of it */
+.composer-sheets:has(.composer-stack[data-open]) { overflow: visible !important; }
+@media (prefers-reduced-motion: reduce) {
+  .composer-stack-list, .composer-stack .composer-sheet { transition: none; }
+}
+:root[data-reduced-motion="true"] :is(.composer-stack-list, .composer-stack .composer-sheet) { transition: none; }
+/* with a sheet behind it the pill is lifted by a shadow, and its outline stays faint */
+.composer-sheets:has(.composer-sheet) + div > .composer-pill:not([data-drag-over]) {
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--color-ink) 7%, transparent), 0 -3px 14px -3px rgb(0 0 0 / 0.16), 0 2px 8px -1px rgb(0 0 0 / 0.08);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .composer-sheet, .composer-stack[data-open] .composer-stack-list {
+    background: var(--sheet-tone);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (forced-colors: active) {
+  .composer-sheet { border: 1px solid CanvasText; }
+}
+
 .composer-press {
   transition-property: color, background-color, filter, transform;
   transition-duration: 100ms, 100ms, 100ms, 50ms;

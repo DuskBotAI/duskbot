@@ -76,7 +76,7 @@ it("many late homes start at no more than the pre-wakes' share of a minute", () 
   const t0 = Date.UTC(2026, 11, 26, 14, 9), waiting = new Set(Array.from({ length: 60 }, (_, n) => `c${String(n).padStart(24, "0")}`)), perMinute: number[] = [];
   for (let minute = 0; minute < 10 && waiting.size; minute++) {
     let started = 0;
-    for (const quarter of [0, 15_000, 30_000, 45_000]) for (const cloudId of [...waiting]) {
+    for (const quarter of [0, 15_000, 30_000, 45_000]) for (const cloudId of waiting) {
       const now = t0 + minute * MINUTE + quarter;
       if (policy.wake({ now, cloudId, nextDueAt: t0 - 9 * MINUTE, upcoming: null, memory: freshMemory(now), spend: null, missedSince: t0 - HOUR }).start) { waiting.delete(cloudId); started++; }
     }

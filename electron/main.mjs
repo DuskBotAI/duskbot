@@ -3400,7 +3400,7 @@ app.whenReady().then(async () => {
     try {
       // Acquire before either plaintext credential migration touches config.json.
       desktopDataDirLease = acquireDataDirLease(bootDataDir, {
-        legacyDataDir: path.join(app.getPath("home"), ".opengrokbot"),
+        previousServerWaitMs: 8_000, legacyDataDir: path.join(app.getPath("home"), ".opengrokbot"),
       });
       runningDataDir = bootDataDir;
     } catch (error) {

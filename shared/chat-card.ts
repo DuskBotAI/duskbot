@@ -1,0 +1,483 @@
+/** A chat card: the ```card block a bot writes inside a reply, one plain line per thing it shows.
+ *
+ *   # Weekend in Lisbon          title
+ *   Hotel: €420                  a fact
+ *   Packed: 3/5                  progress (also 60%)
+ *   Rain: Mon 2, Tue 8, Wed 4    a small chart
+ *   - [x] Book flights           a step
+ *   Nights: 1 to 7, 3            a slider, when a formula uses it
+ *   Cost = Nights * 140 €        a live result
+ *   [Show me hotels]             a button that sends its words
+ *
+ * The reader is total: any text gives a card, or null for a block better shown as Markdown. A line it does not
+ * know stays as text, so no word is lost. */
+import { compileFormula, nameKey, type Formula, type FormulaName } from "./card-formula.ts";
+
+export interface CardPoint { label: string; value: number; text: string }
+export interface CardSlider {
+  kind: "slider"; key: string; label: string; min: number; max: number; step: number; start: number; prefix: string; suffix: string;
+}
+/** `working`: a step another result uses (a letter, or a count on the way to an amount), reckoned but not shown. */
+export interface CardResult { kind: "result"; key: string; label: string; formula: Formula; prefix: string; working?: boolean }
+export type CardItem =
+  | { kind: "title" | "section" | "text" | "button"; text: string }
+  | { kind: "fact"; label: string; value: string }
+  | { kind: "progress"; label: string; value: string; ratio: number }
+  | { kind: "chart"; label: string; points: CardPoint[] }
+  | { kind: "step"; text: string; done: boolean }
+  | { kind: "table"; rows: string[][]; head: boolean }
+  | CardSlider
+  | CardResult;
+export type CardKind = CardItem["kind"];
+export interface Card { items: CardItem[]; constants: ReadonlyMap<string, number> }
+
+export const CARD_LIMITS = { source: 6_000, lines: 80, buttons: 3, buttonText: 60, sliders: 4, results: 6, charts: 3, points: 31, rows: 14, steps: 14, tableRows: 12, tableColumns: 5, label: 48, title: 90 } as const;
+
+const FENCE_NAMES = new Set(["card", "cards", "ui", "chatcard", "infocard", "uicard", "cardui", "minicard", "duskcard"]);
+/** The word after the fence that marks a card still being written; the live reply adds it. */
+export const CARD_OPEN = "open";
+export const isCardFence = (lang: string): boolean => lang.length <= 24 && FENCE_NAMES.has(lang.toLowerCase().replace(/[^a-z]/g, "")) && /^[\W_]*\p{L}[\p{L}_\s-]*[\W_]*$/u.test(lang);
+
+const CODE = /^\s*(?:\{\s*["}\n]|\[\s*[{"\]]|<(?:!|\/?[a-z][\w-]*[\s/>])|(?:import|export|const|let|var|function|class|def|return|SELECT|#include|#!)\b(?!\s*:))/;
+const NUM = String.raw`(?:(?<=^|[\s(,])[-−+])?(?:\d{1,3}(?:,\d{3})+(?!\d)|\d+)(?:\.\d+)?`;
+const MONEY = String.raw`[$€£¥₹₩₺₽₴₫฿₱₦]|(?:US|CA|AU|NZ|HK|S|R|C|A)\$|(?:Rs\.?|CHF|USD|EUR|GBP|INR|AED|SAR)(?=\s?\d)`;
+const DATED = /\b(?:date|due|when|day|deadline|born|birthday|dob|starts?|ends?|expires?|expiry|depart\w*|arriv\w*|check[\s-]?(?:in|out)|returns?|dates|holidays?|time|kick-?off)\b/i;
+/** A percentage that says a rate or a change, not how much of something is done. */
+const RATE = /\b(?:change|growth|discount|interest|apr|apy|rate|inflation|tax|vat|off|tip|yield|return|margin|up|down)\b/i;
+const PART_WORDS = String.raw`(?:done|completed?|full|used|spent|saved|finished|read|left|packed|paid|there|steps?|tasks?|days?|stars?|points?|pages?)`;
+
+const toNumber = (text: string): number => Number(text.replace(/,/g, "").replace("−", "-"));
+
+/** A line's words without Markdown marks; a link keeps its words and its address. */
+export function plainWords(text: string): string {
+  return text
+    .replace(/\[([^\]\n]+)\]\(([^)\s]+)\)/g, (_all, label: string, url: string) => (/^https?:|^mailto:/i.test(url) && url !== label ? `${label} (${url})` : label))
+    .replace(/(\*\*|__|~~)(?=\S)(.+?)(?<=\S)\1/g, "$2").replace(/(?<![\p{L}\p{N}*])\*(?=[^\s*])([^*]+?)(?<=\S)\*(?![\p{L}\p{N}*])/gu, "$1")
+    .replace(/(`+)([^`]+)\1/g, "$2").replace(/\*\*|\\(?=[*_[\]#$`])/g, "").trim();
+}
+
+interface Quantity { value: number; prefix: string; suffix: string }
+const QUANTITY = new RegExp(String.raw`^(${MONEY})?\s*(${NUM})\s*([kK](?![\p{L}])|)\s*([\p{L}°%/²³$€£₹.'’\s-]{0,18}?)$`, "u");
+function quantity(text: string): Quantity | null {
+  const found = QUANTITY.exec(text.trim());
+  if (!found) return null;
+  return { value: toNumber(found[2]!) * (found[3] ? 1000 : 1), prefix: (found[1] ?? "").trim(), suffix: found[4]!.trim() };
+}
+
+/** Splits "Label: value" at the first colon that is not inside a time or an address. */
+function pair(line: string): [string, string] | null {
+  const at = /[:：](?!\/\/)(?!(?<=\d[:：])\d)/.exec(line)?.index;
+  if (at === undefined || at < 1) return null;
+  const label = plainWords(line.slice(0, at).replace(/^(\*\*|__)/, "").replace(/(\*\*|__)$/, ""));
+  const bold = /^(\*\*|__)/.exec(line)?.[1];
+  let value = line.slice(at + 1).trim();
+  if (bold && !line.slice(bold.length, at).includes(bold)) value = value.replace(bold, "").trim();
+  if (!label || [...label].length > CARD_LIMITS.label) return null;
+  return [label, value];
+}
+
+function decimals(value: number): number {
+  const text = String(value);
+  return text.includes(".") && !text.includes("e") ? text.split(".")[1]!.length : 0;
+}
+
+function sliderStep(min: number, max: number, start: number, percent: boolean): number {
+  const range = max - min;
+  const places = Math.min(4, Math.max(decimals(min), decimals(max), decimals(start)));
+  if (places) return 10 ** -places;
+  if (percent && range <= 12) return 0.1;
+  if (range <= 2) return 0.1;
+  const rough = range / 200;
+  if (rough <= 1) return 1;
+  const ten = 10 ** Math.floor(Math.log10(rough));
+  return ten * (rough / ten >= 5 ? 5 : rough / ten >= 2 ? 2 : 1);
+}
+
+const TO = String.raw`(?:(?<=^[01])\s+of\s+(?=[^,]*,)|\s*(?:\.{2,}|…|–|—|→)\s*|\s+(?:to|through|until|-|a|à|bis|до|से)\s+|(?<=[\d%°])-(?=[$€£¥₹]?\d))`;
+const SLIDER = new RegExp(String.raw`^(?:slider:?\s*)?(?:from\s+|between\s+)?((?:${MONEY})?\s*${NUM}\s*(?:[kK](?!\p{L}))?[^\d,;(]{0,14}?)${TO}((?:${MONEY})?\s*${NUM}\s*(?:[kK](?!\p{L}))?[^\d,;(]{0,18}?)\s*(?:[,;(]\s*(.*?)\)?)?$`, "iu");
+
+/** "0 to 90, 45". `sure` is false without the third number: then only a formula that uses it makes it a slider. */
+function sliderOf(label: string, value: string): (CardSlider & { sure: boolean }) | null {
+  if (value.length > 80) return null;
+  const found = SLIDER.exec(plainWords(value));
+  if (!found) return null;
+  const low = quantity(found[1]!), high = quantity(found[2]!);
+  if (!low || !high || !(high.value > low.value) || high.value > 1e12) return null;
+  let rest = found[3] ?? "";
+  let step: number | undefined;
+  rest = rest.replace(new RegExp(String.raw`(?:steps?(?:\s+of)?|by|increments?\s+of)\s*:?\s*(?:${MONEY})?\s*(${NUM})[^\d,;]*`, "iu"), (_all, by: string) => { step = toNumber(by); return " "; });
+  rest = rest.replace(/\b(?:default|start(?:s|ing)?|at|initial(?:ly)?|now|current(?:ly)?|value)\b[:=]?/giu, " ").replace(/^[\s,;=:]+|[\s,;)]+$/g, "");
+  const first = rest ? quantity(rest) : null;
+  if (rest && !first) return null;
+  const inName = /\(([^)]{1,8})\)\s*$|(%)\s*$/.exec(label);
+  const named = (inName?.[1] ?? inName?.[2] ?? "").trim();
+  const money = new RegExp(`^(?:${MONEY})$`, "u");
+  const prefix = low.prefix || high.prefix || first?.prefix || (money.test(named) ? named : "") || (money.test(high.suffix) ? high.suffix : "");
+  const suffix = money.test(high.suffix) ? "" : high.suffix || low.suffix || first?.suffix || (money.test(named) ? "" : named);
+  const start = Math.min(high.value, Math.max(low.value, first?.value ?? NaN));
+  const usable = step && step > 0 && step <= (high.value - low.value) ? step : sliderStep(low.value, high.value, first?.value ?? low.value, suffix.startsWith("%"));
+  const middle = low.value + Math.round((high.value - low.value) / 2 / usable) * usable;
+  return {
+    kind: "slider", key: nameKey(label), label: label.replace(/\s*\([^)]{1,8}\)\s*$/, "") || label, min: low.value, max: high.value, step: usable,
+    start: Number.isNaN(start) ? middle : start, prefix, suffix, sure: first !== null,
+  };
+}
+
+/** A slider no result uses would move nothing, so it shows where it stands: "14 of 20", or "$200 ($50 to $1,000)". */
+function standing(slider: CardSlider): CardItem {
+  const [low, now, high] = [slider.min, slider.start, slider.max].map((value) => sliderText(slider, value)) as [string, string, string];
+  return slider.min <= 1 && slider.min >= 0 && !slider.prefix && !slider.suffix.startsWith("°") && (slider.suffix !== "%" || slider.max === 100)
+    ? { kind: "progress", label: slider.label, value: slider.suffix === "%" ? now : `${now} of ${high}`, ratio: slider.start / slider.max }
+    : { kind: "fact", label: slider.label, value: `${now} (${low} to ${high})` };
+}
+
+const BEFORE = new RegExp(String.raw`^(.{0,24}?[^\d\s.,+$€£¥₹-])?\s*[:=]?\s*((?:${MONEY})?\s*${NUM}\s*[kK]?\s*[\p{L}°%/$€£₹]{0,8})$`, "u");
+function chartOf(label: string, value: string): CardPoint[] | null {
+  const words = plainWords(value);
+  const whole = words.split(/[;|]/.test(words) ? /[;|]/ : /,\s/.test(words) ? /,\s+/ : ",").map((part) => part.trim());
+  while (whole.length && !whole.at(-1)) whole.pop();
+  if (whole.length < 3 || whole.length > CARD_LIMITS.points) return null;
+  const points: CardPoint[] = [];
+  for (const part of whole) {
+    const found = BEFORE.exec(part) ?? new RegExp(String.raw`^(.{1,24}?)\s*[\s:=]\s*((?:${MONEY})?\s*${NUM}\s*[\p{L}°%/$€£₹]{0,8})$`, "u").exec(part);
+    const read = found ? quantity(found[2]!) : null;
+    if (!found || !read) return null;
+    points.push({ label: (found[1] ?? "").trim(), value: read.value, text: found[2]!.trim() });
+  }
+  const labelled = points.filter((point) => point.label).length;
+  if (labelled && labelled !== points.length) return null;
+  const unit = (point: CardPoint) => quantity(point.text)!.suffix;
+  // "2 eggs, 100 g flour, 1 lemon" and "Jan 5, Feb 9, Mar 12" are lists, not measurements
+  if (points.some((point) => unit(point) !== unit(points[0]!)) || DATED.test(label)) return null;
+  return points;
+}
+
+const WHOLE_PERCENT = new RegExp(String.raw`^(\d+(?:\.\d+)?)\s*%\s*(?:\(.*\)|(?:${PART_WORDS}|of)\b.*)?$`, "iu");
+const PART_OF = new RegExp(String.raw`^(${MONEY})?\s*(${NUM})\s*([\p{L}%]{0,6})\s*(\/|\bof\b|\bout of\b)\s*(${MONEY})?\s*(${NUM})\s*(.*)$`, "iu");
+const SHARE_AFTER = /^[^()]*\d[^()]*\((\d+(?:\.\d+)?)\s*%\)$|^[^\d%]+[,(]\s*(\d+(?:\.\d+)?)\s*%\)?$/;
+function ratioOf(label: string, value: string): number | null {
+  const text = plainWords(value);
+  const inLabel = /\((\d+(?:\.\d+)?)\s*%\)$/.exec(label);
+  if (inLabel && /\d/.test(text) && Number(inLabel[1]) <= 100) return Number(inLabel[1]) / 100;
+  const percent = WHOLE_PERCENT.exec(text) ?? SHARE_AFTER.exec(text);
+  if (percent) {
+    const share = Number(percent[1] ?? percent[2]);
+    return share <= 100 && !RATE.test(label) ? share / 100 : null;
+  }
+  const part = PART_OF.exec(text);
+  if (!part) return null;
+  const done = toNumber(part[2]!), all = toNumber(part[6]!), tail = part[7]!.trim();
+  if (!(all > 0) || done < 0 || done > all) return null;
+  if (part[4] === "/" && (DATED.test(label) || (tail && !new RegExp(String.raw`^(?:\(.*\)|,.*|${PART_WORDS}(?:\s*[,(].*)?|${part[3] || "%"})$`, "iu").test(tail)))) return null;
+  return done / all;
+}
+
+const cells = (line: string): string[] => line.trim().replace(/^\|/, "").replace(/(?<!\\)\|$/, "").split(/(?<!\\)\|/).map((cell) => cell.replace(/\\\|/g, "|").trim());
+const RULE_ROW = /^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+
+/** Reads rows from `at`; null when the lines there are not a table. */
+function tableAt(lines: readonly string[], at: number): { rows: string[][]; head: boolean; next: number } | null {
+  if (!lines[at]!.includes("|")) return null;
+  let end = at;
+  while (end < lines.length && lines[end]!.includes("|")) end++;
+  const block = lines.slice(at, end);
+  const head = RULE_ROW.test(block[1] ?? "");
+  const rows = block.filter((line) => !RULE_ROW.test(line)).map(cells);
+  const width = Math.max(...rows.map((row) => row.length));
+  if (rows.length < 2 || width < 2 || width > CARD_LIMITS.tableColumns || rows.length > CARD_LIMITS.tableRows + 1) return null;
+  if (!head && rows.some((row) => row.length !== width)) return null;
+  return { rows: rows.map((row) => [...row, ...Array<string>(width - row.length).fill("")]), head, next: end };
+}
+
+const BULLET = /^(?:[-*+•▪◦‣·]|\d{1,3}[.)])\s+/;
+const BOX = /^(?:(?:[-*+•]|\d{1,3}[.)])\s*)?\[\s?([ xX✓✔vV]?)\s?\]\s+(\S.*)$/;
+const TICK = /^(?:[-*+•]\s*)?(✅|☑️?|✔️?|✓|🗹|☐|⬜️?|◻️?|🔲)\s*(\S.*)$/u;
+const BUTTONS = /^(?:\[[^\][\n]+\](?:\([^()\n]*\))?[\s,|/·•]*)+$/;
+
+function buttonsOf(line: string): string[] | null {
+  const bare = line.replace(BULLET, "").replace(/^(?:buttons?|actions?|options?)\s*:\s*(?=\[)/i, "");
+  if (!BUTTONS.test(bare)) return null;
+  const found: string[] = [];
+  for (const [, text, target] of bare.matchAll(/\[([^\][\n]+)\](?:\(([^()\n]*)\))?/g)) {
+    if (target !== undefined && /^\s*(?:[a-z][a-z\d+.-]*:|\/|www\.)/i.test(target)) return null;
+    const words = plainWords(text!.replace(/^\s*button\s*:\s*/i, ""));
+    if (!words || !/[\p{L}\p{N}]/u.test(words) || /^[xX]$/.test(words) || [...words].length > CARD_LIMITS.buttonText) return null;
+    found.push(words);
+  }
+  return found.length ? found : null;
+}
+
+/** "Name = arithmetic", or "Name: arithmetic" when the card has names to reckon with. */
+function equation(line: string): { label: string; source: string; loose: boolean } | null {
+  const bare = line.replace(BULLET, "");
+  const found = /^(?:\*\*)?([^=≈≅:<>!]{1,60}?)(?:\*\*)?\s*:?\s*(?<![<>!=])[=≈≅](?![=>])\s*(\S.*)$/.exec(bare);
+  if (found) return { label: plainWords(found[1]!), source: found[2]!.replace(/\*\*$/, ""), loose: false };
+  const split = pair(bare);
+  return split && /[-+*/^×÷(]/.test(split[1]) ? { label: split[0], source: split[1], loose: true } : null;
+}
+
+/** "a * b = 40.8 m" keeps the arithmetic; the worked-out number after it only lends its unit. */
+function compileEquation(source: string, names: ReadonlyMap<string, FormulaName>): Formula | null {
+  const whole = compileFormula(source, names);
+  const parts = whole ? [] : source.split(/\s*[=≈≅]\s*/);
+  const worked = parts.length === 2 ? quantity(plainWords(parts[1]!)) : null;
+  const formula = worked && compileFormula(parts[0]!, names);
+  return formula ? { ...formula, unit: formula.unit || worked.suffix, currency: formula.currency || worked.prefix } : whole;
+}
+
+const TICK_LABEL = /^(?:.{1,4}|(?:19|20)\d\d|(?:mon|tues|wednes|thurs|fri|satur|sun)day|(?:day|week|month|year|round|q)\s?\d{1,3})$/iu;
+/** "Mon: 8,200", "Tue: 5,400" and so on, one a line, is a chart written the long way. */
+function mergeSeries(items: CardItem[]): CardItem[] {
+  const out: CardItem[] = [];
+  for (let index = 0; index < items.length; index++) {
+    const points: CardPoint[] = [];
+    let unit: string | undefined;
+    for (let at = index; at < items.length && points.length < CARD_LIMITS.points; at++) {
+      const item = items[at]!;
+      const read = item.kind === "fact" && TICK_LABEL.test(item.label) ? quantity(plainWords(item.value)) : null;
+      if (item.kind !== "fact" || !read || (unit ??= read.prefix + read.suffix) !== read.prefix + read.suffix) break;
+      points.push({ label: item.label, value: read.value, text: plainWords(item.value) });
+    }
+    if (points.length < 4) { out.push(items[index]!); continue; }
+    out.push({ kind: "chart", label: "", points });
+    index += points.length - 1;
+  }
+  return out;
+}
+
+const DEGREES = /\b(?:angle|deg(?:rees?)?|theta|tilt|slope|pitch|bearing|latitude)\b|[θ°]|winkel|ángulo|angolo|угол/i;
+
+export function parseCard(source: string, { open = false }: { open?: boolean } = {}): Card | null {
+  if (source.length > CARD_LIMITS.source || CODE.test(source)) return null;
+  const lines = source.replace(/\r\n?/g, "\n").split("\n").map((line) => line.replace(/^\s*>\s?/, "").trim());
+  if (lines.filter(Boolean).length > CARD_LIMITS.lines) return null;
+
+  type Draft = CardItem | { kind: "equation"; line: string; label: string; source: string; loose: boolean };
+  const drafts: Draft[] = [];
+  const asText = (text: string, gap = false) => {
+    const last = drafts.at(-1);
+    if (last?.kind === "text") last.text += `${gap ? "\n\n" : "\n"}${text}`;
+    else drafts.push({ kind: "text", text });
+  };
+  const count = (kind: Draft["kind"]) => drafts.filter((draft) => draft.kind === kind).length;
+  const unsure = new Map<Draft, CardItem>();
+  let blank = false;
+  for (let index = 0; index < lines.length; index++) {
+    const line = lines[index]!;
+    const gap = blank;
+    blank = !line;
+    if (!line || /^(?:[-*_=]\s*){3,}$/.test(line) || /^(`{3,}|~{3,})$/.test(line)) continue;
+
+    const table = tableAt(lines, index);
+    if (table) {
+      if (table.rows[0]!.length === 2 && !table.head && table.rows.every((row) => row[0] && row[1])) for (const [label, value] of table.rows) drafts.push({ kind: "fact", label: plainWords(label!), value: value! });
+      else drafts.push({ kind: "table", rows: table.rows, head: table.head });
+      index = table.next - 1;
+      continue;
+    }
+
+    const heading = /^#{1,6}\s*(?=[^\s#\d])(.+?)\s*#*$/.exec(line) ?? /^#{1,6}\s+(.+?)\s*#*$/.exec(line) ?? /^(?:\*\*|__)([^*_]+?):?(?:\*\*|__):?$/.exec(line) ?? /^title\s*[:=]\s*(.+)$/i.exec(line);
+    if (heading) {
+      const text = plainWords(heading[1]!);
+      if (text && [...text].length <= CARD_LIMITS.title) { drafts.push({ kind: drafts.length ? "section" : "title", text }); continue; }
+    }
+
+    const box = BOX.exec(line), tick = box ? null : TICK.exec(line);
+    if (box || tick) {
+      const text = (box ?? tick)![2]!;
+      if (count("step") < CARD_LIMITS.steps) drafts.push({ kind: "step", text, done: box ? Boolean(box[1]!.trim()) : /[✅☑✔✓🗹]/u.test(tick![1]!) });
+      else asText(line, gap);
+      continue;
+    }
+
+    const buttons = buttonsOf(line);
+    if (buttons) {
+      for (const text of buttons) {
+        if (count("button") < CARD_LIMITS.buttons) drafts.push({ kind: "button", text });
+        else asText(text, gap);
+      }
+      continue;
+    }
+
+    const numbered = /^\d{1,3}[.)]\s/.test(line);
+    const bare = numbered ? line : line.replace(BULLET, "");
+    const sum = numbered ? null : equation(line);
+    if (sum && !sum.loose) { drafts.push({ kind: "equation", line, ...sum }); continue; }
+    const split = numbered ? null : pair(bare);
+    if (split && !split[1]) { drafts.push({ kind: "section", text: split[0] }); continue; }
+    if (split) {
+      const [label, value] = split;
+      const slider = count("slider") < CARD_LIMITS.sliders ? sliderOf(label, value) : null;
+      if (slider) {
+        const { sure, ...made } = slider;
+        if (!open || !sure) unsure.set(made, sure ? standing(made) : { kind: "fact", label, value });
+        drafts.push(made);
+        continue;
+      }
+      if (sum?.loose && count("slider") && !quantity(plainWords(split[1]))) { drafts.push({ kind: "equation", line, ...sum }); continue; }
+      const points = count("chart") < CARD_LIMITS.charts ? chartOf(label, value) : null;
+      if (points) { drafts.push({ kind: "chart", label, points }); continue; }
+      if (count("fact") + count("progress") >= CARD_LIMITS.rows) { asText(line, gap); continue; }
+      const ratio = ratioOf(label, value);
+      const share = ratio !== null && /^(.*\S)\s*(\(\d+(?:\.\d+)?\s*%\))$/.exec(label);
+      if (ratio === null) drafts.push({ kind: "fact", label, value });
+      else drafts.push({ kind: "progress", label: share ? share[1]! : label, value: share ? `${plainWords(value)} ${share[2]}` : plainWords(value), ratio });
+      continue;
+    }
+    if (!drafts.length && !numbered && bare === line && [...line].length <= 60 && !/[.!?,;]$/.test(line) && lines.slice(index + 1).some(Boolean)) drafts.push({ kind: "title", text: plainWords(line) || line });
+    else asText(line, gap);
+  }
+
+  const names = new Map<string, FormulaName>();
+  const constants = new Map<string, number>();
+  let sign = "";
+  for (const draft of drafts) {
+    if (draft.kind === "slider") {
+      names.set(draft.key, { label: draft.label, percent: draft.suffix.startsWith("%"), money: Boolean(draft.prefix), degrees: DEGREES.test(`${draft.label} ${draft.suffix}`) });
+      sign ||= draft.prefix;
+    } else if (draft.kind === "fact" || draft.kind === "progress" || draft.kind === "equation") {
+      const read = quantity(plainWords(draft.kind === "equation" ? draft.source : draft.value));
+      const key = nameKey(draft.label);
+      if (draft.kind === "equation" && drafts.some((other) => other !== draft && other.kind === "equation" && nameKey(other.label) === key)) continue;
+      if (!read || names.has(key) || names.size > 40 || !/\p{L}/u.test(key)) continue;
+      names.set(key, { label: draft.label, percent: read.suffix.startsWith("%"), money: Boolean(read.prefix), degrees: DEGREES.test(`${draft.label} ${read.suffix}`) });
+      constants.set(key, read.value);
+      sign ||= read.prefix;
+    }
+  }
+
+  // a result may use one written below it, so go round until nothing new compiles
+  const results = new Map<Draft, CardResult>();
+  for (let pass = 0; pass < CARD_LIMITS.results; pass++) {
+    const before = results.size;
+    for (const draft of drafts) {
+      if (draft.kind !== "equation" || results.has(draft) || results.size >= CARD_LIMITS.results) continue;
+      const formula = compileEquation(draft.source, names);
+      if (!formula || (draft.loose && !formula.uses.size) || (!formula.uses.size && !/\d\s*[-+*/^×÷]|\(/.test(draft.source))) continue;
+      const key = nameKey(draft.label);
+      if (names.has(key) || !draft.label) continue;
+      const inName = /\(([^)]{2,8}|[%°$€£₹])\)\s*$/.exec(draft.label)?.[1] ?? "";
+      const money = new RegExp(`^(?:${MONEY})$`, "u").test(inName);
+      const made: Formula = { ...formula, unit: formula.unit || (money ? "" : inName) };
+      results.set(draft, { kind: "result", key, label: inName ? draft.label.replace(/\s*\([^)]*\)\s*$/, "") : draft.label, formula: made, prefix: formula.currency || (money ? inName : formula.money && !made.unit ? sign || "$" : "") });
+      names.set(key, { label: draft.label, percent: made.unit === "%", money: formula.money });
+    }
+    if (results.size === before) break;
+  }
+
+  const moving = new Set([...drafts.flatMap((draft) => (draft.kind === "slider" ? [draft.key] : [])), ...[...results.values()].map((result) => result.key)]);
+  const used = new Set([...results.values()].flatMap((result) => [...result.formula.uses]));
+  const items: CardItem[] = [];
+  for (const draft of drafts) {
+    // a live answer needs no key that asks for it
+    if (draft.kind === "button" && results.size && /^(?:re-?)?(?:calculate|compute|update|submit|reset)(?:\s+(?:it|now|again|my \w+))?$/i.test(draft.text)) continue;
+    if (draft.kind === "equation") {
+      const result = results.get(draft);
+      const written = result ? null : pair(draft.line.replace(BULLET, "")) ?? (/^[^-+*/^()=]+$/.test(draft.source) ? [draft.label, draft.source] as const : null);
+      if (!result && moving.has(nameKey(draft.label)) && quantity(plainWords(draft.source))) continue; // a still copy of a number that moves
+      if (result) items.push(used.has(result.key) && ([...result.label].length <= 2 || (!result.formula.money && [...results.values()].some((other) => other.formula.money))) ? { ...result, working: true } : result);
+      else if (written?.[0] && written[1]) items.push({ kind: "fact", label: written[0], value: written[1] });
+      else {
+        const last = items.at(-1);
+        if (last?.kind === "text") last.text += `\n${draft.line}`;
+        else items.push({ kind: "text", text: draft.line });
+      }
+    } else if (draft.kind === "slider" && unsure.has(draft) && !used.has(draft.key)) items.push(unsure.get(draft)!);
+    else items.push(draft);
+  }
+  return mergeSeries(items).some((item) => item.kind !== "text" && item.kind !== "title" && item.kind !== "section") ? { items: mergeSeries(items), constants } : null;
+}
+
+/** Every live result for these slider positions. */
+export function cardValues(card: Card, at: ReadonlyMap<string, number>): Map<string, number> {
+  const values = new Map(card.constants);
+  for (const item of card.items) if (item.kind === "slider") values.set(item.key, at.get(item.key) ?? item.start);
+  const waiting = card.items.filter((item): item is CardResult => item.kind === "result");
+  for (let pass = 0; waiting.length && pass < CARD_LIMITS.results; pass++) {
+    for (let index = 0; index < waiting.length; index++) {
+      const { key, formula } = waiting[index]!;
+      if ([...formula.uses].some((name) => !values.has(name))) continue;
+      values.set(key, formula.run(values));
+      waiting.splice(index--, 1);
+    }
+  }
+  return values;
+}
+
+export function formatQuantity(value: number, prefix: string, unit: string): string {
+  if (!Number.isFinite(value)) return "–";
+  const size = Math.abs(value);
+  if (size >= 1e15) return `${prefix}${value.toExponential(2)}${unit && ` ${unit}`}`;
+  const whole = Math.abs(value - Math.round(value)) < 1e-9;
+  const digits = whole ? 0 : prefix ? (size >= 10_000 ? 0 : 2) : size >= 1000 ? 0 : size >= 100 ? 1 : size >= 1 ? 2 : 3;
+  const number = size.toLocaleString("en-US", { minimumFractionDigits: prefix && digits ? 2 : 0, maximumFractionDigits: digits });
+  return `${value < 0 && Number(number.replace(/,/g, "")) ? "-" : ""}${prefix}${/\p{L}$/u.test(prefix) ? " " : ""}${number}${unit ? (/^[%°]/.test(unit) ? unit : ` ${unit}`) : ""}`;
+}
+export const sliderText = (slider: CardSlider, value: number): string => formatQuantity(value, slider.prefix, slider.suffix);
+
+/** One card as plain lines, for everywhere it is read rather than drawn. */
+export function cardLines(card: Card, { buttons = true }: { buttons?: boolean } = {}): string[] {
+  const values = cardValues(card, new Map());
+  const lines: string[] = [];
+  for (const item of card.items) {
+    if (item.kind === "title") lines.push(`**${item.text}**`);
+    else if (item.kind === "section") lines.push(`${item.text}:`);
+    else if (item.kind === "text") lines.push(item.text);
+    else if (item.kind === "fact" || item.kind === "progress") lines.push(`${item.label}: ${item.value}`);
+    else if (item.kind === "chart") lines.push(`${item.label && `${item.label}: `}${item.points.map((point) => `${point.label} ${point.text}`.trim()).join(", ")}`);
+    else if (item.kind === "step") lines.push(`${item.done ? "☑" : "☐"} ${item.text}`);
+    else if (item.kind === "slider") lines.push(`${item.label}: ${sliderText(item, item.start)}`);
+    else if (item.kind === "result" && item.working) continue;
+    else if (item.kind === "result") lines.push(`${item.label}: ${formatQuantity(values.get(item.key) ?? NaN, item.prefix, item.formula.unit)}`);
+    else if (item.kind === "table") for (const [index, row] of item.rows.entries()) lines.push(index || !item.head ? row.filter(Boolean).join(", ") : row.filter(Boolean).join(" / "));
+    else if (buttons) lines.push(`→ ${item.text}`);
+  }
+  return lines;
+}
+
+const OPENING = /^ {0,3}(`{3,}|~{3,})[ \t]{0,8}([^\s`]*)(.*)$/;
+export interface CardBlock { kind: "card" | "markdown"; text: string; body?: string }
+
+/** Cuts a reply at its card blocks; a card's `text` keeps its fences and `body` is what they hold. */
+export function cardBlocks(markdown: string): CardBlock[] {
+  if (!markdown.includes("```") && !markdown.includes("~~~")) return [{ kind: "markdown", text: markdown }];
+  const lines = markdown.split("\n");
+  const blocks: CardBlock[] = [];
+  let prose: string[] = [];
+  const flush = () => { if (prose.some((line) => line.trim())) blocks.push({ kind: "markdown", text: prose.join("\n") }); prose = []; };
+  for (let index = 0; index < lines.length; index++) {
+    const opened = OPENING.exec(lines[index]!.replace(/\r$/, ""));
+    if (!opened) { prose.push(lines[index]!); continue; }
+    const mark = opened[1]!;
+    const closes = (line: string) => { const bare = line.trim(); return bare.length >= mark.length && bare === mark[0]!.repeat(bare.length); };
+    let end = index + 1;
+    while (end < lines.length && !closes(lines[end]!)) end++;
+    const whole = lines.slice(index, end + 1);
+    if (isCardFence(opened[2]!)) {
+      flush();
+      let after = end + 1;
+      while (after < lines.length && !lines[after]!.trim()) after++;
+      const keys = end < lines.length && after < lines.length && buttonsOf(lines[after]!.trim()) ? lines[after]!.trim() : "";
+      const title = opened[3]!.trim();
+      blocks.push({ kind: "card", text: whole.join("\n"), body: [...(title && title !== CARD_OPEN ? [title] : []), ...lines.slice(index + 1, end), ...(keys ? [keys] : [])].join("\n") });
+      if (keys) end = after;
+    } else prose.push(...whole);
+    index = end;
+  }
+  flush();
+  return blocks;
+}
+
+/** The reply with each card written out as ordinary Markdown lines, for a messenger, a notification, a copy or a voice. */
+export function cardsAsText(markdown: string, options?: { buttons?: boolean }): string {
+  const blocks = cardBlocks(markdown);
+  if (!blocks.some((block) => block.kind === "card")) return markdown;
+  return blocks.map((block) => {
+    if (block.kind === "markdown") return block.text.replace(/^\n+|\n+$/g, "");
+    const card = parseCard(block.body!);
+    return card ? cardLines(card, options).join("\n") : CODE.test(block.body!) ? block.text : block.body!.trim();
+  }).filter(Boolean).join("\n\n");
+}
+
+/** What a block that is not a card shows as: its own words in Markdown, or code when that is what it holds. */
+export const cardFallback = (source: string): { code: boolean } => ({ code: CODE.test(source) });

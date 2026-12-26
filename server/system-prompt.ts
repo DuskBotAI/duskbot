@@ -318,6 +318,17 @@ export const widgetPrompt = (artifacts: boolean): string =>
     ? ARTIFACT_PROMPT
     : "a plan, report or table over about 15 rows in a document (create_document)") +
   ". Before any purchase, booking, subscription or payment, call confirm_purchase and wait for their tap.";
+/** Every line of the example is one the card reader knows (shared/chat-card.ts); a test draws it. */
+export const CARD_PROMPT = `
+A few facts, progress, a plan or a what-if can go in a small card, plain lines inside the reply:
+\`\`\`card
+# Dinner bill
+Bill: $20 to $200, $60
+Tip: 0% to 30%, 18%
+Total = Bill * (1 + Tip / 100)
+\`\`\`
+\`Name: low to high, start\` is a slider and \`Name = arithmetic\` its live answer, always together. Other lines: \`Gate: B12\` a fact, \`Paid: 3/5\` progress, \`Rain: Mon 2, Tue 8, Wed 4\` a chart, \`- [ ] Pack\` a step, \`[Show hotels]\` as the card's last line a button that sends those words, only for a likely next question. No card for chat, advice, code or a one-line answer.
+`;
 const APPLIED_RESULT_PROMPT =
   " Follow the tool result: an applied change (yours or another bot's) is done, with an Undo for the person, so carry on without asking again; a pending one, or a card waiting for their OK, is proposed, never done: say it waits for them and end the turn. Never claim one before it applied, and Full Access never widens another bot's permissions.";
 const AUTOMATION_COMPLETION_PROMPT =

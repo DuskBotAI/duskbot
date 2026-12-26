@@ -18,6 +18,30 @@ public enum WatchQuestion {
   }
 }
 
+/// How a card that asks for leave is answered on the wrist, by the rule calls follow (shared/live-approval.ts). Security: a
+/// purchase and every proposal (a skill, a routine, a profile, a team) is decided on screen, never by words.
+public struct WatchApproval: Sendable, Equatable {
+  /// Only its own keys answer it.
+  public var needsTap: Bool
+  /// False when the wrist can't show what would be allowed (a skill's text): it can only be denied here.
+  public var canAllow: Bool
+  public var buys: Bool
+
+  /// Nil for a question, which takes a choice or the person's own words.
+  public init?(_ message: WireMessage) {
+    guard let card = AskCard(message, botName: "") else { return nil }
+    guard case .permission(let permission) = card.ask else { return nil }
+    buys = permission.buys
+    needsTap = permission.buys || permission.kind != .tool
+    canAllow = permission.kind != .skill
+  }
+
+  /// True to allow, false to deny, nil when the words decide nothing and the card stays. Typed words never decide.
+  public func decision(for words: String, spoken: Bool) -> Bool? {
+    spoken && !needsTap ? SpokenAnswer.consent(words) : nil
+  }
+}
+
 /// Ties a recording to the question it answers. Only a recording that started while that question was on screen, and
 /// after the watch had stopped talking, is an answer; anything said earlier is an ordinary message.
 public struct WatchAnswerTurn: Sendable, Equatable {

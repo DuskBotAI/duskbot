@@ -190,7 +190,7 @@ struct WatchTalkView: View {
     case .replying:
       if talk.isSpeaking { return "Speaking" }
       return session.chat.isWorking ? (StatusWords.line(for: session.chat.turn)?.text ?? "Working") : name
-    case .asking(let ask): return talk.unclear ? "Say yes or no" : ask.isPermission ? "Needs your OK" : "Asks you"
+    case .asking(let ask): return ask.approval?.canAllow == false ? "Review on your phone" : talk.unclear ? (ask.approval?.needsTap == true ? "Tap your answer" : "Say yes or no") : ask.isPermission ? "Needs your OK" : "Asks you"
     case .failed(let problem): return problem.title
     }
   }
@@ -440,14 +440,16 @@ private struct WatchApprovalKeys: View {
   var body: some View {
     HStack(spacing: 6) {
       Button { Task { await talk.answer(ask, behavior: "deny", message: nil) } } label: {
-        Text("Deny").lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
+        Text(ask.approval?.buys == true ? "Cancel" : "Deny").lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
       }
       .buttonStyle(.glass)
-      Button { Task { await talk.answer(ask, behavior: "allow", message: nil) } } label: {
-        Text("Allow").lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
+      if ask.approval?.canAllow != false {
+        Button { Task { await talk.answer(ask, behavior: "allow", message: nil) } } label: {
+          Text(ask.approval?.buys == true ? "Confirm" : "Allow").lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.glassProminent)
+        .tint(WatchColor.identity(bot?.color))
       }
-      .buttonStyle(.glassProminent)
-      .tint(WatchColor.identity(bot?.color))
     }
     .controlSize(.small)
     .scenePadding(.horizontal)

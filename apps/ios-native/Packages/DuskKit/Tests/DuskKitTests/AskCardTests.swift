@@ -165,6 +165,25 @@ import Testing
     #expect(bodies().last?["edits"] == .object(["to": .array([.string("a@b.co"), .string("c@d.org")]), "subject": .string("Hi"), "body": .string("Hello there")]))
   }
 
+  // MARK: the wrist
+
+  @Test func `on the watch a clear spoken yes allows a plain ask, and never a purchase or a proposal`() throws {
+    func approval(_ card: String) throws -> WatchApproval { try #require(WatchApproval(try row(card))) }
+    let plain = try approval(Self.command())
+    #expect(plain.decision(for: "yes", spoken: true) == true && plain.decision(for: "no", spoken: true) == false)
+    #expect(plain.decision(for: "yes", spoken: false) == nil)
+    // as the server stores it: no requestType
+    let buy = try approval(#"{"title":"Confirm purchase","subtitle":"Total $38.00","options":["Confirm purchase","Cancel"],"requestId":"r1","tool":"confirm_purchase","purchase":{"merchant":"Daunt Books","items":[],"total":"$38.00"},"outboundRequest":{"tool":"confirm_purchase","app":null,"purchase":true}}"#)
+    #expect(buy.buys && buy.needsTap && buy.canAllow)
+    let team = try approval(Self.command(#","teamSetupRequest":{"x":1}"#))
+    let skill = try approval(Self.command(#","skillRequest":{"action":"create"}"#))
+    #expect(team.needsTap && team.canAllow && skill.needsTap && !skill.canAllow)
+    for words in ["yes", "confirm purchase", "go ahead", "no"] {
+      for card in [buy, team, skill] { #expect(card.decision(for: words, spoken: true) == nil) }
+    }
+    #expect(WatchApproval(try row(#"{"title":"","subtitle":"Which day?","options":["Mon"],"requestType":"question","requestId":"r1"}"#)) == nil)
+  }
+
   // MARK: the chat around a card
 
   @Test func `words typed in the composer never answer a card, whatever they say`() async throws {

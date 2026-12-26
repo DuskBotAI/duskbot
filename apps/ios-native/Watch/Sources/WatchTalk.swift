@@ -12,7 +12,9 @@ struct WatchAsk: Equatable {
   var title: String
   var detail: String?
   var options: [String]
-  var isPermission: Bool
+  /// Nil for a question.
+  var approval: WatchApproval?
+  var isPermission: Bool { approval != nil }
 
   init?(_ message: WireMessage) {
     guard let card = message.card, let requestId = WatchQuestion.requestId(message) else { return nil }
@@ -20,7 +22,7 @@ struct WatchAsk: Equatable {
     title = card["title"]?.stringValue ?? message.text ?? "Your bot has a question"
     detail = card["subtitle"]?.stringValue
     options = card["options"]?.arrayValue?.compactMap(\.stringValue) ?? []
-    isPermission = card["requestType"]?.stringValue == "permission"
+    approval = WatchApproval(message)
   }
 
   /// The place's stock titles, which say no more than the state row does.
@@ -40,8 +42,8 @@ struct WatchAsk: Equatable {
 
   /// The answer the words pick: allow or deny for an approval, a named choice, or the words themselves. Nil when an
   /// approval got words that are not a clear yes or no: nothing is decided and the card stays.
-  func answer(for words: String) -> (behavior: String, message: String?)? {
-    if isPermission { return SpokenAnswer.consent(words).map { ($0 ? "allow" : "deny", nil) } }
+  func answer(for words: String, spoken: Bool) -> (behavior: String, message: String?)? {
+    if let approval { return approval.decision(for: words, spoken: spoken).map { ($0 ? "allow" : "deny", nil) } }
     return ("answer", SpokenAnswer.option(options, in: words) ?? words)
   }
 }
@@ -506,7 +508,7 @@ final class WatchTalk {
     answering = nil
     takeAsk = nil
     if let ask = asked {
-      guard let (behavior, message) = ask.answer(for: words) else {
+      guard let (behavior, message) = ask.answer(for: words, spoken: spoken) else {
         said = words
         unclear = true
         phase = .asking(ask)
@@ -845,7 +847,7 @@ final class WatchTalk {
 
   /// Listens for a spoken answer while the question stays on screen.
   private func listenForAnswer() async {
-    guard case .asking(let ask) = phase, !reading, front, aiAllowed, WatchAnswerTurn.mayListen(speaking: speaker.speaking) else { return }
+    guard case .asking(let ask) = phase, ask.approval?.needsTap != true, !reading, front, aiAllowed, WatchAnswerTurn.mayListen(speaking: speaker.speaking) else { return }
     do throws(WatchMic.Failure) {
       let line = script
       script = nil

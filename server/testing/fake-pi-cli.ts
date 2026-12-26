@@ -350,6 +350,10 @@ function handle(cmd: any) {
           appendFileSync(process.env.FAKE_PI_DUMP, JSON.stringify({ setModel: { provider: cmd.provider, modelId: cmd.modelId } }) + "\n");
         } catch {}
       }
+      if (mode === "no-models") {
+        send({ type: "response", command: "set_model", success: false, error: `Model not found: ${cmd.provider}/${cmd.modelId}` });
+        return;
+      }
       send({ type: "response", command: "set_model", success: true, data: { id: cmd.modelId, provider: cmd.provider } });
       return;
     }
@@ -365,6 +369,10 @@ function handle(cmd: any) {
       if (mode === "prompt-reject") {
         // pi rejects a prompt submitted while a compaction runs.
         send({ type: "response", command: "prompt", success: false, error: "fake pi: compaction in progress" });
+        return;
+      }
+      if (mode === "no-models") {
+        send({ type: "response", command: "prompt", success: false, error: "No API key found for the selected model.\n\nUse /login to log into a provider via OAuth or API key. See:\n  /fake/docs/providers.md" });
         return;
       }
       if (process.env.FAKE_PI_DUMP) {

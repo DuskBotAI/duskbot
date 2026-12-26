@@ -4,6 +4,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { z } from "zod";
 
+import { MAX_BACKUPS } from "../own-models.ts";
 import { peerAllowed } from "../peer-roster.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import type { BotRecord } from "../store.ts";
@@ -99,7 +100,7 @@ export function createDuskManage(deps: DuskManageDeps) {
   async function describe(target: BotRecord): Promise<string> {
     const record = target as unknown as Record<string, unknown>;
     const settings = MANAGED_BOT_FIELDS.filter((field) => field !== "keepThreadModels").map((field) => `${field}: ${shown(record[field])}`).join("\n");
-    return `@${target.name} (id ${target.id}):\n${settings}\n\nEngines and models for modelSelection {instanceId, model, effort}:\n${engineLines(await deps.engines())}`;
+    return `@${target.name} (id ${target.id}):\n${settings}\n\nfallback takes a list, up to ${MAX_BACKUPS} of {"instanceId", "model"}; [] is no backup, null the default.\nEngines and models for modelSelection {instanceId, model, effort}:\n${engineLines(await deps.engines())}`;
   }
 
   function appListing(): string {

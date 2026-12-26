@@ -9,7 +9,13 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import * as tar from "tar";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+const moves = vi.hoisted(() => [] as Array<[string, string]>);
+vi.mock("./move-folder.ts", async (original) => {
+  const { moveFolder } = await original<typeof import("./move-folder.ts")>();
+  return { moveFolder: async (from: string, to: string) => { moves.push([from, to]); await moveFolder(from, to); } };
+});
 
 import type { StandaloneAsset, StandaloneRelease } from "./contracts.ts";
 import {
@@ -280,6 +286,12 @@ describe.skipIf(process.platform === "win32")("installing a standalone engine", 
     const { executableSha256: _pin, ...asset } = standaloneAssetFor(release)!;
     await expect(install(fixtureRelease({ [standalonePlatformKey()]: asset as StandaloneAsset }))).rejects.toThrow(/invalid/);
     expect(downloads()).toBe(0);
+  });
+
+  it("puts a program it just ran in place through the move that waits for Windows to let go", async () => {
+    moves.length = 0;
+    await install(await served("zip"));
+    expect(moves).toEqual([[expect.stringContaining(".staging-"), join(engineDir(), VERSION)]]);
   });
 
   it("refuses a download that fails its SHA-256 check and leaves nothing behind", async () => {

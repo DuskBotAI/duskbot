@@ -263,6 +263,8 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Tell a live server from a reused process id
+        run: node --test electron/data-dir-lease.node-test.mjs
       - name: Smoke the staged Windows CUA host (no computer actions)
         timeout-minutes: 5
         run: pnpm build:cua:win && pnpm smoke:cua-win

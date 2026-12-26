@@ -107,6 +107,7 @@ extension View {
     padding(16)
       .frame(maxWidth: .infinity, alignment: .leading)
       .background(DuskColor.botBubble, in: .rect(cornerRadius: 20, style: .continuous))
+      .coordinateSpace(.named(CardSpace.name))
   }
 }
 
@@ -487,11 +488,19 @@ extension EnvironmentValues {
 @MainActor @Observable
 final class CardTyping {
   private(set) var rowId: String?
+  /// From the top of the field being typed into to the end of its card.
+  @ObservationIgnored private var reach: CGFloat = 0
 
-  func changed(_ rowId: String?, typing: Bool) {
+  /// The field and the card's buttons can be seen together; in a taller card the field alone stays in view.
+  func fits(_ height: CGFloat) -> Bool { reach <= height }
+
+  func changed(_ rowId: String?, typing: Bool, reach: CGFloat) {
+    if typing { self.reach = reach }
     if typing { self.rowId = rowId } else if self.rowId == rowId { self.rowId = nil }
   }
 }
+
+enum CardSpace { static let name = "card" }
 
 extension EnvironmentValues {
   @Entry var cardRowId: String?
@@ -508,15 +517,17 @@ private struct CardField: ViewModifier {
   @Environment(CardTyping.self) private var typing: CardTyping?
   @Environment(\.cardRowId) private var rowId
   @FocusState private var focused: Bool
+  @State private var reach: CGFloat = 0
 
   func body(content: Content) -> some View {
     content
       .focused($focused)
       .padding(insets)
+      .onGeometryChange(for: CGFloat.self) { $0.bounds(of: .named(CardSpace.name))?.maxY ?? 0 } action: { reach = $0 }
       .frame(minHeight: DuskMetric.touch)
       .contentShape(.rect)
       .onTapGesture { focused = true }
-      .onChange(of: focused) { _, on in typing?.changed(rowId, typing: on) }
+      .onChange(of: focused) { _, on in typing?.changed(rowId, typing: on, reach: reach) }
   }
 }
 

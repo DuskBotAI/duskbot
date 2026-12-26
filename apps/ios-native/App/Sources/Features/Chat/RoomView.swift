@@ -24,6 +24,7 @@ struct RoomView: View {
   @State private var steps = WaitDesk()
   @Environment(Navigator.self) private var navigator
   @State private var cardTyping = CardTyping()
+  @State private var visibleHeight: CGFloat = 0
   /// How far the newest message's end is below the screen.
   @State private var fromEnd = CGFloat.infinity
   /// The app opened on this room and its rows are where they belong.
@@ -92,9 +93,10 @@ struct RoomView: View {
         guard let rowId else { return }
         Task {
           try? await Task.sleep(for: .milliseconds(450))
-          if cardTyping.rowId == rowId { withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(rowId, anchor: .bottom) } }
+          if cardTyping.rowId == rowId, cardTyping.fits(visibleHeight) { withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(rowId, anchor: .bottom) } }
         }
       }
+      .onScrollGeometryChange(for: CGFloat.self) { $0.visibleRect.height - $0.contentInsets.top - $0.contentInsets.bottom } action: { _, now in visibleHeight = now }
       .onScrollGeometryChange(for: CGFloat.self) { max(0, $0.contentSize.height - ($0.visibleRect.maxY - $0.contentInsets.bottom)) } action: { _, now in fromEnd = now }
       .onChange(of: focused) {
         // the keyboard takes the end's room: someone reading it keeps it in view

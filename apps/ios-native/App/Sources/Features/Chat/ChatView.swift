@@ -384,7 +384,8 @@ struct ChatView: View {
 
   /// A card being typed into rests just above the field once the keyboard is up; the newest row does so by itself.
   private func restCard(_ rowId: String) {
-    guard rowId != transcript.rows.last?.id else { return }
+    // the keyboard takes about half: a newest card that fits in the rest stays at the end by itself
+    guard rowId != transcript.rows.last?.id || !cardTyping.fits(scroll.geometry.visibleHeight / 2) else { return }
     following = false
     readerScrolled = true
     Task {
@@ -392,7 +393,7 @@ struct ChatView: View {
       for wait in [60, 600] {
         try? await Task.sleep(for: .milliseconds(wait))
         while keyboardMoving { try? await Task.sleep(for: .milliseconds(60)) }
-        guard cardTyping.rowId == rowId, !userScrolling else { return }
+        guard cardTyping.rowId == rowId, !userScrolling, cardTyping.fits(scroll.geometry.visibleHeight) else { return }
         position = ScrollPosition()
         withAnimation(reduceMotion ? nil : ChatSpring.animation) { position.scrollTo(id: rowId, anchor: .bottom) }
       }

@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 
 import type { RoutineRequestDefinition } from "../shared/routine-request.ts";
 import type { AppConfig } from "./config.ts";
-import type { RoutineProbe } from "../shared/routines.ts";
+import type { RoutineProbe, RoutineSchedule } from "../shared/routines.ts";
 import { timeCritical } from "./routine-shape.ts";
 
 export const WATCH_MAX_DAYS = 30;
@@ -219,4 +219,14 @@ export function repeatRefusal(routines: readonly (ExistingRoutine & OnceSibling)
   if (definition.schedule.type !== "once" || (definition.schedule.at ?? 0) > now + PENDING_ONCE_DAYS * DAY_MS) return null;
   const waiting = routines.filter((routine) => waitingOnce(routine, botId, now) && dueSoon(routine, now));
   return waiting.length >= cap ? onceCapRefusal(waiting) : null;
+}
+
+export function noFutureResumeMessage(schedule: RoutineSchedule): string {
+  if (schedule.type === "interval") {
+    return "That interval routine has no future runs. Choose a later end time or remove the end restriction before resuming.";
+  }
+  if (schedule.type === "once") {
+    return "That one-time routine's scheduled time has passed. Update it to a new future time before resuming.";
+  }
+  return "That routine has no future runs. Update its schedule before resuming.";
 }

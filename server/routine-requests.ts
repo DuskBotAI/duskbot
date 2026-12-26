@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto"; import { shapeNewRoutine } from "./routine-shape.ts"; import { guardAgainst, jitter, repeatRefusal } from "./routine-bot-guard.ts"; const withJitter = (changes: RoutineRequestChanges, current: Routine): RoutineRequestChanges => (changes.schedule ? { ...changes, schedule: jitter(changes.schedule, changes.name ?? current.name, changes.instructions ?? current.prompt) } : changes); import { cleanProbe } from "./routine-quiet.ts";
+import { createHash } from "node:crypto"; import { shapeNewRoutine } from "./routine-shape.ts"; import { guardAgainst, jitter, repeatRefusal, noFutureResumeMessage } from "./routine-bot-guard.ts"; const withJitter = (changes: RoutineRequestChanges, current: Routine): RoutineRequestChanges => (changes.schedule ? { ...changes, schedule: jitter(changes.schedule, changes.name ?? current.name, changes.instructions ?? current.prompt) } : changes); import { cleanProbe } from "./routine-quiet.ts";
 import { cleanChain } from "./routine-chain.ts"; import { chainLines, consequenceLine } from "./routine-request-copy.ts"; export { consequenceLine } from "./routine-request-copy.ts"; import { serverLine } from "./server-lines.ts";
 import { isDeepStrictEqual } from "node:util";
 
@@ -397,16 +397,6 @@ function routineId(value: string): string {
 
 function ownedRoutine(manager: RoutineManager, id: string, botId: string): Routine | null {
   return manager.listRoutines().find((routine) => routine.id === id && routine.botId === botId) ?? null;
-}
-
-function noFutureResumeMessage(schedule: RoutineSchedule): string {
-  if (schedule.type === "interval") {
-    return "That interval routine has no future runs. Choose a later end time or remove the end restriction before resuming.";
-  }
-  if (schedule.type === "once") {
-    return "That one-time routine's scheduled time has passed. Update it to a new future time before resuming.";
-  }
-  return "That routine has no future runs. Update its schedule before resuming.";
 }
 
 function normalizedOperation(

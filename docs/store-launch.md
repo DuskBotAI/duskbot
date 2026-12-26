@@ -6,6 +6,94 @@ and the steps only the owner can take. iPhone first, Android second. Written 202
 Related: `docs/mobile-readiness.md` (the app's architecture and the earlier App Store pass), `docs/phone-push.md` (APNs
 and FCM keys), `docs/store/ios-listing.md` (the first listing draft; this file supersedes its copy where they differ).
 
+## Version 2.0 (native iPhone app and Apple Watch)
+
+Written 2026-12-26. 2.0.0 replaces the Capacitor app (1.6, live) under the same bundle id with the SwiftUI app in
+`apps/ios-native`, and adds a watch app. Everything below this section about building iOS is 1.x.
+
+### Build and upload
+
+```sh
+apps/ios-native/scripts/build-release.sh --check      # signing pieces, no debug flags in Release; builds nothing
+apps/ios-native/scripts/build-release.sh --unsigned   # proves it archives, runs the gates that need no signature
+apps/ios-native/scripts/build-release.sh              # signed archive and .ipa in apps/ios-native/build/release/export
+apps/ios-native/scripts/build-release.sh --upload     # the same, then uploads to App Store Connect
+```
+
+The gates run on the exported `.ipa` and stop an upload: production push, Sign in with Apple, associated domains,
+Keychain and app groups, an App Store profile and valid signature on all six bundles, a privacy manifest in each that
+covers the required-reason APIs its binary uses, the watch app embedded, a Release build with no debug launch
+arguments, no flagged assets. The build number is a UTC timestamp.
+
+Then, in this order (each of these changes App Store Connect):
+
+```sh
+node apps/mobile/scripts/asc.mjs new-version 2.0.0
+node apps/mobile/scripts/asc.mjs metadata
+node apps/mobile/scripts/asc.mjs screenshots docs/store/ios-native/6.9
+node apps/mobile/scripts/asc.mjs screenshots docs/store/ios-native/watch-46mm APP_WATCH_SERIES_10
+node apps/mobile/scripts/asc.mjs submit          # checks only; --yes submits the newest valid build of any version
+```
+
+Screenshots are retaken with `node apps/ios-native/scripts/capture-store.mjs <DuskBot.app>` (a Debug simulator build).
+
+### Privacy in 2.0
+
+| Bundle | Required-reason APIs (read from the binary) | Declared |
+|---|---|---|
+| iPhone app | UserDefaults; system uptime, to time trackpad gestures | CA92.1, 35F9.1 |
+| Notification extension, watch app | UserDefaults | CA92.1 |
+| Widgets, share extension, watch complications | none | none |
+
+Data types are those in "App Privacy" below, plus one: **Customer Support**. Settings, Give feedback sends the person's
+words, up to three pictures and their account email to us. The manifest declares it (linked, App Functionality, no
+tracking); **the published label does not list it yet**, so add it in App Store Connect before submitting.
+
+The watch records speech while the person talks and sends it to the computer running the bots to be turned into text.
+On a dusk cloud that computer is ours. It stays out of the label only while nothing keeps the recording.
+
+### Go or no-go
+
+Go only when every line is true:
+
+- [ ] A reply can be reported from the iPhone chat, or you accept the risk (guideline 1.2 asks for it; 1.x had it, 2.0 does not)
+- [ ] Settings, "Plan and billing" is safe for review (3.1.1): it links to the billing page on dusk.bot, also for
+      people with no plan, and the new bot sheet can say "upgrade your plan"
+- [ ] An approval can be answered in the iPhone chat, or you accept that only notifications and the watch can
+- [ ] Customer Support is added to the App Privacy label
+- [ ] Updating from 1.6 on a real iPhone keeps the pairing, the sign-in and unsent messages
+- [ ] Push, reply from a notification and approve from a notification work on the uploaded build
+- [ ] The watch app connects by itself on a real watch
+- [ ] The demo account signs in and Sunny answers (`node apps/dashboard/scripts/review-account.mjs production`)
+- [ ] Screenshots are retaken from the final build
+- [ ] Phased release is on (App Store Connect, version 2.0.0, "Release update over a 7-day period"); no script sets it
+
+### Phased release
+
+Automatic updates go to 1, 2, 5, 10, 20, 50, then 100% of people over 7 days. It can be paused for up to 30 days in
+total. It does not limit new downloads, or anyone who presses Update in the App Store: they get 2.0 on day one.
+
+### People on 1.6
+
+- **iOS 26 or later**: they get 2.0. On first launch it copies the saved computers, the sign-in and unsent messages
+  from 1.6 and deletes nothing.
+- **iOS 17 to 25**: they are not offered 2.0. 1.6 stays installed and gets no more updates, and the server has to keep
+  working with it. They can delete it and get it back from their purchases while older versions stay available (App
+  Store Connect, Pricing and Availability, last compatible version). Someone new on iOS 17 to 25 can't install the app.
+- iPhone XR, XS and XS Max stop at iOS 18, so those people stay on 1.6 for good.
+
+### Rollback
+
+The App Store can't put 1.6 back for people who already have 2.0. In order of preference:
+
+1. **Pause the phased release.** Stops automatic updates at once; manual updates and new downloads continue.
+2. **Fix forward**: 2.0.1 with an expedited review request.
+3. **Ship 1.x again as 2.0.1** from `apps/mobile`. 2.0 leaves 1.6's saved data in place, so its pairings return, but
+   computers added in 2.0 have to be paired again and the watch app disappears. Not tested.
+4. **Remove from sale.** Stops new downloads only.
+
+A server-side fix reaches everyone without a review, so look there first.
+
 ## Owner-only steps (need your login)
 
 Apple (developer.apple.com and appstoreconnect.apple.com). Done on 2026-11-14:

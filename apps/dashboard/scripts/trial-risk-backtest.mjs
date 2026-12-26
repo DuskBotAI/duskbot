@@ -2,7 +2,7 @@
 // on five collections, no write, no index, no lease. Addresses and app installs were never stored, so signals built on
 // them stay silent here and live scores can only be higher.
 //
-//   MONGODB_URI=... MONGODB_DB=... node apps/dashboard/scripts/trial-risk-backtest.mjs [--days 60] [--rows 50] [--dns]
+//   MONGODB_URI=... MONGODB_DB=... node apps/dashboard/scripts/trial-risk-backtest.mjs [--days 60] [--rows 50] [--dns] [--what-if-young 24]
 //   node apps/dashboard/scripts/trial-risk-backtest.mjs --folder <data folder of json files>
 //
 // --dns asks this machine's resolver for each unusual domain's mail host (the domain only); without it such a domain
@@ -17,6 +17,8 @@ const args = process.argv.slice(2);
 const valueOf = name => { const at = args.indexOf(name); return at < 0 ? null : args[at + 1] ?? null; };
 const count = (name, fallback) => { const value = Number(valueOf(name) ?? fallback); if (!Number.isInteger(value) || value < 0) throw new Error(`Invalid ${name}.`); return value; };
 const days = count("--days", 60), shown = count("--rows", 50), dns = args.includes("--dns"), folder = valueOf("--folder");
+/** a what-if, not a rule of the service: accounts younger than this many hours get a trial on the small size only */
+const youngHours = count("--what-if-young", 0);
 const rules = trialRules(process.env.DUSK_TRIAL_RULES);
 
 async function load() {
@@ -57,7 +59,7 @@ for (const row of trials) {
   checks.push({ id: row.id, accountId: row.accountId, at, expiresAt: at, score: 0, signals: [], keys: keys.map(k => ({ k, until: keyUntil(k, at, rules) })), ...(trialSubs.has(row.id) ? { ranAt: at } : {}) });
   if (at < since || results.has(row.accountId)) continue;
   const size = row.cart?.desktop?.kind === "shared_s" ? "small" : "large";
-  results.set(row.accountId, { at, who: mask(row.email), size, level: verdict[size], score: verdict.score + (size === "large" ? rules.weights.largest_size : 0), signals: [...verdict.signals, ...(size === "large" ? ["largest_size"] : [])],
+  results.set(row.accountId, { at, ageMs: person.createdAt === null ? null : at - person.createdAt, who: mask(row.email), size, level: verdict[size], score: verdict.score + (size === "large" ? rules.weights.largest_size : 0), signals: [...verdict.signals, ...(size === "large" ? ["largest_size"] : [])],
     effect: verdict[size === "small" ? "trialOnSmall" : "trialOnLarge"] ? "trial" : verdict.trialOnSmall ? "small only" : "no trial",
     became: locked.has(row.accountId) ? "abuse" : paid.has(row.accountId) ? "paid" : row.trialRefused ? "card refused" : trialSubs.has(row.id) ? "trial, not paid" : "never started" });
 }
@@ -69,6 +71,10 @@ const signals = new Map();
 for (const row of list) for (const signal of row.signals) signals.set(signal, (signals.get(signal) ?? 0) + 1);
 console.log(`signals: ${[...signals].sort((a, b) => b[1] - a[1]).map(([name, n]) => `${name} ${n}`).join(", ") || "none"}`);
 console.log(`paying customers above low: ${list.filter(row => row.became === "paid" && row.level !== "low").length}, of them refused a trial: ${list.filter(row => row.became === "paid" && row.effect === "no trial").length}`);
+if (youngHours) {
+  const hit = list.filter(row => row.size === "large" && row.effect === "trial" && row.ageMs !== null && row.ageMs < youngHours * 3_600_000);
+  console.log(`what if accounts under ${youngHours} h old got a trial on the small size only: ${hit.length} more people limited (${outcomes.map(name => `${name} ${hit.filter(row => row.became === name).length}`).join(", ")}); of all ${list.length} accounts, ${list.filter(row => row.size === "large").length} asked for the largest size`);
+}
 for (const row of list.filter(row => row.level !== "low" || row.became === "abuse").sort((a, b) => b.at - a.at).slice(0, shown)) {
   console.log(`${new Date(row.at).toISOString().slice(0, 16)}  ${row.who.padEnd(16)} ${row.level.padEnd(7)}${String(row.score).padStart(3)}  ${row.effect.padEnd(11)}${row.became.padEnd(16)}${row.signals.join(" ")}`);
 }

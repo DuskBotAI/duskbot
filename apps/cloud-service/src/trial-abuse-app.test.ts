@@ -271,6 +271,34 @@ it("a stop between the block and its plan's cancel is finished at the next look,
   expect(bad.cloud.suspended).toBeNull();
 });
 
+it("a service that starts with locked trials blocks and cancels each once, and leaves paying customers and ended trials alone", async () => {
+  // the locks came in while nothing answered them, as they did before these rules
+  const f = await fixture({ DUSK_TRIAL_RISK: "watch" });
+  const one = await f.trial("hello@wikinime.com"), two = await f.trial("budisantoso@gmail.com"), ended = await f.trial("former.user@gmail.com"), late = await f.trial("maria.lopez@gmail.com");
+  for (const d of f.billing.fake!.renew(late.sub.providerSubscriptionId!)) f.billing.service.handleWebhook(d.headers, d.body);
+  for (const t of [one, two, ended, late]) { await f.up(t.cloud); await f.locked(t.cloud); }
+  await f.billing.service.endNow({ id: ended.id, email: "former.user@gmail.com" }, ended.sub.id);
+  expect([one, two, ended, late].map(t => [t.cloud.managed!.providerLock?.reason, t.cloud.suspended])).toEqual(Array(4).fill(["abuse_cpu", null]));
+  const alerts = f.alerts(/provider-lock/).length;
+  const cloud = (t: typeof one) => f.billing.clouds.get(t.cloud.id)!, sub = (t: typeof one) => f.state().subscriptions.find(row => row.id === t.sub.id)!;
+  const paidPlan = structuredClone(sub(late)), endedPlan = structuredClone(sub(ended));
+
+  vi.stubEnv("DUSK_TRIAL_RISK", "on");
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] }); cleanup.push(() => vi.useRealTimers());
+  const cancels: string[] = [];
+  for (let start = 0; start < 3; start++) {
+    await f.restart();
+    for (let minute = 0; minute < 3; minute++) { vi.advanceTimersByTime(MINUTE); await f.billing.service.drainProviderCancels(); }
+    cancels.push(...f.billing.fake!.cancelNowCalls);
+  }
+  expect(cancels.sort()).toEqual([one, two].map(t => t.sub.providerSubscriptionId!).sort());
+  for (const t of [one, two]) { expect(cloud(t).suspended).toBe("abuse_auto"); expect(sub(t)).toMatchObject({ status: "active", cancelAtPeriodEnd: true, providerEndedAt: expect.any(Number) }); }
+  for (const t of [ended, late]) expect(cloud(t).suspended).toBeNull();
+  expect(sub(late)).toEqual(paidPlan); expect(sub(ended)).toEqual(endedPlan);
+  expect((await f.sink.auditLog(100)).filter(entry => entry.action === "cloud.auto_block").map(entry => entry.target).sort()).toEqual([one.cloud.id, two.cloud.id].sort());
+  expect(f.alerts(/provider-lock/)).toHaveLength(alerts);
+});
+
 it("a cancel the provider does not take is asked again until it lands, before the trial's first charge", async () => {
   const f = await fixture(), bad = await f.trial("hello@wikinime.com");
   await f.up(bad.cloud);

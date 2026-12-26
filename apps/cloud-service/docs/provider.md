@@ -29,6 +29,9 @@ and checked on live machines, 2026-11-11.
   limit for the whole tar) and holds the machine's lease while it reads.
 - An activity lease (30 s to 1 h) keeps the machine's own idle pause off; the idle pause (5 to 30 minutes) is our
   dead-man switch if this service stops.
+- An abuse check (mining, scanning) pauses one machine and locks it for 24 hours: its wakes answer `409 machine_cooldown`
+  with an `abuse_*` reason. That cloud waits for the operator, who is mailed once: `block` it in admin, or `resume` it for
+  one more try. Only the workspace's own `rate_limited` holds every cloud's starts, 15 minutes at most per refusal.
 - Limits: 30 starts (create, start, resume) a minute per Pro workspace (50 Builder, 100 Team). Prices: vCPU 0.4 c/h,
   memory 0.225 c/GiB-h, billed per second while running (2 vCPU / 4 GiB is 1.7 c/h); disk beyond the plan's 200 GiB
   0.008 c/GiB-h; a paused machine pays only disk.

@@ -81,6 +81,9 @@ export interface ManagedCloud {
   blocked?(cloud: StoredCloud, reason: string): void;
   /** the operator lifted the block: asleep until somebody wakes it, a setup the block cut off included */
   unblocked?(cloud: StoredCloud): void;
+  /** the provider paused its machine for abuse and refuses to start it: no wake is taken until the operator allows a try */
+  providerLocked?(cloud: StoredCloud): boolean;
+  allowLockedTry?(cloud: StoredCloud): void;
   /** an operator hold: nothing is deleted while it is set */
   setHold(cloud: StoredCloud, hold: boolean): void;
   /** the operator ends a home package's trial early, once its self-test passed (preview's test clouds) */

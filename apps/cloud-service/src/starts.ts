@@ -15,6 +15,8 @@ interface State { v: 2; times: number[]; blockedUntil: number | null; days: Day[
 /** shares of the rolling day's included starts that alert the operator, at most once a day each */
 export const START_ALERTS = [0.7, 1, 1.5, 2, 5] as const;
 const DAY_MS = 86_400_000;
+/** the longest one refusal holds everyone's starts: a limit still in force is met again by the next start, and held again */
+export const SHARED_HOLD_MAX_MS = 15 * 60_000;
 
 export class StartCapError extends Error {
   readonly retryable = true;
@@ -29,6 +31,9 @@ export function createStartLedger(options: { dataDir: string; profile: ProviderC
   // a v1 file kept per-UTC-day counts only: its days stay as history, the rolling windows start empty
   if ((store.state as { v: number }).v === 1) Object.assign(store.state, { v: 2, times: [], blockedUntil: null, alerted: {} }, { wakes: undefined });
   const pool = createRollingPool(store.state.times.map(s => s * 1000));
+  if (store.state.blockedUntil !== null) store.state.blockedUntil = Math.min(store.state.blockedUntil, now() + SHARED_HOLD_MAX_MS);
+  /** the cloud whose refusal the last hold came from */
+  let heldFor: string | null = null;
   const dayOf = (t: number) => new Date(t).toISOString().slice(0, 10);
   function today(): Day {
     const key = dayOf(now());
@@ -47,7 +52,8 @@ export function createStartLedger(options: { dataDir: string; profile: ProviderC
       const used = pool.used(at);
       for (const w of POOL_WINDOWS) if (used[w] + 1 > profile.hardCap[w]) throw new StartCapError(pool.roomAt(at, w, profile.hardCap[w]));
     },
-    record(_cloudId: string, kind: StartKind) {
+    record(cloudId: string, kind: StartKind) {
+      if (heldFor === cloudId) heldFor = null;
       const at = now(), price = profile.startCents(pool.used(at)), d = today();
       pool.add(at);
       d.starts++; d.byKind[kind] = (d.byKind[kind] ?? 0) + 1; d.extraCents += Number.isFinite(price) ? price : 0;
@@ -62,10 +68,12 @@ export function createStartLedger(options: { dataDir: string; profile: ProviderC
       }
       store.commit();
     },
-    /** the provider refused a start until this time (its 429's nextStartAt): no start before it, and no stop that would need one */
-    block(until: number) {
-      if (!Number.isFinite(until) || until <= now() || until > now() + DAY_MS) return;
-      store.state.blockedUntil = Math.max(store.state.blockedUntil ?? 0, until); store.commit();
+    /** the provider refused a start for the account's limit until this time: no start before it, and no stop that would need
+     *  one. A cloud refused again and again does not hold the others again until another cloud was refused too */
+    block(until: number, cloudId: string) {
+      if (!Number.isFinite(until) || until <= now() || until > now() + DAY_MS || heldFor === cloudId) return;
+      heldFor = cloudId;
+      store.state.blockedUntil = Math.max(store.state.blockedUntil ?? 0, Math.min(until, now() + SHARED_HOLD_MAX_MS)); store.commit();
     },
     /** starts in the rolling day, and the last days by UTC day, for the next-tier decision */
     count: () => pool.used(now()).day,

@@ -66,6 +66,9 @@ export interface HomeLifecycleState {
   /** the provider refused to resume this machine for its own reason (an unpaid workspace): since when, and whether the
    *  operator was alerted (one alert per incident) */
   providerPause?: { since: number; code: string; alerted: boolean } | null;
+  /** the provider paused this machine itself (an abuse check) and refuses its starts: it waits for the operator, who heard
+   *  of it once; `retry`: the operator allowed one more try */
+  providerLock?: { serverId: string; since: number; reason: string | null; until: number | null; retry: boolean } | null;
   backups: Array<{ file: string; at: number; bytes: number; sha256: string; verifiedAt: number | null; snapshotAt: number }>;
   lastBackupTryAt: number | null;
   backupProblem: string | null;

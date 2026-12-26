@@ -225,7 +225,7 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
     if (wasHurried) return;
     const step = () => {
       const c = get(cloudId), until = hurried.get(cloudId) ?? 0;
-      if (closed || !c || c.suspended !== null || Date.now() > until) { hurried.delete(cloudId); return; }
+      if (closed || !c || c.suspended !== null || managed?.providerLocked?.(c) || Date.now() > until) { hurried.delete(cloudId); return; }
       if (c.status === "running" && c.wantPower === "on" && !managed?.resizing(c)) { hurried.delete(cloudId); kick(); return; }
       c.nextAttemptAt = Math.min(c.nextAttemptAt, now());
       const own = Boolean(c.backend) && !detached.has(c.id);
@@ -332,6 +332,7 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
     }
     if (c.status === "destroyed") return;
     lapse(c);
+    if (c.status === "checkout") return;
     if (c.ended && c.status === "provisioning") {
       if (!c.serverId) c.serverId = (await provider.find(c.id))?.id ?? null;
       if (c.serverId) await provider.power(c.serverId, "off");
@@ -351,7 +352,7 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
       }
       return;
     }
-    if (c.status === "checkout" || c.status === "error" || c.status === "suspended") return;
+    if (c.status === "error" || c.status === "suspended") return;
     if (c.status === "provisioning") {
       if (c.setupStep === "reserving") {
         let server = await provider.find(c.id);
@@ -440,7 +441,7 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
       const keys = linkKeys();
       c.workspaceId = workspaces.register({ accountId: c.accountId, name: c.name, publicKey: keys.publicKey });
       c.linkPublicKey = keys.publicKey; c.sealedLinkPrivateKey = sealer.seal(keys.privateKey); c.bootstrapSecret = sealer.seal(random(32).toString("base64url"));
-      c.spec = { ...c.desiredSpec }; c.status = "provisioning"; c.setupStep = "reserving"; c.provisionedAt = now(); save(c); kick();
+      c.spec = { ...c.desiredSpec }; c.status = "provisioning"; c.setupStep = "reserving"; c.error = null; c.provisionedAt = now(); save(c); kick();
     },
     changePlan(id, plan, options) {
       const c = requireCloud(id); if (c.status === "destroyed" || c.status === "destroying" || c.ended) throw new CloudError(409, "unavailable");
@@ -566,6 +567,7 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
     hide(accountId, id) { const c = requireOwned(accountId, id); if (!["stopped", "destroyed", "error", "checkout"].includes(c.status)) throw new CloudError(409, "not_removable"); c.hidden = true; save(c); return c; },
     async power(accountId, id, action) { const c = requireOwned(accountId, id);
       if (c.backend) {
+        if (action === "on" && managed?.providerLocked?.(c)) throw new CloudError(409, "cloud_paused");
         // each wake is a provider start: an owner, a page or the slack edge gets 60 power changes an hour per cloud
         const recent = (powerChanges.get(c.id) ?? []).filter(t => t > now() - 3_600_000);
         if (recent.length >= 60) throw new CloudError(429, "rate_limited");

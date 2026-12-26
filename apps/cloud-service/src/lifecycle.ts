@@ -11,7 +11,7 @@ import { nextRun, plannedRuns, runnableFrom } from "./power/schedule.ts";
 import { StartCapError, type StartKind, type StartLedger } from "./starts.ts";
 import type { SpendInit, SpendLedger } from "./spend.ts";
 import { linkKeys } from "../../dashboard/server/clouds/bootstrap.ts";
-import { ProviderBusyError, ProviderError, ProviderLimitError, ProviderPausedError, ProviderPendingError, readFailure, type MachineProvider, type MachineImage } from "./provider.ts";
+import { ProviderBusyError, ProviderError, ProviderLimitError, ProviderLockedError, ProviderPausedError, ProviderPendingError, readFailure, type MachineLock, type MachineProvider, type MachineImage } from "./provider.ts";
 import type { ReleaseKey } from "./release-signing.ts";
 import { homeBackupKey, homeVolumeScan, skippedPath, tarWithout, type BackupStore } from "./backups.ts";
 import { SNAPSHOT_DONE_COMMAND, STREAM_SKIPPED } from "./home.ts";
@@ -199,6 +199,8 @@ export const WAKE_RETRY_MS = 5_000;
 
 /** a blocked cloud's machine is looked at this often, and stopped again if anything started it */
 export const BLOCKED_LOOK_MS = 60_000;
+/** a cloud whose machine the provider locked: its held starts are looked at again this often, without asking the provider */
+export const LOCKED_LOOK_MS = 5 * MINUTE;
 
 export function createLifecycle(deps: LifecycleDeps) {
   const { provider, image, settings, audit, now } = deps;
@@ -282,6 +284,7 @@ export function createLifecycle(deps: LifecycleDeps) {
    *  tried again later. `extra`: a second machine of the home (a retired disk's keep-alive), charged with its compute. */
   async function start<T>(c: StoredCloud, kind: StartKind, run: () => Promise<T>, latest: number | null = null, extra = false): Promise<T> {
     if (c.suspended !== null) throw new StartHeldError("blocked", now() + BLOCKED_LOOK_MS);
+    if (!extra && providerLocked(c)) throw new StartHeldError("provider_locked", now() + LOCKED_LOOK_MS);
     const m = memory(c), extraCents = extra ? extraMachineCents(c) : 0;
     const refused = startRefusal({ now: now(), kind, latest, memory: m, pool: pool(), profile: deps.costProfile, spend: spendView(c), extraCents }, rails);
     if (refused) {
@@ -310,7 +313,10 @@ export function createLifecycle(deps: LifecycleDeps) {
         spendNote(c, extra ? { e: "extra", cents: -(worst + extraCents), why: "refused" } : { e: "settle", cents: worst, void: true });
         if (wasUp === false) spendMark(c, false);
       }
-      if (error instanceof ProviderLimitError) { if (error.info.nextStartAt !== null) deps.starts?.block(error.info.nextStartAt); }
+      if (error instanceof ProviderLimitError) {
+        if (error instanceof ProviderLockedError) { if (!extra) lockSeen(c, error.lock); }
+        else if (error.info.startLimit && error.info.nextStartAt !== null) deps.starts?.block(error.info.nextStartAt, c.id);
+      }
       // a person's wake the provider failed to take (a 5xx, a timeout) is asked again in seconds: those are not counted as
       // starts that failed to come up, or a short provider blip would hold their next tries minutes apart
       else if (!(error instanceof ProviderBusyError) && !(error instanceof ProviderPausedError) && !(kind === "wake" && error instanceof RetryableCloudError) && noteFailure(m, now(), rails)) breakerOpened(c, m);
@@ -344,6 +350,34 @@ export function createLifecycle(deps: LifecycleDeps) {
     if (!state(c).providerPause) return;
     state(c).providerPause = null; pauseOpen = false;
     deps.alert?.(outageEntry(false, now(), c.id, PAUSE_OUTAGE, PAUSE_TITLE, "a paused machine resumed: the provider answers again."));
+  }
+  /** the provider keeps this cloud's machine paused, and the operator has not allowed another try */
+  const providerLocked = (c: StoredCloud) => {
+    const lock = c.managed?.providerLock;
+    return !!lock && lock.serverId === c.serverId && !lock.retry;
+  };
+  const lockOutage = (c: StoredCloud, open: boolean, since: number, text: string) =>
+    deps.alert?.(outageEntry(open, now(), c.id, `provider-lock-${c.id}-${since}`, `cloud ${c.id.slice(0, 8)}: paused by the provider`, text));
+  /** the provider paused this machine and we did not ask: the cloud reads as asleep and waits for the operator */
+  function lockSeen(c: StoredCloud, lock: MachineLock) {
+    const b = state(c), known = b.providerLock?.serverId === c.serverId ? b.providerLock : null;
+    b.providerLock = { serverId: c.serverId!, since: known?.since ?? now(), reason: lock.reason, until: lock.until, retry: false };
+    b.wakeStartedAt = null; b.pausedSeenAt = null; b.stayReason = "provider_locked"; c.wantPower = "off";
+    if (c.setupStep === null && c.status !== "stopped") { c.status = "sleeping"; b.sleepReason = "operator"; b.sleptAt ??= now(); }
+    if (!known) {
+      const why = lock.reason ?? "no reason given";
+      log(c, "provider_locked", "reconciler", lock.reason ?? "cooldown", { until: lock.until });
+      console.warn(`managed: cloud ${c.id}: the provider paused its machine and refuses to start it (${why}); it waits for the operator`);
+      lockOutage(c, true, b.providerLock.since, `cloud ${c.id}: the provider paused its machine (${why})${lock.until === null ? "" : ` and refuses to start it until ${when(lock.until)}`}. It is not started again by itself. In admin, block it if it is abuse, or resume it to try once more.`);
+    }
+    deps.save(c);
+  }
+  function lockOver(c: StoredCloud) {
+    const b = state(c), lock = b.providerLock;
+    if (!lock) return;
+    b.providerLock = null;
+    log(c, "provider_unlocked", "reconciler", "running"); deps.save(c);
+    lockOutage(c, false, lock.since, `cloud ${c.id}: its machine runs again.`);
   }
   /** a client met the provider's own pause page at this home's address while it reads as running */
   function providerPageSeen(c: StoredCloud, by: "edge" | "owner"): boolean {
@@ -638,6 +672,7 @@ export function createLifecycle(deps: LifecycleDeps) {
     if (!c.serverId) throw new Error("Missing cloud server.");
     if (c.setupStep === "storage") {
       const s = await provider.machine(c.serverId);
+      if (s?.lock && s.state === "stopped") lockSeen(c, s.lock);
       if (!s || s.state !== "running" || (s.setup !== "done" && s.setup !== null && s.setup !== "failed")) return wait(c, 5_000);
       if (s.setup === "failed") return setupFailed(c);
       // a machine made from an archive's snapshot is the set-up home already, on the release it last ran (newer than the
@@ -819,8 +854,10 @@ export function createLifecycle(deps: LifecycleDeps) {
     if (s) spendMark(c, s.state !== "stopped");
     if (s && s.state !== "stopped" && s.state !== "error") {
       if (c.suspensionApplied) { c.suspensionApplied = false; deps.save(c); }
-      if (s.state === "running") await sleepNow(c, "operator", "operator");
-      return;
+      if (s.state !== "running") return;
+      // a stop refused because the provider holds the machine paused is a machine that is stopped
+      try { await sleepNow(c, "operator", "operator"); return; }
+      catch (error) { if (!(error instanceof ProviderLockedError)) throw error; }
     }
     if (!c.suspensionApplied) { c.suspensionApplied = true; log(c, "block_applied", "reconciler", s?.state ?? "no_machine"); }
     c.nextAttemptAt = now() + BLOCKED_LOOK_MS; deps.save(c);
@@ -1108,6 +1145,12 @@ export function createLifecycle(deps: LifecycleDeps) {
     }
 
     const up = s.state === "running";
+    if (up) lockOver(c);
+    if (s.state === "stopped" && s.lock && b.providerLock?.serverId !== c.serverId) lockSeen(c, s.lock);
+    if (s.state === "stopped" && providerLocked(c)) {
+      if (c.status !== "sleeping" || c.wantPower !== "off") { c.status = "sleeping"; c.wantPower = "off"; deps.save(c); }
+      return;
+    }
     if (s.state === "error") { await start(c, "recover", () => provider.power(c.serverId!, "on")).catch(() => {}); b.wakeStartedAt = now(); log(c, "resume", "reconciler", "provider_error"); deps.save(c); return; }
     if (s.state === "stopped" && (egress.paused(c) || egress.blocked(c) && c.wantPower !== "on")) {
       // paused for its upload: no wake until the month ends but its owner's export (an export pass)
@@ -1306,7 +1349,7 @@ export function createLifecycle(deps: LifecycleDeps) {
   /** only a paid, unsuspended home that is up or idle-asleep: never one stopped for its plan, an operator or a delete */
   function edgeWakeable(c: StoredCloud): boolean {
     return (c.status === "running" || c.status === "sleeping") && !c.ended && c.suspended === null && (c.destroyAt === null || c.destroyAt > now())
-      && deps.entitlement(c).active && !egress.blocked(c) && !(state(c).deleteRequest?.confirmedAt && state(c).deleteRequest?.cancelledAt === null) && state(c).deletion === null;
+      && !providerLocked(c) && deps.entitlement(c).active && !egress.blocked(c) && !(state(c).deleteRequest?.confirmedAt && state(c).deleteRequest?.cancelledAt === null) && state(c).deletion === null;
   }
   return {
     redeemClaim,
@@ -1514,7 +1557,15 @@ export function createLifecycle(deps: LifecycleDeps) {
       // a run that came due while it was blocked would start it at once: the home plans its runs again when it next wakes
       b.nextDueAt = null; b.upcoming = null;
       b.setupHeld = c.setupStep !== null;
+      if (b.providerLock) b.providerLock.retry = true;
       log(c, "unblocked", "operator", "admin_panel"); deps.save(c);
+    },
+    providerLocked,
+    /** the operator asks for one more start of a machine the provider had locked */
+    allowLockedTry(c: StoredCloud) {
+      const lock = state(c).providerLock;
+      if (!lock || lock.retry) return;
+      lock.retry = true; log(c, "provider_lock_retry", "operator", "admin_panel"); deps.save(c);
     },
     setHold(c: StoredCloud, hold: boolean) { state(c).hold = hold; log(c, hold ? "hold" : "hold_released", "operator", "manual"); deps.save(c); },
   };

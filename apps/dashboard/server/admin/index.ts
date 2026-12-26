@@ -578,7 +578,7 @@ export function createAdmin(options: AdminOptions) {
       if (action === "pause") await billing.clouds.power(cloud.accountId, cloud.id, "off");
       else if (action === "block") await billing.clouds.suspend(cloud.id, "abuse");
       else if (action === "unblock") await billing.clouds.resume(cloud.id);
-      else if (action === "resume") { if (cloud.suspended !== null) await billing.clouds.resume(cloud.id); else await billing.clouds.power(cloud.accountId, cloud.id, "on"); }
+      else if (action === "resume") { if (cloud.suspended !== null) await billing.clouds.resume(cloud.id); else { billing.clouds.managed?.allowLockedTry?.(cloud); await billing.clouds.power(cloud.accountId, cloud.id, "on"); } }
       else {
         const reason = typeof input.reason === "string" && /^[a-z_]{3,40}$/.test(input.reason) ? input.reason : "admin_panel";
         billing.operatorDelete(cloud, reason, { allowAdminOwned: input.allowAdminOwned === true });

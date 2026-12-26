@@ -1,0 +1,232 @@
+import { createHmac } from "node:crypto";
+import { resolve4, resolveMx } from "node:dns/promises";
+import { isIP } from "node:net";
+import { fromCloudflare, networkIp, rateIp } from "../client-ip.ts";
+import type { StoredCheckout, StoredInvoice, TrialCheck, TrialKey } from "./store.ts";
+
+/** what can count toward a trial's risk. Each is one fact; none reaches `high` alone (trialRules refuses such a table) */
+export const TRIAL_SIGNALS = ["own_domain", "disposable_domain", "shared_mail_server", "domain_repeat", "sibling_address", "network_repeat", "network_crowd", "device_repeat",
+  "fresh_account", "largest_size", "refused_card", "refused_cards", "same_payer", "linked_blocked", "near_blocked"] as const;
+export type TrialSignal = (typeof TRIAL_SIGNALS)[number];
+export type TrialLevel = "low" | "medium" | "high";
+/** facts many ordinary customers have: all of them together stay under `high` (trialRules checks it) */
+export const ORDINARY_SIGNALS: readonly TrialSignal[] = ["own_domain", "network_repeat", "fresh_account", "largest_size", "refused_card"];
+
+/** every number of the trial rules. DUSK_TRIAL_RULES (JSON, the same shape, any part of it) changes them without a release;
+ *  this repository is public, so production's own numbers belong there */
+export const TRIAL_RULES = {
+  /** medium: no trial on the largest size; high: no trial, the plan can still be bought */
+  levels: { medium: 4, high: 7 },
+  weights: { own_domain: 2, disposable_domain: 5, shared_mail_server: 3, domain_repeat: 4, sibling_address: 4, network_repeat: 1, network_crowd: 2, device_repeat: 4,
+    fresh_account: 1, largest_size: 1, refused_card: 1, refused_cards: 3, same_payer: 3, linked_blocked: 4, near_blocked: 2 } as Record<TrialSignal, number>,
+  counts: { sharedMailServerDomains: 3, addressCrowd: 5, networkCrowd: 8, refusedCards: 3, freshMinutes: 30 },
+  windowHours: { repeat: 24, mailServer: 7 * 24, hold: 7 * 24 },
+  /** how long each keyed hash is kept */
+  keepDays: { email: 365, identity: 365, device: 180, payer: 180, domain: 30, mailServer: 30, address: 14, network: 14 },
+  /** new trials an hour across the service before the operator is told, once a day */
+  trialsPerHour: 12,
+};
+export type TrialRules = typeof TRIAL_RULES;
+/** `watch` scores and records, and changes nothing for anybody */
+export type TrialMode = "on" | "watch" | "off";
+
+export function trialMode(value: string | undefined): TrialMode {
+  if (value === undefined || value === "") return "on";
+  if (value !== "on" && value !== "watch" && value !== "off") throw new Error("Invalid DUSK_TRIAL_RISK.");
+  return value;
+}
+export function trialRules(json: string | undefined): TrialRules {
+  const rules = structuredClone(TRIAL_RULES);
+  const merge = (into: Record<string, unknown>, from: unknown) => {
+    if (!from || typeof from !== "object" || Array.isArray(from)) throw new Error("Invalid DUSK_TRIAL_RULES.");
+    for (const [key, value] of Object.entries(from)) {
+      if (!Object.hasOwn(into, key)) throw new Error("Invalid DUSK_TRIAL_RULES.");
+      if (typeof into[key] === "object") merge(into[key] as Record<string, unknown>, value);
+      else if (typeof value === "number" && Number.isSafeInteger(value) && value >= 0) into[key] = value;
+      else throw new Error("Invalid DUSK_TRIAL_RULES.");
+    }
+  };
+  if (json) {
+    let given: unknown;
+    try { given = JSON.parse(json); } catch { throw new Error("Invalid DUSK_TRIAL_RULES."); }
+    merge(rules, given);
+  }
+  const { medium, high } = rules.levels, ordinary = ORDINARY_SIGNALS.reduce((sum, signal) => sum + rules.weights[signal], 0);
+  if (medium < 1 || high <= medium || Math.max(...Object.values(rules.weights)) >= high || ordinary >= high) throw new Error("Invalid DUSK_TRIAL_RULES.");
+  return rules;
+}
+
+const cleaned = (email: string) => email.trim().toLowerCase();
+export const domainOf = (email: string) => cleaned(email).split("@")[1] ?? "";
+/** one mailbox, for the one-trial rule: case, a +tag and gmail's dots don't make another address */
+export function trialEmail(email: string) {
+  const [local = "", domain = ""] = cleaned(email).split("@");
+  const name = local.split("+")[0]!, gmail = domain === "gmail.com" || domain === "googlemail.com";
+  return `${gmail ? name.replace(/\./g, "") : name}@${gmail ? "gmail.com" : domain}`;
+}
+/** an address less its trailing digits, dots and dashes ("leo.dev02" is "leo.dev"); too short a stem says nothing */
+export function emailStem(email: string) {
+  const [local = "", domain = ""] = trialEmail(email).split("@"), stem = local.replace(/[\d._-]+$/, "");
+  return stem.length >= 5 && stem !== local ? `${stem}@${domain}` : null;
+}
+const siblings = (a: string, b: string) => trialEmail(a) !== trialEmail(b) && (emailStem(a) !== null || emailStem(b) !== null) && (emailStem(a) ?? trialEmail(a)) === (emailStem(b) ?? trialEmail(b));
+
+const COMMON = new Set(("gmail.com googlemail.com icloud.com me.com mac.com privaterelay.appleid.com msn.com passport.com ymail.com rocketmail.com aol.com aim.com proton.me protonmail.com protonmail.ch pm.me "
+  + "tutanota.com tuta.com tuta.io fastmail.com fastmail.fm hey.com zoho.com zohomail.com zohomail.in mail.com email.com duck.com mozmail.com simplelogin.com posteo.de mailbox.org web.de t-online.de freenet.de "
+  + "qq.com foxmail.com 163.com 126.com yeah.net sina.com sina.cn sohu.com aliyun.com 139.com 189.cn naver.com daum.net hanmail.net kakao.com nate.com docomo.ne.jp ezweb.ne.jp softbank.ne.jp "
+  + "mail.ru inbox.ru list.ru bk.ru internet.ru rambler.ru ukr.net i.ua orange.fr wanadoo.fr free.fr sfr.fr laposte.net neuf.fr bbox.fr libero.it virgilio.it alice.it tiscali.it tin.it "
+  + "comcast.net verizon.net att.net sbcglobal.net bellsouth.net cox.net charter.net earthlink.net shaw.ca rogers.com telus.net sympatico.ca btinternet.com sky.com virginmedia.com ntlworld.com talktalk.net "
+  + "bigpond.com optusnet.com.au xtra.co.nz telenet.be skynet.be ziggo.nl kpnmail.nl home.nl planet.nl xs4all.nl bluewin.ch seznam.cz email.cz centrum.cz wp.pl o2.pl onet.pl interia.pl op.pl "
+  + "uol.com.br bol.com.br terra.com.br ig.com.br rediffmail.com abv.bg walla.co.il").split(" "));
+const COMMON_REGIONAL = /^(?:hotmail|outlook|live|yahoo|gmx|yandex)\.(?:com|net|(?:co\.|com\.)?[a-z]{2})$/;
+/** schools and governments: a mail host nobody rents by the day */
+const INSTITUTION = /(?:^|\.)(?:edu|gov|mil)(?:\.[a-z]{2})?$|\.ac\.[a-z]{2}$/;
+const DISPOSABLE = new Set(("mailinator.com guerrillamail.com guerrillamail.net guerrillamail.org guerrillamail.biz guerrillamail.de guerrillamailblock.com sharklasers.com grr.la spam4.me pokemail.net "
+  + "10minutemail.com 10minutemail.net 10minutemail.org 20minutemail.com 1secmail.com 1secmail.net 1secmail.org temp-mail.org temp-mail.io tempmail.com tempmail.net tempmail.dev tempmailo.com tempmail.plus tempr.email "
+  + "discard.email discardmail.com discardmail.de throwawaymail.com throwaway.email trashmail.com trashmail.de trashmail.net trashmail.me trash-mail.com wegwerfmail.de wegwerfmail.net wegwerfemail.de "
+  + "yopmail.com yopmail.fr yopmail.net cool.fr.nf jetable.fr.nf nospam.ze.tc getnada.com nada.email inboxkitten.com maildrop.cc mailnesia.com mailcatch.com mailnull.com mailsac.com mailpoof.com mailtemp.net "
+  + "moakt.com moakt.cc tmail.ws tmpmail.org tmpmail.net tmails.net dispostable.com fakeinbox.com fakemail.net fakemailgenerator.com emailondeck.com emailfake.com email-fake.com generator.email "
+  + "mohmal.com mytemp.email minuteinbox.com burnermail.io spamgourmet.com mintemail.com getairmail.com harakirimail.com incognitomail.org tempinbox.com tempail.com temporary-mail.net "
+  + "crazymailing.com mail-temp.com linshiyouxiang.net luxusmail.org muellmail.com spambox.us spamex.com spamfree24.org dropmail.me 10mail.org emltmp.com mail.tm mail.gw internxt.com cock.li "
+  + "armyspy.com cuvox.de dayrep.com einrot.com fleckens.hu gustr.com jourrapide.com rhyta.com superrito.com teleworm.us").split(" "));
+/** mailbox hosts people and companies pay for: a domain whose mail lives here is an ordinary business or family domain */
+const HOSTED_MAIL = ("google.com googlemail.com outlook.com office365.us zoho.com zoho.eu zoho.in zohomail.com messagingengine.com protonmail.ch proton.ch icloud.com pphosted.com ppe-hosted.com mimecast.com mimecast.co.za "
+  + "barracudanetworks.com yandex.net mail.ru secureserver.net emailsrvr.com kundenserver.de ionos.com ionos.co.uk ionos.de 1and1.com ovh.net ovh.ca gandi.net hostinger.com titan.email privateemail.com migadu.com "
+  + "mailbox.org infomaniak.ch infomaniak.com one.com rzone.de hostedemail.com dreamhost.com qq.com mxhichina.com aliyun.com netease.com 163.com larksuite.com feishu.cn tutanota.de mxroute.com mailanyone.net "
+  + "exchangelabs.com hornetsecurity.com iphmx.com fastmail.com amazonaws.com runbox.com posteo.de transip.email loopia.se simply.com zone.eu naver.com hey.com").split(" ");
+/** free forwarders: many unrelated people share them, so sharing one says nothing */
+const FORWARDERS = ["cloudflare.net", "improvmx.com", "forwardemail.net", "registrar-servers.com", "simplelogin.co", "porkbun.com", "namebrightdns.com", "googledomains.com", "anonaddy.me", "addy.io"];
+const within = (host: string, domains: Iterable<string>) => { for (const domain of domains) if (host === domain || host.endsWith(`.${domain}`)) return true; return false; };
+
+/** where a domain's mail lives. `server`: the machine behind a domain that runs its own, the same for every domain on it */
+export interface MailFacts { kind: "common" | "hosted" | "own" | "disposable"; server: string | null }
+export function knownMail(domain: string): MailFacts | null {
+  if (COMMON.has(domain) || COMMON_REGIONAL.test(domain)) return { kind: "common", server: null };
+  if (within(domain, DISPOSABLE)) return { kind: "disposable", server: null };
+  return INSTITUTION.test(domain) ? { kind: "hosted", server: null } : null;
+}
+export interface MailResolver { mx(domain: string): Promise<string[]>; address(host: string): Promise<string[]> }
+export const systemResolver: MailResolver = {
+  mx: async domain => (await resolveMx(domain)).sort((a, b) => a.priority - b.priority).map(row => row.exchange.toLowerCase().replace(/\.$/, "")).filter(Boolean),
+  address: resolve4,
+};
+const MAIL_WAIT_MS = 800, MAIL_FRESH_MS = 24 * 3_600_000, MAIL_RETRY_MS = 60_000, MAIL_KEPT = 5_000;
+/** looks a domain's mail host up by DNS (the domain only, never an address); anything slow or failing reads as unknown */
+export function createMailLookup(resolver: MailResolver | null, now: () => number = Date.now) {
+  const kept = new Map<string, { facts: MailFacts | null; until: number }>(), running = new Map<string, Promise<void>>();
+  async function look(domain: string): Promise<MailFacts> {
+    let hosts: string[];
+    try { hosts = await resolver!.mx(domain); }
+    catch (error) { if (!["ENOTFOUND", "ENODATA"].includes((error as NodeJS.ErrnoException).code ?? "")) throw error; hosts = []; }
+    const host = hosts[0];
+    if (!host) return { kind: "own", server: null };
+    if (within(host, DISPOSABLE)) return { kind: "disposable", server: null };
+    if (within(host, HOSTED_MAIL)) return { kind: "hosted", server: null };
+    if (within(host, FORWARDERS)) return { kind: "own", server: null };
+    const addresses = await resolver!.address(host).catch(() => [] as string[]);
+    return { kind: "own", server: [...addresses].sort()[0] ?? host };
+  }
+  const peek = (domain: string): MailFacts | null => { const known = knownMail(domain), hit = kept.get(domain); return known ?? (hit && hit.until > now() ? hit.facts : null); };
+  return {
+    peek,
+    /** waits a moment for a domain not looked up yet; undefined when there is nothing to wait for */
+    ready(domain: string): Promise<void> | undefined {
+      if (!resolver || !domain || knownMail(domain) || (kept.get(domain)?.until ?? 0) > now()) return undefined;
+      let run = running.get(domain);
+      if (!run) {
+        run = look(domain).then(facts => ({ facts, until: now() + MAIL_FRESH_MS }), () => ({ facts: null, until: now() + MAIL_RETRY_MS })).then(entry => {
+          kept.delete(domain); kept.set(domain, entry); running.delete(domain);
+          for (const key of kept.keys()) { if (kept.size <= MAIL_KEPT) break; kept.delete(key); }
+        });
+        running.set(domain, run);
+      }
+      let timer: ReturnType<typeof setTimeout>;
+      return Promise.race([run, new Promise<void>(resolve => { timer = setTimeout(resolve, MAIL_WAIT_MS); timer.unref?.(); })]).finally(() => clearTimeout(timer));
+    },
+  };
+}
+export type MailLookup = ReturnType<typeof createMailLookup>;
+
+const PRIVATE = /^(?:0\.|10\.|127\.|169\.254\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|::1?$|f[cd]|fe[89ab])/i;
+/** a visitor's own address, or null for a proxy's or a private one, which would make strangers look alike */
+export function visitorAddress(address: string | null | undefined): string | null {
+  const plain = address?.replace(/^::ffff:(?=\d+\.)/i, "") ?? "";
+  return isIP(plain) && !PRIVATE.test(plain) && !fromCloudflare(plain) ? plain : null;
+}
+
+export type KeyKind = keyof TrialRules["keepDays"];
+/** security: identifying values are stored only through this keyed hash, so the stored rows alone reveal none of them */
+export function trialKey(secret: Buffer, kind: KeyKind, value: string) { return `${kind}:${createHmac("sha256", secret).update(`${kind}\n${value}`).digest("base64url").slice(0, 32)}`; }
+
+export interface TrialPerson {
+  accountId: string; email: string;
+  /** null when unknown */
+  createdAt: number | null;
+  /** `provider:subject` of each Google and Apple sign-in; an account with none signed up by email */
+  identities: string[];
+  address: string | null; device: string | null; mail: MailFacts | null;
+}
+export function personKeys(secret: Buffer, person: TrialPerson): string[] {
+  const key = (kind: KeyKind, value: string) => trialKey(secret, kind, value), address = visitorAddress(person.address);
+  return [key("email", trialEmail(person.email)), ...person.identities.map(value => key("identity", value)), ...(person.device ? [key("device", person.device)] : []),
+    ...(person.mail?.kind === "own" || person.mail?.kind === "disposable" ? [key("domain", domainOf(person.email))] : []), ...(person.mail?.server ? [key("mailServer", person.mail.server)] : []),
+    ...(address ? [key("address", rateIp(address)), key("network", networkIp(address))] : [])];
+}
+
+const HOUR = 3_600_000, DAY = 24 * HOUR;
+export const kindOf = (key: string) => key.slice(0, key.indexOf(":")) as KeyKind;
+export const liveKeys = (row: Pick<TrialCheck, "keys">, at: number): TrialKey[] => row.keys.filter(key => key.until > at);
+export interface TrialEvidence {
+  at: number;
+  checkouts: ReadonlyArray<Pick<StoredCheckout, "id" | "accountId" | "email" | "trialDays" | "trialRefused" | "createdAt">>;
+  invoices: ReadonlyArray<Pick<StoredInvoice, "accountId" | "status" | "createdAt">>;
+  checks: readonly TrialCheck[];
+  /** the keys of every blocked account */
+  blocked: ReadonlySet<string>;
+}
+/** the facts that hold for this person now, whatever plan they pick (`largest_size` is added per plan) */
+export function trialSignals(person: TrialPerson, keys: readonly string[], evidence: TrialEvidence, rules: TrialRules): TrialSignal[] {
+  const { at } = evidence, found = new Set<TrialSignal>(), mine = new Set(keys), recent = at - rules.windowHours.repeat * HOUR, domain = domainOf(person.email);
+  const rented = person.mail?.kind === "own" || person.mail?.kind === "disposable";
+  // a Google or Apple account on a domain of one's own is already somebody's standing identity
+  if (person.mail?.kind === "own" && !person.identities.length) found.add("own_domain");
+  if (person.mail?.kind === "disposable") found.add("disposable_domain");
+  if (person.createdAt !== null && at - person.createdAt < rules.counts.freshMinutes * 60_000) found.add("fresh_account");
+  let refused = 0;
+  for (const row of evidence.checkouts) {
+    if (row.createdAt > at) continue;
+    if (row.accountId === person.accountId) { if (row.trialRefused && row.createdAt > at - rules.windowHours.hold * HOUR) refused++; continue; }
+    if (row.trialDays === undefined || row.createdAt <= recent || !row.email) continue;
+    if (rented && domainOf(row.email) === domain) found.add("domain_repeat");
+    if (siblings(row.email, person.email)) found.add("sibling_address");
+  }
+  for (const row of evidence.invoices) if (row.accountId === person.accountId && row.status === "failed" && row.createdAt <= at && row.createdAt > at - rules.windowHours.hold * HOUR) refused++;
+  if (refused) found.add(refused >= rules.counts.refusedCards ? "refused_cards" : "refused_card");
+  const own = keys.find(key => kindOf(key) === "domain"), serverDomains = new Set<string>(), addresses = new Set<string>(), networks = new Set<string>();
+  for (const row of evidence.checks) {
+    if (row.accountId === person.accountId || row.at > at) continue;
+    for (const { k } of liveKeys(row, at)) if (mine.has(k)) {
+      const kind = kindOf(k);
+      if (kind === "device" && row.ranAt !== undefined) found.add("device_repeat");
+      if (kind === "address" && row.at > recent) addresses.add(row.accountId);
+      if (kind === "network" && row.at > recent) networks.add(row.accountId);
+      if (kind === "mailServer" && row.at > at - rules.windowHours.mailServer * HOUR) { const other = row.keys.find(key => kindOf(key.k) === "domain")?.k; if (other && other !== own) serverDomains.add(other); }
+    }
+  }
+  if (serverDomains.size >= rules.counts.sharedMailServerDomains) found.add("shared_mail_server");
+  if (addresses.size >= rules.counts.addressCrowd || networks.size >= rules.counts.networkCrowd) found.add("network_crowd");
+  else if (addresses.size) found.add("network_repeat");
+  const near = keys.filter(key => evidence.blocked.has(key)).map(kindOf);
+  if (near.some(kind => kind === "device" || kind === "domain" || kind === "mailServer")) found.add("linked_blocked");
+  else if (near.includes("address")) found.add("near_blocked");
+  return [...found];
+}
+export const scoreOf = (signals: readonly TrialSignal[], rules: TrialRules) => signals.reduce((sum, signal) => sum + rules.weights[signal], 0);
+export const levelOf = (score: number, rules: TrialRules): TrialLevel => score >= rules.levels.high ? "high" : score >= rules.levels.medium ? "medium" : "low";
+/** the largest size a trial covers runs only at low risk; the small one until high */
+export function trialVerdict(signals: readonly TrialSignal[], rules: TrialRules) {
+  const score = scoreOf(signals, rules), small = levelOf(score, rules), large = levelOf(score + rules.weights.largest_size, rules);
+  return { score, signals, small, large, trialOnSmall: small !== "high", trialOnLarge: large === "low" };
+}
+export type TrialVerdict = ReturnType<typeof trialVerdict>;
+export const keyUntil = (key: string, at: number, rules: TrialRules) => at + rules.keepDays[kindOf(key)] * DAY;

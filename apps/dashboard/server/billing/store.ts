@@ -44,7 +44,24 @@ export interface StoredCheckout {
   card?: { key: string; type: "credit" | "debit" | "prepaid" | null; country: string | null };
   /** why its trial was ended before it ran: the card already had a trial on another account, or is prepaid */
   trialRefused?: TrialRefusal;
+  /** its trial covers the small size only: moving to the largest one ends the trial and is paid */
+  trialSmall?: true;
   createdAt: number; openUntil: number; subscriptionId: string | null; amountCents: number; lines: CartLine[];
+}
+/** a keyed hash (trial-risk.ts trialKey) and when it is dropped */
+export interface TrialKey { k: string; until: number }
+/** what the trial rules keep of one account: hashes, never an address or a name, and what they decided. `signals` and `level`
+ *  are read loosely, so a newer build's words never stop an older one loading */
+export interface TrialCheck {
+  id: string; accountId: string; at: number; expiresAt: number; score: number; signals: string[]; level?: string; keys: TrialKey[];
+  /** its trial ran */
+  ranAt?: number;
+  /** its trial cloud was blocked for abuse */
+  blockedAt?: number;
+  /** the operator vouched for it */
+  allowedAt?: number;
+  /** provider locks already answered, `cloudId:since` */
+  locks?: string[];
 }
 export const DUNNING_STEPS = ["first", "day_14", "final"] as const;
 export type DunningStep = (typeof DUNNING_STEPS)[number];
@@ -68,6 +85,8 @@ export interface StoredSubscription {
   trialFlags?: TrialFlag[];
   /** its trial was ended before it ran, and why (its checkout's `trialRefused`) */
   trialRefused?: TrialRefusal;
+  /** as on its checkout */
+  trialSmall?: true;
   /** when the provider ended its subscription while the trial still ran: the plan runs here to the trial's end, then ends */
   providerEndedAt?: number;
   /** App Review's demo plan (POST /v1/billing/ops/review): never counted as revenue */
@@ -108,6 +127,7 @@ export interface TeamLeave { id: string; cloudId: string; email: string; at: num
 export const WINBACK_SKIPS = ["resumed", "new_plan", "closed", "gone", "late"] as const;
 export interface StoredWinback { id: string; accountId: string; subscriptionId: string; cancelledAt: number; sentAt: number | null; skipped: (typeof WINBACK_SKIPS)[number] | null }
 export interface BillingState {
+  trialChecks?: TrialCheck[];
   teamInvites?: TeamInvite[];
   teamLeaves?: TeamLeave[];
   closures?: AccountClosure[];
@@ -151,6 +171,7 @@ const line = shape({ kind: one("license", "members", "desktop", "discount"), lab
 const plan = shape({ kind: one("shared_s", "shared_m", "dedicated"), placement: one("pool", "dedicated"), spec: shape({ vcpu: int, ramGb: int, diskGb: int }), botComputers: nullable(int) });
 const change = shape({ cart, totalCents: int, lines: array(line), products: shape({ productId: str, addons: array(shape({ addonId: str, quantity: int })) }), cloudId: nullable(str), at: optional(int), newCycle: optional(bool), endsTrial: optional(bool), resizeNow: optional(bool) });
 const valid = shape({
+  trialChecks: optional(array(shape({ id: str, accountId: str, at: int, expiresAt: int, score: int, signals: array(str), level: optional(str), keys: array(shape({ k: str, until: int })), ranAt: optional(int), blockedAt: optional(int), allowedAt: optional(int), locks: optional(array(str)) }))),
   teamInvites: optional(array(shape({ id: str, licenseId: str, email: str, tokenHash: str, invitedBy: str, createdAt: int, expiresAt: int, status: one("pending", "accepted", "cancelled"), closedAt: nullable(int), refusedAt: nullable(int) }))),
   teamLeaves: optional(array(shape({ id: str, cloudId: str, email: str, at: int, doneAt: nullable(int), tries: int, nextAt: int }))),
   closures: optional(array(shape({ id: str, accountId: str, anonId: str, startedAt: int, completedAt: nullable(int), destroyDesktopsNow: bool, steps: array(str) }))),

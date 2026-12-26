@@ -1253,9 +1253,7 @@ export function cloudMenuSublabel(state, date) {
     if (trial?.state === "active" || trial?.state === "ending") return `Free trial until ${date(trial.endsAt)}`;
     return state.machine?.power?.sleeps ? "Sleeps when idle" : "Always on";
   }
-  // the machine itself is up: a plan whose date is behind (a renewal on its way) has not stopped it
-  if (state.machine?.status === "ready") return state.machine.power?.sleeps ? "Sleeps when idle" : null;
-  return state.machine || trial ? "Stopped" : null;
+  return state.machine?.status === "ready" ? (state.machine.power?.sleeps ? "Sleeps when idle" : null) : state.machine || trial ? "Stopped" : null;
 }
 
 /** Who runs My Cloud's machine, as the session's list says (`provider`); nothing from an Admin that doesn't say. */

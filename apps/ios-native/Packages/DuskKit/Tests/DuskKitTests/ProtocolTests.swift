@@ -190,7 +190,7 @@ func row(_ id: String, role: String = "bot", kind: String = "text", text: String
     StubProtocol.reset(host: host, [
       "POST /api/bots/b1/messages": (200, #"{"ok":true,"threadId":"t1","message":{"id":"m","role":"user","kind":"text","text":"hi","at":1,"sendId":"s"}}"#),
     ])
-    let client = try APIClient(baseURL: URL(string: "https://\(host)")!, token: "dusk_sess_x", session: StubProtocol.session())
+    let client = try APIClient(baseURL: URL(string: "https://\(host)")!, token: "dusk_sess_x", session: StubProtocol.session()).gated(by: .open)
     let message = OutgoingMessage(text: "hi", threadId: "t1", sendId: "send-0123456789abcdef", voiceCall: VoiceCallRef(callId: "call-1234abcd"))
     _ = try await client.send(botId: "b1", message)
     let body = try #require(StubProtocol.seen(host: host).last?.body)

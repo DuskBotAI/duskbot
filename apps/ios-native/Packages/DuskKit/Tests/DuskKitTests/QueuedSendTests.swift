@@ -17,7 +17,7 @@ import Testing
       "POST /api/bots/b1/messages": (202, #"{"ok":true,"queued":true,"queueId":"q1","threadId":"t1"}"#),
     ])
     let chat = ChatStore(live: LiveTurnsStore())
-    chat.client = try APIClient(baseURL: URL(string: "https://\(host)")!, token: "dusk_sess_x", session: StubProtocol.session())
+    chat.client = try APIClient(baseURL: URL(string: "https://\(host)")!, token: "dusk_sess_x", session: StubProtocol.session()).gated(by: .open)
     await chat.open(botId: "b1", threadId: "t1")
     return chat
   }
@@ -69,7 +69,7 @@ import Testing
       "POST /api/bots/b1/messages": (500, #"{"error":"down"}"#),
     ])
     let chat = ChatStore(live: LiveTurnsStore())
-    chat.client = try APIClient(baseURL: URL(string: "https://\(host)")!, token: "dusk_sess_x", session: StubProtocol.session())
+    chat.client = try APIClient(baseURL: URL(string: "https://\(host)")!, token: "dusk_sess_x", session: StubProtocol.session()).gated(by: .open)
     await chat.open(botId: "b1", threadId: "t1")
     let sendId = try #require(await chat.send("two"))
     chat.apply(.message(threadId: "t1", message: WireMessage(id: "r1", role: "bot", text: "first reply", at: 2, parentId: "u1")))

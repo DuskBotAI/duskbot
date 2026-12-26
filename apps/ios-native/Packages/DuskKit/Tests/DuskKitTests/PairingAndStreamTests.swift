@@ -52,7 +52,7 @@ import Testing
       "GET /api/events": (299, "data: {\"kind\":\"hello\",\"cursor\":\"c:1\",\"resumed\":false}\n\n"),
       "GET /api/health": (200, "{\"ok\":true}"),
     ])
-    let client = try APIClient(baseURL: URL(string: "https://place.example.com")!, token: "dusk_sess_x", session: StubProtocol.session())
+    let client = try APIClient(baseURL: URL(string: "https://place.example.com")!, token: "dusk_sess_x", session: StubProtocol.session()).gated(by: .open)
     var timing = EventStream.Timing()
     timing.pingOverdue = .seconds(1)
     timing.firstBackoff = .milliseconds(10)

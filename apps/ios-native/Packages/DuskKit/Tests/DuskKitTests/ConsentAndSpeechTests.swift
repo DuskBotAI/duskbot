@@ -138,7 +138,7 @@ import Testing
     StubProtocol.reset(host: host, ["POST /api/bots/b1/messages": (503, #"{"error":"unavailable"}"#),
                                     "POST /api/bots/b1/tasks/t1": (200, #"{"bot":{"id":"b1","name":"Nova","threadId":"t1","tasks":[],"messages":[]}}"#)])
     let chat = ChatStore(live: LiveTurnsStore())
-    chat.client = try APIClient(baseURL: URL(string: "https://\(host)")!, token: "dusk_sess_x", session: StubProtocol.session())
+    chat.client = try APIClient(baseURL: URL(string: "https://\(host)")!, token: "dusk_sess_x", session: StubProtocol.session()).gated(by: .open)
     await chat.open(botId: "b1", threadId: "t1")
     let id = try #require(await chat.send("Network check", voiceCall: nil))
     guard case .failed = chat.sendStates[id] else { Issue.record("expected the send to fail first"); return }

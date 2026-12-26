@@ -22,6 +22,8 @@ public enum DuskError: Error, Sendable, Hashable {
   /// A Keychain call failed with this OSStatus.
   case keychain(status: Int32)
   case cancelled
+  /// The person has not allowed sharing with the AI for this place; nothing was sent.
+  case consentNeeded
 
   /// The one sentence to show a person.
   public var userMessage: String {
@@ -38,6 +40,7 @@ public enum DuskError: Error, Sendable, Hashable {
     case .pairing(let failure): failure.userMessage
     case .keychain: "This phone's secure storage is locked. Unlock the phone and try again."
     case .cancelled: "Stopped."
+    case .consentNeeded: "Allow sharing with your AI first, in Settings under Your bots."
     }
   }
 

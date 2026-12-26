@@ -11,7 +11,7 @@ struct UploadTests {
       "POST /api/attachments": (200, #"{"path":"uploads/a.png","mime":"image/png","bytes":4}"#),
       "POST /api/files": (200, #"{"path":"files/n.txt","name":"n.txt","bytes":3}"#),
     ])
-    let client = try APIClient(baseURL: URL(string: "https://\(Self.host)")!, token: "t", session: StubProtocol.session())
+    let client = try APIClient(baseURL: URL(string: "https://\(Self.host)")!, token: "t", session: StubProtocol.session()).gated(by: .open)
     let heard = Mutex<[Double]>([])
     let png = OutgoingAttachment(id: "up-1", data: Data([0x89, 0x50, 0x4E, 0x47]), mime: "image/png", name: "a.png")
     let image = try await client.upload(png) { fraction in heard.withLock { $0.append(fraction) } }

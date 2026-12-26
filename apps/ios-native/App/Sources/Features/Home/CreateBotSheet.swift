@@ -152,7 +152,7 @@ struct CreateBotSheet: View {
         Haptics.play(.error)
         createBotLog.error("create bot failed: \(String(describing: error), privacy: .public)")
         if error.code == "bot_limit" {
-          problem = "You've reached your plan's bot limit. To create more, upgrade your plan."
+          problem = "This place has as many bots as it can hold. Delete one you don't need to make room."
         } else {
           problem = "Could not create this bot. Try again."
         }

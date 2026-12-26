@@ -148,7 +148,7 @@ struct DesktopLiveRequestTests {
       "POST /api/bots/b1/computer/control": (200, #"{"held":true,"owned":true}"#),
       "POST /api/bots/b1/computer/join": (409, #"{"error":"Take control of this computer first"}"#),
     ])
-    let client = try APIClient(baseURL: URL(string: "https://\(Self.host)")!, token: "dusk_sess_x", session: StubProtocol.session())
+    let client = try APIClient(baseURL: URL(string: "https://\(Self.host)")!, token: "dusk_sess_x", session: StubProtocol.session()).gated(by: .open)
     var heard: [String] = []
     var goneReason: String?
     let live = DesktopLive(client: client, botId: "b1", threadId: "t1", computer: "cloud") { event in

@@ -15,7 +15,7 @@ struct FixtureIntegrationTests {
   let client: APIClient
 
   init() throws {
-    client = try APIClient(baseURL: Fixture.url!, token: Fixture.token!)
+    client = try APIClient(baseURL: Fixture.url!, token: Fixture.token!).gated(by: .open)
   }
 
   @Test func `lists bots, sends a message and receives the streamed reply`() async throws {
@@ -74,6 +74,7 @@ struct FixtureIntegrationTests {
 
     let defaults = try #require(UserDefaults(suiteName: "duskkit-fixture-\(UUID().uuidString)"))
     let session = DuskSession(store: PlaceStore(defaults: defaults, secrets: MemorySecretStore()), deviceName: "DuskKit Test", appVersion: "0.1")
+    session.aiAllowed = { true }
     try await session.pair(link)
     #expect(session.phase == .connected)
     #expect(session.place?.transport == "companion")

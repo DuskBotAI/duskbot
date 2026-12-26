@@ -4,6 +4,7 @@ import SwiftUI
 /// The step after sign-in (design-spec 2.4): the account's clouds and computers, one tap to open one here.
 struct CloudPickerView: View {
   @Environment(DuskSession.self) private var session
+  @Environment(\.scenePhase) private var scenePhase
   var flow = FirstRunFlow.shared
 
   @State private var connecting: String?
@@ -57,6 +58,7 @@ struct CloudPickerView: View {
       message: message
     ) {
       list.padding(.top, 28)
+      if flow.cameraDenied { CameraOffNote().padding(.top, 20) }
     } actions: {
       if empty {
         Button { Task { await flow.openScanner() } } label: { FirstRunLabel(title: "Scan a QR code", symbol: "qrcode") }
@@ -82,6 +84,11 @@ struct CloudPickerView: View {
     .task {
       await load()
       autoPick()
+      // a computer linked or woken meanwhile shows up by itself, and each row's status stays true
+      await session.watchPresence()
+    }
+    .onChange(of: scenePhase) { _, phase in
+      if phase == .active { Task { await load() } }
     }
   }
 
@@ -172,11 +179,11 @@ struct CloudPickerView: View {
       }
     } catch {
       Haptics.play(.error)
-      let name = switch entry {
-      case .cloud(let cloud): cloud.name
-      case .computer(let computer): computer.name
+      let (name, online) = switch entry {
+      case .cloud(let cloud): (cloud.name, false)
+      case .computer(let computer): (computer.name, computer.presence == "online")
       }
-      withAnimation(FirstRunMotion.step) { rowProblem = (entry.id, error.pickerMessage(name: name)) }
+      withAnimation(FirstRunMotion.step) { rowProblem = (entry.id, error.pickerMessage(name: name, online: online)) }
     }
   }
 

@@ -475,15 +475,23 @@ public final class AccountClient: Sendable {
 
   // MARK: places and pairing
 
-  /// The account's clouds, its teams' clouds and its computers (a service without the computers list answers none).
+  /// The account's clouds, its teams' clouds and its computers (a service without the computers list has none).
   public func places(accountId: String? = nil) async throws(AccountError) -> AccountPlaces {
     guard let token = token(for: accountId) else { throw .signedOut }
     async let sessionRead = try request("/api/cloud/desktop/session", token: token)
-    async let computersRead = try? request("/v1/app/computers", token: token)
+    async let computersRead = request("/v1/app/computers", token: token)
     do {
       let session = try await sessionRead
-      let computers = await computersRead
-      return AccountPlaces(clouds: Self.parseOwnClouds(session["clouds"]), teams: Self.parseTeamClouds(session["teams"]), computers: Self.parseComputers(computers))
+      let clouds = Self.parseOwnClouds(session["clouds"]), teams = Self.parseTeamClouds(session["teams"])
+      let computers: JSONValue?
+      do {
+        computers = try await computersRead
+      } catch {
+        // an account whose computers could not be read is not an empty one: with nothing else to show, say it failed
+        guard Self.said(error, 404) || !clouds.isEmpty || !teams.isEmpty else { throw error }
+        computers = nil
+      }
+      return AccountPlaces(clouds: clouds, teams: teams, computers: Self.parseComputers(computers))
     } catch {
       if Self.said(error, 401) { throw .signedOut }
       throw Self.mapped(error)
@@ -550,7 +558,9 @@ public final class AccountClient: Sendable {
         if failure.status == 401 { throw .signedOut }
         if failure.status == 429 { throw .rateLimited }
         if failure.status == 409 && failure.code == "computer_offline" { throw .computerOffline }
-        if failure.status == 409 || failure.status == 404 { throw .unavailable }
+        if failure.status == 409 && failure.code == "computer_unreachable" { throw .computerUnreachable }
+        if failure.status == 409 { throw .failed("computer pair \(failure.code ?? "refused")") }
+        if failure.status == 404 { throw .unavailable }
       }
       throw Self.mapped(error)
     }

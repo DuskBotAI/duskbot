@@ -263,7 +263,7 @@ struct AccountAvatar: View {
     ZStack {
       Circle().fill(DuskColor.ink.opacity(0.06))
       if let account {
-        UserFaceView(face: UserAvatar.face(accountId: account.id, avatarUrl: account.avatarUrl, avatar: account.avatar), size: size)
+        UserFaceView(face: UserAvatar.face(accountId: account.id, avatarUrl: account.avatarUrl, avatar: account.avatar), size: size, seed: account.id)
       } else if let initials {
         Text(initials)
           .font(.system(size: size * 0.375, weight: .semibold))
@@ -400,12 +400,13 @@ struct PlaceDetailPane: View {
   private func open(_ place: PlaceRecord) async {
     Haptics.play(.selection)
     problem = nil
+    let before = watch.state(of: place, in: session)
     opening = true
     await session.switchPlace(place.id)
     opening = false
     if case .unreachable = session.phase {
       Haptics.play(.error)
-      problem = "\(place.label) is asleep or not running right now. Try again in a moment."
+      problem = PlaceState.cantOpen(place.label, was: before)
     }
   }
 
@@ -476,13 +477,17 @@ struct VoiceHintRow: View {
 struct UserFaceView: View {
   let face: UserAvatar.Face
   let size: CGFloat
+  /// The head drawn while a photo loads or when it can't; none leaves the place empty.
+  var seed: String?
 
   var body: some View {
     Group {
       switch face {
       case .drawn(let seed): UserHeadView(drawing: UserAvatar.draw(seed: seed))
       case .photo(let url):
-        AsyncImage(url: url) { image in image.resizable().scaledToFill() } placeholder: { Color.clear }
+        AsyncImage(url: url) { image in image.resizable().scaledToFill() } placeholder: {
+          if let seed { UserHeadView(drawing: UserAvatar.draw(seed: seed)) } else { Color.clear }
+        }
       }
     }
     .frame(width: size, height: size)

@@ -230,6 +230,23 @@ let grantJSON = """
     #expect(seen.last { $0.url.path == "/api/cloud/desktop/pairing" }?.body == .object(["cloudId": .string("c1")]))
   }
 
+  @Test func `computers that could not be read are a failure, not an empty account, and why a computer can't pair is told apart`() async throws {
+    let host = "preview.dusk.bot", session = "GET /api/cloud/desktop/session", computers = "GET /v1/app/computers"
+    StubProtocol.reset(host: host, ["POST /api/cloud/app/sign-in/phone": (200, grantJSON)])
+    _ = try await client.phoneCode("ABCDEFGH")
+    StubProtocol.reset(host: host, [session: (200, "{\"clouds\":[],\"teams\":[]}"), computers: (502, "{\"error\":\"down\"}")])
+    await #expect(throws: AccountError.self) { try await client.places() }
+    StubProtocol.set(host: host, computers, (404, "{\"error\":\"not_found\"}"))
+    #expect(try await client.places().computers.isEmpty)
+
+    StubProtocol.set(host: host, computers, (200, "{\"v\":1,\"computers\":[{\"id\":\"ws_mac1\",\"name\":\"Mac\",\"kind\":\"mac\",\"presence\":\"online\",\"environmentId\":\"env1\"}]}"))
+    let mac = try #require(try await client.places().computers.first)
+    for (code, wanted) in [("computer_offline", AccountError.computerOffline), ("computer_unreachable", .computerUnreachable)] {
+      StubProtocol.set(host: host, "POST /v1/app/computers/ws_mac1/pair", (409, "{\"error\":\"x\",\"code\":\"\(code)\"}"))
+      await #expect(throws: wanted) { try await client.pairComputer(mac) }
+    }
+  }
+
   @Test func `a grant whose origin is not the cloud's is refused`() {
     let other = AccountClient.parsePairGrant(try! JSONDecoder().decode(JSONValue.self, from: Data("{\"cloudContractVersion\":1,\"origin\":\"https://evil.example\",\"code\":\"ABCD-EFGH-JKLM\",\"expiresAt\":\(futureMs - 3_000_000)}".utf8)), origin: URL(string: "https://d1.dusk.bot"))
     #expect(other == nil)

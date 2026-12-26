@@ -105,7 +105,7 @@ final class DictationEngine {
       try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
       return live() ? fail(Failure(problem)) : ()
     }
-    guard let locale = await SpeechTranscriber.supportedLocale(equivalentTo: Locale.current) else { return live() ? fail(.unsupportedLanguage) : () }
+    guard let locale = await Self.locale() else { return live() ? fail(.unsupportedLanguage) : () }
     let transcriber = SpeechTranscriber(locale: locale, preset: .progressiveTranscription)
     do {
       if let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) {
@@ -138,6 +138,14 @@ final class DictationEngine {
       guard live() else { return }
       fail(.stopped)
     }
+  }
+
+  /// The first of the person's languages the phone can write down.
+  private static func locale() async -> Locale? {
+    for wanted in BestVoice.personLocales + [.current] {
+      if let locale = await SpeechTranscriber.supportedLocale(equivalentTo: wanted) { return locale }
+    }
+    return nil
   }
 
   private static func feed(_ analyzer: SpeechAnalyzer, from source: some DictationSource) async throws {

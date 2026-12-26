@@ -9,7 +9,7 @@ struct FileAndTruncateTests {
   let client: APIClient
 
   init() throws {
-    client = try APIClient(baseURL: Fixture.url!, token: Fixture.token!)
+    client = try APIClient(baseURL: Fixture.url!, token: Fixture.token!).gated(by: .open)
   }
 
   @Test func `a sent file downloads byte for byte with progress, and deleting from it hides it`() async throws {

@@ -47,7 +47,7 @@ nonisolated final class CallMicrophone: @unchecked Sendable {
     case noInput
   }
 
-  private let engine = AVAudioEngine()
+  let engine = AVAudioEngine()
   private var running = false
   private let state = Mutex<(measure: Measure, sink: (@Sendable (AVAudioPCMBuffer) -> Void)?)>((Measure(), nil))
 
@@ -59,6 +59,9 @@ nonisolated final class CallMicrophone: @unchecked Sendable {
   }
 
   var format: AVAudioFormat { engine.inputNode.outputFormat(forBus: 0) }
+
+  /// The engine still runs; the system stops it when the audio route changes.
+  var isCapturing: Bool { engine.isRunning }
 
   /// Starts capture. The session must already be active: the input node takes its format from the session's route.
   func start() throws {

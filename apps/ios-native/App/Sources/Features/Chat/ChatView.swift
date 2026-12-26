@@ -244,6 +244,7 @@ struct ChatView: View {
     .environment(flight)
     .environment(actions)
     .environment(consent)
+    .environment(presented.asks)
     .background { LongTurnActivity(botId: botId) }
     .background {
       LiveTurnWatch(onReply: apply, onWorking: turnWorking)
@@ -457,7 +458,7 @@ struct ChatView: View {
     if !keepRoom { lineRoom = false }
     Task {
       try? await Task.sleep(for: ChatMotion.lineBackAfterReply)
-      if session.chat.isWorking && !showLine {
+      if session.chat.isWorking && !session.chat.waitsOnPerson && !showLine {
         setLine(true)
       } else if !showLine && lineRoom {
         riseColumn { lineRoom = false }
@@ -492,7 +493,17 @@ struct ChatView: View {
       if scrollDown { position.scrollTo(edge: .bottom) }
     }
     // a change that did not move the column (it still fits the screen) leaves no lift to wait for
-    FrameSettle.after { liftFrom.clear(mark) }
+    FrameSettle.after {
+      liftFrom.clear(mark)
+      showEndIfLeftBelow()
+    }
+  }
+
+  /// The bottom anchor holds only a column that already overflowed, so the reply that first makes a short chat taller
+  /// than the room over the keyboard would stay behind it: a following reader is taken to its end.
+  private func showEndIfLeftBelow() {
+    guard following, !userScrolling, scroll.geometry.overflows, scroll.geometry.fromBottom > 4, CACurrentMediaTime() > scroll.keyboardUntil else { return }
+    withAnimation(reduceMotion ? nil : ChatSpring.animation) { position.scrollTo(edge: .bottom) }
   }
 
   /// A send leaves the composer: its words ride from the field to the sent bubble while the column rises to make room,
@@ -754,7 +765,8 @@ private struct LiveTurnWatch: View {
     // pick it up; offline, the line says the send is waiting for the connection
     let sending = session.phase == .connected && session.chat.sendStates.values.contains(.sending)
     // the reply is being written until it is stored, so the line holds through the whole write
-    let working = session.chat.isWorking || streaming || sending || session.chat.waitsForNetwork(live: session.isLive)
+    // a bot that waits on the person's answer is not at work: its card says so
+    let working = ((session.chat.isWorking || streaming) && !session.chat.waitsOnPerson) || sending || session.chat.waitsForNetwork(live: session.isLive)
     Color.clear
       .onChange(of: streaming) { onReply() }
       .onChange(of: working, initial: true) { _, now in onWorking(now) }
@@ -969,7 +981,10 @@ struct ChatPresentationsHost: ViewModifier {
         }
       }
       .sheet(item: Binding(get: { actions?.editing }, set: { actions?.editing = $0 })) { message in
-        EditMessageSheet(message: message) { text in actions?.edit(message, text: text, chat: session.chat) }
+        EditMessageSheet(message: message) { text in
+          let edit = { actions?.edit(message, text: text, chat: session.chat); return }
+          if AIConsentStore.shared.allows(session) { edit() } else { TopPresenter.whenSettled { presented?.consent.run(allowed: false, edit) } }
+        }
       }
       .sheet(item: Binding(get: { actions?.selecting }, set: { actions?.selecting = $0 })) { SelectTextSheet(text: $0.text) }
       .alert(actions?.problem?.title ?? "", isPresented: Binding(get: { actions?.problem != nil }, set: { if !$0 { actions?.problem = nil } }),

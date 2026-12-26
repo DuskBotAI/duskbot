@@ -64,6 +64,14 @@ enum PlaceState: String, Equatable {
   }
 }
 
+extension PlaceState {
+  /// Why opening `name` didn't work, never against what its own row says: a computer listed as online is not "off".
+  static func cantOpen(_ name: String, was state: PlaceState) -> String {
+    state == .online ? "\(name) is on, but your phone can't reach it right now. Try again in a moment."
+      : "\(name) is asleep or not running right now. Try again in a moment."
+  }
+}
+
 /// One row's worth of facts about a place.
 struct PlaceFacts: Identifiable, Equatable {
   var id: String
@@ -602,7 +610,7 @@ struct PlaceSheet: View {
     withAnimation(.easeOut(duration: 0.16)) { switching = nil }
     if case .unreachable = session.phase {
       Haptics.play(.error)
-      problem = (place.id, "\(place.name) is asleep or not running right now. Try again in a moment.")
+      problem = (place.id, PlaceState.cantOpen(place.name, was: place.state))
     } else {
       dismiss()
     }

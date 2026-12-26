@@ -20,7 +20,7 @@ public final class DuskSession {
     case unreachable(DuskError)
   }
 
-  public private(set) var phase: Phase = .connecting
+  public private(set) var phase: Phase = .connecting { didSet { recover() } }
   /// Where typed pairing codes are looked up. Debug runs against a test server point this away from production.
   @ObservationIgnored public var linkService = PairingLink.defaultLinkService
   /// The active place.
@@ -73,6 +73,18 @@ public final class DuskSession {
   /// bot (drafts, read marks, widgets, Spotlight).
   @ObservationIgnored public var onForgetPlace: ((ForgottenPlace) -> Void)?
   @ObservationIgnored private var inForeground = true
+  /// Whether the person allowed their words and files to go to the AI of the place in use. Nothing is allowed until the app
+  /// says so; the watch goes by what the phone handed over.
+  @ObservationIgnored public var aiAllowed: () -> Bool = { false }
+  /// Something in the app (a voice call) still needs live updates in the background; otherwise the stream closes there.
+  @ObservationIgnored public var needsStreamInBackground: () -> Bool = { false }
+  /// The open stream said hello and has not dropped since.
+  @ObservationIgnored private var streamReady = false
+  @ObservationIgnored private var recoverTask: Task<Void, Never>?
+  /// Walks since the stream last said hello; the wait before the next one grows with it.
+  @ObservationIgnored private var recoverTries = 0
+  @ObservationIgnored var recoverWaits: [Duration] = [.seconds(3), .seconds(5), .seconds(10), .seconds(20), .seconds(40), .seconds(60)]
+  @ObservationIgnored private var networkWatch: NetworkWatch?
   /// The address and token a debug launch used, so `retry()` can use them again (that place is never saved).
   @ObservationIgnored private var direct: (url: URL, token: String)?
   @ObservationIgnored private var wakeTask: Task<Bool, Never>?
@@ -98,6 +110,15 @@ public final class DuskSession {
     chat = ChatStore(live: live)
     chat.home = home
     models.home = home
+    #if os(watchOS)
+    aiAllowed = { [weak self] in
+      #if DEBUG
+      if UserDefaults.standard.bool(forKey: "duskAIAllowed") { return true }
+      #endif
+      guard let self, let id = self.place?.id else { return false }
+      return WatchHandoff.aiAllowed(placeId: id, in: self.store)
+    }
+    #endif
     settings.onPrefs = { [home] prefs in home.applyPrefs(prefs) }
     places = store.places()
   }
@@ -110,6 +131,7 @@ public final class DuskSession {
     if store.local("keychain.thisDevice.v1") == nil, let keychain = store.secrets as? KeychainStore, (try? keychain.keepOnThisDeviceOnly()) != nil {
       store.setLocal("keychain.thisDevice.v1", "1")
     }
+    watchNetwork()
     places = store.places()
     let active = store.activePlaceId.flatMap { id in places.first { $0.id == id } } ?? places.first
     guard let active else {
@@ -167,17 +189,7 @@ public final class DuskSession {
       let connector = Connector(store: store, session: network)
       let connection = try await connector.connect(target)
       guard turn == generation else { return Self.close(connection.client) }
-      place = connection.place
-      identity = connection.session
-      cloudPower = connection.cloudPower
-      guard await attach(connection.client, turn: turn) else { return }
-      Task { [weak self] in
-        if let learned = await connector.learnRoutes(connection) {
-          self?.places = connector.store.places()
-          if self?.place?.id == learned.id { self?.place = learned }
-        }
-        await self?.enrollIfSignedIn(connection.place, client: connection.client)
-      }
+      await use(connection, connector: connector, turn: turn)
     } catch {
       guard turn == generation else { return }
       let asking = !account.accounts.isEmpty
@@ -189,6 +201,125 @@ public final class DuskSession {
       guard asking else { return }
       await refreshPausedClouds()
       if turn == generation { checkingPaused = false }
+    }
+  }
+
+  private func use(_ connection: Connection, connector: Connector, turn: Int) async {
+    place = connection.place
+    identity = connection.session
+    cloudPower = connection.cloudPower
+    guard await attach(connection.client, turn: turn) else { return }
+    Task { [weak self] in
+      if let learned = await connector.learnRoutes(connection) {
+        self?.places = connector.store.places()
+        if self?.place?.id == learned.id { self?.place = learned }
+      }
+      await self?.enrollIfSignedIn(connection.place, client: connection.client)
+    }
+  }
+
+  // MARK: finding the place again
+
+  /// The open place is out of reach and nothing else is already looking for it.
+  private var needsRecovery: Bool {
+    guard inForeground, wakeTask == nil, cloudPower == nil, paused == nil, place != nil || direct != nil else { return false }
+    switch phase {
+    case .connected: return !streamReady
+    case .unreachable, .refused: return true
+    case .connecting, .unpaired: return false
+    }
+  }
+
+  /// Walks the place's routes again on its own while it is out of reach: the stream redials only the route it had, which
+  /// is gone once the phone leaves the Wi-Fi it was on. What is on screen stays as it is until a route answers.
+  private func recover() {
+    guard recoverTask == nil, needsRecovery else { return }
+    recoverTask = Task { [weak self] in
+      while let wait = self?.recoverWait {
+        try? await Task.sleep(for: wait)
+        guard !Task.isCancelled, let self else { return }
+        guard needsRecovery else { return recoverTask = nil }
+        if phase == .connected { isLive = false }
+        recoverTries += 1
+        if await walkAgain() { return }
+      }
+    }
+  }
+
+  private var recoverWait: Duration { recoverWaits[min(recoverTries, recoverWaits.count - 1)] }
+
+  private func stopRecovering() {
+    recoverTask?.cancel()
+    recoverTask = nil
+  }
+
+  /// One quiet walk. True when it settled what happens next (a route answered, the place refused), so the loop ends.
+  private func walkAgain() async -> Bool {
+    let turn = generation
+    if let direct {
+      guard let client = try? APIClient(baseURL: direct.url, token: direct.token, session: directURLSession),
+            (try? await client.authSession()) != nil, turn == generation, needsRecovery else { return false }
+      recoverTask = nil
+      Task { await useDirect(url: direct.url, token: direct.token) }
+      return true
+    }
+    guard let place else { return false }
+    // two readers of one relay channel take each other's frames, so a relay's own redials get their chance first and
+    // its channel closes before the walk
+    if phase == .connected, client?.relay != nil {
+      guard recoverTries > 2 else { return false }
+      recoverTask = nil
+      Task { if turn == generation { await connect(to: place) } }
+      return true
+    }
+    let connector = Connector(store: store, session: network)
+    do throws(DuskError) {
+      let connection = try await connector.connect(place)
+      guard turn == generation, needsRecovery else {
+        Self.close(connection.client)
+        return false
+      }
+      recoverTask = nil
+      if let power = connection.cloudPower {
+        Self.close(connection.client)
+        cloudPower = power
+        return true
+      }
+      Task {
+        guard turn == generation else { return Self.close(connection.client) }
+        disconnect()
+        await use(connection, connector: connector, turn: generation)
+      }
+      return true
+    } catch {
+      guard turn == generation, needsRecovery, phase != .refused, error == .unauthorized || error == .gone else { return false }
+      recoverTask = nil
+      phase = .refused
+      return true
+    }
+  }
+
+  private func watchNetwork() {
+    guard networkWatch == nil else { return }
+    networkWatch = NetworkWatch { [weak self] in Task { @MainActor in self?.networkChanged() } }
+  }
+
+  /// The phone moved to another network: the route in use may be gone, and one that failed may work now.
+  func networkChanged() {
+    guard inForeground else { return }
+    recoverTries = 0
+    if phase == .connected, streamReady { return openStream() }
+    lookNow()
+  }
+
+  /// Walks the routes now rather than when the current wait ends.
+  private func lookNow() {
+    stopRecovering()
+    guard needsRecovery else { return }
+    recoverTask = Task { [weak self] in
+      guard let self, await !walkAgain(), !Task.isCancelled else { return }
+      recoverTask = nil
+      recover()
     }
   }
 
@@ -254,6 +385,7 @@ public final class DuskSession {
   /// Nothing is saved.
   public func useDirect(url: URL, token: String) async {
     disconnect()
+    watchNetwork()
     let turn = generation
     direct = (url, token)
     useCache(scope: Self.directScope(url))
@@ -290,7 +422,8 @@ public final class DuskSession {
 
   /// Returns false when a newer connect or disconnect took over while the snapshot loaded.
   @discardableResult
-  private func attach(_ client: APIClient, turn: Int) async -> Bool {
+  private func attach(_ ungated: APIClient, turn: Int) async -> Bool {
+    let client = ungated.gated(by: AIGate { [weak self] in self?.aiAllowed() ?? false })
     self.client = client
     home.client = client
     chat.client = client
@@ -316,8 +449,8 @@ public final class DuskSession {
       phase = error == .unauthorized ? .refused : .unreachable(error)
       return false
     }
-    openStream()
-    startPresence()
+    if inForeground || needsStreamInBackground() { openStream() }
+    if inForeground { startPresence() }
     async let settingsLoad: Void = settings.load()
     async let modelsLoad: Void = models.load()
     _ = await (settingsLoad, modelsLoad)
@@ -329,6 +462,8 @@ public final class DuskSession {
     streamTask?.cancel()
     streamTask = nil
     stream = nil
+    streamReady = false
+    stopRecovering()
     presenceTask?.cancel()
     presenceTask = nil
     isLive = false
@@ -526,6 +661,7 @@ public final class DuskSession {
   private func openStream() {
     guard let client else { return }
     streamTask?.cancel()
+    streamReady = false
     let stream = EventStream(client: client, cursor: self.stream?.cursor ?? cursor)
     self.stream = stream
     streamTask = Task { [weak self] in
@@ -534,12 +670,16 @@ public final class DuskSession {
         await self.handle(event, from: stream)
       }
     }
+    recover()
   }
 
   private func handle(_ event: StreamEvent, from stream: EventStream) async {
     switch event {
     case .connected(let hello, let resumed):
       isLive = true
+      streamReady = true
+      recoverTries = 0
+      stopRecovering()
       if resumed {
         cursor = hello
       } else {
@@ -562,8 +702,10 @@ public final class DuskSession {
       apply(frame)
     case .disconnected(let error):
       isLive = false
-      if error == .unauthorized || error == .gone { phase = .refused }
+      streamReady = false
       if case .asleep(let state) = error { cloudPower = state }
+      if error == .unauthorized || error == .gone { phase = .refused }
+      recover()
     }
   }
 
@@ -593,22 +735,44 @@ public final class DuskSession {
 
   // MARK: app lifecycle and presence
 
-  /// The app went to the background: report away, stop polling (the stream ends with the process suspension).
+  /// The system started the app in the background (a notification's Reply): nobody is looking at it, so the place must not
+  /// hear that this phone is here. Call before connecting.
+  public func launchedInBackground() {
+    inForeground = false
+  }
+
+  /// The app went to the background: report away and close the live stream, so nothing runs until it comes back.
   public func didEnterBackground() {
     inForeground = false
     presenceTask?.cancel()
     presenceTask = nil
+    stopRecovering()
+    if !needsStreamInBackground() {
+      streamTask?.cancel()
+      streamTask = nil
+      streamReady = false
+    }
     if let client { Task { try? await client.presence(away: true, threadId: nil) } }
   }
 
-  /// The app came back: redial the stream at once with the cursor and resume presence.
+  /// The app came back: redial the stream at once with the cursor and resume presence, or look for the place again.
   public func willEnterForeground() {
     // inactive to active (a pulled-down Notification Center, an alert) is not a return from the background
     guard !inForeground else { return }
     inForeground = true
-    guard phase == .connected else { return }
-    openStream()
-    startPresence()
+    recoverTries = 0
+    switch phase {
+    case .connected:
+      openStream()
+      startPresence()
+    case .unreachable, .refused:
+      lookNow()
+    case .unpaired:
+      // a launch before the first unlock could not read the saved places
+      Task { await start() }
+    case .connecting:
+      break
+    }
   }
 
   /// Reports the chat on screen at once (on chat change); the 25 s loop keeps it fresh.

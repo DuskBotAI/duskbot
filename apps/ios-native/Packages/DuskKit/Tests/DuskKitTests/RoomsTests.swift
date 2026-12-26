@@ -44,7 +44,7 @@ struct RoomRequestTests {
   static let host = "rooms.test"
 
   func client() throws -> APIClient {
-    try APIClient(baseURL: URL(string: "https://\(Self.host)")!, token: "dusk_sess_x", session: StubProtocol.session())
+    try APIClient(baseURL: URL(string: "https://\(Self.host)")!, token: "dusk_sess_x", session: StubProtocol.session()).gated(by: .open)
   }
 
   @Test func aLineCarriesItsPicksAndReportsAQueue() async throws {

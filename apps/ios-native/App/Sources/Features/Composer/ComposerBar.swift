@@ -142,7 +142,7 @@ struct ComposerBar: View {
     }
     .modifier(AttachSources(showsPhotos: $showsPhotos, showsCamera: $showsCamera, showsFiles: $showsFiles,
                             imageRoom: UploadLimits.maxImages - model.imageCount) { picks in
-      AttachmentIntake.accept(picks, into: model) { $0.upload(using: session.client) }
+      AttachmentIntake.accept(picks, into: model) { consent.upload($0, session: session) }
     })
     .onChange(of: reply.target?.id) { _, id in
       if id != nil, !dictation.isActive { isFocused = true }
@@ -168,7 +168,7 @@ struct ComposerBar: View {
         .transition(.opacity)
       }
       if !model.attachments.isEmpty {
-        AttachmentTiles(attachments: model.attachments, onRemove: { model.remove($0.id) }, onRetry: { $0.upload(using: session.client) })
+        AttachmentTiles(attachments: model.attachments, onRemove: { model.remove($0.id) }, onRetry: { consent.upload($0, session: session) })
           .transition(.opacity)
       }
       HStack(alignment: .bottom, spacing: 0) {
@@ -200,7 +200,7 @@ struct ComposerBar: View {
     case .photo(let id):
       guard let asset = RecentPhotos.shared.assets.first(where: { $0.localIdentifier == id }) else { return }
       Haptics.play(.light)
-      AttachmentIntake.accept([.library(asset)], into: model) { $0.upload(using: session.client) }
+      AttachmentIntake.accept([.library(asset)], into: model) { consent.upload($0, session: session) }
     case .library: showsPhotos = true
     case .camera: showsCamera = true
     case .files: showsFiles = true
@@ -326,7 +326,7 @@ struct ComposerBar: View {
       isFocused: $isFocused,
       accessibilityLabel: placeholder,
       onPasteImages: { providers in
-        AttachmentIntake.accept(providers.map(PickedAttachment.pasted), into: model) { $0.upload(using: session.client) }
+        AttachmentIntake.accept(providers.map(PickedAttachment.pasted), into: model) { consent.upload($0, session: session) }
       },
       onCommandReturn: { send(nil) }
     )

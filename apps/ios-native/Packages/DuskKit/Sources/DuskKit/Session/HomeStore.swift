@@ -182,7 +182,7 @@ public final class HomeStore {
       bots.removeAll { $0.id == botId }
       previews[botId] = nil
     case .botsOrder(let botIds):
-      let rank = Dictionary(uniqueKeysWithValues: botIds.enumerated().map { ($1, $0) })
+      let rank = Dictionary(botIds.enumerated().map { ($1, $0) }, uniquingKeysWith: { first, _ in first })
       bots = bots.enumerated().sorted { a, b in
         (rank[a.element.id] ?? botIds.count + a.offset) < (rank[b.element.id] ?? botIds.count + b.offset)
       }.map(\.element)

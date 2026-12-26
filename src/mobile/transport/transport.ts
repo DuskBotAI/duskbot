@@ -351,7 +351,7 @@ export async function nativeBody(body: BodyInit | null | undefined, contentType:
 export function answersWithBytes(method: string, pathname: string): boolean {
   const verb = method.toUpperCase();
   if (verb === "GET" || verb === "HEAD") return false;
-  return /^\/api\/threads\/[^/]+\/messages\/[^/]+\/file$/.test(pathname) || pathname === "/api/tts/speak";
+  return /^\/api\/threads\/[^/]+\/messages\/[^/]+\/file$/.test(pathname) || pathname === "/api/tts/speak" || pathname === "/api/voice/local/speak";
 }
 
 /** `onGone`: the relay no longer has this phone's channel, so only pairing again brings the workspace back. */

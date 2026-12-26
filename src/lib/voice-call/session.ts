@@ -3,6 +3,7 @@ import { DEFAULT_SPOKEN_PROGRESS, spokenProgressLine, type ProgressLineKey, type
 import { t } from "../i18n";
 import { claimCallReplies } from "../spoken-reply-stream";
 import type { SpeechStream } from "../tts";
+import { phoneVoice } from "../voice-input/device";
 import { MicError } from "../voice-input/mic-capture";
 import { deviceKnownWord, mendTranscript, vocabularyHints, type VocabTerm } from "../voice-input/vocabulary";
 import { CAPTURE_RATE, FRAME_MS, FrameRing, joinFrames, openCallMic, wavBytes, type CallMic } from "./capture";
@@ -62,7 +63,7 @@ export interface FallbackListener {
   readonly active: boolean;
   readonly failed: boolean;
   start(): void;
-  stop(): void;
+  stop(): void | Promise<void>;
 }
 
 export interface CallIo {
@@ -73,7 +74,10 @@ export interface CallIo {
   /** Null where the computer has no voice of its own. */
   systemVoice: (speed: () => number, language?: string) => SystemVoice | null;
   /** Null where the computer has no recognizer of its own. */
-  systemListener: (onSaid: (text: string) => void, language?: string, vocabulary?: string[], onFailed?: (reason?: string, service?: string) => void) => FallbackListener | null;
+  systemListener: (onSaid: (text: string) => void, language?: string, vocabulary?: string[], onFailed?: (reason?: string, service?: string) => void, onLevel?: (level: number) => void) => FallbackListener | null;
+  /** iOS and Android give the microphone to one listener at a time: with the page's open, the phone's own recognizer or
+   * voice silences it or hears nothing. */
+  oneMic: () => boolean;
   /** How often to look again while the models are still on their way. */
   pollMs: number;
   chime: (kind: ChimeKind) => Promise<void>;
@@ -86,6 +90,7 @@ const PARTIAL_EVERY_MS = 700;
 const BARGE_CONFIRM_MS = 160;
 const STEP_GAP_MS = 6_000;
 const REPLY_WAIT_MS = 15_000;
+const FIRST_ANSWER_MS = 3_000;
 
 const defaultIo = (): CallIo => ({
   fetch: (...args) => globalThis.fetch(...args),
@@ -93,7 +98,8 @@ const defaultIo = (): CallIo => ({
   player: (render, prepare, events, system) => new CallPlayer(render, prepare, events, system),
   now: () => performance.now(),
   systemVoice: (speed, language) => (systemVoiceAvailable() ? { use: () => true, speak: (text, signal) => systemSpeak(text, { speed: speed(), signal, language }) } : null),
-  systemListener: (onSaid, language, vocabulary, onFailed) => (systemListenerAvailable() ? new SystemListener(onSaid, language, vocabulary, onFailed) : null),
+  systemListener: (onSaid, language, vocabulary, onFailed, onLevel) => (systemListenerAvailable() ? new SystemListener(onSaid, language, vocabulary, onFailed, onLevel) : null),
+  oneMic: () => phoneVoice() !== null,
   pollMs: 1_500,
   chime: (kind) => playChime(kind),
 });
@@ -107,6 +113,10 @@ export class VoiceCallSession {
   private readonly ring = new FrameRing(PRE_ROLL_FRAMES);
   private readonly player: CallPlayer;
   private mic: CallMic | null = null;
+  private readonly oneMic: boolean;
+  private micOpening: Promise<boolean> | null = null;
+  /** Settles once the recognizer has let go of the microphone. */
+  private listenerGone: Promise<void> = Promise.resolve();
   private release: (() => void) | null = null;
   private closed = false;
   private ready = false;
@@ -182,6 +192,7 @@ export class VoiceCallSession {
     this.accountVoice = opts.accountVoice === true;
     this.accountService = this.accountVoice && opts.accountService === true;
     this.io = { ...defaultIo(), ...opts.io };
+    this.oneMic = this.io.oneMic();
     this.voice = opts.voice;
     this.speed = opts.speed;
     this.callId = `vc-${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`;
@@ -194,9 +205,11 @@ export class VoiceCallSession {
         onIdle: () => this.refresh(),
         onError: () => {},
       },
-      system ? { use: () => !this.speaksWithAccount() && !this.halves.speak, speak: (text, signal) => system.speak(text, signal) } : null,
+      system ? { use: () => !this.speaksWithAccount() && !this.halves.speak, speak: (text, signal) => this.speakWithSystem(system, text, signal) } : null,
     );
-    this.listener = this.io.systemListener((text) => this.heardBySystem(text), opts.language, vocabularyHints(this.vocabulary), (reason, service) => this.listenerFailed(reason, service));
+    this.listener = this.io.systemListener((text) => this.heardBySystem(text), opts.language, vocabularyHints(this.vocabulary), (reason, service) => this.listenerFailed(reason, service), (level) => {
+      if (this.oneMic && !this.mic) this.micLevel = level;
+    });
   }
 
   subscribe(fn: () => void): () => void {
@@ -253,17 +266,80 @@ export class VoiceCallSession {
    * echo canceller, so it must never hear the bot. */
   private syncListener(): void {
     const listener = this.listener;
-    if (!listener) return;
+    if (!listener) return this.syncMic();
     const want = this.ready && !this.closed && !this.pageHears() && !listener.failed && !this.snapshot.muted && (!this.player.speaking || this.replyUnheard);
-    if (want && !listener.active) listener.start();
-    else if (!want && listener.active) listener.stop();
+    if (want && !listener.active) {
+      if (this.oneMic) this.closeMic();
+      listener.start();
+    } else if (!want && listener.active) this.stopListener();
+    this.syncMic();
+  }
+
+  private stopListener(): void {
+    if (this.oneMic) this.micLevel = 0;
+    this.listenerGone = Promise.resolve(this.listener?.stop()).catch(() => undefined);
+  }
+
+  private closeMic(): void {
+    this.mic?.close();
+    this.mic = null;
+    this.utterance = null;
+    this.vad.reset();
+  }
+
+  /** Whether the page's own microphone is what hears the call now. */
+  private pageMicWanted(): boolean {
+    if (this.closed || this.snapshot.phase === "error") return false;
+    if (!this.oneMic) return true;
+    return !this.player.systemSpeaking && (this.pageHears() || !this.listener || this.listener.failed);
+  }
+
+  private syncMic(): void {
+    if (this.oneMic && this.ready && !this.mic && this.pageMicWanted()) void this.openMic();
+  }
+
+  /** False when the call cannot be heard; the snapshot then says why. */
+  private openMic(): Promise<boolean> {
+    return (this.micOpening ??= this.takeMic().finally(() => {
+      this.micOpening = null;
+    }));
+  }
+
+  private async takeMic(): Promise<boolean> {
+    await this.listenerGone;
+    if (!this.pageMicWanted()) return !this.closed;
+    try {
+      const opened = await this.io.openMic((frame) => this.onFrame(frame));
+      if (!this.pageMicWanted()) {
+        opened.close();
+        return !this.closed;
+      }
+      this.mic = opened;
+      if (this.snapshot.muted) opened.setMuted(true);
+      return true;
+    } catch (error) {
+      this.set({ phase: "error", error: { kind: error instanceof MicError ? error.reason : "microphone-failed" } });
+      return false;
+    }
+  }
+
+  private async speakWithSystem(system: SystemVoice, text: string, signal: AbortSignal): Promise<void> {
+    if (this.oneMic) {
+      await this.micOpening;
+      this.closeMic();
+      await this.listenerGone;
+    }
+    await system.speak(text, signal);
   }
 
   /** With nothing else to hear the call, a recognizer that refused would leave it listening to nobody. */
   private listenerFailed(reason?: string, service?: string): void {
-    if (this.closed || this.hearing !== "system") return;
+    const blocked = reason === "mic-denied" || reason === "microphone-blocked";
+    if (this.closed) return;
+    // on a phone the built-in hearer needs the same microphone
+    if (this.hearing !== "system" && !(this.oneMic && blocked)) return this.syncMic();
     if (service && reason?.startsWith("service-")) return this.set({ phase: "error", error: { kind: "service-failed", service } });
-    this.set({ phase: "error", error: { kind: reason === "mic-denied" ? "microphone-blocked" : "microphone-failed" } });
+    this.set({ phase: "error", error: { kind: blocked ? "microphone-blocked" : "microphone-failed" } });
   }
 
   /** A turn the built-in hearer could not take: when the built-in voice stopped running here, the call hands over to
@@ -274,8 +350,7 @@ export class VoiceCallSession {
     if (!res?.ok || this.closed) return;
     const body = (await res.json().catch(() => null)) as { available?: boolean } | null;
     if (body?.available !== false || this.closed) return;
-    this.mic?.close();
-    this.mic = null;
+    this.closeMic();
     this.set({ phase: "error", error: { kind: "unsupported" } });
   }
 
@@ -336,31 +411,28 @@ export class VoiceCallSession {
 
   /** The call starts as soon as the microphone is open, whether or not the built-in voice has arrived yet. */
   async start(): Promise<void> {
-    void this.watchVoice().catch(() => undefined);
-    try {
-      const opened = await this.io.openMic((frame) => this.onFrame(frame));
-      if (this.closed) {
-        opened.close();
-        return;
-      }
-      this.mic = opened;
-      if (this.snapshot.muted) opened.setMuted(true);
-    } catch (error) {
-      const kind = error instanceof MicError ? error.reason : "microphone-failed";
-      this.set({ phase: "error", error: { kind } });
-      return;
-    }
+    const answered = new Promise<void>((resolve) => {
+      void this.watchVoice(resolve).catch(() => undefined).finally(resolve);
+    });
+    // who listens on a phone depends on whether the built-in hearer is ready
+    if (this.oneMic) await Promise.race([answered, new Promise((resolve) => setTimeout(resolve, FIRST_ANSWER_MS))]);
+    if (this.pageMicWanted() && !(await this.openMic())) return;
     if (this.closed || this.snapshot.error?.kind === "unsupported") return;
     this.release = claimCallReplies({ botId: this.bot.id, threadId: this.bot.threadId, sink: { begin: () => this.replyStream() } });
-    this.ready = true;
     this.chimed = this.io.chime("start").catch(() => undefined);
+    // the phone's recognizer takes the audio session, which would cut the chime off
+    if (this.oneMic && !this.mic) {
+      await this.chimed;
+      if (this.closed) return;
+    }
+    this.ready = true;
     this.set({ phase: "listening", startedAt: Date.now() });
     this.refresh();
   }
 
   /** Asks for the models (a call's request outranks the background download) and follows them in; a failed download
    * is asked for again later while the computer's own voice carries on. */
-  private async watchVoice(): Promise<void> {
+  private async watchVoice(answered: () => void): Promise<void> {
     const status = async (): Promise<{ available: boolean; model: ModelPhase }> => {
       const res = await this.io.fetch("/api/voice/local");
       if (!res.ok) throw new Error(`the voice service answered ${res.status}`);
@@ -375,6 +447,7 @@ export class VoiceCallSession {
       return;
     }
     this.take(first.model);
+    answered();
     const needed = () => (this.hearing === "built-in" && !this.halves.hear) || (this.builtInSpeaks && !this.halves.speak);
     if (!needed()) return;
     void prepare();
@@ -447,6 +520,7 @@ export class VoiceCallSession {
     if (index === 0 && !this.floorFree()) await new Promise<void>((resolve) => this.floorWaiters.push(resolve));
     this.replyUnheard = false;
     this.syncListener();
+    if (this.oneMic) await this.listenerGone;
   }
 
   private replyStream(): SpeechStream {

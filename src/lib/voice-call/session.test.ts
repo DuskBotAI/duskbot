@@ -8,15 +8,17 @@ import { voiceVocabulary, type VocabTerm } from "../voice-input/vocabulary";
 const QUIET = 0.0005;
 const VOICE = 0.05;
 
-function harness(opts: { vocabulary?: VocabTerm[]; heard?: string[]; micError?: MicError; model?: "ready" | "downloading"; listener?: boolean; language?: string; serverHears?: boolean; accountVoice?: boolean; accountService?: boolean; transcribeFails?: boolean; runtimeGone?: boolean } = {}) {
+function harness(opts: { vocabulary?: VocabTerm[]; heard?: string[]; micError?: MicError; model?: "ready" | "downloading"; listener?: boolean; language?: string; serverHears?: boolean; accountVoice?: boolean; accountService?: boolean; transcribeFails?: boolean; runtimeGone?: boolean; oneMic?: boolean } = {}) {
+  const owners: string[] = [];
   let clock = 0;
   let feed: ((frame: Float32Array) => void) | null = null;
   const heard = [...(opts.heard ?? ["what's on my calendar"])];
   const requests: string[] = [];
   const chimes: string[] = [];
-  const mic = { setMuted: vi.fn(), close: vi.fn() };
+  const mic = { setMuted: vi.fn(), close: vi.fn(() => { owners.push("page off"); }) };
   const player = {
     speaking: false,
+    systemSpeaking: false,
     begin: vi.fn(() => { player.speaking = true; return { push: vi.fn(), end: vi.fn(async () => {}), prepare: vi.fn(async (t: string) => [t]), identify: vi.fn(), cancel: vi.fn(), fail: vi.fn() }; }),
     say: vi.fn(async () => {}),
     stop: vi.fn(() => { player.speaking = false; }),
@@ -31,7 +33,7 @@ function harness(opts: { vocabulary?: VocabTerm[]; heard?: string[]; micError?: 
   const languages: { voice?: string; listener?: string } = {};
   let render: ((text: string, signal: AbortSignal) => Promise<ArrayBuffer>) | null = null;
   let idle: (() => void) | null = null;
-  const listener = { active: false, failed: false, start: vi.fn(() => { listener.active = true; }), stop: vi.fn(() => { listener.active = false; }) };
+  const listener = { active: false, failed: false, start: vi.fn(() => { listener.active = true; owners.push("recognizer"); }), stop: vi.fn(async () => { listener.active = false; await Promise.resolve(); owners.push("recognizer off"); }) };
   const fetchImpl = vi.fn(async (url: string, init?: RequestInit) => {
     requests.push(`${init?.method ?? "GET"} ${url}`);
     if (url === "/api/voice/local") {
@@ -53,6 +55,7 @@ function harness(opts: { vocabulary?: VocabTerm[]; heard?: string[]; micError?: 
     openMic: async (onFrame) => {
       if (opts.micError) throw opts.micError;
       feed = onFrame;
+      owners.push("page");
       return mic;
     },
     player: (renderClip, _prepare, events, voice) => {
@@ -63,10 +66,11 @@ function harness(opts: { vocabulary?: VocabTerm[]; heard?: string[]; micError?: 
     },
     now: () => clock,
     pollMs: 400,
+    oneMic: () => opts.oneMic === true,
     chime: async (kind) => { chimes.push(kind); },
     systemVoice: (_speed, language) => {
       languages.voice = language;
-      return { use: () => true, speak: async () => {} };
+      return { use: () => true, speak: async () => { owners.push("voice"); } };
     },
     systemListener: (onSaid, language, _vocabulary, onFailed) => {
       languages.listener = language;
@@ -93,7 +97,7 @@ function harness(opts: { vocabulary?: VocabTerm[]; heard?: string[]; micError?: 
   const settle = async () => {
     for (let i = 0; i < 10; i += 1) await vi.advanceTimersByTimeAsync(0);
   };
-  return { session, actions, player, mic, frames, settle, requests, chimes, listener, languages, render: (text: string) => render!(text, new AbortController().signal), playerIdle: () => idle?.(), systemVoice: () => system, saySystem: (text: string) => said?.(text), failListener: (reason?: string, service?: string) => { listener.failed = true; listener.active = false; listenerFailed?.(reason, service); }, advance: async (ms: number) => { clock += ms; await vi.advanceTimersByTimeAsync(ms); } };
+  return { owners, session, actions, player, mic, frames, settle, requests, chimes, listener, languages, render: (text: string) => render!(text, new AbortController().signal), playerIdle: () => idle?.(), systemVoice: () => system, saySystem: (text: string) => said?.(text), failListener: (reason?: string, service?: string) => { listener.failed = true; listener.active = false; listenerFailed?.(reason, service); }, advance: async (ms: number) => { clock += ms; await vi.advanceTimersByTimeAsync(ms); } };
 }
 
 beforeEach(() => vi.useFakeTimers());
@@ -594,6 +598,62 @@ describe("VoiceCallSession", () => {
       await settle();
       failListener("recognizer-unavailable");
       expect(session.state.phase).toBe("listening");
+    });
+  });
+
+  describe("on a phone, where one listener has the microphone at a time", () => {
+    it("opens the page's microphone alone once the built-in hearer is ready", async () => {
+      const { session, owners, settle } = harness({ oneMic: true, listener: true });
+      await session.start();
+      await settle();
+      expect(session.state.phase).toBe("listening");
+      expect(owners).toEqual(["page"]);
+      session.close();
+    });
+
+    it("leaves it to the phone's recognizer while the voice downloads, then hands it over", async () => {
+      const { session, owners, saySystem, actions, advance } = harness({ oneMic: true, listener: true, model: "downloading" });
+      await session.start();
+      expect(owners).toEqual(["recognizer"]);
+      saySystem("what's on today?");
+      await advance(1_000);
+      expect(actions.sent.map(([text]) => text)).toEqual(["what's on today?"]);
+      await advance(1_500);
+      expect(owners).toEqual(["recognizer", "recognizer off", "page"]);
+      session.close();
+    });
+
+    it("never opens the page's microphone in a language only the recognizer hears", async () => {
+      const { session, owners, advance } = harness({ oneMic: true, listener: true, language: "ru-RU" });
+      await session.start();
+      await advance(3_000);
+      expect(owners).toEqual(["recognizer"]);
+      session.close();
+    });
+
+    it("closes the page's microphone before the phone's own voice speaks", async () => {
+      const { session, owners, systemVoice } = harness({ oneMic: true });
+      await session.start();
+      await systemVoice()!.speak("hello", new AbortController().signal);
+      expect(owners).toEqual(["page", "page off", "voice"]);
+      session.close();
+    });
+
+    it("says the microphone is off when the phone refused it, even while the voice downloads", async () => {
+      const { session, failListener } = harness({ oneMic: true, listener: true, model: "downloading" });
+      await session.start();
+      failListener("microphone-blocked");
+      expect(session.state).toMatchObject({ phase: "error", error: { kind: "microphone-blocked" } });
+      session.close();
+    });
+
+    it("uses the page's microphone where the phone has no working recognizer", async () => {
+      const { session, owners, failListener, settle } = harness({ oneMic: true, listener: true, model: "downloading" });
+      await session.start();
+      failListener("recognizer-unavailable");
+      await settle();
+      expect(owners).toEqual(["recognizer", "page"]);
+      session.close();
     });
   });
 });

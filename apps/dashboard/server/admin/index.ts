@@ -295,8 +295,10 @@ export function createAdmin(options: AdminOptions) {
       egress: view.egress ? { bytes: view.egress.bytes, state: view.egress.state } : null,
       actions: {
         pause: c.suspended === null && usable && ["running", "sleeping"].includes(c.status),
-        resume: c.suspended !== null ? c.status === "suspended" && usable : usable && ["stopped", "sleeping"].includes(c.status),
-        delete: managed && !!c.ended && c.status !== "destroyed" && c.status !== "destroying",
+        block: !!c.backend && c.suspended === null && ["running", "sleeping", "stopped", "provisioning", "error"].includes(c.status),
+        unblock: !!c.backend && c.suspended !== null && c.status === "suspended",
+        resume: c.suspended !== null ? !c.backend && c.status === "suspended" && usable : usable && ["stopped", "sleeping"].includes(c.status),
+        delete: managed && !!c.ended && c.suspended === null && c.status !== "destroyed" && c.status !== "destroying",
         endTrial: managed && !!billing.endTrials && !!billing.clouds.managed?.endTrial && usable,
         updateNow: updateTo !== null && !!billing.clouds.managed?.updateNow,
         retrySetup: managed && !!billing.clouds.retrySetup && usable && c.status === "error" && c.setupStep !== null && c.suspended === null,
@@ -574,6 +576,8 @@ export function createAdmin(options: AdminOptions) {
     }
     try {
       if (action === "pause") await billing.clouds.power(cloud.accountId, cloud.id, "off");
+      else if (action === "block") await billing.clouds.suspend(cloud.id, "abuse");
+      else if (action === "unblock") await billing.clouds.resume(cloud.id);
       else if (action === "resume") { if (cloud.suspended !== null) await billing.clouds.resume(cloud.id); else await billing.clouds.power(cloud.accountId, cloud.id, "on"); }
       else {
         const reason = typeof input.reason === "string" && /^[a-z_]{3,40}$/.test(input.reason) ? input.reason : "admin_panel";
@@ -583,7 +587,7 @@ export function createAdmin(options: AdminOptions) {
       await audit(owner.id, `cloud.${action}`, cloud.id, { ok: false, code: (error as { code?: string }).code ?? "failed" });
       const status = (error as { status?: number }).status;
       const code = (error as { code?: string }).code ?? "failed";
-      throw new AdminError(status && status < 500 ? status : 502, code, code === "admin_owned" ? "This cloud belongs to an admin account, so nothing was deleted. Send allowAdminOwned to delete it anyway." : "The cloud refused that action. Check its state and try again.");
+      throw new AdminError(status && status < 500 ? status : 502, code, code === "admin_owned" ? "This cloud belongs to an admin account, so nothing was deleted. Send allowAdminOwned to delete it anyway." : code === "still_stopping" ? "Its machine has not stopped yet. Try again in a minute." : "The cloud refused that action. Check its state and try again.");
     }
     await audit(owner.id, `cloud.${action}`, cloud.id, { ok: true, from: row.status });
     return { cloud: cloudRow(cloud, emailMap()) };
@@ -872,7 +876,7 @@ export function createAdmin(options: AdminOptions) {
         await audit(owner.id, "revenue.sync", null, result);
         return send(result);
       }
-      const action = /^\/clouds\/(c[0-9a-f]{24})\/(pause|resume|delete|end-trial|update-now|retry-setup|reopen|egress-allow)$/.exec(route);
+      const action = /^\/clouds\/(c[0-9a-f]{24})\/(pause|resume|block|unblock|delete|end-trial|update-now|retry-setup|reopen|egress-allow)$/.exec(route);
       if (action) return send(await cloudAction(owner, action[1]!, action[2]!, options.bodyObject(await options.readBody(req))));
     }
     throw new AdminError(404, "not_found", "Route not found.");

@@ -200,6 +200,8 @@ export function createManagedCloud(deps: ManagedCloudDeps): ManagedCloudFactory 
         backupNow: c => lifecycle.backupNow(c),
         noteView: c => lifecycle.noteView(c),
         resizing: c => lifecycle.resizing(c),
+        blocked: (c, reason) => lifecycle.blocked(c, reason),
+        unblocked: c => lifecycle.unblocked(c),
         setHold: (c, hold) => lifecycle.setHold(c, hold),
         endTrial: (c, reason) => updates.endTrial(c, reason),
         pendingUpdate: c => updates.pendingUpdate(c),

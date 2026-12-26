@@ -197,6 +197,9 @@ export const START_COMMAND_SECONDS = 180;
 /** a person's wake whose start the provider failed (a 5xx, a timeout) is asked for again this soon */
 export const WAKE_RETRY_MS = 5_000;
 
+/** a blocked cloud's machine is looked at this often, and stopped again if anything started it */
+export const BLOCKED_LOOK_MS = 60_000;
+
 export function createLifecycle(deps: LifecycleDeps) {
   const { provider, image, settings, audit, now } = deps;
   const log = (c: StoredCloud, action: string, actor: AuditActor, reason: string, detail?: Record<string, string | number | boolean | null>) =>
@@ -278,6 +281,7 @@ export function createLifecycle(deps: LifecycleDeps) {
    *  settled to the price the pool ledger proves once it ran), counted once it was asked for; one the rails hold back is
    *  tried again later. `extra`: a second machine of the home (a retired disk's keep-alive), charged with its compute. */
   async function start<T>(c: StoredCloud, kind: StartKind, run: () => Promise<T>, latest: number | null = null, extra = false): Promise<T> {
+    if (c.suspended !== null) throw new StartHeldError("blocked", now() + BLOCKED_LOOK_MS);
     const m = memory(c), extraCents = extra ? extraMachineCents(c) : 0;
     const refused = startRefusal({ now: now(), kind, latest, memory: m, pool: pool(), profile: deps.costProfile, spend: spendView(c), extraCents }, rails);
     if (refused) {
@@ -743,7 +747,7 @@ export function createLifecycle(deps: LifecycleDeps) {
     }
     // a cold boot lost the started home: started again
     if (c.setupStep === "checking") c.setupStep = "starting";
-    b.setupSince = now(); b.setupErrorAt = null; b.setupRetryAskedAt = null; b.setupRetries = 0; c.status = "provisioning"; c.wantPower = "on"; c.nextAttemptAt = 0; c.attempts = 0; c.error = null;
+    b.setupHeld = false; b.setupSince = now(); b.setupErrorAt = null; b.setupRetryAskedAt = null; b.setupRetries = 0; c.status = "provisioning"; c.wantPower = "on"; c.nextAttemptAt = 0; c.attempts = 0; c.error = null;
     log(c, "setup_resumed", actor, reason, { step: c.setupStep });
     deps.save(c);
   }
@@ -797,6 +801,29 @@ export function createLifecycle(deps: LifecycleDeps) {
     b.sleptAt = now(); b.sleepReason = reason; b.sleepNoticeAt = null; c.status = reason === "plan" ? "stopped" : "sleeping"; c.powerSince = now(); c.wantPower = "off";
     log(c, "sleep", actor, reason ?? "idle", { nextDueAt: b.nextDueAt });
     deps.save(c);
+  }
+
+  /** the machine a blocked cloud has at the provider: a create the block cut off left one that is not on the record yet */
+  async function blockedMachine(c: StoredCloud): Promise<string | null> {
+    if (c.serverId || c.setupStep !== "reserving") return c.serverId;
+    const found = (await provider.find(c.id))?.id ?? null;
+    return found && !state(c).retired.some(r => r.serverId === found) ? found : null;
+  }
+  /** blocked by the operator: its machine is kept stopped, whatever else was under way on it */
+  async function blockedStep(c: StoredCloud): Promise<void> {
+    const b = state(c);
+    if (c.status !== "suspended" || c.wantPower !== "off" || b.wakeStartedAt !== null) { b.wakeStartedAt = null; deps.save(c); }
+    const serverId = await blockedMachine(c);
+    if (serverId !== c.serverId) { c.serverId = serverId; deps.save(c); }
+    const s = serverId ? await provider.machine(serverId) : null;
+    if (s) spendMark(c, s.state !== "stopped");
+    if (s && s.state !== "stopped" && s.state !== "error") {
+      if (c.suspensionApplied) { c.suspensionApplied = false; deps.save(c); }
+      if (s.state === "running") await sleepNow(c, "operator", "operator");
+      return;
+    }
+    if (!c.suspensionApplied) { c.suspensionApplied = true; log(c, "block_applied", "reconciler", s?.state ?? "no_machine"); }
+    c.nextAttemptAt = now() + BLOCKED_LOOK_MS; deps.save(c);
   }
 
   /** the stored record wins where it is more careful: a hold, a suspension or an owner's cancel this process has not seen */
@@ -1027,19 +1054,15 @@ export function createLifecycle(deps: LifecycleDeps) {
     if (!entitlement.active && entitlement.known !== false && b.endSeenAt == null) { b.endSeenAt = now(); deps.save(c); }
     const verdict = verdictFor(c, entitlement);
     if (verdict.delete || b.deletion) return deleteStep(c, verdict.delete ? verdict : { delete: true, reason: (b.deletion?.reason ?? "retention_over") as "retention_over", earliestAt: now() });
+    if (c.suspended !== null) return blockedStep(c);
     if (c.status === "provisioning") return provisionStep(c, entitlement.active);
-    if (c.setupStep !== null && entitlement.active && c.suspended === null) return c.status === "error" ? setupErrored(c) : resumeSetup(c);
+    if (c.setupStep !== null && entitlement.active && b.setupHeld && c.wantPower !== "on") return;
+    if (c.setupStep !== null && entitlement.active) return c.status === "error" ? setupErrored(c) : resumeSetup(c);
     if (!c.serverId) {
-      if (entitlement.active && b.archive && b.archive.serverId === null && c.suspended === null) return restoreArchive(c);
+      if (entitlement.active && b.archive && b.archive.serverId === null) return restoreArchive(c);
       // an ended plan with no machine (a rebuild held for want of a plan) still gets its notices and keeps its old disks
       if (!entitlement.active) { if (c.status !== "stopped") { c.status = "stopped"; deps.save(c); } await planEnded(c, entitlement, verdict, false); await retiredStep(c); }
       return;
-    }
-    if (c.suspended !== null) {
-      const s = await provider.machine(c.serverId);
-      if (s) spendMark(c, s.state !== "stopped");
-      if (s && (s.state === "running" || s.state === "starting")) await sleepNow(c, "operator", "operator");
-      c.status = "suspended"; c.suspensionApplied = true; deps.save(c); return;
     }
     const s = await provider.machine(c.serverId);
     if (!s) { if (await confirmLost(c)) { spendMark(c, false); return recover(c, "missing"); } return; }
@@ -1065,7 +1088,7 @@ export function createLifecycle(deps: LifecycleDeps) {
         await retiredStep(c);
         // a home whose final backup keeps failing is archived anyway: the snapshot is the whole home, newer than any backup
         const backupStuck = !covered && (b.finalWakes ?? 0) >= FINAL_WAKES_BEFORE_ARCHIVE;
-        if ((covered || backupStuck) && !b.hold && c.suspended === null && verdict.earliestAt !== null) return archiveEnded(c);
+        if ((covered || backupStuck) && !b.hold && verdict.earliestAt !== null) return archiveEnded(c);
         // asleep with no final backup as new as its data: woken once to take it (a start costs nothing, only seconds)
         // each such wake that brought no backup doubles the wait to the next, up to a day: a home whose backup cannot succeed
         // (too large, refused) is not woken every few minutes until the operator looks. the wait also runs from the wake
@@ -1476,6 +1499,22 @@ export function createLifecycle(deps: LifecycleDeps) {
       log(c, "setup_retry_asked", "operator", reason, { step: c.setupStep });
       deps.save(c);
       return { queued: true, already: false };
+    },
+    blocked(c: StoredCloud, reason: string) {
+      const b = state(c);
+      b.wakeStartedAt = null; b.pausedSeenAt = null; b.sleepNoticeAt = null; b.wakeBy = null;
+      log(c, "blocked", "operator", reason, { step: c.setupStep }); deps.save(c);
+      // asked at once, beside any step still running (a backup's can take hours); blockedStep makes sure of it
+      void blockedMachine(c).then(id => id ? provider.power(id, "off") : undefined)
+        .catch(error => console.warn(`managed: cloud ${c.id} is blocked but its machine did not stop at once (${(error as Error).message}); it is tried again`));
+    },
+    unblocked(c: StoredCloud) {
+      const b = state(c);
+      b.wakeStartedAt = null; b.pausedSeenAt = null; b.sleepReason = "operator"; b.sleptAt = now();
+      // a run that came due while it was blocked would start it at once: the home plans its runs again when it next wakes
+      b.nextDueAt = null; b.upcoming = null;
+      b.setupHeld = c.setupStep !== null;
+      log(c, "unblocked", "operator", "admin_panel"); deps.save(c);
     },
     setHold(c: StoredCloud, hold: boolean) { state(c).hold = hold; log(c, hold ? "hold" : "hold_released", "operator", "manual"); deps.save(c); },
   };

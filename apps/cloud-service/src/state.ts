@@ -109,6 +109,8 @@ export interface HomeLifecycleState {
   setupErrorAt?: number | null;
   /** the operator asked for the next setup attempt now (admin "retry setup now"); cleared when that attempt starts */
   setupRetryAskedAt?: number | null;
+  /** the operator lifted a block that had cut off its setup: the setup waits until somebody wakes the cloud */
+  setupHeld?: boolean;
   /** wakes for a final backup since the plan ended that brought none */
   finalWakes?: number;
   /** when the current machine's setup began */

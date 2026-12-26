@@ -372,7 +372,7 @@ struct SettingsView: View {
         Haptics.play(.selection)
         Task {
           await session.switchPlace(place.id)
-          if case .unreachable = session.phase { problem = "\(place.name) is asleep or not running right now. Try again in a moment." }
+          if case .unreachable = session.phase { problem = PlaceState.cantOpen(place.name, was: place.state) }
         }
       }
     }

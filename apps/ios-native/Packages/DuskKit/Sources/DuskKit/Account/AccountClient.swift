@@ -550,7 +550,9 @@ public final class AccountClient: Sendable {
         if failure.status == 401 { throw .signedOut }
         if failure.status == 429 { throw .rateLimited }
         if failure.status == 409 && failure.code == "computer_offline" { throw .computerOffline }
-        if failure.status == 409 || failure.status == 404 { throw .unavailable }
+        if failure.status == 409 && failure.code == "computer_unreachable" { throw .computerUnreachable }
+        if failure.status == 409 { throw .failed("computer pair \(failure.code ?? "refused")") }
+        if failure.status == 404 { throw .unavailable }
       }
       throw Self.mapped(error)
     }

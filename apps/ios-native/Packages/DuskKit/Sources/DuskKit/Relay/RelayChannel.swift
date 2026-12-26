@@ -427,7 +427,7 @@ public actor RelayChannel {
         group.addTask {
           let limit = Duration.milliseconds(Int(beat * 2000 + 3000))
           while true {
-            try await Task.sleep(for: .seconds(min(1, beat)))
+            try await Task.sleep(for: max(.seconds(min(1, beat)), limit - (clock.now - heard.value)))
             if clock.now - heard.value > limit { throw DuskError.network(code: -1001, description: "relay read went silent") }
           }
         }

@@ -262,8 +262,10 @@ final class PushAppDelegate: NSObject, UIApplicationDelegate, UNUserNotification
     // only this phone's own "is waiting" notice carries words to send; a push never does
     let local = !(response.notification.request.trigger is UNPushNotificationTrigger)
     let held = target != nil && local ? PushBlock(content.userInfo)["heldReply"] : nil
+    let unsent = target != nil && local ? PushBlock(content.userInfo)["unsentReply"] : nil
     DispatchQueue.main.async {
       if let target {
+        if let unsent, let botId = target.botId { SystemInbox.shared.draft(botId: botId, words: unsent) }
         if let held, let botId = target.botId { SystemInbox.shared.hold(botId: botId, words: held) }
         PushCenter.shared.pendingOpen = target
       }
@@ -291,9 +293,9 @@ final class PushAppDelegate: NSObject, UIApplicationDelegate, UNUserNotification
     let content = UNMutableNotificationContent()
     var info: [String: String] = [:]
     switch action {
-    case .reply(let botId, let threadId, let environmentId, _):
+    case .reply(let botId, let threadId, let environmentId, let text):
       content.title = "Your reply to \(botName) didn't send"
-      info = ["botId": botId, "threadId": threadId, "environmentId": environmentId ?? ""]
+      info = ["botId": botId, "threadId": threadId, "environmentId": environmentId ?? "", "unsentReply": text]
     case .decide(let threadId, let environmentId, _, _):
       content.title = "Your answer didn't reach \(botName)"
       info = ["threadId": threadId, "environmentId": environmentId ?? ""]

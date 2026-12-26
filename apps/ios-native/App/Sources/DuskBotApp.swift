@@ -49,8 +49,12 @@ final class AppModel {
     let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.0.0"
     session = DuskSession(deviceName: UIDevice.current.name, appVersion: version, accountOrigin: LaunchOptions.accountOrigin)
     session.showCachedHome(directURL: LaunchOptions.direct?.url)
+    session.needsStreamInBackground = { AppModel.shared.call?.isLive ?? false }
     if let linkService = LaunchOptions.linkService { session.linkService = linkService }
   }
+
+  /// The voice call running now, whichever chat shows it.
+  @ObservationIgnored weak var call: VoiceCall?
 
   @ObservationIgnored private var launching: Task<Void, Never>?
 
@@ -65,6 +69,7 @@ final class AppModel {
 
   private func start() async {
     DuskPerf.mark("launch.task")
+    if UIApplication.shared.applicationState == .background { session.launchedInBackground() }
     WatchLink.shared.currentHandoff = { [session] in session.watchHandoff(aiAllowed: AIConsentStore.shared.allows(session)) }
     WatchLink.shared.activate()
     if let direct = LaunchOptions.direct {

@@ -1,11 +1,14 @@
 import AVFAudio
+import DuskKit
 import Speech
 
 /// Turns one stretch of the person's speech into text, on the device. One utterance at a time: `begin`, feed buffers
 /// through `sink` from the audio thread, then `finish`.
 @MainActor
 protocol CallListener: AnyObject {
-  func begin(inputFormat: AVAudioFormat, onText: @escaping (String) -> Void) async throws
+  /// `onReady` hands over where captured buffers go, as soon as they can be kept: what the person says while the
+  /// recognizer still starts is not lost.
+  func begin(inputFormat: AVAudioFormat, onReady: () -> Void, onText: @escaping (String) -> Void) async throws
   /// Takes captured buffers for the current utterance; safe to call from the audio thread.
   var sink: @Sendable (AVAudioPCMBuffer) -> Void { get }
   /// Ends the utterance and returns everything heard in it.
@@ -22,7 +25,7 @@ enum CallListenerFailure: Error {
 /// the older speech recognizer (on device when it can be).
 @MainActor
 func makeCallListener(vocabulary: [String], language: String? = nil) async throws -> any CallListener {
-  let locale = language.map { Locale(identifier: $0) } ?? .current
+  let locale = language.map { Locale(identifier: $0) } ?? BestVoice.personLocales.first ?? .current
   if let analyzer = await AnalyzerListener.make(locale: locale) { return analyzer }
   return try await RecognizerListener.make(vocabulary: vocabulary, locale: locale)
 }
@@ -61,14 +64,15 @@ final class AnalyzerListener: CallListener {
     return { buffer in feed.push(buffer) }
   }
 
-  func begin(inputFormat: AVAudioFormat, onText: @escaping (String) -> Void) async throws {
+  func begin(inputFormat: AVAudioFormat, onReady: () -> Void, onText: @escaping (String) -> Void) async throws {
     cancel()
     committed = ""
     volatile = ""
     let transcriber = SpeechTranscriber(locale: locale, preset: .progressiveTranscription)
     let analyzer = SpeechAnalyzer(modules: [transcriber])
     let (stream, continuation) = AsyncStream<AnalyzerInput>.makeStream()
-    feed = AnalyzerFeed(from: inputFormat, to: analyzerFormat, continuation: continuation)
+    feed = AnalyzerFeed(to: analyzerFormat, continuation: continuation)
+    onReady()
     self.analyzer = analyzer
     results = Task { [weak self] in
       do {
@@ -112,18 +116,17 @@ final class AnalyzerListener: CallListener {
 
 /// Converts captured buffers to the analyzer's format and queues them, on the audio thread.
 nonisolated final class AnalyzerFeed: @unchecked Sendable {
-  private let converter: AVAudioConverter?
+  /// Used on the audio thread only. Made for the format that arrives: a headset joining the call changes it mid-sentence.
+  private var converter: AVAudioConverter?
   private let target: AVAudioFormat?
   private let continuation: AsyncStream<AnalyzerInput>.Continuation?
 
   init() {
-    converter = nil
     target = nil
     continuation = nil
   }
 
-  init(from source: AVAudioFormat, to target: AVAudioFormat, continuation: AsyncStream<AnalyzerInput>.Continuation) {
-    converter = AVAudioConverter(from: source, to: target)
+  init(to target: AVAudioFormat, continuation: AsyncStream<AnalyzerInput>.Continuation) {
     self.target = target
     self.continuation = continuation
   }
@@ -138,8 +141,14 @@ nonisolated final class AnalyzerFeed: @unchecked Sendable {
   }
 
   private func convert(_ buffer: AVAudioPCMBuffer) -> AVAudioPCMBuffer? {
-    guard let converter, let target else { return nil }
+    guard let target else { return nil }
     if buffer.format == target { return buffer }
+    if converter?.inputFormat != buffer.format {
+      converter = AVAudioConverter(from: buffer.format, to: target)
+      // voice processing can hand over several channels; the first is the cleaned voice, a mix of them is not
+      if buffer.format.channelCount > 1, target.channelCount == 1 { converter?.channelMap = [0] }
+    }
+    guard let converter else { return nil }
     let ratio = target.sampleRate / buffer.format.sampleRate
     let capacity = AVAudioFrameCount((Double(buffer.frameLength) * ratio).rounded(.up)) + 1
     guard let output = AVAudioPCMBuffer(pcmFormat: target, frameCapacity: capacity) else { return nil }
@@ -169,6 +178,8 @@ final class RecognizerListener: CallListener {
   private var text = ""
   private var done: CheckedContinuation<Void, Never>?
   private var ended = false
+  /// The utterance being heard; an earlier one's late words and time limit must not touch it.
+  private var utterance = 0
 
   private init(recognizer: SFSpeechRecognizer, vocabulary: [String]) {
     self.recognizer = recognizer
@@ -186,7 +197,7 @@ final class RecognizerListener: CallListener {
   static func make(vocabulary: [String], locale: Locale = .current) async throws -> RecognizerListener {
     let status = await Self.speechAuthorization()
     guard status == .authorized else { throw CallListenerFailure.speechDenied }
-    guard let recognizer = SFSpeechRecognizer(locale: locale) ?? SFSpeechRecognizer(), recognizer.isAvailable else {
+    guard let recognizer = SFSpeechRecognizer(locale: locale) ?? BestVoice.personLocales.lazy.compactMap { SFSpeechRecognizer(locale: $0) }.first ?? SFSpeechRecognizer(), recognizer.isAvailable else {
       throw CallListenerFailure.unavailable
     }
     return RecognizerListener(recognizer: recognizer, vocabulary: vocabulary)
@@ -197,10 +208,12 @@ final class RecognizerListener: CallListener {
     return { buffer in holder.append(buffer) }
   }
 
-  func begin(inputFormat: AVAudioFormat, onText: @escaping (String) -> Void) async throws {
+  func begin(inputFormat: AVAudioFormat, onReady: () -> Void, onText: @escaping (String) -> Void) async throws {
     cancel()
     text = ""
     ended = false
+    utterance += 1
+    let current = utterance
     let request = SFSpeechAudioBufferRecognitionRequest()
     request.shouldReportPartialResults = true
     request.taskHint = .dictation
@@ -208,12 +221,13 @@ final class RecognizerListener: CallListener {
     request.contextualStrings = vocabulary
     if recognizer.supportsOnDeviceRecognition { request.requiresOnDeviceRecognition = true }
     holder.set(request)
+    onReady()
     task = recognizer.recognitionTask(with: request) { [weak self] result, error in
       let said = result?.bestTranscription.formattedString
       let isFinal = result?.isFinal ?? false
       let failed = error != nil
       Task { @MainActor in
-        guard let self else { return }
+        guard let self, self.utterance == current else { return }
         if let said {
           self.text = said
           onText(said)
@@ -226,11 +240,12 @@ final class RecognizerListener: CallListener {
   func finish() async -> String {
     holder.end()
     if !ended {
+      let current = utterance
       await withCheckedContinuation { continuation in
         done = continuation
         Task {
           try? await Task.sleep(for: .seconds(2))
-          self.complete()
+          if self.utterance == current { self.complete() }
         }
       }
     }

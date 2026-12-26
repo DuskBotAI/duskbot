@@ -42,11 +42,13 @@ extension AccountError {
   }
 
   /// A picker row's failure for `name` (design-spec 2.4).
-  func pickerMessage(name: String) -> String {
+  func pickerMessage(name: String, online: Bool = false) -> String {
     switch self {
     case .asleep: "\(name) is still starting up. Try again in a minute."
     case .rateLimited: "Too many tries for \(name). Wait a minute, then try again."
     case .signedOut: "Sign in again to see your clouds."
+    case .computerUnreachable: "\(name) is on, but your phone can't reach it right now."
+    case .computerOffline where online: "\(name) is on, but it didn't answer in time. Try again in a moment."
     case .unavailable, .computerOffline: "\(name) isn't running right now."
     default: "Couldn't connect to \(name)."
     }

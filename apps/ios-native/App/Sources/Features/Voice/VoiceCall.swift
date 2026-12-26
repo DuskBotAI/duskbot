@@ -60,7 +60,6 @@ final class VoiceCall {
   @ObservationIgnored private var activity = CallVoiceActivity()
   @ObservationIgnored private var loop: Task<Void, Never>?
   @ObservationIgnored private var observers: [NSObjectProtocol] = []
-  @ObservationIgnored private var lastSent = ""
   @ObservationIgnored let script: CallScript?
 
   init(session: DuskSession, botId: String, script: CallScript? = nil) {
@@ -207,7 +206,9 @@ final class VoiceCall {
     heard = ""
     activity.reset()
     do {
-      try await listener.begin(inputFormat: microphone.format) { [weak self] text in
+      try await listener.begin(inputFormat: microphone.format) {
+        if !muted { microphone.setSink(listener.sink) }
+      } onText: { [weak self] text in
         guard let self, !text.isEmpty, self.phase == .listening || self.phase == .hearing else { return }
         self.heard = text
       }
@@ -215,7 +216,6 @@ final class VoiceCall {
       fail(.speechOff)
       return nil
     }
-    if !muted { microphone.setSink(listener.sink) }
     var lastTick = Date()
     var quietSince: Date?
     var lastText = ""
@@ -253,7 +253,7 @@ final class VoiceCall {
     microphone.setSink(nil)
     let said = await listener.finish()
     let text = (said.isEmpty ? heard : said).trimmingCharacters(in: .whitespacesAndNewlines)
-    if text.isEmpty || text == lastSent { return await listenTurn() }
+    if text.isEmpty { return await listenTurn() }
     heard = text
     return text
   }
@@ -263,7 +263,6 @@ final class VoiceCall {
     guard let speaker else { return }
     phase = .thinking
     caption = ""
-    lastSent = text
     let chat = session.chat
     let sentAt = EpochMillis(Date().timeIntervalSince1970 * 1000)
     let known = Set(chat.messages.map(\.id))
@@ -340,9 +339,18 @@ final class VoiceCall {
     observers.append(center.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] _ in
       MainActor.assumeIsolated { self?.speakerOn = CallAudioSession.onSpeaker }
     })
+    observers.append(center.addObserver(forName: .AVAudioEngineConfigurationChange, object: microphone.engine, queue: .main) { [weak self] _ in
+      MainActor.assumeIsolated { self?.microphoneChanged() }
+    })
     observers.append(center.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main) { [weak self] _ in
       MainActor.assumeIsolated { self?.fail(.microphoneFailed) }
     })
+  }
+
+  /// The system stops the capture engine when a headset joins or leaves; without a restart the call stops hearing.
+  private func microphoneChanged() {
+    guard isLive, !microphone.isCapturing else { return }
+    do { try microphone.start() } catch { fail(.microphoneFailed) }
   }
 
   private func interrupted(_ type: AVAudioSession.InterruptionType?, resume: Bool) {
@@ -393,7 +401,7 @@ private final class ScriptedListener: CallListener {
 
   var sink: @Sendable (AVAudioPCMBuffer) -> Void { { _ in } }
 
-  func begin(inputFormat: AVAudioFormat, onText: @escaping (String) -> Void) async throws {
+  func begin(inputFormat: AVAudioFormat, onReady: () -> Void, onText: @escaping (String) -> Void) async throws {
     guard !used else { return }
     let words = line.split(separator: " ")
     let startedAt = startedAt

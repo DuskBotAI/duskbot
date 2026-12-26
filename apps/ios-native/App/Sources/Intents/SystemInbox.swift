@@ -44,6 +44,12 @@ final class SystemInbox {
     waiting[botId] = .send(words)
   }
 
+  /// Words put back in the chat's composer to send again (a notification reply whose send got no answer, so it may
+  /// already be there: the person decides).
+  func draft(botId: String, words: String) {
+    waiting[botId] = .share(text: words, images: [])
+  }
+
   func take(_ botId: String) -> Waiting? {
     waiting.removeValue(forKey: botId)
   }

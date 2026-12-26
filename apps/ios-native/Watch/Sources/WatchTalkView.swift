@@ -10,6 +10,12 @@ struct WatchTalkView: View {
   let botId: String
   @State private var tape = DialTape()
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  /// The height between the clock and the call keys, and what the caption takes of it.
+  @State private var room: CGFloat = 116
+  @State private var captionHeight: CGFloat = 16
+
+  /// The large dial gives way so the caption under it stays clear of the call keys, on a small watch or with large text.
+  private var largeDial: CGFloat { min(92, max(48, room - captionHeight - 18)) }
 
   private var bot: WireBot? { session.home.bot(botId) }
   private var name: String { bot?.name ?? "your bot" }
@@ -79,6 +85,7 @@ struct WatchTalkView: View {
         .animation(reduceMotion ? nil : WatchMotion.settle, value: compact)
         .animation(WatchMotion.state, value: talk.phase)
       }
+      .onScrollGeometryChange(for: CGFloat.self) { $0.containerSize.height } action: { _, height in room = height }
       .onChange(of: talk.said) { _, _ in
         withAnimation(reduceMotion ? nil : WatchMotion.move) { proxy.scrollTo("top", anchor: .top) }
       }
@@ -115,7 +122,7 @@ struct WatchTalkView: View {
 
   @ViewBuilder
   private var head: some View {
-    let dialSize: CGFloat = compact ? 44 : 92
+    let dialSize: CGFloat = compact ? 44 : largeDial
     HStack(spacing: 10) {
       Button {
         tapDial()
@@ -130,7 +137,7 @@ struct WatchTalkView: View {
         Text(caption)
           .font(.footnote)
           .foregroundStyle(captionTint)
-          .lineLimit(2)
+          .lineLimit(3)
           .contentTransition(.opacity)
           .frame(maxWidth: .infinity, alignment: .leading)
       }
@@ -145,6 +152,7 @@ struct WatchTalkView: View {
         .multilineTextAlignment(.center)
         .contentTransition(.opacity)
         .frame(maxWidth: .infinity)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { captionHeight = $0 }
         .padding(.top, 2)
       if !talk.said.isEmpty {
         Text(talk.said)

@@ -108,6 +108,18 @@ import Testing
     #expect(!WatchHandoff.aiAllowed(placeId: "p1", in: store))
   }
 
+  @Test func `consent is off until the phone says yes and never carries over to another place`() throws {
+    let store = PlaceStore(defaults: try #require(UserDefaults(suiteName: "duskkit-consent-\(UUID().uuidString)")), secrets: MemorySecretStore())
+    #expect(!WatchHandoff.aiAllowed(placeId: "p1", in: store))
+    try WatchHandoff(place: place, token: "t", lastRoute: nil, aiAllowed: true).save(into: store)
+    #expect(!WatchHandoff.aiAllowed(placeId: "p2", in: store))
+    var other = place
+    other.id = "p2"
+    try WatchHandoff(place: other, token: "t2", lastRoute: nil, aiAllowed: false).save(into: store)
+    #expect(store.activePlaceId == "p2")
+    #expect(!WatchHandoff.aiAllowed(placeId: "p2", in: store))
+  }
+
   @Test func `a handoff from a phone that never said counts as not allowed`() throws {
     let store = PlaceStore(defaults: try #require(UserDefaults(suiteName: "duskkit-consent-\(UUID().uuidString)")), secrets: MemorySecretStore())
     let json = #"{"place":\#(String(decoding: try JSONEncoder().encode(place), as: UTF8.self)),"token":"t"}"#

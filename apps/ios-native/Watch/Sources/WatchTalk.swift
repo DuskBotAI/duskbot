@@ -15,8 +15,7 @@ struct WatchAsk: Equatable {
   var isPermission: Bool
 
   init?(_ message: WireMessage) {
-    guard let card = message.card, let requestId = card["requestId"]?.stringValue, !card["answered"].isTruthy,
-          !card["dismissed"].isTruthy, !card["expired"].isTruthy, !card["stopped"].isTruthy else { return nil }
+    guard let card = message.card, let requestId = WatchQuestion.requestId(message) else { return nil }
     self.requestId = requestId
     title = card["title"]?.stringValue ?? message.text ?? "Your bot has a question"
     detail = card["subtitle"]?.stringValue
@@ -168,6 +167,11 @@ final class WatchTalk {
   @ObservationIgnored private var hearing: Task<Void, Never>?
   @ObservationIgnored private var answered: Set<String> = []
   @ObservationIgnored private var spokenAsk: String?
+  /// Questions this conversation has put on screen.
+  @ObservationIgnored private var shownAsks: Set<String> = []
+  @ObservationIgnored private var answerTurn = WatchAnswerTurn()
+  /// The question the last recording answers; nil for one that started before any was on screen.
+  @ObservationIgnored private var takeAsk: WatchAsk?
   @ObservationIgnored private var script: String?
   @ObservationIgnored private var callId = "watch-" + UUID().uuidString.lowercased()
   @ObservationIgnored private var replyArrived = false
@@ -241,7 +245,7 @@ final class WatchTalk {
     startFollowing()
     await awaitQuestion()
     guard self.botId == botId, isOpen, !Task.isCancelled else { return }
-    if let ask = pendingAsk() {
+    if let ask = pendingAsk(behind: true, again: true) {
       present(ask)
     } else if listen, !muted, phase == .idle || phase == .failed(.micDenied) {
       if self.script == nil, AVAudioApplication.shared.recordPermission == .denied {
@@ -256,11 +260,13 @@ final class WatchTalk {
   /// go out as a message beside it.
   private func awaitQuestion() async {
     var tries = 0
-    while botId.flatMap({ session.home.bot($0) })?.activity == "waiting-on-you", pendingAsk() == nil, tries < 25, !Task.isCancelled {
+    while needsPerson, pendingAsk(behind: true, again: true) == nil, tries < 25, !Task.isCancelled {
       tries += 1
       try? await Task.sleep(for: .milliseconds(200))
     }
   }
+
+  private var needsPerson: Bool { botId.flatMap { session.home.bot($0) }?.activity == "waiting-on-you" }
 
   /// Leaves the conversation (back to the list): nothing of it goes on.
   func leave() {
@@ -339,6 +345,8 @@ final class WatchTalk {
     reply = ""
     speech = SpokenText.Turn()
     spokenAsk = nil
+    shownAsks = []
+    takeAsk = nil
     replyArrived = false
   }
 
@@ -349,6 +357,15 @@ final class WatchTalk {
     #endif
     guard let placeId = session.place?.id else { return false }
     return WatchHandoff.aiAllowed(placeId: placeId, in: session.store)
+  }
+
+  /// Checked again right before anything leaves the watch: the phone may have taken its yes back since the words were
+  /// said, or the place may be another one by now.
+  private func stillAllowed() -> Bool {
+    if aiAllowed { return true }
+    lastTake = nil
+    phase = .failed(.notAllowed)
+    return false
   }
 
   // MARK: listening
@@ -381,6 +398,7 @@ final class WatchTalk {
       script = nil
       try await mic.start(script: line.map { WatchScript(line: $0) })
       pendingScript = line
+      answerTurn.listening(to: nil)
       phase = .listening
       Haptic.play(.start)
     } catch {
@@ -419,6 +437,8 @@ final class WatchTalk {
 
   private func take() {
     let wav = mic.finish()
+    let question = answerTurn.taken()
+    takeAsk = answering.flatMap { $0.requestId == question ? $0 : nil }
     if let line = pendingScript {
       pendingScript = nil
       Task { await deliver(line, spoken: true) }
@@ -439,7 +459,7 @@ final class WatchTalk {
     hearing?.cancel()
     hearing = Task {
       await reconnectIfLost()
-      guard !Task.isCancelled else { return }
+      guard !Task.isCancelled, stillAllowed() else { return }
       guard let client = session.client else {
         phase = .failed(.takeNotReached)
         return
@@ -477,8 +497,10 @@ final class WatchTalk {
     }
     mic.stop()
     speaker.stop()
-    let asked: WatchAsk? = if case .asking(let ask) = phase { ask } else { answering }
+    // typed words answer the card on screen; spoken ones only the card they were recorded for
+    let asked: WatchAsk? = if spoken { takeAsk } else if case .asking(let ask) = phase { ask } else { answering }
     answering = nil
+    takeAsk = nil
     if let ask = asked {
       guard let (behavior, message) = ask.answer(for: words) else {
         said = words
@@ -500,6 +522,7 @@ final class WatchTalk {
     anchorId = nil
     phase = .sending
     await reconnectIfLost()
+    guard stillAllowed() else { return }
     if chat.botId != botId || chat.threadId == nil { await chat.open(botId: botId) }
     Haptic.play(.click)
     let id = await chat.send(words, voiceCall: spoken ? VoiceCallRef(callId: callId) : nil)
@@ -510,13 +533,14 @@ final class WatchTalk {
   }
 
   func retry(_ sendId: String) async {
-    guard !sendId.isEmpty else { return }
+    guard !sendId.isEmpty, stillAllowed() else { return }
     worked = false
     quietSince = nil
     phase = .waiting
     retrying = true
     defer { retrying = false }
     await reconnectIfLost()
+    guard stillAllowed() else { return }
     await chat.retry(sendId: sendId)
   }
 
@@ -545,6 +569,7 @@ final class WatchTalk {
         try? await Task.sleep(for: .seconds(wait))
         wait = min(wait * 2, 30)
         guard let self, !Task.isCancelled, self.phase == .failed(.notSent(id)) else { return }
+        guard self.stillAllowed() else { return }
         if case .unreachable = self.session.phase {
           await self.session.retry()
         } else if case .connected = self.session.phase, case .failed = self.chat.sendStates[id] {
@@ -616,16 +641,21 @@ final class WatchTalk {
       while !Task.isCancelled {
         guard let self else { return }
         self.tick()
-        try? await Task.sleep(for: self.pace)
+        // with the wrist down only a turn on its way is worth waking for; coming back starts this again
+        if !self.front, !self.inFlight {
+          if !Task.isCancelled { self.follow = nil }
+          return
+        }
+        try? await Task.sleep(for: self.inFlight ? .milliseconds(80) : self.phase == .listening ? .milliseconds(150) : .milliseconds(500))
       }
     }
   }
 
-  /// Quick while a reply is on its way; a resting conversation only watches for a question.
-  private var pace: Duration {
+  /// A message is on its way or its reply is.
+  private var inFlight: Bool {
     switch phase {
-    case .sending, .waiting, .replying: .milliseconds(80)
-    default: .milliseconds(500)
+    case .sending, .waiting, .replying: true
+    default: false
     }
   }
 
@@ -655,10 +685,11 @@ final class WatchTalk {
 
   /// The question waiting for an answer. Rows kept from an earlier launch may show one long since answered, so it
   /// counts only once the place has said how the chat stands.
-  private func pendingAsk() -> WatchAsk? {
+  /// `behind`: also one the bot wrote more after, while the place still says it needs the person.
+  private func pendingAsk(behind: Bool = false, again: Bool = false) -> WatchAsk? {
     guard session.isLive, !chat.isLoading else { return nil }
-    guard let last = chat.visibleMessages.last(where: { $0.isBot }), let ask = WatchAsk(last), !answered.contains(ask.requestId) else { return nil }
-    return ask
+    return WatchQuestion.pending(in: chat.visibleMessages, answered: answered, needsPerson: behind && needsPerson, shown: again ? [] : shownAsks)
+      .flatMap(WatchAsk.init)
   }
 
   private func tick() {
@@ -689,17 +720,17 @@ final class WatchTalk {
       return
     case .listening:
       // a question that shows up before the first word goes first
-      if !mic.heardSpeech, pendingScript == nil, let ask = pendingAsk() {
+      if !mic.heardSpeech, let ask = pendingAsk(behind: true) {
         mic.stop()
         present(ask)
       }
       return
     case .hearing: return
     case .idle:
-      if let ask = pendingAsk() { present(ask) }
+      if let ask = pendingAsk(behind: true) { present(ask) }
       return
     case .asking(let ask):
-      if session.isLive, !chat.isLoading, pendingAsk()?.requestId != ask.requestId {
+      if session.isLive, !chat.isLoading, pendingAsk(behind: true, again: true)?.requestId != ask.requestId {
         // answered somewhere else
         speaker.stop()
         if answering != nil {
@@ -782,6 +813,8 @@ final class WatchTalk {
   private func present(_ ask: WatchAsk) {
     guard phase != .asking(ask) else { return }
     unclear = false
+    shownAsks.insert(ask.requestId)
+    pendingScript = nil
     phase = .asking(ask)
     Haptic.play(.notification)
     if spokenAsk != ask.requestId, !reading, speakAloud {
@@ -808,7 +841,7 @@ final class WatchTalk {
 
   /// Listens for a spoken answer while the question stays on screen.
   private func listenForAnswer() async {
-    guard case .asking(let ask) = phase, !reading, front, aiAllowed else { return }
+    guard case .asking(let ask) = phase, !reading, front, aiAllowed, WatchAnswerTurn.mayListen(speaking: speaker.speaking) else { return }
     do throws(WatchMic.Failure) {
       let line = script
       script = nil
@@ -816,6 +849,7 @@ final class WatchTalk {
       pendingScript = line
       unclear = false
       Haptic.play(.start)
+      answerTurn.listening(to: ask.requestId)
       answering = ask
     } catch {
       // the card keeps its buttons

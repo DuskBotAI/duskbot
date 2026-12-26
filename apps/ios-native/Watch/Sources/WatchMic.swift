@@ -234,6 +234,8 @@ nonisolated enum WatchAudio {
   /// Every session change runs here in the order it was asked for.
   private static let queue = DispatchQueue(label: "bot.dusk.watch.audio", qos: .userInitiated)
   private static let holders = Mutex<Set<Holder>>([])
+  /// Whether the session is active; touched only on `queue`.
+  nonisolated(unsafe) private static var active = false
   /// Long enough for the bot's reply to start right after a short wait without the route going away in between.
   private static let linger: DispatchTimeInterval = .seconds(2)
 
@@ -246,6 +248,7 @@ nonisolated enum WatchAudio {
         do {
           if session.category != .playAndRecord { try session.setCategory(.playAndRecord, mode: .default) }
           try session.setActive(true)
+          active = true
           done.resume(returning: true)
         } catch {
           done.resume(returning: false)
@@ -266,7 +269,8 @@ nonisolated enum WatchAudio {
   }
 
   private static func closeIfUnused() {
-    guard holders.withLock({ $0.isEmpty }) else { return }
+    guard active, holders.withLock({ $0.isEmpty }) else { return }
+    active = false
     try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     talkLog.info("audio closed")
   }

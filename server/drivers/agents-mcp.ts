@@ -27,6 +27,19 @@ export function agentsToolList(env: NodeJS.ProcessEnv) {
   return { available, bridge, listed };
 }
 
+const toolCounts = new Map<string, number>();
+
+/** Count only. Never reuse a turn's tools, permissions or client on another turn. */
+export function agentsToolCount(env: NodeJS.ProcessEnv): number {
+  const key = JSON.stringify([catalogProfileFromEnv(env), env[TOOL_BRIDGE_ENV] === "1", env[AGENTS_DEFER_ENV] === "1"]);
+  const known = toolCounts.get(key);
+  if (known !== undefined) return known;
+  const count = agentsToolList(env).listed.length;
+  if (toolCounts.size >= 64) toolCounts.delete(toolCounts.keys().next().value!);
+  toolCounts.set(key, count);
+  return count;
+}
+
 /** `stop` ends the harness requests of calls still running, for a server answered inside the harness's own process. */
 export function agentsMcp(env: NodeJS.ProcessEnv, stop?: AbortSignal): (msg: Json) => Promise<Json | undefined> {
   const { available, bridge, listed } = agentsToolList(env);

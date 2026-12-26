@@ -1,3 +1,4 @@
+import { Session } from "node:inspector/promises";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, chmodSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -72,6 +73,16 @@ it("leaves nothing behind when a stream is stopped part way, and drops a half-wr
   expect(readdirSync(join(dir, ID))).toEqual([]);
 });
 
+// Node counts unreachable Buffer storage until V8 collects it.
+async function retainedArrayBuffers() {
+  const session = new Session();
+  session.connect();
+  try {
+    await session.post("HeapProfiler.collectGarbage");
+    return process.memoryUsage().arrayBuffers;
+  } finally { session.disconnect(); }
+}
+
 it("streams a volume far larger than the memory it uses", async () => {
   const { backups } = store(), size = 192 * 1024 * 1024, block = Buffer.alloc(1024 * 1024, 0x61), head = home().subarray(0, 2048);
   async function* volume() {
@@ -87,11 +98,16 @@ it("streams a volume far larger than the memory it uses", async () => {
   const checked = await backups.check(ID, KEY, record.file);
   expect(checked).toEqual({ problem: null, sha256: record.sha256, plainBytes: record.plainBytes });
   // a restore reads it back a piece at a time too: never the whole tar in memory
-  const opened = process.memoryUsage().arrayBuffers;
-  let read = 0, openPeak = 0;
-  for await (const piece of backups.openStream(ID, KEY, record.file)) { read += piece.length; openPeak = Math.max(openPeak, process.memoryUsage().arrayBuffers - opened); }
+  const limit = 48 * 1024 * 1024, opened = await retainedArrayBuffers();
+  let read = 0;
+  for await (const piece of backups.openStream(ID, KEY, record.file)) {
+    read += piece.length;
+    if (process.memoryUsage().arrayBuffers - opened >= limit || piece.length >= limit) {
+      expect(piece.length).toBeLessThan(limit);
+      expect(await retainedArrayBuffers() - opened).toBeLessThan(limit);
+    }
+  }
   expect(read).toBe(record.plainBytes);
-  expect(openPeak).toBeLessThan(48 * 1024 * 1024);
   // a key rotation's startup check and its reseal read it a piece at a time too
   const NEW = homeBackupKey(Buffer.alloc(32, 9), ID), before = process.memoryUsage().arrayBuffers;
   expect(backups.opensSync(ID, KEY, record.file)).toBe(true);

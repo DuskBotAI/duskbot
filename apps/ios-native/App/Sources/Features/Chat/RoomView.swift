@@ -23,6 +23,8 @@ struct RoomView: View {
   @State private var asks = AskDesk()
   @State private var steps = WaitDesk()
   @State private var cardTyping = CardTyping()
+  /// How far the newest message's end is below the screen.
+  @State private var fromEnd: CGFloat = 0
   @FocusState private var focused: Bool
 
   private var group: WireGroup? { session.home.groups.first { $0.id == groupId } }
@@ -30,7 +32,8 @@ struct RoomView: View {
   var body: some View {
     ScrollViewReader { proxy in
       ScrollView {
-        LazyVStack(alignment: .leading, spacing: 0) {
+        // at most 60 messages, measured rather than estimated: the end of a tall reply is where the scroll says it is
+        VStack(alignment: .leading, spacing: 0) {
           if !loaded && !failed {
             ProgressView().frame(maxWidth: .infinity).padding(.top, 40)
           } else if failed && messages.isEmpty {
@@ -78,7 +81,12 @@ struct RoomView: View {
           if cardTyping.rowId == rowId { withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(rowId, anchor: .bottom) } }
         }
       }
-      .onChange(of: messages.last?.id) { withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo("end", anchor: .bottom) } }
+      .onScrollGeometryChange(for: CGFloat.self) { max(0, $0.contentSize.height - ($0.visibleRect.maxY - $0.contentInsets.bottom)) } action: { _, now in fromEnd = now }
+      .onChange(of: messages.last?.id) {
+        // someone reading further up stays there, unless the news is their own message
+        guard fromEnd < 120 || messages.last?.isUser == true else { return }
+        showEnd(proxy)
+      }
     }
     .background(DuskColor.app)
     .safeAreaInset(edge: .bottom) { composer }
@@ -135,6 +143,17 @@ struct RoomView: View {
       failed = false
     } catch {
       failed = true
+    }
+  }
+
+  /// Goes to the newest message, and again if its height was not known yet when the scroll was asked for.
+  private func showEnd(_ proxy: ScrollViewProxy) {
+    Task {
+      for _ in 0..<5 {
+        withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo("end", anchor: .bottom) }
+        try? await Task.sleep(for: .milliseconds(260))
+        if fromEnd <= 4 { return }
+      }
     }
   }
 

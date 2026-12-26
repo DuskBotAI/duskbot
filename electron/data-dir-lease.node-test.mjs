@@ -724,11 +724,11 @@ test("a Windows pid now held by another program is not the server's, even when i
 test("a new launch waits for the last run's server to finish exiting instead of refusing", async () => {
   const { dataDir } = temporaryDirectory();
   const current = recordWrittenByThisProcess(dataDir);
-  const child = spawn(process.execPath, ["--eval", "setTimeout(() => {}, 700);"], { stdio: "ignore", detached: true });
+  const child = spawn(process.execPath, ["--eval", "setTimeout(() => {}, 6_000);"], { stdio: "ignore", detached: true });
   child.unref();
   const childPath = path.join(dataDir, SERVER_CHILD_DIR, LEASE_NAME);
   mkdirSync(path.dirname(childPath));
-  writeFileSync(childPath, JSON.stringify({ ...current, start: null, pid: child.pid, token: randomUUID() }));
+  writeFileSync(childPath, JSON.stringify({ ...current, start: null, pid: child.pid, token: randomUUID(), createdAt: Date.now() + 1_000 }));
   assert.throws(() => acquireDataDirLease(dataDir), (error) => {
     assert.match(error.message, /still shutting down/);
     assert.ok(error.message.includes(JSON.stringify(childPath)));
@@ -737,7 +737,7 @@ test("a new launch waits for the last run's server to finish exiting instead of 
   // the wait holds this process, so its own child would stay a zombie: another process does the launching
   const launched = await runNode(`
     const { acquireDataDirLease } = await import(${JSON.stringify(MODULE_URL)});
-    process.stdout.write(String(acquireDataDirLease(${JSON.stringify(dataDir)}, { previousServerWaitMs: 8_000 }).release()));
+    process.stdout.write(String(acquireDataDirLease(${JSON.stringify(dataDir)}, { previousServerWaitMs: 20_000 }).release()));
   `);
   assert.equal(launched.stderr, "");
   assert.equal(launched.stdout, "true");

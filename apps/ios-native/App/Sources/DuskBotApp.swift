@@ -57,6 +57,7 @@ final class AppModel {
   /// The voice call running now, whichever chat shows it.
   @ObservationIgnored weak var call: VoiceCall?
 
+  @ObservationIgnored private var watchCopies: Task<Void, Never>?
   @ObservationIgnored private var launching: Task<Void, Never>?
 
   /// Debug launch arguments skip pairing; otherwise open the saved place. Runs once; later calls wait for that run
@@ -73,6 +74,7 @@ final class AppModel {
     if UIApplication.shared.applicationState == .background { session.launchedInBackground() }
     WatchLink.shared.currentHandoff = { [session] in session.watchHandoff(aiAllowed: AIConsentStore.shared.allows(session)) }
     WatchLink.shared.activate()
+    watchCopies = session.followWatchHandoff { WatchLink.shared.send($0) }
     if let direct = LaunchOptions.direct {
       await session.useDirect(url: direct.url, token: direct.token)
     } else {

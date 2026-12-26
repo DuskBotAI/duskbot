@@ -2,6 +2,8 @@ import Foundation
 import Testing
 @testable import DuskKit
 
+@MainActor @Observable final class AllowSwitch { var on = false }
+
 /// Nothing of the person's reaches an AI before "Before you chat" was answered Allow, from any way in.
 @MainActor
 @Suite(.serialized) struct AIGateTests {
@@ -71,6 +73,74 @@ import Testing
     let id = try #require(await session.chat.send("after turning it off"))
     #expect(sent() == 1)
     #expect(session.chat.sendStates[id] == .failed(.consentNeeded))
+  }
+
+  /// A session on two saved places, both answering, with a message held for the first from an earlier launch.
+  func twoPlaces() throws -> (DuskSession, PlaceStore, Outbox) {
+    let ok: [String: (Int, String)] = ["GET /api/auth/session": (200, "{\"kind\":\"device\",\"scopes\":[\"chat\"],\"environmentId\":\"env1\"}"),
+                                       "GET /api/bots": (200, "{\"bots\":[],\"groups\":[],\"sections\":[]}"),
+                                       "GET /api/events": (299, "data: {\"kind\":\"hello\",\"cursor\":\"c1\",\"resumed\":true}\n\n")]
+    let store = PlaceStore(defaults: UserDefaults(suiteName: "duskkit-gate-\(UUID().uuidString)")!, secrets: MemorySecretStore())
+    for (id, host) in [("p2", "gate-two.test"), ("p1", Self.host)] {
+      StubProtocol.reset(host: host, ok)
+      try store.save(PlaceRecord(id: id, environmentId: id, label: id, transport: "https", via: [.https(url: URL(string: "https://\(host)")!)], scopes: [],
+                                 addedAt: 1, lastUsedAt: id == "p1" ? 2 : 1), token: "token-\(id)")
+    }
+    let held = Outbox(store: store, placeId: "p1")
+    held.hold(OutboxEntry(botId: "b1", message: OutgoingMessage(text: "written earlier", threadId: "t1")))
+    return (DuskSession(store: store, deviceName: "Test", appVersion: "0.1", migrate: false, network: StubProtocol.session()), store, held)
+  }
+
+  func settles(_ done: () -> Bool) async -> Bool {
+    for _ in 0..<200 {
+      if done() { return true }
+      try? await Task.sleep(for: .milliseconds(20))
+    }
+    return false
+  }
+
+  @Test(arguments: [false, true]) func `a reconnect sends nothing held without Allow, on the phone and by the watch's rule`(watch: Bool) async throws {
+    let (session, store, held) = try twoPlaces()
+    let place = try #require(store.places().first { $0.id == "p1" })
+    var allowed = false
+    func allow(_ on: Bool) throws {
+      if watch { try WatchHandoff(place: place, token: "token-p1", lastRoute: nil, aiAllowed: on).save(into: store) } else { allowed = on }
+    }
+    try allow(false)
+    if watch { session.goByHandoff() } else { session.aiAllowed = { allowed } }
+    func sent() -> Int { StubProtocol.seen(host: Self.host).filter { $0.url.path == "/api/bots/b1/messages" }.count }
+
+    await session.start()
+    #expect(await settles { session.isLive })
+    session.networkChanged()
+    try await Task.sleep(for: .milliseconds(200))
+    #expect(sent() == 0 && held.entries().count == 1)
+    try allow(true)
+    session.networkChanged()
+    #expect(await settles { sent() == 1 })
+  }
+
+  @Test func `the watch hears of a place switch, a consent change and what is left after a place goes, and of nothing else`() async throws {
+    let (session, _, _) = try twoPlaces()
+    let answers = AllowSwitch()
+    session.aiAllowed = { answers.on }
+    var copies: [WatchHandoff] = []
+    let following = session.followWatchHandoff { copies.append($0) }
+    defer { following.cancel() }
+    await session.start()
+    #expect(await settles { copies.last?.place.id == "p1" && copies.last?.aiAllowed == false })
+    answers.on = true
+    #expect(await settles { copies.last?.aiAllowed == true })
+    await session.switchPlace("p2")
+    #expect(await settles { copies.last?.place.id == "p2" && copies.last?.token == "token-p2" })
+    answers.on = false
+    #expect(await settles { copies.last?.aiAllowed == false })
+    await session.forget(placeIds: ["p2"])
+    #expect(await settles { copies.last?.place.id == "p1" })
+    let count = copies.count
+    await session.retry()
+    try await Task.sleep(for: .milliseconds(200))
+    #expect(copies.count <= count + 1, "a reconnect on the same place, at most a learned route, is no news")
   }
 
   /// Writes that carry nothing the person says to an AI: settings, the chat order (`PUT /api/bots/order`), the phone's own

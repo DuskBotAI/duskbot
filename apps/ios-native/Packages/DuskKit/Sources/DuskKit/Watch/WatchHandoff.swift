@@ -17,6 +17,14 @@ public struct WatchHandoff: Codable, Sendable, Hashable {
     self.aiAllowed = aiAllowed
   }
 
+  /// The watch needs this one: another place, sign-in, route or answer about sharing than `last`. When the phone last used
+  /// the place is no news.
+  func isNews(after last: WatchHandoff?) -> Bool {
+    guard var last else { return true }
+    last.place.lastUsedAt = place.lastUsedAt
+    return last != self
+  }
+
   static let contextKey = "dusk.handoff.v1"
   /// The id of a place the phone forgot: the watch forgets it too (its token copy included).
   static let forgetKey = "dusk.handoff.forget.v1"

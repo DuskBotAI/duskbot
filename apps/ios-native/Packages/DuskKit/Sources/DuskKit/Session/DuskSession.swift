@@ -111,16 +111,21 @@ public final class DuskSession {
     chat.home = home
     models.home = home
     #if os(watchOS)
+    goByHandoff()
+    #endif
+    settings.onPrefs = { [home] prefs in home.applyPrefs(prefs) }
+    places = store.places()
+  }
+
+  /// The watch: what the phone last handed over says whether anything may go to the AI, read each time it is asked.
+  func goByHandoff() {
     aiAllowed = { [weak self] in
       #if DEBUG
       if UserDefaults.standard.bool(forKey: "duskAIAllowed") { return true }
       #endif
-      guard let self, let id = self.place?.id else { return false }
-      return WatchHandoff.aiAllowed(placeId: id, in: self.store)
+      guard let self, let id = place?.id else { return false }
+      return WatchHandoff.aiAllowed(placeId: id, in: store)
     }
-    #endif
-    settings.onPrefs = { [home] prefs in home.applyPrefs(prefs) }
-    places = store.places()
   }
 
   // MARK: connect
@@ -788,6 +793,24 @@ public final class DuskSession {
       while !Task.isCancelled {
         self?.reportPresence()
         try? await Task.sleep(for: .seconds(25))
+      }
+    }
+  }
+
+  /// Hears the watch's copy now and each time it goes out of date: another place in use, a sign-out, another account, or
+  /// sharing with the AI allowed or turned off. Nil when no place is left (a forgotten one is told apart on its own).
+  public func followWatchHandoff(_ send: @escaping @MainActor (WatchHandoff) -> Void) -> Task<Void, Never> {
+    Task { [weak self] in
+      let copies = Observations { [weak self] () -> WatchHandoff? in
+        guard let self else { return nil }
+        _ = account.profile?.id
+        return watchHandoff(aiAllowed: aiAllowed())
+      }
+      var last: WatchHandoff?
+      for await copy in copies {
+        guard let copy, copy.isNews(after: last) else { continue }
+        last = copy
+        send(copy)
       }
     }
   }

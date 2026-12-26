@@ -75,6 +75,12 @@ final class ComposerAttachment: Identifiable {
     }
   }
 
+  /// Not sent: "Before you chat" was answered Not now. Its retry key asks again.
+  func hold() {
+    task?.cancel()
+    phase = .failed(canRetry: true)
+  }
+
   private func advance(to fraction: Double) {
     guard case .uploading(let shown) = phase, fraction > shown else { return }
     phase = .uploading(fraction)
@@ -166,5 +172,19 @@ final class ComposerDrafts {
   fileprivate func save(_ text: String, for key: String) {
     if text.isEmpty { saved[key] = nil } else { saved[key] = text }
     UserDefaults.standard.set(saved, forKey: Self.defaultsKey)
+  }
+}
+
+extension ConsentHold {
+  /// Uploads a picked file, after "Before you chat" when this place has no Allow yet: the card says nothing goes out before.
+  func upload(_ attachment: ComposerAttachment, session: DuskSession) {
+    if AIConsentStore.shared.allows(session) { return attachment.upload(using: session.client) }
+    TopPresenter.whenSettled {
+      self.run(allowed: AIConsentStore.shared.allows(session)) {
+        attachment.upload(using: session.client)
+      } declined: {
+        attachment.hold()
+      }
+    }
   }
 }

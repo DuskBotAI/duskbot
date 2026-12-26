@@ -26,7 +26,7 @@ import Testing
   }
 
   private func client() throws -> APIClient {
-    try APIClient(baseURL: URL(string: "https://\(host)")!, token: "dusk_sess_x", session: StubProtocol.session())
+    try APIClient(baseURL: URL(string: "https://\(host)")!, token: "dusk_sess_x", session: StubProtocol.session()).gated(by: .open)
   }
 
   private struct Place {

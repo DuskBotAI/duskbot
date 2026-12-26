@@ -62,14 +62,42 @@ nonisolated enum SystemShelf {
   /// Whether more than one place has bots, so a bot's place is worth naming.
   static func spansPlaces(_ bots: [ShelfBot]) -> Bool { Set(bots.map(\.environmentId)).count > 1 }
 
-  /// Replaces one place's bots, keeping the other places'. Returns whether anything changed.
+  /// What a save changed for the system. A running turn moves a bot's time and state every few seconds; Spotlight, Siri
+  /// and the controls hear only of names, the widgets only of what they draw.
+  struct Change: Sendable, Equatable {
+    /// Bots that are new or look different by name, colour or place.
+    var named: Set<String> = []
+    /// Bots that are gone.
+    var gone: Set<String> = []
+    /// What the widgets draw is different.
+    var widgets = false
+
+    var names: Bool { !named.isEmpty || !gone.isEmpty }
+  }
+
+  /// Bots a widget has room for.
+  static let widgetBots = 4
+
+  static func change(from old: [ShelfBot], to new: [ShelfBot]) -> Change {
+    func faces(_ bots: [ShelfBot]) -> [String: [String]] {
+      let spans = spansPlaces(bots)
+      return Dictionary(bots.map { ($0.id, [$0.name, $0.color, $0.environmentId, spans ? $0.placeLabel : ""]) }, uniquingKeysWith: { $1 })
+    }
+    func drawn(_ bots: [ShelfBot]) -> [[String]] {
+      bots.sorted { $0.lastAt > $1.lastAt }.prefix(widgetBots).map { [$0.id, $0.name, $0.color, $0.environmentId, $0.stateWords ?? "", $0.unread ? "unread" : ""] }
+    }
+    let before = faces(old), after = faces(new)
+    return Change(named: Set(after.filter { before[$0.key] != $0.value }.keys), gone: Set(before.keys).subtracting(after.keys), widgets: drawn(old) != drawn(new))
+  }
+
+  /// Replaces one place's bots, keeping the other places'.
   @discardableResult
-  static func save(_ placeBots: [ShelfBot], environmentId: String) -> Bool {
+  static func save(_ placeBots: [ShelfBot], environmentId: String) -> Change {
     let current = bots()
     let next = current.filter { $0.environmentId != environmentId } + placeBots
-    guard Set(next) != Set(current) else { return false }
+    guard Set(next) != Set(current) else { return Change() }
     if next.isEmpty { delete("bots") } else if let data = try? JSONEncoder().encode(next) { write(data, "bots") }
-    return true
+    return change(from: current, to: next)
   }
 
   /// Forgets a place's bots (the place was removed).

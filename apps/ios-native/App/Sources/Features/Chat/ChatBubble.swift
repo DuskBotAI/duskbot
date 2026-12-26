@@ -37,6 +37,8 @@ struct ChatRowView: View, Equatable {
     // with Reduce Motion a sent row fades in where it lands
     .modifier(ArrivalFade(active: row.lands || (row.arrives && reduceMotion)))
     .transition(.identity)
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(row.isUser ? "You" : look.name)
   }
 }
 
@@ -149,6 +151,7 @@ struct UserBubble: View {
   let sendState: SendState?
   @Environment(DuskSession.self) private var session
   @Environment(ChatReplyState.self) private var reply
+  @Environment(ConsentHold.self) private var consent
   @Environment(SendFlight.self) private var flight: SendFlight?
   @Environment(\.colorScheme) private var scheme
   @ScaledMetric(relativeTo: .body) private var emojiSize: CGFloat = 40
@@ -227,7 +230,9 @@ struct UserBubble: View {
           Label("Message not sent", systemImage: "exclamationmark.circle")
             .font(DuskFont.geist(13, .medium))
             .foregroundStyle(DuskColor.danger)
-          Button { Task { await session.chat.retry(sendId: sendId) } } label: {
+          Button {
+            consent.run(allowed: AIConsentStore.shared.allows(session)) { Task { await session.chat.retry(sendId: sendId) } }
+          } label: {
             Text("Try again")
               .font(DuskFont.geist(13, .medium))
               .foregroundStyle(DuskColor.ink)
@@ -610,7 +615,14 @@ private struct MessageMenu: View {
   let isUser: Bool
   @Environment(ChatReplyState.self) private var reply
   @Environment(ChatActions.self) private var actions
+  @Environment(ConsentHold.self) private var consent
   @Environment(DuskSession.self) private var session
+
+  /// Asks "Before you chat" first when this place has no Allow yet: these send words to the AI again.
+  private func withConsent(_ action: @escaping () -> Void) {
+    let allowed = AIConsentStore.shared.allows(session)
+    if allowed { action() } else { TopPresenter.whenSettled { consent.run(allowed: false, action) } }
+  }
 
   var body: some View {
     let link = Self.firstLink(in: text)
@@ -621,9 +633,9 @@ private struct MessageMenu: View {
           Button {
             actions.react(message, emoji: emoji, chat: session.chat)
           } label: {
-            Image(uiImage: EmojiImage.make(emoji, chosen: emoji == own))
+            // the menu reads a label's title to VoiceOver and shows only its icon; it drops an accessibilityLabel (iOS 27.2)
+            Label { Text(Reactions.label(emoji)) } icon: { Image(uiImage: EmojiImage.make(emoji, chosen: emoji == own)) }
           }
-          .accessibilityLabel(Reactions.label(emoji))
           .accessibilityAddTraits(emoji == own ? .isSelected : [])
         }
       }
@@ -644,7 +656,7 @@ private struct MessageMenu: View {
         }
       }
       if session.chat.regenerateSource(for: message) != nil {
-        Button("Regenerate response", systemImage: "arrow.clockwise") { actions.regenerate(message, chat: session.chat) }
+        Button("Regenerate response", systemImage: "arrow.clockwise") { withConsent { actions.regenerate(message, chat: session.chat) } }
       }
       if session.chat.canEdit(message) {
         Button("Edit message", systemImage: "pencil") { TopPresenter.whenSettled { actions.editing = message } }
@@ -657,7 +669,10 @@ private struct MessageMenu: View {
       }
       Button("Continue in new chat", systemImage: "arrow.triangle.branch") {
         let botName = session.chat.botId.flatMap { session.home.bot($0)?.name } ?? ""
-        Task { await actions.continueInNewChat(from: message, chat: session.chat, botName: botName) }
+        withConsent { Task { await actions.continueInNewChat(from: message, chat: session.chat, botName: botName) } }
+      }
+      if !isUser, !text.isEmpty {
+        Button("Report this reply", systemImage: "exclamationmark.bubble") { actions.report(messageId: message.id, text: text) }
       }
     }
     if let link {

@@ -8,7 +8,7 @@ struct HomeStoreTests {
 
   func store(_ bots: [JSONValue]) throws -> HomeStore {
     let home = HomeStore()
-    home.client = try APIClient(baseURL: URL(string: "https://\(Self.host)")!, token: "t", session: StubProtocol.session())
+    home.client = try APIClient(baseURL: URL(string: "https://\(Self.host)")!, token: "t", session: StubProtocol.session()).gated(by: .open)
     home.apply(try JSONValue.object(["bots": .array(bots)]).decode(BotsSnapshot.self))
     return home
   }
@@ -82,7 +82,7 @@ struct HomeStoreTests {
   @Test func `a refused delete keeps the row`() async throws {
     StubProtocol.reset(host: "home-store-refused.test", [:])
     let home = HomeStore()
-    home.client = try APIClient(baseURL: URL(string: "https://home-store-refused.test")!, token: "t", session: StubProtocol.session())
+    home.client = try APIClient(baseURL: URL(string: "https://home-store-refused.test")!, token: "t", session: StubProtocol.session()).gated(by: .open)
     home.apply(try JSONValue.object(["bots": .array([bot("a")])]).decode(BotsSnapshot.self))
     await #expect(throws: DuskError.self) { try await home.deleteBot(botId: "a") }
     #expect(home.bot("a") != nil)

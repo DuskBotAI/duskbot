@@ -49,6 +49,7 @@ final class AppModel {
     let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.0.0"
     session = DuskSession(deviceName: UIDevice.current.name, appVersion: version, accountOrigin: LaunchOptions.accountOrigin)
     session.showCachedHome(directURL: LaunchOptions.direct?.url)
+    session.aiAllowed = { AIConsentStore.shared.allows(AppModel.shared.session) }
     session.needsStreamInBackground = { AppModel.shared.call?.isLive ?? false }
     if let linkService = LaunchOptions.linkService { session.linkService = linkService }
   }

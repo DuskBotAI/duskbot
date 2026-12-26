@@ -451,7 +451,8 @@ public final class ChatStore {
   /// oldest first, one at a time, so a conversation gets its messages in the order they were written. What was handed
   /// back waits for the person's retry.
   func flushOutbox() async {
-    guard !flushing else { return }
+    // kept waiting, not handed back, while sharing with the AI is off
+    guard !flushing, client?.gate.allows() ?? true else { return }
     flushing = true
     defer { flushing = false }
     let handedBack = Set(outbox?.notSent().map(\.sendId) ?? [])

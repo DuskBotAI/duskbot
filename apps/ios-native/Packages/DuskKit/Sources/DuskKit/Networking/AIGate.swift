@@ -1,0 +1,45 @@
+import Foundation
+
+/// Nothing the person types, says or attaches reaches an AI before they allowed it for the place in use ("Before you
+/// chat"). Every request passes here on its way out, whichever screen, extension or queue it came from; a client nobody
+/// gave a gate refuses.
+public struct AIGate: Sendable {
+  let allows: @MainActor @Sendable () -> Bool
+
+  public init(allows: @escaping @MainActor @Sendable () -> Bool) {
+    self.allows = allows
+  }
+
+  public static let closed = AIGate { false }
+  /// For requests made with nobody's words in them (tests, tools).
+  static let open = AIGate { true }
+
+  /// The routes that carry the person's words, voice or files to an AI, ids written as `:id`.
+  static let routes: Set<String> = [
+    "POST /api/bots/:id/messages",
+    "POST /api/bots/:id/messages/:id/edit",
+    "POST /api/groups/:id/messages",
+    "POST /api/attachments",
+    "POST /api/files",
+    "POST /api/voice/local/transcribe",
+    "POST /api/tts/transcribe",
+  ]
+  /// Answers a bot's question or approval: guarded when it carries words, open for a plain allow or deny.
+  static let answerRoute = "POST /api/threads/:id/respond"
+
+  static func guards(_ request: APIRequest) -> Bool {
+    let route = Self.route(request.method, request.path)
+    if route == answerRoute {
+      let body = request.body.flatMap { try? JSONDecoder().decode(JSONObject.self, from: $0) }
+      return !(body?["message"]?.stringValue ?? "").isEmpty
+    }
+    return routes.contains(route)
+  }
+
+  /// `POST /api/bots/b1/messages/m1/edit` as `POST /api/bots/:id/messages/:id/edit`.
+  static func route(_ method: String, _ path: String) -> String {
+    var parts = path.split(separator: "/", omittingEmptySubsequences: false).map(String.init)
+    for index in parts.indices.dropFirst() where ["bots", "groups", "threads", "messages"].contains(parts[index - 1]) { parts[index] = ":id" }
+    return "\(method.uppercased()) \(parts.joined(separator: "/"))"
+  }
+}

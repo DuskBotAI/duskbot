@@ -73,6 +73,9 @@ public final class DuskSession {
   /// bot (drafts, read marks, widgets, Spotlight).
   @ObservationIgnored public var onForgetPlace: ((ForgottenPlace) -> Void)?
   @ObservationIgnored private var inForeground = true
+  /// Whether the person allowed their words and files to go to the AI of the place in use. Nothing is allowed until the app
+  /// says so; the watch goes by what the phone handed over.
+  @ObservationIgnored public var aiAllowed: () -> Bool = { false }
   /// Something in the app (a voice call) still needs live updates in the background; otherwise the stream closes there.
   @ObservationIgnored public var needsStreamInBackground: () -> Bool = { false }
   /// The open stream said hello and has not dropped since.
@@ -107,6 +110,15 @@ public final class DuskSession {
     chat = ChatStore(live: live)
     chat.home = home
     models.home = home
+    #if os(watchOS)
+    aiAllowed = { [weak self] in
+      #if DEBUG
+      if UserDefaults.standard.bool(forKey: "duskAIAllowed") { return true }
+      #endif
+      guard let self, let id = self.place?.id else { return false }
+      return WatchHandoff.aiAllowed(placeId: id, in: self.store)
+    }
+    #endif
     settings.onPrefs = { [home] prefs in home.applyPrefs(prefs) }
     places = store.places()
   }
@@ -410,7 +422,8 @@ public final class DuskSession {
 
   /// Returns false when a newer connect or disconnect took over while the snapshot loaded.
   @discardableResult
-  private func attach(_ client: APIClient, turn: Int) async -> Bool {
+  private func attach(_ ungated: APIClient, turn: Int) async -> Bool {
+    let client = ungated.gated(by: AIGate { [weak self] in self?.aiAllowed() ?? false })
     self.client = client
     home.client = client
     chat.client = client

@@ -19,6 +19,7 @@ struct RoomView: View {
   @State private var selection: TextSelection?
   @State private var picked: [String: String] = [:]
   @State private var queued: [RoomQueuedLine] = []
+  @State private var consent = ConsentHold()
   @FocusState private var focused: Bool
 
   private var group: WireGroup? { session.home.groups.first { $0.id == groupId } }
@@ -85,6 +86,7 @@ struct RoomView: View {
       }
     }
     .sheet(isPresented: $showMembers) { RoomMembersSheet(groupId: groupId) }
+    .sheet(isPresented: $consent.asking, onDismiss: { consent.answered(allowed: AIConsentStore.shared.allows(session)) }) { AIConsentSheet() }
     .task(id: groupId) {
       await load()
       if let client = session.client { try? await client.readRoom(groupId: groupId) }
@@ -155,6 +157,13 @@ struct RoomView: View {
           .padding(.horizontal, 14)
           .padding(.vertical, 9)
           .background(DuskColor.ink.opacity(0.05), in: .rect(cornerRadius: 19, style: .continuous))
+          .contentShape(.contextMenuPreview, .rect(cornerRadius: 19, style: .continuous))
+          .contextMenu {
+            Button("Copy message", systemImage: "doc.on.doc") { UIPasteboard.general.string = text }
+            Button("Report this reply", systemImage: "exclamationmark.bubble") {
+              Task { if await !ReplyReport.send(messageId: message.id, text: text) { problem = ReplyReport.failedSentence } }
+            }
+          }
           .padding(.trailing, 32)
       }
       .padding(.horizontal, DuskMetric.sideInset)
@@ -350,7 +359,14 @@ struct RoomView: View {
 
   // MARK: send
 
+  /// Sends the draft, after "Before you chat" when this place has no Allow yet; Not now leaves the draft as it was.
   private func send() {
+    let allowed = AIConsentStore.shared.allows(session)
+    if !allowed { focused = false }
+    consent.run(allowed: allowed) { sendNow() }
+  }
+
+  private func sendNow() {
     let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !text.isEmpty, let client = session.client, let group else { return }
     Haptics.play(.light)

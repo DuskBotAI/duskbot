@@ -93,6 +93,8 @@ public struct APIClient: Sendable {
   let session: URLSession
   /// The sealed tunnel this client talks through; nil for an https or companion route.
   public let relay: RelayChannel?
+  /// Asked before anything of the person's goes to an AI.
+  var gate = AIGate.closed
 
   /// Fails with `.invalidInput` for plain http to a host the cleartext rule refuses.
   public init(baseURL: URL, token: String?, session: URLSession? = nil) throws(DuskError) {
@@ -112,6 +114,13 @@ public struct APIClient: Sendable {
     self.token = token
     session = relay.session
     self.relay = relay
+  }
+
+  /// The same client, asking `gate` before anything of the person's goes to an AI.
+  public func gated(by gate: AIGate) -> APIClient {
+    var copy = self
+    copy.gate = gate
+    return copy
   }
 
   /// The route kind this client uses: `relay` or `direct`.
@@ -146,6 +155,7 @@ public struct APIClient: Sendable {
 
   /// `progress` hears the share of the body sent, short of 1 until the answer is back; the relay route reports none.
   func data(_ request: APIRequest, progress: (@Sendable (Double) -> Void)?) async throws(DuskError) -> Data {
+    if AIGate.guards(request), await !gate.allows() { throw .consentNeeded }
     let urlRequest = try urlRequest(request)
     let data: Data, response: URLResponse
     if relay != nil {

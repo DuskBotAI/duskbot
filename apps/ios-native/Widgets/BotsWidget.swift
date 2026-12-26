@@ -111,7 +111,7 @@ private struct MediumBots: View {
   var body: some View {
     VStack(spacing: 0) {
       HStack(alignment: .top, spacing: 0) {
-        ForEach(bots.prefix(4)) { bot in
+        ForEach(bots.prefix(SystemShelf.widgetBots)) { bot in
           Link(destination: chatURL(bot)!) {
             VStack(spacing: 6) {
               SystemSwatch(initial: bot.initial, color: bot.color, size: 44)
@@ -131,7 +131,7 @@ private struct MediumBots: View {
           }
           .accessibilityLabel(bot.stateWords.map { "\(bot.name), \($0)" } ?? bot.name)
         }
-        ForEach(0..<max(0, 4 - bots.count), id: \.self) { _ in Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
+        ForEach(0..<max(0, SystemShelf.widgetBots - bots.count), id: \.self) { _ in Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
       }
       Spacer(minLength: 10)
       HStack(spacing: 8) {

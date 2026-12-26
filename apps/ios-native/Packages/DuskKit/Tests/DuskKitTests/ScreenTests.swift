@@ -217,7 +217,7 @@ private func near(_ expected: Double, _ actual: Double, _ eps: Double = 0.01) ->
   private func open(engine: String) async throws -> (events: [BrowserLiveEvent], live: BrowserLive) {
     StubProtocol.reset(host: host, ["GET /api/bots/b1/browser/live": (503, #"{"error":"Install the browser first."}"#),
                                     "GET /api/config": (200, engine)])
-    let client = try APIClient(baseURL: URL(string: "https://\(host)")!, token: "dusk_sess_x", session: StubProtocol.session())
+    let client = try APIClient(baseURL: URL(string: "https://\(host)")!, token: "dusk_sess_x", session: StubProtocol.session()).gated(by: .open)
     var events: [BrowserLiveEvent] = []
     let live = BrowserLive(client: client, botId: "b1") { events.append($0) }
     live.start()

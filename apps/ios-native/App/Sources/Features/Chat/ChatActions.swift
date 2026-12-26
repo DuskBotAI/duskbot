@@ -30,6 +30,17 @@ final class ChatActions {
   @ObservationIgnored private var reading: Task<Void, Never>?
   @ObservationIgnored private var placeVoice: (client: APIClient, voice: PlaceVoice?, at: Date)?
 
+  // MARK: report
+
+  func report(messageId: String, text: String) {
+    Task {
+      if await ReplyReport.send(messageId: messageId, text: text) { return }
+      problem = ChatProblem(title: ReplyReport.failedTitle, sentence: ReplyReport.failedSentence) { [weak self] in
+        self?.report(messageId: messageId, text: text)
+      }
+    }
+  }
+
   // MARK: read aloud
 
   /// Reads `text` with the same voices a call uses: the place's own when it is ready, else the phone's best voice for
@@ -186,4 +197,24 @@ struct ChatProblem: Identifiable {
   let title: String
   var sentence = "Your bot's computer didn't answer. Check that it's online, then try again."
   let retry: () -> Void
+}
+
+/// Reports a bot's reply to the dusk bot team by mail, as the App Store asks of apps that show AI replies. On a phone with
+/// no mail app the report is copied and the address said instead.
+enum ReplyReport {
+  static let address = "hello@dusk.bot"
+  static let failedTitle = "Couldn't open a mail app"
+  static let failedSentence = "The report is copied. Paste it in a mail to \(address) and we'll look into it."
+
+  /// Returns false when nothing could take the mail; the report is on the clipboard then.
+  static func send(messageId: String, text: String) async -> Bool {
+    let body = "This reply from one of my bots seemed harmful or wrong:\n\n\(text.prefix(1500))\n\n(Message \(messageId))\n\nWhat was wrong with it:\n"
+    var mail = URLComponents()
+    mail.scheme = "mailto"
+    mail.path = address
+    mail.queryItems = [URLQueryItem(name: "subject", value: "Report a bot reply"), URLQueryItem(name: "body", value: body)]
+    if let url = mail.url, await UIApplication.shared.open(url) { return true }
+    UIPasteboard.general.string = body
+    return false
+  }
 }

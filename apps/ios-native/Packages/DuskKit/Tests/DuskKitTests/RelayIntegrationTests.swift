@@ -83,6 +83,7 @@ struct RelayIntegrationTests {
     let link = try await RelayFixture.pairingLink()
     let defaults = try #require(UserDefaults(suiteName: "duskkit-relay-session-\(UUID().uuidString)"))
     let session = DuskSession(store: PlaceStore(defaults: defaults, secrets: MemorySecretStore()), deviceName: "Relay Session", appVersion: "0.1", migrate: false)
+    session.aiAllowed = { true }
     try await session.pair(link)
     #expect(session.phase == .connected)
     #expect(session.client?.isRelay == true)
@@ -100,6 +101,7 @@ struct RelayIntegrationTests {
     // (one process holds one reader per channel: the first session's relay is closed as an app relaunch would)
     await session.client?.close()
     let restarted = DuskSession(store: session.store, deviceName: "Relay Session", appVersion: "0.1", migrate: false)
+    restarted.aiAllowed = { true }
     await restarted.start()
     #expect(restarted.phase == .connected, "\(restarted.phase)")
     #expect(restarted.client?.isRelay == true)

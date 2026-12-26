@@ -150,7 +150,7 @@ import Testing
 @Suite(.serialized) struct StreamCursorTests {
   let host = "cursor.example.com"
   func client() throws -> APIClient {
-    try APIClient(baseURL: URL(string: "https://\(host)")!, token: "dusk_sess_x", session: StubProtocol.session())
+    try APIClient(baseURL: URL(string: "https://\(host)")!, token: "dusk_sess_x", session: StubProtocol.session()).gated(by: .open)
   }
   var timing: EventStream.Timing {
     var t = EventStream.Timing()

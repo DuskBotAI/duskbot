@@ -8,7 +8,8 @@ import Testing
   let home = "recover-home.test", away = "recover-away.test"
   let auth = (200, "{\"kind\":\"device\",\"scopes\":[\"chat\"],\"environmentId\":\"env1\",\"label\":\"Fixture\"}")
   let bots = (200, "{\"bots\":[],\"groups\":[],\"sections\":[]}")
-  let hello = (200, "data: {\"kind\":\"hello\",\"cursor\":\"c1\",\"resumed\":true}\n\n")
+  /// 299: the stream stays open after its hello, as a real one does.
+  let hello = (299, "data: {\"kind\":\"hello\",\"cursor\":\"c1\",\"resumed\":true}\n\n")
   let down = (502, "{\"error\":\"down\"}")
 
   /// A session with one saved place reached at `home` first, then `away`.
@@ -51,6 +52,7 @@ import Testing
     #expect(await settles { s.isLive })
     #expect(s.client?.baseURL.host() == home)
     answers(home, false)
+    s.networkChanged()
     #expect(await settles { s.client?.baseURL.host() == away && s.isLive })
     #expect(s.phase == .connected)
   }
@@ -83,13 +85,16 @@ import Testing
   @Test func `the live stream closes in the background unless a call needs it`() async throws {
     answers(home, true)
     answers(away, false)
+    // this stream ends after its hello, so one still wanted redials every 500 ms
+    let ending = (200, hello.1)
+    StubProtocol.set(host: home, "GET /api/events", ending)
     let s = try session()
     await s.start()
-    #expect(await settles { s.isLive })
+    #expect(await settles { StubProtocol.seen(host: home).contains { $0.url.path == "/api/events" } })
     s.didEnterBackground()
     try await Task.sleep(for: .milliseconds(100))
     answers(home, true)
-    // the stubbed stream ends after its hello, so an open one redials every 500 ms
+    StubProtocol.set(host: home, "GET /api/events", ending)
     try await Task.sleep(for: .milliseconds(1200))
     #expect(!StubProtocol.seen(host: home).contains { $0.url.path == "/api/events" })
   }

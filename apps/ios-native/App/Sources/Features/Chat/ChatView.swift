@@ -492,7 +492,17 @@ struct ChatView: View {
       if scrollDown { position.scrollTo(edge: .bottom) }
     }
     // a change that did not move the column (it still fits the screen) leaves no lift to wait for
-    FrameSettle.after { liftFrom.clear(mark) }
+    FrameSettle.after {
+      liftFrom.clear(mark)
+      showEndIfLeftBelow()
+    }
+  }
+
+  /// The bottom anchor holds only a column that already overflowed, so the reply that first makes a short chat taller
+  /// than the room over the keyboard would stay behind it: a following reader is taken to its end.
+  private func showEndIfLeftBelow() {
+    guard following, !userScrolling, scroll.geometry.overflows, scroll.geometry.fromBottom > 4, CACurrentMediaTime() > scroll.keyboardUntil else { return }
+    withAnimation(reduceMotion ? nil : ChatSpring.animation) { position.scrollTo(edge: .bottom) }
   }
 
   /// A send leaves the composer: its words ride from the field to the sent bubble while the column rises to make room,
@@ -969,7 +979,10 @@ struct ChatPresentationsHost: ViewModifier {
         }
       }
       .sheet(item: Binding(get: { actions?.editing }, set: { actions?.editing = $0 })) { message in
-        EditMessageSheet(message: message) { text in actions?.edit(message, text: text, chat: session.chat) }
+        EditMessageSheet(message: message) { text in
+          let edit = { actions?.edit(message, text: text, chat: session.chat); return }
+          if AIConsentStore.shared.allows(session) { edit() } else { TopPresenter.whenSettled { presented?.consent.run(allowed: false, edit) } }
+        }
       }
       .sheet(item: Binding(get: { actions?.selecting }, set: { actions?.selecting = $0 })) { SelectTextSheet(text: $0.text) }
       .alert(actions?.problem?.title ?? "", isPresented: Binding(get: { actions?.problem != nil }, set: { if !$0 { actions?.problem = nil } }),

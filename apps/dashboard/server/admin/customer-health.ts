@@ -167,12 +167,14 @@ const RESTARTABLE_BUSY: ReadonlySet<string> = new Set(["turn", "run", "recent-wo
 
 /** every signal of one cloud, from what is already stored; pure, so the tests drive it with plain records */
 export function assess(facts: HealthFacts): HealthReading[] {
-  const { customer, now } = facts, cloud = customer.cloud, m = managedOf(cloud), report = customer.workspace?.report ?? null;
-  const running = cloud.status === "running", lastReport = customer.workspace?.lastReportAt ?? null;
+  const { customer, now } = facts, cloud = customer.cloud, m = managedOf(cloud);
+  // whoever holds the cloud's link key reports as its workspace (a computer its backup was restored on); only a server's report is the cloud's own
+  const fromComputer = customer.workspace !== null && customer.workspace.kind !== "vps", workspace = fromComputer ? null : customer.workspace, report = workspace?.report ?? null;
+  const running = cloud.status === "running", lastReport = workspace?.lastReportAt ?? null;
   const fresh = lastReport !== null && now - lastReport <= HEALTH_RULES.reportFreshMs;
   const out: HealthReading[] = [
-    failureShare("replies", facts.turns, HEALTH_RULES.replies, "6 hours"),
-    failureShare("routines", facts.runs, HEALTH_RULES.routines, "24 hours"),
+    failureShare("replies", fromComputer ? [] : facts.turns, HEALTH_RULES.replies, "6 hours"),
+    failureShare("routines", fromComputer ? [] : facts.runs, HEALTH_RULES.routines, "24 hours"),
   ];
 
   const stuck = (m?.stuckAlert ?? "").split(",").filter(code => code === "turn" || code === "run");
@@ -206,7 +208,7 @@ export function assess(facts: HealthFacts): HealthReading[] {
       value: [failures ? `${plural(failures, "start")} failed in the last day` : "", slow ? `a wake has been pending ${minutes(pendingFor)}` : "", breaker ? "the start breaker is open" : ""].filter(Boolean).join(", ") + "." });
 
     // the home's own updater installs at idle; the watch only reports a cloud left behind, never forces an install
-    const version = m.update?.guard?.current?.version ?? customer.workspace?.version ?? null, behind = releasesBehind(version, customer.pendingUpdate);
+    const version = m.update?.guard?.current?.version ?? workspace?.version ?? null, behind = releasesBehind(version, customer.pendingUpdate);
     out.push({ signal: "version", forMs: behind >= HEALTH_RULES.version.releases ? 0 : HEALTH_RULES.version.forMs, theirs: false, held: false, heal: null,
       breach: running ? behind > 0 : null,
       value: behind > 0 ? `runs ${version ?? "an unknown version"} while ${customer.pendingUpdate} is out (${plural(behind, "release")} behind).` : `runs ${version ?? "an unknown version"}, the newest it can take.` });
@@ -214,15 +216,15 @@ export function assess(facts: HealthFacts): HealthReading[] {
 
   const awakeFor = running ? now - cloud.powerSince : 0, silentFor = lastReport === null ? awakeFor : now - lastReport;
   out.push({ signal: "silent", forMs: 0, theirs: false, held: false, heal: null,
-    breach: running && awakeFor >= HEALTH_RULES.silent.awakeMs ? silentFor >= HEALTH_RULES.silent.silentMs : null,
-    value: lastReport === null ? `awake ${minutes(awakeFor)} and it has never reported.` : `awake, last report ${minutes(now - lastReport)} ago.` });
+    breach: running && !fromComputer && awakeFor >= HEALTH_RULES.silent.awakeMs ? silentFor >= HEALTH_RULES.silent.silentMs : null,
+    value: fromComputer ? "a computer reports in its place, so its own last report is unknown." : lastReport === null ? `awake ${minutes(awakeFor)} and it has never reported.` : `awake, last report ${minutes(now - lastReport)} ago.` });
 
   const disk = report?.machine?.disk ?? null;
   if (disk && disk.totalBytes > 0) {
     const share = disk.usedBytes / disk.totalBytes;
     out.push({ signal: "disk", forMs: 0, theirs: false, heal: null, breach: share >= HEALTH_RULES.disk.share, held: share >= HEALTH_RULES.disk.clearShare,
       value: `disk ${pct(disk.usedBytes, disk.totalBytes)} full (${Math.round(disk.usedBytes / 1e9)} of ${Math.round(disk.totalBytes / 1e9)} gb).` });
-  }
+  } else if (fromComputer) out.push({ signal: "disk", forMs: 0, theirs: false, heal: null, breach: null, held: false, value: "a computer reports in its place, so its own disk is unknown." });
   return out;
 }
 

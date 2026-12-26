@@ -94,6 +94,8 @@
 .dusk-mobile .cb-figure { font-size: 30px; line-height: 36px; }
 .cb-keys { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .cb-bubble + .cb-keys { margin-top: 6px; }
+/* the person's side is the app's, whichever way the card itself reads */
+html:not([dir="rtl"]) .chat-card[dir="rtl"] .cb-keys, html[dir="rtl"] .chat-card[dir="ltr"] .cb-keys { justify-content: flex-start; }
 :where(:root:not(:has(.dusk-mobile))) .cb-keys:first-child { justify-content: flex-start; }
 
 /* tiles: a handful of small bubbles, 4px apart as a group's bubbles are */

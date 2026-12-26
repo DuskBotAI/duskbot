@@ -37,6 +37,7 @@ import { StatusActivityRow } from "@/components/StatusActivityRow"; import { Bug
 import { normalizeState } from "@/lib/mascot";
 import { groupResponseHint, jevRoomRoutingOn } from "@/lib/group-routing";
 import { ChatMarkdown } from "./ChatMarkdown";
+import { CardHostContext, useCardHost } from "./card/card-host";
 import { FailedTurnRow, MessageBoundary, SIMPLE_STATUS_SLOT, SIMPLE_TRAILING_GAP } from "./ChatView";
 import { statusMarkFor } from "./status-mark";
 import { presenceKind, turnWorked, useHeldPresence, workingMark } from "@/lib/presence-mark";
@@ -202,6 +203,8 @@ function RoomTextMessage({
   const speakerBot = members.find((member) => member.id === m.from?.botId);
   const botText = rawText; const teammates = useTeammates(); const peers = useMemo(() => [...members, ...teammates.peers], [members, teammates]);
   const pin = roomPin(group, m, dispatch);
+  const sendFromCard = useCallback((text: string) => dispatch({ type: "sendGroup", groupId: group.id, threadId: group.threadId, text }), [dispatch, group.id, group.threadId]);
+  const cardHost = useCardHost(speakerBot?.color, canReact ? sendFromCard : undefined);
   const botMenu = useBotMessageMenu({
     text: botText,
     botId: speakerBot?.id,
@@ -215,7 +218,7 @@ function RoomTextMessage({
   noteMediaSizes(m.media);
   const replyGroup = useMemo(() => !user && botText.trim() ? replyAttachmentGroup(botText, m.attachments) : null, [user, botText, m.attachments]);
   const blocks = useMemo(() => !user && botText.trim() ? splitReplyBlocks(botText) : null, [user, botText]);
-  const tabled = Boolean(blocks?.some((block) => block.kind === "table"));
+  const tabled = Boolean(blocks?.some((block) => block.kind !== "prose"));
   const bubbleGroup = Boolean(tabled || (!user && !m.text?.trim() && !m.replyToId && m.attachments?.length) || (mediaRow && !display.trim() && !m.replyToId));
   const botActions = !user && (
     <MessageActions side="bot" forceOpen={speaking} menu={botMenu}>
@@ -296,8 +299,8 @@ function RoomTextMessage({
               )}
               {!botText.trim() && <MessageAttachmentGallery media={m.media} text={botText} attachments={m.attachments} message={{ threadId: group.threadId, messageId: m.id }} className={m.text ? undefined : "mb-0"} eager={eager} />}
               {tabled && blocks ? (
-                <ReplyBlocks blocks={blocks} tray={botActions}
-                  render={(block) => <ChatMarkdown text={block} mentionPeers={peers} everyone={!group.dm} mentionPerson={{ profileName: state.config?.profile?.name }} message={{ threadId: group.threadId, messageId: m.id }} delivered={replyGroup?.delivered} />} />
+                <CardHostContext value={cardHost}><ReplyBlocks blocks={blocks} tray={botActions}
+                  render={(block) => <ChatMarkdown text={block} mentionPeers={peers} everyone={!group.dm} mentionPerson={{ profileName: state.config?.profile?.name }} message={{ threadId: group.threadId, messageId: m.id }} delivered={replyGroup?.delivered} />} /></CardHostContext>
               ) : botText ? (
                 <ChatMarkdown text={botText} mentionPeers={peers} everyone={!group.dm} mentionPerson={{ profileName: state.config?.profile?.name }} message={{ threadId: group.threadId, messageId: m.id }} delivered={replyGroup?.delivered} />
               ) : null}

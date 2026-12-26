@@ -30,6 +30,8 @@ import { MentionChip } from "./MentionText";
 import { CodeBlock, CodePlate, codeHash } from "./CodeBlock";
 export { CodeBlock, HIGHLIGHT_CACHE_MAX, HIGHLIGHT_CACHE_MAX_CHARS, HIGHLIGHT_MAX_CHARS, type CodeBlockProps } from "./CodeBlock";
 import { FilePreviewButton } from "./FilePreviewButton";
+import { ChatCard } from "./card/ChatCard";
+import { CARD_OPEN, cardFallback, isCardFence, parseCard } from "../../shared/chat-card";
 import { MermaidViewer } from "./MermaidViewer";
 import { SaveIconButton, useFilePreview } from "./HtmlFilePreview";
 import "./chat.css";
@@ -580,7 +582,20 @@ function MarkdownCode({ node, children }: BlockProps) {
   if (lang.trim().toLowerCase() === "mermaid") {
     return <MermaidDiagram code={code} />;
   }
+  if (isCardFence(lang)) {
+    const meta = String((node as { children?: { data?: { meta?: unknown } }[] })?.children?.[0]?.data?.meta ?? "").trim();
+    return <CardFence source={meta && meta !== CARD_OPEN ? `${meta}\n${code}` : code} open={meta === CARD_OPEN} />;
+  }
   return <CodeBlock code={code} lang={lang} initialWrap={wrap} />;
+}
+
+/** A block that holds no card shows as what it is: its words in Markdown, or code. */
+function CardFence({ source, open }: { source: string; open: boolean }) {
+  const { message } = useContext(MessageScopeContext);
+  const card = useMemo(() => parseCard(source, { open }), [source, open]);
+  if (card) return <ChatCard card={card} dir={textDirection(source)} renderText={(text) => <ChatMarkdown text={text} message={message} />} />;
+  if (cardFallback(source).code) return <CodeBlock code={source} lang="" />;
+  return source.trim() ? <ChatMarkdown text={source} message={message} /> : null;
 }
 
 function MarkdownImage(props: ComponentProps<"img"> & ExtraProps) {

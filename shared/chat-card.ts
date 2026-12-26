@@ -108,7 +108,7 @@ function sliderOf(label: string, value: string): (CardSlider & { sure: boolean }
   rest = rest.replace(new RegExp(String.raw`(?:steps?(?:\s+of)?|by|increments?\s+of)\s*:?\s*(?:${MONEY})?\s*(${NUM})[^\d,;]*`, "iu"), (_all, by: string) => { step = toNumber(by); return " "; });
   rest = rest.replace(/\b(?:default|start(?:s|ing)?|at|initial(?:ly)?|now|current(?:ly)?|value)\b[:=]?/giu, " ").replace(/^[\s,;=:]+|[\s,;)]+$/g, "");
   const first = rest ? quantity(rest) : null;
-  if (rest && !first) return null;
+  if ((rest && !first) || (first && (first.value < low.value || first.value > high.value))) return null;
   const inName = /\(([^)]{1,8})\)\s*$|(%)\s*$/.exec(label);
   const named = (inName?.[1] ?? inName?.[2] ?? "").trim();
   const money = new RegExp(`^(?:${MONEY})$`, "u");
@@ -123,12 +123,12 @@ function sliderOf(label: string, value: string): (CardSlider & { sure: boolean }
   };
 }
 
-/** A slider no result uses would move nothing, so it shows where it stands: "14 of 20", or "$200 ($50 to $1,000)". */
+/** A slider no result uses would move nothing, so it shows where it stands: "14/20", or "$200 ($50 – $1,000)". */
 function standing(slider: CardSlider): CardItem {
   const [low, now, high] = [slider.min, slider.start, slider.max].map((value) => sliderText(slider, value)) as [string, string, string];
   return slider.min <= 1 && slider.min >= 0 && !slider.prefix && !slider.suffix.startsWith("°") && (slider.suffix !== "%" || slider.max === 100)
-    ? { kind: "progress", label: slider.label, value: slider.suffix === "%" ? now : `${now} of ${high}`, ratio: slider.start / slider.max }
-    : { kind: "fact", label: slider.label, value: `${now} (${low} to ${high})` };
+    ? { kind: "progress", label: slider.label, value: slider.suffix === "%" ? now : `${formatQuantity(slider.start, "", "")}/${high}`, ratio: slider.start / slider.max }
+    : { kind: "fact", label: slider.label, value: `${now} (${low} – ${high})` };
 }
 
 const BEFORE = new RegExp(String.raw`^(.{0,24}?[^\d\s.,+$€£¥₹-])?\s*[:=]?\s*((?:${MONEY})?\s*${NUM}\s*[kK]?\s*[\p{L}°%/$€£₹]{0,8})$`, "u");
@@ -356,7 +356,7 @@ export function parseCard(source: string, { open = false }: { open?: boolean } =
       if (!formula || (draft.loose && !formula.uses.size) || (!formula.uses.size && !/\d\s*[-+*/^×÷]|\(/.test(draft.source))) continue;
       const key = nameKey(draft.label);
       if (names.has(key) || !draft.label) continue;
-      const inName = /\(([^)]{2,8}|[%°$€£₹])\)\s*$/.exec(draft.label)?.[1] ?? "";
+      const inName = /\(([^)]{2,8}|[%°$€£₹mgshLWVANJ])\)\s*$/.exec(draft.label)?.[1] ?? "";
       const money = new RegExp(`^(?:${MONEY})$`, "u").test(inName);
       const made: Formula = { ...formula, unit: formula.unit || (money ? "" : inName) };
       results.set(draft, { kind: "result", key, label: inName ? draft.label.replace(/\s*\([^)]*\)\s*$/, "") : draft.label, formula: made, prefix: formula.currency || (money ? inName : formula.money && !made.unit ? sign || "$" : "") });
@@ -385,7 +385,9 @@ export function parseCard(source: string, { open = false }: { open?: boolean } =
     } else if (draft.kind === "slider" && unsure.has(draft) && !used.has(draft.key)) items.push(unsure.get(draft)!);
     else items.push(draft);
   }
-  return mergeSeries(items).some((item) => item.kind !== "text" && item.kind !== "title" && item.kind !== "section") ? { items: mergeSeries(items), constants } : null;
+  const shown = mergeSeries(items);
+  // a card still being written may have only its title yet
+  return shown.some((item) => item.kind !== "text" && (open || (item.kind !== "title" && item.kind !== "section"))) ? { items: shown, constants } : null;
 }
 
 /** Every live result for these slider positions. */
@@ -410,7 +412,8 @@ export function formatQuantity(value: number, prefix: string, unit: string): str
   if (size >= 1e15) return `${prefix}${value.toExponential(2)}${unit && ` ${unit}`}`;
   const whole = Math.abs(value - Math.round(value)) < 1e-9;
   const digits = whole ? 0 : prefix ? (size >= 10_000 ? 0 : 2) : size >= 1000 ? 0 : size >= 100 ? 1 : size >= 1 ? 2 : 3;
-  const number = size.toLocaleString("en-US", { minimumFractionDigits: prefix && digits ? 2 : 0, maximumFractionDigits: digits });
+  // 53.475 is a hair under itself in binary; money still rounds up
+  const number = (size * (1 + 1e-12)).toLocaleString("en-US", { minimumFractionDigits: prefix && digits ? 2 : 0, maximumFractionDigits: digits });
   return `${value < 0 && Number(number.replace(/,/g, "")) ? "-" : ""}${prefix}${/\p{L}$/u.test(prefix) ? " " : ""}${number}${unit ? (/^[%°]/.test(unit) ? unit : ` ${unit}`) : ""}`;
 }
 export const sliderText = (slider: CardSlider, value: number): string => formatQuantity(value, slider.prefix, slider.suffix);
@@ -436,9 +439,10 @@ export function cardLines(card: Card, { buttons = true }: { buttons?: boolean } 
 }
 
 const OPENING = /^ {0,3}(`{3,}|~{3,})[ \t]{0,8}([^\s`]*)(.*)$/;
+/** A card's `text` is the block written out whole: its fences, with a title or keys written outside them moved in. */
 export interface CardBlock { kind: "card" | "markdown"; text: string; body?: string }
 
-/** Cuts a reply at its card blocks; a card's `text` keeps its fences and `body` is what they hold. */
+/** Cuts a reply at its card blocks. */
 export function cardBlocks(markdown: string): CardBlock[] {
   if (!markdown.includes("```") && !markdown.includes("~~~")) return [{ kind: "markdown", text: markdown }];
   const lines = markdown.split("\n");
@@ -452,19 +456,28 @@ export function cardBlocks(markdown: string): CardBlock[] {
     const closes = (line: string) => { const bare = line.trim(); return bare.length >= mark.length && bare === mark[0]!.repeat(bare.length); };
     let end = index + 1;
     while (end < lines.length && !closes(lines[end]!)) end++;
-    const whole = lines.slice(index, end + 1);
     if (isCardFence(opened[2]!)) {
       flush();
       let after = end + 1;
       while (after < lines.length && !lines[after]!.trim()) after++;
       const keys = end < lines.length && after < lines.length && buttonsOf(lines[after]!.trim()) ? lines[after]!.trim() : "";
       const title = opened[3]!.trim();
-      blocks.push({ kind: "card", text: whole.join("\n"), body: [...(title && title !== CARD_OPEN ? [title] : []), ...lines.slice(index + 1, end), ...(keys ? [keys] : [])].join("\n") });
+      const open = title === CARD_OPEN;
+      const body = [...(title && !open ? [title] : []), ...lines.slice(index + 1, end), ...(keys ? [keys] : [])].join("\n");
+      blocks.push({ kind: "card", text: `${mark}card${open ? ` ${CARD_OPEN}` : ""}\n${body}\n${mark}`, body });
       if (keys) end = after;
-    } else prose.push(...whole);
+    } else prose.push(...lines.slice(index, end + 1));
     index = end;
   }
   flush();
+  // keys a model leaves as the reply's own last line stay there, as keys
+  const last = blocks.at(-1);
+  const end = last?.kind === "markdown" && blocks.length > 1 ? /^([\s\S]*\n)?[ \t]*(\[[^\n]+\])\s*$/.exec(last.text) : null;
+  if (end && buttonsOf(end[2]!)) {
+    if (end[1]?.trim()) last!.text = end[1];
+    else blocks.pop();
+    blocks.push({ kind: "card", text: `\`\`\`card\n${end[2]}\n\`\`\``, body: end[2] });
+  }
   return blocks;
 }
 

@@ -281,7 +281,9 @@ function compileWhole(source: string, names: ReadonlyMap<string, FormulaName>): 
     const reader = new Reader(text, names, !SHARES.test(text));
     const node = reader.sum();
     const unit = asPercent ? "%" : reader.rest();
-    if (unit && !UNIT.test(unit)) return null;
+    // "monthly savings growth formula" is a phrase that happens to start with a name
+    const sum = unit ? text.slice(0, text.length - unit.length) : text;
+    if (unit && (!UNIT.test(unit) || unit.split(/\s+/).length > 3 || !/[\d+*/^()-]/.test(sum))) return null;
     return { run: node.run, uses: reader.uses, unit: unit.replace(/^\((.*)\)$/, "$1").trim(), currency, money: Boolean(currency) || node.money === 1 };
   } catch (error) {
     if (error instanceof Unreadable) return null;

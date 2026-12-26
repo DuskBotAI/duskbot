@@ -83,6 +83,7 @@ import { sendCancelTool } from "@/lib/cancel-tool";
 import { friendlyError } from "@/lib/plain-error";
 import { shownReplyText } from "@/state/live-reply";
 import { ChatMarkdown } from "./ChatMarkdown";
+import { CardHostContext, useCardHost } from "./card/card-host";
 import { TranscriptStaging } from "./transcript-staging";
 import { LiveToolsContext, useLiveToolIds } from "@/hooks/use-live-tool-ids";
 import { VoiceNoteBubble, type VoiceNoteAttachment } from "./VoiceNoteBubble";
@@ -426,11 +427,12 @@ const Bubble = memo(function Bubble({
   const join: BubbleJoin = { above: joinAbove, below: joinBelow };
   // only rows that arrive while the conversation is open slide in; a reply that streamed in is already in place
   const fresh = !emerging && message.at > openedAt && !isSettledRow(message.id);
-  const reply = useReplySegments(conversational && !user && !peer && !replyTarget && message.kind === "text", text);
+  const carded = useMemo(() => !user && !peer && splitReplyBlocks(text).some((block) => block.kind === "card"), [user, peer, text]);
+  const reply = useReplySegments(conversational && !user && !peer && !replyTarget && !carded && message.kind === "text", text);
   const split = reply.segments.length > 1;
-  // each table of a reply draws as its own card between the reply's prose bubbles
+  // each table or card of a reply draws on its own between the reply's prose bubbles
   const blocks = useMemo(() => !user && !peer && !split && text ? splitReplyBlocks(text) : null, [user, peer, split, text]);
-  const tabled = Boolean(blocks?.some((block) => block.kind === "table"));
+  const tabled = Boolean(blocks?.some((block) => block.kind !== "prose"));
   const webhookView = user ? webhookMessageView(text) : null;
   const cited = user && !webhookView ? withoutCitationMarkers(text) : text;
   const attachments = user && !webhookView ? splitTranscriptAttachments(cited) : null;
@@ -1109,6 +1111,8 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
   const speakerViewer = state.config?.team && reactor !== "user" ? reactor : null;
   const cancels = state.instances.find((i) => i.instanceId === bot.modelSelection.instanceId)?.capabilities?.cancelActiveTool === true;
   const stopStep = advancedFeature(state.config, "advancedStopStep");
+  const sendFromCard = useCallback((text: string) => dispatch({ type: "send", botId: bot.id, threadId: bot.threadId, text }), [bot.id, bot.threadId, dispatch]);
+  const cardHost = useCardHost(bot.color, canWrite === false ? undefined : sendFromCard);
   const cancelTool = useMemo(() => cancels && canWrite !== false && stopStep
     ? (itemId: string) => sendCancelTool(api, { botId: bot.id, threadId: bot.threadId, itemId }, (error) => dispatch({ type: "error", message: friendlyError(error) }))
     : undefined, [cancels, canWrite, stopStep, bot.id, bot.threadId, dispatch]);
@@ -1398,7 +1402,7 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
             <div ref={topSentinelRef} className="h-2 w-full pointer-events-none" aria-hidden="true" />
           ) : null}
           {(windowedMessages.length === 0 || (latestVisibleIndex === -1 && hiddenCount === 0 && !bot.hasMore)) && !bot.busy && !transcriptPending && !greetingWritten && <EmptyChat bot={bot} />}
-          <ChatRowsContext.Provider value={rows}><LiveToolsContext value={liveTools}><ChatBusyContext value={busy}><FoldedNoticesContext value={folded}>
+          <ChatRowsContext.Provider value={rows}><CardHostContext value={cardHost}><LiveToolsContext value={liveTools}><ChatBusyContext value={busy}><FoldedNoticesContext value={folded}>
             <MessagesList
               messages={stoppedShown && !presenceShown && stopTail.note ? paintedMessages.filter((message) => message !== stopTail.note) : paintedMessages}
               transcript={messages}
@@ -1420,7 +1424,7 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
               onReply={selectReply}
               seamId={lastRowIsBubble && presenceShown && !artifactDraft ? lastShownRow?.id ?? null : null}
             />
-          </FoldedNoticesContext></ChatBusyContext></LiveToolsContext></ChatRowsContext.Provider>{artifactDraft && laterCount === 0 && <div className="contents" data-tuck={lastRowIsBubble ? "" : undefined}><ArtifactLiveRow draft={artifactDraft} /></div>}
+          </FoldedNoticesContext></ChatBusyContext></LiveToolsContext></CardHostContext></ChatRowsContext.Provider>{artifactDraft && laterCount === 0 && <div className="contents" data-tuck={lastRowIsBubble ? "" : undefined}><ArtifactLiveRow draft={artifactDraft} /></div>}
           {laterCount > 0 && (
             // clear of the jump-to-latest button, which floats over the transcript's last 40px while this shows
             <div className="mb-10 flex justify-center">

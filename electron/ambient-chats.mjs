@@ -10,10 +10,17 @@ const CHAT_TEXT = 500;
 /** At most this often, so a burst of summaries is one read. */
 export const CHATS_EVERY_MS = 1_500;
 
+/** A chat card's block (shared/chat-card.ts) as its lines: no fence, and none of its arithmetic or buttons. */
+export function cardWords(text) {
+  return text.replace(/^ {0,3}```[ \t]*(?:cards?|ui|chat-?card)\b[^\n]*\n([\s\S]*?)(?:^ {0,3}```[ \t]*$|$(?![\s\S]))/gim,
+    (_all, body) => body.split("\n").filter((line) => !/^\s*(?:\[[^\]]{2,}\]\s*)+$|^[^=:]+=\s*\S/.test(line))
+      .map((line) => line.replace(/\[[xX✓]\]\s*/, "☑ ").replace(/\[ ?\]\s*/, "☐ ").replace(/:\s*\S+ to [^,]+,(?=\s*\S)/, ":")).join("\n"));
+}
+
 /** Plain text of a message as the mini chat shows it: markdown marks and links reduced to their words, one line. */
 export function chatText(text) {
   if (typeof text !== "string") return "";
-  return text
+  return cardWords(text)
     .replace(/```[\s\S]*?```/g, " ")
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/`([^`]*)`/g, "$1")

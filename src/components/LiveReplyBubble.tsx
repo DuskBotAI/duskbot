@@ -5,7 +5,9 @@ import { closeOpenMarks, nextReveal, noteRevealed, streamingBlocks } from "@/lib
 import { shownReplyText, useLiveReplyText } from "@/state/live-reply";
 import { usePrefersReducedMotion } from "./mascot-clock";
 import { ChatMarkdown } from "./ChatMarkdown";
-import { SIMPLE_BOT_BUBBLE, SIMPLE_BUBBLE_MAX } from "./chat-bubble";
+import { SIMPLE_BOT_BUBBLE, SIMPLE_BUBBLE_MAX, SIMPLE_BUBBLE_TEXT } from "./chat-bubble";
+import { ReplyBlocks } from "./ReplyBlocks";
+import { splitReplyBlocks } from "@/lib/formatted-reply";
 import { MESSAGE_ROW } from "./MessageActions";
 
 const FRAME_MS = 48;
@@ -82,6 +84,17 @@ export function LiveReplyBubble({ threadId, mentionPeers, onGrow }: {
   }, [visible]);
 
   if (!visible) return null;
+  // a card stands between the reply's bubbles from its first line, where the landed message will have it
+  const pieces = splitReplyBlocks(closeOpenMarks(text));
+  if (pieces.some((piece) => piece.kind === "card")) {
+    return (
+      <div data-live-reply="" className="relative w-full" aria-hidden="true">
+        <div ref={bubble} data-chat-bubble="simple" data-bubble-group="" className={cn("w-full text-ink", SIMPLE_BUBBLE_TEXT)}>
+          <ReplyBlocks blocks={pieces} render={(block) => <ChatMarkdown text={block} mentionPeers={mentionPeers} />} />
+        </div>
+      </div>
+    );
+  }
   return (
     <div data-live-reply="" className="relative flex w-full flex-col items-start" aria-hidden="true">
       <div className="flex w-full items-center justify-start gap-1.5">

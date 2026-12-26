@@ -10,7 +10,8 @@ const live = (card: Card, moves: Record<string, number> = {}): Record<string, nu
   return Object.fromEntries(card.items.flatMap((item) => (item.kind === "result" ? [[item.label, values.get(item.key) ?? NaN]] : [])));
 };
 
-/** Every reply five small models gave to 20 everyday asks and 8 where a card is wrong, over three rounds of the prompt. */
+/** Every reply five small models gave to 20 everyday asks and 8 where a card is wrong, over five rounds of the prompt, the last two inside dusk's
+ * whole system prompt. */
 const REPLIES: Record<string, Record<string, Record<string, string>>> = JSON.parse(readFileSync(new URL("./fixtures/chat-card-replies.json", import.meta.url), "utf8"));
 const every = Object.values(REPLIES).flatMap((round) => Object.values(round).flatMap((model) => Object.values(model)));
 const bodies = every.flatMap((reply) => cardBlocks(reply).flatMap((block) => (block.body === undefined ? [] : [block.body])));
@@ -44,8 +45,8 @@ describe("parseCard", () => {
   });
 
   it("shows a slider nothing uses as a plain value, and as a slider while the card is still being written", () => {
-    expect(items("Monthly: $50 to $1,000, $200\nTotal: $13,600")[0]).toEqual({ kind: "fact", label: "Monthly", value: "$200 ($50 to $1,000)" });
-    expect(items("Water: 0 to 8, 5")[0]).toMatchObject({ kind: "progress", value: "5 of 8" });
+    expect(items("Monthly: $50 to $1,000, $200\nTotal: $13,600")[0]).toEqual({ kind: "fact", label: "Monthly", value: "$200 ($50 – $1,000)" });
+    expect(items("Water: 0 to 8, 5")[0]).toMatchObject({ kind: "progress", value: "5/8" });
     expect(parseCard("Monthly: $50 to $1,000, $200", { open: true })!.items[0]!.kind).toBe("slider");
     expect(parseCard("Hours: 9 to 17", { open: true })!.items[0]!.kind).toBe("fact");
   });
@@ -53,6 +54,7 @@ describe("parseCard", () => {
   it("keeps a formula it cannot reckon as text", () => {
     expect(items("Total = Bill * rate\nPeople: 4").map((item) => item.kind)).toEqual(["text", "fact"]);
     expect(cardLines(parseCard("Total = Bill * rate\nPeople: 4")!)).toContain("Total = Bill * rate");
+    expect(cardLines(parseCard("Monthly: $50\nBalance = monthly savings growth formula")!)).toContain("Balance: monthly savings growth formula");
   });
 
   it("drops a key that asks for what is already live, and a still copy of a moving number", () => {
@@ -130,6 +132,7 @@ describe("live results", () => {
   it("writes a result nobody can reckon as a dash", () => {
     expect(formatQuantity(1 / 0, "$", "")).toBe("–");
     expect(formatQuantity(-12.5, "$", "")).toBe("-$12.50");
+    expect(formatQuantity(53.475, "$", "")).toBe("$53.48");
     expect(formatQuantity(1234567.8, "", "km")).toBe("1,234,568 km");
   });
 });
@@ -151,6 +154,8 @@ describe("a reply holding cards", () => {
 
   it("takes in buttons written just below the card", () => {
     expect(cardBlocks("```card\nA: 1\n```\n\n[Show hotels]\n\nBye")).toMatchObject([{ kind: "card", body: "A: 1\n[Show hotels]" }, { kind: "markdown" }]);
+    expect(cardBlocks("```card\nA: 1\n```\nHow is that?\n\n[Fine] [Change it]")).toMatchObject([{ body: "A: 1" }, { text: "How is that?\n\n" }, { body: "[Fine] [Change it]" }]);
+    expect(cardBlocks("See [the page](https://a.b)\n[ok]")).toHaveLength(1);
   });
 });
 

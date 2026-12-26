@@ -1,6 +1,8 @@
+import { cardsAsText } from "../../shared/chat-card.ts";
+
 export function plainPreviewText(text: string): string {
   const escaped: string[] = [];
-  let out = text.replace(/\r\n?/g, "\n").replace(/\\([\\`*_{}[\]()#+\-.!|>~])/g, (_match, char: string) => {
+  let out = cardsAsText(text.replace(/\r\n?/g, "\n"), { buttons: false }).replace(/\\([\\`*_{}[\]()#+\-.!|>~])/g, (_match, char: string) => {
     escaped.push(char);
     return `\uE000${escaped.length - 1}\uE001`;
   });

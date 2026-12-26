@@ -56,10 +56,17 @@ On a dusk cloud that computer is ours. It stays out of the label only while noth
 
 Go only when every line is true:
 
-- [ ] A reply can be reported from the iPhone chat, or you accept the risk (guideline 1.2 asks for it; 1.x had it, 2.0 does not)
+- [ ] `feat/native-launch` is merged with the consent and report fixes, and the signed archive is made after that merge.
+      Build 2612260950 is a dry run of the script: **do not upload it**
+- [ ] "Report this reply" is in the iPhone chat (guideline 1.2), and the review notes name the step
+- [ ] "Before you chat" is asked before every way of sending: a chat, a room, Edit message, Regenerate response and
+      Continue in new chat (5.1.2)
+- [ ] On the watch, only a clear yes approves. Today a spoken answer that isn't in a short list of noes counts as Allow
+- [ ] The watch shows a waiting approval at once, not after about 8 seconds of listening
 - [ ] Settings, "Plan and billing" is safe for review (3.1.1): it links to the billing page on dusk.bot, also for
       people with no plan, and the new bot sheet can say "upgrade your plan"
-- [ ] An approval can be answered in the iPhone chat, or you accept that only notifications and the watch can
+- [ ] An approval can be answered in the iPhone chat, or you accept that only notifications and the watch can. Today the
+      chat only says "Thinking" while the list says "Needs you"
 - [ ] Customer Support is added to the App Privacy label
 - [ ] Updating from 1.6 on a real iPhone keeps the pairing, the sign-in and unsent messages
 - [ ] Push, reply from a notification and approve from a notification work on the uploaded build

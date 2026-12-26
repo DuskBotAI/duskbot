@@ -326,8 +326,7 @@ export class WaitManager {
     try {
       const alive = this.waits.filter((w) => this.options.sourceAlive(w.botId, w.threadId));
       if (alive.length !== this.waits.length) {
-        this.waits = alive;
-        this.save();
+        this.commit(() => { this.waits = alive; });
       }
       const now = this.now();
       const due = this.waits.filter((w) => !w.ending && now >= w.nextCheckAt);
@@ -351,6 +350,7 @@ export class WaitManager {
   private settle(now: number, verdicts: ReadonlyMap<WaitRecord, Verdict>): void {
     this.ticking = true;
     try {
+      const open = openWaitIds(this.waits);
       let decided = false;
       for (const wait of this.waits.slice()) {
         if (wait.ending) continue;
@@ -374,7 +374,10 @@ export class WaitManager {
         }
         decided = true;
       }
-      if (decided) this.save();
+      if (decided) {
+        this.save();
+        if (openWaitIds(this.waits) !== open) this.safely(() => this.options.changed?.());
+      }
 
       for (const wait of this.waits.slice()) {
         if (!wait.ending) continue;

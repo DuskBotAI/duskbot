@@ -1,12 +1,14 @@
 import { existsSync, readFileSync, rmSync, statSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DATA_DIR } from "./config.ts";
+import * as embedding from "./memory-embed.ts";
 import { parseFactFile } from "./memory-facts.ts";
 import { flushMemoryJournal, JOURNAL_DIR, journalFile, readMemoryJournal, rotatedJournalFile, rotateMemoryJournal } from "./memory-journal.ts";
 import { MERGE_MARKER, mergeLoser, mergePairs, mergePrompt, parseMerge } from "./memory-merge.ts";
+import { recallFacts } from "./memory-recall.ts";
 import { createMemoryUpkeep } from "./memory-upkeep.ts";
 import { TIDY_MARKER } from "./memory-tidy.ts";
 import { closeMessageDb } from "./message-db.ts";
@@ -108,6 +110,51 @@ describe("bounded growth, nothing lost", () => {
     expect(old).toHaveLength(moved);
     expect(old[0]).toMatchObject({ id: "r0", before: null, canRevert: false });
     expect(existsSync(rotatedJournalFile(BOT))).toBe(true);
+  });
+});
+
+describe("negation in highly similar memories", () => {
+  beforeEach(() => {
+    vi.spyOn(embedding, "embedderReady").mockReturnValue(true);
+    vi.spyOn(embedding, "embedPassages").mockImplementation(async (texts) => texts.map(() => new Float32Array([1])));
+  });
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it("recalls a contracted correction instead of dropping it during capture", async () => {
+    const previous = "Atlas sends weekly reminders";
+    const text = "Atlas doesn't send weekly reminders";
+    const bot = { id: BOT, name: "Forge" };
+    ensureWorkspace(BOT);
+    writeMemoryFile(BOT, `- 2026-01-01 · ${previous}\n`);
+    const upkeep = createMemoryUpkeep({
+      bots: () => [bot], bot: () => bot, busy: () => false, addToAboutMe: () => 0, sourceLabel: () => "chat", quietMs: () => 60_000, tidyHour: () => 3,
+      now: () => new Date(2026, 10, 14, 12),
+      engine: () => ({ generateText: async () => JSON.stringify([{ text, kind: "fact", evidence: text, replaces: previous }]) }),
+    });
+    const report = await upkeep.capture({ botId: BOT, threadId: "updates", turns: [{ person: text, bot: "Thanks." }] });
+    upkeep.stop();
+    expect(report.added).toBe(1);
+    const result = await recallFacts({ memoryIds: [BOT], today: "2026-11-15", query: "Does Atlas send weekly reminders?" });
+    expect(result.facts.map(({ fact }) => fact.text)).toEqual([text]);
+  });
+
+  it("still considers equivalent negative rewordings for merge", async () => {
+    const pairs = await mergePairs([
+      { where: "MEMORY.md", line: 0, text: "Atlas does not send weekly reminders", date: "2026-01-01" },
+      { where: "MEMORY.md", line: 1, text: "Atlas doesn’t send weekly reminders", date: "2026-01-02" },
+    ]);
+    expect(pairs).toHaveLength(1);
+  });
+
+  it.each([
+    ["Atlas sends weekly reminders", "Atlas doesn't send weekly reminders"],
+    ["Atlas will send weekly reminders", "Atlas won’t send weekly reminders"],
+    ["Atlas can send weekly reminders", "Atlas cannot send weekly reminders"],
+  ])("excludes the reversal of '%s' from nightly merge", async (previous, changed) => {
+    expect(await mergePairs([
+      { where: "MEMORY.md", line: 0, text: previous, date: "2026-01-01" },
+      { where: "MEMORY.md", line: 1, text: changed, date: "2026-01-02" },
+    ])).toEqual([]);
   });
 });
 

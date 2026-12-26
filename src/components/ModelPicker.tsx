@@ -722,7 +722,7 @@ export function ModelPicker({
     open,
     close: () => close(false),
     content: (
-      <div ref={menuRef} id={menuId} data-model-picker-content="" data-presented="" onKeyDown={onMenuKey} className="flex flex-col">
+      <div ref={menuRef} id={menuId} data-model-picker-content="" data-presented="" onKeyDown={onMenuKey} className="flex min-h-0 flex-1 flex-col">
         {menuBody}
       </div>
     ),

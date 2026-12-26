@@ -64,6 +64,17 @@ export function createOutbox(prefs: OutboxPrefs, key: string, now: () => number 
 
   const fresh = (entry: Entry) => now() - entry.at < OUTBOX_MAX_AGE_MS;
   const handOver = ({ tries: _tries, ...one }: Entry) => { try { handBack(one); } catch {} };
+  function returnWaiting(entry: Entry) {
+    handOver(entry);
+    send?.({ type: "optimisticMessageRemoved", threadId: entry.threadId, sendId: entry.sendId });
+  }
+  function trimWaiting() {
+    if (entries.length <= MAX_ENTRIES) return;
+    const overflow = entries.filter((entry) => !inFlight.has(entry.sendId)).slice(0, entries.length - MAX_ENTRIES);
+    const removed = new Set(overflow);
+    entries = entries.filter((entry) => !removed.has(entry));
+    overflow.forEach(returnWaiting);
+  }
   function persist() {
     writing = writing.then(async () => {
       await loaded;
@@ -79,7 +90,11 @@ export function createOutbox(prefs: OutboxPrefs, key: string, now: () => number 
       const older = Array.isArray(saved) ? saved.filter(valid).filter((entry) => !known.has(entry.sendId)) : [];
       entries = [...older.filter(fresh), ...entries];
       const stale = older.filter((entry) => !fresh(entry));
-      if (stale.length) { persist(); stale.forEach(handOver); }
+      if (entries.length > MAX_ENTRIES || stale.length) {
+        trimWaiting();
+        persist();
+        stale.forEach(handOver);
+      }
     } catch {}
   })();
 
@@ -91,10 +106,7 @@ export function createOutbox(prefs: OutboxPrefs, key: string, now: () => number 
     if (stale.length) {
       entries = entries.filter((one) => !stale.includes(one));
       persist();
-      for (const one of stale) {
-        dispatch({ type: "optimisticMessageRemoved", threadId: one.threadId, sendId: one.sendId });
-        handOver(one);
-      }
+      stale.forEach(returnWaiting);
     }
     const entry = entries.find((one) => !inFlight.has(one.sendId));
     if (!entry || inFlight.size) { flushing = Boolean(entry && inFlight.size); return; }
@@ -108,7 +120,7 @@ export function createOutbox(prefs: OutboxPrefs, key: string, now: () => number 
       inFlight.add(one.sendId);
       if (entries.some((entry) => entry.sendId === one.sendId)) return;
       entries.push({ ...one, tries: 0 });
-      if (entries.length > MAX_ENTRIES) entries.splice(0, entries.length - MAX_ENTRIES);
+      trimWaiting();
       persist();
     },
     release(sendId) {
@@ -129,6 +141,7 @@ export function createOutbox(prefs: OutboxPrefs, key: string, now: () => number 
         if (flushing) next();
         return false;
       }
+      trimWaiting();
       persist();
       // the connection is still out: the next flush (reconnect, resume) picks up from here
       flushing = false;
@@ -140,6 +153,7 @@ export function createOutbox(prefs: OutboxPrefs, key: string, now: () => number 
       const { threadId } = entries[index]!;
       if (!entries.slice(0, index).some((entry) => entry.threadId === threadId && !inFlight.has(entry.sendId) && fresh(entry))) return false;
       inFlight.delete(sendId);
+      if (entries.length > MAX_ENTRIES) { trimWaiting(); persist(); }
       if (send && !flushing) next();
       return true;
     },

@@ -1,12 +1,12 @@
 # Offline verification
 
-From this directory run `python3 -B -m unittest discover -s scripts -v`. Pipe the sample JSON from SKILL.md to `python3 scripts/ledger.py` and expect one CSV row with amount -20.50 and check number 007.
+From this directory run `python3 -B -m unittest discover -s scripts -v`. Pipe the sample JSON from WORKFLOW.md to `python3 scripts/ledger.py` and expect one CSV row with amount -20.50 and check number 007.
 
 For a reimport test, copy the sample row into a top-level `prior_rows` array and set its `qbo_txn_id` to `"42"`. Leave the new row unchanged. Expect a nonzero exit, `Row 1: possible duplicate` on stderr and no CSV output. Change the historical check number to `"008"` and expect the original one-row CSV again.
 
 ## Prompt cost
 
-From the repository root with dependencies installed, compare rendered bytes with and without the skill. Run both workspace modes. Unrelated turns must add zero bytes. A matching request must still load the approval instructions.
+From the repository root with dependencies installed, compare rendered bytes with and without the skill. Run both workspace modes. Unrelated turns must add zero bytes. A match must include the approval rule and fit in 647 bytes with the fixture path (one tenth of the original 6,471-byte addition). This measures the injected instructions only. Reading the workflow on demand costs additional context.
 
 ```sh
 node --experimental-strip-types --input-type=module <<'JS'
@@ -14,6 +14,8 @@ import assert from "node:assert/strict";
 import { loadBundledSkills, renderSkillInstructions, selectBundledSkills } from "./server/skill-library.ts";
 
 const all = loadBundledSkills("skills");
+const ledger = all.find(skill => skill.manifest.id === "check-ledger");
+assert.ok(ledger);
 const base = all.filter(skill => skill.manifest.id !== "check-ledger");
 for (const includeRoot of [false, true]) {
   const render = (text, skills) =>
@@ -24,7 +26,11 @@ for (const includeRoot of [false, true]) {
   }
   for (const text of ["Handwritten check", "Check photos to CSV", "Reconcile bank statement",
                       "Post to QBO", "Post to QuickBooks"]) {
-    assert.match(render(text, all), /human approval prompt enforced by the connection/, text);
+    const prompt = render(text, all);
+    assert.match(prompt, /connector-enforced human approval per write/, text);
+    const bytes = Buffer.byteLength(prompt) - Buffer.byteLength(render(text, base));
+    assert.ok(bytes > 0 && bytes <= 647, text + " added " + bytes + " bytes");
+    console.log({ text, includeRoot, bytes });
   }
 }
 JS

@@ -601,3 +601,22 @@
 }
 :root[data-reduced-motion="true"] .md-rv { animation: md-rv-fade 160ms ease-out both; animation-delay: 0ms; }
 @keyframes md-rv-fade { from { opacity: 0; } }
+
+/* a frameless page's title and tools: read by a screen reader at rest, seen under a pointer, on keyboard focus and while
+   a tap, Point or its details hold them. The pointer has to stay a moment, so scrolling past shows nothing. */
+[data-page-bar] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dusk-duration-normal) var(--dusk-ease-out);
+}
+[data-page-bar]:is([data-page-bar="held"], :has(:focus-visible)) {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (hover: hover) {
+  :is([data-app]:hover [data-page-bar], [data-page-bar="over"]) {
+    opacity: 1;
+    pointer-events: auto;
+    transition-delay: var(--dusk-duration-fast);
+  }
+}

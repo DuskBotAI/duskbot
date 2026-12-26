@@ -1,5 +1,5 @@
 // A bot's page in the chat, artifact-style: its version stepper, Point, Share, Open in new tab and Full screen.
-import { useCallback, useEffect, useRef, useState, type MutableRefObject, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type MutableRefObject, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Copy, Crosshair, Globe, Loader2, Maximize2, Share2, Trash2, X } from "../../icons";
 import { useStore } from "@/state/store";
@@ -9,6 +9,7 @@ import { useCopyFeedback } from "@/lib/copy-text";
 import { t } from "@/lib/i18n";
 import { addPointedChip } from "@/lib/pointed-chips";
 import type { AppDocument, AppPayload } from "../../../shared/app";
+import { PAGE_POINTER_METHOD, type PagePointer } from "../../../shared/app-frame/helper";
 import { pointMessage, readPointEvent } from "../../../shared/app-frame/point";
 import type { PublishedPageCard } from "../../../shared/published-page";
 import { publishAppPage, unpublishPage } from "./app-api";
@@ -18,6 +19,8 @@ import { ASK_CHIP, ASK_CHIP_IDLE, ASK_CHIP_PICKED, ASK_PRIMARY_BUTTON } from "..
 /** A page starts at this height in the chat and grows to its content up to the cap, then scrolls inside. */
 export const PAGE_HEIGHT = { start: 520, cap: 560 } as const;
 const FLASH_MS = 2_500;
+/** Time for a mouse to go from the page to its bar. */
+const LEAVE_MS = 150;
 const TOOL =
   "flex size-7 shrink-0 items-center justify-center rounded-full text-ink-tertiary transition-colors hover:bg-ink/[0.07] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-40";
 
@@ -115,6 +118,48 @@ export function usePagePoint(args: { frame(): HTMLIFrameElement | null | undefin
     };
   }, []);
   return { pointing, toggle: () => set(!on.current), stop: () => { if (on.current) set(false); } };
+}
+
+/** What keeps a frameless page's bar up, as the page's own script tells it: a mouse over the page, or a tap on it. The
+ * next tap, or a press anywhere else in the chat, puts a tapped bar away. */
+export function usePagePointer(row: RefObject<HTMLElement | null>, frame: () => HTMLIFrameElement | null | undefined): "over" | "tapped" | null {
+  const [up, setUp] = useState<"over" | "tapped" | null>(null);
+  const latest = useRef(frame);
+  latest.current = frame;
+  useEffect(() => {
+    let leaving: ReturnType<typeof setTimeout> | undefined;
+    const onMessage = (event: MessageEvent) => {
+      const page = latest.current()?.contentWindow;
+      if (!page || event.source !== page || event.data?.jsonrpc !== "2.0" || event.data.method !== PAGE_POINTER_METHOD) return;
+      const kind = event.data.params?.kind as PagePointer | undefined;
+      clearTimeout(leaving);
+      if (kind === "tap") setUp((now) => (now ? null : "tapped"));
+      else if (kind === "over") setUp("over");
+      else if (kind === "leave") leaving = setTimeout(() => setUp(null), LEAVE_MS);
+    };
+    window.addEventListener("message", onMessage);
+    return () => {
+      clearTimeout(leaving);
+      window.removeEventListener("message", onMessage);
+    };
+  }, []);
+  useEffect(() => {
+    if (!up) return undefined;
+    const onPointer = (event: PointerEvent) => { if (!row.current?.contains(event.target as Node)) setUp(null); };
+    const type = up === "over" ? "pointermove" : "pointerdown";
+    document.addEventListener(type, onPointer, true);
+    return () => document.removeEventListener(type, onPointer, true);
+  }, [up, row]);
+  return up;
+}
+
+/** A frameless page's title and tools, out of the layout: over the chat just above the page, so never on its controls. */
+export function PageBar({ up, children }: { up: "over" | "held" | null; children: ReactNode }) {
+  return (
+    <div data-page-bar={up ?? ""} className="absolute bottom-full start-0 z-10 w-full pb-1.5 max-sm:w-[calc(100vw-2rem)]">
+      <div className="popover-surface flex flex-wrap items-center gap-x-1.5 gap-y-2 rounded-2xl p-2 ps-3 shadow-(--shadow-popover)">{children}</div>
+    </div>
+  );
 }
 
 export interface PageToolsProps {

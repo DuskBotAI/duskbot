@@ -9,7 +9,7 @@ import { AppDocumentError, fetchAppDocument, type AppFetchFailure } from "./app-
 import { APP_POOL_LIMITS, useAppPoolSlot, type AppPool } from "./app-pool";
 import { AppHeader, AppInfo, AppOpenButton, AppPlaceholder, AppStrip, APP_SURFACE } from "./AppChrome";
 import { AppFrame, type AppFrameHandle, type AppFrameProblem } from "./AppFrame";
-import { PAGE_HEIGHT, PageFullScreen, PageNotes, PageToolbar, usePagePoint, usePageShare, usePageVersion } from "./PageTools";
+import { PAGE_HEIGHT, PageBar, PageFullScreen, PageNotes, PageToolbar, usePagePoint, usePagePointer, usePageShare, usePageVersion } from "./PageTools";
 import { SIMPLE_BUBBLE_MAX } from "../chat-bubble";
 
 // a page or visualization stops where a message bubble does (full screen still opens it wide)
@@ -153,6 +153,7 @@ function AppRow({ botId, botName, threadId, message, payload, pool }: {
     threadId, appId: message.id, rev, title: payload.title, picked: () => setFullScreen(false),
   });
   const share = usePageShare(threadId, message.id, message.publishedPage);
+  const pointer = usePagePointer(row, () => frame.current?.iframe);
   const tools = { version, point, share, ready: Boolean(current), fullScreen: { open: fullScreen, toggle: () => { point.stop(); setFullScreen((open) => !open); } } };
 
   const reloadNow = () => {
@@ -195,6 +196,21 @@ function AppRow({ botId, botName, threadId, message, payload, pool }: {
   const noPage = !docKey || Boolean(loaded?.failure && !loaded.failure.offline);
   const state = collapsed ? "collapsed" : current ? "live" : noPage ? "unavailable" : slot.live ? "loading" : "idle";
   const infoId = `${uid}-info`;
+  const floating = page && !bordered && !collapsed && !noPage;
+
+  const header = (
+    <AppHeader
+      title={payload.title}
+      origin={origin}
+      infoId={infoId}
+      infoOpen={infoOpen}
+      onInfo={() => setInfoOpen((open) => !open)}
+      onReload={docKey ? reloadNow : undefined}
+      reloading={fetching && Boolean(current)}
+      bordered={bordered}
+      className={floating ? "min-w-0 flex-[1_1_11rem] items-center gap-1.5 p-0" : undefined}
+    />
+  );
 
   const body = collapsed ? null : fullScreen && current ? (
     <div data-app-box className={cn("relative w-full", bordered && "border-t border-transparent")} style={{ height }}>
@@ -235,18 +251,18 @@ function AppRow({ botId, botName, threadId, message, payload, pool }: {
       {...(page ? { "data-app-rev": rev } : {})}
       className={cn("w-full text-start", WIDTH)}
     >
-      <div className={cn(bordered ? APP_SURFACE : "w-full")}>
-        <AppHeader
-          title={payload.title}
-          origin={origin}
-          infoId={infoId}
-          infoOpen={infoOpen}
-          onInfo={() => setInfoOpen((open) => !open)}
-          onReload={docKey ? reloadNow : undefined}
-          reloading={fetching && Boolean(current)}
-          bordered={bordered}
-        />
-        {page && <PageToolbar {...tools} className={bordered ? "px-4 pb-3" : "pb-2"} />}
+      <div className={cn(bordered ? APP_SURFACE : "w-full", floating && "relative")}>
+        {floating ? (
+          <PageBar up={pointer === "tapped" || infoOpen || point.pointing ? "held" : pointer}>
+            {header}
+            <PageToolbar {...tools} className="max-sm:w-full" />
+          </PageBar>
+        ) : (
+          <>
+            {header}
+            {page && <PageToolbar {...tools} className={bordered ? "px-4 pb-3" : "pb-2"} />}
+          </>
+        )}
         {page && <PageNotes version={version} point={point} share={share} className={bordered ? "px-4 pb-3" : "pb-2"} />}
         {infoOpen && <AppInfo id={infoId} network={payload.network ?? { connect: [], resources: [] }} bytes={payload.bytes ?? 0} bordered={bordered} />}
         {collapsed && (

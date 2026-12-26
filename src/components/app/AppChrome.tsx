@@ -25,6 +25,7 @@ export function AppHeader({
   onReload,
   reloading = false,
   bordered,
+  className,
 }: {
   title: string;
   origin: string;
@@ -34,9 +35,10 @@ export function AppHeader({
   onReload?: () => void;
   reloading?: boolean;
   bordered: boolean;
+  className?: string;
 }) {
   return (
-    <div data-app-header className={cn("flex items-start gap-3", bordered ? "px-4 pb-3 pt-3.5" : "pb-2")}>
+    <div data-app-header className={cn("flex items-start gap-3", bordered ? "px-4 pb-3 pt-3.5" : "pb-2", className)}>
       <div className="min-w-0 flex-1">
         <div title={title} className="truncate text-[15px] font-semibold leading-6 text-ink"><bdi dir="auto">{title}</bdi></div>
         <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[13px] leading-snug text-ink-secondary">

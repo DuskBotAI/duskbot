@@ -173,6 +173,57 @@ describe("a bot's page", () => {
     expect(button("Reload app")).toBeTruthy();
   });
 
+  it("keeps a frameless page's title and tools out of the layout, and a framed page's in it", async () => {
+    await mount(row(htmlPayload({ border: false })));
+    const bar = find("[data-page-bar]")!;
+    expect(bar.className.split(/\s+/)).toEqual(expect.arrayContaining(["absolute", "bottom-full"]));
+    for (const label of ["About this app", "Reload app", "Point", "Share", "Full screen"]) expect(bar.contains(button(label)!), label).toBe(true);
+    expect(bar.closest("[aria-hidden=true], [hidden], [inert]")).toBeNull();
+    await mount(row(htmlPayload()));
+    expect(find("[data-page-bar]")).toBeNull();
+    expect(find("[data-app-header]")!.nextElementSibling!.hasAttribute("data-page-tools")).toBe(true);
+  });
+
+  it("holds a frameless page's bar while a tap, its details or Point want it", async () => {
+    await mount(row(htmlPayload({ border: false })));
+    const held = () => find("[data-page-bar]")!.dataset.pageBar === "held";
+    const tapped = { jsonrpc: "2.0", method: "dusk/pointer", params: { kind: "tap" } };
+    expect(held()).toBe(false);
+    await act(async () => { window.dispatchEvent(new MessageEvent("message", { data: tapped, source: window as unknown as MessageEventSource })); });
+    expect(held()).toBe(false);
+    await fromView(tapped);
+    expect(held()).toBe(true);
+    await act(async () => { button("Share")!.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); });
+    expect(held()).toBe(true);
+    await act(async () => { document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); });
+    expect(held()).toBe(false);
+    await fromView(tapped);
+    await fromView(tapped);
+    expect(held()).toBe(false);
+    await act(async () => button("About this app")!.click());
+    expect(held()).toBe(true);
+    await act(async () => button("About this app")!.click());
+    await act(async () => button("Point")!.click());
+    expect(held()).toBe(true);
+  });
+
+  it("shows a frameless page's bar while the page says a mouse is over it, and gives the mouse time to reach the bar", async () => {
+    await mount(row(htmlPayload({ border: false })));
+    const mouse = (kind: string) => fromView({ jsonrpc: "2.0", method: "dusk/pointer", params: { kind } });
+    await mouse("over");
+    expect(find("[data-page-bar]")!.dataset.pageBar).toBe("over");
+    await mouse("leave");
+    expect(find("[data-page-bar]")!.dataset.pageBar).toBe("over");
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 200)); });
+    expect(find("[data-page-bar]")!.dataset.pageBar).toBe("");
+  });
+
+  it("puts the title back in the layout when a frameless page has nothing to show", async () => {
+    await mount(row(htmlPayload({ border: false, doc: "", blocked: "too-large" })));
+    expect(find("[data-page-bar]")).toBeNull();
+    expect(find("[data-app-header]")).toBeTruthy();
+  });
+
   it("lists what the frame may reach, its size, and what is always off", async () => {
     await mount(row(htmlPayload()));
     await act(async () => button("About this app")!.click());

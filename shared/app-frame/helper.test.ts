@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { AppDocument } from "../app.ts";
 import { createAppBridge, type AppBridge } from "./bridge.ts";
 import { BOT_HTML_CSP, BOT_HTML_NETWORK } from "./csp.ts";
-import { APP_HELPER_SOURCE } from "./helper.ts";
+import { APP_HELPER_SOURCE, PAGE_POINTER_METHOD } from "./helper.ts";
 
 const DOC: AppDocument = {
   v: 1, messageId: "m1", rev: 0, srcdoc: "", csp: BOT_HTML_CSP,
@@ -20,16 +20,18 @@ function boot(engaged = true) {
   const page = new Window();
   pages.push(page);
   const listeners = new Set<Listener>();
+  const posted: string[] = [];
   let bridge: AppBridge;
   const parent = {
     postMessage(data: unknown) {
-      const copy = structuredClone(data);
+      const copy = structuredClone(data) as { method?: string };
+      if (copy.method) posted.push(copy.method);
       setTimeout(() => bridge.handleMessage({ source: frame, data: copy }), 0);
     },
   };
   const frame: Record<string, unknown> = {
     parent,
-    addEventListener(type: string, listener: Listener) { if (type === "message") listeners.add(listener); },
+    addEventListener(type: string, listener: Listener) { if (type === "message") listeners.add(listener); else page.addEventListener(type, listener as never, true); },
     postMessage(data: unknown) {
       const copy = structuredClone(data);
       setTimeout(() => { for (const listener of listeners) listener({ source: parent, data: copy }); }, 0);
@@ -56,7 +58,7 @@ function boot(engaged = true) {
   // The helper's free names, bound to this fake frame: it runs exactly as written.
   const run = new Function("window", "document", "ResizeObserver", "requestAnimationFrame", APP_HELPER_SOURCE);
   run(frame, page.document, undefined, (callback: () => void) => setTimeout(callback, 0));
-  return { bridge, seen, frame, root: page.document.documentElement, dusk: () => frame.dusk as {
+  return { bridge, seen, posted, page, frame, root: page.document.documentElement, dusk: () => frame.dusk as {
     send(text: string): Promise<void>; open(url: string): Promise<void>; setContext(text: string): Promise<void>; theme: string;
   } };
 }
@@ -102,5 +104,30 @@ describe("the bot-page helper", () => {
     const original = page.dusk();
     expect(() => { "use strict"; (page.frame as { dusk: unknown }).dusk = {}; }).toThrow();
     expect(page.dusk()).toBe(original);
+  });
+
+  it("tells the chat of a tap on the page, never of one on its controls, a drag, a long press or a mouse", () => {
+    const { page, posted } = boot();
+    page.document.body.innerHTML = "<svg role=\"img\"></svg><button><b>Play</b></button><div role=\"slider\"></div>";
+    const at = (type: string, on: string, init: Record<string, unknown>) =>
+      page.document.querySelector(on)!.dispatchEvent(Object.defineProperty(new page.PointerEvent(type, { bubbles: true, isPrimary: true, pointerType: "touch", ...init }), "timeStamp", { value: init.at ?? 0 }) as never);
+    const touch = (on: string, end: Record<string, unknown> = {}) => {
+      const before = posted.filter((method) => method === PAGE_POINTER_METHOD).length;
+      at("pointerdown", on, end.pointerType ? { pointerType: end.pointerType } : {});
+      at("pointerup", on, end);
+      return posted.filter((method) => method === PAGE_POINTER_METHOD).length - before;
+    };
+    expect(touch("svg")).toBe(1);
+    expect(touch("b")).toBe(0);
+    expect(touch("[role=slider]")).toBe(0);
+    expect(touch("svg", { clientY: 40 })).toBe(0);
+    expect(touch("svg", { at: 900 })).toBe(0);
+    expect(touch("svg", { pointerType: "mouse" })).toBe(0);
+    const before = posted.length;
+    at("pointermove", "svg", {});
+    expect(posted).toHaveLength(before);
+    at("pointermove", "svg", { pointerType: "mouse", at: 100 });
+    at("pointermove", "svg", { pointerType: "mouse", at: 120 });
+    expect(posted.slice(before)).toEqual([PAGE_POINTER_METHOD]);
   });
 });

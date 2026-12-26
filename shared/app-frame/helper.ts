@@ -14,6 +14,12 @@
 import { LEGACY } from "../../electron/legacy-names.mjs";
 import { APP_PROTOCOL_VERSION } from "../app.ts";
 
+/** frame → host, params { kind: PagePointer }. A frame in a process of its own can keep the pointer from its parent, and
+ * WebKit tells the parent nothing of a tap inside a frame. "over": a mouse moved on the page. "tap": a touch beside the
+ * page's controls. The page can post these too, so they only ever show and hide the page's own bar. */
+export const PAGE_POINTER_METHOD = "dusk/pointer";
+export type PagePointer = "over" | "leave" | "tap";
+
 export const APP_THEME_STYLE = [
   ":root{color-scheme:light dark;",
   "--color-text-primary:light-dark(#1d1d1f,#ececee);",
@@ -144,6 +150,30 @@ export const APP_HELPER_SOURCE = `(function () {
       return request("ui/update-model-context", { content: [{ type: "text", text: String(text) }] });
     }).then(function () {});
   };
+  var controls = "a,button,input,select,textarea,label,summary,video,audio,[onclick],[contenteditable],[tabindex]," +
+    "button,link,slider,tab,switch,checkbox,radio,option,menuitem".split(",").map(function (role) { return "[role=" + role + "]"; }).join(",");
+  var touch = null;
+  window.addEventListener("pointerdown", function (event) {
+    touch = event.pointerType === "touch" && event.isPrimary ? { x: event.clientX, y: event.clientY, at: event.timeStamp } : null;
+  }, true);
+  window.addEventListener("pointerup", function (event) {
+    var from = touch;
+    touch = null;
+    if (!from || event.timeStamp - from.at > 500 || Math.abs(event.clientX - from.x) + Math.abs(event.clientY - from.y) > 10) return;
+    var target = event.target;
+    if (target && target.closest && target.closest(controls)) return;
+    notify("${PAGE_POINTER_METHOD}", { kind: "tap" });
+  }, true);
+  var over = 0;
+  root.addEventListener("pointermove", function (event) {
+    if (event.pointerType !== "mouse" || (over && event.timeStamp - over < 50)) return;
+    over = event.timeStamp;
+    notify("${PAGE_POINTER_METHOD}", { kind: "over" });
+  }, { capture: true, passive: true });
+  root.addEventListener("pointerleave", function (event) {
+    over = 0;
+    if (event.pointerType === "mouse") notify("${PAGE_POINTER_METHOD}", { kind: "leave" });
+  });
   Object.defineProperty(window, "dusk", { value: api, enumerable: true });
   // pages written before the rename call the same api by its old name
   Object.defineProperty(window, ${JSON.stringify(LEGACY.short)}, { value: api });

@@ -128,6 +128,10 @@ export interface PlanCatalog {
   workFreeUntil: number | null;
   /** a first plan starts with this many free days; absent when there is no trial for this account */
   trialDays?: number;
+  /** the machines that trial covers, when not every shared one */
+  trialDesktops?: DesktopId[];
+  /** why this account's trial covers less, or none */
+  trialNote?: string;
 }
 
 /** what the builder holds and checkout buys: one subscription with a line per part */

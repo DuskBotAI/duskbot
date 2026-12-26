@@ -38,6 +38,8 @@ export function catalogFromWire(catalog: Catalog): PlanCatalog {
     yearlyDiscount: catalog.yearlyDiscountPercent / 100,
     workFreeUntil: catalog.freeWorkUntil,
     ...(catalog.trialDays ? { trialDays: catalog.trialDays } : {}),
+    ...(catalog.trialDesktops ? { trialDesktops: catalog.trialDesktops.map((kind) => desktopIds[kind]) } : {}),
+    ...(catalog.trialNote ? { trialNote: catalog.trialNote } : {}),
   };
 }
 

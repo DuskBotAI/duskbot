@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { api, ApiError, FIXTURE, type AccountData } from "../lib/api";
 import type { BillingOverview, ChangeOffer, CheckoutRequest, CloudDesktop, DesktopId, IdentityProvider, MachineSpec, NotificationPrefs, PlanCatalog, Selection } from "./contracts";
 import { fixtureCatalog } from "./fixtures";
+import { setRefusal } from "../lib/checkout-problem";
 import type { CancelSurvey, RetentionInput } from "./wire";
 
 export interface CloudData {
@@ -162,13 +163,19 @@ export function CloudDataProvider({ children, signedIn }: { children: ReactNode;
         // straight to the payment page: no refresh first, so nothing is drawn between the click and dodo
         window.addEventListener("pageshow", (event) => { if (event.persisted) window.location.reload(); }, { once: true });
         window.location.assign(answer.url);
-      } catch (e) { setError(apiError(e).message); opening.current = null; return false; }
+      } catch (e) {
+        const failed = apiError(e);
+        const kept = failed.code?.startsWith("trial_") === true;
+        setRefusal(kept ? failed.message : null);
+        if (kept) void refresh(); else setError(failed.message);
+        opening.current = null; return false;
+      }
       // on its way to the payment page: nothing is paid yet, so whoever asked keeps waiting instead of saying so
       return new Promise<never>(() => {});
     })();
     opening.current = open;
     return open;
-  }, [mutate]);
+  }, [mutate, refresh]);
 
   const power = useCallback(async (id: string, on: boolean) => {
     if (!active.current) return mutate(() => api.power(id, on));

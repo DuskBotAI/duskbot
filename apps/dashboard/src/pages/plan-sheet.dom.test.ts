@@ -86,6 +86,16 @@ test("a switch during the trial and a smaller plan both stop once to say $0 toda
   expect(changePlan).toHaveBeenCalledWith(expect.objectContaining({ desktop: "shared-m" }), 0);
 });
 
+test("a trial kept to plus shows on plus only, with the reason in plain words", async () => {
+  state.cloud = { catalog: { ...fixtureCatalog, trialDays: 3, trialDesktops: ["shared-s"], trialNote: "your free trial runs on plus." }, billing: billingFor(null), checkout: vi.fn() };
+  const { PlanSheet } = await import("./plan-sheet");
+  await mount(createElement(PlanSheet, { source: "dash_billing", start: "starter", onClose: () => {} }));
+  expect(button(/^start 3-day free trial$/)).not.toBeNull();
+  expect(document.body.textContent).toContain("your free trial runs on plus.");
+  await mount(createElement(PlanSheet, { source: "dash_billing", start: "pro", onClose: () => {} }));
+  expect(button(/^checkout$/)).not.toBeNull();
+});
+
 test("buying a work license on its own: one click asks once, the button holds while the page opens, and says so if it can't", async () => {
   let fail = (_ok: boolean) => {};
   const checkout = vi.fn((_req: object) => new Promise<boolean>((done) => { fail = done; }));

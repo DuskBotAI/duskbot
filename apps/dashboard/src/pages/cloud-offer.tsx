@@ -5,6 +5,7 @@ import cloudPink from "../art/cloud-pink.png";
 import computer from "../art/s-computer.webp";
 import poster from "../art/wide-layers.webp";
 import { useCloud } from "../data/cloud";
+import { checkoutProblem } from "../lib/checkout-problem";
 import type { CheckoutSource, PlanCatalog } from "../data/contracts";
 import { bundleOf, dollars } from "../data/pricing";
 import { useSession } from "../data/session";
@@ -34,11 +35,12 @@ export function Points({ className }: { className?: string }) {
 
 export const CHECKOUT_SOON = "paid plans open soon. your account is ready, and we'll email you when checkout opens.";
 
+type TrialTerms = Pick<PlanCatalog, "trialDays" | "trialDesktops">;
 /** the free days a first plan on this machine starts with: a dedicated machine is paid from its first day */
-export const trialFor = (catalog: Pick<PlanCatalog, "trialDays"> | null, desktop?: string | null) => (catalog?.trialDays && desktop !== "dedicated" ? catalog.trialDays : undefined);
+export const trialFor = (catalog: TrialTerms | null, desktop?: string | null) => (catalog?.trialDays && desktop !== "dedicated" && (!desktop || !catalog.trialDesktops || catalog.trialDesktops.some((id) => id === desktop)) ? catalog.trialDays : undefined);
 /** the checkout button while a first plan starts free, else null */
-export const trialAction = (catalog: Pick<PlanCatalog, "trialDays"> | null, desktop?: string | null) => { const days = trialFor(catalog, desktop); return days ? `start ${days}-day free trial` : null; };
-export const checkoutDone = (catalog: Pick<PlanCatalog, "trialDays"> | null, desktop?: string | null) => (trialFor(catalog, desktop) ? "your free trial started. your dusk cloud is being set up." : "paid. your dusk cloud is being set up.");
+export const trialAction = (catalog: TrialTerms | null, desktop?: string | null) => { const days = trialFor(catalog, desktop); return days ? `start ${days}-day free trial` : null; };
+export const checkoutDone = (catalog: TrialTerms | null, desktop?: string | null) => (trialFor(catalog, desktop) ? "your free trial started. your dusk cloud is being set up." : "paid. your dusk cloud is being set up.");
 
 /** checkout for a plan in one click: monthly, the first region, personal use; the plans page has every option */
 export function useQuickCheckout(source: CheckoutSource) {
@@ -52,7 +54,7 @@ export function useQuickCheckout(source: CheckoutSource) {
     setBusy(true); setError(null);
     const ok = await checkout({ source, kind: "plan", selection: planSelection(catalog, plan, { interval: "month", work: false }), bundle: null });
     if (ok) toast(checkoutDone(catalog, bundleOf(catalog, plan)?.desktop));
-    else setError("checkout didn't open. try again.");
+    else setError(checkoutProblem());
     setBusy(false);
   };
   return { busy, error, buy };

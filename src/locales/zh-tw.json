@@ -2826,6 +2826,7 @@
   "settings.botOrder.custom": "自訂順序",
   "settings.peerReplies.title": "顯示機器人之間的回覆",
   "settings.peerReplies.hint": "關閉後，機器人之間的回覆會摺疊在各自那則訊息下，直到你展開。",
+  "settings.sidebarApps.title": "在側邊欄顯示「連接應用程式」按鈕",
   "settings.sidebarFeedback.title": "在側邊欄顯示意見回饋按鈕",
   "settings.sidebarFeedback.hint": "你仍可以從帳號選單中提供意見回饋。",
   "engines.found.title": "在這台電腦上找到",

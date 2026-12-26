@@ -137,8 +137,8 @@
 .ans-ticks { position: relative; height: 20px; margin-top: 8px; }
 .ans-row { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: space-between; }
 .ans-row > i { width: 3px; height: 100%; border-radius: 1.5px; background: var(--card-faint); }
-.ans-row-done { clip-path: inset(-2px calc((1 - var(--at)) * 100% - 1px) -2px -2px); }
-.chat-card[dir="rtl"] .ans-row-done { clip-path: inset(-2px -2px -2px calc((1 - var(--at)) * 100% - 1px)); }
+.ans-row-done { clip-path: inset(-2px calc((1 - var(--at)) * (100% - 3px)) -2px -2px); }
+.chat-card[dir="rtl"] .ans-row-done { clip-path: inset(-2px -2px -2px calc((1 - var(--at)) * (100% - 3px))); }
 .ans-row-done > i { background: var(--card-mark); }
 .ans-slide { height: 44px; margin-block: 2px -4px; }
 .ans-slide .ans-row { inset-block: 12px 12px; }

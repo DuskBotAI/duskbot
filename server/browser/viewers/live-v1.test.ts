@@ -81,6 +81,37 @@ describe("the v1 live view on the new browser", () => {
     await expect(open("other")).rejects.toMatchObject({ status: 429 });
   });
 
+  it.each([false, true])("refreshes the phone only when the screencast is silent (Chrome paints: %s)", async (paints) => {
+    const { open, backend } = setup();
+    const { sse, action } = await open();
+    const chrome = backend.chrome;
+    const event = chrome.event.bind(chrome);
+    chrome.event = (method, params, session) => {
+      if (method !== "Page.screencastFrame") event(method, params, session);
+    };
+    const frames = () => sse.events.filter((item) => item.type === "frame");
+    sse.on("event", ({ type, data }) => { if (type === "frame") void action({ type: "ack", seq: data.seq }); });
+    await action({ type: "ack", seq: frames().at(-1)!.data.seq });
+    await action({ type: "take" });
+    await sleep(500);
+    const captures = () => chrome.sent.filter((sent) => sent.method === "Page.captureScreenshot").length;
+    const tap = { type: "input_mouse", x: 100, y: 40, button: "left", clickCount: 1, modifiers: 0 };
+    for (const input of [{ type: "navigate", url: `${ORIGIN}/a` }, { ...tap, eventType: "mouseReleased" }]) {
+      if (input.type === "input_mouse") await action({ ...tap, eventType: "mousePressed" });
+      const before = frames().length;
+      const initial = captures();
+      await action(input);
+      if (paints) {
+        chrome.event = event;
+        chrome.paint([...chrome.pages.values()].at(-1)!);
+        await sleep(600);
+        expect(captures()).toBe(initial);
+      }
+      await expect.poll(() => frames().length, { timeout: 2_000 }).toBeGreaterThan(before);
+      expect(frames().at(-1)!.data.format).toBe("jpeg");
+    }
+  });
+
   it("keeps one picture at the phone until it acknowledges it, sending the newest one next", async () => {
     const { open, backend } = setup();
     const { sse, action } = await open();

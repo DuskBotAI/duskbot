@@ -60,6 +60,12 @@ describe("the profile photo", () => {
     expect(fixture.dispatch).toHaveBeenCalledWith({ type: "profileSaved", profile: { avatarUrl: undefined } });
   });
 
+  it("shows an example name in the empty name field, not the label again", async () => {
+    await act(async () => root.render(createElement(ProfileFields)));
+    const name = host.querySelector<HTMLInputElement>('input[aria-label="Your name"]')!;
+    expect(name.placeholder).toBe("Alex");
+  });
+
   it("never sends the photo with a name or email save, so a stale copy cannot overwrite a newer one", async () => {
     fixture.config = { profile: { name: "Ada", email: "", avatarUrl: photo } };
     const sent: unknown[] = [];

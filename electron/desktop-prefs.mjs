@@ -1,6 +1,7 @@
 // What this desktop keeps whatever page its window shows, whichever port its own page is served on: the notices someone
 // closed, its usage-analytics switch, the app's language, whether
-// the person hid the window's rail of places and whether they turned the window's frame off.
+// the person hid the window's rail of places, whether they turned the window's frame off and whether they hid This computer
+// from the Server menu.
 import fs from "node:fs";
 import os from "node:os";
 import { onboardingHints } from "./onboarding-record.mjs";
@@ -60,6 +61,7 @@ function parse(raw) {
     ...(typeof record.talkShortcut === "boolean" ? { talkShortcut: record.talkShortcut } : {}),
     ...(isTalkKey(record.talkKey) ? { talkKey: record.talkKey } : {}),
     ...(typeof record.windowFrame === "boolean" ? { windowFrame: record.windowFrame } : {}),
+    ...(record.hideLocal === true ? { hideLocal: true } : {}),
     ...(Object.keys(quickAsks).length ? { quickAsks } : {}) };
 }
 
@@ -117,6 +119,13 @@ export function createDesktopPrefs({ read, write, frameByDefault = true }) {
     setWindowFrame(on) {
       const windowFrame = on !== false;
       if (current().windowFrame !== windowFrame && (typeof current().windowFrame === "boolean" || windowFrame !== frameByDefault)) save({ ...current(), windowFrame });
+    },
+    /** Whether the Server menu leaves This computer out while another place is on screen; false until the person hides it. */
+    hideLocal: () => current().hideLocal === true,
+    setHideLocal(hidden) {
+      if ((current().hideLocal === true) === (hidden === true)) return;
+      const { hideLocal: _old, ...rest } = current();
+      save(hidden === true ? { ...rest, hideLocal: true } : rest);
     },
   };
 }
@@ -181,4 +190,17 @@ export function registerDesktopPrefs({ prefs: given, ipcMain, read, write, page,
     return frameState();
   }));
   return null;
+}
+
+/**
+ * Whether the Server menu lists This computer while another place is on screen, on any page of the window (`guard`:
+ * main's), changed there only from the person's click, which the preload checks. `offered()`: there is another place to
+ * list; with none, This computer always shows. Settings keeps it listed either way, so hiding it is never a dead end.
+ */
+export function registerLocalInMenu({ ipcMain, guard, prefs, offered }) {
+  const hidden = () => offered() && prefs()?.hideLocal() === true;
+  const state = () => ({ offered: offered(), hidden: prefs()?.hideLocal() === true });
+  ipcMain.handle("workspaces:local-in-menu", guard(() => state()));
+  ipcMain.handle("workspaces:hide-local", guard((_event, on) => { prefs()?.setHideLocal(on === true); return state(); }));
+  return { hidden };
 }

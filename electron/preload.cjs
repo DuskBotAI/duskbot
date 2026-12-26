@@ -152,6 +152,11 @@ function invokeWithPlainError(channel, ...args) {
   });
 }
 
+function heard(channel, handler) {
+  ipcRenderer.on(channel, handler);
+  return () => ipcRenderer.removeListener(channel, handler);
+}
+
 const bridge = {
   platform: process.platform,
   arch: process.arch,
@@ -189,16 +194,10 @@ const bridge = {
     // Open a server of the person's own with its move to dusk cloud sheet, from a click on the rail's own page.
     cloudMove: (id) => isLocalPage || navigator.userActivation?.isActive === true
       ? ipcRenderer.invoke("workspaces:cloud-move", String(id)) : Promise.reject(new Error("Choose Move to dusk cloud.")),
-    onChanged: (cb) => {
-      const handler = () => cb();
-      ipcRenderer.on("workspaces:changed", handler);
-      return () => ipcRenderer.removeListener("workspaces:changed", handler);
-    },
-    onSwitching: (cb) => {
-      const handler = (_event, on) => cb(on === true);
-      ipcRenderer.on("workspaces:switching", handler);
-      return () => ipcRenderer.removeListener("workspaces:switching", handler);
-    },
+    localInMenu: () => ipcRenderer.invoke("workspaces:local-in-menu"),
+    hideLocal: (hidden) => (isLocalPage || navigator.userActivation?.isActive === true ? ipcRenderer.invoke("workspaces:hide-local", hidden === true) : Promise.reject(new Error("Choose to show or hide this computer."))),
+    onChanged: (cb) => heard("workspaces:changed", () => cb()),
+    onSwitching: (cb) => heard("workspaces:switching", (_event, on) => cb(on === true)),
     handLook: (look) => ipcRenderer.send("workspaces:switch-look", look),
     takeLook: () => { try { return ipcRenderer.sendSync("workspaces:switch-look-take") ?? null; } catch { return null; } },
     arrived: () => { try { return ipcRenderer.sendSync("workspaces:switch-arrived") === true; } catch { return false; } },

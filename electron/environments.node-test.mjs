@@ -559,6 +559,21 @@ test("a person who already has dusk cloud is never offered Add dusk cloud…", (
   assert.equal(items.some(item => item.id === "workspace-add-cloud"), false);
 });
 
+test("This Mac hidden from the switcher leaves it out while another place is on screen, and keeps it while it is the place on screen or the only one", () => {
+  const base = { onSwitch: () => {}, onConnect: () => {}, onForget: () => {}, platform: "darwin" };
+  const ids = (state, options) => env.workspaceMenuTemplate(state, { ...base, ...options }).map((item) => item.id ?? item.type);
+  const away = { environments: [{ id: "box", kind: "remote", name: "Box", origin: "https://box.example" }], activeId: "box" };
+  assert.deepEqual(ids(away, { hideLocal: true }), ["workspace-box", "separator", "workspace-connect", "workspace-forget"]);
+  assert.equal(ids(away, {}).includes("workspace-local"), true);
+  assert.equal(ids({ ...away, activeId: "local" }, { hideLocal: true }).includes("workspace-local"), true);
+  assert.equal(ids({ environments: [], activeId: "local" }, { hideLocal: true }).includes("workspace-local"), true);
+  const home = { ...base, homeOrigin: "https://mine.example", onLocal: () => {} };
+  const homeState = { environments: [{ id: "mine", kind: "remote", name: "My Cloud", origin: "https://mine.example", home: true }], activeId: "mine" };
+  assert.equal(ids(homeState, { ...home, hideLocal: true }).includes("workspace-local"), false);
+  assert.equal(ids(homeState, { ...home, hideLocal: true, localShown: true }).includes("workspace-local"), true);
+  assert.equal(ids(homeState, home).includes("workspace-local"), true);
+});
+
 test("another Cloud of the person's own whose plan ended keeps its saved place while the list still has it, address or not", () => {
   const saved = { environments: [{ id: "a", kind: "remote", name: "Client A", origin: "https://client-a.example.test", cloud: { id: "c-a", role: "owner" } }], activeId: "a" };
   const ended = env.reconcileOwnClouds(saved, [{ id: "c-a", role: "owner", name: "Client A", origin: null, status: "ended" }], () => "x");

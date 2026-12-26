@@ -6085,5 +6085,7 @@
   "chat.setupCard.close": "Chiudi domanda",
   "giveFeedback.history": "Feedback inviati",
   "giveFeedback.historyOneImage": "1 immagine",
-  "giveFeedback.historyImages": "{n} immagini"
+  "giveFeedback.historyImages": "{n} immagini",
+  "settings.docs.ws.showThisMac": "Mostra questo Mac nel menu dei server",
+  "settings.docs.ws.showThisComputer": "Mostra questo computer nel menu dei server"
 }

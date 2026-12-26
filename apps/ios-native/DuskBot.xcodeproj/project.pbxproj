@@ -26,6 +26,7 @@
 		16796E54C4106796210B0619 /* WatchMic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 688F563D64100F1F7279A93C /* WatchMic.swift */; };
 		17C9BB015E31A5713C37ECAF /* ProfileModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E826E91F75E492F2E7EC061 /* ProfileModel.swift */; };
 		186F33FC7E667A44BF823927 /* ChatWorkingLine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F74B52EAA858459830CD4988 /* ChatWorkingLine.swift */; };
+		1E43915CFA98A9CADFE647DE /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F448AB5877F7640C8A251F51 /* PrivacyInfo.xcprivacy */; };
 		1E5F5B1FDD449C1CF0E5233F /* Navigator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD9C8AE05D400BD3A53BE51B /* Navigator.swift */; };
 		1F9A7642381D0C82E5B48C54 /* PushPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB692D1F78311646B84AC1FD /* PushPresentation.swift */; };
 		1FD905943612A2727E57B62D /* AccountProviders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09B0ED9151C3CCE7C6258F55 /* AccountProviders.swift */; };
@@ -393,6 +394,7 @@
 		E7780BD647F673898EC4C157 /* Haptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Haptics.swift; sourceTree = "<group>"; };
 		ED5DB5F70FF10371A5CA0E6E /* DuskShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DuskShare.entitlements; sourceTree = "<group>"; };
 		EDFE9E0F84E03557C4FBAB91 /* GeistMono-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "GeistMono-Medium.ttf"; sourceTree = "<group>"; };
+		F448AB5877F7640C8A251F51 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		F4B14181CFB4F32892380A40 /* PushCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushCenter.swift; sourceTree = "<group>"; };
 		F74B52EAA858459830CD4988 /* ChatWorkingLine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatWorkingLine.swift; sourceTree = "<group>"; };
 		F863519B2279F2D536F4BF5C /* StillMascot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StillMascot.swift; sourceTree = "<group>"; };
@@ -447,6 +449,7 @@
 			isa = PBXGroup;
 			children = (
 				3055DEC07C1B3659A2C0F398 /* Assets.xcassets */,
+				F448AB5877F7640C8A251F51 /* PrivacyInfo.xcprivacy */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -1039,6 +1042,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C818785B059BBFE349540239 /* Assets.xcassets in Resources */,
+				1E43915CFA98A9CADFE647DE /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -3,8 +3,8 @@
 // control-dusk.ts's bindings only inside functions, so the import cycle is
 // harmless whichever loads first.
 import { spawn, type ChildProcess } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { dirname, extname, join, resolve } from "node:path";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -159,6 +159,34 @@ export function installedChrome(toolsDir = UI_TOOLS_DIR, platform: NodeJS.Platfo
   return null;
 }
 
+/** Runs `install` against a private home, then renames the unpacked Chrome into the tools directory. Test files run in
+ * parallel: one unpacking over a Chrome another had started got it killed by macOS (invalid code signature), and every
+ * launch of that copy after it. The first to finish wins; null when agent-browser found a system browser instead. */
+export async function installChromeAside(
+  toolsDir: string,
+  install: (home: string) => Promise<void>,
+  platform: NodeJS.Platform = process.platform,
+): Promise<string | null> {
+  const home = mkdtempSync(join(toolsDir, ".chrome-install-"));
+  try {
+    await install(home);
+    const unpacked = installedChrome(home, platform);
+    if (!unpacked) return installedChrome(toolsDir, platform);
+    const from = join(home, ".agent-browser", "browsers");
+    const to = join(toolsDir, ".agent-browser", "browsers");
+    const version = relative(from, unpacked).split(sep)[0]!;
+    mkdirSync(to, { recursive: true });
+    try {
+      renameSync(join(from, version), join(to, version));
+    } catch (error) {
+      if (!installedChrome(toolsDir, platform)) throw error;
+    }
+    return installedChrome(toolsDir, platform);
+  } finally {
+    rmSync(home, { recursive: true, force: true, maxRetries: 3 });
+  }
+}
+
 /** DUSK_AGENT_BROWSER_PATH, then the tools directory, then PATH; otherwise the
  * pinned download, verified by size and SHA-256. Chrome follows the same rule
  * with AGENT_BROWSER_EXECUTABLE_PATH. Both land once under UI_TOOLS_DIR. */
@@ -182,9 +210,10 @@ export async function ensureUiBrowser(
   let chrome = installedChrome(toolsDir);
   if (!chrome) {
     const started = Date.now();
-    await ensureChrome(binary, { env: sessionEnv({ home: toolsDir, session: "dusk-ui-install", chrome: null }, parentEnv), log });
+    const engine = binary;
+    chrome = await installChromeAside(toolsDir, (home) =>
+      ensureChrome(engine, { env: sessionEnv({ home, session: "dusk-ui-install", chrome: null }, parentEnv), log }));
     log(`Chrome ready in ${Date.now() - started}ms`);
-    chrome = installedChrome(toolsDir);
     if (!chrome) log("no Chrome for Testing under the tools directory; the session will use the browser agent-browser finds itself");
   }
   return { binary, chrome };

@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -12,7 +12,7 @@ import {
   launchVerificationServer,
   runControlDusk,
 } from "../scripts/control-dusk.ts";
-import { installedChrome, UI_MUTATING } from "../scripts/testing/control-dusk-ui.ts";
+import { installChromeAside, installedChrome, UI_MUTATING } from "../scripts/testing/control-dusk-ui.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
 
 describe("control-dusk command mapping", () => {
@@ -82,6 +82,33 @@ describe("control-dusk command mapping", () => {
     } finally {
       // synchronous removal is fine here: nothing spawned inside the directory
       void removeTempDir(dir);
+    }
+  });
+
+  it("never overwrites a Chrome another test run already installed", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "dusk-ui-tools-"));
+    const unpack = (home: string, body: string) => {
+      const version = join(home, ".agent-browser", "browsers", "chrome-153.0.8010.36");
+      mkdirSync(version, { recursive: true });
+      writeFileSync(join(version, "chrome"), body);
+    };
+    try {
+      let release!: () => void;
+      const held = new Promise<void>((done) => { release = done; });
+      const slow = installChromeAside(dir, async (home) => { unpack(home, "second"); await held; }, "linux");
+      expect(installedChrome(dir, "linux")).toBeNull();
+      const chrome = await installChromeAside(dir, async (home) => unpack(home, "first"), "linux");
+      expect(chrome).toBe(join(dir, ".agent-browser", "browsers", "chrome-153.0.8010.36", "chrome"));
+      const inode = statSync(chrome!).ino;
+      release();
+      expect(await slow).toBe(chrome);
+      expect(statSync(chrome!).ino).toBe(inode);
+      expect(readFileSync(chrome!, "utf8")).toBe("first");
+      expect(await installChromeAside(dir, async () => {}, "linux")).toBe(chrome);
+      await expect(installChromeAside(dir, async () => { throw new Error("offline"); }, "linux")).rejects.toThrow("offline");
+      expect(readdirSync(dir)).toEqual([".agent-browser"]);
+    } finally {
+      await removeTempDir(dir);
     }
   });
 

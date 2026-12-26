@@ -167,9 +167,9 @@ try {
     if (link) { simctl("openurl", target.udid, link); await sleep(4000); }
     const file = join(out, target.dir, `${name}.png`);
     simctl("io", target.udid, "screenshot", "--type=png", "--mask=ignored", file);
-    // App Store Connect refuses an alpha channel, which simctl always writes and BMP drops
-    const flat = join(work, "flat.bmp");
-    execFileSync("sips", ["-s", "format", "bmp", file, "--out", flat], { stdio: "ignore" });
+    // App Store Connect refuses an alpha channel, which simctl always writes and JPEG cannot hold
+    const flat = join(work, "flat.jpg");
+    execFileSync("sips", ["-s", "format", "jpeg", "-s", "formatOptions", "best", file, "--out", flat], { stdio: "ignore" });
     execFileSync("sips", ["-s", "format", "png", flat, "--out", file], { stdio: "ignore" });
     const size = pngSize(file);
     if (String(size) !== String(target.size)) throw new Error(`${file} is ${size.join(" x ")}, the App Store wants ${target.size.join(" x ")}`);

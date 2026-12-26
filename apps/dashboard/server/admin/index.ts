@@ -37,7 +37,7 @@ import { moneyIn, moneyViewOf, withoutOps, type MoneyView } from "./money-mode.t
 import { ReadUnavailable, createReadCache } from "./read-cache.ts";
 import { NOW_SLACK_MS, createWebWarmer, type WarmStore } from "./web-warm.ts";
 import { SITE_VISIT_EVENTS, V2Error, overviewV2, paymentsV2, peopleV2, personV2, type V2Source } from "./v2.ts";
-import { countsAsBought, dailyMessages, launchStrip, SUBSCRIBER_FILTERS, subscriberRows, timelineOf, trialTotals, usageOf } from "./subscribers.ts";
+import { countsAsBought, dailyMessages, launchStrip, SUBSCRIBER_FILTERS, subscriberRows, timelineOf, trialRiskLine, trialTotals, usageOf } from "./subscribers.ts";
 import type { BugReportStore } from "../bug-reports/store.ts";
 import { quote } from "../billing/pricing.ts";
 import type { StoredSubscription } from "../billing/store.ts";
@@ -282,7 +282,9 @@ export function createAdmin(options: AdminOptions) {
   function lastSeen(accountId: string, sessions = directory().sessions) {
     return sessions.filter(session => session.accountId === accountId).reduce<number | null>((best, session) => best === null || session.lastSeenAt > best ? session.lastSeenAt : best, null);
   }
-  function cloudRow(c: StoredCloud, emails: Map<string, string>) {
+  /** built once for a whole answer: one pass over what the service already holds in memory */
+  function riskLines(emails: ReadonlyMap<string, string>) { const notes = billing.service.trialNotes(); return (accountId: string) => trialRiskLine(notes.get(accountId), emails); }
+  function cloudRow(c: StoredCloud, emails: Map<string, string>, risk = riskLines(emails)) {
     const view = billing.clouds.view(c), sub = store().subscriptions.find(item => item.id === c.subscriptionId);
     const status = view.status, managed = !!billing.clouds.managed && !!c.managed;
     const usable = !c.ended && !(c.destroyAt !== null && c.destroyAt <= now());
@@ -305,7 +307,7 @@ export function createAdmin(options: AdminOptions) {
         egressAllow: managed && usable && !!billing.clouds.managed?.egressAllow && (view.egress?.state === "slowed" || view.egress?.state === "paused"),
         reopen: !!billing.clouds.reopen && (!!c.ended || c.reopenedUntil !== undefined && c.reopenedUntil > now()) && !c.review && c.suspended === null && !["destroyed", "destroying"].includes(c.status) && !(c.destroyAt !== null && c.destroyAt <= now()),
       },
-      reopenedUntil: c.reopenedUntil ?? null, updateTo,
+      reopenedUntil: c.reopenedUntil ?? null, updateTo, trialRisk: risk(c.accountId),
     };
   }
   const emailMap = () => new Map(directory().accounts.map(account => [account.id, account.email]));
@@ -415,12 +417,12 @@ export function createAdmin(options: AdminOptions) {
     const offset = int(url.searchParams.get("offset"), 0, 0, 1_000_000), limit = int(url.searchParams.get("limit"), 50, 1, 200);
     const filter = url.searchParams.get("filter") ?? "all";
     const { accounts, identities, sessions } = v.directory();
-    const clouds = v.clouds();
+    const clouds = v.clouds(), risk = riskLines(emailMap());
     let rows = accounts.map(account => {
       const devices = sessions.filter(session => session.accountId === account.id && session.kind !== "web");
       return { id: account.id, email: account.email, name: account.name, createdAt: account.createdAt, methods: ["email", ...identities.filter(item => item.accountId === account.id).map(item => item.provider)],
         plan: planOf(account.id), clouds: clouds.filter(c => c.accountId === account.id && c.status !== "destroyed").length, devices: devices.length,
-        platforms: [...new Set(devices.map(device => device.platform ?? "unknown"))], lastSeenAt: lastSeen(account.id, sessions), optOut: analytics.optedOut(account.id) };
+        platforms: [...new Set(devices.map(device => device.platform ?? "unknown"))], lastSeenAt: lastSeen(account.id, sessions), optOut: analytics.optedOut(account.id), trialRisk: risk(account.id) };
     });
     if (q) rows = rows.filter(row => row.email.includes(q) || (row.name ?? "").toLowerCase().includes(q) || row.id.toLowerCase() === q);
     if (filter === "paying") { const paying = new Set(v.store().subscriptions.filter(isPaying).map(sub => sub.accountId)); rows = rows.filter(row => paying.has(row.id)); }
@@ -435,7 +437,7 @@ export function createAdmin(options: AdminOptions) {
     const { accounts, identities, sessions } = directory();
     const account = accounts.find(item => item.id === id);
     if (!account) throw new AdminError(404, "not_found", "Not found.");
-    const emails = emailMap(), billingState = store();
+    const emails = emailMap(), risk = riskLines(emails), billingState = store();
     const workspaces = options.workspaces().filter(ws => ws.ownerAccountId === id);
     const sinceDay = dayKey(now() - 29 * DAY);
     const clouds = billing.clouds.list(id, true);
@@ -460,7 +462,7 @@ export function createAdmin(options: AdminOptions) {
         ({ id: invoiceId, amountCents, currency, status, createdAt, description, mode: mode ?? billingState.subscriptions.find(s => s.id === subscriptionId)?.mode ?? billing.operator.mode })),
       devices: sessions.filter(session => session.accountId === id).sort((a, b) => b.lastSeenAt - a.lastSeenAt)
         .map(({ id: sessionId, kind, name, platform, appVersion, createdAt, lastSeenAt }) => ({ id: sessionId, kind, name, platform, appVersion, createdAt, lastSeenAt })),
-      clouds: clouds.map(c => cloudRow(c, emails)),
+      clouds: clouds.map(c => cloudRow(c, emails, risk)),
       workspaces: workspaces.map(ws => ({ id: ws.id, name: ws.name, kind: ws.kind, version: ws.version, connectedAt: ws.connectedAt, lastReportAt: ws.lastReportAt,
         bots: ws.report?.bots?.length ?? 0, turns30d: workspaceTurns(ws, sinceDay), computers: ws.report?.computers?.computers.length ?? 0 })),
       timeline,
@@ -481,7 +483,7 @@ export function createAdmin(options: AdminOptions) {
     return {
       input: { now: time, accounts: accountIds ? accounts.filter(account => accountIds.has(account.id)) : accounts, sessions: mine(sessions), billing: { subscriptions: mine(state.subscriptions), invoices: state.invoices, feedback: state.feedback ?? [], customers: state.customers, ledger: state.ledger ?? [] },
         events: mine(events), people: mine(real(people)), snapshots: mine(real(snapshots)), workspaces: mine(v.workspaces()),
-        clouds: mine(v.clouds()).map(c => ({ accountId: c.accountId, workspaceId: c.workspaceId ?? null, status: billing.clouds.view(c).status })), planOf: subscriberPlan },
+        clouds: mine(v.clouds()).map(c => ({ accountId: c.accountId, workspaceId: c.workspaceId ?? null, status: billing.clouds.view(c).status })), planOf: subscriberPlan, risk: riskLines(emailMap()) },
       state, accounts, partialBefore: partialOf(events),
     };
   }
@@ -519,8 +521,8 @@ export function createAdmin(options: AdminOptions) {
 
   function clouds(url: URL, v: View) {
     const status = url.searchParams.get("status") ?? "live";
-    const emails = emailMap();
-    let rows = v.clouds().map(c => cloudRow(c, emails));
+    const emails = emailMap(), risk = riskLines(emails);
+    let rows = v.clouds().map(c => cloudRow(c, emails, risk));
     if (status === "live") rows = rows.filter(row => row.status !== "destroyed" && row.status !== "checkout");
     else if (status !== "all") rows = rows.filter(row => row.status === status);
     rows.sort((a, b) => b.createdAt - a.createdAt);

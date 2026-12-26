@@ -7,6 +7,7 @@ import type { PersonDay, SnapshotRow } from "../analytics/usage.ts";
 import type { BillingState, StoredSubscription } from "../billing/store.ts";
 import type { StoredWorkspace } from "../store.ts";
 import { isOpsMade } from "./money-mode.ts";
+import type { TrialNote } from "../billing/trial-guard.ts";
 import { paysOf, receivedIn, refundsOf } from "../analytics/subscriptions.ts";
 
 const DAY = 86_400_000;
@@ -103,7 +104,21 @@ function trialCheck(sub: Sub): string | null {
   if (sub.trialRefused) return sub.trialRefused === "prepaid" ? "trial refused: prepaid card" : "trial refused: card had a trial";
   return sub.trialFlags?.length ? `flagged: ${sub.trialFlags.map(flag => FLAG_LABEL[flag]).join(", ")}` : null;
 }
+const SIGNAL_WORDS: Record<string, string> = { own_domain: "own mail domain", disposable_domain: "throwaway mail domain", shared_mail_server: "mail server shared with other trials' domains", domain_repeat: "another trial from its domain today",
+  sibling_address: "address like another's today", network_repeat: "another trial from its network today", network_crowd: "many trials from its network today", device_repeat: "app install had a trial",
+  fresh_account: "minutes-old account", largest_size: "largest size", refused_card: "a card refused", refused_cards: "several cards refused", same_payer: "billing name like another trial's",
+  linked_blocked: "device or domain of a blocked account", near_blocked: "network of a blocked account", same_person: "same sign-in or mailbox had a trial" };
+/** the trial rules' view of a person in one line, or null when there is nothing to look at */
+export function trialRiskLine(note: TrialNote | undefined, emails: ReadonlyMap<string, string>): string | null {
+  if (!note) return null;
+  const words = note.signals.map(signal => SIGNAL_WORDS[signal] ?? signal.replace(/_/g, " "));
+  const parts = [note.blocked ? "blocked for abuse" : null, note.allowed ? "trial allowed by an admin" : null, note.level ? `${note.level} risk${words.length ? `: ${words.join(", ")}` : ""}` : null,
+    note.linked.length ? `shares ${[...new Set(note.linked.flatMap(link => link.by))].join(", ")} with blocked ${note.linked.slice(0, 3).map(link => emails.get(link.accountId) ?? "deleted account").join(", ")}${note.linked.length > 3 ? ` and ${note.linked.length - 3} more` : ""}` : null];
+  return parts.filter(Boolean).join(" · ") || null;
+}
 export interface SubscribersInput {
+  /** the trial rules' line per account (trialRiskLine) */
+  risk?(accountId: string): string | null;
   now: number;
   accounts: ReadonlyArray<{ id: string; email: string; name?: string | null; createdAt: number }>;
   sessions: ReadonlyArray<{ accountId: string; kind: string; platform?: string | null; lastSeenAt: number }>;
@@ -191,7 +206,7 @@ export function subscriberRows(input: SubscribersInput): SubscriberRow[] {
       renewsAt: bucket === "paid" || bucket === "trial" || bucket === "payment_problem" ? sub.currentPeriodEnd ?? sub.trialEndsAt ?? null : null,
       messages7d: msg.week, messages: msg.all, turns: use.turns, turns7d: use.week, failed: use.failed, engines: [...snap.engines].sort(), apps: appsOf.get(accountId) ?? 0,
       routines: snap.routines, bots: snap.bots, lastActive, platforms: [...platforms(accountId)].sort(), places: [...places(accountId)].sort(), cloud: clouds.get(accountId) ?? null,
-      atRisk: disputed.has(accountId) ? "dispute" : null, trialCheck: trialCheck(sub),
+      atRisk: disputed.has(accountId) ? "dispute" : null, trialCheck: [trialCheck(sub), input.risk?.(accountId)].filter(Boolean).join(" · ") || null,
     });
   }
   return rows.sort((a, b) => b.started - a.started);

@@ -131,6 +131,8 @@ export function freshManagedState(): HomeLifecycleState {
 export interface LifecycleDeps {
   /** the operator's alert (an email, or an incident): one per incident */
   alert?(entry: AuditEntry): void;
+  /** billing's answer to the provider's abuse lock on a cloud: true when the cloud is blocked for it */
+  abuseLocked?(cloud: StoredCloud, reason: string | null, since: number): boolean;
   provider: MachineProvider;
   image: MachineImage;
   backups: BackupStore;
@@ -358,6 +360,10 @@ export function createLifecycle(deps: LifecycleDeps) {
   };
   const lockOutage = (c: StoredCloud, open: boolean, since: number, text: string) =>
     deps.alert?.(outageEntry(open, now(), c.id, `provider-lock-${c.id}-${since}`, `cloud ${c.id.slice(0, 8)}: paused by the provider`, text));
+  function blockedForLock(c: StoredCloud, lock: { reason: string | null; since: number }): boolean {
+    try { return deps.abuseLocked?.(c, lock.reason, lock.since) === true; }
+    catch (error) { console.warn(`managed: cloud ${c.id}: billing did not answer its provider lock (${(error as Error).message}); it is asked again`); return false; }
+  }
   /** the provider paused this machine and we did not ask: the cloud reads as asleep and waits for the operator */
   function lockSeen(c: StoredCloud, lock: MachineLock) {
     const b = state(c), known = b.providerLock?.serverId === c.serverId ? b.providerLock : null;
@@ -368,7 +374,8 @@ export function createLifecycle(deps: LifecycleDeps) {
       const why = lock.reason ?? "no reason given";
       log(c, "provider_locked", "reconciler", lock.reason ?? "cooldown", { until: lock.until });
       console.warn(`managed: cloud ${c.id}: the provider paused its machine and refuses to start it (${why}); it waits for the operator`);
-      lockOutage(c, true, b.providerLock.since, `cloud ${c.id}: the provider paused its machine (${why})${lock.until === null ? "" : ` and refuses to start it until ${when(lock.until)}`}. It is not started again by itself. In admin, block it if it is abuse, or resume it to try once more.`);
+      const blocked = blockedForLock(c, b.providerLock);
+      lockOutage(c, true, b.providerLock.since, blocked ? `cloud ${c.id}: the provider paused its machine (${why}). It is on a free trial, so it was blocked and its plan cancelled before any charge. If that is wrong, unblock it in admin.` : `cloud ${c.id}: the provider paused its machine (${why})${lock.until === null ? "" : ` and refuses to start it until ${when(lock.until)}`}. It is not started again by itself. In admin, block it if it is abuse, or resume it to try once more.`);
     }
     deps.save(c);
   }

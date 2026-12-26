@@ -98,6 +98,10 @@ export interface Catalog {
   /** a first cloud plan starts with this many free days (a card is taken, the first charge comes after); absent when
    *  there is no trial or this account already had one */
   trialDays?: number;
+  /** the desktops this account's trial covers, when that is not every shared one */
+  trialDesktops?: Array<Exclude<DesktopKind, "none">>;
+  /** why this account's trial covers less, or none, in words for the person */
+  trialNote?: string;
   /** measured wake times per desktop kind (wake request to the desktop answering again), only once enough wakes were seen */
   wake?: Partial<Record<Exclude<DesktopKind, "none">, WakeStat>>;
 }
@@ -379,7 +383,7 @@ export interface BillingOverview {
  * errors: { error, code } with codes below.
  */
 export const BILLING_ERROR_CODES = ["billing_active", "signed_out", "invalid_request", "not_found", "forbidden", "rate_limited", "already_subscribed", "checkout_open", "cap",
-  "confirmation_required", "price_changed", "not_subscribed", "already_on_plan", "plan_change_unavailable", "change_in_progress", "payment_failed", "seats_full", "invite_invalid", "invite_other_email", "already_in_team", "discount_used", "discount_unavailable", "unavailable", "checkout_soon", "bad_signature", "admin_owned", "failed"] as const;
+  "confirmation_required", "price_changed", "not_subscribed", "already_on_plan", "plan_change_unavailable", "change_in_progress", "payment_failed", "seats_full", "invite_invalid", "invite_other_email", "already_in_team", "discount_used", "discount_unavailable", "unavailable", "checkout_soon", "trial_unavailable", "trial_smaller", "bad_signature", "admin_owned", "failed"] as const;
 export interface DeletionBlocker { kind: "subscription" | "cloud_desktop"; id: string; label: string; status: string }
 export interface DeleteAccountOptions { cancelBilling?: boolean; destroyDesktopsNow?: boolean }
 export type BillingErrorCode = (typeof BILLING_ERROR_CODES)[number];

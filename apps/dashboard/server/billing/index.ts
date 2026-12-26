@@ -31,6 +31,9 @@ import { createAdminRoutes } from "./admin-routes.ts";
 import { createTeams } from "./team.ts";
 import type { TeamMail } from "./team.ts";
 import type { LedgerEntry } from "./ledger.ts";
+import { createMailLookup, systemResolver, trialMode, trialRules } from "./trial-risk.ts";
+import type { MailResolver } from "./trial-risk.ts";
+import type { TrialGuardOptions } from "./trial-guard.ts";
 
 export interface BillingOptions {
   dataDir: string; publicUrl: string; dashboard: { state: DashboardState; changed(): void; close?(): void }; accounts: AccountResolver;
@@ -60,6 +63,8 @@ export interface BillingOptions {
    *  unless it says allowAdminOwned */
   adminEmails?: readonly string[];
   /** every deletion action of a managed cloud and fleet alerts, for the record; never an email */
+  /** what the trial rules (trial-guard.ts) read and tell; `resolver` stands in for DNS, which a loopback service never asks */
+  trials?: Omit<TrialGuardOptions, "mode" | "rules" | "mail"> & { resolver?: MailResolver };
   alert?: (entry: { at: number; cloudId: string; action: string; actor: string; reason: string; detail?: Record<string, string | number | boolean | null> }) => void;
 }
 export const ACCOUNT_CLOSE_UNAVAILABLE = "Your plan couldn't be cancelled with the payment provider just now, so nothing was deleted and your dusk cloud is still there; try again in a few minutes.";
@@ -108,7 +113,8 @@ export function createBilling(options: BillingOptions) {
   const pool = fakePool ? createPoolProvider({ driver: fakePool, now }) : { ...disabled, suspend: unavailable, resume: unavailable };
   // a managed backend (DUSK_MANAGED=1, apps/cloud-service): its provider key stays in this process; homes never receive it
   let billingStore: ReturnType<typeof createBillingStore> | null = null;
-  const managed = managedCloudFromEnv(env, { dataDir: options.dataDir, publicUrl: url.origin, loopback, sealKey, now, fetch: options.fetch,
+  let abuseLocked: ReturnType<typeof createBillingService>["abuseLocked"] | null = null;
+  const managed = managedCloudFromEnv(env, { abuseLocked: (cloud, reason, since) => abuseLocked?.(cloud, reason, since) ?? false, dataDir: options.dataDir, publicUrl: url.origin, loopback, sealKey, now, fetch: options.fetch,
     subscriptions: () => billingStore?.state.subscriptions ?? [], mail: options.mail, alert: options.alert });
   // the region list is only what can really run: the managed backend's one region unless a regional provider is attached
   const allManaged = !!managed && (["shared_s", "shared_m", "dedicated"] as const).every(kind => managed.kinds.includes(kind));
@@ -155,7 +161,10 @@ export function createBilling(options: BillingOptions) {
   const mode = billingProvider === "dodo" && dodoMode === "live" ? "live" as const : "test" as const;
   const retry = env.DUSK_BILLING_RETRY || "off";
   if (retry !== "off" && retry !== "paid" && retry !== "all") throw new Error("Invalid DUSK_BILLING_RETRY.");
-  const service = createBillingService({ store, provider, clouds, config, publicUrl: url.origin, now, notify: options.notify, onLedger: options.onLedger, onRetention: options.onRetention, mode, retry });
+  const trialChecks = trialMode(env.DUSK_TRIAL_RISK), rules = trialRules(env.DUSK_TRIAL_RULES);
+  const service = createBillingService({ ...(options.trials ? { trials: { ...options.trials, mode: trialChecks, rules, mail: createMailLookup(options.trials.resolver ?? (loopback ? null : systemResolver), now) } } : {}),
+    store, provider, clouds, config, publicUrl: url.origin, now, notify: options.notify, onLedger: options.onLedger, onRetention: options.onRetention, mode, retry });
+  abuseLocked = service.abuseLocked;
   if (options.accountExists) service.scrubDeleted(options.accountExists);
   // a deleted account's clouds left over from before (or by a failed step) are destroyed at start, then every 10 minutes
   service.destroyDeleted();

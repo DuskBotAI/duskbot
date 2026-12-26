@@ -942,6 +942,8 @@ export function createAuth(options: AuthOptions) {
     },
     /** whether an optional email may go to this account; required mail (billing, security, deletion) never asks */
     wantsEmail: (accountId: string, kind: keyof NotificationPrefs) => { const owner = account(accountId); return owner !== null && notificationsOf(owner)[kind]; },
+    /** a key for one other use, made from the service's secret and never equal to a key used here */
+    derivedKey: (use: string) => createHmac("sha256", store.secret).update(`derived-key\n${use}`).digest(),
     accountByEmail: (email: string) => state.accounts.find(item => item.email === email) ?? null,
     /** a test harness's reset (preview only, see app.ts): the same deletion the person's own Delete account runs */
     async deleteByEmail(email: string, options: { endBilling?: boolean } = {}): Promise<boolean> { const owner = state.accounts.find(item => item.email === cleanEmail(email)); if (!owner) return false; await deleteAccount(owner, { email: owner.email, ...(options.endBilling ? { cancelBilling: true, destroyDesktopsNow: true } : {}) }); return true; },

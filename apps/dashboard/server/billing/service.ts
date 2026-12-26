@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { CANCEL_ANSWERS, CLOUD_SWATCHES, RETENTION_OFFERS, RETENTION_OUTCOMES, RETENTION_STEPS, checkoutSource } from "../../../../shared/billing-api.ts";
 import type { CancelAnswer, RetentionInput, RetentionView, FunnelRow, FunnelView, DeletionBlocker, BillingErrorCode, BillingOverview, CancelSurvey, Cart, ChangePreview, ChangeTiming, CheckoutAnswer, CheckoutItem, InvoicePage, LicenseCheck, LicenseView, SubscriptionView } from "../../../../shared/billing-api.ts";
-import type { CloudsService, DesktopPlan } from "../clouds/types.ts";
+import type { CloudsService, DesktopPlan, StoredCloud } from "../clouds/types.ts";
 import { paidCloud, reopenedUntil } from "../clouds/service.ts";
 import { BILLING_CONFIG, catalogView } from "./plans.ts";
 import { TRIAL_DATA_DAYS } from "../../../cloud-service/src/retention.ts";
@@ -14,6 +14,10 @@ import type { WebhookHeaders } from "./webhook-signature.ts";
 import { appendLedger, draft, moneyOf } from "./ledger.ts";
 import type { LedgerDraft, LedgerEntry } from "./ledger.ts";
 import type { Attribution } from "./store.ts";
+import { checkoutName } from "./dodo-provider.ts";
+import { emailStem, trialEmail } from "./trial-risk.ts";
+import { abusive, createTrialGuard } from "./trial-guard.ts";
+import type { TrialGuardOptions, TrialNote } from "./trial-guard.ts";
 
 export class BillingError extends Error {
   status: number; code: BillingErrorCode; url?: string | null; blockers?: DeletionBlocker[];
@@ -34,6 +38,8 @@ export interface BillingServiceOptions {
   reconcileDelayMs?: number;
   /** each cancel flow step, after it is stored; never throws into billing */
   onRetention?: (entry: { accountId: string } & RetentionInput) => void;
+  /** the trial rules (trial-guard.ts); without them a trial is only bound to its address and card */
+  trials?: TrialGuardOptions;
   /** the provider's mode, stamped on each new subscription and payment: dodo test or live; the fake provider is test */
   mode?: BillingMode;
 }
@@ -48,6 +54,11 @@ export type BillingNotice =
   | { kind: "cancelled"; accountId: string; description: string; cloudId: string | null; endsAt: number | null; graceDays: number }
   | { kind: "winback"; accountId: string; description: string; cloudId: string | null; endsAt: number | null; graceDays: number };
 const day = 86_400_000;
+/** what a person reads when their plan starts without a trial; the page and the refused click say the same */
+export const TRIAL_COPY = {
+  trial_unavailable: "a free trial isn't available on this account. you can still start any plan today, paid from day one. questions? write to hello@dusk.bot.",
+  trial_smaller: "your free trial runs on plus. start it there, or take pro today, paid from day one. questions? write to hello@dusk.bot.",
+} as const;
 /** the winback email goes this many days after a person turned renewal off; one the sweep reaches past `lateDays` is let go */
 export const WINBACK = { afterDays: 7, lateDays: 14 } as const;
 /** a desktop's cancel survey (POST feedback) this recent is the one its cancel (POST clouds/:id/cancel) answers */
@@ -73,17 +84,6 @@ export const PAYMENT_RETRY_DAYS = [1, 3, 6] as const;
 /** a plan the operator gave rather than sold: its own checkout source, and what its one payment records */
 export interface OperatorGrant { source: "ops_grant" | "admin_comp"; amountCents?: number }
 const emailOf = (email: string) => email.trim().toLowerCase();
-/** one mailbox, for the one-trial rule: case, a +tag and gmail's dots don't make another address */
-export function trialEmail(email: string) {
-  const [local = "", domain = ""] = emailOf(email).split("@");
-  const name = local.split("+")[0]!, gmail = domain === "gmail.com" || domain === "googlemail.com";
-  return `${gmail ? name.replace(/\./g, "") : name}@${gmail ? "gmail.com" : domain}`;
-}
-/** an address less its trailing digits, dots and dashes ("leo.dev02" is "leo.dev"); too short a stem says nothing */
-function emailStem(email: string) {
-  const [local = "", domain = ""] = trialEmail(email).split("@"), stem = local.replace(/[\d._-]+$/, "");
-  return stem.length >= 5 && stem !== local ? `${stem}@${domain}` : null;
-}
 function fail(status: number, code: BillingErrorCode): never { throw new BillingError(status, code); }
 function serviceError(error: unknown): never { if (error instanceof BillingError) throw error; throw new BillingError(503, "unavailable"); }
 function guarded<A extends unknown[], R>(fn: (...args: A) => R): (...args: A) => R {
@@ -106,7 +106,7 @@ export function createBillingService(options: BillingServiceOptions) {
   const { store, provider, clouds } = options, state = store.state, config = options.config ?? BILLING_CONFIG;
   const now = options.now ?? Date.now, random = options.random ?? (bytes => randomBytes(bytes).toString("base64url"));
   const publicUrl = guarded(() => new URL(options.publicUrl).origin)();
-  state.cloudActions ??= []; state.teamInvites ??= []; state.teamLeaves ??= []; state.refunds ??= []; state.closures ??= []; state.providerCancels ??= []; state.duplicates ??= []; state.ledger ??= []; state.retention ??= []; state.retentionDiscounts ??= []; state.winbacks ??= [];
+  state.cloudActions ??= []; state.teamInvites ??= []; state.teamLeaves ??= []; state.refunds ??= []; state.closures ??= []; state.providerCancels ??= []; state.duplicates ??= []; state.ledger ??= []; state.retention ??= []; state.retentionDiscounts ??= []; state.winbacks ??= []; state.trialChecks ??= [];
   const confirmations = new Map<string, { accountId: string; subscriptionId: string; cart: Cart; total: number; expiresAt: number; version: number; timing: ChangeTiming; chargeCents: number }>();
   const mode: BillingMode = options.mode ?? "test";
   const queues = new Map<string, Promise<unknown>>();
@@ -139,6 +139,7 @@ export function createBillingService(options: BillingServiceOptions) {
     for (const row of state.customers) if (row.providerCustomerId && (providerCustomerId === undefined || row.providerCustomerId === providerCustomerId) && deleted(row.accountId)) { row.providerCustomerId = null; released++; }
     return released;
   }
+  const guard = options.trials && options.trials.mode !== "off" ? createTrialGuard(options.trials, { state, now, clouds: () => clouds.all?.() ?? [] }) : null;
   function ensureClosure(accountId: string, destroyDesktopsNow = false) {
     let closure = closureFor(accountId);
     if (!closure) {
@@ -203,6 +204,7 @@ export function createBillingService(options: BillingServiceOptions) {
     if (closure.steps.includes("scrubbed")) return;
     const original = closure.accountId, anonId = closure.anonId;
     const emails = new Set([...state.customers, ...state.checkouts].filter(row => row.accountId === original).map(row => emailOf(row.email)).filter(Boolean));
+    guard?.forget(original, anonId, state.subscriptions.some(sub => sub.accountId === original && sub.trialEndsAt !== undefined));
     clouds.scrubAccount(original, anonId);
     for (const rows of [state.customers, state.checkouts, state.subscriptions, state.invoices, state.feedback]) {
       for (const row of rows) if (row.accountId === original) row.accountId = anonId;
@@ -400,7 +402,7 @@ export function createBillingService(options: BillingServiceOptions) {
   }
   /** the free days a first cloud plan of this account starts with: one trial per account, and per email across accounts
    *  (a closed account's address signing up again); null signed out means the plain offer */
-  function trialDays(account: AccountRef | null, cart?: Cart): number | null {
+  function firstTrial(account: AccountRef | null, cart?: Cart): number | null {
     if (!config.trial || cart && !trialCovers(cart)) return null;
     if (!account) return config.trial.days;
     const email = trialEmail(account.email);
@@ -408,6 +410,23 @@ export function createBillingService(options: BillingServiceOptions) {
     // a prepaid card's refusal leaves a trial on another card; a card that already had one leaves none
     if (state.checkouts.some(checkout => owners.has(checkout.accountId) && checkout.trialRefused === "card_used")) return null;
     return state.subscriptions.some(sub => owners.has(sub.accountId) && usedPlan(sub)) ? null : config.trial.days;
+  }
+  const trialSize = (cart: Pick<Cart, "desktop">) => cart.desktop.kind === "shared_s" ? "small" as const : "large" as const;
+  function trialDays(account: AccountRef | null, cart?: Cart): number | null {
+    const days = firstTrial(account, cart);
+    if (days === null || !account || !guard) return days;
+    const allowed = guard.allowed(account);
+    return (cart ? allowed[trialSize(cart)] : allowed.small) ? days : null;
+  }
+  /** the free days on this account's page or app, and the desktops they cover when that is not all of them. what it leaves out
+   *  counts as shown, so choosing it buys the plan */
+  function trialOffer(account: AccountRef | null): { days: number; desktops?: Array<"shared_s" | "shared_m">; note?: string } | { days: null; note?: string } {
+    const days = firstTrial(account);
+    if (days === null || !account || !guard) return { days };
+    const allowed = guard.allowed(account);
+    guard.shown(account.id, [...(allowed.small ? [] : ["small" as const]), ...(allowed.large ? [] : ["large" as const])]);
+    if (!allowed.small) return { days: null, note: TRIAL_COPY.trial_unavailable };
+    return allowed.large ? { days } : { days, desktops: ["shared_s"], note: TRIAL_COPY.trial_smaller };
   }
   /** why this account's newest trial was ended before it ran, for the app's offer; a week after, nothing */
   function trialRefusal(account: AccountRef): TrialRefusal | null {
@@ -448,6 +467,52 @@ export function createBillingService(options: BillingServiceOptions) {
     if (state.invoices.some(invoice => invoice.checkoutId === checkout.id && invoice.status === "failed")) flags.push("declined_first");
     sub.trialFlags = flags;
     if (flags.length) console.warn(`billing: WARN trial ${sub.id} started with ${flags.join(", ")}`);
+  }
+  const bought = (sub: StoredSubscription) => !sub.review && sub.source !== "admin_comp" && sub.source !== "ops_grant";
+  /** the free trial this cloud runs on, for an account that never paid for anything. a paying customer's cloud, a grant, a
+   *  comp, App Review's cloud and a trial already past its end (its first charge may be on its way) are never one */
+  function freeTrialOf(cloud: StoredCloud): StoredSubscription | null {
+    const sub = state.subscriptions.find(row => row.id === cloud.subscriptionId);
+    if (!sub || sub.cloudId !== cloud.id || sub.accountId !== cloud.accountId || cloud.review || cloud.ended || cloud.reopenedUntil !== undefined) return null;
+    if (!bought(sub) || !inTrial(sub) || closureFor(sub.accountId)) return null;
+    return state.invoices.some(row => row.accountId === sub.accountId && row.status !== "failed" && row.amountCents > 0) ? null : sub;
+  }
+  /** the provider's abuse check locked a cloud's machine: on a free trial the cloud is blocked, its plan cancelled at the
+   *  provider before anything is charged, and the account gets no further trial. true when it is blocked now. safe to run
+   *  again at any point: the lock is marked answered last */
+  function abuseLocked(cloud: StoredCloud, reason: string | null, since: number): boolean {
+    if (guard?.mode !== "on" || !reason?.startsWith("abuse_") || !cloud.backend) return false;
+    const sub = freeTrialOf(cloud), lock = `${cloud.id}:${since}`;
+    const email = sub && (state.customers.find(row => row.accountId === sub.accountId)?.email || state.checkouts.find(row => row.id === sub.checkoutId)?.email);
+    if (!sub || !email || guard.exempt(email) || guard.lockSeen(sub.accountId, lock)) return abusive(cloud);
+    if (cloud.suspended === null) void clouds.suspend(cloud.id, "abuse_auto").catch(error => console.warn(`billing: blocking cloud ${cloud.id} failed, tried again (${(error as Error).message})`));
+    if (cloud.suspended === null) return false;
+    const before = copy(state);
+    try {
+      if (heldAtProvider(sub)) queueProviderCancel(sub.providerSubscriptionId!, true);
+      sub.cancelAtPeriodEnd = true; sub.providerEndedAt ??= now(); delete sub.pendingChange; delete sub.scheduledChange; sub.updatedAt = now(); sub.version++;
+      for (const row of state.winbacks!) if (row.subscriptionId === sub.id && row.sentAt === null) row.skipped = "closed";
+      guard.blocked(sub.accountId); guard.lockDone(sub.accountId, lock);
+      store.commit();
+    } catch (error) { Object.assign(state, before); throw error; }
+    console.warn(`billing: WARN cloud ${cloud.id} is on a free trial and the provider locked it (${reason}): blocked, its plan is cancelled and never charged`);
+    options.trials?.onDecision?.({ action: "cloud.auto_block", accountId: sub.accountId, cloudId: cloud.id, signals: reason });
+    kickProviderCancels();
+    return true;
+  }
+  /** locks a restart or a failed step left unanswered; a machine the operator lets try again is left alone */
+  function answerLocks() {
+    if (guard?.mode !== "on") return 0;
+    let blocked = 0;
+    for (const cloud of clouds.all?.() ?? []) {
+      const lock = cloud.managed?.providerLock;
+      if (!lock || lock.retry || lock.serverId !== cloud.serverId || guard.lockSeen(cloud.accountId, `${cloud.id}:${lock.since}`)) continue;
+      try { if (abuseLocked(cloud, lock.reason, lock.since)) blocked++; } catch (error) { console.warn(`billing: answering the lock of cloud ${cloud.id} failed, tried again (${(error as Error).message})`); }
+    }
+    // a blocked trial's cancel the provider did not take yet must land before the trial's end
+    const waiting = new Set(state.providerCancels!.filter(row => row.completedAt === null).map(row => row.id));
+    if (waiting.size && state.subscriptions.some(sub => sub.status === "active" && sub.providerEndedAt !== undefined && sub.providerSubscriptionId !== null && waiting.has(sub.providerSubscriptionId))) kickProviderCancels();
+    return blocked;
   }
   /** a subscription that ran: live now, or ever had a period, a trial or a payment. one whose checkout's card check or
    *  first payment failed ended before any of that and spent nothing */
@@ -710,7 +775,7 @@ export function createBillingService(options: BillingServiceOptions) {
       }
       sub.status = "active"; period(sub, event.nextBillingAt); if (event.type === "active") sub.cancelAtPeriodEnd = event.cancelAtPeriodEnd; checkout.status = "completed";
       // dodo sends subscription.active at checkout with next_billing_date at the trial's end: that first period is the trial
-      if (trialStarts && sub.currentPeriodEnd !== null) { sub.currentPeriodStart = now(); sub.trialEndsAt = sub.currentPeriodEnd; flagTrial(sub, checkout); }
+      if (trialStarts && sub.currentPeriodEnd !== null) { sub.currentPeriodStart = now(); sub.trialEndsAt = sub.currentPeriodEnd; if (checkout.trialSmall) sub.trialSmall = true; flagTrial(sub, checkout); guard?.ran(checkout); }
       refreshLicense(sub, checkout.email);
       if (sub.cloudId && sub.cart.desktop.kind !== "none") {
         if (first) cloudAction({ kind: checkout.revive && sub.cloudId === checkout.cloudId ? "revive" : "activate", cloudId: sub.cloudId, subscriptionId: sub.id, plan: desktopPlan(sub.cart) });
@@ -774,6 +839,7 @@ export function createBillingService(options: BillingServiceOptions) {
     } else if (event.type === "succeeded" && invoice.status === "failed") { Object.assign(invoice, { status: "paid", amountCents: event.amountCents, ...taxOf(event), currency: event.currency }); receipt(invoice, sub ?? null); }
     if (event.type === "succeeded" && event.amountCents === 0 && checkout.trialDays !== undefined && !checkout.card && event.card) {
       checkTrialCard(checkout, event.card);
+      if (event.payerName && event.payerName !== checkoutName(null, checkout.email)) guard?.payer(checkout.accountId, event.payerName, event.country ?? null);
       const row = state.subscriptions.find(row => row.checkoutId === checkout.id);
       if (row && !checkout.trialRefused) flagTrial(row, checkout);
     }
@@ -952,8 +1018,10 @@ export function createBillingService(options: BillingServiceOptions) {
   }
   void recoverUnapplied().catch(error => console.warn(`billing: recovering unapplied subscriptions failed (${(error as Error).message})`));
   try { expireLapsed(); } catch {}
-  const sweepLapsed = setInterval(() => { try { expireLapsed(); } catch {} }, 10 * 60_000);
+  const sweepLapsed = setInterval(() => { try { expireLapsed(); } catch {} try { if (guard?.sweep()) store.commit(); } catch {} }, 10 * 60_000);
   sweepLapsed.unref();
+  const sweepLocks = setInterval(() => { try { answerLocks(); } catch {} }, 60_000);
+  sweepLocks.unref();
   /** a failed charge's emails (the first, and for a paid plan 14 days in and 3 days before the data goes), and at the fix-by
    *  date the plan ends as a cancelled one does: cancelled at the provider, so it never charges for a cloud already gone */
   function dunning() {
@@ -1073,6 +1141,8 @@ export function createBillingService(options: BillingServiceOptions) {
     if (closureFor(account.id)) fail(409, "billing_active");
     if (!item || typeof item !== "object" || item.kind !== "cart") fail(400, "invalid_request");
     const url = returnUrl(input.returnPath);
+    const looking = guard && !input.operator && firstTrial(account) !== null ? guard.ready(account) : undefined;
+    if (looking) await looking;
     const source = input.operator?.source ?? checkoutSource(input.source);
     expireCheckouts(account.id, input.operator !== undefined);
     const cart = parsed(item.cart);
@@ -1093,6 +1163,16 @@ export function createBillingService(options: BillingServiceOptions) {
     if (((item.name !== undefined && (typeof item.name !== "string" || !item.name.trim() || item.name.trim().length > 100)) || (item.color !== undefined && !CLOUD_SWATCHES.includes(item.color)))) fail(400, "invalid_request");
     if (reused) return { v: 1, checkoutId: reused.id, checkoutUrl: reused.url!, cloudId: reused.cloudId, revives: reused.revive === true };
     const lines = providerCart(cart);
+    const first = input.operator ? null : firstTrial(account, cart), trial = first === null ? null : trialDays(account, cart);
+    if (first !== null && guard) {
+      const size = trialSize(cart), allowed = guard.allowed(account);
+      guard.noted(account, size); store.commit();
+      // nobody is taken to a page that charges today after a button that said free: said once, then the next click buys it
+      if (trial === null && !guard.told(account.id, size)) {
+        guard.shown(account.id, allowed.small ? ["large"] : ["small", "large"]);
+        fail(409, allowed.small ? "trial_smaller" : "trial_unavailable");
+      }
+    }
     // past its first minute an unpaid checkout is never handed out again: a dodo page someone already tried to pay on sends them straight back
     // (status=pending) until it lapses. each try gets a fresh page; a late payment on the old one still lands, and a
     // second plan of the same cart is cancelled and refunded (settleDuplicate)
@@ -1100,9 +1180,8 @@ export function createBillingService(options: BillingServiceOptions) {
     const revive = revivableCloud(account.id, cart);
     if (cart.desktop.kind !== "none" && !revive) cap(account.id);
     const cloud = revive ?? (cart.desktop.kind !== "none" ? clouds.order({ ...desktopPlan(cart), ...teamOf(cart, account.id, account.email), accountId: account.id, name: item.name?.trim() ?? "My Cloud", color: item.color ?? null, region: cart.desktop.region! }) : null);
-    const trial = input.operator ? null : trialDays(account, cart);
     const entry: StoredCheckout = { id: id("chk"), accountId: account.id, email: emailOf(account.email), kind: "cart", cart,
-      cloudId: cloud?.id ?? null, ...(revive ? { revive: true } : {}), providerSessionId: null, url: null, status: "open", source, ...(trial ? { trialDays: trial } : {}), createdAt: now(), openUntil: now() + config.checkoutOpenMinutes * 60_000,
+      cloudId: cloud?.id ?? null, ...(revive ? { revive: true } : {}), providerSessionId: null, url: null, status: "open", source, ...(trial ? { trialDays: trial, ...(guard && !guard.allowed(account).large ? { trialSmall: true as const } : {}) } : {}), createdAt: now(), openUntil: now() + config.checkoutOpenMinutes * 60_000,
       subscriptionId: null, amountCents: amount(quote(cart, config).totalCents), lines: quote(cart, config).lines };
     state.checkouts.push(entry); const owner = customer(account.id, account.email);
     if (!input.operator) record(draft({ key: `checkout.started:${entry.id}`, at: entry.createdAt, type: "checkout.started", via: "app", accountId: account.id, providerRef: entry.id,
@@ -1332,7 +1411,9 @@ export function createBillingService(options: BillingServiceOptions) {
   /** what a change does, priced by the provider: the charge now is the provider's own, tax included */
   async function planChange(sub: StoredSubscription, cart: Cart) {
     if (sub.scheduledChange && sameCart(sub.cart, cart)) return { timing: "undo" as const, mode: null, priced: quote(cart, config), lines: null, chargeCents: 0, taxCents: 0 };
-    const { timing, mode } = changeTiming(sub.cart, cart, trialing(sub), config);
+    // a trial kept to the small size: the largest one is paid from the day it starts, as a plan no trial covers is
+    const outgrows = trialing(sub) && sub.trialSmall === true && cart.desktop.kind !== "shared_s";
+    const { timing, mode } = outgrows ? { timing: "now" as const, mode: "end_trial" as const } : changeTiming(sub.cart, cart, trialing(sub), config);
     const priced = quote(cart, config), lines = providerCart(cart);
     const charge = timing === "now" ? await provider.previewChange({ subscriptionId: sub.providerSubscriptionId!, productId: lines[0].productId, addons: lines[0].addons, mode, billing: { interval: cart.interval, amountCents: priced.totalCents, currency: config.currency } })
       : { chargeCents: 0, taxCents: 0 };
@@ -1637,8 +1718,18 @@ export function createBillingService(options: BillingServiceOptions) {
     funnel: guarded(funnel), markReview: guarded(markReview), grantReview: guarded(grantReview),
     deletionBlockers: guarded(deletionBlockers), closeAccount: guarded(closeAccount), accountDeleted: guarded(accountDeleted), scrubDeleted: guarded(scrubDeleted), destroyDeleted: guarded(destroyDeleted), drainProviderCancels: guarded(drainProviderCancels), reconcileEndedAtProvider: guarded(reconcileEndedAtProvider),
     expireLapsed: guarded(expireLapsed), dunning: guarded(dunning), winbacks: guarded(winbacks),
-    catalog: guarded((account?: AccountRef | null) => { const trial = trialDays(account ?? null); return { ...catalogView(now(), config), ...(trial ? { trialDays: trial } : {}) }; }),
-    trialDays: guarded((account: AccountRef | null) => trialDays(account)), trialRefusal: guarded((account: AccountRef) => trialRefusal(account)), quote: guarded((input: unknown) => quote(parsed(input), config)), checkout: guarded(checkout), handleWebhook: guarded(handleWebhook),
+    catalog: guarded((account?: AccountRef | null) => {
+      const offer = trialOffer(account ?? null);
+      return { ...catalogView(now(), config), ...(offer.days ? { trialDays: offer.days } : {}), ...("desktops" in offer && offer.desktops ? { trialDesktops: offer.desktops } : {}), ...(offer.note ? { trialNote: offer.note } : {}) };
+    }),
+    trialOffer: guarded(trialOffer),
+    /** resolves within a moment, whatever the lookup does */
+    trialReady: guarded(async (account: AccountRef) => { if (guard && firstTrial(account) !== null) await guard.ready(account); }),
+    allowTrial: guarded((account: AccountRef) => { if (!guard) fail(503, "unavailable"); guard.allow(account.id); store.commit(); return trialDays(account); }),
+    seenDevice: guarded((accountId: string, install: string) => { if (guard?.device(accountId, install)) store.changed(); }),
+    trialNotes: guarded((): Map<string, TrialNote> => guard?.notes() ?? new Map()),
+    abuseLocked: guarded(abuseLocked), answerLocks: guarded(answerLocks),
+    trialDays: guarded((account: AccountRef | null, cart?: Cart) => trialDays(account, cart)), trialRefusal: guarded((account: AccountRef) => trialRefusal(account)), quote: guarded((input: unknown) => quote(parsed(input), config)), checkout: guarded(checkout), handleWebhook: guarded(handleWebhook),
     subscriptions: guarded((accountId: string) => state.subscriptions.filter(sub => sub.accountId === accountId).map(view)), licenses: guarded(licenses), licenseCheck: guarded(licenseCheck), addMember: guarded(addMember), removeMember: guarded(removeMember),
     cancel: guarded((account: AccountRef, subscriptionId: string, survey?: CancelSurvey) => setCancel(account, subscriptionId, true, survey)), keep: guarded((account: AccountRef, subscriptionId: string) => setCancel(account, subscriptionId, false)),
     feedback: guarded(feedback), retentionStep: guarded(retentionStep), cloudRetentionStep: guarded(cloudRetentionStep), retentionDiscount: guarded(retentionDiscount), previewChange: guarded(previewChange), change: guarded(change),
@@ -1649,6 +1740,6 @@ export function createBillingService(options: BillingServiceOptions) {
       catch (error) { console.warn(`billing: the card page for subscription ${sub.id} (${sub.status}) did not open (${(error as Error).message})`); throw error; }
     }),
     retryPayments: guarded(retryPayments),
-    invoices: guarded(invoices), invoiceDownload: guarded(invoiceDownload), overview: guarded(overview), appState: guarded(appState), close: guarded(() => { clearTimeout(reconcileAtStart); clearInterval(retryCloudActions); clearInterval(sweepDeleted); clearInterval(sweepLapsed); clearInterval(sweepDunning); confirmations.clear(); store.close(); }),
+    invoices: guarded(invoices), invoiceDownload: guarded(invoiceDownload), overview: guarded(overview), appState: guarded(appState), close: guarded(() => { clearTimeout(reconcileAtStart); clearInterval(retryCloudActions); clearInterval(sweepDeleted); clearInterval(sweepLapsed); clearInterval(sweepLocks); clearInterval(sweepDunning); confirmations.clear(); store.close(); }),
   };
 }

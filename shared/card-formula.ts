@@ -73,8 +73,9 @@ export function reckon(sum: Sum, values: ReadonlyMap<string, number>): number {
 
 const WORD = /[\p{L}\p{M}\p{N}]+/gu;
 const wordsOf = (name: string): string[] => name.replace(/\([^)]*\)/g, " ").normalize("NFKC").toLowerCase().match(WORD) ?? [];
-/** Two spellings of one name share a key: "Loan amount ($)", "loan_amount" and "LoanAmount". */
-export const nameKey = (name: string): string => wordsOf(name).join("") || name.trim().toLowerCase();
+const isShare = (name: string): boolean => /%\s*$/.test(name);
+/** Two spellings of one name share a key: "Loan amount ($)", "loan_amount" and "LoanAmount". "Tip %" and "Tip" are two. */
+export const nameKey = (name: string): string => (wordsOf(name).join("") || name.trim().toLowerCase()) + (isShare(name) && wordsOf(name).length ? "%" : "");
 
 function plainMaths(source: string): string {
   return source
@@ -91,7 +92,7 @@ class Reader {
   private depth = 0;
   private calls = 0;
   readonly uses = new Set<string>();
-  private readonly known: { key: string; words: string[] }[];
+  private readonly known: { key: string; words: string[]; share: boolean }[];
 
   private readonly text: string;
   private readonly names: ReadonlyMap<string, FormulaName>;
@@ -101,7 +102,7 @@ class Reader {
     this.text = text;
     this.names = names;
     this.scalePercent = scalePercent;
-    this.known = [...names].map(([key, name]) => ({ key, words: wordsOf(name.label) })).filter((name) => name.words.length)
+    this.known = [...names].map(([key, name]) => ({ key, words: wordsOf(name.label), share: isShare(name.label) })).filter((name) => name.words.length)
       .sort((a, b) => b.words.join("").length - a.words.join("").length);
   }
 
@@ -149,7 +150,7 @@ class Reader {
         continue;
       }
       if (/^of\s/i.test(this.text.slice(this.at))) this.at += 2;
-      else if (!op || /[-+^,)=;:]/.test(op) || !(op === "(" || this.nameHere() || this.functionHere())) { this.at = start; break; }
+      else if (!op || /[-+^,)=;:]/.test(op) || !(op === "(" || this.nameHere() || this.functionHere()) || this.unitHere()) { this.at = start; break; }
       const a = left, b = this.powered();
       left = { ...join(a, b), money: a.money + b.money, sum: ["*", a.sum, b.sum] };
     }
@@ -248,6 +249,11 @@ class Reader {
     return { ...all, percent: false, money: fn === "pow" || fn === "sqrt" ? 0 : Math.max(...args.map((arg) => arg.money)), sum: [fn as Operator, ...args.map((arg) => arg.sum)] };
   }
 
+  /** "/ 100 litres" ends in its unit, even when a slider is called Litres. */
+  private unitHere(): boolean {
+    return /^\p{L}[\p{L}\p{M}]{2,}$/u.test(this.text.slice(this.at).trim());
+  }
+
   private functionHere(): string {
     const word = /^[a-z]+(?:10|2)?/i.exec(this.text.slice(this.at))?.[0].toLowerCase() ?? "";
     return Object.hasOwn(FUNCTIONS, word) || Object.hasOwn(UNTURNS, word) || ["rad", "radians", "deg", "degrees"].includes(word) ? word : "";
@@ -259,7 +265,8 @@ class Reader {
     const rest = this.text.slice(this.at);
     if (!/^[\p{L}\p{N}]/u.test(rest)) return null;
     const lower = rest.toLowerCase();
-    for (const { key, words } of this.known) {
+    // "Tip %" is meant before "Tip" where both are names, and either way where only one is
+    for (const { key, words, share } of [...this.known.filter((name) => name.share && /^[^+*/^()-]*%/.test(lower)), ...this.known]) {
       let length = 0;
       const fits = words.every((word, index) => {
         if (index) length += /^[\s_.-]*/.exec(lower.slice(length))![0].length;
@@ -267,7 +274,11 @@ class Reader {
         length += word.length;
         return true;
       });
-      if (fits && !/^[\p{L}\p{N}_]/u.test(lower.slice(length))) return { key, length };
+      if (!fits || /^[\p{L}\p{N}_]/u.test(lower.slice(length))) continue;
+      // the name written out with its unit: "Loan term (years) * 12", "Tip %"
+      const after = (share ? /^\s*%/ : /^\s*\(\s*[\p{L}%°$€£/ ]{1,12}\s*\)(?!\s*[\p{L}\d(])/u).exec(lower.slice(length))?.[0] ?? "";
+      const inside = after.replace(/[\s()]/g, "");
+      return { key, length: length + (this.known.some((name) => name.key === inside) ? 0 : after.length) };
     }
     const word = /^[\p{L}\p{M}][\p{L}\p{M}\p{N}]*/u.exec(rest)?.[0];
     if (!word || word.length < 3 || this.functionHere() === word.toLowerCase()) return null;

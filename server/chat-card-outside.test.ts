@@ -35,12 +35,12 @@ describe("a reply with a card, read outside the chat", () => {
 describe("the card prompt", () => {
   it("teaches only lines the card reader draws", () => {
     const example = /```card\n([\s\S]*?)\n```/.exec(CARD_PROMPT)![1]!;
-    expect(parseCard(example)!.items.map((item) => item.kind)).toEqual(["title", "slider", "slider", "result"]);
+    expect(parseCard(example)!.items.map((item) => item.kind)).toEqual(["title", "slider", "slider", "result", "result"]);
     const taught = [...CARD_PROMPT.split("Other lines:")[1]!.matchAll(/`([^`]+)`/g)].map((match) => match[1]!);
     expect(parseCard(taught.join("\n"))!.items.map((item) => item.kind)).toEqual(["fact", "progress", "chart", "step", "button"]);
   });
 
   it("stays short", () => {
-    expect(CARD_PROMPT.length).toBeLessThan(720);
+    expect(CARD_PROMPT.length).toBeLessThan(1_000);
   });
 });

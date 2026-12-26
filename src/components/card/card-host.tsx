@@ -1,7 +1,8 @@
 import { createContext, useMemo, type Dispatch, type ReactNode } from "react";
 import type { Action } from "@/state/store";
 import type { MausColor } from "@/lib/mascot";
-import { GROK_BOT_FILLS, grokAccentText } from "@/lib/user-bubble-tone";
+import { mixSrgb, toneForSurface } from "@/lib/color-contrast";
+import { bothSchemes, grokFill } from "@/lib/user-bubble-tone";
 
 export interface CardHost {
   color?: MausColor;
@@ -24,8 +25,21 @@ export function CardChat({ color, botId, groupId, threadId, canSend, dispatch, c
   return <CardHostContext value={host}>{children}</CardHostContext>;
 }
 
-/** The bot's own colour, as its person's bubbles wear it. */
+/** Where a card's coloured words stand: on the bot's tint over the chat, or over the card's own fill. */
+const GROUND = { light: "#ffffff", dark: "#121212" } as const;
+/** The lightest and darkest a skin's thread or a card's fill gets, so words that pass on both ends pass between. */
+const FURTHEST = { light: "#d0dad9", dark: "#262626" } as const;
+export const CARD_TINT = 0.24;
+const WORDS_MIN = 4.5;
+
+function wordsOn(color: MausColor, scheme: "light" | "dark"): string {
+  const { bubble } = grokFill(color, scheme);
+  return [GROUND[scheme], FURTHEST[scheme]].reduce((words, ground) => toneForSurface(words, mixSrgb(bubble, ground, CARD_TINT), WORDS_MIN), bubble);
+}
+
+/** The bot's own colour, as its person's bubbles wear it, and that colour as words that read on its own tint. */
 export function cardHue(color: MausColor | undefined): Record<string, string> {
-  const fill = color && GROK_BOT_FILLS[color];
-  return fill ? { "--card-hue": fill.bubble, "--card-hue-ink": fill.ink, "--card-hue-text": grokAccentText(color) } : {};
+  if (!color) return {};
+  const light = grokFill(color, "light"), dark = grokFill(color, "dark");
+  return { "--card-hue": bothSchemes(light.bubble, dark.bubble), "--card-hue-ink": bothSchemes(light.ink, dark.ink), "--card-hue-text": bothSchemes(wordsOn(color, "light"), wordsOn(color, "dark")) };
 }

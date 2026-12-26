@@ -17,7 +17,7 @@ export interface CardPoint { label: string; value: number; text: string }
 export interface CardSlider {
   kind: "slider"; key: string; label: string; min: number; max: number; step: number; start: number; prefix: string; suffix: string;
 }
-/** `working`: a step another result uses (a letter, or a count on the way to an amount), reckoned but not shown. */
+/** `working`: a step another result uses (a letter, a name_like_this, or a count on the way to an amount), reckoned but not shown. */
 export interface CardResult { kind: "result"; key: string; label: string; formula: Formula; prefix: string; working?: boolean }
 export type CardItem =
   | { kind: "title" | "section" | "text" | "button"; text: string }
@@ -88,7 +88,7 @@ export function plainWords(text: string): string {
 }
 
 interface Quantity { value: number; prefix: string; suffix: string }
-const QUANTITY = new RegExp(String.raw`^(${MONEY})?\s*(${NUM})\s*([kK](?![\p{L}])|)\s*([\p{L}°%/²³$€£₹.'’\s-]{0,18}?)$`, "u");
+const QUANTITY = new RegExp(String.raw`^(${MONEY})?\s*(${NUM})\s*([kK](?![\p{L}])|)\s*((?!\s*[/-])[\p{L}°%/²³$€£₹.'’\s-]{0,18}?)$`, "u");
 function quantity(text: string): Quantity | null {
   const found = QUANTITY.exec(text.trim());
   if (!found) return null;
@@ -155,9 +155,11 @@ function sliderOf(label: string, value: string): (CardSlider & { sure: boolean }
 }
 
 /** A slider no result uses would move nothing, so it shows where it stands: "14/20", or "$200 ($50 – $1,000)". */
-function standing(slider: CardSlider): CardItem {
-  const [low, now, high] = [slider.min, slider.start, slider.max].map((value) => sliderText(slider, value)) as [string, string, string];
-  return slider.min <= 1 && slider.min >= 0 && !slider.prefix && !slider.suffix.startsWith("°") && (slider.suffix !== "%" || slider.max === 100)
+function standing(slider: CardSlider, asFact = false): CardItem {
+  const now = sliderText(slider, slider.start);
+  const ends = /^\p{L}/u.test(slider.suffix) ? { ...slider, suffix: "" } : slider;
+  const low = sliderText(ends, slider.min), high = sliderText(ends, slider.max);
+  return !asFact && slider.min <= 1 && slider.min >= 0 && !slider.prefix && !slider.suffix.startsWith("°") && (slider.suffix !== "%" || slider.max === 100)
     ? { kind: "progress", label: slider.label, value: slider.suffix === "%" ? now : `${formatQuantity(slider.start, "", "")}/${high}`, ratio: slider.start / slider.max }
     : { kind: "fact", label: slider.label, value: `${now} (${low} – ${high})` };
 }
@@ -485,6 +487,8 @@ export function parseCard(source: string, { open = false, template: asked }: Rea
 
   const moving = new Set([...drafts.flatMap((draft) => (draft.kind === "slider" ? [draft.key] : [])), ...[...results.values()].map((result) => result.key)]);
   const used = new Set([...results.values()].flatMap((result) => [...result.formula.uses]));
+  // with a sum nobody could reckon, a slider was one of its numbers, not how far something is
+  const lost = drafts.some((draft) => draft.kind === "equation" && !results.has(draft));
   const items: CardItem[] = [];
   for (const draft of drafts) {
     // a live answer needs no key that asks for it
@@ -493,14 +497,14 @@ export function parseCard(source: string, { open = false, template: asked }: Rea
       const result = results.get(draft);
       const written = result ? null : pair(draft.line.replace(BULLET, "")) ?? (/^[^-+*/^()=]+$/.test(draft.source) ? [draft.label, draft.source] as const : null);
       if (!result && moving.has(nameKey(draft.label)) && quantity(plainWords(draft.source))) continue; // a still copy of a number that moves
-      if (result) items.push(used.has(result.key) && ([...result.label].length <= 2 || (!result.formula.money && [...results.values()].some((other) => other.formula.money))) ? { ...result, working: true } : result);
+      if (result) items.push(used.has(result.key) && ([...result.label].length <= 2 || result.label.includes("_") || (!result.formula.money && !result.formula.unit && [...results.values()].some((other) => other.formula.money))) ? { ...result, working: true } : result);
       else if (written?.[0] && written[1]) items.push({ kind: "fact", label: written[0], value: written[1] });
       else {
         const last = items.at(-1);
         if (last?.kind === "text") last.text += `\n${draft.line}`;
         else items.push({ kind: "text", text: draft.line });
       }
-    } else if (draft.kind === "slider" && unsure.has(draft) && !used.has(draft.key)) items.push(unsure.get(draft)!);
+    } else if (draft.kind === "slider" && unsure.has(draft) && !used.has(draft.key)) { const still = unsure.get(draft)!; items.push(lost && still.kind === "progress" ? standing(draft, true) : still); }
     else items.push(draft);
   }
   const shown = gather(items, asked);
@@ -524,17 +528,23 @@ export function cardValues(card: Card, at: ReadonlyMap<string, number>): Map<str
   return values;
 }
 
-export function formatQuantity(value: number, prefix: string, unit: string): string {
+/** A number as a card shows it. `places` fixes the decimals; without it a reckoned number keeps three figures ("40.8 m",
+ * "386 km") and money its cents, since more would claim a precision nobody gave. */
+export function formatQuantity(value: number, prefix: string, unit: string, places?: number): string {
   if (!Number.isFinite(value)) return "–";
   const size = Math.abs(value);
   if (size >= 1e15) return `${prefix}${value.toExponential(2)}${unit && ` ${unit}`}`;
   const whole = Math.abs(value - Math.round(value)) < 1e-9;
-  const digits = whole ? 0 : prefix ? (size >= 10_000 ? 0 : 2) : size >= 1000 ? 0 : size >= 100 ? 1 : size >= 1 ? 2 : 3;
+  const digits = places ?? (whole ? 0 : prefix ? (size >= 10_000 ? 0 : 2) : size >= 100 ? 0 : size >= 10 ? 1 : size >= 1 ? 2 : 3);
   // 53.475 is a hair under itself in binary; money still rounds up
-  const number = (size * (1 + 1e-12)).toLocaleString("en-US", { minimumFractionDigits: prefix && digits ? 2 : 0, maximumFractionDigits: digits });
+  const number = (size * (1 + 1e-12)).toLocaleString("en-US", { minimumFractionDigits: places ?? (prefix && digits ? 2 : 0), maximumFractionDigits: digits });
   return `${value < 0 && Number(number.replace(/,/g, "")) ? "-" : ""}${prefix}${/\p{L}$/u.test(prefix) ? " " : ""}${number}${unit ? (/^[%°]/.test(unit) ? unit : ` ${unit}`) : ""}`;
 }
-export const sliderText = (slider: CardSlider, value: number): string => formatQuantity(value, slider.prefix, slider.suffix);
+/** A slider's own number is what the person set, so it is shown whole, never rounded further than its step. */
+export function sliderText(slider: CardSlider, value: number): string {
+  const own = decimals(Number(value.toFixed(6)));
+  return formatQuantity(value, slider.prefix, slider.suffix, own && slider.prefix ? 2 : own);
+}
 
 /** One card as plain lines, for everywhere it is read rather than drawn. */
 export function cardLines(card: Card, { buttons = true }: { buttons?: boolean } = {}): string[] {
@@ -603,6 +613,8 @@ export function cardBlocks(markdown: string): CardBlock[] {
   }
   return blocks;
 }
+
+export const hasCard = (markdown: string): boolean => cardBlocks(markdown).some((block) => block.kind === "card");
 
 /** The reply with each card written out as ordinary Markdown lines, for a messenger, a notification, a copy or a voice. */
 export function cardsAsText(markdown: string, options?: { buttons?: boolean }): string {

@@ -315,12 +315,13 @@ export function longCommandsPrompt(computer: ComputerPromptKind | null): string 
 export const CARD_PROMPT = `
 Two or more facts, progress, numbers over time, a plan or a what-if read best as a small card under your words, always in this fence:
 \`\`\`card
-# Dinner bill
-Bill: $20 to $200, $60
-Tip: 0% to 30%, 18%
-Total = Bill * (1 + Tip / 100)
+# Road trip
+Distance: 50 to 800 km, 300
+Fuel price: $1 to $3, $1.80
+Fuel = Distance * 7 / 100 litres
+Cost = Fuel * Fuel price
 \`\`\`
-\`Name: low to high, start\` is a slider and \`Name = arithmetic\` its live answer, always together. Other lines: \`Gate: B12\` a fact, \`Paid: 3/5\` progress, \`Rain: Mon 2, Tue 8, Wed 4\` a chart, \`- [ ] Pack\` a step, \`[Show hotels]\` as the card's last line a button that sends those words, only for a likely next question. No card for chat, advice, code or a one-line answer.
+\`Name: low to high, start\` is a slider and \`Name = arithmetic unit\` its live answer from names in the card, always together. Other lines: \`Gate: B12\` a fact, \`Paid: 3/5\` progress, \`Rain: Mon 2, Tue 8, Wed 4\` a chart, \`- [ ] Pack\` a step, \`[Show hotels]\` last, a button that sends those words. A card looks official: only what the person said, a tool returned or you worked out from those goes in it, never a guess (no status, price, time or forecast you were not given). No card for chat, advice, code or a one-line answer.
 `;
 /** `artifacts`: the bot has create_artifact (DUSK_ARTIFACTS). */
 export const widgetPrompt = (artifacts: boolean): string =>

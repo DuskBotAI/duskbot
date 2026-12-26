@@ -168,7 +168,7 @@
      ],
      "prefix": "",
      "unit": "m",
-     "shown": "40.82 m"
+     "shown": "40.8 m"
     }
    ],
    "constants": {}
@@ -176,13 +176,13 @@
   "plain": [
    "**Ball range**",
    "Angle: 45°",
-   "Range: 40.82 m"
+   "Range: 40.8 m"
   ],
   "move": {
    "angle": 30
   },
   "moved": {
-   "range": "35.35 m"
+   "range": "35.3 m"
   }
  },
  {

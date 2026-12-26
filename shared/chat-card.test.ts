@@ -10,7 +10,7 @@ const live = (card: Card, moves: Record<string, number> = {}): Record<string, nu
   return Object.fromEntries(card.items.flatMap((item) => (item.kind === "result" ? [[item.label, values.get(item.key) ?? NaN]] : [])));
 };
 
-/** Every reply five small models gave to 20 everyday asks and 8 where a card is wrong, over five rounds of the prompt, the last two inside dusk's
+/** Every reply five small models gave to 20 everyday asks and 8 where a card is wrong, over seven rounds of the prompt, the last four inside dusk's
  * whole system prompt. */
 const REPLIES: Record<string, Record<string, Record<string, string>>> = JSON.parse(readFileSync(new URL("./fixtures/chat-card-replies.json", import.meta.url), "utf8"));
 const every = Object.values(REPLIES).flatMap((round) => Object.values(round).flatMap((model) => Object.values(model)));
@@ -46,6 +46,7 @@ describe("parseCard", () => {
 
   it("shows a slider nothing uses as a plain value, and as a slider while the card is still being written", () => {
     expect(items("Monthly: $50 to $1,000, $200\nTotal: $13,600")[0]).toEqual({ kind: "fact", label: "Monthly", value: "$200 ($50 – $1,000)" });
+    expect(items("Years: 1 to 10, 5\nMonthly = Loan * monthly rate")[0]).toEqual({ kind: "fact", label: "Years", value: "5 (1 – 10)" });
     expect(items("Water: 0 to 8, 5")[0]).toMatchObject({ kind: "progress", value: "5/8" });
     expect(parseCard("Monthly: $50 to $1,000, $200", { open: true })!.items[0]!.kind).toBe("slider");
     expect(parseCard("Hours: 9 to 17", { open: true })!.items[0]!.kind).toBe("fact");
@@ -91,6 +92,14 @@ describe("formulas", () => {
     expect(run("max(3, 1,200) + round(2.345, 2) + sqrt(16)")).toBeCloseTo(206.35);
   });
 
+  it("finds a name written with its unit or its % sign", () => {
+    expect(run("Loan term (years) * 12", { "Loan term (years)": 5 })).toBe(60);
+    const card = parseCard("Bill: $10 to $500, $85\nTip %: 10% to 30%, 18\nTip = Bill * Tip %\nTotal = Bill + Tip")!;
+    expect(cardLines(card)).toEqual(["Bill: $85", "Tip %: 18%", "Tip: $15.30", "Total: $100.30"]);
+    const hundred = parseCard("Bill: $10 to $500, $85\nTip %: 0 to 30, 18\nTip = Bill * Tip % / 100\nTotal = Bill + Tip")!;
+    expect(cardLines(hundred).slice(2)).toEqual(["Tip: $15.30", "Total: $100.30"]);
+  });
+
   it("finds names however they are written", () => {
     expect(run("loan_amount * 2", { "Loan amount ($)": 5 })).toBe(10);
     expect(run("LoanAmount * 2", { "Loan amount": 5 })).toBe(10);
@@ -119,6 +128,11 @@ describe("formulas", () => {
 });
 
 describe("live results", () => {
+  it("carries the unit written after the arithmetic, and never rounds what the person set", () => {
+    const card = parseCard("Distance: 50 to 800 km, 300\nSpeed: 60 to 130 km/h, 100\nLitres: 4 to 9, 6.25\nTime = Distance / Speed hours\nFuel = Distance * Litres / 100 litres\nCost = Fuel * $1.80\nPace (min/km) = 60 / Speed")!;
+    expect(cardLines(card)).toEqual(["Distance: 300 km", "Speed: 100 km/h", "Litres: 6.25", "Time: 3 hours", "Fuel: 18.8 litres", "Cost: $33.75", "Pace: 0.6 min/km"]);
+  });
+
   it("follows the sliders through a chain of formulas", () => {
     const card = parseCard("Bill: $10 to $200, $60\nTip: 0% to 30%, 18%\nPeople: 1 to 10, 2\nTotal = Bill * (1 + Tip)\nEach = Total / People")!;
     expect(live(card)).toEqual({ Total: expect.closeTo(70.8), Each: expect.closeTo(35.4) });
@@ -137,6 +151,7 @@ describe("live results", () => {
     expect(formatQuantity(-12.5, "$", "")).toBe("-$12.50");
     expect(formatQuantity(53.475, "$", "")).toBe("$53.48");
     expect(formatQuantity(1234567.8, "", "km")).toBe("1,234,568 km");
+    expect([40.816, 386.7, 5.256, 0.12345, 40].map((value) => formatQuantity(value, "", "m"))).toEqual(["40.8 m", "387 m", "5.26 m", "0.123 m", "40 m"]);
   });
 });
 

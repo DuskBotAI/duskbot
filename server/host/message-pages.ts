@@ -1,4 +1,5 @@
 import type { Message, Store } from "../store.ts";
+import { cardsAsText, hasCard } from "../../shared/chat-card.ts";
 import { toolResultPrefix } from "../tool-results.ts";
 
 const MESSAGE_PAGE_MAX = 200;
@@ -14,9 +15,16 @@ export function pageSize(raw: string | null): number | null | undefined {
   return Math.min(size, MESSAGE_PAGE_MAX);
 }
 
-/** A message as clients see it: a screen without its image, and a person's message without the open-item ledger's state,
- * which is the bot's bookkeeping and changes after the send was answered. */
-export function slimMessage(message: Message): Message | Record<string, unknown> {
+/** A reply holding a card goes out in plain lines, with the card's own lines beside them for a client that draws cards. */
+function readable(message: Message): Message {
+  if (message.role !== "bot" || message.kind !== "text" || !message.text || !hasCard(message.text)) return message;
+  return { ...message, text: cardsAsText(message.text), written: message.text };
+}
+
+/** A message as clients see it: a screen without its image, a card in words any client can show, and a person's message
+ * without the open-item ledger's state, which is the bot's bookkeeping and changes after the send was answered. */
+export function slimMessage(stored: Message): Message | Record<string, unknown> {
+  const message = readable(stored);
   const { ask: _ask, ...shown } = message;
   if (shown.kind !== "screen" || !shown.png) return message.ask ? shown : message;
   const { png: _png, ...rest } = shown;
@@ -39,7 +47,7 @@ export function pageMessage(message: Message): Message | Record<string, unknown>
 export function messagePages(store: Pick<Store, "messagesFor" | "messagesTail" | "messagesBefore" | "activeLeaf" | "withMediaSizes">) {
   function messagePage(threadId: string, limit: number | undefined) {
     if (limit === undefined) {
-      return { messages: store.withMediaSizes(threadId, store.messagesFor(threadId)), activeLeafId: store.activeLeaf(threadId) };
+      return { messages: store.withMediaSizes(threadId, store.messagesFor(threadId)).map(slimMessage), activeLeafId: store.activeLeaf(threadId) };
     }
     const tail = store.messagesTail(threadId, limit);
     return { messages: store.withMediaSizes(threadId, tail.messages).map(pageMessage), hasMore: tail.hasMore, activeLeafId: tail.activeLeafId };

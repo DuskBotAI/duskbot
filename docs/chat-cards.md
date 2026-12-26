@@ -8,6 +8,18 @@ The reader is `shared/chat-card.ts` with `shared/card-formula.ts`. Every app mus
 [`shared/fixtures/chat-card-format.json`](../shared/fixtures/chat-card-format.json) says. That file is the test for a
 native reader: `lines` in, `card` out.
 
+## What a client is sent
+
+A message whose reply holds a card leaves the server with two fields:
+
+- `text`: the reply in plain lines (each card as its `plain` lines). Any client can show it as it is.
+- `written`: the reply as the bot wrote it, with its card blocks. It is absent when there is no card.
+
+So an app that draws cards reads `written ?? text`, and an app that does not know the field shows words, never a fence.
+There is no flag to send and nothing to negotiate: old versions, caches, search, push and the messengers are covered by
+`text`. Streamed text (`content.delta`) is always plain: a card is held back until its closing fence, then sent as its
+lines, and the card itself comes with the message. `written` is made on the way out and is never stored.
+
 ## The block
 
 - Opening fence: three or more backticks or tildes, then `card`. `Card`, `cards`, `ui` and `chat-card` count too. Any
@@ -32,7 +44,7 @@ native reader: `lines` in, `card` out.
 | `Arsenal 2 - 1 Chelsea` | `score` | |
 | a Markdown table, or `Camera: 48MP vs 50MP` twice or more | `table` | up to 5 columns and 12 rows |
 | `Angle: 0 to 90, 45` | `slider` | low, high, start; a fact or progress when no result uses it |
-| `Range = 20^2 * sin(2*Angle) / 9.8 m` | `result` | `working` ones are reckoned but not shown |
+| `Range = 20^2 * sin(2*Angle) / 9.8 m` | `result` | the words after the arithmetic are its unit; `working` ones are reckoned but not shown |
 | `[Show hotels]` | `button` | at most 3; sends its words as the person's next message |
 | anything else | `text` | Markdown; never dropped |
 
@@ -50,8 +62,10 @@ if it does not: a number, `{ "name": key }`, or `[operator, ...parts]`.
 - A name is a slider, a fact in `constants`, or another result. Reckon in any order until all are known.
 - Never run a formula as code. A value that is not finite shows as `–`.
 
-Show a number as `prefix`, digits with grouping, then `unit` (a space before it, none before `%` or `°`). Whole numbers
-have no decimals; money has two below 10,000; anything else has 0 decimals from 1,000, 1 from 100, 2 from 1, else 3.
+Show a number as `prefix`, digits with grouping, then `unit` (a space before it, none before `%` or `°`). A unit is
+written after the arithmetic (`= Distance / Speed hours`) or in brackets after the name (`Range (m) = ...`). A whole
+number has no decimals. Otherwise a result keeps three figures (`40.8 m`, `387 m`, `5.26`, `0.123`) and money its cents,
+or none from 10,000. A slider's own value is what the person set: never rounded further than it is written.
 
 ## Templates
 

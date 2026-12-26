@@ -6252,5 +6252,7 @@
   "chat.setupCard.close": "Закрыть вопрос",
   "giveFeedback.history": "Отправленные отзывы",
   "giveFeedback.historyOneImage": "1 изображение",
-  "giveFeedback.historyImages": "Изображений: {n}"
+  "giveFeedback.historyImages": "Изображений: {n}",
+  "settings.docs.ws.showThisMac": "Показывать этот Mac в меню серверов",
+  "settings.docs.ws.showThisComputer": "Показывать этот компьютер в меню серверов"
 }

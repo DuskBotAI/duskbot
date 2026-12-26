@@ -3414,5 +3414,7 @@
   "chat.setupCard.close": "सवाल बंद करें",
   "giveFeedback.history": "भेजा गया फ़ीडबैक",
   "giveFeedback.historyOneImage": "1 चित्र",
-  "giveFeedback.historyImages": "{n} चित्र"
+  "giveFeedback.historyImages": "{n} चित्र",
+  "settings.docs.ws.showThisMac": "सर्वर मेन्यू में यह Mac दिखाएँ",
+  "settings.docs.ws.showThisComputer": "सर्वर मेन्यू में यह कंप्यूटर दिखाएँ"
 }

@@ -3416,5 +3416,7 @@
   "chat.setupCard.close": "Fermer la question",
   "giveFeedback.history": "Avis envoyés",
   "giveFeedback.historyOneImage": "1 image",
-  "giveFeedback.historyImages": "{n} images"
+  "giveFeedback.historyImages": "{n} images",
+  "settings.docs.ws.showThisMac": "Afficher ce Mac dans le menu des serveurs",
+  "settings.docs.ws.showThisComputer": "Afficher cet ordinateur dans le menu des serveurs"
 }

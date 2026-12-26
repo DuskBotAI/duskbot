@@ -7553,6 +7553,8 @@
   "settings.docs.ws.settingUp": "正在设置",
   "settings.docs.ws.thisMac": "这台 Mac",
   "settings.docs.ws.thisComputer": "这台电脑",
+  "settings.docs.ws.showThisMac": "在服务器菜单中显示这台 Mac",
+  "settings.docs.ws.showThisComputer": "在服务器菜单中显示这台电脑",
   "settings.docs.ws.cloud": "dusk cloud",
   "settings.docs.ws.team": "团队 Cloud",
   "settings.docs.ws.server": "你的服务器",

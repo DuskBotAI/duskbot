@@ -11,6 +11,7 @@ const CASES: Record<string, { reply?: string; fence?: string; lines?: string; op
   "calculator with a curve": { lines: "# Ball range\nAngle: 0° to 90°, 45°\nRange = 20^2 * sin(2 * Angle) / 9.8 m", move: { angle: 30 } },
   "calculator with working steps": { lines: "Loan: $5,000 to $50,000, $20,000\nRate: 1% to 15%, 6%\nYears: 1 to 10, 5\nr = Rate / 1200\nn = Years * 12\nMonthly = Loan * r / (1 - (1 + r)^(-n))", move: { years: 3 } },
   stat: { lines: "# This week\nSteps: 59,100\nDaily average: 8,443" },
+  "a percentage among other numbers": { lines: "Sales: $48,200\nOrders: 1,284\nReturns: 3.1%\nNew people: 412" },
   facts: { lines: "# Flight TP1234\nRoute: Lisbon to London\nTime: Tomorrow, 09:40\nGate: B12\nSeat: 14A\nStatus: On time\n[Check in]" },
   progress: { lines: "# Website move\nPages: 14/20\nTesting: 50%\nSpent: $400 of $1,000\nNeeds (50%): $2,100" },
   checklist: { lines: "# Beach\n- [x] Sunscreen\n- [ ] Towel\n✅ Hat" },

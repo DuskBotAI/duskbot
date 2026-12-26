@@ -286,6 +286,9 @@ function eventOf(item: CardItem): CardItem | null {
 function gather(items: CardItem[], asked?: CardTemplate): CardItem[] {
   const out: CardItem[] = [];
   const title = items.find((item) => item.kind === "title");
+  const parts = items.filter((item) => item.kind === "progress"), numbers = items.filter((item) => item.kind === "fact" && isFigure(item.value));
+  // "Returns: 3.1%" among other plain numbers is one more of them, not how far something is
+  if (parts.length === 1 && numbers.length >= 2 && /^[\d.]+\s*%$/.test(parts[0]!.value)) items = items.map((item) => (item.kind === "progress" ? { kind: "fact", label: item.label, value: item.value } : item));
   /** The run from `index` that `read` accepts, if it is long enough. */
   const run = <T>(index: number, least: number, read: (item: CardItem) => T | null): T[] | null => {
     const found: T[] = [];
@@ -346,10 +349,11 @@ function templateOf(items: readonly CardItem[], asked?: CardTemplate): CardTempl
     ["chart", items.some((item) => item.kind === "chart") ? 6 : 0],
     ["progress", items.filter((item) => item.kind === "progress").length],
   ];
-  const [most, size] = counts.reduce((best, one) => (one[1] > best[1] ? one : best));
+  // one step or one time beside other things is an aside
+  const [most, size] = counts.filter(([name, count]) => count >= (name === "chart" || name === "progress" ? 1 : 2)).reduce((best, one) => (one[1] > best[1] ? one : best), ["choices", 0]);
   if (size >= Math.max(1, facts.length)) return most;
   if (facts.length) return asked === "stat" ? "stat" : asked === "facts" || facts.length > 4 || !facts.every((fact) => isFigure(fact.value)) ? "facts" : "stat";
-  return size ? most : "choices";
+  return size ? most : items.some((item) => item.kind === "step") ? "checklist" : "choices";
 }
 
 const DEGREES = /\b(?:angle|deg(?:rees?)?|theta|tilt|slope|pitch|bearing|latitude)\b|[θ°]|winkel|ángulo|angolo|угол/i;

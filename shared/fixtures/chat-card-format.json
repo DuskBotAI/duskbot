@@ -352,6 +352,48 @@
   ]
  },
  {
+  "name": "a percentage among other numbers",
+  "fence": "card",
+  "lines": "Sales: $48,200\nOrders: 1,284\nReturns: 3.1%\nNew people: 412",
+  "card": {
+   "template": "stat",
+   "items": [
+    {
+     "kind": "fact",
+     "label": "Sales",
+     "value": "$48,200"
+    },
+    {
+     "kind": "fact",
+     "label": "Orders",
+     "value": "1,284"
+    },
+    {
+     "kind": "fact",
+     "label": "Returns",
+     "value": "3.1%"
+    },
+    {
+     "kind": "fact",
+     "label": "New people",
+     "value": "412"
+    }
+   ],
+   "constants": {
+    "sales": 48200,
+    "orders": 1284,
+    "returns": 3.1,
+    "newpeople": 412
+   }
+  },
+  "plain": [
+   "Sales: $48,200",
+   "Orders: 1,284",
+   "Returns: 3.1%",
+   "New people: 412"
+  ]
+ },
+ {
   "name": "facts",
   "fence": "card",
   "lines": "# Flight TP1234\nRoute: Lisbon to London\nTime: Tomorrow, 09:40\nGate: B12\nSeat: 14A\nStatus: On time\n[Check in]",

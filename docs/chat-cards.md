@@ -24,7 +24,7 @@ native reader: `lines` in, `card` out.
 |---|---|---|
 | `# Dinner bill` | `title`, later ones `section` | also a first line of plain words, or `**bold**` alone |
 | `Gate: B12` | `fact` | bullets, bold marks and a full-width colon are fine |
-| `Paid: 3/5`, `Done: 60%`, `Spent: $400 of $1,000` | `progress` | `ratio` is 0 to 1; dates and rates stay facts |
+| `Paid: 3/5`, `Done: 60%`, `Spent: $400 of $1,000` | `progress` | `ratio` is 0 to 1; dates, rates and a lone percentage among other numbers stay facts |
 | `Rain: Mon 2, Tue 8, Wed 4` | `chart` | 3 to 31 numbers with one unit; also one `Mon: 2` per line, four or more |
 | `- [x] Pack` | `step` | also ✅ and ☐ |
 | `9:00: Demo`, `Day 1: Kyoto`, `1. Whisk` | `event` | two or more in a row |
@@ -65,7 +65,7 @@ have no decimals; money has two below 10,000; anything else has 0 decimals from 
 | `plan` | mostly events | the times down a line |
 | `checklist` | mostly steps | how many are done |
 | `chart` | a chart | the bars, the highest marked |
-| `progress` | mostly progress | how far |
+| `progress` | mostly progress | how far; one alone comes first, large |
 | `stat` | up to 4 facts that are all short numbers | the numbers, large |
 | `facts` | other facts | label and value |
 | `choices` | only buttons | the buttons |

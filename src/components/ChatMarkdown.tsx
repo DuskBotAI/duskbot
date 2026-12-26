@@ -1,5 +1,5 @@
 // Security: model output never reaches the DOM as raw HTML (no rehype-raw); Shiki's output is generator-escaped.
-import { createContext, memo, use, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { createContext, memo, use, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import Markdown, { defaultUrlTransform, type Components, type ExtraProps, type Options as MarkdownOptions } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
@@ -31,6 +31,7 @@ import { CodeBlock, CodePlate, codeHash } from "./CodeBlock";
 export { CodeBlock, HIGHLIGHT_CACHE_MAX, HIGHLIGHT_CACHE_MAX_CHARS, HIGHLIGHT_MAX_CHARS, type CodeBlockProps } from "./CodeBlock";
 import { FilePreviewButton } from "./FilePreviewButton";
 import { ChatCard } from "./card/ChatCard";
+import { cardKey } from "./card/card-memory";
 import { cardBlocks, cardFallback, isCardFence, parseCard, type CardTemplate } from "../../shared/chat-card";
 import { MermaidViewer } from "./MermaidViewer";
 import { SaveIconButton, useFilePreview } from "./HtmlFilePreview";
@@ -594,7 +595,8 @@ function MarkdownCode({ node, children }: BlockProps) {
 function CardFence({ source, open, template }: { source: string; open: boolean; template?: CardTemplate }) {
   const { message } = useContext(MessageScopeContext);
   const card = useMemo(() => parseCard(source, { open, template }), [source, open, template]);
-  if (card) return <ChatCard card={card} dir={textDirection(source)} renderText={(text) => <ChatMarkdown text={text} message={message} />} />;
+  const renderText = useCallback((text: string) => <ChatMarkdown text={text} message={message} />, [message]);
+  if (card) return <ChatCard card={card} memoryKey={cardKey(message?.messageId, source)} open={open} dir={textDirection(source)} renderText={renderText} />;
   if (cardFallback(source).code) return <CodeBlock code={source} lang="" />;
   return source.trim() ? <ChatMarkdown text={source} message={message} /> : null;
 }

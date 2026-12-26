@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { readFileSync } from "node:fs";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,6 +8,7 @@ import { formatTranscriptMarkdown } from "@/lib/export-transcript";
 import { copyMessage } from "@/lib/message-copy";
 import { closeOpenMarks } from "@/lib/text-reveal";
 import { replySummary } from "@/lib/transcript-announcer";
+import { installHaptics } from "@/mobile/haptics";
 import { ReplyBlocks } from "../ReplyBlocks";
 import { ChatMarkdown } from "../ChatMarkdown";
 import { CardHostContext } from "./card-host";
@@ -28,38 +30,90 @@ beforeEach(() => {
 });
 afterEach(() => { act(() => root.unmount()); host.remove(); send.mockReset(); vi.unstubAllGlobals(); });
 
-describe.each(["bubble", "tiles", "answer"])("a chat card drawn as %s", (look) => {
-  beforeEach(() => localStorage.setItem("dusk.cardLook", look));
+const card = () => host.querySelector<HTMLElement>("[data-chat-card]")!;
+const press = (element: Element, key: string) => act(() => { element.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true })); });
 
-  it("follows its slider from the keyboard", () => {
+describe("a chat card", () => {
+  it("follows its slider, and is as it was left when it comes back", () => {
     draw(DINNER);
-    expect(host.querySelector(`[data-chat-card="${look}"]`)?.getAttribute("aria-label")).toBe("Dinner");
-    const [bill] = host.querySelectorAll<HTMLElement>("[role=slider]");
-    expect(bill!.getAttribute("aria-label")).toBe("Bill");
-    expect(bill!.getAttribute("aria-valuetext")).toBe("$60, Total $70.80");
-    act(() => { bill!.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true })); });
-    expect(bill!.getAttribute("aria-valuenow")).toBe("200");
-    expect(host.textContent).toContain("$236");
+    expect(card().getAttribute("aria-label")).toBe("Dinner");
+    const bill = () => host.querySelectorAll<HTMLElement>("[role=slider]")[0]!;
+    expect(bill().getAttribute("aria-label")).toBe("Bill");
+    expect(bill().getAttribute("aria-valuetext")).toBe("$60, Total $70.80");
+    press(bill(), "End");
+    expect(host.querySelector(".ck-number")?.textContent).toBe("$236");
+    draw("gone");
+    draw(DINNER);
+    expect(bill().getAttribute("aria-valuenow")).toBe("200");
+    expect(host.querySelector(".ck-number")?.textContent).toBe("$236");
   });
 
-  it("sends a button's own words once a press", () => {
+  it("moves its marks by transform alone", () => {
+    draw(DINNER.replace("Dinner", "Lunch"));
+    const slide = host.querySelector<HTMLElement>("[role=slider]")!;
+    const before = [...slide.querySelectorAll<HTMLElement>("[data-slide]")].map((part) => part.style.transform);
+    press(slide, "PageUp");
+    const after = [...slide.querySelectorAll<HTMLElement>("[data-slide]")];
+    expect(after).toHaveLength(3);
+    after.forEach((part, index) => {
+      expect(part.style.transform).not.toBe(before[index]);
+      expect(part.getAttribute("style")).toBe(`transform: ${part.style.transform};`);
+    });
+  });
+
+  it("sends a button's own words once a press, and only shows them where nothing can be sent", () => {
     draw(DINNER);
     const key = [...host.querySelectorAll("button")].find((button) => button.textContent === "Split it by 4")!;
     act(() => { key.click(); key.click(); });
     act(() => key.click());
     expect(send.mock.calls).toEqual([["Split it by 4"]]);
-  });
-
-  it("only shows a button's words where nothing can be sent", () => {
     draw(DINNER, false);
     expect(host.querySelector("button")).toBeNull();
     expect(host.textContent).toContain("Split it by 4");
   });
 
-  it("draws every kind of line, with no markup of the model's own", () => {
-    draw("```card\n# <b>T</b>\nGate: <img src=x onerror=alert(1)>\nPaid: 3/5\nRain: Mon 2, Tue 8, Wed 4\n| a | b |\n|---|---|\n| 1 | 2 |\nMore:\nplain words\n```");
+  it("keeps the steps the person ticks", () => {
+    const list = "```card\n# Beach\n- [x] Hat\n- [ ] Towel\n- [ ] Book\n```";
+    draw(list);
+    const steps = () => [...host.querySelectorAll<HTMLElement>("[role=checkbox]")];
+    expect(host.textContent).toContain("1/3");
+    act(() => steps()[1]!.click());
+    press(steps()[2]!, " ");
+    expect(host.textContent).toContain("3/3");
+    draw("gone");
+    draw(list);
+    expect(steps().map((step) => step.getAttribute("aria-checked"))).toEqual(["true", "true", "true"]);
+    act(() => steps()[0]!.click());
+    expect(host.textContent).toContain("2/3");
+  });
+
+  it("plays a tick for a step, success for the last one, and nothing when it is drawn", async () => {
+    const haptic = vi.fn();
+    await installHaptics({ haptic, prefs: { get: async () => null, set: async () => {} } } as unknown as Parameters<typeof installHaptics>[0]);
+    let now = 1_000;
+    vi.spyOn(performance, "now").mockImplementation(() => (now += 100));
+    draw("```card\n- [ ] One\n- [ ] Two\n```\n\n[Go on]");
+    expect(haptic).not.toHaveBeenCalled();
+    const [one, two] = host.querySelectorAll<HTMLElement>("[role=checkbox]");
+    act(() => one!.click());
+    act(() => two!.click());
+    act(() => host.querySelector("button")!.click());
+    expect(haptic.mock.calls.map(([kind]) => kind)).toEqual(["selection", "success", "light"]);
+    vi.restoreAllMocks();
+  });
+
+  it("draws every item of every shared fixture, with no markup of the model's own", () => {
+    const fixtures = JSON.parse(readFileSync("shared/fixtures/chat-card-format.json", "utf8")) as { name: string; fence?: string; lines?: string; open?: boolean; plain?: string[] }[];
+    for (const one of fixtures) {
+      if (!one.plain) continue;
+      draw(`\`\`\`${one.fence}${one.open ? " open" : ""}\n${one.lines}\n\`\`\``);
+      const drawn = new Set(host.textContent!.match(/\p{L}{2,}/gu) ?? []);
+      const words = [...host.querySelectorAll("[role=img]")].flatMap((chart) => chart.getAttribute("aria-label")!.match(/\p{L}{2,}/gu) ?? []);
+      words.forEach((word) => drawn.add(word));
+      for (const word of one.plain.join("\n").match(/\p{L}{2,}/gu) ?? []) if (word !== "to") expect([...drawn].join(" "), one.name).toContain(word);
+    }
+    draw("```card\n# <b>T</b>\nGate: <img src=x onerror=alert(1)>\n```");
     expect(host.querySelector("img, b")).toBeNull();
-    for (const words of ["Gate", "3/5", "Mon", "plain words"]) expect(host.textContent).toContain(words);
   });
 });
 

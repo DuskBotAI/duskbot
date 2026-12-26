@@ -1,15 +1,20 @@
-/* A chat card (shared/chat-card.ts). Body text is the message's own size (17 on a phone, 15 on a desktop); --card-small is
-   the only other size a reader meets, never under the chat's own small text. */
+/* A chat card (docs/chat-cards.md): parts in the reply's own bubble. Body text is the message's own size, 17 on a phone
+   and 15 on a desktop; --ck-small is the only smaller size but for a chart's own figures. What moves moves by transform
+   and opacity alone. Everything measured stands on one row of marks. */
 .chat-card {
-  --card-small: 13px;
-  --card-small-line: 18px;
-  --card-fill: color-mix(in srgb, var(--color-ink) 6%, transparent);
-  --card-faint: color-mix(in srgb, var(--color-ink) 12%, transparent);
-  --card-tint: color-mix(in srgb, var(--card-mark) 24%, transparent);
-  --card-mark: var(--card-hue, var(--color-accent));
-  --card-words: var(--card-hue-text, var(--color-accent-text));
-  --card-quick: calc(var(--dusk-duration-normal, 150ms) * var(--motion-scale, 1));
-  --card-out: var(--dusk-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  --ck-small: 13px;
+  --ck-small-line: 18px;
+  --ck-lead: 38px;
+  --ck-grid: 22px;
+  --ck-fill: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  --ck-faint: color-mix(in srgb, var(--color-ink) 14%, transparent);
+  --ck-mark: var(--card-hue, var(--color-accent));
+  --ck-on-mark: var(--card-hue-ink, #fff);
+  --ck-tint: color-mix(in srgb, var(--ck-mark) 24%, transparent);
+  --ck-words: var(--card-hue-text, var(--color-accent-text));
+  --ck-out: var(--dusk-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  --ck-quick: calc(var(--dusk-duration-normal, 150ms) * var(--motion-scale, 1));
+  --ck-slow: calc(var(--dusk-duration-slower, 300ms) * var(--motion-scale, 1));
   width: 100%;
   max-width: 420px;
   min-width: 0;
@@ -19,147 +24,143 @@
   line-height: 22px;
   overflow-wrap: anywhere;
 }
-.dusk-mobile .chat-card { --card-small: 15px; --card-small-line: 20px; max-width: none; font-size: 17px; line-height: 24px; }
-:root[data-skin="grok-dark"] .chat-card { --card-fill: color-mix(in srgb, var(--color-ink) 6%, transparent); }
+.dusk-mobile .chat-card { --ck-small: 15px; --ck-small-line: 20px; --ck-lead: 48px; --ck-grid: 28px; max-width: none; font-size: 17px; line-height: 24px; }
 .chat-card .chat-md { line-height: inherit; }
+.chat-card :is(.ck-number, .ck-value, .ck-bar-figure, .ck-side-score, .ck-days, .ck-versus) { font-variant-numeric: tabular-nums; }
 
-/* one handle for every slider: the finger's own sideways drag, the page's scroll up and down */
-.card-slide { position: relative; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; outline: none; }
-.card-slide[data-held] { cursor: grabbing; }
-.card-slide:focus-visible { outline: 2px solid var(--color-focus, var(--color-accent)); outline-offset: 2px; }
+.ck-bubble { display: flex; flex-direction: column; gap: 14px; padding: 12px 14px 14px; border-radius: 18px; background: var(--ck-fill); }
+.dusk-mobile .ck-bubble { gap: 16px; padding: 14px 16px 16px; border-radius: 20px; }
+.ck-bubble[data-slim] { width: fit-content; max-width: 88%; }
+.ck-title { font-weight: 600; }
+.ck-part:not(:first-child) > .ck-title { margin-top: 4px; }
+.ck-part:has(> .ck-figure[data-size="lead"]):not(:last-child) { margin-bottom: 4px; }
+.ck-soft { min-width: 0; color: var(--color-ink-secondary); }
+.ck-note { font-size: var(--ck-small); line-height: var(--ck-small-line); color: var(--color-ink-secondary); }
+.ck-list { display: grid; gap: 10px; }
+.dusk-mobile .ck-list { gap: 12px; }
+.ck-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.ck-value { min-width: 0; text-align: end; }
+.ck-row.ck-stacked { flex-direction: column; align-items: stretch; gap: 0; }
+.ck-stacked > .ck-soft { font-size: var(--ck-small); line-height: var(--ck-small-line); }
+.ck-stacked > .ck-value { text-align: start; }
+.ck-head { font-weight: 600; }
+.ck-head > .ck-soft { color: inherit; }
 
-.card-key {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 6px 14px;
-  border-radius: 18px; font-weight: 500; text-align: start; color: var(--card-words); background: var(--card-tint);
-  transition: background-color var(--card-quick) var(--card-out), color var(--card-quick) var(--card-out), transform var(--card-quick) var(--card-out);
+.ck-figure { display: flex; flex-direction: column; min-width: 0; }
+.ck-number { font-weight: 500; }
+.ck-figure[data-size="lead"] > .ck-number { margin-top: -4px; font-size: var(--ck-lead); line-height: 1.16; letter-spacing: -0.035em; }
+.ck-figure[data-size="grid"] > .ck-number { font-size: var(--ck-grid); line-height: 1.24; letter-spacing: -0.02em; }
+.ck-unit { font-size: 0.6em; letter-spacing: -0.01em; }
+.ck-figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+
+/* the row of marks */
+.ck-marks { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: space-between; }
+.ck-marks > i { flex: none; width: 3px; height: 100%; border-radius: 1.5px; background: var(--ck-faint); }
+.ck-marks[data-lit] > i { background: var(--ck-mark); }
+.ck-reveal { position: absolute; inset: -20px 0 0; overflow: hidden; }
+.ck-held { position: absolute; inset: 20px 0 0; }
+.ck-gauge { position: relative; height: 14px; margin-top: 8px; }
+.ck-gauge[data-tall] { height: 28px; margin-top: 14px; }
+
+/* the whole strip is the slider: the finger's own sideways drag, the page's scroll up and down */
+.ck-slide { position: relative; height: 44px; margin-bottom: -12px; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; border-radius: 6px; }
+.ck-slide[data-curve] { height: 128px; }
+.ck-slide[data-held] { cursor: grabbing; }
+.ck-slide:focus-visible, .ck-step:focus-visible, .ck-key:focus-visible { outline: 2px solid var(--color-focus, var(--color-accent)); outline-offset: 2px; }
+.ck-scale { position: absolute; inset: 14px 0 12px; }
+.ck-slide .ck-marks > i { transform-origin: 50% 100%; }
+.ck-rider { position: absolute; inset: 0; pointer-events: none; }
+.ck-needle { position: absolute; inset-block: 8px 6px; inset-inline-start: 0; width: 3px; border-radius: 1.5px; background: var(--color-ink); transition: transform var(--ck-quick) var(--ck-out); }
+.ck-slide[data-pressed] .ck-needle { transform: scale(1.35, 1.16); }
+.ck-slide[data-pressed] :is(.ck-reveal, .ck-held, .ck-rider) { will-change: transform; }
+
+/* steps to tick */
+.ck-steps { display: grid; margin-block: -6px; }
+.ck-step { display: flex; align-items: flex-start; gap: 12px; min-height: 36px; padding-block: 7px; border-radius: 8px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dusk-mobile .ck-step { min-height: 44px; padding-block: 10px; }
+.ck-box { position: relative; flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--ck-faint); transition: transform var(--ck-quick) var(--ck-out); }
+.dusk-mobile .ck-box { width: 24px; height: 24px; }
+.ck-step:active .ck-box { transform: scale(0.86); }
+.ck-box-on { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--ck-mark); color: var(--ck-on-mark); opacity: 0; transform: scale(0.4); transition: opacity var(--ck-quick) var(--ck-out), transform var(--ck-quick) var(--ck-out); }
+.ck-step[aria-checked="true"] .ck-box-on { opacity: 1; transform: none; transition: opacity var(--ck-quick) var(--ck-out), transform var(--ck-slow) var(--dusk-ease-pop, var(--ck-out)); }
+.ck-step-words { min-width: 0; transition: opacity var(--ck-slow) var(--ck-out); }
+.ck-step[aria-checked="true"] .ck-step-words { opacity: 0.56; }
+.ck-done { display: flex; align-items: flex-end; gap: 14px; }
+.ck-done-gauge { flex: 1; }
+.ck-done .ck-gauge { margin-block: 0 3px; }
+.ck-gauge :is(.ck-reveal, .ck-held) { transition: transform var(--ck-slow) var(--ck-out); }
+@keyframes ck-wave { 40% { transform: scaleY(1.9); } }
+.ck-gauge .ck-marks > i { transform-origin: 50% 100%; }
+.ck-gauge[data-wave] .ck-marks > i { animation: ck-wave calc(420ms * var(--motion-scale, 1)) var(--ck-out) calc(var(--n) * 12ms); } /* taste-ok: one celebration, the like recipe's 420ms */
+
+/* a plan: stops down one line */
+.ck-plan { margin: 0; padding: 0; list-style: none; }
+.ck-plan > li { position: relative; display: flex; gap: 14px; padding-bottom: 14px; }
+.ck-plan > li:last-child { padding-bottom: 0; }
+.ck-plan > li:not(:last-child)::before { content: ""; position: absolute; top: 18px; bottom: -2px; inset-inline-start: 4px; width: 2px; border-radius: 1px; background: var(--ck-faint); }
+.ck-stop { position: relative; flex: none; width: 10px; height: 10px; margin-top: 4px; border-radius: 50%; background: var(--ck-mark); }
+.ck-when { font-size: var(--ck-small); line-height: var(--ck-small-line); font-weight: 500; color: var(--ck-words); }
+.ck-plan-words { min-width: 0; }
+.ck-plan[data-counted] .ck-stop { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin-top: -1px; font-size: 13px; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; background: var(--ck-tint); color: var(--ck-words); }
+.ck-plan[data-counted] > li::before { display: none; }
+
+/* a forecast on one scale, and a score */
+.ck-days { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(48px, 22%) auto; align-items: center; gap: 12px 12px; }
+.ck-days[data-ranged] { grid-template-columns: auto minmax(0, 1fr) auto minmax(48px, 22%) auto; }
+.ck-day { display: contents; }
+.ck-day-words { min-width: 0; font-size: var(--ck-small); line-height: var(--ck-small-line); color: var(--color-ink-secondary); }
+.ck-day-low, .ck-day-high { text-align: end; }
+.ck-range { position: relative; height: 6px; border-radius: 3px; background: var(--ck-faint); }
+.ck-range > span { position: absolute; inset-block: 0; min-width: 6px; border-radius: 3px; background: var(--ck-mark); }
+.ck-side { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: var(--ck-grid); line-height: 1.3; font-weight: 500; letter-spacing: -0.02em; }
+.ck-side-score { font-size: var(--ck-lead); line-height: 1.16; letter-spacing: -0.035em; }
+.ck-side[data-behind] { color: var(--color-ink-secondary); }
+
+/* bars */
+.ck-chart { display: flex; align-items: stretch; gap: 6px; height: 150px; margin-top: 4px; font-size: 13px; line-height: 16px; }
+.dusk-mobile .ck-chart { height: 176px; }
+.ck-chart[data-dense] { gap: 2px; }
+.ck-point { display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; gap: 6px; }
+.ck-plot { position: relative; flex: 1; margin-top: 20px; }
+.ck-bar { position: absolute; inset-inline: 0; border-radius: 6px; background: color-mix(in srgb, var(--ck-mark) 40%, transparent); transform-origin: 50% 100%; }
+.ck-chart[data-dense] .ck-bar { border-radius: 3px; }
+.ck-point[data-top] .ck-bar { background: var(--ck-mark); }
+.ck-bar-figure { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; letter-spacing: -0.01em; color: var(--color-ink-secondary); }
+.ck-point[data-top] .ck-bar-figure { font-weight: 600; color: var(--color-ink); }
+.ck-bar-label { text-align: center; white-space: nowrap; color: var(--color-ink-secondary); }
+
+/* two things side by side */
+.ck-compare { display: grid; gap: 12px; }
+.ck-versus { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.ck-table { width: 100%; border-collapse: collapse; font-size: var(--ck-small); line-height: var(--ck-small-line); }
+.ck-table :is(th, td) { padding: 6px 12px 6px 0; vertical-align: top; text-align: start; font-weight: 400; }
+[dir="rtl"] .ck-table :is(th, td) { padding: 6px 0 6px 12px; }
+.ck-table th { font-weight: 600; }
+.ck-table td:first-child { color: var(--color-ink-secondary); }
+
+/* what the person could say back, on their side: the app's, whichever way the card itself reads */
+.ck-keys { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.ck-bubble + .ck-keys { margin-top: 6px; }
+html:not([dir="rtl"]) .chat-card[dir="rtl"] .ck-keys, html[dir="rtl"] .chat-card[dir="ltr"] .ck-keys { justify-content: flex-start; }
+:where(:root:not(:has(.dusk-mobile))) .ck-keys[data-alone] { justify-content: flex-start; }
+.ck-key { min-height: 36px; padding: 7px 14px; border-radius: 18px; font-weight: 500; text-align: start; color: var(--ck-words); background: var(--ck-tint); -webkit-tap-highlight-color: transparent; transition: background-color var(--ck-quick) var(--ck-out), color var(--ck-quick) var(--ck-out), transform var(--ck-quick) var(--ck-out); }
+.dusk-mobile .ck-key { min-height: 44px; padding: 10px 16px; border-radius: 22px; }
+.ck-key:active:not([data-sent], [data-still]) { transform: scale(0.96); }
+.ck-key[data-sent] { background: var(--ck-mark); color: var(--ck-on-mark); }
+.ck-key[data-still] { background: var(--ck-fill); color: var(--color-ink-secondary); }
+@media (hover: hover) and (pointer: fine) {
+  .ck-key:hover:not([data-sent], [data-still]) { background: color-mix(in srgb, var(--ck-mark) 34%, transparent); }
+  .ck-step:hover .ck-box { background: color-mix(in srgb, var(--color-ink) 22%, transparent); }
 }
-.dusk-mobile .card-key { min-height: 44px; padding: 10px 16px; border-radius: 22px; }
-.card-key:focus-visible { outline: 2px solid var(--color-focus, var(--color-accent)); outline-offset: 2px; }
-.card-key:active:not([data-sent], [data-still]) { transform: scale(0.96); }
-.card-key[data-sent] { background: var(--card-mark); color: var(--card-hue-ink, #fff); }
-.card-key[data-still] { background: var(--card-fill); color: var(--color-ink-secondary); }
-@media (hover: hover) and (pointer: fine) { .card-key:hover:not([data-sent], [data-still]) { background: color-mix(in srgb, var(--card-mark) 34%, transparent); } }
 
-.card-steps { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.card-steps > li { display: flex; align-items: flex-start; gap: 10px; }
-.card-steps > li[data-done] { color: var(--color-ink-secondary); }
-.card-step-mark { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; background: var(--card-faint); color: var(--card-hue-ink, #fff); }
-.dusk-mobile .card-step-mark { width: 22px; height: 22px; }
-.card-step-mark[data-done] { background: var(--card-mark); }
-
-.card-chart { display: flex; align-items: stretch; gap: 6px; height: 132px; margin-top: 8px; font-size: 13px; line-height: 16px; font-variant-numeric: tabular-nums; }
-.card-chart[data-dense] { gap: 2px; }
-.card-chart-point { display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; gap: 6px; }
-.card-chart-plot { position: relative; flex: 1; margin-top: 20px; }
-.card-chart-bar { position: absolute; inset-inline: 0; border-radius: 6px; background: color-mix(in srgb, var(--card-mark) 42%, transparent); }
-.card-chart[data-dense] .card-chart-bar { border-radius: 3px; }
-.card-chart-bar[data-top] { background: var(--card-mark); }
-.card-chart-figure { position: absolute; bottom: calc(100% + 3px); left: 50%; transform: translateX(-50%); white-space: nowrap; color: var(--color-ink-secondary); }
-.card-chart-bar[data-top] .card-chart-figure { color: var(--color-ink); }
-.card-chart-label { overflow: visible; text-align: center; white-space: nowrap; color: var(--color-ink-secondary); }
-
-.card-table { width: 100%; border-collapse: collapse; font-size: var(--card-small); line-height: var(--card-small-line); }
-.card-table :is(th, td) { padding: 6px 12px 6px 0; vertical-align: top; text-align: start; font-weight: 400; }
-.card-table :is(th, td):last-child { padding-inline-end: 0; }
-.card-table th, .card-table td:first-child { color: var(--color-ink-secondary); }
-
-/* bubble: rows inside the reply's own bubble */
-.cb-bubble { display: grid; gap: 10px; padding: 12px 14px; border-radius: 18px; background: var(--card-fill); }
-.dusk-mobile .cb-bubble { gap: 12px; padding: 14px 16px 16px; border-radius: 20px; }
-.cb-title { font-weight: 600; }
-.cb-section { margin-top: 6px; font-weight: 600; }
-.cb-label { min-width: 0; color: var(--color-ink-secondary); }
-.cb-pair { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
-.cb-value { min-width: 0; text-align: end; font-variant-numeric: tabular-nums; }
-.cb-pair.cb-stacked { flex-direction: column; align-items: stretch; gap: 1px; }
-.cb-stacked > .cb-label { font-size: var(--card-small); line-height: var(--card-small-line); }
-.cb-stacked > .cb-value { text-align: start; }
-.cb-meter { height: 6px; margin-top: 7px; border-radius: 3px; background: var(--card-faint); overflow: hidden; }
-.cb-meter > span { display: block; width: calc(var(--at) * 100%); height: 100%; border-radius: 3px; background: var(--card-mark); }
-.cb-slide { height: 36px; margin-block: 0 -8px; }
-.dusk-mobile .cb-slide { height: 44px; margin-bottom: -10px; }
-.cb-slide:has(.cb-curve) { height: 116px; }
-.cb-rail { position: absolute; inset-inline: 0; bottom: 16px; height: 4px; border-radius: 2px; background: var(--card-faint); overflow: hidden; }
-.dusk-mobile .cb-rail { bottom: 20px; }
-.cb-rail > span { display: block; width: calc(11px + var(--at) * (100% - 22px)); height: 100%; background: var(--card-mark); }
-.cb-handle { position: absolute; bottom: 7px; inset-inline-start: calc(var(--at) * (100% - 22px)); width: 22px; height: 22px; border-radius: 50%; background: var(--card-mark); transition: scale var(--card-quick) var(--card-out); }
-.dusk-mobile .cb-handle { bottom: 11px; }
-.cb-slide[data-pressed] .cb-handle { scale: 1.18; }
-.cb-curve { position: absolute; inset-inline: 11px; top: 10px; width: calc(100% - 22px); height: 62px; overflow: visible; }
-.chat-card[dir="rtl"] .cb-curve { transform: scaleX(-1); }
-.cb-curve path { fill: none; stroke: var(--card-faint); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.cb-curve .cb-curve-done { stroke: var(--card-mark); clip-path: inset(-10% calc((1 - var(--at)) * 100%) -10% -5%); }
-.cb-answer { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: 2px; }
-.cb-figure { font-size: 24px; line-height: 30px; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.dusk-mobile .cb-figure { font-size: 30px; line-height: 36px; }
-.cb-keys { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
-.cb-bubble + .cb-keys { margin-top: 6px; }
-/* the person's side is the app's, whichever way the card itself reads */
-html:not([dir="rtl"]) .chat-card[dir="rtl"] .cb-keys, html[dir="rtl"] .chat-card[dir="ltr"] .cb-keys { justify-content: flex-start; }
-:where(:root:not(:has(.dusk-mobile))) .cb-keys:first-child { justify-content: flex-start; }
-
-/* tiles: a handful of small bubbles, 4px apart as a group's bubbles are */
-.ct-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
-.ct-wide { grid-column: 1 / -1; }
-.ct-title { padding: 2px 14px 6px; font-weight: 600; }
-.ct-section { padding: 10px 14px 4px; font-weight: 600; }
-.ct-tile { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 10px 14px; border-radius: 18px; background: var(--card-fill); }
-.dusk-mobile .ct-tile { padding: 12px 16px; border-radius: 20px; }
-.ct-label { font-size: var(--card-small); line-height: var(--card-small-line); color: var(--color-ink-secondary); }
-.ct-value { font-size: 19px; line-height: 26px; font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
-.dusk-mobile .ct-value { font-size: 22px; line-height: 28px; }
-.ct-gauge { position: relative; overflow: hidden; isolation: isolate; }
-.ct-gauge::before { content: ""; position: absolute; z-index: -1; inset-block: 0; inset-inline-start: 0; width: calc(var(--at) * 100%); background: var(--card-tint); }
-.ct-slide { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-radius: 18px; }
-.dusk-mobile .ct-slide { min-height: 64px; border-radius: 20px; }
-.ct-slide-label { min-width: 0; }
-.ct-grip { position: absolute; z-index: -1; inset-block: 0; inset-inline-start: clamp(0px, calc(var(--at) * 100% - 4px), calc(100% - 4px)); width: 4px; background: var(--card-mark); transition: scale var(--card-quick) var(--card-out); }
-.ct-slide[data-pressed] .ct-grip { scale: 1.6 1; }
-.ct-answer { background: var(--card-mark); color: var(--card-hue-ink, #fff); }
-.ct-answer .ct-label { color: inherit; }
-.ct-answer .ct-value { font-size: 30px; line-height: 36px; letter-spacing: -0.02em; }
-.dusk-mobile .ct-answer .ct-value { font-size: 36px; line-height: 42px; }
-.ct-keys { display: flex; flex-wrap: wrap; gap: 4px; }
-.ct-keys .card-key { flex: 1 1 auto; min-height: 44px; border-radius: 18px; }
-.dusk-mobile .ct-keys .card-key { min-height: 52px; border-radius: 20px; }
-
-/* answer: one figure on the bare chat, and one row of ticks for everything measured */
-.ans-card { display: grid; gap: 14px; padding: 8px 14px 10px; }
-.dusk-mobile .ans-card { gap: 18px; padding: 10px 16px 12px; }
-.ans-title { font-weight: 600; }
-.ans-section { margin-bottom: -6px; font-weight: 600; }
-.ans-hero { display: grid; gap: 2px; margin-top: -8px; }
-.ans-figure { font-size: 42px; line-height: 48px; font-weight: 500; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
-.dusk-mobile .ans-figure { font-size: 56px; line-height: 62px; }
-.ans-label { font-size: var(--card-small); line-height: var(--card-small-line); color: var(--color-ink-secondary); }
-.ans-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin: 0; }
-.ans-facts dd { margin: 0; font-variant-numeric: tabular-nums; }
-.ans-line { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-variant-numeric: tabular-nums; }
-.ans-stack { display: grid; }
-.ans-ticks { position: relative; height: 20px; margin-top: 8px; }
-.ans-row { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: space-between; }
-.ans-row > i { width: 3px; height: 100%; border-radius: 1.5px; background: var(--card-faint); }
-.ans-row-done { clip-path: inset(-2px calc((1 - var(--at)) * (100% - 3px)) -2px -2px); }
-.chat-card[dir="rtl"] .ans-row-done { clip-path: inset(-2px -2px -2px calc((1 - var(--at)) * (100% - 3px))); }
-.ans-row-done > i { background: var(--card-mark); }
-.ans-slide { height: 44px; margin-block: 2px -4px; }
-.ans-slide .ans-row { inset-block: 12px 12px; }
-.ans-slide[data-curve] { height: 120px; }
-.ans-slide[data-curve] .ans-row { inset-block: 8px 12px; }
-.ans-needle { position: absolute; inset-block: 6px; inset-inline-start: calc(var(--at) * (100% - 3px)); width: 3px; border-radius: 1.5px; background: var(--color-ink); transition: inset-block var(--card-quick) var(--card-out); }
-.ans-slide[data-pressed] .ans-needle { inset-block: 1px; }
-.ans-keys { display: grid; justify-items: start; }
-.ans-keys .card-key { padding-inline: 0; background: none; border-radius: 6px; }
-.ans-keys .card-key > svg { box-sizing: content-box; padding: 5px; border-radius: 50%; background: var(--card-tint); order: -1; transition: background-color var(--card-quick) var(--card-out), color var(--card-quick) var(--card-out); }
-.ans-keys .card-key[data-sent] { background: none; color: var(--color-ink-secondary); }
-.ans-keys .card-key[data-sent] > svg { background: var(--card-mark); color: var(--card-hue-ink, #fff); }
-
-/* a card still being written: each line lands whole and fades up */
-@keyframes card-line-in { from { opacity: 0; transform: translateY(6px); } }
-[data-live-reply] :is(.cb-bubble, .ct-tiles, .ans-card, .card-steps) > * { animation: card-line-in calc(var(--dusk-duration-slower, 300ms) * var(--motion-scale, 1)) var(--card-out) backwards; }
+/* a new card's one entrance, and each line of one still being written */
+@keyframes ck-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes ck-grow { from { transform: scaleY(0); } }
+:is([data-arrival="start"] .chat-card[data-fresh], [data-live-reply]) .ck-part { animation: ck-in var(--ck-slow) var(--ck-out) backwards; }
+[data-arrival="start"] .chat-card[data-fresh] .ck-part { animation-delay: calc(min(var(--n), 6) * 40ms); }
+[data-arrival="start"] .chat-card[data-fresh] .ck-bar { animation: ck-grow calc(var(--dusk-duration-drawer, 500ms) * var(--motion-scale, 1)) var(--ck-out) calc(120ms + var(--n) * 24ms) backwards; }
 
 @media (prefers-reduced-motion: reduce) {
-  .card-key, .cb-handle, .ct-grip, .ans-needle { transition-property: background-color, color; }
-  .card-key:active:not([data-sent], [data-still]) { transform: none; }
-  [data-live-reply] :is(.cb-bubble, .ct-tiles, .ans-card, .card-steps) > * { animation: none; }
+  .chat-card *, .chat-card *::before { animation: none !important; transition-property: opacity, background-color, color !important; }
+  .chat-card :is(.ck-key, .ck-step .ck-box):active { transform: none; }
 }

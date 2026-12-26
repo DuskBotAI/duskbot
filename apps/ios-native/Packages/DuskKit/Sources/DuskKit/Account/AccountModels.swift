@@ -245,8 +245,10 @@ public enum AccountError: Error, Sendable, Hashable {
   case signedOut
   /// The cloud is asleep and could not be woken from here.
   case asleep
-  /// The cloud or computer cannot be paired now (`computer_unreachable`, `pair_refused`, not running).
+  /// The cloud or computer cannot be paired now (`pair_refused`, not running).
   case unavailable
+  /// The computer is on, but gave no route this phone can use (`computer_unreachable`).
+  case computerUnreachable
   /// The computer is offline.
   case computerOffline
   /// The account service could not be reached.
@@ -277,6 +279,7 @@ public enum AccountError: Error, Sendable, Hashable {
     case .signedOut: "You're signed out. Sign in again to continue."
     case .asleep: "Your cloud is asleep. Wake it and try again."
     case .unavailable: "That place can't be connected right now."
+    case .computerUnreachable: "That computer is on, but your phone can't reach it right now."
     case .computerOffline: "That computer is offline. Open dusk bot on it and try again."
     case .offline: "Can't reach dusk bot right now. Check your connection."
     case .invalidState: "That sign-in link expired. Start again."

@@ -80,21 +80,7 @@ struct WelcomeStep: View {
     ) {
       VStack(spacing: 16) {
         if flow.cameraDenied {
-          VStack(spacing: 4) {
-            Text("The camera is off").font(FirstRunType.errorTitle).foregroundStyle(DuskColor.ink)
-            Text("Turn the camera on in settings, or type the code.")
-              .font(FirstRunType.errorBody)
-              .foregroundStyle(DuskColor.inkSecondary)
-              .multilineTextAlignment(.center)
-            Button("Open settings") {
-              if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-            }
-            .font(FirstRunType.errorTitle)
-            .foregroundStyle(DuskColor.ink)
-            .underline()
-            .frame(minHeight: 44)
-          }
-          .transition(.opacity.combined(with: .offset(y: 6)))
+          CameraOffNote()
         }
         if let problem = flow.problem {
           FirstRunProblemView(problem: problem) { action in
@@ -133,6 +119,30 @@ extension WelcomeStep {
       .fontWeight(.semibold)
       .underline()
       .foregroundStyle(DuskColor.ink)
+  }
+}
+
+/// Scanning was asked for with the camera off: what to do about it.
+struct CameraOffNote: View {
+  @Environment(\.openURL) private var openURL
+
+  var body: some View {
+    VStack(spacing: 4) {
+      Text("The camera is off").font(FirstRunType.errorTitle).foregroundStyle(DuskColor.ink)
+      Text("Turn the camera on in settings, or type the code.")
+        .font(FirstRunType.errorBody)
+        .foregroundStyle(DuskColor.inkSecondary)
+        .multilineTextAlignment(.center)
+      Button("Open settings") {
+        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+      }
+      .font(FirstRunType.errorTitle)
+      .foregroundStyle(DuskColor.ink)
+      .underline()
+      .frame(minHeight: 44)
+    }
+    .frame(maxWidth: .infinity)
+    .transition(.opacity.combined(with: .offset(y: 6)))
   }
 }
 

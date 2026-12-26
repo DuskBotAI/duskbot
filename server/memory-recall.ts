@@ -218,7 +218,7 @@ export async function recallFacts(input: FactRecallInput): Promise<{ facts: Reca
 
 /** Cosine similarity past which two facts say the same thing, unless their numbers, names or a negation differ. */
 export const SAME_FACT = 0.95;
-const NEGATION = /\b(?:not|no|never|none|n't|without|stopped|quit|no longer)\b/i;
+const NEGATION = /(?:\b(?:not|no|never|none|cannot|without|stopped|quit)|n['’]t)\b/i;
 const numbers = (text: string) => (text.match(/-?\d+(?:[.,]\d+)?/g) ?? []).sort().join(" ");
 
 /** Whether two near-identical sentences may still be different facts: other numbers, other names, one negated. */

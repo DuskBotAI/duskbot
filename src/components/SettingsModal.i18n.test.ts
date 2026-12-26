@@ -44,7 +44,7 @@ describe("settings → general", () => {
     setLocale("ja");
     const ja = await renderSettings();
     expect(ja).toContain("設定");
-    for (const key of ["settings.section.general", "settings.group.account", "settings.section.appearance", "settings.language.title", "notifications.title"] as const) {
+    for (const key of ["settings.section.general", "settings.group.account", "settings.docs.look", "settings.language.title", "notifications.title"] as const) {
       expect(locales.ja[key], key).toBeTruthy();
       expect(locales.ja[key], key).not.toBe(en[key]);
       expect(ja, key).toContain(locales.ja[key]!);

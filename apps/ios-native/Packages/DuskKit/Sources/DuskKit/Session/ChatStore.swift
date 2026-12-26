@@ -351,6 +351,12 @@ public final class ChatStore {
   /// Handed back by the outbox: sent again only when the person retries it.
   static let handedBack = DuskError.http(status: 0, code: "not_sent", message: nil)
 
+  /// An unsent message kept from earlier rather than one just written: it shows, and nothing moves for it.
+  public func isHeldFromEarlier(_ message: WireMessage) -> Bool {
+    guard let sendId = message.sendId, case .failed(let error) = sendStates[sendId] else { return false }
+    return error == Self.notSentYet || error == Self.handedBack
+  }
+
   /// Starts a new thread in a bot and opens it.
   public func newThread(botId: String) async throws(DuskError) {
     guard let client else { throw .network(code: -1, description: "not connected") }

@@ -83,7 +83,7 @@ final class ChatTranscript {
       var isNotice = false
       if case .notice = content { isNotice = true }
       let opens = isNotice || lastIsUser != isUser || message.at - lastAt > 15 * 60 * 1000
-      if isUser && message.id.hasPrefix("local-") && !known.contains(id) {
+      if isUser && message.id.hasPrefix("local-") && !known.contains(id) && !chat.isHeldFromEarlier(message) {
         sent = true
         arrived.insert(id)
       }

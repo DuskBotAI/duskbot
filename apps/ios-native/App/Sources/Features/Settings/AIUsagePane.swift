@@ -50,7 +50,8 @@ struct AIUsageGroup: View {
   private func providerRow(_ provider: ProviderUsage) -> some View {
     VStack(alignment: .leading, spacing: 12) {
       HStack(alignment: .firstTextBaseline) {
-        Text(provider.name)
+        // the place calls one of them "ChatGPT plan"
+        Text(provider.name.replacing(/(?i)\s+plan$/, with: ""))
           .font(DuskFont.geist(16, .medium))
           .foregroundStyle(DuskColor.ink)
         Spacer(minLength: 8)

@@ -40,7 +40,9 @@ dusk_env_load APPLE_TEAM_ID APPLE_API_KEY_ID APPLE_API_ISSUER APPLE_API_KEY_PATH
 key_file="${APPLE_DISTRIBUTION_KEY_PATH:-$apple/apple-distribution.key}"
 cer_file="${APPLE_DISTRIBUTION_CERT_PATH:-$apple/apple-distribution.cer}"
 
-work=$(mktemp -d "${TMPDIR:-/tmp}/dusk-ios-native.XXXXXX")
+# no doubled slash: the keychain path goes into an xcconfig, where // starts a comment
+tmp="${TMPDIR:-/tmp}"
+work=$(mktemp -d "${tmp%/}/dusk-ios-native.XXXXXX")
 keychain=""
 original_keychains=()
 cleanup() {

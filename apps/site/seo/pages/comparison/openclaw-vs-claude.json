@@ -1,10 +1,10 @@
 {
   "path": "/vs/openclaw-vs-claude",
   "type": "comparison",
-  "title": "OpenClaw vs Claude Code vs Claude Cowork: which to use",
+  "title": "OpenClaw vs Claude Code: do you need both?",
   "nav": "openclaw vs claude",
-  "h1": "openclaw vs claude code and claude cowork",
-  "description": "Claude Code is for software, Cowork for files and documents, OpenClaw for an assistant you own. Cost, hosting, and running OpenClaw on a Claude plan.",
+  "h1": "what's the difference between openclaw and claude code?",
+  "description": "Claude Pro includes Claude Code and Cowork for $20 a month. Learn when OpenClaw costs extra, how to spot API billing and what runs with your laptop shut.",
   "keyword": "openclaw vs claude code",
   "keywords": [
     "openclaw vs claude",
@@ -37,36 +37,37 @@
     ],
     "bubble": "rent it or own it?"
   },
-  "og_line": "code, documents, or an assistant you own.",
-  "answer": "use claude code for software and claude cowork for documents and files. use openclaw when you want one assistant you own, in whatsapp or telegram, on any model. claude costs from $20 a month and anthropic runs the machine. openclaw is free and open source, but you run it, pay for the ai separately, and may be charged extra if you point it at your claude plan.[^1][^2][^3][^4]",
+  "og_line": "what your $20 claude plan covers.",
+  "answer": "claude code can fix bugs and run tests.[^26] openclaw is a self-hosted assistant that can run claude code.[^3][^4] we make dusk bot for people who want claude and chatgpt bots in one chat on their computer.[^15][^31] for $20 a month, claude pro includes claude code for pull requests and claude cowork for spreadsheets.[^1] pick openclaw for whatsapp or local models.[^5][^6] the software costs $0. hosting and ai can cost extra.[^3]",
   "verdict": {
     "them_title": "openclaw",
     "them": [
-      "you want to text it where you already chat.[^5]",
-      "you want to switch models, run one locally, or read the source.[^6]",
-      "you have a machine that stays on, and you don't mind looking after it."
+      "you want a morning summary in whatsapp or signal. you can also use imessage if you have a mac.[^5][^8]",
+      "you want to keep the assistant and its model on your own hardware.[^3]",
+      "you want to read or change the source code.[^3]"
     ],
-    "dusk_title": "claude",
+    "dusk_title": "claude pro",
     "dusk": [
-      "the job is code. that's claude code.",
-      "the job is a deck, a sheet or a messy folder. that's cowork, now built into the claude app.[^7]",
-      "you want scheduled work to run with every device you own switched off.[^2]"
+      "you want a code review whenever someone opens a github pull request, even with your laptop off.[^12]",
+      "you want a spreadsheet, a slide deck or a tidy folder. cowork is part of the claude app.[^7]",
+      "you want an assistant to message you first. [claude duet](/vs/grok-bot-vs-claude) sends morning briefs in supported countries.[^24]"
     ]
   },
   "compare": {
-    "h": "side by side",
+    "h": "how do openclaw, claude code and claude cowork compare?",
+    "intro": "openclaw lets you switch models.[^6] claude code and cowork share the five-hour and weekly limits on [claude pro](/guides/claude-cowork-pricing). a long coding session can leave less room for a report later that day.[^18]",
     "cols": [
       "OpenClaw",
-      "Claude Cowork",
-      "Claude Code"
+      "Claude Code",
+      "Claude Cowork"
     ],
     "rows": [
       {
-        "label": "what you pay",
+        "label": "what do i pay?",
         "cells": [
-          "$0 for the software, plus the ai, plus a server if you rent one",
-          "claude pro at $20 a month, or $200 a year",
-          "the same claude plan. no separate price"
+          "$0 for the software. you cover the model and any server you rent",
+          "claude pro costs $20 a month or $200 a year",
+          "included in the same plan"
         ],
         "src": [
           3,
@@ -74,37 +75,35 @@
         ]
       },
       {
-        "label": "who runs the machine",
+        "label": "where does it run?",
         "cells": [
-          "you",
-          "anthropic, in its cloud",
-          "you on your computer, or anthropic in the cloud"
+          "on your computer or a server you choose",
+          "on your computer or in anthropic's cloud[^9][^12]",
+          "in anthropic's cloud"
         ],
         "src": [
           8,
-          2,
-          9
+          2
         ]
       },
       {
-        "label": "laptop closed",
+        "label": "what if my laptop sleeps?",
         "cells": [
-          "stops if it lives on that laptop. keeps going on a server",
-          "keeps going. parts that need your files wait for you",
-          "cloud tasks keep going. local sessions pause"
+          "your chats depend on the openclaw gateway. it stops on a sleeping laptop and keeps running on a server",
+          "cloud tasks continue. local sessions pause, even with remote control[^12][^9]",
+          "cloud work continues. local files, your browser and your screen need claude desktop open"
         ],
         "src": [
           8,
-          2,
-          9
+          2
         ]
       },
       {
-        "label": "models",
+        "label": "which models can i use?",
         "cells": [
-          "claude, gpt, gemini, local and more",
-          "claude only",
-          "claude only"
+          "claude, gpt, gemini, local models and others[^29]",
+          "claude on pro",
+          "claude"
         ],
         "src": [
           6,
@@ -112,54 +111,50 @@
         ]
       },
       {
-        "label": "where you talk to it",
+        "label": "where can i reach it?",
         "cells": [
-          "about 30 chat apps, a web page, desktop and phone apps",
-          "the claude app on web, desktop and phone",
-          "terminal, editor, desktop, web and phone"
+          "about 30 chat channels, plus web, desktop and phone apps[^10]",
+          "terminal, editor, desktop, web and phone[^26]",
+          "the claude app on web, desktop and phone"
         ],
         "src": [
           5,
-          10,
-          2,
-          9
+          2
         ]
       },
       {
-        "label": "recurring work",
+        "label": "what starts a recurring job?",
         "cells": [
-          "schedules, webhooks and gmail triggers on your machine",
-          "schedules in the cloud",
-          "schedules, api calls and github events in the cloud"
+          "a schedule, a webhook or a gmail event",
+          "a schedule, an api call or a github event",
+          "a cloud schedule[^23]"
         ],
         "src": [
           11,
-          2,
           12
         ]
       },
       {
-        "label": "before it does something risky",
+        "label": "what needs approval?",
         "cells": [
-          "you set the rules, and the sandbox",
-          "you pick manual or auto approval. it asks before deleting files in your folders",
-          "permission prompts. a scheduled task can stop and wait for you"
+          "you choose who can reach the agent and which tools it may use",
+          "a scheduled run can pause for permission[^12]",
+          "choose manual or auto approval. by default, permanent deletions in connected folders need your yes"
         ],
         "src": [
           13,
-          2,
-          12
+          2
         ]
       },
       {
-        "label": "licence",
+        "label": "what licence applies?",
         "cells": [
-          "mit",
-          "closed",
-          "closed"
+          "open source under mit",
+          "proprietary[^28]",
+          "proprietary"
         ],
         "src": [
-          3,
+          27,
           7
         ]
       }
@@ -167,35 +162,47 @@
   },
   "sections": [
     {
-      "h": "do you need openclaw if you have claude?",
-      "md": "less than you did at the start of the year. claude now schedules work in the cloud, remembers across chats and keeps going with the laptop shut.[^2] anthropic also added [duet](/vs/grok-bot-vs-claude), an assistant that messages you first. for plenty of people that covers the reason they installed openclaw.\n\nthree things still send you to openclaw:\n\n- you want it inside whatsapp, telegram or imessage\n- you want models other than claude\n- you want the whole thing on your own hardware"
+      "h": "can openclaw write code like claude code?",
+      "md": "**yes. openclaw can edit files and run commands.**[^10]\n\nsay your sales report is short by one order.\n\n- **the export skips the last row.** ask claude code for a fix and a test that catches the missing row. review both in a pull request.[^26]\n- **the row is there, but the total is wrong.** ask cowork to find which order the spreadsheet left out of the total.[^7]\n- **you want to catch the next mismatch.** ask openclaw to compare the files each morning and send any differences to whatsapp.[^11][^5]"
     },
     {
-      "h": "can you run openclaw on your claude plan?",
-      "md": "technically yes. in practice, budget for a surprise.\n\nopenclaw can reuse the claude cli login on the same machine, and it prefers that when it finds one.[^6] anthropic counts that kind of use toward your plan. it may also decide the request came from a third-party app and bill extra usage instead. openclaw's docs even show the error you'd see.[^4]\n\nthose same docs call an api key the safer choice for anything you depend on.[^6] a chatgpt plan is simpler here, because openclaw says openai allows that sign-in in outside tools.[^8]"
+      "h": "do i need openclaw to use claude code from telegram?",
+      "md": "**no. claude code has channel plugins for telegram, discord and imessage.** they're in research preview and need bun. messages reach the session only while it's open.[^16]\n\nif you want to steer a local session from the claude app, use [remote control](/claude-code-from-your-phone). your computer still has to stay awake.[^9]\n\nfor whatsapp, use openclaw. once you've set who can message it, run `openclaw channels login --channel whatsapp` and scan the qr code.[^37] with the gateway running, use `openclaw channels status --probe` to test the connection.[^5]"
     },
     {
-      "h": "cowork or claude code, if it is claude",
-      "md": "ask what comes out at the end. a pull request means claude code. a document, a spreadsheet or a tidied folder means cowork.\n\nyou don't have to choose when you pay, because pro includes both and they share one set of limits.[^1] a heavy coding day does eat into friday's report, so watch the usage page."
+      "h": "does claude pro cover openclaw?",
+      "md": "**claude pro can cover openclaw requests, but anthropic may charge extra.**[^4][^17]\n\nopenclaw prefers the claude code login it finds on the same computer.[^6] as of 28 december 2026, `claude -p` normally uses your plan allowance when you sign in with pro.[^38] anthropic can charge usage credits instead if it treats an openclaw request as third-party use.[^4][^17]\n\n1. run `claude auth status` on the computer running openclaw. inside claude code, `/status` shows the account you're using.[^4]\n2. look under **Claude CLI** in openclaw's model list. your plan name or **Subscription** indicates a plan login. **API** means separate billing. **Native login** means openclaw can't tell.[^4]\n3. if a third-party usage error stops the job, open **Settings → Usage** in claude. adding funds here means paying extra.[^4]\n\nopenclaw recommends an api key for work you depend on.[^6]\n\nif you already pay for chatgpt, openai lists openclaw as a supported app. usage counts against your existing allowance on eligible go, plus, pro and business plans.[^20] check your provider's [current terms](/guides/apps-that-use-your-ai-subscription) before you connect."
     },
     {
-      "h": "using them together",
-      "md": "they get along. openclaw can run claude code as the engine behind an agent.[^4] it can also import memory and skills from claude with `openclaw migrate`.[^14]\n\na common split: claude code for the repo, openclaw for the chat apps.\n\nif you like claude's work but want several bots with separate jobs, we make [dusk bot](/run-claude-code-24-7) for that. it runs claude code under your own sign-in.[^15] it isn't open source, so if that was the appeal of openclaw, stay there."
+      "h": "is openclaw cheaper than claude pro?",
+      "md": "**openclaw can cost less if you already run a local model or have an eligible chatgpt plan.**[^3][^20]\n\nif you use an anthropic api key, the bill depends on how much the model reads and writes. here's how a month of openclaw on your computer could cost $20 at standard claude sonnet 5.5 rates.[^19]\n\n```text\n5 million input tokens at $2 per million   = $10\n1 million output tokens at $10 per million = $10\nopenclaw api usage               $10 + $10 = $20\nwith claude pro too              $20 + $20 = $40\n```\n\nclaude pro doesn't cover those api calls.[^1][^18] even in claude code, setting `ANTHROPIC_API_KEY` can put work on your api bill while you still pay for pro.[^18]"
+    },
+    {
+      "h": "can i check a build every 30 minutes with my laptop closed?",
+      "md": "**yes. run openclaw on a server that can see your build results.** set the automation interval to `--every 30m`.[^8][^22]\n\nthe shortest interval for a claude code cloud schedule is one hour. if you only need to know about failures, skip the timer. choose **API** as the trigger and have your build script call the task when a build fails.[^12]\n\nat your desk, try `/loop 30m tell me if the build failed` in claude code. keep the local session open and your computer awake. the loop expires after 30 days.[^21]"
+    },
+    {
+      "h": "when would i use dusk bot with claude code?",
+      "md": "**use dusk bot when you want bots with separate jobs to work together.** in a group chat, they can hand off a task by mentioning each other. each keeps its own memory and permissions.[^30][^31]\n\n[dusk bot runs claude code](/run-claude-code-24-7) with your own sign-in.[^15][^35] if you hit a plan limit, you can switch a bot to another model and keep its chats.[^30]\n\ndusk bot is source-available. personal use on your computer costs $0. a work licence costs $12 a month, with ai usage separate.[^32][^33] local routines stop when the computer sleeps.[^34]\n\na new bot starts on **Full access**. with no sending rule, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day.\n\nset **Sending on your behalf** to **Ask every time** to review each send through a connected app. this setting doesn't cover a send button the bot clicks on a website."
     }
   ],
-  "method": "claude facts come from claude.com, the claude help centre and the claude code docs. openclaw facts come from its own docs. all read on 28 december 2026. we didn't benchmark them, and we'd distrust anyone who says one is \"better\" without naming the job.",
+  "method": "we compared the vendors' guides and us dollar prices on 28 december 2026. the cost example uses uncached input and standard output rates, with no server rental or tool fees.[^19] we didn't benchmark coding speed or measure how many tokens a job takes.",
   "faq": [
     {
       "q": "is openclaw made by anthropic?",
-      "a": "no. openclaw is an independent open source project run by the openclaw foundation. claude code and claude cowork are anthropic's own products.[^3][^7]"
+      "a": "no. the independent openclaw foundation runs the project.[^3] anthropic makes claude code and claude cowork.[^26][^7]"
     },
     {
-      "q": "is claude cowork safer than openclaw?",
-      "a": "it starts from a safer place: work runs in an isolated cloud environment, sees only the folders you connect, and by default asks before deleting your files.[^2] openclaw can be locked down as well, but that part is your job."
+      "q": "can i bring my claude code memory and skills into openclaw?",
+      "a": "yes. stop the openclaw gateway first. run `openclaw migrate claude --dry-run` to preview the import without changing files.[^36][^14] run `openclaw migrate claude` to review and confirm it. openclaw imports memory and skills, skips your claude login and leaves your old permissions inactive.[^14]"
     },
     {
-      "q": "which is cheaper, openclaw or claude?",
-      "a": "claude is easier to predict at $20 a month with ai included.[^1] openclaw can cost less on a chatgpt plan or a local model, and far more on an api key with a busy agent."
+      "q": "does claude cowork need my laptop on for scheduled reports?",
+      "a": "only if the report needs something on your computer. on pro, max and ultra, existing schedules moved to the cloud automatically.[^23]\n\ncowork can use files in your claude account and memory from chats while your laptop sleeps. for a local folder, keep your computer awake with claude desktop open.[^2]"
+    },
+    {
+      "q": "is claude cowork safer than openclaw for my files?",
+      "a": "cowork starts with tighter limits. it works in an isolated cloud environment and sees only the local folders you connect. by default it asks before permanently deleting files there, but it can delete its own task files without asking.[^2]\n\nopenclaw leaves sandboxing off by default. turn it on to limit which files its tools can reach.[^25][^13]"
     }
   ],
   "updated": "2026-12-28",
@@ -278,6 +285,122 @@
     {
       "label": "dusk bot: getting started",
       "url": "/docs/getting-started"
+    },
+    {
+      "label": "claude code channels and session requirements",
+      "url": "https://code.claude.com/docs/en/channels",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on third-party tools and usage credits",
+      "url": "https://support.claude.com/en/articles/13189465-log-in-to-your-claude-account",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code plan limits and api billing",
+      "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic api prices per million tokens",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on using a chatgpt plan in other apps",
+      "url": "https://learn.chatgpt.com/docs/sign-in-with-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code loops and local schedules",
+      "url": "https://code.claude.com/docs/en/scheduled-tasks",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw automation intervals",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/schedules",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude cowork scheduled tasks and local folders",
+      "url": "https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude duet availability and morning briefs",
+      "url": "https://support.claude.com/en/articles/17631495-get-started-with-claude-duet",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw sandbox settings",
+      "url": "https://docs.openclaw.ai/gateway/sandboxing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code overview",
+      "url": "https://code.claude.com/docs/en/overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw mit licence",
+      "url": "https://raw.githubusercontent.com/openclaw/openclaw/main/LICENSE",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code licence",
+      "url": "https://github.com/anthropics/claude-code/blob/main/LICENSE.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw model providers",
+      "url": "https://docs.openclaw.ai/concepts/model-providers",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot jobs, memory and models",
+      "url": "/docs/bots"
+    },
+    {
+      "label": "dusk bot group chats and permissions",
+      "url": "/docs/group-chats"
+    },
+    {
+      "label": "dusk bot licence",
+      "url": "/docs/faq"
+    },
+    {
+      "label": "dusk bot account and billing",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "dusk bot routines",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "anthropic on signing in to claude code",
+      "url": "https://code.claude.com/docs/en/legal-and-compliance",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw import from claude",
+      "url": "https://docs.openclaw.ai/install/migrating-claude",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw whatsapp setup and qr pairing",
+      "url": "https://docs.openclaw.ai/channels/whatsapp",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on how claude -p uses your plan",
+      "url": "https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan",
+      "checked": "2026-12-28"
     }
-  ]
+  ],
+  "shot": {
+    "id": "room",
+    "at": "last",
+    "alt": "A dusk bot group chat where Nova, Quill, Rivet and Echo each report on their part of the shop's work.",
+    "caption": "a shop update in a dusk bot group chat. each bot answers for its own job. demo data."
+  }
 }

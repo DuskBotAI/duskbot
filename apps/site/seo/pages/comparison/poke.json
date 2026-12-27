@@ -1,10 +1,10 @@
 {
   "path": "/vs/poke",
-  "title": "Poke vs dusk bot: a text contact or separate teammates?",
+  "title": "Poke AI vs dusk bot for WhatsApp, iMessage and Telegram",
   "nav": "poke",
-  "h1": "poke vs dusk bot: where you text your assistant",
-  "description": "Compare Poke messaging, included AI and monthly prices with dusk bot roles, phone pairing and hosting. Pick the place you will actually use.",
-  "answer": "**pick where you'll actually text it.** poke works like a contact in apple messages, telegram, whatsapp or rcs.[^1][^2] dusk uses its own desktop and paired phone interface, with separate bots for different jobs.\n\npoke runs in the cloud. dusk bots live on your computer, server or dusk cloud.[^3][^7] pick where you'll text it first. the rest follows.",
+  "h1": "should i use poke or dusk bot to chat on my phone?",
+  "description": "Poke supports WhatsApp and iMessage. Both work in Telegram. See what Poke Pro includes for $19 a month and when you need Dusk Cloud Plus at $20.",
+  "answer": "we make dusk bot for people who want separate bots with their own memories. personal use on your computer costs $0.[^8][^9] choose poke for whatsapp or imessage. both support telegram.[^2][^13] poke’s $0 plan works with your laptop off.[^3][^4] poke pro adds background automations for $19 a month.[^4] dusk cloud plus hosts your bots for $20 a month.[^7]",
   "tags": [
     "poke",
     "comparison",
@@ -29,188 +29,219 @@
     "label": "Poke",
     "bubble": "text it where?"
   },
-  "og_line": "a familiar contact or named bot roles.",
+  "og_line": "poke works in whatsapp. both work in telegram.",
   "verdict": {
     "them_title": "poke",
     "them": [
-      "**you want your usual messaging app.** text through apple messages, telegram, whatsapp or rcs.",
-      "**you want cloud and ai together.** both come inside its service plan."
+      "you want to ask about tomorrow’s meetings by text without installing an app.[^2]",
+      "you want your assistant to follow up on its own, even when your laptop is off.[^1][^3]"
     ],
     "dusk": [
-      "**you have separate responsibilities to hand over.** each bot gets a job and memory.",
-      "**you want to choose the home and ai.** each bot uses the model you pick."
+      "your planner needs to read your calendar, but your draft reviewer doesn’t.[^11]",
+      "you want to switch a bot from chatgpt to claude and keep its chats, files and memory.[^8][^14]"
     ]
   },
   "compare": {
-    "h": "start with the place you will actually use it",
-    "intro": "**a similar price can buy a different setup.** these monthly usd prices and channels are as of 12 november 2026. the plans do not promise equal ai work.",
+    "h": "what do poke pro and dusk cloud plus include?",
+    "intro": "**poke pro includes ai. dusk cloud plus covers the computer we manage for you.**[^4][^7] the desktop app and dusk cloud come with free models.[^14] if you use a paid ai plan, your provider bills you separately.[^9]\n\nmonthly prices in us dollars as of 28 december 2026.",
     "cols": [
-      "Poke",
-      "dusk bot"
+      "dusk bot",
+      "Poke"
     ],
     "rows": [
       {
-        "label": "conversation surface",
+        "label": "where you chat",
         "cells": [
-          "apple messages, telegram, whatsapp and rcs",
-          "own desktop, iphone and android apps; the android one is an .apk"
+          "desktop, iphone and android apps.[^6] telegram, discord and email. sms requires your own twilio number",
+          "apple messages (imessage), whatsapp, telegram or rcs"
         ],
         "src": [
-          2,
-          6
+          13,
+          2
         ]
       },
       {
-        "label": "assistant arrangement",
+        "label": "who replies",
         "cells": [
-          "one proactive personal assistant you text like a contact",
-          "named bots with separate jobs, chats and memories"
+          "each bot has its own job, chats and memory. starting a new chat keeps that bot’s memory",
+          "a personal assistant you text like a contact. it can message you first"
         ],
         "src": [
-          1,
-          8
+          8,
+          1
         ]
       },
       {
-        "label": "where the agent runs",
+        "label": "where it runs",
         "cells": [
-          "an always-on cloud agent",
-          "your computer, your server or dusk cloud"
+          "your computer, your server or dusk cloud",
+          "poke’s cloud"
         ],
         "src": [
-          3,
-          7
-        ]
-      },
-      {
-        "label": "ai billing",
-        "cells": [
-          "models included; pro and ultra describe frontier models",
-          "your chosen ai provider bills usage separately"
-        ],
-        "src": [
-          4,
-          9
-        ]
-      },
-      {
-        "label": "monthly prices",
-        "cells": [
-          "free $0; pro $19; ultra $199, then pay-as-you-go usage beyond credits",
-          "free personal desktop use; cloud plus $20 or pro $50, with ai separate"
-        ],
-        "src": [
-          4,
           7,
-          9
+          3
         ]
       },
       {
-        "label": "background jobs",
+        "label": "free plan",
         "cells": [
-          "reminders and scheduled tasks; pro adds real-time background automations",
-          "routines made through chat; desktop sleeps stop work, cloud runs on time"
+          "$0 for personal use on your computer. no dusk account or card",
+          "$0 with email and calendar connections. no card"
         ],
         "src": [
-          1,
-          10
+          9,
+          4
         ]
       },
       {
-        "label": "app connections",
+        "label": "paid plans",
         "cells": [
-          "recipes include notion, github and linear; custom mcp integrations",
-          "connect apps with access chosen per bot; add trusted mcp servers through plugins"
+          "dusk cloud plus $20. pro $50 with a work licence for one person",
+          "pro $19. ultra $199, with optional pay-as-you-go usage"
         ],
         "src": [
-          5,
-          11
+          7,
+          4
+        ]
+      },
+      {
+        "label": "ai models",
+        "cells": [
+          "pick a model for each bot. on your own server, you provide the ai.[^14]",
+          "pro uses frontier models for complex tasks. ultra uses them for every action while you have credits.[^15]"
+        ],
+        "src": [
+          8,
+          4
+        ]
+      },
+      {
+        "label": "scheduled tasks",
+        "cells": [
+          "ask for a routine in chat. dusk cloud runs it on time",
+          "reminders and scheduled tasks. pro adds real-time background automations"
+        ],
+        "src": [
+          10,
+          1
+        ]
+      },
+      {
+        "label": "connected apps",
+        "cells": [
+          "choose access per bot. add trusted mcp servers under plugins",
+          "recipes for notion, github and linear. custom connections through mcp"
+        ],
+        "src": [
+          11,
+          5
         ]
       }
     ]
   },
-  "method": "**try the habit you want to keep.** poke's own pages don't name its models or explain how it asks before acting. ask about those details when you try it.\n\nwe make dusk bot. these dated offers help you choose a trial; we haven't measured which handles your job better.",
+  "method": "we compared the plans and setup guides on 28 december 2026. we didn’t run identical tasks or time replies. poke’s pricing page doesn’t name specific models or say how many requests $19 buys.[^4] we couldn’t confirm which actions require your approval in poke.",
   "sections": [
     {
-      "h": "use the conversation you will come back to",
-      "md": "**if you want a familiar contact, poke fits that habit.** it directly supports existing messaging apps.[^2] a separate bot workspace adds little if you only want a quick question or reminder. [assistants you text](/alternatives/ai-assistant-you-text) compares that choice.\n\ndusk's iphone app is in the app store, and android gets an .apk from [our download page](/download). either one alerts you when a bot replies, asks a question or needs approval.[^6]"
+      "h": "can i chat with dusk bot on whatsapp?",
+      "md": "**no. dusk bot doesn’t support whatsapp or imessage.**[^13] to get poke replies in whatsapp, select it in [poke’s messaging settings](https://poke.com/settings/messaging).[^2][^5] you can link one phone number per account. poke may text you from a different number if you switch apps.[^5]\n\n**prefer telegram?** select it in the same menu for poke.[^2][^5] in dusk bot, ask your bot to connect telegram. paste the token from botfather into your bot’s chat. claim the bot with the pairing link or code. only you can talk to it until you allow someone else by name.[^13]"
     },
     {
-      "h": "a paired phone does not move the bot",
-      "md": "**get the phone reply even after you've shut the laptop.** poke already runs as a cloud agent.[^3] a dusk bot on your computer needs it on with the app running.[^6]\n\ndusk cloud hosts your bots on a machine we look after. pair your phone there and it works with the laptop off. ai usage still goes on the provider's bill.[^7][^9]\n\nchoose the home before adding more work. the [personal agent guide](/personal-ai-agent) walks through that decision."
+      "h": "what happens when i hit poke’s usage limit?",
+      "md": "**poke keeps replying, even on the free plan.** your [subscription settings](https://poke.com/settings/subscription) show how much you’ve used and when your allowance resets.[^15]\n\n- **free** switches to a lighter mode until the allowance refills.\n- **pro** still handles everyday requests. harder tasks wait until your allowance refills. if you keep hitting the limit, ask poke which automations run most often.\n- **ultra** switches to pro when you run out of credits. you can wait for the next billing cycle or pay to top up. each credit covers $1 of usage. unused monthly credits expire.[^15]\n\nif you reach your ai provider’s limit in dusk bot, the bot tells you. wait for the reset or switch models without losing your chat.[^8]"
     },
     {
-      "h": "add roles only when they earn their keep",
-      "md": "**give each bot a job worth keeping separate.** a planner and a draft reviewer can each keep their own memory and ai.[^8]\n\ntry: \"every monday at 9, read upcoming deadlines in my writing-project folder. ask which commitment matters most this week. return the question here; change nothing.\"\n\nif a reminder contact is enough, poke's reminders and schedules may fit better.[^1] [poke alternatives](/alternatives/poke) covers the other choices.\n\nstart dusk app access read only.[^12] for jobs that need writes, include \"ask me before you change anything\"; app edits can run without asking.[^11]"
+      "h": "will my 9 am reminder arrive if my laptop is asleep?",
+      "md": "**yes, if you use poke or dusk cloud.**[^3][^10] a bot on your laptop needs the laptop awake with dusk bot running.[^6]\n\nfor a reminder to finish a draft, text poke.[^1] for a weekly list of deadlines, give your [planning bot](/personal-ai-agent) access to your writing folder.[^11] ask for a routine in chat.[^10]\n\n```\nevery monday at 9 am, read the deadlines in my writing folder.\nlist what’s due this week in this chat.\nask which draft i want to finish first. leave the files alone.\n```\n\na missed desktop routine runs once if it’s **less than 12 hours late**.[^10] open dusk bot at 11 am on monday and you’ll get the list. wait until 10 pm and it skips that week.\n\ndusk cloud runs the routine on time. if you share a folder from your laptop, the cloud copy only updates while the laptop is on.[^7][^10]"
+    },
+    {
+      "h": "will dusk bot ask before it sends something?",
+      "md": "**by default, emails through connected apps wait for your yes.** a new bot starts on **Full access**. with no sending rule, it can send up to 25 messages, comments and posts a day without asking.[^11][^12]\n\nset **Sending on your behalf** to **Ask every time** to review each send through a connected app. that setting won’t stop a bot from clicking send or post on a website.\n\ngive your planner read-only access to look up meetings. on **Full access** with permission to write, it can move a meeting without asking. choose **Ask for approval** to review those changes.[^11][^12]"
     }
   ],
   "faq": [
     {
-      "q": "can poke message me first?",
-      "a": "**yes.** as of 12 november 2026, its homepage lists proactive messages, reminders and scheduled tasks. pro lists background automations.[^1]"
+      "q": "can poke text me first?",
+      "a": "yes. poke can follow up on its own or send a reminder you set by text or voice.[^1][^3] for more options, compare [assistants you can text](/alternatives/ai-assistant-you-text)."
     },
     {
-      "q": "how can an agent answer my phone with my laptop closed?",
-      "a": "**the bot needs an awake home elsewhere.** poke runs in the cloud.[^3] for dusk, pair to dusk cloud. pairing to your computer still needs that computer on and the app running.[^6][^7]"
+      "q": "how do i get dusk bot notifications on my phone?",
+      "a": "get the iphone app from the app store or the android `.apk` from [our download page](/download). both alert you to replies, questions and approvals.[^6]\n\nscan the pairing code to connect to your computer. keep it awake with dusk bot open. for dusk cloud, sign in on your phone with the same email. it connects without a code, even with your laptop off.[^6][^7]"
     },
     {
-      "q": "is poke joining cognition?",
-      "a": "**yes, according to its current announcement.** cognition welcomed the interaction company on 23 july 2026 and said users could continue as before. poke still showed the joining banner on 12 november 2026.[^1][^3]"
+      "q": "can i approve a dusk bot action by sms?",
+      "a": "no. someone can fake the sender’s number. use the approval card in the app.[^12] twilio bills you for texts. dusk bot limits sms replies to 640 characters each and 30 per hour.[^13]"
+    },
+    {
+      "q": "can i still use poke after the cognition announcement?",
+      "a": "yes. on 23 july 2026, cognition welcomed the interaction company, poke’s maker. it said existing customers could keep using poke as before.[^3] poke’s homepage still showed the announcement on 12 november 2026.[^1]"
     }
   ],
   "sources": [
     {
-      "label": "poke: assistant and scheduled work",
+      "label": "poke reminders and scheduled tasks",
       "url": "https://poke.com/",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "poke: supported messaging apps",
+      "label": "poke chat apps and setup",
       "url": "https://poke.com/docs",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "cognition: poke and the interaction company",
+      "label": "cognition welcomes the interaction company",
       "url": "https://cognition.com/blog/interaction",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "poke: tiers and ai usage",
+      "label": "poke plans and ai models",
       "url": "https://poke.com/pricing",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "poke: recipes and mcp",
+      "label": "poke messaging settings, phone numbers and recipes",
       "url": "https://poke.com/faq",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "dusk bot: pairing and current browser limits",
+      "label": "dusk bot phone apps, pairing and notifications",
       "url": "/docs/phone"
     },
     {
-      "label": "dusk bot: hosted computer and pricing",
+      "label": "dusk cloud hosting and prices",
       "url": "/docs/dusk-cloud"
     },
     {
-      "label": "dusk bot: separate roles and model choices",
+      "label": "dusk bot jobs, memory and models",
       "url": "/docs/bots"
     },
     {
-      "label": "dusk bot: ai provider billing",
+      "label": "dusk bot personal use and ai billing",
       "url": "/docs/account-and-billing"
     },
     {
-      "label": "dusk bot: desktop and cloud timing",
+      "label": "dusk bot schedules and missed routines",
       "url": "/docs/routines"
     },
     {
-      "label": "dusk bot: connected apps and sending",
+      "label": "dusk bot app access and sending rules",
       "url": "/docs/files-and-apps"
     },
     {
-      "label": "dusk bot: sending and full access",
+      "label": "dusk bot approval levels and computer control",
       "url": "/docs/computer"
+    },
+    {
+      "label": "dusk bot messaging channels",
+      "url": "/changelog"
+    },
+    {
+      "label": "dusk bot models and sign-in",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "poke usage allowances, credits and resets",
+      "url": "https://poke.com/docs/usage-and-resets",
+      "checked": "2026-12-28"
     }
   ],
   "type": "comparison",
@@ -219,58 +250,14 @@
     "poke ai pricing",
     "poke ai alternatives"
   ],
-  "updated": "2026-11-20",
+  "updated": "2026-12-28",
   "review": {
-    "status": "approved",
-    "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
-    "at": "2026-11-12"
+    "status": "needs_review"
   },
   "connectors": [],
-  "quick": {
-    "steps": [
-      "choose the messaging app you already open every day",
-      "decide whether one assistant is enough",
-      "decide what must work with your laptop off",
-      "compare the full bill, including separate ai usage"
-    ]
-  },
-  "decide": {
-    "h": "start from your daily habit",
-    "cols": [
-      "if you need",
-      "try"
-    ],
-    "rows": [
-      [
-        "an assistant in apple messages or whatsapp",
-        "poke"
-      ],
-      [
-        "separate bots with their own memory and ai",
-        "dusk bot"
-      ],
-      [
-        "a phone reply while your laptop sleeps",
-        "poke or dusk paired to dusk cloud"
-      ],
-      [
-        "a notification when your dusk bot replies",
-        "use the iphone app, or the android .apk from our download page"
-      ]
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "expecting phone pairing to host the bot",
-      "fix": "pair to an awake computer or dusk cloud. the phone is where you talk."
-    },
-    {
-      "mistake": "building a team for one reminder",
-      "fix": "start with one assistant. add a role only when it has distinct work."
-    }
-  ],
-  "tip": {
-    "text": "the assistant in the app you open every day has a head start."
-  },
-  "voice": 2
+  "voice": 2,
+  "shot": {
+    "id": "chat",
+    "caption": "a travel planner’s reply in the dusk bot desktop app. the lisbon itinerary and prices are demo data."
+  }
 }

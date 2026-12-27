@@ -245,7 +245,7 @@ const MENU = [...NAV, ['/changelog', "what's new"], ['/about', 'about'], ['/cont
 const FOOT = [
   ['product', [['/download', 'download'], ['/pricing', 'pricing'], ['/changelog', "what's new"], [`${APP_URL}/`, 'sign in']]],
   ['learn', [['/docs', 'docs'], ['/docs/getting-started', 'get started'], ['/docs/your-own-server', 'your own server'], ['/docs/faq', 'questions']]],
-  ['dusk bot', [['/about', 'about'], ['/contact', 'contact'], ['/brand', 'brand'], ['/security', 'security']]],
+  ['dusk bot', [['/about', 'about'], ['/facts', 'facts'], ['/contact', 'contact'], ['/brand', 'brand'], ['/security', 'security']]],
   ['legal', [['/terms', 'terms'], ['/privacy', 'privacy'], ['/cookies', 'cookies'], ['/refunds', 'refunds'], ['/acceptable-use', 'acceptable use'], ['/subprocessors', 'subprocessors'], ['/license', 'license']]],
 ];
 // the seo hubs (seo/), once any of their pages is live
@@ -349,11 +349,14 @@ export const ORG_ID = `${SITE_URL}/#organization`;
 const orgLd = { '@context': 'https://schema.org', '@type': 'Organization', '@id': ORG_ID, name: 'dusk bot', alternateName: ['duskbot', 'dusk.bot'], url: `${SITE_URL}/`, logo: `${SITE_URL}/art/icon-512.png`, email: 'hello@dusk.bot', sameAs: SAME_AS };
 const appLd = {
   '@context': 'https://schema.org', '@type': 'SoftwareApplication', '@id': `${SITE_URL}/#app`, name: 'dusk bot', alternateName: ['duskbot', 'dusk.bot'], url: `${SITE_URL}/`, image: `${SITE_URL}/art/og.jpg`,
-  publisher: { '@id': ORG_ID }, sameAs: SAME_AS, downloadUrl: `${SITE_URL}/download`,
+  publisher: { '@id': ORG_ID }, sameAs: [...SAME_AS, ...(release.ios ? [release.ios] : [])], downloadUrl: `${SITE_URL}/download`,
   applicationCategory: 'ProductivityApplication', operatingSystem: 'macOS, Windows, Linux',
   description: 'A desktop app where you run a team of AI bots and message them like teammates. It runs on your computer, your own server or a dusk cloud computer, on the AI accounts you already have.',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 };
+// the app with every plan, for the two pages that show them all: /facts and /pricing
+const planLd = (name, price, unit, description) => ({ '@type': 'Offer', name, price: String(price), priceCurrency: 'USD', url: `${SITE_URL}/pricing`, description, ...(unit ? { priceSpecification: { '@type': 'UnitPriceSpecification', price: String(price), priceCurrency: 'USD', referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode: 'MON' } } } : {}) });
+const appPlansLd = { ...appLd, offers: [planLd('free', 0, false, 'every feature, on your own computer, for personal use'), planLd('plus', 20, true, 'dusk cloud: 2 vcpu, 4 gb ram, 20 gb disk'), planLd('pro', 50, true, 'dusk cloud: 4 vcpu, 8 gb ram, 60 gb disk, and a work license for one person'), planLd('team license', 30, true, 'work use, with 2 seats')] };
 
 // {{strip name | shape colour, shape colour ...}} is a band of one of the pixel pictures (art/strip-name.webp), torn at both
 // edges, with a few bots standing in it. where each stands is in pages.css (.ph-name .b1 ...), in the picture's own space
@@ -370,7 +373,7 @@ for (const page of pages) {
     continue;
   }
   const at = page.name === 'home' ? '/' : page.name === '404' ? '/404.html' : `/${page.name}`;
-  const jsonld = page.name === 'home' ? [appLd, orgLd, ...faqLd(macros(body))] : page.name === 'about' ? [orgLd, ...faqLd(macros(body))] : faqLd(macros(body));
+  const jsonld = page.name === 'home' ? [appLd, orgLd, ...faqLd(macros(body))] : page.name === 'about' ? [orgLd, ...faqLd(macros(body))] : page.name === 'pricing' ? [appPlansLd, ...faqLd(macros(body))] : faqLd(macros(body));
   // once downloads are open the waitlist is gone and its address goes to /download
   if (release.released && page.name === 'waitlist') { fs.rmSync(path.join(site, 'waitlist'), { recursive: true, force: true }); continue; }
   // the waitlist never carries the site's bar or footer, wherever it is served
@@ -448,6 +451,24 @@ for (const [name, title] of legal) {
 ${strip('layers', 'circle blue, hex orange', 'short')}
 <div class="legal-wrap wrap">
 <aside class="legal-side"><nav class="legal-tabs" aria-label="legal pages">${others}</nav><nav class="toc" aria-label="on this page"><h2>on this page</h2><ol>${toc}</ol></nav></aside>
+<article class="legal prose">\n${html}\n</article>
+</div>` }));
+}
+
+// /facts: what dusk bot is, costs, runs on and is not, in plain lines anyone can quote (pages/facts.md). FACTS_CHECKED is
+// the day every line was last read against seo/facts/dusk.md, the pricing page and the changelog; move it only then
+const FACTS_CHECKED = '2026-12-28';
+{
+  const releases = JSON.parse(fs.readFileSync(path.join(site, 'releases', 'changelog.json'), 'utf8')).releases.filter((r) => r.items?.length);
+  const said = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).toLowerCase();
+  const html = markdown(fs.readFileSync(path.join(here, 'pages', 'facts.md'), 'utf8').replace('{{latest-version}}', releases[0] ? `${releases[0].version}, ${said(releases[0].date)} ([what's new](/changelog))` : "[what's new](/changelog)"));
+  const toc = [...html.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g)].map((m) => `<li><a href="#${m[1]}">${m[2]}</a></li>`).join('');
+  const title = 'dusk bot facts: price, platforms, AI plans and license', description = 'What dusk bot is, what it costs, which AI plans and computers it runs on, what works with the laptop closed, its license, its limits and who makes it.';
+  const page = { '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${SITE_URL}/facts`, url: `${SITE_URL}/facts`, name: title, description, dateModified: FACTS_CHECKED, about: { '@id': `${SITE_URL}/#app` }, publisher: { '@id': ORG_ID } };
+  write('/facts', layout({ title, description, page: 'facts', og: 'about', kind: 'p-legal', jsonld: [page, appPlansLd, orgLd],
+    body: `<header class="phead wrap"><h1>facts about dusk bot</h1><p class="lede">every line checked against the app, the docs and the pricing page on <time datetime="${FACTS_CHECKED}">${said(FACTS_CHECKED)}</time>.</p></header>
+<div class="legal-wrap wrap">
+<aside class="legal-side"><nav class="toc" aria-label="on this page"><h2>on this page</h2><ol>${toc}</ol></nav></aside>
 <article class="legal prose">\n${html}\n</article>
 </div>` }));
 }

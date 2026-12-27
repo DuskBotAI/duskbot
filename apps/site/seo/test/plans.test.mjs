@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { flat, entries, readEntry } from '../plans/read.mjs';
+import { flat, entries, readEntry, whole } from '../plans/read.mjs';
 import { refresh, save, PLANS_FILE } from '../plans/refresh.mjs';
 
 const page = (name) => flat(fs.readFileSync(new URL(`./fixtures/plans/${name}.md`, import.meta.url), 'utf8'));
@@ -68,7 +68,8 @@ test('zapier: the monthly price is read only from the page with its monthly swit
   assert.deepEqual([readEntry(pro.year_month, off).value, readEntry(team.year_month, off).value], [19.99, 69]);
   // a switch that did not take leaves the yearly page, and that is never taken for a monthly price
   assert.equal(readEntry(pro.month, off).found, false); assert.equal(readEntry(team.month, off).found, false);
-  assert.ok(live.sources[pro.month.source].click);
+  const source = { ...live.sources[pro.month.source], min: 100, must: [] };
+  assert.ok(source.click); assert.equal(whole(source, on), null); assert.match(whole(source, off), /still shows/);
 });
 test('n8n: the monthly price is read from the page\'s own price data, beside the yearly total', () => {
   const p = live.vendors.n8n.plans, page = saved('n8n-data.txt');

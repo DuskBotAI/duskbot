@@ -44,6 +44,9 @@ export function entries(plans) {
 export function whole(source, text) {
   if (!text || text.length < (source.min || 400)) return 'the page came back empty or cut short';
   const gone = (source.must || []).filter((w) => !text.toLowerCase().includes(flat(w).toLowerCase()));
+  // the words of the other view: a monthly switch that had not taken when the page was read
+  const wrong = (source.not || []).find((w) => text.toLowerCase().includes(flat(w).toLowerCase()));
+  if (wrong) return `the page still shows "${wrong}"`;
   return gone.length ? `the page no longer has "${gone[0]}"` : null;
 }
 

@@ -440,10 +440,11 @@
    ]
   },
   "genspark-agent": {
-   "url": "https://www.genspark.ai/helpcenter",
+   "url": "https://www.genspark.ai/helpcenter/super-agent",
    "label": "genspark help: super agent",
    "must": [
-    "Credits and costs"
+    "Credits and costs",
+    "credits/msg"
    ],
    "min": 3000,
    "tries": 6
@@ -528,7 +529,11 @@
    ],
    "min": 3000,
    "format": "html",
-   "click": "input[name=\"ngz-pricing-billing-interval\"][value=\"month\"]"
+   "click": "input[name=\"ngz-pricing-billing-interval\"][value=\"month\"]",
+   "not": [
+    "/month, billed annually"
+   ],
+   "tries": 5
   },
   "n8n-data": {
    "url": "https://n8n.io/pricing/",
@@ -538,6 +543,13 @@
    ],
    "min": 20000,
    "format": "source"
+  },
+  "devin-billing": {
+   "url": "https://docs.devin.ai/admin/billing/self-serve",
+   "label": "devin docs: self-serve billing",
+   "must": [
+    "How quotas work"
+   ]
   }
  },
  "vendors": {
@@ -1187,7 +1199,7 @@
      },
      "year": {
       "value": null,
-      "note": "monthly billing only on the page"
+      "note": "monthly billing only"
      },
      "usage": {
       "value": "more messages with tools, uploads and images than free",
@@ -1218,7 +1230,7 @@
      },
      "year": {
       "value": null,
-      "note": "billed monthly"
+      "note": "monthly billing only"
      },
      "usage": {
       "value": "a 5-hour limit and a weekly limit, shared with codex",
@@ -1249,7 +1261,7 @@
      },
      "year": {
       "value": null,
-      "note": "a monthly subscription"
+      "note": "monthly billing only"
      },
      "usage": {
       "value": "weekly allowance only, \"lowest of the three tiers\"",
@@ -1287,7 +1299,7 @@
      },
      "year": {
       "value": null,
-      "note": "a monthly subscription"
+      "note": "monthly billing only"
      },
      "usage": {
       "value": "weekly allowance only, \"more than pro 100\"",
@@ -1325,7 +1337,7 @@
      },
      "year": {
       "value": null,
-      "note": "a monthly subscription"
+      "note": "monthly billing only"
      },
      "usage": {
       "value": "weekly allowance only, \"highest of the three tiers\"",
@@ -2438,7 +2450,7 @@
      },
      "year_month": {
       "value": null,
-      "note": "teams are billed monthly only"
+      "note": "monthly billing only"
      },
      "usage": {
       "value": "same as the matching personal plan",
@@ -3059,7 +3071,7 @@
      },
      "year": {
       "value": null,
-      "note": "the pricing page shows no figures without signing in"
+      "note": "not published without signing in"
      },
      "usage": {
       "value": "{credits} credits a month",
@@ -3557,7 +3569,11 @@
       "checked": "2026-12-28",
       "history": []
      },
-     "dusk": "api-key"
+     "dusk": "api-key",
+     "year": {
+      "value": null,
+      "note": "no yearly fee"
+     }
     },
     "business": {
      "name": "Business",
@@ -3581,7 +3597,11 @@
       "checked": "2026-12-28",
       "history": []
      },
-     "dusk": "api-key"
+     "dusk": "api-key",
+     "year": {
+      "value": null,
+      "note": "no yearly fee"
+     }
     }
    },
    "facts": {
@@ -3715,7 +3735,7 @@
      },
      "year_month": {
       "value": null,
-      "note": "monthly only"
+      "note": "monthly billing only"
      },
      "usage": {
       "value": "each member gets their own limits",
@@ -3813,7 +3833,8 @@
       "history": []
      },
      "year": {
-      "value": null
+      "value": null,
+      "note": "monthly billing only"
      },
      "usage": {
       "value": "\"increased quotas\", extra at api pricing",
@@ -3836,7 +3857,8 @@
       "history": []
      },
      "year": {
-      "value": null
+      "value": null,
+      "note": "monthly billing only"
      },
      "usage": {
       "value": "\"significantly higher quotas\"",
@@ -3872,13 +3894,23 @@
       "checked": "2026-12-28",
       "history": []
      },
-     "dusk": "no"
+     "dusk": "no",
+     "year": {
+      "value": null,
+      "note": "monthly billing only"
+     }
     }
    },
    "facts": {
     "chatgpt": {
      "value": "Use your ChatGPT plan",
      "source": "devin-pricing",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "monthly_only": {
+     "value": "Devin Pro, Max, and Teams are billed monthly only.",
+     "source": "devin-billing",
      "checked": "2026-12-28",
      "history": []
     }
@@ -4072,7 +4104,14 @@
       "checked": "2026-12-28",
       "history": []
      },
-     "dusk": "no"
+     "dusk": "no",
+     "year": {
+      "value": 240,
+      "source": "n8n-data",
+      "read": "\"([\\d,]+(?:\\.\\d+)?)\",\"[\\d]+\",\"2500\"",
+      "checked": "2026-12-28",
+      "history": []
+     }
     },
     "pro": {
      "name": "Pro",
@@ -4106,7 +4145,14 @@
       "checked": "2026-12-28",
       "history": []
      },
-     "dusk": "no"
+     "dusk": "no",
+     "year": {
+      "value": 600,
+      "source": "n8n-data",
+      "read": "\"([\\d,]+(?:\\.\\d+)?)\",\"[\\d]+\",\"10000\"",
+      "checked": "2026-12-28",
+      "history": []
+     }
     },
     "business": {
      "name": "Business (self-hosted)",
@@ -4140,7 +4186,14 @@
       "checked": "2026-12-28",
       "history": []
      },
-     "dusk": "no"
+     "dusk": "no",
+     "year": {
+      "value": 8000,
+      "source": "n8n-data",
+      "read": "\"([\\d,]+(?:\\.\\d+)?)\",\"[\\d]+\",\"40000\"",
+      "checked": "2026-12-28",
+      "history": []
+     }
     }
    },
    "facts": {
@@ -4340,7 +4393,7 @@
      },
      "year": {
       "value": null,
-      "note": "billed monthly"
+      "note": "monthly billing only"
      },
      "usage": {
       "value": "the base amount, one cloud agent, 4 gb ram",
@@ -4364,7 +4417,7 @@
      },
      "year": {
       "value": null,
-      "note": "billed monthly"
+      "note": "monthly billing only"
      },
      "usage": {
       "value": "{usage_x}x plus, one cloud agent, 4 gb ram",
@@ -4395,7 +4448,7 @@
      },
      "year": {
       "value": null,
-      "note": "billed monthly"
+      "note": "monthly billing only"
      },
      "usage": {
       "value": "{usage_x}x plus, one cloud agent, 8 gb ram",

@@ -99,7 +99,7 @@
      "source": "https://code.claude.com/docs/en/permission-modes",
      "label": "claude code docs: permission modes",
      "checked": "2026-12-28",
-     "note": "manual is the default on versions before 2.1.228, or 2.1.233 on native windows"
+     "note": "manual is the default on versions before 2.1.228, or 2.1.233 on native windows; from those versions to 2.1.282 auto is the default only on pro, max, ultra and team plans"
     },
     "sandbox": {
      "value": "yes for shell commands, off until you turn it on",
@@ -469,7 +469,7 @@
      "checked": "2026-12-28"
     },
     "sign_in": {
-     "value": "chatgpt, github copilot or google ai ultra plan, or provider keys",
+     "value": "chatgpt, claude, github copilot or google ai ultra plan, or provider keys",
      "source": "https://opencode.ai/docs/providers",
      "label": "opencode docs: providers",
      "checked": "2026-12-28"
@@ -705,7 +705,7 @@
    "facts": {
     "maker": {
      "value": "github",
-     "source": "https://raw.githubusercontent.com/github/copilot-cli/main/LICENSE",
+     "source": "https://raw.githubusercontent.com/github/copilot-cli/main/LICENSE.md",
      "label": "copilot cli repository: licence",
      "checked": "2026-12-28"
     },
@@ -735,7 +735,7 @@
     },
     "sign_in": {
      "value": "github account with a copilot plan",
-     "source": "https://raw.githubusercontent.com/github/copilot-cli/main/README",
+     "source": "https://raw.githubusercontent.com/github/copilot-cli/main/README.md",
      "label": "copilot cli repository: readme",
      "checked": "2026-12-28",
      "note": "the install page also covers using your own model provider"
@@ -748,7 +748,7 @@
     },
     "open_source": {
      "value": "no, own licence to install and run copies",
-     "source": "https://raw.githubusercontent.com/github/copilot-cli/main/LICENSE",
+     "source": "https://raw.githubusercontent.com/github/copilot-cli/main/LICENSE.md",
      "label": "copilot cli repository: licence",
      "checked": "2026-12-28"
     },
@@ -790,7 +790,7 @@
     },
     "permission_default": {
      "value": "asks before each action",
-     "source": "https://raw.githubusercontent.com/github/copilot-cli/main/README",
+     "source": "https://raw.githubusercontent.com/github/copilot-cli/main/README.md",
      "label": "copilot cli repository: readme",
      "checked": "2026-12-28"
     },
@@ -1066,14 +1066,14 @@
      "checked": "2026-12-28"
     },
     "permission_default": {
-     "value": "auto where available, edits and safe commands go ahead, others ask",
+     "value": "terminal starts in auto where available, desktop app starts in request review",
      "source": "https://antigravity.google/docs/cli/modes/",
      "label": "antigravity docs: execution modes",
      "checked": "2026-12-28",
      "note": "cli behaviour; without auto mode it asks before each file write"
     },
     "sandbox": {
-     "value": "yes, on by default for shell commands",
+     "value": "yes for shell commands, on by default in the app and in cli auto mode",
      "source": "https://antigravity.google/docs/sandbox/",
      "label": "antigravity docs: sandbox",
      "checked": "2026-12-28"
@@ -1109,7 +1109,7 @@
      "checked": "2026-12-28"
     },
     "known_limit": {
-     "value": "the phone app is not available in the european economic area",
+     "value": "the phone app is not available in the eea, the uk or switzerland",
      "source": "https://antigravity.google/docs/faq/",
      "label": "antigravity docs: faq",
      "checked": "2026-12-28"

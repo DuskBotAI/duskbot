@@ -59,7 +59,10 @@
           "**fable 5.2**, released {{models.claude-fable-5-2.released}}",
           "**opus 5.6**, released {{models.claude-opus-5-6.released}}"
         ],
-        "src": [3, 4]
+        "src": [
+          3,
+          4
+        ]
       },
       {
         "label": "when to choose it",
@@ -67,7 +70,9 @@
           "research with conflicting evidence, or a problem opus still misses at higher effort",
           "first choice for coding and analysis, even for jobs that take hours"
         ],
-        "src": [1]
+        "src": [
+          1
+        ]
       },
       {
         "label": "what can go wrong",
@@ -75,26 +80,43 @@
           "can stop with a list of unfinished work, especially at low or medium effort",
           "can spend extra tokens reading more documents than the job needs"
         ],
-        "src": [5, 6]
+        "src": [
+          5,
+          6
+        ]
       },
       {
         "fact": "models.api_input_per_mtok",
-        "of": ["claude-fable-5-2", "claude-opus-5-6"],
+        "of": [
+          "claude-fable-5-2",
+          "claude-opus-5-6"
+        ],
         "label": "api input per million tokens, uncached"
       },
       {
         "fact": "models.api_output_per_mtok",
-        "of": ["claude-fable-5-2", "claude-opus-5-6"],
+        "of": [
+          "claude-fable-5-2",
+          "claude-opus-5-6"
+        ],
         "label": "api output per million tokens"
       },
       {
         "label": "sample job, 50,000 uncached tokens in and 15,000 out",
-        "cells": ["**$1.00**", "**$0.50**"],
-        "src": [2]
+        "cells": [
+          "**$1.00**",
+          "**$0.50**"
+        ],
+        "src": [
+          2
+        ]
       },
       {
         "fact": "models.cached_input_per_mtok",
-        "of": ["claude-fable-5-2", "claude-opus-5-6"],
+        "of": [
+          "claude-fable-5-2",
+          "claude-opus-5-6"
+        ],
         "label": "cache reads per million tokens"
       },
       {
@@ -103,16 +125,25 @@
           "high on the api, medium in claude code",
           "medium on both"
         ],
-        "src": [7, 8]
+        "src": [
+          7,
+          8
+        ]
       },
       {
         "fact": "models.context_window",
-        "of": ["claude-fable-5-2", "claude-opus-5-6"],
+        "of": [
+          "claude-fable-5-2",
+          "claude-opus-5-6"
+        ],
         "label": "context window"
       },
       {
         "fact": "models.max_output",
-        "of": ["claude-fable-5-2", "claude-opus-5-6"],
+        "of": [
+          "claude-fable-5-2",
+          "claude-opus-5-6"
+        ],
         "label": "maximum output per reply"
       },
       {
@@ -121,7 +152,10 @@
           "**fable 5** for complex analysis and images",
           "**opus 5** for coding and everyday work"
         ],
-        "src": [9, 10]
+        "src": [
+          9,
+          10
+        ]
       },
       {
         "label": "original models, api rates per million tokens",
@@ -129,11 +163,16 @@
           "{{models.claude-fable-5.api_input_per_mtok}} in, {{models.claude-fable-5.api_output_per_mtok}} out",
           "{{models.claude-opus-5.api_input_per_mtok}} in, {{models.claude-opus-5.api_output_per_mtok}} out"
         ],
-        "src": [2]
+        "src": [
+          2
+        ]
       },
       {
         "fact": "models.cached_input_per_mtok",
-        "of": ["claude-fable-5", "claude-opus-5"],
+        "of": [
+          "claude-fable-5",
+          "claude-opus-5"
+        ],
         "label": "original models, cache reads per million tokens"
       }
     ]
@@ -153,7 +192,7 @@
     },
     {
       "h": "which should i use in claude code?",
-      "md": "start with opus 5.6 for a code change, even a large one.[^1] if opus keeps opening files after it has enough evidence, narrow the search.[^6] for the label bug, point it to the print queue and the code that retries failed requests.\n\nbefore you switch to fable, look at the effort setting. claude code defaults to medium for both models unless you or your organization choose another level.[^8] the api defaults to high for fable.[^7] if fable stops with a list of tasks left to do, raising effort to high can help.[^5]\n\nlook for a usage credit notice in the model picker, too. on some [claude code plans](/ai-plans/claude-code), choosing fable can spend paid credits even when you have included usage left.[^8]"
+      "md": "start with opus 5.6 for a code change, even a large one.[^1] if opus keeps opening files after it has enough evidence, narrow the search.[^6] for the label bug, point it to the print queue and the code that retries failed requests.\n\nbefore you switch to fable, look at the effort setting. claude code defaults to medium for both models unless you or your organization choose another level.[^8] the api defaults to high for fable.[^7] if fable stops with a list of tasks left to do, raising effort to high can help.[^5]\n\ncheck your [claude code plan](/ai-plans/claude-code), too. on pro and standard team seats, fable always runs on paid usage credits, even when you have included usage left.[^12] max, ultra and premium team seats include fable for up to half the weekly limit.[^12] the model picker shows a notice when fable needs credits.[^8]"
     }
   ],
   "method": "we read anthropic's model guides, release notes and prices on 28 december 2026. the shipping example illustrates the rates. actual token counts depend in part on how much effort each model spends thinking and calling tools.[^7]",
@@ -225,6 +264,11 @@
     {
       "label": "anthropic's list of active and retiring models",
       "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude help on which plans include fable",
+      "url": "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan",
       "checked": "2026-12-28"
     }
   ],

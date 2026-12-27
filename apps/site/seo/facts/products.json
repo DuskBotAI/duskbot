@@ -33,11 +33,11 @@
      "note": "the page does not name a default for paid plans"
     },
     "context_window": {
-     "value": "up to 1m tokens on paid plans with the newest models",
+     "value": "up to 1m tokens, depending on the model",
      "source": "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work",
      "label": "claude help: usage and length limits",
      "checked": "2026-12-28",
-     "note": "per model table: https://support.claude.com/en/articles/8606394-how-large-is-the-context-window-on-paid-claude-plans. where chat and cowork are combined, sonnet 5.6 has 500k. no figure is given for the free plan"
+     "note": "per model table: https://support.claude.com/en/articles/8606394-how-large-is-the-context-window-on-paid-claude-plans. where chat and cowork are combined, sonnet 5.6 has 500k. the pricing page lists up to 1m, varies by model, for free too: https://claude.com/pricing"
     },
     "web_search": {
      "value": "yes, searches the live web when it helps, free plan included",
@@ -127,11 +127,11 @@
      "checked": "2026-12-28"
     },
     "training_on_your_chats": {
-     "value": "used only if you allow it; switch under settings, privacy",
+     "value": "you choose at signup, listed as opt-out on personal plans; switch under settings, privacy",
      "source": "https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training",
      "label": "anthropic privacy: model training",
      "checked": "2026-12-28",
-     "note": "chats flagged for safety review can still be used. how to change it: https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings. neither page says how the switch is set on a new account"
+     "note": "chats flagged for safety review can still be used. how to change it: https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings. the pricing page lists model training as opt-out for free, pro, max and ultra, and none by default for team and enterprise: https://claude.com/pricing"
     },
     "open_weights": {
      "value": "no, the weights are not given to users",
@@ -189,7 +189,7 @@
      "source": "https://chatgpt.com/pricing/",
      "label": "chatgpt pricing",
      "checked": "2026-12-28",
-     "note": "free instant 27k, go and plus 54k, pro 128k; reasoning 256k on plus, 400k on pro"
+     "note": "free instant 27k, go and plus 54k, pro 128k; reasoning 256k on go and plus, 400k on pro"
     },
     "web_search": {
      "value": "yes, on every plan and even when signed out",
@@ -223,7 +223,7 @@
      "checked": "2026-12-28"
     },
     "file_uploads": {
-     "value": "yes, documents, spreadsheets, slides and images; audio and video on paid plans",
+     "value": "yes, documents, spreadsheets, slides and images; audio and video on some paid plans",
      "source": "https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt",
      "label": "chatgpt help: file uploads",
      "checked": "2026-12-28"
@@ -254,7 +254,7 @@
      "note": "tasks triggered by an event, such as a new email, need a paid plan"
     },
     "agent_actions": {
-     "value": "yes, works on websites in a cloud or built-in browser, on paid plans",
+     "value": "yes, works on websites in a cloud browser, on plus and higher plans",
      "source": "https://help.openai.com/en/articles/20001280-using-cloud-browser-in-chatgpt",
      "label": "chatgpt help: cloud browser",
      "checked": "2026-12-28",
@@ -403,14 +403,15 @@
      "value": "yes, on a time schedule or when something happens",
      "source": "https://support.google.com/gemini/answer/17094710?hl=en",
      "label": "gemini help: schedules for tasks",
-     "checked": "2026-12-28"
+     "checked": "2026-12-28",
+     "note": "event triggers need google ai pro or ultra; other plans get up to one run a day. not available in the eea, uk, switzerland or nigeria"
     },
     "agent_actions": {
      "value": "yes, tasks can shop, book and fill in websites through a browser",
      "source": "https://support.google.com/gemini/answer/17094507?hl=en",
      "label": "gemini help: tasks",
      "checked": "2026-12-28",
-     "note": "needs age 18 or over and a personal account"
+     "note": "needs age 18 or over and a personal account; not available in the eea, uk, switzerland or nigeria"
     },
     "coding_tool": {
      "value": "yes, google antigravity, also built into the mac app",
@@ -683,12 +684,12 @@
     },
     "memory": {
      "value": "yes, on by default where offered; can be turned off",
-     "source": "https://support.microsoft.com/en-us/microsoft-copilot/privacy-faq-for-microsoft-copilot",
-     "label": "microsoft support: copilot privacy faq",
+     "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/manage-copilot-memory-in-microsoft-365-copilot",
+     "label": "microsoft support: manage copilot memory",
      "checked": "2026-12-28"
     },
     "projects_or_workspaces": {
-     "value": "yes, copilot workspaces (formerly notebooks), with a copilot license",
+     "value": "yes, projects for your own work and workspaces for teams (formerly notebooks)",
      "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/copilot-notebooks-to-copilot-workspaces",
      "label": "microsoft support: copilot workspaces",
      "checked": "2026-12-28",
@@ -701,13 +702,13 @@
      "checked": "2026-12-28"
     },
     "scheduled_tasks": {
-     "value": "yes, scheduled prompts in cowork (preview)",
+     "value": "yes, scheduled prompts in cowork (preview), with an eligible microsoft 365 subscription",
      "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/get-started-with-cowork",
      "label": "microsoft support: cowork",
      "checked": "2026-12-28"
     },
     "agent_actions": {
-     "value": "yes, cowork uses websites, files and email for you (preview)",
+     "value": "yes, cowork uses websites, files and email for you (preview), with an eligible microsoft 365 subscription",
      "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/get-started-with-cowork",
      "label": "microsoft support: cowork",
      "checked": "2026-12-28"
@@ -801,8 +802,8 @@
     },
     "sources_shown": {
      "value": "yes, numbered citations on answers that search the web",
-     "source": "https://www.perplexity.ai/help-center/en/articles/10354775-technical-capabilities-of-threads",
-     "label": "perplexity help: what threads can do",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10352895-how-does-perplexity-work",
+     "label": "perplexity help: how perplexity works",
      "checked": "2026-12-28",
      "note": "requests that need no web search have none"
     },

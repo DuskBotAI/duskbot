@@ -47,7 +47,7 @@
     "dusk_title": "chatgpt",
     "dusk": [
       "you want to set a different writing style for each project without changing how chatgpt writes everywhere else.[^products.chatgpt.projects_or_workspaces]",
-      "you want to analyze a spreadsheet and turn the results into a chart on the free plan.[^products.chatgpt.free_use][^products.chatgpt.file_uploads]"
+      "you want to turn a spreadsheet into a chart on the free plan, which allows three file uploads a day.[^products.chatgpt.free_use][^products.chatgpt.file_uploads]"
     ]
   },
   "compare": {
@@ -64,7 +64,10 @@
           "finding a decision across work email, meetings and files with the microsoft 365 copilot add-on",
           "drafting from a mix of uploaded files, google drive folders and slack channels in a project"
         ],
-        "src": [2, 3]
+        "src": [
+          2,
+          3
+        ]
       },
       {
         "label": "onedrive",
@@ -72,7 +75,10 @@
           "can use your personal files. sign in with your work account for company files",
           "the sharepoint app can search eligible work or school files. it doesn't support personal onedrive"
         ],
-        "src": [1, 4]
+        "src": [
+          1,
+          4
+        ]
       },
       {
         "label": "inside word",
@@ -80,16 +86,25 @@
           "refer to a document, email or meeting as you draft, if your license allows it",
           "edit selected text with the word add-in on any plan. the add-in can't read other files on your computer"
         ],
-        "src": [7, 8]
+        "src": [
+          7,
+          8
+        ]
       },
       {
         "fact": "products.connected_apps",
-        "of": ["copilot", "chatgpt"],
+        "of": [
+          "copilot",
+          "chatgpt"
+        ],
         "label": "can you connect other apps?"
       },
       {
         "fact": "products.free_use",
-        "of": ["copilot", "chatgpt"],
+        "of": [
+          "copilot",
+          "chatgpt"
+        ],
         "label": "can you start without paying?"
       },
       {
@@ -98,24 +113,36 @@
           "github copilot is a separate tool for code suggestions and pull request reviews",
           "openai's coding tool, codex, runs in the chatgpt desktop app and in the cloud"
         ],
-        "src": [12, 13]
+        "src": [
+          12,
+          13
+        ]
       },
       {
         "label": "openai models",
         "cells": [
-          "copilot cowork can use gpt-6.2 sol when your organization allows it",
+          "at work, copilot cowork can use gpt-6.2 sol if your organization allows it. it needs the add-on and usage-based billing[^2]",
           "gpt-6.2 sol is among the choices on eligible plans"
         ],
-        "src": [9, 10]
+        "src": [
+          9,
+          10
+        ]
       },
       {
         "fact": "products.sources_shown",
-        "of": ["copilot", "chatgpt"],
+        "of": [
+          "copilot",
+          "chatgpt"
+        ],
         "label": "can you see web sources?"
       },
       {
         "fact": "products.known_limit",
-        "of": ["copilot", "chatgpt"],
+        "of": [
+          "copilot",
+          "chatgpt"
+        ],
         "label": "where answers go wrong"
       }
     ]
@@ -150,7 +177,7 @@
     },
     {
       "q": "is github copilot or chatgpt better for coding?",
-      "a": "pick [github copilot](/ai-plans/github-copilot) if you want suggestions as you type and reviews on your github pull requests.[^agents.github-copilot.what_it_is] if you already use chatgpt, look at [codex](/ai-plans/codex) before adding a subscription. you can give it coding tasks in the desktop app or in the cloud.[^products.chatgpt.coding_tool]"
+      "a": "pick [github copilot](/ai-plans/github-copilot) if you want suggestions as you type and reviews on your github pull requests.[^agents.github-copilot.what_it_is] if you already use chatgpt, look at [codex](/ai-plans/codex) before adding a subscription. you can give it coding tasks in the desktop app or in the cloud.\n\nmicrosoft copilot also has its own code tool. on personal accounts it is a preview in the us and canada for microsoft 365 premium or pro.[^products.copilot.coding_tool][^products.chatgpt.coding_tool]"
     },
     {
       "q": "do copilot and chatgpt train on my work files?",

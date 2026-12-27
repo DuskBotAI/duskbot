@@ -66,7 +66,10 @@
           "personal errands that need follow-up, like chasing a refund",
           "turning notes and data into a presentation you can edit"
         ],
-        "src": [1, 3]
+        "src": [
+          1,
+          3
+        ]
       },
       {
         "label": "who starts the work?",
@@ -74,7 +77,10 @@
           "you set a goal. muse can take the next step when something changes",
           "you assign the job in chat. claude duet can also start work on its own"
         ],
-        "src": [4, 5]
+        "src": [
+          4,
+          5
+        ]
       },
       {
         "label": "when will i hear from it?",
@@ -82,7 +88,10 @@
           "when muse decides an update matters or needs your input",
           "duet sends a morning brief and looks through connected apps every few hours"
         ],
-        "src": [4, 2]
+        "src": [
+          4,
+          2
+        ]
       },
       {
         "label": "what can i use for free?",
@@ -90,16 +99,25 @@
           "muse up to a usage limit. wait for a refresh or pay for more",
           "chat and file creation. duet needs a paid plan in a supported country"
         ],
-        "src": [6, 7]
+        "src": [
+          6,
+          7
+        ]
       },
       {
         "fact": "products.scheduled_tasks",
-        "of": ["muse", "claude"],
+        "of": [
+          "muse",
+          "claude"
+        ],
         "label": "can it repeat a task?"
       },
       {
         "fact": "products.connected_apps",
-        "of": ["muse", "claude"],
+        "of": [
+          "muse",
+          "claude"
+        ],
         "label": "can it use my apps?"
       },
       {
@@ -108,11 +126,17 @@
           "you can give muse permission to read mail without letting it send",
           "duet can save a draft on its own. it normally asks before sending"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "fact": "products.sources_shown",
-        "of": ["muse", "claude"],
+        "of": [
+          "muse",
+          "claude"
+        ],
         "label": "can i see the sources?"
       },
       {
@@ -121,11 +145,17 @@
           "photos, illustrations and video with sound",
           "charts and interactive diagrams. no photos or illustrations"
         ],
-        "src": [8, 9]
+        "src": [
+          8,
+          9
+        ]
       },
       {
         "fact": "products.known_limit",
-        "of": ["muse", "claude"],
+        "of": [
+          "muse",
+          "claude"
+        ],
         "label": "what can go wrong?"
       }
     ]
@@ -141,7 +171,7 @@
     },
     {
       "h": "is claude duet included in my plan?",
-      "md": "in the us, pro, max and ultra include duet. team owners can turn it on, and enterprise customers can request the private beta.[^2] anthropic goes by billing country. plans billed in the uk, switzerland or the european economic area don't qualify yet.[^2]\n\nduet's morning brief and background check-ins count toward your [weekly claude limit](/ai-plans/claude), even on days you never open claude. hit that limit on an individual plan and they pause until it resets.[^2]\n\nif duet is the only reason you'd pay for claude, start with [muse's free allowance](/ai-plans/muse).[^products.muse.free_use]"
+      "md": "in the us, pro, max and ultra include duet. duet is already on for most team plans, though an owner can turn it off, and enterprise customers can request the private beta.[^2] anthropic goes by billing country. plans billed in the uk, switzerland or the european economic area don't qualify yet.[^2]\n\nmuse is open to adults in the uk and the eu.[^10][^11]\n\nduet's morning brief and background check-ins count toward your [weekly claude limit](/ai-plans/claude), even on days you never open claude. hit that limit on an individual plan and they pause until it resets.[^2]\n\nif duet is the only reason you'd pay for claude, start with [muse's free allowance](/ai-plans/muse).[^products.muse.free_use]"
     },
     {
       "h": "what can they do without my approval?",
@@ -215,6 +245,16 @@
     {
       "label": "anthropic on images and charts in claude",
       "url": "https://support.claude.com/en/articles/9002504-can-claude-produce-images",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "meta newsroom: muse in the uk",
+      "url": "https://about.fb.com/news/2026/11/introducing-muse-in-the-uk-a-personal-ai-agent-you-control/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "meta newsroom: muse in the eu",
+      "url": "https://about.fb.com/news/2026/12/meet-muse-your-personal-ai-agent-now-in-the-eu/",
       "checked": "2026-12-28"
     }
   ],

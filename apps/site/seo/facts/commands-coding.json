@@ -37,7 +37,7 @@
      "source": "https://code.claude.com/docs/en/permission-modes",
      "label": "claude code help: permission modes",
      "checked": "2026-12-28",
-     "command": "claude --allow-dangerously-skip-permissions",
+     "command": "claude --allow-dangerously-skip-permissions", "risk": "edits and commands can run during plan mode before you approve a plan",
      "os": "any"
     },
     "settings_default": {
@@ -76,7 +76,8 @@
      "label": "claude code help: permission modes",
      "checked": "2026-12-28",
      "command": "claude --dangerously-skip-permissions",
-     "os": "any"
+     "os": "any",
+     "risk": "turns off most permission prompts and safety checks"
     },
     "isolation_advice": {
      "value": "only for isolated containers or vms, ideally without internet access",

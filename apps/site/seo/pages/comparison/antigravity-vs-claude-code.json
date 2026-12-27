@@ -61,11 +61,17 @@
           "anyone moving from gemini cli on a personal account",
           "developers who want claude to handle follow-up fixes on github"
         ],
-        "src": [1, 6]
+        "src": [
+          1,
+          6
+        ]
       },
       {
         "fact": "agents.runs_on",
-        "of": ["antigravity", "claude-code"],
+        "of": [
+          "antigravity",
+          "claude-code"
+        ],
         "label": "where you can use it"
       },
       {
@@ -74,7 +80,10 @@
           "a personal google account. the free tier has a weekly limit",
           "a paid claude plan, a claude console account or a supported cloud provider"
         ],
-        "src": [13, 14]
+        "src": [
+          13,
+          14
+        ]
       },
       {
         "label": "models on personal plans",
@@ -82,7 +91,10 @@
           "gemini on every plan. paid google ai pro and ultra also offer claude sonnet and opus",
           "anthropic supports claude models only"
         ],
-        "src": [2, 7]
+        "src": [
+          2,
+          7
+        ]
       },
       {
         "label": "default in an interactive terminal",
@@ -90,7 +102,10 @@
           "auto approves project edits. if auto is unavailable, you approve each file write",
           "auto uses a model to review actions. if auto is unavailable, manual mode asks you"
         ],
-        "src": [8, 9]
+        "src": [
+          8,
+          9
+        ]
       },
       {
         "label": "local shell sandbox in the cli",
@@ -98,7 +113,10 @@
           "on in auto mode. optional in other modes",
           "off until you turn it on. requires macos, linux or wsl2"
         ],
-        "src": [10, 11]
+        "src": [
+          10,
+          11
+        ]
       },
       {
         "label": "approvals in the cloud",
@@ -106,16 +124,25 @@
           "remote agents run commands without asking by default. choose request review for sensitive actions",
           "choose plan to approve the approach before edits. cloud sessions don't offer manual mode"
         ],
-        "src": [12, 9]
+        "src": [
+          12,
+          9
+        ]
       },
       {
         "fact": "agents.parallel_work",
-        "of": ["antigravity", "claude-code"],
+        "of": [
+          "antigravity",
+          "claude-code"
+        ],
         "label": "how to keep edits separate"
       },
       {
         "fact": "agents.git_and_pr",
-        "of": ["antigravity", "claude-code"],
+        "of": [
+          "antigravity",
+          "claude-code"
+        ],
         "label": "can it commit changes?"
       },
       {
@@ -124,7 +151,10 @@
           "give gemini the diff for a second opinion",
           "keep the edits and github replies in claude code"
         ],
-        "src": [2, 6]
+        "src": [
+          2,
+          6
+        ]
       }
     ]
   },
@@ -135,11 +165,11 @@
     },
     {
       "h": "is using claude in antigravity the same as using claude code?",
-      "md": "no. choosing claude in antigravity changes the model. google's tool still decides when to ask before editing a file.[^2][^5]\n\nthe free tier and google ai plus both include gemini helium and hydrogen.[^agents.antigravity.free_way_in] the [antigravity plans](/ai-plans/antigravity) that include claude for individuals are paid google ai pro and ultra. a pro trial doesn't count.[^2]\n\nantigravity's orchestrator lets you split a task between models. opus can plan a change and gemini helium can write the code.[^2]\n\n[claude code](/ai-plans/claude-code) needs its own sign-in.[^agents.claude-code.sign_in] with the claude github app on your repository, a cloud session can respond to review comments.[^agents.claude-code.git_and_pr] auto-fix can push changes to your branch. leave it off if you want to see each fix before it goes up.[^agents.claude-code.git_and_pr]"
+      "md": "no. choosing claude in antigravity changes the model. google's tool still decides when to ask before editing a file.[^2][^5]\n\nthe free tier and google ai plus both include gemini helium and hydrogen.[^agents.antigravity.free_way_in] the [antigravity plans](/ai-plans/antigravity) that include claude for individuals are paid google ai pro and ultra. a pro trial doesn't count.[^2]\n\nantigravity's orchestrator lets you split a task between models. opus can plan a change and gemini helium can write the code.[^2]\n\n[claude code](/ai-plans/claude-code) needs its own sign-in.[^agents.claude-code.sign_in]\n\ncloud sessions need a claude pro, max, ultra or team plan, or an enterprise seat that includes claude code. with the claude github app on your repository, a cloud session can respond to review comments.[^agents.claude-code.git_and_pr] auto-fix can push changes to your branch. leave it off if you want to see each fix before it goes up.[^agents.claude-code.git_and_pr]"
     },
     {
       "h": "which one asks before changing my files?",
-      "md": "both can edit files without asking in a new interactive terminal session.[^agents.antigravity.permission_default][^agents.claude-code.permission_default] to review edits yourself, choose default mode in antigravity cli or manual in claude code.[^8][^9]\n\npermissions decide whether a command can run. a sandbox limits what that command can reach once it starts.[^agents.claude-code.sandbox]\n\nantigravity cli starts in auto on personal accounts when the sandbox is available. the agent can still read files outside your project and approve some edits in other repositories.[^8] commands can even run outside the sandbox if antigravity judges them safe and reversible.[^10]\n\nclaude code starts eligible terminal and vs code sessions in auto. a model reviews actions that would otherwise need your approval.[^agents.claude-code.permission_default] until you enable the shell sandbox, a command can write anywhere you can.[^agents.claude-code.sandbox]"
+      "md": "both can edit files without asking in a new interactive terminal session.[^agents.antigravity.permission_default][^agents.claude-code.permission_default] to review edits yourself, choose default mode in antigravity cli or manual in claude code.[^8][^9]\n\npermissions decide whether a command can run. a sandbox limits what that command can reach once it starts.[^agents.claude-code.sandbox]\n\nantigravity cli starts in auto on personal accounts when the sandbox is available. the agent can still read files outside your project and approve some edits in other repositories.[^8] commands can even run outside the sandbox if antigravity judges them safe and reversible.[^10]\n\nclaude code starts eligible terminal and vs code sessions in auto. a model reviews actions that would otherwise need your approval.[^agents.claude-code.permission_default] until you enable the shell sandbox, a command can write anywhere you can.[^agents.claude-code.sandbox] even with it on, auto mode can rerun a blocked command outside the sandbox without asking you.[^11]"
     },
     {
       "h": "do antigravity's permissions follow me from desktop to cloud?",

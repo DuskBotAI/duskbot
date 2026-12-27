@@ -38,7 +38,7 @@
     "bubble": "where's that total from?"
   },
   "og_line": "copilot can use claude in word and excel.",
-  "answer": "pick claude to trace an excel total or work through comments in word.[^1][^2] pick microsoft copilot to draft from work emails and meetings.[^3][^11] on eligible plans, copilot can run claude models in both word and excel.[^4][^5] if you already have copilot, look in the model menu before paying for claude separately.",
+  "answer": "pick claude to trace an excel total or work through comments in word.[^1][^2] pick microsoft copilot with the work add-on to draft from emails and meetings.[^3][^11] on eligible plans, copilot can run claude models in both word and excel.[^4][^5] if you already have copilot, look in the model menu before paying for claude separately.",
   "verdict": {
     "them_title": "claude",
     "them": [
@@ -64,11 +64,17 @@
           "checking a report against the spreadsheet behind it",
           "writing a report from emails and meetings in microsoft 365"
         ],
-        "src": [9, 3]
+        "src": [
+          9,
+          3
+        ]
       },
       {
         "fact": "products.free_use",
-        "of": ["claude", "copilot"],
+        "of": [
+          "claude",
+          "copilot"
+        ],
         "label": "can you chat without paying?"
       },
       {
@@ -77,7 +83,11 @@
           "install anthropic's add-in and sign in with a paid claude account",
           "choose claude in copilot's model menu if your microsoft plan and organization allow it"
         ],
-        "src": [2, 4, 5]
+        "src": [
+          2,
+          4,
+          5
+        ]
       },
       {
         "label": "word",
@@ -85,7 +95,10 @@
           "ask for tracked changes and accept or reject each one in word",
           "preview edits in chat before they appear in a shared document"
         ],
-        "src": [2, 3]
+        "src": [
+          2,
+          3
+        ]
       },
       {
         "label": "excel",
@@ -93,15 +106,21 @@
           "click a citation to see the cell behind a number",
           "ask for a plan first or let copilot edit the workbook directly"
         ],
-        "src": [1, 7]
+        "src": [
+          1,
+          7
+        ]
       },
       {
         "label": "work email",
         "cells": [
-          "use the microsoft 365 connector once your administrator allows it",
+          "use the microsoft 365 connector. a work account needs an administrator to allow it, a personal outlook account does not",
           "the copilot add-on lets you search across work email, chats and meetings"
         ],
-        "src": [10, 11]
+        "src": [
+          10,
+          11
+        ]
       },
       {
         "label": "excel limits",
@@ -109,11 +128,17 @@
           "the add-in can't run macros or edit vba code",
           "editing requires automatic calculation. others can see saved changes before you review them"
         ],
-        "src": [1, 5]
+        "src": [
+          1,
+          5
+        ]
       },
       {
         "fact": "products.known_limit",
-        "of": ["claude", "copilot"],
+        "of": [
+          "claude",
+          "copilot"
+        ],
         "label": "where answers can go wrong"
       }
     ]
@@ -125,7 +150,7 @@
     },
     {
       "h": "which is better for checking a number in excel?",
-      "md": "start with claude if you want to click through to the cells behind a total.[^1]\n\nin our example, a word report calls the total **orders shipped**. the sheet counts **orders placed**, including orders still in the warehouse.\n\n**with claude for excel**\n\n1. open the workbook and ask claude to trace the total back to the rows it counts.[^1]\n2. click the cell references in the answer. look for an order with a blank shipping date.\n3. if you need a count of shipments, ask claude to revise the formula. follow the references again to see which rows count now.[^1]\n\n**with copilot in excel**\n\ncopilot applies edits before you review them. work on a copy if others share the sheet.[^5][^8]\n\n1. open copilot in the lower right. choose **chat only** to ask what the formula counts without changing the sheet.[^7]\n2. choose **plan** and ask how to exclude unshipped orders. read the plan before you approve it.[^7]\n3. select **review edits** under the reply. pick the formula to jump to the affected cells. if the range is wrong, look for **undo this edit**.[^8]\n\nneither assistant can verify a shipment from a blank date. compare the total with the shipping log."
+      "md": "start with claude if you want to click through to the cells behind a total.[^1]\n\nin our example, a word report calls the total **orders shipped**. the sheet counts **orders placed**, including orders still in the warehouse.\n\n**with claude for excel**\n\n1. open the workbook and ask claude to trace the total back to the rows it counts.[^1]\n2. click the cell references in the answer. look for an order with a blank shipping date.\n3. if you need a count of shipments, ask claude to revise the formula. follow the references again to see which rows count now.[^1]\n\n**with copilot in excel**\n\ncopilot applies edits before you review them. work on a copy if others share the sheet.[^5][^8]\n\n1. open copilot in the lower right. choose **chat only** to ask what the formula counts without changing the sheet.[^7]\n2. choose **plan** and ask how to exclude unshipped orders. read the plan before you approve it.[^7]\n3. select **review edits** under the reply if you have it. microsoft is still rolling it out. pick the formula to jump to the affected cells. if the range is wrong, look for **undo this edit**, or use **undo all** to reverse the whole request.[^8]\n\nneither assistant can verify a shipment from a blank date. compare the total with the shipping log."
     },
     {
       "h": "which is better for editing a word document?",
@@ -133,11 +158,11 @@
     },
     {
       "h": "can claude copy the total from excel into word?",
-      "md": "yes, if you sign in directly with claude and have both files open.[^9] make sure **let claude work across files** is on in each add-in's settings. the sidebar shows which apps are connected.[^9]\n\nkeep both add-ins open and ask claude to update the sentence with the figure from excel. if you close the workbook, claude can't reopen it for you in this mode.[^9]"
+      "md": "yes, if you sign in directly with claude and have both files open.[^9] make sure **let claude work across files** is on in each add-in's settings. it starts off on team and enterprise plans, and an owner can block it. the sidebar shows which apps are connected.[^9]\n\nkeep both add-ins open and ask claude to update the sentence with the figure from excel. if you close the workbook, claude can't reopen it for you in this mode.[^9]"
     },
     {
       "h": "can claude use my outlook email and teams chats too?",
-      "md": "yes, once your microsoft administrator grants access.[^10] in [claude connectors](/guides/claude-connectors), find microsoft 365 and select **add**. sign in with your work or school account.[^10]\n\nif you already have the copilot add-on at work, start in copilot chat. you can search meetings and email there without setting up another connection.[^11]"
+      "md": "yes for outlook on either kind of account. teams needs a work or school account.[^10]\n\nwith a personal microsoft account on claude free, pro, max or ultra, you don't need an administrator. open [claude connectors](/guides/claude-connectors) on the web, find microsoft 365, select **connect** and choose **personal account**.[^10]\n\nat work, an administrator has to set it up first. then find microsoft 365, select **add** and sign in with your work or school account.[^10]\n\nif you already have the copilot add-on at work, start in copilot chat. you can search meetings and email there without setting up another connection.[^11]"
     }
   ],
   "method": "we read anthropic's add-in guides and microsoft's instructions for word and excel on 28 december 2026. our picks depend on where you can find the source and how you can review the edit.",

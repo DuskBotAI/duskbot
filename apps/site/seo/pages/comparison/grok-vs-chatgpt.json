@@ -61,16 +61,23 @@
     "rows": [
       {
         "fact": "products.web_search",
-        "of": ["grok", "chatgpt"],
+        "of": [
+          "grok",
+          "chatgpt"
+        ],
         "label": "can it search the live web?"
       },
       {
         "label": "work with files",
         "cells": [
           "edit an open workbook in excel or a deck in powerpoint",
-          "analyze a spreadsheet, draw charts and make slides in one chat on plus or pro"
+          "edit an open workbook in excel or work in powerpoint through an add-in, or make slides in one chat on plus or pro[^17]"
         ],
-        "src": [14, 9, 13]
+        "src": [
+          14,
+          9,
+          13
+        ]
       },
       {
         "label": "without paying",
@@ -78,15 +85,23 @@
           "limited access to grok and grok build",
           "text chats with limits on file uploads, images and deep research"
         ],
-        "src": [1, 16, 15]
+        "src": [
+          1,
+          16,
+          15
+        ]
       },
       {
         "label": "first paid plan in the us",
         "cells": [
           "plus on the x subscription at {{plans.grok.plus.month}} a month. fewer ads on a linked x account",
-          "go at {{plans.chatgpt.go.month}} a month. more uploads and images than free"
+          "go at {{plans.chatgpt.go.month}} a month. more uploads and images than free. may include ads[^15]"
         ],
-        "src": [1, 11, 2]
+        "src": [
+          1,
+          11,
+          2
+        ]
       },
       {
         "label": "browser tasks on new plans",
@@ -94,7 +109,12 @@
           "premium at {{plans.grok.premium.month}} a month includes the separate grok bot app and its cloud computer",
           "plus at {{plans.chatgpt.plus.month}} a month includes a cloud browser in supported regions"
         ],
-        "src": [1, 2, 3, 4]
+        "src": [
+          1,
+          2,
+          3,
+          4
+        ]
       },
       {
         "label": "training on personal chats",
@@ -102,7 +122,11 @@
           "grok may use ordinary chats for training. private chat is exempt. x has its own controls",
           "on by default for free, plus and pro. excludes temporary chats unless you save them"
         ],
-        "src": [5, 6, 7]
+        "src": [
+          5,
+          6,
+          7
+        ]
       },
       {
         "label": "images and video",
@@ -110,21 +134,33 @@
           "creates both in chat with a grok watermark",
           "creates images. can analyze uploaded video on eligible plans but can't generate clips"
         ],
-        "src": [8, 9]
+        "src": [
+          8,
+          9
+        ]
       },
       {
         "fact": "products.scheduled_tasks",
-        "of": ["grok", "chatgpt"],
+        "of": [
+          "grok",
+          "chatgpt"
+        ],
         "label": "can it run on a schedule?"
       },
       {
         "fact": "products.coding_tool",
-        "of": ["grok", "chatgpt"],
+        "of": [
+          "grok",
+          "chatgpt"
+        ],
         "label": "is there a coding app?"
       },
       {
         "fact": "products.known_limit",
-        "of": ["grok", "chatgpt"],
+        "of": [
+          "grok",
+          "chatgpt"
+        ],
         "label": "what can go wrong?"
       }
     ]
@@ -136,7 +172,7 @@
     },
     {
       "h": "which is better for work?",
-      "md": "chatgpt plus is a good fit for turning raw data into a presentation.[^13] for that checkout problem, start with a spreadsheet of payment attempts. remove customer details and keep the successful payments. without them you can count failures, but you can't tell how often checkout fails.\n\nask chatgpt to chart the failure rate by browser, then put the chart on a slide for support.[^9][^13] that gives the team a way to spot a problem that only affects one browser.\n\nif you already have the deck open in powerpoint, grok can edit the slides in place.[^14] grok can also search your connected google drive or find the discussion in microsoft teams.[^products.grok.connected_apps]"
+      "md": "chatgpt plus is a good fit for turning raw data into a presentation.[^13] for that checkout problem, start with a spreadsheet of payment attempts. remove customer details and keep the successful payments. without them you can count failures, but you can't tell how often checkout fails.\n\nask chatgpt to chart the failure rate by browser, then put the chart on a slide for support.[^9][^13] that gives the team a way to spot a problem that only affects one browser.\n\nif you already have the deck open in powerpoint, you don't have to switch apps for either one. grok and chatgpt both work inside powerpoint.[^14][^17] grok can also search your connected google drive or find the discussion in microsoft teams.[^products.grok.connected_apps]"
     },
     {
       "h": "can you still buy supergrok?",
@@ -148,7 +184,7 @@
     },
     {
       "h": "is grok bot the same as grok?",
-      "md": "no. grok bot has its own app and a cloud computer that keeps working when you close your laptop.[^3] every bot on your account shares the files and signed-in browser sessions on that computer.[^products.grok.agent_actions]\n\nif you've linked x and your region supports it, tagging `@bot` in a reply can start a task immediately. that counts against your allowance. the confirmation appears on x, while the result goes to the grok bot app.[^12]\n\nbefore paying for [grok bot](/guides/grok-bot-pricing), look at your existing subscriptions. an older grok build account can get access through an individual supergrok or x premium+ subscription. supergrok lite doesn't qualify.[^3]"
+      "md": "no. grok bot has its own app and a cloud computer that keeps working when you close your laptop.[^3] every bot on your account shares the files and signed-in browser sessions on that computer.[^products.grok.agent_actions]\n\nif you've linked x, tagging `@bot` in a reply can start a task immediately. it isn't available yet for x accounts based in the uk, the eu, australia, iceland, liechtenstein or norway. that counts against your allowance. the confirmation appears on x, while the result goes to the grok bot app.[^12]\n\nbefore paying for [grok bot](/guides/grok-bot-pricing), look at your existing subscriptions. an older grok build account can get access through an individual supergrok or x premium+ subscription. supergrok lite doesn't qualify.[^3]"
     }
   ],
   "method": "we compared personal plans at us monthly prices using the makers' guides, read 28 december 2026. grok's general help still describes supergrok.[^products.grok.free_use] for new purchases we used the x subscription pricing guide.[^1]",
@@ -163,7 +199,7 @@
     },
     {
       "q": "does coding use up my chat allowance?",
-      "a": "yes. the x subscription gives grok, grok build and grok bot a shared weekly allowance.[^1] third-party models in grok build cost extra from the first request.[^16] on chatgpt plus, codex and higher reasoning can [share limits](/ai-plans/chatgpt-limits).[^plans.chatgpt.facts.what_counts] you can still start a text chat on instant after hitting those limits.[^13]"
+      "a": "yes. the x subscription gives grok, grok build and grok bot a shared weekly allowance.[^1] third-party models in grok build need premium or higher and cost extra from the first request.[^16] on chatgpt plus, codex and higher reasoning can [share limits](/ai-plans/chatgpt-limits).[^plans.chatgpt.facts.what_counts] you can still start a text chat on instant after hitting those limits.[^13]"
     }
   ],
   "sources": [
@@ -245,6 +281,11 @@
     {
       "label": "grok build features and usage by plan",
       "url": "https://docs.grok.com/build/agents-window/models-and-pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "chatgpt in excel, powerpoint and word",
+      "url": "https://chatgpt.com/apps/spreadsheets/",
       "checked": "2026-12-28"
     }
   ],

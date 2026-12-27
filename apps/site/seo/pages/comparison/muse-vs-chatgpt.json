@@ -66,7 +66,11 @@
           "meta’s personal agent for errands and follow-ups, separate from meta ai",
           "openai’s assistant for research, writing and presentations"
         ],
-        "src": [1, 2, 3]
+        "src": [
+          1,
+          2,
+          3
+        ]
       },
       {
         "label": "without a new prompt",
@@ -74,7 +78,11 @@
           "muse can flag important email and suggest changes to a plan",
           "a dot can review connected apps and message you about what it finds"
         ],
-        "src": [1, 4, 5]
+        "src": [
+          1,
+          4,
+          5
+        ]
       },
       {
         "label": "on a website",
@@ -82,15 +90,21 @@
           "muse can fill out forms and book a table in its own browser",
           "chatgpt can do both in its cloud browser on eligible paid plans, even without a dot"
         ],
-        "src": [5, 6]
+        "src": [
+          5,
+          6
+        ]
       },
       {
         "label": "email access",
         "cells": [
           "you can let muse read mail without letting it send replies",
-          "a dot can have its own email address so you can forward individual messages"
+          "a dot can read an inbox you connect, or have its own address so you can forward individual messages"
         ],
-        "src": [1, 4]
+        "src": [
+          1,
+          4
+        ]
       },
       {
         "label": "before spending money",
@@ -98,16 +112,25 @@
           "muse asks you to approve each purchase",
           "chatgpt’s cloud browser asks before it pays or confirms a booking"
         ],
-        "src": [1, 6]
+        "src": [
+          1,
+          6
+        ]
       },
       {
         "fact": "products.scheduled_tasks",
-        "of": ["muse", "chatgpt"],
+        "of": [
+          "muse",
+          "chatgpt"
+        ],
         "label": "can i schedule work?"
       },
       {
         "fact": "products.free_use",
-        "of": ["muse", "chatgpt"],
+        "of": [
+          "muse",
+          "chatgpt"
+        ],
         "label": "can i start without paying?"
       },
       {
@@ -116,16 +139,26 @@
           "if you hit the free limit and can’t wait for it to reset",
           "if you want a dot or a task that starts when an email arrives. free and go include neither"
         ],
-        "src": [7, 4, 8]
+        "src": [
+          7,
+          4,
+          8
+        ]
       },
       {
         "fact": "products.projects_or_workspaces",
-        "of": ["muse", "chatgpt"],
+        "of": [
+          "muse",
+          "chatgpt"
+        ],
         "label": "can i split up my work?"
       },
       {
         "fact": "products.known_limit",
-        "of": ["muse", "chatgpt"],
+        "of": [
+          "muse",
+          "chatgpt"
+        ],
         "label": "what can go wrong?"
       }
     ]
@@ -149,7 +182,7 @@
     },
     {
       "h": "do i need muse if i already pay for chatgpt plus?",
-      "md": "probably not if all you want is an assistant that follows up. look for dots in your personal workspace on a desktop browser. [chatgpt plus and pro](/ai-plans/chatgpt) include dots for adults in supported regions, though some plus accounts may still be waiting for access.[^4]\n\nmuse is worth a look if you’d prefer to do that work in whatsapp.[^products.muse.strongest_at] you can start without paying. paid [muse plans](/ai-plans/muse) give you more usage, but meta doesn’t put a number on the free allowance in its subscription guide.[^7]"
+      "md": "probably not if all you want is an assistant that follows up. look for dots in your personal workspace on a desktop browser. [chatgpt plus and pro](/ai-plans/chatgpt) include dots for adults in supported regions, though some plus accounts may still be waiting for access.[^4]\n\nmuse is worth a look if you’d prefer to do that work in whatsapp.[^products.muse.strongest_at] you can start without paying if you're 18 or older and muse is available in your country. paid [muse plans](/ai-plans/muse) give you more usage, but meta doesn’t put a number on the free allowance in its subscription guide.[^7]"
     }
   ],
   "method": "we read meta’s muse design notes and help articles alongside openai’s guides to chatgpt and dots on 28 december 2026. we compared what starts a task, what each app can read and which steps need your approval. the refund is an example.",
@@ -164,7 +197,7 @@
     },
     {
       "q": "can i leave either one to finish a booking while i’m away?",
-      "a": "neither is a good bet if you can’t stop to approve the booking. muse needs you for any purchase.[^1] a site can block chatgpt’s cloud browser, and even when the site works, chatgpt asks before confirming a reservation.[^6]"
+      "a": "only if nothing has to be paid, and only with muse. muse needs you for any purchase, but you can let it take other steps without asking each time.[^1] a site can block chatgpt’s cloud browser, and even when the site works, chatgpt asks before confirming a reservation.[^6]"
     },
     {
       "q": "does pausing my dot stop all its work?",

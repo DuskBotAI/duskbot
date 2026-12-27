@@ -121,7 +121,7 @@
         "label": "editing a draft",
         "cells": [
           "ask for changes and go back to earlier versions in the same session",
-          "on paid plans, highlight a paragraph in a markdown draft for cowork to rewrite"
+          "highlight a paragraph in a doc or markdown draft and tell claude what to change[^18]"
         ],
         "src": [
           5,
@@ -179,7 +179,7 @@
     },
     {
       "q": "can i move my claude chats into perplexity?",
-      "a": "no. perplexity computer can import memories, skills and project details from claude. your chat history stays behind, so save any decisions buried in the conversation before you switch.[^14]"
+      "a": "no. perplexity computer can import memories, skills and project details from claude. your claude.ai chat history stays behind, so save any decisions buried in the conversation before you switch.[^14] claude code is the exception: perplexity for engineering can import chats from it.[^products.perplexity.coding_tool]"
     },
     {
       "q": "does anthropic train claude on my perplexity searches?",
@@ -270,6 +270,11 @@
     {
       "label": "perplexity pricing for individuals",
       "url": "https://www.perplexity.ai/hub/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude help on editing drafts in artifacts",
+      "url": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them",
       "checked": "2026-12-28"
     }
   ],

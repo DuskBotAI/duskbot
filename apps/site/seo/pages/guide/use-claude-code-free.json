@@ -48,7 +48,10 @@
           "the tool at no charge",
           "claude's free plan doesn't include claude code"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "guest pass",
@@ -56,15 +59,21 @@
           "usually 7 days of claude pro",
           "payment method required. cancel before the last day to avoid renewal"
         ],
-        "src": [3, 4]
+        "src": [
+          3,
+          4
+        ]
       },
       {
         "label": "claude for open source",
         "cells": [
           "6 months of ultra for selected contributors",
-          "apply first. any previous paid plan resumes unless you cancel"
+          "apply first. use beyond the plan's limits can be billed. any previous paid plan resumes unless you cancel"
         ],
-        "src": [6, 7]
+        "src": [
+          6,
+          7
+        ]
       },
       {
         "label": "gift subscription",
@@ -72,7 +81,10 @@
           "someone else pays for your claude plan",
           "redeem on the web. the gift covers a fixed period"
         ],
-        "src": [8, 11]
+        "src": [
+          8,
+          11
+        ]
       },
       {
         "label": "work or university account",
@@ -80,7 +92,10 @@
           "your organization can cover claude code",
           "ask who has access and which projects qualify"
         ],
-        "src": [9, 22]
+        "src": [
+          9,
+          22
+        ]
       },
       {
         "label": "aws activate credits",
@@ -88,7 +103,10 @@
           "eligible startups can use claude on amazon bedrock",
           "aws bills you for usage beyond the credits"
         ],
-        "src": [10, 2]
+        "src": [
+          10,
+          2
+        ]
       },
       {
         "label": "existing pro, max or ultra plan",
@@ -96,7 +114,9 @@
           "claude code within your paid allowance",
           "chat and coding share a limit. extra usage costs more"
         ],
-        "src": [11]
+        "src": [
+          11
+        ]
       },
       {
         "label": "claude code with ollama",
@@ -104,7 +124,10 @@
           "a different model on your computer, no fee per request",
           "you need enough memory. cloud models cost money"
         ],
-        "src": [12, 14]
+        "src": [
+          12,
+          14
+        ]
       },
       {
         "label": "claude code with openrouter",
@@ -112,7 +135,10 @@
           "no charge for requests to a free model",
           "compatibility varies. paid fallback models can spend your credits"
         ],
-        "src": [15, 16]
+        "src": [
+          15,
+          16
+        ]
       },
       {
         "label": "opencode instead",
@@ -120,7 +146,9 @@
           "a different coding tool with a choice of free models",
           "offers can end. some providers keep data to improve their models"
         ],
-        "src": [17]
+        "src": [
+          17
+        ]
       },
       {
         "label": "claude chat on the free plan",
@@ -128,7 +156,10 @@
           "limited coding help in chat",
           "{{plans.claude.free.no_tool}}. you apply the fix to your files"
         ],
-        "src": [18, 24]
+        "src": [
+          18,
+          24
+        ]
       },
       {
         "label": "shared logins or keys",
@@ -136,14 +167,16 @@
           "access to someone else's account",
           "skip these offers. anthropic bars credential sharing"
         ],
-        "src": [19]
+        "src": [
+          19
+        ]
       }
     ]
   },
   "sections": [
     {
       "h": "how do i try claude code without getting charged?",
-      "md": "redeem a guest pass on the web and cancel right away. you keep the full week of the standard pro trial.[^4][^3]\n\nyou usually qualify only if you've never had a paid claude plan or trial. past access through a team or enterprise plan can rule you out.[^3]\n\nask a friend who pays for claude to look for this command inside claude code. only eligible accounts see it. from the docs, read 28 december 2026.[^5]\n\n```text\n/passes\n```\n\nfollow their link and make sure checkout shows a pro trial. if you pick a plan without a trial, you can lose the pass and pay on the spot.[^3]\n\nto cancel on the web, open **settings**, then **billing**. leave extra usage off. the trial doesn't cover those charges.[^4]"
+      "md": "redeem a guest pass on the web and cancel right away. you keep the full week of the standard pro trial.[^4][^3]\n\nyou usually qualify only if you've never had a paid claude plan or trial. past access through a team or enterprise plan can rule you out. you also need to be in a region where the plan is sold.[^3][^4]\n\nask a friend who pays for claude to look for this command inside claude code. only eligible accounts see it. from the docs, read 28 december 2026.[^5]\n\n```text\n/passes\n```\n\nfollow their link and make sure checkout shows a pro trial. if you pick a plan without a trial, you can lose the pass and pay on the spot.[^3]\n\nto cancel on the web, open **settings**, then **billing**. leave extra usage off. the trial doesn't cover those charges.[^4]"
     },
     {
       "h": "who can get longer access to claude code?",
@@ -151,7 +184,7 @@
     },
     {
       "h": "how do i use claude code for free with ollama?",
-      "md": "choose a local model that can use tools, such as `qwen3.5`.[^26][^27] ollama can also send work to a paid cloud model, even through a local address like `localhost`. skip models marked `:cloud`.[^commands.claude-code-ollama-and-gateways.ollama_base_url][^12]\n\ninstall ollama, then open a terminal in your project folder. the launcher offers to install claude code if you need it.[^13] both commands below come from the docs, read 28 december 2026.[^commands.claude-code-ollama-and-gateways.ollama_launch][^14]\n\n```sh\nollama launch claude\n```\n\nonce the model is running, open a second terminal to see what your computer has loaded.[^14]\n\n```sh\nollama ps\n```\n\nlook for your model under `NAME`. the `CONTEXT` column shows how much of the project and conversation the model can see at once.[^14] ollama recommends a context window of at least 64k tokens for larger projects. a bigger window needs more memory.[^commands.claude-code-ollama-and-gateways.ollama_context][^14]\n\nanthropic doesn't support using other models in claude code.[^commands.claude-code-ollama-and-gateways.non_claude_support] ollama lists gaps in hosted web search and advanced tool controls.[^commands.claude-code-ollama-and-gateways.ollama_limits]"
+      "md": "choose a local model that can use tools, such as `qwen3.5`.[^26][^27] ollama can also send work to a paid cloud model, even through a local address like `localhost`. skip models marked `:cloud`.[^commands.claude-code-ollama-and-gateways.ollama_base_url][^12]\n\ninstall ollama, then open a terminal in your project folder. the launcher offers to install claude code if you need it.[^13] both commands below come from the docs, read 28 december 2026.[^commands.claude-code-ollama-and-gateways.ollama_launch][^14]\n\n```sh\nollama launch claude\n```\n\nonce the model is running, open a second terminal to see what your computer has loaded.[^14]\n\n```sh\nollama ps\n```\n\nlook for your model under `NAME`. the `CONTEXT` column shows how much of the project and conversation the model can see at once.[^14]\n\nollama recommends a context window of at least 64k tokens for coding tools. it starts at 4k if you have less than 24 gib of video memory, so raise it in ollama's settings. a bigger window needs more memory.[^commands.claude-code-ollama-and-gateways.ollama_context][^14]\n\nanthropic doesn't support using other models in claude code.[^commands.claude-code-ollama-and-gateways.non_claude_support] ollama lists gaps in hosted web search and advanced tool controls.[^commands.claude-code-ollama-and-gateways.ollama_limits]"
     },
     {
       "h": "what if my laptop can't run a model?",

@@ -64,7 +64,10 @@
           "you want the agent to plan and delegate work",
           "you want a small terminal agent you can extend"
         ],
-        "src": [1, 9]
+        "src": [
+          1,
+          9
+        ]
       },
       {
         "label": "starting tools",
@@ -72,7 +75,10 @@
           "file editing, code search, shell commands and web tools",
           "four tools (`read`, `bash`, `edit` and `write`)"
         ],
-        "src": [15, 2]
+        "src": [
+          15,
+          2
+        ]
       },
       {
         "label": "planning and delegation",
@@ -80,7 +86,10 @@
           "plan mode plus the explore and general subagents",
           "{{agents.pi.known_limit}}"
         ],
-        "src": [1, 9]
+        "src": [
+          1,
+          9
+        ]
       },
       {
         "label": "edits and shell commands by default",
@@ -88,7 +97,10 @@
           "the build agent can do both without asking",
           "pi can do both even if you decline to trust the project"
         ],
-        "src": [3, 4]
+        "src": [
+          3,
+          4
+        ]
       },
       {
         "label": "opening an `.env` file with the read tool",
@@ -96,7 +108,10 @@
           "asks first for `.env` and `.env.local` files",
           "no prompt if your account can read the file"
         ],
-        "src": [3, 5]
+        "src": [
+          3,
+          5
+        ]
       },
       {
         "label": "outside the project",
@@ -104,7 +119,10 @@
           "{{agents.opencode.known_limit}}",
           "commands can reach other files your account can access"
         ],
-        "src": [3, 4]
+        "src": [
+          3,
+          4
+        ]
       },
       {
         "label": "how to add an approval step",
@@ -112,7 +130,10 @@
           "set a rule for a command or file path",
           "use an extension to ask before a tool runs"
         ],
-        "src": [3, 11]
+        "src": [
+          3,
+          11
+        ]
       },
       {
         "label": "language servers (lsp)",
@@ -120,7 +141,11 @@
           "v1 runs language servers. v2 keeps the settings only",
           "add an extension and a language server"
         ],
-        "src": [6, 7, 8]
+        "src": [
+          6,
+          7,
+          8
+        ]
       },
       {
         "label": "custom tools",
@@ -128,7 +153,10 @@
           "server plugins can add tools and agents",
           "typescript extensions can add tools or change existing ones"
         ],
-        "src": [10, 11]
+        "src": [
+          10,
+          11
+        ]
       },
       {
         "label": "going back to an earlier message",
@@ -136,16 +164,25 @@
           "snapshots can also restore files in the active git folder",
           "branches keep chat history. save file changes separately"
         ],
-        "src": [12, 13]
+        "src": [
+          12,
+          13
+        ]
       },
       {
         "fact": "agents.mcp",
-        "of": ["opencode", "pi"],
+        "of": [
+          "opencode",
+          "pi"
+        ],
         "label": "mcp support"
       },
       {
         "fact": "agents.open_source",
-        "of": ["opencode", "pi"],
+        "of": [
+          "opencode",
+          "pi"
+        ],
         "label": "open source"
       }
     ]
@@ -176,7 +213,7 @@
   "faq": [
     {
       "q": "can i use the same chatgpt plan with opencode and pi?",
-      "a": "yes. both let you sign in with [chatgpt plus or pro](/ai-plans/chatgpt). usage counts against your plan in either app, even when opencode shows no cost for a request.[^agents.opencode.sign_in][^agents.pi.sign_in]"
+      "a": "yes. both let you sign in with [chatgpt plus or pro](/ai-plans/chatgpt). usage counts against your plan in either app, even when opencode shows no cost for a request. a claude plan is different. opencode can use one through claude code installed and signed in on your machine, while pi doesn't list claude among its supported subscriptions.[^agents.opencode.sign_in][^agents.pi.sign_in]"
     },
     {
       "q": "which is easier to use with ollama?",

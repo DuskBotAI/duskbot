@@ -186,7 +186,7 @@
     },
     {
       "h": "should i use grok or claude for writing?",
-      "md": "i'd choose claude if someone else needs to review your draft. in word, claude tracks edits so the reader can see what changed.[^products.claude.what_it_is] grok has an advantage if you're starting from a recorded interview. you can upload the recording directly, though transcription quality varies.[^products.grok.file_uploads]\n\nif you're writing from a pdf, a long appendix can hide a chart from claude. in pdfs of 101 to 1,000 pages, claude reads only the text, even on the first page.[^products.claude.file_uploads] grok focuses on text and selected visuals in long pdfs.[^products.grok.file_uploads] send the chart pages separately if the numbers matter."
+      "md": "i'd choose claude if someone else needs to review your draft. in word, claude tracks edits so the reader can see what changed.[^products.claude.what_it_is] grok also edits an open word document in place.[^products.grok.sources_shown] grok has an advantage if you're starting from a recorded interview. you can upload the recording directly, though transcription quality varies.[^products.grok.file_uploads]\n\nif you're writing from a pdf, a long appendix can hide a chart from claude. in pdfs of 101 to 1,000 pages, claude reads only the text, even on the first page.[^products.claude.file_uploads] grok focuses on text and selected visuals in long pdfs.[^products.grok.file_uploads] send the chart pages separately if the numbers matter."
     }
   ],
   "method": "we read the product guides and api price lists on 28 december 2026. the calculation holds token counts constant. a bug could take more turns to fix on one model, so the cheaper hour doesn't tell you which fix will cost less.",
@@ -197,11 +197,11 @@
     },
     {
       "q": "can i use grok and claude without paying?",
-      "a": "yes. both offer a free tier.[^products.grok.free_use][^products.claude.free_use] grok uses 4.7 in expert mode and extends it to fast mode on paid [grok plans](/ai-plans/grok).[^products.grok.default_model] the [claude free plan](/ai-plans/claude) starts you on sonnet 5.6.[^products.claude.default_model] it includes web search.[^products.claude.web_search]"
+      "a": "yes. in the us, paid plans start at {{plans.grok.plus.month}} a month for grok and {{plans.claude.pro.month}} for claude.[^plans.grok.plus.month][^plans.claude.pro.month] both offer a free tier.[^products.grok.free_use][^products.claude.free_use] grok uses 4.7 in expert mode and extends it to fast mode on paid [grok plans](/ai-plans/grok).[^products.grok.default_model] the [claude free plan](/ai-plans/claude) starts you on sonnet 5.6.[^products.claude.default_model] it includes web search.[^products.claude.web_search]"
     },
     {
       "q": "do grok and claude train on my chats?",
-      "a": "both can. grok excludes private chats from training. for regular chats, turn off improve the model in data controls.[^products.grok.training_on_your_chats] on personal plans, anthropic uses chats to improve claude with your permission. safety reviews and feedback you submit are exceptions. anthropic excludes incognito chats from model improvement.[^products.claude.training_on_your_chats]"
+      "a": "both can. grok excludes private chats from training. for regular chats, turn off improve the model in data controls.[^products.grok.training_on_your_chats] on claude's personal plans, you choose at signup, and anthropic's pricing page lists training as opt-out.[^plans.claude.pro.month] safety reviews and feedback you submit are exceptions. anthropic excludes incognito chats from model improvement.[^products.claude.training_on_your_chats]"
     },
     {
       "q": "is grok bot the same as grok?",

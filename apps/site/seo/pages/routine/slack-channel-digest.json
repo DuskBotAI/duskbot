@@ -1,22 +1,20 @@
 {
   "path": "/routines/slack-channel-digest",
   "type": "routine",
-  "title": "Slack channel digest: decisions, promises and open questions",
+  "title": "How to get a daily Slack channel digest with AI",
   "nav": "slack channel digest",
-  "h1": "an end-of-day digest of the slack channels you choose",
-  "description": "Try one end-of-day Slack digest across named channels. Keep links beside decisions, read the replies and separate quiet days from failed reads.",
+  "h1": "how do i get a daily slack channel digest with ai?",
+  "description": "Set up Slack’s morning Recap or copy a prompt for a 5:30 pm digest. Link each decision to the message that settled it, even in an older thread.",
   "keyword": "ai slack channel digest",
   "keywords": [
     "slack daily digest ai",
     "slack channel summary routine",
     "end of day slack summary"
   ],
-  "answer": "**stop rereading three channels just to find what changed.** get an end-of-day digest of decisions, commitments and open questions from the channels you name. it follows the replies and keeps a message link beside each item.\n\nthe result comes to your dusk chat. slack can stay read only while you decide which conversation needs your attention.",
-  "updated": "2026-11-12",
+  "answer": "slack business+ and enterprise+ include a morning recap.[^5] or schedule a 5:30 pm weekday digest in the dusk bot desktop app ($12 a month for a work license).[^1][^6] give your ai bot read-only slack access. name two channels and ask it to read thread replies separately.[^4] the digest in dusk chat should link each decision, commitment and open question to its source.",
+  "updated": "2026-12-28",
   "review": {
-    "status": "approved",
-    "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
-    "at": "2026-11-12"
+    "status": "needs_review"
   },
   "tags": [
     "slack",
@@ -40,44 +38,50 @@
     ],
     "bubble": "the decisions today"
   },
-  "og_line": "read the decisions, then follow the thread.",
+  "og_line": "link each decision to the reply that settled it.",
   "routine": {
-    "message": "every weekday at 5:30pm, read today's messages in #heathervale-launch and #heathervale-support. include other channels only when they are named in your job. read relevant replies too, including replies to older parent messages.\n\nreturn one short digest here:\n- confirmed decisions\n- explicit commitments, with the person and any stated deadline\n- questions still open in the messages you read\n\ninclude the channel and a message link for every item. call suggestions suggestions. never invent owners or deadlines. skip greetings, repeat announcements and social chatter.\n\ninclude every named channel and relevant thread. report failed or incomplete reads with the missing coverage. stay quiet only when all reads succeed and nothing substantive remains.\n\nread only the named channels. no direct messages. never post, reply, react, mark messages read or change slack.",
-    "when": "weekdays at 17:30, in your chosen time zone; covers that day in the named channels",
-    "needs": "slack read access to the chosen workspace and channels, with history, thread reads and message links",
-    "output": "today in the heathervale channels\n\n- decision: #heathervale-launch, petra confirmed the public demo moves to thursday. source: confirming message at 10:20.\n- commitment: #heathervale-support, arthur will test the corrected import file tomorrow morning. source: thread reply at 15:40.\n- open question: #heathervale-launch, should the old signup page stay live? source: question at 16:10.\n\nall named channels and relevant threads read successfully."
+    "message": "every weekday at 5:30 pm in my time zone, summarize #launch and #support in slack. read what changed since 5:30 pm on the previous weekday. on mondays, start after friday’s cutoff.\n\nuse only the slack connection and those two channels. read the history, including posts i’ve seen. search for new replies to older posts. open relevant threads and read every page of results.\n\ngive me one short digest here. name the channel and link each timestamp to the exact message.\n- decisions need a confirming post or reply. keep proposals separate.\n- say who promised what. include a deadline only if they gave one.\n- list questions still open after you’ve read the replies.\n\nskip greetings, chatter and repeated announcements. report only changes.\n\nflag any channel or thread you couldn’t read in full. stay quiet only if all reads succeed and you find nothing new.\n\nskip direct messages. never post, reply, react, mark messages read or change slack.",
+    "when": "weekdays at 5:30 pm in your time zone. a reply at 5:31 pm on friday goes into monday’s digest.",
+    "needs": "choose [slack](/integrations/slack) under **Connect apps** and sign in to the right workspace. set this bot’s slack access to read only.[^2] allow channel history, message search, thread replies and message links.[^4]",
+    "output": "decision · #launch · 10:20\nthe public demo moves to thursday. petra confirmed it in yesterday’s thread.\n\ncommitment · #support · 15:40\narthur will test the corrected import file tomorrow morning.\n\nopen question · #launch · 16:10\nshould the old signup page stay live?\n\ni read both channels and the relevant threads in full."
   },
   "knobs": [
-    "**start small.** choose two named channels. add another only when you know what it contributes.",
-    "**match the working day.** change the reporting time or widen the window for a team across time zones.",
-    "**follow a topic.** try customer escalations, keeping source links so you can judge the selection.",
-    "**keep it short.** cap it at five items and group repeat mentions of the same decision.",
-    "**keep the destination simple.** return the digest to dusk chat, where you can read it before sharing."
+    "**swap in your channels.** a [product manager](/for/product-managers) might pair releases with feedback. for operations, try shift handoffs. add another channel only if it changes what you need to know.",
+    "**set the hours.** name the time zone your team uses for handoffs. start at midnight for today’s messages only. that leaves out late replies from the night before.",
+    "**follow one topic.** try customer escalations. group repeat mentions and cap the digest at five items. keep the message links.",
+    "**move it to the morning.** for a [daily briefing](/use-cases/daily-briefing), ask for yesterday’s decisions and put anything due today first."
   ],
   "fails": [
-    "**a proposal sounds final.** require an explicit confirming message. anything weaker stays a proposal.",
-    "**the answer hides in replies.** open the thread before calling a question unresolved. report inaccessible replies.",
-    "**yesterday's item appears again.** include only the new decision or changed commitment. keep earlier context brief.",
-    "**a failed read looks like silence.** report the inaccessible channel. only successful reads can support a quiet result."
+    "**the link opens a suggestion.** look for the reply that confirmed the demo date. without one, the date stays open. read sensitive discussions in full before sharing.",
+    "**yesterday’s decision keeps coming back.** ask what changed in the latest reply. a new deadline belongs in the digest. a thank-you can stay in slack.",
+    "**no digest arrived.** open the routine in the bot’s side panel. look at recent runs before assuming both channels were quiet. choose **Run now** to try again.[^1]"
   ],
   "sections": [
     {
-      "h": "keep the discussion one click away",
-      "md": "**open the decision without hunting for it again.** the [slack connection](/integrations/slack) supports history, threads and message links. ask for the link beside each item. read sensitive disagreements in full.\n\na [product manager](/for/product-managers) may choose release and feedback channels. an operations lead may need handoffs. remove channels that only add noise.\n\nneed a morning view? try a [daily briefing](/use-cases/daily-briefing). local runs need an awake computer and dusk open."
+      "h": "how do i turn on slack’s daily recap?",
+      "md": "**on slack business+ or enterprise+, open Recap in the desktop sidebar.** click **Manage Recap**, select your channels and click **Save**. your role or workspace settings can limit access.[^5]\n\n| what you need | where to look |\n| --- | --- |\n| yesterday’s updates each morning | open **Recap** in slack. choose **More details** to see the sources.[^5] |\n| a one-time summary on slack pro or above | open the channel’s three-dot menu. choose **Summarize channel** for unread messages, the last 7 days or a date range.[^5] |\n| an end-of-day digest in dusk chat | paste the prompt into dusk bot. use **Edit** on the schedule card if the next run looks wrong.[^1] on the first run, follow a link to verify a decision. |"
+    },
+    {
+      "h": "why did my slack digest miss a thread reply?",
+      "md": "**channel history and unread lists both leave out thread replies.** the [slack connection](/integrations/slack) needs a separate step to read them.[^4]\n\ntry `in:#launch is:thread on:2026-12-28` in slack. replace the channel and date with yours. leaving out “demo” helps you find a reply that mentions only the day.[^7]\n\ncompare the full thread with the digest. if the bot missed replies, ask it to flag the gap before calling a question unanswered."
+    },
+    {
+      "h": "should i ask for unread messages or the whole day?",
+      "md": "**use channel history for a daily digest.** if you read the channel at lunch, an unread-only summary can miss the morning’s decisions.[^4]\n\nfor a personal catch-up, the unread list starts where your connected account left off. without a saved reading position, old posts can reappear. the default is 25 messages per batch. ask for every batch.[^4]"
     }
   ],
   "faq": [
     {
-      "q": "what are scheduled ai tasks useful for in slack?",
-      "a": "**a focused catch-up is a good trial.** gather decisions, promises and questions you would otherwise hunt for. inspect source links and judge the selection after a few runs."
+      "q": "will the digest appear in a slack channel?",
+      "a": "**the routine replies in dusk chat.** read-only access blocks posts through the slack connection. sharing the digest in slack takes a separate job with permission to post.[^2]\n\na new bot starts on **Full access**. for connected apps with no sending rule, emails wait for your yes. messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to review each send through a connected app.[^3]"
     },
     {
-      "q": "will the digest be posted into slack?",
-      "a": "**the digest comes to dusk chat.** slack stays read only. posting is a separate job, with its own allowed action and sending setting.[^3]"
+      "q": "can the bot read other channels or direct messages?",
+      "a": "**yes, if the slack account and the bot’s permissions allow it.** naming channels in the prompt guides the job without limiting access.[^2]\n\nthis routine skips direct messages. looking up unread messages from a particular teammate is a separate action.[^4] limit which bots can use slack and which actions they can call.[^2]"
     },
     {
-      "q": "does it read every channel and my direct messages?",
-      "a": "**the instruction limits it to named channels.** also restrict app access and actions. naming channels guides the job; it does not lock the slack connection to those channels."
+      "q": "what if my laptop is asleep at 5:30 pm?",
+      "a": "**local routines need your computer awake and dusk bot open.** dusk bot catches up once if the run is less than 12 hours late. come back at 9 pm and it runs. wait until 9 am the next day and it skips that digest.[^1]"
     }
   ],
   "sources": [
@@ -96,33 +100,22 @@
     {
       "label": "composio: slack history, threads and links",
       "url": "https://docs.composio.dev/toolkits/slack",
-      "checked": "2026-11-12"
-    }
-  ],
-  "quick": {
-    "steps": [
-      "choose two project channels you already read",
-      "connect slack with read-only access",
-      "ask for today's confirmed decisions and source links",
-      "open one confirming reply before scheduling the digest"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "asking for a summary of the whole workspace",
-      "fix": "name the channels. broad catch-ups turn into another inbox."
+      "checked": "2026-12-28"
     },
     {
-      "mistake": "staying quiet when a channel cannot be read",
-      "fix": "name the channel it could not read. save silence for days it read successfully."
+      "label": "slack: ai summaries and daily recaps by plan",
+      "url": "https://slack.com/help/articles/25076892548883-Guide-to-AI-features-in-Slack",
+      "checked": "2026-12-28"
     },
     {
-      "mistake": "calling the first suggestion a decision",
-      "fix": "find the confirming reply and link it."
+      "label": "dusk bot docs: account and billing",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "slack: search by channel, thread and date",
+      "url": "https://slack.com/help/articles/202528808-Search-in-Slack",
+      "checked": "2026-12-28"
     }
   ],
-  "tip": {
-    "text": "the best catch-up is short enough to read before you open slack again."
-  },
   "voice": 2
 }

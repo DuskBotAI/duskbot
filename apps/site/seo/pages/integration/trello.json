@@ -1,21 +1,19 @@
 {
   "path": "/integrations/trello",
   "type": "integration",
-  "title": "Trello bot for overdue cards and print handoffs",
+  "title": "Trello bot for overdue cards in email, Telegram or Discord",
   "nav": "trello",
-  "h1": "a trello bot that spots unfinished handoffs",
-  "description": "Find overdue Trello cards, missing print proofs and jobs waiting for a decision. Get card links and the next question without rearranging the board.",
+  "h1": "do i need a trello bot to find overdue cards?",
+  "description": "Set up Trello’s overdue email report, find unassigned cards with one search, or ask a read-only bot which print jobs still need signoff.",
   "keyword": "trello bot",
   "keywords": [
     "trello ai assistant",
     "trello ai agent"
   ],
-  "answer": "**the card reached the print queue. did the proof get there too?** a trello bot can read a production board and flag jobs with missing attachments, unfinished steps or overdue dates. give it the lists your crew actually uses. get the card link and the question to ask before the next shift.",
-  "updated": "2026-11-20",
+  "answer": "trello free can email you up to 100 overdue cards per report without a separate bot.[^3][^4] open **Automation** on the board and choose **Email reports**, then **Overdue cards**.[^3] to ask about cards in telegram or discord, connect trello to dusk bot.[^1][^5] on your computer, dusk bot costs $0 for personal use or $12 a month for work.[^6]",
+  "updated": "2026-12-28",
   "review": {
-    "status": "approved",
-    "by": "lead agent, after four independent reviewers read every page against seo/facts (2026-11-20); every finding applied",
-    "at": "2026-11-20"
+    "status": "needs_review"
   },
   "voice": 2,
   "tags": [
@@ -38,95 +36,163 @@
     ],
     "bubble": "ready for print"
   },
-  "og_line": "find the missing proof before the press runs.",
+  "og_line": "a proof can be final and still need signoff.",
+  "shot": {
+    "id": "permissions",
+    "at": "what it asks you first",
+    "caption": "these settings let you review edits and sends through connected apps. you choose them for each bot."
+  },
   "app": {
     "name": "Trello",
     "toolkit": "trello",
-    "intro": "**look inside the card before calling the job late.** the list tells you where it sits. the due date, members and last move tell you who can help. an attached proof and a completed signoff are different pieces of evidence.",
+    "intro": "**for a one-time list, type `is:open due:overdue` in trello’s search box.** add `-has:members` to see only unassigned cards.[^7]\n\nfor the email report, pick a time and add up to 10 recipients. send yourself a test, then select **Schedule report**.[^3][^4]\n\nif the email shows exactly 100 cards, there may be more. open the board and press `f` to filter by due date. press `x` to clear the filters afterwards.[^3][^12]\n\ndusk bot is a desktop app for running ai bots. it can compare the attachments and checklist on each card. try asking “which jobs in ready for print have a proof attached but still need signoff?”\n\nall six actions below are read-only. the setup assumes **Ask for approval** for edits and **Ask every time** for sends through connected apps.[^8]",
     "highlight": [
       {
         "slug": "TRELLO_GET_BOARDS_LISTS_BY_ID_BOARD",
-        "use": "map the current list names to stages on the shop floor"
+        "use": "identify the lists your team treats as finished, such as packed and collected"
       },
       {
         "slug": "TRELLO_GET_BOARDS_CARDS_BY_ID_BOARD",
-        "use": "find open cards with due dates before this shift"
+        "use": "read open cards, including ones nobody has edited lately. one request returns up to 1,000 cards"
       },
       {
         "slug": "TRELLO_GET_CARDS_MEMBERS_BY_ID_CARD",
-        "use": "see who is on the job when a deadline slips"
+        "use": "list everyone on a late card and flag cards with no members"
       },
       {
         "slug": "TRELLO_GET_CARDS_CHECKLISTS_BY_ID_CARD",
-        "use": "read the proof signoff item on a job in the print queue"
+        "use": "see whether someone ticked the proof signoff item"
       },
       {
         "slug": "TRELLO_GET_CARDS_ATTACHMENTS_BY_ID_CARD",
-        "use": "look for the proof file named in your handoff rule"
+        "use": "look for the proof by filename and file type, even if another attachment is the cover"
       },
       {
         "slug": "TRELLO_GET_CARDS_ACTIONS_BY_ID_CARD",
-        "use": "find the most recent move into the waiting list"
+        "use": "find the last move into waiting, even if someone added a comment yesterday"
       }
     ],
-    "setup": "**pick the board by its link.** a copy from last season can have exactly the same list names. give the bot read access. tell it which list means finished, which means waiting, and what your crew calls a signed proof."
+    "setup": "**give the bot read-only access to trello for these reports.** select **Connect apps** in dusk bot. use a trello token or link your own composio account.[^1]\n\npaste the board link into the chat. last season’s board might have the same list names. ask “which lists are open on this board?” then name the ones that count as finished and the checklist item your team uses for signoff."
   },
-  "routines_intro": "**start with the shift you run.** these messages assume a production board with print and waiting lists. substitute your list names once. the questions then work against the cards that move through them.",
+  "routines_intro": "**send one of these messages in the same chat as the board link.** replace the print shop’s list names with yours. open the routine in the bot’s side panel and select **Run now** to compare its first report with the board.[^2]",
   "routines": [
     {
-      "name": "overdue at shift change",
-      "message": "every weekday at 7, find open cards on my production board with a past due date. skip completed dates and our finished list. put the earliest deadline first. give me the card link, the due date and everyone on the card. put unassigned jobs on their own line.",
+      "name": "which cards are overdue at 7 am?",
+      "message": "every weekday at 7 am, read all open cards in open lists on the trello board i linked. skip packed and collected. include only cards whose due time has passed and whose due date is still incomplete.\n\nput unassigned cards in a separate group first. sort each group by earliest deadline. give me the card link, list, due time with time zone and all card members here. tell me if you couldn’t read the whole board. otherwise stay quiet if none are late. leave the board alone.",
       "when": "weekdays at 07:00",
-      "output": "a shift list ordered by missed deadline"
+      "output": "an [overdue list for standup](/routines/trello-overdue-cards) in chat"
     },
     {
-      "name": "proofs for the press",
-      "message": "at 2 each weekday, read the cards in ready for print. look for a proof pdf attachment and a completed proof signoff item. bring me the card link and whichever piece is missing. leave the cards in place.",
+      "name": "which jobs in ready for print still need a proof or signoff?",
+      "message": "every weekday at 2 pm, open the cards in ready for print on the trello board i linked. look for an attached pdf with “proof” in its name and a ticked “proof signoff” item.\n\nif either is missing, link the card here. say what’s missing and suggest one question for the shift lead to ask. distinguish an unticked box from a missing checklist item. don’t post a comment or move the card.",
       "when": "weekdays at 14:00",
-      "output": "print jobs missing a file, a signoff or both"
+      "output": "a question for each job missing a file, a signoff or both"
     },
     {
-      "name": "waiting on a decision",
-      "message": "every thursday at 3, open each card in waiting. find its last move into that list and the question in its description. list cards waiting over a week here. if the move is missing from history, write date unknown. don't treat an unrelated edit as a fresh move.",
+      "name": "which decisions have waited more than a week?",
+      "message": "every thursday at 3 pm, read the waiting list on the trello board i linked. find each card’s last move into waiting. ignore later comments and unrelated edits.\n\nfor cards that arrived more than 7 days ago, give me the link, move date and question from the description here. if there’s no question, say so. list cards with no visible move separately under “date unknown”. leave the cards in place.",
       "when": "thursdays at 15:00",
-      "output": "old questions with the date each job entered waiting"
+      "output": "the decision each job needs and how long it has waited"
     }
   ],
-  "asks": "**keep the shift report read only.** the bot can tell you which card needs attention without moving it. changing a due date or moving a card is an edit. if you give it either action, write “ask me before you change anything” in that routine.",
+  "asks": "**moving a trello card or changing its due date counts as an edit.** if you grant write access, dusk bot can do either without asking on **Full access**. choose **Ask for approval** to review each edit. you can also tell the routine “ask me before you change anything.”[^8]\n\nthese sending rules apply to connected apps. a new bot starts on **Full access**. emails still wait for your yes there, but messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.[^8]",
   "cannot": [
-    "**recover every old card move.** trello can omit very old actions. the earliest visible edit might be well after the job arrived.",
-    "**tell who approved a proof from an attachment alone.** a file called final can still be awaiting signoff.",
-    "**move a job with these read actions.** the report gives the shift lead the link. they decide where the card belongs."
+    "**recover every move.** trello can omit old actions. the earliest visible edit may be days after the card arrived in waiting.",
+    "**identify the approver from an attachment alone.** a file called `final.pdf` can still be waiting for signoff.",
+    "**move a card through a read-only connection.** the shift lead gets the link and decides where the job goes.[^1]",
+    "**run on a sleeping computer.** keep dusk bot open and the computer awake. if you return less than 12 hours late, the routine runs once. dusk bot skips older runs.[^2]"
   ],
   "sections": [
     {
-      "h": "when a glance at the board is enough",
-      "md": "**skip the bot if the whole answer is on the face of one card.** it earns its place when a shift lead must open each card to compare an attachment, a due date and a signoff. name the missing piece so the crew knows what to bring."
+      "h": "how do i ask about trello cards in telegram or discord?",
+      "md": "**ask the bot that reads your trello board to set up telegram or discord.** paste your botfather token for telegram or your discord bot token. claim the bot with the pairing link or code.[^5]\n\nonly you can talk to the bot until you allow another person or group by name. try asking “which overdue cards in artwork have no members?”"
+    },
+    {
+      "h": "can trello free email my team every weekday?",
+      "md": "**yes, if you stay within the workspace’s monthly quotas.** trello free includes 250 automation runs and 250 automation emails. one report counts as one run, but each recipient uses one email.[^9]\n\nsay 10 people get the report on each of 22 workdays. that leaves 30 emails for all other automations in the workspace.\n\n```text\n22 reports × 10 recipients = 220 emails\n250 emails − 220 emails = 30 emails left\n```\n\nto see how much you’ve used, open **Automation** on any board, then **Activity** and **Workspace activity**.[^9]"
     }
   ],
   "faq": [
     {
-      "q": "does every member on a trello card own the deadline?",
-      "a": "**the member list shows who's on the card.** if your crew names the owner somewhere else, give the bot that rule. leave ownership open when the evidence is missing."
+      "q": "can i still add butler bot to trello?",
+      "a": "no. trello no longer supports the old butler bot. new users get built-in automation instead.[^10] to archive cards when they move to done, open **Automation**, choose **Rule**, then **Create automation**. pick the move as the trigger and archive as the action. select **Save**.[^11]"
     },
     {
-      "q": "what about jobs with no due date?",
-      "a": "**give undated work its own queue.** ask for cards in the active list with no due date. mixing them with overdue work makes the shift report harder to act on."
+      "q": "does every member on a trello card own the deadline?",
+      "a": "no. the member list tells you who’s on the card. if your team records the owner in the description, tell the bot where to look. otherwise ask it to list everyone without picking a lead."
+    },
+    {
+      "q": "why is a card due today missing from the overdue list?",
+      "a": "the 7 am routine compares the full due time with the time it runs. a card due at noon is still on time. the routine uses the card’s deadline, so an overdue checklist item alone won’t put it on the list."
+    },
+    {
+      "q": "what if a card has no due date?",
+      "a": "ask for a separate list of active cards with no deadline. if your team rarely sets dates, use the time each card entered waiting to spot stalled jobs."
     }
   ],
   "worked": {
-    "intro": "an example from a print board.",
-    "before": "ruben's menu cards sit in ready for print. the proof pdf is attached. the proof signoff item is still open.",
-    "after": "menu cards | proof attached | signoff missing\nask ruben for signoff before the print run."
+    "h": "can ruben’s menu cards go to press?",
+    "intro": "**ask ruben first.** the proof is attached, but the signoff box is still empty.",
+    "before_label": "trello card",
+    "before": "menu cards · ready for print\nattachment · menu-proof.pdf\n[ ] proof signoff\napprover named in the brief · ruben",
+    "after_label": "question for the shift lead to ask",
+    "after": "ruben, have you approved the attached menu proof for this print run?"
   },
   "sources": [
     {
-      "label": "dusk bot docs: connected apps",
+      "label": "dusk bot docs, connected apps",
       "url": "/docs/files-and-apps"
     },
     {
-      "label": "dusk bot docs: routines",
+      "label": "dusk bot docs, routines",
       "url": "/docs/routines"
+    },
+    {
+      "label": "atlassian, trello email reports and their limits",
+      "url": "https://support.atlassian.com/trello/docs/creating-reports-with-butler/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "atlassian, trello automation and scheduling a report",
+      "url": "https://support.atlassian.com/trello/docs/automation-overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot changelog, telegram and discord",
+      "url": "/changelog"
+    },
+    {
+      "label": "dusk bot pricing and work licenses",
+      "url": "/pricing"
+    },
+    {
+      "label": "atlassian, trello search operators",
+      "url": "https://support.atlassian.com/trello/docs/searching-for-cards-all-boards/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot docs, approval levels",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "atlassian, trello automation quotas by plan",
+      "url": "https://support.atlassian.com/trello/docs/butler-quotas-and-limits/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "atlassian, butler bot and built-in automation",
+      "url": "https://support.atlassian.com/trello/docs/butler-bot-vs-butler-in-trello/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "atlassian, creating trello rules",
+      "url": "https://support.atlassian.com/trello/docs/create-and-manage-automations/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "atlassian, board filters and keyboard shortcuts",
+      "url": "https://support.atlassian.com/trello/docs/filtering-for-cards-on-a-board/",
+      "checked": "2026-12-28"
     }
   ]
 }

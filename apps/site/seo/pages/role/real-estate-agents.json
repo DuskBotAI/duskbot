@@ -1,20 +1,18 @@
 {
   "path": "/for/real-estate-agents",
   "type": "role",
-  "title": "AI agent for real estate agents: drafts and showing prep",
+  "title": "What can an AI agent do for real estate agents?",
   "nav": "real estate agents",
-  "h1": "an ai agent for listing drafts and showing prep",
-  "description": "Get listing drafts from your property notes, find promised follow-ups and prepare for showings. Copy routines for files, Gmail and Google Calendar.",
+  "h1": "how can real estate agents use ai between showings?",
+  "description": "Copy three routines for listing drafts, showing prep and buyer follow-ups. See what $12 a month covers and when to use Follow Up Boss for new leads.",
   "keyword": "ai agent for real estate agents",
   "keywords": [
     "ai assistant for real estate agents"
   ],
-  "answer": "**arrive at the showing with the address, the questions and the follow-up already in hand.** use verified property notes for listing drafts, gmail threads for promises and google calendar for showing prep. these routines work with files and supported apps; they assume no listing-service or property-software connection. you review property claims before publishing and keep client commitments with you.",
-  "updated": "2026-11-20",
+  "answer": "dusk bot can draft listings and buyer replies from each home’s fact sheet. a work license costs $12 a month on your computer, plus any ai charges.[^4] ask it to flag questions the sheet can’t answer. if you need to assign new leads automatically, choose follow up boss grow at $69 per user per month.[^9]",
+  "updated": "2026-12-28",
   "review": {
-    "status": "approved",
-    "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
-    "at": "2026-11-12"
+    "status": "needs_review"
   },
   "tags": [
     "real-estate",
@@ -39,73 +37,90 @@
     ],
     "bubble": "details to confirm"
   },
-  "og_line": "property facts first, polished copy second.",
-  "day_h": "less desk chasing between showings",
+  "og_line": "see which buyers still need an answer.",
+  "day_h": "what can i hand off before and after a showing?",
   "day": [
     {
-      "when": "morning desk time",
-      "what": "**start with a listing draft tied to its fact sheet.** turn unsupported phrases into questions."
+      "when": "before you list",
+      "what": "flags a draft that promises a washer and dryer when the fact sheet only lists hookups.[^1]"
     },
     {
-      "when": "before leaving",
-      "what": "**read today's times and addresses.** spot gaps and overlaps before the first showing."
+      "when": "before you leave",
+      "what": "matches today’s appointments in google calendar with recent emails. your [showing brief](/routines/meeting-prep-brief) lists each time, address and buyer’s questions.[^5][^6]"
     },
     {
-      "when": "after a showing",
-      "what": "**save the questions while they're fresh.** send observations and ask for a follow-up draft."
+      "when": "after each tour",
+      "what": "turns the notes you text from your phone into a draft reply. keeps questions for the listing agent separate.[^2]"
     },
     {
-      "when": "late afternoon",
-      "what": "**find promises still waiting on you.** read lead threads for details you agreed to send."
+      "when": "3:30 pm",
+      "what": "looks for unanswered questions in gmail. a reply about parking can still leave the buyer waiting for the floor plan."
     },
     {
-      "when": "before tomorrow's appointments",
-      "what": "**prepare from what you know.** use calendar details and recent email for a [meeting brief](/routines/meeting-prep-brief). don't guess personal facts."
+      "when": "6 pm",
+      "what": "flags overlapping showings and missing addresses. lists the gaps between tomorrow’s visits so you can plan the drive."
     }
   ],
   "pack": [
     {
-      "name": "the listing fact check",
-      "message": "every monday at 9, read new or revised property fact sheets and matching listing drafts in the listings review folder i gave you. suggest clearer copy using only verified details. list unsupported claims as questions. never invent dimensions, renovation dates, amenities or availability. return drafts here. skip unchanged files and never publish.",
-      "note": "**keep current facts in the review folder.** name each property and match its fact sheet to its draft."
+      "name": "who’s still waiting for a reply?",
+      "message": "every weekday at 3:30 pm, read the past seven days of buyer emails in my work gmail. include the showing notes in our property folder. group questions by buyer, address and unit.\n\nlist each promise i made, any deadline and the source thread or note. look for a later answer to each question in sent mail and my notes. ignore unsent drafts.\n\ndraft replies here for open questions. use only the current fact sheet for that property and unit. list what i need to confirm separately. don’t make new promises or send anything.",
+      "note": "on monday, the seven-day search still covers friday’s [gmail](/integrations/gmail) threads.[^5] add any promises you made by phone to your notes, including the date you agreed to reply."
     },
     {
-      "name": "the promised follow-up list",
-      "message": "each weekday at 3:30, read this week's lead threads in my property gmail. find promises i made to send information. show the property, promised detail and source thread. use current property notes in our project folder to draft answers here. if an answer is missing, say what i need to confirm. never email anyone.",
-      "note": "**gmail can stay read only.** these replies stay in dusk chat. see the [gmail setup](/integrations/gmail)."
+      "name": "which claims in my listing need a source?",
+      "message": "every monday at 9 am, review new or revised files in the listings review folder i gave you. match each listing draft to its current fact sheet by address and unit. if the match is unclear, ask me.\n\nwrite a short listing here using only verified details. below it, quote the line that supports each claim. turn any unsupported claims about measurements, renovations, amenities or availability into questions. don’t publish.",
+      "note": "keep one current sheet per unit. separate facts you’ve verified from seller suggestions and measurements you still need."
     },
     {
-      "name": "the showing schedule check",
-      "message": "every evening at 6, read tomorrow's showings in the google calendar named in your memory notes. list the start, address as written and contact details already in each event. flag overlaps, missing addresses and gaps to review for travel. never calculate travel times, assume access is confirmed, move events or contact clients.",
-      "note": "**see the diary gaps before you leave.** this reads events rather than calculating a route. use [google calendar](/integrations/google-calendar) as read only."
+      "name": "where are the gaps in tomorrow’s showing schedule?",
+      "message": "every evening at 6 pm, read tomorrow’s showings in the google calendar named in your memory notes. list each start and end time, the address as written and the contact details in the event.\n\nflag missing addresses or unit numbers. show overlaps and the time between visits. leave out alarm codes, lockbox details and private entry instructions. don’t estimate travel times, assume access, move appointments or contact anyone.",
+      "note": "tell the bot which [google calendar](/integrations/google-calendar) to remember.[^6] map the drive yourself. confirm entry with the person who controls access."
     }
   ],
   "sections": [
     {
-      "h": "make every property claim traceable",
-      "md": "**keep the attractive detail you can back up.** keep one current fact sheet per property. separate verified details from seller suggestions and things still to measure. ask for uncertain phrases as questions.\n\nread the final copy yourself. condition, permitted use and legal status need evidence. leave claims out when they still need an inspection or professional review."
+      "h": "how do i test a listing draft for mistakes?",
+      "md": "**ask about a detail you know the fact sheet leaves out.** in dusk bot, choose **Attach files** in chat and add the current sheet.[^1] ask when the seller replaced the roof.\n\nif the sheet gives only an inspection date, the bot should ask for the replacement date. compare every claim with the sheet before you publish."
     },
     {
-      "h": "follow up on the conversation you had",
-      "md": "**write down the promise before the next showing pushes it out of your head.** put the promised action in your property notes after the call. the bot can then draft the follow-up from what you actually agreed.\n\nkeep lead handling about stated requests and property needs. don't ask it to guess someone's background or who deserves a reply. you choose the action and read the wording."
+      "h": "how do i set up the daily follow-up?",
+      "md": "**connect your work gmail and paste the 3:30 routine into chat.** dusk bot is a desktop app for running ai bots.\n\n1. open **Connect apps** and link your own composio account. choose gmail and sign in on google’s page.[^1]\n2. add google calendar for showing prep. give the bot read-only access to both apps and point it to your property folder.\n3. paste the routine and review the next run on the schedule card. choose **Run now** in the bot’s side panel.[^3]\n\ncompare the result with a conversation you know. stick to what the buyer asked for. don’t ask the bot to guess someone’s background or decide who deserves a reply."
     },
     {
-      "h": "keep access and commitments with you",
-      "md": "**don't leave a buyer waiting outside a locked house.** the diary review finds dates and missing details. confirm access with the person who controls it.\n\n- leave alarm codes, keysafe details and private access instructions out of these drafts\n- keep gmail and calendar read only for this pack\n- if you later allow calendar writes, add 'ask me before changing anything'\n\nmoving an appointment doesn't automatically get sending approval. professional use needs a work license; see [pricing](/pricing)."
+      "h": "can dusk bot contact a buyer or move a showing without asking?",
+      "md": "**yes. a new bot starts on Full access.** with no sending rule, emails through connected apps wait for your yes. messages, comments and posts through those apps can go out without asking, up to 25 a day.[^7]\n\nset **Sending on your behalf** to **Ask every time** to review each send through a connected app. that rule doesn’t cover clicks on a website’s send or post button.\n\nwith calendar write access, a bot on **Full access** can move a showing without asking. keep the calendar read only. if you allow edits later, choose **Ask for approval** and add “ask me before you change anything” to the routine.[^7]"
+    },
+    {
+      "h": "how much does an ai assistant cost a real estate agent?",
+      "md": "**a dusk bot [work license](/pricing) costs $12 a month for client work on your computer.** your ai provider bills you separately for any paid usage.[^4]\n\n| option | monthly cost | when to choose it |\n| --- | --- | --- |\n| dusk bot work license | $12 | your office computer stays awake with dusk bot open for the 3:30 follow-up.[^3][^4] |\n| dusk cloud pro | $50 | you need routines to run on time with your laptop shut. includes a work license for one person.[^8] |\n| follow up boss grow | $69 per user | you want a real estate crm to assign new leads by source and send follow-up emails automatically.[^9][^10] |\n\nprices as of 28 december 2026.\n\nbefore closing your laptop, make sure dusk cloud has the latest fact sheet. its copy of your folder only updates while your computer is on.[^8]"
     }
   ],
+  "shot": {
+    "id": "apps",
+    "at": "how do i set up the daily follow-up?",
+    "caption": "gmail and google calendar in Connect apps. the listing routine needs only the files."
+  },
+  "worked": {
+    "h": "does the buyer get both parking spaces?",
+    "intro": "**only one space comes with unit 4b.** the buyer asked about two, so the follow-up needs a question for the listing agent too.",
+    "before_label": "showing notes and fact sheets",
+    "before": "luis toured 4b. he asked if both cars could park in the garage. i promised an update by friday.\n\n4a · two garage spaces included\n4b · one garage space included\n\nthe seller thinks a second space might be available to rent.",
+    "after_label": "draft and private follow-up",
+    "after": "hi luis, unit 4b comes with one garage space. i’ll update you by friday on whether you can rent a second one.\n\nfor the listing agent\ncan the buyer rent a second space? if so, what’s the monthly fee?"
+  },
   "faq": [
     {
-      "q": "can i use this with my existing property software?",
-      "a": "**keep your listing system as the record.** this pack doesn't claim a connection to property software. use chosen files and a supported inbox or calendar."
+      "q": "can dusk bot write and publish listings in my mls?",
+      "a": "these routines draft listings in chat and leave publishing to you. they use files you choose and don’t connect to your multiple listing service (mls) or property software.[^1]\n\nkeep your listing system as the official record. leave out claims about condition, permitted use or legal status until you have the evidence or professional review you need."
     },
     {
-      "q": "can i message the bot while i'm out at showings?",
-      "a": "**yes, with the iphone or android app.** android is an .apk from [the download page](/download). an office computer must stay on with dusk running if it hosts your bot. dusk cloud is another home for it."
+      "q": "can i send showing notes from my phone?",
+      "a": "yes. get dusk bot from the app store on iphone or [download the android .apk](/download). both apps notify you about replies, questions and approvals.[^2]\n\nif you pair your phone with your office computer, leave it awake with dusk bot running. pair with dusk cloud to work with the computer off.[^2]"
     },
     {
-      "q": "will it write and publish listings for me?",
-      "a": "**you get draft copy in chat to use in your usual publishing process.** give it property material, compare each claim with your notes and apply your professional requirements."
+      "q": "what if my laptop sleeps through the 6 pm routine?",
+      "a": "dusk bot runs it once when you return if you’re less than 12 hours late. open the app at 7 am the next day and it skips the missed run.[^3] ask for today’s showings before you leave. the evening routine looks for tomorrow’s."
     }
   ],
   "sources": [
@@ -128,48 +143,32 @@
     {
       "label": "composio: gmail actions",
       "url": "https://docs.composio.dev/toolkits/gmail",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "composio: google calendar actions",
       "url": "https://docs.composio.dev/toolkits/googlecalendar",
-      "checked": "2026-11-12"
-    }
-  ],
-  "quick": {
-    "steps": [
-      "attach one current property fact sheet",
-      "ask for a short listing draft using only those facts",
-      "ask which attractive claims lack evidence",
-      "compare the draft with your fact sheet before publishing"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "asking for 'a more impressive listing'",
-      "fix": "ask for clearer wording from verified facts. don't reward invented amenities."
+      "checked": "2026-12-28"
     },
     {
-      "mistake": "assuming the calendar confirms property access",
-      "fix": "confirm with the person who controls access. keep that commitment with you."
+      "label": "dusk bot docs: computer access and approvals",
+      "url": "/docs/computer"
     },
     {
-      "mistake": "leaving a phone promise out of the notes",
-      "fix": "record what you agreed after the call so the follow-up has a source."
+      "label": "dusk cloud plans and shared folders",
+      "url": "/docs/dusk-cloud"
+    },
+    {
+      "label": "follow up boss plans and pricing",
+      "url": "https://www.followupboss.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "follow up boss lead flow and automatic first contact",
+      "url": "https://help.followupboss.com/hc/en-us/articles/36130830114839-Automations-2-0-Lead-Flow-Overview",
+      "checked": "2026-12-28"
     }
   ],
-  "checklist": {
-    "h": "before a client sees it",
-    "items": [
-      "every property claim has a current source",
-      "open questions stay visible",
-      "follow-ups match real promises",
-      "you checked showing access separately",
-      "private access details stay out of the draft"
-    ]
-  },
-  "tip": {
-    "text": "send the bot the questions from the viewing while you're still outside the property."
-  },
-  "voice": 2
+  "voice": 2,
+  "cta_line": "dusk bot is source-available. personal use on your computer is free. client work requires a work license."
 }

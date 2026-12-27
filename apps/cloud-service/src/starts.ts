@@ -10,11 +10,14 @@ import type { PoolView, StartKind } from "./power/rails.ts";
 
 export type { StartKind } from "./power/rails.ts";
 interface Day { day: string; starts: number; byKind: Partial<Record<StartKind, number>>; extraCents: number; alerted?: number[] }
-/** v2: start times in seconds for the last day, the provider's not-before time, a day-by-day summary, alerts by share */
-interface State { v: 2; times: number[]; blockedUntil: number | null; days: Day[]; alerted: Record<string, number> }
+/** `accountLimit`: the hold came from the account's own limit; a stored one without it may be a single machine's refusal.
+ *  v2: start times in seconds for the last day, the provider's not-before time, a day-by-day summary, alerts by share */
+interface State { v: 2; times: number[]; blockedUntil: number | null; accountLimit?: boolean; days: Day[]; alerted: Record<string, number> }
 /** shares of the rolling day's included starts that alert the operator, at most once a day each */
 export const START_ALERTS = [0.7, 1, 1.5, 2, 5] as const;
 const DAY_MS = 86_400_000;
+/** the longest one refusal holds everyone's starts: a limit still in force is met again by the next start, and held again */
+export const SHARED_HOLD_MAX_MS = 15 * 60_000;
 
 export class StartCapError extends Error {
   readonly retryable = true;
@@ -22,13 +25,22 @@ export class StartCapError extends Error {
   constructor(retryAt: number) { super("The provider's starts are used up for now."); this.name = "StartCapError"; this.retryAt = retryAt; }
 }
 
-export function createStartLedger(options: { dataDir: string; profile: ProviderCostProfile; now?: () => number; alert?: (text: string) => void; file?: string }) {
+export function createStartLedger(options: { dataDir: string; profile: ProviderCostProfile; now?: () => number; alert?: (text: string) => void; file?: string;
+  /** a stored hold was dropped (`until` null) or cut at start, before that is stored: whoever waits for `was` can go earlier */
+  holdCut?: (was: number, until: number | null) => void }) {
   const now = options.now ?? Date.now, { profile } = options;
   const store = createJsonStore<State>(join(options.dataDir, options.file ?? "provider-starts.json"), () => ({ v: 2, times: [], blockedUntil: null, days: [], alerted: {} }),
     (v): v is State => !!v && typeof v === "object" && ((v as State).v === 2 && Array.isArray((v as State).times) || (v as { v?: unknown }).v === 1) && Array.isArray((v as State).days));
   // a v1 file kept per-UTC-day counts only: its days stay as history, the rolling windows start empty
   if ((store.state as { v: number }).v === 1) Object.assign(store.state, { v: 2, times: [], blockedUntil: null, alerted: {} }, { wakes: undefined });
   const pool = createRollingPool(store.state.times.map(s => s * 1000));
+  if (store.state.blockedUntil !== null) {
+    const was = store.state.blockedUntil, until = store.state.accountLimit ? Math.min(was, now() + SHARED_HOLD_MAX_MS) : null;
+    if (until !== was) options.holdCut?.(was, until);
+    store.state.blockedUntil = until; store.commit();
+  }
+  /** the cloud whose refusal the last hold came from */
+  let heldFor: string | null = null;
   const dayOf = (t: number) => new Date(t).toISOString().slice(0, 10);
   function today(): Day {
     const key = dayOf(now());
@@ -47,7 +59,8 @@ export function createStartLedger(options: { dataDir: string; profile: ProviderC
       const used = pool.used(at);
       for (const w of POOL_WINDOWS) if (used[w] + 1 > profile.hardCap[w]) throw new StartCapError(pool.roomAt(at, w, profile.hardCap[w]));
     },
-    record(_cloudId: string, kind: StartKind) {
+    record(cloudId: string, kind: StartKind) {
+      if (heldFor === cloudId) heldFor = null;
       const at = now(), price = profile.startCents(pool.used(at)), d = today();
       pool.add(at);
       d.starts++; d.byKind[kind] = (d.byKind[kind] ?? 0) + 1; d.extraCents += Number.isFinite(price) ? price : 0;
@@ -62,10 +75,12 @@ export function createStartLedger(options: { dataDir: string; profile: ProviderC
       }
       store.commit();
     },
-    /** the provider refused a start until this time (its 429's nextStartAt): no start before it, and no stop that would need one */
-    block(until: number) {
-      if (!Number.isFinite(until) || until <= now() || until > now() + DAY_MS) return;
-      store.state.blockedUntil = Math.max(store.state.blockedUntil ?? 0, until); store.commit();
+    /** the provider refused a start for the account's limit until this time: no start before it, and no stop that would need
+     *  one. A cloud refused again and again does not hold the others again until another cloud was refused too */
+    block(until: number, cloudId: string) {
+      if (!Number.isFinite(until) || until <= now() || until > now() + DAY_MS || heldFor === cloudId) return;
+      heldFor = cloudId; store.state.accountLimit = true;
+      store.state.blockedUntil = Math.max(store.state.blockedUntil ?? 0, Math.min(until, now() + SHARED_HOLD_MAX_MS)); store.commit();
     },
     /** starts in the rolling day, and the last days by UTC day, for the next-tier decision */
     count: () => pool.used(now()).day,

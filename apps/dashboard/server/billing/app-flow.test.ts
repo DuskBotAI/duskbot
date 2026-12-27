@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import { createCloudAccountClient } from "../../../../electron/cloud-account.mjs";
+import { cloudMenuSublabel, createCloudAccountClient } from "../../../../electron/cloud-account.mjs";
 import { parseCloudOffer, parseCloudSummary, parsePairingGrant, parsePublicOffer } from "../../../../electron/cloud-home.mjs";
 import { otherOwnClouds, parseCloudList, parseCloudPayment, parseCloudRenewal } from "../../../../electron/cloud-list.mjs";
 import { oneHomeCloud } from "../../../../electron/one-home-main.mjs";
@@ -339,6 +339,23 @@ it("refuses an older desktop's Start fresh account delete, so a local reset neve
 it("refuses to start with a DUSK_BILLING_RETRY it does not know", async () => {
   vi.stubEnv("DUSK_BILLING_RETRY", "yes");
   await expect(fixture()).rejects.toThrow("Invalid DUSK_BILLING_RETRY.");
+});
+
+it("a running cloud whose renewal event is late, or never comes, stays paid and never reads stopped in the desktop app", async () => {
+  const f = await fixture(); await f.client.start(); await f.signIn();
+  await f.client.checkout("starter", "app_card"); await f.complete(); await f.reconcile();
+  const sub = f.billing.store.state.subscriptions[0]!;
+  for (const days of [0, 10]) {
+    // the plan's date is behind while its subscription is still active, as nothing told us otherwise
+    sub.currentPeriodEnd = f.now() - days * 86_400_000;
+    await f.client.refresh();
+    const state = f.client.state();
+    expect(state).toMatchObject({ entitlement: { plan: "pro", tier: "starter", status: "active", expiresAt: f.now() + 86_400_000 }, machine: { status: "ready" } });
+    expect(cloudMenuSublabel(state, String)).toBe("Always on");
+    const fields = await f.session();
+    expect(fields.offer).toBeUndefined();
+    expect((fields.clouds as Array<{ status: string }>)[0]!.status).toBe("ready");
+  }
 });
 
 it("offers no trial without DUSK_TRIAL_DAYS", async () => {

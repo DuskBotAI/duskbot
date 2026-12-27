@@ -26,7 +26,7 @@ export async function startFakeInstaboxApi(options: { now?: () => number; key?: 
   // the operation still under way on a machine: InstaBox runs one at a time and names it in the machine's `operationId`
   const active = new Map<string, Record<string, unknown>>();
   let queueStarts = false, queueSuspends = false;
-  let failNext = 0, limitNext = 0, busyNext = 0, startsBlockedUntil = 0, coldResume = false, refuseResume: string | null = null, stuckResume: string | null = null, stuckStarts = false, workspacePaused: string | null = null, growNeedsStop = false, usedGiB = 0, snapshotListReads = 0, snapshotOpState = "running";
+  let failNext = 0, limitNext = 0, busyNext = 0, startsBlockedUntil = 0, coldResume = false, refuseResume: string | null = null, locked: { machineId: string; reason: string | null; seconds: number; status: number; shown: boolean } | null = null, stuckResume: string | null = null, stuckStarts = false, workspacePaused: string | null = null, growNeedsStop = false, usedGiB = 0, snapshotListReads = 0, snapshotOpState = "running";
   // downloads cut part way: after this many bytes, the connection drops (InstaBox drops a download idle for 60 s)
   const cuts: number[] = [];
   let noEtag = false;
@@ -37,7 +37,7 @@ export async function startFakeInstaboxApi(options: { now?: () => number; key?: 
   const view = (m: FakeMachine) => ({ id: m.id, name: m.name, state: m.state, desiredState: m.state, operationId: (active.get(m.id)?.id as string | undefined) ?? null, template: m.template ? { id: m.template, version: "fake" } : null,
     spec: { vcpus: m.vcpus, memMiB: m.memMiB, persistentDiskGiB: m.diskGiB, rootDiskGiB: 16 }, storage: { sizeGiB: m.diskGiB, mountPath: "/data", persistent: true, synced: true },
     runtime: { ready: m.ready, ...(m.processesPreserved === null ? {} : { processesPreserved: m.processesPreserved }) }, autoSuspendAfterSeconds: m.autoSuspendAfterSeconds,
-    metadata: m.metadata, guestUser: "user", createdAt: iso(m.createdAt), updatedAt: iso(m.updatedAt) });
+    ...(locked?.machineId === m.id && locked.shown ? { cooldownReason: locked.reason, cooldownUntil: iso(now() + locked.seconds * 1000) } : {}), metadata: m.metadata, guestUser: "user", createdAt: iso(m.createdAt), updatedAt: iso(m.updatedAt) });
   function operation(m: FakeMachine, type: string) { const op = { id: ident("op"), machineId: m.id, type, state: "succeeded", error: null, createdAt: iso(now()), updatedAt: iso(now()) }; operations.set(op.id, op); return op; }
   const settle = (m: FakeMachine) => { if (m.runningSince !== null) { m.runningMs += now() - m.runningSince; m.runningSince = null; } };
   const run = (m: FakeMachine) => { m.state = "running"; m.ready = true; m.runningSince = now(); m.updatedAt = now(); };
@@ -191,6 +191,7 @@ export async function startFakeInstaboxApi(options: { now?: () => number; key?: 
       next(); m.updatedAt = now();
       return send(res, 202, operation(m, type));
     };
+    if (locked?.machineId === m.id && method === "POST" && ["start", "resume"].includes(action)) return error(res, locked.status, locked.status === 429 ? "rate_limited" : "machine_cooldown", { ...(locked.reason ? { reason: locked.reason } : {}), retryAfterSeconds: locked.seconds });
     if (action === "suspend" && method === "POST") return lifecycle("suspend", ["running"], () => { settle(m); m.state = "suspended"; m.ready = false; m.leases.clear(); });
     if (action === "resume" && method === "POST") {
       if (refuseResume === m.id) return error(res, 409, "machine_cooldown", { retryAfterSeconds: 300 });
@@ -282,6 +283,12 @@ export async function startFakeInstaboxApi(options: { now?: () => number; key?: 
     coldResume(on = true) { coldResume = on; },
     /** this machine's resumes are refused with a cooldown */
     refuseResume(machineId: string | null) { refuseResume = machineId; },
+    /** the provider's abuse check paused this machine: its starts are refused; `shown`: the machine reads as locked too */
+    lock(machineId: string, options: { reason?: string | null; seconds?: number; status?: number; shown?: boolean } = {}) {
+      locked = { machineId, reason: options.reason === undefined ? "abuse_cpu" : options.reason, seconds: options.seconds ?? 86_400, status: options.status ?? 409, shown: options.shown ?? false };
+      const x = machines.get(machineId); if (x && x.state === "running") { settle(x); x.state = "suspended"; x.ready = false; }
+    },
+    unlock() { locked = null; },
     /** this machine's resumes (and its starts too, with `starts`) are accepted and never carried out */
     stuckResume(machineId: string | null, starts = false) { stuckResume = machineId; stuckStarts = starts; },
     /** a running machine's disk grow answers grow_needs_stop */

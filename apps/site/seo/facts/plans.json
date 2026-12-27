@@ -1,0 +1,4294 @@
+{
+ "_about": "what ai plans cost and allow, each value with the page it was read from, the day it was last read there and its old values. seo/plans/refresh.mjs keeps it current; do not edit a value by hand without reading its page. a null value means the vendor does not publish it.",
+ "sources": {
+  "claude-pricing": {
+   "url": "https://claude.com/pricing",
+   "label": "claude pricing",
+   "must": [
+    "Limit every week",
+    "Prices shown don’t include applicable tax"
+   ],
+   "format": "html",
+   "min": 5000
+  },
+  "claude-team": {
+   "url": "https://support.claude.com/en/articles/9266767-what-is-the-team-plan",
+   "label": "claude help: what is the team plan",
+   "must": [
+    "What is the Team plan"
+   ]
+  },
+  "claude-enterprise": {
+   "url": "https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan",
+   "label": "claude help: what is the enterprise plan",
+   "must": [
+    "Enterprise plan"
+   ]
+  },
+  "claude-limits": {
+   "url": "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work",
+   "label": "claude help: how usage and length limits work",
+   "must": [
+    "usage limits"
+   ]
+  },
+  "claude-code-plan": {
+   "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan",
+   "label": "claude help: use claude code with your plan",
+   "must": [
+    "Claude Code"
+   ]
+  },
+  "claude-credits": {
+   "url": "https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans",
+   "label": "claude help: usage credits",
+   "must": [
+    "usage credits"
+   ]
+  },
+  "claude-code-costs": {
+   "url": "https://code.claude.com/docs/en/costs",
+   "label": "claude code docs: manage costs",
+   "must": [
+    "Claude Code charges by API token consumption"
+   ]
+  },
+  "claude-api": {
+   "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+   "label": "claude api pricing",
+   "must": [
+    "Cache hits and refreshes"
+   ],
+   "min": 5000
+  },
+  "chatgpt-pricing": {
+   "url": "https://chatgpt.com/pricing/",
+   "label": "chatgpt pricing",
+   "must": [
+    "See pricing for our individual",
+    "Maximize your productivity"
+   ],
+   "min": 2000
+  },
+  "chatgpt-pro": {
+   "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
+   "label": "openai help: about chatgpt pro tiers",
+   "must": [
+    "Compare Pro tiers"
+   ]
+  },
+  "chatgpt-plus": {
+   "url": "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus",
+   "label": "openai help: what is chatgpt plus",
+   "must": [
+    "What is ChatGPT Plus"
+   ]
+  },
+  "chatgpt-business": {
+   "url": "https://help.openai.com/en/articles/8792828-chatgpt-business-overview",
+   "label": "openai help: chatgpt business overview",
+   "must": [
+    "ChatGPT Business overview"
+   ]
+  },
+  "chatgpt-models": {
+   "url": "https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt",
+   "label": "openai help: choosing a model",
+   "must": [
+    "Usage limits and credits"
+   ]
+  },
+  "codex-pricing": {
+   "url": "https://learn.chatgpt.com/docs/pricing.md",
+   "label": "openai docs: chatgpt and codex pricing",
+   "must": [
+    "Included usage",
+    "Token rates"
+   ],
+   "min": 5000
+  },
+  "openai-api": {
+   "url": "https://developers.openai.com/api/docs/pricing.md",
+   "label": "openai api pricing",
+   "must": [
+    "Long context"
+   ],
+   "min": 5000
+  },
+  "google-plans": {
+   "url": "https://gemini.google/subscriptions/",
+   "label": "google ai plans",
+   "must": [
+    "United States",
+    "Find the right Google AI plan"
+   ],
+   "min": 5000
+  },
+  "gemini-limits": {
+   "url": "https://support.google.com/gemini/answer/16275805?hl=en",
+   "label": "gemini help: limits and feature availability",
+   "must": [
+    "compute-based usage limits"
+   ],
+   "min": 3000
+  },
+  "gemini-api": {
+   "url": "https://aistudio.google.com/docs/pricing.md",
+   "label": "gemini api pricing",
+   "must": [
+    "Gemini Carbon"
+   ],
+   "min": 20000
+  },
+  "gemini-cli": {
+   "url": "https://github.com/google-gemini/gemini-cli",
+   "label": "gemini cli readme",
+   "must": [
+    "Gemini CLI"
+   ]
+  },
+  "antigravity-plans": {
+   "url": "https://antigravity.google/docs/plans",
+   "label": "antigravity docs: plans and ai credits",
+   "must": [
+    "Personal plans and baseline quota"
+   ]
+  },
+  "antigravity-pricing": {
+   "url": "https://antigravity.google/pricing",
+   "label": "antigravity pricing",
+   "must": [
+    "For individuals"
+   ]
+  },
+  "x-pricing": {
+   "url": "https://docs.x.ai/x-subscription/pricing.md",
+   "label": "the x subscription: pricing",
+   "must": [
+    "List prices do not include sales tax"
+   ]
+  },
+  "x-limits": {
+   "url": "https://docs.x.ai/x-subscription/usage-limits.md",
+   "label": "the x subscription: usage limits",
+   "must": [
+    "How the weekly pool works"
+   ]
+  },
+  "x-credit": {
+   "url": "https://docs.x.ai/x-subscription/prepaid-balance.md",
+   "label": "the x subscription: prepaid balance",
+   "must": [
+    "prepaid"
+   ]
+  },
+  "grok-pricing": {
+   "url": "https://grok.com/pricing",
+   "label": "grok plans and pricing",
+   "must": [
+    "Prices shown do not include applicable taxes"
+   ]
+  },
+  "x-api": {
+   "url": "https://docs.x.ai/developers/pricing",
+   "label": "xai api pricing",
+   "must": [
+    "All prices are in USD"
+   ]
+  },
+  "copilot-plans": {
+   "url": "https://docs.github.com/en/copilot/get-started/plans",
+   "label": "github docs: plans for copilot",
+   "must": [
+    "Copilot plans overview"
+   ],
+   "min": 3000
+  },
+  "copilot-pricing": {
+   "url": "https://github.com/features/copilot/plans",
+   "label": "github copilot plans",
+   "must": [
+    "GitHub AI Credits"
+   ],
+   "min": 3000
+  },
+  "perplexity-pricing": {
+   "url": "https://www.perplexity.ai/hub/pricing",
+   "label": "perplexity pricing",
+   "must": [
+    "when billed annually"
+   ]
+  },
+  "perplexity-max": {
+   "url": "https://www.perplexity.ai/help-center/en/articles/11680686-perplexity-max",
+   "label": "perplexity help: perplexity max",
+   "must": [
+    "Perplexity Max costs"
+   ]
+  },
+  "perplexity-plans": {
+   "url": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+   "label": "perplexity help: which plan is right for you",
+   "must": [
+    "What Perplexity plans are available"
+   ]
+  },
+  "manus-credits": {
+   "url": "https://help.manus.im/en/articles/11711097-what-are-the-rules-for-credits-consumption-and-how-can-i-obtain-them",
+   "label": "manus help: credit rules",
+   "must": [
+    "How do credits work"
+   ]
+  },
+  "manus-examples": {
+   "url": "https://manus.im/help/credits",
+   "label": "manus: what tasks cost in credits",
+   "must": [
+    "Usage examples"
+   ]
+  },
+  "muse-launch": {
+   "url": "https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/",
+   "label": "meta: introducing muse",
+   "must": [
+    "Muse"
+   ]
+  },
+  "muse-app": {
+   "url": "https://apps.apple.com/us/app/muse-from-meta/id6760173601",
+   "label": "muse in the app store",
+   "must": [
+    "Muse from Meta"
+   ]
+  },
+  "kimi-membership": {
+   "url": "https://www.kimi.com/en/help/membership/membership-pricing",
+   "label": "kimi help: membership pricing",
+   "must": [
+    "Membership Pricing and Plan Overview"
+   ]
+  },
+  "kimi-api": {
+   "url": "https://platform.kimi.ai/docs/pricing/chat-k3",
+   "label": "kimi api pricing",
+   "must": [
+    "MTok"
+   ],
+   "format": "source",
+   "min": 5000
+  },
+  "deepseek-api": {
+   "url": "https://api-docs.deepseek.com/quick_start/pricing",
+   "label": "deepseek api: models and pricing",
+   "must": [
+    "Off-peak rates are half"
+   ]
+  },
+  "openrouter-pricing": {
+   "url": "https://openrouter.ai/pricing",
+   "label": "openrouter pricing",
+   "must": [
+    "Platform fees"
+   ]
+  },
+  "openrouter-faq": {
+   "url": "https://openrouter.ai/docs/faq",
+   "label": "openrouter faq",
+   "must": [
+    "Pricing and fees"
+   ]
+  },
+  "opencode-go": {
+   "url": "https://opencode.ai/docs/go",
+   "label": "opencode go docs",
+   "must": [
+    "Billing cycles",
+    "Usage limits"
+   ]
+  },
+  "devin-pricing": {
+   "url": "https://devin.ai/pricing",
+   "label": "devin pricing",
+   "must": [
+    "Compare plans"
+   ]
+  },
+  "zapier-pricing": {
+   "url": "https://zapier.com/pricing",
+   "label": "zapier pricing",
+   "must": [
+    "How task usage works on Zapier"
+   ],
+   "min": 3000
+  },
+  "n8n-pricing": {
+   "url": "https://n8n.io/pricing/",
+   "label": "n8n pricing",
+   "must": [
+    "Community Edition"
+   ],
+   "min": 3000
+  },
+  "openclaw-hosting": {
+   "url": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting",
+   "label": "openclaw docs: providers and hosting",
+   "must": [
+    "VPS"
+   ],
+   "min": 3000
+  },
+  "openclaw-costs": {
+   "url": "https://docs.openclaw.ai/reference/api-usage-costs",
+   "label": "openclaw docs: api usage and costs",
+   "must": [
+    "Where costs show up"
+   ],
+   "min": 3000
+  },
+  "openclaw-hostinger": {
+   "url": "https://www.hostinger.com/managed-openclaw",
+   "label": "hostinger: managed openclaw",
+   "must": [
+    "Choose a plan for OpenClaw"
+   ]
+  },
+  "hermes-plans": {
+   "url": "https://hermesagent.com/",
+   "label": "hermes agent plans",
+   "must": [
+    "Plan for every need"
+   ]
+  },
+  "hermes-hostinger": {
+   "url": "https://www.hostinger.com/managed-hermes-agent",
+   "label": "hostinger: managed hermes agent",
+   "must": [
+    "Choose plan"
+   ]
+  },
+  "genspark-plans": {
+   "url": "https://www.genspark.ai/helpcenter/membership-plans",
+   "label": "genspark help: membership plans",
+   "must": [
+    "All prices are in USD"
+   ],
+   "min": 3000
+  },
+  "genspark-pricing": {
+   "url": "https://www.genspark.ai/business/pricing",
+   "label": "genspark pricing",
+   "must": [
+    "Compare plans in detail"
+   ]
+  },
+  "claude-code-page": {
+   "url": "https://claude.com/product/claude-code",
+   "label": "claude code",
+   "must": [
+    "Get started with Claude Code"
+   ],
+   "min": 3000
+  },
+  "cursor-pricing": {
+   "url": "https://cursor.com/pricing",
+   "label": "cursor pricing (opens grok pricing)",
+   "must": [
+    "Plans and pricing"
+   ]
+  },
+  "opencode-docs": {
+   "url": "https://opencode.ai/docs",
+   "label": "opencode docs",
+   "must": [
+    "OpenCode"
+   ]
+  },
+  "opencode-providers": {
+   "url": "https://opencode.ai/docs/providers",
+   "label": "opencode docs: providers",
+   "must": [
+    "OpenAI"
+   ],
+   "min": 3000
+  },
+  "claude-code-docs": {
+   "url": "https://code.claude.com/docs/en/overview",
+   "label": "claude code docs: overview",
+   "must": [
+    "Claude Code"
+   ]
+  },
+  "claude-code-legal": {
+   "url": "https://code.claude.com/docs/en/legal-and-compliance",
+   "label": "claude code docs: legal and compliance",
+   "must": [
+    "API key authentication"
+   ]
+  },
+  "chatgpt-signin": {
+   "url": "https://learn.chatgpt.com/docs/sign-in-with-chatgpt",
+   "label": "openai docs: sign in with chatgpt",
+   "must": [
+    "Continue with ChatGPT"
+   ]
+  },
+  "genspark-agent": {
+   "url": "https://www.genspark.ai/helpcenter",
+   "label": "genspark help: super agent",
+   "must": [
+    "Credits and costs"
+   ],
+   "min": 3000
+  },
+  "codex-page": {
+   "url": "https://chatgpt.com/codex/pricing/",
+   "label": "codex pricing",
+   "must": [
+    "Codex is included"
+   ]
+  },
+  "claude-max": {
+   "url": "https://support.claude.com/en/articles/11049741-what-is-the-max-plan",
+   "label": "claude help: what is the max plan",
+   "must": [
+    "What is the Max plan"
+   ]
+  }
+ },
+ "vendors": {
+  "claude": {
+   "name": "Claude",
+   "maker": "Anthropic",
+   "plans": {
+    "free": {
+     "name": "Free",
+     "kind": "free",
+     "currency": "USD",
+     "month": {
+      "value": 0,
+      "source": "claude-pricing",
+      "read": "Try Claude \\$([\\d,]+(?:\\.\\d+)?) Free for everyone",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "\"limited usage\" every 5 hours and every week",
+      "quote": "Limited usage every 5 hours and every week",
+      "source": "claude-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": null,
+      "note": "no claude code"
+     },
+     "no_tool": {
+      "value": "no claude code",
+      "quote": "Claude Code No Yes Yes Yes",
+      "source": "claude-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "pro": {
+     "name": "Pro",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 20,
+      "source": "claude-pricing",
+      "read": "\\$([\\d,]+(?:\\.\\d+)?) if billed monthly\\. Try Claude Everything in Free",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": 200,
+      "source": "claude-pricing",
+      "read": "annual subscription discount \\( ?\\$([\\d,]+(?:\\.\\d+)?) billed up front",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "the base amount (1x), per 5 hours and per week",
+      "quote": "Limit every week Limited 1x 5x 10x",
+      "source": "claude-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "claude code",
+      "quote": "Claude Code No Yes Yes Yes",
+      "source": "claude-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "claude-code"
+    },
+    "max": {
+     "name": "Max",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 100,
+      "source": "claude-pricing",
+      "read": "For all-day work \\$([\\d,]+(?:\\.\\d+)?) Per month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": null,
+      "note": "monthly billing only"
+     },
+     "usage": {
+      "value": "{usage_x}x pro, per 5 hours and per week",
+      "quote": "5x Pro usage every 5 hours and every week",
+      "source": "claude-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage_x": {
+      "value": 5,
+      "source": "claude-pricing",
+      "read": "Limit every week Limited 1x ([\\d,]+(?:\\.\\d+)?)x",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "api_credit": {
+      "value": 100,
+      "source": "claude-pricing",
+      "read": "Monthly API credits ?† No No \\$([\\d,]+(?:\\.\\d+)?)/month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "claude code",
+      "quote": "Claude Code No Yes Yes Yes",
+      "source": "claude-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "claude-code"
+    },
+    "ultra": {
+     "name": "Ultra",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 200,
+      "source": "claude-pricing",
+      "read": "For your longest tasks \\$([\\d,]+(?:\\.\\d+)?) Per month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": null,
+      "note": "monthly billing only"
+     },
+     "usage": {
+      "value": "{usage_x}x pro per week, no 5-hour limit on verified accounts",
+      "quote": "No 5-hour limit for verified accounts",
+      "source": "claude-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage_x": {
+      "value": 10,
+      "source": "claude-pricing",
+      "read": "Limit every week Limited 1x [\\d.]+x ([\\d,]+(?:\\.\\d+)?)x",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "api_credit": {
+      "value": 200,
+      "source": "claude-pricing",
+      "read": "Monthly API credits ?† No No \\$[\\d,]+/month \\$([\\d,]+(?:\\.\\d+)?)/month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "claude code",
+      "quote": "Claude Code No Yes Yes Yes",
+      "source": "claude-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "claude-code"
+    },
+    "team": {
+     "name": "Team, standard seat",
+     "kind": "seat",
+     "currency": "USD",
+     "month": {
+      "value": 25,
+      "source": "claude-pricing",
+      "read": "Standard seat .{0,90}?billed annually\\. \\$([\\d,]+(?:\\.\\d+)?) if billed monthly",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year_month": {
+      "value": 20,
+      "source": "claude-pricing",
+      "read": "Standard seat .{0,60}?\\$([\\d,]+(?:\\.\\d+)?) Per seat / month if billed annually",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "min_seats": {
+      "value": 2,
+      "source": "claude-pricing",
+      "read": "For teams of ([\\d,]+(?:\\.\\d+)?) to",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "max_seats": {
+      "value": 150,
+      "source": "claude-pricing",
+      "read": "For teams of \\d+ to ([\\d,]+(?:\\.\\d+)?)",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "{usage_x}x pro per session",
+      "quote": "1.25x the Pro plan's per-session usage",
+      "source": "claude-team",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage_x": {
+      "value": 1.25,
+      "source": "claude-team",
+      "read": "Standard seats include ([\\d,]+(?:\\.\\d+)?)x the Pro",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "claude code",
+      "quote": "Claude Code for every seat",
+      "source": "claude-code-page",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "claude-code"
+    },
+    "team_premium": {
+     "name": "Team, premium seat",
+     "kind": "seat",
+     "currency": "USD",
+     "month": {
+      "value": 125,
+      "source": "claude-pricing",
+      "read": "Premium seat .{0,90}?billed annually\\. \\$([\\d,]+(?:\\.\\d+)?) if billed monthly",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year_month": {
+      "value": 100,
+      "source": "claude-pricing",
+      "read": "Premium seat .{0,60}?\\$([\\d,]+(?:\\.\\d+)?) Per seat / month if billed annually",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "min_seats": {
+      "value": 2,
+      "source": "claude-pricing",
+      "read": "For teams of ([\\d,]+(?:\\.\\d+)?) to",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "max_seats": {
+      "value": 150,
+      "source": "claude-pricing",
+      "read": "For teams of \\d+ to ([\\d,]+(?:\\.\\d+)?)",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "{usage_x}x pro per session",
+      "quote": "6.25x the Pro plan's per-session usage",
+      "source": "claude-team",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage_x": {
+      "value": 6.25,
+      "source": "claude-team",
+      "read": "Premium seats include ([\\d,]+(?:\\.\\d+)?)x the Pro",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "claude code",
+      "quote": "Claude Code for every seat",
+      "source": "claude-code-page",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "claude-code"
+    },
+    "enterprise": {
+     "name": "Enterprise",
+     "kind": "seat",
+     "currency": "USD",
+     "month": {
+      "value": null,
+      "note": "billed annually only"
+     },
+     "year_month": {
+      "value": 20,
+      "source": "claude-pricing",
+      "read": "US\\$([\\d,]+(?:\\.\\d+)?)/seat/month \\+ tax, billed annually",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "min_seats": {
+      "value": 20,
+      "source": "claude-pricing",
+      "read": "billed annually, ([\\d,]+(?:\\.\\d+)?) seat minimum",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "none included: all usage is billed on top at api rates",
+      "quote": "All usage across Claude, Claude Code, and Cowork is billed separately at standard API rates",
+      "source": "claude-enterprise",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "claude code, billed by use",
+      "quote": "plus Claude Code and Cowork",
+      "source": "claude-enterprise",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "claude-code"
+    }
+   },
+   "facts": {
+    "five_hour": {
+     "value": "The five-hour limit controls how much you can use Claude within a five-hour period. The period starts when you send your first message, and your limit resets in full five hours later.",
+     "source": "claude-limits",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "weekly": {
+     "value": "Weekly limits reset at a fixed time each week that is assigned to your account.",
+     "source": "claude-limits",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "shared": {
+     "value": "Note that your usage of all different Claude product surfaces (claude.ai, Claude Code, Claude Desktop, Claude Duet) counts towards the same usage limit.",
+     "source": "claude-limits",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "fable": {
+     "value": "Fable included, up to half your weekly limit",
+     "source": "claude-pricing",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "fable_pro": {
+     "value": "Fable, paid with usage credits",
+     "source": "claude-pricing",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "no_wall": {
+     "value": "No 5-hour limit for verified accounts.",
+     "source": "claude-pricing",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "change": {
+     "value": "We may adjust usage limits at our discretion to manage capacity and ensure fair access to all users.",
+     "source": "claude-limits",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "credits": {
+     "value": "Your subsequent usage will be billed at standard API pricing rates.",
+     "source": "claude-credits",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "api_credits_not_code": {
+     "value": "Monthly API credits included with the Max plan can't be used in Claude Code or the Claude apps, including for usage credits.",
+     "source": "claude-code-plan",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "key_wins": {
+     "value": "Claude Code will use this API key for authentication instead of your Claude subscription",
+     "source": "claude-code-plan",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "wrap_up": {
+     "value": "On the Pro plan, it applies up to once per weekly usage period.",
+     "source": "claude-code-plan",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "team_shared": {
+     "value": "Some Team plans also have shared daily and weekly limits on the whole team's total usage.",
+     "source": "claude-limits",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "ent_none": {
+     "value": "The seat fee only covers access to the platform and doesn't include any usage.",
+     "source": "claude-enterprise",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "where": {
+     "value": "terminal, IDE extensions, a desktop app, and the web",
+     "source": "claude-code-docs",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "third": {
+     "value": "Anthropic does not permit third-party developers",
+     "source": "claude-code-legal",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "code_day": {
+     "value": 13,
+     "source": "claude-code-costs",
+     "read": "average cost is around \\$([\\d,]+(?:\\.\\d+)?) per developer per active day",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "code_month_low": {
+     "value": 150,
+     "source": "claude-code-costs",
+     "read": "and \\$([\\d,]+(?:\\.\\d+)?)-[\\d]+ per developer per month",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "code_month_high": {
+     "value": 250,
+     "source": "claude-code-costs",
+     "read": "and \\$[\\d]+-([\\d,]+(?:\\.\\d+)?) per developer per month",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "code_day_top": {
+     "value": 30,
+     "source": "claude-code-costs",
+     "read": "remaining below \\$([\\d,]+(?:\\.\\d+)?) per active day for 90% of users",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "annual_move": {
+     "value": "When moving from an annual Pro plan to a Max plan, if the remaining balance on your annual Pro plan is greater than your Max plan price, you will receive a credit to your account for the remaining balance.",
+     "source": "claude-max",
+     "checked": "2026-12-28",
+     "history": []
+    }
+   },
+   "models": {
+    "fable": {
+     "name": "claude fable 5.2",
+     "id": "claude-fable-5-2",
+     "in": {
+      "value": 8,
+      "source": "claude-api",
+      "read": "\\| Claude Fable 5\\.2 \\| \\$([\\d,]+(?:\\.\\d+)?) / MTok",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "cached": {
+      "value": 0.2,
+      "source": "claude-api",
+      "read": "\\| Claude Fable 5\\.2 (?:\\| \\$[\\d.]+ / MTok ){3}\\| \\$([\\d,]+(?:\\.\\d+)?) / MTok",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "out": {
+      "value": 40,
+      "source": "claude-api",
+      "read": "\\| Claude Fable 5\\.2 (?:\\| \\$[\\d.]+ / MTok ){3}\\| \\$[\\d.]+ / MTok(?: \\d)? \\| \\$([\\d,]+(?:\\.\\d+)?) / MTok",
+      "checked": "2026-12-28",
+      "history": []
+     }
+    },
+    "opus": {
+     "name": "claude opus 5.6",
+     "id": "claude-opus-5-6",
+     "in": {
+      "value": 4,
+      "source": "claude-api",
+      "read": "\\| Claude Opus 5\\.6 \\| \\$([\\d,]+(?:\\.\\d+)?) / MTok",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "cached": {
+      "value": 0.2,
+      "source": "claude-api",
+      "read": "\\| Claude Opus 5\\.6 (?:\\| \\$[\\d.]+ / MTok ){3}\\| \\$([\\d,]+(?:\\.\\d+)?) / MTok",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "out": {
+      "value": 20,
+      "source": "claude-api",
+      "read": "\\| Claude Opus 5\\.6 (?:\\| \\$[\\d.]+ / MTok ){3}\\| \\$[\\d.]+ / MTok(?: \\d)? \\| \\$([\\d,]+(?:\\.\\d+)?) / MTok",
+      "checked": "2026-12-28",
+      "history": []
+     }
+    },
+    "sonnet": {
+     "name": "claude sonnet 5.6",
+     "id": "claude-sonnet-5-6",
+     "in": {
+      "value": 2,
+      "source": "claude-api",
+      "read": "\\| Claude Sonnet 5\\.6 \\| \\$([\\d,]+(?:\\.\\d+)?) / MTok",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "cached": {
+      "value": 0.1,
+      "source": "claude-api",
+      "read": "\\| Claude Sonnet 5\\.6 (?:\\| \\$[\\d.]+ / MTok ){3}\\| \\$([\\d,]+(?:\\.\\d+)?) / MTok",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "out": {
+      "value": 10,
+      "source": "claude-api",
+      "read": "\\| Claude Sonnet 5\\.6 (?:\\| \\$[\\d.]+ / MTok ){3}\\| \\$[\\d.]+ / MTok(?: \\d)? \\| \\$([\\d,]+(?:\\.\\d+)?) / MTok",
+      "checked": "2026-12-28",
+      "history": []
+     }
+    },
+    "haiku": {
+     "name": "claude haiku 5.5",
+     "id": "claude-haiku-5-5",
+     "in": {
+      "value": 0.1,
+      "source": "claude-api",
+      "read": "\\| Claude Haiku 5\\.5 \\(for prompts up to 100,000 tokens\\) \\| \\$([\\d,]+(?:\\.\\d+)?) / MTok",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "cached": {
+      "value": 0.01,
+      "source": "claude-api",
+      "read": "\\| Claude Haiku 5\\.5 \\(for prompts up to 100,000 tokens\\) (?:\\| \\$[\\d.]+ / MTok ){3}\\| \\$([\\d,]+(?:\\.\\d+)?) / MTok",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "out": {
+      "value": 0.5,
+      "source": "claude-api",
+      "read": "\\| Claude Haiku 5\\.5 \\(for prompts up to 100,000 tokens\\) (?:\\| \\$[\\d.]+ / MTok ){3}\\| \\$[\\d.]+ / MTok(?: \\d)? \\| \\$([\\d,]+(?:\\.\\d+)?) / MTok",
+      "checked": "2026-12-28",
+      "history": []
+     }
+    }
+   },
+   "changes": [
+    {
+     "date": "2026-12-07",
+     "what": {
+      "value": "usage credits purchased on or after December 7, 2026 expire 12 months after the purchase date",
+      "source": "claude-credits",
+      "checked": "2026-12-28",
+      "history": []
+     }
+    }
+   ]
+  },
+  "chatgpt": {
+   "name": "ChatGPT",
+   "maker": "OpenAI",
+   "plans": {
+    "free": {
+     "name": "Free",
+     "kind": "free",
+     "currency": "USD",
+     "month": {
+      "value": 0,
+      "source": "chatgpt-pricing",
+      "read": "Intelligence for everyday tasks \\$([\\d,]+(?:\\.\\d+)?) / month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "\"unlimited text chats\", limited uploads, images and research",
+      "quote": "Unlimited text chats with GPT-6",
+      "source": "chatgpt-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "codex, in the desktop app only, limited",
+      "quote": "Limited Codex access on desktop",
+      "source": "chatgpt-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "unconfirmed"
+    },
+    "go": {
+     "name": "Go",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 8,
+      "source": "chatgpt-pricing",
+      "read": "Expanded access \\$([\\d,]+(?:\\.\\d+)?) / month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": null,
+      "note": "monthly billing only on the page"
+     },
+     "usage": {
+      "value": "more messages with tools, uploads and images than free",
+      "quote": "More messages with tools",
+      "source": "chatgpt-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "codex, \"limited trial access\"",
+      "quote": "Go Limited trial access to Codex.",
+      "source": "codex-page",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "unconfirmed"
+    },
+    "plus": {
+     "name": "Plus",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 20,
+      "source": "chatgpt-pricing",
+      "read": "Do more with advanced intelligence \\$([\\d,]+(?:\\.\\d+)?) / month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": null,
+      "note": "billed monthly"
+     },
+     "usage": {
+      "value": "a 5-hour limit and a weekly limit, shared with codex",
+      "quote": "You need usage left in both periods to use your shared allowance.",
+      "source": "chatgpt-plus",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "codex: web, cli, ide and ios",
+      "quote": "Codex on the web, in the CLI, in the IDE extension, and on iOS",
+      "source": "codex-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "codex"
+    },
+    "pro_100": {
+     "name": "Pro 100",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 100,
+      "source": "chatgpt-pro",
+      "read": "\\| Pro 100 \\| \\$([\\d,]+(?:\\.\\d+)?) \\|",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": null,
+      "note": "a monthly subscription"
+     },
+     "usage": {
+      "value": "weekly allowance only, \"lowest of the three tiers\"",
+      "quote": "Lowest of the three tiers",
+      "source": "chatgpt-pro",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "api_credit": {
+      "value": 100,
+      "source": "chatgpt-pricing",
+      "read": "\\$([\\d,]+(?:\\.\\d+)?) with Pro 100",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "codex",
+      "quote": "Longer ChatGPT and Codex sessions",
+      "source": "chatgpt-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "codex"
+    },
+    "pro_200": {
+     "name": "Pro 200",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 200,
+      "source": "chatgpt-pro",
+      "read": "\\| Pro 200 \\| \\$([\\d,]+(?:\\.\\d+)?) \\|",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": null,
+      "note": "a monthly subscription"
+     },
+     "usage": {
+      "value": "weekly allowance only, \"more than pro 100\"",
+      "quote": "More than Pro 100",
+      "source": "chatgpt-pro",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "api_credit": {
+      "value": 200,
+      "source": "chatgpt-pricing",
+      "read": "\\$([\\d,]+(?:\\.\\d+)?) with Pro 200",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "codex, ultrafast on one model",
+      "quote": "GPT-6.2 Sol Work only",
+      "source": "chatgpt-pro",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "codex"
+    },
+    "pro_500": {
+     "name": "Pro 500",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 500,
+      "source": "chatgpt-pro",
+      "read": "\\| Pro 500 \\| \\$([\\d,]+(?:\\.\\d+)?) \\|",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": null,
+      "note": "a monthly subscription"
+     },
+     "usage": {
+      "value": "weekly allowance only, \"highest of the three tiers\"",
+      "quote": "Highest of the three tiers",
+      "source": "chatgpt-pro",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "api_credit": {
+      "value": 500,
+      "source": "chatgpt-pricing",
+      "read": "or \\$([\\d,]+(?:\\.\\d+)?) with Pro 500",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "codex, ultrafast on more models",
+      "quote": "GPT-6.2 Sol Work and up to 3 additional models",
+      "source": "chatgpt-pro",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "codex"
+    },
+    "business": {
+     "name": "Business, standard seat",
+     "kind": "seat",
+     "currency": "USD",
+     "month": {
+      "value": 25,
+      "source": "chatgpt-business",
+      "read": "Standard seat \\| Monthly plan: \\$([\\d,]+(?:\\.\\d+)?) per user",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year_month": {
+      "value": 20,
+      "source": "chatgpt-business",
+      "read": "Standard seat \\| .{0,60}?Annual plan: \\$([\\d,]+(?:\\.\\d+)?) per user",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "min_seats": {
+      "value": 1,
+      "source": "chatgpt-business",
+      "read": "workspace with ([\\d,]+(?:\\.\\d+)?) paid Standard or Premium seat",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "a 5-hour limit and a weekly limit, like plus",
+      "quote": "You need usage left in both the five-hour and weekly periods.",
+      "source": "chatgpt-models",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "codex",
+      "quote": "Standard ChatGPT seats include access to ChatGPT and Codex",
+      "source": "chatgpt-business",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "codex"
+    },
+    "business_premium": {
+     "name": "Business, premium seat",
+     "kind": "seat",
+     "currency": "USD",
+     "month": {
+      "value": 125,
+      "source": "chatgpt-business",
+      "read": "Premium seat \\| Monthly plan: \\$([\\d,]+(?:\\.\\d+)?) per user",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year_month": {
+      "value": 100,
+      "source": "chatgpt-business",
+      "read": "Premium seat \\| .{0,60}?Annual plan: \\$([\\d,]+(?:\\.\\d+)?) per user",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "min_seats": {
+      "value": 1,
+      "source": "chatgpt-business",
+      "read": "workspace with ([\\d,]+(?:\\.\\d+)?) paid Standard or Premium seat",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "higher than standard, no 5-hour limit",
+      "quote": "no five-hour usage limit",
+      "source": "chatgpt-business",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "codex",
+      "quote": "no five-hour usage limit",
+      "source": "chatgpt-business",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "codex"
+    },
+    "enterprise": {
+     "name": "Enterprise",
+     "kind": "seat",
+     "currency": "USD",
+     "month": {
+      "value": null,
+      "note": "contact sales"
+     },
+     "year_month": {
+      "value": null,
+      "note": "contact sales"
+     },
+     "usage": {
+      "value": "scales with credits on flexible pricing",
+      "quote": "Enterprise/Edu users with flexible pricing have no fixed rate limits.",
+      "source": "codex-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "codex",
+      "quote": "Codex is included in your ChatGPT Free, Go, Plus, Pro, Business, or Enterprise plan.",
+      "source": "codex-page",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "codex"
+    }
+   },
+   "facts": {
+    "signin": {
+     "value": "Open-source integrations: OpenClaw OpenCode Pi",
+     "source": "chatgpt-signin",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "instant": {
+     "value": "Text chats on Instant are unlimited, subject to abuse safeguards, and don't use your allowance.",
+     "source": "chatgpt-plus",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "both": {
+     "value": "A five-hour reset doesn't refill your weekly allowance.",
+     "source": "chatgpt-plus",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "what_counts": {
+     "value": "Higher reasoning, advanced models, Voice, and image generation count toward it.",
+     "source": "chatgpt-plus",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "pro_no_wall": {
+     "value": "There's no five-hour limit on that allowance.",
+     "source": "chatgpt-pro",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "no_reset": {
+     "value": "OpenAI Support is unable to reset ChatGPT or Codex usage limits.",
+     "source": "chatgpt-pro",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "not_fixed": {
+     "value": "These estimates are not fixed message limits",
+     "source": "codex-pricing",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "key": {
+     "value": "API-key sessions use separate API pricing, not your ChatGPT allowance.",
+     "source": "codex-pricing",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "third_party": {
+     "value": "Eligible Plus subscribers can authorize participating tools to use their included OpenAI allowance through Sign in with ChatGPT.",
+     "source": "chatgpt-plus",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "api_apart": {
+     "value": "API usage is separate and billed independently.",
+     "source": "chatgpt-plus",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "ads": {
+     "value": "This plan may include ads.",
+     "source": "chatgpt-pricing",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "task_low": {
+     "value": 2,
+     "source": "codex-pricing",
+     "read": "typical Codex task with GPT-6\\.2 Sol may use ([\\d,]+(?:\\.\\d+)?)[-–]\\d+ credits",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "task_high": {
+     "value": 15,
+     "source": "codex-pricing",
+     "read": "typical Codex task with GPT-6\\.2 Sol may use \\d+[-–]([\\d,]+(?:\\.\\d+)?) credits",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "astra_low": {
+     "value": 18,
+     "source": "codex-pricing",
+     "read": "Standard Business .{0,400}?GPT-6\\.3 Astra ([\\d,]+(?:\\.\\d+)?)[-–][\\d,]+ ",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "astra_high": {
+     "value": 150,
+     "source": "codex-pricing",
+     "read": "Standard Business .{0,400}?GPT-6\\.3 Astra [\\d,]+[-–]([\\d,]+(?:\\.\\d+)?) ",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "sol_low": {
+     "value": 17,
+     "source": "codex-pricing",
+     "read": "Standard Business .{0,400}?GPT-6\\.2 Sol ([\\d,]+(?:\\.\\d+)?)[-–][\\d,]+ ",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "sol_high": {
+     "value": 180,
+     "source": "codex-pricing",
+     "read": "Standard Business .{0,400}?GPT-6\\.2 Sol [\\d,]+[-–]([\\d,]+(?:\\.\\d+)?) ",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "luna_low": {
+     "value": 350,
+     "source": "codex-pricing",
+     "read": "Standard Business .{0,400}?GPT-6 Luna ([\\d,]+(?:\\.\\d+)?)[-–][\\d,]+ ",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "luna_high": {
+     "value": 3000,
+     "source": "codex-pricing",
+     "read": "Standard Business .{0,400}?GPT-6 Luna [\\d,]+[-–]([\\d,]+(?:\\.\\d+)?) ",
+     "checked": "2026-12-28",
+     "history": []
+    }
+   },
+   "models": {
+    "astra": {
+     "name": "gpt-6.3 astra",
+     "id": "gpt-6.3-astra",
+     "in": {
+      "value": 8,
+      "source": "openai-api",
+      "read": "\\| gpt-6\\.3-astra \\| \\$([\\d,]+(?:\\.\\d+)?) ",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "out": {
+      "value": 40,
+      "source": "openai-api",
+      "read": "\\| gpt-6\\.3-astra \\| \\$[\\d.]+ \\| \\$([\\d,]+(?:\\.\\d+)?) ",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "cached": {
+      "value": 0.4,
+      "source": "openai-api",
+      "read": "\\| gpt-6\\.3-astra \\| \\$[\\d.]+ \\| \\$[\\d.]+ \\| \\$([\\d,]+(?:\\.\\d+)?) ",
+      "checked": "2026-12-28",
+      "history": []
+     }
+    },
+    "sol": {
+     "name": "gpt-6.2 sol",
+     "id": "gpt-6.2-sol",
+     "in": {
+      "value": 2,
+      "source": "openai-api",
+      "read": "\\| gpt-6\\.2-sol \\| \\$([\\d,]+(?:\\.\\d+)?) ",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "out": {
+      "value": 10,
+      "source": "openai-api",
+      "read": "\\| gpt-6\\.2-sol \\| \\$[\\d.]+ \\| \\$([\\d,]+(?:\\.\\d+)?) ",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "cached": {
+      "value": 0.1,
+      "source": "openai-api",
+      "read": "\\| gpt-6\\.2-sol \\| \\$[\\d.]+ \\| \\$[\\d.]+ \\| \\$([\\d,]+(?:\\.\\d+)?) ",
+      "checked": "2026-12-28",
+      "history": []
+     }
+    },
+    "luna": {
+     "name": "gpt-6 luna",
+     "id": "gpt-6-luna",
+     "in": {
+      "value": 0.1,
+      "source": "openai-api",
+      "read": "\\| gpt-6-luna \\| \\$([\\d,]+(?:\\.\\d+)?) ",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "out": {
+      "value": 0.5,
+      "source": "openai-api",
+      "read": "\\| gpt-6-luna \\| \\$[\\d.]+ \\| \\$([\\d,]+(?:\\.\\d+)?) ",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "cached": {
+      "value": 0.01,
+      "source": "openai-api",
+      "read": "\\| gpt-6-luna \\| \\$[\\d.]+ \\| \\$[\\d.]+ \\| \\$([\\d,]+(?:\\.\\d+)?) ",
+      "checked": "2026-12-28",
+      "history": []
+     }
+    }
+   },
+   "changes": [
+    {
+     "date": "2026-10",
+     "what": {
+      "value": "In October, the allowance for Work and Codex doubled on Pro 100 and Pro 500.",
+      "source": "chatgpt-pro",
+      "checked": "2026-12-28",
+      "history": []
+     }
+    },
+    {
+     "date": "2025-08-29",
+     "what": {
+      "value": "ChatGPT Team was renamed to ChatGPT Business on August 29, 2025.",
+      "source": "chatgpt-business",
+      "checked": "2026-12-28",
+      "history": []
+     }
+    }
+   ]
+  },
+  "gemini": {
+   "name": "Gemini",
+   "maker": "Google",
+   "plans": {
+    "free": {
+     "name": "Free",
+     "kind": "free",
+     "currency": "USD",
+     "month": {
+      "value": 0,
+      "source": "google-plans",
+      "read": "writing, and ideas\\. \\$([\\d,]+(?:\\.\\d+)?) per month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "standard limits",
+      "quote": "Without an AI plan | Standard limits",
+      "source": "gemini-limits",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "storage_gb": {
+      "value": 15,
+      "source": "google-plans",
+      "read": "Access to Gemini ([\\d,]+(?:\\.\\d+)?) GB of cloud storage",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "antigravity, weekly quota",
+      "quote": "Weekly rate limit",
+      "source": "antigravity-plans",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "google"
+    },
+    "plus": {
+     "name": "Google AI Plus",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 4.99,
+      "source": "google-plans",
+      "read": "more access to Gemini\\. \\$([\\d,]+(?:\\.\\d+)?) per month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": null
+     },
+     "usage": {
+      "value": "{usage_x}x the standard limits",
+      "quote": "2x higher than standard limits",
+      "source": "gemini-limits",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage_x": {
+      "value": 2,
+      "source": "gemini-limits",
+      "read": "AI Plus \\| ([\\d,]+(?:\\.\\d+)?)x higher",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "antigravity, weekly quota",
+      "quote": "Free and Google AI Plus | Weekly rate limit",
+      "source": "antigravity-plans",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "google"
+    },
+    "pro": {
+     "name": "Google AI Pro",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 19.99,
+      "source": "google-plans",
+      "read": "bundled Google subscriptions\\. \\$([\\d,]+(?:\\.\\d+)?) per month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": null
+     },
+     "usage": {
+      "value": "{usage_x}x the standard limits",
+      "quote": "4x higher than standard limits",
+      "source": "gemini-limits",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage_x": {
+      "value": 4,
+      "source": "gemini-limits",
+      "read": "AI Pro \\| ([\\d,]+(?:\\.\\d+)?)x higher",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "storage_tb": {
+      "value": 5,
+      "source": "google-plans",
+      "read": "([\\d,]+(?:\\.\\d+)?) TB of cloud storage See more benefits Google AI Ultra",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "antigravity, refreshed every 5 hours",
+      "quote": "Generous agent quota refreshed every 5 hours and higher weekly limits",
+      "source": "antigravity-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "google"
+    },
+    "ultra_5x": {
+     "name": "Google AI Ultra 5x",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 99.99,
+      "source": "google-plans",
+      "read": "Ultra 5x ?\\$([\\d,]+(?:\\.\\d+)?)/mo",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": null
+     },
+     "usage_x": {
+      "value": 5,
+      "source": "gemini-limits",
+      "read": "AI Ultra \\| ([\\d,]+(?:\\.\\d+)?)x or",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage_of": "pro",
+     "usage": {
+      "value": "{usage_x}x ai pro",
+      "quote": "5x or 20x higher than AI Pro limits depending on your subscription",
+      "source": "gemini-limits",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "antigravity, highest quota",
+      "quote": "Highest agent quota refreshed every 5 hours and maximum weekly limits",
+      "source": "antigravity-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "google"
+    },
+    "ultra_20x": {
+     "name": "Google AI Ultra 20x",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 199.99,
+      "source": "google-plans",
+      "read": "Ultra 20x ?\\$([\\d,]+(?:\\.\\d+)?)/mo",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": null
+     },
+     "usage_x": {
+      "value": 20,
+      "source": "gemini-limits",
+      "read": "AI Ultra \\| \\d+x or ([\\d,]+(?:\\.\\d+)?)x",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage_of": "pro",
+     "usage": {
+      "value": "{usage_x}x ai pro",
+      "quote": "5x or 20x higher than AI Pro limits depending on your subscription",
+      "source": "gemini-limits",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "antigravity, highest quota",
+      "quote": "Highest agent quota refreshed every 5 hours and maximum weekly limits",
+      "source": "antigravity-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "google"
+    },
+    "team": {
+     "name": "Team Standard",
+     "kind": "seat",
+     "currency": "USD",
+     "month": {
+      "value": 25,
+      "source": "google-plans",
+      "read": "Standard USD per seat per month, billed annually\\. \\$([\\d,]+(?:\\.\\d+)?) if billed monthly",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year_month": {
+      "value": 20,
+      "source": "google-plans",
+      "read": "Starting at \\$([\\d,]+(?:\\.\\d+)?) Standard USD per seat",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "max_seats": {
+      "value": 200,
+      "source": "google-plans",
+      "read": "Up to ([\\d,]+(?:\\.\\d+)?) seats",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "\"generous usage limits\"",
+      "quote": "Generous usage limits",
+      "source": "google-plans",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "antigravity",
+      "quote": "Build apps with Google Antigravity",
+      "source": "google-plans",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "unconfirmed"
+    },
+    "team_premium": {
+     "name": "Team Premium",
+     "kind": "seat",
+     "currency": "USD",
+     "month": {
+      "value": 125,
+      "source": "google-plans",
+      "read": "Premium 5x more usage USD per seat per month, billed annually\\. \\$([\\d,]+(?:\\.\\d+)?) if billed monthly",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year_month": {
+      "value": 100,
+      "source": "google-plans",
+      "read": "Starting at \\$([\\d,]+(?:\\.\\d+)?) Premium",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "max_seats": {
+      "value": 200,
+      "source": "google-plans",
+      "read": "Up to ([\\d,]+(?:\\.\\d+)?) seats",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "5x team standard",
+      "quote": "Premium 5x more usage",
+      "source": "google-plans",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "antigravity",
+      "quote": "Build apps with Google Antigravity",
+      "source": "google-plans",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "unconfirmed"
+    }
+   },
+   "facts": {
+    "windows": {
+     "value": "Your limit refreshes every 5 hours until you reach your weekly limit.",
+     "source": "gemini-limits",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "factors": {
+     "value": "These limits factor in the complexity of your prompt, the models and features you use, and the length of your chat.",
+     "source": "gemini-limits",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "fallback": {
+     "value": "If you have a Google AI subscription and reach your limit, you can continue your conversation with Flash-Lite.",
+     "source": "gemini-limits",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "credits": {
+     "value": "If you have a Google AI Pro or Ultra plan, you can purchase AI credits.",
+     "source": "gemini-limits",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "change": {
+     "value": "Limits may change without notice, including due to capacity constraints.",
+     "source": "gemini-limits",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "first_cut": {
+     "value": "If capacity changes, limits for users without a Google AI plan may be limited before users with a plan.",
+     "source": "gemini-limits",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "cli_old": {
+     "value": "Not optimized for Gemini 4+",
+     "source": "gemini-cli",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "cli_moved": {
+     "value": "Google AI Pro / Ultra (Google One) moved to Antigravity CLI on June 18, 2026",
+     "source": "gemini-cli",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "overage": {
+     "value": "Personal Paid Google AI Pro and Google AI Ultra accounts can use purchased AI credits",
+     "source": "antigravity-plans",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "no_iteration": {
+     "value": "Limits correlate with the amount of work the agent performs per prompt",
+     "source": "antigravity-plans",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "payg": {
+     "value": "Pay per token with $0 seat fees using a Google AI Studio Gemini API key or a Google Cloud project.",
+     "source": "antigravity-plans",
+     "checked": "2026-12-28",
+     "history": []
+    }
+   },
+   "models": {
+    "carbon": {
+     "name": "gemini carbon",
+     "id": "gemini-4-carbon",
+     "in": {
+      "value": 4,
+      "source": "gemini-api",
+      "read": "gemini-4-carbon Try it .{0,2500}?Input price Not available \\$([\\d,]+(?:\\.\\d+)?)",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "out": {
+      "value": 20,
+      "source": "gemini-api",
+      "read": "gemini-4-carbon Try it .{0,2500}?Output price \\(including thinking tokens\\) Not available \\$([\\d,]+(?:\\.\\d+)?)",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "cached": {
+      "value": 0.2,
+      "source": "gemini-api",
+      "read": "gemini-4-carbon Try it .{0,2500}?Context caching price Not available \\$([\\d,]+(?:\\.\\d+)?)",
+      "checked": "2026-12-28",
+      "history": []
+     }
+    },
+    "helium": {
+     "name": "gemini helium",
+     "id": "gemini-helium",
+     "in": {
+      "value": 1.5,
+      "source": "gemini-api",
+      "read": "gemini-helium Try it .{0,2500}?Input price Free of charge \\$([\\d,]+(?:\\.\\d+)?)",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "out": {
+      "value": 7.5,
+      "source": "gemini-api",
+      "read": "gemini-helium Try it .{0,2500}?Output price \\(including thinking tokens\\) Free of charge \\$([\\d,]+(?:\\.\\d+)?)",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "cached": {
+      "value": 0.075,
+      "source": "gemini-api",
+      "read": "gemini-helium Try it .{0,2500}?Context caching price Free of charge \\$([\\d,]+(?:\\.\\d+)?)",
+      "checked": "2026-12-28",
+      "history": []
+     }
+    }
+   },
+   "changes": [
+    {
+     "date": "2026-06-18",
+     "what": {
+      "value": "Google AI Pro / Ultra (Google One) moved to Antigravity CLI on June 18, 2026",
+      "source": "gemini-cli",
+      "checked": "2026-12-28",
+      "history": []
+     }
+    }
+   ]
+  },
+  "grok": {
+   "name": "Grok",
+   "maker": "xAI",
+   "plans": {
+    "free": {
+     "name": "Free",
+     "kind": "free",
+     "currency": "USD",
+     "month": {
+      "value": 0,
+      "source": "x-pricing",
+      "read": "\\| Free \\| \\$([\\d,]+(?:\\.\\d+)?) \\|",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "limited",
+      "quote": "Limited Chat requests",
+      "source": "grok-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "grok build, limited",
+      "quote": "Limited Grok Build agent requests",
+      "source": "grok-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "unconfirmed"
+    },
+    "plus": {
+     "name": "Plus",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 8,
+      "source": "x-pricing",
+      "read": "\\| Plus \\| \\$([\\d,]+(?:\\.\\d+)?)/mo",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": 80,
+      "source": "x-pricing",
+      "read": "\\| Plus \\| \\$[\\d,]+/mo \\| \\$([\\d,]+(?:\\.\\d+)?)/yr",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "the base weekly pool",
+      "quote": "Shared AI usage pool",
+      "source": "grok-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "grok build",
+      "quote": "Everything in Free, and: Shared AI usage pool AI features Grok Chat Grok Build",
+      "source": "grok-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "grok"
+    },
+    "premium": {
+     "name": "Premium",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 30,
+      "source": "x-pricing",
+      "read": "\\| Premium \\| \\$([\\d,]+(?:\\.\\d+)?)/mo",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": 300,
+      "source": "x-pricing",
+      "read": "\\| Premium \\| \\$[\\d,]+/mo \\| \\$([\\d,]+(?:\\.\\d+)?)/yr",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "{usage_x}x plus, per week",
+      "quote": "4x more usage compared to Plus",
+      "source": "grok-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage_x": {
+      "value": 4,
+      "source": "x-pricing",
+      "read": "\\| Premium \\| [^|]+\\| [^|]+\\| ([\\d,]+(?:\\.\\d+)?)x",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "grok build and grok bot",
+      "quote": "Grok Bot is included on Premium, Super, and Ultra.",
+      "source": "x-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "grok"
+    },
+    "super": {
+     "name": "Super",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 100,
+      "source": "x-pricing",
+      "read": "\\| Super \\| \\$([\\d,]+(?:\\.\\d+)?)/mo",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": 1000,
+      "source": "x-pricing",
+      "read": "\\| Super \\| \\$[\\d,]+/mo \\| \\$([\\d,]+(?:\\.\\d+)?)/yr",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "{usage_x}x plus, per week",
+      "quote": "15x more usage compared to Plus",
+      "source": "grok-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage_x": {
+      "value": 15,
+      "source": "x-pricing",
+      "read": "\\| Super \\| [^|]+\\| [^|]+\\| ([\\d,]+(?:\\.\\d+)?)x",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "grok build and grok bot",
+      "quote": "Grok Bot is included on Premium, Super, and Ultra.",
+      "source": "x-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "grok"
+    },
+    "ultra": {
+     "name": "Ultra",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 200,
+      "source": "x-pricing",
+      "read": "\\| Ultra \\| \\$([\\d,]+(?:\\.\\d+)?)/mo",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": 2000,
+      "source": "x-pricing",
+      "read": "\\| Ultra \\| \\$[\\d,]+/mo \\| \\$([\\d,]+(?:\\.\\d+)?)/yr",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "{usage_x}x plus, per week",
+      "quote": "50x more usage compared to Plus",
+      "source": "grok-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage_x": {
+      "value": 50,
+      "source": "x-pricing",
+      "read": "\\| Ultra \\| [^|]+\\| [^|]+\\| ([\\d,]+(?:\\.\\d+)?)x",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "grok build and grok bot",
+      "quote": "Grok Bot is included on Premium, Super, and Ultra.",
+      "source": "x-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "grok"
+    },
+    "team": {
+     "name": "Team, premium seat",
+     "kind": "seat",
+     "currency": "USD",
+     "month": {
+      "value": 30,
+      "source": "x-pricing",
+      "read": "Team plans are available on Premium at \\$([\\d,]+(?:\\.\\d+)?) per seat",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year_month": {
+      "value": null,
+      "note": "teams are billed monthly only"
+     },
+     "usage": {
+      "value": "same as the matching personal plan",
+      "quote": "Each seat includes the same usage as the matching individual tier.",
+      "source": "x-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "grok build and grok bot",
+      "quote": "Each seat includes the same usage as the matching individual tier.",
+      "source": "x-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "grok"
+    }
+   },
+   "facts": {
+    "pool": {
+     "value": "The pool covers eligible first-party usage only.",
+     "source": "x-limits",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "shared": {
+     "value": "It is shared across eligible Grok and Grok Build surfaces for that seat rather than split into separate product quotas.",
+     "source": "x-limits",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "rates": {
+     "value": "Usage rates vary by product, so different activities can draw different amounts from the pool.",
+     "source": "x-limits",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "third": {
+     "value": "Third-party models in Grok Build aren't part of the included usage, so they use these credits from the first use.",
+     "source": "x-pricing",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "old": {
+     "value": "Existing Grok Build, SuperGrok, and X Premium plans continue unless you change or cancel them.",
+     "source": "x-pricing",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "only_new": {
+     "value": "The X Subscription plans are the only new plans on sale.",
+     "source": "x-pricing",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "switch": {
+     "value": "When you switch, eligible monthly and annual plans are cancelled, and you get a prorated refund for unused time.",
+     "source": "x-pricing",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "apple": {
+     "value": "If you pay for Grok Build through the Apple App Store, switching doesn't cancel that subscription, and we can't refund it.",
+     "source": "x-pricing",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "cursor_page": {
+     "value": "One subscription. Access to everything. Grok Chat, Grok Build, Grok Bot and your X benefits on one plan.",
+     "source": "cursor-pricing",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "topup": {
+     "value": "Auto Top-up only runs after you turn it on and save it",
+     "source": "x-credit",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "cap": {
+     "value": "Leave it unset for no cap.",
+     "source": "x-credit",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "cursor_line": {
+     "value": "Unified Grok Build terminal and desktop usage is recorded on the Cursor product line in the usage breakdown.",
+     "source": "x-limits",
+     "checked": "2026-12-28",
+     "history": []
+    }
+   },
+   "models": {
+    "g47": {
+     "name": "grok 4.7",
+     "id": "grok-4.7",
+     "in": {
+      "value": 2,
+      "source": "x-api",
+      "read": "grok-4\\.7500k - Input - \\$([\\d,]+(?:\\.\\d+)?)",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "cached": {
+      "value": 0.5,
+      "source": "x-api",
+      "read": "grok-4\\.7500k - Input - \\$[\\d.]+ - Cached - \\$([\\d,]+(?:\\.\\d+)?)",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "out": {
+      "value": 6,
+      "source": "x-api",
+      "read": "grok-4\\.7500k - Input - \\$[\\d.]+ - Cached - \\$[\\d.]+ - Output - \\$([\\d,]+(?:\\.\\d+)?)",
+      "checked": "2026-12-28",
+      "history": []
+     }
+    }
+   },
+   "changes": []
+  },
+  "copilot": {
+   "name": "GitHub Copilot",
+   "maker": "GitHub",
+   "plans": {
+    "free": {
+     "name": "Free",
+     "kind": "free",
+     "currency": "USD",
+     "month": {
+      "value": 0,
+      "source": "copilot-pricing",
+      "read": "\\$([\\d,]+(?:\\.\\d+)?) ?USD Get started",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "completions": {
+      "value": 2000,
+      "source": "copilot-plans",
+      "read": "Limited to ([\\d,]+(?:\\.\\d+)?) completions per month on Copilot Free",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "{completions} completions a month, limited chat and agent use",
+      "quote": "2,000 completions per month",
+      "source": "copilot-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "copilot cli",
+      "quote": "All plans include Copilot CLI and the Copilot app.",
+      "source": "copilot-plans",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "copilot"
+    },
+    "pro": {
+     "name": "Pro",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 10,
+      "source": "copilot-plans",
+      "read": "\\| Copilot Pro \\| \\$([\\d,]+(?:\\.\\d+)?) USD \\| [\\d,]+ \\| [\\d,]+ \\|",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "credits": {
+      "value": 1500,
+      "source": "copilot-plans",
+      "read": "\\| Copilot Pro \\| \\$[\\d,]+ USD \\| [\\d,]+ \\| [\\d,]+ \\| ([\\d,]+(?:\\.\\d+)?) \\|",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "base_credits": {
+      "value": 1000,
+      "source": "copilot-plans",
+      "read": "\\| Copilot Pro \\| \\$[\\d,]+ USD \\| ([\\d,]+(?:\\.\\d+)?) \\|",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": null
+     },
+     "usage": {
+      "value": "{credits} ai credits a month",
+      "quote": "Unlimited code completion and next edit suggestions",
+      "source": "copilot-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "copilot cli and app",
+      "quote": "All plans include Copilot CLI and the Copilot app.",
+      "source": "copilot-plans",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "copilot"
+    },
+    "pro_plus": {
+     "name": "Pro+",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 39,
+      "source": "copilot-plans",
+      "read": "\\| Copilot Pro\\+ \\| \\$([\\d,]+(?:\\.\\d+)?) USD \\| [\\d,]+ \\| [\\d,]+ \\|",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "credits": {
+      "value": 7000,
+      "source": "copilot-plans",
+      "read": "\\| Copilot Pro\\+ \\| \\$[\\d,]+ USD \\| [\\d,]+ \\| [\\d,]+ \\| ([\\d,]+(?:\\.\\d+)?) \\|",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "base_credits": {
+      "value": 3900,
+      "source": "copilot-plans",
+      "read": "\\| Copilot Pro\\+ \\| \\$[\\d,]+ USD \\| ([\\d,]+(?:\\.\\d+)?) \\|",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": null
+     },
+     "usage": {
+      "value": "{credits} ai credits a month",
+      "quote": "4x+ included usage than Pro",
+      "source": "copilot-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "copilot cli and app",
+      "quote": "All plans include Copilot CLI and the Copilot app.",
+      "source": "copilot-plans",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "copilot"
+    },
+    "max": {
+     "name": "Max",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 100,
+      "source": "copilot-plans",
+      "read": "\\| Copilot Max \\| \\$([\\d,]+(?:\\.\\d+)?) USD \\| [\\d,]+ \\| [\\d,]+ \\|",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "credits": {
+      "value": 20000,
+      "source": "copilot-plans",
+      "read": "\\| Copilot Max \\| \\$[\\d,]+ USD \\| [\\d,]+ \\| [\\d,]+ \\| ([\\d,]+(?:\\.\\d+)?) \\|",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "base_credits": {
+      "value": 10000,
+      "source": "copilot-plans",
+      "read": "\\| Copilot Max \\| \\$[\\d,]+ USD \\| ([\\d,]+(?:\\.\\d+)?) \\|",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": null
+     },
+     "usage": {
+      "value": "{credits} ai credits a month",
+      "quote": "2.9x+ included usage than Pro+",
+      "source": "copilot-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "copilot cli and app",
+      "quote": "All plans include Copilot CLI and the Copilot app.",
+      "source": "copilot-plans",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "copilot"
+    },
+    "business": {
+     "name": "Business",
+     "kind": "seat",
+     "currency": "USD",
+     "month": {
+      "value": 19,
+      "source": "copilot-plans",
+      "read": "\\| Copilot Business \\| \\$([\\d,]+(?:\\.\\d+)?) USD per granted seat",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "credits": {
+      "value": 1900,
+      "source": "copilot-plans",
+      "read": "\\| Copilot Business \\| [^|]+\\| Total per user per month: ([\\d,]+(?:\\.\\d+)?)",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "{credits} ai credits per seat, pooled",
+      "quote": "Total per user per month: 1,900",
+      "source": "copilot-plans",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "copilot cli and app",
+      "quote": "All plans include Copilot CLI and the Copilot app.",
+      "source": "copilot-plans",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "copilot"
+    },
+    "enterprise": {
+     "name": "Enterprise",
+     "kind": "seat",
+     "currency": "USD",
+     "month": {
+      "value": 39,
+      "source": "copilot-plans",
+      "read": "\\| Copilot Enterprise \\| \\$([\\d,]+(?:\\.\\d+)?) USD per granted seat",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "credits": {
+      "value": 3900,
+      "source": "copilot-plans",
+      "read": "\\| Copilot Enterprise \\| [^|]+\\| Total per user per month: ([\\d,]+(?:\\.\\d+)?)",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "{credits} ai credits per seat, pooled",
+      "quote": "Total per user per month: 3,900",
+      "source": "copilot-plans",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "copilot cli and app",
+      "quote": "All plans include Copilot CLI and the Copilot app.",
+      "source": "copilot-plans",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "copilot"
+    }
+   },
+   "facts": {
+    "flex": {
+     "value": "Flex allotments may change over time.",
+     "source": "copilot-pricing",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "credit_use": {
+     "value": "Agent mode, code review, Copilot in the cloud, Copilot CLI, and Copilot app consume GitHub AI Credits.",
+     "source": "copilot-pricing",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "agents": {
+     "value": "Access to 3rd party agents (Claude Code and Codex)",
+     "source": "copilot-pricing",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "pro_dollars": {
+     "value": 15,
+     "source": "copilot-pricing",
+     "read": "\\$([\\d,]+(?:\\.\\d+)?) monthly total credits for Pro ",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "max_dollars": {
+     "value": 200,
+     "source": "copilot-pricing",
+     "read": "\\$([\\d,]+(?:\\.\\d+)?) monthly total credits for Max",
+     "checked": "2026-12-28",
+     "history": []
+    }
+   },
+   "models": {},
+   "changes": []
+  },
+  "perplexity": {
+   "name": "Perplexity",
+   "maker": "Perplexity",
+   "plans": {
+    "free": {
+     "name": "Free",
+     "kind": "free",
+     "currency": "USD",
+     "month": {
+      "value": 0,
+      "source": "perplexity-pricing",
+      "read": "citations \\$([\\d,]+(?:\\.\\d+)?)/month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "3 pro searches a day, 1 research query a month",
+      "quote": "Pro Searches | 3/day",
+      "source": "perplexity-plans",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "pro": {
+     "name": "Pro",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": null,
+      "note": "the pricing page shows only the yearly rate"
+     },
+     "year_month": {
+      "value": 17,
+      "source": "perplexity-pricing",
+      "read": "serious work\\. \\$([\\d,]+(?:\\.\\d+)?)/month when billed annually",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "bonus_credits": {
+      "value": 4000,
+      "source": "perplexity-pricing",
+      "read": "Expanded Computer access ([\\d,]+(?:\\.\\d+)?) bonus credits",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "weekly and monthly limits, \"average use\"",
+      "quote": "Weekly limits (average use)",
+      "source": "perplexity-plans",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "max": {
+     "name": "Max",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 200,
+      "source": "perplexity-max",
+      "read": "Perplexity Max costs \\$([\\d,]+(?:\\.\\d+)?) per month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": 2000,
+      "source": "perplexity-max",
+      "read": "Perplexity Max costs \\$[\\d,]+ per month or \\$([\\d,]+(?:\\.\\d+)?) per year",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "credits": {
+      "value": 10000,
+      "source": "perplexity-pricing",
+      "read": "bonus credits ([\\d,]+(?:\\.\\d+)?) monthly credits",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "bonus_credits": {
+      "value": 35000,
+      "source": "perplexity-pricing",
+      "read": "Maximum Computer usage ([\\d,]+(?:\\.\\d+)?) bonus credits",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "weekly and monthly limits, \"advanced use\"",
+      "quote": "Weekly limits (advanced use)",
+      "source": "perplexity-plans",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "ent_pro": {
+     "name": "Enterprise Pro",
+     "kind": "seat",
+     "currency": "USD",
+     "month": {
+      "value": 40,
+      "source": "perplexity-plans",
+      "read": "starts at \\$([\\d,]+(?:\\.\\d+)?)/month or",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": 400,
+      "source": "perplexity-plans",
+      "read": "starts at \\$[\\d,]+/month or \\$([\\d,]+(?:\\.\\d+)?)/year per seat",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "400 pro searches a week, 50 research queries a month",
+      "quote": "Extended limits (400/week)",
+      "source": "perplexity-plans",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    }
+   },
+   "facts": {
+    "upgrade": {
+     "value": "If you upgrade from Pro to Max, the upgrade is billed monthly; there's no annual option in the upgrade dialog.",
+     "source": "perplexity-max",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "edu": {
+     "value": 10,
+     "source": "perplexity-plans",
+     "read": "\\(\\$([\\d,]+(?:\\.\\d+)?)/mo with verification from SheerID\\)",
+     "checked": "2026-12-28",
+     "history": []
+    }
+   },
+   "models": {},
+   "changes": []
+  },
+  "manus": {
+   "name": "Manus",
+   "maker": "Manus",
+   "plans": {
+    "free": {
+     "name": "Free",
+     "kind": "free",
+     "currency": "USD",
+     "month": {
+      "value": null
+     },
+     "credits": {
+      "value": 1500,
+      "source": "manus-credits",
+      "read": "daily refresh credits for free users is set to ([\\d,]+(?:\\.\\d+)?) credits",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "daily credits, up to {credits} a month, on manus 2.0 lite",
+      "quote": "Daily credits can only be used for Manus 2.0 lite.",
+      "source": "manus-credits",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "pro": {
+     "name": "Pro",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 20,
+      "source": "manus-credits",
+      "read": "if you purchase a \\$([\\d,]+(?:\\.\\d+)?) Pro membership",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "credits": {
+      "value": 4000,
+      "source": "manus-credits",
+      "read": "Pro membership on January 1st, you will receive ([\\d,]+(?:\\.\\d+)?) monthly credits",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": null,
+      "note": "the pricing page shows no figures without signing in"
+     },
+     "usage": {
+      "value": "{credits} credits a month",
+      "quote": "you will receive 4000 monthly credits",
+      "source": "manus-credits",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    }
+   },
+   "facts": {
+    "rollover": {
+     "value": "Manus does not allow unused subscription credits to roll over to the next cycle.",
+     "source": "manus-credits",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "idle": {
+     "value": "Credits are only consumed during active task processing.",
+     "source": "manus-credits",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "addon": {
+     "value": "Add-on credits require an active paid subscription to be used.",
+     "source": "manus-credits",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "refund": {
+     "value": "We provide a full refund of consumed credits for tasks that fail due to technical issues on our end.",
+     "source": "manus-credits",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "chart": {
+     "value": 200,
+     "source": "manus-examples",
+     "read": "Duration: ?15 minutes Credits used ([\\d,]+(?:\\.\\d+)?)",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "invite": {
+     "value": 360,
+     "source": "manus-examples",
+     "read": "Duration: ?25 minutes Credits used ([\\d,]+(?:\\.\\d+)?)",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "app": {
+     "value": 900,
+     "source": "manus-examples",
+     "read": "Duration: ?80 minutes Credits used ([\\d,]+(?:\\.\\d+)?)",
+     "checked": "2026-12-28",
+     "history": []
+    }
+   },
+   "models": {},
+   "changes": []
+  },
+  "muse": {
+   "name": "Muse",
+   "maker": "Meta",
+   "plans": {
+    "free": {
+     "name": "Free",
+     "kind": "free",
+     "currency": "USD",
+     "month": {
+      "value": 0,
+      "quote": "It's free for most of what people need, with subscription plans for people who want to do more.",
+      "source": "muse-launch",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "\"free for most of what people need\"",
+      "quote": "It's free for most of what people need",
+      "source": "muse-launch",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "paid": {
+     "name": "Paid plans",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": null,
+      "note": "meta says plans exist and names no price"
+     },
+     "year": {
+      "value": null
+     },
+     "usage": {
+      "value": "\"for people who want to do more\"",
+      "quote": "with subscription plans for people who want to do more",
+      "source": "muse-launch",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    }
+   },
+   "facts": {
+    "iap": {
+     "value": "Free · In-App Purchases",
+     "source": "muse-app",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "vm": {
+     "value": "Muse is rolling out in the US on iOS, Android, and muse.ai",
+     "source": "muse-launch",
+     "checked": "2026-12-28",
+     "history": []
+    }
+   },
+   "models": {},
+   "changes": []
+  },
+  "kimi": {
+   "name": "Kimi",
+   "maker": "Moonshot AI",
+   "plans": {
+    "go": {
+     "name": "Go",
+     "kind": "person",
+     "currency": "CNY",
+     "month": {
+      "value": 49,
+      "source": "kimi-membership",
+      "read": "\\| Go \\| ¥([\\d,]+(?:\\.\\d+)?)/month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": 468,
+      "source": "kimi-membership",
+      "read": "\\| Go \\| ¥[\\d,]+/month \\| ¥([\\d,]+(?:\\.\\d+)?)/year",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "one monthly credit pool, no rollover",
+      "quote": "Both monthly and annual subscriptions refresh credits monthly, with no rollover.",
+      "source": "kimi-membership",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": null,
+      "note": "no kimi code"
+     },
+     "dusk": "no"
+    },
+    "plus": {
+     "name": "Plus",
+     "kind": "person",
+     "currency": "CNY",
+     "month": {
+      "value": 99,
+      "source": "kimi-membership",
+      "read": "\\| Plus \\| ¥([\\d,]+(?:\\.\\d+)?)/month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": 948,
+      "source": "kimi-membership",
+      "read": "\\| Plus \\| ¥[\\d,]+/month \\| ¥([\\d,]+(?:\\.\\d+)?)/year",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "one monthly credit pool, no rollover",
+      "quote": "Both monthly and annual subscriptions refresh credits monthly, with no rollover.",
+      "source": "kimi-membership",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "kimi code",
+      "quote": "Plus: Kimi Code and Agent Swarm.",
+      "source": "kimi-membership",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "pro": {
+     "name": "Pro",
+     "kind": "person",
+     "currency": "CNY",
+     "month": {
+      "value": 199,
+      "source": "kimi-membership",
+      "read": "\\| Pro \\| ¥([\\d,]+(?:\\.\\d+)?)/month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": 1908,
+      "source": "kimi-membership",
+      "read": "\\| Pro \\| ¥[\\d,]+/month \\| ¥([\\d,]+(?:\\.\\d+)?)/year",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "one monthly credit pool, no rollover",
+      "quote": "Both monthly and annual subscriptions refresh credits monthly, with no rollover.",
+      "source": "kimi-membership",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "kimi code",
+      "quote": "Plus: Kimi Code and Agent Swarm.",
+      "source": "kimi-membership",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "max": {
+     "name": "Max",
+     "kind": "person",
+     "currency": "CNY",
+     "month": {
+      "value": 699,
+      "source": "kimi-membership",
+      "read": "\\| Max \\| ¥([\\d,]+(?:\\.\\d+)?)/month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": 6708,
+      "source": "kimi-membership",
+      "read": "\\| Max \\| ¥[\\d,]+/month \\| ¥([\\d,]+(?:\\.\\d+)?)/year",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "one monthly credit pool, no rollover",
+      "quote": "Both monthly and annual subscriptions refresh credits monthly, with no rollover.",
+      "source": "kimi-membership",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "kimi code",
+      "quote": "Plus: Kimi Code and Agent Swarm.",
+      "source": "kimi-membership",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "ultra": {
+     "name": "Ultra",
+     "kind": "person",
+     "currency": "CNY",
+     "month": {
+      "value": 1399,
+      "source": "kimi-membership",
+      "read": "\\| Ultra \\| ¥([\\d,]+(?:\\.\\d+)?)/month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": 13428,
+      "source": "kimi-membership",
+      "read": "\\| Ultra \\| ¥[\\d,]+/month \\| ¥([\\d,]+(?:\\.\\d+)?)/year",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "one monthly credit pool, no rollover",
+      "quote": "Both monthly and annual subscriptions refresh credits monthly, with no rollover.",
+      "source": "kimi-membership",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "kimi code",
+      "quote": "Plus: Kimi Code and Agent Swarm.",
+      "source": "kimi-membership",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    }
+   },
+   "facts": {
+    "china": {
+     "value": "The current China plans are Go, Plus, Pro, Max, and Ultra.",
+     "source": "kimi-membership",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "code": {
+     "value": "Kimi Code has a rolling 5-hour usage limit and no weekly limit.",
+     "source": "kimi-membership",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "pool": {
+     "value": "Membership features share a monthly credit pool, metered by actual usage.",
+     "source": "kimi-membership",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "roll": {
+     "value": "Both monthly and annual subscriptions refresh credits monthly, with no rollover.",
+     "source": "kimi-membership",
+     "checked": "2026-12-28",
+     "history": []
+    }
+   },
+   "models": {
+    "k31": {
+     "name": "kimi k3.1 pro",
+     "id": "kimi-k3.1-pro",
+     "in": {
+      "value": 2,
+      "source": "kimi-api",
+      "read": "kimi-k3\\.1-pro\\}?\\)?,\\$([\\d,]+(?:\\.\\d+)?) / MTok",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "out": {
+      "value": 10,
+      "source": "kimi-api",
+      "read": "kimi-k3\\.1-pro\\}?\\)?,\\$[\\d.]+ / MTok,\\$([\\d,]+(?:\\.\\d+)?) / MTok",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "cached": {
+      "value": 0.2,
+      "source": "kimi-api",
+      "read": "kimi-k3\\.1-pro\\}?\\)?,\\$[\\d.]+ / MTok,\\$[\\d.]+ / MTok,\\$([\\d,]+(?:\\.\\d+)?) / MTok",
+      "checked": "2026-12-28",
+      "history": []
+     }
+    }
+   },
+   "changes": []
+  },
+  "deepseek": {
+   "name": "DeepSeek",
+   "maker": "DeepSeek",
+   "plans": {},
+   "facts": {
+    "peak": {
+     "value": "Peak hours are 01:00 - 04:00 and 06:00 - 10:00 UTC, Monday through Friday, excluding Chinese public holidays.",
+     "source": "deepseek-api",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "flash_peak_in": {
+     "value": 0.3,
+     "source": "deepseek-api",
+     "read": "CACHE MISS\\) \\| OFF-PEAK \\| \\$[\\d.]+ \\| \\$[\\d.]+ \\| \\| PEAK \\| \\$([\\d,]+(?:\\.\\d+)?)",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "flash_peak_out": {
+     "value": 1.2,
+     "source": "deepseek-api",
+     "read": "OUTPUT TOKENS \\| OFF-PEAK \\| \\$[\\d.]+ \\| \\$[\\d.]+ \\| \\| PEAK \\| \\$([\\d,]+(?:\\.\\d+)?)",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "pro_peak_in": {
+     "value": 1.32,
+     "source": "deepseek-api",
+     "read": "CACHE MISS\\) \\| OFF-PEAK \\| \\$[\\d.]+ \\| \\$[\\d.]+ \\| \\| PEAK \\| \\$[\\d.]+ \\| \\$([\\d,]+(?:\\.\\d+)?)",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "pro_peak_out": {
+     "value": 3.96,
+     "source": "deepseek-api",
+     "read": "OUTPUT TOKENS \\| OFF-PEAK \\| \\$[\\d.]+ \\| \\$[\\d.]+ \\| \\| PEAK \\| \\$[\\d.]+ \\| \\$([\\d,]+(?:\\.\\d+)?)",
+     "checked": "2026-12-28",
+     "history": []
+    }
+   },
+   "models": {
+    "flash": {
+     "name": "deepseek flash, off-peak",
+     "id": "deepseek-flash",
+     "in": {
+      "value": 0.15,
+      "source": "deepseek-api",
+      "read": "CACHE MISS\\) \\| OFF-PEAK \\| \\$([\\d,]+(?:\\.\\d+)?)",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "cached": {
+      "value": 0.003,
+      "source": "deepseek-api",
+      "read": "CACHE HIT\\) \\| OFF-PEAK \\| \\$([\\d,]+(?:\\.\\d+)?)",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "out": {
+      "value": 0.6,
+      "source": "deepseek-api",
+      "read": "OUTPUT TOKENS \\| OFF-PEAK \\| \\$([\\d,]+(?:\\.\\d+)?)",
+      "checked": "2026-12-28",
+      "history": []
+     }
+    },
+    "pro": {
+     "name": "deepseek v4 pro, off-peak",
+     "id": "deepseek-v4-pro",
+     "in": {
+      "value": 0.66,
+      "source": "deepseek-api",
+      "read": "CACHE MISS\\) \\| OFF-PEAK \\| \\$[\\d.]+ \\| \\$([\\d,]+(?:\\.\\d+)?)",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "cached": {
+      "value": 0.022,
+      "source": "deepseek-api",
+      "read": "CACHE HIT\\) \\| OFF-PEAK \\| \\$[\\d.]+ \\| \\$([\\d,]+(?:\\.\\d+)?)",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "out": {
+      "value": 1.98,
+      "source": "deepseek-api",
+      "read": "OUTPUT TOKENS \\| OFF-PEAK \\| \\$[\\d.]+ \\| \\$([\\d,]+(?:\\.\\d+)?)",
+      "checked": "2026-12-28",
+      "history": []
+     }
+    }
+   },
+   "changes": []
+  },
+  "openrouter": {
+   "name": "OpenRouter",
+   "maker": "OpenRouter",
+   "plans": {
+    "free": {
+     "name": "Free",
+     "kind": "free",
+     "currency": "USD",
+     "month": {
+      "value": 0,
+      "quote": "Free N/A",
+      "source": "openrouter-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "{requests_day} requests a day on free models",
+      "quote": "50 requests/day",
+      "source": "openrouter-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "requests_day": {
+      "value": 50,
+      "source": "openrouter-pricing",
+      "read": "Rate limits \\| ([\\d,]+(?:\\.\\d+)?) requests/day",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "api-key"
+    },
+    "standard": {
+     "name": "Standard",
+     "kind": "api",
+     "currency": "USD",
+     "month": {
+      "value": null,
+      "note": "no monthly fee: a cut of each top-up"
+     },
+     "fee_pct": {
+      "value": 5.5,
+      "source": "openrouter-pricing",
+      "read": "Standard ([\\d,]+(?:\\.\\d+)?)% \\| Business",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "the model's own price, plus a fee when you buy credit",
+      "quote": "We pass through the pricing of the underlying model providers without any markup",
+      "source": "openrouter-faq",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "api-key"
+    },
+    "business": {
+     "name": "Business",
+     "kind": "api",
+     "currency": "USD",
+     "month": {
+      "value": null,
+      "note": "no monthly fee: a cut of each top-up"
+     },
+     "fee_pct": {
+      "value": 8,
+      "source": "openrouter-pricing",
+      "read": "Business ([\\d,]+(?:\\.\\d+)?)% \\| Enterprise",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "as standard, with admin controls",
+      "quote": "Business 800+ models",
+      "source": "openrouter-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "api-key"
+    }
+   },
+   "facts": {
+    "min_fee": {
+     "value": 0.8,
+     "source": "openrouter-faq",
+     "read": "\\(\\$([\\d,]+(?:\\.\\d+)?) minimum\\) fee on card",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "crypto_pct": {
+     "value": 5,
+     "source": "openrouter-faq",
+     "read": "and a ([\\d,]+(?:\\.\\d+)?)% fee on crypto",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "free_paid": {
+     "value": 1000,
+     "source": "openrouter-faq",
+     "read": "your free model rate limit will be ([\\d,]+(?:\\.\\d+)?) requests per day",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "byok_pct": {
+     "value": 5,
+     "source": "openrouter-pricing",
+     "read": "month with no fees, ([\\d,]+(?:\\.\\d+)?)% fee after",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "ten": {
+     "value": 10,
+     "source": "openrouter-faq",
+     "read": "purchased at least ([\\d,]+(?:\\.\\d+)?) credits, your free model",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "expire": {
+     "value": "we reserve the right to expire unused credits after one year of purchase.",
+     "source": "openrouter-faq",
+     "checked": "2026-12-28",
+     "history": []
+    }
+   },
+   "models": {},
+   "changes": []
+  },
+  "opencode": {
+   "name": "OpenCode",
+   "maker": "OpenCode",
+   "plans": {
+    "go": {
+     "name": "Go",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 10,
+      "source": "opencode-go",
+      "read": "\\| Go \\| \\$([\\d,]+(?:\\.\\d+)?)/month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": 108,
+      "source": "opencode-go",
+      "read": "\\| Go \\| \\$[\\d.]+ \\| [^|]+\\| [^|]+\\| \\$([\\d,]+(?:\\.\\d+)?) \\(",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "5-hour, weekly and monthly allowance",
+      "quote": "Lower-cost access to the models below",
+      "source": "opencode-go",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "opencode, and other coding agents",
+      "quote": "OpenCode Go is designed for OpenCode and other coding agents",
+      "source": "opencode-go",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "opencode"
+    },
+    "go_plus": {
+     "name": "Go Plus",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 40,
+      "source": "opencode-go",
+      "read": "\\| Go Plus \\| \\$([\\d,]+(?:\\.\\d+)?)/month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": 432,
+      "source": "opencode-go",
+      "read": "\\| Go Plus \\| \\$[\\d.]+ \\| [^|]+\\| [^|]+\\| \\$([\\d,]+(?:\\.\\d+)?) \\(",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "higher limits on the same models",
+      "quote": "Higher usage limits across the models below",
+      "source": "opencode-go",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "opencode, and other coding agents",
+      "quote": "OpenCode Go is designed for OpenCode and other coding agents",
+      "source": "opencode-go",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "opencode"
+    },
+    "go_teams": {
+     "name": "Go Teams",
+     "kind": "seat",
+     "currency": "USD",
+     "month": {
+      "value": 20,
+      "source": "opencode-go",
+      "read": "\\| Go Teams \\| \\$([\\d,]+(?:\\.\\d+)?)/member/month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year_month": {
+      "value": null,
+      "note": "monthly only"
+     },
+     "usage": {
+      "value": "each member gets their own limits",
+      "quote": "Every member gets their own limits",
+      "source": "opencode-go",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tool": {
+      "value": "opencode, and other coding agents",
+      "quote": "OpenCode Go is designed for OpenCode and other coding agents",
+      "source": "opencode-go",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "opencode"
+    }
+   },
+   "facts": {
+    "what": {
+     "value": "OpenCode is an open source coding agent.",
+     "source": "opencode-docs",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "gpt": {
+     "value": "choose Sign in with ChatGPT or one of the legacy Codex sign-in methods. Usage counts against your plan",
+     "source": "opencode-providers",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "optional": {
+     "value": "It's completely optional and you don't need it to use OpenCode.",
+     "source": "opencode-go",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "five_pct": {
+     "value": 20,
+     "source": "opencode-go",
+     "read": "5-hour limit is ([\\d,]+(?:\\.\\d+)?)% of your monthly allowance",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "week_pct": {
+     "value": 50,
+     "source": "opencode-go",
+     "read": "weekly limit is ([\\d,]+(?:\\.\\d+)?)% of your monthly allowance",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "reset": {
+     "value": "It resets on Monday at 00:00 UTC.",
+     "source": "opencode-go",
+     "checked": "2026-12-28",
+     "history": []
+    }
+   },
+   "models": {},
+   "changes": []
+  },
+  "devin": {
+   "name": "Devin",
+   "maker": "Cognition",
+   "plans": {
+    "free": {
+     "name": "Free",
+     "kind": "free",
+     "currency": "USD",
+     "month": {
+      "value": 0,
+      "source": "devin-pricing",
+      "read": "Free \\$([\\d,]+(?:\\.\\d+)?) Light quota",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "\"light quota\", unlimited tab completions",
+      "quote": "Light quota to code with agents",
+      "source": "devin-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "pro": {
+     "name": "Pro",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 20,
+      "source": "devin-pricing",
+      "read": "Pro \\$([\\d,]+(?:\\.\\d+)?) ?per month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": null
+     },
+     "usage": {
+      "value": "\"increased quotas\", extra at api pricing",
+      "quote": "Purchase extra usage at API pricing",
+      "source": "devin-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "max": {
+     "name": "Max",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 200,
+      "source": "devin-pricing",
+      "read": "Max \\$([\\d,]+(?:\\.\\d+)?) ?per month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": null
+     },
+     "usage": {
+      "value": "\"significantly higher quotas\"",
+      "quote": "Significantly higher quotas",
+      "source": "devin-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "teams": {
+     "name": "Teams",
+     "kind": "team",
+     "currency": "USD",
+     "month": {
+      "value": 80,
+      "source": "devin-pricing",
+      "read": "Recommended \\$([\\d,]+(?:\\.\\d+)?) ?per month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "max_seats": {
+      "value": 100,
+      "source": "devin-pricing",
+      "read": "credits for up to ([\\d,]+(?:\\.\\d+)?) members",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "shared on-demand credits for the whole team",
+      "quote": "Shared on-demand credits for up to 100 members",
+      "source": "devin-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    }
+   },
+   "facts": {
+    "chatgpt": {
+     "value": "Use your ChatGPT plan",
+     "source": "devin-pricing",
+     "checked": "2026-12-28",
+     "history": []
+    }
+   },
+   "models": {},
+   "changes": []
+  },
+  "zapier": {
+   "name": "Zapier",
+   "maker": "Zapier",
+   "plans": {
+    "free": {
+     "name": "Free",
+     "kind": "free",
+     "currency": "USD",
+     "month": {
+      "value": 0,
+      "source": "zapier-pricing",
+      "read": "Free forever \\$([\\d,]+(?:\\.\\d+)?)/month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tasks": {
+      "value": 100,
+      "source": "zapier-pricing",
+      "read": "Free forever \\$0/month ([\\d,]+(?:\\.\\d+)?) tasks",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "{tasks} tasks a month, two-step zaps",
+      "quote": "Two-step Zaps",
+      "source": "zapier-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "pro": {
+     "name": "Professional",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": null,
+      "note": "the page opens on the yearly rate"
+     },
+     "year_month": {
+      "value": 19.99,
+      "source": "zapier-pricing",
+      "read": "Professional Starting from \\$([\\d,]+(?:\\.\\d+)?)/month, billed annually",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tasks": {
+      "value": 750,
+      "source": "zapier-pricing",
+      "read": "Professional Starting from \\$[\\d.]+/month, billed annually ([\\d,]+(?:\\.\\d+)?) tasks",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "{tasks} tasks a month, more at higher prices",
+      "quote": "Multi-step",
+      "source": "zapier-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "team": {
+     "name": "Team",
+     "kind": "team",
+     "currency": "USD",
+     "month": {
+      "value": null,
+      "note": "the page opens on the yearly rate"
+     },
+     "year_month": {
+      "value": 69,
+      "source": "zapier-pricing",
+      "read": "Team Starting from \\$([\\d,]+(?:\\.\\d+)?)/month, billed annually",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "tasks": {
+      "value": 2000,
+      "source": "zapier-pricing",
+      "read": "Team Starting from \\$[\\d.]+/month, billed annually ([\\d,]+(?:\\.\\d+)?) tasks",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "max_seats": {
+      "value": 25,
+      "source": "zapier-pricing",
+      "read": "Team includes up to ([\\d,]+(?:\\.\\d+)?) users",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "{tasks} tasks a month for up to {max_seats} users",
+      "quote": "Team includes up to 25 users",
+      "source": "zapier-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    }
+   },
+   "facts": {
+    "task": {
+     "value": "Each successful action in a Zap counts as a separate task. Triggers don't count toward your task limit.",
+     "source": "zapier-pricing",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "over": {
+     "value": "If pay-per-task billing is turned off, your workflows will pause when you reach your plan's included task limit",
+     "source": "zapier-pricing",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "mcp": {
+     "value": "MCP tool calls are free through noon Eastern time on Jan. 5, 2027.",
+     "source": "zapier-pricing",
+     "checked": "2026-12-28",
+     "history": []
+    }
+   },
+   "models": {},
+   "changes": []
+  },
+  "n8n": {
+   "name": "n8n",
+   "maker": "n8n",
+   "plans": {
+    "community": {
+     "name": "Community (self-hosted)",
+     "kind": "free",
+     "currency": "EUR",
+     "month": {
+      "value": 0,
+      "quote": "A standard, self-hosted version of n8n is available on GitHub.",
+      "source": "n8n-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "no limit from n8n; you pay for the server",
+      "quote": "A standard, self-hosted version of n8n is available on GitHub.",
+      "source": "n8n-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "starter": {
+     "name": "Starter",
+     "kind": "person",
+     "currency": "EUR",
+     "month": {
+      "value": null,
+      "note": "the page opens on the yearly rate"
+     },
+     "year_month": {
+      "value": 20,
+      "source": "n8n-pricing",
+      "read": "first workflows and agents\\. ([\\d,]+(?:\\.\\d+)?)€ /mo, billed annually",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "runs_k": {
+      "value": 2.5,
+      "source": "n8n-pricing",
+      "read": "([\\d,]+(?:\\.\\d+)?)Kworkflow executionswith unlimited steps Start free trial No credit card required Hosted by n8n This plan",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "2,500 workflow runs a month, any number of steps",
+      "quote": "2.5Kworkflow executions",
+      "source": "n8n-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "pro": {
+     "name": "Pro",
+     "kind": "person",
+     "currency": "EUR",
+     "month": {
+      "value": null,
+      "note": "the page opens on the yearly rate"
+     },
+     "year_month": {
+      "value": 50,
+      "source": "n8n-pricing",
+      "read": "automations in production\\. ([\\d,]+(?:\\.\\d+)?)€ /mo, billed annually",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "runs_k": {
+      "value": 10,
+      "source": "n8n-pricing",
+      "read": "in production\\. \\d+€ /mo, billed annually ([\\d,]+(?:\\.\\d+)?)K",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "10,000 workflow runs a month",
+      "quote": "10Kworkflow executions",
+      "source": "n8n-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "business": {
+     "name": "Business (self-hosted)",
+     "kind": "team",
+     "currency": "EUR",
+     "month": {
+      "value": null,
+      "note": "the page opens on the yearly rate"
+     },
+     "year_month": {
+      "value": 667,
+      "source": "n8n-pricing",
+      "read": "collaboration and scale\\. ([\\d,]+(?:\\.\\d+)?)€ /mo, billed annually",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "runs_k": {
+      "value": 40,
+      "source": "n8n-pricing",
+      "read": "and scale\\. \\d+€ /mo, billed annually ([\\d,]+(?:\\.\\d+)?)K",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "40,000 workflow runs a month",
+      "quote": "40Kworkflow executions",
+      "source": "n8n-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    }
+   },
+   "facts": {
+    "whole": {
+     "value": "All plans include unlimited users and workflows and every integration.",
+     "source": "n8n-pricing",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "regardless": {
+     "value": "monthly workflow executions, regardless of complexity.",
+     "source": "n8n-pricing",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "save": {
+     "value": 17,
+     "source": "n8n-pricing",
+     "read": "AnnuallySave ([\\d,]+(?:\\.\\d+)?)%",
+     "checked": "2026-12-28",
+     "history": []
+    }
+   },
+   "models": {},
+   "changes": []
+  },
+  "openclaw": {
+   "name": "OpenClaw",
+   "maker": "the OpenClaw project",
+   "plans": {
+    "own": {
+     "name": "On your own computer",
+     "kind": "free",
+     "currency": "USD",
+     "month": {
+      "value": 0,
+      "quote": "Run it on your laptop if you want the simplest setup, local files, or a visible browser window.",
+      "source": "openclaw-hosting",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "no fee for the app; the model bills you",
+      "quote": "Every reply or tool call runs on the current model provider. This is the main source of cost.",
+      "source": "openclaw-costs",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "vm1": {
+     "name": "Hostinger managed, VM 1",
+     "kind": "host",
+     "currency": "USD",
+     "intro_month": {
+      "value": 4.99,
+      "source": "openclaw-hostinger",
+      "read": "VM 1 .{0,120}?\\$[\\d.]+ \\$([\\d,]+(?:\\.\\d+)?)/mo",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "renew_month": {
+      "value": 9.99,
+      "source": "openclaw-hostinger",
+      "read": "VM 1 .{0,260}?Renews at \\$([\\d,]+(?:\\.\\d+)?)/mo",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "upfront": {
+      "value": 119.76,
+      "source": "openclaw-hostinger",
+      "read": "VM 1 .{0,220}?Today you pay \\$([\\d,]+(?:\\.\\d+)?) for 24 months",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "month": {
+      "value": null,
+      "note": "see the first-term and renewal prices"
+     },
+     "usage": {
+      "value": "1 vcpu, 4 gb ram, 40 gb disk",
+      "quote": "1 vCPU core 4 GB RAM 40 GB NVMe disk space",
+      "source": "openclaw-hostinger",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "vm2": {
+     "name": "Hostinger managed, VM 2",
+     "kind": "host",
+     "currency": "USD",
+     "intro_month": {
+      "value": 6.99,
+      "source": "openclaw-hostinger",
+      "read": "VM 2 .{0,120}?\\$[\\d.]+ \\$([\\d,]+(?:\\.\\d+)?)/mo",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "renew_month": {
+      "value": 12.99,
+      "source": "openclaw-hostinger",
+      "read": "VM 2 .{0,260}?Renews at \\$([\\d,]+(?:\\.\\d+)?)/mo",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "upfront": {
+      "value": 167.76,
+      "source": "openclaw-hostinger",
+      "read": "VM 2 .{0,220}?Today you pay \\$([\\d,]+(?:\\.\\d+)?) for 24 months",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "month": {
+      "value": null,
+      "note": "see the first-term and renewal prices"
+     },
+     "usage": {
+      "value": "2 vcpu, 6 gb ram, 80 gb disk",
+      "quote": "2 vCPU cores 6 GB RAM 80 GB NVMe disk space",
+      "source": "openclaw-hostinger",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    }
+   },
+   "facts": {
+    "min": {
+     "value": "Absolute minimum: 1 vCPU, 1 GB RAM, ~500 MB disk.",
+     "source": "openclaw-hosting",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "rec": {
+     "value": "Recommended: 1-2 vCPU, 2 GB or more RAM.",
+     "source": "openclaw-hosting",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "sub": {
+     "value": "OpenAI allows subscription OAuth in external tools like OpenClaw.",
+     "source": "openclaw-hosting",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "main": {
+     "value": "Every reply or tool call runs on the current model provider. This is the main source of cost.",
+     "source": "openclaw-costs",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "sleep": {
+     "value": "A laptop Gateway stops when the machine sleeps, reboots, or loses its network.",
+     "source": "openclaw-hosting",
+     "checked": "2026-12-28",
+     "history": []
+    }
+   },
+   "models": {},
+   "changes": []
+  },
+  "hermes": {
+   "name": "Hermes Agent",
+   "maker": "Nous Research",
+   "plans": {
+    "free": {
+     "name": "Free",
+     "kind": "free",
+     "currency": "USD",
+     "month": {
+      "value": 0,
+      "source": "hermes-plans",
+      "read": "\\| Price \\| \\$([\\d,]+(?:\\.\\d+)?), pay as you go",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "free models only, no hosting",
+      "quote": "Free models only",
+      "source": "hermes-plans",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "plus": {
+     "name": "Plus",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 20,
+      "source": "hermes-plans",
+      "read": "\\| Price \\| [^|]+\\| \\$([\\d,]+(?:\\.\\d+)?) / month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": null,
+      "note": "billed monthly"
+     },
+     "usage": {
+      "value": "the base amount, one cloud agent, 4 gb ram",
+      "quote": "4 GB RAM, 25 GB disk",
+      "source": "hermes-plans",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "super": {
+     "name": "Super",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 100,
+      "source": "hermes-plans",
+      "read": "\\| Price \\| [^|]+\\| [^|]+\\| \\$([\\d,]+(?:\\.\\d+)?) / month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": null,
+      "note": "billed monthly"
+     },
+     "usage": {
+      "value": "5x plus, one cloud agent, 4 gb ram",
+      "quote": "5× Plus",
+      "source": "hermes-plans",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "ultra": {
+     "name": "Ultra",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 200,
+      "source": "hermes-plans",
+      "read": "\\| Price \\| [^|]+\\| [^|]+\\| [^|]+\\| \\$([\\d,]+(?:\\.\\d+)?) / month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": null,
+      "note": "billed monthly"
+     },
+     "usage": {
+      "value": "10x plus, one cloud agent, 8 gb ram",
+      "quote": "10× Plus",
+      "source": "hermes-plans",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "vm1": {
+     "name": "Hostinger managed, VM 1",
+     "kind": "host",
+     "currency": "USD",
+     "intro_month": {
+      "value": 4.99,
+      "source": "hermes-hostinger",
+      "read": "VM 1 .{0,120}?\\$[\\d.]+ \\$([\\d,]+(?:\\.\\d+)?)/mo",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "renew_month": {
+      "value": 9.99,
+      "source": "hermes-hostinger",
+      "read": "VM 1 .{0,260}?Renews at \\$([\\d,]+(?:\\.\\d+)?)/mo",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "upfront": {
+      "value": 119.76,
+      "source": "hermes-hostinger",
+      "read": "VM 1 .{0,220}?Today you pay \\$([\\d,]+(?:\\.\\d+)?) for 24 months",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "month": {
+      "value": null,
+      "note": "see the first-term and renewal prices"
+     },
+     "usage": {
+      "value": "1 vcpu, 4 gb ram, 40 gb disk; no model use",
+      "quote": "1 vCPU core 4 GB RAM 40 GB NVMe disk space",
+      "source": "hermes-hostinger",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    }
+   },
+   "facts": {
+    "resets": {
+     "value": "Usage limits reset daily, weekly and monthly, with the ability to cancel anytime.",
+     "source": "hermes-plans",
+     "checked": "2026-12-28",
+     "history": []
+    }
+   },
+   "models": {},
+   "changes": []
+  },
+  "genspark": {
+   "name": "Genspark",
+   "maker": "Genspark",
+   "plans": {
+    "free": {
+     "name": "Free",
+     "kind": "free",
+     "currency": "USD",
+     "month": {
+      "value": 0,
+      "source": "genspark-plans",
+      "read": "\\| Free \\| \\$([\\d,]+(?:\\.\\d+)?) \\|",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "credits_day": {
+      "value": 100,
+      "source": "genspark-pricing",
+      "read": "([\\d,]+(?:\\.\\d+)?) credits per day",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "{credits_day} credits a day",
+      "quote": "100 credits per day",
+      "source": "genspark-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "plus": {
+     "name": "Plus",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 24.99,
+      "source": "genspark-plans",
+      "read": "\\| Plus \\| \\$([\\d,]+(?:\\.\\d+)?) / month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": 239.99,
+      "source": "genspark-plans",
+      "read": "\\| Plus \\| [^|]+\\| \\$[\\d.]+ / month, billed annually at \\$([\\d,]+(?:\\.\\d+)?) / year",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "credits": {
+      "value": 10000,
+      "source": "genspark-pricing",
+      "read": "Plus Full power .{0,260}?([\\d,]+(?:\\.\\d+)?) credits per month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "{credits} credits a month, plus a weekly allowance",
+      "quote": "10,000 credits per month",
+      "source": "genspark-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "pro": {
+     "name": "Pro",
+     "kind": "person",
+     "currency": "USD",
+     "month": {
+      "value": 249.99,
+      "source": "genspark-plans",
+      "read": "\\| Pro \\| \\$([\\d,]+(?:\\.\\d+)?) / month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": 2399.99,
+      "source": "genspark-plans",
+      "read": "\\| Pro \\| [^|]+\\| \\$[\\d.]+ / month, billed annually at \\$([\\d,]+(?:\\.\\d+)?) / year",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "credits": {
+      "value": 125000,
+      "source": "genspark-pricing",
+      "read": "Everything in Plus, plus ([\\d,]+(?:\\.\\d+)?) credits per month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "{credits} credits a month, 10x the weekly allowance",
+      "quote": "125,000 credits per month",
+      "source": "genspark-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    },
+    "team": {
+     "name": "Team",
+     "kind": "seat",
+     "currency": "USD",
+     "month": {
+      "value": 40,
+      "source": "genspark-plans",
+      "read": "\\| Team \\| \\$([\\d,]+(?:\\.\\d+)?) / seat / month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "year": {
+      "value": 420,
+      "source": "genspark-plans",
+      "read": "billed annually at \\$([\\d,]+(?:\\.\\d+)?) / seat / year",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "credits": {
+      "value": 10000,
+      "source": "genspark-pricing",
+      "read": "([\\d,]+(?:\\.\\d+)?) credits / seat / month",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "usage": {
+      "value": "{credits} credits per seat a month",
+      "quote": "10,000 credits / seat / month",
+      "source": "genspark-pricing",
+      "checked": "2026-12-28",
+      "history": []
+     },
+     "dusk": "no"
+    }
+   },
+   "facts": {
+    "quota": {
+     "value": "A Free account has no Free Quota",
+     "source": "genspark-plans",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "std_low": {
+     "value": 10,
+     "source": "genspark-agent",
+     "read": "Standard: typically ([\\d,]+(?:\\.\\d+)?)[-–]",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "std_high": {
+     "value": 60,
+     "source": "genspark-agent",
+     "read": "Standard: typically \\d+[-–]([\\d,]+(?:\\.\\d+)?) credits",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "ultra_low": {
+     "value": 50,
+     "source": "genspark-agent",
+     "read": "Ultra: typically ([\\d,]+(?:\\.\\d+)?)[-–]",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "ultra_high": {
+     "value": 500,
+     "source": "genspark-agent",
+     "read": "Ultra: typically \\d+[-–]([\\d,]+(?:\\.\\d+)?) credits",
+     "checked": "2026-12-28",
+     "history": []
+    }
+   },
+   "models": {},
+   "changes": []
+  }
+ }
+}

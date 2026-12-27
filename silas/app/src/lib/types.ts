@@ -786,6 +786,30 @@ export interface RemoteStatus {
   error: string | null;
 }
 
+/** A page that anyone with its link can read. */
+export interface PageShare {
+  pageId: string;
+  link: string;
+  /** `updatedAt` of the version that the link shows. */
+  pageUpdatedAt: number;
+  /** Later versions go to the link by themselves. */
+  live: boolean;
+}
+
+/** The person's Cloudflare account, which serves the shared pages. */
+export interface Sharing {
+  account: string | null;
+  /** The account's name under workers.dev; a new account has none yet. */
+  address: string | null;
+  problem: string | null;
+  shares: PageShare[];
+}
+
+export interface CloudflareAccount {
+  id: string;
+  name: string;
+}
+
 /** Silas's bot on Telegram, through which the person's phone reaches their bots. */
 export interface TelegramStatus {
   username: string | null;

@@ -1,6 +1,6 @@
 import { api, errorText, events } from "./api";
 import { app } from "./state.svelte";
-import type { Page, PageChanged, PageSummary } from "./types";
+import type { Page, PageChanged, PageSummary, Sharing } from "./types";
 
 export const PAGE_MIME = "application/x-silas-page";
 
@@ -10,6 +10,7 @@ class PagesStore {
   /** Pages read so far, by id. */
   open = $state<Record<string, Page>>({});
   removed = $state<Record<string, true>>({});
+  sharing = $state<Sharing | null>(null);
   private listening = false;
 
   async start() {
@@ -17,8 +18,21 @@ class PagesStore {
       this.listening = true;
       void events.onPageChanged((event) => this.changed(event));
       void events.onPageRemoved(({ id }) => this.forget(id));
+      void events.onPageShared(() => void this.loadSharing());
     }
-    await this.load();
+    await Promise.all([this.load(), this.loadSharing()]);
+  }
+
+  async loadSharing() {
+    try {
+      this.sharing = await api.pageShares();
+    } catch (error) {
+      app.toast(errorText(error), "warn");
+    }
+  }
+
+  shareOf(id: string) {
+    return this.sharing?.shares.find((s) => s.pageId === id);
   }
 
   async load() {

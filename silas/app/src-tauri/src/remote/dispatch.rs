@@ -5,7 +5,7 @@ use tauri::{AppHandle, Manager};
 
 use crate::commands::{chats, connectors, knowledge, providers, replies, rooms, routines, updates, vault, workspace};
 use crate::check_ins;
-use crate::pages;
+use crate::{pages, share};
 use crate::state::{Res, Shared};
 
 /// Events a paired phone or tablet receives, the same ones the Silas window listens to.
@@ -18,6 +18,7 @@ pub const EVENTS: &[&str] = &[
     "check_in:changed",
     "page:changed",
     "page:removed",
+    "page:shared",
     "reply:delta",
     "reply:done",
     "reply:error",
@@ -110,6 +111,10 @@ pub async fn run(app: &AppHandle, command: &str, a: &Value) -> Res<Value> {
         "page_tick" => out(pages::page_tick(app, s(), arg(a, "id")?, arg(a, "tick")?).await),
         "page_undo" => out(pages::page_undo(app, s(), arg(a, "id")?).await),
         "page_delete" => out(pages::page_delete(app, s(), arg(a, "id")?).await),
+        "page_shares" => out(share::page_shares(s()).await),
+        "page_share" => out(share::page_share(app, s(), arg(a, "id")?, arg(a, "seen")?).await),
+        "page_share_live" => out(share::page_share_live(app, s(), arg(a, "id")?, arg(a, "live")?).await),
+        "page_unshare" => out(share::page_unshare(app, s(), arg(a, "id")?).await),
 
         "providers_status" => out(providers::providers_status(s()).await),
         "key_remove" => out(providers::key_remove(s(), arg(a, "provider")?).await),

@@ -8,15 +8,18 @@
   import Icon from "./Icon.svelte";
   import Modal from "./Modal.svelte";
   import PageBlockView from "./PageBlock.svelte";
+  import ShareDialog from "./ShareDialog.svelte";
 
   let { id, chat, drawer }: { id: string; chat: Chat | null; drawer: boolean } = $props();
 
   let menuOpen = $state(false);
   let deleting = $state(false);
+  let sharing = $state(false);
   let problem = $state<string | null>(null);
 
   const page = $derived(pages.open[id]);
   const maker = $derived(app.bot(page?.botId));
+  const share = $derived(pages.shareOf(id));
   const draftKey = $derived(chat?.id ?? (app.selectedBot ? `new:${app.selectedBot.id}` : null));
 
   $effect(() => {
@@ -51,6 +54,9 @@
       {#if page}<span class="sub">{maker ? `By ${maker.name}` : "By a removed bot"} · updated {timeLabel(page.updatedAt)}</span>{/if}
     </div>
     {#if page}
+      {#if share}
+        <button class="btn small" title="Anyone with the link can read this page" onclick={() => (sharing = true)}><Icon name="link" size={13} /> Shared</button>
+      {/if}
       <div class="menu-wrap">
         <button
           class="icon-btn"
@@ -63,6 +69,7 @@
         </button>
         {#if menuOpen}
           <div class="menu" role="menu">
+            <button role="menuitem" onclick={() => (sharing = true)}><Icon name="link" size={14} /> {share ? "Shared by link" : "Share by link"}</button>
             <button role="menuitem" disabled={!page.canUndo} onclick={() => void pages.run(() => api.pageUndo(id))}>
               <Icon name="undo" size={14} /> Undo the last change
             </button>
@@ -105,9 +112,13 @@
   </div>
 </section>
 
+{#if sharing && page}
+  <ShareDialog {page} onClose={() => (sharing = false)} />
+{/if}
+
 {#if deleting && page}
   <Modal title="Delete this page?" onClose={() => (deleting = false)}>
-    <p class="note">“{page.title}” and its earlier versions will be deleted. This can’t be undone.</p>
+    <p class="note">“{page.title}” and its earlier versions will be deleted{share ? ", and its link will stop working" : ""}. This can’t be undone.</p>
     <div class="foot">
       <button class="btn" onclick={() => (deleting = false)}>Cancel</button>
       <button class="btn danger" onclick={() => { deleting = false; void pages.remove(id); }}>Delete page</button>

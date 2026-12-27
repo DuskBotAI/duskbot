@@ -15,7 +15,7 @@ use crate::model::{
 
 pub const DB_FILE: &str = "silas.db";
 
-const STORE_VERSION: i64 = 9;
+const STORE_VERSION: i64 = 10;
 
 const KEY_OPENAI_DEFAULT_MODEL: &str = "openai_default_model";
 const KEY_JOB_FOLDER: &str = "job_folder";
@@ -353,6 +353,10 @@ fn migrate(connection: &mut Connection) -> Result<()> {
     if current < 9 {
         transaction.execute_batch(crate::check_ins::UPGRADE_TO_V9)?;
         current = 9;
+    }
+    if current < 10 {
+        transaction.execute_batch(crate::shares::UPGRADE_TO_V10)?;
+        current = 10;
     }
     transaction.execute("UPDATE schema_version SET version = ?1", [current])?;
     transaction.commit()?;

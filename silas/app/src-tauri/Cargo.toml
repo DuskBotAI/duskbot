@@ -45,6 +45,7 @@ base64 = "0.23.1"
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
 sha2 = "0.10"
 qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+pulldown-cmark = { version = "0.13.6", default-features = false, features = ["html"] }
 
 [target.'cfg(windows)'.dependencies]
 webview2-com = "0.39"

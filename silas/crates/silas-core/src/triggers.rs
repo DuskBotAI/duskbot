@@ -777,7 +777,7 @@ mod tests {
         store.lock()?.execute_batch(
             "ALTER TABLE routines DROP COLUMN triggers; ALTER TABLE routine_runs DROP COLUMN event_count;
              DROP TABLE routine_events; DROP TABLE routine_watches; DROP TABLE routine_hooks;
-             DROP TABLE page_versions; DROP TABLE pages; DROP TABLE allow_rules; DROP TABLE check_ins; DROP TABLE suggestions;
+             DROP TABLE page_shares; DROP TABLE page_versions; DROP TABLE pages; DROP TABLE allow_rules; DROP TABLE check_ins; DROP TABLE suggestions;
              ALTER TABLE messages DROP COLUMN reply_to; ALTER TABLE bots DROP COLUMN shelf; UPDATE schema_version SET version = 5;",
         )?;
         drop(store);

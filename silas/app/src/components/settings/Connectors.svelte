@@ -10,6 +10,7 @@
   import ConnectorDetail from "./ConnectorDetail.svelte";
   import ConnectorLogo from "./ConnectorLogo.svelte";
   import McpDialog from "./McpDialog.svelte";
+  import PageLinks from "./PageLinks.svelte";
   import StatusDot from "./StatusDot.svelte";
   import Skeleton from "../Skeleton.svelte";
 
@@ -163,6 +164,8 @@
       <input type="checkbox" class="switch" checked={app.workspace.externalBrowser} onchange={(e) => app.setExternalBrowser(e.currentTarget.checked)} />
     </label>
   </section>
+
+  <PageLinks />
 {/if}
 
 {#if adding}

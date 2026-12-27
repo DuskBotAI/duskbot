@@ -47,3 +47,9 @@ export function renderPlain(source: string): string {
   const html = escape(source).replace(URL_PATTERN, (url) => `<a href="${url}">${url}</a>`);
   return DOMPurify.sanitize(html.replace(/\n/g, "<br>"), { ADD_ATTR: ["target"] });
 }
+
+/** One line of Markdown, such as a table cell: links and emphasis without paragraphs. */
+export function renderInline(source: string): string {
+  const html = marked.parseInline(source, { async: false });
+  return DOMPurify.sanitize(html, { ADD_ATTR: ["target"], ALLOWED_TAGS: ["a", "strong", "em", "code", "del", "br"] });
+}

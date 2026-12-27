@@ -5,6 +5,7 @@
   import GroupView from "./GroupView.svelte";
   import BotPanel from "./BotPanel.svelte";
   import BrowserPane from "./BrowserPane.svelte";
+  import PagePane from "./PagePane.svelte";
   import Settings from "./settings/Settings.svelte";
   import NewBotDialog from "./NewBotDialog.svelte";
   import BrowserDialog from "./BrowserDialog.svelte";
@@ -19,7 +20,8 @@
   const hasScreen = $derived(app.view !== "chats" || !!chat || (app.scope === "bots" && !!app.selectedBot));
   const listOnly = $derived(app.compact && app.view === "chats" && (app.listOpen || !hasScreen));
   const showPanel = $derived(app.view === "chats" && app.panelOpen && !!app.panelBot && !chat?.isGroup);
-  const showPane = $derived(app.view === "chats" && app.paneOpen && !!app.panelBot && !chat?.isGroup);
+  const showPage = $derived(app.view === "chats" && !!app.pageOpen && !listOnly);
+  const showPane = $derived(app.view === "chats" && app.paneOpen && !showPage && !!app.panelBot && !chat?.isGroup);
 
   $effect(() => {
     if (!docked) app.panelOpen = false;
@@ -35,7 +37,7 @@
 <div
   class="shell"
   class:docked={docked && showPanel}
-  class:with-pane={docked && showPane}
+  class:with-pane={docked && (showPane || showPage)}
   class:compact={app.compact}
   class:list-only={listOnly}
 >
@@ -61,6 +63,12 @@
     {/if}
     {#key app.panelBot.id}<BrowserPane bot={app.panelBot} {chat} drawer={!docked} />{/key}
   {/if}
+  {#if showPage && app.pageOpen}
+    {#if !docked}
+      <button class="scrim" aria-label="Close page" onclick={() => (app.pageOpen = null)}></button>
+    {/if}
+    {#key app.pageOpen}<PagePane id={app.pageOpen} {chat} drawer={!docked} />{/key}
+  {/if}
   {#if showPanel && app.panelBot}
     {#if !docked}
       <button class="scrim" aria-label="Close bot panel" onclick={() => (app.panelOpen = false)}></button>
@@ -81,6 +89,7 @@
     position: relative;
     display: grid;
     grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     height: 100%;
   }
 

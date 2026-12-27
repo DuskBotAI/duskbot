@@ -2,7 +2,9 @@
   import { api, errorText } from "../lib/api";
   import { app } from "../lib/state.svelte";
   import type { AttachmentView } from "../lib/types";
+  import { PAGE_MIME } from "../lib/pages.svelte";
   import Icon from "./Icon.svelte";
+  import PageCard from "./PageCard.svelte";
 
   let { file, onRemove }: { file: AttachmentView; onRemove?: () => void } = $props();
 
@@ -36,6 +38,9 @@
   }
 </script>
 
+{#if file.mime === PAGE_MIME}
+  <PageCard id={file.path} title={file.name} />
+{:else}
 <span class="chip" class:image={image && preview}>
   <button class="open" onclick={open} title="Open {file.name}">
     {#if image && preview}
@@ -52,6 +57,7 @@
     <button class="remove" aria-label="Remove {file.name}" title="Remove" onclick={onRemove}><Icon name="x" size={12} stroke={2.4} /></button>
   {/if}
 </span>
+{/if}
 
 <style>
   .chip {

@@ -11,6 +11,7 @@ mod documents;
 mod dto;
 mod host;
 mod local_settings;
+mod pages;
 mod prompt;
 mod remote;
 mod sign_in;
@@ -65,6 +66,11 @@ fn main() {
         knowledge::skills_list,
         knowledge::skill_save,
         knowledge::skill_delete,
+        pages::page_list,
+        pages::page_get,
+        pages::page_tick,
+        pages::page_undo,
+        pages::page_delete,
         replies::attachment_add,
         replies::attachment_paste,
         replies::attachment_remove,

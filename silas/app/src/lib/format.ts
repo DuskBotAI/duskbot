@@ -158,11 +158,11 @@ export function fileName(path: string): string {
   return path.split(/[\\/]/).pop() || "File";
 }
 
-export type LibraryCategory = "pages" | "media" | "files";
+export type LibraryCategory = "notes" | "media" | "files";
 
 export function libraryCategory(path: string): LibraryCategory {
   const ext = (path.split(".").pop() ?? "").toLowerCase();
-  if (["md", "txt", "markdown"].includes(ext)) return "pages";
+  if (["md", "txt", "markdown"].includes(ext)) return "notes";
   if (["jpg", "jpeg", "png", "webp", "gif", "mp3", "wav", "mp4", "mov"].includes(ext)) return "media";
   return "files";
 }

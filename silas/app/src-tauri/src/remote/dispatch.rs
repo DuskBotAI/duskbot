@@ -4,6 +4,7 @@ use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
 use crate::commands::{chats, connectors, knowledge, providers, replies, rooms, routines, updates, vault, workspace};
+use crate::pages;
 use crate::state::{Res, Shared};
 
 /// Events a paired phone or tablet receives, the same ones the Silas window listens to.
@@ -12,6 +13,8 @@ pub const EVENTS: &[&str] = &[
     "apps:changed",
     "approval:request",
     "browser:status",
+    "page:changed",
+    "page:removed",
     "reply:delta",
     "reply:done",
     "reply:error",
@@ -96,6 +99,12 @@ pub async fn run(app: &AppHandle, command: &str, a: &Value) -> Res<Value> {
         "skills_list" => out(knowledge::skills_list(s(), arg(a, "botId")?).await),
         "skill_save" => out(knowledge::skill_save(s(), arg(a, "botId")?, arg(a, "skill")?, arg(a, "previousSlug")?).await),
         "skill_delete" => out(knowledge::skill_delete(s(), arg(a, "botId")?, arg(a, "slug")?).await),
+
+        "page_list" => out(pages::page_list(s()).await),
+        "page_get" => out(pages::page_get(s(), arg(a, "id")?).await),
+        "page_tick" => out(pages::page_tick(app, s(), arg(a, "id")?, arg(a, "tick")?).await),
+        "page_undo" => out(pages::page_undo(app, s(), arg(a, "id")?).await),
+        "page_delete" => out(pages::page_delete(app, s(), arg(a, "id")?).await),
 
         "providers_status" => out(providers::providers_status(s()).await),
         "key_remove" => out(providers::key_remove(s(), arg(a, "provider")?).await),

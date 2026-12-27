@@ -1,8 +1,9 @@
 <script lang="ts">
   import { api, errorText } from "../lib/api";
-  import { fileName, libraryCategory, LM_STUDIO_URL, localModelTags, localModelWarnings, PROVIDERS, providerKind, providerLabel, type LibraryCategory } from "../lib/format";
+  import { fileName, libraryCategory, LM_STUDIO_URL, localModelTags, localModelWarnings, PROVIDERS, providerKind, providerLabel, timeLabel, type LibraryCategory } from "../lib/format";
   import { pickFile } from "../lib/links";
   import { isMac } from "../lib/platform";
+  import { pages } from "../lib/pages.svelte";
   import { app, type PanelTab } from "../lib/state.svelte";
   import type { Autonomy, Bot, BrowserStatus, Chat, Connection, LocalModel } from "../lib/types";
   import BotAvatar from "./BotAvatar.svelte";
@@ -112,6 +113,10 @@
     if (!live) return "Paused";
     return live.enabled ? `On · ${live.scheduleText}` : "Paused";
   }
+  const PAGES_SHOWN = 6;
+  let allPages = $state(false);
+  const botPages = $derived(pages.list.filter((p) => p.botId === bot.id));
+  const shownPages = $derived(allPages ? botPages : botPages.slice(0, PAGES_SHOWN));
   const files = $derived.by(() => {
     const q = query.trim().toLowerCase();
     const list = [...bot.library]
@@ -479,12 +484,26 @@
     {:else if app.panelTab === "routines"}
       <RoutinesTab {bot} />
     {:else if app.panelTab === "library"}
+      <h4>Pages</h4>
+      {#each shownPages as page (page.id)}
+        <button class="file" onclick={() => app.showPage(page.id)}>
+          <span class="f-icon"><Icon name="table" size={15} /></span>
+          <span class="f-name">{page.title}</span>
+          <span class="when">{timeLabel(page.updatedAt)}</span>
+        </button>
+      {:else}
+        <p class="note">Ask {bot.name} for a page, such as “make a page that tracks my job applications”. It opens beside the chat and stays here.</p>
+      {/each}
+      {#if botPages.length > PAGES_SHOWN}
+        <button class="mini more" onclick={() => (allPages = !allPages)}>{allPages ? "Show fewer" : `Show all ${botPages.length}`}</button>
+      {/if}
+      <h4>Files</h4>
       <label class="search">
         <Icon name="search" size={14} />
         <input bind:value={query} placeholder="Search this library" spellcheck="false" />
       </label>
       <div class="chips">
-        {#each [["all", "All"], ["pages", "Pages"], ["media", "Media"], ["files", "Files"]] as [id, label] (id)}
+        {#each [["all", "All"], ["notes", "Notes"], ["media", "Media"], ["files", "Files"]] as [id, label] (id)}
           <button class="chip" class:on={category === id} onclick={() => { category = id as typeof category; expanded = false; }}>{label}</button>
         {/each}
         <button class="chip sort" class:on={alphabetical} title="Sort by name" onclick={() => (alphabetical = !alphabetical)}>
@@ -530,6 +549,11 @@
     display: flex;
     flex-direction: column;
     height: 100%;
+  }
+
+  .when {
+    font-size: 11.5px;
+    color: var(--faint);
   }
 
   .close {

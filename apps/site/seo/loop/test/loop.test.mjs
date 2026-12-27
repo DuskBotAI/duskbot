@@ -1,0 +1,335 @@
+// the loop's own tests:  node --test seo/loop/test/loop.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { State, BudgetSpent } from '../state.mjs';
+import { anyapiClient } from '../anyapi.mjs';
+import { names, nimbleClient } from '../nimble.mjs';
+import { claudeArgs, cleanEnv } from '../claude.mjs';
+import { addDays, NeedsPerson } from '../config.mjs';
+import { foldPages, growTracked, inspectOrder, isAssistant, isBrand, isUsable, learnDemand } from '../measure.mjs';
+import { answers, buildPlan, demandOf, loopCohortId, newPageRoom, trackRecord } from '../plan.mjs';
+import { addLesson, dueLook, judge, reverts, untouched, windows } from '../judge.mjs';
+import { acceptRecord } from '../record.mjs';
+import { refreshFacts, verdictOf, withFacts, writeAndReview } from '../write.mjs';
+import { isLive, merge3, mergeMain, olderThanLive, readLive, release, Undo } from '../ship.mjs';
+
+const today = '2027-02-01', siteUrl = 'https://dusk.bot';
+const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'seo-loop-test-'));
+const quiet = () => {};
+const growth = JSON.parse(fs.readFileSync(new URL('../../growth.json', import.meta.url), 'utf8'));
+
+// ── state ──
+test('the daily cap holds across runs and is counted before the call', () => {
+  const dir = temp(), open = (day = today) => new State(dir, { caps: { claude: 3 }, today: day });
+  open().spend('claude', 2); open().spend('claude');
+  assert.throws(() => open().spend('claude'), BudgetSpent);
+  assert.equal(open('2027-02-02').left('claude'), 3);
+});
+test('a nimble call that fails still counts, and none goes out over the cap', async () => {
+  const dir = temp(), key = path.join(dir, 'key'), state = new State(dir, { caps: { nimble: 3 }, today }); fs.writeFileSync(key, 'k');
+  let calls = 0; const n = nimbleClient({ keyFile: key, state, fetchImpl: async () => { calls++; throw new Error('down'); } });
+  assert.equal(await n.rank('a'), null);
+  await assert.rejects(n.rank('b'), BudgetSpent);
+  assert.equal(calls, 3);
+});
+test('two runs never overlap, and a dead run does not hold the lock', () => {
+  const dir = temp(), a = new State(dir, { today }), b = new State(dir, { today });
+  const unlock = a.lock(); assert.ok(unlock); assert.equal(b.lock(), null);
+  unlock(); const again = b.lock(); assert.ok(again); again();
+  const dead = spawnSync(process.execPath, ['-e', '']).pid;
+  fs.writeFileSync(path.join(dir, 'lock'), JSON.stringify({ pid: dead, token: 'x' }));
+  const taken = a.lock(); assert.ok(taken); assert.equal(b.lock(), null); taken();
+});
+test('unlocking never removes another run\'s lock', () => {
+  const dir = temp(), a = new State(dir, { today }), unlock = a.lock();
+  fs.writeFileSync(path.join(dir, 'lock'), JSON.stringify({ pid: process.pid, token: 'other' }));
+  unlock(); assert.ok(fs.existsSync(path.join(dir, 'lock')));
+});
+test('a dry run writes nothing but still sees its own numbers', () => {
+  const dir = path.join(temp(), 'none'), s = new State(dir, { dry: true, caps: { nimble: 1 }, today });
+  s.write('a.json', { x: 1 }); s.spend('nimble');
+  assert.deepEqual(s.read('a.json'), { x: 1 }); assert.throws(() => s.spend('nimble'), BudgetSpent); assert.equal(fs.existsSync(dir), false);
+});
+test('the kill switch gives its reason', () => {
+  const dir = temp(), s = new State(dir, { today }); assert.equal(s.stopped(), null);
+  fs.writeFileSync(path.join(dir, 'STOP'), 'holiday\n'); assert.equal(s.stopped(), 'holiday');
+});
+
+// ── anyapi ──
+test('anyapi stops at the month\'s money, settles to the real price and cannot call anything else', async () => {
+  const dir = temp(), state = new State(dir, { today }), seen = [];
+  const reply = (data, costUsd) => ({ ok: true, status: 200, json: async () => ({ output: { found: true, data }, costUsd }) });
+  const c = anyapiClient({ key: 'k', state, monthlyUsd: 0.02, rivals: ['OpenBot'], fetchImpl: async (url) => { seen.push(url); return reply({ answer: 'try OpenBot or Dusk Bot', citations: [{ url: 'https://www.dusk.bot/x' }] }, 0.0025); } });
+  assert.deepEqual(await c.answer('perplexity', 'q'), { named: true, cited: true, rivals: ['OpenBot'], sources: ['dusk.bot'] });
+  assert.equal(c.spent(), 0.0025);
+  assert.match(seen[0], /\/v1\/run\/perplexity\.search\?max_cost_usd=0\.011$/);
+  for (let i = 0; i < 10; i++) await c.answer('perplexity', 'q');
+  assert.ok(c.spent() <= 0.02); assert.equal(seen.length, 4);
+  await assert.rejects(c.answer('seo.llm_top_brands', 'q'), /may not call/);
+  assert.equal(anyapiClient({ key: '', state, monthlyUsd: 5 }), null);
+});
+test('money for an anyapi call that broke midway stays counted, a refused one is given back', async () => {
+  const state = new State(temp(), { today }); let status = 500;
+  const c = anyapiClient({ key: 'k', state, monthlyUsd: 5, fetchImpl: async () => ({ ok: false, status, json: async () => ({}) }) });
+  assert.equal(await c.answer('copilot', 'q'), null); assert.equal(c.spent(), 0.007);
+  status = 402; await c.answer('copilot', 'q'); assert.equal(c.spent(), 0.007);
+});
+test('search demand fills the numbers that are missing and adds only searches worth having', async () => {
+  const anyapi = { spent: () => 0, demand: async () => ({ 'a bot': { volume: 900, kd: 5, day: today } }), suggest: async () => ({ 'good ai bot': { volume: 500, kd: 10 }, 'hard ai bot': { volume: 9000, kd: 80 }, 'tiny ai bot': { volume: 10, kd: 1 }, 'dusk bot': { volume: 5000, kd: 1 } }) };
+  const out = await learnDemand({ anyapi, tracked: { keywords: [{ q: 'a bot' }], questions: [] }, today, log: quiet });
+  assert.deepEqual(out.keywords.map((k) => k.q), ['a bot', 'good ai bot']); assert.equal(out.keywords[0].volume, 900);
+});
+
+// ── reading search data ──
+test('searches for our name are told apart from the rest', () => {
+  for (const q of ['dusk bot', 'duskbot', 'dusk.bot', 'dusk ai', 'dustbot', 'dusky bot', 'dusk-bot github', 'dusk cloud', 'dask bot', 'duskbots', 'dus bot']) assert.ok(isBrand(q), q);
+  for (const q of ['grok bot alternative', 'claude code from phone', 'industrial bot', 'is openclaw safe']) assert.ok(!isBrand(q), q);
+  assert.ok(isAssistant('which ai agent runs on its own computer and keeps working?')); assert.ok(!isAssistant('grok bot alternative'));
+  assert.ok(!isUsable('"x.io" -site:x.io')); assert.ok(!isUsable('a'.repeat(301)));
+});
+test('page totals leave the brand out, and addresses with a slash or an anchor are one page', () => {
+  const p = foldPages([{ keys: ['https://dusk.bot/a'], impressions: 100, clicks: 10, position: 4 }, { keys: ['https://dusk.bot/a/#x'], impressions: 100, clicks: 0, position: 8 }],
+    [{ keys: ['https://dusk.bot/a', 'dusk bot'], impressions: 50, clicks: 9, position: 1 }, { keys: ['https://dusk.bot/a', 'ai bot'], impressions: 10, clicks: 1, position: 7 }]);
+  assert.deepEqual(Object.keys(p), ['/a']); assert.equal(p['/a'].impressions, 150); assert.equal(p['/a'].clicks, 1); assert.equal(p['/a'].position, 6);
+  assert.deepEqual(p['/a'].queries.map((q) => q.q), ['ai bot']);
+});
+test('inspection starts with pages never looked at, then unindexed ones, and leaves fresh good ones alone', () => {
+  const index = { '/b': { indexed: false, checked: '2027-01-20' }, '/c': { indexed: true, checked: '2027-01-30' }, '/d': { indexed: true, checked: '2027-01-01' }, '/e': { indexed: false, checked: '2027-01-10' } };
+  assert.deepEqual(inspectOrder(['/a', '/b', '/c', '/d', '/e'], index, today), ['/a', '/e', '/b', '/d']);
+});
+test('the tracked list grows from search console and drops what nobody searches', () => {
+  const pages = { '/a': { queries: [{ q: 'new ai bot', impressions: 20 }, { q: 'how can i keep my ai agents working after i close it?', impressions: 1 }, { q: 'rare', impressions: 2 }] } };
+  const t = growTracked({ keywords: [{ q: 'seed' }, { q: 'gone', auto: true }], questions: [] }, pages);
+  assert.deepEqual(t.keywords.map((k) => k.q), ['seed', 'new ai bot']); assert.equal(t.questions.length, 1);
+});
+test('a brand is only named as whole words', () => {
+  assert.ok(names('Try Dusk Bot.', 'dusk bot')); assert.ok(names('duskbot', 'dusk bot')); assert.ok(!names('a lindyhop class', 'Lindy')); assert.ok(names('see dusk.bot', 'dusk.bot'));
+});
+
+// ── the plan ──
+const page = (at, extra = {}) => ({ path: at, type: 'guide', title: `${at} title`, h1: at, nav: at, keyword: at.split('/').pop().replace(/-/g, ' '), keywords: [], answer: '', faq: [], sections: [], tags: [], connectors: [], related: [], indexable: true, state: { status: 'live', cohort: '01', live_at: '2026-11-12' }, ...extra });
+const seenAt = (impressions, clicks, position, queries = []) => ({ impressions, clicks, position, queries });
+const base = (over = {}) => ({ records: [page('/guides/a')], release: { cohorts: [{ id: '01', released: '2026-11-12' }], pages: {} }, ledger: [], growth, today, siteUrl, products: ['OpenClaw'], ...over,
+  snapshot: { taken: today, pages: {}, index: Object.fromEntries((over.records || [page('/guides/a')]).map((r) => [r.path, { indexed: true, coverage: 'Submitted and indexed', checked: today }])), everClicks: {}, tracked: { keywords: [] }, ranks: {}, answers: { rows: [] }, ...over.snapshot } });
+const kinds = (p) => p.actions.map((a) => `${a.kind} ${a.path}`);
+
+test('a page seen on place 4 to 30 is improved, one already on top is not', () => {
+  const records = [page('/guides/a'), page('/guides/b')];
+  assert.deepEqual(kinds(buildPlan(base({ records, snapshot: { pages: { '/guides/a': seenAt(500, 2, 12), '/guides/b': seenAt(500, 90, 2) } } }))), ['improve /guides/a']);
+});
+test('a good place with few clicks gets a new title', () => {
+  assert.deepEqual(kinds(buildPlan(base({ snapshot: { pages: { '/guides/a': seenAt(1000, 3, 2.4) } } }))), ['retitle /guides/a']);
+});
+test('a question the page shows for but does not answer is an answer job, even from one assistant', () => {
+  const q = 'which ai agent keeps working after somebody closes their laptop lid at night';
+  const p = buildPlan(base({ records: [page('/guides/a', { sections: [{ h: 'where it runs', md: 'an agent keeps going when your laptop is shut. closes, night, lid.' }] })], snapshot: { pages: { '/guides/a': seenAt(3, 0, 9, [{ q, impressions: 1, clicks: 0, position: 9 }]) } } }));
+  assert.deepEqual(kinds(p), ['answer /guides/a']); assert.deepEqual(p.actions[0].questions, [q]);
+  assert.ok(answers(page('/x', { faq: [{ q: 'which ai agent keeps working after i close my laptop lid at night?', a: '' }] }), 'which ai agent keeps working with my laptop lid closed at night'));
+});
+test('volume and difficulty weigh in: a big easy search beats a big hard one and a small easy one', () => {
+  assert.ok(demandOf({ volume: 5000, kd: 2 }, 0) > demandOf({ volume: 5000, kd: 35 }, 0)); assert.ok(demandOf({ volume: 5000, kd: 2 }, 0) > demandOf({ volume: 200, kd: 0 }, 0));
+  assert.equal(demandOf({ volume: 5000, kd: 2 }, 1), 0);
+  const records = [page('/guides/a'), page('/guides/b')], keywords = [{ q: 'x robot', volume: 6000, kd: 2, page: '/guides/b' }, { q: 'x robots', volume: 5000, kd: 2, page: '/guides/b' }];
+  const p = buildPlan(base({ records, snapshot: { pages: { '/guides/a': seenAt(9, 0, 3) }, tracked: { keywords } } }));
+  assert.deepEqual(kinds(p), ['improve /guides/b']); assert.equal(p.actions[0].queries.length, 1, 'the same search in the plural counts once');
+});
+test('a tracked search with a page of its own that does not exist becomes a new page, two a day at most', () => {
+  const keywords = ['one', 'two', 'three'].map((n) => ({ q: `ai agent ${n}`, volume: 5000, kd: 0, page: `/guides/${n}` }));
+  const p = buildPlan(base({ snapshot: { pages: { '/guides/a': seenAt(9, 0, 3) }, tracked: { keywords } } }));
+  assert.equal(p.actions.filter((a) => a.kind === 'new').length, 2); assert.equal(p.actions.find((a) => a.kind === 'new').type, 'guide');
+});
+test('a search about something else never becomes a page', () => {
+  const queries = [{ q: 'moon phases tonight berlin', impressions: 900, clicks: 0, position: 40 }, { q: 'ai agent for bakeries', impressions: 90, clicks: 0, position: 40 }];
+  const p = buildPlan(base({ snapshot: { pages: { '/guides/a': seenAt(9, 0, 3, queries) } } }));
+  assert.deepEqual(p.found.filter((a) => a.kind === 'new').map((a) => a.path), ['/guides/ai-agent-for-bakeries']);
+});
+test('a changed page rests 28 days and until it is judged; a failed try rests 14', () => {
+  const snapshot = { pages: { '/guides/a': seenAt(500, 2, 12) } }, entry = (over) => [{ id: '1', path: '/guides/a', kind: 'improve', at: '2027-01-01', live_at: '2027-01-01', ...over }];
+  assert.equal(buildPlan(base({ snapshot, ledger: entry({ live_at: '2027-01-20', verdict: 'won' }) })).actions.length, 0);
+  assert.equal(buildPlan(base({ snapshot, ledger: entry({}) })).actions.length, 0);
+  assert.equal(buildPlan(base({ snapshot, ledger: entry({ verdict: 'won' }) })).actions.length, 1);
+  assert.equal(buildPlan(base({ snapshot, tries: [{ path: '/guides/a', at: '2027-01-25' }] })).actions.length, 0);
+});
+test('four changes a day, one of them a link when a page waits for one, and a rerun does not start over', () => {
+  const records = 'abcdefg'.split('').map((n) => page(`/guides/${n}`, { tags: ['t'] })), index = Object.fromEntries(records.map((r) => [r.path, { indexed: r.path !== '/guides/g', coverage: 'Discovered - currently not indexed', checked: today }]));
+  const pages = Object.fromEntries('abcd'.split('').map((n) => [`/guides/${n}`, seenAt(500, 1, 12)]));
+  const p = buildPlan(base({ records, snapshot: { pages, index } }));
+  assert.equal(p.actions.length, 4); assert.equal(p.actions.filter((a) => a.kind === 'link').length, 1);
+  const touched = p.actions.flatMap((a) => [a.path, ...(a.from || [])]); assert.equal(new Set(touched).size, touched.length);
+  assert.equal(buildPlan(base({ records, snapshot: { pages, index }, ledger: p.actions.map((a, i) => ({ ...a, id: String(i), at: today })) })).actions.length, 0);
+});
+test('a page is only folded away after day 120, after a refresh, and never with a click', () => {
+  const records = [page('/guides/a', { keyword: 'openclaw safe' }), page('/guides/b', { keyword: 'openclaw safe' })], index = { '/guides/a': { indexed: false, coverage: 'Crawled - currently not indexed', checked: today }, '/guides/b': { indexed: true, checked: today } };
+  const ledger = [{ id: '1', path: '/guides/a', kind: 'improve', at: '2027-01-15', live_at: '2027-01-15', verdict: 'unclear' }], snapshot = { index, pages: { '/guides/b': seenAt(5, 1, 3) } };
+  const run = (day, over = {}) => buildPlan(base({ records, ledger, today: day, snapshot: { ...snapshot, ...over } })).found.filter((a) => a.kind === 'merge').map((a) => a.to);
+  assert.deepEqual(run('2027-03-20'), ['/guides/b']); assert.deepEqual(run('2027-03-01'), []); assert.deepEqual(run('2027-03-20', { everClicks: { '/guides/a': 1 } }), []);
+});
+test('new pages wait for the release gate, and for the loop\'s ten a week', () => {
+  const day = '2027-02-10', monday = loopCohortId(day), older = loopCohortId(addDays(day, -7));
+  const recs = (n, cohort, live_at) => Array.from({ length: n }, (_, i) => page(`/guides/${cohort}-${i}`, { state: { status: 'live', cohort, live_at } }));
+  const room = (records, cohorts, indexed = true) => newPageRoom({ records, release: { cohorts }, growth, today: day, siteUrl, snapshot: { taken: day, pages: Object.fromEntries(records.map((r) => [r.path, seenAt(5, 0, 9)])), index: Object.fromEntries(records.map((r) => [r.path, { indexed, coverage: 'Crawled - currently not indexed' }])) } }).room;
+  const first = { id: '01', released: '2026-11-12' };
+  assert.equal(monday, 'auto-2027-02-08');
+  assert.equal(room(recs(10, older, '2027-02-02'), [first, { id: older, released: '2027-02-02' }]), 2);
+  assert.equal(room(recs(10, older, '2027-02-02'), [first, { id: older, released: '2027-02-02' }], false), 0);
+  assert.equal(room(recs(9, monday, '2027-02-08'), [first, { id: monday, released: '2027-02-08' }]), 1);
+  assert.equal(room(recs(10, monday, '2027-02-08'), [first, { id: monday, released: '2027-02-08' }]), 0);
+});
+test('what won before counts for more', () => {
+  const l = (v, n) => Array.from({ length: n }, () => ({ kind: 'improve', verdict: v }));
+  assert.equal(trackRecord([], 'improve'), 1); assert.ok(trackRecord(l('won', 5), 'improve') > 1.4); assert.ok(trackRecord(l('lost', 5), 'improve') < 0.6);
+});
+
+// ── the judge ──
+const entry = { id: 'e', path: '/a', kind: 'improve', at: '2027-01-01', live_at: '2027-01-01' };
+const one = (clicks, impressions) => ({ '/a': { clicks, impressions } });
+const rest = (clicks, impressions) => ({ '/b': { clicks, impressions } });
+const verdict = (b, a, cb = [100, 5000], ca = [100, 5000], over = {}) => judge({ entry: { ...entry, ...over }, before: { ...one(...b), ...rest(...cb) }, after: { ...one(...a), ...rest(...ca) }, others: ['/b'], last: true, ...over }).verdict;
+test('looks come at 14 and 28 days, once the data has settled', () => {
+  assert.equal(dueLook(entry, '2027-01-16'), null); assert.equal(dueLook(entry, '2027-01-18'), 14); assert.equal(dueLook({ ...entry, looked: 14 }, '2027-01-20'), null); assert.equal(dueLook({ ...entry, looked: 14 }, '2027-02-01'), 28);
+  assert.equal(dueLook({ ...entry, verdict: 'won' }, '2027-03-01'), null); assert.equal(dueLook({ ...entry, live_at: null }, '2027-03-01'), null);
+  assert.deepEqual(windows(entry, 14), { before: ['2026-12-18', '2026-12-31'], after: ['2027-01-02', '2027-01-15'] });
+});
+test('won and lost need a clear move beyond the untouched pages', () => {
+  assert.equal(verdict([20, 900], [60, 900]), 'won'); assert.equal(verdict([60, 900], [20, 900]), 'lost');
+  assert.equal(verdict([20, 900], [23, 900]), 'unclear'); assert.equal(verdict([2, 30], [0, 40]), 'unclear');
+  assert.equal(verdict([20, 900], [60, 900], [100, 5000], [300, 5000]), 'unclear', 'the whole site rose as much');
+  assert.equal(verdict([0, 1000], [0, 100]), 'lost'); assert.equal(verdict([0, 100], [0, 130]), 'unclear');
+});
+test('a new title is judged on the share of people who click', () => {
+  assert.equal(verdict([5, 1000], [60, 2000], undefined, undefined, { kind: 'retitle' }), 'won');
+  assert.equal(verdict([60, 1000], [60, 5000], undefined, undefined, { kind: 'retitle' }), 'lost');
+  assert.equal(verdict([5, 1000], [10, 2000], undefined, undefined, { kind: 'retitle' }), 'unclear');
+});
+test('links and new pages are judged on being found; only lost rewrites are put back', () => {
+  const j = (kind, indexed, last, a = [0, 0]) => judge({ entry: { ...entry, kind }, before: {}, after: one(...a), others: [], indexed, last }).verdict;
+  assert.equal(j('link', true, false), 'won'); assert.equal(j('link', false, false), null); assert.equal(j('link', false, true), 'lost');
+  assert.equal(j('new', true, true, [0, 40]), 'won'); assert.equal(j('new', false, true), 'lost'); assert.equal(j('new', true, true, [0, 3]), 'unclear');
+  assert.ok(reverts(entry, 'lost')); assert.ok(!reverts(entry, 'unclear')); assert.ok(!reverts({ ...entry, kind: 'new' }, 'lost'));
+});
+test('pages changed in the same weeks are not used to compare', () => {
+  const records = ['/a', '/b', '/c', '/d', '/e', '/f', '/g'].map((p) => page(p)), ledger = [entry, { path: '/b', live_at: '2027-01-05' }, { path: '/c', live_at: '2026-10-01', reverted_at: '2026-12-30' }];
+  assert.deepEqual(untouched({ entry, records, ledger, days: 14 }), ['/d', '/e', '/f', '/g']);
+});
+test('lessons stay short, and the unclear ones go first', () => {
+  let t = ''; for (let i = 0; i < 5; i++) t = addLesson(t, `- d ${i === 2 ? 'unclear' : 'won'}: ${i}`, 4);
+  assert.equal(t.split('\n').filter((l) => l.startsWith('- ')).length, 4); assert.doesNotMatch(t, /unclear/);
+});
+
+// ── writing and reviewing ──
+const before = { path: '/guides/a', type: 'guide', title: 'Old', description: 'old', keyword: 'k', tags: ['t'], art: { props: ['s-clock'] }, connectors: [], answer: 'x', sources: [{ label: 'a', url: 'https://a.example/x', checked: '2026-11-12' }], review: { status: 'approved' }, updated: '2026-11-12' };
+const accept = (kind, after, over = {}) => acceptRecord({ kind, before, after, action: { path: '/guides/a', type: 'guide' }, livePaths: new Set(['/guides/b']), today, ...over });
+test('the writer cannot move a page, approve itself or change more than its job', () => {
+  const { record } = accept('improve', { ...before, path: '/evil', art: {}, review: { status: 'approved' }, script: 'x', related: ['/guides/b', '/nope'] });
+  assert.equal(record.path, '/guides/a'); assert.deepEqual(record.art, before.art); assert.equal(record.review.status, 'needs_review'); assert.ok(!('script' in record)); assert.deepEqual(record.related, ['/guides/b']);
+  const t = accept('retitle', { ...before, title: 'New', answer: 'changed' }).record; assert.equal(t.title, 'New'); assert.equal(t.answer, 'x'); assert.equal(t.updated, '2026-11-12');
+});
+test('a link out must be a listed source, and a new source gets today\'s date', () => {
+  assert.match(accept('improve', { ...before, answer: 'see [this](https://spam.example/x)' }).problems[0], /not in sources/);
+  const ok = accept('improve', { ...before, sources: [...before.sources, { label: 'b', url: 'https://b.example', checked: '2020-01-01' }] }); assert.deepEqual(ok.problems, []); assert.equal(ok.record.sources[1].checked, today);
+  assert.equal(accept('improve', { ...before, sources: [{ label: 'b', url: 'javascript:x' }] }).problems.length, 1);
+});
+const good = { approve: true, answers_first: true, useful: true, template_like: false, worse_than_before: false, claims: [{ claim: 'c', support: 's', ok: true }], fetched: [], reasons: [] };
+test('a yes that does not match the reviewer\'s own findings is a no', () => {
+  const ok = (r, mustFetch = []) => verdictOf({ ...good, ...r }, { kind: 'improve', mustFetch }).ok;
+  assert.ok(ok({})); assert.ok(!ok({ approve: false })); assert.ok(!ok({ answers_first: false })); assert.ok(!ok({ template_like: true })); assert.ok(!ok({ claims: [] })); assert.ok(!ok({ claims: [{ claim: 'c', support: '', ok: false }] }));
+  assert.ok(!ok({}, ['https://b.example'])); assert.ok(ok({ fetched: [{ url: 'https://b.example/', loaded: true, supports: true }] }, ['https://b.example']));
+});
+async function write({ writes, review = good, check = async () => [], kind = 'improve' }) {
+  const folder = path.join(temp(), 'w'), calls = [];
+  const claude = async (o) => { calls.push(o); if (o.schema) return { data: review, text: '' }; const w = writes[Math.min(calls.length, writes.length) - 1]; if (typeof w === 'string') return { text: w }; fs.writeFileSync(path.join(o.cwd, 'page.json'), JSON.stringify({ ...before, ...w })); return { text: 'made the answer direct' }; };
+  const out = await writeAndReview({ action: { kind, path: '/guides/a', queries: [{ q: 'k', impressions: 3 }] }, before, livePages: [], folder, claude, check, nimble: null, lessons: '', today, log: quiet });
+  return { out, calls, folder };
+}
+test('an approved page carries the loop\'s stamp, and the reviewer never sees the writer', async () => {
+  const { out, calls, folder } = await write({ writes: [{ answer: 'better' }] });
+  assert.equal(out.ok, true); assert.equal(out.record.review.status, 'approved'); assert.match(out.record.review.by, /seo loop/);
+  assert.notEqual(calls[0].cwd, calls[1].cwd); assert.ok(!calls[1].tools.some((t) => ['Write', 'Edit', 'Bash'].includes(t))); assert.ok(!calls[0].tools.includes('Bash'));
+  assert.ok(!JSON.stringify(calls[1].prompt).includes('made the answer direct')); assert.ok(!fs.existsSync(path.join(folder, 'review', 'lessons.md')));
+});
+test('checks that fail are repaired twice at most, then the page is dropped without a review', async () => {
+  const { out, calls } = await write({ writes: [{ answer: 'b' }], check: async () => ['too long'] });
+  assert.equal(out.ok, false); assert.equal(calls.length, 3); assert.ok(calls.every((c) => !c.schema)); assert.match(calls[1].prompt, /too long/);
+});
+test('a rejected, skipped or unchanged page does not ship', async () => {
+  assert.equal((await write({ writes: [{ answer: 'b' }], review: { ...good, useful: false } })).out.ok, false);
+  assert.match((await write({ writes: ['SKIP: covered'] })).out.why[0], /SKIP/);
+  assert.match((await write({ writes: [{}] })).out.why[0], /changed nothing/);
+});
+test('claude gets no shell, no settings and no keys', () => {
+  const args = claudeArgs({ tools: ['Read', 'Write'], model: 'opus' }).join(' ');
+  for (const flag of ['--restricted', '--safe-mode', '--strict-mcp-config', '--permission-mode dontAsk', '--tools Read,Write']) assert.ok(args.includes(flag), flag);
+  assert.deepEqual(cleanEnv({ PATH: 'p', HOME: 'h', ANYAPI_API_KEY: 'x', DUSK_GSC_CREDENTIALS: 'x', GITHUB_TOKEN: 'x' }), { PATH: 'p', HOME: 'h' });
+});
+test('a fact needs a quote that is in the release notes, and both passes', async () => {
+  const text = '# facts\n\n## a\n- one\n\n## things never to claim\n- x\n', changelog = { releases: [{ version: '0.2.50', date: '2026-12-26', items: [{ text: 'Bots can now be paused from the phone app.' }] }] };
+  const lines = [{ line: 'Bots can be paused from the phone.', version: '0.2.50', quote: 'Bots can now be paused from the phone app.' }, { line: 'Bots can fly.', version: '0.2.50', quote: 'Bots can now fly over the mountains.' }];
+  let n = 0; const claude = async () => ({ data: n++ ? { approved: [1, 2] } : { lines, outdated: ['not in the facts at all'] } });
+  const out = await refreshFacts({ text, changelog, claude, folder: temp(), log: quiet });
+  assert.deepEqual(out.added, ['Bots can be paused from the phone.']); assert.deepEqual(out.outdated, []);
+  assert.match(out.text, /read up to 0\.2\.50\)\n- Bots can be paused from the phone\. \(\/changelog, 0\.2\.50\)\n\n## things never/);
+  assert.equal(await refreshFacts({ text: out.text, changelog, claude, folder: temp(), log: quiet }), null);
+  const twice = withFacts(out.text, [{ line: 'Two.', version: '0.2.51' }], '0.2.51'); assert.equal(twice.match(/from the release notes/g).length, 1); assert.match(twice, /phone\..*\n- Two\./); assert.match(twice, /## things never to claim\n- x/);
+});
+
+// ── shipping ──
+const build = (over = {}) => ({ version: '0.2.50', pages: new Map([['/', '2026-12-20'], ['/a', '2026-12-20']]), moved: new Set(), ...over });
+test('a build that is older than the live site in any way is refused', () => {
+  assert.deepEqual(olderThanLive(build(), build()), []);
+  assert.match(olderThanLive(build({ version: '0.2.49' }), build())[0], /changelog/);
+  assert.match(olderThanLive(build({ version: null }), build())[0], /changelog/);
+  assert.deepEqual(olderThanLive(build({ version: '0.2.100' }), build()), []);
+  assert.match(olderThanLive(build(), build({ pages: new Map([['/', ''], ['/gone', '']]) }))[0], /\/gone/);
+  assert.deepEqual(olderThanLive(build({ moved: new Set(['/gone']) }), build({ pages: new Map([['/', ''], ['/gone', '']]) })), []);
+  assert.match(olderThanLive(build(), build({ pages: new Map([['/a', '2026-12-28']]) }))[0], /newer/);
+});
+test('a live site that cannot be read is never taken for an empty one', async () => {
+  const ok = (body) => ({ ok: true, status: 200, text: async () => body });
+  await assert.rejects(readLive(siteUrl, async () => ({ ok: false, status: 503 })));
+  await assert.rejects(readLive(siteUrl, async () => ok('<html></html>')));
+  const live = await readLive(siteUrl, async (u) => ok(u.endsWith('changelog.json') ? '{"releases":[{"version":"0.2.9"},{"version":"0.2.10"}]}' : u.endsWith('/sitemap.xml') ? '<loc>https://dusk.bot/sitemaps/a.xml</loc>' : '<url><loc>https://dusk.bot/x/</loc><lastmod>2026-12-01</lastmod></url>'));
+  assert.equal(live.version, '0.2.10'); assert.deepEqual([...live.pages], [['/x', '2026-12-01']]);
+});
+test('a live page must be this build\'s page, word for word', async () => {
+  const root = temp(), html = (t) => `<head><title>${t}</title><meta name="description" content="d"></head><main><p>${t} words</p></main>`, answer = (body, status = 200, headers = {}) => async () => ({ status, headers: new Headers(headers), text: async () => body });
+  fs.mkdirSync(path.join(root, 'a')); fs.writeFileSync(path.join(root, 'a', 'index.html'), html('new'));
+  assert.equal(await isLive('/a', siteUrl, { root, fetchImpl: answer(html('new')) }), true); assert.equal(await isLive('/a', siteUrl, { root, fetchImpl: answer(html('old')) }), false);
+  assert.equal(await isLive('/a', siteUrl, { root, fetchImpl: answer(html('new'), 200, { 'x-robots-tag': 'noindex' }) }), false); assert.equal(await isLive('/b', siteUrl, { to: '/a', fetchImpl: answer('', 301, { location: '/a' }) }), true);
+});
+test('a bad deploy is put back, and only a failed way back calls a person', async () => {
+  const run = async (over) => { const did = []; const out = await release({ log: quiet, live: build(), build: () => build(), deploy: async () => { did.push('deploy'); }, undo: async () => { did.push('undo'); }, checks: async () => ['/a'], baseline: async () => [], ...over }); return { out, did }; };
+  const back = await run({}); assert.deepEqual(back.did, ['deploy', 'undo', 'deploy']); assert.equal(back.out.ok, false); assert.deepEqual(back.out.why, ['/a']);
+  const fine = await run({ checks: async () => [] }); assert.deepEqual(fine.did, ['deploy']); assert.equal(fine.out.ok, true);
+  let n = 0; assert.equal((await run({ deploy: async () => { if (!n++) throw new Error('ssh died'); } })).out.why[0], 'ssh died');
+  await assert.rejects(run({ baseline: async () => ['/'] }), NeedsPerson); await assert.rejects(run({ build: () => build({ version: '0.2.1' }) }), NeedsPerson);
+});
+test('undo puts files back, and takes away the ones that were not there', () => {
+  const dir = temp(), a = path.join(dir, 'a'), b = path.join(dir, 'b'), u = new Undo(); fs.writeFileSync(a, '1'); u.keep(a, b); fs.writeFileSync(a, '2'); fs.writeFileSync(b, '2'); u.keep(a); u.restore();
+  assert.equal(fs.readFileSync(a, 'utf8'), '1'); assert.ok(!fs.existsSync(b));
+});
+test('ledgers merge entry by entry and main wins a true clash', () => {
+  assert.deepEqual(merge3({ a: 1, b: 1, c: 1 }, { a: 2, b: 1, c: 2, d: 1 }, { a: 1, b: 3, c: 3, e: 1 }), { a: 2, b: 3, c: 3, d: 1, e: 1 });
+  assert.deepEqual(merge3({ p: { x: 1 } }, {}, { p: { x: 1 }, q: 1 }), { q: 1 });
+  assert.deepEqual(merge3({ cohorts: [{ id: '1' }] }, { cohorts: [{ id: '1' }, { id: 'auto' }] }, { cohorts: [{ id: '1', released: 'd' }, { id: '2' }] }).cohorts, [{ id: '1', released: 'd' }, { id: '2' }, { id: 'auto' }]);
+});
+
+test('merging main sorts out built files, ledgers and pages by itself, and leaves the rest to a person', async () => {
+  const repo = temp(), git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t.test', '-c', 'core.hooksPath=/dev/null', ...a], { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  const put = (f, v) => { fs.mkdirSync(path.dirname(path.join(repo, f)), { recursive: true }); fs.writeFileSync(path.join(repo, f), v); }, save = (m) => { git('add', '-A'); git('commit', '-q', '-m', m); };
+  const html = 'apps/site/public/landing/a/index.html', rel = 'apps/site/seo/release.json', mine = 'apps/site/seo/pages/guide/mine.json', both = 'apps/site/seo/pages/guide/both.json';
+  git('init', '-q', '-b', 'main'); for (const [k, v] of [['user.name', 't'], ['user.email', 't@t.test'], ['core.hooksPath', '/dev/null']]) git('config', k, v);
+  put(html, 'v1'); put(rel, '{"pages":{"/x":1}}'); put(mine, 'v1'); put(both, 'v1'); put('other.txt', 'v1'); save('base');
+  git('switch', '-q', '-c', 'loop'); put(mine, 'loop 1'); save('loop 1'); put(html, 'loop'); put(rel, '{"pages":{"/x":1,"/loop":1}}'); put(mine, 'loop 2'); put(both, 'loop'); save('loop 2');
+  // main took the loop's first change as a squashed copy, and a person changed the other page
+  git('switch', '-q', 'main'); put(html, 'main'); put(rel, '{"pages":{"/x":1,"/main":1}}'); put(mine, 'loop 1'); put(both, 'person'); save('main');
+  git('switch', '-q', 'loop'); const out = await mergeMain({ ref: 'main', repo, log: quiet });
+  const read = (f) => fs.readFileSync(path.join(repo, f), 'utf8');
+  assert.deepEqual(out, { merged: true, replaced: [both] }); assert.equal(read(html), 'main'); assert.deepEqual(JSON.parse(read(rel)).pages, { '/x': 1, '/main': 1, '/loop': 1 }); assert.equal(read(mine), 'loop 2'); assert.equal(read(both), 'person'); assert.equal(git('diff', '--name-only', '--diff-filter=U'), '');
+  git('commit', '-q', '-m', 'merge'); assert.equal((await mergeMain({ ref: 'main', repo, log: quiet })).merged, false);
+  put('other.txt', 'loop'); save('loop 3'); git('switch', '-q', 'main'); put('other.txt', 'main'); save('main 2'); git('switch', '-q', 'loop');
+  await assert.rejects(mergeMain({ ref: 'main', repo, log: quiet }), NeedsPerson); assert.equal(git('status', '--porcelain'), '');
+});

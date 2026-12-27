@@ -53,6 +53,15 @@ export function gscClient({ credentials = process.env[GSC_ENV.credentials], site
       }
       return out;
     },
+    // search analytics rows between two days (inclusive), every page of them
+    async query({ startDate, endDate, dimensions, dataState = 'final' }) {
+      const rows = [];
+      for (let startRow = 0; ; startRow += 25000) {
+        const data = await call(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}/searchAnalytics/query`, { startDate, endDate, dimensions, rowLimit: 25000, startRow, dataState });
+        rows.push(...(data.rows || []));
+        if (!data.rows || data.rows.length < 25000) return rows;
+      }
+    },
     async sitemaps() { return (await call(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}/sitemaps`)).sitemap || []; },
   };
 }

@@ -22,8 +22,8 @@ export function familyOfPage(r) {
 }
 
 // each kind's weight: where it starts, times what its pages of 28 days and older earn against the site's average page. a
-// few pages say little, so five average ones are mixed in. a kind with 5 or more such pages and not one click gets no
-// new pages until that changes
+// few pages of a young site say little, so fifteen average ones are mixed in. a kind with 20 or more such pages and not
+// one click gets no new pages until that changes
 export function weigh({ records, pages, today }) {
   const by = {};
   for (const r of records) {
@@ -33,7 +33,7 @@ export function weigh({ records, pages, today }) {
   const all = Object.values(by).reduce((n, f) => ({ pages: n.pages + f.pages, clicks: n.clicks + f.clicks }), { pages: 0, clicks: 0 }), mean = all.pages ? all.clicks / all.pages : 0;
   return Object.fromEntries(Object.keys(START).map((f) => {
     const { pages: n, clicks } = by[f] || { pages: 0, clicks: 0 };
-    const earned = mean ? Math.min(2, Math.max(0.25, (clicks + 5 * mean) / ((n + 5) * mean))) : 1;
-    return [f, { pages: n, clicks, weight: +(START[f] * earned).toFixed(2), stopped: mean > 0 && n >= 5 && clicks === 0 }];
+    const earned = mean ? Math.min(2, Math.max(0.25, (clicks + 15 * mean) / ((n + 15) * mean))) : 1;
+    return [f, { pages: n, clicks, weight: +(START[f] * earned).toFixed(2), stopped: mean > 0 && n >= 20 && clicks === 0 }];
   }));
 }

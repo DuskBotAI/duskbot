@@ -35,7 +35,7 @@ export function verdictOf(review, { kind, mustFetch }) {
 
 function copyFacts(to, toolkit, record) {
   fs.mkdirSync(path.join(to, 'facts'), { recursive: true });
-  for (const f of ['dusk.md', 'competitors.json', 'vendors.json']) fs.copyFileSync(path.join(seoDir, 'facts', f), path.join(to, 'facts', f));
+  for (const f of ['dusk.md', 'competitors.json', 'vendors.json', 'plans.json']) if (fs.existsSync(path.join(seoDir, 'facts', f))) fs.copyFileSync(path.join(seoDir, 'facts', f), path.join(to, 'facts', f));
   const app = toolkit && path.join(seoDir, 'facts', 'connectors', `${toolkit}.json`);
   if (!app || !fs.existsSync(app)) return;
   // an app's file can be a megabyte: the actions the page names keep every detail, the rest their name, kind and first line

@@ -3,6 +3,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { seoDir } from '../records.mjs';
 
+// the loop's own pace, always under the caps in seo/growth.json. each has its name in the environment (README.md)
+export const PACE = {
+  releaseStart: 20, releaseHigh: 30, releaseLow: 5, highShare: 0.6, lowShare: 0.4, settledDays: 10,
+  writePerDay: 12, stockDays: 2, improvePerDay: 4, linkPerDay: 1, mergePerDay: 1, pageRestDays: 28, retryDays: 14,
+};
+const PACE_ENV = { releaseStart: 'RELEASE_START', releaseHigh: 'RELEASE_HIGH', releaseLow: 'RELEASE_LOW', highShare: 'RELEASE_HIGH_SHARE', lowShare: 'RELEASE_LOW_SHARE', settledDays: 'RELEASE_SETTLED_DAYS', writePerDay: 'WRITE_PER_DAY', stockDays: 'STOCK_DAYS', improvePerDay: 'IMPROVE_PER_DAY', linkPerDay: 'LINK_PER_DAY', mergePerDay: 'MERGE_PER_DAY', pageRestDays: 'PAGE_REST_DAYS', retryDays: 'RETRY_DAYS' };
 export const siteDir = path.join(seoDir, '..');
 export const repoDir = path.join(siteDir, '..', '..');
 
@@ -21,6 +27,8 @@ export function loadSettings(env = process.env) {
     nimbleKey: env.DUSK_NIMBLE_KEY_FILE || path.join(home, '.config', 'nimble', 'key'),
     anyapiKey: env.ANYAPI_API_KEY || '',
     anyapiMonthlyUsd: number(env.DUSK_SEO_ANYAPI_USD, 5),
+    pace: Object.fromEntries(Object.entries(PACE).map(([k, v]) => [k, number(env[`DUSK_SEO_${PACE_ENV[k]}`], v)])),
+    aeo: env.DUSK_SEO_AEO || 'seo/aeo/track.mjs',
     writer: env.DUSK_SEO_WRITER || 'codex',
     codex: env.DUSK_SEO_CODEX || 'codex',
     codexModel: env.DUSK_SEO_CODEX_MODEL || 'gpt-6.3-astra',
@@ -28,12 +36,11 @@ export function loadSettings(env = process.env) {
     claude: env.DUSK_SEO_CLAUDE || 'claude',
     model: env.DUSK_SEO_MODEL || 'opus',
     python: env.DUSK_SEO_PYTHON || 'python3',
-    caps: { claude: number(env.DUSK_SEO_CLAUDE_CAP, 24), codex: number(env.DUSK_SEO_CODEX_CAP, 24), nimble: number(env.DUSK_SEO_NIMBLE_CAP, 300), inspect: number(env.DUSK_SEO_INSPECT_CAP, 400) },
+    caps: { claude: number(env.DUSK_SEO_CLAUDE_CAP, 40), codex: number(env.DUSK_SEO_CODEX_CAP, 48), nimble: number(env.DUSK_SEO_NIMBLE_CAP, 300), inspect: number(env.DUSK_SEO_INSPECT_CAP, 400) },
   };
 }
 
-// the loop's own pace, always under the caps in seo/growth.json
-export const PACE = { newPerDay: 2, newPerWeek: 10, improvePerDay: 4, pageRestDays: 28, retryDays: 14, linkPerDay: 1, mergePerDay: 1 };
+
 // search console settles about three days late
 export const LAG_DAYS = 3;
 export const JUDGE_DAYS = [14, 28];

@@ -38,30 +38,30 @@
     ],
     "bubble": "out for the week?"
   },
-  "og_line": "which limit did you hit?",
+  "og_line": "pick the limit you can live with.",
   "shot": {
     "id": "computer",
     "at": "can i keep claude code and leave the terminal?",
-    "caption": "the tick marks the computer running dusk bot. when it sleeps, your phone loses contact."
+    "caption": "the tick marks the selected computer. when that computer sleeps, a phone paired to it loses contact."
   },
-  "answer": "codex cli is the closest open source alternative to claude code in the terminal.[^1] it works with chatgpt plus at $20 a month.[^2][^3] choose opencode to switch between chatgpt, github copilot and local models.[^4] github copilot pro offers unmetered code completions for $10 a month.[^5] google antigravity starts at $0 with a weekly cap.[^6] if claude's weekly cap is the problem, kimi code starts at $19 a month without one.[^7]",
+  "answer": "codex cli is the nearest swap: an open source terminal agent that runs on a chatgpt plan, $20 a month for plus. choose opencode if you want to change models, local ones included. github copilot pro costs $10 a month. google antigravity starts at $0 with a weekly cap. if claude's weekly limit is what stopped you, kimi code has none and starts at $19 a month, though it still has a five-hour limit.",
   "verdict": {
     "them_title": "claude code",
     "them": [
-      "you already pay for claude pro. the $20 monthly fee includes claude code.[^8]",
-      "you like claude's models and have enough usage for both chat and coding.[^9]",
-      "you want to work in vs code or jetbrains. claude code runs in both.[^10]"
+      "your $20 monthly claude pro plan includes claude code.[^8]",
+      "you have enough usage for both chat and coding.[^9]",
+      "you work in vs code or jetbrains. the jetbrains plugin needs a separate cli install.[^10]"
     ],
     "dusk_title": "an alternative",
     "dusk": [
-      "you need a $0 option. claude's free plan leaves out claude code.[^11]",
-      "you want models besides claude. anthropic doesn't support them even through a gateway.[^12]",
-      "you need an open source licence. anthropic reserves all rights to claude code.[^13]"
+      "you want to start at $0. claude's free plan leaves out claude code.[^11]",
+      "you want other models. anthropic doesn't support them through gateways.[^12]",
+      "you need open source. anthropic reserves all rights to claude code.[^13]"
     ]
   },
   "compare": {
     "h": "what do you gain and lose by switching?",
-    "intro": "on 28 december 2026 we read each maker's pricing, help and licence pages. we picked tools by their strengths and limits on paper, without running them side by side. we make dusk bot.",
+    "intro": "these are picks on paper: we compared what the makers state and did not run them side by side. we make dusk bot. we compared the makers' prices, licences and limits on 28 december 2026.",
     "cols": [
       "why choose it?",
       "plan or model",
@@ -71,9 +71,9 @@
       {
         "label": "Codex CLI",
         "cells": [
-          "an apache 2.0 terminal agent that can run local models",
-          "chatgpt plus, $20 a month. limited $0 rollout on desktop",
-          "usage varies by model and task. weekly limits may apply"
+          "an apache 2.0 terminal agent with local model support",
+          "chatgpt plus, $20 a month",
+          "five-hour window on plus. weekly limits may also apply"
         ],
         "src": [
           1,
@@ -86,8 +86,8 @@
         "label": "OpenCode",
         "cells": [
           "switch providers in an mit-licensed agent",
-          "chatgpt, github copilot, local models or $0 models through zen",
-          "by default it can open files outside your project without asking"
+          "chatgpt, github copilot, local models or temporary $0 models from opencode console",
+          "by default it can read and edit files outside your project without asking"
         ],
         "src": [
           4,
@@ -123,8 +123,8 @@
         "label": "Kilo Code",
         "cells": [
           "an mit-licensed agent for vs code and jetbrains",
-          "a chatgpt subscription or your own api key",
-          "requests stop when you hit your chatgpt limit"
+          "chatgpt go, plus or pro, or your own api key",
+          "requests stop at your chatgpt limit. cloud agent compute costs extra"
         ],
         "src": [
           18,
@@ -150,7 +150,7 @@
         "label": "Kimi Code",
         "cells": [
           "avoid a weekly limit",
-          "kimi plus, $19 a month",
+          "kimi plus, $19 a month internationally",
           "a rolling five-hour limit and monthly credits shared across kimi"
         ],
         "src": [
@@ -172,9 +172,9 @@
       {
         "label": "Grok Build",
         "cells": [
-          "use the editor you knew as cursor",
-          "$0 with limits, or $8 a month for plus",
-          "plus excludes third-party models and cloud agents"
+          "keep using the editor formerly called cursor",
+          "new x subscriptions start at $0 with limits. plus costs $8 a month",
+          "plus shares grok's weekly allowance across apps. no third-party models or cloud agents"
         ],
         "src": [
           25,
@@ -185,9 +185,9 @@
       {
         "label": "dusk bot",
         "cells": [
-          "text a bot running claude code or codex from your phone",
+          "use the paired phone app to message a claude code or codex bot",
           "$0 for personal use on your computer. ai usage is separate",
-          "that computer must stay awake. your plan's limits still apply"
+          "keep dusk bot running and your computer awake. ai limits still apply"
         ],
         "src": [
           28,
@@ -200,43 +200,43 @@
   },
   "sections": [
     {
-      "h": "which coding agent is closest to claude code?",
-      "md": "codex cli comes closest if you work in a terminal. like claude code, codex also runs in your editor.[^10][^2]\n\nif you already have chatgpt plus, you can use that plan in codex.[^2][^3] buying plus to replace claude pro won't cut your bill. each costs $20 month to month.[^8][^3]\n\nyou can also sign in with an api key, though you lose codex cloud.[^2][^3] for a local model, use `--oss` with ollama or lm studio.[^14]"
+      "h": "when would you pick codex cli?",
+      "md": "pick codex cli if you already have chatgpt plus. your plan covers codex in the terminal and editor, where claude code also runs.[^1][^2][^3][^10] plus and claude pro both cost $20 a month.[^8][^3]\n\nan api key means separate usage charges and no codex cloud.[^2][^3] for local models, use `--oss` with ollama or lm studio.[^14]"
     },
     {
       "h": "which claude code limit did i hit?",
-      "md": "on claude pro and max, the five-hour reset only helps if you have usage left this week.[^9] claude chat and claude code draw from both limits.[^9] you can spend your allowance discussing a bug before you start fixing it.\n\n- **weekly limit.** kimi code has none. you can still run out of the monthly credits you share with the rest of kimi.[^7]\n- **five-hour session limit.** kimi code has a rolling five-hour limit too.[^7] chatgpt pro starts at $100 a month and removes that limit for codex. weekly limits can still apply.[^3]\n\nprefer to stay with claude code? ultra costs $200 a month. it removes the five-hour limit for verified accounts. the weekly limit stays.[^8][^9]"
+      "md": "claude chat and claude code share your limits. on pro and max, a five-hour reset won't refill your weekly allowance. you can buy usage credits after hitting either limit.[^9]\n\n- **weekly cap.** kimi code drops it. run out of shared monthly credits and you can't start new tasks.[^7]\n- **five-hour cap.** chatgpt pro starts at $100 a month with no five-hour cap for codex. codex shares a weekly allowance with eligible chatgpt tasks.[^3][^48]\n\nverified claude ultra accounts skip the five-hour cap for $200 a month. the weekly cap stays. max and ultra also cap fable separately each week.[^8][^9]"
     },
     {
       "h": "which claude code alternatives are open source?",
-      "md": "codex cli and goose use the apache 2.0 licence.[^1][^32] opencode and kilo code use mit.[^33][^34] so do pi and kimi code.[^35][^36]\n\nlocal models can work with closed source tools, too. github copilot cli runs models through ollama.[^37] its licence forbids changing the cli itself.[^38]\n\nkeep client projects in neighbouring folders? by default, opencode can reach into both without asking.[^16] pi has no built-in permission system at all.[^21]"
+      "md": "codex cli and goose use apache 2.0.[^1][^32] opencode, kilo code, pi and kimi code use mit.[^33][^34][^35][^36]\n\ngithub copilot cli runs local models through ollama.[^37] its licence forbids modifying the cli.[^38]\n\nby default, opencode can read and edit files outside your project without asking. it asks before reading most `.env` files.[^16] pi has no built-in permission system.[^21]"
     },
     {
       "h": "which alternatives cost $0 to start?",
-      "md": "pick google antigravity for a terminal agent at $0. use up the weekly allowance and you wait for the reset.[^6][^17]\n\ngithub copilot includes 2,000 completions a month at $0. chat and agent work have a separate credit limit. github picks the model.[^5]\n\nopencode zen rotates its $0 models. the chat models on that tier work only inside opencode.[^15]\n\nopenai is rolling out limited codex use in the chatgpt desktop app at $0.[^3] don't count on that offer for the terminal."
+      "md": "pick google antigravity for a $0 terminal agent. once you hit the weekly cap, wait for the reset.[^6][^17]\n\nantigravity needs you to be 18 or older, with a google account in a supported country.[^54]\n\ngithub copilot's $0 plan includes 2,000 monthly completions. chat and agents share a credit limit. github picks the model.[^5]\n\non github copilot, credits beyond your allowance cost one cent each if you set an extra budget.[^5]\n\nopencode console's $0 chat models work only in opencode for a limited time. availability varies by region. some providers keep your data or use it to improve models.[^15]\n\nopencode's zen models run in the us and eu. some of its $0 models keep your requests and use them to improve.[^53]\n\nopenai lists the $0 codex rollout for chatgpt desktop only.[^3]"
     },
     {
       "h": "can i use my claude plan in another coding tool?",
-      "md": "anthropic doesn't let other developers route requests through your claude plan credentials. they also can't offer claude.ai sign-in inside their apps. as of 28 december 2026, that covers the free plan, pro, max and ultra.[^39]\n\nif a tool offers to connect your plan, read [anthropic's current terms](https://code.claude.com/docs/en/legal-and-compliance.md) first. find out which program you're signing in to. compare [claude subscription and api costs](/guides/claude-subscription-vs-api) separately."
+      "md": "sign in to claude code itself. you can use your own plan in the unmodified app, even on a host that meets [anthropic's terms](https://code.claude.com/docs/en/legal-and-compliance.md). other tools can't route requests through your free, pro, max or ultra credentials.[^39]\n\nanthropic's sign-in beta lets you log in to another app. that alone doesn't give it your plan allowance.[^49] compare [claude subscription and api costs](/guides/claude-subscription-vs-api)."
     },
     {
       "h": "can i use my chatgpt plan instead?",
-      "md": "yes. you can sign in to codex with chatgpt.[^2] for go, plus, pro and business, openai also lists amp, devin, kilo code and warp. its open source integrations include opencode and pi.[^40]\n\nopencode lists plus and pro.[^4] kilo code also takes go. at your chatgpt limit, kilo stops the request without charging you extra.[^19]"
+      "md": "yes, but plans vary by app. opencode lists plus and pro.[^4] kilo code also takes go. eligible requests spend your chatgpt allowance.[^19][^40]\n\nat your limit, kilo stops the request without a paid retry. cloud agent compute costs extra. unsupported requests and some failed sign-in renewals can trigger separate charges.[^19]"
     },
     {
       "h": "can i keep claude code and leave the terminal?",
-      "md": "yes. claude code has a desktop app and runs in a browser.[^10]\n\ndusk bot isn't a coding agent. it runs claude code or codex for a bot you can [text from your phone](/claude-code-from-your-phone).[^29][^28] you sign in to the maker's own command-line app with your existing plan.[^29] your provider's terms and usage limits still apply.[^39][^31]\n\ndusk bot is source-available. work use needs a licence.[^41]"
+      "md": "yes. use claude code on desktop, on the web or in claude for ios and android. use remote control to continue a terminal session from your phone.[^10]\n\nin [dusk bot's paired phone app](/claude-code-from-your-phone), message a bot running claude code or codex on your computer.[^28][^29] you sign in to the official cli. your provider's terms and limits still apply.[^29][^31][^39]\n\na new dusk bot starts on full access. it can run commands and edit or delete files without asking.[^52]\n\ndusk bot is source-available. a work licence costs $12 a month.[^41][^30]"
     },
     {
       "h": "what happened to roo code, continue, cline and aider?",
-      "md": "roo code shut down its extension on 15 may 2026.[^42] continue's repository is read-only and no longer maintained.[^43]\n\ncline is joining replit. sign-ups have closed, and cline is winding down accounts and clinepass. credits expire on 15 january 2027. the open source apps keep working with your own provider.[^44]\n\naider's latest package on pypi dates to 12 february 2026.[^45]"
+      "md": "roo code ended support for its vs code extension and archived its repository on 15 may 2026.[^42][^50] continue's repository is read-only and unmaintained.[^43]\n\ncline is joining replit. sign-ups have closed. credits, clinepass, account sign-in and desktop connectors end on 15 january 2027. request a refund for unused credits. the open source apps still work with your own provider.[^44]\n\naider's latest pypi release dates to 12 february 2026.[^45]"
     }
   ],
-  "method": "we used monthly prices without annual discounts. a $0 start means you can get coding help before paying for a model.",
+  "method": "we used monthly prices before annual discounts.",
   "faq": [
     {
       "q": "is github copilot pro cheaper than claude pro for coding?",
-      "a": "yes. copilot pro costs $10 a month and claude pro costs $20.[^5][^8] copilot pro includes 1,500 monthly ai credits. code reviews and agent work use them. completions don't. unused credits expire on the first of the month.[^5]"
+      "a": "yes. copilot pro costs $10 a month and claude pro costs $20.[^5][^8] agent work draws on 1,500 monthly ai credits. completions use none. unused credits expire on the first of each month.[^5] reviews use ai credits and github actions minutes.[^51]"
     },
     {
       "q": "can i still use gemini cli with my google ai pro plan?",
@@ -244,7 +244,7 @@
     },
     {
       "q": "is cursor still an alternative to claude code?",
-      "a": "yes. cursor became grok build on 30 november 2026.[^25] the $0 plan excludes third-party models.[^27] on premium and above, you pay extra for claude with prepaid credits.[^47] compare [cursor alternatives](/alternatives/cursor) if you want a different editor."
+      "a": "yes. cursor became grok build on 30 november 2026.[^25] new individual subscribers need premium ($30 a month) or higher for claude. it costs extra from the first request. use prepaid credits or pay anthropic directly with your api key.[^26][^27][^47] compare [cursor alternatives](/alternatives/cursor)."
     }
   ],
   "updated": "2026-12-28",
@@ -255,47 +255,47 @@
   "connectors": [],
   "sources": [
     {
-      "label": "codex cli and its apache 2.0 licence",
+      "label": "codex cli licence",
       "url": "https://raw.githubusercontent.com/openai/codex/main/README.md",
       "checked": "2026-12-28"
     },
     {
-      "label": "openai on signing in to codex",
+      "label": "codex sign-in",
       "url": "https://learn.chatgpt.com/docs/auth",
       "checked": "2026-12-28"
     },
     {
-      "label": "codex pricing, rollout and usage limits",
+      "label": "codex pricing and limits",
       "url": "https://developers.openai.com/codex/pricing",
       "checked": "2026-12-28"
     },
     {
-      "label": "opencode on chatgpt, github copilot and local models",
+      "label": "opencode providers",
       "url": "https://opencode.ai/docs/providers/",
       "checked": "2026-12-28"
     },
     {
-      "label": "github copilot plans, completions and ai credits",
+      "label": "copilot plans and credits",
       "url": "https://docs.github.com/en/copilot/concepts/billing/usage-based-billing-for-individuals",
       "checked": "2026-12-28"
     },
     {
-      "label": "google antigravity pricing and weekly quota",
+      "label": "antigravity pricing",
       "url": "https://antigravity.google/pricing",
       "checked": "2026-12-28"
     },
     {
-      "label": "kimi membership prices and kimi code limits",
+      "label": "kimi plans and limits",
       "url": "https://www.kimi.ai/help/membership/membership-pricing",
       "checked": "2026-12-28"
     },
     {
-      "label": "anthropic on claude prices and plan allowances",
+      "label": "claude pricing",
       "url": "https://claude.com/pricing",
       "checked": "2026-12-28"
     },
     {
-      "label": "anthropic on the limits claude and claude code share",
+      "label": "shared claude limits",
       "url": "https://support.claude.com/en/articles/11145838-using-claude-code-with-your-pro-or-max-plan",
       "checked": "2026-12-28"
     },
@@ -310,7 +310,7 @@
       "checked": "2026-12-28"
     },
     {
-      "label": "anthropic on using other models through a gateway",
+      "label": "claude code gateways",
       "url": "https://code.claude.com/docs/en/llm-gateway.md",
       "checked": "2026-12-28"
     },
@@ -320,72 +320,72 @@
       "checked": "2026-12-28"
     },
     {
-      "label": "openai on running codex with ollama or lm studio",
+      "label": "codex local models",
       "url": "https://learn.chatgpt.com/docs/config-file/config-advanced",
       "checked": "2026-12-28"
     },
     {
-      "label": "opencode zen model availability",
-      "url": "https://opencode.ai/docs/zen/",
+      "label": "opencode console models and privacy",
+      "url": "https://opencode.ai/docs/console/models/",
       "checked": "2026-12-28"
     },
     {
-      "label": "opencode permissions for files outside the project",
+      "label": "opencode file permissions",
       "url": "https://opencode.ai/docs/permissions/",
       "checked": "2026-12-28"
     },
     {
-      "label": "google antigravity models and credit rules by plan",
+      "label": "antigravity plans",
       "url": "https://antigravity.google/docs/plans",
       "checked": "2026-12-28"
     },
     {
-      "label": "kilo code in vs code and jetbrains",
+      "label": "kilo code editors",
       "url": "https://raw.githubusercontent.com/Kilo-Org/kilocode/main/README.md",
       "checked": "2026-12-28"
     },
     {
-      "label": "kilo code on chatgpt subscriptions and limits",
+      "label": "kilo code and chatgpt billing",
       "url": "https://kilo.ai/docs/ai-providers/openai-chatgpt-plus-pro",
       "checked": "2026-12-28"
     },
     {
-      "label": "kilo code pricing and provider keys",
+      "label": "kilo code pricing",
       "url": "https://kilo.ai/pricing",
       "checked": "2026-12-28"
     },
     {
-      "label": "pi terminal agent, sign-in and permissions",
+      "label": "pi permissions",
       "url": "https://raw.githubusercontent.com/earendil-works/pi/main/README.md",
       "checked": "2026-12-28"
     },
     {
-      "label": "subscriptions that work with pi",
+      "label": "pi subscriptions",
       "url": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/subscriptions.md",
       "checked": "2026-12-28"
     },
     {
-      "label": "goose desktop, command line and local models",
+      "label": "goose and local models",
       "url": "https://raw.githubusercontent.com/aaif-goose/goose/main/README.md",
       "checked": "2026-12-28"
     },
     {
-      "label": "goose permission modes and defaults",
+      "label": "goose permissions",
       "url": "https://goose-docs.ai/docs/guides/managing-tools/goose-permissions",
       "checked": "2026-12-28"
     },
     {
-      "label": "the change from cursor to grok build",
+      "label": "cursor becomes grok build",
       "url": "https://grok.com/news/cursor-is-now-grok-build",
       "checked": "2026-12-28"
     },
     {
-      "label": "x subscription prices for new customers",
+      "label": "new x subscription prices",
       "url": "https://docs.grok.com/x-subscription/pricing",
       "checked": "2026-12-28"
     },
     {
-      "label": "grok build models and features by plan",
+      "label": "grok build plans",
       "url": "https://docs.grok.com/build/agents-window/models-and-pricing",
       "checked": "2026-12-28"
     },
@@ -394,15 +394,15 @@
       "url": "/docs/phone"
     },
     {
-      "label": "dusk bot and the ai apps you sign in to",
+      "label": "dusk bot and ai sign-in",
       "url": "/docs/your-own-server"
     },
     {
-      "label": "dusk bot personal use and billing",
+      "label": "dusk bot billing",
       "url": "/docs/account-and-billing"
     },
     {
-      "label": "dusk bot model choices and plan limits",
+      "label": "dusk bot and plan limits",
       "url": "/docs/bots"
     },
     {
@@ -431,7 +431,7 @@
       "checked": "2026-12-28"
     },
     {
-      "label": "github on using local models in copilot cli",
+      "label": "local models in copilot cli",
       "url": "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/use-byok-models",
       "checked": "2026-12-28"
     },
@@ -441,17 +441,17 @@
       "checked": "2026-12-28"
     },
     {
-      "label": "anthropic on claude plan credentials in third-party apps",
+      "label": "claude code sign-in rules",
       "url": "https://code.claude.com/docs/en/legal-and-compliance.md",
       "checked": "2026-12-28"
     },
     {
-      "label": "openai on which tools can use your chatgpt plan",
+      "label": "chatgpt plans in other apps",
       "url": "https://learn.chatgpt.com/docs/sign-in-with-chatgpt",
       "checked": "2026-12-28"
     },
     {
-      "label": "dusk bot licence and work use",
+      "label": "dusk bot licence",
       "url": "/docs/faq"
     },
     {
@@ -465,7 +465,7 @@
       "checked": "2026-12-28"
     },
     {
-      "label": "cline on joining replit and using your own provider",
+      "label": "cline and replit",
       "url": "https://docs.cline.bot/joining-replit",
       "checked": "2026-12-28"
     },
@@ -475,13 +475,47 @@
       "checked": "2026-12-28"
     },
     {
-      "label": "google on the move from gemini cli to antigravity cli",
+      "label": "gemini cli migration",
       "url": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README.md",
       "checked": "2026-12-28"
     },
     {
-      "label": "grok build usage limits and prepaid models",
+      "label": "grok build billing",
       "url": "https://docs.grok.com/build/agents-window/help/models-and-usage/usage-limits",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "chatgpt pro weekly limits",
+      "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "sign in with claude beta",
+      "url": "https://platform.claude.com/docs/en/manage-claude/oauth-apps/sign-in-with-claude",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "roo code shutdown date",
+      "url": "https://github.com/RooCodeInc/Roo-Code-Docs/blob/main/docs/sunset.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "copilot code review costs",
+      "url": "https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing#pricing-and-usage-cost-considerations-for-copilot-code-review",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot: what it can do without asking",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "opencode: data and privacy",
+      "url": "https://opencode.ai/docs/zen/#privacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google antigravity: who can use it",
+      "url": "https://antigravity.google/docs/faq/#why-cant-i-sign-in-with-my-personal-google-account",
       "checked": "2026-12-28"
     }
   ]

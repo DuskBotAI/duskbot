@@ -13,7 +13,7 @@
     "mac ai assistant",
     "ai agent for mac"
   ],
-  "answer": "on intel (macos 13+), try claude's $0 chat. claude pro controls supported apps you approve ($20/month, 14+). on apple silicon, try siri ai beta (built in where available, 27+) or gemini for app control (15+, $0 rollout in four countries). offline on apple silicon? download a model for jan (13.6+) or lm studio (14+), both $0. pick raycast for shortcuts ($10/month), alter for voice ($0 with local models) or chatgpt for cloud browsing (pro from $100/month).",
+  "answer": "match it to your mac. on apple silicon with macos 27, siri ai is built in, still in beta. gemini can click and type for $0 from macos 15, so far in the us, india, japan and korea. on an intel mac, take claude: chat costs $0 from macos 13, and pro works across your apps for $20 a month from macos 14. jan and lm studio chat offline on apple silicon for $0.",
   "updated": "2026-12-28",
   "voice": 2,
   "review": {
@@ -49,7 +49,7 @@
   },
   "table": {
     "h": "which ai assistants will run on my mac?",
-    "intro": "in the apple menu, open **about this mac**. find **chip** (apple silicon) or **processor** (intel) and your macos version.[^1][^2]\n\nwe compared published requirements, features and prices on 28 december 2026. we make dusk bot.",
+    "intro": "in the apple menu, open **about this mac**. find **chip** (apple silicon) or **processor** (intel) and your macos version.[^1][^2]\n\nwe compared published requirements, features and prices on 28 december 2026. these are picks on paper: we compared what the makers state and did not run them side by side. we make dusk bot.",
     "cols": [
       "assistant",
       "minimum macos",
@@ -208,31 +208,31 @@
   "sections": [
     {
       "h": "what's the best ai assistant for an intel mac?",
-      "md": "**pick claude desktop for intel on macos 13+.**[^10][^11] enable quick entry and leave claude running. double-tap option to ask from any app.[^31] the $0 plan has five-hour and weekly limits.[^13]\n\n**chatgpt** needs macos 14+. intel support ends **15 january 2027**.[^14][^15]\n\nfor voice commands about what's on screen, try **alter**. the faq says macos 13. we'd go by the download, which says 14.[^17] the app costs $0 with local models or your own api keys. your provider may charge.[^18]"
+      "md": "pick claude desktop for intel on macos 13+.[^10][^11] enable quick entry and leave claude running. double-tap option to ask from any app.[^31] the $0 plan has five-hour and weekly limits.[^13]\n\nyou must be at least 18 and in a supported location to use claude.[^41]\n\n**chatgpt** needs macos 14+. intel support ends **15 january 2027**.[^14][^15]\n\nfor voice commands about what's on screen, try **alter**. the faq says macos 13. we'd go by the download, which says 14.[^17] the app costs $0 with local models or your own api keys. your provider may charge.[^18]"
     },
     {
       "h": "can i use siri ai on an m1 mac?",
-      "md": "**yes, on macos 27+ where siri ai is available.** set siri and your mac to the same supported language.[^3]\n\nopen a concert poster and ask “when do the doors open?” siri ai can use what's on screen. daily limits may apply.[^4]\n\nexpressive voices need an m3 or later and 12 gb of unified memory or more. they start with american and british english.[^4]"
+      "md": "yes, on macos 27+ where siri ai is available. set siri and your mac to the same supported language.[^3]\n\nsiri ai is unavailable in mainland china when your apple account region is also set to mainland china.[^3]\n\nopen a concert poster and ask “when do the doors open?” siri ai can use what's on screen. daily limits may apply.[^4]\n\nexpressive voices need an m3 or later and 12 gb of unified memory or more. they start with american and british english.[^4]"
     },
     {
       "h": "which ai can click and type on my mac?",
-      "md": "**claude pro can [click and type](/guides/best-computer-use-agent) in supported apps you approve on macos 14+.** keep your mac awake and claude desktop open.[^12]\n\nask it to copy concert dates into a spreadsheet. on macos 15+, claude works in background windows by default. each session, it asks the first time it needs the whole screen.[^12]\n\nwith screen control, claude can see approved browsers but can't click or type in them. it can't type in terminals or code editors either. for websites, use its built-in browser or claude in chrome.[^12]\n\n**gemini can fill out web forms without taking your cursor.** enable computer use and allow your browser. watch the task on a separate virtual screen. gemini pauses for logins and payments.[^8][^9]\n\nuse a personal google account in english. you must be 18 or older.[^9] the app needs apple silicon, macos 15+, 8 gb of memory, 200 mb to install and a stable internet connection.[^38]"
+      "md": "claude pro can [click and type](/guides/best-computer-use-agent) in supported apps you approve on macos 14+. keep your mac awake and claude desktop open.[^12]\n\nonce you approve an app, claude can use it to change or delete files outside connected folders without asking again.[^12]\n\nask it to copy concert dates into a spreadsheet. on macos 15+, claude works in background windows by default. each session, it asks the first time it needs the whole screen.[^12]\n\nwith screen control, claude can see approved browsers but can't click or type in them. it can't type in terminals or code editors either. for websites, use its built-in browser or claude in chrome.[^12]\n\n**gemini can fill out web forms without taking your cursor.** enable computer use and allow your browser. watch the task on a separate virtual screen. gemini pauses for logins and payments.[^8][^9]\n\nuse a personal google account in english. you must be 18 or older.[^9] the app needs apple silicon, macos 15+, 8 gb of memory, 200 mb to install and a stable internet connection.[^38]"
     },
     {
       "h": "what can chatgpt do on a mac?",
-      "md": "**the cloud browser can keep working after you close your mac.** start on web or mobile. access depends on your paid plan, region, rollout and workspace permissions. free and go exclude it.[^27]\n\n**computer use** works in supported regions. look for **any app** in computer use settings. admins can restrict it. some accounts won't see it. grant screen recording and accessibility. chatgpt asks before using each app unless you chose **always allow**.[^26]\n\n**skydive** takes voice or text instructions on macos 26+. moving your mouse can pause it. click **stop** to end the task.[^39]\n\noutside the eea, uk and switzerland, pro includes skydive and eligible plus users can try it. the plus offer allows up to an hour a week until 10 am pacific time on 2 january 2027. business premium includes skydive wherever chatgpt works.[^39]\n\non the $100 monthly pro plan, expect about five hours a week at default speed. that's if you spend your entire chatgpt work and codex allowance on skydive.[^16][^28][^39]"
+      "md": "the cloud browser can keep working after you close your mac. start on web or mobile. access depends on your paid plan, region, rollout and workspace permissions. free and go exclude it.[^27]\n\n**computer use** works in supported regions. look for **any app** in computer use settings. admins can restrict it. some accounts won't see it. grant screen recording and accessibility. chatgpt asks before using each app unless you chose **always allow**.[^26]\n\n**skydive** takes voice or text instructions on macos 26+. moving your mouse can pause it. click **stop** to end the task.[^39]\n\nafter your included allowance runs out, skydive can use paid credits at 50 per minute at default speed.[^39]\n\noutside the eea, uk and switzerland, pro includes skydive and eligible plus users can try it. the plus offer allows up to an hour a week until 10 am pacific time on 2 january 2027. business premium includes skydive wherever chatgpt works.[^39]\n\non the $100 monthly pro plan, expect about five hours a week at default speed. that's if you spend your entire chatgpt work and codex allowance on skydive.[^16][^28][^39]"
     },
     {
       "h": "is raycast ai worth paying for?",
-      "md": "**raycast can put “shorten this email” on a shortcut.**[^5] pro costs $10 a month for 500 ai credits. some models need pro+ ($20) or higher.[^6] v2 requires apple silicon and macos tahoe.[^29][^37]\n\nonly need to open chat? save the $10. on macos 13+, enable quick entry and double-tap option with claude desktop running.[^10][^31] on apple silicon with macos 15+, press option and space for gemini.[^7]"
+      "md": "raycast can put “shorten this email” on a shortcut.[^5] pro costs $10 a month for 500 ai credits. some models need pro+ ($20) or higher.[^6] v2 requires apple silicon and macos tahoe.[^29][^37]\n\nonly need to open chat? save the $10. on macos 13+, enable quick entry and double-tap option with claude desktop running.[^10][^31] on apple silicon with macos 15+, press option and space for gemini.[^7]"
     },
     {
       "h": "which ai agent still runs on macos 12?",
-      "md": "**dusk bot lists macos 12 monterey as its minimum.** we can't confirm which chips it supports.[^23][^2]\n\neach bot has its own job and memory.[^34] routines can pause for approval. they stop when your mac sleeps or you quit the app.[^25]\n\nwhen you [wake your mac](/agents-when-laptop-closed), a routine less than 12 hours late runs once. bots skip older runs.[^25] don't rely on a sleeping mac for a 9 am ticket sale.\n\ncheck which computer the bot uses. to control your mac's screen, it needs **Accessibility** and **Screen Recording**.[^33] if it clicks send there, the message can go out immediately."
+      "md": "dusk bot lists macos 12 monterey as its minimum. we can't confirm which chips it supports.[^23][^2]\n\na new dusk bot starts on full access. it can change files, and send messages through connected apps, without asking.[^33]\n\neach bot has its own job and memory.[^34] routines can pause for approval. they stop when your mac sleeps or you quit the app.[^25]\n\nwhen you [wake your mac](/agents-when-laptop-closed), a routine less than 12 hours late runs once. bots skip older runs.[^25] don't rely on a sleeping mac for a 9 am ticket sale.\n\ncheck which computer the bot uses. to control your mac's screen, it needs **Accessibility** and **Screen Recording**.[^33] if it clicks send there, the message can go out immediately."
     },
     {
       "h": "which ai assistants work offline on a mac?",
-      "md": "**for offline chat on apple silicon, download a model before you travel.**[^19][^20][^21][^22]\n\nfrom macos 14, pick **lm studio** for [offline document chats](/guides/best-private-ai). ask which dates on a tour schedule fall on weekends.[^20] lm studio recommends at least 16 gb of memory.[^19]\n\n**jan** needs macos 13.6+ and at least 10 gb free. pick a model that fits your memory.[^21] jan doesn't yet remember details across chats.[^32]"
+      "md": "for offline chat on apple silicon, download a model before you travel.[^19][^20][^21][^22]\n\nfrom macos 14, pick **lm studio** for [offline document chats](/guides/best-private-ai). ask which dates on a tour schedule fall on weekends.[^20] lm studio recommends at least 16 gb of memory.[^19]\n\n**jan** needs macos 13.6+ and at least 10 gb free. pick a model that fits your memory.[^21] jan doesn't yet remember details across chats.[^32]"
     }
   ],
   "faq": [
@@ -443,6 +443,11 @@
     {
       "label": "lm studio at home and work",
       "url": "https://lmstudio.ai/blog/free-for-work",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude desktop: who can use it",
+      "url": "https://support.claude.com/en/articles/8114491-get-started-with-claude",
       "checked": "2026-12-28"
     }
   ]

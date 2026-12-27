@@ -15,7 +15,7 @@
     "chatgpt telegram bot",
     "telegram ai assistant"
   ],
-  "answer": "for group reminders, message [@mira](https://t.me/mira). it has a free plan and pro starts at $27 a month.[^3] for email and calendar help, pick poke ($0 or $19 a month for pro).[^5][^6] run openclaw for computer tasks or hermes agent for scheduled reports.[^10][^12] both are open source and free to install.[^8][^14] you cover any hosting and model costs.[^9][^12] for a hosted agent with an ai allowance, pick rakazo standard ($20 monthly or $192 yearly).[^16]",
+  "answer": "for a ready-made bot, message [@mira](https://t.me/mira). it has a free plan, and pro starts at $27 a month. poke is our pick for email and calendar, at $0 or $19 a month. if the bot should work with your own files, make one in botfather and connect it to openclaw or hermes agent, both open source. rakazo hosts an agent for $20 a month. whoever runs the bot gets the messages you send it.",
   "updated": "2026-12-28",
   "voice": 2,
   "review": {
@@ -52,7 +52,7 @@
   },
   "table": {
     "h": "who gets my messages and who pays for the ai?",
-    "intro": "telegram stores bot chats. the bot receives what you send it.[^1][^2] we compared features, privacy and prices on 28 december 2026 using the sources below. we make dusk bot.",
+    "intro": "telegram stores bot chats. the bot receives what you send it.[^1][^2] we compared features, privacy and prices on 28 december 2026 using the sources below. we chose by published prices, features and limits, and did not run them side by side. we make dusk bot.",
     "cols": [
       "tool",
       "pick it for",
@@ -171,15 +171,15 @@
   "sections": [
     {
       "h": "when should i make my own bot?",
-      "md": "**need a contract from your laptop?** run openclaw there and give it access to the folder.[^8] if it's in google drive, mira connects to drive and can summarise documents.[^3]\n\n**mira** can train on your content unless you [opt out by email](https://mira.tg/terms-of-use). it excludes **private mode** messages and replies from training.[^3][^4]\n\n**poke** connects to email and calendar for free. pro adds more capable models and higher limits.[^6] poke says **maximum privacy** excludes your data from model training.[^34] keep government id numbers out of chat.[^7]"
+      "md": "need a contract from your laptop? run openclaw there and give it access to the folder.[^8] if it's in google drive, mira connects to drive and can summarise documents.[^3]\n\nmira lists a minimum age of 14 or the local consent age and requires parent or guardian permission for under-18s.[^4]\n\n**mira** can train on your content unless you [opt out by email](https://mira.tg/terms-of-use). it excludes **private mode** messages and replies from training.[^3][^4]\n\n**poke** connects to email and calendar for free. pro adds more capable models and higher limits.[^6] poke says **maximum privacy** excludes your data from model training.[^34] keep government id numbers out of chat.[^7]\n\npoke can retain connected gmail and calendar data, and its privacy notice allows storage outside your country, including in the us.[^34]"
     },
     {
       "h": "which open source agent works with telegram?",
-      "md": "**[openclaw and hermes agent](/vs/openclaw-vs-hermes-agent) both do.** openclaw runs tools on your computer by default in the main session. set up a sandbox to isolate them.[^10]\n\nscan the qr code in **hermes agent** on desktop to create your bot. choose a model and leave hermes running. send `/sethome` in a group to get scheduled reports there.[^12][^13]"
+      "md": "[openclaw and hermes agent](/vs/openclaw-vs-hermes-agent) both do. openclaw runs tools on your computer by default in the main session. set up a sandbox to isolate them.[^10]\n\nby default, openclaw can run commands that change or delete files it has access to without asking.[^40]\n\nscan the qr code in **hermes agent** on desktop to create your bot. choose a model and leave hermes running. send `/sethome` in a group to get scheduled reports there.[^12][^13]"
     },
     {
       "h": "can a telegram ai bot read my whole group chat?",
-      "md": "**by default, no.** in privacy mode, bots see commands and replies meant for them, messages sent through them and notices when people join or leave.[^25][^13] if an @mention fails, reply to the bot.[^11]\n\na bot can see everything people send from the moment you make it a group admin. turning off privacy mode in botfather and adding the bot back has the same effect. messages from other bots follow separate rules.[^25]\n\n**guest mode** lets you tag a bot without adding it. it sees your message and the one you're replying to. it sees later messages only if you tag it again or reply to it directly.[^25][^26]"
+      "md": "by default, no. in privacy mode, bots see commands and replies meant for them, messages sent through them and notices when people join or leave.[^25][^13] if an @mention fails, reply to the bot.[^11]\n\na bot can see everything people send from the moment you make it a group admin. turning off privacy mode in botfather and adding the bot back has the same effect. messages from other bots follow separate rules.[^25]\n\n**guest mode** lets you tag a bot without adding it. it sees your message and the one you're replying to. it sees later messages only if you tag it again or reply to it directly.[^25][^26]"
     },
     {
       "h": "can i run a telegram ai agent with my laptop off?",
@@ -187,15 +187,15 @@
     },
     {
       "h": "can i control claude code from telegram?",
-      "md": "**yes, if you enable the telegram plugin and keep the session open.** the channels preview needs bun and a claude.ai login or anthropic console api key. team and enterprise need an owner to enable channels. bedrock, google cloud's agent platform and microsoft foundry don't support them.[^17]"
+      "md": "yes, if you enable the telegram plugin and keep the session open. the channels preview needs bun and a claude.ai login or anthropic console api key. team and enterprise need an owner to enable channels. bedrock, google cloud's agent platform and microsoft foundry don't support them.[^17]\n\nif you enable usage credits, claude code costs extra at standard api rates after you reach your pro limit.[^41]"
     },
     {
       "h": "how do i automate telegram replies with n8n?",
-      "md": "**choose the message event in telegram trigger.**[^37] have the ai pull a delivery date from an order confirmation. use **send message** with the original chat id to send back the date.[^38]\n\nn8n cloud starter costs €20 a month billed annually. you get 2,500 runs a month. each incoming message here uses a run.[^20]\n\nuse a separate bot for testing. telegram sends updates to one https address per bot (the webhook). switching to the test address cuts off the live workflow.[^21]"
+      "md": "choose the message event in telegram trigger.[^37] have the ai pull a delivery date from an order confirmation. use **send message** with the original chat id to send back the date.[^38]\n\nn8n cloud starter costs €20 a month billed annually. you get 2,500 runs a month. each incoming message here uses a run.[^20]\n\nn8n cloud can keep order confirmation data in saved workflow runs on servers in frankfurt, germany.[^20]\n\nn8n's telegram trigger can be limited to certain chats or people. leave both filters blank and anyone who can message the bot can start the workflow.[^37]\n\nuse a separate bot for testing. telegram sends updates to one https address per bot (the webhook). switching to the test address cuts off the live workflow.[^21]"
     },
     {
       "h": "who can give my dusk bot instructions on telegram?",
-      "md": "**only you, once you claim it.** you can let in a person or group by name. each dusk bot pairs with a single telegram bot.\n\na new bot starts on **Full access**. by default, emails through connected apps wait for your yes. messages, comments and posts through those apps can go out without asking, [up to 25 a day](/guides/is-it-safe-to-let-ai-control-your-computer).\n\nset **Sending on your behalf** to **Ask every time** to review each send.[^30] this doesn't cover clicks on a website's send button."
+      "md": "only you, once you claim it. you can let in a person or group by name. each dusk bot pairs with a single telegram bot.\n\na new bot starts on **Full access**. by default, emails through connected apps wait for your yes. messages, comments and posts through those apps can go out without asking, [up to 25 a day](/guides/is-it-safe-to-let-ai-control-your-computer).\n\nset **Sending on your behalf** to **Ask every time** to review each send.[^30] this doesn't cover clicks on a website's send button."
     }
   ],
   "steps": {
@@ -412,6 +412,16 @@
     {
       "label": "dusk bot included models",
       "url": "/docs/faq",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw: what it can do without asking",
+      "url": "https://docs.openclaw.ai/tools/exec",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code channels: charges and limits",
+      "url": "https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans",
       "checked": "2026-12-28"
     }
   ]

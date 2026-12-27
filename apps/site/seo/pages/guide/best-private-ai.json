@@ -13,7 +13,7 @@
     "most private ai",
     "private ai"
   ],
-  "answer": "to keep chats on your computer, download a model in jan and go offline. pick lm studio to ask about documents, pocketpal for android or locally ai for iphone. offline chat costs $0 in all four. for cloud chat that staff can't read, pick maple. its $0 plan chooses the model and allows 100 requests a day. web searches use several. for cloud chat without an account, proton lumo costs $0 with message limits.",
+  "answer": "the most private ai is one that runs on your own computer. download a model in jan, go offline, and the chat never leaves the machine. on a phone, use pocketpal or locally ai. all three cost $0. if you need a cloud model, maple is built so its own staff can't read your chats, and $0 covers 100 requests a day. proton's lumo needs no account, though its server reads each message to answer it.",
   "updated": "2026-12-28",
   "voice": 2,
   "review": {
@@ -43,7 +43,7 @@
   "og_line": "who sees your words before you get a reply.",
   "table": {
     "h": "who can read your prompt?",
-    "intro": "offline chat keeps your words on your device. in the cloud, who sees them depends on the model and mode.\n\nwe compared official guides, policies, prices and app store listings on 28 december 2026. we make dusk bot.",
+    "intro": "offline chat keeps your words on your device. in the cloud, who sees them depends on the model and mode.\n\nwe compared official guides, policies, prices and app store listings on 28 december 2026. these are picks on paper: we compared what the makers state and did not run them side by side. we make dusk bot.",
     "cols": [
       "app and mode",
       "who can read it?",
@@ -198,35 +198,35 @@
   "sections": [
     {
       "h": "does saving a chat on my computer keep it private?",
-      "md": "**no. a chat saved on your laptop can still reach a model provider.**\n\nsay you want help softening a resignation letter. in **lm studio**, download a model and disconnect before pasting it.[^6]\n\n**duck.ai** saves chats on your device by default. depending on the model, the provider could see the whole letter, signature included.[^19][^45]"
+      "md": "no. a chat saved on your laptop can still reach a model provider.\n\nsay you want help softening a resignation letter. in **lm studio**, download a model and disconnect before pasting it.[^6]\n\n**duck.ai** saves chats on your device by default. depending on the model, the provider could see the whole letter, signature included.[^19][^45]\n\nduck.ai is unavailable in afghanistan, belarus, china, cuba, iran, kosovo, myanmar, north korea, russia, syria and venezuela.[^49]"
     },
     {
       "h": "what's the most private ai for my computer?",
-      "md": "**jan is our [open source pick](/guides/open-source-ai-assistant) for offline chat.**[^1][^3] it doesn't log prompts. analytics stay off until you opt in. change that anytime in settings.[^2]\n\n**lm studio** handles documents offline once you download a model.[^6] the desktop app is closed source.[^29] cloud models and web search send requests off your computer.[^4]\n\nboth need apple silicon on a mac. jan requires macos 13.6 or later. lm studio needs macos 14 or later.[^31][^30]"
+      "md": "jan is our [open source pick](/guides/open-source-ai-assistant) for offline chat.[^1][^3] it doesn't log prompts. analytics stay off until you opt in. change that anytime in settings.[^2]\n\n**lm studio** handles documents offline once you download a model.[^6] the desktop app is closed source.[^29] cloud models and web search send requests off your computer.[^4]\n\nboth need apple silicon on a mac. jan requires macos 13.6 or later. lm studio needs macos 14 or later.[^31][^30]"
     },
     {
       "h": "which ai works offline on my phone?",
-      "md": "**on android, download a model in pocketpal before going offline.** choose one that fits your phone's memory and storage. leave web search, page reading, remote servers and online voices off.[^7]\n\nour [iphone pick](/guides/best-ai-app-for-iphone), **locally ai**, runs on ios 18.1 or later. skip lm link for offline chat.[^8] pocketpal works from ios 15.1.[^32]"
+      "md": "on android, download a model in pocketpal before going offline. choose one that fits your phone's memory and storage. leave web search, page reading, remote servers and online voices off.[^7]\n\nour [iphone pick](/guides/best-ai-app-for-iphone), **locally ai**, runs on ios 18.1 or later. skip lm link for offline chat.[^8] pocketpal works from ios 15.1.[^32]"
     },
     {
       "h": "can cloud chat keep staff out?",
-      "md": "**confer and maple encrypt prompts on your device.** only isolated parts of the server, called enclaves, can open them.[^9][^12]\n\n**confer** checks the software handling your chat against a public log of signed releases.[^9] its founder says some users missed features of proprietary models.[^33]\n\nwith **maple**, your app verifies maple's enclave. that enclave checks the one running the model. web searches send the model's query to kagi.[^13] maple can collect your ip address.[^34]\n\nmaple pro costs $20 a month and includes $20 of usage at each model's rate.[^35]"
+      "md": "confer and maple encrypt prompts on your device. only isolated parts of the server, called enclaves, can open them.[^9][^12]\n\nif you use up maple pro's monthly balance, extra credits cost more. maple never buys them for you.[^35]\n\nmaple's terms require you to be at least 18, even on the free plan.[^50]\n\n**confer** checks the software handling your chat against a public log of signed releases.[^9] its founder says some users missed features of proprietary models.[^33]\n\nwith **maple**, your app verifies maple's enclave. that enclave checks the one running the model. web searches send the model's query to kagi.[^13] maple can collect your ip address.[^34]\n\nmaple pro costs $20 a month and includes $20 of usage at each model's rate.[^35]"
     },
     {
       "h": "can proton read my lumo chats?",
-      "md": "**proton's model server reads the whole conversation with every message.** proton can't decrypt your saved history.[^15][^16] guest chats disappear when the session ends.[^17]\n\nwith web search on, partners may get a simplified version of your question.[^16]\n\nsend feedback and lumo's team gets your anonymised prompt and reply. for apertus replies, university researchers may get both along with your feedback.[^16]\n\nproton publishes lumo's app code.[^36]"
+      "md": "proton's model server reads the whole conversation with every message. proton can't decrypt your saved history.[^15][^16] guest chats disappear when the session ends.[^17]\n\nwith web search on, partners may get a simplified version of your question.[^16]\n\nsend feedback and lumo's team gets your anonymised prompt and reply. for apertus replies, university researchers may get both along with your feedback.[^16]\n\nproton publishes lumo's app code.[^36]"
     },
     {
       "h": "how long can providers keep my prompt?",
-      "md": "**duck.ai providers normally delete prompts and replies after answering.** duck.ai's terms allow up to 30 days, longer for safety or legal reasons.[^19][^45]\n\n**duck.ai** includes claude haiku on its $0 plan without an account.[^20][^21][^46] to keep prompts from the host, choose a model marked **zero provider visibility**.[^45]\n\n**kagi** lets you keep threads permanently. paid plans cap usage by token cost.[^25] providers have their own limits. kagi lists 30 days for claude models across several providers, two years for flagged prompts.[^26]"
+      "md": "duck.ai providers normally delete prompts and replies after answering. duck.ai's terms allow up to 30 days, longer for safety or legal reasons.[^19][^45]\n\n**duck.ai** includes claude haiku on its $0 plan without an account.[^20][^21][^46] to keep prompts from the host, choose a model marked **zero provider visibility**.[^45]\n\n**kagi** lets you keep threads permanently. paid plans cap usage by token cost.[^25] providers have their own limits. kagi lists 30 days for claude models across several providers, two years for flagged prompts.[^26]"
     },
     {
       "h": "which venice mode is private?",
-      "md": "**only end-to-end encryption hides your prompt from venice.** you need a paid account and a supported model. pro costs $18 a month. some models use credits.[^22][^23] you lose web search, link reading, uploads and memory.[^44]\n\npaid **tee** mode isolates the model, but venice's relay can read your prompt.[^44] **private**, the default, relies on contracts. in **anonymous**, assume the provider saves it.[^22]"
+      "md": "only end-to-end encryption hides your prompt from venice. you need a paid account and a supported model. pro costs $18 a month. some models use credits.[^22][^23] you lose web search, link reading, uploads and memory.[^44]\n\nvenice pro includes 100 credits a month. encrypted models billed by credit cost extra beyond that.[^51]\n\npaid **tee** mode isolates the model, but venice's relay can read your prompt.[^44] **private**, the default, relies on contracts. in **anonymous**, assume the provider saves it.[^22]"
     },
     {
       "h": "what stays local in a dusk bot routine?",
-      "md": "**a weekly notes summary can run on your computer.** set up a dusk bot routine with a local model in ollama or lm studio.[^37][^38] chats, files and memory stay on disk.[^39]\n\nkeep the computer awake and dusk bot open. when you return, routines missed by less than 12 hours run once. older runs get skipped.[^37]\n\nconnected apps like gmail see what the bot does there. choose a cloud model and your prompts go straight to its provider.[^39] dusk bot is source-available. work use needs a licence.[^40]"
+      "md": "a weekly notes summary can run on your computer. set up a dusk bot routine with a local model in ollama or lm studio.[^37][^38] chats, files and memory stay on disk.[^39]\n\nnew dusk bots start on full access, so their routines can edit or delete files and change connected apps without asking.[^48]\n\nkeep the computer awake and dusk bot open. when you return, routines missed by less than 12 hours run once. older runs get skipped.[^37]\n\nconnected apps like gmail see what the bot does there. choose a cloud model and your prompts go straight to its provider.[^39] dusk bot is source-available. work use needs a licence.[^40]"
     }
   ],
   "faq": [
@@ -477,6 +477,25 @@
     {
       "label": "chatgpt data controls",
       "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot: what it can do without asking",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "duck.ai: who can use it",
+      "url": "https://duckduckgo.com/duckduckgo-help-pages/duckai/duckai-unsupported-regions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "maple chat: who can use it",
+      "url": "https://maple.ai/terms",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "venice: charges and limits",
+      "url": "https://venice.ai/mobile/purchase-credits",
       "checked": "2026-12-28"
     }
   ]

@@ -14,7 +14,7 @@
     "iphone ai assistant",
     "ai agent app"
   ],
-  "answer": "pick chatgpt for everyday questions ($0, ios 18+).[^7][^8] ask siri for alarms.[^18] siri ai sends messages on eligible iphones (ios 27, outside the eu).[^16][^17] for $0, pick claude for drafts,[^9] perplexity for cited answers,[^11] gemini agent for google apps where available,[^15] or poke in apple messages.[^20][^21] offline, pick pocketpal or locally ai ($0).[^5][^13] private llm includes family sharing ($4.99 once for new buyers).[^6][^19][^26]",
+  "answer": "if you only want one, get chatgpt: $0 to start, on ios 18 or later. ask siri for alarms, and siri ai to send messages if you have an iphone 15 pro, 16 or later outside the eu. claude is our pick for writing and perplexity for answers with sources. gemini suits google users but can't set an alarm on an iphone. for flights, pocketpal and locally ai chat offline for $0.",
   "updated": "2026-12-28",
   "voice": 2,
   "review": {
@@ -44,7 +44,7 @@
   "og_line": "which apps work on the iphone you have.",
   "table": {
     "h": "which ai apps work on an older iphone?",
-    "intro": "find your ios version and model in settings, then general, then about.[^1] **yes** means the maker says you can get a new reply offline.\n\nwe compared app store listings, plan details and help pages on 28 december 2026. prices are in us dollars. we make dusk bot.",
+    "intro": "find your ios version and model in settings, then general, then about.[^1] **yes** means the maker says you can get a new reply offline.\n\nwe compared app store listings, plan details and help pages on 28 december 2026. prices are in us dollars. we picked from what each maker publishes and did not run the tools side by side. we make dusk bot.",
     "cols": [
       "app",
       "lowest ios",
@@ -201,19 +201,19 @@
   "sections": [
     {
       "h": "which iphones get siri ai?",
-      "md": "**a standard iphone 15 misses out.** you need ios 27 on an iphone 15 pro model, an iphone 16 or later, an iphone air or an iphone duo.[^16]\n\nsiri ai isn't available on iphone in the eu. in mainland china, it won't work if your apple account region is also mainland china.[^16]\n\nyou must be 13 or older. set your iphone and siri to the same supported language. open settings, tap siri, then **try siri ai (beta)**. you might join a waiting list.[^16][^17]"
+      "md": "a standard iphone 15 misses out. you need ios 27 on an iphone 15 pro model, an iphone 16 or later, an iphone air or an iphone duo.[^16]\n\nsiri ai isn't available on iphone in the eu. in mainland china, it won't work if your apple account region is also mainland china.[^16]\n\nyou must be 13 or older. set your iphone and siri to the same supported language. open settings, tap siri, then **try siri ai (beta)**. you might join a waiting list.[^16][^17]"
     },
     {
       "h": "can an ai assistant send a text for me?",
-      "md": "**siri ai can send the text.** ask it to tell your brother you're at gatwick. it can also find details in mail and create calendar events.[^17]\n\nwant a gentler way to say “you've gone to the wrong airport”? ask claude for a draft.[^9]\n\nwith **poke**, you text the assistant itself. sign up and connect your calendar on the $0 plan. then open apple messages and ask poke what's on your calendar today.[^20][^21]"
+      "md": "siri ai can send the text. ask it to tell your brother you're at gatwick. it can also find details in mail and create calendar events.[^17]\n\nleave **automatically send messages** off if you want siri to confirm each text first.[^32]\n\nwant a gentler way to say “you've gone to the wrong airport”? ask claude for a draft.[^9]\n\nwith **poke**, you text the assistant itself. sign up and connect your calendar on the $0 plan. then open apple messages and ask poke what's on your calendar today.[^20][^21]"
     },
     {
       "h": "which ai app should i download if i only want one?",
-      "md": "**pick chatgpt on ios 18 or later.** talk through a problem, type a follow-up or make an image. the $0 plan limits voice, uploads and image creation.[^7][^8]\n\nif chatgpt asks for approval in voice mode, tap the controls on screen. a spoken yes won't work.[^22]\n\nfor writing, pick **claude**. dictate an email, then ask it to keep the dates and cut the apologies.[^9]\n\nchoose **perplexity** for links to sources.[^11] if you ask whether a suit bag counts as hand luggage, follow the link to your airline's rule before you pack."
+      "md": "pick chatgpt on ios 18 or later. talk through a problem, type a follow-up or make an image. the $0 plan limits voice, uploads and image creation.[^7][^8]\n\nif chatgpt asks for approval in voice mode, tap the controls on screen. a spoken yes won't work.[^22]\n\nfor writing, pick **claude**. dictate an email, then ask it to keep the dates and cut the apologies.[^9]\n\nchoose **perplexity** for links to sources.[^11] if you ask whether a suit bag counts as hand luggage, follow the link to your airline's rule before you pack."
     },
     {
       "h": "can gemini set an alarm on my iphone?",
-      "md": "**no.** gemini on iphone can't set alarms or send sms directly.[^14]\n\npick gemini agent to turn dates in gmail into calendar events. it's rolling out at $0 in the us, canada, australia and south korea. you need a personal google account and must be at least 18.[^15]\n\nelsewhere, claude's $0 plan also connects to gmail, google calendar and drive.[^10][^24]"
+      "md": "**no.** gemini on iphone can't set alarms or send sms directly.[^14]\n\nwith gemini history on, google can save excerpts from your emails and use them to train its ai.[^30]\n\npick gemini agent to turn dates in gmail into calendar events. it's rolling out at $0 in the us, canada, australia and south korea. you need a personal google account and must be at least 18.[^15]\n\nelsewhere, claude's $0 plan also connects to gmail, google calendar and drive.[^10][^24]\n\nanthropic stores what claude retrieves from google with your chat. it can train on content you paste if you opt in.[^24]"
     },
     {
       "h": "what can i use instead of siri ai in the eu?",
@@ -221,7 +221,7 @@
     },
     {
       "h": "which assistants can keep working with my computer off?",
-      "md": "**claude duet runs in the cloud** and sends a morning brief. in supported billing countries, claude pro ($20 billed monthly) includes this separate app. duet uses your plan's limits.[^10][^23]\n\na chatgpt dot is an [ai agent](/personal-ai-agent) with its own cloud computer for connected apps. chatgpt plus costs $20 a month.[^8] dots are rolling out to plus subscribers aged 18 and over in supported regions, including the european economic area. access isn't guaranteed. you can't text a dot on plus.[^25]\n\nto message your dusk bot assistants with your computer off, link the iphone app to dusk cloud. dusk cloud plus costs $20 a month.[^27][^28] for personal use, pair the app with your own computer for $0. keep that computer awake with dusk bot open.[^27][^28]"
+      "md": "**claude duet runs in the cloud** and sends a morning brief. in supported billing countries, claude pro ($20 billed monthly) includes this separate app. duet uses your plan's limits.[^10][^23]\n\nif your claude plan is billed in the uk, switzerland or the eea, duet is still waitlist only.[^31]\n\na chatgpt dot is an [ai agent](/personal-ai-agent) with its own cloud computer for connected apps. chatgpt plus costs $20 a month.[^8] dots are rolling out to plus subscribers aged 18 and over in supported regions, including the european economic area. access isn't guaranteed. you can't text a dot on plus.[^25]\n\nto message your dusk bot assistants with your computer off, link the iphone app to dusk cloud. dusk cloud plus costs $20 a month.[^27][^28] for personal use, pair the app with your own computer for $0. keep that computer awake with dusk bot open.[^27][^28]"
     },
     {
       "h": "which ai app works on a plane without wi-fi?",
@@ -384,6 +384,21 @@
     {
       "label": "openai on active scheduled tasks by plan",
       "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "gemini agent: data and privacy",
+      "url": "https://support.google.com/gemini/answer/16836988",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude duet: who can use it",
+      "url": "https://support.claude.com/en/articles/17631495-get-started-with-claude-duet",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "siri ai: what it can do without asking",
+      "url": "https://support.apple.com/en-gb/guide/iphone/iphc28624b81abc/27/ios/27",
       "checked": "2026-12-28"
     }
   ]

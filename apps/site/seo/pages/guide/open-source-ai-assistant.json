@@ -45,7 +45,7 @@
   "og_line": "read the licence before the feature list.",
   "table": {
     "h": "which ai assistants are open source?",
-    "intro": "our six picks come first. we compared licences, release notes and project docs on 28 december 2026. we make dusk bot.",
+    "intro": "our six picks come first. we compared licences, release notes and project docs on 28 december 2026. these are picks on paper: we did not run the projects side by side. we make dusk bot.",
     "cols": [
       "project",
       "licence",
@@ -179,7 +179,7 @@
     },
     {
       "h": "which ai assistants can i use at work for free?",
-      "md": "**all six picks allow paid work without a licence fee.** to skip a model subscription, run jan on your own computer with a local model that's free for commercial use.[^1][^38] on a mac, you'll need apple silicon.[^40] openclaw has no paid tier. hosting and model fees depend on what you choose.[^36][^43]\n\nself-host **rakazo** for $0 in licence fees and supply the computer and model. rakazo cloud standard includes ai for $20 a month or $192 a year.[^37] on apple silicon with macos 26 or later, the desktop app can skip docker if it includes the server bundle.[^12]\n\n**librechat** gives everyone a separate login and lets you share agents with a group.[^52] you run the server. docker compose installs the services it needs.[^18]"
+      "md": "**all six picks allow paid work without a licence fee.** to skip a model subscription, run jan on your own computer with a local model that's free for commercial use.[^1][^38] on a mac, you'll need apple silicon.[^40] openclaw has no paid tier. hosting and model fees depend on what you choose.[^36][^43]\n\nself-host **rakazo** for $0 in licence fees and supply the computer and model. rakazo cloud standard includes ai for $20 a month or $192 a year.[^37] on apple silicon with macos 26 or later, the desktop app can skip docker if it includes the server bundle.[^12]\n\nrakazo cloud standard includes a monthly ai allowance. when it runs out, extra credits cost more.[^57]\n\nrakazo's data agreement rules out training on customers' personal data.[^55]\n\n**librechat** gives everyone a separate login and lets you share agents with a group.[^52] you run the server. docker compose installs the services it needs.[^18]\n\nlibrechat keeps chats in your own database. with a cloud model, prompts and attachments still go to that company.[^56]"
     },
     {
       "h": "which ai assistants work fully offline?",
@@ -187,7 +187,7 @@
     },
     {
       "h": "which open source ai agent can i use from my phone?",
-      "md": "**openclaw** works in whatsapp, telegram, slack and discord.[^43] for imessage you need a mac signed in to messages, even if openclaw runs elsewhere.[^53]\n\n**rakazo** has iphone and android apps for managing several bots. start jobs by email or on a schedule and see each run.[^12]"
+      "md": "**openclaw** works in whatsapp, telegram, slack and discord.[^43] for imessage you need a mac signed in to messages, even if openclaw runs elsewhere.[^53]\n\nby default, a new sender has to ask to pair with openclaw, and you approve them.[^43]\n\n**rakazo** has iphone and android apps for managing several bots. start jobs by email or on a schedule and see each run.[^12]\n\nyou must be 13 or older to use rakazo's hosted service and phone apps.[^58]\n\nrakazo's scheduled jobs can send messages or change records without asking, if your away settings allow it.[^54]"
     },
     {
       "h": "are open source ai agents safe?",
@@ -478,6 +478,31 @@
     {
       "label": "openclaw imessage setup",
       "url": "https://docs.openclaw.ai/channels/imessage",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo: what it can do without asking",
+      "url": "https://rakazo.com/docs/approvals/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo: data and privacy",
+      "url": "https://rakazo.com/dpa/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "librechat: data and privacy",
+      "url": "https://www.librechat.ai/docs/compare/librechat_for_companies",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo: charges and limits",
+      "url": "https://rakazo.com/docs/account/#billing-on-rakazocom",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo: who can use it",
+      "url": "https://rakazo.com/terms/#your-account",
       "checked": "2026-12-28"
     }
   ]

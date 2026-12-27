@@ -15,7 +15,7 @@
     "ai you can text",
     "ai assistant sms"
   ],
-  "answer": "in the us, text voxie at 505-578-0813 without mobile data.[^1] up to three replies daily cost $0 plus any carrier fees.[^33] ohai has $0 reminders. shared calendars need premium, from $9.99 monthly.[^5] martin takes calls and texts for $35 monthly.[^7][^8] for group scheduling, ask if carly's $35 personal plan includes sms.[^9][^10] for your own number, connect openclaw to twilio.[^12] our example costs $7.87 monthly plus setup.[^22][^24]",
+  "answer": "in the us, text voxie at 505-578-0813. it answers by plain sms with no app or account, up to three replies a day for $0. ohai sends reminders for $0, with family plans from $9.99 a month. martin takes texts and calls for $35 a month. to text your own agent, connect openclaw, hermes agent or dusk bot to a twilio number. our example comes to $7.87 a month plus setup.",
   "updated": "2026-12-28",
   "voice": 2,
   "review": {
@@ -51,7 +51,7 @@
   },
   "table": {
     "h": "how do sms assistants compare?",
-    "intro": "voxie gives you a number to text. openclaw, hermes agent and dusk bot use your own twilio number.\n\nwe compared features, limits and prices on the makers' sites on 28 december 2026. we make dusk bot.",
+    "intro": "voxie gives you a number to text. openclaw, hermes agent and dusk bot use your own twilio number.\n\nwe compared features, limits and prices on the makers' sites on 28 december 2026. we picked from what each maker publishes and did not run the tools side by side. we make dusk bot.",
     "cols": [
       "assistant",
       "use it for",
@@ -66,7 +66,11 @@
           "$0 for up to three replies daily, $5 for 100 more",
           "calls share the allowance. your carrier may charge"
         ],
-        "src": [1, 3, 33]
+        "src": [
+          1,
+          3,
+          33
+        ]
       },
       {
         "label": "ohai",
@@ -75,7 +79,10 @@
           "$0 for basic reminders. premium starts at $9.99 a month",
           "shared calendars and family task assignments need premium"
         ],
-        "src": [4, 5]
+        "src": [
+          4,
+          5
+        ]
       },
       {
         "label": "martin",
@@ -84,7 +91,10 @@
           "basic $35 a month, or $21 a month billed yearly",
           "basic handles two tasks at a time"
         ],
-        "src": [7, 8]
+        "src": [
+          7,
+          8
+        ]
       },
       {
         "label": "carly",
@@ -93,7 +103,10 @@
           "personal $35 a month, organization $35 per seat a month plus fees",
           "carly's pricing pages disagree about sms on personal"
         ],
-        "src": [9, 10]
+        "src": [
+          9,
+          10
+        ]
       },
       {
         "label": "openclaw",
@@ -102,7 +115,11 @@
           "$0 for the software, plus twilio",
           "direct texts only. twilio needs a public https address for openclaw"
         ],
-        "src": [11, 12, 13]
+        "src": [
+          11,
+          12,
+          13
+        ]
       },
       {
         "label": "hermes agent",
@@ -111,7 +128,11 @@
           "$0 for the software, plus twilio",
           "twilio needs to reach your server over the internet"
         ],
-        "src": [14, 15, 16]
+        "src": [
+          14,
+          15,
+          16
+        ]
       },
       {
         "label": "dusk bot",
@@ -120,34 +141,38 @@
           "$0 for personal use on your computer, plus twilio",
           "requires your own twilio number"
         ],
-        "src": [17, 18, 19]
+        "src": [
+          17,
+          18,
+          19
+        ]
       }
     ]
   },
   "sections": [
     {
       "h": "which ai can i text without an app?",
-      "md": "**a flip phone works if your carrier can deliver the text.** you need sms service. you can skip the data plan and account.[^1] use the line for your mobile number's region.[^32]\n\n- **us** (voxie) 505-578-0813[^2]\n- **canada** (soarie) 365-648-5011[^2]\n- **puerto rico** (mia) 939-938-0044[^3]\n\nvoxie can search the web.[^3] for a pharmacy's sunday hours, give the street and town. ask for the hours in the reply. a link is little use without data."
+      "md": "a flip phone works if your carrier can deliver the text. you need sms service. you can skip the data plan and account.[^1] use the line for your mobile number's region.[^32]\n\n- **us** (voxie) 505-578-0813[^2]\n- **canada** (soarie) 365-648-5011[^2]\n- **puerto rico** (mia) 939-938-0044[^3]\n\nvoxie can search the web.[^3] for a pharmacy's sunday hours, give the street and town. ask for the hours in the reply. a link is little use without data."
     },
     {
       "h": "can i text chatgpt?",
-      "md": "**openai lists calls and whatsapp for 1-800-chatgpt, but no plain sms.** in a supported country, call **1-800-242-8478** from a us or canadian number without an account. in the us and canada, openai covers 30 minutes a month. your carrier may charge.[^20]\n\nwhatsapp access depends on your number's country code. eligible numbers in the european economic area and türkiye may still have to wait. usage limits apply.[^20]\n\npoke lists apple messages, telegram, whatsapp and rcs. plain sms is missing from that list.[^21] compare [assistants you can text in those apps](/alternatives/ai-assistant-you-text)."
+      "md": "openai lists calls and whatsapp for 1-800-chatgpt, but no plain sms. in a supported country, call **1-800-242-8478** from a us or canadian number without an account. in the us and canada, openai covers 30 minutes a month. your carrier may charge.[^20]\n\nwhatsapp access depends on your number's country code. eligible numbers in the european economic area and türkiye may still have to wait. usage limits apply.[^20]\n\npoke lists apple messages, telegram, whatsapp and rcs. plain sms is missing from that list.[^21] compare [assistants you can text in those apps](/alternatives/ai-assistant-you-text)."
     },
     {
       "h": "which ai can i text about a change of plans?",
-      "md": "**ohai's shared family calendar needs premium.**[^5] create an account and connect your calendar. if swim practice moves to thursday, text ohai the new time and ask for a pickup reminder.[^4]\n\nadd a grandparent as a connection. they can get the reminder by sms without the app, but can't change the assignment.[^6]\n\n**martin** takes calls as well as texts.[^7] basic handles two tasks at once and has a seven-day trial.[^8]\n\n**carly** can poll a group for a meeting time. its pricing page lists sms on personal.[^9] its rates page reserves texts for organization. before paying, confirm your plan and fees. carly lists $20.50 for setup and $2.50 to $3 a month for messaging. toll-free registration costs $0.[^10]\n\na single-segment ai text costs half a credit to the us or canada and 1.6 credits to puerto rico. longer replies can add a surcharge per segment.[^10]"
+      "md": "ohai's shared family calendar needs premium.[^5] create an account and connect your calendar. if swim practice moves to thursday, text ohai the new time and ask for a pickup reminder.[^4]\n\nohai records your texts, and its terms let it use conversation content to train models.[^36]\n\nadd a grandparent as a connection. they can get the reminder by sms without the app, but can't change the assignment.[^6]\n\n**martin** takes calls as well as texts.[^7] basic handles two tasks at once and has a seven-day trial.[^8]\n\nyou must be 18 or older to use martin, including by text.[^40]\n\n**carly** can poll a group for a meeting time. its pricing page lists sms on personal.[^9] its rates page reserves texts for organization. before paying, confirm your plan and fees. carly lists $20.50 for setup and $2.50 to $3 a month for messaging. toll-free registration costs $0.[^10]\n\ncarly includes 200 monthly credits per organization seat, and a one-time top-up of 200 more costs $35.[^10]\n\na single-segment ai text costs half a credit to the us or canada and 1.6 credits to puerto rico. longer replies can add a surcharge per segment.[^10]"
     },
     {
       "h": "how do i get my own ai phone number?",
-      "md": "**start with a paid twilio account.** buy a local us number. to reply to us phones, register for a2p 10dlc.[^23][^26] add the number to your campaign's messaging service. wait for campaign approval and number registration before sending.[^26][^12]\n\n**openclaw** connects to twilio through its sms plugin. give twilio a public https address for your openclaw gateway. only direct texts work.[^12]\n\n**hermes agent** needs a public server address for incoming texts. it splits replies longer than 1,600 characters.[^15]\n\nin **dusk bot**, ask your bot to set up sms on your twilio number.[^17] paste your twilio account sid and auth token into that chat. claim the bot with the pairing link or code.\n\ndusk bot cuts sms replies at 640 characters and sends up to 30 an hour. twilio bills you for the texts."
+      "md": "start with a paid twilio account. buy a local us number. to reply to us phones, register for a2p 10dlc.[^23][^26] add the number to your campaign's messaging service. wait for campaign approval and number registration before sending.[^26][^12]\n\n**openclaw** connects to twilio through its sms plugin. give twilio a public https address for your openclaw gateway. only direct texts work.[^12]\n\nif you turn its command prompts off, openclaw can change or delete files on your computer without asking.[^37]\n\n**hermes agent** needs a public server address for incoming texts. it splits replies longer than 1,600 characters.[^15]\n\nhermes rejects every sms sender until you allow specific numbers or choose to open the bot to everyone.[^39]\n\nin **dusk bot**, ask your bot to set up sms on your twilio number.[^17] paste your twilio account sid and auth token into that chat. claim the bot with the pairing link or code.\n\ndusk bot's chats stay where your bot runs. your ai provider's policy decides whether it trains on your prompts.[^38]\n\ndusk bot cuts sms replies at 640 characters and sends up to 30 an hour. twilio bills you for the texts."
     },
     {
       "h": "how much does it cost to text your own ai?",
-      "md": "**in this us example, 200 questions and 200 replies cost $7.87 a month.**[^22][^24] ai and hosting costs are separate.\n\nthe sole proprietor rate is for people in the us or canada without a business tax id.[^23] each text here fits in one segment. you text a local twilio number from a t-mobile phone. twilio charges for both directions, plus t-mobile's fees.[^22][^24]\n\n```text\nlocal number                  $1.15\nsole proprietor campaign    + $2.00\n400 segments  x $0.0083     + $3.32\n200 questions x $0.0025     + $0.50\n200 replies   x $0.0045     + $0.90\nmonthly total               = $7.87\n```\n\nbrand registration costs $4.50 once. twilio charges $15 to review the campaign.[^24] after a trial upgrade, eligible accounts get the first month of a us local number and 100 messages at no charge.[^27]\n\n```text\none-time fees\n$4.50 + $15.00   = $19.50\n\nfirst month at standard rates before credits\n$19.50 + $7.87   = $27.37\n```\n\ntwilio bills by the segment. one holds up to 160 characters. an emoji or curly quote can cut that to 70, so even a short reply can cost extra.[^34]"
+      "md": "in this us example, 200 questions and 200 replies cost $7.87 a month.[^22][^24] ai and hosting costs are separate.\n\nthe sole proprietor rate is for people in the us or canada without a business tax id.[^23] each text here fits in one segment. you text a local twilio number from a t-mobile phone. twilio charges for both directions, plus t-mobile's fees.[^22][^24]\n\n```text\nlocal number                  $1.15\nsole proprietor campaign    + $2.00\n400 segments  x $0.0083     + $3.32\n200 questions x $0.0025     + $0.50\n200 replies   x $0.0045     + $0.90\nmonthly total               = $7.87\n```\n\nbrand registration costs $4.50 once. twilio charges $15 to review the campaign.[^24] after a trial upgrade, eligible accounts get the first month of a us local number and 100 messages at no charge.[^27]\n\n```text\none-time fees\n$4.50 + $15.00   = $19.50\n\nfirst month at standard rates before credits\n$19.50 + $7.87   = $27.37\n```\n\ntwilio bills by the segment. one holds up to 160 characters. an emoji or curly quote can cut that to 70, so even a short reply can cost extra.[^34]"
     },
     {
       "h": "why can't i approve a task by sms?",
-      "md": "**someone can fake the sender's number.** that's why we don't accept approvals by sms in dusk bot.\n\nuse the approval card in the app.[^25]\n\na new bot starts on **Full access**. by default, emails through connected apps wait for your yes. messages, comments and posts through those apps can go out without asking, up to 25 a day.\n\nset **Sending on your behalf** to **Ask every time** to review each send through a connected app. a bot can still click send or post on a website or screen without asking."
+      "md": "someone can fake the sender's number. that's why we don't accept approvals by sms in dusk bot.\n\nuse the approval card in the app.[^25]\n\na new bot starts on **Full access**. by default, emails through connected apps wait for your yes. messages, comments and posts through those apps can go out without asking, up to 25 a day.\n\nset **Sending on your behalf** to **Ask every time** to review each send through a connected app. a bot can still click send or post on a website or screen without asking."
     }
   ],
   "faq": [
@@ -338,6 +363,30 @@
     {
       "label": "jotform phone number availability",
       "url": "https://www.jotform.com/help/how-to-buy-a-phone-number-for-your-agent/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "ohai: data and privacy",
+      "url": "https://www.ohai.ai/terms-of-service/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw: what it can do without asking",
+      "url": "https://docs.openclaw.ai/tools/exec-approvals#yolo-mode-no-approval",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot: data and privacy",
+      "url": "/docs/privacy-and-data"
+    },
+    {
+      "label": "hermes agent: who can message it",
+      "url": "https://hermesagent.com/docs/user-guide/messaging/sms#user-allowlists",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "martin: who can use it",
+      "url": "https://info.trymartin.com/tos",
       "checked": "2026-12-28"
     }
   ]

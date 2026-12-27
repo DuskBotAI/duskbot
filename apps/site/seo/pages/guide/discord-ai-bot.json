@@ -15,7 +15,7 @@
     "discord ai agent",
     "ai bot for discord"
   ],
-  "answer": "for chat and images on a discord server, pick mee6 ai from $3.49/month. for art, midjourney basic costs $10/month or $96/year. build a custom moderator with camelbot from $0. to schedule tasks on your computer, run openclaw or hermes agent ($0 plus any model fees). for coding, use claude code channels with claude pro ($20 monthly) or an anthropic console api key. for private chat, dusk bot costs $0 for personal use on your computer, plus any ai charges.",
+  "answer": "for a community server, mee6 ai covers chat and images from $3.49 a month. midjourney is for pictures, from $10 a month per person. camelbot builds a custom moderator from your description, starting at $0. for a private agent that works on your own computer, run openclaw or hermes agent, both open source. claude code channels take coding requests. dusk bot, which we make, answers only you and people you let in by name.",
   "updated": "2026-12-28",
   "review": {
     "status": "needs_review"
@@ -50,7 +50,7 @@
   },
   "table": {
     "h": "who pays when someone messages a discord ai bot?",
-    "intro": "a mee6 ai server plan covers the roles you choose, up to each role's monthly limit.[^2] each midjourney creator needs a subscription.[^4]\n\nwe make dusk bot. we compared the linked sources on 28 december 2026.",
+    "intro": "a mee6 ai server plan covers the roles you choose, up to each role's monthly limit.[^2] each midjourney creator needs a subscription.[^4]\n\nwe picked from what each maker publishes and did not run the tools side by side. we make dusk bot. we compared the linked sources on 28 december 2026.",
     "cols": [
       "bot",
       "what it does",
@@ -158,27 +158,27 @@
   "sections": [
     {
       "h": "should i use my personal ai agent in a public server?",
-      "md": "**keep an agent with file access out of public channels.** if you're organising a race, anyone can ask when it starts. only organisers should see runners' phone numbers.\n\nbefore sharing the entry list, ask a harmless question from both an approved account and an unapproved one. try direct messages and each channel. claude code, for example, uses separate rules for each.[^17] make sure only approved people get answers and can see them."
+      "md": "keep an agent with file access out of public channels. if you're organising a race, anyone can ask when it starts. only organisers should see runners' phone numbers.\n\nbefore sharing the entry list, ask a harmless question from both an approved account and an unapproved one. try direct messages and each channel. claude code, for example, uses separate rules for each.[^17] make sure only approved people get answers and can see them."
     },
     {
       "h": "what's the best ai discord bot for a community server?",
-      "md": "**pick mee6 ai for chatgpt and pictures.**[^1] you can give race organisers more commands per month than new members.[^2]\n\nfor custom moderation, describe the job to **camelbot**.[^7] its preview can't reproduce discord's role hierarchy.[^8][^35] try the moderation action in a private discord server with the same role order as yours."
+      "md": "pick mee6 ai for chatgpt and pictures.[^1] you can give race organisers more commands per month than new members.[^2]\n\nfor custom moderation, describe the job to **camelbot**.[^7] its preview can't reproduce discord's role hierarchy.[^8][^35] try the moderation action in a private discord server with the same role order as yours.\n\ncamelbot asks for permissions when you publish. grant them and it can purge messages, message members or delete channels without asking again.[^37]"
     },
     {
       "h": "which discord ai agent can i run on my computer?",
-      "md": "**openclaw and hermes agent both run scheduled tasks on your computer.**[^10][^12] both are [open source](/guides/open-source-ai-assistant) under the mit licence.[^11][^14]\n\n**openclaw** can organise a folder or schedule reminders.[^10] by default, direct messages share one conversation. its tools run directly on your computer unless you set up a sandbox.[^9] before inviting others, set `session.dmScope` to `per-channel-peer` so each sender gets a separate conversation.[^31]\n\nfor **hermes** to send a daily report on time, keep its gateway running.[^12][^32] enable **Message Content Intent** in discord. add **Server Members Intent** for usernames or roles on your allowlist. numeric user ids alone don't need it.[^13]"
+      "md": "openclaw and hermes agent both run scheduled tasks on your computer.[^10][^12] both are [open source](/guides/open-source-ai-assistant) under the mit licence.[^11][^14]\n\n**openclaw** can organise a folder or schedule reminders.[^10] by default, direct messages share one conversation. its tools run directly on your computer unless you set up a sandbox.[^9] before inviting others, set `session.dmScope` to `per-channel-peer` so each sender gets a separate conversation.[^31]\n\nby default, openclaw can run commands that move or delete files it can access without asking.[^36]\n\nwith openclaw in an allowed server, anyone in an enabled channel can mention the bot by default. restrict it by user or role.[^38]\n\nfor **hermes** to send a daily report on time, keep its gateway running.[^12][^32] enable **Message Content Intent** in discord. add **Server Members Intent** for usernames or roles on your allowlist. numeric user ids alone don't need it.[^13]"
     },
     {
       "h": "how do i add claude or chatgpt to discord?",
-      "md": "**dusk bot can answer in discord.**[^21] sign in to claude or chatgpt in dusk bot and choose it for your bot.[^18]\n\n1. in the [discord developer portal](https://discord.com/developers/applications), choose **New Application** and name it. under **Bot**, click **Reset Token**. copy the token and keep it secret.[^17][^22]\n2. under **Installation**, enable **Guild Install** and select **Discord Provided Link**. in **Default Install Settings** for **Guild Install**, add `bot` and `applications.commands`. select **Send Messages** for channel replies.[^22]\n3. open the install link and choose **Add to server**. pick a private server where you have **Manage Server** permission.[^22]\n\nask your bot in dusk bot to connect to discord. paste the token there and claim the bot with the pairing link or code. only you can talk to it until you allow a person or group by name. check your ai provider's terms before inviting others.\n\na new bot starts on **Full access**. without a sending rule, emails through connected apps wait for your yes. messages, comments and posts through those apps can go out without asking, up to 25 a day."
+      "md": "dusk bot can answer in discord.[^21] sign in to claude or chatgpt in dusk bot and choose it for your bot.[^18]\n\n1. in the [discord developer portal](https://discord.com/developers/applications), choose **New Application** and name it. under **Bot**, click **Reset Token**. copy the token and keep it secret.[^17][^22]\n2. under **Installation**, enable **Guild Install** and select **Discord Provided Link**. in **Default Install Settings** for **Guild Install**, add `bot` and `applications.commands`. select **Send Messages** for channel replies.[^22]\n3. open the install link and choose **Add to server**. pick a private server where you have **Manage Server** permission.[^22]\n\nask your bot in dusk bot to connect to discord. paste the token there and claim the bot with the pairing link or code. only you can talk to it until you allow a person or group by name. check your ai provider's terms before inviting others.\n\na new bot starts on **Full access**. without a sending rule, emails through connected apps wait for your yes. messages, comments and posts through those apps can go out without asking, up to 25 a day."
     },
     {
       "h": "can i use claude code from discord?",
-      "md": "**yes, while your claude code session is open.** channels are a research preview. install bun and sign in with claude.ai or an anthropic console api key.[^15]\n\ninvite the bot to a server you belong to. enable **Message Content Intent**. install the discord plugin in claude code, enter the token with `/discord:configure` and restart with the discord channel enabled.[^17]\n\nsend the bot a direct message. in claude code, pair with the code it sends using `/discord:access pair <code>`. then run `/discord:access policy allowlist`.[^17]\n\npermission prompts pause work. anyone on the sender allowlist can approve or deny tool use by direct message.[^15][^33]"
+      "md": "yes, while your claude code session is open. channels are a research preview. install bun and sign in with claude.ai or an anthropic console api key.[^15]\n\nyou must be at least 18 to use claude code with a claude pro account.[^40]\n\nclaude code saves transcripts locally in plaintext, and anthropic trains on pro session data if you enable model improvement.[^39]\n\ninvite the bot to a server you belong to. enable **Message Content Intent**. install the discord plugin in claude code, enter the token with `/discord:configure` and restart with the discord channel enabled.[^17]\n\nsend the bot a direct message. in claude code, pair with the code it sends using `/discord:access pair <code>`. then run `/discord:access policy allowlist`.[^17]\n\npermission prompts pause work. anyone on the sender allowlist can approve or deny tool use by direct message.[^15][^33]"
     },
     {
       "h": "what are discord's rules for my own bot?",
-      "md": "**keep your token secret.** encrypt it in files others can access.[^23] enable only the permissions you need.[^24]\n\n**can a bot read every message?** no. without **Message Content**, ordinary channel text arrives blank. the bot still sees its own messages, direct messages, messages that mention it and messages you select for its menu commands.[^24]\n\n**when does discord review message access?** the threshold is 10,000 unique users who can see your app across servers. below that, enable the intent in the developer portal. at the threshold, discord notifies apps using or requesting access.[^25]\n\napply within 90 days of that notice and each annual renewal notice. access continues during review.[^25] app verification has a separate threshold of 100 servers.[^24]"
+      "md": "keep your token secret. encrypt it in files others can access.[^23] enable only the permissions you need.[^24]\n\n**can a bot read every message?** no. without **Message Content**, ordinary channel text arrives blank. the bot still sees its own messages, direct messages, messages that mention it and messages you select for its menu commands.[^24]\n\n**when does discord review message access?** the threshold is 10,000 unique users who can see your app across servers. below that, enable the intent in the developer portal. at the threshold, discord notifies apps using or requesting access.[^25]\n\napply within 90 days of that notice and each annual renewal notice. access continues during review.[^25] app verification has a separate threshold of 100 servers.[^24]"
     }
   ],
   "faq": [
@@ -188,7 +188,7 @@
     },
     {
       "q": "can i make private images with midjourney in discord?",
-      "a": "yes. turn on stealth mode and use a direct message or a private discord server. stealth hides images on midjourney's website. others can still see what you make in public discord channels.[^6] only pro and mega include stealth. pro costs $60 monthly or $576 yearly.[^5]"
+      "a": "yes. turn on stealth mode and use a direct message or a private discord server. stealth hides images on midjourney's website.\n\nothers can still see what you make in public discord channels.[^6] only pro and mega include stealth. pro costs $60 monthly or $576 yearly.[^5] basic includes 200 fast gpu minutes a month, and extra gpu time costs $4 an hour.[^5]"
     },
     {
       "q": "can a developer train ai on my server's messages?",
@@ -369,6 +369,31 @@
     {
       "label": "camelbot moderation preview",
       "url": "https://camelai.com/blog/discord-moderation-bot",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw: what it can do without asking",
+      "url": "https://docs.openclaw.ai/tools/exec",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "camelbot: what it can do without asking",
+      "url": "https://camelai.com/docs/camelbot/limits",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw: who can message it",
+      "url": "https://docs.openclaw.ai/channels/discord/access-control",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code channels: data and privacy",
+      "url": "https://code.claude.com/docs/en/data-usage",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code channels: who can use it",
+      "url": "https://www.anthropic.com/legal/consumer-terms",
       "checked": "2026-12-28"
     }
   ],

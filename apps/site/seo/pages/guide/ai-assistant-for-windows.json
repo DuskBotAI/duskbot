@@ -14,7 +14,7 @@
     "ai assistant for windows 11",
     "desktop ai assistant"
   ],
-  "answer": "copilot finds files for $0. sign in with a personal microsoft account for on-screen guidance. claude pro clicks and types for $20 a month. so does chatgpt plus in supported regions. guidy explains forms for $0. pick braina pro for dictation ($99 a year per pc) or incredible for spoken tasks (from $25 a month). powertoys rewrites text ($0 plus any ai fees). for $0, use jan or lm studio offline and dusk bot for personal routines on your pc.",
+  "answer": "copilot costs $0 and finds your files, but it mostly shows you where to click. to have the clicking done, claude pro works in desktop apps you approve for $20 a month. chatgpt plus can too where it's offered, and it takes over your screen meanwhile. guidy walks you through forms for $0. jan and lm studio work offline for $0. dusk bot, which we make, runs scheduled jobs while your pc is awake.",
   "updated": "2026-12-28",
   "voice": 2,
   "review": {
@@ -50,7 +50,7 @@
   },
   "table": {
     "h": "which windows assistants can use my apps?",
-    "intro": "claude and chatgpt can click save.[^3][^5] copilot vision and guidy point it out.[^1][^6]\n\nour picks reflect published features and prices on 28 december 2026. we make dusk bot.",
+    "intro": "claude and chatgpt can click save.[^3][^5] copilot vision and guidy point it out.[^1][^6]\n\nour picks reflect published features and prices on 28 december 2026. we picked from what each maker publishes and did not run the tools side by side. we make dusk bot.",
     "cols": [
       "assistant",
       "does it act, or guide?",
@@ -190,31 +190,31 @@
   "sections": [
     {
       "h": "can copilot control my pc?",
-      "md": "**copilot can open files. vision can point, but you click.**[^1][^2]\n\npress windows + c. ask copilot to open your printer's pdf manual and find the cartridge number. it can also guide you to the right option in windows settings.[^2]\n\nsign in with a personal microsoft account for **copilot vision**. share a window and ask it to show you where to click.[^1]\n\nmicrosoft ended the **browse with copilot** preview in edge. browser automation moved to copilot cowork.[^19]"
+      "md": "copilot can open files. vision can point, but you click.[^1][^2]\n\npress windows + c. ask copilot to open your printer's pdf manual and find the cartridge number. it can also guide you to the right option in windows settings.[^2]\n\nsign in with a personal microsoft account for **copilot vision**. share a window and ask it to show you where to click.[^1]\n\nmicrosoft ended the **browse with copilot** preview in edge. browser automation moved to copilot cowork.[^19]"
     },
     {
       "h": "can an ai fill in a form on windows?",
-      "md": "**claude can fill in a desktop form.** ask cowork to copy part numbers from a catalogue into an order. approve each app, then review the numbers before ordering.[^3]\n\nthrough screen control, claude can see a browser window but can't type in it. for web forms, use cowork's built-in browser or claude in chrome.[^3]\n\nwant to fill it in yourself? **guidy** reads your screen and explains each field.[^6]"
+      "md": "claude can fill in a desktop form. ask cowork to copy part numbers from a catalogue into an order. approve each app, then review the numbers before ordering.[^3]\n\nif you enable usage credits, cowork charges standard api rates once you reach your plan's included limit.[^36]\n\non pro, cowork saves sessions and files in your claude account, and conversation training follows your privacy setting.[^34]\n\nthrough an approved app, claude can change or delete files outside your connected folders without a separate prompt.[^3]\n\nthrough screen control, claude can see a browser window but can't type in it. for web forms, use cowork's built-in browser or claude in chrome.[^3]\n\nwant to fill it in yourself? **guidy** reads your screen and explains each field.[^6]"
     },
     {
       "h": "can i keep working while chatgpt uses my pc?",
-      "md": "**chatgpt takes over your windows session.** run it in a windows virtual machine to keep your main desktop free.[^5]\n\nin the desktop app, choose a thinking effort above **instant**. look for **any app** under **settings > computer use**. access depends on your region and workspace. chatgpt asks before using an app unless you chose **always allow**.[^5]\n\nfor websites, the **cloud browser** runs on another computer. availability depends on your paid plan, region, rollout and workspace permissions. free and go exclude it.[^20]"
+      "md": "chatgpt takes over your windows session. run it in a windows virtual machine to keep your main desktop free.[^5]\n\nin the desktop app, choose a thinking effort above **instant**. look for **any app** under **settings > computer use**. access depends on your region and workspace. chatgpt asks before using an app unless you chose **always allow**.[^5]\n\nfor websites, the **cloud browser** runs on another computer. availability depends on your paid plan, region, rollout and workspace permissions. free and go exclude it.[^20]"
     },
     {
       "h": "how do i control windows with my voice?",
-      "md": "**braina lite takes voice commands. dictation needs pro.** use an admin account to install either edition.[^7][^8]\n\nhold a key and ask **incredible** to fill in the order form. its seven-day trial requires a card. cancel before it ends or pay $25 a month.[^9]"
+      "md": "braina lite takes voice commands. dictation needs pro. use an admin account to install either edition.[^7][^8]\n\nhold a key and ask **incredible** to fill in the order form. its seven-day trial requires a card. cancel before it ends or pay $25 a month.[^9]"
     },
     {
       "h": "which ai agent can run a job on my pc every morning?",
-      "md": "**dusk bot and incredible both run scheduled jobs on your pc.** leave the app open and your pc awake.[^17][^28]\n\nif your pc wakes at 9 am with dusk bot open, your missed 8 am summary runs then. dusk bot catches up once for jobs under 12 hours late and skips older ones.[^17] incredible skips timed jobs over 18 hours late. its routines can repeat approved work without asking again.[^28]\n\ncheck which computer dusk bot uses. a new bot starts on **Full access**. on **Auto**, it can use your screen without a windows permission prompt.[^21]\n\nby default, emails through connected apps wait for your yes, but messages, comments and posts can go out without asking, up to 25 a day. clicking send on screen bypasses that rule."
+      "md": "dusk bot and incredible both run scheduled jobs on your pc. leave the app open and your pc awake.[^17][^28]\n\ndesktop chats stay on your pc. an online model still receives your prompts, under its maker's training policy.[^35]\n\nif your pc wakes at 9 am with dusk bot open, your missed 8 am summary runs then. dusk bot catches up once for jobs under 12 hours late and skips older ones.[^17] incredible skips timed jobs over 18 hours late. its routines can repeat approved work without asking again.[^28]\n\ncheck which computer dusk bot uses. a new bot starts on **Full access**. on **Auto**, it can use your screen without a windows permission prompt.[^21]\n\nby default, emails through connected apps wait for your yes, but messages, comments and posts can go out without asking, up to 25 a day. clicking send on screen bypasses that rule."
     },
     {
       "h": "which desktop ai assistant works offline?",
-      "md": "**jan and lm studio both work offline with downloaded models.**[^10][^33][^12]\n\njan needs arm64 or x64 with avx2. allow 8 gb of ram and 10 gb of disk space. nvidia, amd and intel arc cards need 6 gb of video memory.[^11] for chat alone, turn off the shell tool.[^22]\n\nfor [private documents](/guides/best-private-ai), keep lm studio's web search and cloud models off. both can send prompts and attachments off your pc.[^12] local use costs $0 at work too.[^23]"
+      "md": "jan and lm studio both work offline with downloaded models.[^10][^33][^12]\n\njan needs arm64 or x64 with avx2. allow 8 gb of ram and 10 gb of disk space. nvidia, amd and intel arc cards need 6 gb of video memory.[^11] for chat alone, turn off the shell tool.[^22]\n\nfor [private documents](/guides/best-private-ai), keep lm studio's web search and cloud models off. both can send prompts and attachments off your pc.[^12] local use costs $0 at work too.[^23]"
     },
     {
       "h": "can i use ai to edit text as i paste it?",
-      "md": "**press windows + shift + v for advanced paste in powertoys.** choose ollama for local ai edits. online providers may charge per use.[^15]\n\ncopy the part numbers from a pdf and ask for one per line. compare every number with the original, including leading zeros."
+      "md": "press windows + shift + v for advanced paste in powertoys. choose ollama for local ai edits. online providers may charge per use.[^15]\n\ncopy the part numbers from a pdf and ask for one per line. compare every number with the original, including leading zeros."
     }
   ],
   "faq": [
@@ -394,6 +394,20 @@
     {
       "label": "jan offline chat and commands",
       "url": "https://jan.ai/docs/desktop",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude cowork: data and privacy",
+      "url": "https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot: data and privacy",
+      "url": "/docs/privacy-and-data"
+    },
+    {
+      "label": "claude cowork: charges and limits",
+      "url": "https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans",
       "checked": "2026-12-28"
     }
   ]

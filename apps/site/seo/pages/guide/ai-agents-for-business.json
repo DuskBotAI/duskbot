@@ -11,7 +11,7 @@
     "ai agent for business",
     "best ai agents for business"
   ],
-  "answer": "monthly estimates for 25 people. choose google workspace studio for gmail ($175 on starter, promotional access, annual commitment) or copilot studio for microsoft teams ($200 per 25,000 credits). salesforce agentforce offers $2 per customer conversation. pick chatgpt business for slack or claude team for long documents ($625 each). for three data sources, dust (€750). for workflows, zapier ($103.50) or self-hosted n8n (€667 billed annually). for existing ai plans, dusk bot ($490). ask glean for search pricing.",
+  "answer": "start where your records already live. on google, workspace studio comes with business plans. on microsoft, copilot studio costs $200 a month per 25,000 credits. for customer records in salesforce, agentforce charges about $0.10 an action. chatgpt business and claude team both cost $25 a seat a month and fit teams that work mostly in documents and chat. zapier and n8n are for fixed steps between apps. below, we work out a month for 25 people.",
   "updated": "2026-12-28",
   "voice": 2,
   "review": {
@@ -46,7 +46,7 @@
   },
   "table": {
     "h": "how do the plans compare for a team of 25?",
-    "intro": "we compared vendor prices and help pages on 28 december 2026. each example covers seats or usage. we make dusk bot.",
+    "intro": "we compared vendor prices and help pages on 28 december 2026. each example covers seats or usage. we picked from what each maker publishes and did not run the tools side by side. we make dusk bot.",
     "cols": [
       "platform",
       "choose it for",
@@ -204,29 +204,29 @@
     },
     {
       "h": "how much do ai agents cost for 25 people?",
-      "md": "**count requests as well as seats.** suppose each person handles 40 requests a month. assume 50 copilot credits or five standard agentforce actions per request.[^7][^12]\n\n```text\n25 × 40 = 1,000 requests\n\nchatgpt business seats\n25 × $25 = $625\n\ncopilot studio\n1,000 × 50 = 50,000 credits\n2 packs × $200 = $400\n\nagentforce\n1,000 × 5 = 5,000 actions\n5,000 × 20 = 100,000 flex credits\n100,000 flex credits cost $500\n```\n\nbillable chatgpt agent runs via the api use shared workspace credits.[^16][^17]\n\ncopilot charges vary by action and response. microsoft 365 copilot includes internal agents using copilot chat and the standard harness. pay-as-you-go needs an azure subscription.[^7]\n\nagentforce voice uses 30 credits per action. data 360 can cost extra. for customer-facing agents, compare the same conversation both ways.[^12]\n\n```text\n20 standard actions × $0.10 = $2 per conversation\n```\n\nyou can't mix flex credits and conversations in one salesforce organisation. unused prepaid credits expire at term end.[^12]"
+      "md": "count requests as well as seats. suppose each person handles 40 requests a month. assume 50 copilot credits or five standard agentforce actions per request.[^7][^12]\n\n```text\n25 × 40 = 1,000 requests\n\nchatgpt business seats\n25 × $25 = $625\n\ncopilot studio\n1,000 × 50 = 50,000 credits\n2 packs × $200 = $400\n\nagentforce\n1,000 × 5 = 5,000 actions\n5,000 × 20 = 100,000 flex credits\n100,000 flex credits cost $500\n```\n\nbillable chatgpt agent runs via the api use shared workspace credits.[^16][^17]\n\nrunning workspace agents in slack requires a paid slack plan in addition to chatgpt business.[^39]\n\ncopilot charges vary by action and response. microsoft 365 copilot includes internal agents using copilot chat and the standard harness. pay-as-you-go needs an azure subscription.[^7]\n\nagentforce voice uses 30 credits per action. data 360 can cost extra. for customer-facing agents, compare the same conversation both ways.[^12]\n\n```text\n20 standard actions × $0.10 = $2 per conversation\n```\n\nyou can't mix flex credits and conversations in one salesforce organisation. unused prepaid credits expire at term end.[^12]"
     },
     {
       "h": "which limits could interrupt a day's work?",
-      "md": "**google workspace studio runs fail after the daily limit.** scheduled runs resume after the 24-hour reset. each user can create 25 flows of up to 100 steps.[^5] admins can require approval for external sharing.[^6]\n\ndust schedules run at most hourly. need faster replies? see if new requests can trigger the agent. unused monthly credits expire.[^21][^22]\n\nglean ends scheduled runs after about 30 minutes. a tool requiring manual approval makes the run fail.[^28]"
+      "md": "google workspace studio runs fail after the daily limit. scheduled runs resume after the 24-hour reset. each user can create 25 flows of up to 100 steps.[^5] admins can require approval for external sharing.[^6]\n\ndust schedules run at most hourly. need faster replies? see if new requests can trigger the agent. unused monthly credits expire.[^21][^22]\n\ndust hosts company data in the us or eu and says it does not use that data to train models.[^40]\n\nglean ends scheduled runs after about 30 minutes. a tool requiring manual approval makes the run fail.[^28]"
     },
     {
       "h": "what should i ask an ai agent vendor?",
-      "md": "**ask for a demo on the plan you're buying.**\n\n- **whose login?** chatgpt agents in slack require shared connections for every app. use a service account so colleagues don't act as you.[^16]\n- **who approves changes?** chatgpt workspace agents ask before changing app data by default. builders can disable approvals for some apps.[^16] copilot studio's multistage approvals are in preview for flows using the standard harness.[^8]\n- **what can it read?** restricting chatgpt actions won't filter the data an app returns.[^16]\n- **what gets logged?** approve one change and decline another. find both decisions.\n\nmicrosoft 365 business basic includes purview audit standard.[^11] to manage copilot studio interactions outside microsoft channels, enable pay-as-you-go purview billing.[^10]\n\nsalesforce stores einstein audit data and session traces in data 360. both need a qualifying einstein add-on with enterprise, performance or unlimited.[^14][^15]"
+      "md": "ask for a demo on the plan you're buying.\n\n- **whose login?** chatgpt agents in slack require shared connections for every app. use a service account so colleagues don't act as you.[^16]\n- **who approves changes?** chatgpt workspace agents ask before changing app data by default. builders can disable approvals for some apps.[^16] copilot studio's multistage approvals are in preview for flows using the standard harness.[^8]\n- **what can it read?** restricting chatgpt actions won't filter the data an app returns.[^16]\n- **what gets logged?** approve one change and decline another. find both decisions.\n\nmicrosoft 365 business basic includes purview audit standard.[^11] to manage copilot studio interactions outside microsoft channels, enable pay-as-you-go purview billing.[^10]\n\nsalesforce stores einstein audit data and session traces in data 360. both need a qualifying einstein add-on with enterprise, performance or unlimited.[^14][^15]\n\npeople in a connected slack channel can invoke the agent, so limit channel access when its shared connections reach private data.[^16]"
     },
     {
       "h": "when does dusk bot fit a business?",
-      "md": "dusk bot suits small teams that want to pick their machines and use their own ai plans.[^33][^34]\n\nthe [team licence](/pricing) costs $30 a month for 2 seats. each extra seat costs $20 a month, up to 50 seats total.[^31] your ai provider bills separately.[^32]"
+      "md": "dusk bot suits small teams that want to pick their machines and use their own ai plans.[^33][^34]\n\nnew dusk bots start on full access. on your own computer they can change files, and post through connected apps, without asking.[^38]\n\nthe [team licence](/pricing) costs $30 a month for 2 seats. each extra seat costs $20 a month, up to 50 seats total.[^31] your ai provider bills separately.[^32]"
     },
     {
       "h": "how do i start using ai agents at work?",
-      "md": "**give the order desk 30 days.**\n\n1. **week one.** time manual changes. save one-off and permanent requests.\n2. **week two.** ask for drafts. count wrong orders and addresses.\n3. **weeks three and four.** compare drafts with requests. track corrections and charges.\n4. **day 30.** compare costs per correct change, including review time and failures. stop if one delivery becomes a permanent move."
+      "md": "give the order desk 30 days.\n\n1. **week one.** time manual changes. save one-off and permanent requests.\n2. **week two.** ask for drafts. count wrong orders and addresses.\n3. **weeks three and four.** compare drafts with requests. track corrections and charges.\n4. **day 30.** compare costs per correct change, including review time and failures. stop if one delivery becomes a permanent move."
     }
   ],
   "faq": [
     {
       "q": "do i need an ai agent to move data between apps?",
-      "a": "use a workflow for fixed fields. zapier team covers 25 users. ai by zapier uses tasks. the older agents add-on counts activities separately.[^23][^24][^25] n8n business requires self-hosting.[^26]"
+      "a": "use a workflow for fixed fields. zapier team covers 25 users. ai by zapier uses tasks.\n\nthe older agents add-on counts activities separately.[^23][^24][^25] n8n business requires self-hosting.[^26] with pay-per-task billing on, extra zapier tasks cost 2.5 times the monthly base rate, or 1.25 times the annual one.[^23] n8n workflows keep running past your allowance, and n8n may charge for that if you stay over.[^37]"
     },
     {
       "q": "which plans include both single sign-on and audit logs?",
@@ -421,6 +421,20 @@
     {
       "label": "n8n business annual allowances and billable runs",
       "url": "https://support.n8n.io/article/understanding-your-business-plan-usage-emails",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot team: what it can do without asking",
+      "url": "/docs/computer#asking-first"
+    },
+    {
+      "label": "chatgpt business: charges and limits",
+      "url": "https://help.openai.com/en/articles/20001199-chatgpt-agents-app-in-slack",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dust business: data and privacy",
+      "url": "https://dust.tt/home/security",
       "checked": "2026-12-28"
     }
   ]

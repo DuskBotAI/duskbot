@@ -4,7 +4,7 @@
   "title": "8 Grok alternatives and when to stay for live X posts",
   "nav": "grok alternatives",
   "h1": "which grok alternative should i use?",
-  "description": "Compare eight Grok alternatives for research, writing and private chat. Learn what can search X live and how to stop Grok from training on your posts.",
+  "description": "Compare eight Grok alternatives for research, writing and private chat. See when to keep Grok for live X posts and how to opt out of training on X.",
   "keyword": "grok alternatives",
   "keywords": [
     "grok alternative",
@@ -38,31 +38,26 @@
     ],
     "bubble": "who posted it first?"
   },
-  "og_line": "what you lose without live posts from x.",
-  "shot": {
-    "id": "models",
-    "at": "what happens when i hit grok's weekly limit?",
-    "caption": "grok and claude side by side in dusk bot's models screen."
-  },
-  "answer": "perplexity is our pick for web answers with sources. you get 3 pro searches a day for $0.[^1][^2] keep grok for live searches of public x posts.[^3] at $0, choose claude to draft a report from your files or lumo to chat without an account.[^4][^5][^6] if you hit grok's weekly limit, try chatgpt for text at $0.[^7][^8] chatgpt plus includes a cloud agent for adults at $20 a month.[^8][^9]",
+  "og_line": "when to keep grok for live posts on x.",
+  "answer": "for answers you can trace, use perplexity. it links its sources, and $0 covers three pro searches a day. chatgpt is the pick for everyday chat and pictures, claude for writing from your own files. proton's lumo works without an account. gemini starts at $0, with a paid step at $4.99 a month in the us. we found no match here for grok's live search of public posts on x.",
   "verdict": {
     "them_title": "grok",
     "them": [
       "you follow breaking news through public posts on x.[^3]",
       "you make videos and pictures in the same chat.[^10]",
-      "you only want to leave the x app. grok has its own website and phone apps.[^10]"
+      "you only want to leave x. grok has web and phone apps.[^10]"
     ],
     "dusk_title": "another assistant",
     "dusk": [
-      "you need sources you can show a colleague.[^1]",
-      "you want chats that disappear when the session ends.[^5]",
-      "you regularly reach grok's weekly limit.[^7]",
-      "you want an agent for less than $30 a month.[^11][^12]"
+      "you need perplexity's links to original sources.[^1]",
+      "you want lumo to erase guest chats when your session ends.[^5]",
+      "you'd rather switch to chatgpt than buy grok credits.[^7][^8]",
+      "you already have a dot on chatgpt plus ($20 a month).[^8][^9]"
     ]
   },
   "compare": {
     "h": "what do apps like grok cost?",
-    "intro": "these picks cover grok, the chat assistant. for the agent, see [grok bot alternatives](/alternatives/grok-bot).\n\nwe read each maker's pricing, help and licence pages on 28 december 2026. we chose by features and limits on paper, without running the apps side by side. we make dusk bot.",
+    "intro": "for the agent, see [grok bot alternatives](/alternatives/grok-bot). we compared published prices and limits on 28 december 2026. we chose by published prices, features and limits, and did not run them side by side. we make dusk bot.",
     "cols": [
       "what to use it for",
       "monthly price",
@@ -74,7 +69,7 @@
         "cells": [
           "tracing a claim to its source",
           "$0 for basic searches and 3 pro searches a day",
-          "separate research limit of one query a month at $0"
+          "one research query a month at $0"
         ],
         "src": [
           1,
@@ -84,9 +79,9 @@
       {
         "label": "ChatGPT",
         "cells": [
-          "text chat after grok's weekly limit",
-          "$0 may include ads. plus costs $20 with no ads",
-          "the $0 plan limits uploads and pictures"
+          "drafting and revising text",
+          "$0 with possible ads, $20 for ad-free plus",
+          "where offered, opting out of ads at $0 limits messages and tools"
         ],
         "src": [
           8,
@@ -96,13 +91,13 @@
       {
         "label": "Claude",
         "cells": [
-          "writing a brief from your files",
+          "turning an uploaded pdf into a brief",
           "$0 or $20 for pro",
-          "no photos or illustrations"
+          "both plans have five-hour and weekly limits"
         ],
         "src": [
           4,
-          14
+          28
         ]
       },
       {
@@ -134,7 +129,7 @@
         "cells": [
           "private chat without an account",
           "$0 with a message limit",
-          "proton's server reads the prompt to answer it"
+          "servers decrypt your prompt to answer, then erase it"
         ],
         "src": [
           5,
@@ -145,9 +140,9 @@
       {
         "label": "Microsoft Copilot",
         "cells": [
-          "on-screen guidance in windows",
-          "$0 for chat, uploads and images",
-          "capacity and usage limits apply"
+          "on-screen help with copilot vision on windows",
+          "$0 for limited chat, uploads and images",
+          "vision requires sign-in with an eligible microsoft account in a supported region"
         ],
         "src": [
           20,
@@ -157,9 +152,9 @@
       {
         "label": "dusk bot",
         "cells": [
-          "a different ai for each bot, including grok",
-          "$0 for personal desktop use, $12 for a work licence",
-          "your ai provider's limits still apply"
+          "switching ai mid-draft without losing the chat",
+          "$0 for personal desktop use, $12 a month for a work licence",
+          "your ai provider sets limits and bills separately"
         ],
         "src": [
           22,
@@ -171,43 +166,43 @@
   },
   "sections": [
     {
-      "h": "what does grok do that the others don't?",
-      "md": "grok can search public x posts in real time. it decides when to look.[^3]\n\nsay your invoicing app starts producing blank files. ask grok who else has reported it on x today. look at the time on each post. a complaint from last year can sound remarkably current.\n\nwe found no other app here with live x search built in. by our reading, other assistants need x's paid api to search posts directly.[^25] compatible tools can connect through **x mcp**. you need your own x developer app, and you pay per use.[^25]"
+      "h": "how does grok search live x posts?",
+      "md": "grok can search public x posts in real time. it decides when to look.[^3]\n\ngetting blank invoices? ask grok who else reported the problem on x today. check each post's date.\n\ncompatible assistants can search posts through **x mcp**. you need an x developer app and pay per use.[^25]"
     },
     {
       "h": "which grok alternative is best for facts with sources?",
-      "md": "pick perplexity for facts you need to cite at work. it searches the web and links to the original sources.[^1]\n\nbefore telling customers the invoice problem is fixed, give perplexity the address of the app's status page.\n\n```text\nfind the latest notice about blank invoices.\nlink to it and give the update time and time zone.\ndoes it say i need to export yesterday's invoices again?\nquote the relevant line or say if the notice leaves that open.\n```\n\na fix for new exports tells you little about files you already sent. read the notice yourself, then give **claude** the notice and your draft email. ask it to flag any promises the notice doesn't support.[^4]"
+      "md": "perplexity links to original sources.[^1] give it the invoicing app's status page.\n\n```text\nlink to the latest notice about blank invoices.\ngive the update time and time zone.\ndo i need to export yesterday's invoices again?\nquote the line or say if the notice doesn't tell us.\n```\n\nread the notice before emailing customers. a fix for new exports might leave yesterday's invoices blank.\n\nanthropic stores claude chats on its servers and can keep de-identified copies for training up to five years if you opt in.[^31]"
     },
     {
-      "h": "how do i stop grok from training on my x posts?",
-      "md": "turn off training in x before you switch. grok has a separate setting for chats.[^3][^26]\n\n1. in x, open **settings**, then **privacy & safety**. scroll to **data sharing and personalization**.[^3]\n2. choose **grok & third-party collaborators**. under **data sharing**, untick the training option that starts “allow your public data”. this covers posts and interactions with grok on x.[^3]\n\nto keep posts out of grok answers too, make your account private. under **privacy & safety**, open **audience and tagging** and turn on **protect your posts**. x says this also prevents training on your posts.[^3]\n\n**for chats**, open **settings**, then **data** on the grok website or **data controls** in the app. turn off **improve the model** for new conversations. you can also use **private chat** where available.[^26]\n\n**feedback is an exception.** if you give a reply a thumbs up or down, x may use that conversation for training. that applies even after you opt out.[^3][^26]\n\nin some regions outside the eu and uk, you can't opt out while logged out.[^26]"
+      "h": "how do i opt out of grok training on x?",
+      "md": "1. in x, open **settings**, then **privacy & safety**. scroll to **data sharing and personalization**.[^3]\n2. choose **grok & third-party collaborators**. under **data sharing**, untick the option starting “allow your public data”.[^3]\n\nthis excludes public posts and grok interactions on x from training and fine-tuning. grok can still learn from how you use x recommendations.[^3]\n\nto keep posts out of answers too, make them private. under **privacy & safety**, open **audience and tagging** and turn on **protect your posts**.[^3]\n\n**for new grok chats**, open **settings**, then **data** on the website or **data controls** in the app. turn off **improve the model**. some regions outside the eu and uk require sign-in to opt out.[^26]\n\n**private chat**, where available, skips training and visible history. deletion can take 30 days. grok may keep data detached from your account or needed for safety, security or legal reasons.[^26]\n\n**even after you opt out**, x and xai may train on conversations you rate on x.[^3] grok may still use feedback you submit on its website or app for training.[^26]"
     },
     {
       "h": "what happens when i hit grok's weekly limit?",
-      "md": "grok pauses paid features until the weekly reset. they all draw from the same pool. chat and voice still work within the $0 limits.[^7]\n\nto finish a draft, paste the text into chatgpt. at $0, text chats with gpt-6 have no fixed cap, though abuse limits apply. uploads have a separate limit.[^8]\n\ndusk bot can keep grok and claude side by side. each bot uses the ai you choose, with your own sign-in.[^22][^23] if you started the draft there, switching models keeps the chat, files and memory.[^23] your [provider's terms](/guides/apps-that-use-your-ai-subscription) and limits still apply.[^22][^23]"
+      "md": "grok chat and voice still work within their $0 limits. for paid features, wait for the weekly reset or buy extra credits on the web from $5. those credits cost more per action.[^7]\n\npaste your draft into chatgpt. on the standard $0 plan, gpt-6 text chats have no fixed cap. abuse limits apply. uploads are capped separately.[^8] opting out of ads at $0 cuts message limits and tool access.[^13]\n\nchatgpt free saves regular chats to your account and can use them for training unless you turn off model improvement.[^30]\n\nalready drafting in dusk bot? switch from grok to claude without losing the chat, files or memory.[^22][^23] your [provider's terms](/guides/apps-that-use-your-ai-subscription), limits and charges apply.[^23][^24]"
     },
     {
       "h": "which grok alternatives can make pictures?",
-      "md": "pick gemini to create and edit pictures. google limits both at $0.[^15] chatgpt and copilot also make pictures at $0, with limits.[^8][^20]\n\nvibe includes basic image generation at $0, and lumo includes limited image generation.[^17][^6] perplexity requires a paid plan for pictures.[^2] claude can draw charts and diagrams, but can't generate photos or illustrations.[^14]"
+      "md": "gemini and vibe both create and edit pictures at $0, with limits.[^15][^17] perplexity requires a paid plan.[^2]\n\non a personal account, gemini image editing requires you to be 18 or older and in a supported country.[^32]\n\nclaude can analyse uploaded photos. in-chat charts and diagrams are in beta on web and desktop. for photos or illustrations, use a picture generator.[^14]"
     },
     {
       "h": "what if i meant grok bot?",
-      "md": "grok bot runs routines in the cloud, even with your laptop closed.[^11] the $0 plan and x plus leave it out. grok bot starts with premium at $30 a month.[^11][^12]\n\nour pick for less is a **dot** in chatgpt plus at $20 a month.[^8] dots have their own cloud computer. you must be 18 or older and in a supported region.[^9]\n\ngrok bot can also start a routine when something happens in another app.[^11] if that's what you need, compare [grok bot alternatives](/alternatives/grok-bot)."
+      "md": "grok bot runs cloud routines with your laptop closed.[^11] for new customers on the x subscription, grok bot starts with premium at $30 a month or $300 a year before tax. some legacy plans qualify. some accounts get up to seven days to try it, with limited credit.[^11][^12]\n\ngrok bot shares your weekly allowance with grok and grok build, and extra usage costs prepaid credits.[^11]\n\ngrok bot can change or delete app data without asking you if auto review clears the action.[^29]\n\nchatgpt plus ($20 a month) is rolling out **dots** to adults in supported regions.[^8][^9] each has its own cloud computer. at the daily limit, you can still chat, but your dot can't start tasks in other threads until reset.[^9]\n\ngrok bot can start routines on supported app events.[^11] eligible paid chatgpt accounts can use **work** for supported events from connected gmail, slack or github accounts.[^27]"
     }
   ],
-  "method": "we counted live x search only if you could ask for recent posts without a developer account. for research, we wanted links back to the original claim. we didn't score accuracy.",
+  "method": "we compared source links, extra charges and what still works at the limit. we didn't score accuracy.",
   "faq": [
     {
       "q": "which grok alternative can i use without an account?",
-      "a": "try lumo as a guest. proton erases the chat when your session ends.[^5] its server still reads your question to answer it.[^19] compare [who can read your chats in other private ai apps](/guides/best-private-ai)."
+      "a": "use lumo as a guest. its servers decrypt your prompt to reply, then erase it. guest chats disappear when your session ends.[^5] proton can't decrypt saved history.[^19] compare [private ai apps](/guides/best-private-ai)."
     },
     {
       "q": "does turning off training stop grok from personalising my answers?",
-      "a": "no. in x, open **privacy & safety**, then **grok & third-party collaborators**. under **grok personalization**, untick **allow x to personalize your experience with grok**.[^3] on the grok website, open **settings**, then **data** and turn off **personalize grok using x**.[^26]"
+      "a": "no. in x, open **privacy & safety**. under **data sharing and personalization**, select **grok & third-party collaborators**. under **grok personalization**, untick **allow x to personalize your experience with grok**.[^3] on grok's website, open **settings**, then **data** and turn off **personalize grok using x**.[^26]"
     },
     {
       "q": "is there an alternative to grok bot for $0?",
-      "a": "for reminders, chatgpt allows 3 active scheduled tasks at $0. starting a task when a gmail message arrives requires a paid plan.[^27] compare [ai agents that cost $0](/guides/best-free-ai-agent) for other jobs."
+      "a": "for reminders, chatgpt allows 3 active tasks at $0. each can repeat once a day at most, in a window like morning or afternoon. gmail triggers need an eligible paid plan, access to **work** and a connected gmail account.[^27] compare [agents that cost $0](/guides/best-free-ai-agent)."
     }
   ],
   "updated": "2026-12-28",
@@ -233,7 +228,7 @@
       "checked": "2026-12-28"
     },
     {
-      "label": "claude pricing, file access and usage limits",
+      "label": "claude pricing, file creation and usage limits",
       "url": "https://claude.com/pricing",
       "checked": "2026-12-28"
     },
@@ -347,6 +342,31 @@
     {
       "label": "openai on scheduled tasks and limits",
       "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on uploading pdfs and other files to claude",
+      "url": "https://support.claude.com/en/articles/8241126-upload-files-to-claude",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok bot: what it can do without asking",
+      "url": "https://docs.grok.com/grok-bot/approvals-security-and-privacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "chatgpt: data and privacy",
+      "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude: data and privacy",
+      "url": "https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google gemini: who can use it",
+      "url": "https://support.google.com/gemini/answer/14286560?co=GENIE.PlatformDesktop&hl=en",
       "checked": "2026-12-28"
     }
   ]

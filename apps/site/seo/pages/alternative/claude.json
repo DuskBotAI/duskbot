@@ -46,7 +46,7 @@
     "at": "which claude limit did i hit?",
     "caption": "in dusk bot, you pick the ai for each bot."
   },
-  "answer": "pick chatgpt at $0 for text chat and pictures.[^1] for quick coding jobs, try codex. limited desktop access is rolling out on the same plan.[^2] for higher gemini limits, google ai plus costs $4.99 a month in the us.[^3] jan costs $0 for offline chat.[^5][^26] mistral vibe starts at $0 with eu hosting by default. some features temporarily transfer data outside the eu.[^15][^4] to switch models mid-draft, start in dusk bot. personal desktop use costs $0.[^6][^27]",
+  "answer": "it depends on why you're leaving. if you keep hitting the limit, chatgpt has no fixed cap on text chat at $0, and it makes pictures. gemini has a cheap paid step, $4.99 a month in the us. mistral's vibe hosts in the eu by default. jan works offline for $0. for coding, try codex or opencode. if you like claude but run out mid-chat, dusk bot, which we make, lets you switch models and carry on.",
   "verdict": {
     "them_title": "claude",
     "them": [
@@ -63,7 +63,7 @@
   },
   "compare": {
     "h": "which claude alternative is best for me?",
-    "intro": "we compared the makers' prices and limits on 28 december 2026. we make dusk bot.",
+    "intro": "we compared the makers' prices and limits on 28 december 2026. these are picks on paper: we compared what the makers state and did not run them side by side. we make dusk bot.",
     "cols": [
       "why switch?",
       "monthly price",
@@ -190,23 +190,23 @@
   "sections": [
     {
       "h": "which claude limit did i hit?",
-      "md": "**open settings > usage for your reset times.**[^9]\n\n- **current session** resets five hours after your first message. start at 9 am and it resets at 2 pm. verified ultra accounts skip this limit.[^9]\n- **weekly usage** resets at a fixed time each week. once you hit that cap, the session reset won't help.[^9]\n\nchat too long? start a new one. that won't reset your usage.[^9]\n\nclaude code and claude chat share an allowance.[^9] if you have codex on chatgpt's $0 plan, move quick jobs to the desktop app to save claude for writing.[^2]\n\n**started your draft in dusk bot?** switch models and keep your chat, files and memory.[^6] claude's cap stays. your provider sets the [sign-in rules](/guides/apps-that-use-your-ai-subscription) and bills you separately for paid ai usage.[^27]"
+      "md": "open settings > usage for your reset times.[^9]\n\n- **current session** resets five hours after your first message. start at 9 am and it resets at 2 pm. verified ultra accounts skip this limit.[^9]\n- **weekly usage** resets at a fixed time each week. once you hit that cap, the session reset won't help.[^9]\n\nchat too long? start a new one. that won't reset your usage.[^9]\n\nclaude code and claude chat share an allowance.[^9] if you have codex on chatgpt's $0 plan, move quick jobs to the desktop app to save claude for writing.[^2]\n\n**started your draft in dusk bot?** switch models and keep your chat, files and memory.[^6] claude's cap stays. your provider sets the [sign-in rules](/guides/apps-that-use-your-ai-subscription) and bills you separately for paid ai usage.[^27]"
     },
     {
       "h": "is chatgpt better than claude for what i do?",
-      "md": "**running out of messages at $0? pick chatgpt.** gpt-6 text chat has no fixed message cap. abuse limits still apply. it also limits how much text it can process at once.[^1] claude's $0 plan has five-hour and weekly caps.[^8]\n\nchatgpt's $0 plan allows three active [scheduled tasks](/guides/chatgpt-scheduled-tasks), each at most once daily. friday morning works. choosing 9 am takes an eligible paid plan.[^28] claude can't schedule tasks at $0.[^8]\n\nfor a reminder when payroll emails you, connect gmail and create the task in **work**. eligible plus and pro accounts can do this. go can't.[^28]"
+      "md": "running out of messages at $0? pick chatgpt. gpt-6 text chat has no fixed message cap. abuse limits still apply. it also limits how much text it can process at once.[^1] claude's $0 plan has five-hour and weekly caps.[^8]\n\ndetails chatgpt pulls from gmail can stay in your history. they may be used for training if you leave that setting on.[^43]\n\nchatgpt's $0 plan allows three active [scheduled tasks](/guides/chatgpt-scheduled-tasks), each at most once daily. friday morning works. choosing 9 am takes an eligible paid plan.[^28] claude can't schedule tasks at $0.[^8]\n\nfor a reminder when payroll emails you, connect gmail and create the task in **work**. eligible plus and pro accounts can do this. go can't.[^28]"
     },
     {
       "h": "how much does a paid upgrade cost?",
-      "md": "**google ai plus costs $4.99 a month in the us.**[^3] gemini still has five-hour and weekly limits.[^29]\n\ngemini agent is rolling out at $0 in the us, canada, australia and south korea. you need a personal account and must be 18 or older.[^13]\n\nchatgpt plus and claude pro both cost $20 monthly. claude pro costs $200 if you pay for a year upfront.[^1][^8]"
+      "md": "google ai plus costs $4.99 a month in the us.[^3] gemini still has five-hour and weekly limits.[^29]\n\ngemini agent is rolling out at $0 in the us, canada, australia and south korea. you need a personal account and must be 18 or older.[^13]\n\nchatgpt plus and claude pro both cost $20 monthly. claude pro costs $200 if you pay for a year upfront.[^1][^8]"
     },
     {
       "h": "when should i switch for images or screen control?",
-      "md": "**for a watercolour of your wedding venue, pick chatgpt.**[^1] claude can draw the seating chart in chat. charts and diagrams are in beta on web and desktop.[^12] gemini can edit an existing photo.[^3]\n\n**on linux**, neither the claude desktop beta nor the chatgpt desktop preview offers screen control.[^30][^31] dusk bot offers it in beta on ubuntu 24.04 with xorg.[^7][^32] see [ai assistants for linux](/guides/ai-assistant-for-linux)."
+      "md": "for a watercolour of your wedding venue, pick chatgpt.[^1] claude can draw the seating chart in chat. charts and diagrams are in beta on web and desktop.[^12] gemini can edit an existing photo.[^3]\n\nyou must be 18 or older to edit photos in gemini, and availability depends on your app's supported countries and languages.[^44]\n\n**on linux**, neither the claude desktop beta nor the chatgpt desktop preview offers screen control.[^30][^31] dusk bot offers it in beta on ubuntu 24.04 with xorg.[^7][^32] see [ai assistants for linux](/guides/ai-assistant-for-linux).\n\na new dusk bot starts on full access. it can change files or click send on your screen without asking.[^32]"
     },
     {
       "h": "how do i move my chats and memory out of claude?",
-      "md": "**export before closing your account.** use claude on web or desktop. keep your original uploads separately.[^33]\n\n1. **chats.** choose **settings > privacy > export data**. stay signed in to that account. the emailed link expires in 24 hours and may work only once. if you get `manifest.json`, open its links one at a time. let each download finish.[^33]\n2. **memory.** in **settings > your claude**, click **export** beside **export memory**. it only appears with memory on and exports allowed.[^34]\n3. **artifacts.** links stop working when you close the account. download each artifact if possible. saved data may be missing.[^33]\n\n**moving to gemini?** you need personal accounts and must be 18 or older. imports exclude the eea, switzerland and the uk.[^35] gemini saves imports in your history. your history settings control whether google can train models on them.[^14][^35]\n\nat gemini.google.com, open **settings > import memory to gemini**.[^35]\n\n- **memory.** paste gemini's prompt into claude. paste the reply into gemini's import field and click **add memory**.[^35]\n- **chats.** click **add** under **import chats**. upload each conversation zip, including any separate one for newer chats. the limit is five a day, 5 gb each.[^33][^35]"
+      "md": "export before closing your account. use claude on web or desktop. keep your original uploads separately.[^33]\n\n1. **chats.** choose **settings > privacy > export data**. stay signed in to that account. the emailed link expires in 24 hours and may work only once. if you get `manifest.json`, open its links one at a time. let each download finish.[^33]\n2. **memory.** in **settings > your claude**, click **export** beside **export memory**. it only appears with memory on and exports allowed.[^34]\n3. **artifacts.** links stop working when you close the account. download each artifact if possible. saved data may be missing.[^33]\n\n**moving to gemini?** you need personal accounts and must be 18 or older. imports exclude the eea, switzerland and the uk.[^35] gemini saves imports in your history. your history settings control whether google can train models on them.[^14][^35]\n\nat gemini.google.com, open **settings > import memory to gemini**.[^35]\n\n- **memory.** paste gemini's prompt into claude. paste the reply into gemini's import field and click **add memory**.[^35]\n- **chats.** click **add** under **import chats**. upload each conversation zip, including any separate one for newer chats. the limit is five a day, 5 gb each.[^33][^35]"
     }
   ],
   "method": "we used monthly prices, including kimi's international rates in dollars. its china plans use yuan.[^38][^22]",
@@ -221,7 +221,7 @@
     },
     {
       "q": "can kimi replace claude cowork on a mac?",
-      "a": "yes for files and browser tasks on apple silicon. intel macs get chat only.[^21][^36] keep your mac awake and kimi work open for local schedules. it skips missed runs.[^39] kimi work and k3 chats share monthly credits.[^40]"
+      "a": "yes for files and browser tasks on apple silicon. intel macs get chat only.[^21][^36] keep your mac awake and kimi work open for local schedules. it skips missed runs.[^39]\n\nkimi work and k3 chats share monthly credits.[^40]\n\nkimi may store prompts and submitted files abroad and use them for training, and you can request a training opt-out.[^42]\n\nin fully automatic mode, kimi can overwrite or delete files and change system settings without asking.[^39] optional pay-as-you-go top-ups start at $10 and cover usage beyond your plan, with no monthly spending cap by default.[^45]"
     }
   ],
   "updated": "2026-12-28",
@@ -430,6 +430,26 @@
     {
       "label": "jan requirements for mac",
       "url": "https://jan.ai/docs/desktop/mac",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kimi work: data and privacy",
+      "url": "https://platform.kimi.ai/docs/agreement/userprivacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "chatgpt: data and privacy",
+      "url": "https://help.openai.com/en/articles/10408842-google-app-data-controls-faq",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google gemini: who can use it",
+      "url": "https://support.google.com/gemini/answer/14286560?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kimi work: charges and limits",
+      "url": "https://www.kimi.ai/help/membership/membership-extra-usage",
       "checked": "2026-12-28"
     }
   ]

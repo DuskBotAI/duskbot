@@ -1,6 +1,18 @@
 {
  "_about": "facts behind the 'best x' lists, the operating system pages, the chat app pages and the claude and chatgpt alternatives. each was read on the maker's own page on the checked date; quote is the text found there.",
  "checked": "2026-12-28",
+ "_corrections": [
+  "found when finished pages were checked against their sources on 2026-12-28. these win over the facts below.",
+  "browse with copilot in edge: the preview has ended; browser automation moved to copilot cowork.",
+  "braina pro: $99 is for one year on one pc.",
+  "rakazo: the server installer uses docker, but the desktop app can run without it on apple silicon with macos 26 or later when the build includes the server bundle.",
+  "librechat: v0.8.9 (17 november) is also marked a pre-release on github.",
+  "kimi: international prices are published in dollars; plus is $19 a month.",
+  "lofty: its ai has public prices ($0 for 10 active leads, $60 for 200), plus platform fees.",
+  "square ai: squaremates is included at no extra cost in the us.",
+  "apollo: agents need the professional or organization plan.",
+  "mei's voxie: up to three replies a day at $0, then $5 for 100."
+ ],
  "groups": {
   "chat": {
    "chatgpt": {

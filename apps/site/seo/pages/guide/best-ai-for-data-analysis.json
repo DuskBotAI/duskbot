@@ -12,7 +12,7 @@
     "ai agents for data analysis",
     "ai data analysis"
   ],
-  "answer": "choose chatgpt for csvs ($0)[^2] or claude for excel formulas ($0).[^3] edit with excel copilot (microsoft 365 personal, $9.99/month)[^7][^9] or gemini in sheets (google ai pro, $19.99/month).[^39] upload weekly exports yourself with julius plus ($20/month).[^12][^13] share notebooks with hex team ($75/editor/month).[^15] query warehouses with nao cloud ($0 for up to 3 users).[^21] code in jupyterlab with jupyter ai ($0 plus model costs).[^31][^32]",
+  "answer": "for a one-off csv, use chatgpt. it takes files up to about 50 mb, allows three uploads a day at $0, and lets you read the code it ran. claude is the pick for an excel file with working formulas. if the workbook has to stay put, use copilot in excel or gemini in sheets. julius suits weekly exports at $20 a month. for a warehouse, nao shows the sql and costs $0 for up to three users.",
   "updated": "2026-12-28",
   "voice": 2,
   "review": {
@@ -43,7 +43,7 @@
   "og_line": "ask for the formula behind the total.",
   "table": {
     "h": "which ai can handle my data and show its work?",
-    "intro": "we compared the makers' prices and limits on 28 december 2026. we make dusk bot.",
+    "intro": "we compared the makers' prices and limits on 28 december 2026. we picked from what each maker publishes and did not run the tools side by side. we make dusk bot.",
     "cols": [
       "ai data analyst",
       "pick it for",
@@ -208,33 +208,33 @@
   "sections": [
     {
       "h": "how do i know the ai got the answer right?",
-      "md": "**ask for the row count and a total you already know.** keep both to yourself.\n\ngive the ai a shipping export and ask “how many rows, excluding the header? total the units before filtering. show your calculation.”\n\ncompare both numbers with the original. if either is off, look for skipped tabs or a subtotal counted twice.\n\nnow ask how many orders shipped. if each row represents a parcel, an order in three boxes counts three times with `count(*)`. use `count(distinct order_id)` to count it once."
+      "md": "ask for the row count and a total you already know. keep both to yourself.\n\ngive the ai a shipping export and ask “how many rows, excluding the header? total the units before filtering. show your calculation.”\n\ncompare both numbers with the original. if either is off, look for skipped tabs or a subtotal counted twice.\n\nnow ask how many orders shipped. if each row represents a parcel, an order in three boxes counts three times with `count(*)`. use `count(distinct order_id)` to count it once."
     },
     {
       "h": "which ai is best for excel and google sheets?",
-      "md": "**for copilot edits, save the workbook to onedrive or sharepoint.** use .xlsx, .xlsb or .xlsm and turn on automatic calculation.[^8] ask for a pivot table by shipping date, then inspect the date column.[^6] if you use up your ai credits, you may have to wait for a reset.[^9]\n\nclaude's excel add-in needs pro, max, team, enterprise or a provider your admin sets up. it can't handle macros, vba or data tables.[^4] it reads up to 2,000 nonempty cells at once. excel for the web opens files up to 100 mb, depending on your plan.[^5]\n\nfor **gemini**, save an excel file as a google sheet first. charts track a copy in a new tab, so edits to the original won't show. charts from bigquery connected sheets update on refresh.[^10]"
+      "md": "for copilot edits, save the workbook to onedrive or sharepoint. use .xlsx, .xlsb or .xlsm and turn on automatic calculation.[^8] ask for a pivot table by shipping date, then inspect the date column.[^6] if you use up your ai credits, you may have to wait for a reset.[^9]\n\nin default edit mode, copilot can change cells or delete worksheets before you review its edits.[^6]\n\nclaude's excel add-in needs pro, max, team, enterprise or a provider your admin sets up. it can't handle macros, vba or data tables.[^4] it reads up to 2,000 nonempty cells at once. excel for the web opens files up to 100 mb, depending on your plan.[^5]\n\nfor **gemini**, save an excel file as a google sheet first. charts track a copy in a new tab, so edits to the original won't show. charts from bigquery connected sheets update on refresh.[^10]\n\ngemini in sheets on google ai pro requires you to be 18 or older and in a supported country or territory.[^39]"
     },
     {
       "h": "which ai agents can analyse data in my warehouse?",
-      "md": "**pick nao if you want the sql behind each answer.**[^20] nao cloud costs $0 for up to 3 users, then $50 per user on monthly billing. the bill tops out at $2,000 a month. self-host the core without seat fees using your own server and model key.[^21]\n\na **databricks genie** agent needs a pro or serverless sql warehouse.[^22] the model allowance excludes models you select yourself.[^24] if your workspace allows uploads, genie one chat accepts csv and excel files under 200 mb each.[^23]\n\nin **bigquery**, save a verified query for “how many orders shipped last week?” matching questions run the same sql.[^26] filter by shipping date, not order date."
+      "md": "pick nao if you want the sql behind each answer.[^20] nao cloud costs $0 for up to 3 users, then $50 per user on monthly billing. the bill tops out at $2,000 a month. self-host the core without seat fees using your own server and model key.[^21]\n\na **databricks genie** agent needs a pro or serverless sql warehouse.[^22] the model allowance excludes models you select yourself.[^24] if your workspace allows uploads, genie one chat accepts csv and excel files under 200 mb each.[^23]\n\ngenie one keeps uploaded files in a unity catalog volume until you remove them or delete the conversation.[^23]\n\nin **bigquery**, save a verified query for “how many orders shipped last week?” matching questions run the same sql.[^26] filter by shipping date, not order date."
     },
     {
       "h": "which ai data analysts can run a weekly report?",
-      "md": "**genie one can email you a report every monday.**[^25]\n\n- **julius business** costs $450 a month.[^12] its faq lists up to 3 scheduled runs.[^14] the $20 plus plan already includes snowflake, bigquery and postgres connections.[^12]\n- **hex professional** ($36 per editor monthly)[^15] reruns a published app on one preset schedule per project without slack alerts. use agent tasks for fresh prompts.[^18]\n\n**dusk bot** requires a [work licence](/docs/account-and-billing) for business use ($12 a month on its own).[^43] pick the bot's ai.[^37] if the bot has read access to your export in a connected app,[^36] schedule a monday summary. each run reports in chat.[^35]\n\n[desktop routines](/docs/routines) need the app open and the computer awake. if you return less than 12 hours late, the routine runs once. otherwise it skips that week.[^35]"
+      "md": "genie one can email you a report every monday.[^25]\n\n- **julius business** costs $450 a month.[^12] its faq lists up to 3 scheduled runs.[^14] the $20 plus plan already includes snowflake, bigquery and postgres connections.[^12]\n- **hex professional** ($36 per editor monthly)[^15] reruns a published app on one preset schedule per project without slack alerts. use agent tasks for fresh prompts.[^18]\n\nhex team includes 40 ai credits per editor monthly, and optional auto top-ups cost $25 per 50 credits.[^46]\n\n**dusk bot** requires a [work licence](/docs/account-and-billing) for business use ($12 a month on its own).[^43] pick the bot's ai.[^37] if the bot has read access to your export in a connected app,[^36] schedule a monday summary. each run reports in chat.[^35]\n\n[desktop routines](/docs/routines) need the app open and the computer awake. if you return less than 12 hours late, the routine runs once. otherwise it skips that week.[^35]"
     },
     {
       "h": "does a power bi pro licence include copilot?",
-      "md": "**no. premium per user alone won't do either.** you need a supported region, copilot enabled by your admin and paid fabric capacity (f2 or higher).[^28] existing premium capacity (p1 or higher) also qualifies under an active enterprise agreement.[^28][^42]\n\nwe estimate $263 a month for f2 capacity alone at us east pay-as-you-go rates.[^29][^30] internal viewers also need pro, premium per user or an individual trial.[^29]\n\n```text\n2 capacity units × $0.18 per hour × 730 hours = $262.80\n```"
+      "md": "no. premium per user alone won't do either. you need a supported region, copilot enabled by your admin and paid fabric capacity (f2 or higher).[^28] existing premium capacity (p1 or higher) also qualifies under an active enterprise agreement.[^28][^42]\n\nwe estimate $263 a month for f2 capacity alone at us east pay-as-you-go rates.[^29][^30] internal viewers also need pro, premium per user or an individual trial.[^29]\n\n```text\n2 capacity units × $0.18 per hour × 730 hours = $262.80\n```"
     }
   ],
   "faq": [
     {
       "q": "can chatgpt analyse my spreadsheet, and how big can it be?",
-      "a": "yes. chatgpt reads csv, xls and xlsx but can miss parts of complex files.[^1] the limit is about 50 mb per spreadsheet, depending on row size. the $0 plan allows up to 3 uploads daily. openai may lower that at peak times.[^2]"
+      "a": "yes. chatgpt reads csv, xls and xlsx but can miss parts of complex files.[^1] the limit is about 50 mb per spreadsheet, depending on row size.\n\nthe $0 plan allows up to 3 uploads daily. openai may lower that at peak times.[^2] chatgpt's $0 plan keeps regular chats in your account and may train on them unless you turn off improve the model for everyone.[^45]"
     },
     {
       "q": "is it safe to upload company data to an ai data analyst?",
-      "a": "use only a plan your company approves for that data. hex can send schema details, code and results to the model.[^19] even column names can be sensitive. need to keep data on your machine? consider [local ai](/guides/best-private-ai)."
+      "a": "use only a plan your company approves for that data. hex can send schema details, code and results to the model.[^19] even column names can be sensitive. need to keep data on your machine? consider [local ai](/guides/best-private-ai).\n\njulius may share uploads with ai providers to improve their models. email privacy@julius.ai to opt out before you upload.[^44]"
     },
     {
       "q": "can i use jupyter ai with a local model?",
@@ -456,6 +456,21 @@
     {
       "label": "dusk bot work licences",
       "url": "/docs/account-and-billing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "julius ai: data and privacy",
+      "url": "https://julius.ai/docs/get-started/privacy-and-data-security",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "chatgpt: data and privacy",
+      "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hex: charges and limits",
+      "url": "https://learn.hex.tech/docs/administration/credits",
       "checked": "2026-12-28"
     }
   ]

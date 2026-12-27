@@ -12,6 +12,7 @@ import { changes } from '../jobs/indexnow.mjs';
 import { decide } from '../jobs/prune-report.mjs';
 import { writeSitemaps, robotsTxt, llmsTxt, SEARCH_BOTS } from '../sitemaps.mjs';
 import { scene, signature, altText } from '../art/scene.mjs';
+import { pageMarkdown } from '../page-markdown.mjs';
 import { isRead, kindOf, parse } from '../scripts/fetch-composio.mjs';
 
 // a fixed calibration, so the tests check the gate's logic rather than today's numbers in seo/growth.json
@@ -203,4 +204,29 @@ test('no built page links to a home page copy with ?source= or ?ref=', () => {
     }
   })(root);
   assert.deepEqual(bad, []);
+});
+
+const asMarkdown = (main) => pageMarkdown(`<body><nav>menu</nav><main id="main">${main}</main></body>`, { url: 'https://dusk.bot/x', title: 'a "b"', description: 'c', base: 'https://dusk.bot' });
+test('a page as markdown keeps its headings, lists, tables, links and code', () => {
+  const md = asMarkdown('<h1>one</h1><p>see <a href="/docs">the docs</a> &amp; <strong>this</strong>.</p><ol><li>first</li><li>second<ul><li>inner</li></ul></li></ol><table><tr><th>a</th><th>b</th></tr><tr><td>1|2</td><td>3</td></tr></table><pre><code>x &lt; y\n  z</code></pre>');
+  assert.match(md, /^---\ntitle: "a \\"b\\""\ndescription: "c"\nurl: https:\/\/dusk\.bot\/x\n---\n\n# one\n/);
+  assert.ok(md.includes('see [the docs](https://dusk.bot/docs) & **this**.'));
+  assert.ok(md.includes('1. first\n2. second\n  - inner'));
+  assert.ok(md.includes('| a | b |\n| --- | --- |\n| 1\\|2 | 3 |'));
+  assert.ok(md.includes('```\nx < y\n  z\n```'));
+});
+test('a page as markdown leaves out what is only decoration, and keeps labels apart', () => {
+  const md = asMarkdown('<svg><path/></svg><figure><img alt="art"></figure><script>bad()</script><span aria-hidden="true">/</span><aside class="docs-side">side</aside><li></li><p><b>researcher</b>reads the tabs</p><p>$0<small>forever</small></p>');
+  assert.ok(md.endsWith('---\n\n**researcher** reads the tabs\n\n$0 forever\n'), md);
+});
+test('every page search engines may index has its markdown copy, with the page\'s own h1', () => {
+  const root = path.join(site, 'public', 'landing');
+  const pages = fs.readdirSync(path.join(root, 'sitemaps')).flatMap((f) => [...fs.readFileSync(path.join(root, 'sitemaps', f), 'utf8').matchAll(/<loc>https:\/\/dusk\.bot([^<]*)<\/loc>/g)].map((m) => m[1]));
+  assert.ok(pages.length > 200);
+  for (const at of pages) {
+    const md = fs.readFileSync(path.join(root, at === '/' ? 'index.md' : `${at}.md`), 'utf8');
+    assert.match(md, /^# \S/m, `${at}: no heading`);
+    assert.ok(md.split(/\s+/).length > 60, `${at}: almost empty`);
+    assert.doesNotMatch(md, /<\/?(?:div|span|p|a|svg)\b/, `${at}: html left in`);
+  }
 });

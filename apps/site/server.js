@@ -24,6 +24,7 @@ const port = Number(process.env.PORT) || 3000;
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
   '.sh': 'text/plain; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
   '.sha256': 'text/plain; charset=utf-8',
@@ -70,6 +71,16 @@ function isGone(urlPath) {
   const file = path.join(root, '_gone.json'), at = fs.statSync(file, { throwIfNoEntry: false })?.mtimeMs || 0;
   if (at !== gone.at) { try { gone = { at, set: new Set(at ? JSON.parse(fs.readFileSync(file, 'utf8')) : []) }; } catch { gone = { at, set: new Set() }; } }
   return gone.set.has(urlPath.length > 1 ? urlPath.replace(/\/+$/, '').toLowerCase() : urlPath);
+}
+
+// an assistant that asks for markdown first gets the page's markdown copy (build-pages.mjs writes one beside every page)
+function wantsMarkdown(req) {
+  const q = {};
+  for (const part of String(req.headers.accept || '').split(',')) {
+    const [type, ...params] = part.trim().toLowerCase().split(/\s*;\s*/);
+    q[type] = Number(params.find((p) => p.startsWith('q='))?.slice(2) ?? 1);
+  }
+  return (q['text/markdown'] || 0) > 0 && q['text/markdown'] >= (q['text/html'] || 0);
 }
 
 // short and old addresses the build listed in _redirects.json, each with the page that answers it; read again when it changes
@@ -316,6 +327,17 @@ function handle(req, res) {
       return res.end('not found\n');
     }
   }
+  let asked = false;
+  if (status === 200 && file.endsWith('index.html') && wantsMarkdown(req)) {
+    const copy = resolveFile(urlPath === '/' ? '/index.md' : `${urlPath}.md`);
+    if (copy) { file = copy; asked = true; }
+  }
+  // a markdown copy is the same page in another form: search engines index the page itself
+  if (file.endsWith('.md')) {
+    const page = file.slice(root.length, -3).split(path.sep).join('/');
+    res.setHeader('X-Robots-Tag', 'noindex');
+    res.setHeader('Link', `<https://dusk.bot${page === '/index' ? '/' : page}>; rel="canonical"`);
+  }
   let body = fs.readFileSync(file);
   // apple reads the universal link file as json, and it has no extension
   const type = urlPath === '/.well-known/apple-app-site-association' ? 'application/json' : TYPES[path.extname(file)] || 'application/octet-stream';
@@ -326,7 +348,7 @@ function handle(req, res) {
     // a deploy shows at once instead of after a cached page (and the old asset hashes it points at) runs out
     // only when the stamp is this file's own: a page from before a deploy asking for its old stamp gets today's file, and
     // that must not be kept for a year under the old address (a browser or the edge would then mix two builds)
-    'Cache-Control': status >= 400 ? 'no-store' : /\.(sh|sha256|json)$/.test(file) ? 'no-cache' : file.endsWith('.html') ? PAGE_CACHE : stampOf(req.url) ? (stampOf(req.url) === contentStamp(file, body) ? 'public, max-age=31536000, immutable' : 'no-cache') : file.endsWith('.woff2') ? 'public, max-age=86400' : 'public, max-age=300',
+    'Cache-Control': status >= 400 || asked ? 'no-store' : /\.(sh|sha256|json)$/.test(file) ? 'no-cache' : file.endsWith('.html') ? PAGE_CACHE : stampOf(req.url) ? (stampOf(req.url) === contentStamp(file, body) ? 'public, max-age=31536000, immutable' : 'no-cache') : file.endsWith('.woff2') ? 'public, max-age=86400' : 'public, max-age=300',
   };
   // the installer, its checksum and the model list are checked on every use: an unchanged one answers 304 to its tag
   if (status === 200 && /\.(sh|sha256|json)$/.test(file)) {
@@ -338,7 +360,7 @@ function handle(req, res) {
     }
   }
   if (/^text\/|svg|json/.test(type) && body.length > 1024) {
-    headers.Vary = 'Accept-Encoding';
+    headers.Vary = file.endsWith('.html') || asked ? 'Accept, Accept-Encoding' : 'Accept-Encoding';
     if (/\bgzip\b/.test(String(req.headers['accept-encoding'] || ''))) { body = zipped(file, body); headers['Content-Encoding'] = 'gzip'; }
   }
   // mail clients fetch the email fonts from another origin

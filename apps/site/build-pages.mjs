@@ -10,6 +10,7 @@ import { DuskPixel, CROWD, COLOURS, bodyName, colourName } from './mascot-src/pi
 import { buildDocs } from './build-docs.mjs';
 import { buildSeo, seoFooter } from './seo/build-seo.mjs';
 import { writeSitemaps, robotsTxt, llmsTxt } from './seo/sitemaps.mjs';
+import { pageMarkdown } from './seo/page-markdown.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const site = path.join(here, 'public', 'landing');
@@ -283,7 +284,7 @@ export function layout({ title, description, body, page, at, section = page, og 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<meta name="theme-color" content="#ffffff">${noindex ? '\n<meta name="robots" content="noindex">' : `\n<meta name="robots" content="max-image-preview:large">\n<link rel="canonical" href="${SITE_URL}${address === '/' ? '/' : address}">`}
+<meta name="theme-color" content="#ffffff">${noindex ? '\n<meta name="robots" content="noindex">' : `\n<meta name="robots" content="max-image-preview:large">\n<link rel="canonical" href="${SITE_URL}${address === '/' ? '/' : address}">\n<link rel="alternate" type="text/markdown" href="${address === '/' ? '/index' : address}.md">`}
 <meta property="og:site_name" content="dusk bot">
 <meta property="og:type" content="${ogType}">
 <meta property="og:url" content="${SITE_URL}${address}">
@@ -468,10 +469,14 @@ fs.writeFileSync(path.join(site, 'robots.txt'), robotsTxt(SITE_URL));
 writeSitemaps({ site, SITE_URL, built, cohorts: seo.cohorts, persist: !WAITLIST_HOME });
 // the main pages, docs and guides for ai assistants, with each page's own title and description
 const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-fs.writeFileSync(path.join(site, 'llms.txt'), llmsTxt(SITE_URL, built.filter((b) => b.index && (b.group === 'core' || b.group === 'hubs')).map((b) => {
+const about = built.filter((b) => b.index).map((b) => {
   const html = fs.readFileSync(b.address === '/' ? path.join(site, 'index.html') : path.join(site, b.address, 'index.html'), 'utf8');
-  return { ...b, title: unesc(/<title>([^<]*)<\/title>/.exec(html)?.[1] || b.address), description: unesc(/<meta name="description" content="([^"]*)"/.exec(html)?.[1] || '') };
-})));
+  return { ...b, html, title: unesc(/<title>([^<]*)<\/title>/.exec(html)?.[1] || b.address), description: unesc(/<meta name="description" content="([^"]*)"/.exec(html)?.[1] || '') };
+});
+fs.writeFileSync(path.join(site, 'llms.txt'), llmsTxt(SITE_URL, about));
+// every indexable page's text as markdown beside it; a copy whose page is gone goes too
+for (const f of fs.readdirSync(site, { recursive: true })) if (f.endsWith('.md')) fs.rmSync(path.join(site, f));
+for (const p of about) fs.writeFileSync(path.join(site, p.address === '/' ? 'index.md' : `${p.address}.md`), pageMarkdown(p.html, { url: SITE_URL + p.address, title: p.title, description: p.description, base: SITE_URL }));
 // the indexnow key, at the site root where search engines look for it (seo/jobs/indexnow.mjs uses it)
 const indexNowKey = fs.readFileSync(path.join(here, 'seo', 'indexnow-key.txt'), 'utf8').trim();
 for (const f of fs.readdirSync(site)) if (/^[0-9a-f]{32}\.txt$/.test(f) && f !== `${indexNowKey}.txt`) fs.rmSync(path.join(site, f));

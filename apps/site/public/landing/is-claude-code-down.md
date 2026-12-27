@@ -22,7 +22,7 @@ anthropic's status page has not answered us yet. open it yourself with the link 
 
 1. run `/doctor` inside claude code. it checks the install, settings and extensions and offers fixes.
 2. if it will not start at all, run `claude doctor` from your shell.
-3. a 529 is their servers. a 429 is your limit. [see when your limit ends](https://dusk.bot/tools/usage-reset).
+3. "you've hit your session limit" is your plan, and it [ends at a set time](https://dusk.bot/tools/usage-reset). a 500 or 529 is their side. "request rejected (429)" can be a temporary capacity issue, or a stray api key: `/status` shows which login is in use.
 
 ## work that is not tied to one ai
 

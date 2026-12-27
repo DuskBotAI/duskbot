@@ -16,6 +16,7 @@ deepseek's status page has not answered us yet. open it yourself with the link b
 
 - **chat**: the website and the app. now: no word
 - **api**: what other apps and api keys use. now: no word
+- **web search**: answers that read the web. now: no word
 
 ## if it still doesn't work for you
 
@@ -39,7 +40,7 @@ we have not read deepseek's status page yet, so there is nothing to count. come 
 
 ## notices in two languages
 
-**deepseek writes each notice in chinese and english.** we keep the english half. its feed has no line that says all is well, so "up" here means no notice is open.
+**deepseek writes each notice in chinese and english.** we keep the english half. its feed has no line that says all is well, so the best news here is that no notice is open.
 
 ## questions
 

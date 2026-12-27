@@ -34,6 +34,8 @@ the strip is the last 90 days. a gap in it is a day with a notice.
 
 **yes means the main thing does not work.** for claude that is claude.ai, for chatgpt it is chats and sign-in. partly means the company reports errors or slow answers there.
 
+gemini, grok, cursor, deepseek, openrouter and grok bot publish only their problems. for those the most we can say is that no notice is open.
+
 trouble in a side part never turns the answer to yes. it is written next to it instead, because a broken image tool is no reason to stop a chat.
 
 ## when a company says nothing

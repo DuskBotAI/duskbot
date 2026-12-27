@@ -12,7 +12,7 @@ google's workspace dashboard has not answered us yet. open it yourself with the 
 
 [see google's workspace dashboard](https://www.google.com/appsstatus/dashboard/)
 
-google posts few gemini notices. if it fails for you and this says no, believe your own screen.
+google posts few gemini notices. if it fails for you and there is no notice here, believe your own screen.
 
 ## part by part
 
@@ -48,7 +48,7 @@ a third page, [ai studio status](https://aistudio.google.com/status), covers the
 
 ## questions
 
-### why does this say up when gemini fails for me?
+### why is there no notice when gemini fails for me?
 
 google only posts a notice once a problem is wide enough. short or regional trouble never reaches its dashboard. check your own account and network, then trust what you see.
 

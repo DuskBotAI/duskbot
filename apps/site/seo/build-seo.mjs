@@ -93,7 +93,7 @@ export function buildSeo(ctx) {
     const updated = r.updated || r.verified;
     const jsonld = [crumb([['dusk bot', '/'], [hub.nav[0].toUpperCase() + hub.nav.slice(1), hub.at], ...(r.parent ? [[r.parent.nav, r.parent.path]] : []), [r.nav || r.h1, r.path]]),
       { '@context': 'https://schema.org', '@type': 'Article', headline: r.h1, description: r.description, image: `${SITE_URL}/art/seo/${sceneId(r.path)}.webp`,
-        datePublished: r.state.live_at || r.created || updated, dateModified: updated, author: org, publisher: org, mainEntityOfPage: `${SITE_URL}${r.path}` }, ...faqLd(r)];
+        datePublished: r.state.live_at || r.created || updated, dateModified: updated < (r.state.live_at || '') ? r.state.live_at : updated, author: org, publisher: org, mainEntityOfPage: `${SITE_URL}${r.path}` }, ...faqLd(r)];
     const html = layout({ title: r.title, description: r.description, body, page: r.path.slice(1), at: r.path, section: r.hub, kind: `p-doc p-seo p-seo-${r.kind}`,
       og: 'seo', ogImage: og6(r.path).image, ogType: 'article', ogAlt: og6(r.path).alt, scripts: r.kind === 'tool' ? [`tools/${r.tool}.js`] : [], styles: ['seo.css'], jsonld, noindex: !r.indexable });
     rendered.push({ r, html, related });

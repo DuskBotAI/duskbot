@@ -48,11 +48,12 @@ export function writeScenes(site, records) {
 }
 
 // the og6 cards (art-src/og6) that take over a seo page or hub, by address
-// every seo page's and hub's share card (art-src/og6), by address; a page without a drawn one stops the build
+// every seo page's and hub's share card (art-src/og6), by address; a page without a drawn one stops the build.
+// DUSK_SEO_DRAFT=1 lends an undrawn page the brand card, so its words can be checked first; deploys refuse it
 function og6Cards(site) {
   const list = JSON.parse(fs.readFileSync(path.join(seoDir, 'art', 'og6.json'), 'utf8'));
   const cards = new Map(list.filter((c) => c.seo).map((c) => [c.seo, { image: `/art/og6/${c.id}.jpg`, alt: c.alt, file: path.join(site, 'art', 'og6', `${c.id}.jpg`) }]));
-  return (at) => { const c = cards.get(at); if (!c) throw new Error(`${at}: no share card (art-src/og6/cards.mjs)`); if (!fs.existsSync(c.file)) throw new Error(`${at}: share card not drawn (python3 art-src/og6/render.py)`); return c; };
+  return (at) => { const c = cards.get(at); if (process.env.DUSK_SEO_DRAFT === '1' && !(c && fs.existsSync(c.file))) return [...cards.values()].find((x) => fs.existsSync(x.file)); if (!c) throw new Error(`${at}: no share card (art-src/og6/cards.mjs)`); if (!fs.existsSync(c.file)) throw new Error(`${at}: share card not drawn (python3 art-src/og6/render.py)`); return c; };
 }
 
 export function buildSeo(ctx) {

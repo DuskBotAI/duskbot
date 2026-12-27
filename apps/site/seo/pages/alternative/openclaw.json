@@ -366,5 +366,8 @@
       "label": "dusk bot changelog for telegram and discord",
       "url": "/changelog"
     }
+  ],
+  "figures": [
+    {"kind":"places","at":"can i keep openclaw and stop looking after the server?","h":"who does the updates next","items":[{"pic":"server","name":"another self-hosted agent","text":"you. one set of updates for another."},{"pic":"cloud","name":"hosted hermes or rakazo","text":"they do. it still feels like openclaw."},{"pic":"computer","name":"dusk bot on your computer","text":"you, but it's one app. off when the computer sleeps."}]}
   ]
 }

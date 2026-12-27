@@ -97,6 +97,24 @@ in dusk bot, reading and drafting happen freely. a new bot starts on **Full acce
 
 so for the first month keep mail and calendar on read only. the routines above don't need more. later, set **Sending on your behalf** to **Ask every time** and allow only the actions you want.
 
+**your mail and calendar, on day one**
+
+**goes ahead**
+
+- reading mail and calendar
+- drafting replies
+- moving a meeting
+
+**waits for you**
+
+- sending an email through gmail
+
+**off, with read only**
+
+- moving a meeting
+- relabelling mail
+- sending anything
+
 ## what it costs
 
 | option | price | good to know |

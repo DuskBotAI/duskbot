@@ -48,7 +48,7 @@ see also: [background agent](https://dusk.bot/glossary/background-agent), [alway
 all five, as long as the computer stays on. the difference is what else you need.
 
 - **a daily or weekly report from the web:** use the scheduler in the ai app you have. chatgpt's free plan allows 3 tasks and gemini allows 10. [3] [4]
-- **self-hosted and open source:** openclaw and hermes agent are both mit licensed and can run on a small server. [5] [6] see self-hosted ai agents.
+- **self-hosted and open source:** openclaw and hermes agent are both mit licensed and can run on a small server. [5] [6] see [self-hosted ai agents](https://dusk.bot/guides/self-hosted-ai-agent).
 - **something a team can still reach by phone after one person shuts their laptop:** it has to live on a server or a hosted computer, never on that person's laptop.
 - **a coding agent:** [claude code has cloud sessions](https://dusk.bot/run-claude-code-24-7) that keep going with the lid shut.
 

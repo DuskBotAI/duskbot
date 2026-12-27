@@ -134,7 +134,7 @@ no. only runs do, and a test counts as a run. [1]
 
 ## read next
 
-- [**which grok bot alternative fits the job?** keep the parts of grok bot you use.](https://dusk.bot/alternatives/grok-bot)
+- [**what are the best free and paid grok bot alternatives?** what it costs and which chats come with you.](https://dusk.bot/alternatives/grok-bot)
 - [**which ai agents keep working when your laptop is closed?** what keeps running, on which plan, at what price.](https://dusk.bot/agents-when-laptop-closed)
 - [**how to run claude code 24/7, even with your laptop closed** four ways to keep it going overnight.](https://dusk.bot/run-claude-code-24-7)
 - [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)

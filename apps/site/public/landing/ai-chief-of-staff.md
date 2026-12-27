@@ -36,6 +36,12 @@ then try one bounded request:
 
 **bring the findings into the group where the lead can use them.** share specialist results there yourself. each routine below returns results where you set it up. the [group chat guide](https://dusk.bot/ai-group-chat) explains the room settings.
 
+**who does what before a busy day**
+
+1. **the specialists read** mail and calendar, with read only access.
+2. **the lead sorts** facts, gaps and open questions.
+3. **you decide** priorities, promises and dates stay yours.
+
 ## morning brief: what needs an answer first
 
 **know what needs prep before the first meeting starts.** give the calendar bot read access. find event and find free slots are read actions. [6]

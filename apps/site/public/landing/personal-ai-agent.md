@@ -1,114 +1,107 @@
 ---
-title: "Personal AI agent apps compared: which one fits your job"
-description: "Seven personal AI agent apps by what they're good at: texting, cloud work, documents, self-hosting. Real prices, where each one runs and what it can't do."
+title: "What is a personal AI agent? 7 apps compared by task and price"
+description: "Compare 7 personal AI agent apps by task, price and what runs while your laptop sleeps. Find out when your ChatGPT or Claude plan is enough."
 url: https://dusk.bot/personal-ai-agent
 ---
 
-# personal ai agent apps: which one should you use?
+# what is a personal ai agent, and which app should i use?
 
-pick by where you want to talk to it.
+a personal ai agent remembers your preferences and carries out tasks in your apps. ask it once to compare your train ticket with your calendar every morning.
 
 by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/personal-ai-agent#how-made)
 
-poke lives in your texts, grok bot runs in the cloud with nothing to set up, claude cowork makes documents and openclaw is for people who like running their own. dusk bot is for a few bots that each keep one job, using the ai you already have. a personal ai agent is one that remembers you, uses your apps and works without being asked each time.
+we make dusk bot for people who want separate bots using their existing chatgpt or claude plan. personal use costs $0 on your computer. the bots stop when it sleeps. [9] [10] choose poke for whatsapp or imessage. [1] [2] grok bot includes ai and a cloud computer from $30 a month. [3] [4]
 
-## seven apps, one reason each
+## how much does a personal ai agent app cost?
 
-prices are what each company's own page said on 28 december 2026. we make dusk bot, so weigh that row accordingly.
+**a daily digest can cost $0 in chatgpt.** the free plan gives you a time window like “morning”. on an eligible paid plan, you can choose 7am. the task can still start up to five minutes early or late. allow time for the work itself. [6]
 
-| app | pick it for | price | works with your laptop shut? |
+monthly prices as of 28 december 2026.
+
+| app | choose it for | monthly cost | works while your laptop sleeps? |
 | --- | --- | --- | --- |
-| poke [1] [2] | an assistant inside apple messages, whatsapp, telegram or rcs | free; pro $19 a month; ultra $199 | yes |
-| grok bot [3] [4] | cloud bots with their own computer and no setup | from $30 a month, with x premium | yes |
-| claude cowork [5] | finished documents, sheets and research | from $20 a month, with claude pro | yes, unless it needs files on your computer |
-| chatgpt scheduled tasks [6] | a daily digest in an app you already use | 3 active tasks on the free plan | yes |
-| openclaw [7] | running it all yourself, open source, in chat apps | free software; you pay for the ai and any server | only on a machine that stays on |
-| n8n [8] | drawing the steps of a workflow yourself | free to self-host for your own use | if it's hosted somewhere |
-| dusk bot [9] [10] | separate bots with one job each, on the ai you choose | free on your own computer for personal use; $20 a month hosted | only on the hosted plan or your own server |
+| chatgpt scheduled tasks [6] [16] | a [daily digest](https://dusk.bot/guides/chatgpt-scheduled-tasks) | $0 for 3 active tasks, each up to once a day | yes on web and mobile. local tasks need your computer |
+| poke [1] [2] | texting in apple messages, whatsapp, telegram or rcs | $0, pro $19 or ultra $199. ai included | yes, in the cloud [17] |
+| claude cowork [5] [13] | turning research into a document, spreadsheet or slide deck | from $20 with claude pro | yes, unless it needs local files, your browser or your screen |
+| grok bot [3] [4] | ai and a cloud computer without server setup | from $30 on [the x subscription’s premium plan](https://dusk.bot/guides/grok-bot-pricing) | yes, even with your phone off |
+| dusk bot [9] [10] | bots with different jobs. each has its own memory and your choice of ai | $0 on your computer for personal use, $20 on dusk cloud plus | yes on dusk cloud or [your own server](https://dusk.bot/docs/your-own-server) |
+| openclaw [7] [14] | a [self-hosted assistant](https://dusk.bot/guides/self-hosted-ai-agent) in your chat apps | $0 for the software. you pay for ai and any server | only if it runs on another computer that stays awake |
+| n8n [8] [15] | mapping out a workflow step by step | $0 for personal use on your server. cloud starter €20, billed yearly | yes on n8n cloud or your server |
 
-see also: [students](https://dusk.bot/for/students)
+see also: [students](https://dusk.bot/for/students), [ai you text alternatives](https://dusk.bot/alternatives/ai-assistant-you-text)
+
+## how is a personal ai agent different from a chatbot?
+
+**use a chatbot to plan a trip and an agent to watch for changes after you book.**
+
+try a journey you’ve rebooked. in dusk bot, choose **Connect apps**. give your travel bot read-only access to gmail and google calendar. [20]
+
+```
+find my latest train ticket to [destination] for [date].
+quote the departure time and tell me which email it came from.
+show the time on my calendar beside it. if either is missing, say so.
+don’t change anything.
+```
+
+the old ticket and your calendar can agree and both be wrong. if the bot quotes the replacement, ask it to repeat the comparison each morning until you leave. [18]
 
 ![A chat with a bot called Nova in dusk bot: asked for three days in Lisbon under 600 euros, it answers with a day by day table and a total of about 540 euros.](https://dusk.bot/art/shots/chat.webp?v=2146b4d2)
 
-you ask in a chat, and the answer comes back as something you can use. demo data.
+nova offers a train reminder for saturday at 8. to confirm the routine, look for the schedule card in chat with the next run. [18] demo data.
 
-## what makes it an agent and not a chatbot
+## will i get a 7am reminder if my laptop is asleep?
 
-a chatbot answers and forgets. an agent does four more things, and you may not need all of them:
+**dusk bot can’t run a 7am routine on a sleeping laptop.** it catches up once if the routine is less than 12 hours late. reopen the app at 9am and it runs. wait until 8pm and it skips that run. [18]
 
-- **remembers** what you told it last week
-- **uses your apps**, like mail and calendar
-- **runs on a schedule**, so the brief is there before you ask
-- **works on a computer**, clicking through sites that have no other way in
+for an 8am train, set an alarm on your phone. [run the ticket comparison elsewhere](https://dusk.bot/agents-when-laptop-closed). dusk cloud wakes up for it. [18]
 
-if you only ask one-off questions, stay with the chatbot you have. it's cheaper and simpler.
+## can i choose what a personal ai agent remembers?
 
-## test it with one real job
+**yes. in dusk bot, a memory can have an end date.** for a hotel address, use your checkout date. put your usual time zone in **Settings** under **About me** so every bot sees it. [24]
 
-give each app you're considering the same task, one you already know the answer to. a good one: "read this document and list the questions it leaves open. say which come from the text and which are your guess."
+turning off **Let this bot use memory** leaves its notes on disk. [24]
 
-then look at three things. did it find the right parts? did it admit what it didn't know? how much did you have to explain twice? that tells you more than any feature list, ours included.
+## can a personal ai agent send messages without asking?
 
-## the real monthly bill
+**yes. new bots start on Full access in dusk bot.** by default, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day.
 
-three separate things can cost money:
+set **Sending on your behalf** to **Ask every time** to review each one first.
+
+that covers connected apps only. a bot can click **send** or **post** on a web page without asking. there, only the [last step of a purchase](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer) always waits for you.
+
+## do i need another subscription if i have claude pro?
+
+**no. claude pro includes cowork.** start there for a report or a slide deck. [5] [13]
+
+dusk bot runs the provider’s own app, such as claude code or openai’s codex. you sign in yourself. [9] [23] your provider’s terms and usage limits apply. [19]
+
+dusk cloud plus is optional. the extra $20 a month pays for hosting. your claude allowance stays the same. [10] [13]
 
 ```
-the app or subscription
-+ the ai it thinks with
-+ a computer that stays on, if you need one
+$20  claude pro
++ $20  dusk cloud plus
+= $40  a month for personal use
 ```
 
-with poke, grok bot and cowork, it's all one bill. with openclaw and dusk bot, the ai is separate.
-
-dusk bot comes with free models to start on. for heavier work it can use a claude, chatgpt or other plan you already pay for, through that company's own app and your own sign-in. [9] [10] read your provider's terms for that kind of use.
-
-## before you connect your inbox
-
-give it one account and read-only access first. most of what you want in week one, like briefs, summaries and prep, needs no permission to change anything.
-
-then find out what it does without asking. every app draws that line somewhere different. in dusk bot a new bot starts on **Full access**: emails wait for your yes, but messages and posts can go out without asking, up to 25 a day.
-
-set **Sending on your behalf** to **Ask every time** before you connect slack or a social account. purchases wait for your tap.
-
-leave your bank out of it. the [safety guide](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer) covers the rest.
-
-## when dusk bot is the wrong pick
-
-- you want to text it inside whatsapp or imessage. poke does that; dusk bot has its own phone app.
-- you want it running all day for free. on your own computer it stops when the computer sleeps.
-- you need open source software. dusk bot's code is public, but the license covers personal and other noncommercial use only. openclaw is mit licensed. [7] [11]
-- you want one polished deck by friday. cowork is built for that.
-
-it's the right pick if you want a researcher, an inbox helper and a bookkeeper as three different contacts, each with its own memory, and a say in which ai each one uses.
-
-see also: [poke vs dusk bot](https://dusk.bot/vs/poke)
-
-## a good first week
-
-1. make one bot and give it one job in a sentence.
-2. ask for something small you can judge, like tomorrow's calendar with clashes marked.
-3. correct it in the chat. "shorter" and "skip newsletters" are fine as instructions.
-4. on day four, turn the thing you keep asking for into a routine: "every weekday at 7".
-5. add a second bot only when the first one has earned it.
+if you don’t need claude, dusk cloud plus comes with free models. [25] grok bot starts at $30 a month and chooses the model for you. [3] [4]
 
 ## questions
 
-### what is a personal ai agent?
-
-an ai that works for one person over time. it remembers what you tell it, uses the apps you connect and can run jobs on a schedule, so you don't start from zero each time.
-
-### what is the best personal ai agent app?
-
-there isn't one for everybody. poke is the easiest if you live in your messages. grok bot needs the least setup for cloud work. openclaw gives you the most control. dusk bot suits people who want separate bots on an ai they already pay for. [1] [4] [7] [9]
-
 ### is there a free personal ai agent?
 
-yes. poke has a free plan. dusk bot is free for personal use on your own computer and comes with free models. openclaw is free software, and you pay for whichever ai it uses. [1] [7] [10]
+yes. the dusk bot desktop app is free for personal use. it comes with free models and needs no account or card. [9] [10] poke has a $0 plan. [1] openclaw is free to install. you pay for ai and any hosting. [7] [14]
 
-### can a personal ai agent run on my phone?
+### can i use a personal ai agent from my phone?
 
-you talk to it from your phone, but the work happens on another computer. poke, grok bot and cowork run in the cloud. a dusk bot answers your phone while your computer is on, or any time if it lives on dusk cloud. [12]
+yes. choose poke for imessage or whatsapp. [2] the dusk bot iphone and android apps need your paired computer awake with dusk bot open. if you use dusk cloud, sign in with the same email on your phone. your computer can stay off. [12]
+
+### which personal ai agent has no waitlist?
+
+claude duet has no waitlist on pro, max, ultra and team in 153 countries. eligibility depends on your billing country. the uk, switzerland and the european economic area don’t qualify. [21] chatgpt plus includes a personal assistant called a dot, though some plus accounts still have to wait. [22]
+
+### which personal ai agent is open source?
+
+openclaw is open source under the mit license. [7] dusk bot is source-available under polyform noncommercial. [11] personal and other noncommercial use is free. a work license costs $12 a month. [10]
 
 ## sources
 
@@ -124,14 +117,27 @@ you talk to it from your phone, but the work happens on another computer. poke, 
 10. [dusk bot pricing](https://dusk.bot/pricing)
 11. [dusk bot license](https://dusk.bot/license)
 12. [dusk bot docs: the phone app](https://dusk.bot/docs/phone)
+13. [claude plans and pricing](https://claude.com/pricing), checked 28 december 2026
+14. [openclaw on hosting and costs](https://docs.openclaw.ai/help/faq/what-is-openclaw), checked 28 december 2026
+15. [n8n plans and hosting](https://n8n.io/pricing/), checked 28 december 2026
+16. [openai on where chatgpt tasks run](https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt), checked 28 december 2026
+17. [cognition on how poke works](https://cognition.com/blog/interaction), checked 28 december 2026
+18. [dusk bot routines and missed runs](https://dusk.bot/docs/routines)
+19. [dusk bot models and usage limits](https://dusk.bot/docs/bots)
+20. [dusk bot files and connected apps](https://dusk.bot/docs/files-and-apps)
+21. [claude duet availability](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet), checked 28 december 2026
+22. [openai on access to dots](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot), checked 28 december 2026
+23. [dusk bot and the ai provider's own apps](https://dusk.bot/docs/your-own-server)
+24. [dusk bot docs: memory and about me](https://dusk.bot/docs/memory)
+25. [dusk bot docs: included models](https://dusk.bot/docs/faq)
 
 ## read next
 
-- [**which ai assistants can you text like a coworker?** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
-- [**which ai agents keep working when your laptop is closed?** what keeps running, on which plan, at what price.](https://dusk.bot/agents-when-laptop-closed)
-- [**how much does grok bot cost?** $30 a month, or $300 for the year.](https://dusk.bot/guides/grok-bot-pricing)
 - [**poke ai alternatives when you want an app for your bots** choose where the conversation belongs.](https://dusk.bot/alternatives/poke)
 - [**a todoist bot for deciding what gets tomorrow morning** pick a first task without moving every date.](https://dusk.bot/integrations/todoist)
 - [**dusk bot vs grok bot for a month of use** price a month, then plan the exit.](https://dusk.bot/vs/grok-bot)
+- [**poke vs dusk bot: where you text your assistant** a familiar contact or named bot roles.](https://dusk.bot/vs/poke)
+- [**how do i use claude code from my phone?** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
+- [**which apps can use your chatgpt, claude, gemini or grok subscription?** what each plan allows, with the date.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

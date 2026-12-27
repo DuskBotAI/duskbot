@@ -27,6 +27,12 @@ prices for sintra, lindy and grok bot come from their own pages, read on 28 dece
 
 see also: [sintra alternatives](https://dusk.bot/alternatives/sintra), [how much an ai agent costs](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
 
+**what a bot at work costs, in parts**
+
+- **a work license** $12 a month, or part of cloud pro.
+- **the ai** billed by your provider.
+- **a hosted computer** optional. without one, the bot stops when yours sleeps.
+
 ![A group chat in dusk bot called Shop standup, where four bots, Nova, Quill, Rivet and Echo, each post one short update.](https://dusk.bot/art/shots/room.webp?v=8235bd3c)
 
 one question, and each bot in the group answers for its own job. demo data.
@@ -82,6 +88,20 @@ decide this before you connect anything. in dusk bot, a new bot starts on **Full
 
 for anything a customer might see, set **Sending on your behalf** to **Ask every time**. for a bot that only reports, connect its apps as read only. [7]
 
+**a new bot, before you change a setting**
+
+**goes ahead**
+
+- reading and drafting
+- messages, comments and posts, up to 25 a day
+
+**waits for you**
+
+- emails through a connected app
+- purchases, bookings and payments
+
+to see every send first, set **Sending on your behalf** to **Ask every time**.
+
 ## is it worth the money?
 
 work it out with your own numbers after two weeks:
@@ -126,9 +146,9 @@ yes, if you use it at or for a business. it's $12 a month on its own, included f
 
 - [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
 - [**ai executive assistant or ai chief of staff: which do you need?** one runs your day. one chases the loose ends.](https://dusk.bot/ai-executive-assistant)
+- [**what is the best model for openclaw?** compare the cost of the same job on each model.](https://dusk.bot/guides/best-model-for-openclaw)
 - [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
 - [**what is agent memory?** give temporary facts an end date.](https://dusk.bot/glossary/agent-memory)
 - [**what does it really cost to keep an ai agent running?** laptop, spare computer, server or cloud.](https://dusk.bot/tools/always-on-cost)
-- [**which apps can use your chatgpt, claude, gemini or grok subscription?** what each plan allows, with the date.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

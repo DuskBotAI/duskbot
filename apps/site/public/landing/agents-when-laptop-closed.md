@@ -41,7 +41,7 @@ cheapest plan that keeps working, billed monthly unless the row says otherwise, 
 | turnstone, on your laptop [26] | no | $0 | **free.** works while the computer is on | your own |
 | mausbot, on your laptop [15] | no | $0 | **free.** runs while the computer is on | your own |
 
-see also: [always-on cost calculator](https://dusk.bot/tools/always-on-cost)
+see also: [always-on cost calculator](https://dusk.bot/tools/always-on-cost), [claude code around the clock](https://dusk.bot/run-claude-code-24-7)
 
 ![The Computer screen in dusk bot's settings, under the heading where your bots live: this computer is online and current, with a second row to add a cloud or your own server.](https://dusk.bot/art/shots/computer.webp?v=3dc119ed)
 
@@ -86,7 +86,7 @@ you're the one who fixes it, though. a power cut, a flaky router or an update th
 
 dusk bot updates itself there. everything around it is yours: the operating system, backups and the bill. use a fresh server, never one holding things you wouldn't hand a bot.
 
-want open source instead? openclaw and hermes agent run the same way. compare the self-hosted ones.
+want open source instead? openclaw and hermes agent run the same way. [compare the self-hosted ones](https://dusk.bot/guides/self-hosted-ai-agent).
 
 ## dusk cloud
 
@@ -103,8 +103,6 @@ the same question decides it: which computer is doing the work?
 - **grok bot**, xai's agent app, runs in the cloud and keeps going with every device off. [8]
 - **claude cowork** keeps working in the cloud, but a task that needs your own files or browser still wants the desktop app open.
 - **openclaw or hermes on your laptop** stops with the laptop. put it on a server, or pay for a hosted one.
-
-see also: [claude code from your phone](https://dusk.bot/claude-code-from-your-phone)
 
 ## which one fits you
 
@@ -166,7 +164,7 @@ bots on your own computer carry on. the cloud computer is kept for 30 days after
 
 ## read next
 
-- [**how to run claude code 24/7, even with your laptop closed** four ways to keep it going overnight.](https://dusk.bot/run-claude-code-24-7)
+- [**how do i use claude code from my phone?** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
 - [**scheduled ai tasks: which app, how many, and what it costs** four schedulers and their real limits.](https://dusk.bot/scheduled-ai-tasks)
 - [**what is an always-on ai agent, and how do you keep one running?** five ways to keep one running.](https://dusk.bot/glossary/always-on-ai-agent)
 - [**what is a background agent?** know what you will come back to.](https://dusk.bot/glossary/background-agent)

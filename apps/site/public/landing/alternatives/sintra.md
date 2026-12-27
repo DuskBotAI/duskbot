@@ -124,9 +124,9 @@ read the full term and renewal wording at checkout.
 
 - [**which ai assistants can you text like a coworker?** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
 - [**chatgpt agent is gone: compare work with a team of bots** compare work, not retired agent mode.](https://dusk.bot/alternatives/chatgpt-agent)
-- [**which grok bot alternative fits the job?** keep the parts of grok bot you use.](https://dusk.bot/alternatives/grok-bot)
-- [**gumloop alternatives when you want to give a job in a message** choose how you give the job.](https://dusk.bot/alternatives/gumloop)
+- [**what can i use instead of claude duet?** the meeting was cancelled at 7:05.](https://dusk.bot/alternatives/claude-duet)
+- [**what are the best free and paid grok bot alternatives?** what it costs and which chats come with you.](https://dusk.bot/alternatives/grok-bot)
+- [**which gumloop alternative fits my workflow?** one workflow, four ways to pay.](https://dusk.bot/alternatives/gumloop)
 - [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
-- [**an n8n alternative for people who do not want to build workflows** build the steps, or describe the job.](https://dusk.bot/alternatives/n8n)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

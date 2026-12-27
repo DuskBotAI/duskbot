@@ -153,5 +153,8 @@
       "the machine will be awake when the brief is due"
     ]
   },
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {"kind":"route","at":"make the handoff easy to follow","h":"who does what before a busy day","items":[{"pic":"mail","name":"the specialists read","text":"mail and calendar, with read only access."},{"pic":"notes","name":"the lead sorts","text":"facts, gaps and open questions."},{"pic":"work","name":"you decide","text":"priorities, promises and dates stay yours."}]}
+  ]
 }

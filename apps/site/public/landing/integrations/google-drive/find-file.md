@@ -63,7 +63,7 @@ workshop-press-certificate-copy.pdf: changed friday; viewing link
 two candidates to open for a validity review.
 ```
 
-see also: [create a spreadsheet in google sheets](https://dusk.bot/integrations/google-sheets/create-a-google-sheet)
+see also: [create a spreadsheet in google sheets](https://dusk.bot/integrations/google-sheets/create-a-google-sheet), [grok bot vs claude](https://dusk.bot/vs/grok-bot-vs-claude)
 
 ## what can go wrong
 

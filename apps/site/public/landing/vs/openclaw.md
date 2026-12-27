@@ -24,7 +24,7 @@ openclaw routes agents through a gateway and chat channels; its desktop installe
 - **you want bot settings in one app.** manage jobs, chats and permissions from the desktop.
 - **you want hosting handled later.** dusk cloud gives you that option without maintaining your own server.
 
-see also: [agent vs chatbot](https://dusk.bot/vs/ai-agent-vs-chatbot), [manus vs dusk bot](https://dusk.bot/vs/manus)
+see also: [manus vs dusk bot](https://dusk.bot/vs/manus)
 
 ## from first install to the next morning
 
@@ -127,11 +127,11 @@ limit app access separately and put ask-before-changing in the job.
 
 ## read next
 
+- [**ai agent vs chatbot: answers, actions and responsibility** decide what you want to hand over.](https://dusk.bot/vs/ai-agent-vs-chatbot)
 - [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
 - [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
 - [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 - [**what does human in the loop mean?** decide while you can still change the result.](https://dusk.bot/glossary/human-in-the-loop)
 - [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
-- [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

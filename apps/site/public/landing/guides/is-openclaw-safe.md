@@ -65,7 +65,7 @@ see also: [openclaw vs dusk bot](https://dusk.bot/vs/openclaw)
 
 an inbox summary needs no send button. give the agent read-only access to a test mailbox if the connection allows it. keep it out of any browser where you're signed in to your real inbox.
 
-openclaw marks web pages as untrusted. it treats attachments you send as your own input. no model is immune. openclaw advises against small or older models for agents that use tools. [8]
+openclaw marks web pages as untrusted. it treats attachments you send as your own input. no model is immune. openclaw advises against [small or older models](https://dusk.bot/guides/best-model-for-openclaw) for agents that use tools. [8]
 
 ## are clawhub skills safe to install?
 
@@ -80,6 +80,8 @@ clawhub shows an audit result for each release. `pass` means the scan found no i
 **stop the gateway and remove public access first.** if the skill could read your credentials, change the gateway password or token. replace any exposed app credentials and api keys from a clean device. [13]
 
 some paired devices can still connect after a password change. once you restart, use `openclaw devices list` and `openclaw nodes list` to find pairings you don't recognise. remove them, review the logs and run `openclaw security audit --deep` to look for remaining problems. [13]
+
+see also: [uninstall openclaw](https://dusk.bot/guides/uninstall-openclaw)
 
 ## would dusk bot ask before sending a message?
 
@@ -133,11 +135,11 @@ no. an advisory tells you which versions have a flaw and which fix it. the malic
 
 ## read next
 
+- [**which self-hosted ai agent should i run?** can a $12 server run the model too?](https://dusk.bot/guides/self-hosted-ai-agent)
 - [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
 - [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
 - [**openclaw setup without the terminal** the installer is only the start.](https://dusk.bot/alternatives/openclaw-no-setup)
 - [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 - [**what does human in the loop mean?** decide while you can still change the result.](https://dusk.bot/glossary/human-in-the-loop)
-- [**ai agent vs chatbot: answers, actions and responsibility** decide what you want to hand over.](https://dusk.bot/vs/ai-agent-vs-chatbot)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

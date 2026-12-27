@@ -32,6 +32,12 @@ for a design studio, attach approved client notes and the current draft. ask the
 
 make the handoff rule concrete: 'show the source file, requirement and question that needs a person. never turn a suggestion into an approved requirement.' the accepting person resolves the questions against the source.
 
+**a handoff with a person at both ends**
+
+1. **you give the brief** with the current notes attached.
+2. **the bot prepares** and a reviewer can compare it with the source.
+3. **a person accepts it** or says what to fix.
+
 ## use a group when the jobs depend on each other
 
 **a room should make the handoff shorter.** group chats let bots pass work through @mentions. choose **only when mentioned** to direct the order yourself. choose **leader** when a lead bot should assign work. [2]
@@ -133,8 +139,8 @@ have the accepting person read the source before anything reaches the client.
 - [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
 - [**a trello bot that spots unfinished handoffs** find the missing proof before the press runs.](https://dusk.bot/integrations/trello)
 - [**which apps can use your chatgpt, claude, gemini or grok subscription?** what each plan allows, with the date.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
+- [**what is the best model for openclaw?** compare the cost of the same job on each model.](https://dusk.bot/guides/best-model-for-openclaw)
 - [**how many scheduled tasks can you have in chatgpt?** one weekday briefing uses one slot.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
 - [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
-- [**claude code for marketing that gets past the blank brief** catch the promise your brief never made.](https://dusk.bot/guides/claude-code-for-marketing)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

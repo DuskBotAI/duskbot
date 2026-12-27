@@ -68,6 +68,11 @@ on [dusk cloud](https://dusk.bot/pricing) that happens on a hosted computer for 
 
 pick it for ongoing jobs across your apps: a morning brief, a weekly report, a watch on something. for one coding task on a github repo, a cloud session is simpler and costs nothing extra.
 
+**who pays for what on dusk cloud**
+
+- **your claude plan** does the thinking. anthropic bills it.
+- **dusk cloud** is the computer it runs on, from $20 a month.
+
 ## write a job that survives the night
 
 ```
@@ -89,6 +94,20 @@ then the approvals. a job that asks permission at 1am waits until morning. allow
 - **it asked you something.** turn on push notifications, or allow that step.
 - **the terminal closed.** no tmux, no session.
 - **the server restarted.** nothing starts by itself unless you set that up.
+
+**one long job, with the lid shut**
+
+**a session on your laptop**
+
+1. **11pm** the lid shuts and it pauses
+2. **2am** nothing happens
+3. **8am** it picks up when the laptop wakes
+
+**a claude code cloud session**
+
+1. **11pm** it runs on anthropic's machines
+2. **2am** still going, within your plan's limits
+3. **8am** finished, or waiting for your answer
 
 ## what anthropic's terms say
 

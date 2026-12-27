@@ -60,6 +60,8 @@ want it stricter? choose **Ask for approval** and it stops before commands, file
 
 **stopping.** ⌘., or Ctrl. on windows and linux.
 
+see also: [agent vs chatbot](https://dusk.bot/vs/ai-agent-vs-chatbot)
+
 ## settings i'd use in week one
 
 - a separate desktop for the bot, or no screen at all if the job is only email and files

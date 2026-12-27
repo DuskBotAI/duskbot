@@ -37,7 +37,12 @@ for a paragraph rewrite, a conversation may be all you need. for a friday folder
 | checking progress [2] | you inspect the reply before using it | in dusk bot, tool activity is shown while the bot works; you can stop it |
 | memory and identity [2] [5] | a conversation interface alone says nothing about lasting memory | dusk bots have separate jobs and memory; memory can be turned off |
 
-see also: [openclaw vs dusk bot](https://dusk.bot/vs/openclaw), [ai group chat](https://dusk.bot/ai-group-chat)
+see also: [ai group chat](https://dusk.bot/ai-group-chat), [openclaw vs dusk bot](https://dusk.bot/vs/openclaw)
+
+**"rename these files", said to each**
+
+- **a chatbot** tells you how. you rename them.
+- **an agent** renames them, if you gave it access.
 
 ![A bot called Quill in dusk bot shows a drafted holiday email and asks which of three subject lines should go out.](https://dusk.bot/art/shots/question.webp?v=06bc03a4)
 

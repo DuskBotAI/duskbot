@@ -25,7 +25,7 @@ each row comes from that company's own page, read on 28 december 2026.
 | grok bot routines [6] [7] | 50 per bot | every 5 minutes at most, or on an event | x premium, $30 a month | yes |
 | dusk bot routines [8] [9] | no plan limit listed | any schedule you ask for | free on your computer; $20 a month hosted | only on dusk cloud or your own server |
 
-see also: [claude code scheduled tasks](https://dusk.bot/guides/claude-code-routines), [gemini scheduled actions](https://dusk.bot/guides/gemini-scheduled-actions), [grok bot routines](https://dusk.bot/guides/grok-tasks)
+see also: [claude code scheduled tasks](https://dusk.bot/guides/claude-code-routines)
 
 ![The Routines panel beside a bot's chat in dusk bot: an inbox sweep every 2 hours from 7 AM to 11 PM, and one for each new support email, both switched on.](https://dusk.bot/art/shots/routines.webp?v=1401c246)
 
@@ -84,6 +84,22 @@ it uses the ai you already pay for, so ten routines a day eat into that plan. if
 
 see also: [ai routine](https://dusk.bot/glossary/ai-routine)
 
+**an 8am routine in dusk bot**
+
+**on your own computer**
+
+1. **11pm** the computer sleeps
+2. **8am** the routine is missed
+3. **10am** you're back, and it runs once
+
+**on dusk cloud**
+
+1. **11pm** your computer can be off
+2. **8am** it runs on time
+3. **10am** the result is in the chat
+
+a run missed by more than 12 hours is skipped.
+
 ## questions
 
 ### which ai can run scheduled tasks for free?
@@ -118,10 +134,10 @@ some can, if you connect your mail and allow it. ask for drafts first. an unatte
 ## read next
 
 - [**how many scheduled tasks can you have in chatgpt?** one weekday briefing uses one slot.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
+- [**gemini scheduled actions: how to set one up, and the limit of 10** 10 schedules, ready up to an hour early.](https://dusk.bot/guides/gemini-scheduled-actions)
+- [**grok bot routines: how to schedule a task, and what it costs you** one message, every morning, laptop shut.](https://dusk.bot/guides/grok-tasks)
 - [**which apps can use your chatgpt, claude, gemini or grok subscription?** what each plan allows, with the date.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
-- [**claude skills for people who do not write code** a reusable method, with its materials.](https://dusk.bot/guides/claude-skills)
-- [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

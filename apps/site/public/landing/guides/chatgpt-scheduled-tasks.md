@@ -112,8 +112,6 @@ all your event-triggered tasks share a limit of **30 runs per hour and 720 per d
 4. when a pull request opens in [repository], flag changes to payments or permissions. name the files to review first.
 5. when a pull request labelled [release] merges in [repository], draft a release note here. leave out internal changes.
 
-see also: [chatgpt agent alternatives](https://dusk.bot/alternatives/chatgpt-agent)
-
 ## when should i use another scheduler?
 
 **stay with chatgpt for a daily briefing that fits your plan.** [compare schedulers](https://dusk.bot/scheduled-ai-tasks) if you need more slots or shorter intervals.
@@ -125,7 +123,7 @@ a routine in dusk bot, which we make, can look for new issues every 15 minutes. 
 
 [dusk cloud](https://dusk.bot/pricing) can run routines while your computer is off. it starts at $20 a month for personal use. [9] if you sign in to codex with chatgpt, runs still count towards your existing plan limits. [10] [11]
 
-see also: [grok bot routines](https://dusk.bot/guides/grok-tasks)
+see also: [chatgpt work vs dusk bot](https://dusk.bot/vs/chatgpt-agent), [grok bot routines](https://dusk.bot/guides/grok-tasks)
 
 ![The Routines panel beside a bot's chat in dusk bot: an inbox sweep every 2 hours from 7 AM to 11 PM, and one for each new support email, both switched on.](https://dusk.bot/art/shots/routines.webp?v=1401c246)
 
@@ -165,7 +163,7 @@ yes. in **scheduled**, open the menu for an eligible active or paused task. choo
 
 ## read next
 
-- [**chatgpt agent is gone: chatgpt work vs dusk bot** compare work, not retired agent mode.](https://dusk.bot/vs/chatgpt-agent)
+- [**what’s the best alternative to openai dots?** what $20 covers and who keeps your notes.](https://dusk.bot/alternatives/openai-dots)
 - [**which ai agents keep working when your laptop is closed?** what keeps running, on which plan, at what price.](https://dusk.bot/agents-when-laptop-closed)
 - [**an ai agent that controls your computer: what it can do and how to start** what it can click, and what you should.](https://dusk.bot/ai-agent-that-controls-your-computer)
 - [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)

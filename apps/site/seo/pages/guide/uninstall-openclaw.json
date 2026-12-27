@@ -245,5 +245,8 @@
       "url": "https://www.hostinger.com/managed-openclaw",
       "checked": "2026-12-28"
     }
+  ],
+  "figures": [
+    {"kind":"route","at":"how do i uninstall openclaw on mac, windows or linux?","h":"the three commands that matter","items":[{"pic":"parcel","name":"back it up","text":"`openclaw backup create --verify`"},{"pic":"file","name":"uninstall it","text":"`openclaw uninstall --all`"},{"pic":"looking","name":"remove the command","text":"`npm rm -g openclaw`"}]}
   ]
 }

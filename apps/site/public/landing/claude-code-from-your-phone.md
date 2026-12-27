@@ -24,6 +24,12 @@ use remote control if you haven't pushed your new test. a cloud session could pa
 
 see also: [claude code in chat apps](https://dusk.bot/guides/claude-code-telegram-discord-slack)
 
+**where the work happens while you hold the phone**
+
+- **remote control** on your computer, which has to stay awake.
+- **a cloud session** on anthropic's computers, from a fresh github copy.
+- **dusk bot** where the bot lives: your computer, your server or dusk cloud.
+
 ## how do i set up claude code remote control?
 
 **sign in to the same claude account on your phone and computer.** if you have a work account, choose the same organisation on both devices. on team and enterprise, an owner must enable remote control first. [1]

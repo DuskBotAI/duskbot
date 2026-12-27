@@ -191,5 +191,9 @@
       "checked": "2026-12-28"
     }
   ],
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {"kind":"night","at":"why it stopped overnight","h":"one long job, with the lid shut","times":["11pm","2am","8am"],"light":["night","night","day"],"rows":[{"pic":"laptop","name":"a session on your laptop","steps":[{"text":"the lid shuts and it pauses","on":false},{"text":"nothing happens","on":false},{"text":"it picks up when the laptop wakes","on":true}]},{"pic":"cloud","name":"a claude code cloud session","steps":[{"text":"it runs on anthropic's machines","on":true},{"text":"still going, within your plan's limits","on":true},{"text":"finished, or waiting for your answer","on":true}]}]},
+    {"kind":"pays","at":"dusk bot","h":"who pays for what on dusk cloud","items":[{"pic":"plan","name":"your claude plan","text":"does the thinking. anthropic bills it."},{"pic":"cloud","name":"dusk cloud","text":"is the computer it runs on, from $20 a month."}]}
+  ]
 }

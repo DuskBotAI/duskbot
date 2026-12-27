@@ -67,6 +67,8 @@ dusk bot counts **Search People** as a read: it looks and changes nothing. a bot
 
 the permissions Gmail asks for to run it: `contacts`, `contacts.readonly`, `contacts.other.readonly`.
 
+see also: [recruiters](https://dusk.bot/for/recruiters)
+
 ## how to start
 
 1. **connect the right address book.** choose the google account holding your contacts and keep this bot read only.

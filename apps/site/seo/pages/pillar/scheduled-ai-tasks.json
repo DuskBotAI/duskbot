@@ -224,5 +224,8 @@
       "checked": "2026-12-28"
     }
   ],
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {"kind":"night","at":"scheduling in dusk bot","h":"an 8am routine in dusk bot","times":["11pm","8am","10am"],"rows":[{"pic":"laptop","name":"on your own computer","steps":[{"text":"the computer sleeps","on":false},{"text":"the routine is missed","on":false},{"text":"you're back, and it runs once","on":true}]},{"pic":"cloud","name":"on dusk cloud","steps":[{"text":"your computer can be off","on":true},{"text":"it runs on time","on":true},{"text":"the result is in the chat","on":true}]}],"note":"a run missed by more than 12 hours is skipped."}
+  ]
 }

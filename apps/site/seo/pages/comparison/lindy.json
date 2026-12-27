@@ -261,5 +261,8 @@
   "tip": {
     "text": "ask what happens to unused credits. lindy’s pool does not roll over."
   },
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {"kind":"places","at":"how the assistant fits a working team","h":"what the bill counts","items":[{"pic":"coins","name":"lindy","text":"each active user, who all draw on one pool of credits."},{"pic":"bill","name":"dusk bot","text":"the team licence, your ai provider, and hosting if you want it."}]}
+  ]
 }

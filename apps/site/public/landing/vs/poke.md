@@ -60,6 +60,12 @@ dusk cloud hosts your bots on a machine we look after. pair your phone there and
 
 choose the home before adding more work. the [personal agent guide](https://dusk.bot/personal-ai-agent) walks through that decision.
 
+**when your phone gets an answer**
+
+- **poke** any time. it runs in the cloud.
+- **dusk bot, your computer** while that computer is on.
+- **dusk bot, dusk cloud** with your computer off.
+
 ## add roles only when they earn their keep
 
 **give each bot a job worth keeping separate.** a planner and a draft reviewer can each keep their own memory and ai. [8]
@@ -131,6 +137,6 @@ start with one assistant. add a role only when it has distinct work.
 - [**ai agent vs chatbot: answers, actions and responsibility** decide what you want to hand over.](https://dusk.bot/vs/ai-agent-vs-chatbot)
 - [**chatgpt agent is gone: chatgpt work vs dusk bot** compare work, not retired agent mode.](https://dusk.bot/vs/chatgpt-agent)
 - [**claude cowork vs dusk bot: files, schedules and bot teams** claude tasks or separate bot teammates.](https://dusk.bot/vs/claude-cowork)
-- [**lindy vs dusk bot: shared work, credits and control** price the weekly job your team needs done.](https://dusk.bot/vs/lindy)
+- [**is grok bot worth $10 more a month than claude pro?** what the extra $10 a month buys.](https://dusk.bot/vs/grok-bot-vs-claude)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

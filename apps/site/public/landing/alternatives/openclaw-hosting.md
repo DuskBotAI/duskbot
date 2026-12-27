@@ -24,7 +24,7 @@ dusk cloud runs a different product: dusk bots, chats, memory and routines. choo
 - **keep named dusk bots.** each has its own chats on your dedicated hosted computer.
 - **move existing dusk work off your laptop.** bring chats, memory and routines to dusk cloud.
 
-see also: [openclaw, clawdbot and moltbot](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained), [openclaw alternatives](https://dusk.bot/alternatives/openclaw)
+see also: [uninstall openclaw](https://dusk.bot/guides/uninstall-openclaw), [openclaw alternatives](https://dusk.bot/alternatives/openclaw)
 
 ## what the host is selling
 
@@ -123,6 +123,6 @@ choose apps and add-ons carefully. server care doesn't make those decisions.
 - [**manus vs dusk bot: a task service or bots you keep** task credits and bot costs, explained.](https://dusk.bot/vs/manus)
 - [**openclaw vs dusk bot: running it day to day** the setup is only the first decision.](https://dusk.bot/vs/openclaw)
 - [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
-- [**which ai agents keep working when your laptop is closed?** what keeps running, on which plan, at what price.](https://dusk.bot/agents-when-laptop-closed)
+- [**should i run rakazo or dusk bot on my computer?** what keeps running when you quit the app.](https://dusk.bot/vs/rakazo)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

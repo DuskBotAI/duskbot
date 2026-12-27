@@ -40,7 +40,7 @@ if you want to stop managing a server, compare the hosted prices. switching to a
 | Grok Bot [16] [17] | cloud routines where grok bot chooses the model | $30 for premium on the x subscription, including ai and hosting | none listed |
 | Muse [4] [18] | a personal assistant in whatsapp, where available | meta hosts it. $0 up to a limit, then wait for a reset or pay $20 or $100 | none listed |
 
-see also: [n8n alternatives](https://dusk.bot/alternatives/n8n), [openclaw setup](https://dusk.bot/alternatives/openclaw-no-setup), [openclaw vs hermes agent](https://dusk.bot/vs/openclaw-vs-hermes-agent)
+see also: [n8n alternatives](https://dusk.bot/alternatives/n8n), [openclaw setup](https://dusk.bot/alternatives/openclaw-no-setup)
 
 ## can i keep openclaw and stop looking after the server?
 
@@ -53,6 +53,12 @@ the $20 monthly alternatives cover different costs.
 - **hermes cloud** comes with nous portal plus, including ai usage. [1]
 - **rakazo standard** includes ai and $7.50 of computer time. idle time doesn’t count. [3]
 - **dusk cloud plus** covers the computer and daily backups. you pay your ai provider separately. [12] [26]
+
+**who does the updates next**
+
+- **another self-hosted agent** you. one set of updates for another.
+- **hosted hermes or rakazo** they do. it still feels like openclaw.
+- **dusk bot on your computer** you, but it's one app. off when the computer sleeps.
 
 ## can i use my chatgpt or claude plan instead of an api key?
 
@@ -81,7 +87,7 @@ run `hermes import-agent openclaw` to review and confirm the move. hermes archiv
 
 if you use whatsapp, run `hermes whatsapp` to pair it again after the move. [2]
 
-for a monday report, turn off the old schedule before you enable its replacement. keep openclaw for a week. once the report arrives in the right chat, you can uninstall openclaw.
+for a monday report, turn off the old schedule before you enable its replacement. keep openclaw for a week. once the report arrives in the right chat, you can [uninstall openclaw](https://dusk.bot/guides/uninstall-openclaw).
 
 see also: [openclaw vs dusk bot](https://dusk.bot/vs/openclaw)
 
@@ -174,11 +180,11 @@ get the iphone app from the app store or the android `.apk` from [our download p
 
 ## read next
 
+- [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
+- [**what is the best model for openclaw?** compare the cost of the same job on each model.](https://dusk.bot/guides/best-model-for-openclaw)
 - [**which ai assistants can you text like a coworker?** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
 - [**chatgpt agent is gone: compare work with a team of bots** compare work, not retired agent mode.](https://dusk.bot/alternatives/chatgpt-agent)
-- [**which grok bot alternative fits the job?** keep the parts of grok bot you use.](https://dusk.bot/alternatives/grok-bot)
-- [**gumloop alternatives when you want to give a job in a message** choose how you give the job.](https://dusk.bot/alternatives/gumloop)
-- [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
-- [**perplexity comet alternatives beyond your browser** your browser, or a bot's computer.](https://dusk.bot/alternatives/perplexity-comet)
+- [**what can i use instead of claude duet?** the meeting was cancelled at 7:05.](https://dusk.bot/alternatives/claude-duet)
+- [**what are the best free and paid grok bot alternatives?** what it costs and which chats come with you.](https://dusk.bot/alternatives/grok-bot)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

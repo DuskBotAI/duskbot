@@ -59,6 +59,11 @@ that gives you the allowance, but only a trial tells you what your report consum
 
 dusk's bill has two parts: the machine and ai. personal local use is free; cloud plus is $20/month and pro $50/month. your provider bills ai. [5] [8] work needs a license; cloud pro includes one for one person. [8] [11] put every line in the [cost guide](https://dusk.bot/guides/how-much-does-an-ai-agent-cost).
 
+**one bill or two**
+
+- **manus** one: models and cloud tasks, both paid in credits.
+- **dusk bot** two: your ai provider, plus hosting if you want it.
+
 ## make the missing answers visible
 
 **get the unanswered questions before they reach the client.** give both products a few proposals and your requirements. ask for file evidence beside each claim, with missing answers left open. read the claims against the files.
@@ -121,7 +126,7 @@ require a separate list of requirements the files do not answer.
 
 ## read next
 
-- [**genspark alternatives for people who want ongoing bots** a workspace and a bot team do different jobs.](https://dusk.bot/alternatives/genspark)
+- [**what can i use instead of genspark?** claw still spends credits in local mode.](https://dusk.bot/alternatives/genspark)
 - [**lindy ai alternatives for a smaller team of bots** fit the team before comparing the bill.](https://dusk.bot/alternatives/lindy)
 - [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
 - [**poke ai alternatives when you want an app for your bots** choose where the conversation belongs.](https://dusk.bot/alternatives/poke)

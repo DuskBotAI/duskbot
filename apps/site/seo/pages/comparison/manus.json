@@ -261,5 +261,8 @@
       ]
     ]
   },
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {"kind":"places","at":"credits leave one number unknown","h":"one bill or two","items":[{"pic":"coins","name":"manus","text":"one: models and cloud tasks, both paid in credits."},{"pic":"bill","name":"dusk bot","text":"two: your ai provider, plus hosting if you want it."}]}
+  ]
 }

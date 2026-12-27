@@ -40,6 +40,11 @@ lindy handles email, meetings, leads and reports through tools such as slack and
 
 see also: [small business owners](https://dusk.bot/for/small-business-owners)
 
+**what the bill counts**
+
+- **lindy** each active user, who all draw on one pool of credits.
+- **dusk bot** the team licence, your ai provider, and hosting if you want it.
+
 ## try the approval on a job with consequences
 
 **find out where the bot stops before it touches a customer’s work.** lindy says actions with outside impact need approval. [1] ask it to show that pause on the job your team needs.
@@ -106,7 +111,7 @@ run your real job during the trial and look at its credit use before budgeting.
 ## read next
 
 - [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
-- [**genspark alternatives for people who want ongoing bots** a workspace and a bot team do different jobs.](https://dusk.bot/alternatives/genspark)
+- [**what can i use instead of genspark?** claw still spends credits in local mode.](https://dusk.bot/alternatives/genspark)
 - [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
 - [**poke ai alternatives when you want an app for your bots** choose where the conversation belongs.](https://dusk.bot/alternatives/poke)
 - [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)

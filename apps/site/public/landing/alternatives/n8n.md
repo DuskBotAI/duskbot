@@ -40,7 +40,7 @@ if you would rather describe the job, dusk gives you a bot to steer and a result
 | what the meter counts [2] [5] | cloud hosting has its own price; the ai provider bills usage | workflow executions, rather than each step or each user |
 | free use and license [1] [5] [6] | free personal use locally; source-available, with a work license required for work | free self-hosted community edition; fair-code sustainable use license, not osi open source |
 
-see also: [zapier agents alternatives](https://dusk.bot/alternatives/zapier-agents)
+see also: [zapier agents alternatives](https://dusk.bot/alternatives/zapier-agents), [claude skills](https://dusk.bot/guides/claude-skills)
 
 ## first decide who should spell out the steps
 
@@ -125,9 +125,9 @@ the machine still needs to stay awake. include hosting and upkeep in your choice
 
 - [**which ai assistants can you text like a coworker?** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
 - [**chatgpt agent is gone: compare work with a team of bots** compare work, not retired agent mode.](https://dusk.bot/alternatives/chatgpt-agent)
-- [**which grok bot alternative fits the job?** keep the parts of grok bot you use.](https://dusk.bot/alternatives/grok-bot)
+- [**what can i use instead of claude duet?** the meeting was cancelled at 7:05.](https://dusk.bot/alternatives/claude-duet)
+- [**what are the best free and paid grok bot alternatives?** what it costs and which chats come with you.](https://dusk.bot/alternatives/grok-bot)
 - [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
-- [**perplexity comet alternatives beyond your browser** your browser, or a bot's computer.](https://dusk.bot/alternatives/perplexity-comet)
-- [**relevance ai alternatives for a smaller job** a workforce, or a few focused bots.](https://dusk.bot/alternatives/relevance-ai)
+- [**what are the best meta muse alternatives?** a call to your bot isn’t a call to the hotel.](https://dusk.bot/alternatives/muse)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

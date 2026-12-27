@@ -84,6 +84,12 @@ see also: [grok bot alternatives](https://dusk.bot/alternatives/grok-bot), [grok
 
 if the bot refuses or says the file is too long, ask it to send the rest as a second file in the same shape. both are read together.
 
+**the move, one bot at a time**
+
+1. **ask the bot** it writes its own setup to a file.
+2. **start import** in the desktop app's settings, under general.
+3. **switch the routines** off in grok bot, then on in dusk bot.
+
 ## switch routines over one at a time
 
 turn a routine off in grok bot, then on in dusk bot. never both, or a client gets two emails.
@@ -138,11 +144,11 @@ no. the desktop app is free for personal use with every feature, and it comes wi
 
 ## read next
 
+- [**is grok bot worth $10 more a month than claude pro?** what the extra $10 a month buys.](https://dusk.bot/vs/grok-bot-vs-claude)
+- [**should i use grok bot, meta's muse or openai's dots?** grok bot and muse can both call to book.](https://dusk.bot/vs/grok-bot-vs-muse)
 - [**claude code for marketing that gets past the blank brief** catch the promise your brief never made.](https://dusk.bot/guides/claude-code-for-marketing)
 - [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
 - [**which ai agents keep working when your laptop is closed?** what keeps running, on which plan, at what price.](https://dusk.bot/agents-when-laptop-closed)
 - [**an ai agent that controls your computer: what it can do and how to start** what it can click, and what you should.](https://dusk.bot/ai-agent-that-controls-your-computer)
-- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
-- [**ai employees: what can one really do for you?** jobs worth handing over, and the real bill.](https://dusk.bot/ai-employees)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

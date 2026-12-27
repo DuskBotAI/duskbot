@@ -40,8 +40,6 @@ dusk gives you named bots with separate memories, in a desktop app with local or
 | background work [1] [9] | scheduled routines, or one started by a webhook; local work needs the computer awake and app open | behaviours and triggers running in their cloud |
 | several agents [3] [10] | group threads where bots hand work to each other with mentions | agent-to-agent calling |
 
-see also: [chatgpt agent alternatives](https://dusk.bot/alternatives/chatgpt-agent)
-
 ## activities are not zap tasks
 
 **budget from agents activities, or you'll buy the wrong allowance.** as of 12 november 2026, agents free has 400 monthly activities. pro has 1,500, billed at $400 yearly and shown as $33.33 monthly. enterprise pricing is custom. [2]
@@ -119,11 +117,11 @@ test the exact read or change your workflow depends on.
 
 ## read next
 
-- [**which grok bot alternative fits the job?** keep the parts of grok bot you use.](https://dusk.bot/alternatives/grok-bot)
+- [**chatgpt agent is gone: compare work with a team of bots** compare work, not retired agent mode.](https://dusk.bot/alternatives/chatgpt-agent)
+- [**what can i use instead of claude duet?** the meeting was cancelled at 7:05.](https://dusk.bot/alternatives/claude-duet)
+- [**what are the best free and paid grok bot alternatives?** what it costs and which chats come with you.](https://dusk.bot/alternatives/grok-bot)
 - [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
-- [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
-- [**perplexity comet alternatives beyond your browser** your browser, or a bot's computer.](https://dusk.bot/alternatives/perplexity-comet)
-- [**relevance ai alternatives for a smaller job** a workforce, or a few focused bots.](https://dusk.bot/alternatives/relevance-ai)
-- [**sintra alternatives when you want to define the jobs yourself** preset helpers, or jobs you write.](https://dusk.bot/alternatives/sintra)
+- [**what are the best meta muse alternatives?** a call to your bot isn’t a call to the hotel.](https://dusk.bot/alternatives/muse)
+- [**what’s the best alternative to openai dots?** what $20 covers and who keeps your notes.](https://dusk.bot/alternatives/openai-dots)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

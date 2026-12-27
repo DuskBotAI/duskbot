@@ -49,6 +49,12 @@ pin the agreed brief. the room can pin one thing, so make it the constraints rat
 
 see also: [discord](https://dusk.bot/integrations/discord)
 
+**one draft, passed round the room**
+
+1. **the writer** posts a draft and mentions the next bot.
+2. **the reviewer** says what to fix, in the same thread.
+3. **you** say yes, or send it back.
+
 ## room two: a decision workshop
 
 **ask for different questions, not matching confidence.** make a planner and a questioner. choose **everyone responds** for separate first reactions to one bounded choice. give them the same attachment.
@@ -137,6 +143,6 @@ each bot uses the ai you sign it in to, so a claude bot needs a claude plan or k
 - [**an x assistant that brings the conversation to you** read the conversation before you post.](https://dusk.bot/integrations/twitter)
 - [**find a product mention buried in a reddit comment** find the words that made a thread worth opening.](https://dusk.bot/routines/reddit-mentions-watch)
 - [**which apps can use your chatgpt, claude, gemini or grok subscription?** what each plan allows, with the date.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
-- [**how many scheduled tasks can you have in chatgpt?** one weekday briefing uses one slot.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
+- [**what is the best model for openclaw?** compare the cost of the same job on each model.](https://dusk.bot/guides/best-model-for-openclaw)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

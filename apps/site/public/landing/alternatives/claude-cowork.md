@@ -38,6 +38,8 @@ claude already supports windows and linux beta, alongside macos, web and phones.
 | recurring tasks [1] [9] | ask a bot for a routine; local runs depend on an awake app | schedule daily, weekly, monthly or another cadence |
 | separate jobs [1] [7] [10] | named bots with separate chats and memory, also able to share a group thread | agent mode works across chosen folders, apps and connectors |
 
+see also: [best model for openclaw](https://dusk.bot/guides/best-model-for-openclaw)
+
 ## the name changed; the paid features still cost money
 
 **budget $20 a month for pro if you need hand-off and scheduling.** that is the monthly price as of 12 november 2026; the free plan has neither feature. [6]
@@ -61,8 +63,6 @@ claude has ios and android apps. dusk's iphone app is in the app store and can n
 let a bot use claude, then switch its ai without losing chats, files or memory. [7] different jobs can use different ais.
 
 more choice also means more to manage. stay with claude if it does the job. read your provider's current sign-in terms, and use the [direct comparison](https://dusk.bot/vs/claude-cowork) to weigh the daily workflow.
-
-see also: [grok bot alternatives](https://dusk.bot/alternatives/grok-bot)
 
 ## how we checked
 
@@ -122,10 +122,10 @@ match your distribution and version to the supported systems.
 ## read next
 
 - [**claude scheduled tasks: do they run with your laptop asleep?** four meanings of a scheduled task.](https://dusk.bot/guides/claude-scheduled-tasks)
+- [**is grok bot worth $10 more a month than claude pro?** what the extra $10 a month buys.](https://dusk.bot/vs/grok-bot-vs-claude)
 - [**which apps can use your chatgpt, claude, gemini or grok subscription?** what each plan allows, with the date.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**claude skills for people who do not write code** a reusable method, with its materials.](https://dusk.bot/guides/claude-skills)
 - [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
-- [**scheduled ai tasks: which app, how many, and what it costs** four schedulers and their real limits.](https://dusk.bot/scheduled-ai-tasks)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

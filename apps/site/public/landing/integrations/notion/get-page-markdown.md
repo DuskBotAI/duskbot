@@ -27,8 +27,6 @@ meeting transcripts stay out by default; ask for them when needed. the result na
 
 want to rewrite what it read? hand the approved text to [replace page content](https://dusk.bot/integrations/notion/replace-page-content). to discuss it instead, [leave a comment](https://dusk.bot/integrations/notion/create-comment).
 
-see also: [web scraping](https://dusk.bot/use-cases/web-scraping)
-
 ## step by step
 
 1. connect notion as **read only** for this bot.
@@ -36,7 +34,7 @@ see also: [web scraping](https://dusk.bot/use-cases/web-scraping)
 3. ask whether the full text came back. have it list unreadable blocks.
 4. try a checklist, then schedule a comparison with the last version. pause if the procedure moves.
 
-see also: [query database with filter in notion](https://dusk.bot/integrations/notion/query-database-with-filter)
+see also: [query database with filter in notion](https://dusk.bot/integrations/notion/query-database-with-filter), [get spreadsheet values in google sheets](https://dusk.bot/integrations/google-sheets/get-spreadsheet-values)
 
 ## send this to your bot
 

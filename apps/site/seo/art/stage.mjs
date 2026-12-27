@@ -39,7 +39,7 @@ export function stage({ sky = 'sky', ground = 'meadow', G = 420, hills = [], wat
     // a name on a plain white tile: the only way another company's product appears
     tile: (label, size, x, { foot, rot = 0 } = {}) => { const y = (foot ?? at(x) + 6) - size, long = Math.max(...label.split(' ').map((w) => w.length)); return s.raw(`<div class="tile" style="left:${Math.round(x - size / 2)}px;top:${Math.round(y)}px;width:${size}px;height:${size}px;font-size:${Math.min(Math.round(size * 0.26), Math.floor(size * 1.5 / long))}px;${rot ? `rotate:${rot}deg` : ''}"><span>${esc(label)}</span></div>`); },
     // what a bot says: x is where its tail points, y the bubble's bottom edge
-    say: (t, x, y, { right = false, size = 40 } = {}) => { const wide = t.length * size * 0.5 + 60; x = right ? Math.max(x, wide + 12) : Math.min(x, W - 12 - wide); return s.raw(`<div class="bubble${right ? ' right' : ''}" style="${right ? `right:${W - x}px` : `left:${x}px`};bottom:${H - y}px;font-size:${size}px">${esc(t)}</div>`); },
+    say: (t, x, y, { right = false, size = 40 } = {}) => { if (!t) return s; const wide = t.length * size * 0.5 + 60; x = right ? Math.max(x, wide + 12) : Math.min(x, W - 12 - wide); return s.raw(`<div class="bubble${right ? ' right' : ''}" style="${right ? `right:${W - x}px` : `left:${x}px`};bottom:${H - y}px;font-size:${size}px">${esc(t)}</div>`); },
     cloud: (x, y, w, kind = 'pink') => { s.raw(`<img class="px" src="cloud-${kind}.png" style="left:${Math.round(x - w / 2)}px;top:${y}px;width:${w}px;height:${Math.round(w / 3)}px" alt="">`); return y + Math.round(w / 3 * 0.3); },
     laptop: (x, { w = 210, foot, screen = C.blue, on = true } = {}) => {
       const f = foot ?? at(x) + 6, h = Math.round(w * 0.62);

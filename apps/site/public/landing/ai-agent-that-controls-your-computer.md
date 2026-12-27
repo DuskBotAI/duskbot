@@ -60,6 +60,12 @@ when it hits a login, choose **take control**, type the password yourself, then 
 
 it's worth making a separate account for the bot where a site allows it, with fewer rights than yours.
 
+**getting past a login without handing over the password**
+
+1. **it meets a login** or a captcha, or a two-step code.
+2. **you take control** and type the password yourself.
+3. **you hand it back** the bot stays signed in and never sees what you typed.
+
 ## how much it may do alone
 
 | level | what happens |
@@ -73,6 +79,20 @@ the first level is slower and right for week one. on **Full access**, messages a
 
 see also: [competitor pricing changes](https://dusk.bot/routines/competitor-pricing-page-check)
 
+**on Full access, where a new bot starts**
+
+**goes ahead**
+
+- clicks, commands and file changes
+- messages, comments and posts, up to 25 a day
+
+**waits for you**
+
+- emails through a connected app
+- purchases, bookings and payments
+
+to see every send first, set **Sending on your behalf** to **Ask every time**.
+
 ## which computers it works on
 
 dusk bot runs on macos 12 or later, windows 10 and 11, and ubuntu 24.04 in beta. [3] it can use your own screen on a mac or windows, and on ubuntu in an xorg session, also in beta. [1]
@@ -85,7 +105,7 @@ a bot on [dusk cloud](https://dusk.bot/pricing) gets a hosted desktop and carrie
 
 - you want one web task done now and don't need a bot to keep: use the agent inside the ai app you already pay for.
 - you do the same clicks in the same order every day: a macro or a workflow tool like n8n is quicker and never improvises.
-- you need open source: openclaw and hermes agent are mit licensed.
+- you need open source: [openclaw and hermes agent](https://dusk.bot/guides/self-hosted-ai-agent) are mit licensed.
 - your company forbids it. some sites do too. read their terms before you automate them.
 
 ## questions

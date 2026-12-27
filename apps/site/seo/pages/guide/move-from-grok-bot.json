@@ -193,5 +193,8 @@
         ]
       }
     ]
-  }
+  },
+  "figures": [
+    {"kind":"route","at":"then bring the files in","h":"the move, one bot at a time","items":[{"pic":"chat","name":"ask the bot","text":"it writes its own setup to a file."},{"pic":"file","name":"start import","text":"in the desktop app's settings, under general."},{"pic":"clock","name":"switch the routines","text":"off in grok bot, then on in dusk bot."}]}
+  ]
 }

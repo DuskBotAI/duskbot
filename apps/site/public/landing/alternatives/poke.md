@@ -38,6 +38,8 @@ dusk bot suits separate bots in their own app, with an ai you choose per bot. po
 | computer off [4] [6] [7] | paired computer must be on, or use dusk cloud | always-on agent in poke's cloud |
 | background work [8] [9] | ask for routines in chat; check their schedule card and run history | reminders and scheduled tasks; pro adds real-time background automations |
 
+see also: [manus alternatives](https://dusk.bot/alternatives/manus)
+
 ## the familiar contact is a good reason to stay
 
 **another app can be one app too many.** poke works in messaging services you already use, including apple messages. [1] if texting a familiar contact solves it, stay there. the [texting-assistant comparison](https://dusk.bot/alternatives/ai-assistant-you-text) covers more choices.
@@ -96,8 +98,6 @@ open the dusk iphone app or the paired android browser to continue the conversat
 
 watch credits and actual usage on the jobs you intend to repeat.
 
-see also: [genspark alternatives](https://dusk.bot/alternatives/genspark)
-
 ## questions
 
 ### what is the lowest poke ai price?
@@ -131,6 +131,6 @@ see also: [genspark alternatives](https://dusk.bot/alternatives/genspark)
 - [**manus vs dusk bot: a task service or bots you keep** task credits and bot costs, explained.](https://dusk.bot/vs/manus)
 - [**which ai agents keep working when your laptop is closed?** what keeps running, on which plan, at what price.](https://dusk.bot/agents-when-laptop-closed)
 - [**how do i use claude code from my phone?** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
-- [**lindy ai alternatives for a smaller team of bots** fit the team before comparing the bill.](https://dusk.bot/alternatives/lindy)
+- [**what can i use instead of genspark?** claw still spends credits in local mode.](https://dusk.bot/alternatives/genspark)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

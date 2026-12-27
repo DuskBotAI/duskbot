@@ -20,7 +20,7 @@ import { botSettingsFor, withBotSettings } from "./claude-bot-settings.ts";
 import { claudeBilling, claudeCallUsage } from "./claude-billing.ts";
 import { claudeAuthFailure, claudeAuthRecovery } from "./claude-auth-recovery.ts";
 import { claudeModelExtras } from "./claude-model-extras.ts";
-import { AGENTS_DEFERRED_NOTE, claudeToolSearchSetting } from "./claude-tool-search.ts"; import { AGENTS_DEFER_ENV } from "./agents-mcp-env.ts"; import { unusableBuiltIns } from "./claude-unusable-tools.ts"; import { ownPreloads, rememberStart, sessionPreloads, type SessionPreloads } from "./claude-preload.ts"; import { EMAIL_READ_TOOL_NAMES } from "../../shared/email.ts";
+import { AGENTS_DEFERRED_NOTE, claudeToolSearchSetting } from "./claude-tool-search.ts"; import { AGENTS_DEFER_ENV } from "./agents-mcp-env.ts"; import { unusableBuiltIns } from "./claude-unusable-tools.ts"; import { ownPreloads, rememberStart, sessionPreloads, type SessionPreloads } from "./claude-preload.ts"; import { EMAIL_READ_TOOL_NAMES } from "../../shared/email.ts"; import { BROWSER_READ_TOOL_NAMES } from "../browser/tools.ts";
 import { cliExitCode } from "../../shared/usage-signals.ts";
 import { claudeElicitations } from "./claude-elicitation.ts";
 import { classifyResumeFailure, mayReplay, rebuiltSessionNotice, recoveryPromptFor } from "../resume-recovery.ts";
@@ -1054,7 +1054,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
         mcpServers.browser = preloads.browser
           ? { ...turn.integrations.browser, alwaysLoad: true }
           : { ...turn.integrations.browser };
-        allowed.push("mcp__browser");
+        allowed.push(...(permissionMode === "bypassPermissions" ? ["mcp__browser"] : BROWSER_READ_TOOL_NAMES.map((tool) => `mcp__browser__${tool}`))); // Only its reads: a click, typing or a submit asks as the level says.
       }
       for (const name of ["data", "device"] as const) {
         if (turn.integrations?.[name]) { mcpServers[name] = { ...turn.integrations[name] }; allowed.push(`mcp__${name}`); }

@@ -31,6 +31,13 @@ as before, and every app call in a guest's turn asks. The tools are learned from
 each server's own tool list when a turn mounts it (`server/mcp-tool-hints.ts`).
 The chip in the chat says "reads only" for each one.
 
+**Looking at a page never asks on Claude** below Full access: opening and
+moving between pages, reading, screenshots, scrolling, waiting and the bot's own tabs
+(`BROWSER_READ_TOOL_NAMES` in `server/browser/tools.ts`). A click, typing, a key
+press, a choice, an upload, a dialog answer, page JavaScript and a batch of steps
+go through the level like any other action: Ask and Auto-accept edits show a card,
+and Approve for me leaves it to Claude's reviewer.
+
 Every bot and conversation starts at **Full access**, the default T3 Code uses
 too: each engine runs in its own most permissive mode, and a real question or
 a missing credential still reaches you. That covers a bot made in New bot,

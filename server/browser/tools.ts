@@ -212,6 +212,23 @@ const ALIASES: Readonly<Record<string, (args: Args) => { name: ToolName; args: A
   agent_browser_tab_close: (args) => ({ name: "agent_browser_tabs", args: { action: "close", ...(args.tab === undefined ? {} : { tab: tabArg(args.tab) }) } }),
 };
 
+/** Security: below Full access a tool that acts on a page asks first. Only tools that open, read and move around pages, or
+ * manage the bot's own tabs, are true; a batch can hold any step, so it acts. */
+const ONLY_LOOKS: Readonly<Record<ToolName, boolean>> = {
+  agent_browser_status: true, agent_browser_open: true, agent_browser_navigate: true, agent_browser_snapshot: true,
+  agent_browser_read: true, agent_browser_screenshot: true, agent_browser_hover: true, agent_browser_scroll: true,
+  agent_browser_wait: true, agent_browser_tabs: true, agent_browser_close: true, [RESTART_TOOL]: true,
+  agent_browser_click: false, agent_browser_fill: false, agent_browser_type: false, agent_browser_press: false,
+  agent_browser_select: false, agent_browser_check: false, agent_browser_drag: false, agent_browser_upload: false,
+  agent_browser_eval: false, agent_browser_dialog: false, [BATCH_TOOL]: false,
+};
+
+/** The tools that only look, under both engines' names. */
+export const BROWSER_READ_TOOL_NAMES: readonly string[] = [
+  ...(Object.keys(ONLY_LOOKS) as ToolName[]).filter((name) => ONLY_LOOKS[name]),
+  ...Object.keys(ALIASES).filter((alias) => ONLY_LOOKS[ALIASES[alias]!({}).name]),
+];
+
 /** Tools that name an element and take no text of their own: a `text` there means the element showing that text. */
 const BY_TEXT: ReadonlySet<ToolName> = new Set(["agent_browser_click", "agent_browser_hover", "agent_browser_check", "agent_browser_read", "agent_browser_screenshot", "agent_browser_select", "agent_browser_upload"]);
 

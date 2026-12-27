@@ -68,6 +68,21 @@ describe("whether a call with the built-in voice can run on this place", () => {
     expect(reasons.at(-1)).toBeUndefined();
   });
 
+  it("asks nothing for a call button on a page that cannot make calls", async () => {
+    vi.stubGlobal("AudioContext", undefined);
+    const availability = await import("./availability");
+    const seen: Array<boolean | null> = [];
+    function CallButton() {
+      seen.push(availability.useLocalVoiceCall());
+      return null;
+    }
+    flushSync(() => root.render(createElement(CallButton)));
+    flushSync(() => availability.forgetLocalVoiceCall());
+    await settle();
+    expect(seen.at(-1)).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("drops an answer from the place it left", async () => {
     let answerOld: (res: Response) => void = () => {};
     answers.push(() => new Promise((resolve) => { answerOld = resolve; }));

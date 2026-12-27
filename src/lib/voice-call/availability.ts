@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 
 type Availability = boolean | null;
 type LocalVoiceStatus = { available: boolean; reason?: string };
@@ -44,22 +44,23 @@ function ask(): void {
   });
 }
 
+function watch(fn: () => void): () => void {
+  watchers.add(fn);
+  ask();
+  return () => watchers.delete(fn);
+}
+const watchNothing = () => () => {};
+const snapshot = () => current;
+
 export function useLocalVoiceStatus(): LocalVoiceStatus | null {
-  useEffect(ask, []);
-  return useSyncExternalStore(
-    (fn) => {
-      watchers.add(fn);
-      return () => watchers.delete(fn);
-    },
-    () => current,
-    () => current,
-  );
+  return useSyncExternalStore(watch, snapshot, snapshot);
 }
 
 /** Whether a voice call with the built-in voice can run here: null until the server has answered. */
 export function useLocalVoiceCall(): Availability {
-  const status = useLocalVoiceStatus();
-  return pageCanCall() ? status?.available ?? null : false;
+  const canCall = pageCanCall();
+  const status = useSyncExternalStore(canCall ? watch : watchNothing, snapshot, snapshot);
+  return canCall ? status?.available ?? null : false;
 }
 
 export function localVoiceCallKnown(): Availability {

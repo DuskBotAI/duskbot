@@ -193,6 +193,7 @@ async fn ask_person(host: &AppToolHost, call: &ToolCall) -> bool {
         chat_id: host.chat_id.clone(),
         bot_id: host.bot.id.clone(),
         apps: None,
+        sign_ins: None,
         notify: Box::new(move |request| {
             let _ = app.emit("approval:request", request);
         }),

@@ -394,6 +394,49 @@ function load(botId: string, url: string) {
 }
 
 /** A bot turn that drives the embedded browser with the browser tools. */
+const signIns = new Map<string, { botId: string; site: string; resume: (preview: string) => void }>();
+
+/** A bot meets a sign-in page with no saved login, so the person gets the sign-in card. */
+function signInTurn(c: Chat, text: string) {
+  const botId = c.botId!;
+  const site = "wellfound.example";
+  const url = `https://${site}/login`;
+  const openId = id("call");
+  const callId = id("call");
+  void emit("reply:delta", { chatId: c.id, botId, text: "" });
+  later(c.id, 200, () => {
+    tool(c.id, botId, { id: openId, name: "browser_open", phase: "started", arguments: { url } });
+    load(botId, url);
+  });
+  later(c.id, 900, () => {
+    tool(c.id, botId, { id: openId, name: "browser_open", phase: "finished", ok: true, preview: `URL: ${url}` });
+    setPane(botId, { attention: "sign_in" });
+    const request: ApprovalRequest = {
+      requestId: id("req"), callId, chatId: c.id, botId, tool: "browser_sign_in", arguments: {}, risk: "risky",
+      signIn: { site, user: workspace.signUpEmail, rejected: /wrong|refused/i.test(text) },
+    };
+    const finishWith = (said: string) => stream(c.id, botId, said, (message) => finish(c, message));
+    const resume = (preview: string) => {
+      tool(c.id, botId, { id: callId, name: "browser_sign_in", phase: "started", arguments: {} });
+      later(c.id, 500, () => {
+        tool(c.id, botId, { id: callId, name: "browser_sign_in", phase: "finished", ok: true, preview });
+        setPane(botId, { attention: undefined });
+        finishWith("I'm signed in. Next I'll open the application.");
+      });
+    };
+    signIns.set(request.requestId, { botId, site, resume });
+    approvals.set(request.requestId, {
+      chatId: c.id,
+      resume: () => {
+        signIns.delete(request.requestId);
+        tool(c.id, botId, { id: callId, name: "browser_sign_in", phase: "declined" });
+        finishWith("No problem, I didn't sign in.");
+      },
+    });
+    void emit("approval:request", request);
+  });
+}
+
 function browserTurn(c: Chat, text: string) {
   const botId = c.botId!;
   const url = /https?:\/\/\S+/.exec(text)?.[0] ?? JOB_URL;
@@ -718,6 +761,7 @@ function answer(c: Chat, text: string) {
   inbox.set(c.id, []);
   const provider = workspace.bots.find((b) => b.id === c.botId)?.connection.provider;
   const toolBot = provider && status(provider).tools;
+  if (toolBot && /sign in/i.test(text)) return signInTurn(c, text);
   if (toolBot && /apply|browse|job page/i.test(text)) return browserTurn(c, text);
   if (toolBot && /rename|routine|plan|remember|command|script|excel|emails me/i.test(text)) return agentTurn(c, text);
   const wantsAction = /legacy/i.test(text);
@@ -884,6 +928,18 @@ mockIPC(
         if (!pending) throw "This step was already answered or the reply stopped.";
         approvals.delete(args.requestId);
         pending.resume(Boolean(args.approve));
+        return null;
+      }
+      case "sign_in_submit": {
+        const pending = signIns.get(args.requestId);
+        if (!pending) throw "This sign-in was already answered or the reply stopped.";
+        signIns.delete(args.requestId);
+        approvals.delete(args.requestId);
+        if (args.save) {
+          if (!vault.some((v) => v.host === pending.site && v.username === args.username)) vault.push({ host: pending.site, username: args.username, hasTotp: false });
+          void emit("vault:saved", { botId: pending.botId, site: pending.site, user: args.username, updated: false });
+        }
+        pending.resume("Filled the user name and password.");
         return null;
       }
       case "memory_list":
@@ -1146,6 +1202,12 @@ mockIPC(
       case "browser_take_over":
         return setPane(args.botId, { userHasControl: true });
       case "browser_hand_back":
+        for (const [requestId, pending] of signIns) {
+          if (pending.botId !== args.botId) continue;
+          signIns.delete(requestId);
+          approvals.delete(requestId);
+          pending.resume("The user used the browser themselves and handed it back.");
+        }
         return setPane(args.botId, { userHasControl: false });
       case "gmail_connect":
         return { ok: true, message: "Google connected as avery@example.com for Gmail, Drive, Docs, Sheets and Calendar." };

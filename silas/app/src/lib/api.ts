@@ -99,6 +99,9 @@ export const api = {
   replyNotify: (title: string, body: string) => invoke<void>("reply_notify", { title, body }),
   /** Answers an `approval:request`; the waiting tool call then runs or is declined. */
   approvalResolve: (requestId: string, approve: boolean) => invoke<void>("approval_resolve", { requestId, approve }),
+  /** Gives a waiting sign-in its login, saved to the vault for that bot or used once. */
+  signInSubmit: (requestId: string, username: string, password: string, save: boolean) =>
+    invoke<void>("sign_in_submit", { requestId, username, password, save }),
   /** Copies a picked file into the app and holds it for the next message. */
   attachmentAdd: (path: string) => invoke<AttachmentView>("attachment_add", { path }),
   /** Saves a pasted file, given as base64, and holds it for the next message. */

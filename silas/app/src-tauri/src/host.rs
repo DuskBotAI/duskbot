@@ -23,6 +23,7 @@ use crate::documents::FileTools;
 use crate::dto::BrowserEvent;
 use crate::routines::Proposal;
 use crate::sandbox::{self, CommandTools};
+use crate::sign_in::{self, SignIns};
 use crate::state::AppState;
 use crate::vault_gate::VaultGate;
 
@@ -368,7 +369,8 @@ impl ToolHost for AppToolHost {
     }
 
     fn always_asks(&self, call: &ToolCall) -> bool {
-        sandbox::always_asks(call) || self.apps.as_ref().is_some_and(|apps| apps.always_asks(call))
+        let needs_login = || self.browser.as_ref().is_some_and(|browser| SignIns::new(&self.state, browser.clone(), &self.bot.id).wanted(call).is_some());
+        sandbox::always_asks(call) || needs_login() || self.apps.as_ref().is_some_and(|apps| apps.always_asks(call))
     }
 
     fn specs(&self) -> Vec<ToolSpec> {
@@ -393,6 +395,9 @@ impl ToolHost for AppToolHost {
             return result;
         }
         if let Some(browser) = self.browser.as_ref().filter(|b| b.tools.specs().iter().any(|spec| spec.name == call.name)) {
+            if call.name == sign_in::TOOL && self.state.approvals.take_by_hand(&call.id) {
+                return browser.tools.after_user().await;
+            }
             return browser.tools.call(call).await;
         }
         if let Some(hub) = self.connectors.as_ref().filter(|hub| hub.specs().iter().any(|spec| spec.name == call.name)) {

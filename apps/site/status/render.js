@@ -196,7 +196,7 @@ export function hubBody(art, all, { now, since, sourceFor, checkedAt }) {
   const [yes, rest] = hubAnswer(all);
   const rows = SERVICES.map((s) => {
     const v = all[s.id], src = sourceFor(s), n = numbers(s, src.incidents, src.from, now), last = n.recent[0];
-    return `<li><a href="${s.path}"><span class="st-who">${bot(art, s.id, v.state)}<b>${esc(s.name)}</b></span><span class="st-say">${mark(v.state)}${v.state === 'up' && v.others.length ? 'mostly up' : STATE[v.state]}</span>${mini(days(s, src.incidents, src.from, now))}<span class="st-last">${v.open.length ? 'notice open now' : last ? `last notice ${date(last.at, false)}` : n.days ? 'no notice in 90 days' : 'no record yet'}</span></a></li>`;
+    return `<li><a href="${s.path}"><span class="st-who">${bot(art, s.id, v.state)}<b>${esc(s.name)}</b></span><span class="st-say">${mark(v.state)}${v.state === 'up' && v.others.length ? 'mostly up' : STATE[v.state]}</span>${mini(days(s, src.incidents, src.from, now))}<span class="st-last">${v.open.length ? (v.stale ? 'notice open when last seen' : 'notice open now') : last ? `last notice ${date(last.at, false)}` : n.days ? 'no notice in 90 days' : 'no record yet'}</span></a></li>`;
   }).join('');
   const code = (t) => `<div class="code"><pre><code>${esc(t)}</code></pre><button class="copy" type="button" data-copy>copy</button></div>`;
   return `<div class="st st-hub" data-status="all" data-rev="${SERVICES.map((s) => revOf(all[s.id])).join('')}">
@@ -205,7 +205,7 @@ export function hubBody(art, all, { now, since, sourceFor, checkedAt }) {
 <h1>which ai is down right now?</h1>
 <p class="st-answer" data-slot="answer" aria-live="polite"><b>${esc(yes)}</b> ${esc(rest)}</p>
 <p class="st-now">${SERVICES.length} ai tools on one page, each read from the company's own status feed. pick one for its parts, its notices and what to do.</p>
-<p class="st-check"><span data-slot="check">${checkedAt ? `checked at ${stamp(checkedAt)}. ` : ''}</span></p>
+<p class="st-check"><span data-slot="check">${checkedAt ? `${SERVICES.every((s) => all[s.id].stale) ? 'last answer' : 'checked'} at ${stamp(checkedAt)}. ` : ''}</span></p>
 </header>
 <div data-slot="scene">${crowd(art, all)}</div>
 <section class="wrap st-list" aria-labelledby="all"><h2 id="all">every one we watch</h2><p>the strip is the last 90 days. a gap in it is a day with a notice.</p><ul data-slot="rows">${rows}</ul></section>

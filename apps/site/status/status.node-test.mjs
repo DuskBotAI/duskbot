@@ -85,6 +85,8 @@ test('stale: after five quiet minutes the page stops saying up and says when it 
   assert.match(answer(claude, v).join(' '), /can't tell/);
   assert.match(sentence(claude, v, false), /last got an answer .* 12:00 utc on 28 december 2026.*claude was up/);
   assert.equal(v.checkedAt, NOW);
+  p.sources.claude.incidents.push({ id: 'o', title: 'Open one', url: 'https://status.claude.com', at: NOW, end: null, impact: 'major', stage: 'investigating', parts: ['claude.ai'], kind: 'incident', updates: [] });
+  assert.doesNotMatch(hubBody({ bots: botArt(SERVICES) }, Object.fromEntries(SERVICES.map((s) => [s.id, p.view(s)])), { now: t, since: NOW, sourceFor: p.sourceFor, checkedAt: NOW }), /notice open now/);
 });
 
 test('a broken feed, a web page or an error keeps the last good answer', async () => {

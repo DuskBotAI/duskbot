@@ -13,8 +13,8 @@ import { pageMarkdown } from '../seo/page-markdown.mjs';
 export const HUB = '/status';
 const PER_MINUTE = 120;
 // a copy at the edge is at most this old: short enough that "up" is never kept through an outage
-const PAGE_CACHE = 'public, max-age=0, s-maxage=20, stale-while-revalidate=20, stale-if-error=300';
-const DATA_CACHE = 'public, max-age=30, s-maxage=30, stale-while-revalidate=30, stale-if-error=600';
+const PAGE_CACHE = 'public, max-age=0, s-maxage=20, stale-while-revalidate=20, stale-if-error=60';
+const DATA_CACHE = 'public, max-age=30, s-maxage=30, stale-while-revalidate=30, stale-if-error=60';
 const FILE = /^\/status(?:\/([a-z-]{2,20}))?\.(json|xml|svg)$/;
 
 export function createStatus({ root, dir, file, fetch, now = Date.now, log = console, every } = {}) {
@@ -37,9 +37,10 @@ export function createStatus({ root, dir, file, fetch, now = Date.now, log = con
     const s = shells.get(at);
     return s.head ? s : null;
   }
-  const viewOf = (s) => { const src = poller.sourceFor(s), v = poller.view(s); v.reads = Boolean(src.parts); return v; };
+  const viewOf = (s) => poller.view(s);
   const all = () => Object.fromEntries(SERVICES.map((s) => [s.id, viewOf(s)]));
-  const oldest = (views) => { const t = Object.values(views).map((v) => v.checkedAt).filter(Boolean); return t.length ? Math.max(...t) : null; };
+  // the page with all of them is only as fresh as its oldest answer
+  const oldest = (views) => { const t = Object.values(views).map((v) => v.checkedAt).filter(Boolean); return t.length ? Math.min(...t) : null; };
   // the last time something was said about a service, for the sitemap: a notice, a word in it, or its end
   const movedAt = (s) => { const src = poller.sourceFor(s); let t = 0; for (const i of incidentsFor(s, src.incidents)) for (const x of [i.at, i.end, i.updates?.[0]?.at]) if (x && x <= now() && x > t) t = x; return t; };
 

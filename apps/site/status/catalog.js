@@ -16,8 +16,8 @@ export const SOURCES = {
   deepseek: { host: 'status.deepseek.com', urls: { now: 'https://status.deepseek.com/history.rss', ends: 'https://status.deepseek.com/history.atom' },
     read: { now: (t) => deepseekFeeds(t, null, 'status.deepseek.com'), ends: (t, all) => (all.now ? deepseekFeeds(all.now, t, 'status.deepseek.com') : { incidents: [], from: null }) } },
   openrouter: { host: 'status.openrouter.ai', urls: { now: 'https://status.openrouter.ai/history.rss' }, read: { now: (t) => openrouterRss(t, 'status.openrouter.ai') } },
-  workspace: { host: 'www.google.com', urls: { now: `${GW}incidents.json` }, read: { now: (t) => googleIncidents(t, 'www.google.com', GW, ['Gemini', 'Gemini Notebook']) } },
-  gcloud: { host: 'status.cloud.google.com', urls: { now: `${GC}incidents.json` }, read: { now: (t) => googleIncidents(t, 'status.cloud.google.com', GC, ['Vertex Gemini API']) } },
+  workspace: { host: 'www.google.com', urls: { now: `${GW}incidents.json` }, read: { now: (t) => googleIncidents(t, 'www.google.com', GW, ['Gemini', 'Gemini Notebook'], /gemini(?! (?:admin console|notebook))/i) } },
+  gcloud: { host: 'status.cloud.google.com', urls: { now: `${GC}incidents.json` }, read: { now: (t) => googleIncidents(t, 'status.cloud.google.com', GC, ['Vertex Gemini API'], /gemini (?:enterprise )?api|vertex.*gemini/i) } },
 };
 
 // parts: feed is the name the vendor's page uses, ids its ids where two parts share a name, words how to place a notice that
@@ -37,10 +37,10 @@ export const SERVICES = [
     fine: ["look for a usage message before you blame the servers. a full five-hour limit also stops replies, and [this tool works out when it ends](/tools/usage-reset).", 'open claude.ai in a private window. if it works there, an extension or an old cookie is the problem.', 'try your phone on mobile data. if that works, the trouble is your network or vpn.'],
     about: [
       { h: 'why claude can be up and still fail for you', md: "**many claude notices are about a model, not the whole service.** a typical title reads \"elevated errors for\" and then a model's name. anthropic marks claude.ai, the api, claude code and cowork together when that happens, because all of them call the same models.\n\nso a red row does not always mean a blank page. it can mean one model in the picker fails while the next one answers." },
-      { h: 'app trouble and api trouble', md: "**sign-in, billing and connector problems hit claude.ai alone.** those notices never touch the api. api errors have their own codes: 529 means anthropic's servers are overloaded for everyone, 429 means your own account hit a limit. only the first one is an outage." },
+      { h: 'app trouble and api trouble', md: "**sign-in and billing notices are usually about claude.ai alone.** notices about connectors, such as gmail or google calendar, can also name claude code and cowork. api errors have their own codes. 500 and 529 are on anthropic's side: an error in its systems, or too many people at once. 429 is a rate limit on your key." },
     ],
     faq: [
-      { q: 'what does error 529 from claude mean?', a: "it is anthropic's code for overloaded: too many people at once. waiting and trying again is the fix. a 429 is different, that one is your own rate limit." },
+      { q: 'what does error 529 from claude mean?', a: "it is anthropic's code for overloaded: too many people at once. wait a few minutes, or pick another model, since each one has its own room. it is not your usage limit. a 500 is also on their side." },
       { q: 'is claude down or did i hit my limit?', a: 'a limit shows a message with the time it ends, and settings, usage shows the same. an outage shows a plain error or no reply at all, and usually several rows above turn at once.' },
       { q: 'does a claude outage stop claude code too?', a: 'often, yes. claude code calls the same models. it has its own row and [its own page](/is-claude-code-down), because its cloud sessions can fail while the chat works.' },
     ],
@@ -79,7 +79,7 @@ export const SERVICES = [
       { id: 'cloud', name: 'gemini api on google cloud', said: 'the gemini api on google cloud', what: 'what companies build on, through vertex ai', feed: ['Vertex Gemini API'] },
       { id: 'notebook', name: 'gemini notebook', what: 'notebooklm, under its newer name', feed: ['Gemini Notebook'] },
     ],
-    note: "google posts few gemini notices. if it fails for you and this says no, believe your own screen.",
+    note: "google posts few gemini notices. if it fails for you and there is no notice here, believe your own screen.",
     trouble: ["open [ai studio](https://aistudio.google.com) and try the same prompt. it is a separate service from the gemini app.", "if you only need gemini inside docs or gmail, check whether the side panel fails too. google's notices say which one is hit.", 'pick another model in the menu. google sometimes names a single model in its notice.'],
     fine: ['sign out and try one question. if it works signed out, the problem sits with your account, not with gemini.', 'on a work or school account, ask your admin whether gemini is switched on for you.', 'on android, force stop the app, update it and open it again.'],
     about: [
@@ -87,7 +87,7 @@ export const SERVICES = [
       { h: 'what google counts as an outage', md: "**google uses three words: information, disruption and outage.** most gemini notices are the first two, for things like missing chat history or higher error rates. we show those as partly down, never as down." },
     ],
     faq: [
-      { q: 'why does this say up when gemini fails for me?', a: "google only posts a notice once a problem is wide enough. short or regional trouble never reaches its dashboard. check your own account and network, then trust what you see." },
+      { q: 'why is there no notice when gemini fails for me?', a: "google only posts a notice once a problem is wide enough. short or regional trouble never reaches its dashboard. check your own account and network, then trust what you see." },
       { q: 'does a gemini outage hit gmail and docs?', a: "sometimes. the gemini side panel in google's apps has failed together with the gemini app. gmail and docs themselves are separate lines on the same dashboard." },
       { q: 'is the gemini api down when the app is?', a: 'not always. the app and the api on google cloud report on different dashboards, and the rows above show each one.' },
     ],
@@ -97,17 +97,17 @@ export const SERVICES = [
     id: 'grok', name: 'grok', vendor: 'xai', path: '/is-grok-down', source: ['xai'], official: 'https://status.x.ai', bot: ['boo', 'indigo'], main: 'grok.com and the apps',
     title: 'Is Grok down? Live Grok status, checked every minute', description: "Whether Grok is down right now: grok.com, the iPhone and Android apps, image generation, voice and the Grok API. Read from xAI's own incident feed.",
     parts: [
-      { id: 'web', name: 'grok.com', what: 'grok in the browser', core: true, feed: ['grok-com'] },
+      { id: 'web', name: 'grok.com', what: 'grok in the browser', core: true, feed: ['grok-com', '?grok'] },
       { id: 'ios', name: 'iphone app', said: 'the iphone app', what: 'grok on ios', core: true, feed: ['ios-app'] },
       { id: 'android', name: 'android app', said: 'the android app', what: 'grok on android', core: true, feed: ['android-app'] },
       { id: 'imagine', name: 'imagine and voice', what: 'pictures, video and talking', feed: ['imagine', 'voice'] },
-      { id: 'api', name: 'grok api', said: 'the grok api', what: 'what other apps and api keys use', feed: ['api-chat', 'api-global', 'api-us', 'api-imagine', 'api-voice'] },
+      { id: 'api', name: 'grok api', said: 'the grok api', what: 'what other apps and api keys use', feed: ['api-chat', 'api-global', 'api-us', 'api-imagine', 'api-voice', '?grok-api'] },
     ],
     trouble: ['try the other door. grok.com and the phone apps are listed apart and do not always fail together.', "if pictures or files fail but text works, ask in words and come back for the image. xai lists imagine on its own.", 'grok inside x is part of x. if x itself is slow, no fix on this page will help.'],
     fine: ['sign out of grok.com and back in. a stale session looks just like an outage.', 'update the app. an old version can stop working after a change on the server.', 'check whether you have used up your plan. a used-up allowance stops replies while everything else reads fine.'],
     about: [
       { h: 'what xai tells people', md: "**xai lists every notice once for each part it touches.** one bad evening can show up four times in its feed: web, iphone, android and imagine. we count it once.\n\nthe same feed carries cursor and grok bot. they have pages of their own: [cursor](/is-cursor-down) and [grok bot](/is-grok-bot-down)." },
-      { h: 'what we can and cannot see', md: "**we read xai's public feed of notices, not its status page.** the feed says when something is wrong. it has no line that says all is well, so \"up\" here means xai has no open notice." },
+      { h: 'what we can and cannot see', md: "**we read xai's public feed of notices, not its status page.** the feed says when something is wrong. it has no line that says all is well, so the best news here is that xai has no open notice." },
     ],
     faq: [
       { q: 'is grok down or is x down?', a: "try grok.com. it does not need the x app. if grok.com answers and grok inside x does not, the trouble is on x's side, which this feed does not cover." },
@@ -146,7 +146,7 @@ export const SERVICES = [
       { id: 'app', name: 'claude.ai', what: 'where a subscription signs in', feed: ['claude.ai'], words: /claude\.ai/i },
     ],
     trouble: ['switch the model with `/model`. many notices name one or two models.', 'your work is on your disk. close the terminal, and `claude --resume` in the same folder brings the session back later.', 'if you use a cloud session, check its files before you go on. anthropic has warned about missing files after one outage.'],
-    fine: ['run `/doctor` inside claude code. it checks the install, settings and extensions and offers fixes.', 'if it will not start at all, run `claude doctor` from your shell.', 'a 529 is their servers. a 429 is your limit. [see when your limit ends](/tools/usage-reset).'],
+    fine: ['run `/doctor` inside claude code. it checks the install, settings and extensions and offers fixes.', 'if it will not start at all, run `claude doctor` from your shell.', '"you\'ve hit your session limit" is your plan, and it [ends at a set time](/tools/usage-reset). a 500 or 529 is their side. "request rejected (429)" can be a temporary capacity issue, or a stray api key: `/status` shows which login is in use.'],
     about: [
       { h: 'three things have to be up', md: "**claude code leans on the claude api for every answer, and on claude.ai to sign in with a plan.** so it can fail while its own row is fine. read the rows in order: the tool, then the models, then the sign-in." },
       { h: 'terminal and cloud fail differently', md: "**the terminal tool runs on your computer and only the answers come from anthropic.** cloud sessions run on anthropic's machines, so files and long jobs can be affected too. notices about \"claude code on the web\" are about the second kind." },
@@ -185,7 +185,7 @@ export const SERVICES = [
     id: 'cursor', name: 'cursor', vendor: 'cursor', path: '/is-cursor-down', source: ['xai'], official: 'https://status.x.ai', officialName: 'the status page cursor shares with xai', bot: ['drip', 'sky'], main: 'the cursor editor',
     title: 'Is Cursor down? Live Cursor status, editor and agents', description: 'Whether Cursor is down right now: the editor, the CLI, cloud agents and the outside models it uses. Read from the official feed, with 90 days of outages.',
     parts: [
-      { id: 'editor', name: 'the editor', what: 'cursor on your computer', core: true, feed: ['cursor-desktop'] },
+      { id: 'editor', name: 'the editor', what: 'cursor on your computer', core: true, feed: ['cursor-desktop', '?cursor'] },
       { id: 'cli', name: 'the terminal version', what: 'cursor in the command line', feed: ['cursor-cli'] },
       { id: 'agents', name: 'cloud agents', what: 'jobs that run on their machines', feed: ['cloud-agents', 'agent-sdk', 'automations'] },
       { id: 'review', name: 'review agents', what: 'bugbot and pull request reviews', feed: ['review-agents', 'review-agents-bugbot'] },
@@ -193,13 +193,13 @@ export const SERVICES = [
       { id: 'models', name: 'outside models', what: 'claude, gpt and the others it can use', feed: ['third-party-models'] },
     ],
     trouble: ['if the outside models row is in trouble, pick a model from another company in the chat.', 'your files are local. editing, search and git carry on without the ai.', 'if cloud agents are the problem, run the same job in the editor.'],
-    fine: ['open cursor settings, network and run the diagnostics. it tests each connection it needs.', 'behind an office network or vpn, turn on **disable http/2** in the settings and restart.', 'reload the window. an agent that hangs in one window can work in a fresh one.'],
+    fine: ['open cursor settings, network and run the diagnostics. it tests each connection it needs.', 'behind an office network or vpn, set **http compatibility mode** to http/1.1 in the network settings and restart. newer versions call the page grok build settings.', 'reload the window. an agent that hangs in one window can work in a fresh one.'],
     about: [
       { h: 'where cursor reports trouble now', md: "**cursor's old status address leads to xai's status page.** the two now share one feed, where cursor's parts carry the name grok build. we translate them back: \"grok build: desktop\" is the editor you know." },
       { h: 'the editor and the agents', md: "**many notices are about agents that run in the cloud, not about the editor.** that is why the answer at the top follows the editor alone. the table above sets the two side by side." },
     ],
     faq: [
-      { q: 'why is cursor stuck on thinking?', a: 'if the rows above are up, look for a proxy that holds back streamed answers. the network diagnostics in cursor settings show it.' },
+      { q: 'why is cursor stuck on thinking?', a: 'if no notice is open above, look for a proxy that holds back streamed answers. the network diagnostics in cursor settings show it.' },
       { q: 'does a claude or gpt outage stop cursor?', a: 'only for that model. it shows on the outside models row. choose another one and keep going.' },
       { q: 'can i work in cursor while it is down?', a: 'as a plain editor, yes. your code is on your computer. chat, tab completion and agents need the servers.' },
     ],
@@ -258,12 +258,13 @@ export const SERVICES = [
     parts: [
       { id: 'chat', name: 'chat', said: 'the chat', what: 'the website and the app', core: true, feed: ['chat'], words: /web|chat/i },
       { id: 'api', name: 'api', said: 'the api', what: 'what other apps and api keys use', feed: ['api'], words: /\bapi\b/i },
-    ],
+      { id: 'search', name: 'web search', said: 'web search', what: 'answers that read the web', feed: ['search'], words: /search/i },
+    ], fallback: 'chat',
     trouble: ['if only the api row is in trouble, the free chat still works, and the reverse.', "deepseek's models are open. other hosts run them, so an app that lets you pick a host can carry on.", 'expect little detail. the feed carries only the latest word on each notice.'],
     fine: ['"server busy" can show up without a notice. try again in a few minutes.', 'for the api, a 402 means your balance is empty and a 503 means their servers are full.', 'try another browser or network before you give up.'],
     about: [
       { h: 'chat and api, side by side', md: "**deepseek names the exact model in its notices.** a notice about the api of one model does not mean the chat is down. the table above counts the two apart." },
-      { h: 'notices in two languages', md: "**deepseek writes each notice in chinese and english.** we keep the english half. its feed has no line that says all is well, so \"up\" here means no notice is open." },
+      { h: 'notices in two languages', md: "**deepseek writes each notice in chinese and english.** we keep the english half. its feed has no line that says all is well, so the best news here is that no notice is open." },
     ],
     faq: [
       { q: 'why does deepseek say server busy?', a: 'too many people are asking at once. it is not always posted as an outage. wait a few minutes and send it again.' },
@@ -343,13 +344,13 @@ export const SERVICES = [
     id: 'grok-bot', name: 'grok bot', vendor: 'xai', path: '/is-grok-bot-down', source: ['xai'], official: 'https://status.x.ai', bot: ['egg', 'pink'], main: 'grok bot',
     title: 'Is Grok Bot down? Live Grok Bot status and outages', description: "Whether Grok Bot is down right now, along with its computers and image making. Read from xAI's own incident feed, with 90 days of outages.",
     parts: [
-      { id: 'bot', name: 'grok bot', what: 'your bots, their chats and routines', core: true, feed: ['grok-bot'] },
+      { id: 'bot', name: 'grok bot', what: 'your bots, their chats and routines', core: true, feed: ['grok-bot', '?grok-bot'] },
       { id: 'computer', name: 'bot computer', what: 'the machine a bot works on', feed: ['grok-bot-computer'] },
       { id: 'imagine', name: 'images in grok bot', what: 'pictures your bots make', feed: ['grok-bot-imagine'] },
       { id: 'agents', name: 'cloud agents', what: 'named together with grok bot in some notices', feed: ['cloud-agents'] },
     ],
     trouble: ['look at anything a bot was due to do in that time, and run the important ones again by hand.', 'send your message once, then wait. repeating it can start the same job twice.', 'keep a copy of the instructions you gave each bot. you need them if you want to run it anywhere else.'],
-    fine: ['check your plan. grok bot has a weekly allowance, and running out of it is not an outage.', 'open it on another device. if it works there, update or reinstall the app.', 'ask a second bot something small. if it answers, only the first one is stuck.'],
+    fine: ['check your usage. grok bot and grok draw on one weekly pool on the x subscription, so a busy day in grok can stop your bots. that is not an outage.', 'open it on another device. if it works there, update or reinstall the app.', 'ask a second bot something small. if it answers, only the first one is stuck.'],
     about: [
       { h: 'grok and grok bot are not the same', md: "**grok is the chat. grok bot runs bots that work for you.** xai lists them apart, and either can fail alone. for the chat, see [the grok page](/is-grok-down)." },
       { h: 'why some notices name two products', md: "**xai has posted notices that name grok bot and cloud agents together.** cloud agents is the service cursor uses too. that is why it has a row on this page." },

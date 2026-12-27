@@ -3,15 +3,43 @@
 // each time, and never throws out of here
 import fs from 'node:fs';
 import path from 'node:path';
+import { Worker } from 'node:worker_threads';
 import { SOURCES, SERVICES } from './catalog.js';
 import { stateOf, DAY, MIN } from './compute.js';
 
-const TIMEOUT = 8000, BIG = 4 * 1024 * 1024, KEEP = 400 * DAY, SLOW = 10 * MIN, LONGEST = 15 * MIN;
+const TIMEOUT = 8000, BIG = 1_000_000, KEEP = 400 * DAY, SLOW = 10 * MIN, LONGEST = 15 * MIN;
 // says what it is without naming anyone; DUSK_STATUS_UA sets another
 const UA = process.env.DUSK_STATUS_UA || 'ai-status-reader/1.0';
 export const HOSTS = new Set(Object.values(SOURCES).flatMap((s) => Object.values(s.urls).map((u) => new URL(u).hostname)));
 
-export function createPoller({ dir = null, file = 'ai-status.json', fetch: ask = globalThis.fetch, now = Date.now, log = console, every = MIN } = {}) {
+// feeds are read in a thread of their own: whatever a broken one does to the reader, visitors are still answered. a read
+// that takes longer than its limit is stopped with its thread, and the next one gets a new thread
+function createReader(file, limit) {
+  let worker = null, n = 0;
+  const waiting = new Map();
+  const end = (why) => { const w = worker; worker = null; for (const x of waiting.values()) x.fail(new Error(why)); waiting.clear(); return w?.terminate(); };
+  function start() {
+    const w = new Worker(file, { resourceLimits: { maxOldGenerationSizeMb: 96, stackSizeMb: 4 }, env: {} });
+    w.on('message', ({ n: k, out, error }) => { const x = waiting.get(k); if (!x) return; waiting.delete(k); if (error) x.fail(new Error(error)); else x.done(out); });
+    w.on('error', (err) => { if (w === worker) end(`the reader stopped (${err.code || err.name})`); });
+    w.on('exit', () => { if (w === worker) end('the reader stopped'); });
+    // last, because a listener for messages would keep the process alive again
+    w.unref();
+    return w;
+  }
+  return {
+    read: (id, name, text, all) => new Promise((resolve, reject) => {
+      worker ||= start();
+      const k = ++n, clear = setTimeout(() => { end('took too long to read'); }, limit);
+      waiting.set(k, { done: (v) => { clearTimeout(clear); resolve(v); }, fail: (e) => { clearTimeout(clear); reject(e); } });
+      worker.postMessage({ n: k, id, name, text, all });
+    }),
+    stop: () => end('stopping'),
+  };
+}
+
+export function createPoller({ dir = null, file = 'ai-status.json', fetch: ask = globalThis.fetch, now = Date.now, log = console, every = MIN, limit = 5000, read = new URL('./reader.js', import.meta.url) } = {}) {
+  const reader = createReader(read, limit), warned = new Set();
   const where = dir ? path.join(dir, file) : null, sources = {}, meta = {}, timers = new Set();
   let changes = [], since = null, rev = 0, stopped = false, saving = null, dirty = false, savedAt = 0;
   const blank = () => ({ checkedAt: null, parts: null, incidents: [], from: null, error: null });
@@ -31,15 +59,16 @@ export function createPoller({ dir = null, file = 'ai-status.json', fetch: ask =
   }
   // one write at a time, to a new file that then takes the old one's place, so a stop halfway never leaves half a history
   function save(force = false) {
-    if (!where || (!force && !dirty && now() - savedAt < SLOW)) return saving || Promise.resolve();
+    if (!where || (!force && !dirty && Math.abs(now() - savedAt) < SLOW)) return saving || Promise.resolve();
     if (saving) { dirty = true; return saving; }
     dirty = false; savedAt = now();
-    const body = JSON.stringify({ v: 1, since, sources, changes });
+    const body = JSON.stringify({ v: 1, since, sources, changes }), mine = `${where}.${process.pid}.new`;
     saving = (async () => {
       await fs.promises.mkdir(dir, { recursive: true });
-      await fs.promises.writeFile(`${where}.new`, body, { mode: 0o600 });
-      await fs.promises.rename(`${where}.new`, where);
-    })().catch((err) => log.warn(`status: the history could not be saved (${err.code || err.name})`)).finally(() => { saving = null; });
+      // during a deploy the old and the new process overlap, so each writes a file of its own
+      await fs.promises.writeFile(mine, body, { mode: 0o600 });
+      await fs.promises.rename(mine, where);
+    })().catch((err) => { fs.promises.rm(mine, { force: true }).catch(() => {}); log.warn(`status: the history could not be saved (${err.code || err.name})`); }).finally(() => { saving = null; });
     return saving;
   }
 
@@ -81,6 +110,15 @@ export function createPoller({ dir = null, file = 'ai-status.json', fetch: ask =
     for (const i of sources[id].incidents) if (i.end === null && !openIds.has(i.id)) { i.end = Math.max(i.at, sources[id].checkedAt || now()); i.stage = 'resolved'; }
   }
 
+  const once = (what) => { if (!warned.has(what)) { warned.add(what); log.warn(`status: ${what}`); } };
+  // a feed that still parses can have moved under us: names nobody mapped, parts that are gone, a list that emptied
+  function doubt(id, r) {
+    for (const name of r.strange || []) once(`${id} names a part we do not know: ${name}`);
+    if (r.unread) once(`${id}: ${r.unread} of its notices could not be read`);
+    if (r.raw === 0 && sources[id].incidents.some((i) => now() - i.at < 30 * DAY)) throw new Error('its list is suddenly empty');
+    if (r.parts) for (const s of SERVICES.filter((x) => x.source.includes(id))) for (const p of s.parts) for (const name of p.ids || p.feed) if (!r.parts.some((c) => (p.ids ? c.id : c.name) === name)) once(`${id} no longer lists ${p.ids ? `${p.feed[0]} (${name})` : name}`);
+  }
+
   // reads one source; true when it answered
   async function check(id) {
     const def = SOURCES[id], m = meta[id], src = sources[id];
@@ -90,11 +128,12 @@ export function createPoller({ dir = null, file = 'ai-status.json', fetch: ask =
       const got = {}, tags = {};
       const load1 = async (name) => { const r = await get(id, name); if (r) { got[name] = r.text; tags[name] = r.tag; } };
       await load1('now');
-      const now_ = got.now !== undefined ? def.read.now(got.now) : null;
+      const now_ = got.now !== undefined ? await reader.read(id, 'now', got.now) : null;
+      if (now_) doubt(id, now_);
       // the long list is asked for every ten minutes, and at once when the short answer moves
       const mark = now_ ? JSON.stringify([now_.changed, now_.parts, (now_.open || now_.incidents || []).map((i) => [i.id, i.stage, i.updates[0]?.at])]) : m.seen;
       const due = Object.keys(def.urls).filter((n) => n !== 'now');
-      if (due.length && (now() - m.slowAt > SLOW || mark !== m.seen)) {
+      if (due.length && (Math.abs(now() - m.slowAt) > SLOW || mark !== m.seen)) {
         for (const name of due) {
           // the short answer is worth keeping even when a long list fails
           try { await load1(name); } catch (err) { log.warn(`status: ${id} ${name} ${err.message}`); }
@@ -108,7 +147,7 @@ export function createPoller({ dir = null, file = 'ai-status.json', fetch: ask =
         // a tag is kept only for an answer that could be read, so a broken one is asked for in full again
         m.tags.now = tags.now;
       }
-      for (const name of due) if (got[name] !== undefined) { try { const r = def.read[name](got[name], got); merge(id, r.incidents, r.from); m.tags[name] = tags[name]; } catch (err) { log.warn(`status: ${id} ${name} ${err.message}`); } }
+      for (const name of due) if (got[name] !== undefined) { try { const r = await reader.read(id, name, got[name], got); doubt(id, r); merge(id, r.incidents, r.from); m.tags[name] = tags[name]; } catch (err) { log.warn(`status: ${id} ${name} ${err.message}`); } }
       m.seen = mark; m.fails = 0;
       src.checkedAt = now(); src.error = null; since ||= src.checkedAt;
     } catch (err) {
@@ -151,6 +190,6 @@ export function createPoller({ dir = null, file = 'ai-status.json', fetch: ask =
     load, check, save, sourceFor, view, sources,
     get rev() { return rev; }, get since() { return since; }, get changes() { return changes; },
     start() { load(); Object.keys(SOURCES).forEach((id, i) => plan(id, 300 + i * 350)); },
-    stop() { stopped = true; for (const t of timers) clearTimeout(t); timers.clear(); return dirty ? save(true) : saving || Promise.resolve(); },
+    stop() { stopped = true; for (const t of timers) clearTimeout(t); timers.clear(); return Promise.all([reader.stop(), dirty ? save(true) : saving]); },
   };
 }

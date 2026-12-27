@@ -11,18 +11,18 @@ export const TOOLS = [
     title: 'Claude limit reset time, and Codex and ChatGPT usage too', description: 'Work out when your Claude, Codex or ChatGPT limit resets. Enter when you started and get the time it ends. The rules are quoted from the help pages, with dates.',
     faq: [
       { q: 'when does the claude five-hour limit reset?', a: 'five hours after the first message of the session, all at once. it does not refill bit by bit.' },
-      { q: 'when does the codex limit reset?', a: 'on plus and business standard the five-hour period starts with your first request after the last one ended. the weekly limit has its own date, shown in settings, usage. pro and business premium have only the weekly limit.' },
+      { q: 'when does the codex limit reset?', a: 'on plus and business standard the five-hour period starts with your first request that uses the allowance after the last one ended. on plus with separate chat limits, that is your first request in work or codex. the weekly limit has its own date, shown in settings, usage. pro and business premium have only the weekly limit.' },
       { q: 'does the five-hour reset give me my weekly usage back?', a: 'no, for all of them. the two are counted apart. when the weekly one is used up, a fresh five hours does not help.' },
       { q: 'can you see how much i have left?', a: 'no. only claude or chatgpt know that. this works from the time you type in, and nothing leaves your browser.' },
     ],
     body(x) {
       return `<div class="st st-tool">
-<header class="st-top wrap">${crumb('usage reset')}<h1>when does my limit reset?</h1><p class="st-now">claude, codex and chatgpt count a five-hour period from your first message. say when you sent it, and this gives you the time it ends.</p></header>
+<header class="st-top wrap">${crumb('usage reset')}<h1>when does my limit reset?</h1><p class="st-now">claude counts five hours from your first message. codex and chatgpt count from the first request that uses the five-hour allowance. say when that was, and this gives you the time it ends.</p></header>
 <form class="wrap st-form" data-reset>
 <fieldset class="st-pick"><legend>which one</legend><label><input type="radio" name="ai" value="claude" checked><span>claude</span></label><label><input type="radio" name="ai" value="codex"><span>codex</span></label><label><input type="radio" name="ai" value="chatgpt"><span>chatgpt</span></label></fieldset>
 <div class="st-fields">
-<label>your plan<select name="plan"><option value="five">free, pro, max or team</option><option value="weekly">ultra, verified</option></select></label>
-<label>first message sent at<input type="time" name="started" required></label>
+<label>your plan<select name="plan"><option value="five">free, pro, max or team</option><option value="five-ultra">ultra, not verified</option><option value="weekly">ultra, verified</option></select></label>
+<label><span data-label>first message sent at</span><input type="time" name="started" required></label>
 <button class="btn" type="button" data-now>i'm starting now</button>
 </div>
 <div class="st-back" data-out aria-live="polite"><p class="st-answer" data-big><b>five hours</b> after your first message.</p><p class="st-now" data-small>type the time above to see yours.</p></div>
@@ -33,12 +33,13 @@ export const TOOLS = [
 <section class="wrap st-record" aria-labelledby="rules"><h2 id="rules">the rules, as the companies write them</h2><table><thead><tr><th scope="col">plan</th><th scope="col">five hours</th><th scope="col">weekly</th></tr></thead><tbody>
 <tr><th scope="row">claude free</th><td data-label="five hours">yes</td><td data-label="weekly">not stated</td></tr>
 <tr><th scope="row">claude pro, max and team</th><td data-label="five hours">yes, from your first message</td><td data-label="weekly">yes, at a fixed time set for your account</td></tr>
+<tr><th scope="row">claude ultra, not verified</th><td data-label="five hours">yes, from your first message</td><td data-label="weekly">yes</td></tr>
 <tr><th scope="row">claude ultra, verified</th><td data-label="five hours">no</td><td data-label="weekly">yes</td></tr>
-<tr><th scope="row">chatgpt and codex on plus and business standard</th><td data-label="five hours">yes, from your first request</td><td data-label="weekly">yes, both must have room</td></tr>
+<tr><th scope="row">chatgpt and codex on plus and business standard</th><td data-label="five hours">yes, from the first request that uses the allowance</td><td data-label="weekly">yes, both must have room</td></tr>
 <tr><th scope="row">chatgpt and codex on pro and business premium</th><td data-label="five hours">no</td><td data-label="weekly">yes</td></tr>
 </tbody></table>
 <p><strong>claude.</strong> its help page says "your limit resets in full five hours later". chat, claude code and the desktop app draw on the same limit. <a href="https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work" rel="noopener">how usage limits work</a>, read ${READ}.</p>
-<p><strong>codex and chatgpt.</strong> openai says the five-hour reset "doesn't refill the weekly allowance". text chats on instant do not count on plus, pro and business. <a href="https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-shared-usage-limits" rel="noopener">shared usage limits</a> and <a href="https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-chatgpt-and-codex" rel="noopener">managing usage</a>, read ${READ}.</p>
+<p><strong>codex and chatgpt.</strong> openai says the five-hour reset "doesn't refill the weekly allowance". text replies on instant do not count, and do not start it. higher reasoning, voice, image generation and codex tasks do. on plus with separate chat limits, the period starts with your first request in work or codex. <a href="https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-shared-usage-limits" rel="noopener">shared usage limits</a> and <a href="https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-chatgpt-and-codex" rel="noopener">managing usage</a>, read ${READ}.</p>
 <p><strong>chatgpt free and go.</strong> openai's pages give no period we could quote on that day, so the tool leaves those plans out. the limit notice in the app names your time.</p>
 <p class="st-fine">the companies change these rules and sometimes hand out extra resets. what settings, usage says always wins.</p></section>
 ${faq(this, x)}

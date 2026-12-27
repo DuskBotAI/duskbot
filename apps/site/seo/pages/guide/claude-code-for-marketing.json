@@ -50,7 +50,7 @@
     },
     {
       "h": "get the friday review without remembering to ask",
-      "md": "**a routine can bring you the claims that need a human decision.** name the folder, time and destination. say when to stay quiet and what to do if a file is missing.\n\ntry: \"every friday, read new briefs in the campaign folder. list claims missing from approved-facts.md here. ask before changing anything.\"\n\ndescribe that job in chat to create a dusk routine. its card has edit, pause, undo and next runs. automations holds the calendar and run history.[^3] keep the final send separate, as in the [newsletter workflow](/use-cases/newsletter)."
+      "md": "**a routine can bring you the claims that need a human decision.** name the folder, time and destination. say when to stay quiet and what to do if a file is missing.\n\ntry: \"every friday, read new briefs in the campaign folder. list claims missing from approved-facts.md here. ask before changing anything.\"\n\ndescribe that job in chat to create a dusk routine. its card has edit, pause, undo and next runs. open it from the bot's side panel for its recent runs.[^3] keep the final send separate, as in the [newsletter workflow](/use-cases/newsletter)."
     },
     {
       "h": "claude code has a separate cloud scheduler",
@@ -58,7 +58,7 @@
     },
     {
       "h": "approval belongs at the point of publishing",
-      "md": "**get the copy ready before giving it a way to publish.** reviewing files needs no social account. connect an app only when the job needs it, with access chosen for that bot.\n\ndusk reads and drafts freely. sends ask first unless you set a daily amount. careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.[^5][^2]\n\npage edits follow different rules. keep access read only or say \"ask me before you change anything\". [social posting](/use-cases/social-media-posting) covers publication."
+      "md": "**get the copy ready before giving it a way to publish.** reviewing files needs no social account. connect an app only when the job needs it, with access chosen for that bot.\n\ndusk reads and drafts freely. a new bot starts on **Full access**, where emails still wait for you but messages and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.[^5][^2]\n\npage edits follow different rules. keep access read only or say \"ask me before you change anything\". [social posting](/use-cases/social-media-posting) covers publication."
     },
     {
       "h": "good writing can still make a bad promise",

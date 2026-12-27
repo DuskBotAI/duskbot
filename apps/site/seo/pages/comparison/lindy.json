@@ -64,7 +64,7 @@
         "label": "places to talk",
         "cells": [
           "web, slack, email, imessage and phone calls",
-          "desktop chats, voice or calls; iphone app or paired android browser"
+          "desktop chats, voice or calls; iphone and android apps"
         ],
         "src": [
           2,
@@ -88,7 +88,7 @@
         "label": "paid team starting point",
         "cells": [
           "from $29.99 monthly per active user for 3,000 credits",
-          "team plans from $100 monthly with a dedicated machine and shared bots; ai separate"
+          "team licence $30 monthly with two seats, or $119 with a dedicated machine; ai separate"
         ],
         "src": [
           2,
@@ -146,7 +146,7 @@
     },
     {
       "q": "can i text lindy?",
-      "a": "**yes, its pricing lists imessage.** it also lists slack, email and phone calls.[^2] on iphone, dusk replies arrive in its own app from the app store. android uses a paired browser for now.[^7]"
+      "a": "**yes, its pricing lists imessage.** it also lists slack, email and phone calls.[^2] dusk replies arrive in its own app: iphone from the app store, android as an .apk from [our download page](/download).[^7]"
     },
     {
       "q": "is lindy better than openclaw for a business owner?",
@@ -261,5 +261,8 @@
   "tip": {
     "text": "ask what happens to unused credits. lindy’s pool does not roll over."
   },
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {"kind":"places","at":"how the assistant fits a working team","h":"what the bill counts","items":[{"pic":"coins","name":"lindy","text":"each active user, who all draw on one pool of credits."},{"pic":"bill","name":"dusk bot","text":"the team licence, your ai provider, and hosting if you want it."}]}
+  ]
 }

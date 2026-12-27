@@ -1,0 +1,116 @@
+{
+  "path": "/ai-plans/gemini-limits",
+  "type": "plan-limits",
+  "title": "Gemini usage limits: 5-hour and weekly, by plan",
+  "nav": "gemini usage limits",
+  "h1": "gemini usage limits, plan by plan",
+  "description": "Gemini meters compute, not prompts. The limit refills every five hours up to a weekly cap. What each plan multiplies and which jobs cost most.",
+  "keyword": "gemini usage limits",
+  "keywords": [
+    "gemini usage limits",
+    "gemini pro limits",
+    "google ai pro limits",
+    "gemini weekly limit",
+    "gemini daily limit"
+  ],
+  "answer": "gemini no longer counts prompts per day. it meters how much computing each request takes. the allowance refills every five hours until you reach a weekly cap. google ai plus gives {{gemini.plus.usage_x}} times the standard amount, pro {{gemini.pro.usage_x}} times, and ultra {{gemini.ultra_5x.usage_x}} or {{gemini.ultra_20x.usage_x}} times pro. after the cap, paying users can keep chatting on flash-lite.[^gemini-limits]",
+  "tags": [
+    "gemini",
+    "google",
+    "usage limits"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/gemini",
+    "/ai-plans/antigravity",
+    "/ai-plans/claude-limits",
+    "/ai-plans/chatgpt-limits"
+  ],
+  "art": {
+    "label": "Gemini",
+    "props": [
+      "s-clock",
+      "p-chart"
+    ],
+    "bubble": "video costs the most"
+  },
+  "og_line": "compute is the unit now, not prompts.",
+  "sections": [
+    {
+      "h": "the limits by plan",
+      "show": {
+        "t": "value",
+        "plans": [
+          "gemini.plus",
+          "gemini.pro",
+          "gemini.ultra_5x",
+          "gemini.ultra_20x"
+        ]
+      },
+      "md": "**multiply it out and the top plan has {{ultra20}} times the standard limit.** google gives the steps, not the total."
+    },
+    {
+      "h": "what each kind of request costs you",
+      "md": "google ranks them. it doesn't give units.\n\n| what you ask | cost |\n| --- | --- |\n| a short question | very low |\n| a long chat with many edits | medium |\n| a big file | medium |\n| deep research | high |\n| making a video | high |\n\nso one video can cost more than a morning of questions.[^gemini-limits]"
+    },
+    {
+      "h": "the rules, in google's words",
+      "show": {
+        "t": "facts",
+        "facts": [
+          [
+            "gemini.facts.windows",
+            "the two clocks"
+          ],
+          [
+            "gemini.facts.factors",
+            "what counts"
+          ],
+          [
+            "gemini.facts.fallback",
+            "after the limit"
+          ],
+          [
+            "gemini.facts.credits",
+            "buying more"
+          ],
+          [
+            "gemini.facts.first_cut",
+            "who gets cut first"
+          ]
+        ]
+      }
+    },
+    {
+      "h": "if you remember \"100 prompts a day\"",
+      "md": "that rule is gone from google's help page. lists that still print prompts per day for pro are out of date.\n\nto see your own state, open settings, then usage limits, in the gemini app."
+    },
+    {
+      "h": "make it last",
+      "md": "- **start a new chat for a new topic.** gemini reads the whole thread again each time. google gives this tip itself.\n- **ask for research once, well.** a second run to fix a vague brief costs as much as the first.\n- **do video early in your week.** if it takes the lot, flash-lite still answers questions."
+    },
+    {
+      "h": "antigravity has its own table",
+      "md": "coding in antigravity follows the same plan but a different meter. the $0 and plus tiers refill weekly. pro and ultra refill every five hours.[^antigravity-plans] see [antigravity pricing](/ai-plans/antigravity).\n\nif you run a gemini bot in dusk bot, its work comes from your google allowance as well. use an api key for heavy routines, and mind google's terms.[^dusk-start]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "does gemini have a weekly limit?",
+      "a": "yes. the five-hour allowance refills until you reach a weekly one.[^gemini-limits]"
+    },
+    {
+      "q": "what happens when i hit the gemini limit?",
+      "a": "with a google ai plan you can keep going on flash-lite. pro and ultra can also buy ai credits.[^gemini-limits]"
+    },
+    {
+      "q": "can google change the limits?",
+      "a": "yes, and without notice, for example when capacity is short.[^gemini-limits]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

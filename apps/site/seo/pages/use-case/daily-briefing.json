@@ -117,15 +117,6 @@
       "send the morning routine once the result fits"
     ]
   },
-  "saves": {
-    "estimate": "roughly 40 minutes a week, if these timings match your mornings",
-    "formula": "12 minutes finding mail and calendar context\n- 4 minutes reading the brief and sources\n= 8 minutes per morning\nx 5 workdays\n= 40 minutes per week",
-    "assumptions": [
-      "you currently spend about 12 minutes finding meeting context each morning",
-      "reading the brief and opening its sources takes about 4 minutes",
-      "this is a rough estimate, not a measured result; initial setup is excluded"
-    ]
-  },
   "mistakes": [
     {
       "mistake": "turning every attendee email into prep",

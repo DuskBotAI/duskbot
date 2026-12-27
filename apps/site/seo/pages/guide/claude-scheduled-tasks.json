@@ -1,10 +1,10 @@
 {
   "path": "/guides/claude-scheduled-tasks",
   "type": "guide",
-  "title": "Claude scheduled tasks: cloud, local and loop limits",
+  "title": "Do Claude scheduled tasks run when your laptop is asleep?",
   "nav": "claude scheduled tasks",
-  "h1": "claude scheduled tasks: which kind are you using?",
-  "description": "Untangle Claude Cowork tasks, Claude Code cloud schedules, desktop local tasks and /loop, with current plans, limits and ten prompt ideas.",
+  "h1": "claude scheduled tasks: do they run with your laptop asleep?",
+  "description": "Cowork and Claude Code cloud tasks run with the laptop asleep. Desktop tasks and /loop do not. Which plans have them, how often they run, and fixes.",
   "keyword": "claude scheduled tasks",
   "keywords": [
     "claude scheduled tasks examples",
@@ -12,12 +12,12 @@
     "claude cowork scheduled tasks not working",
     "claude scheduled tasks on phone"
   ],
-  "answer": "**get the brief while your laptop is still shut.** current cowork schedules run remotely as of 12 november 2026. claude code also has cloud schedules, desktop local tasks and an open-session loop. they need different setups. find the kind you used first: changing laptop sleep settings won't fix a cloud job, while a local job still needs that laptop awake.",
-  "updated": "2026-11-12",
+  "answer": "**yes, if they are cowork tasks or claude code cloud tasks.** both run on anthropic's computers, so your laptop can be asleep. no, if they are claude code desktop tasks or a `/loop`: those need the computer awake and the app or session open. you need a paid plan, from pro at $20 a month. a cowork task that uses a folder on your computer still needs it awake.",
+  "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
-    "at": "2026-11-12"
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "tags": [
     "claude",
@@ -42,7 +42,7 @@
   "sections": [
     {
       "h": "current cowork schedules keep going remotely",
-      "md": "**your current cowork schedule can run while you sleep.** saved prompts run remotely on a schedule or on demand. pro, max, ultra, team and enterprise support them; free does not.[^1]\n\nmanual setup offers hourly, daily, weekly, weekdays and manual. each run starts its own cowork session and can use connectors, skills and plugins.[^1]\n\nolder tasks created before 6 october 2026 can still run locally. open yours to see where it lives. scheduled tasks cannot use linked personal finance accounts.[^1]"
+      "md": "**your current cowork schedule can run while you sleep.** saved prompts run remotely on a schedule or on demand. pro, max, ultra, team and enterprise support them; free does not.[^1]\n\nmanual setup offers hourly, daily, weekly, weekdays and manual. each run starts its own cowork session and can use connectors, skills and plugins.[^1]\n\non pro, max and ultra, scheduled tasks you made on your computer moved to the cloud automatically. one that uses a folder there still needs it awake and claude desktop open. scheduled tasks cannot use linked personal finance accounts.[^1]"
     },
     {
       "h": "claude code has three other meanings of schedule",
@@ -58,7 +58,7 @@
     },
     {
       "h": "diagnose before moving the job",
-      "md": "**find the failed step before rebuilding the setup.** open the task's schedule, time zone and usage account. local jobs need the host and app awake. for a cloud job, look at the remote run.\n\nin dusk, ask a named bot for a routine. its card shows upcoming runs; **automations** shows history. local dusk routines still need an awake host.[^5]\n\nprovider terms and usage allowances follow you between schedulers. read current terms before unattended work. the [scheduler comparison](/scheduled-ai-tasks) helps once you know which failure you need to fix."
+      "md": "**find the failed step before rebuilding the setup.** open the task's schedule, time zone and usage account. local jobs need the host and app awake. for a cloud job, look at the remote run.\n\nin dusk, ask a named bot for a routine. its card shows upcoming runs, and the bot's side panel shows past ones. local dusk routines still need an awake host.[^5]\n\nprovider terms and usage allowances follow you between schedulers. read current terms before unattended work. the [scheduler comparison](/scheduled-ai-tasks) helps once you know which failure you need to fix."
     }
   ],
   "faq": [
@@ -68,7 +68,7 @@
     },
     {
       "q": "why are claude scheduled tasks not working when my laptop sleeps?",
-      "a": "**a local task needs that laptop.** code desktop needs the app open and computer awake. current cowork and code cloud schedules run remotely; older cowork tasks may remain local.[^1][^2][^3]"
+      "a": "**a local task needs that laptop.** code desktop needs the app open and computer awake. current cowork and code cloud schedules run remotely; a cowork task tied to a folder on your computer still needs it awake.[^1][^2][^3]"
     },
     {
       "q": "are claude code routines and scheduled tasks different?",
@@ -79,22 +79,22 @@
     {
       "label": "anthropic: cowork scheduling",
       "url": "https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "anthropic: code cloud scheduled tasks",
       "url": "https://code.claude.com/docs/en/routines",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "anthropic: desktop tasks",
       "url": "https://code.claude.com/docs/en/desktop-scheduled-tasks",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "anthropic: session scheduling",
       "url": "https://code.claude.com/docs/en/scheduled-tasks",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "dusk bot: routines",
@@ -112,31 +112,6 @@
       "identify cowork, code cloud, desktop local or loop",
       "read its next run and time zone; try opening its source",
       "run one small test before changing hosts"
-    ]
-  },
-  "decide": {
-    "h": "what needs to stay awake?",
-    "cols": [
-      "task kind",
-      "what matters"
-    ],
-    "rows": [
-      [
-        "current cowork",
-        "runs remotely; older tasks can still be local"
-      ],
-      [
-        "code cloud schedule",
-        "cloud setup and its own limits"
-      ],
-      [
-        "code desktop local",
-        "computer awake and desktop app open"
-      ],
-      [
-        "code loop",
-        "computer on and session open"
-      ]
     ]
   },
   "mistakes": [

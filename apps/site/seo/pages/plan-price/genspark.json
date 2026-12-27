@@ -1,0 +1,106 @@
+{
+  "path": "/ai-plans/genspark",
+  "type": "plan-price",
+  "vendor": "genspark",
+  "title": "Genspark pricing: Plus, Pro and what credits buy",
+  "nav": "genspark pricing",
+  "h1": "how much does genspark cost?",
+  "description": "Genspark Plus is {{genspark.plus.month}} a month and Pro is {{genspark.pro.month}}. What {{genspark.plus.credits}} credits buy, how the weekly allowance changes the sum, and which plan to skip.",
+  "keyword": "genspark pricing",
+  "keywords": [
+    "genspark pricing",
+    "genspark plus price",
+    "genspark pro price",
+    "genspark credits"
+  ],
+  "answer": "genspark costs {{genspark.plus.month}} a month on plus and {{genspark.pro.month}} on pro. paid yearly, plus is {{genspark.plus.year}} and pro {{genspark.pro.year}}. plus has {{genspark.plus.credits}} credits a month and pro {{genspark.pro.credits}}. a weekly allowance covers many standard jobs before credits are touched, so plus goes further than its credit count suggests.[^genspark-plans]",
+  "tags": [
+    "genspark",
+    "pricing",
+    "credits"
+  ],
+  "connectors": [],
+  "related": [
+    "/alternatives/genspark",
+    "/ai-plans/manus",
+    "/ai-plans/perplexity",
+    "/ai-plans/best-ai-subscription"
+  ],
+  "art": {
+    "label": "Genspark",
+    "props": [
+      "p-chart",
+      "s-parcel"
+    ],
+    "bubble": "credits are plan b"
+  },
+  "og_line": "the weekly allowance matters more.",
+  "sections": [
+    {
+      "h": "the plans",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "genspark.free",
+          "genspark.plus",
+          "genspark.pro",
+          "genspark.team"
+        ],
+        "cols": [
+          "month",
+          "year",
+          "credits",
+          "read"
+        ]
+      },
+      "md": "**pro costs ten times plus.** nothing sits between them."
+    },
+    {
+      "h": "credits for each dollar",
+      "show": {
+        "t": "credits",
+        "plans": [
+          "genspark.plus",
+          "genspark.pro",
+          "genspark.team"
+        ]
+      },
+      "md": "**pro gives a quarter more credits per dollar.** that only helps if you use them all, because the gap in price is {{diff genspark.pro.month genspark.plus.month}} a month."
+    },
+    {
+      "h": "what a credit buys",
+      "md": "genspark says a standard message typically uses {{genspark.facts.std_low}} to {{genspark.facts.std_high}} credits, and an ultra one {{genspark.facts.ultra_low}} to {{genspark.facts.ultra_high}}.[^genspark-agent]\n\n```text\nplus, all standard   {{genspark.plus.credits}} / {{genspark.facts.std_high}} = at least {{down genspark.plus.credits genspark.facts.std_high}} messages\nplus, all ultra      {{genspark.plus.credits}} / {{genspark.facts.ultra_high}} = at least {{down genspark.plus.credits genspark.facts.ultra_high}} messages\n```\n\nyour first standard jobs each week come out of the free quota, not credits. genspark shows a blue bar when that applies. video, audio and ultra always use credits.[^genspark-plans]"
+    },
+    {
+      "h": "who pays more than they should",
+      "md": "- **yearly on day one.** it saves {{save genspark.plus}} on plus, and costs {{genspark.plus.year}} if you stop using it in march.\n- **pro for one big week.** buy extra credits for that week and stay on plus.\n- **a team seat for one person.** it costs {{diff genspark.team.month genspark.plus.month}} more than plus for the same credits, and the weekly allowance is off until an admin turns it on."
+    },
+    {
+      "h": "the $0 plan is a demo",
+      "md": "it gives {{genspark.free.credits_day}} credits a day and no weekly allowance. two standard messages can end the day. enough to see the output, too little to work with."
+    },
+    {
+      "h": "one plan for output, one for upkeep",
+      "md": "genspark is good at making a thing: a deck, a sheet, a page. it is less suited to the same check every morning.\n\nfor that, dusk bot runs a routine on the claude or chatgpt plan you have, with no credits to count. it won't match genspark's slides. personal use on your own computer is free, and it needs that computer awake.[^dusk-billing] here are [other genspark alternatives](/alternatives/genspark)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "is genspark free?",
+      "a": "there is a $0 plan with {{genspark.free.credits_day}} credits a day and limited models.[^genspark-pricing]"
+    },
+    {
+      "q": "do genspark credits cover everything?",
+      "a": "no need. the weekly free quota on plus and pro pays for many standard jobs first.[^genspark-plans]"
+    },
+    {
+      "q": "what does genspark team cost?",
+      "a": "{{genspark.team.month}} a seat each month, or {{genspark.team.year}} a seat for the year.[^genspark-plans]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

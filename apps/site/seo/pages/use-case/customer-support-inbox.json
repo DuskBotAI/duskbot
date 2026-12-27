@@ -63,21 +63,12 @@
   "safeguards": [
     "keep zendesk read only. the handoff belongs in the bot chat.",
     "leave attachments and customer contact details out of the summary. a ticket number gets the agent back to the original.",
-    "sending a customer reply through a connected app asks first by default.[^4]"
+    "set **Sending on your behalf** to **Ask every time**, so each customer reply waits for you.[^4]"
   ],
   "worked": {
     "intro": "an invented shift change at a repair desk",
     "before": "the subject still says “broken clasp”. the customer sent a photo yesterday. bridget later promised tracking by closing time.",
     "after": "the handoff leads with the tracking promise. the next agent looks up the replacement shipment instead of requesting the same photo again."
-  },
-  "saves": {
-    "estimate": "about 8 minutes per handoff with these timings",
-    "formula": "12 minutes reading the queue by hand\n- 4 minutes verifying the handoff\n= 8 minutes per shift change",
-    "assumptions": [
-      "time both methods on the same view",
-      "include time spent opening ambiguous tickets and correcting the list",
-      "count the handoff only. customers still need answers"
-    ]
   },
   "mistakes": [
     {

@@ -1,0 +1,126 @@
+{
+  "path": "/ai-plans/github-copilot",
+  "type": "plan-price",
+  "vendor": "copilot",
+  "title": "GitHub Copilot pricing: credits and plans explained",
+  "nav": "github copilot pricing",
+  "h1": "how much does github copilot cost?",
+  "description": "GitHub Copilot costs {{copilot.pro.month}} a month on Pro, {{copilot.pro_plus.month}} on Pro+ and {{copilot.max.month}} on Max. How many AI credits each gives, and which part of them can shrink.",
+  "keyword": "github copilot pricing",
+  "keywords": [
+    "github copilot pricing",
+    "copilot pro price",
+    "copilot pro plus",
+    "copilot max price",
+    "github ai credits"
+  ],
+  "answer": "github copilot costs {{copilot.pro.month}} a month on pro, {{copilot.pro_plus.month}} on pro+ and {{copilot.max.month}} on max. business seats are {{copilot.business.month}}. chat and agents spend monthly ai credits, while code completion is unlimited on paid plans. pro is the cheapest paid plan here that runs a coding agent, and pro+ and max give more credits per dollar.[^copilot-plans]",
+  "tags": [
+    "github copilot",
+    "pricing",
+    "coding"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/claude-code-vs-github-copilot",
+    "/ai-plans/codex",
+    "/ai-plans/claude-code",
+    "/ai-plans/cursor"
+  ],
+  "art": {
+    "label": "Github copilot",
+    "props": [
+      "s-computer",
+      "p-chart"
+    ],
+    "bubble": "count the credits"
+  },
+  "og_line": "credits now decide what a plan is worth.",
+  "sections": [
+    {
+      "h": "the plans",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "copilot.free",
+          "copilot.pro",
+          "copilot.pro_plus",
+          "copilot.max",
+          "copilot.business",
+          "copilot.enterprise"
+        ],
+        "cols": [
+          "month",
+          "usage",
+          "read"
+        ]
+      },
+      "md": "**every plan has the copilot cli, the $0 one included.** what changes is how long it can work."
+    },
+    {
+      "h": "credits for each dollar",
+      "show": {
+        "t": "credits",
+        "plans": [
+          "copilot.pro",
+          "copilot.pro_plus",
+          "copilot.max",
+          "copilot.business",
+          "copilot.enterprise"
+        ]
+      },
+      "md": "**the bigger plans buy credits cheaper.** max gives a third more per dollar than pro."
+    },
+    {
+      "h": "the part that can shrink",
+      "md": "**only the base credits are firm.** the rest is a \"flex allotment\", and github says it may change.[^copilot-pricing]\n\n| plan | base credits | flex on top |\n| --- | --- | --- |\n| pro | {{copilot.pro.base_credits}} | {{gap copilot.pro}} |\n| pro+ | {{copilot.pro_plus.base_credits}} | {{gap copilot.pro_plus}} |\n| max | {{copilot.max.base_credits}} | {{gap copilot.max}} |\n\nhalf of max is flex. if you buy max for the credits, plan around {{copilot.max.base_credits}}."
+    },
+    {
+      "h": "what spends credits",
+      "show": {
+        "t": "facts",
+        "facts": [
+          [
+            "copilot.facts.credit_use",
+            "uses credits"
+          ],
+          [
+            "copilot.free.completions",
+            "completions on the $0 plan, a month"
+          ],
+          [
+            "copilot.facts.agents",
+            "other agents, from pro"
+          ],
+          [
+            "copilot.facts.flex",
+            "the flex part"
+          ]
+        ]
+      }
+    },
+    {
+      "h": "who it suits",
+      "md": "- **you want completions in your editor and an agent now and then:** pro. nothing else costs so little.\n- **you live in agent mode:** pro+, or a claude or chatgpt plan with a weekly limit in place of a monthly one.\n- **a company on github already:** business, since credits pool across the seats.\n\ncopilot's cli can also be the brain of a bot. dusk bot signs in to it with your account. every run then spends your credits, so start with one small routine.[^dusk-start]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "is github copilot free?",
+      "a": "there is a $0 plan with {{copilot.free.completions}} completions a month and limited chat and agent use. verified students get their own plan.[^copilot-plans]"
+    },
+    {
+      "q": "what is a github ai credit worth?",
+      "a": "github lists pro's {{copilot.pro.credits}} credits as {{copilot.facts.pro_dollars}} of usage, so one credit is one cent.[^copilot-pricing]"
+    },
+    {
+      "q": "does copilot pro include claude models?",
+      "a": "it includes a selection of models. github keeps premium ones such as opus for pro+ and above.[^copilot-pricing]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

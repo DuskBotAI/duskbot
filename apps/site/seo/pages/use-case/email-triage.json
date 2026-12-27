@@ -12,7 +12,7 @@
     "ai email assistant drafts replies",
     "ai inbox cleaner"
   ],
-  "answer": "hand one bot your inbox and one job: put what needs you on top, file the rest, draft the replies. you send the routine once and it runs every morning. it never sends anything unless you tap allow, so the worst case is a draft you delete. most people get their mornings back within a week.",
+  "answer": "hand one bot your inbox and one job: put what needs you on top, file the rest, draft the replies. you send the routine once and it runs every morning. an email waits for your tap before it goes, so a bad draft is one you delete.",
   "updated": "2026-11-12",
   "review": {
     "status": "approved",
@@ -46,7 +46,7 @@
   "routine": {
     "intro": "**this is the only message you need.** works with gmail or outlook; connect one first.",
     "message": "you're my inbox helper. every weekday at 7:30, read everything that came into my inbox since yesterday at 7:30.\n\n1. put a label \"needs me\" on anything from a person that asks me something or needs a decision. list those first, one line each: who, what they want, by when.\n2. label newsletters \"read later\" and receipts \"receipts\". don't list them.\n3. for each \"needs me\" email from a client, write a short reply in my voice and leave it in drafts.\n4. never send, archive or delete anything. if you're unsure where something goes, leave it and tell me.",
-    "when": "weekdays at 7:30, or say \"as mail arrives\" for a version that runs on new mail",
+    "when": "weekdays at 7:30",
     "needs": "gmail or outlook connected, with read and write access for this one bot",
     "output": "4 need you today\n\n1. sam (acme): wants the revised quote by thursday. draft ready.\n2. priya: can you do a call at 3 tomorrow? draft says yes, 3 works.\n3. bank: card ending 0412 expires next month. no reply needed.\n4. jo (landlord): boiler visit, needs a yes for monday morning.\n\nfiled: 22 under read later, 9 under receipts.\nnot sure: 1 email from an address i don't know, left in the inbox."
   },
@@ -57,11 +57,11 @@
     },
     {
       "h": "the first week",
-      "md": "**spend five minutes a day on it now and you'll spend one later.**\n\n1. for the first few days add \"list what you would label, but don't label anything yet\", and keep the bot on **Ask for approval**.\n2. correct it in the chat: \"shorter\", \"skip newsletters\", \"the bank goes under receipts\".\n3. once the list looks right, drop the dry-run line so it labels on its own. sending stays behind **Allow**."
+      "md": "**spend five minutes a day on it now and you'll spend one later.**\n\n1. for the first few days add \"list what you would label, but don't label anything yet\", and keep the bot on **Ask for approval**.\n2. correct it in the chat: \"shorter\", \"skip newsletters\", \"the bank goes under receipts\".\n3. once the list looks right, drop the dry-run line and let it label. with gmail, adding a label to an email counts as a send, so on **Ask for approval** or **Ask every time** each label waits for a tap. for labels without taps, give the bot a daily amount, and know that emails can use that amount too."
     },
     {
-      "h": "morning or as mail arrives",
-      "md": "**pick a time, or pick a trigger.** a scheduled routine runs when you say. an event routine starts on new mail, like \"whenever someone at @acme.com writes, draft a reply\".\n\ngmail is checked about every 15 minutes, so \"as it arrives\" means within 15.\n\non your own computer it only runs while the laptop's awake and dusk bot is open. want triage done before you wake? put the bot on [dusk cloud](/docs/dusk-cloud)."
+      "h": "once a morning, or every 15 minutes",
+      "md": "**once a morning is enough for most inboxes.** if a client can't wait, ask for a shorter gap: \"every 15 minutes on weekdays, look for new email from @acme.com and draft a reply\". it looks on that schedule, so it's never instant.\n\non your own computer it only runs while the laptop's awake and dusk bot is open. want triage done before you wake? put the bot on [dusk cloud](/docs/dusk-cloud)."
     },
     {
       "h": "where it gets it wrong",
@@ -69,10 +69,10 @@
     }
   ],
   "safeguards": [
-    "it never sends: sending stops at a card with **Allow** and **Deny**, unless you set a daily amount. keep this bot off **Full access**, where a bot with no sending rule can send up to 25 a day without asking",
+    "an email stops at a card you can read and edit, unless you set a daily amount. set **Sending on your behalf** to **Ask every time** to keep it that way",
     "it never archives or deletes in this routine, so nothing disappears from your inbox",
     "give it read and write access to your mail app only, and to no other app",
-    "start on **Ask for approval** and loosen up once a week of runs look right",
+    "a new bot starts on **Full access**. put this one on **Ask for approval** and loosen up once a week of runs look right",
     "[[⌘ .]] stops it mid-run if something looks wrong"
   ],
   "faq": [
@@ -108,15 +108,6 @@
     }
   ],
   "voice": 2,
-  "saves": {
-    "estimate": "roughly 1.5 hours a week, if your mornings look like most",
-    "formula": "20 minutes triaging each morning\n- 3 minutes reading the bot's list\n= 17 minutes a day\nx 5 workdays = 85 minutes a week",
-    "assumptions": [
-      "your inbox sort takes about 20 minutes now",
-      "you still read and send replies yourself",
-      "week one, spent correcting it, isn't counted"
-    ]
-  },
   "mistakes": [
     {
       "mistake": "one bot for inbox, calendar and files",

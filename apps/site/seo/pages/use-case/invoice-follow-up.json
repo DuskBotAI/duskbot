@@ -60,7 +60,7 @@
     },
     {
       "h": "hold conflicts instead of guessing",
-      "md": "**catch the disputed total before it becomes an awkward email.** put conflicting evidence together: partial payments, changed due dates and missing records belong in the review. newer-looking does not always mean right.\n\nleave disputes, late fees and accounting decisions to someone who knows the account. use the [receipts sweep](/routines/weekly-receipts-sweep) for expenses.\n\nlocal runs need dusk open and the machine awake. if monday's review is missing, look at automations for its run history."
+      "md": "**catch the disputed total before it becomes an awkward email.** put conflicting evidence together: partial payments, changed due dates and missing records belong in the review. newer-looking does not always mean right.\n\nleave disputes, late fees and accounting decisions to someone who knows the account. use the [receipts sweep](/routines/weekly-receipts-sweep) for expenses.\n\nlocal runs need dusk open and the machine awake. if monday's review is missing, open the routine in the bot's side panel for its recent runs."
     }
   ],
   "safeguards": [
@@ -145,15 +145,6 @@
     "intro": "an invented example, with made-up names.",
     "before": "hannah's £480 invoice ac-104 was due 5 november.\nno reply appears in the original invoice thread.\nopen the payment record before deciding to chase.",
     "after": "review for briarwake\n- stripe shows unpaid\n- no later payment reply found in the returned mail\n- reminder wording stays in chat\n- verify live status and recipient before sending"
-  },
-  "saves": {
-    "estimate": "roughly 10 minutes per weekly review under these assumptions, not a measured result",
-    "formula": "10 invoices x 3 minutes checking and drafting by hand = 30 minutes\n10 invoices x 2 minutes reviewing evidence and drafts = 20 minutes\n30 - 20 = 10 minutes saved",
-    "assumptions": [
-      "your manual check and wording take three minutes per invoice",
-      "you still spend two minutes checking every bot result",
-      "disputes, setup and missing payment records take extra time"
-    ]
   },
   "voice": 2
 }

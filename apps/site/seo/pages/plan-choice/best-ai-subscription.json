@@ -1,0 +1,103 @@
+{
+  "path": "/ai-plans/best-ai-subscription",
+  "type": "plan-choice",
+  "title": "Best AI subscription: a pick for each kind of week",
+  "nav": "best ai subscription",
+  "h1": "the best ai subscription, by what you do all week",
+  "description": "No plan wins for everyone. ChatGPT Plus is the safe first pick, Claude Pro suits code and long files, Google AI Plus is the cheapest good one.",
+  "keyword": "best ai subscription",
+  "keywords": [
+    "best ai subscription",
+    "ai subscription comparison",
+    "cheapest ai subscription",
+    "which ai subscription"
+  ],
+  "answer": "for most first-time buyers, chatgpt plus at {{chatgpt.plus.month}} is the safe pick, because everyday chat never eats its limit. claude pro at the same price is better for code and long documents. google ai plus at {{gemini.plus.month}} is the cheapest one worth having. grok premium at {{grok.premium.month}} only makes sense if you use x. try the $0 tiers for a week first.[^chatgpt-plus]",
+  "tags": [
+    "plans",
+    "comparison",
+    "best",
+    "subscription"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/claude-pro-vs-chatgpt-plus",
+    "/ai-plans/api-or-plan",
+    "/ai-plans/chatgpt",
+    "/ai-plans/gemini"
+  ],
+  "art": {
+    "label": "Plans",
+    "props": [
+      "s-signpost",
+      "s-coins"
+    ],
+    "bubble": "start with your week"
+  },
+  "og_line": "four good answers, and when to pay $0.",
+  "sections": [
+    {
+      "h": "our picks",
+      "md": "| if your week is mostly | pay for | a month |\n| --- | --- | --- |\n| questions, images, voice | chatgpt plus | {{chatgpt.plus.month}} |\n| code, or long documents | claude pro | {{claude.pro.month}} |\n| google docs, gmail and storage | google ai pro | {{gemini.pro.month}} |\n| the lowest bill | google ai plus | {{gemini.plus.month}} |\n| x, and a bot in the cloud | grok premium | {{grok.premium.month}} |\n| typing code in an editor | copilot pro | {{copilot.pro.month}} |\n| a few questions a day | nothing | $0 |"
+    },
+    {
+      "h": "the plans we compared",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "chatgpt.plus",
+          "claude.pro",
+          "gemini.plus",
+          "gemini.pro",
+          "grok.plus",
+          "grok.premium",
+          "copilot.pro",
+          "perplexity.pro"
+        ],
+        "cols": [
+          "month",
+          "year",
+          "usage",
+          "tool",
+          "dusk"
+        ]
+      },
+      "md": "**we didn't score the answers.** this ranks price, limits and what comes with each plan, from the vendors' own pages."
+    },
+    {
+      "h": "the cheapest that is still good",
+      "md": "**google ai plus costs {{gemini.plus.month}}, a quarter of the usual {{chatgpt.plus.month}}.** it doubles gemini's standard limits and adds storage. grok plus and chatgpt go are {{grok.plus.month}} each.\n\ngithub copilot pro is {{copilot.pro.month}} and includes an agent. it is the cheapest way to have one from a big vendor on a paid plan."
+    },
+    {
+      "h": "two at $20, or one at $100?",
+      "md": "```text\nchatgpt plus + claude pro   {{sum chatgpt.plus.month claude.pro.month}}\nclaude max                  {{claude.max.month}}\nchatgpt pro 100             {{chatgpt.pro_100.month}}\n```\n\ntwo smaller plans give you two sets of limits and two opinions. one big plan gives you long, unbroken sessions. unless you code for hours each day, two is the better buy."
+    },
+    {
+      "h": "mistakes that cost money",
+      "md": "- **paying yearly in week one.** claude's year pays off after {{months claude.pro}} months. use one first.\n- **buying a bigger plan for better answers.** it mostly buys more of the same.\n- **keeping three plans \"just in case\".** cancel any you didn't open last week.\n- **an api key with no cap.** set a limit the day you make it."
+    },
+    {
+      "h": "get two uses from one plan",
+      "md": "the column on the right says if a plan can also run bots in dusk bot. that is our own app, so weigh this section accordingly.\n\nit lets a claude, chatgpt, grok or copilot plan do scheduled work and answer you from your phone. personal use is free on your own computer, which must be on. the vendor's limits and terms still apply, and perplexity's plan can't be used.[^dusk-start]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "what is the cheapest ai subscription?",
+      "a": "of the big ones we read, google ai plus at {{gemini.plus.month}} a month.[^google-plans]"
+    },
+    {
+      "q": "is one ai subscription enough?",
+      "a": "for most weeks, yes. add a second when the first one's limit stops you, not before."
+    },
+    {
+      "q": "which ai plan has no limits?",
+      "a": "none. each vendor we read keeps either a usage limit or an abuse rule."
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

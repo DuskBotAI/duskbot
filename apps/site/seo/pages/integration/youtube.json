@@ -89,7 +89,7 @@
       "output": "description mismatches beside the current wording"
     }
   ],
-  "asks": "**a viewer will read the reply as yours.** comments and replies ask first by default; a daily sending amount lets the bot send within it.\n\ncareful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.\n\nvideo edits, playlist changes and moderation use different rules. read-only access blocks them. if you allow writes, choose the exact actions and say \"ask me before you change anything\". the question notebook can stay read only.",
+  "asks": "**a viewer will read the reply as yours.** comments and replies count as sends.\n\na new bot starts on **Full access**, where comments and replies can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.\n\nvideo edits, playlist changes and moderation use different rules. read-only access blocks them. if you allow writes, choose the exact actions and say \"ask me before you change anything\". the question notebook can stay read only.",
   "cannot": [
     "**summaries need caption text.** downloading it requires video ownership and a track the connection can access.",
     "**use titles and comments for a details review.** they cannot tell you what the speaker said.",

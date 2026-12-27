@@ -96,7 +96,7 @@
       "output": "open actions to bring back to the meeting"
     }
   ],
-  "asks": "**choose between a question in dusk and a comment on the shared page.** creating an inline comment asks first by default. editing the runbook body is a write and can go ahead without a prompt. keep review access read only or add “ask me before you change anything” to an editing routine.\n\ncareful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.",
+  "asks": "**choose between a question in dusk and a comment on the shared page.** creating an inline comment counts as a send. editing the runbook body is a write and can go ahead without a prompt. keep review access read only or add “ask me before you change anything” to an editing routine.\n\na new bot starts on **Full access**, where comments can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.",
   "cannot": [
     "**get a full page tree in one child-page call.** it lists direct children. to include another level, use each child as the next parent.",
     "**compare two versions when one body is missing.** page metadata alone shows a revision exists. it cannot tell the reader what an instruction used to say.",

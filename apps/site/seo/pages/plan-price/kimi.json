@@ -1,0 +1,122 @@
+{
+  "path": "/ai-plans/kimi",
+  "type": "plan-price",
+  "vendor": "kimi",
+  "title": "Kimi pricing: membership plans, Kimi Code and the API",
+  "nav": "kimi pricing",
+  "h1": "how much does kimi cost?",
+  "description": "Kimi membership runs from {{kimi.go.month}} to {{kimi.ultra.month}} a month in China, and Kimi Code starts at Plus. The API costs {{kimi.models.k31.in}} in and {{kimi.models.k31.out}} out per million tokens on K3.1 Pro.",
+  "keyword": "kimi pricing",
+  "keywords": [
+    "kimi pricing",
+    "kimi k3 pricing",
+    "kimi membership price",
+    "kimi code pricing",
+    "kimi api pricing"
+  ],
+  "answer": "kimi's published membership prices are for china: {{kimi.go.month}} a month on go, {{kimi.plus.month}} on plus, up to {{kimi.ultra.month}} on ultra. kimi code needs plus or higher. the help center gives no us price. anyone can use the api instead, at {{kimi.models.k31.in}} per million tokens in and {{kimi.models.k31.out}} out on k3.1 pro.[^kimi-api]",
+  "tags": [
+    "kimi",
+    "moonshot",
+    "pricing",
+    "api"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/deepseek",
+    "/ai-plans/openrouter",
+    "/ai-plans/api-or-plan",
+    "/ai-plans/best-ai-subscription"
+  ],
+  "art": {
+    "label": "Kimi",
+    "props": [
+      "s-coins",
+      "s-map"
+    ],
+    "bubble": "where are you buying?"
+  },
+  "og_line": "prices in yuan, and an api in dollars.",
+  "sections": [
+    {
+      "h": "membership plans, in yuan",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "kimi.go",
+          "kimi.plus",
+          "kimi.pro",
+          "kimi.max",
+          "kimi.ultra"
+        ],
+        "cols": [
+          "month",
+          "year",
+          "read"
+        ]
+      },
+      "md": "**these are the china plans, billed in yuan.** kimi's own page labels them that way.[^kimi-membership] we don't convert them, because a foreign buyer may be charged something else."
+    },
+    {
+      "h": "what paying yearly saves",
+      "md": "**about a fifth, on every plan.**\n\n| plan | twelve months | one year up front | you keep |\n| --- | --- | --- | --- |\n| go | {{year12 kimi.go}} | {{kimi.go.year}} | {{save kimi.go}} |\n| plus | {{year12 kimi.plus}} | {{kimi.plus.year}} | {{save kimi.plus}} |\n| pro | {{year12 kimi.pro}} | {{kimi.pro.year}} | {{save kimi.pro}} |\n| max | {{year12 kimi.max}} | {{kimi.max.year}} | {{save kimi.max}} |"
+    },
+    {
+      "h": "the limits",
+      "show": {
+        "t": "facts",
+        "facts": [
+          [
+            "kimi.facts.pool",
+            "one pool for everything"
+          ],
+          [
+            "kimi.facts.code",
+            "kimi code"
+          ],
+          [
+            "kimi.facts.roll",
+            "unused credits"
+          ]
+        ]
+      }
+    },
+    {
+      "h": "the api, next to its rivals",
+      "show": {
+        "t": "rates",
+        "models": [
+          "kimi-k3.1-pro",
+          "claude-sonnet-5-6",
+          "gpt-6.2-sol",
+          "deepseek-flash",
+          "grok-4.7"
+        ]
+      },
+      "md": "**k3.1 pro costs the same per token as claude sonnet and gpt-6.2 sol for new input and output.** its cached input costs twice theirs, which adds up in agent work."
+    },
+    {
+      "h": "which door to use",
+      "md": "- **you live in china and want the app:** plus, if you code. go leaves kimi code out.\n- **you live elsewhere:** open the membership page signed in and read the price there. it may not match this table.\n- **you want kimi inside another tool:** the api, or a service that carries the model.\n\ndusk bot takes api keys for services that speak the openai api, so a kimi model can run a bot that way. a kimi membership can't be used there. the app is free for personal use, and the tokens are your bill.[^dusk-start]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "how much is kimi in us dollars?",
+      "a": "kimi's help center prints yuan prices for china plans only. the api is priced in dollars.[^kimi-membership]"
+    },
+    {
+      "q": "does kimi go include kimi code?",
+      "a": "no. it starts at plus.[^kimi-membership]"
+    },
+    {
+      "q": "what are moderato and allegretto?",
+      "a": "old plan names. people who have them keep their price and rules.[^kimi-membership]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

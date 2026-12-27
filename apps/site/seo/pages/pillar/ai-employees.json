@@ -1,20 +1,21 @@
 {
   "path": "/ai-employees",
   "type": "pillar",
-  "title": "AI employees: useful jobs, real costs and limits",
+  "title": "AI employees: what they can do, what they cost, how to start",
   "nav": "ai employees",
-  "h1": "ai employees you can give a clear job",
-  "description": "Choose useful jobs for AI employees, compare dusk bot, Sintra and Lindy costs, and learn what to hand to a bot and what still needs a person.",
+  "h1": "ai employees: what can one really do for you?",
+  "description": "An AI employee is a bot with a role, a memory and access to your apps. Jobs worth handing over, prices for Sintra, Lindy, Grok Bot and dusk bot, and limits.",
   "keyword": "ai employees",
   "keywords": [
     "ai employee",
+    "ai employees",
     "ai teammates",
+    "ai coworker",
     "hire ai employees",
-    "ai employees for business",
-    "ai coworker"
+    "ai employees for business"
   ],
-  "answer": "**give the bot the chore you keep putting off.** in dusk, it has a name, job, chats, memory and the ai you choose. ask it to compare a proposal with a brief or repeat a small review. keep the decisions with a person. work licensing, optional hosting and the ai provider’s bill still belong in the budget.",
-  "updated": "2026-11-12",
+  "answer": "an ai employee is a bot with one role, a memory and access to the apps that role needs. it can read, sort, compare, draft and report on a schedule. it can't own a decision or a client. prices run from free on your own computer to about $50 a month for a hosted one. start with one job you do every week and can check in two minutes.",
+  "updated": "2026-12-28",
   "review": {
     "status": "approved",
     "by": "lead agent: read against seo/facts, automated gate, independent fact-check pass",
@@ -28,10 +29,10 @@
   ],
   "connectors": [],
   "related": [
-    "/ai-teammates",
-    "/alternatives/sintra",
-    "/alternatives/lindy",
-    "/guides/how-much-does-an-ai-agent-cost"
+    "/ai-executive-assistant",
+    "/ai-group-chat",
+    "/guides/how-much-does-an-ai-agent-cost",
+    "/use-cases/email-triage"
   ],
   "art": {
     "props": [
@@ -40,63 +41,74 @@
     ],
     "bubble": "one clear job"
   },
-  "og_line": "give a bot a job you can check.",
+  "og_line": "jobs worth handing over, and the real bill.",
   "table": {
-    "h": "compare the bill before the job titles",
-    "intro": "**compare what the bill buys, not the job titles.** prices are as of 12 november 2026. credits differ across products. dusk cloud hosting does not include ai usage.",
+    "h": "what they cost",
+    "intro": "prices for sintra, lindy and grok bot come from their own pages, read on 28 december 2026. we make dusk bot.",
     "cols": [
       "option",
-      "listed price",
-      "what to budget around it"
+      "price",
+      "what to know"
     ],
     "rows": [
       {
-        "label": "dusk on your computer",
+        "label": "dusk bot, on your computer",
         "cells": [
-          "free for personal use",
-          "your ai costs; work use needs a work license"
+          "free for personal use; $12 a month for a work license",
+          "your bots stop when the computer sleeps. ai billed by your provider"
         ],
         "src": [
+          1,
           2
         ]
       },
       {
-        "label": "dusk cloud plus",
+        "label": "dusk bot, hosted (pro)",
         "cells": [
-          "$20/month or $200/year",
-          "your ai costs; work licensing still needs attention"
+          "$50 a month",
+          "work license for one person included. ai billed separately"
         ],
         "src": [
-          2,
-          3
+          1,
+          2
         ]
       },
       {
-        "label": "dusk cloud pro",
+        "label": "dusk bot, team",
         "cells": [
-          "$50/month or $500/year",
-          "includes a work license for one person; ai billed separately"
+          "$30 a month with 2 seats, then $20 a seat",
+          "with a dedicated cloud machine it's $119 a month"
         ],
         "src": [
-          2,
-          3
+          1,
+          2
         ]
       },
       {
         "label": "sintra",
         "cells": [
-          "$48.50/month promotional one-month price, list $97",
-          "the full helper set and 250 monthly credits; longer commitments have other rates"
+          "$48.50 month to month, $23.60 a month quarterly, $15.60 a month yearly",
+          "250 credits a month, roughly one per simple social post"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "lindy",
+        "cells": [
+          "from $49.99 a month per active user",
+          "5,000 credits each. unused monthly credits don't roll over"
         ],
         "src": [
           4
         ]
       },
       {
-        "label": "lindy team",
+        "label": "grok bot",
         "cells": [
-          "from $29.99/month per active user",
-          "3,000 credits; top-ups $10 per 1,000 credits; no rollover"
+          "from $30 a month",
+          "comes with x premium and has a weekly usage limit"
         ],
         "src": [
           5
@@ -106,55 +118,51 @@
   },
   "sections": [
     {
-      "h": "start with the job that keeps coming back",
-      "md": "**buy relief from a real chore.** can you name its input, result and the point where a person takes over? that tells you more than a roster of “employees”.\n\nchecking a proposal against a brief has a finish line. running sales bundles relationships, judgment and promises into two words. start with the former.\n\nin dusk, new bot takes a name and a job in plain words. change that job if it grows too broad.[^1] a friendly shape helps you find the bot; it does not make it responsible for a business decision."
+      "h": "jobs worth handing over first",
+      "md": "good first jobs repeat, have a clear finish, and hurt nobody when they're wrong.\n\n| role | give it | you get back |\n| --- | --- | --- |\n| inbox helper | last night's email | what needs you, with drafts waiting |\n| researcher | five competitor pages, every monday | what changed since last week, with links |\n| bookkeeper's helper | receipts and the card statement | charges with no receipt |\n| proposal reader | the brief and the draft | requirements the draft missed |\n| social writer | what you shipped this week | three drafts, nothing posted |\n\na job like \"do our marketing\" fails. there's no point where it's finished, so you can't tell if it's any good."
     },
     {
-      "h": "start with one bot, add a second reader when it earns its keep",
-      "md": "**get the brief reader useful before building a department.** ask it to pull requirements from attached files and flag what the brief leaves open. give it a result you can judge against the original.\n\nif review becomes the bottleneck, add a reviewer with the same source files. ask “which requirements did this draft miss?” rather than “does this sound convincing?”\n\neach bot has its own memory and can keep several threads. attach the relevant files to its chat. [ai teammates](/ai-teammates) covers shared conversations and handoffs."
+      "h": "write the job like a note to a new hire",
+      "md": "three parts: what it does, what finished looks like, what it must never do.\n\n```text\nyou read supplier proposals.\ncompare each one with requirements.pdf.\nlist what's missing and what's unclear, with page numbers.\ndon't contact anyone. don't change any file.\nif something isn't in the document, say so.\n```\n\ngive it the real files, not a description of them. read the first few results closely and correct it in the chat. it keeps what you tell it."
     },
     {
-      "h": "make the first request work before it repeats",
-      "md": "**an unclear brief gets worse on a schedule.** try one job first: “read this supplier proposal against the requirements file. list missing requirements and questions. do not contact anyone or change files.”\n\nlook for three things:\n- did it find the right material?\n- did it separate facts from guesses?\n- did it stop at the requested result?\n\ncorrect the job if it missed. more bots will not fix a vague request.\n\nthen try: “every thursday at 4pm, review proposals in this project folder. list unresolved questions here. ask me before changing anything.”\n\nthe routine returns a schedule card with next runs. watch the early runs and pause it if corrections take over. local routines need your computer awake and dusk open.[^6]"
+      "h": "what to keep for people",
+      "md": "- anything you'd have to apologise for: complaints, refunds that are a judgement call, bad news\n- hiring, firing, reviews and pay\n- prices, promises and dates given to a client\n- signing in to your bank\n\nand somebody owns each result. \"the bot did it\" isn't an answer a customer accepts."
     },
     {
-      "h": "count ai, licensing and hosting separately",
-      "md": "**a cloud bill buys a computer, not endless ai usage.** dusk has no model of its own. your ai provider bills its usage on your plan. check that provider’s current terms for your chosen sign-in.\n\nwork use needs a license even on your own computer. pro includes one person’s work license. for a team, plans start at $100 a month with a dedicated machine and shared bots ([pricing](/pricing)).\n\n[sintra](/alternatives/sintra) packages role-based helpers. [lindy](/alternatives/lindy) prices its team offer by active users and credits. match the work to the allowance and commitment. a monthly price is not a finished-work budget."
+      "h": "one bot or a whole team?",
+      "md": "one. a second bot makes sense when the first job is going well and a different kind of work is waiting behind it.\n\nin dusk bot, each bot is a separate contact with its own chats, memory, ai and app access, so your bookkeeper never sees slack. when work passes between them, put them in a [group chat](/ai-group-chat) and they hand it over by @mentioning each other.[^6]\n\ntwo rules keep that tidy: one lead who gives out the work, and a pinned message saying what the project is."
     },
     {
-      "h": "a human still owns the promise",
-      "md": "**keep customer commitments and difficult decisions with a person.** bots can prepare material for hiring, disputes and public claims. the person checking it still owns what happens next.\n\na neat draft can misunderstand the whole situation. in a trial, ask:\n- how much did i have to correct?\n- what did it miss?\n- was checking it easier than doing it?\n\nwe have no measured time-saving or success-rate result to offer. do not count a job as delegated while you redo it quietly.\n\nif you need someone to build relationships and handle unclear situations all day, that is a staffing decision. a list of bot roles does not answer it."
+      "h": "what it may do without asking",
+      "md": "decide this before you connect anything. in dusk bot, a new bot starts on **Full access**. emails still wait for your yes, and so do purchases. messages, comments and posts can go out without asking, up to 25 a day.\n\nfor anything a customer might see, set **Sending on your behalf** to **Ask every time**. for a bot that only reports, connect its apps as read only.[^7]"
     },
     {
-      "h": "start with one harmless document",
-      "md": "**get a useful answer from a harmless file first.** choose a non-sensitive document. give the bot only the accounts the task needs.\n\nkeep app access read only; if you permit writes, say “ask me before you change anything”.[^7]\n\nkeep the trial if the result helps. narrow it if corrections eat the benefit. the [cost guide](/guides/how-much-does-an-ai-agent-cost) helps budget for the job once it earns its place."
+      "h": "is it worth the money?",
+      "md": "work it out with your own numbers after two weeks:\n\n```text\nminutes the job used to take\n- minutes you spend checking and fixing\n= minutes you got back\n```\n\nif checking takes as long as doing it, narrow the job or drop it. we haven't measured an average, and we'd be wary of anyone who quotes you one."
     }
   ],
   "faq": [
     {
+      "q": "what is an ai employee?",
+      "a": "a bot set up for one role. it has a job description, remembers what you've told it, uses the apps you connect and can work on a schedule. it isn't a person, and it isn't responsible for the outcome. you are."
+    },
+    {
       "q": "can ai employees replace my staff?",
-      "a": "**do not make that your staffing plan.** give bots bounded work with a person checking the result. a job title does not give them human accountability or your staff’s context."
+      "a": "not whole jobs. they take repeat tasks out of jobs: sorting, comparing, drafting, reporting. relationships and judgement stay with people."
     },
     {
-      "q": "can a non-technical business owner set this up?",
-      "a": "**yes.** create a bot with a name and plain-language job. start with an attached document so the first result is small enough to judge."
+      "q": "how much does an ai employee cost?",
+      "a": "from nothing to about $50 a month for one person, plus ai usage on some products. dusk bot is free for personal use on your own computer. grok bot starts at $30 a month, and sintra and lindy at just under $50.[^1][^3][^4][^5]"
     },
     {
-      "q": "is anyone running several agents without spending a fortune?",
-      "a": "**count the full bill before choosing the roster.** dusk’s local app is free for personal use. business licensing, ai usage and optional hosting still need a budget. start with one useful job."
-    },
-    {
-      "q": "does each bot need the same ai?",
-      "a": "**no.** choose a model for each bot and change it later. its chats, files and memory stay. check the provider’s terms and charges for your setup."
+      "q": "do i need a work license for dusk bot?",
+      "a": "yes, if you use it at or for a business. it's $12 a month on its own, included for one person in pro, and $30 a month for a team of two.[^1]"
     }
   ],
   "sources": [
     {
-      "label": "dusk bot docs: bot jobs and models",
-      "url": "/docs/bots"
-    },
-    {
-      "label": "dusk bot docs: personal use, work licenses and billing",
+      "label": "dusk bot docs: account and billing",
       "url": "/docs/account-and-billing"
     },
     {
@@ -164,56 +172,30 @@
     {
       "label": "sintra pricing",
       "url": "https://sintra.ai/pricing",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "lindy pricing",
       "url": "https://www.lindy.ai/pricing",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "dusk bot docs: routines",
-      "url": "/docs/routines"
+      "label": "x subscription prices",
+      "url": "https://docs.x.ai/x-subscription/pricing.md",
+      "checked": "2026-12-28"
     },
     {
-      "label": "dusk bot docs: app access and sending",
+      "label": "dusk bot docs: group chats",
+      "url": "/docs/group-chats"
+    },
+    {
+      "label": "dusk bot docs: files and apps",
       "url": "/docs/files-and-apps"
     }
   ],
-  "quick": {
-    "steps": [
-      "choose one non-sensitive brief and draft",
-      "make a bot whose job is comparing them",
-      "ask for missing requirements without editing anything",
-      "compare a finding with the original brief"
-    ]
-  },
-  "worked": {
-    "intro": "an invented first-job example",
-    "before": "elspeth asks a bot to “handle marketing”. the answer is a long plan she has no time to read.",
-    "after": "she asks it to compare one newsletter draft with her brief. it returns missing points she can verify before sending."
-  },
-  "checklist": {
-    "h": "does this job belong with a bot?",
-    "items": [
-      "the input is somewhere the bot can read",
-      "you can describe a finished result",
-      "a person owns the final decision",
-      "review takes less effort than redoing the job"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "building a whole roster before testing one job",
-      "fix": "keep the first job narrow until its results help."
-    },
-    {
-      "mistake": "comparing monthly prices without the extras",
-      "fix": "count work licenses, hosting, ai charges and credit terms."
-    }
-  ],
-  "tip": {
-    "text": "write “what done looks like” before you write the bot’s job title."
-  },
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {"kind":"pays","at":"what they cost","h":"what a bot at work costs, in parts","items":[{"pic":"work","name":"a work license","text":"$12 a month, or part of cloud pro."},{"pic":"plan","name":"the ai","text":"billed by your provider."},{"pic":"cloud","name":"a hosted computer","text":"optional. without one, the bot stops when yours sleeps."}]},
+    {"kind":"lanes","at":"what it may do without asking","h":"a new bot, before you change a setting","lanes":[{"mood":"go","h":"goes ahead","items":["reading and drafting","messages, comments and posts, up to 25 a day"]},{"mood":"ask","h":"waits for you","items":["emails through a connected app","purchases, bookings and payments"]}],"note":"to see every send first, set **Sending on your behalf** to **Ask every time**."}
+  ]
 }

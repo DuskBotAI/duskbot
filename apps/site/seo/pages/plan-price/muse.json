@@ -1,0 +1,112 @@
+{
+  "path": "/ai-plans/muse",
+  "type": "plan-price",
+  "vendor": "muse",
+  "title": "Meta Muse pricing: what is free and what Meta won't say",
+  "nav": "muse pricing",
+  "h1": "how much does muse cost?",
+  "description": "Meta says Muse is free for most needs, with paid plans for more, and prints no price on its public pages. What we could read, and what to look for.",
+  "keyword": "meta muse pricing",
+  "keywords": [
+    "meta muse pricing",
+    "muse ai cost",
+    "is muse free",
+    "muse subscription price"
+  ],
+  "answer": "muse starts at $0. meta says it is \"free for most of what people need\", with paid plans for people who want to do more.[^muse-launch] it doesn't name those plans or their price on muse.ai, in its launch post, or in the app store text. so treat any exact figure you see elsewhere as unconfirmed until the app shows it to you.",
+  "tags": [
+    "muse",
+    "meta",
+    "pricing"
+  ],
+  "connectors": [],
+  "related": [
+    "/alternatives/muse",
+    "/vs/grok-bot-vs-muse",
+    "/ai-plans/manus",
+    "/ai-plans/best-ai-subscription"
+  ],
+  "art": {
+    "label": "Muse",
+    "props": [
+      "p-magnifier",
+      "s-mobile"
+    ],
+    "bubble": "no price on the page"
+  },
+  "og_line": "free to start. the rest is unpublished.",
+  "sections": [
+    {
+      "h": "what meta has published",
+      "show": {
+        "t": "facts",
+        "head": "what we looked for",
+        "facts": [
+          [
+            "muse.free.month",
+            "the price"
+          ],
+          [
+            "muse.facts.iap",
+            "the app store listing"
+          ],
+          [
+            "muse.facts.vm",
+            "where it runs"
+          ]
+        ]
+      },
+      "md": "**one sentence about money, and an app store label.** that is all we found on meta's own pages."
+    },
+    {
+      "h": "what the paid part probably affects, and what we can't tell you",
+      "md": "meta does not say which limits a paid plan lifts. muse gives each person a cloud computer, and long jobs on it cost meta money. that is the usual place for a cap. it is our guess, not a statement from meta.\n\nwe don't know:\n\n- the monthly price\n- the number of paid plans\n- what the $0 limit is, in tasks or hours\n- if price differs by country"
+    },
+    {
+      "h": "how to find your real price",
+      "md": "1. open muse and use it for a normal week.\n2. when it stops or offers an upgrade, read that screen. it is the only price that applies to you.\n3. write down what you were doing. a cap on long jobs matters less if you ask short things.\n4. on an iphone, look at the renewal terms under your apple subscriptions after you buy."
+    },
+    {
+      "h": "what others charge for the same kind of help",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "muse.free",
+          "muse.paid",
+          "manus.pro",
+          "grok.premium",
+          "hermes.plus"
+        ],
+        "cols": [
+          "month",
+          "usage",
+          "read"
+        ]
+      },
+      "md": "**{{claude.pro.month}} a month is the common entry price.** use it as your yardstick when muse shows you a number."
+    },
+    {
+      "h": "if you want the cost up front",
+      "md": "muse is easy to start and you pay nothing to learn if it fits. keep it if it does.\n\nif an unknown bill bothers you, dusk bot prints its prices. the app is free for personal use on your own computer. a hosted computer is $20 a month, and you bring your own ai.[^dusk-billing] it takes more setup than muse, and there's no whatsapp. here are [the other options](/alternatives/muse)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "is meta muse free?",
+      "a": "mostly. meta's words are \"free for most of what people need, with subscription plans for people who want to do more\".[^muse-launch]"
+    },
+    {
+      "q": "how much is the muse subscription?",
+      "a": "meta has not published a price on the pages we read. we will add it when it does."
+    },
+    {
+      "q": "does muse have in-app purchases?",
+      "a": "yes. the app store listing carries that label, without a list of prices.[^muse-app]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

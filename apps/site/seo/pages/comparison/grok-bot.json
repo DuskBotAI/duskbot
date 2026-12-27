@@ -42,7 +42,7 @@
     "them_title": "grok bot",
     "them": [
       "**you already use the x bundle.** try its included computer before you buy hosting elsewhere.[^1][^5]",
-      "**you rely on a native android app.** grok bot has one and can finish cloud work after your phone goes away.[^2]"
+      "**your phone is your main screen.** grok bot has iphone and android apps, and cloud work finishes after you put the phone away.[^2]"
     ],
     "dusk": [
       "**you want your notes on your own disk.** choose the desktop and decide which ai handles each bot.[^6][^7]",
@@ -106,7 +106,7 @@
       {
         "label": "what works on your phone",
         "cells": [
-          "iphone app. android uses a paired browser until the store app arrives. that browser has no notifications",
+          "iphone app, and an android app you download from our site. both send notifications",
           "iphone, ipad and android apps. no general web chat"
         ],
         "src": [
@@ -226,5 +226,8 @@
       "url": "https://docs.x.ai/x-subscription/usage-limits.md",
       "checked": "2026-11-20"
     }
+  ],
+  "figures": [
+    {"kind":"places","at":"a heavy month with the laptop shut","h":"where the bots and their files live","items":[{"pic":"computer","name":"dusk bot, your computer","text":"on your own disk. off when it sleeps."},{"pic":"cloud","name":"dusk bot, dusk cloud","text":"on a computer we host. your laptop can be shut."},{"pic":"cloud","name":"grok bot","text":"on one cloud computer all your bots share."}]}
   ]
 }

@@ -1,0 +1,96 @@
+{
+  "path": "/ai-plans/chatgpt-plus-vs-pro",
+  "type": "plan-choice",
+  "title": "ChatGPT Plus vs Pro: what 5 times the price buys",
+  "nav": "chatgpt plus vs pro",
+  "h1": "chatgpt plus vs pro: is the jump worth it?",
+  "description": "ChatGPT Pro starts at {{chatgpt.pro_100.month}}, {{ratio chatgpt.pro_100.month chatgpt.plus.month}} times Plus. It removes the five-hour limit and adds API credit. Who gains from that, and who should stay on Plus.",
+  "keyword": "chatgpt plus vs pro",
+  "keywords": [
+    "chatgpt plus vs pro",
+    "chatgpt pro vs plus",
+    "chatgpt pro 100",
+    "chatgpt pro worth it"
+  ],
+  "answer": "choose plus unless the five-hour limit keeps breaking your day. pro 100 costs {{ratio chatgpt.pro_100.month chatgpt.plus.month}} times as much and removes that limit, leaving only a weekly one. openai doesn't say how much bigger the week is. writers and casual coders rarely need it. people who run codex for hours, or who already pay for the openai api, often do.[^chatgpt-pro]",
+  "tags": [
+    "chatgpt",
+    "plans",
+    "comparison"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/chatgpt",
+    "/ai-plans/is-chatgpt-plus-worth-it",
+    "/ai-plans/chatgpt-limits",
+    "/ai-plans/codex"
+  ],
+  "art": {
+    "label": "Chatgpt",
+    "props": [
+      "s-signpost",
+      "p-chart"
+    ],
+    "bubble": "try pro 100, not 200"
+  },
+  "og_line": "one limit fewer, for five times the price.",
+  "sections": [
+    {
+      "h": "side by side",
+      "show": {
+        "t": "versus",
+        "plans": [
+          "chatgpt.plus",
+          "chatgpt.pro_100",
+          "chatgpt.pro_200"
+        ],
+        "cols": [
+          "month",
+          "usage",
+          "tool",
+          "api",
+          "read"
+        ]
+      }
+    },
+    {
+      "h": "what changes the day you upgrade",
+      "md": "- **the five-hour limit is gone.** you can work a whole afternoon in one go.\n- **the top pro model appears.** plus doesn't include it in chat.[^chatgpt-models]\n- **deep research and memory go up.** the pricing page says \"maximum\" and gives no count.\n- **api credit arrives:** {{chatgpt.pro_100.api_credit}} a month on pro 100.\n\nwhat doesn't change: plain text chat has no fixed cap on either.[^chatgpt-plus]"
+    },
+    {
+      "h": "the api credit can pay for it",
+      "md": "**pro 100 costs {{chatgpt.pro_100.month}} and hands back up to {{chatgpt.pro_100.api_credit}} in api credit.** if you already spend that on the openai api, pro is close to a swap.\n\nif you have never made an api key, count the credit as zero. most of the price then buys room you may not use."
+    },
+    {
+      "h": "pro 100, 200 or 500?",
+      "md": "| you want | buy |\n| --- | --- |\n| no five-hour limit | pro 100 |\n| more week, and the fastest mode on one model | pro 200 |\n| the most of everything | pro 500 |\n\nstart at the bottom. openai compares the tiers in words only, so your own usage page is the best evidence. moving down mid-week counts what you already used against the smaller week.[^chatgpt-pro]"
+    },
+    {
+      "h": "two accounts, or one pro?",
+      "md": "some people think of buying a second plus. it is the wrong fix: your chats, memory and projects split in two.\n\na better split is by job. keep chatgpt plus at {{chatgpt.plus.month}}, add claude pro at {{claude.pro.month}} for the other half, and you pay {{sum chatgpt.plus.month claude.pro.month}}. that is well under pro 100. see [claude pro vs chatgpt plus](/ai-plans/claude-pro-vs-chatgpt-plus)."
+    },
+    {
+      "h": "stay on plus and move the overflow",
+      "md": "if codex eats your plus week, take the scheduled work off it. in dusk bot each bot picks its own ai, so the 6am report can run on a free or cheaper model while you keep plus for yourself. smaller models do weaker work, so read the first few results.[^dusk-start]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "is chatgpt pro {{chatgpt.pro_100.month}} or {{chatgpt.pro_200.month}} now?",
+      "a": "it comes at {{chatgpt.pro_100.month}}, {{chatgpt.pro_200.month}} and {{chatgpt.pro_500.month}}. the lowest is the one to compare with plus.[^chatgpt-pro]"
+    },
+    {
+      "q": "does pro give better answers than plus?",
+      "a": "pro includes openai's top pro model. for everyday questions both use the same default models.[^chatgpt-pro]"
+    },
+    {
+      "q": "can i switch back to plus?",
+      "a": "yes, it is a monthly plan. your plan runs to the end of the period you paid for.[^chatgpt-pro]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

@@ -1,0 +1,120 @@
+{
+  "path": "/ai-plans/cursor",
+  "type": "plan-price",
+  "title": "Cursor pricing: what it costs now that it is Grok Build",
+  "nav": "cursor pricing",
+  "h1": "how much does cursor cost now?",
+  "description": "Cursor's pricing page now opens Grok's. New buyers get it as Grok Build, from {{grok.plus.month}} a month, or {{grok.premium.month}} with other vendors' models at extra cost. What old plans keep.",
+  "keyword": "cursor pricing",
+  "keywords": [
+    "cursor pricing",
+    "cursor pro price",
+    "cursor cost",
+    "cursor pro limits",
+    "cursor ultra price"
+  ],
+  "answer": "cursor no longer sells its own plans to new buyers. its pricing page sends you to grok's, where the app is called grok build. it starts at {{grok.plus.month}} a month on plus. premium at {{grok.premium.month}} is the first plan that can use claude or gpt models there, and those cost extra from the first request.[^x-pricing] old cursor plans continue.",
+  "tags": [
+    "cursor",
+    "grok build",
+    "pricing",
+    "coding"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/grok",
+    "/ai-plans/claude-code-vs-cursor",
+    "/ai-plans/codex-vs-cursor",
+    "/ai-plans/github-copilot"
+  ],
+  "art": {
+    "label": "Cursor",
+    "props": [
+      "s-computer",
+      "s-signpost"
+    ],
+    "bubble": "where did pro go?"
+  },
+  "og_line": "the pricing page moved. so did the plans.",
+  "sections": [
+    {
+      "h": "what a new buyer pays",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "grok.free",
+          "grok.plus",
+          "grok.premium",
+          "grok.super",
+          "grok.ultra"
+        ],
+        "cols": [
+          "month",
+          "year",
+          "usage",
+          "read"
+        ]
+      },
+      "md": "**there is no separate cursor plan on the page.** you buy the x subscription and get the editor with it."
+    },
+    {
+      "h": "the catch: whose model you use",
+      "md": "**only grok's own models come out of the weekly pool.** claude, gpt and gemini are billed as extra, at token prices, even on ultra.[^x-pricing]\n\nif you picked cursor to run claude inside it, the plan price is now the start of the bill. count both parts:\n\n```text\nplan                       {{grok.premium.month}} a month\nan hour on claude opus 5.6  {{job claude-opus-5-6 coding}} at api list price\nan hour on grok 4.7         from the weekly pool\n```\n\nthe hour is our own example, not a measurement: 3 million tokens in, mostly cached."
+    },
+    {
+      "h": "if you already pay for cursor",
+      "show": {
+        "t": "facts",
+        "facts": [
+          [
+            "grok.facts.cursor_page",
+            "cursor's pricing page today"
+          ],
+          [
+            "grok.facts.old",
+            "your current plan"
+          ],
+          [
+            "grok.facts.switch",
+            "if you switch"
+          ],
+          [
+            "grok.facts.apple",
+            "if apple bills you"
+          ],
+          [
+            "grok.facts.cursor_line",
+            "where usage shows up"
+          ]
+        ]
+      }
+    },
+    {
+      "h": "what the terms are called now",
+      "md": "- **cursor pro, pro+ and ultra:** old plans. xai calls them existing grok build plans.\n- **on-demand usage:** on the new plans this is prepaid credit you top up.\n- **auto:** picks a model for you. on a team, auto in cost mode stays on included models. the other modes can spend credit.[^x-limits]"
+    },
+    {
+      "h": "who should pay for it",
+      "md": "- **you like the editor and grok is good enough:** premium.\n- **you want claude models all day:** claude code on a claude plan costs less to run. here is [claude code next to cursor](/ai-plans/claude-code-vs-cursor).\n- **you have an old cursor plan you like:** keep it. nothing forces the move.\n\ndusk bot does a different job: it runs tasks while you are away from the editor. it works with claude code, codex or grok on your own sign-in, and is free for personal use on your computer.[^dusk-start]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i still buy cursor pro?",
+      "a": "new buyers no longer see that plan. the page now sells the x subscription, from {{grok.plus.month}} a month.[^grok-pricing]"
+    },
+    {
+      "q": "can i use claude in cursor?",
+      "a": "yes, on premium, super and ultra. it is billed as extra usage from the first request.[^x-limits]"
+    },
+    {
+      "q": "do old cursor plans still work?",
+      "a": "yes. xai says they continue unless you change or cancel them.[^x-pricing]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

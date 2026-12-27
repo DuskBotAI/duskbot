@@ -1,0 +1,307 @@
+{
+  "path": "/vs/rakazo",
+  "type": "comparison",
+  "title": "Is dusk bot a good Rakazo alternative for self-hosting?",
+  "nav": "rakazo vs dusk bot",
+  "h1": "should i run rakazo or dusk bot on my computer?",
+  "description": "Rakazo can keep working after you quit the desktop app. See when Docker matters, which licence covers work and what each $20 cloud plan includes.",
+  "keyword": "rakazo alternative",
+  "keywords": [
+    "rakazo vs dusk bot",
+    "rakazo review",
+    "rakazo pricing",
+    "is rakazo open source"
+  ],
+  "tags": [
+    "rakazo",
+    "comparison",
+    "open source",
+    "hosting"
+  ],
+  "related": [
+    "/alternatives/grok-bot",
+    "/vs/openmausbot",
+    "/vs/openbot",
+    "/agents-when-laptop-closed"
+  ],
+  "competitor": {
+    "key": "rakazo",
+    "name": "Rakazo",
+    "url": "https://rakazo.com/"
+  },
+  "art": {
+    "label": "Rakazo",
+    "props": [
+      "p-laptop",
+      "s-server"
+    ],
+    "bubble": "docker or no docker?"
+  },
+  "og_line": "what keeps running when you quit the app.",
+  "answer": "dusk bot, which we make, runs several bots on your computer without docker.[^4] choose rakazo if you want to chat on whatsapp or need an open-source licence for work.[^2][^1] both apps can use your chatgpt or claude plan.[^4][^9] both cost $0 for personal use on your computer. hosted plans start at $20 a month.[^6][^3]",
+  "verdict": {
+    "them_title": "rakazo",
+    "them": [
+      "you want a bot in a slack channel or a private whatsapp chat.[^2]",
+      "you want to work in a browser without installing anything. hosted rakazo includes ai on the same bill.[^1][^3]",
+      "you need the android app from google play.[^16]"
+    ],
+    "dusk": [
+      "you're on windows and want bots to run on your own computer without docker.[^4]",
+      "you don't have an ai plan. the desktop app comes with free models and needs no account or card.[^4][^8]",
+      "you have an ubuntu server but no domain. paste one line from the app to connect over an encrypted relay. you don't need to open any ports.[^5]"
+    ]
+  },
+  "compare": {
+    "h": "how do rakazo and dusk bot compare?",
+    "intro": "both give each bot its own job and memory.[^1][^4] for work on your own computer, rakazo's licence costs $0. a dusk bot work licence costs $12 a month.[^1][^7]",
+    "cols": [
+      "dusk bot",
+      "Rakazo"
+    ],
+    "rows": [
+      {
+        "label": "licence",
+        "cells": [
+          "source-available under polyform noncommercial",
+          "open source under apache 2.0, including commercial use"
+        ],
+        "src": [
+          8,
+          1
+        ]
+      },
+      {
+        "label": "desktop app",
+        "cells": [
+          "macos 12 or later, 64-bit windows 10 or 11, ubuntu 24.04 (beta)",
+          "macos, windows and linux. for local use without docker, you need apple silicon and macos 26 or later"
+        ],
+        "src": [
+          4,
+          1
+        ]
+      },
+      {
+        "label": "your own server",
+        "cells": [
+          "ubuntu 22.04 or 24.04, 2 gb of ram or more, root or sudo access. bring your own ai",
+          "docker, 2 vcpu and 4 gb of ram. set up https for public access and secure the server"
+        ],
+        "src": [
+          5,
+          1
+        ]
+      },
+      {
+        "label": "hosting, billed monthly",
+        "cells": [
+          "dusk cloud plus costs $20 for 2 vcpu, 4 gb of ram and 20 gb of disk",
+          "standard costs $20 with ai and $7.50 in computer time"
+        ],
+        "src": [
+          6,
+          3
+        ]
+      },
+      {
+        "label": "hosting, billed yearly",
+        "cells": [
+          "plus costs $200 a year",
+          "standard costs $192 a year, equivalent to $16 a month"
+        ],
+        "src": [
+          6,
+          3
+        ]
+      },
+      {
+        "label": "your ai plan",
+        "cells": [
+          "sign in to openai's codex cli or anthropic's claude code",
+          "sign in with chatgpt, claude pro or claude max"
+        ],
+        "src": [
+          4,
+          9
+        ]
+      },
+      {
+        "label": "phone apps",
+        "cells": [
+          "iphone from the app store, android as an .apk from [dusk.bot](/download)",
+          "iphone from the app store, android from google play"
+        ],
+        "src": [
+          10,
+          16
+        ]
+      },
+      {
+        "label": "other ways to chat",
+        "cells": [
+          "telegram, discord, email and sms on your own twilio number",
+          "slack, microsoft teams, telegram, whatsapp, imessage, sms and feishu/lark"
+        ],
+        "src": [
+          15,
+          2
+        ]
+      },
+      {
+        "label": "imports",
+        "cells": [
+          "grok bot, openclaw, hermes agent, openmausbot, claude code and gemini. use a prompt for chatgpt, claude, gemini or others",
+          "grok bot, openclaw and hermes agent. use a prompt for chatgpt, claude, gemini or others"
+        ],
+        "src": [
+          11
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "will my routines still run if i quit the app?",
+      "md": "**rakazo keeps local routines running in docker after you quit the app.** the computer still needs to stay awake. choose **Quit and Stop Bots** to stop the server too.[^13] on a mac running rakazo without docker, quitting the app stops the server.[^1]\n\ndusk bot pauses local routines when you quit or your computer sleeps. a missed routine runs once when you return if it's less than 12 hours late.[^14]\n\nsay you miss an 8 am inbox summary. reopen dusk bot at 7 pm and you'll get it. wait until 9 pm and it skips that morning's summary.\n\nif you need it at 8 am [with your laptop closed](/agents-when-laptop-closed), run it on a server. dusk cloud sleeps between jobs and wakes in seconds when a routine is due.[^6]"
+    },
+    {
+      "h": "what does $20 a month buy on each cloud plan?",
+      "md": "**rakazo standard meters computer time. dusk cloud plus charges by machine size.**[^3][^6]\n\nstandard includes ai and $7.50 a month in computer time. the meter pauses when the computer sits idle. rakazo says most jobs never use it.[^3]\n\nsay your bot opens a supplier's website once a day to check a price. if nothing else uses the computer, here's the budget for a 30-day month.\n\n```text\n$7.50 ÷ 30 visits = $0.25 per visit on average\n```\n\nrakazo's 7-day trial includes $1 of computer time.[^3] look at **Settings → Billing** before and after a typical run.[^17] if a visit uses more than a quarter of the trial's computer time, 30 visits at that rate would exceed standard's allowance.\n\ndusk cloud plus comes with models you can use without a separate ai subscription.[^8] if you connect your own paid plan or api key, your provider bills you separately.[^7]"
+    },
+    {
+      "h": "can i keep my chatgpt or claude subscription?",
+      "md": "**yes. both apps support chatgpt and claude subscriptions.**[^4][^9]\n\ndusk bot runs the providers' own command-line apps. you sign in to codex for chatgpt or claude code for claude.[^5]\n\nin rakazo, open **Settings → Models**. for chatgpt, choose **OpenAI Codex**, then **Sign in with ChatGPT**. for claude pro or max, choose **Anthropic**, then **Sign in with Claude**.[^9]\n\nas of 28 december 2026, anthropic allows you to sign in to unmodified claude code with your own plan. it bars third-party developers from offering claude.ai login inside their own apps.[^12]\n\nrakazo points to those terms and offers claude code if you run rakazo yourself from source.[^9] check your provider's current terms before you sign in. either app can also use a separately billed api key.[^4][^9]"
+    },
+    {
+      "h": "how do i move a bot from rakazo to dusk bot?",
+      "md": "**dusk bot has no direct rakazo import.** copy the parts you want to keep by hand.\n\n1. choose **Export** on your rakazo bot to save its instructions, memory and routines.[^11]\n2. in dusk bot, choose **New bot** and copy over the job. add the notes you want to keep in the bot's **Memory** settings.[^18][^19]\n3. before connecting apps, set **Sending on your behalf** to **Ask every time** if you want to review sends. this setting doesn't cover clicks on a website.[^20]\n4. pause the old routine before giving the new bot the same schedule. choose **Run now** in the side panel to see the result.[^14]\n\na new bot starts on **Full access**. by default, emails through connected apps wait for your approval. messages, comments and posts through those apps can go out without asking, up to 25 a day.[^20]"
+    }
+  ],
+  "method": "we compared rakazo's repository, docs and pricing with dusk bot's on 28 december 2026. we didn't run rakazo's hosted plan. the example shows a budget per visit. rakazo lists $7.50 in computer time, but we couldn't verify a fixed number of hours.[^3][^17]",
+  "faq": [
+    {
+      "q": "is rakazo free and open source?",
+      "a": "yes. you can run rakazo under apache 2.0 for $0, including at work.[^1] you provide the ai and pay for any server you rent.[^3]"
+    },
+    {
+      "q": "how much does hosted rakazo cost?",
+      "a": "rakazo lists standard at $20 a month, pro at $50, max at $100 and ultra at $200.[^3]"
+    },
+    {
+      "q": "can i run rakazo without docker?",
+      "a": "yes. on an apple silicon mac with macos 26 or later, choose **This computer** in a build that includes the server.[^1] on windows, linux and other macs, rakazo offers to download docker. you can also use hosted rakazo in a browser.[^13]"
+    },
+    {
+      "q": "can i use whatsapp or telegram with either app?",
+      "a": "both support telegram.[^15][^2] only rakazo supports whatsapp, and only in direct messages. its microsoft teams connection also excludes group chats and channels.[^2]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2,
+  "connectors": [],
+  "sources": [
+    {
+      "label": "rakazo repository",
+      "url": "https://github.com/elie222/rakazo",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo chat apps",
+      "url": "https://rakazo.com/docs/messaging-apps",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo pricing",
+      "url": "https://rakazo.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot: getting started",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot: your own server",
+      "url": "/docs/your-own-server"
+    },
+    {
+      "label": "dusk bot: dusk cloud",
+      "url": "/docs/dusk-cloud"
+    },
+    {
+      "label": "dusk bot: billing and licenses",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "dusk bot: faq",
+      "url": "/docs/faq"
+    },
+    {
+      "label": "rakazo model subscriptions",
+      "url": "https://rakazo.com/docs/model-subscriptions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot: phone",
+      "url": "/docs/phone"
+    },
+    {
+      "label": "rakazo import",
+      "url": "https://rakazo.com/docs/import-an-agent",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code legal and compliance",
+      "url": "https://code.claude.com/docs/en/legal-and-compliance",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo desktop app",
+      "url": "https://rakazo.com/docs/desktop-app",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot routines",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "dusk bot messaging updates",
+      "url": "/changelog"
+    },
+    {
+      "label": "rakazo mobile app",
+      "url": "https://rakazo.com/docs/mobile-app/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo account and billing",
+      "url": "https://rakazo.com/docs/account/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot setup and chats",
+      "url": "/docs/bots"
+    },
+    {
+      "label": "dusk bot memory",
+      "url": "/docs/memory"
+    },
+    {
+      "label": "dusk bot computer and permissions",
+      "url": "/docs/computer"
+    }
+  ],
+  "shot": {
+    "id": "models",
+    "at": "can i keep my chatgpt or claude subscription?",
+    "caption": "the models screen in dusk bot shows which accounts you've connected."
+  },
+  "figures": [
+    {"kind":"places","at":"what does $20 a month buy on each cloud plan?","h":"what $20 a month buys","items":[{"pic":"coins","name":"rakazo","text":"ai, and $7.50 of computer time."},{"pic":"cloud","name":"dusk cloud","text":"the computer, with starter models. or bring your own ai."}]}
+  ]
+}

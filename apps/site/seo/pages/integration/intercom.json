@@ -92,7 +92,7 @@
       "output": "draft answers and questions the help center leaves open"
     }
   ],
-  "asks": "**read the draft beside the customer’s latest message.** an intercom reply asks before sending by default. closing and assigning a conversation are changes. keep those actions off a drafting bot’s list so the thread stays open for the next shift.\n\ncareful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.",
+  "asks": "**read the draft beside the customer’s latest message.** an intercom reply counts as a send. closing and assigning a conversation are changes. keep those actions off a drafting bot’s list so the thread stays open for the next shift.\n\na new bot starts on **Full access**, where replies can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.",
   "cannot": [
     "**read past the conversation action’s limit.** it returns at most 500 conversation parts and offers no next page. mark unusually long threads as incomplete.",
     "**wake on a new intercom conversation through this connection.** schedule inbox reviews at the times your team picks up work.",

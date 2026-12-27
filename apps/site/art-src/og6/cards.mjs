@@ -164,7 +164,7 @@ const META = {
 const lower = (t) => String(t || '').toLowerCase();
 const LOGO = (name) => ['svg', 'png'].map((e) => `${name}.${e}`).find((f) => fs.existsSync(path.join(D, 'public', 'landing', 'art', 'logos', f)));
 // a tile with the app's mark, or its name when the site has no mark for it
-const appTile = (name, label, size, x, y, rot = 0) => { const f = name && LOGO(name); return tile(f ? logo(f) : `<span style="font-size:${label.length <= 6 ? Math.round(size * 0.24) : Math.round(size * 0.17)}px">${lower(label)}</span>`, size, x, y, rot); };
+const appTile = (name, label, size, x, y, rot = 0) => { const f = name && LOGO(name); return tile(f ? logo(f) : `<span style="font-size:${Math.min(label.length <= 6 ? Math.round(size * 0.24) : Math.round(size * 0.17), Math.floor(size * 1.5 / Math.max(...label.split(' ').map((w) => w.length))))}px">${lower(label)}</span>`, size, x, y, rot); };
 // props from the kit, with their sizes
 const PROPS = { 's-books': [420, 203], 's-button': [420, 630], 's-clock': [420, 405], 's-cloud': [420, 96], 's-coins': [420, 349], 's-computer': [520, 599], 's-key': [420, 288], 's-mailbox': [420, 506], 's-map': [420, 277], 's-mobile': [300, 567], 's-notebook': [520, 378], 's-palette': [420, 359], 's-parcel': [420, 431], 's-phone': [520, 387], 's-plug': [420, 377], 's-server': [420, 188], 's-signpost': [420, 545],
   'p-bag': [375, 419], 'p-binoculars': [420, 406], 'p-briefcase': [420, 370], 'p-bubbles': [420, 316], 'p-cap': [360, 419], 'p-chart': [297, 419], 'p-folder': [420, 360], 'p-house': [420, 401], 'p-laptop': [420, 404], 'p-magnifier': [298, 419], 'p-megaphone': [420, 333], 'p-mug': [313, 419], 'p-newspaper': [420, 316], 'p-receipt': [240, 418], 'p-shield': [368, 418] };
@@ -196,6 +196,21 @@ const FAM = {
   // a one-on-one: a bot, a vs badge, the other side's name on a tile
   vs: (p) => { const [b] = crewOf(p.seed, 1), ts = 140; return { body: bot(b[0], b[1], 'big', 140, 450, f0(450)) + `<div class="vs" style="left:562px;top:${f0(600) - 110}px">vs</div>` + appTile(null, p.label || 'them', ts, 680, f0(750) - ts - 6, 3),
     alt: `${said(b)} facing a tile saying ${p.label}, with a vs badge between them, on a hill under a blue pixel sky` }; },
+  // two or three rivals side by side: their names on tiles, a vs badge between, a bot reading along
+  duel: (p) => { const [b] = crewOf(p.seed, 1), names = p.label.split(' / '), ts = names.length > 2 ? 116 : 140, step = names.length > 2 ? 170 : 250, x0 = 640 - (step * (names.length - 1)) / 2;
+    return { body: bot(b[0], b[1], 'look', 112, x0 - ts / 2 - 90, f0(x0 - ts / 2 - 90), { flip: true }) + names.map((n, i) => appTile(null, n, ts, x0 + i * step - ts / 2, f0(x0 + i * step) - ts - 6, i % 2 ? 3 : -3)).join('') + (names.length === 2 ? `<div class="vs" style="left:602px;top:${f0(640) - 105}px">vs</div>` : ''),
+      alt: `${said(b)} beside tiles saying ${names.slice(0, -1).join(', ')} and ${names.at(-1)}, on a hill under a blue pixel sky` }; },
+  // a plan's price: the vendor's name on a tile, the page's object, coins a bot is counting
+  price: (p) => { const [b] = crewOf(p.seed, 1), ts = 140, o = p.props.find((x) => x !== 's-coins') || 'p-receipt', [w0, h0] = PROPS[o];
+    return { body: appTile(null, p.label, ts, 330, f0(400) - ts - 6, -3) + prop(o, Math.round(Math.min(126, 150 * h0 / w0)), 560, f0(560)) + bot(b[0], b[1], 'focus', 126, 715, f0(715)) + prop('s-coins', 92, 850, f0(850)),
+      alt: `${said(b)} counting coins beside ${PROP_WORDS[o]} and a tile saying ${p.label}, on a hill under a blue pixel sky` }; },
+  // a plan's limits: a tank run down to its last third, one bot at it and one resting
+  limit: (p) => { const [b, c] = crewOf(p.seed, 2), ts = 130, f = f0(600);
+    return { body: appTile(null, p.label, ts, 300, f0(365) - ts - 6, -3) + `<div class="doc" style="left:510px;top:${f - 156}px;width:180px;height:156px;box-shadow:none;background:#e8f8ff"></div><div class="fx" style="left:522px;top:${f - 60}px;width:156px;height:48px;background:#5ab8f0"></div><div class="fx" style="left:504px;top:${f - 162}px;width:192px;height:18px;background:#c4a3f7"></div>` + bot(b[0], b[1], 'big', 116, 770, f0(770)) + bot(c[0], c[1], 'sleepy', 88, 885, f0(885)),
+      alt: `${said(b)} looking at a tank that is nearly empty, another asleep, beside a tile saying ${p.label}, on a hill under a blue pixel sky` }; },
+  // is it worth it: a bot between the plan's tile and the coins
+  worth: (p) => { const [b] = crewOf(p.seed, 1), ts = 136; return { body: appTile(null, p.label, ts, 330, f0(398) - ts - 6, -4) + bot(b[0], b[1], 'look', 140, 600, f0(600)) + prop('s-coins', 110, 780, f0(780)),
+    alt: `${said(b)} between a tile saying ${p.label} and a coin purse, making up its mind, on a hill under a blue pixel sky` }; },
   // a use case: a bot with the job's object, a helper looking on
   usecase: (p) => { const [b, c] = crewOf(p.seed, 2); return { body: bot(c[0], c[1], 'look', 96, 400, f0(400)) + bot(b[0], b[1], 'happy', 140, 560, f0(560)) + prop(p.props[0], 128, 740, f0(740)),
     alt: `${said(b)} with ${PROP_WORDS[p.props[0]]}, another bot looking on, on a hill under a blue pixel sky` }; },
@@ -206,7 +221,7 @@ const FAM = {
   routine: (p) => { const [b, c] = crewOf(p.seed, 2); return { body: prop(p.props[0], 124, 440, f0(440)) + bot(b[0], b[1], 'focus', 132, 620, f0(620)) + bot(c[0], c[1], 'sleepy', 86, 790, f0(790)),
     alt: `${said(b)} at work beside ${PROP_WORDS[p.props[0]]}, another bot asleep, on a hill under a blue pixel sky` }; },
   // a guide: follow the leader to the page's object
-  guide: (p) => { const cr = crewOf(p.seed, 3); return { body: prop(p.props[0], 116, 820, f0(820)) + bot(cr[0][0], cr[0][1], 'happy', 136, 660, f0(660), { flip: true }) + bot(cr[1][0], cr[1][1], 'look', 104, 500, f0(500), { flip: true }) + bot(cr[2][0], cr[2][1], 'look', 88, 380, f0(380), { flip: true }),
+  guide: (p) => { const cr = crewOf(p.seed, 3); const [w0, h0] = PROPS[p.props[0]]; return { body: prop(p.props[0], Math.round(Math.min(116, 176 * h0 / w0)), 820, f0(820)) + bot(cr[0][0], cr[0][1], 'happy', 136, 660, f0(660), { flip: true }) + bot(cr[1][0], cr[1][1], 'look', 104, 500, f0(500), { flip: true }) + bot(cr[2][0], cr[2][1], 'look', 88, 380, f0(380), { flip: true }),
     alt: `three pixel bots in a line, heading for ${PROP_WORDS[p.props[0]]}, on a hill under a blue pixel sky` }; },
   // a glossary word: an open notebook, a bot reading over it
   word: (p) => { const [b] = crewOf(p.seed, 1), nb = f0(600) + 4; return { body: bot(b[0], b[1], 'focus', 132, 600, nb - 98) + prop('s-notebook', 126, 600, nb) + prop('s-books', 64, 420, f0(420) + 4),
@@ -234,7 +249,8 @@ const TITLES = {
   '/guides/apps-that-use-your-ai-subscription': 'who can use your ai plan?', '/guides/is-it-safe-to-let-ai-use-your-computer': 'should ai use your computer?',
   '/guides/claude-plan-vs-api': 'your claude plan, or the api?', '/guides/claude-cowork-pricing': 'what claude cowork really costs',
   '/tools/always-on-cost': 'what does always-on really cost?', '/for/real-estate-agents': 'an ai team for realtors', '/for/small-business-owners': 'an ai team for small businesses',
-  '/alternatives/openclaw-hosting': 'hosting openclaw? read this first',
+  '/alternatives/openclaw-hosting': 'hosting openclaw? read this first', '/vs/grok-bot-vs-muse': 'grok bot vs muse vs dots', '/vs/openclaw-vs-claude': 'openclaw vs claude', '/vs/openbot': 'openbot vs dusk bot',
+  '/guides/uninstall-openclaw': 'uninstall openclaw, all of it',
 };
 const words = (t) => t.trim().split(/\s+/).length, pre = (h) => h.split(/[:?]/)[0].trim() + (h.includes('?') && !h.split('?')[0].includes(':') ? '?' : '');
 function shortTitle(r) {
@@ -246,12 +262,17 @@ function shortTitle(r) {
     case 'alternative': return /alternative/.test(r.h1) && r.art?.label ? `tried ${lower(r.art.label)}? read this first` : words(p) <= 6 ? p : nav;
     case 'comparison': return / vs /.test(p) && words(p) <= 6 ? p : `${lower(r.art?.label || nav)} vs dusk bot`;
     case 'role': return `an ai team for ${nav}`;
+    // a price moves, so a plan's card never carries one
+    case 'plan-price': case 'plan-limits': case 'plan-choice': case 'plan-tools': return words(p) <= 6 && !/\d/.test(p) ? p : nav;
     case 'routine': return words(p) <= 6 ? p : `${nav}, on repeat`;
     case 'use-case': return words(p) <= 6 ? p : `${nav}, handed to a bot`;
     default: return words(p) <= 6 ? p : nav;
   }
 }
 const KIND = { integration: 'app', action: 'app', alternative: 'rival', comparison: 'vs', 'use-case': 'usecase', role: 'role', routine: 'routine', guide: 'guide', pillar: 'guide', glossary: 'word', tool: 'tool' };
+// a plan or a tool against another names both sides; the rest go by their type
+const sides = (r) => (r.type.startsWith('plan-') && / vs /.test(r.nav || '') ? lower(r.nav).replace('github ', '').split(' vs ') : null);
+const family = (r) => (sides(r) || (r.type === 'comparison' && / vs /.test(r.nav || '') && r.art?.label?.includes(' / ')) ? 'duel' : { 'plan-price': 'price', 'plan-limits': 'limit', 'plan-choice': 'worth' }[r.type] || KIND[r.type]);
 const handSeo = new Set(Object.values(META).map((m) => m.seo).filter(Boolean));
 const sceneId = (at) => at.replace(/^\//, '').replace(/\//g, '--');
 const records = loadRecords();
@@ -260,11 +281,12 @@ for (const r of records) {
   const app = r.type === 'integration' ? r.app?.toolkit : r.type === 'action' ? r.action?.toolkit : null;
   const appRec = app && records.find((o) => o.type === 'integration' && o.app?.toolkit === app);
   const appName = appRec?.app?.name || r.art?.label || app;
-  const c = familyCard(KIND[r.type], { seed: r.path, app: app || r.path, logo: (appRec || r).art?.logo, appName, label: r.art?.label, props: r.art?.props?.length ? r.art.props : ['s-notebook'], title: shortTitle(r), line: r.og_line });
+  const c = familyCard(family(r), { seed: r.path, app: app || r.path, logo: (appRec || r).art?.logo, appName, label: sides(r)?.join(' / ') || r.art?.label, props: r.art?.props?.length ? r.art.props : ['s-notebook'], title: shortTitle(r), line: r.og_line });
   const id = sceneId(r.path); S[id] = c.html; META[id] = { seo: r.path, alt: c.alt };
 }
 // the hubs without a hand-set card
 const HUB = {
+  '/ai-plans': ['tool', 'every ai plan, in one table', 'what each costs and allows, dated and sourced.', []],
   '/routines': ['routine', 'jobs your bots do on repeat', 'copy a routine. paste it in a chat.', ['s-clock']],
   '/glossary': ['word', 'ai agent words, minus the jargon', 'short definitions, each with an example.', []],
   '/tools': ['tool', 'free tools for planning bots', 'small helpers that run in your browser.', []],
@@ -303,6 +325,7 @@ for (const f of fs.readdirSync(path.join(D, 'pages', 'docs')).filter((x) => x.en
 
 fs.mkdirSync(OUT, { recursive: true });
 for (const [k, v] of Object.entries(S)) fs.writeFileSync(`${OUT}/${k}.html`, v);
-const hash = (t) => createHash('sha256').update(t).digest('hex').slice(0, 16);
+// without the checkout's own folder, so every checkout (the mac, the server's run folder) agrees on which cards changed
+const hash = (t) => createHash('sha256').update(t.replaceAll(D, '')).digest('hex').slice(0, 16);
 fs.writeFileSync(path.join(D, 'seo', 'art', 'og6.json'), JSON.stringify(Object.keys(S).map((id) => ({ id, ...META[id], hash: hash(S[id]) })), null, 1) + '\n');
 console.log(`${Object.keys(S).length} cards`);

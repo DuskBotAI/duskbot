@@ -1,18 +1,21 @@
 {
   "path": "/ai-executive-assistant",
   "type": "pillar",
-  "title": "AI executive assistant: get the prep, keep the decisions",
+  "title": "AI executive assistant or AI chief of staff: setup and prompts",
   "nav": "ai executive assistant",
-  "h1": "an ai executive assistant for inbox and calendar work",
-  "description": "Try five inbox and calendar routines in dusk bot. Get agendas, meeting context and reply drafts while keeping commitments and sensitive replies with you.",
+  "h1": "ai executive assistant or ai chief of staff: which do you need?",
+  "description": "An AI executive assistant handles your inbox and calendar. An AI chief of staff tracks promises across projects. Six prompts to copy, prices and limits.",
   "keyword": "ai executive assistant",
   "keywords": [
+    "ai executive assistant",
+    "ai chief of staff",
     "ai executive assistant free",
-    "ai executive assistant reddit",
-    "ai virtual assistant for small business"
+    "ai chief of staff prompt",
+    "ai virtual assistant for small business",
+    "ai chief of staff claude"
   ],
-  "answer": "**walk into the call knowing what you promised last time.** a dusk bot reads your gmail threads and google calendar, brings you meeting context and drafts replies. it can also find possible times for your next catch-up.\n\nstart with reading. get the agenda and open questions in your chat, then choose what deserves your time.",
-  "updated": "2026-11-12",
+  "answer": "an ai executive assistant looks after your day: inbox, calendar, meeting prep and reply drafts. an ai chief of staff looks across your projects: who promised what, what's stuck and what needs you to decide. most of the work is reading and summarising, so both can start with read-only access. begin with the assistant. add the chief of staff when you have several projects to chase.",
+  "updated": "2026-12-28",
   "review": {
     "status": "approved",
     "by": "lead agent: read against seo/facts, automated gate, independent fact-check pass",
@@ -32,7 +35,8 @@
     "/integrations/gmail",
     "/integrations/google-calendar",
     "/routines/meeting-prep-brief",
-    "/routines/weekly-calendar-preview"
+    "/ai-group-chat",
+    "/use-cases/daily-briefing"
   ],
   "art": {
     "props": [
@@ -41,168 +45,135 @@
     ],
     "bubble": "ready for tomorrow"
   },
-  "og_line": "prepare the day without giving it away.",
+  "og_line": "one runs your day. one chases the loose ends.",
   "table": {
-    "h": "what to budget for the assistant",
-    "intro": "**budget for the job, not just the app.** prices are as of 12 november 2026. hosting, work licensing and ai usage buy different things.",
+    "h": "the difference",
+    "intro": "",
     "cols": [
-      "setup",
-      "published charge",
-      "important limit"
+      "",
+      "executive assistant",
+      "chief of staff"
     ],
     "rows": [
       {
-        "label": "dusk on your own computer",
+        "label": "question it answers",
         "cells": [
-          "free personal use, with ai billed separately",
-          "work use needs a license; local routines need an awake computer"
+          "what does today need from me?",
+          "what's slipping, and who has it?"
         ],
-        "src": [
-          4,
-          5
-        ]
+        "src": []
       },
       {
-        "label": "dusk cloud pro",
+        "label": "reads",
         "cells": [
-          "$50 monthly or $500 yearly, plus ai usage",
-          "includes a work license for one person"
+          "your email and calendar",
+          "a tracker, project notes, other bots' reports"
         ],
-        "src": [
-          4,
-          6
-        ]
+        "src": []
       },
       {
-        "label": "lindy team",
+        "label": "best rhythm",
         "cells": [
-          "from $29.99 monthly per active user, with 3,000 credits",
-          "no credit rollover; top-ups cost $10 per 1,000 credits"
+          "every weekday morning",
+          "monday plan, friday review"
         ],
-        "src": [
-          7
-        ]
+        "src": []
+      },
+      {
+        "label": "access to begin with",
+        "cells": [
+          "read only",
+          "read only"
+        ],
+        "src": []
+      },
+      {
+        "label": "you still do",
+        "cells": [
+          "accept, decline, send",
+          "set priorities, make the call"
+        ],
+        "src": []
       }
     ]
   },
   "sections": [
     {
-      "h": "give it the accounts it actually needs",
-      "md": "**give it the inbox and calendar behind your day.** make a bot with this job: \"help me prepare for meetings and correspondence. use only named accounts. flag uncertainty. ask before changing anything.\"\n\nconnect gmail and google calendar in **connected apps**. label work and personal accounts clearly; dusk supports up to five usable accounts per app.\n\nstart read only. **find event** and **find free slots** read your calendar; gmail fetches mail and threads.[^1][^2] the first three routines need no meeting edits. see [gmail](/integrations/gmail) and [google calendar](/integrations/google-calendar) for setup."
+      "h": "set up the assistant in ten minutes",
+      "md": "1. make a bot and give it this job: \"you prepare my day. read my work email and calendar. tell me what needs me. never invent details; say when you're unsure.\"\n2. open **Connected apps**, connect your mail and calendar, and choose read only.[^1]\n3. put your name, time zone and how you like to be written to in **settings**, **about me**.[^2]\n4. ask for today's agenda. compare it with your real calendar.\n5. when it's right two days running, send the first routine below."
     },
     {
-      "h": "routine one: the day before it starts",
-      "md": "**find the clash before you're late to it.** send:\n\n\"every weekday at 8:15am, read today's work calendar. return a time-ordered agenda here. include stated locations, missing details and overlapping meetings. don't change events or guess travel time.\"\n\nopen the overlapping events and decide which matters. the brief has already done the hunt.\n\nread the schedule card. wrong hour? ask which time zone it uses. set yours in **about me** so every bot gets it.[^5][^8]"
+      "h": "four assistant routines to copy",
+      "md": "**the morning brief**\n\n```text\nevery weekday at 7:30, read today's calendar and the email that came in since 6pm.\ngive me: meetings in order, any clash, and the messages that ask me something.\none line each. if nothing needs me, say so.\n```\n\n**before each meeting**\n\n```text\nevery weekday at 5pm, look at tomorrow's meetings with people outside my company.\nfor each: who they are, our last email, what i promised, what they promised.\nif you can't tell which thread belongs to the meeting, ask me.\n```\n\n**reply drafts**\n\n```text\nevery weekday at noon, find emails from real people waiting more than a day for me.\nwrite a short reply to each, here in the chat. don't guess dates or prices.\n```\n\n**free time for a catch-up**\n\n```text\nevery monday at 9, find three free 30-minute slots this week between 10 and 4.\nleave my lunch alone. list them here. don't invite anyone.\n```"
     },
     {
-      "h": "routine two: possible times, no invitations",
-      "md": "**find a catch-up time and leave yourself a lunch break.** try:\n\n\"every monday at 9:30am, find free slots in my work calendar for this week's catch-ups. look for 30 minutes between 10am and 4pm. return options here. never create, move or invite. these are my free times, not anyone else's confirmed availability.\"\n\nuse the **find free slots** read action. leave room for preparation or an actual break before offering a time.\n\nneed the week's pressure points instead? use the [calendar preview](/routines/weekly-calendar-preview). keep the routine that gives you something useful."
+      "h": "two chief of staff routines to copy",
+      "md": "this only works with one current list of commitments. a sheet or a doc with owner, promise, due date and status is enough.\n\n**monday plan**\n\n```text\nevery monday at 8, read the commitments sheet.\nlist what's due this week, what's overdue, and anything with no owner.\nend with the three decisions only i can make.\n```\n\n**friday review**\n\n```text\nevery friday at 3, compare the sheet with this week's project notes.\nwhat closed, what moved, what nobody mentioned? don't mark anything done yourself.\n```\n\nif a specialist bot already covers sales or support, put them in a [group chat](/ai-group-chat) and make the chief of staff the **leader**. it hands out the questions and brings you one answer. each bot keeps its own app access.[^3]"
     },
     {
-      "h": "routine three: the thread before the meeting",
-      "md": "**know what you promised before joining the call.** send:\n\n\"every weekday at 4pm, read tomorrow's work calendar. for contacts named in your job, read related gmail threads. give me open questions and explicit commitments here. say when a thread match is uncertain. change nothing.\"\n\nname people or threads for the first runs. repeated subjects can belong to different conversations.\n\nopen the original thread when a promise matters. the [meeting prep routine](/routines/meeting-prep-brief) gives this job more room."
+      "h": "what it does without asking",
+      "md": "in dusk bot, reading and drafting happen freely. a new bot starts on **Full access**, where an email still waits for your yes. moving a meeting or relabelling mail doesn't, and messages in other apps can go out alone, up to 25 a day.\n\nso for the first month keep mail and calendar on read only. the routines above don't need more. later, set **Sending on your behalf** to **Ask every time** and allow only the actions you want."
     },
     {
-      "h": "routine four: shorter replies, with a stopping point",
-      "md": "**turn the thread into a reply you only have to finish.** gmail's **create email draft** needs write access.[^2] allow the reads and that action alone.\n\n\"at noon each weekday, read new direct requests from correspondents named in your job. use their threads and your memory notes for context. propose replies here using facts you can verify. ask me about commitments or sensitive judgments. ask before saving gmail drafts. never send.\"\n\nthe ask-before-drafting line is your instruction; draft edits don't ask automatically. for enforced reading access, keep proposed replies here and save them yourself."
+      "h": "what it costs",
+      "md": "| option | price | good to know |\n| --- | --- | --- |\n| dusk bot, your computer | free for personal use | your computer must be awake at 7:30 |\n| dusk bot, work use | $12 a month for the license | same app |\n| dusk cloud pro | $50 a month | runs with your laptop shut, work license included |\n| lindy | from $49.99 a month per user | 5,000 credits, no rollover |\n\ndusk bot's ai is billed by your provider, on the plan you already have. the app also comes with free models to try it on.[^4][^5] lindy's price is from its own page on 28 december 2026.[^6]"
     },
     {
-      "h": "routine five: close the day without missing a question",
-      "md": "**leave work knowing which questions still need you.** try:\n\n\"every weekday at 5:15pm, read today's work email threads. list unanswered direct questions and dates promised in the messages. quote only enough to identify each request. return the list here. silence is not a promise. never chase, label or archive.\"\n\nread the thread's last reply before answering. narrow the senders or pause the routine if it repeats work you've handled.\n\nwatch the early runs. add the next routine when the first one helps."
-    },
-    {
-      "h": "what stays with you",
-      "md": "**let it carry the context so you can handle the conversation.** keep disputes, hiring conversations and important negotiations with a person. the bot can prepare the thread and open questions. you own the relationship.\n\ncalendar edits and inbox labels don't automatically wait for approval. keep access read only where possible. for writes, retain \"ask me before you change anything\".\n\nlocal work stops during sleep or when dusk closes. runs under 12 hours late run once on return; older runs skip. **automations** shows schedules and history. pause routines that no longer help.[^5]"
+      "h": "what a person still does better",
+      "md": "reading a room. knowing that a one-line reply from your biggest client means trouble. telling you no.\n\nif that's most of what you need, hire a person and give them the bot. use the ai for the gathering, and keep the conversations."
     }
   ],
   "faq": [
     {
-      "q": "can an ai assistant clean up my gmail inbox?",
-      "a": "**start by identifying messages.** these routines read threads and prepare replies. archive, delete and label actions are different jobs. keep access read only while you work out the rules."
+      "q": "what is an ai chief of staff?",
+      "a": "a bot that keeps track of commitments across your projects, prepares reviews and brings you the decisions that are waiting. it does the memory part of a chief of staff's job. the judgement stays with you."
     },
     {
-      "q": "will it book meetings automatically?",
-      "a": "**these routines only find events and possible times.** you choose and book. calendar edits need an explicit ask-first instruction if you allow writes."
+      "q": "can chatgpt or claude be my executive assistant?",
+      "a": "yes, for prep and drafts. both can run a scheduled brief, though claude needs a paid plan for that. a separate bot helps when you want it to keep its own memory and job, and to be reachable as a contact on your phone."
     },
     {
-      "q": "can i connect separate work and personal gmail accounts?",
-      "a": "**yes, with separate labels.** dusk supports up to five usable accounts per app. name the account in each routine."
+      "q": "is there a free ai executive assistant?",
+      "a": "dusk bot is free for personal use on your own computer and comes with free models. using it for work needs a license, $12 a month.[^4][^5]"
     },
     {
-      "q": "is an ai executive assistant free?",
-      "a": "**personal desktop use is free; ai usage stays separate.** work use needs a license. cloud pro includes one for one person. your ai provider still bills usage."
+      "q": "will it book meetings for me?",
+      "a": "only if you give it write access to your calendar. the routines here list options and leave the booking to you."
+    },
+    {
+      "q": "can it handle my work and personal email separately?",
+      "a": "yes. connect each account with its own label and name the one you mean in each routine."
     }
   ],
   "sources": [
     {
-      "label": "composio: google calendar read and write actions",
-      "url": "https://docs.composio.dev/toolkits/googlecalendar",
-      "checked": "2026-11-12"
-    },
-    {
-      "label": "composio: gmail reading and draft actions",
-      "url": "https://docs.composio.dev/toolkits/gmail",
-      "checked": "2026-11-12"
-    },
-    {
-      "label": "dusk bot docs: connected apps and send approvals",
+      "label": "dusk bot docs: files and apps",
       "url": "/docs/files-and-apps"
     },
     {
-      "label": "dusk bot docs: personal use, work licenses and ai billing",
+      "label": "dusk bot docs: memory and about me",
+      "url": "/docs/memory"
+    },
+    {
+      "label": "dusk bot docs: group chats",
+      "url": "/docs/group-chats"
+    },
+    {
+      "label": "dusk bot docs: account and billing",
       "url": "/docs/account-and-billing"
     },
     {
-      "label": "dusk bot docs: routine schedules and run history",
-      "url": "/docs/routines"
-    },
-    {
-      "label": "dusk bot pricing",
-      "url": "/pricing"
+      "label": "dusk bot docs: questions",
+      "url": "/docs/faq"
     },
     {
       "label": "lindy pricing",
       "url": "https://www.lindy.ai/pricing",
-      "checked": "2026-11-12"
-    },
-    {
-      "label": "dusk bot docs: shared time zone preferences",
-      "url": "/docs/memory"
+      "checked": "2026-12-28"
     }
   ],
-  "quick": {
-    "steps": [
-      "make one bot for meeting and email preparation",
-      "connect work gmail and calendar, read only",
-      "ask for today's agenda without changes",
-      "open one meeting and the email thread behind it"
-    ]
-  },
-  "checklist": {
-    "h": "before adding another routine",
-    "items": [
-      "the existing one returns something you actually read",
-      "its account and time zone are right",
-      "it names uncertain matches instead of guessing",
-      "you still approve commitments and sensitive replies"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "letting an open slot become an invitation",
-      "fix": "ask only for options. decide whether you want that time booked."
-    },
-    {
-      "mistake": "letting the assistant guess which thread matters",
-      "fix": "name the contact or source thread for early runs."
-    },
-    {
-      "mistake": "turning on five routines before checking one",
-      "fix": "start with the agenda. add another only after the first earns its place."
-    }
-  ],
-  "tip": {
-    "text": "the note earns its keep when you join the call already knowing the awkward question."
-  },
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {"kind":"lanes","at":"what it does without asking","h":"your mail and calendar, on day one","lanes":[{"mood":"go","h":"goes ahead","items":["reading mail and calendar","drafting replies","moving a meeting"]},{"mood":"ask","h":"waits for you","items":["sending an email through gmail"]},{"mood":"stop","h":"off, with read only","items":["moving a meeting","relabelling mail","sending anything"]}]}
+  ]
 }

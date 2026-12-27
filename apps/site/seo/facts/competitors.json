@@ -19,11 +19,11 @@
           "note": "Server/VPS wording is from https://openclaw.ai/blog/introducing-openclaw (2026-01-29)."
         },
         "platforms": {
-          "value": "Desktop apps for macOS 15+ (v2026.11.3), Windows 10/11 x64/ARM64 (v2026.11.1, marked Beta), Linux AppImage/.deb (v2026.11.2). Chat channels: WhatsApp, Telegram, Discord, Slack, Signal, iMessage and more, '29 channels' in total, DMs and group chats. Native iOS and Android apps paired to your own Gateway per a TechCrunch article (2026-06-30) featured on the homepage.",
+          "value": "Desktop apps: macOS 26.2+, Windows 10 20H2+ or 11, Linux x64 AppImage and .deb. iPhone app (iOS 26.2+) and Android app on Google Play, both need a Gateway running on a computer.",
           "source_url": "https://openclaw.ai/",
-          "checked": "2026-11-12",
+          "checked": "2026-12-28",
           "confidence": "high",
-          "note": "Mobile app claim is from the homepage's press section quoting TechCrunch; the TechCrunch article itself was not opened."
+          "note": "phone details: docs.openclaw.ai/platforms/ios and /android"
         },
         "setup": {
           "value": "Docs say 'Install OpenClaw, run onboarding, and chat with your AI assistant in about 5 minutes.' Main paths use a terminal (curl install script, npm i -g openclaw, or npx openclaw@latest) and need Node.js 24/26; desktop apps 'install everything for you'. Windows: native Windows Hub app is 'the easiest desktop path'. No Docker required for the default path.",
@@ -32,16 +32,15 @@
           "confidence": "high"
         },
         "ai_models": {
-          "value": "Bring your own: hosted, subscription-backed, gateway, or local models. Onboarding reuses an existing Claude Code or Codex CLI login or a provider API key. OAuth ('subscription auth') supported for OpenAI Codex (ChatGPT OAuth) and Anthropic Claude CLI reuse; docs say Anthropic staff told them CLI reuse 'is allowed again' but recommend API keys for Anthropic in production. Users pay their model provider; OpenClaw itself charges nothing.",
+          "value": "ChatGPT sign-in, Claude CLI login or setup-token, API keys, local models. OpenClaw recommends an API key for Anthropic in production.",
           "source_url": "https://docs.openclaw.ai/concepts/oauth",
-          "checked": "2026-11-12",
-          "confidence": "high",
-          "note": "Anthropic subscription policy toward third-party harnesses changed during 2026 (see 03-keywords-competitors.md section 7); the OpenClaw doc is OpenClaw's own reading, not an Anthropic notice."
+          "checked": "2026-12-28",
+          "confidence": "high"
         },
         "pricing": {
-          "value": "Free and open source (MIT). 'No subscription. No hosted tier. No token.' Model usage is paid to whichever provider you connect.",
-          "source_url": "https://openclaw.ai/",
-          "checked": "2026-11-12",
+          "value": "Free, MIT. 'There is no paid tier, hosted service, token, or venture funding.' You pay the model provider and any server.",
+          "source_url": "https://docs.openclaw.ai/help/faq/what-is-openclaw",
+          "checked": "2026-12-28",
           "confidence": "high"
         },
         "scheduling": {
@@ -70,11 +69,10 @@
           "confidence": "high"
         },
         "security": {
-          "value": "GitHub lists 722 published security advisories for the repo (14 critical, 249 high, 390 medium, 69 low) as of 2026-11-12, first published 2026-01-31 (e.g. '1-Click RCE via Authentication Token Exfiltration From gatewayUrl', GHSA-g8p2-7wf7-98mq) and many critical gateway privilege-escalation and sandbox-escape advisories in Feb to Apr 2026. Separately, Koi Security's audit of 2,857 ClawHub skills found 341 malicious ones (reported by The Hacker News, 2026-02-02). OpenClaw has since partnered with VirusTotal and NVIDIA for skill scanning and completed a Trail of Bits audit via OpenAI's 'Patch the Planet' initiative (per its blog).",
+          "value": "723 published advisories on GitHub on 28 December 2026: 14 critical, 250 high, 390 medium, 69 low.",
           "source_url": "https://github.com/openclaw/openclaw/security/advisories",
-          "checked": "2026-11-12",
-          "confidence": "high",
-          "note": "Advisory counts from `gh api repos/openclaw/openclaw/security-advisories?state=published`. ClawHub malware source (secondary): https://thehackernews.com/2026/02/researchers-find-341-malicious-clawhub.html . Koi's own post did not render. Release reliability: OpenClaw apologised for broken 2026.4.24 to 2026.4.29 releases (https://openclaw.ai/blog/openclaw-rough-week, 2026-05-05)."
+          "checked": "2026-12-28",
+          "confidence": "high"
         },
         "status": {
           "value": "Naming: 'Clawd' (Nov 2025, renamed after Anthropic's legal team asked), then 'Moltbot', then 'OpenClaw' announced 2026-01-29 (the repo's Docker advisory still says 'Clawdbot'). Creator Peter Steinberger announced on 2026-02-14 he is joining OpenAI and that OpenClaw 'will move to a foundation and stay open and independent'. The OpenClaw Foundation, a US 501(c)(3), was announced 2026-07-08 with a full-time staff; it says OpenAI has committed to keep the project open and independent.",
@@ -82,12 +80,36 @@
           "checked": "2026-11-12",
           "confidence": "high",
           "note": "Naming history: https://openclaw.ai/blog/introducing-openclaw (2026-01-29). OpenAI move: https://steipete.me/posts/2026/openclaw (2026-02-14); Help Net Security reported it 2026-02-16 (https://www.helpnetsecurity.com/2026/02/16/openclaw-creator-peter-steinberger-joins-openai/). 'Clawdbot' spelling is from advisory GHSA-mc68-q9jw-2h3v."
+        },
+        "claude_billing": {
+          "value": "Anthropic counts `claude -p` toward plan limits, but may treat OpenClaw's requests as third-party use and charge extra usage instead.",
+          "source_url": "https://docs.openclaw.ai/providers/anthropic",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "uninstall": {
+          "value": "`openclaw uninstall` removes service, state, workspace and app by scope; the CLI is removed separately. `openclaw backup create` first.",
+          "source_url": "https://docs.openclaw.ai/install/uninstall",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "hosting": {
+          "value": "VPS is the docs' pick for always on; laptop is simplest; a Mac is only needed for macOS-only tools and iMessage.",
+          "source_url": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "migration": {
+          "value": "Imports from Claude, Codex and Hermes with `openclaw migrate`.",
+          "source_url": "https://docs.openclaw.ai/cli/migrate",
+          "checked": "2026-12-28",
+          "confidence": "high"
         }
       }
     },
     "hermes-agent": {
       "name": "Hermes Agent (Nous Research)",
-      "url": "https://hermes-agent.nousresearch.com/",
+      "url": "https://hermesagent.com/",
       "fields": {
         "what_it_is": {
           "value": "Open-source AI agent from Nous Research with persistent memory and self-created skills, reachable from a desktop app, terminal or messaging apps.",
@@ -103,11 +125,10 @@
           "note": "VPS quote from https://github.com/NousResearch/hermes-agent README."
         },
         "platforms": {
-          "value": "Desktop app for macOS 12+ and Windows 10/11 (Microsoft Store or .exe); Linux via terminal install; Android via Termux package. Chat: Telegram, Discord, Slack, WhatsApp, Signal, Email, CLI.",
-          "source_url": "https://hermes-agent.nousresearch.com/",
-          "checked": "2026-11-12",
-          "confidence": "high",
-          "note": "Termux detail from the GitHub README. No iOS app found."
+          "value": "Desktop for macOS 12+, Windows 10/11 and Linux (terminal install); Hermes Mobile on iOS and Android; hosted Hermes Web; Telegram, Discord, Slack, WhatsApp, Signal, email, CLI.",
+          "source_url": "https://hermesagent.com/",
+          "checked": "2026-12-28",
+          "confidence": "high"
         },
         "setup": {
           "value": "Desktop app download, or a terminal one-liner (curl install script on macOS/Linux/WSL2, PowerShell on Windows). README quickstart says 'Install, setup, first conversation in 2 minutes'. You must connect a model provider.",
@@ -116,15 +137,15 @@
           "confidence": "high"
         },
         "ai_models": {
-          "value": "Any provider: Nous Portal (OAuth subscription), OpenRouter, OpenAI, own endpoints, Ollama/vLLM. Subscription sign-in: ChatGPT/Codex via ChatGPT OAuth; Anthropic OAuth only on a Claude Max plan and it bills only purchased extra usage, never the base Max allowance; Claude Pro cannot use it. API keys also supported.",
-          "source_url": "https://hermes-agent.nousresearch.com/docs/integrations/providers",
-          "checked": "2026-11-12",
+          "value": "ChatGPT sign-in works. Claude sign-in needs Max plus purchased extra usage credits and never uses the base allowance; Claude Pro cannot use it. API keys, OpenRouter, local models.",
+          "source_url": "https://hermesagent.com/docs/integrations/providers",
+          "checked": "2026-12-28",
           "confidence": "high"
         },
         "pricing": {
-          "value": "Software free (MIT). Nous Portal plans: Free $0 pay-as-you-go (free models only); Plus $20/month; Super $100/month (5x Plus usage); Ultra $200/month (10x Plus). Paid tiers include 200+ models, hosted tools and one cloud agent (Plus 4 GB RAM/25 GB disk, Super 4 GB/100 GB, Ultra 8 GB/100 GB).",
-          "source_url": "https://hermes-agent.nousresearch.com/",
-          "checked": "2026-11-12",
+          "value": "MIT software free. Nous Portal: Free $0 pay as you go, Plus $20, Super $100, Ultra $200 a month; paid tiers include usage and one cloud agent (Plus 4 GB RAM, 25 GB disk).",
+          "source_url": "https://hermesagent.com/",
+          "checked": "2026-12-28",
           "confidence": "high"
         },
         "scheduling": {
@@ -152,11 +173,10 @@
           "confidence": "high"
         },
         "security": {
-          "value": "No published GitHub security advisories returned by the GitHub API for the repo on 2026-11-12. Docs list command approval, DM pairing and container isolation; five sandbox backends (local, Docker, SSH, Singularity, Modal).",
+          "value": "4 published advisories on GitHub on 28 December 2026 (3 high, 1 medium).",
           "source_url": "https://github.com/NousResearch/hermes-agent/security/advisories",
-          "checked": "2026-11-12",
-          "confidence": "medium",
-          "note": "Absence of advisories is not evidence of absence of vulnerabilities."
+          "checked": "2026-12-28",
+          "confidence": "high"
         },
         "status": {
           "value": "Active; maintained by Nous Research. Hostinger sells a 'Managed Hermes Agent' alongside managed OpenClaw.",
@@ -164,6 +184,12 @@
           "checked": "2026-11-12",
           "confidence": "medium",
           "note": "Hostinger mention: https://www.hostinger.com/pricing/ai-automations"
+        },
+        "migration": {
+          "value": "`hermes import-agent openclaw` moves persona, memory and skills, with a preview; keys only with --migrate-secrets.",
+          "source_url": "https://hermesagent.com/docs/guides/migrate-from-openclaw",
+          "checked": "2026-12-28",
+          "confidence": "high"
         }
       }
     },
@@ -263,9 +289,9 @@
           "confidence": "high"
         },
         "runs_where": {
-          "value": "Both: the desktop app works in folders and apps on your computer; tasks started from the phone 'keep working in the cloud even when your laptop is closed'.",
-          "source_url": "https://claude.com/product/cowork",
-          "checked": "2026-11-12",
+          "value": "Tasks run in Anthropic's cloud and continue with the laptop closed. Local files, your browser and your screen need the Claude Desktop app open.",
+          "source_url": "https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork",
+          "checked": "2026-12-28",
           "confidence": "high"
         },
         "platforms": {
@@ -289,9 +315,9 @@
           "note": "Exact model list per plan not captured."
         },
         "pricing": {
-          "value": "Free $0 (no hand off/schedule tasks); Pro $20/month monthly or $17/month annual ($200 up front); Max $100/month (5x Pro usage); Ultra $200/month; Team $20/seat/month annual or $25 monthly (Cowork included on standard and premium seats). Cowork works with a paid plan.",
+          "value": "Free $0; Pro $20/mo or $200/yr; Max $100/mo; Ultra $200/mo; Team standard seat $25/mo or $20 on annual. Handing off and scheduling tasks needs a paid plan.",
           "source_url": "https://claude.com/pricing",
-          "checked": "2026-11-12",
+          "checked": "2026-12-28",
           "confidence": "high"
         },
         "scheduling": {
@@ -326,9 +352,9 @@
           "confidence": "medium"
         },
         "status": {
-          "value": "Banner on 2026-11-12: 'Claude Cowork is now just Claude. Rolling out to Pro, Max, and Ultra, with more plans to follow.' Cowork capabilities are folded into Claude automatically when a task needs files.",
+          "value": "Part of Claude on Pro, Max, Ultra, Team and Enterprise; some organisations still have it separately.",
           "source_url": "https://claude.com/product/cowork",
-          "checked": "2026-11-12",
+          "checked": "2026-12-28",
           "confidence": "high"
         }
       }
@@ -1145,7 +1171,7 @@
     },
     "openclaw-hosting": {
       "name": "Managed OpenClaw hosting offers",
-      "url": "https://www.hostinger.com/openclaw",
+      "url": "https://www.hostinger.com/managed-openclaw",
       "fields": {
         "what_it_is": {
           "value": "Third-party services that install and run OpenClaw for you on a hosted server.",
@@ -1178,11 +1204,11 @@
           "confidence": "high"
         },
         "pricing": {
-          "value": "Hostinger Managed OpenClaw: $4.99/month on a 24-month term ($119.76 paid up front), renews at $11.99/month (Black Friday promo shown 2026-11-12). Elestio fully managed OpenClaw: from $16/month (compute, storage, bandwidth, updates, backups included).",
-          "source_url": "https://www.hostinger.com/openclaw",
-          "checked": "2026-11-12",
+          "value": "Hostinger Managed OpenClaw 1 vCPU, 4 GB: $4.99/mo on 24 months ($119.76 up front), renews $9.99/mo. Elestio from $16/mo for 2 vCPU, 4 GB, billed by the hour.",
+          "source_url": "https://www.hostinger.com/managed-openclaw",
+          "checked": "2026-12-28",
           "confidence": "high",
-          "note": "Elestio: https://elest.io/open-source/openclaw . Hostinger promo prices vary by region and date. Also note Genspark Claw Cloud Computer from $9.99/month (promo) as an OpenClaw-style hosted alternative."
+          "note": "Elestio: https://elest.io/open-source/openclaw"
         },
         "scheduling": {
           "value": "Inherits OpenClaw's scheduler.",
@@ -1220,6 +1246,13 @@
           "source_url": "https://www.hostinger.com/openclaw",
           "checked": "2026-11-12",
           "confidence": "high"
+        },
+        "self_hosting_costs": {
+          "value": "Mac mini from $899 (M6, 16 GB, 256 GB). DigitalOcean Droplet $6/mo for 1 GB, $12 for 2 GB. Raspberry Pi $35 to $80 once, per OpenClaw. Oracle Always Free ARM. Hetzner from 5.49 euro/mo before VAT for 1 GB; OpenClaw's Hetzner guide asks for 6 GB.",
+          "source_url": "https://www.apple.com/shop/buy-mac/mac-mini",
+          "checked": "2026-12-28",
+          "confidence": "high",
+          "note": "others: digitalocean.com/pricing/droplets, docs.openclaw.ai/install/raspberry-pi, /oracle, /hetzner"
         }
       }
     },
@@ -1258,9 +1291,9 @@
           "confidence": "high"
         },
         "own_computer": {
-          "value": "Bots run commands on your own desktop only if you allow it under Settings > Computer > 'Execution on this computer', which by default asks every time. An optional 'Route traffic through this computer' setting makes sites see your home connection.",
+          "value": "Runs commands on your desktop only if you allow it; asks each time by default.",
           "source_url": "https://docs.x.ai/grok-bot/faq.md",
-          "checked": "2026-11-20",
+          "checked": "2026-12-28",
           "confidence": "high"
         },
         "platforms": {
@@ -1270,22 +1303,21 @@
           "confidence": "high"
         },
         "setup": {
-          "value": "Download the app and sign in with a Cursor account; it needs a paid plan that includes Grok Bot (or a one-time trial credit on some accounts).",
+          "value": "Signs in with a Grok Build account (the docs' new name for what they called a Cursor account in November).",
           "source_url": "https://docs.x.ai/grok-bot/faq.md",
-          "checked": "2026-11-20",
-          "confidence": "medium",
-          "note": "combined from the faq (cursor sign-in, trial) and the pricing page"
+          "checked": "2026-12-28",
+          "confidence": "high"
         },
         "ai_models": {
-          "value": "Grok Bot picks the model and there is no model picker. A task may run on a first-party SpaceXSI (Grok) model or on a third-party model from a provider on Cursor's sub-processor list (the docs mention Opus 5.5). The model used is not shown to the user, and you cannot bring your own model or API key.",
+          "value": "Grok Bot picks the model for each task, first-party or third-party, does not show it, and has no model picker.",
           "source_url": "https://docs.x.ai/grok-bot/faq.md",
-          "checked": "2026-11-20",
+          "checked": "2026-12-28",
           "confidence": "high"
         },
         "pricing": {
-          "value": "On The X Subscription, Grok Bot is included in Premium ($30/mo or $300/yr), Super ($100/mo) and Ultra ($200/mo). It is NOT included in Free or Plus ($8/mo). Team seats cost $30/$100/$200. There is no separate Grok Bot subscription.",
+          "value": "Included on The X Subscription's Premium ($30/mo or $300/yr), Super ($100/mo) and Ultra ($200/mo). Not on Free or Plus ($8/mo). Team seats $30, $100, $200. No separate Grok Bot subscription.",
           "source_url": "https://docs.x.ai/x-subscription/pricing.md",
-          "checked": "2026-11-20",
+          "checked": "2026-12-28",
           "confidence": "high"
         },
         "pricing_legacy": {
@@ -1295,9 +1327,9 @@
           "confidence": "high"
         },
         "usage_limits": {
-          "value": "There is a weekly usage pool, shared with Grok and Cursor on The X Subscription. It is metered by agent steps and tokens, not by message count. Usage past the pool draws on prepaid credits (X Subscription) or on-demand billing (legacy Cursor). Super gets 15x and Ultra 50x the Plus base, versus 4x on Premium. No absolute numbers are published. Routines must be at least 5 minutes apart.",
+          "value": "Weekly pool shared by Grok, Grok Bot and Grok Build, first-party usage only. Past it, prepaid credits. Premium 4x, Super 15x, Ultra 50x the Plus base; no absolute numbers.",
           "source_url": "https://docs.x.ai/x-subscription/usage-limits.md",
-          "checked": "2026-11-20",
+          "checked": "2026-12-28",
           "confidence": "high"
         },
         "trial": {
@@ -1331,10 +1363,11 @@
           "confidence": "high"
         },
         "multi_agent": {
-          "value": "Yes. Users run many Bots in parallel, typically with a 'primary Bot' that reports on the others. Bots can message each other, hand off work, and coordinate in group chats. Team Bots can be shared with coworkers.",
-          "source_url": "https://docs.x.ai/grok-bot/overview.md",
-          "checked": "2026-11-20",
-          "confidence": "high"
+          "value": "Many bots, one shared cloud computer per user. Group chats take two to six bots. 'Do not use separate Bots as a security boundary.'",
+          "source_url": "https://docs.x.ai/grok-bot/chat-and-collaboration.md",
+          "checked": "2026-12-28",
+          "confidence": "high",
+          "note": "boundary wording is from grok-bot/faq.md"
         },
         "privacy": {
           "value": "Grok Bot uses Cursor authentication and data settings. It requires cloud data storage, so Cursor's Legacy Privacy Mode is not supported. Training opt-out follows Cursor privacy settings. Data can go to any provider on Cursor's sub-processor list, and team model allowlists do not apply to Grok Bot. Backend retention follows Cursor terms.",
@@ -1388,6 +1421,351 @@
           "value": "Live; beta label since launch on 11 August 2026. Usage limits were cut in early November 2026 after Musk said serving costs were unsustainably high.",
           "source_url": "https://x.com/elonmusk/status/2116992258520064397",
           "checked": "2026-11-20",
+          "confidence": "high"
+        }
+      }
+    },
+    "muse": {
+      "name": "Muse (Meta)",
+      "url": "https://muse.ai/",
+      "fields": {
+        "what_it_is": {
+          "value": "One personal AI agent for errands, email, bookings, shopping and longer goals, on its own cloud computer (Muse Secure VM).",
+          "source_url": "https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "pricing": {
+          "value": "Free with a usage limit. Power $20/mo: 500M Muse tokens a week, ten phone calls a day. Max $100/mo: 3B tokens a week, 20 calls a day. At the free limit you wait for the reset or upgrade.",
+          "source_url": "https://www.meta.com/help/subscriptions/1021145227643680/",
+          "checked": "2026-12-28",
+          "confidence": "high",
+          "note": "The help page gives no number for the free limit."
+        },
+        "availability": {
+          "value": "18+. US from 8 September 2026; Singapore (October), Australia and UK (November), EU and India (December, India on iOS and WhatsApp with Android coming). Not everywhere: the help page still says limited testing.",
+          "source_url": "https://about.fb.com/news/2026/12/meet-muse-your-personal-ai-agent-now-in-the-eu/",
+          "checked": "2026-12-28",
+          "confidence": "high",
+          "note": "UK, India, Singapore and Australia each have their own Meta newsroom post."
+        },
+        "platforms": {
+          "value": "iOS, Android, muse.ai, WhatsApp, and Muse on Mac.",
+          "source_url": "https://about.fb.com/news/2026/11/introducing-muse-in-the-uk-a-personal-ai-agent-you-control/",
+          "checked": "2026-12-28",
+          "confidence": "high",
+          "note": "Muse on Mac is from muse.ai/security-and-privacy"
+        },
+        "ai_models": {
+          "value": "Meta's own Muse Spark models.",
+          "source_url": "https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "privacy": {
+          "value": "Meta says the design isolates users from each other and limits staff access by policy, but 'does not prevent Meta from accessing data when necessary to support, secure or operate the service'. Sanitised conversations train models by default; there is an opt-out. A confidential VM is announced, not out.",
+          "source_url": "https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "memory": {
+          "value": "You can read, edit or delete what it remembers, or ask it to forget.",
+          "source_url": "https://muse.ai/security-and-privacy",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "multi_agent": {
+          "value": "One Muse per person. Muse Network lets your Muse coordinate with other people's.",
+          "source_url": "https://about.fb.com/news/2026/12/muse-network-connect-your-muses-and-get-more-done-together/",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        }
+      }
+    },
+    "openai-dots": {
+      "name": "dots (OpenAI)",
+      "url": "https://chatgpt.com/dots",
+      "fields": {
+        "what_it_is": {
+          "value": "A proactive assistant inside ChatGPT with its own cloud computer. One personal dot.",
+          "source_url": "https://help.openai.com/en/articles/20001530-getting-started-with-your-dot",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "pricing": {
+          "value": "Included with ChatGPT Plus ($20/mo), Pro and Business. Not on Free or Go. Daily limit on Plus, temporarily raised. Enterprise billing starts 14 January 2027.",
+          "source_url": "https://help.openai.com/en/articles/20001530-getting-started-with-your-dot",
+          "checked": "2026-12-28",
+          "confidence": "high",
+          "note": "Plus price: https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus"
+        },
+        "availability": {
+          "value": "Worldwide on Plus, Pro and Business since 2 December 2026, including the EEA, UK and Switzerland, 18+.",
+          "source_url": "https://openai.com/index/bringing-dots-to-more-people-in-chatgpt/",
+          "checked": "2026-12-28",
+          "confidence": "high",
+          "note": "The help page says some Plus accounts may still be waiting."
+        },
+        "platforms": {
+          "value": "ChatGPT on web, desktop, iOS and Android; Slack; calls in ChatGPT; texting in beta for some Pro users in the US, Canada and Mexico.",
+          "source_url": "https://help.openai.com/en/articles/20001530-getting-started-with-your-dot",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "own_computer": {
+          "value": "Off by default; allowed through the ChatGPT desktop app, which must stay open.",
+          "source_url": "https://help.openai.com/en/articles/20001530-getting-started-with-your-dot",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "memory": {
+          "value": "To delete the dot's own saved memories you delete the dot.",
+          "source_url": "https://help.openai.com/en/articles/20001530-getting-started-with-your-dot",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        }
+      }
+    },
+    "claude-duet": {
+      "name": "Claude Duet (Anthropic)",
+      "url": "https://claude.com/product/claude-duet",
+      "fields": {
+        "what_it_is": {
+          "value": "A proactive agent app on its own cloud computer: one main thread plus channels, a morning brief, check-ins every few hours, reminders and routines.",
+          "source_url": "https://support.claude.com/en/articles/17631495-get-started-with-claude-duet",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "pricing": {
+          "value": "No extra cost on Pro ($20/mo, or $17 on annual), Max ($100), Ultra ($200) and Team. Uses the same plan limits. Background work counts to the weekly limit, not the five-hour one.",
+          "source_url": "https://support.claude.com/en/articles/17631495-get-started-with-claude-duet",
+          "checked": "2026-12-28",
+          "confidence": "high",
+          "note": "plan prices: https://claude.com/pricing"
+        },
+        "availability": {
+          "value": "153 countries by billing country, no waitlist. Not the UK, Switzerland or the EEA yet.",
+          "source_url": "https://support.claude.com/en/articles/17631495-get-started-with-claude-duet",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "platforms": {
+          "value": "iPhone, Android, Mac and claude.ai/duet.",
+          "source_url": "https://support.claude.com/en/articles/17631495-get-started-with-claude-duet",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "ai_models": {
+          "value": "You choose the Claude model and effort for chat and tasks you start; briefs, check-ins and scheduled tasks use defaults.",
+          "source_url": "https://support.claude.com/en/articles/17631495-get-started-with-claude-duet",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "limits": {
+          "value": "No phone calls or texts to other people. Can't see files on your computer except what you attach or, through the Mac app, allow.",
+          "source_url": "https://support.claude.com/en/articles/17631495-get-started-with-claude-duet",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        }
+      }
+    },
+    "claude-code": {
+      "name": "Claude Code (Anthropic)",
+      "url": "https://code.claude.com/docs/en/overview",
+      "fields": {
+        "pricing": {
+          "value": "On Pro, Max, Ultra, Team and Enterprise, not Free.",
+          "source_url": "https://claude.com/pricing",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "scheduling": {
+          "value": "Cloud scheduled tasks start on a schedule, an API call or a GitHub event. Research preview. 100 scheduled runs an hour per account.",
+          "source_url": "https://code.claude.com/docs/en/routines",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "remote": {
+          "value": "Remote Control steers a session on your own machine from a phone; the computer has to stay on.",
+          "source_url": "https://code.claude.com/docs/en/remote-control",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "terms": {
+          "value": "OAuth sign-in is for ordinary use of Claude Code and other native Anthropic apps. Anthropic does not permit third-party developers to offer Claude.ai login in their own applications. It does not stop an end user signing in to the unmodified Claude Code binary with their own subscription.",
+          "source_url": "https://code.claude.com/docs/en/legal-and-compliance",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        }
+      }
+    },
+    "rakazo": {
+      "name": "Rakazo (Inbox Zero)",
+      "url": "https://rakazo.com/",
+      "fields": {
+        "what_it_is": {
+          "value": "Open-source team of bots, each with memory, routines, apps and a computer.",
+          "source_url": "https://github.com/elie222/rakazo",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "pricing": {
+          "value": "Self-hosted free. Hosted: Standard $20 ($16 on yearly), Pro $50, Max $100, Ultra $200 a month, AI included. Standard includes $7.50 of computer time a month. 7-day trial. Managed dedicated server $300/mo.",
+          "source_url": "https://rakazo.com/pricing",
+          "checked": "2026-12-28",
+          "confidence": "high",
+          "note": "Older listings say $15, $49 and $99."
+        },
+        "open_source": {
+          "value": "Apache-2.0.",
+          "source_url": "https://github.com/elie222/rakazo",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "platforms": {
+          "value": "Web, macOS, Windows, Linux, iPhone (App Store), Android (Google Play). Chat apps: Teams, Slack, Telegram, WhatsApp, iMessage, SMS, Feishu/Lark.",
+          "source_url": "https://rakazo.com/docs/messaging-apps",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "setup": {
+          "value": "Desktop app needs Docker, except on Apple silicon Macs with macOS 26 or later. Server: 2 vCPU, 4 GB RAM, plus HTTPS in front.",
+          "source_url": "https://github.com/elie222/rakazo",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "ai_models": {
+          "value": "ChatGPT sign-in, Claude Pro or Max sign-in, API keys, local models.",
+          "source_url": "https://rakazo.com/docs/model-subscriptions",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "import": {
+          "value": "From OpenClaw, Hermes, Grok Bot and ChatGPT or Claude.",
+          "source_url": "https://rakazo.com/docs/import-an-agent",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        }
+      }
+    },
+    "openmausbot": {
+      "name": "OpenMausBot (MausBot)",
+      "url": "https://mausbot.com/",
+      "fields": {
+        "pricing": {
+          "value": "App free. Cloud: Starter $15 (5 bots awake, 100 computer-hours, up to 30 GB), Pro $49 (300 hours, 100 GB), Max $99 (800 hours, 200 GB). Team $40 for 2 people, $12 each extra. AI not included on any plan.",
+          "source_url": "https://mausbot.com/pricing",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "open_source": {
+          "value": "Apache 2.0, except the enterprise/ folder, which is source-available and needs a key in production.",
+          "source_url": "https://github.com/milind-soni/OpenMausBot/blob/main/LICENSING.md",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "platforms": {
+          "value": "macOS, Windows x64, Ubuntu .deb or AppImage, Fedora .rpm, iPhone and iPad (App Store), Android (Google Play). Slack on Pro, Max and Team.",
+          "source_url": "https://mausbot.com/download",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "ai_models": {
+          "value": "Your Claude, ChatGPT or Grok plan, or an API key.",
+          "source_url": "https://mausbot.com/pricing",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "own_server": {
+          "value": "From the desktop app over SSH (key sign-in, no root, no Docker), or `npx openmausbot serve`.",
+          "source_url": "https://github.com/milind-soni/OpenMausBot/blob/main/docs/self-hosting.md",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        }
+      }
+    },
+    "openbot": {
+      "name": "OpenBot (CopilotKit)",
+      "url": "https://open.bot/",
+      "fields": {
+        "pricing": {
+          "value": "Free on your computer for one person. OpenBot Cloud: first 500 completed runs free. Team: $5 per active user a month for the first five, up to $29 for each added user.",
+          "source_url": "https://open.bot/pricing",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "open_source": {
+          "value": "App source MIT. It depends on CopilotKit Intelligence, licensed separately: free local license, paid for production.",
+          "source_url": "https://github.com/CopilotKit/OpenBot",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "platforms": {
+          "value": "Mac and Windows desktop, web, iOS, Android. No Linux desktop app. Slack and Teams in early access.",
+          "source_url": "https://open.bot/download",
+          "checked": "2026-12-28",
+          "confidence": "high",
+          "note": "Linux: open.bot/guides/use-chatgpt-or-claude-plan-ai-agent, dated 2 December 2026"
+        },
+        "ai_models": {
+          "value": "ChatGPT Plus, Pro, Team or Enterprise; Claude Pro, Max, Team or Enterprise; API keys; self-hosted models.",
+          "source_url": "https://open.bot/guides/use-chatgpt-or-claude-plan-ai-agent",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "setup": {
+          "value": "Desktop setup signs you in to a free CopilotKit account.",
+          "source_url": "https://open.bot/guides/use-chatgpt-or-claude-plan-ai-agent",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "approvals": {
+          "value": "Deleting, sending to other people, sharing, posting and paying ask by default.",
+          "source_url": "https://open.bot/guides/use-chatgpt-or-claude-plan-ai-agent",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        }
+      }
+    },
+    "turnstone": {
+      "name": "Turnstone (Crow Inc.)",
+      "url": "https://turnstone.bot/",
+      "fields": {
+        "pricing": {
+          "value": "Free on your computer with your own AI. Cloud Standard $49 (2 CPUs, 8 GB, 75 GB), Pro $99 a month. Optional credits from $10.",
+          "source_url": "https://turnstone.bot/pricing",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "platforms": {
+          "value": "Mac, Windows, Linux beta (Ubuntu 24.04+). iPhone through TestFlight, Android invite-only beta. Own Ubuntu server.",
+          "source_url": "https://turnstone.bot/facts",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "ai_models": {
+          "value": "ChatGPT, Claude, Gemini, Cursor and Grok accounts (Grok and Cursor on Mac only), API keys, Ollama.",
+          "source_url": "https://turnstone.bot/facts",
+          "checked": "2026-12-28",
+          "confidence": "high"
+        },
+        "open_source": {
+          "value": "No open licence found on its site.",
+          "source_url": "https://turnstone.bot/facts",
+          "checked": "2026-12-28",
+          "confidence": "high",
+          "note": "Absence on the site, not a statement by the company."
+        }
+      }
+    },
+    "nanoclaw": {
+      "name": "NanoClaw",
+      "url": "https://nanoclaw.dev/",
+      "fields": {
+        "what_it_is": {
+          "value": "Small MIT-licensed, self-hosted assistant; each agent runs in its own Linux container. Slack, WhatsApp, Telegram, Discord and more. Installs Docker if missing.",
+          "source_url": "https://github.com/nanocoai/nanoclaw",
+          "checked": "2026-12-28",
           "confidence": "high"
         }
       }

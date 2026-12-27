@@ -16,6 +16,7 @@
 # ~/.config/duskbot/dusk.env by deploy/env.mjs in the Dusk Bot repo; LANDING_ENV sends a ready env file instead. with
 # neither, the env already on the server stays. the preview app keeps the env already on the server.
 set -euo pipefail
+[ -z "${DUSK_SEO_DRAFT:-}" ] || { echo "error: DUSK_SEO_DRAFT is for checking words, never for a deploy" >&2; exit 1; }
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DUSK_REPO="${DUSK_REPO:-$(cd "$HERE/../.." && pwd)}"

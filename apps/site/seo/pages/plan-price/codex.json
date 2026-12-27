@@ -1,0 +1,107 @@
+{
+  "path": "/ai-plans/codex",
+  "type": "plan-price",
+  "title": "Codex pricing: which ChatGPT plan you need, and API cost",
+  "nav": "codex pricing",
+  "h1": "how much does codex cost?",
+  "description": "Codex comes with ChatGPT, and the CLI starts at Plus for {{chatgpt.plus.month}} a month. Messages per five hours by model, what a task costs in credits, and the API price.",
+  "keyword": "codex pricing",
+  "keywords": [
+    "codex pricing",
+    "openai codex cost",
+    "codex cli pricing",
+    "is codex free",
+    "codex credits"
+  ],
+  "answer": "codex has no separate price. it comes with chatgpt, and the version you can use in a terminal starts at plus, {{chatgpt.plus.month}} a month. free and go get a limited codex in the desktop app. on plus, openai estimates {{chatgpt.facts.sol_low}} to {{chatgpt.facts.sol_high}} messages every five hours on gpt-6.2 sol. an api key bills by the token instead.[^codex-pricing]",
+  "tags": [
+    "codex",
+    "chatgpt",
+    "pricing"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/chatgpt",
+    "/ai-plans/claude-code-vs-codex",
+    "/ai-plans/codex-vs-cursor",
+    "/ai-plans/chatgpt-limits"
+  ],
+  "art": {
+    "label": "Codex",
+    "props": [
+      "s-computer",
+      "s-coins"
+    ],
+    "bubble": "the model sets the pace"
+  },
+  "og_line": "included with chatgpt, or by the token.",
+  "sections": [
+    {
+      "h": "codex by plan",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "chatgpt.free",
+          "chatgpt.go",
+          "chatgpt.plus",
+          "chatgpt.pro_100",
+          "chatgpt.pro_200",
+          "chatgpt.pro_500"
+        ],
+        "cols": [
+          "month",
+          "tool",
+          "usage",
+          "read"
+        ]
+      },
+      "md": "**cli, ide and cloud start at plus.** below that you get a taste on desktop."
+    },
+    {
+      "h": "how far plus goes in five hours",
+      "md": "**the model matters more than the plan.** luna gives about {{ratio chatgpt.facts.luna_low chatgpt.facts.astra_low}} times the messages of astra.\n\n| model | messages in five hours on plus |\n| --- | --- |\n| gpt-6.3 astra | {{chatgpt.facts.astra_low}} to {{chatgpt.facts.astra_high}} |\n| gpt-6.2 sol | {{chatgpt.facts.sol_low}} to {{chatgpt.facts.sol_high}} |\n| gpt-6 luna | {{chatgpt.facts.luna_low}} to {{chatgpt.facts.luna_high}} |\n\nopenai says these are estimates, not fixed limits. the low end is long work, the high end is small edits. a weekly limit may stop you first.[^codex-pricing]"
+    },
+    {
+      "h": "codex on an api key",
+      "show": {
+        "t": "breakeven",
+        "plans": [
+          "chatgpt.plus"
+        ],
+        "models": [
+          "gpt-6.3-astra",
+          "gpt-6.2-sol",
+          "gpt-6-luna"
+        ]
+      },
+      "md": "**{{chatgpt.plus.month}} is about {{jobs gpt-6.2-sol coding chatgpt.plus.month}} hours of our example session on sol.** with a key you lose the cloud features, such as github review and slack.[^codex-pricing]"
+    },
+    {
+      "h": "what a task costs in credits",
+      "md": "**a typical task on sol uses {{chatgpt.facts.task_low}} to {{chatgpt.facts.task_high}} credits.** that is openai's figure.[^codex-pricing] credits are what you buy to keep going after the included allowance.\n\ntwo switches spend them faster. fast mode doubles the rate on the newest models. higher reasoning uses more tokens for the same prompt."
+    },
+    {
+      "h": "pick by the shape of your week",
+      "md": "- **a few sessions a week:** plus, on sol.\n- **you stop every afternoon:** pro 100, which has no five-hour limit.[^chatgpt-pro]\n- **build servers:** an api key.\n- **lots of small edits:** stay on plus and switch to luna.\n\ncodex can also answer from your phone. dusk bot signs in to the codex cli on your machine and gives you a chat for it. it needs that machine awake, or a dusk cloud computer from $20 a month.[^dusk-cloud]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "is codex free with chatgpt?",
+      "a": "partly. free and go include a limited codex in the desktop app. the cli, ide extension and cloud come with plus and up.[^codex-pricing]"
+    },
+    {
+      "q": "do codex and chatgpt share one limit?",
+      "a": "yes on pro and business. openai is rolling out the shared allowance to plus.[^chatgpt-models]"
+    },
+    {
+      "q": "can openai support reset my codex limit?",
+      "a": "no. openai says support can't reset chatgpt or codex limits.[^chatgpt-pro]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

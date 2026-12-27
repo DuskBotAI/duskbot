@@ -64,7 +64,7 @@
         "label": "starting a conversation",
         "cells": [
           "use the web without an install, or link telegram",
-          "desktop app, plus an iphone app or android browser paired to your computer or cloud"
+          "desktop app, plus iphone and android apps paired to your computer or cloud"
         ],
         "src": [
           3,
@@ -146,7 +146,7 @@
     },
     {
       "q": "can i message manus from telegram?",
-      "a": "**yes.** its launch post describes linking telegram and getting recurring summaries there.[^3] dusk has its own desktop and paired phone interface. get its iphone app from the app store. android uses the browser until the google play release.[^7]"
+      "a": "**yes.** its launch post describes linking telegram and getting recurring summaries there.[^3] dusk has its own desktop and paired phone interface. get the iphone app from the app store, or the android .apk from [our download page](/download).[^7]"
     }
   ],
   "sources": [
@@ -261,5 +261,8 @@
       ]
     ]
   },
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {"kind":"places","at":"credits leave one number unknown","h":"one bill or two","items":[{"pic":"coins","name":"manus","text":"one: models and cloud tasks, both paid in credits."},{"pic":"bill","name":"dusk bot","text":"two: your ai provider, plus hosting if you want it."}]}
+  ]
 }

@@ -46,7 +46,7 @@
     "dusk_title": "chatgpt",
     "dusk": [
       "you want to edit the plan for a deep research report before chatgpt starts looking for sources.[^6]",
-      "you want to save a draft as a source for future chats in the same project.[^products.chatgpt.projects_or_workspaces]"
+      "you want to branch a chat from one message and keep both drafts.[^1]"
     ]
   },
   "compare": {
@@ -62,11 +62,17 @@
           "finding the original source for a claim",
           "exploring different drafts from the same notes"
         ],
-        "src": [2, 1]
+        "src": [
+          2,
+          1
+        ]
       },
       {
         "fact": "products.sources_shown",
-        "of": ["perplexity", "chatgpt"],
+        "of": [
+          "perplexity",
+          "chatgpt"
+        ],
         "label": "can you see the sources?"
       },
       {
@@ -75,7 +81,10 @@
           "academic search for scholarly sources",
           "in deep research, the sites option lets you restrict a report to websites you name"
         ],
-        "src": [4, 6]
+        "src": [
+          4,
+          6
+        ]
       },
       {
         "label": "revising a draft",
@@ -83,7 +92,10 @@
           "perplexity pro keeps earlier versions of documents you create",
           "on the web, signed-in users can branch a chat from a message and keep both drafts"
         ],
-        "src": [8, 1]
+        "src": [
+          8,
+          1
+        ]
       },
       {
         "label": "from search to a document",
@@ -91,7 +103,10 @@
           "search and computer now share one chat for some free and pro users on the web outside the us",
           "chat and work share a conversation on pro and business. openai is bringing this to plus"
         ],
-        "src": [9, 10]
+        "src": [
+          9,
+          10
+        ]
       },
       {
         "label": "on the free plan",
@@ -99,7 +114,10 @@
           "web search and limited uploads. perplexity picks the model",
           "web search, file uploads and image creation. uploads and images have separate limits"
         ],
-        "src": [11, 12]
+        "src": [
+          11,
+          12
+        ]
       },
       {
         "label": "pdf size in a free chat",
@@ -107,7 +125,10 @@
           "up to 25 mb per file",
           "up to 512 mb and 2 million tokens per file. both limits apply"
         ],
-        "src": [13, 14]
+        "src": [
+          13,
+          14
+        ]
       },
       {
         "label": "what you pay for pro or plus",
@@ -115,7 +136,10 @@
           "perplexity pro starts at {{plans.perplexity.pro.year_month}} a month if you pay for a year",
           "chatgpt plus costs {{plans.chatgpt.plus.month}} a month. you pay one month at a time"
         ],
-        "src": [15, 16]
+        "src": [
+          15,
+          16
+        ]
       },
       {
         "label": "before you quote a report",
@@ -123,7 +147,10 @@
           "perplexity pulls out selected parts of a long file and can skip the passage you need",
           "chatgpt can invent a quotation or a reference"
         ],
-        "src": [13, 17]
+        "src": [
+          13,
+          17
+        ]
       }
     ]
   },

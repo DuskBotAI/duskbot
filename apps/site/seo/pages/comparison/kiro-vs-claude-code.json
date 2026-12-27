@@ -59,7 +59,10 @@
           "a team deciding what a feature should do",
           "a developer with a clear request or a failing test"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "what you review",
@@ -67,7 +70,11 @@
           "a feature spec with requirements, a design and tasks you can start individually",
           "the patch and test results, or the proposed changes in plan mode"
         ],
-        "src": [1, 2, 18]
+        "src": [
+          1,
+          2,
+          18
+        ]
       },
       {
         "label": "where the plan lives by default",
@@ -75,20 +82,29 @@
           "in the project under `.kiro/specs/`",
           "in your home folder under `~/.claude/plans`"
         ],
-        "src": [5, 6]
+        "src": [
+          5,
+          6
+        ]
       },
       {
         "fact": "agents.runs_on",
-        "of": ["kiro", "claude-code"],
+        "of": [
+          "kiro",
+          "claude-code"
+        ],
         "label": "where you can work"
       },
       {
         "label": "supported models",
         "cells": [
-          "claude, gpt and open weight models, depending on your plan",
+          "claude, gpt, grok and open weight models, depending on your plan",
           "claude models only"
         ],
-        "src": [3, 17]
+        "src": [
+          3,
+          17
+        ]
       },
       {
         "label": "without paying",
@@ -96,7 +112,11 @@
           "kiro free includes 50 credits a month and a smaller choice of models",
           "claude's free plan doesn't include claude code"
         ],
-        "src": [3, 7, 8]
+        "src": [
+          3,
+          7,
+          8
+        ]
       },
       {
         "label": "individual pro plan",
@@ -104,7 +124,10 @@
           "1,000 credits per full billing month",
           "a five-hour limit and a weekly limit, both shared with claude chat"
         ],
-        "src": [7, 4]
+        "src": [
+          7,
+          4
+        ]
       },
       {
         "label": "when pro runs out",
@@ -112,7 +135,10 @@
           "wait for the next billing month or buy a pack of credits",
           "wait for the limit to reset or pay for more usage at api rates"
         ],
-        "src": [9, 10]
+        "src": [
+          9,
+          10
+        ]
       }
     ]
   },

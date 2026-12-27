@@ -37,7 +37,7 @@
     "them_title": "perplexity computer",
     "them": [
       "you want each model's full report alongside the points they agree on.[^9]",
-      "you want to take over a cloud browser from your phone when a site asks you to sign in.[^14]",
+      "you want to try an agent before you pay. some free perplexity accounts get a few free computer turns.[^agents.perplexity-computer.free_way_in]",
       "your files have to stay on a machine that can run one of perplexity's local models.[^4]"
     ],
     "dusk_title": "claude cowork",
@@ -60,7 +60,11 @@
           "comparing independent reports from several ai models",
           "working from a claude chat or inside an installed windows app"
         ],
-        "src": [9, 2, 10]
+        "src": [
+          9,
+          2,
+          10
+        ]
       },
       {
         "label": "what to look for on the web",
@@ -68,7 +72,11 @@
           "search and computer in the us. instant replaces search for some free and pro accounts outside the us",
           "chat and cowork share a conversation in unified claude. some accounts still show both options"
         ],
-        "src": [3, 1, 2]
+        "src": [
+          3,
+          1,
+          2
+        ]
       },
       {
         "label": "who runs a new task",
@@ -76,7 +84,11 @@
           "perplexity's cloud by default, or a computer you choose on a paid plan",
           "anthropic's cloud in unified claude, even from the desktop app"
         ],
-        "src": [6, 5, 8]
+        "src": [
+          6,
+          5,
+          8
+        ]
       },
       {
         "label": "can a cloud task edit a file on my mac?",
@@ -84,7 +96,12 @@
           "no. for local files, use **this mac** in personal computer, perplexity's desktop app",
           "yes, while claude desktop is open and has access to the folder"
         ],
-        "src": [7, 4, 6, 5]
+        "src": [
+          7,
+          4,
+          6,
+          5
+        ]
       },
       {
         "label": "can the ai model run on my machine?",
@@ -92,7 +109,11 @@
           "yes, with local mode on a supported mac or portable computer on a supported pc. requires pro, max or enterprise",
           "no. anthropic runs the model for new tasks in unified claude"
         ],
-        "src": [4, 13, 8]
+        "src": [
+          4,
+          13,
+          8
+        ]
       },
       {
         "label": "control of installed apps",
@@ -100,7 +121,10 @@
           "supported mac apps only. the windows app can edit files",
           "mac and windows on pro, max and ultra. owner approval needed for the limited team and enterprise beta"
         ],
-        "src": [4, 10]
+        "src": [
+          4,
+          10
+        ]
       },
       {
         "label": "with the laptop off",
@@ -108,26 +132,42 @@
           "cloud research can continue without the laptop's folders",
           "cloud work continues. a scheduled task that needs a local folder can't run"
         ],
-        "src": [3, 6, 12]
+        "src": [
+          3,
+          6,
+          12
+        ]
       },
       {
         "label": "what pro covers",
         "cells": [
-          "weekly usage on paid consumer pro, then credits. model council in computer costs credits",
+          "weekly usage on paid consumer pro, then credits. without credits, tasks run at light effort only. model council in computer costs credits",
           "cowork draws on the same usage limits as chat"
         ],
-        "src": [11, 15, 2]
+        "src": [
+          11,
+          15,
+          2
+        ]
       },
       {
         "fact": "agents.runs_on",
-        "of": ["perplexity-computer", "claude-cowork"],
+        "of": [
+          "perplexity-computer",
+          "claude-cowork"
+        ],
         "label": "where to start a task"
       },
       {
         "fact": "agents.free_way_in",
-        "of": ["perplexity-computer", "claude-cowork"],
+        "of": [
+          "perplexity-computer",
+          "claude-cowork"
+        ],
         "label": "can i try it on a free account?",
-        "src": [5]
+        "src": [
+          5
+        ]
       }
     ]
   },
@@ -142,11 +182,11 @@
     },
     {
       "h": "does picking a folder keep other files out of reach?",
-      "md": "no. with **this mac** selected, perplexity computer can change files outside the folder you picked. by default, the limits come from your mac account and the permissions you gave the app.[^7]\n\nin perplexity's mac app, version 26.50.0 or later, you can restrict changes under **allowed folders**.[^7] the limit is off by default. even with it on, computer can still read other files.[^7] on windows, perplexity limits changes to selected folders and temporary folders by default.[^16]\n\nclaude cowork normally asks before permanently deleting files in a connected folder. that safeguard doesn't cover screen control. through an app you approve, claude can change or delete files outside the folder.[^8] for a spreadsheet edit, give claude a working folder and leave screen control off."
+      "md": "no. with **this mac** selected, perplexity computer can change or delete files outside the folder you picked. a deleted file may not go to the trash, so back up first.[^16] by default, the limits come from your mac account and the permissions you gave the app.[^7]\n\nin perplexity's mac app, version 26.50.0 or later, you can restrict changes under **allowed folders**.[^7] the limit is off by default. even with it on, computer can still read other files.[^7] on windows, perplexity limits changes to selected folders and temporary folders by default.[^16]\n\nclaude cowork normally asks before permanently deleting files in a connected folder. one yes covers the whole folder for the rest of the session.\n\nthat safeguard doesn't cover screen control, desktop extensions or local mcp servers. through an app you approve, claude can change or delete files outside the folder.[^8] for a spreadsheet edit, give claude a working folder and leave screen control off."
     },
     {
       "h": "can i keep the whole job on my computer?",
-      "md": "perplexity can keep the whole task on your machine with a local model on pro, max or enterprise. enterprise admins have to allow local models.[^4]\n\n**this mac** tells perplexity computer where to work with your files.[^6] **local** mode runs the model there too. in **hybrid** mode, the cloud still directs the work.[^4]\n\n| local option | what you need |\n| --- | --- |\n| local mode on mac | apple silicon, at least 32 gb of unified memory, macos 15 or later and perplexity app version 26.42.0 or later[^4] |\n| portable computer on windows or ubuntu with nvidia rtx | a geforce rtx or rtx pro card with at least 24 gb of video memory[^13] |\n| portable computer on nvidia dgx spark | dgx os. the machine already meets the memory requirement[^4][^13] |\n\nperplexity charges no computer credits for work the local model does. portable computer asks before sending a step to the cloud, where it costs credits.[^13]\n\non claude pro, max and ultra, new cowork conversations run in the cloud. tasks you started locally on those plans before 6 october can finish on your machine.[^5][^8] team and enterprise accounts with separate chat and cowork options can still run sessions on a member's computer.[^5]"
+      "md": "perplexity can keep the whole task on your machine with a local model on pro, max or enterprise. enterprise admins have to allow local models.[^4]\n\n**this mac** tells perplexity computer where to work with your files.[^6] **local** mode runs the model there too. in **hybrid** mode, the cloud still directs the work.[^4]\n\n| local option | what you need |\n| --- | --- |\n| local mode on mac | apple silicon, at least 32 gb of unified memory, macos 15 or later and perplexity app version 26.42.0 or later[^4] |\n| portable computer on windows or ubuntu with nvidia rtx | a geforce rtx or rtx pro card with at least 24 gb of video memory[^13] |\n| portable computer on windows with amd | a ryzen ai max series processor with at least 24 gb of memory the graphics chip can use[^4] |\n| portable computer on nvidia dgx spark | dgx os. the machine already meets the memory requirement[^4][^13] |\n\nperplexity charges no computer credits for work the local model does. portable computer asks before sending a step to the cloud, where it costs credits.[^13]\n\non claude pro, max and ultra, new cowork conversations run in the cloud. tasks you started locally on those plans before 6 october can finish on your machine.[^5][^8] team and enterprise accounts with separate chat and cowork options can still run sessions on a member's computer.[^5]"
     },
     {
       "h": "if i pay for both pro plans, which should i keep?",

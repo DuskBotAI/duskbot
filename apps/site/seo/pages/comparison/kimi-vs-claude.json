@@ -66,7 +66,10 @@
           "k3.1 pro **$0.60**",
           "sonnet 5.6 **$0.60** or opus 5.6 **$1.20**"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "per million tokens, uncached input / output",
@@ -74,7 +77,10 @@
           "k3.1 pro {{models.kimi-k3.1-pro.api_input_per_mtok}} / {{models.kimi-k3.1-pro.api_output_per_mtok}}",
           "sonnet 5.6 {{models.claude-sonnet-5-6.api_input_per_mtok}} / {{models.claude-sonnet-5-6.api_output_per_mtok}} or opus 5.6 {{models.claude-opus-5-6.api_input_per_mtok}} / {{models.claude-opus-5-6.api_output_per_mtok}}"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "per million tokens read from cache",
@@ -82,11 +88,17 @@
           "k3.1 pro {{models.kimi-k3.1-pro.cached_input_per_mtok}}",
           "sonnet 5.6 {{models.claude-sonnet-5-6.cached_input_per_mtok}} or opus 5.6 {{models.claude-opus-5-6.cached_input_per_mtok}}"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "fact": "products.open_weights",
-        "of": ["kimi", "claude"],
+        "of": [
+          "kimi",
+          "claude"
+        ],
         "label": "can you download the model?"
       },
       {
@@ -95,7 +107,10 @@
           "kimi code on plus or higher. in opencode, choose kimi for coding",
           "claude code on pro or higher"
         ],
-        "src": [5, 4]
+        "src": [
+          5,
+          4
+        ]
       },
       {
         "label": "work on your computer",
@@ -103,16 +118,25 @@
           "kimi work on windows and apple silicon macs",
           "cowork on paid plans for mac and windows"
         ],
-        "src": [9, 10]
+        "src": [
+          9,
+          10
+        ]
       },
       {
         "fact": "products.connected_apps",
-        "of": ["kimi", "claude"],
+        "of": [
+          "kimi",
+          "claude"
+        ],
         "label": "can you connect other apps?"
       },
       {
         "fact": "products.known_limit",
-        "of": ["kimi", "claude"],
+        "of": [
+          "kimi",
+          "claude"
+        ],
         "label": "where it can slip up"
       }
     ]
@@ -136,7 +160,7 @@
     },
     {
       "h": "what do open weights get me?",
-      "md": "you can run a copy of kimi on hardware you control. moonshot publishes the model files under the kimi k3.1 pro license.[^models.kimi-k3.1-pro.open_weights] anthropic keeps claude's weights private.[^products.claude.open_weights]\n\nk3.1 pro has 2.8 trillion parameters.[^models.kimi-k3.1-pro.open_weights] you need hardware to hold the model and software such as vllm to run it.[^models.kimi-k3.1-pro.open_weights] if you need an offline assistant for an ordinary laptop, neither full model is a good fit.\n\nrunning opencode on your laptop with a moonshot api key still sends model requests to moonshot.[^6] to keep code on your network, your editor needs to send requests to your own server."
+      "md": "you can run a copy of kimi on hardware you control. moonshot publishes the model files under the kimi k3.1 pro license.[^models.kimi-k3.1-pro.open_weights] anthropic keeps claude's weights private.[^products.claude.open_weights]\n\nk3.1 pro has 2.8 trillion parameters.[^models.kimi-k3.1-pro.open_weights] you need hardware to hold the model and software such as vllm to run it.[^models.kimi-k3.1-pro.open_weights] if you need an offline assistant for an ordinary laptop, neither full model is a good fit.\n\nrunning opencode on your laptop with a moonshot api key still sends model requests to moonshot.[^6] to keep code on your network, your editor needs to send requests to your own server.\n\nif you use kimi's hosted chat, your data is stored in mainland china. moonshot may train on your chats once they're de-identified. to opt out, email kimi support.[^products.kimi.training_on_your_chats]"
     }
   ],
   "method": "we used moonshot's and anthropic's standard api prices on 28 december 2026.[^1][^2] the example holds token counts constant and leaves out cache reads, cache writes and paid tools. each model can take a different number of attempts to get a fix right.",
@@ -147,7 +171,7 @@
     },
     {
       "q": "can i use kimi inside claude code?",
-      "a": "yes. moonshot's setup sends claude code requests to kimi, including requests from background tasks. it also stores the api key in plain text in your claude settings.[^8] use a separate opencode session if you want to leave your claude setup alone.[^5]"
+      "a": "yes. moonshot's setup sends claude code requests to kimi, including requests from background tasks. it also stores the api key in plain text in your claude settings.[^8] the example settings use the older kimi k3, which costs more than k3.1 pro.[^8][^1] use a separate opencode session if you want to leave your claude setup alone.[^5]"
     },
     {
       "q": "which model do i get on the free plan?",

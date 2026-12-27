@@ -110,7 +110,7 @@
         "label": "ultrareview",
         "cells": [
           "`/code-review ultra` in claude code",
-          "cloud reviewers look for bugs. you need a claude.ai sign-in. `/ultrareview` is an alias"
+          "cloud reviewers look for bugs. you need a claude.ai sign-in. after any free runs, a review typically costs $5 to $25 in usage credits. `/ultrareview` is an alias"
         ],
         "src": [
           5
@@ -152,7 +152,7 @@
     },
     {
       "h": "what happened to ultrareview and ultraplan?",
-      "md": "`/ultrareview` still works as an alias on eligible accounts. anthropic removed `/ultraplan`.[^commands.claude-code-ultrareview.command][^commands.claude-code-ultraplan.status]\n\nultrareview needs a claude.ai sign-in. for a branch review, claude code uploads a copy of your repository to a cloud sandbox. to review the branch locally, use the ordinary review command.[^commands.claude-code-ultrareview.account]\n\n```text\n/code-review\n```\n\nfor the cloud review, look at the scope and any estimated charge before you confirm. reviewers reproduce bugs before reporting them.[^commands.claude-code-ultrareview.verified]\n\n```text\n/code-review ultra\n```\n\nfor a proposal you can read before work starts, launch claude code in plan mode from your terminal.[^commands.claude-code-ultraplan.replacement][^3]\n\n```sh\nclaude --permission-mode plan\n```"
+      "md": "`/ultrareview` still works as an alias on eligible accounts. anthropic removed `/ultraplan`.[^commands.claude-code-ultrareview.command][^commands.claude-code-ultraplan.status]\n\nultrareview needs a claude.ai sign-in. for a branch review, claude code uploads a copy of your repository to a cloud sandbox. to review the branch locally, use the ordinary review command.[^commands.claude-code-ultrareview.account]\n\n```text\n/code-review\n```\n\nthe cloud review isn't part of your plan's included usage. pro, max and ultra accounts get three free runs in total. after that, each review typically costs $5 to $25 in usage credits.\n\na review you stop early still uses up a free run. look at the scope and the estimated charge before you confirm. reviewers reproduce bugs before reporting them.[^commands.claude-code-ultrareview.verified]\n\n```text\n/code-review ultra\n```\n\nfor a proposal you can read before work starts, launch claude code in plan mode from your terminal.[^commands.claude-code-ultraplan.replacement][^3]\n\n```sh\nclaude --permission-mode plan\n```"
     }
   ],
   "faq": [

@@ -57,11 +57,18 @@
           "coding by the token, especially outside peak hours",
           "coding within your plan or work across drive and slack"
         ],
-        "src": [1, 4, 5]
+        "src": [
+          1,
+          4,
+          5
+        ]
       },
       {
         "fact": "products.free_use",
-        "of": ["deepseek", "claude"],
+        "of": [
+          "deepseek",
+          "claude"
+        ],
         "label": "can i chat without paying?"
       },
       {
@@ -70,7 +77,11 @@
           "deepseek harness is in preview. cline also takes a deepseek key",
           "claude code shares your paid plan's allowance with chat"
         ],
-        "src": [13, 10, 4]
+        "src": [
+          13,
+          10,
+          4
+        ]
       },
       {
         "label": "api model for the example",
@@ -78,7 +89,10 @@
           "v4 pro",
           "sonnet 5.6"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "example bug fix with five cache hits",
@@ -86,7 +100,10 @@
           "11¢ off-peak or 22¢ at peak",
           "44¢ including the first cache write"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "same fix if deepseek misses two of the five reads",
@@ -94,7 +111,10 @@
           "47.52¢ at peak with three hits",
           "44¢ with all five hits"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "can the model read a screenshot?",
@@ -102,11 +122,17 @@
           "v4 pro can't. switch to v4.1 flash for images",
           "yes, sonnet takes text and images together"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "fact": "models.api_input_per_mtok",
-        "of": ["deepseek-v4-pro", "claude-sonnet-5-6"],
+        "of": [
+          "deepseek-v4-pro",
+          "claude-sonnet-5-6"
+        ],
         "label": "ordinary input per million tokens"
       },
       {
@@ -115,16 +141,25 @@
           "ordinary input rate on a miss",
           "1.25 times the input rate for a five-minute write"
         ],
-        "src": [1, 3]
+        "src": [
+          1,
+          3
+        ]
       },
       {
         "fact": "models.cached_input_per_mtok",
-        "of": ["deepseek-v4-pro", "claude-sonnet-5-6"],
+        "of": [
+          "deepseek-v4-pro",
+          "claude-sonnet-5-6"
+        ],
         "label": "cache reads per million tokens"
       },
       {
         "fact": "models.api_output_per_mtok",
-        "of": ["deepseek-v4-pro", "claude-sonnet-5-6"],
+        "of": [
+          "deepseek-v4-pro",
+          "claude-sonnet-5-6"
+        ],
         "label": "output per million tokens"
       }
     ]
@@ -144,7 +179,7 @@
     },
     {
       "h": "can i use deepseek inside claude code or another coding tool?",
-      "md": "yes. with deepseek's setup, you keep the claude code interface and pay deepseek for the model calls.[^8][^1] anthropic says it doesn't support routing claude code to other models through a gateway.[^9]\n\nthe name in the model menu can be misleading. if deepseek receives a name starting with `claude-sonnet`, you get flash. if the name starts with `claude-opus`, you get v4 pro and pay the pro rate.[^8]\n\nin cline, choose deepseek as the api provider in settings. enter your deepseek key and pick the model from the menu.[^10]\n\nopenclaw starts you on `deepseek/{{models.deepseek-v4-pro.api_id}}` when you choose deepseek. openclaw estimates costs at peak rates, so off-peak work can look more expensive than it is.[^11]"
+      "md": "yes. with deepseek's setup, you keep the claude code interface and pay deepseek for the model calls.[^8][^1] anthropic says it doesn't support routing claude code to other models through a gateway.[^9]\n\ndeepseek's current setup points every claude code model setting at flash.[^8] the name in the model menu can be misleading. if deepseek receives a name starting with `claude-sonnet`, you get flash. if the name starts with `claude-opus`, you get v4 pro and pay the pro rate.[^8]\n\nin cline, choose deepseek as the api provider in settings. enter your deepseek key and pick the model from the menu.[^10]\n\nopenclaw starts you on `deepseek/{{models.deepseek-v4-pro.api_id}}` when you choose deepseek. openclaw estimates costs at peak rates, so off-peak work can look more expensive than it is.[^11]"
     }
   ],
   "method": "we used standard prices from both api providers on 28 december 2026. the sums cover model tokens alone. we kept the counts equal to compare rates, though each model can count the same files differently.[^12] the retry counts illustrate where the cheaper option changes.",
@@ -159,7 +194,7 @@
     },
     {
       "q": "do deepseek and claude train on my chats?",
-      "a": "deepseek says it uses personal data for training and gives you the right to opt out.[^products.deepseek.training_on_your_chats] on personal plans, anthropic asks for permission to use chats for model improvement. exceptions include safety reviews and feedback you send.[^products.claude.training_on_your_chats] these policies cover the chat apps. an outside coding tool can have its own rules."
+      "a": "deepseek says it uses personal data for training and gives you the right to opt out. it stores that data in china.[^products.deepseek.training_on_your_chats] on personal plans, anthropic asks for permission to use chats for model improvement. exceptions include safety reviews and feedback you send.[^products.claude.training_on_your_chats] these policies cover the chat apps. an outside coding tool can have its own rules."
     },
     {
       "q": "can i keep my code on my own machine?",

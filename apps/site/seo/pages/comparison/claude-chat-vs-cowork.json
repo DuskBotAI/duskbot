@@ -66,7 +66,10 @@
           "describe the result and let claude work through the steps",
           "ask for either in the same conversation. no mode to pick"
         ],
-        "src": [1, 3]
+        "src": [
+          1,
+          3
+        ]
       },
       {
         "label": "which plan",
@@ -75,7 +78,10 @@
           "included with a {{agents.claude-cowork.sign_in}}",
           "gradual rollout on pro, max and ultra. an owner controls access on team and enterprise"
         ],
-        "src": [6, 1]
+        "src": [
+          6,
+          1
+        ]
       },
       {
         "label": "working with files",
@@ -84,7 +90,10 @@
           "also read and write in a folder you connect",
           "upload a copy or keep claude desktop open to work on the originals"
         ],
-        "src": [4, 2]
+        "src": [
+          4,
+          2
+        ]
       },
       {
         "label": "away from your desk",
@@ -93,7 +102,10 @@
           "cloud tasks keep going when you close your laptop",
           "new tasks run in the cloud. keep claude desktop open for control of your computer"
         ],
-        "src": [6, 2]
+        "src": [
+          6,
+          2
+        ]
       },
       {
         "label": "recurring work",
@@ -102,7 +114,9 @@
           "a cloud schedule can run with your computer off",
           "ask for a schedule in the conversation. a local folder still needs the computer awake and claude desktop open"
         ],
-        "src": [5]
+        "src": [
+          5
+        ]
       },
       {
         "label": "usage",
@@ -111,7 +125,10 @@
           "research and file creation tend to use more",
           "chat and cowork draw on the same allowance"
         ],
-        "src": [7, 10]
+        "src": [
+          7,
+          10
+        ]
       }
     ]
   },
@@ -126,7 +143,7 @@
     },
     {
       "h": "what still needs claude desktop open?",
-      "md": "keep claude desktop open for local folders, local connectors, the app's built-in browser and direct control of your computer. a cloud task can continue after you quit the app, but claude loses access to those tools.[^2]\n\n- **local files.** when you connect a folder, the folder stays on your computer. claude fetches a copy of each file the cloud task needs.[^2]\n- **scheduled tasks.** a cloud schedule can use files in your claude account with your computer off. choosing a local folder turns on **require this computer**. that schedule needs the computer awake and the app open, even after a move to the cloud.[^5]\n- **desktop apps.** claude can click and type on mac and windows with pro, max and ultra. some team and enterprise accounts have a beta. an owner must enable computer use, and you need the merged view. linux doesn't support computer use.[^products.claude.agent_actions][^2]\n\nthe **claude in chrome** extension can work with claude desktop closed. keep chrome open and sign in to the extension. from a phone, you still need a connected computer.[^9] claude's cloud browser runs on anthropic's servers. that beta is rolling out on pro, max and ultra.[^1]"
+      "md": "keep claude desktop open for local folders, local connectors, the app's built-in browser and direct control of your computer. a cloud task can continue after you quit the app, but claude loses access to those tools.[^2]\n\n- **local files.** claude can change the originals in a folder you connect, so back up first. by default, claude asks before permanently deleting files there. one yes covers the folder for the rest of the session.[^12] the folder stays on your computer. claude fetches a copy of each file the cloud task needs.[^2]\n- **scheduled tasks.** a cloud schedule can use files in your claude account with your computer off. once moved to the cloud, a folder task can change files there without asking. choosing a local folder turns on **require this computer**. that schedule needs the computer awake and the app open, even after a move to the cloud.[^5]\n- **desktop apps.** through an app you approve, claude can change or delete files outside your connected folders.[^12] claude can click and type on mac and windows with pro, max and ultra. some team and enterprise accounts have a beta. an owner must enable computer use, and you need the merged view. linux doesn't support computer use.[^products.claude.agent_actions][^2]\n\nthe **claude in chrome** extension can work with claude desktop closed. keep chrome open and sign in to the extension. from a phone, you still need a connected computer.[^9] claude's cloud browser runs on anthropic's servers. that beta is rolling out on pro, max and ultra.[^1]"
     },
     {
       "h": "which old cowork advice can i ignore?",
@@ -215,6 +232,11 @@
     {
       "label": "claude help on paid usage credits for pro, max and ultra",
       "url": "https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on cowork permissions, deletion and computer use",
+      "url": "https://claude.com/docs/cowork/safety",
       "checked": "2026-12-28"
     }
   ]

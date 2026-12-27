@@ -101,6 +101,11 @@ What an independent reviewer had to correct on the first 17 pages, so do not rep
 - **Say when a plan pays extra.** If a model or feature runs on paid credits for some plans, name those plans.
 - **The risk comes before the command** that skips a permission, every time it appears, and so does the way to limit it (no internet access, a throwaway machine).
 - **A cited page must say what it is cited for.** Open it and find the line.
+- **Say where the data is kept and whether it trains models**, in the same place, whenever a page helps someone choose an ai: DeepSeek and Kimi keep it in China, Manus in the US and Singapore. Read it in the maker's privacy policy, not from memory.
+- **Age and country limits** of the feature the page recommends, not only of the product.
+- **Charges outside the plan**: features billed in credits even for subscribers (a cloud review, some models, runs after a free allowance), with the usual amount if the maker gives one.
+- **What the tool can delete or change without asking**, at its default setting, and whether a deleted file can come back.
+- **Who can message a bot when a list is empty.** For every allowlist, say what an empty one means: nobody, or everybody.
 - Never write "grok bot's own" (a repo test refuses it) or "nothing to report".
 
 `node seo/factory/gate.mjs <record>` must print `gate: ready`: it runs the check below with a 20% likeness limit, plus these rules.

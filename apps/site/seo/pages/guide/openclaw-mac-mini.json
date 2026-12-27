@@ -50,7 +50,9 @@
           "your laptop running {{commands.openclaw-system-requirements.operating_systems}}",
           "the gateway goes offline when the laptop sleeps"
         ],
-        "src": [1]
+        "src": [
+          1
+        ]
       },
       {
         "label": "overnight chats and scheduled jobs",
@@ -58,7 +60,10 @@
           "a home server or a rented linux server",
           "openclaw recommends {{commands.openclaw-system-requirements.recommended_server}} for a rented virtual server"
         ],
-        "src": [1, 5]
+        "src": [
+          1,
+          5
+        ]
       },
       {
         "label": "imessage",
@@ -66,7 +71,10 @@
           "the mac you use for messages, or a server",
           "the server still needs a connection to a mac signed in to messages"
         ],
-        "src": [1, 3]
+        "src": [
+          1,
+          3
+        ]
       },
       {
         "label": "apple notes or reminders",
@@ -74,7 +82,10 @@
           "a mac, or a linux server with a paired mac",
           "the mac needs the tool installed and permission to run it"
         ],
-        "src": [2, 16]
+        "src": [
+          2,
+          16
+        ]
       },
       {
         "label": "a mini that works overnight",
@@ -82,7 +93,10 @@
           "the mini, with automatic sleep off and the gateway running in the background",
           "the screen can go dark. after a restart, sign in again to start the gateway"
         ],
-        "src": [6, 7]
+        "src": [
+          6,
+          7
+        ]
       },
       {
         "label": "the lower two-year cost",
@@ -101,7 +115,7 @@
     },
     {
       "h": "is a mac mini cheaper than a small server?",
-      "md": "a spare mac mini can be cheaper if you'd keep it anyway. count only the extra electricity openclaw uses. if you're buying a mini for openclaw, include the difference between what you pay and what you expect to get back at resale.\n\napple lists 4 watts at idle for the m4 mac mini with 16 gb of memory and a 256 gb drive.[^8] that's with only finder open. for a working mini, use your own average power draw.\n\nour two-year example uses these assumptions.\n\n- a $240 drop in the mini's value\n- an average draw of 10 watts over 730 days\n- electricity at 20 cents per kilowatt-hour\n\n```text\n730 days × 24 hours = 17,520 hours\n10 watts ÷ 1,000 = 0.01 kilowatts\n0.01 kilowatts × 17,520 hours = 175.2 kwh\n175.2 kwh × $0.20 = $35.04 for power\n$240 + $35.04 = $275.04 to own and run the mini\nmonthly cost of the mini = $275.04 ÷ 24 = $11.46\n```\n\nrenting costs less if the small server's full bill for those two years falls below $275.04. include any renewal when you [compare hosting offers](/alternatives/openclaw-hosting). leave out model charges if your usage and provider stay the same.[^15]\n\nto count the time you spend on upkeep, put your numbers in the [always-on cost calculator](/tools/always-on-cost)."
+      "md": "a spare mac mini can be cheaper if you'd keep it anyway. count only the extra electricity openclaw uses. if you're buying a mini for openclaw, include the difference between what you pay and what you expect to get back at resale.\n\napple lists 4 watts at idle for the current m6 mac mini with 16 gb of memory and a 256 gb drive.[^8] that's with only finder open. for a working mini, use your own average power draw.\n\nour two-year example uses these assumptions.\n\n- a $240 drop in the mini's value, which is our guess. new minis start at $899 in the us, so put in your own figure[^19]\n- an average draw of 10 watts over 730 days\n- electricity at 20 cents per kilowatt-hour\n\n```text\n730 days × 24 hours = 17,520 hours\n10 watts ÷ 1,000 = 0.01 kilowatts\n0.01 kilowatts × 17,520 hours = 175.2 kwh\n175.2 kwh × $0.20 = $35.04 for power\n$240 + $35.04 = $275.04 to own and run the mini\nmonthly cost of the mini = $275.04 ÷ 24 = $11.46\n```\n\nrenting costs less if the small server's full bill for those two years falls below $275.04. include any renewal when you [compare hosting offers](/alternatives/openclaw-hosting). leave out model charges if your usage and provider stay the same.[^15]\n\nto count the time you spend on upkeep, put your numbers in the [always-on cost calculator](/tools/always-on-cost)."
     },
     {
       "h": "how much memory does openclaw need?",
@@ -109,7 +123,7 @@
     },
     {
       "h": "how do i keep openclaw running overnight on a mac mini?",
-      "md": "keep the mini awake and stay signed in. you can still let the display turn off.[^6][^7]\n\n- **sleep.** in **system settings → energy**, turn on “prevent automatic sleeping when the display is off”. **wake for network access** helps other devices reach shared resources. a scheduled job needs the gateway running when the job is due.[^6][^5]\n- **quitting the app.** on a fresh install, quitting the openclaw mac app stops its gateway. in the dashboard's device settings, turn on the option to keep openclaw running after you quit. this option appears for gateways the app manages.[^9]\n- **login.** lock the screen when you leave. logging out ends the session that runs openclaw's background service, called a launchagent. if openclaw stops after a period of inactivity, look for automatic logout under **system settings → privacy & security → advanced**.[^7][^10]\n\na locked screen is fine for the gateway.[^7] locking the screen interrupts tasks that need the mouse or keyboard. sign back in and restart any interrupted desktop task. openclaw's **keep computer awake** setting works only while the mac is connected and hosting the gateway. your screen lock settings still apply.[^12]"
+      "md": "keep the mini awake and stay signed in. you can still let the display turn off.[^6][^7]\n\n- **sleep.** in **system settings → energy**, turn on “prevent automatic sleeping when the display is off”. **wake for network access** helps other devices reach shared resources. a scheduled job needs the gateway running when the job is due.[^6][^5]\n- **quitting the app.** on a fresh install, quitting the openclaw mac app stops its gateway. in the dashboard's device settings, turn on the option to keep openclaw running after you quit. this option appears for gateways the app manages.[^9]\n- **login.** lock the screen when you leave. logging out ends the session that runs openclaw's background service, called a launchagent. if openclaw stops after a period of inactivity, look for automatic logout under **system settings → privacy & security → advanced**.[^7][^10]\n\nthe gateway needs you signed in.[^7] a locked screen interrupts tasks that need the mouse or keyboard. sign back in and restart any interrupted desktop task. openclaw's **keep computer awake** setting works only while the mac is connected and hosting the gateway. your screen lock settings still apply.[^12]"
     },
     {
       "h": "will openclaw come back after a power cut?",
@@ -219,6 +233,11 @@
     {
       "label": "apple's list of mac mini models and compatible systems",
       "url": "https://support.apple.com/en-us/102852",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "apple's us store page for the mac mini",
+      "url": "https://www.apple.com/shop/buy-mac/mac-mini",
       "checked": "2026-12-28"
     }
   ],

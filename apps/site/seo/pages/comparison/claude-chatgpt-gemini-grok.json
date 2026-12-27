@@ -69,7 +69,12 @@
           "turning course notes into quizzes",
           "finding out who said what on x"
         ],
-        "src": [1, 2, 15, 4]
+        "src": [
+          1,
+          2,
+          15,
+          4
+        ]
       },
       {
         "label": "which app to add",
@@ -79,7 +84,12 @@
           "claude for excel formulas and word reports",
           "chatgpt for edits you mark on a photo"
         ],
-        "src": [5, 4, 1, 6]
+        "src": [
+          5,
+          4,
+          1,
+          6
+        ]
       },
       {
         "label": "what you can do without paying",
@@ -89,7 +99,12 @@
           "make and edit images",
           "ask questions by text or voice"
         ],
-        "src": [1, 16, 17, 7]
+        "src": [
+          1,
+          16,
+          17,
+          7
+        ]
       },
       {
         "label": "upload audio or video",
@@ -99,7 +114,12 @@
           "up to 10 minutes of audio or 5 minutes of video on the free plan",
           "both. transcript quality varies"
         ],
-        "src": [9, 8, 5, 7]
+        "src": [
+          9,
+          8,
+          5,
+          7
+        ]
       },
       {
         "label": "sources you can open",
@@ -109,7 +129,12 @@
           "sometimes includes links to your files and emails as well as websites",
           "links to the sources behind web answers"
         ],
-        "src": [19, 2, 20, 21]
+        "src": [
+          19,
+          2,
+          20,
+          21
+        ]
       },
       {
         "label": "make images",
@@ -119,7 +144,12 @@
           "nano banana makes images. editing is for adults",
           "create and edit in chat. the grok watermark stays"
         ],
-        "src": [10, 6, 11, 7]
+        "src": [
+          10,
+          6,
+          11,
+          7
+        ]
       },
       {
         "label": "generate video footage",
@@ -129,11 +159,21 @@
           "yes, with gemini omni on google ai plans for adults",
           "yes, with the same watermark as images"
         ],
-        "src": [12, 13, 14, 7]
+        "src": [
+          12,
+          13,
+          14,
+          7
+        ]
       },
       {
         "fact": "products.connected_apps",
-        "of": ["claude", "chatgpt", "gemini", "grok"],
+        "of": [
+          "claude",
+          "chatgpt",
+          "gemini",
+          "grok"
+        ],
         "label": "apps you can connect"
       },
       {
@@ -141,14 +181,24 @@
         "cells": [
           "{{products.claude.scheduled_tasks}}",
           "up to once a day per task on the free plan",
-          "daily on the free plan for eligible personal accounts. gmail triggers need ai pro or ultra",
+          "daily on the free plan with a personal account, if you're 18 or over. gmail triggers need ai pro or ultra",
           "{{products.grok.scheduled_tasks}}"
         ],
-        "src": [22, 16, 23, 24]
+        "src": [
+          22,
+          16,
+          23,
+          24
+        ]
       },
       {
         "fact": "products.coding_tool",
-        "of": ["claude", "chatgpt", "gemini", "grok"],
+        "of": [
+          "claude",
+          "chatgpt",
+          "gemini",
+          "grok"
+        ],
         "label": "coding tool"
       },
       {
@@ -159,7 +209,12 @@
           "study notebooks need history on",
           "making videos uses the same weekly supergrok allowance as chat"
         ],
-        "src": [9, 6, 15, 7]
+        "src": [
+          9,
+          6,
+          15,
+          7
+        ]
       }
     ]
   },
@@ -178,7 +233,7 @@
     },
     {
       "h": "which would you use for coding?",
-      "md": "i'd start with codex on a free account. openai is rolling out limited access in the chatgpt desktop app.[^18]\n\nif you pay for claude, you already have claude code for the terminal. a long coding session can leave less of your allowance for writing.[^products.claude.coding_tool]\n\non a mac, i'd pick [antigravity over claude code](/vs/antigravity-vs-claude-code) for planning a change. in the gemini app, you can comment on each step before antigravity edits your files.[^products.gemini.coding_tool]\n\nfor automatic reviews of incoming pull requests, i'd pick grok build. its bugbot looks for mistakes in each proposed change.[^products.grok.coding_tool]"
+      "md": "i'd start with codex on a free account. openai is rolling out limited access in the chatgpt desktop app.[^18]\n\nif you pay for claude, you already have claude code for the terminal. a long coding session can leave less of your allowance for writing.[^products.claude.coding_tool]\n\non a mac, i'd pick [antigravity over claude code](/vs/antigravity-vs-claude-code) for planning a change. in the gemini app, you can comment on the plan before antigravity edits your files. you must be over 18 and use the app in english.[^products.gemini.coding_tool]\n\nfor automatic reviews of incoming pull requests, i'd pick grok build. its bugbot looks for mistakes in each proposed change.[^products.grok.coding_tool]"
     }
   ],
   "method": "we read all four makers' help pages and plan details on 28 december 2026. we based our picks on the files each app accepts, what you get back and which tasks cost extra. we didn't grade the writing or code.",

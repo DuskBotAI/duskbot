@@ -60,7 +60,11 @@
           "start a cloud task from your editor with chatgpt plus or pro",
           "assign a github issue to codex on copilot pro, pro+ or max with partner agents enabled (preview)"
         ],
-        "src": [1, 9, 2]
+        "src": [
+          1,
+          9,
+          2
+        ]
       },
       {
         "label": "codex in vs code",
@@ -68,7 +72,10 @@
           "use chatgpt plus or pro to sign in to the codex extension",
           "copilot sign-in for the codex extension requires pro+ or max"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "while you write",
@@ -76,16 +83,25 @@
           "ask for an edit to selected code and see the changes beside your file",
           "get suggestions as you type, up to a monthly limit on copilot free"
         ],
-        "src": [9, 6]
+        "src": [
+          9,
+          6
+        ]
       },
       {
         "fact": "agents.runs_where",
-        "of": ["codex", "github-copilot"],
+        "of": [
+          "codex",
+          "github-copilot"
+        ],
         "label": "where the code runs"
       },
       {
         "fact": "agents.models",
-        "of": ["codex", "github-copilot"],
+        "of": [
+          "codex",
+          "github-copilot"
+        ],
         "label": "model choice in the terminal"
       },
       {
@@ -94,7 +110,11 @@
           "review uncommitted changes in the terminal or editor",
           "review uncommitted changes in vs code. copilot free covers selected code only"
         ],
-        "src": [4, 12, 6]
+        "src": [
+          4,
+          12,
+          6
+        ]
       },
       {
         "label": "personal plans for github pull request reviews",
@@ -102,7 +122,10 @@
           "chatgpt plus or pro",
           "copilot student, pro, pro+ or max"
         ],
-        "src": [1, 6]
+        "src": [
+          1,
+          6
+        ]
       },
       {
         "label": "where to request a github review",
@@ -110,7 +133,10 @@
           "in a pull request comment after you enable reviews for the connected repository",
           "under reviewers in the pull request sidebar"
         ],
-        "src": [3, 5]
+        "src": [
+          3,
+          5
+        ]
       },
       {
         "label": "what the team sees",
@@ -118,7 +144,11 @@
           "high-priority findings on the pull request. a review in codex chat stays there until you share it",
           "comments on the pull request, sometimes with edits you can apply directly"
         ],
-        "src": [3, 4, 5]
+        "src": [
+          3,
+          4,
+          5
+        ]
       },
       {
         "label": "what a github review uses",
@@ -126,7 +156,10 @@
           "openai counts github reviews as code review usage and local reviews as general usage",
           "github ai credits for the review. gathering context on github's runners can also use actions minutes"
         ],
-        "src": [1, 7]
+        "src": [
+          1,
+          7
+        ]
       }
     ]
   },
@@ -137,7 +170,7 @@
     },
     {
       "h": "can github copilot run codex?",
-      "md": "yes. you can assign an issue to codex or pick codex in a repository's **agents** tab. codex can open a pull request and ask you to review the changes.[^2]\n\n[github copilot](/ai-plans/github-copilot) includes partner agents on pro, pro+ and max. copilot student includes pull request reviews but leaves out partner agents. copilot free includes neither.[^6]\n\nif codex is missing from a personal repository, look under **partner agents** in your copilot cloud agent settings.[^8] on business and enterprise, your organization controls access.[^2]\n\nthere's a different rule in vs code. github reserves the codex extension's **sign in with copilot** option for pro+ and max.[^2] if you have copilot pro and chatgpt plus, you can keep pro for github issues. sign in with chatgpt in the extension and skip the upgrade.[^1][^agents.codex.sign_in]"
+      "md": "yes. you can assign an issue to codex or pick codex in a repository's **agents** tab. codex can open a pull request and ask you to review the changes.[^2] github offers gpt-5.3-codex and gpt-5.4 nano there. chatgpt plus includes newer models such as gpt-6.3 astra.[^2][^1]\n\n[github copilot](/ai-plans/github-copilot) includes partner agents on pro, pro+ and max. copilot student includes pull request reviews but leaves out partner agents. copilot free includes neither.[^6]\n\nif codex is missing from a personal repository, look under **partner agents** in your copilot cloud agent settings.[^8] on business and enterprise, your organization controls access.[^2]\n\nthere's a different rule in vs code. github reserves the codex extension's **sign in with copilot** option for pro+ and max.[^2] if you have copilot pro and chatgpt plus, you can keep pro for github issues. sign in with chatgpt in the extension and skip the upgrade.[^1][^agents.codex.sign_in]"
     },
     {
       "h": "where does each review a pull request?",

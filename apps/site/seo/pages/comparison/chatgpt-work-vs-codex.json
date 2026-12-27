@@ -56,7 +56,10 @@
           "in chatgpt, choose work if you see the tab. attach a file or open its folder",
           "choose codex and open the repo on your computer or in codex cloud"
         ],
-        "src": [3, 5]
+        "src": [
+          3,
+          5
+        ]
       },
       {
         "label": "what you review",
@@ -64,7 +67,10 @@
           "the finished document, slides or spreadsheet",
           "the lines that changed and the test results"
         ],
-        "src": [1, 3]
+        "src": [
+          1,
+          3
+        ]
       },
       {
         "label": "when either works",
@@ -72,7 +78,9 @@
           "research a topic or draft slides from your notes",
           "codex can do both with the files in your project"
         ],
-        "src": [1]
+        "src": [
+          1
+        ]
       },
       {
         "label": "pull requests",
@@ -80,7 +88,10 @@
           "review code in chat, without a pull requests pane",
           "use the pull requests pane if enabled, or open a pull request from codex cloud"
         ],
-        "src": [1, 5]
+        "src": [
+          1,
+          5
+        ]
       },
       {
         "fact": "agents.runs_where",
@@ -96,7 +107,9 @@
           "recents or the original chatgpt project",
           "codex has its own history"
         ],
-        "src": [3]
+        "src": [
+          3
+        ]
       },
       {
         "label": "who shares one allowance",
@@ -104,15 +117,21 @@
           "pro, plus accounts with shared usage, and standard or premium seats in eligible self-serve business workspaces",
           "the same accounts when you sign in with chatgpt. openai bills api keys separately"
         ],
-        "src": [2, 3]
+        "src": [
+          2,
+          3
+        ]
       },
       {
         "label": "what uses that allowance",
         "cells": [
-          "higher reasoning, image generation and voice on web or mobile. instant text replies don't count",
+          "higher reasoning, image generation and voice, including voice in the desktop app. instant text replies don't count",
           "codex tasks draw on the same allowance. codex chats don't offer instant"
         ],
-        "src": [2, 3]
+        "src": [
+          2,
+          3
+        ]
       }
     ]
   },

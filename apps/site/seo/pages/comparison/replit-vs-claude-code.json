@@ -147,7 +147,7 @@
     },
     {
       "h": "who owns the code if i leave?",
-      "md": "you keep your rights to code you bring to replit or claude code.[^10][^11] the terms differ on what the ai writes.\n\nreplit's standard terms don't spell out who owns code the agent generates.[^10] replit pro has a separate agreement that counts output from replit's own ai features as customer content.[^12]\n\nanthropic transfers any rights it has in claude code's output to you if you follow its consumer terms.[^11] under anthropic's commercial terms, those rights go to the customer, which can be your employer.[^13] read the current terms for your account before promising a client exclusive rights."
+      "md": "you keep your rights to code you bring to replit or claude code.[^10][^11] the terms differ on what the ai writes.\n\nreplit's standard terms don't spell out who owns code the agent generates.[^10] replit pro has a separate agreement that counts output from replit's own ai features as customer content.[^12]\n\ntraining is a separate setting. replit pro and claude's consumer plans both let the maker train on your work unless you opt out.[^12][^11]\n\nanthropic transfers any rights it has in claude code's output to you if you follow its consumer terms.[^11] under anthropic's commercial terms, those rights go to the customer, which can be your employer.[^13] read the current terms for your account before promising a client exclusive rights."
     },
     {
       "h": "how do i move a replit project to claude code?",

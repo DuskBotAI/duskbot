@@ -64,7 +64,10 @@
           "comparing options across several sites",
           "looking up facts and revising a draft in the same chat"
         ],
-        "src": [1, 3]
+        "src": [
+          1,
+          3
+        ]
       },
       {
         "label": "where to start",
@@ -72,7 +75,11 @@
           "the ai mode tab in google search. gemini is a separate chat app",
           "web search in a new or existing chatgpt conversation"
         ],
-        "src": [1, 2, 4]
+        "src": [
+          1,
+          2,
+          4
+        ]
       },
       {
         "label": "does it always search?",
@@ -80,21 +87,33 @@
           "yes. ai mode looks up different parts of your question at once",
           "a regular chat can skip the search. choose web search to request one"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "fact": "products.sources_shown",
-        "of": ["google-ai-mode", "chatgpt"],
+        "of": [
+          "google-ai-mode",
+          "chatgpt"
+        ],
         "label": "can i see the sources?"
       },
       {
         "fact": "products.projects_or_workspaces",
-        "of": ["google-ai-mode", "chatgpt"],
+        "of": [
+          "google-ai-mode",
+          "chatgpt"
+        ],
         "label": "can i keep my research together?"
       },
       {
         "fact": "products.scheduled_tasks",
-        "of": ["google-ai-mode", "chatgpt"],
+        "of": [
+          "google-ai-mode",
+          "chatgpt"
+        ],
         "label": "can i get updates later?"
       },
       {
@@ -103,7 +122,11 @@
           "google ai plus, pro and ultra raise gemini app limits. pro and ultra also add models in ai mode",
           "you can search on any plan or without signing in. usage limits vary by plan"
         ],
-        "src": [1, 2, 5]
+        "src": [
+          1,
+          2,
+          5
+        ]
       },
       {
         "label": "what can go wrong",
@@ -111,14 +134,17 @@
           "ai mode can miss context on a page it links to",
           "a search citation can be out of date or wrong"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       }
     ]
   },
   "sections": [
     {
       "h": "is google ai mode the same as the gemini app?",
-      "md": "no. ai mode is part of google search. google uses the name gemini for both its chat app and the models behind ai mode.[^products.gemini.what_it_is][^products.google-ai-mode.sources_shown]\n\n- **in google search**, the summary above some results is an ai overview. you can ask a follow-up there and move into ai mode without repeating the original question.[^6]\n- **in the gemini app**, you can ask the assistant to summarize gmail threads or add events to google calendar. those connections need your permission. on the web, they stop working if you turn off gemini history.[^products.gemini.connected_apps]\n- **on a subscription screen**, compare [google ai plans](/ai-plans/gemini) with [chatgpt plans](/ai-plans/chatgpt). google includes extra storage for drive, gmail and photos.[^5] count that storage only if you'd pay for it separately."
+      "md": "no. ai mode is part of google search. google uses the name gemini for both its chat app and the models behind ai mode.[^products.gemini.what_it_is][^products.google-ai-mode.sources_shown]\n\n- **in google search**, the summary above some results is an ai overview. you can ask a follow-up there and move into ai mode without repeating the original question.[^6]\n- **in the gemini app**, you can ask the assistant to summarize gmail threads or add events to google calendar. those connections need your permission. on the web and on iphone, they stop working if you turn off gemini history.[^products.gemini.connected_apps]\n- **on a subscription screen**, compare [google ai plans](/ai-plans/gemini) with [chatgpt plans](/ai-plans/chatgpt). google includes extra storage for drive, gmail and photos.[^5] count that storage only if you'd pay for it separately."
     },
     {
       "h": "does chatgpt search the web every time?",

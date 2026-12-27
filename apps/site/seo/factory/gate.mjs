@@ -3,6 +3,7 @@
 // runs seo/check.mjs with the strict 20% likeness limit, then the rules a pattern can hold. exits 1 on any problem.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -34,11 +35,23 @@ export function lint(r) {
   if (r.review?.status !== 'needs_review' && r.review?.status !== 'approved') out.push('review.status is missing');
   return out;
 }
+// two builds at once read each other's half-written files, so checks take turns. a lock older than two minutes is a dead one
+const LOCK = path.join(os.tmpdir(), 'dusk-seo-gate.lock'), nap = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+export function alone(fn) {
+  for (;;) {
+    try { fs.mkdirSync(LOCK); break; } catch (err) {
+      if (err.code !== 'EEXIST') throw err;
+      let age = 0; try { age = Date.now() - fs.statSync(LOCK).mtimeMs; } catch { continue; }
+      if (age > 120000) fs.rmSync(LOCK, { recursive: true, force: true }); else nap(300);
+    }
+  }
+  try { return fn(); } finally { fs.rmSync(LOCK, { recursive: true, force: true }); }
+}
 const files = process.argv.slice(2);
 if (files.length && process.argv[1] === fileURLToPath(import.meta.url)) {
   let bad = 0;
   for (const f of files) for (const p of lint(JSON.parse(fs.readFileSync(f, 'utf8')))) { bad++; console.log(`problem: ${path.basename(f)}: ${p}`); }
-  const run = spawnSync(process.execPath, [path.join(seo, 'check.mjs'), ...files], { env: { ...process.env, DUSK_SEO_DRAFT: '1', SEO_ALIKE_MAX: '0.2' }, encoding: 'utf8' });
+  const run = alone(() => spawnSync(process.execPath, [path.join(seo, 'check.mjs'), ...files], { env: { ...process.env, DUSK_SEO_DRAFT: '1', SEO_ALIKE_MAX: '0.2' }, encoding: 'utf8' }));
   const only = files.map((f) => JSON.parse(fs.readFileSync(f, 'utf8')).path);
   console.log((run.stdout + run.stderr).split('\n').filter((l) => /^problem|^all checks|^\d+ problems|Error/.test(l) || (/^warning/.test(l) && only.some((p) => l.includes(`${p}:`)))).join('\n'));
   if (bad || run.status) { console.log(`gate: ${bad} rule problems, check exit ${run.status}`); process.exit(1); }

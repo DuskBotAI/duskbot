@@ -60,7 +60,10 @@
           "hand off a ticket with a clear test for success",
           "settle design questions together as you work"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "where your time goes",
@@ -68,13 +71,21 @@
           "explain the job up front and allow time for a second review if the patch needs work",
           "review the plan and individual edits while the code is still fresh in your mind"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "fact": "agents.runs_where",
-        "of": ["devin", "claude-code"],
+        "of": [
+          "devin",
+          "claude-code"
+        ],
         "label": "where the code runs",
-        "src": [3]
+        "src": [
+          3
+        ]
       },
       {
         "label": "in the editor",
@@ -82,7 +93,10 @@
           "devin desktop, formerly windsurf, has a local coding agent",
           "the vs code extension lets you change a proposed edit before accepting it"
         ],
-        "src": [3, 2]
+        "src": [
+          3,
+          2
+        ]
       },
       {
         "label": "from the issue tracker",
@@ -90,7 +104,11 @@
           "assign a ticket in linear on devin pro. the built-in jira integration needs enterprise",
           "claude code can work from a jira issue through an mcp connection"
         ],
-        "src": [5, 6, 8]
+        "src": [
+          5,
+          6,
+          8
+        ]
       },
       {
         "label": "after a github review",
@@ -98,7 +116,10 @@
           "devin can answer review comments until you archive the session",
           "cloud auto-fix can address comments and failed checks. it needs the claude github app"
         ],
-        "src": [7, 4]
+        "src": [
+          7,
+          4
+        ]
       },
       {
         "label": "on gitlab.com",
@@ -106,15 +127,22 @@
           "devin can open a merge request. a webhook sends review comments back to the session",
           "anthropic's cloud can't push back to gitlab. the separate gitlab beta runs in your pipelines"
         ],
-        "src": [9, 4, 10]
+        "src": [
+          9,
+          4,
+          10
+        ]
       },
       {
         "label": "can you start on a free plan?",
         "cells": [
-          "{{agents.devin.free_way_in}}",
+          "{{agents.devin.free_way_in}}. cloud agents start at pro, apart from a trial offer for chatgpt users[^plans.devin.pro.month]",
           "no. claude's free plan excludes claude code"
         ],
-        "src": [6, 14]
+        "src": [
+          6,
+          14
+        ]
       },
       {
         "label": "individual pro plan",
@@ -122,7 +150,10 @@
           "cloud sessions, desktop and terminal share daily and weekly quotas",
           "cloud sessions count toward the limits you share with claude chat and local coding"
         ],
-        "src": [6, 4]
+        "src": [
+          6,
+          4
+        ]
       }
     ]
   },

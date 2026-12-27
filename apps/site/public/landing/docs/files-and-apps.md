@@ -36,7 +36,7 @@ then just ask:
 
 each app has its own page in [integrations](https://dusk.bot/integrations): what a bot can do there, what it asks first, and routines to copy. the ones people open most: [gmail](https://dusk.bot/integrations/gmail), [google calendar](https://dusk.bot/integrations/google-calendar), [outlook](https://dusk.bot/integrations/outlook), [slack](https://dusk.bot/integrations/slack), [notion](https://dusk.bot/integrations/notion), [github](https://dusk.bot/integrations/github), [google sheets](https://dusk.bot/integrations/google-sheets), [excel](https://dusk.bot/integrations/excel), [linear](https://dusk.bot/integrations/linear), [salesforce](https://dusk.bot/integrations/salesforce) and [whatsapp](https://dusk.bot/integrations/whatsapp).
 
-reading and drafting happen freely. sending (emails, messages, posts, payments) asks you first, unless you set a daily amount it may send on its own.
+reading and drafting happen freely. an email through a connected app waits for your yes, and so does any payment. a new bot can send other messages, comments and posts without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.
 
 ## something not on the list?
 

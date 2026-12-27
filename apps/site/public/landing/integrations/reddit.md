@@ -28,14 +28,16 @@ a reddit bot can search for posts, open the discussion and bring the unanswered 
 
 composio, the connection service behind dusk bot's apps, lists **50 Reddit actions** (version 20261116_00, read 20 november 2026 [4]). dusk bot treats 37 as reads, 5 as sends and 8 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like post a comment, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like post a comment.
+
+on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
 ## connect Reddit
 
 1. open **Connected apps** in the sidebar.
 2. pick Reddit and sign in on Reddit's own page, so your password goes to them and never to a bot.
 3. choose which bots may use it, and whether each may only read or may also change things. your bookkeeper doesn't need your Reddit.
-4. ask in plain words. reading and drafting happen freely; sending asks you first.
+4. ask in plain words. reading and drafting happen freely. a new bot shows you an email before it goes; to see messages, comments and posts first too, set **Sending on your behalf** to **Ask every time**.
 
 **give the bot your product's spelling and the communities you follow.** include a phrase that rules out a common false match. choose search, post listings, rules and comment reads for a research bot. it can leave every suggested response in your dusk chat.
 

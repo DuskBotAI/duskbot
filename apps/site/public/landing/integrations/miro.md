@@ -28,7 +28,9 @@ it can read the notes, follow their tags and trace connectors between items. ask
 
 composio, the connection service behind dusk bot's apps, lists **89 Miro actions** (version 20261113_00, read 20 november 2026 [4]). dusk bot treats 33 as reads, 1 as sends and 55 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money.
+
+on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
 see also: [confluence](https://dusk.bot/integrations/confluence)
 
@@ -37,7 +39,7 @@ see also: [confluence](https://dusk.bot/integrations/confluence)
 1. open **Connected apps** in the sidebar.
 2. pick Miro and sign in on Miro's own page, so your password goes to them and never to a bot.
 3. choose which bots may use it, and whether each may only read or may also change things. your bookkeeper doesn't need your Miro.
-4. ask in plain words. reading and drafting happen freely; sending asks you first.
+4. ask in plain words. reading and drafting happen freely. a new bot shows you an email before it goes; to see messages, comments and posts first too, set **Sending on your behalf** to **Ask every time**.
 
 **choose a finished frame that the facilitator recognizes.** connect miro, allow your workshop bot to read it and give it the board id. ask it to list the frame names and ids. pick the decision frame and define the tags your team uses there.
 

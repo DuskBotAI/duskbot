@@ -29,7 +29,9 @@ start read only while you review the results. [3] this uses whatsapp business, s
 
 composio, the connection service behind dusk bot's apps, lists **127 WhatsApp actions** (version 20261105_00, read 12 november 2026 [5]). dusk bot treats 51 as reads, 15 as sends and 61 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like send message, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like send message.
+
+on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
 see also: [small business owners](https://dusk.bot/for/small-business-owners)
 
@@ -38,7 +40,7 @@ see also: [small business owners](https://dusk.bot/for/small-business-owners)
 1. open **Connected apps** in the sidebar.
 2. pick WhatsApp and sign in on WhatsApp's own page, so your password goes to them and never to a bot.
 3. choose which bots may use it, and whether each may only read or may also change things. your bookkeeper doesn't need your WhatsApp.
-4. ask in plain words. reading and drafting happen freely; sending asks you first.
+4. ask in plain words. reading and drafting happen freely. a new bot shows you an email before it goes; to see messages, comments and posts first too, set **Sending on your behalf** to **Ask every time**.
 
 **start with the number customers actually contact.** connect a whatsapp business account, then ask the bot for its account and business phone number. keep permission read only for the routines below.
 

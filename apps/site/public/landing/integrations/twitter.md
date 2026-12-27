@@ -29,7 +29,9 @@ a focused source list is easier to review than an open-ended feed. say what kind
 
 composio, the connection service behind dusk bot's apps, lists **84 Twitter actions** (version 20261101_00, read 12 november 2026 [4]). dusk bot treats 39 as reads, 15 as sends and 30 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create a post, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create a post.
+
+on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
 composio has no ready-made sign-in for X. connecting it needs your own composio project key and an auth config of your own, added under **Settings**, **API keys**. on dusk cloud, ask us first.
 
@@ -40,9 +42,11 @@ see also: [youtube](https://dusk.bot/integrations/youtube)
 1. open **Connected apps** in the sidebar.
 2. pick X and sign in on X's own page, so your password goes to them and never to a bot.
 3. choose which bots may use it, and whether each may only read or may also change things. your bookkeeper doesn't need your X.
-4. ask in plain words. reading and drafting happen freely; sending asks you first.
+4. ask in plain words. reading and drafting happen freely. a new bot shows you an email before it goes; to see messages, comments and posts first too, set **Sending on your behalf** to **Ask every time**.
 
 **x needs your own composio connection.** as of 12 november 2026, this toolkit has no composio-managed sign-in. add your own project key and auth config under **settings**, **api keys**. then ask the bot which x account it can see before saving a routine.
+
+see also: [linkedin](https://dusk.bot/integrations/linkedin)
 
 ## routines to copy
 
@@ -71,8 +75,6 @@ every friday at 1, read this week's posts from my x account named in your memory
 ```
 
 fridays at 13:00 · one proposed follow-up for you to review
-
-see also: [linkedin](https://dusk.bot/integrations/linkedin)
 
 ## what it asks you first
 

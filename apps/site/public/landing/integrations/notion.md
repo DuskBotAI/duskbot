@@ -29,7 +29,9 @@ it can find pages, read text and update allowed entries. choose the ai you want.
 
 composio, the connection service behind dusk bot's apps, lists **60 Notion actions** (version 20261101_00, read 12 november 2026 [5]). dusk bot treats 24 as reads, 2 as sends and 34 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create comment, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create comment.
+
+on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
 see also: [airtable](https://dusk.bot/integrations/airtable), [confluence](https://dusk.bot/integrations/confluence)
 
@@ -53,7 +55,7 @@ see also: [airtable](https://dusk.bot/integrations/airtable), [confluence](https
 1. open **Connected apps** in the sidebar.
 2. pick Notion and sign in on Notion's own page, so your password goes to them and never to a bot.
 3. choose which bots may use it, and whether each may only read or may also change things. your bookkeeper doesn't need your Notion.
-4. ask in plain words. reading and drafting happen freely; sending asks you first.
+4. ask in plain words. reading and drafting happen freely. a new bot shows you an email before it goes; to see messages, comments and posts first too, set **Sending on your behalf** to **Ask every time**.
 
 **get a report from the page your team already uses.** connect notion through **connected apps** and choose the bot handling documentation. notion handles the sign-in.
 

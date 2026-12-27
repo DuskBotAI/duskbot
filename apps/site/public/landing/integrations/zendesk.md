@@ -28,7 +28,9 @@ a zendesk bot in dusk can read the ticket, follow its assignment history and pul
 
 composio, the connection service behind dusk bot's apps, lists **484 Zendesk actions** (version 20261120_00, read 20 november 2026 [4]). dusk bot treats 268 as reads, 3 as sends and 213 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money.
+
+on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
 see also: [intercom](https://dusk.bot/integrations/intercom)
 
@@ -37,7 +39,7 @@ see also: [intercom](https://dusk.bot/integrations/intercom)
 1. open **Connected apps** in the sidebar.
 2. pick Zendesk and sign in on Zendesk's own page, so your password goes to them and never to a bot.
 3. choose which bots may use it, and whether each may only read or may also change things. your bookkeeper doesn't need your Zendesk.
-4. ask in plain words. reading and drafting happen freely; sending asks you first.
+4. ask in plain words. reading and drafting happen freely. a new bot shows you an email before it goes; to see messages, comments and posts first too, set **Sending on your behalf** to **Ask every time**.
 
 **name the queue as your team searches for it.** sign in to zendesk from connected apps. give your bot reading access and your usual ticket search. try a ticket that changed groups this week. ask for the transfer and the first comment after it.
 

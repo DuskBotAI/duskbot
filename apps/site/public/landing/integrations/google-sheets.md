@@ -31,9 +31,11 @@ these actions find the right table and read its structure. they also let the bot
 
 composio, the connection service behind dusk bot's apps, lists **58 Google Sheets actions** (version 20261101_00, read 12 november 2026 [4]). dusk bot treats 16 as reads, 0 as sends and 42 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money.
 
-see also: [airtable](https://dusk.bot/integrations/airtable), [form filling](https://dusk.bot/use-cases/form-filling)
+on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
+
+see also: [airtable](https://dusk.bot/integrations/airtable), [clickup](https://dusk.bot/integrations/clickup), [mailchimp](https://dusk.bot/integrations/mailchimp), [form filling](https://dusk.bot/use-cases/form-filling)
 
 ## more things a bot can do in Google Sheets
 
@@ -54,7 +56,7 @@ see also: [airtable](https://dusk.bot/integrations/airtable), [form filling](htt
 1. open **Connected apps** in the sidebar.
 2. pick Google Sheets and sign in on Google Sheets's own page, so your password goes to them and never to a bot.
 3. choose which bots may use it, and whether each may only read or may also change things. your bookkeeper doesn't need your Google Sheets.
-4. ask in plain words. reading and drafting happen freely; sending asks you first.
+4. ask in plain words. reading and drafting happen freely. a new bot shows you an email before it goes; to see messages, comments and posts first too, set **Sending on your behalf** to **Ask every time**.
 
 **give the bot the tab and the actions it needs.**
 
@@ -90,7 +92,7 @@ every friday at 2, read the weekly totals table in my sales sheet. report its co
 
 fridays at 14:00 · a date coverage check and a chart to approve
 
-see also: [clickup](https://dusk.bot/integrations/clickup), [price monitoring](https://dusk.bot/use-cases/price-monitoring), [mailchimp](https://dusk.bot/integrations/mailchimp), [typeform](https://dusk.bot/integrations/typeform)
+see also: [price monitoring](https://dusk.bot/use-cases/price-monitoring), [typeform](https://dusk.bot/integrations/typeform)
 
 ## what it asks you first
 

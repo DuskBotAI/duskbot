@@ -31,9 +31,11 @@ name your calendars, working hours and time zone. the bot reads events and sugge
 
 composio, the connection service behind dusk bot's apps, lists **50 Google Calendar actions** (version 20261103_00, read 12 november 2026 [5]). dusk bot treats 12 as reads, 0 as sends and 38 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money.
 
-see also: [recruiters](https://dusk.bot/for/recruiters), [zoom](https://dusk.bot/integrations/zoom)
+on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
+
+see also: [recruiters](https://dusk.bot/for/recruiters), [real estate agents](https://dusk.bot/for/real-estate-agents), [zoom](https://dusk.bot/integrations/zoom)
 
 ![The Connect apps window in dusk bot, listing Gmail, Google Calendar, Google Drive, Slack, GitHub, Notion and more, each with a Connect button.](https://dusk.bot/art/shots/apps.webp?v=e6d21e90)
 
@@ -55,7 +57,7 @@ connect apps, in the sidebar. you sign in on each app's own page.
 1. open **Connected apps** in the sidebar.
 2. pick Google Calendar and sign in on Google Calendar's own page, so your password goes to them and never to a bot.
 3. choose which bots may use it, and whether each may only read or may also change things. your bookkeeper doesn't need your Google Calendar.
-4. ask in plain words. reading and drafting happen freely; sending asks you first.
+4. ask in plain words. reading and drafting happen freely. a new bot shows you an email before it goes; to see messages, comments and posts first too, set **Sending on your behalf** to **Ask every time**.
 
 **connect the calendar you actually work from.**
 
@@ -116,8 +118,6 @@ the [weekly calendar preview](https://dusk.bot/routines/weekly-calendar-preview)
 **once you have the date, get the context.** a [meeting prep routine](https://dusk.bot/routines/meeting-prep-brief) uses the background material that a calendar slot cannot give you.
 
 if the appointments live in microsoft, use [outlook](https://dusk.bot/integrations/outlook). connect that calendar separately from google.
-
-see also: [real estate agents](https://dusk.bot/for/real-estate-agents)
 
 ## before asking it to change a meeting
 

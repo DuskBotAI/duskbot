@@ -34,14 +34,16 @@ it also reads video details and playlists with the ai you choose. spoken-content
 
 composio, the connection service behind dusk bot's apps, lists **68 YouTube actions** (version 20261101_00, read 12 november 2026 [4]). dusk bot treats 31 as reads, 6 as sends and 31 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like post comment on video, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like post comment on video.
+
+on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
 ## connect YouTube
 
 1. open **Connected apps** in the sidebar.
 2. pick YouTube and sign in on YouTube's own page, so your password goes to them and never to a bot.
 3. choose which bots may use it, and whether each may only read or may also change things. your bookkeeper doesn't need your YouTube.
-4. ask in plain words. reading and drafting happen freely; sending asks you first.
+4. ask in plain words. reading and drafting happen freely. a new bot shows you an email before it goes; to see messages, comments and posts first too, set **Sending on your behalf** to **Ask every time**.
 
 **start with the questions under one video.**
 

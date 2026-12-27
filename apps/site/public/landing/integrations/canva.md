@@ -31,7 +31,9 @@ that helps with a handoff, not individual canvas edits. give it one folder or de
 
 composio, the connection service behind dusk bot's apps, lists **53 Canva actions** (version 20261101_00, read 12 november 2026 [4]). dusk bot treats 27 as reads, 8 as sends and 18 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like post designs designid comments, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like post designs designid comments.
+
+on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
 ## more things a bot can do in Canva
 
@@ -42,7 +44,7 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 1. open **Connected apps** in the sidebar.
 2. pick Canva and sign in on Canva's own page, so your password goes to them and never to a bot.
 3. choose which bots may use it, and whether each may only read or may also change things. your bookkeeper doesn't need your Canva.
-4. ask in plain words. reading and drafting happen freely; sending asks you first.
+4. ask in plain words. reading and drafting happen freely. a new bot shows you an email before it goes; to see messages, comments and posts first too, set **Sending on your behalf** to **Ask every time**.
 
 **get the inventory right before handing over the file.** connect canva in **connected apps** and sign in on canva’s page. give the design-operations bot a folder or design reference.
 

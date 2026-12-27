@@ -29,14 +29,16 @@ schedule the account housekeeping you keep putting off. this toolkit has no chan
 
 composio, the connection service behind dusk bot's apps, lists **28 Discord actions** (version 20261101_00, read 12 november 2026 [4]). dusk bot treats 20 as reads, 1 as sends and 7 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money.
+
+on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
 ## connect Discord
 
 1. open **Connected apps** in the sidebar.
 2. pick Discord and sign in on Discord's own page, so your password goes to them and never to a bot.
 3. choose which bots may use it, and whether each may only read or may also change things. your bookkeeper doesn't need your Discord.
-4. ask in plain words. reading and drafting happen freely; sending asks you first.
+4. ask in plain words. reading and drafting happen freely. a new bot shows you an email before it goes; to see messages, comments and posts first too, set **Sending on your behalf** to **Ask every time**.
 
 **start with your own profile.** connect discord, allow this bot to read it, then ask which account it found. name the server or template next.
 

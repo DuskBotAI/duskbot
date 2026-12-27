@@ -28,7 +28,9 @@ a zoom bot can find the ended session, look up who attended and retrieve its sum
 
 composio, the connection service behind dusk bot's apps, lists **111 Zoom actions** (version 20261120_00, read 20 november 2026 [3]). dusk bot treats 60 as reads, 3 as sends and 48 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create zra conversation comment, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create zra conversation comment.
+
+on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
 see also: [meeting notes](https://dusk.bot/use-cases/meeting-notes)
 
@@ -37,7 +39,7 @@ see also: [meeting notes](https://dusk.bot/use-cases/meeting-notes)
 1. open **Connected apps** in the sidebar.
 2. pick Zoom and sign in on Zoom's own page, so your password goes to them and never to a bot.
 3. choose which bots may use it, and whether each may only read or may also change things. your bookkeeper doesn't need your Zoom.
-4. ask in plain words. reading and drafting happen freely; sending asks you first.
+4. ask in plain words. reading and drafting happen freely. a new bot shows you an email before it goes; to see messages, comments and posts first too, set **Sending on your behalf** to **Ask every time**.
 
 **start with a workshop you hosted and a date you recognize.** connect zoom for the host account and allow the listed reads. tell the bot your time zone and meeting series. ask which ended instance it found before relying on the attendance list.
 

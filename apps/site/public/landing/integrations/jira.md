@@ -29,7 +29,9 @@ ask for issue keys beside each change. with read-only access, the bot can explai
 
 composio, the connection service behind dusk bot's apps, lists **146 Jira actions** (version 20261104_00, read 12 november 2026 [4]). dusk bot treats 97 as reads, 2 as sends and 47 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like add comment, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like add comment.
+
+on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
 see also: [confluence](https://dusk.bot/integrations/confluence)
 
@@ -43,7 +45,7 @@ see also: [confluence](https://dusk.bot/integrations/confluence)
 1. open **Connected apps** in the sidebar.
 2. pick Jira and sign in on Jira's own page, so your password goes to them and never to a bot.
 3. choose which bots may use it, and whether each may only read or may also change things. your bookkeeper doesn't need your Jira.
-4. ask in plain words. reading and drafting happen freely; sending asks you first.
+4. ask in plain words. reading and drafting happen freely. a new bot shows you an email before it goes; to see messages, comments and posts first too, set **Sending on your behalf** to **Ask every time**.
 
 **give it the same issue set the team uses.** connect jira and choose the bot that may read it. name the project, board and sprint. "our current sprint" needs that context.
 

@@ -28,7 +28,9 @@ get a call brief in dusk chat, see who's still on the group roster, or ask which
 
 composio, the connection service behind dusk bot's apps, lists **57 Calendly actions** (version 20261120_00, read 20 november 2026 [3]). dusk bot treats 36 as reads, 2 as sends and 19 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money.
+
+on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
 see also: [zoom](https://dusk.bot/integrations/zoom)
 
@@ -37,7 +39,7 @@ see also: [zoom](https://dusk.bot/integrations/zoom)
 1. open **Connected apps** in the sidebar.
 2. pick Calendly and sign in on Calendly's own page, so your password goes to them and never to a bot.
 3. choose which bots may use it, and whether each may only read or may also change things. your bookkeeper doesn't need your Calendly.
-4. ask in plain words. reading and drafting happen freely; sending asks you first.
+4. ask in plain words. reading and drafting happen freely. a new bot shows you an email before it goes; to see messages, comments and posts first too, set **Sending on your behalf** to **Ask every time**.
 
 **pick your host account and the event type you actually offer.** connect calendly in dusk bot and give the bot reading access. tell it your time zone and what you call a discovery call. try a known booking and compare the invitee detail with the appointment you expected.
 

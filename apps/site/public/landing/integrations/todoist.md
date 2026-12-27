@@ -27,14 +27,16 @@ a todoist bot can read overdue tasks alongside tomorrow's commitments and bring 
 
 composio, the connection service behind dusk bot's apps, lists **84 Todoist actions** (version 20261116_00, read 20 november 2026 [3]). dusk bot treats 39 as reads, 2 as sends and 43 as changes.
 
-only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create comment (api v1), and waits for your **Allow** unless you set a daily amount.
+only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create comment (api v1).
+
+on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
 ## connect Todoist
 
 1. open **Connected apps** in the sidebar.
 2. pick Todoist and sign in on Todoist's own page, so your password goes to them and never to a bot.
 3. choose which bots may use it, and whether each may only read or may also change things. your bookkeeper doesn't need your Todoist.
-4. ask in plain words. reading and drafting happen freely; sending asks you first.
+4. ask in plain words. reading and drafting happen freely. a new bot shows you an email before it goes; to see messages, comments and posts first too, set **Sending on your behalf** to **Ask every time**.
 
 **tell the bot which dates you promised someone else.** a due date alone doesn't explain the cost of moving it. connect todoist read only, then name the projects and labels you use. ask for one evening plan in chat before turning it into a routine.
 

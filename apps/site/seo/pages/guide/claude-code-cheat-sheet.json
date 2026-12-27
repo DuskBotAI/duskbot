@@ -1,0 +1,342 @@
+{
+  "path": "/guides/claude-code-cheat-sheet",
+  "type": "guide",
+  "title": "Claude Code cheat sheet for commands, shortcuts and flags",
+  "nav": "claude code cheat sheet",
+  "h1": "claude code cheat sheet",
+  "description": "Claude Code launch flags, slash commands and keyboard shortcuts by task. Find a pasted error, bring back a draft or undo an edit in version 2.1.314.",
+  "keyword": "claude code cheat sheet",
+  "keywords": [
+    "claude code commands",
+    "claude code shortcuts",
+    "claude code slash commands"
+  ],
+  "tags": [
+    "claude code",
+    "commands",
+    "keyboard shortcuts",
+    "terminal"
+  ],
+  "related": [
+    "/guides/restart-claude-code",
+    "/ai-plans/claude-limits",
+    "/guides/claude-skills",
+    "/guides/claude-code-plugins"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "p-laptop",
+      "s-notebook"
+    ],
+    "bubble": "which key was it?"
+  },
+  "og_line": "find the command by what you want to do.",
+  "answer": "claude code is anthropic's coding assistant for the terminal.[^8] run `claude` in your project folder to start a chat or `claude -c` to pick up the last one.[^1] at an empty claude code prompt, type `/` for commands or press [[?]] for shortcuts.[^3] press [[Esc]] to stop a reply without undoing edits.[^commands.claude-code-keyboard-shortcuts.interrupt]",
+  "table": {
+    "h": "which claude code command or shortcut do i need?",
+    "intro": "type lines that start with `claude` in your shell. inside claude code, put the slash command first in your message.[^1][^2]\n\nlaunch flags from `claude --help` on macos, version 2.1.314.[^7] slash commands and keys from the docs, read 28 december 2026.[^2][^3]",
+    "cols": [
+      "i want to",
+      "type or press",
+      "what to know"
+    ],
+    "rows": [
+      {
+        "label": "start a chat",
+        "cells": [
+          "`claude`",
+          "start in your project folder. at the empty prompt, `/` lists commands and [[?]] shows shortcuts"
+        ],
+        "src": [1, 3]
+      },
+      {
+        "label": "list launch flags",
+        "cells": [
+          "`claude --help`",
+          "`/help` lists commands inside a chat"
+        ],
+        "src": [1, 2]
+      },
+      {
+        "label": "find my version",
+        "cells": [
+          "`claude --version`",
+          "`/status` also shows your model, account and connection"
+        ],
+        "src": [1, 2]
+      },
+      {
+        "label": "resume the last chat here",
+        "cells": [
+          "`claude --continue`",
+          "`claude -c` does the same. both skip chats started with `/loop`"
+        ],
+        "src": [1, 4]
+      },
+      {
+        "label": "choose an older chat",
+        "cells": [
+          "`claude --resume`",
+          "`claude -r` for short. use `/resume` inside a chat"
+        ],
+        "src": [1, 4]
+      },
+      {
+        "label": "reuse an old prompt",
+        "cells": [
+          "[[Ctrl R]]",
+          "search typed and pasted text"
+        ],
+        "src": [3, 7]
+      },
+      {
+        "label": "plan a change",
+        "cells": [
+          "`claude --permission-mode plan`",
+          "use `/plan` mid-chat. shell commands can still change files"
+        ],
+        "src": [2, 6]
+      },
+      {
+        "label": "switch models",
+        "cells": [
+          "`/model`",
+          "[[s]] for this chat, [[Enter]] to save a default. at launch, use `--model` with a name"
+        ],
+        "src": [11]
+      },
+      {
+        "label": "change reasoning effort",
+        "cells": [
+          "`claude --effort high`",
+          "`/effort` mid-chat. levels depend on the model"
+        ],
+        "src": [1, 2]
+      },
+      {
+        "label": "ask a side question",
+        "cells": [
+          "`/btw` then your question",
+          "keeps the exchange out of the main conversation"
+        ],
+        "src": [3]
+      },
+      {
+        "label": "stop a reply or tool call",
+        "cells": [
+          "[[Esc]]",
+          "queued messages go next. [[Ctrl C]] also interrupts"
+        ],
+        "src": [3]
+      },
+      {
+        "label": "see what ran",
+        "cells": [
+          "[[Ctrl O]]",
+          "opens or closes the detailed transcript"
+        ],
+        "src": [3]
+      },
+      {
+        "label": "try a different approach",
+        "cells": [
+          "`/branch`",
+          "copies the conversation. `claude --worktree` gives you separate files"
+        ],
+        "src": [4, 9]
+      },
+      {
+        "label": "see file changes",
+        "cells": [
+          "`/diff`",
+          "includes your own uncommitted edits"
+        ],
+        "src": [3]
+      },
+      {
+        "label": "find background work",
+        "cells": [
+          "`/tasks`",
+          "lists jobs in this chat. [[Ctrl T]] shows the checklist"
+        ],
+        "src": [2, 3]
+      },
+      {
+        "label": "see what's using context",
+        "cells": [
+          "`/context`",
+          "shows usage in a colored grid"
+        ],
+        "src": [2]
+      },
+      {
+        "label": "make room in this chat",
+        "cells": [
+          "`/compact`",
+          "summarizes the chat. add instructions about what to keep"
+        ],
+        "src": [2]
+      },
+      {
+        "label": "start a different task",
+        "cells": [
+          "`/clear`",
+          "starts an empty chat. a name after `/clear` labels the old one"
+        ],
+        "src": [2, 4]
+      },
+      {
+        "label": "see how much i've used",
+        "cells": [
+          "`/usage`",
+          "shows session cost, [plan limits](/ai-plans/claude-limits) and activity"
+        ],
+        "src": [2]
+      },
+      {
+        "label": "exit a session",
+        "cells": [
+          "[[Ctrl D]] twice",
+          "within 800 milliseconds at an empty prompt. a background session keeps running"
+        ],
+        "src": [3, 13]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i find a prompt if i only remember the error?",
+      "md": "press [[Ctrl R]] at the claude code prompt and type a word from the error. claude code 2.1.314 searches pasted logs even when the prompt hides the text.[^3][^7] press [[Tab]] to edit the match. in classic view, [[Enter]] sends it immediately.[^3]\n\nfor the whole conversation, open the picker from your shell.[^commands.claude-code-restart-and-resume.resume_picker]\n\n```sh\nclaude --resume\n```\n\nin the picker, [[Ctrl R]] renames a chat. use [[/]] to search, [[Space]] to preview and [[Ctrl A]] to include other projects.[^4]\n\nto find chats linked to a pull request, put its number after `--from-pr` at launch.[^commands.claude-code-restart-and-resume.from_pr] when you [resume from a saved transcript](/guides/restart-claude-code), repeat `--add-dir` for extra folders.[^commands.claude-code-restart-and-resume.flags_again]"
+    },
+    {
+      "h": "how do i edit a prompt before sending it?",
+      "md": "press [[Ctrl J]] for a new line in any terminal. [[Ctrl G]] opens your draft in your text editor.[^commands.claude-code-keyboard-shortcuts.editor]\n\n| task | default shortcut |\n| --- | --- |\n| set a draft aside | [[Ctrl S]] to save it, [[Ctrl S]] at an empty prompt to restore it |\n| take back queued text | [[Up]] from the first line |\n| undo a typing mistake | [[Ctrl _]] |\n| complete a file path | type `@` and part of the name, then press [[Tab]] |\n| paste a screenshot | [[Ctrl V]] on mac or linux, [[Alt V]] on windows or wsl. wsl accepts both |\n| switch models mid-draft | [[Alt P]] on windows or linux. [[Option P]] on mac with option set to meta |\n\nuse `/keybindings` to edit `~/.claude/keybindings.json` without restarting. you can't reassign [[Ctrl C]] or [[Ctrl D]] here.[^commands.claude-code-keyboard-shortcuts.customize]"
+    },
+    {
+      "h": "how do i undo an edit without losing the conversation?",
+      "md": "choose **restore code** to keep the conversation. restoring files can overwrite your own later edits. save a copy first.[^5]\n\nopen the claude code checkpoint menu.[^commands.claude-code-restart-and-resume.rewind]\n\n```\n/rewind\n```\n\npick the prompt that started the change. **no code restore** can mean you sent a message while claude was working. select the start of that turn to undo all its tracked edits. files changed only by shell commands stay as they are.[^5]\n\npressing [[Esc]] twice opens the menu at an empty prompt. with a draft, the same keys clear it. press [[Up]] to get it back. in vim mode, start from normal mode.[^commands.claude-code-keyboard-shortcuts.rewind]"
+    },
+    {
+      "h": "does branching a chat give me separate files?",
+      "md": "no. `/branch` copies the conversation and keeps your session permissions. both chats share the same files.[^4][^9]\n\nfor a separate folder and branch, start claude code in a git worktree. use a repository you've already trusted in claude code.[^9]\n\n```sh\nclaude --worktree\n```\n\nto copy the last chat in the same folder without carrying over session approvals, launch a new session.[^4]\n\n```sh\nclaude --continue --fork-session\n```"
+    },
+    {
+      "h": "how do i get claude code to ask before editing?",
+      "md": "launch claude code in manual mode. claude asks before most edits, shell commands and network requests.[^commands.claude-code-modes.manual]\n\n```sh\nclaude --permission-mode manual\n```\n\nwhere available, auto mode is the built-in default for new terminal chats. a model screens actions, so claude code can edit files without asking you.[^6]\n\nif claude is asking you to approve a plan, press [[Esc]] first. the mode shortcut would approve it. at the regular prompt, press [[Shift Tab]] until the status bar shows manual.[^3][^6]\n\nuse `/permissions` to {{commands.claude-code-slash-commands.permissions}}.[^commands.claude-code-slash-commands.permissions]\n\nshell mode usually runs outside the sandbox and shares output with claude. keep sensitive commands in a separate terminal. to run a command yourself inside claude code, start the line with `!` followed by the command.[^commands.claude-code-keyboard-shortcuts.bash_mode]"
+    },
+    {
+      "h": "which slash commands review code and which change it?",
+      "md": "use `/code-review` to find bugs and `/simplify` to apply cleanups.[^12][^commands.claude-code-slash-commands.simplify] a local review counts toward your plan usage or api bill.[^12]\n\n```\n/code-review\n```\n\n- add a pull request number to review that request. `--fix` asks claude to apply the findings.[^12]\n- `/security-review` looks for security issues by comparing your branch with the default branch on `origin`. it needs that remote.[^commands.claude-code-slash-commands.security_review]\n\nuse `/copy` for the last reply or a single code block. use `/export` for the whole chat as plain text.[^commands.claude-code-slash-commands.export]"
+    },
+    {
+      "h": "how do i keep a command running and get my terminal back?",
+      "md": "press [[Ctrl B]] while claude code waits for the shell command. press twice in tmux. moving the whole chat first can stop the foreground command.[^commands.claude-code-keyboard-shortcuts.background][^13]\n\nto free the terminal, send the whole session to the background.[^commands.claude-code-slash-commands.background]\n\n```\n/background\n```\n\nfrom your shell, list background sessions. highlight one and press [[Enter]] to rejoin.[^13]\n\n```sh\nclaude agents\n```\n\nto stop every background subagent in the current chat, press [[Ctrl X]] then [[Ctrl K]]. repeat the whole sequence within 3 seconds to confirm.[^commands.claude-code-keyboard-shortcuts.stop_agents]"
+    },
+    {
+      "h": "how do i get one answer and exit?",
+      "md": "print mode gives you one answer and exits. it skips the folder trust prompt, so project hooks can run code without asking. in an unfamiliar folder, start with plain `claude` and review the trust prompt first.[^10][^14]\n\nin a folder you trust, this command returns a project summary as json.[^10]\n\n```sh\nclaude -p \"Summarize this project\" --output-format json\n```\n\nomit `--output-format json` for plain text. in a script, read `is_error` first. a failed request can put an error message in `result`.[^10]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "does /clear delete my claude code history?",
+      "a": "no. claude code saves chats locally. use `/resume` to reopen one.[^commands.claude-code-restart-and-resume.saved] to shorten only the earlier messages, choose **summarize up to here** in the checkpoint menu. later messages stay in full.[^5]"
+    },
+    {
+      "q": "can i ask claude code a question while it works?",
+      "a": "yes. `/btw` answers from existing context without calling tools. in claude code 2.1.314, open a subagent's transcript before asking to get an answer from that agent's conversation.[^3][^7]"
+    },
+    {
+      "q": "where do i put project instructions for claude code?",
+      "a": "use `/init` to draft `CLAUDE.md` at the project root.[^commands.claude-code-slash-commands.init] if you already have `AGENTS.md`, look for its path in `/memory` before creating another file.[^15]"
+    },
+    {
+      "q": "why is a slash command missing from claude code?",
+      "a": "commands vary by platform and plan. type the full name to reveal hidden commands. look in `/skills` for [installed skills](/guides/claude-skills) and `/plugin` for [claude code plugins](/guides/claude-code-plugins).[^2][^3]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "claude code command line and launch flags",
+      "url": "https://code.claude.com/docs/en/cli-reference",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code slash commands",
+      "url": "https://code.claude.com/docs/en/commands",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code keyboard shortcuts and prompt history",
+      "url": "https://code.claude.com/docs/en/interactive-mode",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "finding, resuming and branching claude code sessions",
+      "url": "https://code.claude.com/docs/en/sessions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "what claude code checkpoints can restore",
+      "url": "https://code.claude.com/docs/en/checkpointing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code permission modes and their limits",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code release notes for version 2.1.314",
+      "url": "https://code.claude.com/docs/en/changelog",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's overview of claude code",
+      "url": "https://code.claude.com/docs/en/overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "separate working folders with git worktrees",
+      "url": "https://code.claude.com/docs/en/worktrees",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code print mode and workspace trust",
+      "url": "https://code.claude.com/docs/en/headless",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code model choices and effort settings",
+      "url": "https://code.claude.com/docs/en/model-config",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "local code reviews and usage",
+      "url": "https://code.claude.com/docs/en/code-review-local",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code background sessions and agent view",
+      "url": "https://code.claude.com/docs/en/agent-view",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code workspace trust prompts",
+      "url": "https://code.claude.com/docs/en/security",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code project instructions and memory",
+      "url": "https://code.claude.com/docs/en/memory",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

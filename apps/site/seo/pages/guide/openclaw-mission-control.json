@@ -1,0 +1,205 @@
+{
+  "path": "/guides/openclaw-mission-control",
+  "type": "guide",
+  "title": "What is OpenClaw Mission Control? Find the built-in dashboard",
+  "nav": "openclaw mission control",
+  "h1": "what is openclaw mission control?",
+  "description": "OpenClaw calls its dashboard the Control UI. Open it locally or over SSH, find the task board and see what a third-party dashboard can read or change.",
+  "keyword": "openclaw mission control",
+  "keywords": [
+    "mission control openclaw",
+    "openclaw dashboard"
+  ],
+  "tags": [
+    "openclaw",
+    "dashboard",
+    "security"
+  ],
+  "related": [
+    "/guides/openclaw-gateway-token",
+    "/guides/is-openclaw-safe",
+    "/guides/restart-openclaw"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "s-computer",
+      "s-key"
+    ],
+    "bubble": "who gets the keys?"
+  },
+  "og_line": "the built-in dashboard is the control ui.",
+  "answer": "openclaw mission control is an unofficial name for dashboards that show what your agents are doing.[^1][^2] {{commands.openclaw-mission-control.official_web_ui}}.[^commands.openclaw-mission-control.official_web_ui] by default, you can open `http://127.0.0.1:18789/` on the computer running the openclaw gateway.[^commands.openclaw-mission-control.address] for a task board, turn on openclaw's bundled workboard plugin.[^8]",
+  "table": {
+    "h": "which openclaw dashboard do i need?",
+    "intro": "openclaw has no official feature called mission control.[^3] a screenshot with that title could still show the control ui. openclaw uses mission control as a custom display name in a sample theme.[^6]",
+    "cols": [
+      "what you want",
+      "where to look",
+      "what to know first"
+    ],
+    "rows": [
+      {
+        "label": "chat or approve commands",
+        "cells": [
+          "openclaw's control ui at `http://127.0.0.1:18789/` by default",
+          "open it on the gateway computer. keep the admin page private"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "reach a gateway on a server",
+        "cells": [
+          "control ui over an ssh tunnel or tailscale serve",
+          "keep the gateway port private. an ssh tunnel alone won't sign you in"
+        ],
+        "src": [
+          4,
+          5
+        ]
+      },
+      {
+        "label": "track figures in one chat",
+        "cells": [
+          "dashboard in the chat's side panel",
+          "ask the agent to build a report for that conversation"
+        ],
+        "src": [
+          7
+        ]
+      },
+      {
+        "label": "see which agents need you",
+        "cells": [
+          "workboard in the control ui",
+          "the plugin starts out disabled. each board covers one gateway"
+        ],
+        "src": [
+          8
+        ]
+      },
+      {
+        "label": "find openclaw mission control on github",
+        "cells": [
+          "`abhi1693/openclaw-mission-control`",
+          "skip a new install. the owner archived the project and ended security updates"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "see agents at virtual desks",
+        "cells": [
+          "tenacitos, a third-party dashboard",
+          "it runs on the same computer as openclaw and can edit workspace files"
+        ],
+        "src": [
+          2
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i open the openclaw dashboard safely?",
+      "md": "use a browser profile only you control. the dashboard command opens the control ui and gives that browser administrator access. closing the tab leaves the browser paired.[^4][^9]\n\nrun this in a terminal on the computer running the gateway, the service that holds your openclaw sessions.[^5]\n\n```sh\nopenclaw dashboard\n```\n\ncommands from the docs, read 28 december 2026.[^commands.openclaw-gateway-token.open_ui]\n\nbookmark the plain address openclaw prints in the terminal. the link openclaw sends to your browser or clipboard is different. anyone who can reach your gateway and use that link first gets admin access.[^4][^commands.openclaw-gateway-token.leak_warning]\n\nif the plain address brings up **gateway secret**, confirm it's your gateway before entering your [openclaw gateway token](/guides/openclaw-gateway-token) or password. openclaw usually pairs a new browser automatically when you sign in directly on the gateway computer.[^commands.openclaw-mission-control.sign_in][^9]"
+    },
+    {
+      "h": "how do i open the dashboard if openclaw runs on a server?",
+      "md": "use an ssh tunnel from your laptop. opening the gateway port to the internet exposes a page where an administrator can approve commands. the tunnel lets you keep that port private.[^4][^5]\n\nif your gateway uses the default port, replace `user@gateway-host` with your ssh login and server name. run this on your laptop and leave the terminal open.[^5]\n\n```sh\nssh -N -L 18789:127.0.0.1:18789 user@gateway-host\n```\n\nopen `http://127.0.0.1:18789/` on your laptop. while the tunnel is open, that address leads to the server's control ui.[^commands.openclaw-gateway-token.open_ui] if you can sign in, you're done.\n\nif you own the gateway and need a pairing link, open a separate ssh session. {{commands.openclaw-gateway-token.leak_warning}}. the browser-only option leaves both out, but the link still grants admin access. keep the output out of logs and support tickets.[^commands.openclaw-gateway-token.leak_warning][^4]\n\nrun this on the server.[^5]\n\n```sh\nopenclaw dashboard --json --browser-only\n```\n\nopen the `browserUrl` value on your laptop within ten minutes. the link works once.[^commands.openclaw-gateway-token.leak_warning] the browser keeps its access after the link expires.[^9]"
+    },
+    {
+      "h": "how do i see which agents are stuck?",
+      "md": "choose a **sessions** board in openclaw's workboard plugin to see which conversations need attention. if the workboard tab is missing, open **plugins**, select **workboard** and turn it on under **lifecycle**.[^8]\n\nchoose **new board**. you can't change the board type later.[^8]\n\n- **sessions** groups existing conversations. **needs input** shows who's waiting for you. **stuck** includes failed runs. by default, the board leaves out scheduled jobs.[^8]\n- **cards** lets you assign tasks. to track work already underway, choose **add to workboard** in the session header. when the linked session finishes successfully, the card moves to **review**. a failed run moves it to **blocked**. you decide when to mark the work **done**.[^8]\n\nif you only want a chart beside a conversation, skip the plugin. ask the agent for a native report and open **dashboard** in the side panel. ask the agent to refresh the figures when you need an update.[^7]"
+    },
+    {
+      "h": "should i install a third-party mission control dashboard?",
+      "md": "skip the extra app if you only need a task board on one gateway. before you connect another dashboard, find out who maintains it and how it gets your data.[^8]\n\n**who will fix a security problem?** the owner of `abhi1693/openclaw-mission-control` archived the project on 6 august 2026. development moved to wardn ai. the archived project won't get security fixes.[^1]\n\n**which files can it change?** tenacitos describes its terminal as read-only. the same dashboard lets you edit agent memory and workspace files. tenacitos reads sessions and logs directly from the openclaw computer.[^2] include [access to local files](/guides/is-openclaw-safe) in your review, even if the app never asks for a gateway token.\n\n**what does the gateway request allow?** if a dashboard asks to pair, list pending requests on the gateway computer before you approve anything.[^10]\n\n```sh\nopenclaw devices list\n```\n\nmatch the device to the request you started. compare the permissions, called scopes, with the job you want the dashboard to do.[^10]\n\n- `operator.sessions.read` lets a dashboard read visible conversations and their history. `operator.read` also covers logs and gateway status.[^11]\n- `operator.write` can send messages and call tools. `operator.admin` can change gateway settings and approve high-risk actions.[^11]\n\nif you only want to display workboard cards, decline requests for write or admin access. `operator.read` covers the list. the `operator.write` permission a dashboard needs to move cards also lets it delete them.[^8]\n\nask whether a hosted dashboard keeps copies of your chats. if so, find out where and how to delete them. if the maker doesn't say, keep your chats in the control ui."
+    }
+  ],
+  "faq": [
+    {
+      "q": "why won't the openclaw dashboard load?",
+      "a": "the control ui needs a running gateway. if you changed the port or use a named profile, the default address may point to the wrong place. use the address the dashboard command prints for your profile. if the gateway stopped, [restart openclaw](/guides/restart-openclaw) on the computer that hosts it.[^commands.openclaw-gateway-token.open_ui][^commands.openclaw-mission-control.address]"
+    },
+    {
+      "q": "why does openclaw say pairing required on the same computer?",
+      "a": "openclaw treats each browser profile as a separate device. you need to pair again after switching browsers, opening a private window or clearing site data. changing the gateway token or password also requires a new pairing.[^9]"
+    },
+    {
+      "q": "what if i pasted my gateway token into a dashboard i don't trust?",
+      "a": "stop the gateway and replace the exposed token. when you bring the gateway back up, review paired devices and nodes. remove any you don't recognize. paired command-line clients and nodes can keep their access after a token change. stop any unfamiliar work still running.[^12]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw mission control archive notice from abhi1693",
+      "url": "https://github.com/abhi1693/openclaw-mission-control",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "tenacitos mission control features and file access",
+      "url": "https://github.com/carlosazaustre/tenacitOS",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw documentation index",
+      "url": "https://docs.openclaw.ai/llms.txt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw dashboard access and sign-in",
+      "url": "https://docs.openclaw.ai/web/dashboard",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw remote access over ssh",
+      "url": "https://docs.openclaw.ai/gateway/remote",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw theme example with a custom display name",
+      "url": "https://docs.openclaw.ai/tools/theme",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw session dashboards and reports",
+      "url": "https://docs.openclaw.ai/web/dashboards",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw workboard setup, card states and permissions",
+      "url": "https://docs.openclaw.ai/plugins/workboard",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw browser pairing and approvals",
+      "url": "https://docs.openclaw.ai/web/control-ui/connect-and-pair",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw device requests and access changes",
+      "url": "https://docs.openclaw.ai/cli/devices",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw operator permissions",
+      "url": "https://docs.openclaw.ai/gateway/operator-scopes",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw incident response for exposed credentials",
+      "url": "https://docs.openclaw.ai/gateway/security/operator-incident-response",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

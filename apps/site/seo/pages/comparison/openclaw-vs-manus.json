@@ -1,0 +1,270 @@
+{
+  "path": "/vs/openclaw-vs-manus",
+  "type": "comparison",
+  "title": "OpenClaw vs Manus for a week of small jobs",
+  "nav": "openclaw vs manus",
+  "h1": "openclaw vs manus for a week of small jobs",
+  "description": "Compare OpenClaw on your computer with Manus in the cloud. See what five charts cost with an API key, daily credits or a Manus Pro subscription.",
+  "keyword": "openclaw vs manus",
+  "keywords": [
+    "manus vs openclaw"
+  ],
+  "tags": [
+    "openclaw",
+    "manus",
+    "comparison",
+    "ai costs"
+  ],
+  "related": [
+    "/ai-plans/openclaw",
+    "/ai-plans/manus",
+    "/agents-when-laptop-closed",
+    "/guides/is-openclaw-safe"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "openclaw",
+    "name": "OpenClaw",
+    "url": "https://openclaw.ai/"
+  },
+  "art": {
+    "label": "OpenClaw / Manus",
+    "props": [
+      "s-key",
+      "s-coins"
+    ],
+    "bubble": "all five on friday?"
+  },
+  "og_line": "your machine or a cloud computer on credits.",
+  "answer": "pick openclaw to run an assistant on your machine with your own api key.[^1][^5] pick manus to hand jobs to a cloud agent that runs on credits.[^2][^3] in our example, five charts cost $0.50 in openai api fees with openclaw.[^5] manus would use 1,000 credits if each chart cost as much as its published example.[^plans.manus.facts.chart] that could fit manus free if you make one chart each weekday on lite.[^6]",
+  "verdict": {
+    "them_title": "openclaw",
+    "them": [
+      "you want to text your assistant in telegram and keep its memory on your own machine.[^1]",
+      "you want to run the model itself on hardware you control.[^13]"
+    ],
+    "dusk_title": "manus",
+    "dusk": [
+      "you want to hand over a file, close your laptop and come back to a report.[^2][^10]",
+      "you want a cloud browser that stays signed in to the sites you use for work.[^10]"
+    ]
+  },
+  "compare": {
+    "h": "what do you get for your money?",
+    "cols": [
+      "OpenClaw",
+      "Manus"
+    ],
+    "rows": [
+      {
+        "label": "who runs the computer",
+        "cells": [
+          "you, on a laptop or server you manage",
+          "manus, on a virtual computer for each cloud task"
+        ],
+        "src": [11, 8]
+      },
+      {
+        "label": "what you pay for",
+        "cells": [
+          "openclaw is free and open source. you pay for the model and any server you rent",
+          "credits cover the model, rented computer time and outside services"
+        ],
+        "src": [1, 3]
+      },
+      {
+        "label": "using your own api key",
+        "cells": [
+          "your provider bills you directly. you can also run a local model",
+          "manus flex accepts keys from supported providers. images and app hosting still cost credits"
+        ],
+        "src": [12, 13, 7]
+      },
+      {
+        "label": "five weekday charts, our example",
+        "cells": [
+          "$0.50 in gpt-6.2 sol fees on an existing computer, assuming 40,000 input and 2,000 output tokens per chart",
+          "1,000 credits at {{plans.manus.facts.chart}} per chart. one a day can fit manus free on lite. paid from pro's monthly credits, that's $5 of the plan"
+        ],
+        "src": [5,4,6,3]
+      },
+      {
+        "label": "plan limits",
+        "cells": [
+          "no openclaw subscription. a hosted model comes with its provider's limits",
+          "free gives you {{plans.manus.free.usage}}. pro costs {{plans.manus.pro.month}} for {{plans.manus.pro.usage}}"
+        ],
+        "src": [1, 20, 3]
+      },
+      {
+        "label": "scheduled jobs while your laptop sleeps",
+        "cells": [
+          "yes if another machine runs openclaw and can reach the files",
+          "yes in the cloud. local jobs in manus studio need your computer awake"
+        ],
+        "src": [9, 10, 8]
+      },
+      {
+        "label": "access to your files",
+        "cells": [
+          "{{agents.openclaw.known_limit}}",
+          "studio can edit files in the folder you choose. commands can read beyond it"
+        ],
+        "src": [21, 8]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what does a week of small jobs cost?",
+      "md": "one chart each weekday could cost nothing on manus free. do all five on friday and the daily allowance falls 700 credits short.[^4][^6]\n\nmanus lists {{plans.manus.facts.chart}} credits for a chart of nba scoring efficiency.[^plans.manus.facts.chart] manus doesn't name the mode, so we're assuming the same cost for each chart on lite.[^4]\n\nmanus gives you 300 credits for manus 2.0 lite each day you log in.[^6] they expire that day. we're starting with the full monthly allowance on manus free.[^plans.manus.free.credits]\n\nfor openclaw, we chose gpt-6.2 sol at openai's standard rates per million tokens.[^5][^models.gpt-6.2-sol.api_input_per_mtok] we assume you own the computer and pay only for the model. our token counts per chart include every call the assistant makes.\n\n- 40,000 input tokens, all uncached\n- 2,000 output tokens\n\n```text\nopenclaw with an openai api key\ninput   5 × 40,000 × {{models.gpt-6.2-sol.api_input_per_mtok}} ÷ 1,000,000 = $0.40\noutput  5 ×  2,000 × {{models.gpt-6.2-sol.api_output_per_mtok}} ÷ 1,000,000 = $0.10\nweek    $0.40 + $0.10 = $0.50\n\nmanus at the example rate\nweek          5 × {{plans.manus.facts.chart}} = 1,000 credits\none per day   {{plans.manus.free.credits}} - 1,000 = 500 left this month\nfriday only   1,000 - 300 = 700 credits short\npro share     1,000 ÷ {{plans.manus.pro.credits}} × {{plans.manus.pro.month}} = $5\n```\n\nthe $5 is a share of [manus pro](/ai-plans/manus), assuming all five jobs draw on monthly credits.[^plans.manus.pro.credits] if you have those credits left, the week costs nothing extra. buy pro for that week alone and you pay the full {{plans.manus.pro.month}}.[^plans.manus.pro.month] unused monthly credits expire at renewal.[^plans.manus.facts.rollover]\n\nwith 500 credits left before the monthly cap, manus free falls short in week two.[^6] here's the cost of four such weeks in one billing cycle.[^3][^5]\n\n```text\nmanus pro   4 × 1,000 = 4,000 monthly credits\nopenclaw    4 × $0.50 = $2 in api fees\ndifference  {{plans.manus.pro.month}} - $2 = $18\n```\n\nfor those four weeks, [openclaw costs less](/ai-plans/openclaw) than buying pro if hosting and electricity total under $18.[^3][^5] that leaves out your setup time.\n\nif the columns and chart never change, skip both agents and save the chart in your spreadsheet."
+    },
+    {
+      "h": "can you use your own key with manus?",
+      "md": "yes. manus flex lets you choose a supported provider such as openai or anthropic. your provider bills you for the model. for now, manus covers the temporary computer that runs the task.[^7]\n\nmanus still charges credits for image and video generation and web app hosting. flex is in beta, and manus hasn't confirmed which plans include it.[^7]\n\nif you want to run the model on your own server, pick openclaw.[^13] manus flex has no place to enter that server's address.[^7]"
+    },
+    {
+      "h": "which one works with the laptop closed?",
+      "md": "manus can run cloud jobs while you're offline.[^10] openclaw can do the same if you leave a server running.[^11] openclaw's scheduler runs inside a program called the gateway. if the gateway stops, jobs miss their start time. openclaw reschedules overdue agent jobs when the gateway restarts.[^agents.openclaw.scheduled_runs]\n\nbefore you move [scheduled work off your laptop](/agents-when-laptop-closed), ask where the newest spreadsheet lives. a manus project can keep an uploaded copy for later tasks.[^products.manus.projects_or_workspaces] if the latest figures live only on your laptop, manus studio needs that laptop awake.[^8]"
+    },
+    {
+      "h": "does installing openclaw or manus keep all my data on my computer?",
+      "md": "no. openclaw keeps memory and credentials on your machine. the model provider and chat apps you connect still receive your prompts.[^1] in our example, openai receives the model requests. openai excludes api data from training unless you opt in.[^14]\n\nmanus stores data in the us and singapore.[^10] on personal plans, manus may use de-identified data to improve its models. depending on where you live, you can contact manus to opt out.[^products.manus.training_on_your_chats] the manus team plan rules out model training on your data.[^15]\n\nmanus studio still plans the work in the cloud. choosing a folder doesn't upload the whole folder. the contents of files manus reads become part of the task.[^8]"
+    },
+    {
+      "h": "can either change files without asking?",
+      "md": "yes. by default, openclaw can run commands for its trusted owner without asking.[^agents.openclaw.permission_default][^17] those commands can edit or delete files wherever the account has permission.[^16] openclaw leaves the sandbox off by default.[^agents.openclaw.sandbox] turn on [sandboxing and command approvals](/guides/is-openclaw-safe) before giving openclaw access to originals.[^17]\n\nmanus studio can approve local edits on your behalf in its default mode. choose **Ask for approval** to review each local action yourself. on windows, select **Enable safe modes** first.[^8]\n\nwork on a copy if losing the file would hurt. openclaw can restore workspace files from a full backup.[^18] disconnecting manus from a folder won't undo a completed change.[^19]"
+    }
+  ],
+  "method": "we read both makers' guides, manus credit rules and openai's api rates on 28 december 2026. the weekly figures are estimates. manus charges according to the work each task takes.[^3]\n\nfor your own week, compare openclaw's usage estimate with your provider's bill. paid searches can add to the model cost.[^12] manus shows past tasks and their cost in credits under usage history.[^products.manus.free_use]",
+  "faq": [
+    {
+      "q": "do i need an api key for openclaw?",
+      "a": "no. openclaw can use a local model or an eligible chatgpt sign-in.[^13][^agents.openclaw.sign_in] signing in with chatgpt draws on your plan allowance or applicable credits. using an openai api key goes on your api bill.[^20]"
+    },
+    {
+      "q": "does manus cost less if i run it on my computer?",
+      "a": "no. manus studio uses the same credits at the same rate as an equivalent cloud job. leaving studio open between jobs costs no credits. studio supports apple silicon macs and windows 10 or 11.[^products.manus.desktop_apps]"
+    },
+    {
+      "q": "can i keep working if manus runs out of credits?",
+      "a": "manus won't start a new task while your available balance is zero or below.[^3] wait for the next refresh or upgrade. you need an active paid subscription to spend add-on credits.[^plans.manus.facts.addon]"
+    },
+    {
+      "q": "who can use manus?",
+      "a": "manus requires you to be at least 18 and a legal adult where you live.[^19] its terms exclude people in countries under a us embargo or on the us list of state sponsors of terrorism.[^19]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw foundation on hosting, memory and model providers",
+      "url": "https://raw.githubusercontent.com/openclaw/openclaw/main/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "manus cloud tasks, modes and files",
+      "url": "https://manus.im/docs/introduction/quickstart",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "manus credit rules and pro membership example",
+      "url": "https://help.manus.im/en/articles/11711097-what-are-the-rules-for-credits-consumption-and-how-can-i-obtain-them",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "manus credit examples including the nba chart",
+      "url": "https://manus.im/help/credits",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw support and api rates for gpt-6.2 sol",
+      "url": "https://docs.openclaw.ai/providers/openai/models",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "manus daily login credits, lite mode and the monthly cap",
+      "url": "https://help.manus.im/en/articles/11985189-what-should-i-do-if-my-daily-refresh-credits-have-not-refreshed",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "manus flex providers and billing",
+      "url": "https://manus.im/docs/models/manus-flex",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "manus studio permissions, computers and credits",
+      "url": "https://manus.im/docs/features/desktop",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how openclaw handles scheduled and missed jobs",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/how-it-works",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "manus trust center on storage, cloud browser and scheduled tasks",
+      "url": "https://trust.manus.im/faq",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw hardware and hosting choices",
+      "url": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw usage estimates and paid tools",
+      "url": "https://docs.openclaw.ai/reference/api-usage-costs",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw with a local model server",
+      "url": "https://docs.openclaw.ai/gateway/local-models",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai api data and training policy",
+      "url": "https://developers.openai.com/api/docs/guides/your-data",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "manus team data policy",
+      "url": "https://manus.im/team",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw commands and file access",
+      "url": "https://docs.openclaw.ai/tools/exec",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw command approval defaults",
+      "url": "https://docs.openclaw.ai/tools/exec-approvals",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw backups and recovery",
+      "url": "https://docs.openclaw.ai/install/backups",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "manus terms of use, eligibility and connected accounts",
+      "url": "https://manus.im/terms",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw with a chatgpt sign-in or openai api key",
+      "url": "https://docs.openclaw.ai/providers/openai/authentication",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw workspace boundaries",
+      "url": "https://docs.openclaw.ai/concepts/agent-workspace",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

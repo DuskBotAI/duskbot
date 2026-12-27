@@ -1,0 +1,231 @@
+{
+  "path": "/guides/claude-md-vs-agents-md",
+  "type": "guide",
+  "title": "CLAUDE.md vs AGENTS.md | Which file wins in 10 coding tools?",
+  "nav": "claude.md vs agents.md",
+  "h1": "claude.md vs agents.md",
+  "description": "Claude Code now reads AGENTS.md without a symlink. See which file 10 coding tools pick when both exist and how to share instructions with one line.",
+  "keyword": "claude md vs agents md",
+  "keywords": [
+    "agents.md vs claude.md",
+    "claude code agents.md"
+  ],
+  "tags": [
+    "claude code",
+    "codex",
+    "coding agents",
+    "project instructions"
+  ],
+  "related": [
+    "/ai-plans/claude-code-vs-codex",
+    "/guides/update-claude-code",
+    "/guides/claude-skills"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "AGENTS.md",
+    "props": [
+      "p-folder",
+      "s-notebook"
+    ],
+    "bubble": "which file wins?"
+  },
+  "og_line": "one set of rules, no symlink needed.",
+  "answer": "use `AGENTS.md` to share project instructions across coding tools, or `CLAUDE.md` if you only use claude code. claude code now reads `AGENTS.md` without a symlink.[^commands.claude-code-memory.agents_md] when both files exist, claude code picks `CLAUDE.md` and codex picks `AGENTS.md` by default.[^agents.claude-code.instructions_file][^agents.codex.instructions_file] even a private `CLAUDE.local.md` can make claude code skip the shared rules.[^commands.claude-code-memory.local_file]",
+  "table": {
+    "h": "which tools read agents.md, claude.md or both?",
+    "intro": "github copilot cli and devin cli read both files automatically.[^6][^9] each row shows what loads at the project root with default settings, no imports and no other instruction files.",
+    "cols": [
+      "coding tool",
+      "AGENTS.md alone",
+      "CLAUDE.md alone",
+      "both files present"
+    ],
+    "rows": [
+      {
+        "label": "claude code",
+        "cells": [
+          "yes, from v2.1.277. use v2.1.281 or later on bedrock or with telemetry off",
+          "yes",
+          "`CLAUDE.md` only. add `@AGENTS.md` inside it to load both"
+        ],
+        "src": [1]
+      },
+      {
+        "label": "codex",
+        "cells": [
+          "yes",
+          "no",
+          "`AGENTS.md` only"
+        ],
+        "src": [2]
+      },
+      {
+        "label": "opencode",
+        "cells": [
+          "yes",
+          "yes",
+          "`AGENTS.md` wins in each folder that has both"
+        ],
+        "src": [3]
+      },
+      {
+        "label": "google antigravity",
+        "cells": [
+          "yes",
+          "no",
+          "`AGENTS.md` only"
+        ],
+        "src": [4]
+      },
+      {
+        "label": "hermes agent",
+        "cells": [
+          "yes",
+          "yes",
+          "`AGENTS.md` wins. hermes looks for `.hermes.md` and `AGENTS.override.md` first"
+        ],
+        "src": [5]
+      },
+      {
+        "label": "github copilot cli",
+        "cells": [
+          "yes",
+          "yes",
+          "both. github sets no fixed order for resolving conflicts"
+        ],
+        "src": [6]
+      },
+      {
+        "label": "grok build (formerly cursor)",
+        "cells": [
+          "yes",
+          "yes",
+          "both in the agents window. neither filename takes priority"
+        ],
+        "src": [7, 8]
+      },
+      {
+        "label": "devin cli",
+        "cells": [
+          "yes",
+          "yes",
+          "both at the start of each session"
+        ],
+        "src": [9]
+      },
+      {
+        "label": "lovable",
+        "cells": [
+          "yes",
+          "yes",
+          "both with every message you send"
+        ],
+        "src": [10]
+      },
+      {
+        "label": "gemini cli",
+        "cells": [
+          "no",
+          "no",
+          "neither. gemini cli looks for `GEMINI.md` unless you change `context.fileName` in settings"
+        ],
+        "src": [11]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i get claude code to read both files?",
+      "md": "put this line at the top of `CLAUDE.md` in the same folder as your shared `AGENTS.md` file.[^commands.claude-code-memory.imports]\n\n```markdown\n@AGENTS.md\n```\n\nthe import and the commands below come from the docs, read 28 december 2026.[^commands.claude-code-memory.agents_md]\n\nboth files use plain markdown. copy the line without backticks, since claude code skips imports inside code blocks. if you ask claude in plain english to read the file, claude decides whether to open it. the import loads the shared rules at the start of each session.[^commands.claude-code-memory.imports]\n\nput extra instructions for claude code below the import. github copilot cli can see those lines too.[^6] if claude code already reads your shared file and you have no extra rules, skip the second file.[^agents.claude-code.instructions_file]"
+    },
+    {
+      "h": "what if claude.md and agents.md disagree?",
+      "md": "claude code and opencode can see different rules in the same folder.[^agents.claude-code.instructions_file][^agents.opencode.instructions_file] say `CLAUDE.md` names jest as the test runner and `AGENTS.md` names vitest. by default, claude code sees jest and opencode sees vitest.[^agents.claude-code.instructions_file][^agents.opencode.instructions_file] github copilot cli sees both.[^6]\n\nkeep the test command in the shared file and take the old one out of `CLAUDE.md` before you add the import. once claude code sees conflicting instructions, claude can pick either one.[^commands.claude-code-memory.claude_md]"
+    },
+    {
+      "h": "why did claude code stop reading agents.md?",
+      "md": "a claude instruction file can take priority even outside the repository. look in the folder where you launched claude code, then work up through its parents.[^commands.claude-code-memory.agents_md]\n\n- by default, claude code skips `AGENTS.md` if it finds `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` on that path.[^commands.claude-code-memory.agents_md]\n- your personal `~/.claude/CLAUDE.md` file, your organization's managed instructions and rules in `.claude/rules/` can all load alongside `AGENTS.md` instructions.[^commands.claude-code-memory.user_file]\n\nin claude code v2.1.280 or later, run this in your session. look for the path to your `AGENTS.md` file to confirm claude code read it directly.[^commands.claude-code-memory.agents_md]\n\n```text\n/memory\n```\n\nto keep your local notes and read both files without changing the repository, open settings in your terminal session.[^commands.claude-code-memory.agents_md]\n\n```text\n/config\n```\n\nunder **project instructions**, switch from the default `claude-md-or-agents-md` to `claude-md-and-agents-md` for your next message. claude code reads each folder's claude files first, then its `AGENTS.md` file. claude code skips a file it already imported.[^commands.claude-code-memory.agents_md]\n\nif **project instructions** is missing, the session can't load `AGENTS.md` directly. make sure the built-in plugin for `AGENTS.md` is on.[^commands.claude-code-memory.agents_md]\n\n[update claude code](/guides/update-claude-code) if your version predates direct support. if you upgraded from v2.1.276 or earlier, you may need to start a second session before claude code picks up the file.[^commands.claude-code-memory.agents_md]"
+    },
+    {
+      "h": "can i put an agents.md in a subfolder?",
+      "md": "yes. [claude code and codex](/ai-plans/claude-code-vs-codex) look for subfolder instructions at different times.[^commands.claude-code-memory.agents_md][^commands.codex-agents-md.project_walk]\n\n- **codex** reads from the project root down to your starting folder. closer instructions win. a nonempty `AGENTS.override.md` replaces `AGENTS.md` in that folder alone. start a new codex session in the subfolder to pick up its rules.[^commands.codex-agents-md.override]\n- **claude code** can pick up a nested `AGENTS.md` when the read tool opens a file in that subfolder. this works when claude code reads `AGENTS.md` directly and the subfolder has no claude instruction files of its own. claude code ignores the `AGENTS.override.md` file.[^commands.claude-code-memory.agents_md]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "does codex read claude.md?",
+      "a": "no. codex skips `CLAUDE.md` by default. you can add the name to `project_doc_fallback_filenames` in your codex configuration. codex tries fallback names only when the same folder has no nonempty `AGENTS.override.md` or `AGENTS.md` file. restart codex after changing the list.[^commands.codex-agents-md.override]"
+    },
+    {
+      "q": "do i need to remove my old claude.md symlink?",
+      "a": "no. if `CLAUDE.md` already points to `AGENTS.md` through a symlink, claude code reads the contents once. for a team on windows, prefer the import. unless git has `core.symlinks` enabled, a windows clone can get a plain text file containing only the target's name.[^agents.claude-code.instructions_file]"
+    },
+    {
+      "q": "what should i put in an instruction file?",
+      "a": "start with the correction you keep typing. include the exact test command and any setup the code doesn't make obvious.[^commands.codex-agents-md.init] for `CLAUDE.md`, {{commands.claude-code-memory.size}}.[^commands.claude-code-memory.size] move a long procedure you need only occasionally into a [claude skill](/guides/claude-skills) so it stays out of unrelated sessions.[^commands.claude-code-memory.claude_md]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic on when claude code reads agents.md and how to import it",
+      "url": "https://code.claude.com/docs/en/memory",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on how codex finds project instructions and overrides",
+      "url": "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode on the claude.md fallback in each folder",
+      "url": "https://opencode.ai/docs/instructions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on which claude code files antigravity reads",
+      "url": "https://antigravity.google/docs/migration/claude-code/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes agent on the order of project files",
+      "url": "https://hermesagent.com/docs/user-guide/features/context-files",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "github on how copilot cli combines instruction files",
+      "url": "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok build on project rules in the agents window",
+      "url": "https://docs.grok.com/build/agents-window/help/customization/rules",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "spacexsi on the change from cursor to grok build",
+      "url": "https://grok.com/news/cursor-is-now-grok-build",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "devin cli on file names and when rules load",
+      "url": "https://docs.devin.ai/cli/extensibility/rules",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "lovable on instructions in the project root",
+      "url": "https://docs.lovable.dev/features/knowledge",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on the default and custom file names in gemini cli",
+      "url": "https://geminicli.com/docs/cli/gemini-md",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

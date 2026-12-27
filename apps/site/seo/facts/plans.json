@@ -574,12 +574,14 @@
     "Team Plan Price"
    ]
   },
-  "perplexity-app": {
-   "url": "https://apps.apple.com/us/app/perplexity-ai-agent-search/id1668000334",
-   "label": "perplexity in the app store",
+  "perplexity-hub": {
+   "url": "https://www.perplexity.ai/hub",
+   "label": "perplexity faq: how much does it cost",
    "must": [
-    "In-App Purchases"
-   ]
+    "How much does it cost? Perplexity"
+   ],
+   "format": "html",
+   "tries": 5
   }
  },
  "vendors": {
@@ -2937,8 +2939,11 @@
      "kind": "person",
      "currency": "USD",
      "month": {
-      "value": null,
-      "note": "not published; the pricing page shows only the yearly rate"
+      "value": 20,
+      "source": "perplexity-hub",
+      "read": "Perplexity Pro is \\$([\\d,]+(?:\\.\\d+)?)/month",
+      "checked": "2026-12-28",
+      "history": []
      },
      "year_month": {
       "value": 17,
@@ -2961,7 +2966,14 @@
       "checked": "2026-12-28",
       "history": []
      },
-     "dusk": "no"
+     "dusk": "no",
+     "year": {
+      "value": 200,
+      "source": "perplexity-hub",
+      "read": "Perplexity Pro is \\$[\\d,]+/month or \\$([\\d,]+(?:\\.\\d+)?)/year",
+      "checked": "2026-12-28",
+      "history": []
+     }
     },
     "max": {
      "name": "Max",
@@ -3043,13 +3055,6 @@
      "value": 10,
      "source": "perplexity-plans",
      "read": "\\(\\$([\\d,]+(?:\\.\\d+)?)/mo with verification from SheerID\\)",
-     "checked": "2026-12-28",
-     "history": []
-    },
-    "app_month": {
-     "value": 20,
-     "source": "perplexity-app",
-     "read": "In-App Purchases.{0,40}?Perplexity Pro \\$([\\d,]+(?:\\.\\d+)?)",
      "checked": "2026-12-28",
      "history": []
     }

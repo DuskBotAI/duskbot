@@ -2,10 +2,10 @@
   "path": "/ai-plans/perplexity",
   "type": "plan-price",
   "vendor": "perplexity",
-  "title": "Perplexity pricing: Pro, Max and Enterprise compared",
+  "title": "Perplexity pricing for Free, Pro, Max and Enterprise Pro",
   "nav": "perplexity pricing",
   "h1": "how much does perplexity cost?",
-  "description": "Perplexity Pro is {{perplexity.pro.year_month}} a month paid yearly and Max is {{perplexity.max.month}} a month. What each adds, the limits it states, and the price its page leaves out.",
+  "description": "Perplexity Pro costs {{perplexity.pro.month}} a month or {{perplexity.pro.year}} a year. Max costs {{perplexity.max.month}} a month. Compare search limits, Computer credits and the cost of upgrading.",
   "keyword": "perplexity pricing",
   "keywords": [
     "perplexity pricing",
@@ -13,7 +13,7 @@
     "perplexity max price",
     "perplexity enterprise pricing"
   ],
-  "answer": "perplexity pro costs {{perplexity.pro.year_month}} a month when you pay for a year. max is {{perplexity.max.month}} a month, or {{perplexity.max.year}} a year. the pricing page shows no monthly price for pro. the $0 plan gives three pro searches a day, which is enough to find out if you need more.[^perplexity-plans]",
+  "answer": "perplexity starts at {{perplexity.free.month}}. pro costs {{perplexity.pro.month}} a month or {{perplexity.pro.year}} a year.[^perplexity-hub] max costs {{perplexity.max.month}} a month or {{perplexity.max.year}} a year.[^perplexity-max] enterprise pro starts at {{perplexity.ent_pro.month}} a month per seat.[^perplexity-plans] stay on free for occasional searches with citations. choose pro for weekly research reports.",
   "tags": [
     "perplexity",
     "pricing",
@@ -34,10 +34,10 @@
     ],
     "bubble": "where is the monthly price?"
   },
-  "og_line": "one price is missing from the page.",
+  "og_line": "upgrading from pro to max means paying monthly.",
   "sections": [
     {
-      "h": "the plans",
+      "h": "can i pay {{perplexity.pro.year_month}} for one month of perplexity pro?",
       "show": {
         "t": "plans",
         "plans": [
@@ -53,38 +53,56 @@
           "read"
         ]
       },
-      "md": "**max costs about {{ratio perplexity.max.month perplexity.pro.year_month}} times pro.** the big thing it adds is computer, the agent that does tasks for you."
+      "md": "**no. one month of pro costs {{perplexity.pro.month}}.**[^perplexity-hub] the {{perplexity.pro.year_month}} on the pricing page is the average when you pay {{perplexity.pro.year}} for a year up front.[^perplexity-pricing] a full year paid monthly comes to {{year12 perplexity.pro}}, so paying up front saves you {{save perplexity.pro}} if you stay past {{months perplexity.pro}} months."
     },
     {
-      "h": "the limits it states, and those it doesn't",
-      "md": "**personal plans get words where enterprise gets numbers.** pro is \"average use\" and max is \"advanced use\". an enterprise pro seat is told 400 pro searches a week and 50 research queries a month.[^perplexity-plans]\n\nif you need a number to plan around, the enterprise table is the only one perplexity prints."
+      "h": "when is perplexity pro worth paying for?",
+      "md": "**try pro if you need to compare suppliers every friday using research.** on free, the first report uses up the month's research allowance. you can still use pro search the following friday to look up a supplier's prices.[^perplexity-plans]\n\npro also gives you a choice of advanced models and more file uploads. on pro and max, perplexity limits pro searches weekly and research queries monthly. it calls pro \"average use\" and max \"advanced use\" without giving exact counts for either plan.[^perplexity-plans]"
     },
     {
-      "h": "credits for computer",
-      "md": "- **pro:** {{perplexity.pro.bonus_credits}} bonus credits, once.\n- **max:** {{perplexity.max.bonus_credits}} bonus credits, then {{perplexity.max.credits}} every month.[^perplexity-pricing]\n\nso on pro, computer is a trial. to use it every week you either buy credits or move to max. price that before you build a habit on it."
+      "h": "do perplexity computer credits renew every month?",
+      "md": "**yes on max, even if you pay yearly.** unused monthly credits don't carry over. paid individual pro includes [weekly use of computer](https://www.perplexity.ai/help-center/en/articles/13838041-how-credits-work-on-perplexity), perplexity's agent for multi-step tasks.\n\n| plan | one-time bonus for eligible new subscribers | what renews |\n| --- | --- | --- |\n| pro[^perplexity-pricing] | {{perplexity.pro.bonus_credits}} credits | weekly computer use |\n| max[^perplexity-pricing] | {{perplexity.max.bonus_credits}} credits | {{perplexity.max.credits}} credits a month |\n\non pro, open **usage** and look under **included in pro** for your next reset. computer uses your weekly allowance first, then spends your credits automatically. once those run out, you can wait for the reset or buy more. leave **auto-refill** off to avoid automatic purchases.\n\nsearches in **ask** don't use computer credits. in [comet](/alternatives/perplexity-comet), choose **search** for questions. **work** runs computer."
     },
     {
-      "h": "the yearly trap on max",
-      "md": "**you can only buy max by the year as a new subscriber, on the web.** upgrade from pro and you get monthly billing with no yearly option.[^perplexity-max]\n\n```text\n12 months at {{perplexity.max.month}}  = {{year12 perplexity.max}}\none year up front   = {{perplexity.max.year}}\nthe difference      = {{save perplexity.max}}\n```\n\nif you are sure about max, don't go through pro first."
+      "h": "should i pay monthly or yearly for perplexity max?",
+      "md": "**a year of max costs as much as {{months perplexity.max}} monthly payments.** pay monthly for a shorter project. annual billing is only available when you start a new max subscription on the web. if you upgrade from pro, perplexity bills you monthly.[^perplexity-max]\n\n```text\n12 months at {{perplexity.max.month}}  = {{year12 perplexity.max}}\none year up front  = {{perplexity.max.year}}\nyou save           = {{save perplexity.max}}\n```\n\nat {{perplexity.max.month}} a month, max costs {{ratio perplexity.max.month perplexity.pro.month}} times as much as pro. consider max if you regularly hit pro's research limits or need monthly computer credits.[^perplexity-plans][^perplexity-pricing]"
     },
     {
-      "h": "do you need it?",
-      "md": "- **you want cited answers a few times a day:** the $0 plan, or search inside claude or chatgpt.\n- **research is your job:** pro.\n- **you want an agent, not a search page:** compare the {{perplexity.max.month}} with a {{claude.pro.month}} claude or chatgpt plan plus a tool that runs it.\n\ndusk bot is one such tool. bots get a browser of their own and work on a schedule. it can't sign in with a perplexity plan, so it only fits if you hold another ai plan.[^dusk-start]"
+      "h": "how do i upgrade from pro to max without paying for both?",
+      "md": "**if you bought pro on the web, upgrade on the web.** buying max in the mobile app starts a separate subscription. your web pro plan keeps running.[^perplexity-max]\n\nopen **all settings**, then **account**. under **your subscription**, choose **manage**, then **upgrade plan**. perplexity applies your remaining pro balance and charges you the difference for the rest of the billing period.[^perplexity-max]"
+    },
+    {
+      "h": "how much does perplexity enterprise cost per seat?",
+      "md": "**enterprise pro starts at {{perplexity.ent_pro.month}} a month or {{perplexity.ent_pro.year}} a year per seat.** perplexity publishes exact search and research limits for enterprise seats.[^perplexity-plans]\n\n```text\nthree enterprise pro seats\nmonthly bill            {{times perplexity.ent_pro.month 3}}\nfull year paid monthly  {{times perplexity.ent_pro.month 36}}\nfull year up front      {{times perplexity.ent_pro.year 3}}\n```\n\nif only one researcher needs higher limits, you can mix enterprise pro and enterprise max seats on the same team.[^perplexity-plans]"
+    },
+    {
+      "h": "can i use a perplexity subscription in dusk bot?",
+      "md": "**no. dusk bot doesn't accept a perplexity sign-in.** for web research with citations, stick with perplexity.\n\nwe make dusk bot, a desktop app for running ai bots.[^dusk-start] for a [weekly price check](/docs/routines), a bot can use [its own browser](/docs/computer) and a plan you already have. options include [claude pro](/ai-plans/claude) at {{claude.pro.month}} a month and [chatgpt plus](/ai-plans/chatgpt) at {{chatgpt.plus.month}} a month.[^claude-pricing][^chatgpt-pricing]\n\npersonal use on your computer is free. keep the app open and the computer awake for the check to run. work requires a license.[^dusk-billing]"
     }
   ],
   "faq": [
     {
-      "q": "how much is perplexity pro monthly?",
-      "a": "the public pricing page shows only the yearly rate, {{perplexity.pro.year_month}} a month. we don't print a monthly price we could not read there."
+      "q": "how do i tell if i pay for perplexity pro monthly or yearly?",
+      "a": "on the web, open **all settings**, then **account**. under **your subscription**, choose **manage** and open [invoice history](https://www.perplexity.ai/help-center/en/articles/10353002-billing-faq-for-pro-plan-subscribers) to see which billing period you paid for. if you subscribed through apple or google play, look for the receipt in that store."
     },
     {
       "q": "is there a perplexity student discount?",
-      "a": "yes. education pro is {{perplexity.facts.edu}} a month with a verified student or teacher status.[^perplexity-plans]"
+      "a": "yes. students and educators who verify through sheerid can get perplexity education pro for {{perplexity.facts.edu}} a month.[^perplexity-plans] upgrading to max ends the discount. switching back doesn't automatically restore it.[^perplexity-max]"
     },
     {
-      "q": "what does perplexity enterprise cost?",
-      "a": "enterprise pro starts at {{perplexity.ent_pro.month}} a seat each month, or {{perplexity.ent_pro.year}} a year.[^perplexity-plans]"
+      "q": "does perplexity pro or max include api credits?",
+      "a": "no. perplexity bills api use separately. if you're building an app, buy credits on the api platform. computer credits on pro or max won't cover those requests.[^perplexity-plans][^perplexity-max]"
     }
+  ],
+  "holds": [
+    [
+      "perplexity.max.year",
+      "10 * perplexity.max.month"
+    ],
+    [
+      "perplexity.pro.year",
+      "12 * perplexity.pro.year_month"
+    ]
   ],
   "updated": "2026-12-28",
   "review": {

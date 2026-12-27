@@ -2,10 +2,10 @@
   "path": "/ai-plans/openrouter",
   "type": "plan-price",
   "vendor": "openrouter",
-  "title": "OpenRouter pricing: the fee, the minimum, the free tier",
+  "title": "OpenRouter pricing, credit fees and free model limits",
   "nav": "openrouter pricing",
   "h1": "how much does openrouter cost?",
-  "description": "OpenRouter adds {{openrouter.standard.fee_pct}}% when you buy credit by card, with a minimum of {{openrouter.facts.min_fee}}. What a $5, $20 and $100 top-up really costs, and the free model limits.",
+  "description": "OpenRouter Standard adds {{openrouter.standard.fee_pct}}% to card top-ups, with a {{openrouter.facts.min_fee}} minimum fee. See what {{openrouter.facts.ten}} credits cost and how they change your daily limit on free models.",
   "keyword": "openrouter pricing",
   "keywords": [
     "openrouter pricing",
@@ -13,7 +13,7 @@
     "openrouter free tier",
     "openrouter free models limit"
   ],
-  "answer": "openrouter charges the model's own price and takes a {{openrouter.standard.fee_pct}}% fee when you buy credit by card, at least {{openrouter.facts.min_fee}}. crypto is {{openrouter.facts.crypto_pct}}% with no minimum. there is no monthly plan. models marked free allow {{openrouter.free.requests_day}} requests a day, or {{openrouter.facts.free_paid}} once you have bought {{openrouter.facts.ten}} credits. small top-ups cost the most, so buy in larger steps.[^openrouter-faq]",
+  "answer": "openrouter charges {{openrouter.standard.fee_pct}}% on card top-ups for standard ({{openrouter.facts.min_fee}} minimum) and {{openrouter.business.fee_pct}}% for business.[^openrouter-faq][^openrouter-pricing] neither plan has a monthly fee. paid requests draw on your credits at the model provider's list price. on standard, {{openrouter.facts.ten}} credits cost {{sum openrouter.facts.ten openrouter.facts.min_fee}} by card. that purchase raises your daily limit on free models from {{openrouter.free.requests_day}} to {{openrouter.facts.free_paid}} requests.[^openrouter-pricing]",
   "tags": [
     "openrouter",
     "api",
@@ -34,10 +34,10 @@
     ],
     "bubble": "don't top up $5"
   },
-  "og_line": "small top-ups pay the biggest fee.",
+  "og_line": "each standard card top-up has a minimum fee.",
   "sections": [
     {
-      "h": "the plans",
+      "h": "should i choose openrouter free, standard or business?",
       "show": {
         "t": "plans",
         "plans": [
@@ -51,38 +51,50 @@
           "read"
         ]
       },
-      "md": "**no plan has a monthly price.** you pay a cut of each top-up."
+      "md": "**try free if the model id ends in `:free`.** you can find the id in [openrouter's model list](https://openrouter.ai/models).[^openrouter-faq]\n\nchoose standard for paid models, spending limits or admin controls. business adds regional routing, so you can direct requests to providers in the eu or the us.[^openrouter-pricing]"
     },
     {
-      "h": "what a top-up really costs",
-      "md": "**the minimum bites below about $15.** we worked these out from the published fee.\n\n| credit you want | fee by card | fee as a share |\n| --- | --- | --- |\n{{topups}}\n\nfees go on top of the credit you buy.[^openrouter-faq] buying $20 once beats $5 four times."
+      "h": "why was my openrouter standard fee more than {{openrouter.standard.fee_pct}}%?",
+      "md": "**openrouter adds a minimum fee of {{openrouter.facts.min_fee}} to each card top-up on standard.** you get the full amount of credit you buy.[^openrouter-faq]\n\n| credit added | card fee | fee as a share of credit |\n| --- | --- | --- |\n{{topups}}\n\nif you buy {{times openrouter.facts.ten 0.5}} in credits every friday, you pay the minimum each time. here's what that costs over four weeks.\n\n```text\n4 top-ups of {{times openrouter.facts.ten 0.5}}    {{times openrouter.facts.min_fee 4}} in fees\n1 top-up of {{times openrouter.facts.ten 2}}    {{times openrouter.standard.fee_pct 0.2}} in fees\n```\n\nfor automatic top-ups, the balance threshold sets when openrouter charges your card. the amount you buy each time determines the fee.[^openrouter-faq]"
     },
     {
-      "h": "the free models",
-      "md": "- **{{openrouter.free.requests_day}} requests a day** to start. an agent can use that in one long task.\n- **{{openrouter.facts.free_paid}} a day** once you have ever bought {{openrouter.facts.ten}} credits. you don't have to spend them on anything else.\n- openrouter itself says the free ones are usually not suitable for production.[^openrouter-faq]\n\nthat makes a $10 top-up the best deal on the page."
+      "h": "why did i hit the free model limit so quickly?",
+      "md": "**openrouter counts failed attempts toward your daily limit.**[^openrouter-pricing] say an agent reviews a week's changes one file at a time. if it calls the model for every file, a single review can use up the day's allowance.\n\nfree models share a limit of {{openrouter.free.requests_day}} requests a day. once you've bought at least {{openrouter.facts.ten}} credits in total, you get {{openrouter.facts.free_paid}} a day. you can leave the credits unspent.[^openrouter-faq]\n\na separate limit applies per minute. a negative balance blocks free models until you add credits.[^openrouter-pricing] openrouter advises against relying on free models for production.[^openrouter-faq]"
     },
     {
-      "h": "using your own provider keys",
-      "md": "you can route your own keys through openrouter. it is without a fee up to a large monthly amount, then costs {{openrouter.facts.byok_pct}}% of what the call would have cost.[^openrouter-pricing] you give up nothing by starting this way, and you keep one place to see spending."
+      "h": "what does openrouter charge if i bring my own key?",
+      "md": "**your provider bills you directly when you use its api key through openrouter.** standard and business include a monthly allowance with no openrouter fee. openrouter measures that allowance in dollars at list price. a long request can use more of it than a short one.[^openrouter-faq]\n\nlook for **byok limits** in [openrouter's pricing table](https://openrouter.ai/pricing). once you pass that threshold, openrouter takes {{openrouter.facts.byok_pct}}% of each additional request's list price from your credits.[^openrouter-pricing]"
     },
     {
-      "h": "openrouter or a plan?",
-      "md": "**openrouter wins when you use many models a little.** a plan wins when you use one a lot. the line sits near {{jobs claude-sonnet-5-6 coding claude.pro.month}} example coding hours a month on claude sonnet, for a {{claude.pro.month}} plan. see [the full sums](/ai-plans/api-or-plan).\n\ndusk bot takes an openrouter key as one of its ais. each bot can use a different model on it. set a credit limit on the key first, since routines spend while you sleep.[^dusk-start]"
+      "h": "is openrouter cheaper than claude pro?",
+      "md": "**openrouter can cost less if you only code occasionally or split your work across models.** if you already pay for claude pro and your coding fits its limits, use claude code on that plan first.[^claude-pricing]\n\nclaude pro costs {{claude.pro.month}} a month. our example coding session costs {{job claude-sonnet-5-6 coding}} an hour on claude sonnet 5.6. that monthly budget buys {{jobs claude-sonnet-5-6 coding claude.pro.month}} full hours at api rates before the openrouter fee.[^claude-pricing][^claude-api]\n\nour [cost calculator](/ai-plans/api-or-plan) assumes the model reads most of the input from cache. enter your own token counts to compare. pro doesn't guarantee a fixed number of coding hours.[^claude-pricing]"
+    },
+    {
+      "h": "how do i cap what a bot spends on openrouter?",
+      "md": "**give the bot its own openrouter api key and set a credit limit on that key.** a scheduled job can spend credits even when you're away.[^openrouter-pricing]\n\nwe make dusk bot, a desktop app for running ai bots. in it, add the key under **settings > api keys**.[^dusk-start] you can choose a different model for each bot. on your computer, [routines](/docs/routines) need the app open and the computer awake.\n\nafter a typical week, open [activity](https://openrouter.ai/activity) in openrouter and filter by api key. you can see which models used the credit before you raise the limit.[^openrouter-faq]"
     }
   ],
   "faq": [
     {
-      "q": "does openrouter mark up model prices?",
-      "a": "it says no. you pay the provider's listed price, and the fee sits on the credit purchase.[^openrouter-faq]"
+      "q": "how much does openrouter charge per million tokens?",
+      "a": "each model has its own rates. openrouter passes them through without a markup.[^openrouter-faq] for example, claude sonnet 5.6 costs {{claude.models.sonnet.in}} per million uncached input tokens and {{claude.models.sonnet.out}} per million output tokens.[^claude-api]"
     },
     {
       "q": "do openrouter credits expire?",
-      "a": "openrouter keeps the right to expire unused credits a year after you buy them.[^openrouter-faq]"
+      "a": "yes, they can. openrouter says, “{{openrouter.facts.expire}}”[^openrouter-faq]"
     },
     {
-      "q": "what does openrouter business cost?",
-      "a": "a {{openrouter.business.fee_pct}}% fee in place of {{openrouter.standard.fee_pct}}%, for admin controls and routing rules.[^openrouter-pricing]"
+      "q": "does openrouter charge a minimum fee for crypto?",
+      "a": "no. on standard, openrouter charges {{openrouter.facts.crypto_pct}}% on crypto purchases with no minimum fee. coinbase has a minimum purchase amount. openrouter doesn't refund crypto payments.[^openrouter-faq]"
+    },
+    {
+      "q": "does openrouter charge for failed requests?",
+      "a": "openrouter doesn't charge for model tokens if a request fails. if another provider answers on a retry, you pay for that response. you can still owe for a web search or file processing that already ran.[^openrouter-pricing]"
     }
+  ],
+  "holds": [
+    ["openrouter.facts.ten", "10"],
+    ["100 * openrouter.facts.min_fee / openrouter.standard.fee_pct", "14.55"]
   ],
   "updated": "2026-12-28",
   "review": {

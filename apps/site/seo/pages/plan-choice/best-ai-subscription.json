@@ -43,7 +43,7 @@
   "sections": [
     {
       "h": "which ai plan should i try first?",
-      "md": "**try the free tiers for a week.** each time you hit a limit, write down what you had to finish by hand. if the list stays empty, skip the subscription.\n\n| what you need | pick | us price per month |\n| --- | --- | --- |\n| occasional questions and rewrites | chatgpt free | {{chatgpt.free.month}}[^chatgpt-pricing] |\n| gemini in gmail and extra storage | google ai plus | {{gemini.plus.month}}[^google-plans] |\n| more uploads and images in chatgpt | chatgpt go | {{chatgpt.go.month}}[^chatgpt-pricing] |\n| grok chat and grok build | grok plus | {{grok.plus.month}}[^grok-pricing] |\n| code suggestions in your editor and pull request reviews | github copilot pro | {{copilot.pro.month}}[^copilot-pricing] |\n| pro search and several models for research | perplexity pro | {{perplexity.pro.year_month}} billed yearly[^perplexity-plans][^perplexity-pricing] |\n| gemini in google docs and sheets, plus {{gemini.pro.storage_tb}} tb of storage | google ai pro | {{gemini.pro.month}}[^google-plans] |\n| image generation and codex | chatgpt plus | {{chatgpt.plus.month}}[^chatgpt-plus] |\n| long reports and claude code | claude pro | {{claude.pro.month}}[^claude-pricing] |\n| x benefits and grok bot, xai's cloud agent | grok premium | {{grok.premium.month}}[^x-pricing] |"
+      "md": "**try the free tiers for a week.** each time you hit a limit, write down what you had to finish by hand. if the list stays empty, skip the subscription.\n\n| what you need | pick | us price per month |\n| --- | --- | --- |\n| occasional questions and rewrites | chatgpt free | {{chatgpt.free.month}}[^chatgpt-pricing] |\n| gemini in gmail and extra storage | google ai plus | {{gemini.plus.month}}[^google-plans] |\n| more uploads and images in chatgpt | chatgpt go | {{chatgpt.go.month}}[^chatgpt-pricing] |\n| grok chat and grok build | grok plus | {{grok.plus.month}}[^grok-pricing] |\n| code suggestions in your editor and pull request reviews | github copilot pro | {{copilot.pro.month}}[^copilot-pricing] |\n| pro search and several models for research | perplexity pro | {{perplexity.pro.month}}[^perplexity-hub][^perplexity-plans] |\n| gemini in google docs and sheets, plus {{gemini.pro.storage_tb}} tb of storage | google ai pro | {{gemini.pro.month}}[^google-plans] |\n| image generation and codex | chatgpt plus | {{chatgpt.plus.month}}[^chatgpt-plus] |\n| long reports and claude code | claude pro | {{claude.pro.month}}[^claude-pricing] |\n| x benefits and grok bot, xai's cloud agent | grok premium | {{grok.premium.month}}[^x-pricing] |"
     },
     {
       "h": "do i need google ai pro for gmail or google docs?",
@@ -79,7 +79,7 @@
           "dusk"
         ]
       },
-      "md": "**perplexity pro's {{perplexity.pro.year_month}} monthly rate requires annual billing.** the annual figure above is an estimate based on that rate.[^perplexity-pricing]\n\nwe compared prices, included tools and usage limits on the vendors' own pages. we didn't score the answers."
+      "md": "**paying yearly saves you {{save claude.pro}} on claude pro and {{save perplexity.pro}} on perplexity pro.**[^claude-pricing][^perplexity-hub] google one also sells a year of google ai pro.[^google-one]\n\nwe compared prices, included tools and usage limits on the vendors' own pages. we didn't score the answers."
     },
     {
       "h": "why am i paying for api use on top of my subscription?",

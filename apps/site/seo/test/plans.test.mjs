@@ -133,7 +133,7 @@ test('the csv has every plan once, and unknown prices are empty, never zero', ()
   const lines = data.plansCsv().trim().split('\n');
   assert.equal(lines.length, data.allPlans().length + 1);
   assert.match(lines.find((l) => l.startsWith('Claude,Pro,')), new RegExp(`^Claude,Pro,person,USD,${plans.vendors.claude.plans.pro.month.value},`));
-  assert.match(lines.find((l) => l.startsWith('Perplexity,Pro')), /^Perplexity,Pro,person,USD,,204,17,/);
+  assert.match(lines.find((l) => l.startsWith('ChatGPT,Enterprise')), /^ChatGPT,Enterprise,seat,USD,,,,/);
 });
 test('the sums add up: a job costs its new, cached and written tokens', () => {
   assert.equal(data.jobCost({ in: 2, cached: 0.1, out: 10 }, { input: 1_000_000, cached: 0.5, output: 100_000 }), 1 + 0.05 + 1);

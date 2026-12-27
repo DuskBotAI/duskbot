@@ -13,7 +13,7 @@ export const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMo
 const file = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'facts', 'plans.json');
 export const PLANS = JSON.parse(fs.readFileSync(file, 'utf8'));
 const SIGN = { USD: '$', EUR: '€', CNY: '¥' };
-const MONEY = new Set(['month', 'year', 'year_month', 'api_credit', 'intro_month', 'renew_month', 'upfront', 'in', 'out', 'cached', 'min_fee', 'code_day', 'code_month_low', 'code_month_high', 'code_day_top', 'pro_dollars', 'max_dollars', 'edu', 'app_month', 'flash_peak_in', 'flash_peak_out', 'pro_peak_in', 'pro_peak_out']);
+const MONEY = new Set(['month', 'year', 'year_month', 'api_credit', 'intro_month', 'renew_month', 'upfront', 'in', 'out', 'cached', 'min_fee', 'code_day', 'code_month_low', 'code_month_high', 'code_day_top', 'pro_dollars', 'max_dollars', 'edu', 'flash_peak_in', 'flash_peak_out', 'pro_peak_in', 'pro_peak_out']);
 
 export const count = (v) => v.toLocaleString('en-US', { maximumFractionDigits: 2 });
 // whole amounts without cents, the rest with two; a price under ten cents keeps what it needs

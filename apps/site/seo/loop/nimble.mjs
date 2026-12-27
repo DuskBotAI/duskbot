@@ -8,6 +8,9 @@ export const hostOf = (u) => { const m = /^(?:https?:\/\/)?(?:www\.)?([^/\s?#›
 export const onSite = (u, site) => { const h = hostOf(u); return h === site || h.endsWith(`.${site}`); };
 export const names = (text, name) => new RegExp(`(?<![\\w-])${name.trim().split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s-]?')}(?![\\w-])`, 'i').test(text || '');
 
+// "https://a.com › guides › pricing" is that address, unless google cut it short
+export const fromCrumbs = (shown) => (/^https:\/\/[^\s›]+(?: › [^\s›]+)*$/.test(shown || '') && !shown.includes('...') ? shown.replace(/ › /g, '/') : '');
+
 export function nimbleClient({ keyFile, state, site = 'dusk.bot', brand = 'dusk bot', rivals = [], fetchImpl = fetch }) {
   const key = fs.readFileSync(keyFile, 'utf8').trim();
   async function post(at, body, seconds) {
@@ -27,10 +30,15 @@ export function nimbleClient({ keyFile, state, site = 'dusk.bot', brand = 'dusk 
         const { status, data } = await post('/v2/serp', { search_engine: 'google_search', query, country: 'US', locale: 'en', start: 0, parse: true }, 40);
         const rows = data?.data?.parsing?.entities?.OrganicResult;
         // url is often a masked /goto link; displayed_url carries the real domain
-        if (Array.isArray(rows)) return rows.map((r, i) => ({ rank: i + 1, url: /^https?:\/\//.test(r.url || '') ? r.url : '', shown: r.displayed_url || r.url || '', title: r.title || '' }));
+        if (Array.isArray(rows)) return rows.map((r, i) => ({ rank: i + 1, url: /^https?:\/\//.test(r.url || '') ? r.url : fromCrumbs(r.displayed_url), shown: r.displayed_url || r.url || '', title: r.title || '', snippet: r.snippet || '' }));
         if (giveUp(status)) break;
       }
       return null;
+    },
+    // the same search through nimble's own index: real addresses, not google's order
+    async search(query) {
+      const { data } = await post('/v2/search', { query, search_depth: 'lite', max_results: 10, country: 'US' }, 45);
+      return (data?.results || []).filter((r) => /^https?:\/\//.test(r.url || '')).map((r) => ({ url: r.url, title: r.title || '' }));
     },
     async rank(query) {
       const rows = await this.results(query);

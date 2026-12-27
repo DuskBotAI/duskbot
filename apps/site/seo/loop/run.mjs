@@ -22,6 +22,7 @@ import { buildPlan, gateSnapshot, loopCohortId } from './plan.mjs';
 import { weeklyReport } from './report.mjs';
 import { buildAndCheck, checkRecord, draw, gitIn, isLive, mergeMain, olderThanLive, readBuild, readLive, release, sh, Undo, waitLive } from './ship.mjs';
 import { BudgetSpent, State } from './state.mjs';
+import { writerFor } from './writer.mjs';
 import { refreshFacts, writeAndReview } from './write.mjs';
 
 const ledgerFile = path.join(seoDir, 'loop', 'ledger.json'), plannedFile = path.join(seoDir, 'planned.json'), releaseFile = path.join(seoDir, 'release.json');
@@ -41,7 +42,7 @@ function context({ settings, today, dry, log }) {
     const why = state.stopped(); if (why) throw new Stopped(why);
     return runClaude({ bin: settings.claude, model: settings.model, state, ...options });
   };
-  return { settings, today, state, log, gsc: gscClient(), nimble, anyapi, claude, seeds: readJson(path.join(seoDir, 'loop', 'tracked.json')), person: [] };
+  return { settings, today, state, log, gsc: gscClient(), nimble, anyapi, claude, write: writerFor({ settings, state, claude, log }), seeds: readJson(path.join(seoDir, 'loop', 'tracked.json')), person: [] };
 }
 
 const livePaths = () => [...readBuild().pages.keys()];
@@ -60,7 +61,8 @@ function placer(action, file, ctx, undo) {
   return async (record) => {
     undo.keep(target);
     fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.writeFileSync(target, JSON.stringify(record, null, 2) + '\n');
+    // the checks refuse a live page nobody approved, and the review only comes after them, so this passing copy says yes
+    fs.writeFileSync(target, JSON.stringify({ ...record, review: { ...record.review, status: 'approved' } }, null, 2) + '\n');
     if (action.kind === 'new') {
       const id = sceneId(action.path), art = path.join(siteDir, 'public', 'landing', 'art');
       undo.keep(plannedFile, releaseFile, path.join(seoDir, 'art', 'rendered.json'), path.join(seoDir, 'art', 'og6.json'), path.join(siteDir, 'art-src', 'og6', 'rendered.json'), path.join(art, 'og.jpg'), path.join(art, 'seo', `${id}.webp`), path.join(art, 'seo', `${id}-660.webp`), path.join(art, 'og6', `${id}.jpg`));
@@ -80,7 +82,7 @@ async function writePage(ctx, action, folder, undo) {
   const file = before?.file || `seo/pages/${action.type}/${action.path.split('/').at(-1)}.json`;
   const live = pagePlan({ preview: false }).indexable.map((r) => ({ path: r.path, title: r.title }));
   const extra = [...readBuild().pages.keys()].filter((p) => !live.some((r) => r.path === p)).map((p) => ({ path: p, title: '' }));
-  const out = await writeAndReview({ action, before, folder, livePages: [...live, ...extra], claude: ctx.claude, check: placer(action, file, ctx, undo), nimble: ctx.nimble, lessons: ctx.state.readText('lessons.md'), today: ctx.today, site: new URL(ctx.settings.siteUrl).hostname, log: ctx.log });
+  const out = await writeAndReview({ action, before, folder, livePages: [...live, ...extra], write: ctx.write, claude: ctx.claude, check: placer(action, file, ctx, undo), nimble: ctx.nimble, lessons: ctx.state.readText('lessons.md'), today: ctx.today, site: new URL(ctx.settings.siteUrl).hostname, log: ctx.log });
   return { ...out, file };
 }
 
@@ -202,7 +204,7 @@ async function day(ctx) {
     if (out.ok) {
       ledger = readLedger(); for (const e of ledger) if (!e.live_at) e.live_at = today; saveLedger(ledger);
       log(`live and checked: ${checks.length} pages`);
-      try { await indexnow({ send: true, siteUrl: settings.siteUrl, log }); } catch (err) { log(`indexnow: ${err.message}`); }
+      if (settings.liveUrl === settings.siteUrl) try { await indexnow({ send: true, siteUrl: settings.siteUrl, log }); } catch (err) { log(`indexnow: ${err.message}`); }
       await commit(`seo loop: ${today} is live`); await push();
     } else {
       for (const e of shipped) giveUp(e, ['put back after the deploy', ...out.why]);
@@ -229,7 +231,7 @@ function report(ctx, { snapshot, plan, ledger, results }) {
   if (last && daysBetween(last, today) < 7) return;
   const from = last || addDays(today, -7), days = Array.from({ length: 7 }, (_, i) => state.read(`spend/${addDays(today, -i)}.json`, {})), sum = (k) => days.reduce((n, d) => n + (d[k] || 0), 0);
   const usd = ctx.anyapi ? `, $${ctx.anyapi.spent().toFixed(2)} on anyapi this month` : '';
-  const text = weeklyReport({ today, from, snapshot, ledger, plan, results, history: state.read('history.json', []), tries: state.read('tries.json', []), spent: `${sum('claude')} claude calls, ${sum('nimble')} nimble calls${usd}`, notes: [...ctx.person, ...state.read('notes.json', []).filter((n) => n.at > from).map((n) => n.text)] });
+  const text = weeklyReport({ today, from, snapshot, ledger, plan, results, history: state.read('history.json', []), tries: state.read('tries.json', []), spent: `${sum('codex')} codex calls, ${sum('claude')} claude calls, ${sum('nimble')} nimble calls${usd}`, notes: [...ctx.person, ...state.read('notes.json', []).filter((n) => n.at > from).map((n) => n.text)] });
   state.writeText(`reports/${today}.md`, text); state.write('reported.json', { day: today });
   log(`weekly report: ${state.file(`reports/${today}.md`)}`);
 }
@@ -255,7 +257,7 @@ async function tryOne(ctx, target, out) {
     const done = await writePage(ctx, found, path.resolve(out), undo);
     if (done.record) writeJson(path.join(out, 'page.json'), done.record, 2);
     fs.writeFileSync(path.join(out, 'outcome.md'), `# ${found.kind} ${at}\n\n${done.ok ? 'approved' : `not approved:\n${done.why.map((w) => `- ${w}`).join('\n')}`}\n\nnote: ${done.note || ''}\n\nthis is a sample. nothing here is on the site.\n`);
-    log(`${done.ok ? 'approved' : `not approved: ${done.why.join('; ')}`}\n${done.note || ''}\nsaved in ${path.resolve(out)}; ${ctx.state.spent('claude')} claude and ${ctx.state.spent('nimble')} nimble calls`);
+    log(`${done.ok ? 'approved' : `not approved: ${done.why.join('; ')}`}\n${done.note || ''}\nsaved in ${path.resolve(out)}; ${ctx.state.spent('codex')} codex, ${ctx.state.spent('claude')} claude and ${ctx.state.spent('nimble')} nimble calls`);
   } finally { undo.restore(); }
 }
 

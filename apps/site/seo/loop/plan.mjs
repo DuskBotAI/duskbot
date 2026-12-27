@@ -152,7 +152,7 @@ export function buildPlan({ snapshot, records, release, ledger, tries = [], grow
   // links: a page google has not taken in gets one from related pages that google has
   for (const r of live) {
     const s = snapshot.index[r.path];
-    if (!old(r, 14) || !s || s.indexed || !rested(r)) continue;
+    if (!old(r, 14) || !s || s.indexed || !/not indexed|unknown to google/i.test(s.coverage || '') || !rested(r)) continue;
     const from = live.filter((o) => o !== r && snapshot.index[o.path]?.indexed && !(o.related || []).includes(r.path) && (o.related || []).length < 5 && rested(o))
       .map((o) => [(o.connectors || []).filter((c) => (r.connectors || []).includes(c)).length * 3 + (o.tags || []).filter((t) => (r.tags || []).includes(t)).length, o])
       .filter(([n]) => n > 0).sort((a, b) => b[0] - a[0] || at(b[1].path).impressions - at(a[1].path).impressions || a[1].path.localeCompare(b[1].path)).slice(0, 12).map(([, o]) => o.path);

@@ -28,7 +28,7 @@ export function gscClient({ credentials = process.env[GSC_ENV.credentials], site
     return token;
   }
   async function call(url, body) {
-    const res = await fetchImpl(url, { method: body ? 'POST' : 'GET', headers: { authorization: `Bearer ${await auth()}`, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    const res = await fetchImpl(url, { method: body ? 'POST' : 'GET', headers: { authorization: `Bearer ${await auth()}`, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(90_000) });
     if (!res.ok) throw new Error(`search console ${url.split('/').slice(-2).join('/')} answered ${res.status}: ${(await res.text()).slice(0, 300)}`);
     return res.json();
   }

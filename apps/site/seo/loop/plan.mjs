@@ -111,7 +111,7 @@ export function gateSnapshot(snapshot, siteUrl) {
   return { taken: snapshot.taken, pages };
 }
 // writing is how many new pages to write today, and why (stock.mjs); queue is the page factory's list
-export function buildPlan({ snapshot, records, ledger, tries = [], growth, today, writing = { room: 0, why: '' }, queue = [], pace = PACE, products = [], planned = [], others = [], repriced = [] }) {
+export function buildPlan({ snapshot, records, ledger, tries = [], growth, today, writing = { room: 0, why: '' }, queue = [], pace = PACE, products = [], planned = [], others = [], repriced = [], prices = '' }) {
   const live = records.filter((r) => r.indexable), byPath = new Map(live.map((r) => [r.path, r])), known = new Set(records.map((r) => r.path));
   const rested = (r) => !resting(r.path, { ledger, tries, today, pace });
   const old = (r, days) => r.state.live_at && daysBetween(r.state.live_at, today) >= days;
@@ -139,7 +139,7 @@ export function buildPlan({ snapshot, records, ledger, tries = [], growth, today
   }
 
   // a price moved today: its pages are put right today, whatever else waits
-  for (const p of repriced) if (byPath.has(p)) found.push({ kind: 'improve', path: p, family: familyOfPage(byPath.get(p)), score: REPRICED, queries: list(at(p).queries), why: 'a price or limit it names has changed; put the facts right everywhere on the page' });
+  for (const p of repriced) if (byPath.has(p)) found.push({ kind: 'improve', path: p, family: familyOfPage(byPath.get(p)), score: REPRICED, queries: list(at(p).queries), why: `a price or limit it names has changed${prices ? ` (${prices})` : ''}; put it right everywhere on the page and touch nothing else` });
   for (const r of live) {
     if (repriced.includes(r.path) || !rested(r) || !old(r, 14)) continue;
     const p = at(r.path), w = wanted.get(r.path);

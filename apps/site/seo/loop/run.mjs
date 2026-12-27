@@ -55,12 +55,12 @@ function otherPages(records) {
   return livePaths().filter((p) => !known.has(p)).map((p) => { const html = fs.readFileSync(fileOf(p), 'utf8'); return { path: p, type: 'page', title: read(html, /<title>([^<]*)/), h1: read(html, /<h1[^>]*>([\s\S]*?)<\/h1>/) }; });
 }
 const products = () => Object.values(readJson(path.join(seoDir, 'facts', 'competitors.json')).products).map((p) => p.name);
-function choose(ctx, snapshot, ledger, repriced = []) {
+function choose(ctx, snapshot, ledger, repriced = [], prices = '') {
   const { records, release: cohorts } = pagePlan({ preview: false });
   const growth = readJson(path.join(seoDir, 'growth.json')), queue = readQueue(), { pace } = ctx.settings, stock = inStock({ records, release: cohorts, queue });
   const going = releasePace({ release: cohorts, records, index: snapshot.index, snapshot: gateSnapshot(snapshot, ctx.settings.siteUrl), growth, today: ctx.today, siteUrl: ctx.settings.siteUrl, pace });
   const writing = { room: toWrite({ stock: stock.length, daily: going.daily ?? 0, pace }), why: `${stock.length} pages in stock; ${going.why}` };
-  const plan = buildPlan({ snapshot, records, ledger, writing, queue, pace, growth, tries: ctx.state.read('tries.json', []), today: ctx.today, products: products(), planned: readJson(plannedFile).paths, others: otherPages(records), repriced });
+  const plan = buildPlan({ snapshot, records, ledger, writing, queue, pace, growth, tries: ctx.state.read('tries.json', []), today: ctx.today, products: products(), planned: readJson(plannedFile).paths, others: otherPages(records), repriced, prices });
   return { ...plan, going, stock };
 }
 const showFamilies = (families) => Object.entries(families).filter(([, f]) => f.pages).sort((a, b) => b[1].weight - a[1].weight).map(([n, f]) => `${n} ${f.weight} (${f.clicks} clicks, ${f.pages} pages${f.stopped ? ', no new ones' : ''})`).join('; ');
@@ -158,7 +158,7 @@ async function day(ctx) {
   } catch (err) { if (err instanceof Stopped) throw err; await clean(); log(`facts: ${err.message}`); if (err instanceof ClaudeDown) { ctx.claudeDown = true; ctx.person.push(`claude is not available: ${err.message}`); } }
 
   // 5. what the ai plans cost today, when the plan tracker is there
-  let repriced = [], repricedPages = [];
+  let repriced = [], repricedPages = [], moved = '';
   try {
     const prices = await refreshPrices();
     if (prices) {
@@ -168,12 +168,13 @@ async function day(ctx) {
       if (prices.changed.length) repricedPages = (await git('status', '--porcelain', '--', 'apps/site/public/landing')).split('\n').map((l) => /landing(\/.*)\/index\.html$/.exec(l)?.[1]).filter((p) => p && livePaths().includes(p));
       await commit(`seo loop: ai plan prices, ${today}`);
       if (prices.notes.length) state.write('notes.json', [...state.read('notes.json', []), ...prices.notes.map((t) => ({ at: today, text: t }))].slice(-40));
-      log(`plan prices: ${prices.changed.length ? prices.changed.map((c) => `${c.ref} ${c.from} to ${c.to}`).join(', ') : 'nothing changed'}${repriced.length ? `; written pages to put right: ${repriced.join(', ')}` : ''}`);
+      moved = prices.changed.map((c) => `${c.ref} ${c.from} to ${c.to}`).join(', ');
+      log(`plan prices: ${moved || 'nothing changed'}${repriced.length ? `; written pages to put right: ${repriced.join(', ')}` : ''}`);
     }
   } catch (err) { await clean(); log(`plan prices: ${err.message}`); state.write('notes.json', [...state.read('notes.json', []), { at: today, text: `the plan tracker failed: ${err.message.slice(0, 200)}` }].slice(-40)); }
 
   // 6. today's changes, one commit each
-  const plan = choose(ctx, snapshot, ledger, repriced), shipped = [];
+  const plan = choose(ctx, snapshot, ledger, repriced, moved), shipped = [];
   log(`page kinds: ${showFamilies(plan.families)}`);
   log(`today's plan (new pages to write: ${plan.writing.room}. ${plan.writing.why}):\n${plan.actions.map(show).join('\n') || '  nothing worth changing'}`);
   for (const action of ctx.claudeDown ? plan.actions.filter((a) => ['link', 'merge'].includes(a.kind)) : plan.actions) {

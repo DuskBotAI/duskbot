@@ -1,10 +1,10 @@
 {
   "path": "/integrations/google-sheets",
   "type": "integration",
-  "title": "Google Sheets bot for stock reports, row updates and charts",
+  "title": "How to use a Google Sheets bot with Claude or ChatGPT",
   "nav": "google sheets",
-  "h1": "a google sheets bot that flags low stock by row",
-  "description": "Give a Google Sheets bot one tab to review. Get low-stock items with row numbers, prepare new intake rows or make a chart from the range you choose.",
+  "h1": "how do i use a google sheets bot from chat?",
+  "description": "Read and update Google Sheets from chat. Copy a stock report prompt, flag missing counts and see how to review a change before it overwrites a formula.",
   "keyword": "claude google sheets",
   "keywords": [
     "google sheets mcp",
@@ -12,12 +12,10 @@
     "google sheets bot",
     "spreadsheet bot"
   ],
-  "answer": "**a google sheets bot can tell you which stock lines need reordering and where to find them.** give it the inventory tab and the columns for available units and reorder level. ask for row numbers in chat. for edits, name the destination range and add “ask me before you change anything” to the routine.",
-  "updated": "2026-11-20",
+  "answer": "open **Connect apps** in dusk bot and sign in to google sheets.[^1] the desktop app costs $0 for personal use or $12 a month for work, plus any ai charges.[^4][^14] paste the sheet link and ask claude or chatgpt which rows fall below their reorder level.[^5] choose **Ask for approval** to review cell edits first.[^3]",
+  "updated": "2026-12-28",
   "review": {
-    "status": "approved",
-    "by": "lead agent: read against seo/facts, automated gate, independent fact-check pass",
-    "at": "2026-11-12"
+    "status": "needs_review"
   },
   "tags": [
     "spreadsheets",
@@ -42,100 +40,121 @@
     ],
     "bubble": "which rows need attention"
   },
-  "og_line": "name the tab. bound the change.",
+  "shot": {
+    "id": "permissions",
+    "at": "what it asks you first",
+    "caption": "in this setup, the top setting pauses sheet edits for approval. the lower one pauses sends through connected apps."
+  },
+  "og_line": "a blank stock count is different from zero.",
   "app": {
     "name": "Google Sheets",
     "toolkit": "googlesheets",
-    "intro": "**tell the bot where headers end and formulas live.**\n\nthese actions find the right table and read its structure. they also let the bot update only the cells you intend.",
+    "intro": "**ask your google sheets bot to separate low stock from missing counts.** zero means you're out. a blank might mean nobody counted the envelopes.\n\n```\nread Inventory!A1:C100 with grid data. row 1 has headers.\nA is the item, B is available units and C is the reorder level.\nfor each item, flag blank or text values in B or C by cell address.\nwhen both are numbers, list the item, row and values only if B is below C.\ntreat zero as a count. reply in chat and leave the sheet unchanged.\n```\n\nto highlight rows in place, [use a sheets formula](#can-google-sheets-flag-low-stock-without-a-bot). to fix a formula in the open file, [use the claude sidebar](#how-do-i-use-claude-in-google-sheets).\n\ndusk bot is a desktop app for running ai bots.[^5] for a report without edits, give the bot an exact list of actions. include only **Get Spreadsheet by Data Filter**. dusk bot counts **Find and Replace** as a read even though it changes cells, so leave it off.[^16]\n\nthe sending instructions below assume you've chosen **Ask every time**.[^3]",
     "highlight": [
       {
+        "slug": "GOOGLESHEETS_GET_SPREADSHEET_BY_DATA_FILTER",
+        "use": "read `Inventory!A1:C100` with grid data to see the cell values"
+      },
+      {
         "slug": "GOOGLESHEETS_SEARCH_SPREADSHEETS",
-        "use": "find the tracker by title before touching a similarly named file"
+        "use": "find a file by title. if a shared drive search misses it, paste the link"
       },
       {
         "slug": "GOOGLESHEETS_GET_SPREADSHEET_INFO",
-        "use": "read the workbook structure and find the inventory tab"
+        "use": "confirm the file title and tab details. by default this leaves out cell values"
       },
       {
         "slug": "GOOGLESHEETS_GET_SHEET_NAMES",
-        "use": "confirm the current tab names rather than guessing"
+        "use": "copy the exact tab name, including spaces. the list includes hidden tabs by default"
       },
       {
         "slug": "GOOGLESHEETS_LOOKUP_SPREADSHEET_ROW",
-        "use": "find the row for a particular order reference"
+        "use": "find the first row with an exact order reference"
       },
       {
         "slug": "GOOGLESHEETS_GET_TABLE_SCHEMA",
-        "use": "inspect the table columns before preparing new entries"
+        "use": "infer columns from a sample. for new routines, read the headers directly because this action is deprecated"
+      },
+      {
+        "slug": "GOOGLESHEETS_VALUES_GET",
+        "use": "read the formulas behind the figures. dusk bot classifies this lookup as a change"
       },
       {
         "slug": "GOOGLESHEETS_VALUES_UPDATE",
-        "use": "write agreed values to a named destination range"
+        "use": "replace a count in `Inventory!B7`. extra values can overwrite adjacent cells"
       },
       {
         "slug": "GOOGLESHEETS_SPREADSHEETS_VALUES_APPEND",
-        "use": "add new records after existing entries instead of overwriting them"
+        "use": "add requests after the last row of the table in the range you name"
       },
       {
         "slug": "GOOGLESHEETS_CREATE_CHART",
-        "use": "make a chart from the range you selected"
+        "use": "plot weekly sales from one continuous range, with dates in the first column"
       }
     ],
-    "setup": "**give the bot the tab and the actions it needs.**\n\nin **connected apps**, sign in to google sheets and allow your spreadsheet bot to use it. google receives the sign-in. paste the spreadsheet reference into chat and name the tab.\n\nfor controlled updates, allow only the actions the job needs. don't grant the entire catalog."
+    "setup": "**link your own composio account once under Connect apps.** choose the bot that needs google sheets and pick its allowed actions.[^1]\n\nbefore scheduling a report, ask for the file title and one count you know. if the tab name contains spaces, put it in single quotes, as in `'Shop stock'!B7`."
   },
-  "routines_intro": "**the bot needs column meanings, not just a file link.** say what counts as an exception and where changes may go. each message below names the result you should get.",
+  "routines_intro": "**paste the sheet link with the message you want to use.** change the tab names to match yours. to try it now, open the routine in the bot's side panel and select **Run now**.[^2]\n\nif your chart uses [stripe](/integrations/stripe) figures, compare the transactions first. connect [google drive](/integrations/google-drive) separately for other source files. tell the bot which source wins if totals disagree.",
   "routines": [
     {
-      "name": "stock exceptions",
-      "message": "each monday at 9, read the inventory tab in my stock sheet. compare available units with each row's reorder level. list items below that level here, with row numbers. leave values and row order alone. if none are below it, say so in one line.",
+      "name": "what needs reordering on monday?",
+      "message": "every monday at 9 am, read Inventory!A2:C with grid data. for each item in A, flag available units in B below its reorder level in C. include row numbers and both figures. list missing counts or levels separately. leave cells and row order unchanged. if both lists are empty, say so in one line.",
       "when": "mondays at 09:00",
-      "output": "a list of stock exceptions with their row numbers"
+      "output": "a reorder list and the cells that need a count"
     },
     {
-      "name": "intake rows",
-      "message": "every weekday at 5, read new request files added today to the intake requests project folder. compare them with the intake sheet to skip existing requests. prepare new rows using the sheet's column names. show the rows here and wait for me to approve the append. append only the rows i choose. never overwrite existing requests or guess missing details.",
+      "name": "which requests are new?",
+      "message": "every weekday at 5 pm, read today's new files in the intake requests project folder. compare request IDs with the Intake tab and each other. skip duplicates. flag missing details. show complete new rows in header order. ask me before you change anything. reread the IDs and append only approved rows. never overwrite a request.",
       "when": "weekdays at 17:00",
-      "output": "new rows for your review, then an append only after your yes"
+      "output": "rows to review before you [add them to the intake sheet](/integrations/google-sheets/append-values-to-spreadsheet)"
     },
     {
-      "name": "weekly chart check",
-      "message": "every friday at 2, read the weekly totals table in my sales sheet. report its covered dates and any empty weeks. propose a chart from only that table. wait for me to choose it before creating it. leave the source values alone.",
+      "name": "are any weeks missing from the sales figures?",
+      "message": "every friday at 2 pm, read the weekly totals table in my sales sheet. report the first and last dates. flag missing weeks and blank totals. keep zero sales as zero. show me the range you would use for a line chart. ask me before you change anything. create the chart only if i agree. leave the source values alone.",
       "when": "fridays at 14:00",
-      "output": "a date coverage check and a chart to approve"
+      "output": "a date range, missing weeks and a proposed chart"
     }
   ],
-  "asks": "**keep cell changes tied to the range you chose.** updates, sorting and charts do not automatically wait for an approval card. put \"ask me before you change anything\" in the editing job.\n\nleave find and replace off a reading bot's exact action list. dusk counts it as a read even though it changes cells. some lookup-like actions count as writes. choose actions by what they do, rather than how their names sound.",
+  "asks": "**choose Ask for approval to review cell edits.** a new bot starts on **Full access**.[^3] with write access, it can change cells, sort rows and create charts without asking. add “ask me before you change anything” to editing routines too.\n\non **Full access** with no sending rule, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to review each one first.[^3]\n\nthat rule doesn't cover a **Send** button the bot clicks on a web page.",
   "cannot": [
-    "**a reading bot needs an exact action list here.** updates, appends and formatting need writes. find and replace is the exception: dusk counts it as a read, so leave it off.",
-    "**\"clean this up\" doesn't name a safe range.** identify the tab, headers and cells to leave alone. read the proposed edits first.",
-    "**a closed local app misses the monday check.** a run less than 12 hours late runs once on return. older runs skip."
+    "**keep an oversized update inside the range you typed.** the update action adjusts the range to fit the values. review the number of rows and columns before approving.[^16]",
+    "**react the moment a row arrives on a new installation.** choose how often the bot looks for new entries, such as every 15 minutes.",
+    "**run locally while your computer sleeps or the app is closed.** if the report is less than 12 hours late, dusk bot runs it once when you return. it skips older runs. dusk cloud wakes up for scheduled reports.[^2][^6]"
   ],
   "sections": [
     {
-      "h": "tell it what blank means",
-      "md": "**tell the bot whether that blank means missing stock or none left.** name the columns with formulas too. ask for the source range beside each finding so you can open the row that needs attention.\n\nworking from a file dropped in chat? see [excel files](/integrations/excel). that is a different route from a connected spreadsheet."
+      "h": "how do i use claude in google sheets?",
+      "md": "**for help with a formula in an open sheet, use claude for google workspace.** by default, the sidebar shows the proposed change and waits for your approval.[^7]\n\n| what you need | what to use | monthly price |\n| --- | --- | --- |\n| read a sheet in claude chat | google drive connector | $0 on claude free[^8][^9] |\n| fix formulas inside google sheets | claude for google workspace, in beta | $20 on claude pro[^7][^9] |\n| schedule a report with your choice of ai | dusk bot on your computer | $0 for personal use or $12 for work, plus any ai costs[^4][^14] |\n\n1. install [claude from the google workspace marketplace](https://workspace.google.com/marketplace/app/claude/12459801340) and reload your sheet.[^10][^7]\n2. open **Extensions**, **Claude**, then **Open Claude**. review google's permissions and sign in to claude.[^7]\n3. select the formula cell and ask “does this total count any row twice?” leave **Ask before edits** on.[^7]\n\nclosing the sidebar stops the task. google limits each operation to 6 minutes, so split long jobs by tab.[^7]\n\n**to edit from claude chat**, click **+**, open **Connectors** and turn on **Google Sheets**. paste your sheet link. google drive finds the file. the separate sheets connector edits it.[^8]\n\nin dusk bot, claude runs through claude code.[^5] individual plans that include claude code start at pro.[^9]"
     },
     {
-      "h": "start the chart with the right transactions",
-      "md": "**a missing transaction stays missing in a beautiful chart.** if the question starts with billing records, read [stripe](/integrations/stripe) before planning the update.\n\nconnect [google drive](/integrations/google-drive) separately for other source files. say which source wins when figures disagree."
+      "h": "can google sheets flag low stock without a bot?",
+      "md": "**yes. use conditional formatting to highlight the rows in place.** select `A2:C100` in the inventory tab. open **Format**, then **Conditional formatting**. under **Format cells if**, choose **Custom formula is**.[^11]\n\n```text\n=AND(ISNUMBER($B2),ISNUMBER($C2),$B2<$C2)\n```\n\npick a colour and click **Done**.[^11] the rule highlights a row when available units in B fall below the reorder level in C. zero counts. blanks and numbers stored as text stay uncoloured.[^12][^13]"
+    },
+    {
+      "h": "how do i update one row without overwriting a formula?",
+      "md": "**ask the bot to stop if the destination contains a formula.** look up the item again in case someone sorted the sheet after the report.[^16]\n\n```\nfind envelopes in column A of Inventory. stop unless exactly one row matches.\nshow me the address in column B, the old count and the proposed count of 18.\nstop if the cell contains a formula. ask me before you change anything.\nafter i agree, confirm the item is still there. update only that cell and read it back.\n```\n\nfor new requests, append rows instead. if an append times out, look for the request ID before trying again. a second append can duplicate it."
+    },
+    {
+      "h": "how do i sort or share the report without changing the original?",
+      "md": "**copy the whole tab to a separate spreadsheet before sorting.** if you only need part of the report, give the bot the original sheet link and a range to export as a pdf.[^16]\n\n- ask for a new spreadsheet if you want a separate file. adding another `Inventory` tab can create `Inventory_2` in the original.\n- sort all the columns that belong together. leave out headers and totals.\n- a basic filter affects everyone. to filter only your view, open **Data** in google sheets and choose **Create filter view**.[^15]\n- when adding a dropdown, ask to include filtered rows. the validation rule skips those rows by default.[^16]"
     }
   ],
   "faq": [
     {
-      "q": "can claude or chatgpt update my google sheet?",
-      "a": "**yes, through a bot using your chosen ai.** it needs the connected account, permission for that write and a clear destination range."
+      "q": "can chatgpt update a google sheet through dusk bot?",
+      "a": "yes. choose chatgpt for your spreadsheet bot and allow **Update spreadsheet values** on the google sheets connection.[^5][^1] name the tab, destination range and formula columns to leave alone. appending rows and changing formatting need their own write actions.[^16]"
     },
     {
-      "q": "does it ask before changing a cell?",
-      "a": "**not automatically.** cell edits sit outside the send approval rule. include the ask-first line and keep the allowed actions narrow."
+      "q": "can a spreadsheet bot find an order without a row number?",
+      "a": "yes. give it the order reference and the range to search. **Look up spreadsheet row** returns the first match. if one order spans several rows, ask for every matching row in the range before totalling it."
     },
     {
-      "q": "can it just tell me which rows look wrong?",
-      "a": "**yes. keep the result in chat.** ask for row numbers and reasons, and tell it to leave source values alone."
+      "q": "do i need a google sheets mcp server?",
+      "a": "no. dusk bot can connect to google sheets through your own composio account. if you already have an mcp server you trust, add it under **Plugins**, then **MCP servers**.[^1]"
     },
     {
-      "q": "can a spreadsheet bot find an order if i don't know the row number?",
-      "a": "**give it the order reference and the range to search.** the row lookup returns the first match. if an order can span several rows, ask the bot to read the whole range before it totals the order."
+      "q": "why can't i see claude in the extensions menu?",
+      "a": "if the file ends in `.xlsx`, choose **File**, then **Save as Google Sheets**. for a google sheet, reload it and confirm you installed claude with the same google account. your workspace administrator may need to allow the add-on.[^7] for a one-off review, you can also drop an [excel file](/integrations/excel) into dusk bot chat.[^1]"
     }
   ],
   "sources": [
@@ -150,36 +169,71 @@
     {
       "label": "dusk bot docs: a bot's computer",
       "url": "/docs/computer"
-    }
-  ],
-  "quick": {
-    "steps": [
-      "give the spreadsheet link, tab and a small range",
-      "explain the column meanings",
-      "ask for a list of problems without edits",
-      "open the source row for one finding"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "asking it to clean the whole workbook",
-      "fix": "name one range and the columns it must leave alone."
     },
     {
-      "mistake": "assuming blank means zero",
-      "fix": "say whether blanks mean missing, zero or not applicable."
+      "label": "dusk bot pricing and work licenses",
+      "url": "/pricing"
     },
     {
-      "mistake": "allowing find and replace on a reading bot",
-      "fix": "remove it from the exact action list; dusk counts it as a read."
+      "label": "dusk bot docs, choosing an ai",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot docs, scheduled work on dusk cloud",
+      "url": "/docs/dusk-cloud"
+    },
+    {
+      "label": "anthropic, the claude sidebar in google sheets",
+      "url": "https://support.claude.com/en/articles/16951679-use-claude-in-google-docs-sheets-and-slides",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic, google workspace connectors and live editing",
+      "url": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic, claude plans and pricing",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google workspace marketplace, claude by anthropic",
+      "url": "https://workspace.google.com/marketplace/app/claude/12459801340",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google sheets, custom formulas for conditional formatting",
+      "url": "https://support.google.com/docs/answer/78413?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google sheets, ISNUMBER and numbers stored as text",
+      "url": "https://support.google.com/docs/answer/3093296?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google sheets, AND function",
+      "url": "https://support.google.com/docs/answer/3093301?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot docs, billing and ai costs",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "google sheets, sorting and filter views",
+      "url": "https://support.google.com/docs/answer/3540681?hl=en",
+      "checked": "2026-12-28"
     }
   ],
-  "tip": {
-    "text": "a row number beside the finding saves a hunt."
-  },
   "worked": {
-    "before": "nina sees a blank stock cell and a zero stock cell. both look low.",
-    "after": "stock review\n- blank: missing count, ask the owner\n- zero: compare with reorder level\n\nnext step: ask the owner for the missing count."
+    "h": "which rows should appear in the stock report?",
+    "intro": "**reorder the labels and ask for an envelope count.** the tape is exactly at its reorder level, so it stays off both lists.",
+    "before_label": "inventory tab",
+    "before": "row  item       units  reorder\n  2  labels        0        5\n  3  envelopes              8\n  4  tape          4        4",
+    "after_label": "report in chat",
+    "after": "reorder\nrow 2 · labels · 0 left, below 5\n\nmissing count\nB3 · envelopes · ask the owner"
   },
   "voice": 2
 }

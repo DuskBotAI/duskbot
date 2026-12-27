@@ -1,21 +1,19 @@
 {
   "path": "/use-cases/form-filling",
   "type": "use-case",
-  "title": "Fill recurring web forms from an approved answer sheet",
+  "title": "AI form filling from Google Sheets, one row at a time",
   "nav": "form filling",
-  "h1": "let a bot fill a web form up to the review screen",
-  "description": "Use a bot’s own browser to copy approved answers into a recurring form. See where to take control, resolve ambiguous fields and submit it yourself.",
+  "h1": "can ai fill out a web form from a spreadsheet?",
+  "description": "Copy a Google Sheets header row and a routine for filling web forms with AI. See which fields to leave blank and when to take over.",
   "keyword": "ai form filling",
   "keywords": [
     "fill web forms from a spreadsheet",
     "browser form filling assistant"
   ],
-  "answer": "**the venue wants the same stall details again, but this time the form asks for watts.** let a bot copy the answers you already approved into its own browser. tell it to stop at unfamiliar units, declarations or the final button. you settle the exceptions while you can still see the fields.",
-  "updated": "2026-11-20",
+  "answer": "dusk bot can fill a web form from one row in google sheets.[^1][^2] on your computer, the app costs $0 for personal use or $12 a month for work.[^5] review the answers in chat before the bot types. some sites save as you go. the bot can click submit without asking.",
+  "updated": "2026-12-28",
   "review": {
-    "status": "approved",
-    "by": "lead agent, after four independent reviewers read every page against seo/facts (2026-11-20); every finding applied",
-    "at": "2026-11-20"
+    "status": "needs_review"
   },
   "voice": 2,
   "tags": [
@@ -38,71 +36,58 @@
     ],
     "bubble": "ready for your signature"
   },
-  "og_line": "review the fields before you submit.",
+  "og_line": "see the answers before the bot types.",
   "routine": {
-    "intro": "**pick an application you can review before it goes through.** confirm how the site saves entries first.",
-    "message": "each monday at 10, look for a row marked ready in my stalls sheet. use the first ready row only. ask me to confirm it hasn't already gone through. open its venue link on your own desktop. enter approved answers only where the field, unit and event date match. skip blanks. if a next button might send the application, stop there.\n\nshow me what you entered and what needs an answer. stop before declarations, uploads, signatures, payment or submission. don't start a second copy. if the site saves entries as you type and i haven't approved that, stop before typing.",
-    "when": "mondays at 10 am when the stall coordinator is available",
-    "needs": "an approved row in google sheets, read only access and the bot's own browser",
-    "output": "example field review\ncurtis | saturday craft stall | frontage 3 metres entered\npower draw | blank | sheet says 'one socket', form asks for watts\ntrader declaration | untouched | coordinator needs to read and sign"
+    "intro": "**start with a practice form.** if the sheet says “one socket” and the form asks for watts, the bot should leave that field blank.\n\nin dusk bot, a desktop app for running ai bots, choose **Connect apps**. give the bot read-only access to [google sheets](/integrations/google-sheets).[^3] for a one-off application, start the message at “look up”.",
+    "message": "every monday at 10 am, look up the first row marked “ready” in my stalls spreadsheet. search stalls!A2:F. if there’s no match, stop.\n\nshow me the trader, event date as displayed and venue link. wait for me to confirm there’s no draft or receipt.\n\nopen the form in the browser i chose. stop if the event dates differ. before typing, show each question beside its proposed answer and unit. leave blanks for missing answers or mismatched units.\n\nwait for me to confirm how the site saves entries. fill only the fields i approve. read them back and stop before “next” or “submit”. leave uploads, declarations, signatures and payment to me. don’t start another copy.",
+    "when": "mondays at 10 am. if you run dusk bot on your computer, keep it awake and the app open.[^4]",
+    "needs": "a sheet named `stalls`. use your own screen or the bot’s separate desktop on dusk cloud or your server.[^2]",
+    "output": "curtis · saturday craft market · preview before typing\n\nstall frontage (metres) → 3\nfloor area (square metres) → blank. i only have the width.\ntotal power (watts) → blank. the sheet says “one socket”.\ntrader declaration → for curtis to read and sign"
   },
   "sections": [
     {
-      "h": "decide what can safely go in the boxes",
-      "md": "**reuse answers only where the question still means the same thing.** “stall frontage” and “total floor area” can both look like size fields. keep the form label, value and unit together. include the event date so last year's insurance details don't slip in."
+      "h": "how do i set up google sheets for form filling?",
+      "md": "**use one row per application.** name the spreadsheet and its tab `stalls`. paste these headings into cell `A1`.\n\n```tsv\nstatus\ttrader\tevent date\tvenue link\tfrontage (metres)\tpower request\n```\n\n1. fill in row 2. include the year in the event date to catch last year’s details.\n2. type `ready` in `A2` once you approve the row. reserve that word for the status column. **Look up spreadsheet row** finds the first row with a matching cell anywhere in the range.[^1]\n3. when you get a receipt, change `ready` to `submitted` yourself. the read-only connection can’t do that for you."
     },
     {
-      "h": "move from the sheet to the form",
-      "md": "**keep the source row open beside the work.**\n\n1. have the bot read the named range from google sheets.[^1]\n2. open the venue form on the bot's own desktop. use screen to watch the field labels.[^2]\n3. enter the clear matches. read back the visible entries after any page transition. report fields the site cleared or changed."
+      "h": "will dusk bot ask before it submits a form?",
+      "md": "**dusk bot can submit a web form without a prompt.** in a browser, only the last step of a purchase always stops for approval. read-only access to sheets has no effect on the venue’s website.\n\nwatch in **Screen** and choose **Take control** before clicking **Next**.[^2] keep the sheet open beside the form. after each page change, look for entries the site cleared or changed.\n\nif you can’t risk an early submission, skip the routine. attach a screenshot of the blank form and your approved answers in chat.[^3] ask for the matches, then enter them yourself."
     },
     {
-      "h": "take over at the point of commitment",
-      "md": "**you make the declaration and press submit.** take control to handle a sign-in, captcha or two-step code. hand control back when the form is ready.[^2] if the site blocks automation, finish it manually.\n\nchoose ordinary browser autofill for a simple address form. dusk bot makes sense when you have several differently worded questions to match."
+      "h": "which form filler should i use?",
+      "md": "**use chrome autofill for a saved name and address.**[^6] use ai when a form asks familiar questions in different words.\n\n| job | tool | what to expect |\n| --- | --- | --- |\n| review each web form | dusk bot | watch the bot fill approved fields.[^2] on your computer, $0 for personal use or $12 a month for work.[^5] |\n| fill and sign a pdf | adobe acrobat fill & sign | upload the file and sign in to fill it online for free.[^7] |\n| submit one form per row | axiom.ai | loop through the sheet and mark completed rows.[^8] starter costs $15 a month for 5 hours of runtime.[^9] |"
     }
   ],
   "safeguards": [
-    "confirm whether typing creates a saved draft. use a blank practice form if the site's behavior is unclear.",
-    "keep passwords, payment details and signatures out of the answer sheet. enter them yourself when needed.",
-    "read only applies to the sheets connection. watch what the bot types into the website separately.",
-    "buying, booking and paying wait for your tap.[^2] browser forms still need a clear stopping point."
+    "use a form that permits automation. if the site blocks the bot, finish by hand.",
+    "keep passwords, signatures and payment details out of the sheet. enter them yourself.",
+    "a new bot starts on **Full access**. on **Auto**, it can use your own screen. choose the computer before the first run.[^2]",
+    "on **Full access** with no sending rule, emails through connected apps wait for your yes. messages, comments and posts through those apps can go out without asking, up to 25 a day.",
+    "through connected apps, purchases, bookings and payments wait for your tap unless you’ve already told the bot to go ahead.[^2]"
   ],
-  "worked": {
-    "intro": "an invented application for a weekend market",
-    "before": "curtis has a three-metre stand and asks for a socket. the venue wants frontage in metres, total watts and the trader's signature.",
-    "after": "frontage goes in as 3. the bot leaves watts blank. curtis reads the appliance label, enters the correct draw and signs after reviewing the venue terms."
-  },
-  "mistakes": [
-    {
-      "mistake": "treating a required box as permission to guess",
-      "fix": "leave it blank and quote the full question. a required field still needs a true answer."
-    },
-    {
-      "mistake": "starting again after a timeout",
-      "fix": "look for an existing draft or receipt first. the site may already hold the entry."
-    }
-  ],
-  "quick": {
-    "steps": [
-      "choose a permitted practice form",
-      "prepare a sheet row with one exact match and one missing value",
-      "watch the bot fill the match and stop at the gap"
-    ]
-  },
   "faq": [
     {
-      "q": "can i give it a verification code in chat?",
-      "a": "enter the code yourself with take control. that also lets you see which account and site requested it."
+      "q": "what if the form requires an answer i don’t have?",
+      "a": "leave it blank and ask for the full question. in the stall example, curtis reads the wattage on the appliance label. he enters it himself and reviews the terms before signing and submitting."
     },
     {
-      "q": "what if there is no final review screen?",
-      "a": "choose an earlier stopping point with a clear boundary. if the first field commits the entry, fill that form yourself."
+      "q": "should i give the bot a verification code in chat?",
+      "a": "no. choose **Take control** to sign in, solve a captcha or enter a two-step code yourself. verify the site and account first. choose **Hand control back** when you’re ready.[^2]"
+    },
+    {
+      "q": "what if there’s no review screen?",
+      "a": "stop before the first button that could send the form, even if it says next. if typing in the first field commits the entry, fill it yourself."
+    },
+    {
+      "q": "should i start again if the form times out?",
+      "a": "look for a saved draft or receipt before trying again. mark the row `hold` until you know whether the site received the application."
     }
   ],
   "sources": [
     {
       "label": "composio: google sheets actions",
       "url": "https://docs.composio.dev/toolkits/googlesheets",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "dusk bot docs: a bot’s computer",
@@ -115,6 +100,35 @@
     {
       "label": "dusk bot docs: routines",
       "url": "/docs/routines"
+    },
+    {
+      "label": "dusk bot pricing and work licenses",
+      "url": "/pricing"
+    },
+    {
+      "label": "google chrome help, fill out forms automatically",
+      "url": "https://support.google.com/chrome/answer/142893?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "adobe acrobat, fill and sign a pdf",
+      "url": "https://www.adobe.com/acrobat/online/sign-pdf.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "axiom.ai, automate form filling",
+      "url": "https://axiom.ai/automate/form-filling/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "axiom.ai, browser automation plans",
+      "url": "https://axiom.ai/pricing/",
+      "checked": "2026-12-28"
     }
-  ]
+  ],
+  "shot": {
+    "id": "permissions",
+    "at": "will dusk bot ask before it submits a form?",
+    "caption": "for connected apps, this bot has **Ask every time** switched on. that setting doesn’t cover a submit button in the browser."
+  }
 }

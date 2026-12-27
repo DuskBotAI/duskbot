@@ -1,22 +1,20 @@
 {
   "path": "/routines/mailchimp-campaign-report",
   "type": "routine",
-  "title": "Read a Mailchimp campaign report after the first day",
+  "title": "Mailchimp campaign reports explained with a worked example",
   "nav": "mailchimp campaign report",
-  "h1": "give a mailchimp campaign a day before reading the results",
-  "description": "Get sent, bounced, opened and clicked figures for one newsletter audience. Each Mailchimp report carries its send time and the time you read the numbers.",
+  "h1": "how do i read a mailchimp campaign report?",
+  "description": "Find and share a Mailchimp campaign report. See how bounces affect open and click rates, compare revenue by email and get a daily summary in chat.",
   "keyword": "mailchimp campaign report routine",
   "keywords": [
     "mailchimp newsletter report",
     "daily campaign performance summary",
     "mailchimp clicks and bounces"
   ],
-  "answer": "**give a newsletter time to collect clicks before you judge it.** each morning, a bot reads mailchimp campaigns sent two calendar days ago to the audience you choose. you get delivery and engagement figures side by side in chat. each line names the metric so repeat clicks never masquerade as extra readers.",
-  "updated": "2026-11-20",
+  "answer": "in mailchimp, open **campaigns**, choose your audience and click **view report** beside the sent email.[^4] start with **successful deliveries**. that’s the number mailchimp uses for both [open and click rates](#what-do-opens-clicks-and-bounces-mean). in this example, 3 of 240 emails bounced. of the 237 delivered, 88 registered an open (37.1%) and 19 registered a click (8.0%).[^4]",
+  "updated": "2026-12-28",
   "review": {
-    "status": "approved",
-    "by": "lead agent, after four independent reviewers read every page against seo/facts (2026-11-20); every finding applied",
-    "at": "2026-11-20"
+    "status": "needs_review"
   },
   "voice": 2,
   "tags": [
@@ -40,36 +38,62 @@
     ],
     "bubble": "who clicked through"
   },
-  "og_line": "read each figure with its campaign and time.",
+  "og_line": "19 recipients clicked. the click rate was 8%.",
+  "shot": {
+    "id": "routines",
+    "at": "where do i find my daily report in dusk bot?",
+    "caption": "the routines panel beside a chat in dusk bot. this demo shows inbox routines."
+  },
   "routine": {
-    "message": "daily at 9 am, list the sent campaigns from two calendar days ago for the mailchimp audience \"winter glaze list\". use my local time for the date boundaries. read each matching campaign report.\n\nbring the campaign title, send time and report time into this chat. give emails sent, hard and soft bounces, unique opens and unique clicks when available. label each figure exactly. mark an absent field as unavailable. use zero only when the report actually gives zero.\n\nnever change an audience, resend a campaign or look up individual subscribers. stay quiet when the complete list has no qualifying campaign. flag a campaign whose report you couldn't read.",
-    "when": "9 am every day for campaigns sent on the calendar date two days earlier",
-    "needs": "mailchimp read access to the campaign list and campaign reports for the chosen audience[^3]. put your audience name in the message.",
-    "output": "marta’s kiln notes · winter glaze list\nsent tuesday 2 pm · report read thursday 9 am\nemails sent 240 · hard bounces 2 · soft bounces 1\nunique opens 88 · unique clicks 19"
+    "message": "every day at 9 am, find campaigns sent to the mailchimp audience \"winter glaze list\" two calendar days ago. use midnight to midnight in my time zone. read every page of the list. include only campaigns with status \"sent\".\n\nread each report and give me five lines in this chat. label each figure.\n- campaign title and audience\n- send time and time you read the report\n- emails sent, hard bounces and soft bounces\n- unique opens and open rate\n- recipients who clicked (clicks.unique_subscriber_clicks) and click rate\n\nwrite \"unavailable\" for a missing figure. use 0 only when the report gives 0. flag an incomplete list or a report you can’t read. stay quiet if the complete list has no matches. never change the audience, resend a campaign or look up individual subscribers.",
+    "when": "9 am daily in your time zone. a tuesday afternoon send appears in thursday morning’s summary.",
+    "needs": "in dusk bot, use **connect apps** to [connect mailchimp](/integrations/mailchimp) through your own composio account.[^2] give the bot read access to the campaign list and reports.[^3] replace “winter glaze list” with your audience name.",
+    "output": "marta’s kiln notes · winter glaze list\nsent tuesday 2 pm · report read thursday 9 am\nemails sent 240 · hard bounces 2 · soft bounces 1\nunique opens 88 · open rate 37.1%\nrecipients who clicked 19 · click rate 8.0%"
   },
   "knobs": [
-    "**pick a single audience.** a wholesale circular and a public newsletter serve different readers. keep their results apart.",
-    "**wait longer for a slow newsletter.** change the window to campaigns from seven days ago if subscribers read over the weekend.",
-    "**keep the comparison fair.** compare campaigns at roughly the same age. include the send and read times with both."
+    "**choose one audience.** keep your wholesale offers separate from your public newsletter.",
+    "**give weekend readers time.** change “two calendar days ago” to “seven calendar days ago” if they tend to catch up on sunday.",
+    "**compare sends at the same age.** the example gives tuesday’s email 43 hours to collect clicks. keep both timestamps when you copy the figures into a weekly report."
   ],
   "fails": [
-    "**a draft looks like a campaign nobody opened.** restrict the list to sent campaigns. the report action can return zero figures for drafts.[^3]",
-    "**clicks turn into buyers in the recap.** call them clicks. a click by itself tells you nothing about an order."
+    "**every figure is zero.** confirm the campaign went out. the report action can return zeros for a draft.[^3]",
+    "**opens or clicks are missing.** look at the email’s tracking settings. mailchimp can only report the activity you chose to track.[^4]",
+    "**clicks look unusually high.** security software can follow links before a reader does. look under **analytics** for the bot filtering setting. it applies to the whole account.[^11]"
   ],
   "sections": [
     {
-      "h": "read delivery before interpreting engagement",
-      "md": "**start with how many emails went out and how many bounced.** then look at unique clicks. total clicks can include several from the same reader. keep the labels beside the counts when you copy them into a weekly note.\n\nfor a single newsletter you only review once, opening its mailchimp report directly is simpler."
+      "h": "what do opens, clicks and bounces mean?",
+      "md": "**a bounce means the email didn’t get through.** in mailchimp’s overview, **opened** and **clicked** each count a recipient once. total opens and total clicks include repeats.[^4]\n\n| mailchimp figure | how to read the example |\n| --- | --- |\n| hard bounces | 2 deliveries failed for a permanent reason.[^5] |\n| soft bounces | 1 delivery failed. the cause is usually temporary, like a full inbox.[^5] |\n| opened | mailchimp recorded at least one open for 88 recipients. |\n| clicked | 19 recipients clicked at least one tracked link.[^4] |\n\n**why are there two percentages for the same 19 recipients?** mailchimp’s **click rate** uses all 237 deliveries. **clicks per unique opens** uses only the 88 recipients with a recorded open.[^4]\n\n```text\nsuccessful deliveries   240 - 2 - 1 = 237\nopen rate               88 ÷ 237 ≈ 37.1%\nclick rate              19 ÷ 237 ≈ 8.0%\nclicks per unique opens 19 ÷ 88 ≈ 21.6%\n```"
+    },
+    {
+      "h": "how do i share a mailchimp campaign report?",
+      "md": "**open the report’s actions menu and choose share report with your team.** copying the address from your browser won’t give someone access.[^6]\n\n- for a teammate who already has access to the account, choose **share with active account users**. select their name and click **done**.\n- for a new user, choose **invite new user to share**, then **next**. enter their email, choose an access level and click **invite**. they have 7 days to accept.[^6]\n\nif a client only needs the figures, choose **actions**, then **export csv**. the spreadsheet leaves out which subscribers opened or clicked.[^7]"
+    },
+    {
+      "h": "which mailchimp campaign drove the most revenue this month?",
+      "md": "**compare email attributed revenue by campaign.** a click alone doesn’t tell you whether someone bought anything. this custom report needs a connected store and mailchimp standard or higher.[^8][^9]\n\n1. open **analytics**, then **custom reports**. click **create new report**.\n2. select **email attributed revenue** and group by **campaign**. filter by audience to narrow the results to one list.[^9]\n3. set **date range** from the first of the month through today. click **apply**. mailchimp uses your account’s time zone.[^8]\n4. find the largest amount in the table. to compare campaigns of different sizes, add **email attributed revenue per recipient**.[^9]"
+    },
+    {
+      "h": "which audience segment responded best?",
+      "md": "**if the goal was to bring readers to your site, compare click rates by segment.** in mailchimp standard or premium, open **campaign performance** under **custom reports** to compare segments side by side.[^10]\n\na larger segment can produce more clicks even when a smaller share of its recipients clicked. use the same email for both groups."
+    },
+    {
+      "h": "where do i find my daily report in dusk bot?",
+      "md": "**the summary appears in the bot’s chat.** for a single newsletter, opening the report in mailchimp is quicker. for regular sends, paste [the daily message](#the-message) into dusk bot, a desktop app for running ai bots. the reply shows the schedule and next runs.[^1]\n\nif the summary doesn’t arrive, look at recent runs in the bot’s side panel. a local routine needs your computer awake and dusk bot open. if you return less than 12 hours late, the routine runs once. dusk bot skips older runs.[^1]"
     }
   ],
   "faq": [
     {
-      "q": "are these the final campaign numbers?",
-      "a": "**treat them as a reading at the stated time.** a subscriber can interact later. ask for another report on the same campaign if the later figures matter."
+      "q": "how do i see which links people clicked in mailchimp?",
+      "a": "**open click performance in the email report.** mailchimp lists unique and total clicks for each tracked link. someone who clicks two links appears in both rows. for a count of recipients, use **clicked** in the overview or `clicks.unique_subscriber_clicks` in the report data.[^4][^12]"
     },
     {
-      "q": "does reporting need permission to send campaigns?",
-      "a": "**read only is enough for this report.** sending is a separate action the report never uses."
+      "q": "are the figures final after two days?",
+      "a": "**no. the report shows activity up to the time you read it.** subscribers can still open the email or click later. ask for the same campaign report again if you need an updated count."
+    },
+    {
+      "q": "does dusk bot need permission to send campaigns?",
+      "a": "**no. set mailchimp to read only for this bot.** the routine reads the campaign list and each matching report. sending a campaign is a separate action.[^2][^3]"
     }
   ],
   "sources": [
@@ -85,6 +109,51 @@
       "label": "composio: mailchimp actions",
       "url": "https://docs.composio.dev/toolkits/mailchimp",
       "checked": "2026-11-20"
+    },
+    {
+      "label": "mailchimp: about email reports",
+      "url": "https://mailchimp.com/help/about-email-campaign-reports/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "mailchimp: soft vs. hard bounces",
+      "url": "https://mailchimp.com/help/soft-vs-hard-bounces/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "mailchimp: share a campaign report",
+      "url": "https://mailchimp.com/help/share-a-campaign-report/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "mailchimp: download a campaign report",
+      "url": "https://mailchimp.com/help/download-a-campaign-report/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "mailchimp: create a custom report",
+      "url": "https://mailchimp.com/help/create-custom-reports/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "mailchimp: all the custom report metrics",
+      "url": "https://mailchimp.com/help/custom-report-metrics/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "mailchimp: campaign performance by segment, 11 june 2026",
+      "url": "https://mailchimp.com/whats-new/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "mailchimp: bot activity and bot filtering",
+      "url": "https://mailchimp.com/help/about-bot-activity/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "mailchimp marketing api: get campaign report",
+      "url": "https://mailchimp.com/developer/marketing/api/reports/get",
+      "checked": "2026-12-28"
     }
   ]
 }

@@ -1,20 +1,23 @@
 {
   "path": "/vs/claude-cowork",
-  "title": "Claude Cowork vs dusk bot: tasks or a bot team?",
-  "nav": "claude cowork",
-  "h1": "claude cowork vs dusk bot: files, schedules and bot teams",
-  "description": "Cowork is becoming part of Claude. Compare its file tasks and cloud schedules with dusk bot, including the limits of local routines.",
-  "answer": "**choose between handing claude a task and keeping a team of named bots.** cowork is becoming part of claude as of 12 november 2026.[^1] dusk gives each bot its own job, memory and ai choice. both schedule work. new cowork tasks on pro, max and ultra run in the cloud, so laptop sleep is no longer the deciding difference.[^2]",
+  "title": "Claude Cowork vs Claude Code on the $20 Pro plan",
+  "nav": "claude cowork vs claude code",
+  "h1": "when should i use claude cowork vs claude code?",
+  "description": "Claude Pro covers both for $20 a month. Learn when to use each tool, how to move a Cowork task into Claude Code and which tasks need your laptop awake.",
+  "answer": "claude pro ($20 a month) includes cowork for documents and claude code for software.[^4] we make dusk bot for people who want several ai bots on their computer.[^18] use claude cowork to spot a changed deadline in a proposal. use claude code to fix the script that calculates that deadline. both count toward the same five-hour and weekly limits on pro.[^15]",
   "tags": [
     "claude",
     "cowork",
+    "claude code",
     "comparison",
     "files"
   ],
   "related": [
     "/guides/claude-cowork-pricing",
     "/guides/claude-scheduled-tasks",
-    "/ai-teammates"
+    "/ai-teammates",
+    "/guides/claude-code-for-non-developers",
+    "/vs/chatgpt-agent"
   ],
   "competitor": {
     "key": "claude-cowork",
@@ -29,184 +32,233 @@
     "label": "Claude Cowork",
     "bubble": "hand over a task"
   },
-  "og_line": "claude tasks or separate bot teammates.",
+  "og_line": "one pro plan covers both tools.",
   "verdict": {
-    "them_title": "choose claude when",
+    "them_title": "claude cowork",
     "them": [
-      "**you want file work in claude’s own app.** hand over an outcome without using a terminal.",
-      "**you want its remote schedules.** they come with a paid claude plan."
+      "you need a table of changed terms with the section number for each.[^1]",
+      "you need an editable presentation or an excel spreadsheet with working formulas.[^3]"
     ],
+    "dusk_title": "claude code",
     "dusk": [
-      "**you want lasting, separate roles.** give the reviewer and planner different jobs and memory.",
-      "**you want to change the ai without starting over.** each bot keeps chats, files and memory."
+      "you want to fix a bug and add a test that catches it next time.[^14]",
+      "you want to review edits line by line. choose **Manual** in a local session to accept or reject each change.[^16]"
     ]
   },
   "compare": {
-    "h": "what changes in daily work",
-    "intro": "**both can schedule work; the daily arrangement differs.** details are as of 12 november 2026. the claude column includes its move to cloud tasks.",
+    "h": "which tasks keep running when i close my laptop?",
+    "intro": "cloud tasks in claude cowork and claude code can keep running.[^2][^12] for a scheduled report, look at where you keep the files.[^5]",
     "cols": [
-      "claude cowork",
-      "dusk bot"
+      "use it for",
+      "when your laptop sleeps",
+      "monthly cost"
     ],
     "rows": [
       {
-        "label": "how you start",
+        "label": "Claude Cowork with cloud files",
         "cells": [
-          "describe an outcome in claude; no terminal required",
-          "create a named bot, give it a job and text it"
+          "a report from files saved to your claude account",
+          "claude keeps working on the report",
+          "$20 for claude pro"
         ],
         "src": [
           3,
-          6
+          4
         ]
       },
       {
-        "label": "file work",
+        "label": "Claude Cowork with a local folder",
         "cells": [
-          "works across selected folders, apps and connectors",
-          "attach files in chat; work is kept in the bot or project folder"
+          "reviewing drafts in a folder you connect",
+          "claude can’t reach the folder until the laptop wakes and claude desktop opens",
+          "same $20 pro plan[^4]"
         ],
         "src": [
-          1,
-          7
+          2,
+          5
         ]
       },
       {
-        "label": "ai choice",
+        "label": "Claude Code on your computer",
         "cells": [
-          "claude models within claude plans",
-          "choose the ai per bot; changing it keeps chats, files and memory"
+          "editing a local project and running its tests",
+          "local work pauses. missed schedules can run when you return",
+          "same $20 pro plan[^4]"
+        ],
+        "src": [
+          16,
+          17
+        ]
+      },
+      {
+        "label": "Claude Code in the cloud",
+        "cells": [
+          "reviewing a new github pull request",
+          "the review keeps running",
+          "same $20 pro plan"
         ],
         "src": [
           4,
-          6
+          12
         ]
       },
       {
-        "label": "scheduled sessions",
+        "label": "dusk bot on your computer",
         "cells": [
-          "paid plans support remote recurring tasks, including while the laptop sleeps",
-          "desktop routines need an awake machine and open app; dusk cloud keeps running"
+          "bots with separate jobs and memories",
+          "routines need the computer awake and the app open[^8]",
+          "$0 for personal use. a work license costs $12"
         ],
         "src": [
-          5,
-          8,
-          9
+          6,
+          11
         ]
       },
       {
-        "label": "working with others",
+        "label": "dusk cloud plus",
         "cells": [
-          "plugins can include subagents; large projects can run in chunks",
-          "bots can share a thread and hand work over with mentions"
+          "running those bots while your computer is off",
+          "dusk cloud wakes up to run the routine",
+          "$20 for personal use. ai charges are separate"
         ],
         "src": [
-          1,
-          10
-        ]
-      },
-      {
-        "label": "what you pay",
-        "cells": [
-          "paid claude plan; pro is $20 monthly",
-          "personal computer use is free; cloud plus is $20 monthly; ai usage is separate"
-        ],
-        "src": [
-          3,
-          4,
           9,
           11
         ]
       }
     ]
   },
-  "method": "**compare the work you will repeat, then try it with your own files.** we publish dusk bot. we did not run identical tasks in both apps.\n\nanthropic's sources were checked on 12 november 2026. newer cloud-task help supersedes older desktop sleep advice. the table names the affected plans so you can match them to yours.",
+  "method": "we compared anthropic’s guides and pricing with the dusk bot docs on 28 december 2026. prices are in us dollars. the proposal is an example. we didn’t test the apps against each other.",
   "sections": [
     {
-      "h": "start with the work, not the chat box",
-      "md": "**hand over a document task, or keep a teammate for the next one too.** cowork brings claude code's agent architecture to work beyond coding, with no terminal required.[^3]\n\nclaude code cloud schedules package a prompt, repositories and connectors. schedules, api calls or github events can start them.[^12] that suits work beginning in a code repository.\n\nfor documents you want back for review, cowork is a direct fit. dusk keeps lasting roles. [ai teammates](/ai-teammates) shows a reader and planner with different jobs and memory."
+      "h": "can i use claude code for non-coding work?",
+      "md": "**yes. claude code can write release notes from changes in a project.**[^14] for a report based on documents, start in cowork. cowork uses the same technology as claude code to work through a task without a terminal.[^3]\n\nto compare two versions of a proposal, give cowork copies of both.\n\n```\nleave both drafts untouched.\nquote the old and new delivery terms side by side.\ngive the section heading for each quote.\nwhat starts the delivery period in each version?\nlist any questions the drafts leave unanswered.\n```\n\ncompare the quotes with the originals. did **after signing** become **after payment**? the deadline can move even when the number of days stays the same.\n\nif a script generates the proposals, ask claude code to test it with different signing and payment dates. using the same date for both would hide the bug."
     },
     {
-      "h": "find out which answer leaves you less work",
-      "md": "**see which one catches the promise that changed.** give both tools two versions of a proposal you can share. ask for changed promises and unanswered questions. leave both files untouched.\n\ncompare each answer with the originals. did it find the new deadline? how much still needs your attention? a polished summary is cheap if you have to do the review again.\n\nin dusk, attach the files and use **ask for approval** for commands and file changes. keep connected apps read only; those limits block app changes separately.[^7][^13]"
+      "h": "how do i move a cowork task into claude code?",
+      "md": "**claude code can use the context from a cowork task you download.**[^2]\n\n1. open the cowork task and select **Download task data**.\n2. unzip the download. in claude desktop, open the **Code** tab and choose the extracted folder.[^16]\n3. run `/port-task-data` in the new session.[^2]\n\nbefore editing the proposal template, ask claude code which event starts the delivery period. compare its answer with the new clause."
     },
     {
-      "h": "price the setup you will actually use",
-      "md": "**both can keep working with your laptop shut.** new cowork tasks on pro, max and ultra moved to the cloud on 6 october 2026. the local-only option went away.[^2]\n\ncurrent schedules run remotely too. older tasks created before that date can remain local.[^5] the [schedule guide](/guides/claude-scheduled-tasks) separates them.\n\ndusk desktop routines still need an awake machine and open app. dusk cloud changes their home; ai usage stays on your provider's bill.[^8][^9][^11] include a work license when needed. use the [pricing guide](/guides/claude-cowork-pricing) before deciding from one headline price."
+      "h": "do claude cowork and claude code share usage limits?",
+      "md": "**yes. switching from cowork to claude code won’t reset your limit.** on pro and max, both count toward the same five-hour and weekly limits. verified ultra accounts have a weekly limit without the five-hour cap.[^15]\n\nsee what’s left under **Settings**, then **Usage** in claude. in the claude code terminal, run `/status` instead.[^3][^15]\n\n[claude pro](/guides/claude-cowork-pricing) costs $20 a month or $200 a year.[^4] sign in to claude code with your pro account. if you’re paying through claude console, use `/login` to switch to your subscription. api charges are separate.[^15]"
+    },
+    {
+      "h": "what happened to my old cowork schedules?",
+      "md": "**anthropic automatically moved existing cowork schedules from your computer to the cloud on pro, max and ultra.** on team and enterprise, this happens when the organisation enables cowork in the cloud.[^5]\n\na schedule that uses a local folder still needs your computer awake with claude desktop open. for organisations with computer access enabled, picking a folder turns on **Require this computer**.[^5]\n\non any paid plan, you can [schedule a report](/guides/claude-scheduled-tasks) from files saved to your claude account. in the new claude interface, describe the report and when you want it in chat. review the timing and click **Schedule**.[^5]"
+    },
+    {
+      "h": "when is dusk bot a better fit than cowork?",
+      "md": "**choose dusk bot if you want claude to review a proposal and chatgpt to plan the work.**[^18] cowork uses claude models. it can split large jobs into parallel tasks, and its plugins can include specialist subagents.[^4][^1]\n\nin the dusk bot desktop app, give each bot a name and a job. attach the drafts in chat. new files go in the bot’s folder or a project folder you choose.[^6][^7]\n\nthe reviewer can pass the changed terms to the planner with an @mention in a [group chat](/ai-teammates). each bot keeps its own permissions. you can switch a bot’s ai without losing its chats, files or memory.[^10][^6]\n\ndusk bot is source-available. work use on your computer costs $12 a month plus any ai charges.[^19][^11] check your provider’s current sign-in terms before using your plan."
+    },
+    {
+      "h": "what can a new dusk bot do without asking?",
+      "md": "**a new bot starts on Full access and can edit files without asking.** choose **Ask for approval** to review commands and file changes. for a proposal review, give the bot read-only access to connected apps.[^13][^7]\n\non **Full access** with no sending rule, emails through connected apps wait for your yes. messages, comments and posts through those apps can go out without asking, up to 25 a day.\n\nset **Sending on your behalf** to **Ask every time** to review each send through a connected app. that setting doesn’t cover a send button the bot clicks on a website."
     }
   ],
   "faq": [
     {
-      "q": "can i switch new cowork tasks back to my computer?",
-      "a": "**new tasks stay in the cloud.** since 6 october 2026, pro, max and ultra cowork tasks run there. anthropic removed the local-only option. that remains true as of 12 november 2026.[^2]"
+      "q": "is claude desktop the same as cowork?",
+      "a": "no. claude desktop is the app. cowork is now part of claude. it handles tasks across folders and connected apps.[^1] describe the result you want in chat. some organisations still have separate **Chat** and **Cowork** options. if you see both, choose **Cowork** first.[^1][^2]\n\nthe **Code** tab opens [claude code without a terminal](/guides/claude-code-for-non-developers). you can also use claude code in an editor or a browser.[^14]"
     },
     {
-      "q": "does cowork stop when my laptop is closed?",
-      "a": "**new cloud tasks keep going with the lid shut.** that covers pro, max and ultra work and remote schedules. older local tasks can still need an awake computer.[^2][^5]"
+      "q": "can i switch new cowork tasks back to my computer on claude pro?",
+      "a": "no. new cowork tasks on pro, max and ultra run in the cloud. on 6 october 2026, anthropic removed **Only on your computer** for those plans. you can finish an individual session you started locally before that date.[^2]\n\nfor new local work, open the **Code** tab in claude desktop. choose **Local** under **Runs on** if you see that menu.[^16]"
     },
     {
-      "q": "can i run claude and another ai as separate teammates?",
-      "a": "**yes, dusk gives each bot its own ai.** put them in a group chat to share work. read each provider's current sign-in terms.[^6][^10]"
+      "q": "can claude code start a review when i open a pull request?",
+      "a": "yes. a claude code cloud task saves your instructions, repositories and connectors. it can start on a schedule, an api call or a github event.[^12]\n\nthe shortest recurring interval is one hour. for a review on each new pull request, install the claude github app on the repository. in the task’s **Trigger** row, select **GitHub event**. choose your repository and `pull_request.opened` as the event.[^12]"
+    },
+    {
+      "q": "what happens if my computer sleeps through a local task?",
+      "a": "when you return, claude code desktop looks back 7 days. for each local schedule, it runs only the most recent missed job.[^17] dusk bot runs a missed desktop routine once if it’s less than 12 hours late.[^8]\n\nsay a weekly review was due on friday and you open the app on monday. claude code runs it then. dusk bot skips it."
     }
   ],
   "sources": [
     {
       "label": "claude cowork product and status",
       "url": "https://claude.com/product/cowork",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "anthropic: cowork on web, desktop and mobile",
+      "label": "anthropic on cowork sessions and moving a task to claude code",
       "url": "https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "anthropic: get started with cowork",
+      "label": "anthropic’s guide to getting started with cowork",
       "url": "https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "claude pricing",
       "url": "https://claude.com/pricing",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "anthropic: recurring cowork tasks",
+      "label": "anthropic on cowork schedules and local folders",
       "url": "https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "dusk bot: jobs and ai choices",
+      "label": "dusk bot jobs and ai choices",
       "url": "/docs/bots"
     },
     {
-      "label": "dusk bot: files and app permissions",
+      "label": "dusk bot files and app permissions",
       "url": "/docs/files-and-apps"
     },
     {
-      "label": "dusk bot: when routines run",
+      "label": "when dusk bot runs a routine",
       "url": "/docs/routines"
     },
     {
-      "label": "dusk bot: hosted computers",
+      "label": "dusk bot hosted computers",
       "url": "/docs/dusk-cloud"
     },
     {
-      "label": "dusk bot: shared threads",
+      "label": "dusk bot shared threads",
       "url": "/docs/group-chats"
     },
     {
-      "label": "dusk bot: personal and work use",
+      "label": "dusk bot personal and work use",
       "url": "/docs/account-and-billing"
     },
     {
-      "label": "anthropic: claude code cloud scheduled tasks",
+      "label": "anthropic on claude code cloud scheduled tasks",
       "url": "https://code.claude.com/docs/en/routines",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "dusk bot: command and file approvals",
+      "label": "dusk bot command and file approvals",
       "url": "/docs/computer"
+    },
+    {
+      "label": "anthropic’s claude code overview",
+      "url": "https://code.claude.com/docs/en/overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on shared plan limits and api billing",
+      "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code in the desktop app",
+      "url": "https://code.claude.com/docs/en/desktop",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code local schedules and missed runs",
+      "url": "https://code.claude.com/docs/en/desktop-scheduled-tasks",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot desktop setup and ai sign-in",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot license",
+      "url": "/docs/faq"
     }
   ],
   "type": "comparison",
@@ -216,58 +268,16 @@
     "claude cowork vs chatgpt agent",
     "claude cowork use cases"
   ],
-  "updated": "2026-11-12",
+  "updated": "2026-12-28",
   "review": {
-    "status": "approved",
-    "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
-    "at": "2026-11-12"
+    "status": "needs_review"
   },
   "connectors": [],
-  "quick": {
-    "steps": [
-      "choose two short versions of a proposal",
-      "ask each tool to list changed promises without editing",
-      "compare the changed promises with the source files",
-      "keep the setup that leaves you less review work"
-    ]
-  },
-  "decide": {
-    "h": "choose by the work you repeat",
-    "cols": [
-      "you need",
-      "try first"
-    ],
-    "rows": [
-      [
-        "finished file tasks in anthropic’s app",
-        "claude"
-      ],
-      [
-        "reviewer and planner with separate memory",
-        "dusk bots"
-      ],
-      [
-        "different ai choices for different jobs",
-        "dusk bots"
-      ],
-      [
-        "remote schedules inside your claude plan",
-        "claude’s current scheduling"
-      ]
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "assuming cowork stops when the lid closes",
-      "fix": "find out whether yours is new cloud work or an older local task."
-    },
-    {
-      "mistake": "comparing cloud prices without the ai bill",
-      "fix": "include provider usage and any work license."
-    }
-  ],
-  "tip": {
-    "text": "test which answer catches the changed promise, not which answer has the nicest heading."
-  },
-  "voice": 2
+  "voice": 2,
+  "shot": {
+    "id": "models",
+    "at": "when is dusk bot a better fit than cowork?",
+    "caption": "the models screen in dusk bot. connect your accounts here, then pick the ai for each bot.",
+    "alt": "Dusk bot settings showing Claude and ChatGPT connected, with an option to add a local model."
+  }
 }

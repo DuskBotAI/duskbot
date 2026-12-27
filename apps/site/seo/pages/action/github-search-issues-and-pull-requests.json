@@ -1,22 +1,20 @@
 {
   "path": "/integrations/github/search-issues-and-pull-requests",
   "type": "action",
-  "title": "Search GitHub issues and pull requests with AI",
+  "title": "Search GitHub issues and pull requests with dusk bot",
   "nav": "search issues and pull requests",
-  "h1": "find github issues and pull requests by asking",
-  "description": "Turn a question into a focused GitHub issue or pull request search. Use repository and status qualifiers, inspect matches and report incomplete results.",
+  "h1": "how do i search github issues and pull requests with ai?",
+  "description": "Find dusk bot’s source code on GitHub. Try a search that connects a bug report to a proposed fix, then copy a read-only routine for your repository.",
   "keyword": "search github issues with ai",
   "keywords": [
     "github search pull requests with ai",
     "chatgpt search github issues",
     "claude find github issues and pull requests"
   ],
-  "answer": "**someone may have solved that bug before you lost the morning to it.** a bot searches github issues and pull requests by repository, author, label or status. it brings back matches and the search words it used. start in the repository where the error happens, then read the closest report for symptoms and affected versions.",
-  "updated": "2026-11-12",
+  "answer": "dusk bot’s source code is on github at [DuskBotAI/duskbot](https://github.com/DuskBotAI/duskbot). to search issues with ai, connect github as **read only**.[^1] in the dusk bot desktop app, send your bot the repository name and exact error. ask it to compare earlier issues with proposed fixes in pull requests. start with one repository because github’s search api returns at most 1,000 results per query.[^8]",
+  "updated": "2026-12-28",
   "review": {
-    "status": "approved",
-    "by": "lead agent, after two independent reviewer passes, against dusk bot docs and the composio catalog",
-    "at": "2026-11-12"
+    "status": "needs_review"
   },
   "tags": [
     "github",
@@ -40,42 +38,60 @@
     ],
     "bubble": "find the earlier report"
   },
-  "og_line": "search with the repository in view.",
+  "og_line": "from a bug report to the proposed fix.",
+  "shot": {
+    "id": "apps",
+    "at": "how to start",
+    "caption": "in connect apps, choose connect beside github. then choose which bot can search your repositories."
+  },
   "action": {
     "toolkit": "github",
     "slug": "GITHUB_SEARCH_ISSUES"
   },
-  "what": "**find the earlier investigation before starting yours from scratch.** describe the error and name the repository. the bot combines words with filters for people, labels and open or closed work. say whether you want issues, pull requests or both.\n\nit can sort matches and fetch more results. have it open the promising reports: a closed issue helps only if the fix covers your version.",
+  "what": "**for a single lookup, use github search.** paste this query to search the titles of both [issues](https://github.com/DuskBotAI/duskbot/issues) and [pull requests](https://github.com/DuskBotAI/duskbot/pulls) in dusk bot’s repository.[^5]\n\n```\nrepo:DuskBotAI/duskbot in:title \"server voice\"\n```\n\na title search for `silent` would find [issue #786](https://github.com/DuskBotAI/duskbot/issues/786) and miss [pull request #795](https://github.com/DuskBotAI/duskbot/pull/795). both titles contain “server voice”.[^6][^7]\n\nhow do you know they belong together? the pull request description says `Closes #786`.[^7]",
   "uses": [
-    "**avoid a duplicate report.** look for closed issues about the same error first.",
-    "**see what might fix it next.** find open pull requests that mention your component.",
-    "**cover a teammate.** find their assigned issues before they leave for holiday."
+    "**has anyone reported this error?** search open and closed issues before filing a duplicate. add `label:bug` if the project uses that label.[^5]",
+    "**has anyone proposed a fix?** add `linked:pr` to find issues with a closing reference like `Closes #786`. if the author left out the issue number, search open pull requests by component instead.[^5]",
+    "**which issues should i cover while a teammate is away?** use `assignee:username` for their assigned issues. `author:username` finds the ones they filed.[^5]"
   ],
   "routine": {
-    "message": "every tuesday at 9, search larchstone-dev/atlas for open issues and pull requests mentioning \"export timeout\".\n\n- show the search words and repository\n- group matches into issues and pull requests\n- read promising matches before calling them the same problem\n- say if unread results or search limits leave gaps\n\nreturn the report here. never label, close, assign or comment on anything.",
+    "message": "every tuesday at 9 am, search larchstone-dev/atlas for \"export timeout\". search open issues and open pull requests separately. sort each list by most recently updated.\n\nshow both queries here. open the closest matches. does the proposed fix cover the kind of export that failed? flag unread pages and incomplete results.\n\ndon’t label, close, assign or comment on anything.",
     "when": "tuesdays at 9:00",
-    "needs": "github connected with read only; allow search and reading matched issues or pull requests",
-    "output": "larchstone-dev/atlas\nsearch: repo:larchstone-dev/atlas state:open \"export timeout\"\nissue #47: large exports time out.\npull request #52: retry change; needs a closer read.\nno repository changes."
+    "needs": "read-only access to github. replace `larchstone-dev/atlas` and the error message with yours.",
+    "output": "repo:larchstone-dev/atlas is:issue is:open \"export timeout\"\n#47 reports a timeout on large scheduled exports.\n\nrepo:larchstone-dev/atlas is:pr is:open \"export timeout\"\n#52 adds a retry for manual exports.\n\n#52 doesn’t mention scheduled exports. i can’t tell whether it fixes #47."
   },
   "steps": [
-    "**keep it read only.** connect github for this search bot.",
-    "**name the search area.** give the owner, repository and error phrase. choose issues, pull requests or both.",
-    "**inspect a match.** ask for the search wording and any gaps beside the results.",
-    "**keep the investigation on your radar.** schedule the search, then change the question as the problem narrows."
+    "open **Connect apps** in dusk bot. connect [github](/integrations/github) and set this bot’s github access to **read only**.[^1]",
+    "give the bot `owner/repository` and the error text. ask it to show the exact query. before calling a report a duplicate, compare the symptoms, component and affected versions.",
+    "to repeat the search, send the schedule in chat. try **Run now** in the bot’s side panel. edit the [routine](/docs/routines) as you narrow down the cause.[^2]"
   ],
+  "rules": "**read only** blocks comments and other changes through this github connection.[^1]\n\na new bot starts on **Full access**. with no sending rule, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to review each one first.[^3]",
   "watch": [
-    "**private work needs access.** a repository your account cannot open will not appear.",
-    "**finish the search before ruling out an earlier report.** accessible repositories can still hit github search limits. ask the bot to show any gaps.",
-    "**find out whether the fix reached your version.** open the closed issue and read the affected versions."
+    "**github only returns results your account can read.** a search across several repositories can skip a private one without warning.[^8]",
+    "**a closed issue doesn’t tell you which version has the fix.** use `is:pr is:merged` to find merged changes. compare the release notes with the version you run.[^5]"
+  ],
+  "sections": [
+    {
+      "h": "how many results can a github search return?",
+      "md": "**github’s search api returns up to 100 results per page and 1,000 per query.** if the bot stops at 100, ask it to fetch the next page.[^8]\n\nat 1,000, split the search by date. run it once with `created:<2026-07-01` and again with `created:>=2026-07-01`. the second search includes july 1, so there’s no gap.[^5]"
+    }
   ],
   "faq": [
     {
-      "q": "can it search only pull requests?",
-      "a": "**yes, say pull requests only.** have it show the exact search wording beside the matches."
+      "q": "can i search only pull requests on github?",
+      "a": "yes. add `is:pr` to your search, or ask dusk bot for pull requests only. use `is:issue` for issues alone.[^5]\n\na github app using a user access token must search the two separately. a combined request returns error `422`.[^8]"
     },
     {
-      "q": "does no result mean nobody reported it?",
-      "a": "**try a different error phrase before giving up.** wording, repository access and search limits can hide an earlier report. have the bot name any gaps."
+      "q": "does an empty search mean nobody reported the bug?",
+      "a": "no. try a shorter phrase and remove `in:title` so github also searches descriptions and comments. confirm the repository name and access before widening the search. if github flags the results as incomplete, retry a narrower query.[^5][^8]"
+    },
+    {
+      "q": "can i use chatgpt or claude to search github issues in dusk bot?",
+      "a": "yes. choose chatgpt or claude for your bot, then connect github separately. your github account determines which private repositories the bot can search.[^9][^8]"
+    },
+    {
+      "q": "can i use dusk bot’s github code for work?",
+      "a": "yes, with a $12 monthly work license.[^4] dusk bot is source-available under the [polyform noncommercial license](/license). personal use on your computer costs $0."
     }
   ],
   "sources": [
@@ -90,37 +106,35 @@
     {
       "label": "dusk bot docs: computer permissions",
       "url": "/docs/computer"
-    }
-  ],
-  "quick": {
-    "steps": [
-      "connect github with read only",
-      "name one repository and an error phrase",
-      "ask for issues and pull requests separately",
-      "open the closest report and compare the symptoms"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "searching every repository at once",
-      "fix": "start where the error happens. widen the search if that finds nothing."
     },
     {
-      "mistake": "calling a similar title a duplicate",
-      "fix": "read the symptoms and affected version before joining the reports."
+      "label": "dusk bot pricing and work licenses",
+      "url": "/pricing"
+    },
+    {
+      "label": "github docs: searching issues and pull requests",
+      "url": "https://docs.github.com/en/search-github/searching-on-github/searching-issues-and-pull-requests",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "github: dusk bot issue #786",
+      "url": "https://github.com/DuskBotAI/duskbot/issues/786",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "github: dusk bot pull request #795",
+      "url": "https://github.com/DuskBotAI/duskbot/pull/795",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "github docs: search api limits, timeouts and access",
+      "url": "https://docs.github.com/en/rest/search/search",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot docs: getting started",
+      "url": "/docs/getting-started"
     }
   ],
-  "checklist": {
-    "h": "before calling it a duplicate",
-    "items": [
-      "same symptoms, not just the same title",
-      "same component and relevant version",
-      "the bot read the report, not just the search result",
-      "any access or search gaps appear in the answer"
-    ]
-  },
-  "tip": {
-    "text": "ask for the search words with the results. it is the quickest way to spot the wrong scope."
-  },
   "voice": 2
 }

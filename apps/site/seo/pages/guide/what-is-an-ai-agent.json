@@ -1,22 +1,20 @@
 {
   "path": "/guides/what-is-an-ai-agent",
   "type": "guide",
-  "title": "What is an AI agent? A plain guide with small tasks",
+  "title": "What is an AI agent, and how is it different from a chatbot?",
   "nav": "what is an ai agent",
-  "h1": "what is an ai agent, in plain english?",
-  "description": "See an AI agent at work on a small folder: how it differs from a chatbot, which tools it needs and what to tell it before it starts.",
+  "h1": "what is an ai agent?",
+  "description": "An AI agent chooses what to do next based on what it finds. Compare it with a chatbot and test whether it can tell a proposal from a decision.",
   "keyword": "what is an ai agent",
   "keywords": [
     "what is agentic ai",
     "ai agent examples",
     "how to use ai agents"
   ],
-  "answer": "**an ai agent does the steps you would otherwise do yourself.** give it a goal and suitable tools. it can read the material, act, see what happened and choose the next step. a chatbot tells you how to rename 200 files. an agent renames them. that's the whole difference, and also the risk.",
-  "updated": "2026-11-12",
+  "answer": "**an ai agent is software that uses tools to work toward a goal you set.** it chooses its next step based on what it finds.[^4] give it 3 meeting notes and ask which launch date the team chose. if monday’s note says the vote moved to friday, the agent can open friday’s note to find the result.",
+  "updated": "2026-12-28",
   "review": {
-    "status": "approved",
-    "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
-    "at": "2026-11-12"
+    "status": "needs_review"
   },
   "tags": [
     "agents",
@@ -38,95 +36,96 @@
     ],
     "bubble": "what happens next?"
   },
-  "og_line": "a goal, some tools, and your limits.",
+  "og_line": "what it finds changes what it does next.",
   "sections": [
     {
-      "h": "watch one small job instead of learning the jargon",
-      "md": "**turn the folder you keep avoiding into a reading index.** each document gets a subject and a pointer back to its source.\n\nthe agent finds the files, reads them and groups them. an unrelated file or one it cannot open belongs in the result as a gap.\n\nthe failure to fear isn't a crash. it's a confident index that silently skipped half the folder."
+      "h": "how is an ai agent different from a chatbot?",
+      "md": "**a chatbot answers your messages. an ai agent can act without waiting for you to spell out each step.** the same app can be [both a chatbot and an agent](/vs/ai-agent-vs-chatbot).[^5]\n\neven with 200 files to rename, a simple rule might be enough.[^4]\n\n| use | when you want | what happens |\n| --- | --- | --- |\n| a chatbot | ideas for clearer names | you choose a naming scheme and apply it |\n| a fixed rule | the same prefix on every file | a script adds the prefix |\n| an ai agent | names based on the contents | the agent reads each file and can rename it with your permission |\n\nif two names clash, an agent can look inside the files for dates to tell them apart. a script needs a rule for that case."
     },
     {
-      "h": "look at the tools behind the chat box",
-      "md": "**ask which steps you still have to do yourself.** a chatbot can explain how to make the index. an agent with suitable tools can inspect the files and make it.\n\nyou might text either one. some chat products also have tools. the interface alone does not decide the difference.\n\nthe [agent versus chatbot comparison](/vs/ai-agent-vs-chatbot) goes further. for now, ask: can it reach the material and put the result where i need it?"
+      "h": "how does an ai agent work?",
+      "md": "**an ai agent works in a loop.** the ai model picks an action. a tool carries it out. the model reads the result and decides what to do next. it can keep going, ask for help or stop.[^4]\n\nto find the launch date in a folder, the agent needs tools to list files and read them. [mcp](/guides/what-is-mcp) is one way to connect an ai app to those tools.[^4]\n\nthe agent can report the date in chat. it has no reason to edit your notes or open your inbox."
     },
     {
-      "h": "give it four things before it starts",
-      "md": "**tell it what finished looks like.** 'help me get organised' leaves almost every decision open. try this brief instead.\n\n- **goal:** make a reading index\n- **material:** use this exact folder\n- **boundary:** leave originals alone and report unreadable files\n- **result:** group source names by subject in the chat\n\nnow you can compare the index with the folder. if a source is missing, ask why. keep the first result small enough to read in a few minutes."
+      "h": "how do i know if an ai agent found the right answer?",
+      "md": "**ask for the line that proves it.** choose two short notes you can share. one should propose a date and the other should confirm a different one. attach copies of both and send this message.\n\n```\nuse only the notes attached here.\nleave the files unchanged.\n\nmake an index in this chat.\ngroup the notes by subject.\nname each file and sum it up\nin one sentence.\nlist unrelated or unreadable\nfiles separately.\n\nwhich date did we agree on?\nquote the line that confirms it.\nname the file it comes from.\nif you found only a proposal,\nsay so.\n```\n\nlook for both filenames in the index. compare the quote with the original.\n\nnow repeat the request in a new chat with **only the proposal attached**. the agent should say it can’t confirm a date. even if it remembers the decision, the note you gave it this time can’t prove it."
     },
     {
-      "h": "where dusk fits",
-      "md": "**keep a bot that remembers the job for next time.** dusk is a desktop app for a small team you text like teammates. each bot has its own job and memory; you choose its name and ai.[^1]\n\ndusk has no model of its own. it runs vendors' official command-line apps where your bots live. your chosen ai does the thinking.[^1][^2]\n\ndrop files into chat or use **attach files**. results appear there and live in the bot's folder or your chosen project folder.[^2] start with a folder. don't hand it your inbox on day one."
+      "h": "which ai agent can i use for my files?",
+      "md": "**if you already pay for claude, try claude cowork first.** every paid claude plan includes it. keep claude desktop open and connected for work on local files.[^5]\n\nwe make dusk bot, a desktop app for running ai bots. for projects you want to keep separate, give each bot its own job. you choose its name and ai. each bot keeps its own chats and memory.[^1]\n\ndusk bot has no model of its own. it runs each provider’s official command-line app on the computer where your bots live.[^1][^6]"
     },
     {
-      "h": "access is one choice; repetition is another",
-      "md": "**a useful first job can live inside one folder.** add an app when the task needs it, then look at the actions its connection gives the bot.\n\nthe [mcp guide](/guides/what-is-mcp) explains one way apps connect to tools. every extra permission should have a job to do.\n\nin dusk, a routine repeats a job you describe once. local routines stop when the app closes or the computer sleeps.[^3] [scheduled ai tasks](/scheduled-ai-tasks) covers hosting. a finished reading index may never need a weekly schedule."
-    },
-    {
-      "h": "read the result beside the source",
-      "md": "**a source name beside each claim makes the review quicker.** compare dates, names and claims with the originals before passing the work on. a busy tool log tells you little about whether the answer is right.\n\nkeep the job small and the access narrow. when a run goes well, give it the next useful task.\n\nbefore trying accounts or computer control, read the [safety guide](/guides/is-it-safe-to-let-ai-control-your-computer)."
+      "h": "can an ai agent change my files without asking?",
+      "md": "**yes. in dusk bot, new bots start on Full access.** they can edit files without asking. choose **Ask for approval** to review commands and file changes first.[^7]\n\ndrop copies into chat or choose **Attach files**. each tool the bot uses appears on a line in chat.[^8] results appear there too. on your computer, new files go in the bot’s folder or your chosen project folder.[^2]\n\non **Full access** with no sending rule, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day.[^7]\n\nset **Sending on your behalf** to **Ask every time** to review each send through a connected app. this won’t stop a bot from [clicking send on a web page](/guides/is-it-safe-to-let-ai-control-your-computer).[^7]"
     }
   ],
   "faq": [
     {
-      "q": "what are people actually using ai agents for?",
-      "a": "**index documents, compare two files or review new entries in a tracker.** start with inputs you know, then compare the result with those sources."
+      "q": "what is agentic ai?",
+      "a": "**agentic ai is a broad term for ai that takes actions toward a goal.** anthropic includes both agents that choose their steps and workflows that follow a preset sequence.[^4]"
     },
     {
-      "q": "does an ai agent have to run all day?",
-      "a": "**no, one job is enough.** recurring work needs a schedule and a computer or hosted setup running when it is due."
+      "q": "what are some examples of ai agents?",
+      "a": "**a support agent can look up an order and issue a refund if it has permission.** a coding agent can use a failed test to decide what to fix next.[^4] a project assistant can compare two drafts and look through new entries in a tracker to see why a deadline changed."
     },
     {
       "q": "is an ai agent the same as a bot?",
-      "a": "**bot is the broader word.** look at a particular bot’s tools, access and instructions to understand what it can do."
+      "a": "**bot is a broader term.** a bot that always gives the same reply to a command follows a fixed rule. an ai agent can choose a different action based on what it finds.[^4]"
+    },
+    {
+      "q": "does an ai agent have to run all day?",
+      "a": "**no. an agent can finish a job and stop.** in dusk bot, a routine repeats a job on a schedule you describe once. local routines stop when the app closes or the computer sleeps.[^3] see [scheduled ai tasks](/scheduled-ai-tasks) for hosting options."
     }
   ],
   "sources": [
     {
-      "label": "dusk bot docs: getting started and the ai",
+      "label": "getting started with dusk bot and choosing an ai",
       "url": "/docs/getting-started"
     },
     {
-      "label": "dusk bot docs: files and apps",
+      "label": "files and connected apps in dusk bot",
       "url": "/docs/files-and-apps"
     },
     {
-      "label": "dusk bot docs: routines",
+      "label": "how dusk bot routines run",
       "url": "/docs/routines"
-    }
-  ],
-  "quick": {
-    "steps": [
-      "choose two short files you can share",
-      "ask for one sentence about each, with its source name",
-      "tell it to leave originals alone",
-      "compare the answer with both files"
-    ]
-  },
-  "worked": {
-    "intro": "an invented example with made-up people and files.",
-    "before": "nora has three project notes and a meeting in ten minutes. each file has a different title.",
-    "after": "the agent groups the three notes by subject and names their sources. one unreadable attachment appears under \"could not open\". nora knows what still needs her."
-  },
-  "checklist": {
-    "h": "a first job you can review in minutes",
-    "items": [
-      "the material is small and you know where it came from",
-      "the result has a clear shape",
-      "original files stay untouched",
-      "missing inputs must appear as gaps"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "asking it to organise your whole life",
-      "fix": "choose one folder and one finished result."
     },
     {
-      "mistake": "trusting the answer because tools ran",
-      "fix": "compare the sources it used with the material you gave it."
+      "label": "anthropic on how agents use tools and how they differ from fixed workflows",
+      "url": "https://www.anthropic.com/research/building-effective-agents",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on claude cowork, paid plans and local files",
+      "url": "https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how dusk bot runs ai apps on your server",
+      "url": "/docs/your-own-server"
+    },
+    {
+      "label": "dusk bot computer access and approvals",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "how to see which tools a dusk bot uses",
+      "url": "/docs/bots"
     }
   ],
-  "tip": {
-    "text": "your first agent job should be small enough that you can spot a wrong answer."
+  "shot": {
+    "id": "permissions",
+    "at": "can an ai agent change my files without asking?",
+    "alt": "Dusk bot shows Ask for approval under Before it acts and Ask every time under Sending on your behalf.",
+    "caption": "dusk bot after you change both settings. the first covers file changes and commands. the second covers sends through connected apps."
+  },
+  "worked": {
+    "h": "what should the agent say if a file won’t open?",
+    "intro": "**the agent should name the file and say what’s still unknown.** nora has ten minutes before her meeting. she needs the launch date from these notes.",
+    "before_label": "nora’s files",
+    "before": "proposal.txt\ncan we launch on 8 may?\n\nmonday.txt\nvote moved to friday.\n\nfriday.pdf\n[file won’t open]",
+    "after_label": "example reply",
+    "after": "launch date unconfirmed\n\nproposal.txt suggests 8 may.\nmonday.txt says the vote moved to friday.\n\ni couldn’t open friday.pdf to see how the team voted."
   },
   "voice": 2
 }

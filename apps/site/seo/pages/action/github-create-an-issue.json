@@ -1,22 +1,20 @@
 {
   "path": "/integrations/github/create-an-issue",
   "type": "action",
-  "title": "Create a GitHub issue with AI from a clear bug report",
+  "title": "Create a GitHub issue with AI from bug notes or a screenshot",
   "nav": "create an issue",
-  "h1": "turn your bug notes into a github issue with ai",
-  "description": "Give a developer a GitHub issue they can start on: what happened, what you expected and the steps you tried, with a review before filing.",
+  "h1": "how do i create a github issue with ai?",
+  "description": "Copy a bug report prompt, see a draft and search GitHub for duplicates. Set dusk bot to ask before filing, or use Copilot to fill in an issue form.",
   "keyword": "create github issue with ai",
   "keywords": [
     "chatgpt create github issue",
     "claude write github bug report",
     "ai turn notes into github issue"
   ],
-  "answer": "**a useful bug report saves the next person a round of questions.** give your bot the repository and what you saw. it can file an issue with a title, body, labels and assignees. the repository must allow issues. creation is a write, so say \"show me before you file it\" when you want a review.",
-  "updated": "2026-11-12",
+  "answer": "**ask dusk bot to turn your bug notes into a github issue for `owner/repository`.** the desktop app costs $0 for personal use or $12 a month for work.[^4] to file, give the bot read and write access to github. new bots start on **Full access** and can file without asking. choose **Ask for approval** to review first.[^3]",
+  "updated": "2026-12-28",
   "review": {
-    "status": "approved",
-    "by": "lead agent, after two independent reviewer passes, against dusk bot docs and the composio catalog",
-    "at": "2026-11-12"
+    "status": "needs_review"
   },
   "tags": [
     "github issues",
@@ -40,44 +38,61 @@
     ],
     "bubble": "bug report ready"
   },
-  "og_line": "give the report a clear place to land.",
+  "og_line": "search for the symptom before you file.",
+  "shot": {
+    "id": "permissions",
+    "at": "before it runs",
+    "caption": "for github issues, choose **Ask for approval** under **Before it acts**. the sending setting below covers comments."
+  },
   "action": {
     "toolkit": "github",
     "slug": "GITHUB_CREATE_AN_ISSUE"
   },
-  "what": "**give the developer enough to start, without a follow-up interview.** the bot needs the repository owner, name and issue title. add what happened, what you expected and the steps you actually tried. leave unknown details as questions.\n\nlabels, assignees and milestones are optional. github can quietly skip extras your account cannot set. open the finished issue to see which ones stuck.",
+  "what": "**looking for dusk bot on github?** [browse the source code](https://github.com/DuskBotAI/duskbot) or [report a bug in dusk bot](https://github.com/DuskBotAI/duskbot/issues). dusk bot is [source-available](/license).\n\n### what prompt should i use for a bug report?\n\n**ask for a title, the steps you tried and the expected and actual results.** replace the example repository and paste your notes below the prompt. if you attach a screenshot, say what you did just before taking it.[^1]\n\n```\ndraft a github issue for copperfinch/booking-desk. show it here without filing it.\n\nwrite a title that says what went wrong and when.\nlist the steps i tried, in order.\nseparate what i expected from what happened.\nleave out guesses about the cause.\n\nput questions for me below the draft. don't invent missing steps.\n```\n\nonce you've [ruled out a duplicate](#how-do-i-avoid-filing-the-same-bug-twice), say “file this draft in the same repository and give me the issue link.”",
   "uses": [
-    "**save the demo failure.** turn your customer demonstration notes into steps someone can follow.",
-    "**make accessibility work concrete.** describe the missing behaviour and exactly how you found it.",
-    "**fix a docs gap.** file the small writing change in the repository that owns it.",
-    "**capture an agreed task.** leave the deadline and owner blank unless someone chose them."
+    "**a bug during a demo.** include the last step that worked and the first one that failed.",
+    "**a keyboard accessibility bug.** name the key you pressed and which control you couldn't reach.",
+    "**a missing instruction.** link to the exact paragraph and say which step you had to work out yourself.",
+    "**an agreed task.** describe what counts as done. leave the assignee and deadline blank unless someone chose them."
   ],
   "routine": {
-    "message": "every friday at 4, read bug notes added this week to the booking-desk bug reports folder. use only notes marked ready for copperfinch/booking-desk.\n\n- prepare a title, observed result, expected result and reproduction steps from each note\n- search the repository for matching reports\n- show any matches and proposed issues here\n\nask me before you change anything. create only the issues i confirm. don't invent steps or assign anyone. if a matching report exists, ask what to do. skip notes that already link to a filed issue.",
-    "when": "fridays at 16:00",
-    "needs": "access to the bug reports folder; github read and write for issue search and creation in copperfinch/booking-desk",
-    "output": "issue proposal: booking confirmation loses the room name\nrepository: copperfinch/booking-desk\n\nrenata's note: choose a room, save a booking, reopen the confirmation.\nexpected: the selected room name stays visible.\nactual: the room field is blank.\n\nsearch found no matching report. waiting before creation."
+    "message": "every friday at 16:00, read this week's notes in the booking-desk bug reports folder. use only notes marked ready for copperfinch/booking-desk. skip notes that already link to a filed issue. stay quiet if none qualify.\n\nsearch that repository for each symptom. if the search fails, stop and tell me. if you find a likely match, show me the link and ask what to do.\n\nfor each new bug, draft a title, steps, expected result and actual result here. use only the reporter's notes. list any questions below the draft.\n\nask me before you change anything. file only the drafts i confirm. leave them unassigned and return the links here.",
+    "when": "fridays at 16:00. on your computer, keep dusk bot open and the computer awake.[^2]",
+    "needs": "access to the bug reports folder and permission to search and create issues in `copperfinch/booking-desk`",
+    "output": "copperfinch/booking-desk · draft for review\n\nroom field is blank when i reopen a booking confirmation\n\n1. choose a room.\n2. save the booking.\n3. reopen the confirmation.\n\nexpected: the confirmation shows the room i chose.\nactual: the room field is blank.\n\nno matching issue found.\nquestion for renata before filing: does the booking itself still show the room?"
   },
   "steps": [
-    "**name the repository exactly.** connect github and give its owner and repository, not just an internal nickname.",
-    "**allow only needed actions.** issue search and creation need read and write. read only cannot file anything.",
-    "**read the proposal first.** tell it to wait for your confirmation before creating the issue.",
-    "**see what stuck.** open the new issue and look for the labels, assignees and milestone you requested."
+    "**connect github.** choose **Connect apps** in dusk bot, then [github](/integrations/github). use a github token or your own composio account.[^1]",
+    "**limit the bot to searching and creating issues.** your own github account can open issues with read access to the repository.[^5] the bot needs read and write in dusk bot to file one.[^1]",
+    "**try one note.** mark it ready and put your folder and repository names in the routine. send the message, then choose **Run now** in the bot's side panel.[^2]",
+    "**read the title before you approve it.** the screenshot can show a blank room field. it can't tell you whether the booking still exists."
   ],
   "watch": [
-    "**issues must already work there.** this action cannot create a repository or turn its issues on.",
-    "**success can hide skipped extras.** github can file the issue while dropping labels, assignees or a milestone your account cannot set.",
-    "**creation doesn't pause by itself.** keep an ask-first line in the routine if you want to review it.",
-    "**the issue starts the investigation.** your evidence gives a developer somewhere to begin; filing alone neither reproduces nor fixes the bug."
+    "**the repository must exist and have issues enabled.** if issues are off, github returns `410 Gone`.[^5] the bot can't create a repository or turn issues on with this action.",
+    "**filing a report doesn't reproduce the bug or fix it.** if the note skips a step, ask the reporter what they did between the last two screens."
+  ],
+  "sections": [
+    {
+      "h": "how do i avoid filing the same bug twice?",
+      "md": "**[search github](/integrations/github/search-issues-and-pull-requests) for the symptom, then compare the steps.** for the booking example, try `repo:copperfinch/booking-desk is:issue \"room name\"`. this includes closed issues and excludes pull requests.[^6]\n\n| what did you find? | what should you do? |\n| --- | --- |\n| same steps, same blank field on an open issue | use the existing report. add any new evidence there. |\n| same steps on a closed issue | read the closing note. if the bug came back after a fix, include the version you tried. |\n| the field goes blank before saving | try both sequences. if the failures differ, file separately and link the reports. |\n| no matches | broaden the search from `\"room name\"` to `room` before filing. |"
+    }
   ],
   "faq": [
     {
-      "q": "can it file an issue without assigning a developer?",
-      "a": "**yes, ownership can stay blank.** only the title, repository owner and repository name are required. assignees are optional."
+      "q": "can i create a github issue without assigning it to anyone?",
+      "a": "**yes.** github needs the repository owner, repository name and a title. the issue body, labels, assignees and milestone are optional.[^5]"
     },
     {
-      "q": "why did my new issue appear without its label?",
-      "a": "**github can quietly drop a label your account cannot set.** creation can still succeed. open the issue and look at its labels."
+      "q": "why did github create the issue without my label?",
+      "a": "**without push access, github can accept the issue and silently drop the label.** the same rule applies to assignees and milestones when you file through the github api.[^5] open the issue link to see what github saved. ask a maintainer to add anything missing."
+    },
+    {
+      "q": "should i use github copilot or dusk bot?",
+      "a": "**choose github copilot if you want to fill out a repository's issue form.** name the repository in [copilot chat](https://github.com/copilot) and describe the bug or attach a screenshot. review the fields and click **Create**. github lists this feature as a public preview.[^7]\n\n**choose dusk bot for a weekly review of bug notes.** a routine can read your folder and search for matching issues before you decide which drafts to file.[^2]"
+    },
+    {
+      "q": "can chatgpt or claude write the issue without posting it?",
+      "a": "**yes.** choose chatgpt or claude as the ai for your bot.[^8] paste your notes into dusk bot and ask for a draft in chat. you can leave github disconnected.[^1]"
     }
   ],
   "sources": [
@@ -92,36 +107,30 @@
     {
       "label": "dusk bot docs: a bot's computer",
       "url": "/docs/computer"
-    }
-  ],
-  "quick": {
-    "steps": [
-      "give the repository owner and name",
-      "describe one actual failure and its steps",
-      "ask for an issue proposal without filing",
-      "look for an existing report before confirming"
-    ]
-  },
-  "checklist": {
-    "items": [
-      "the repository has issues enabled",
-      "the steps describe what someone really tried",
-      "uncertain details remain questions",
-      "the final issue has the extras you requested"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "filing a polished guess",
-      "fix": "leave missing evidence as questions. tidy wording cannot replace a reproduction step."
     },
     {
-      "mistake": "treating a successful create as a complete setup",
-      "fix": "open the issue. labels and assignments can disappear without stopping creation."
+      "label": "dusk bot docs: account and billing",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "GitHub Docs: create an issue with the REST API",
+      "url": "https://docs.github.com/en/rest/issues/issues#create-an-issue",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "GitHub Docs: searching issues and pull requests",
+      "url": "https://docs.github.com/en/search-github/searching-on-github/searching-issues-and-pull-requests",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "GitHub Docs: using GitHub Copilot to create or update issues",
+      "url": "https://docs.github.com/en/copilot/how-tos/copilot-on-github/copilot-for-github-tasks/use-copilot-to-create-or-update-issues",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot docs: getting started",
+      "url": "/docs/getting-started"
     }
   ],
-  "tip": {
-    "text": "a screenshot and three honest steps beat a confident paragraph about a cause nobody tried to reproduce."
-  },
   "voice": 2
 }

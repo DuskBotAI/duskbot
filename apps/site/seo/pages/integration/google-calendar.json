@@ -1,22 +1,20 @@
 {
   "path": "/integrations/google-calendar",
   "type": "integration",
-  "title": "Google Calendar AI assistant for gaps and meeting plans",
+  "title": "How to use Claude as a Google Calendar bot",
   "nav": "google calendar",
-  "h1": "a calendar bot that finds you room to think",
-  "description": "Find room for focused work and spot tomorrow’s back-to-back meetings with a Google Calendar bot. Copy routines that bring the options to your chat.",
+  "h1": "how do i use claude as a google calendar bot?",
+  "description": "Connect Google Calendar to Claude on the $0 plan or check up to five accounts in dusk bot. Find a 90-minute gap without moving meetings or inviting guests.",
   "keyword": "claude google calendar",
   "keywords": [
     "google calendar mcp",
     "ai to manage my calendar",
     "ai agent to manage my calendar"
   ],
-  "answer": "**tomorrow is wall-to-wall meetings. find that out before tomorrow.** connect google calendar and have a dusk bot bring you the busy stretches, free slots and options for the week. choose the ai behind it. start with suggestions in chat and read-only access, so you can decide where to make room before touching anyone’s appointment.",
-  "updated": "2026-11-12",
+  "answer": "claude’s $0 plan includes a google calendar connector for finding free time and booking meetings.[^5][^6] open [connectors](https://claude.ai/connectors), choose google calendar and sign in with google.[^7] if you use separate logins, dusk bot can check up to five google accounts.[^1] set calendar access to read only so the bot can suggest times in chat without moving meetings.",
+  "updated": "2026-12-28",
   "review": {
-    "status": "approved",
-    "by": "lead agent: read against seo/facts, automated gate, independent fact-check pass",
-    "at": "2026-11-12"
+    "status": "needs_review"
   },
   "tags": [
     "calendar",
@@ -41,96 +39,109 @@
     ],
     "bubble": "room for focused work"
   },
-  "og_line": "see the gaps before changing the week.",
+  "og_line": "find 90 minutes without moving a meeting.",
   "app": {
     "name": "Google Calendar",
     "toolkit": "googlecalendar",
-    "intro": "**find space for the work that meetings keep pushing out.**\n\nname your calendars, working hours and time zone. the bot reads events and suggests gaps in chat. tell it which breaks and travel time to protect; an empty slot is not always time you want to give away.",
+    "intro": "**ask for openings before you book.**\n\n“find two 90-minute slots next week for everyone invited to friday’s design review. use weekdays from 09:00 to 17:00 london time. leave 15 minutes after each call. tell me whose availability you can’t see. don’t book anything.”\n\ndusk bot’s [Create Event action](/integrations/google-calendar/create-event) skips conflict checks. google emails every guest by default.[^11]",
     "highlight": [
       {
-        "slug": "GOOGLECALENDAR_LIST_CALENDARS",
-        "use": "**choose the calendars.** list those the connected account can access."
-      },
-      {
-        "slug": "GOOGLECALENDAR_GET_CALENDAR",
-        "use": "**plan from the right diary.** read its calendar details before looking for gaps."
-      },
-      {
-        "slug": "GOOGLECALENDAR_GET_CURRENT_DATE_TIME",
-        "use": "**pin down tomorrow.** get the current date and time before interpreting relative dates."
+        "slug": "GOOGLECALENDAR_FIND_FREE_SLOTS",
+        "use": "find gaps across calendars. the bot still needs to filter them by length."
       },
       {
         "slug": "GOOGLECALENDAR_FIND_EVENT",
-        "use": "**recover the meeting you half remember.** search by a person, topic or date."
+        "use": "search one calendar by guest, topic or date."
       },
       {
-        "slug": "GOOGLECALENDAR_FIND_FREE_SLOTS",
-        "use": "**make room for focused work.** find uninterrupted space between commitments."
+        "slug": "GOOGLECALENDAR_LIST_CALENDARS",
+        "use": "see which calendars the account can access. ask to include hidden ones."
+      },
+      {
+        "slug": "GOOGLECALENDAR_GET_CALENDAR",
+        "use": "confirm the calendar’s name and time zone."
+      },
+      {
+        "slug": "GOOGLECALENDAR_GET_CURRENT_DATE_TIME",
+        "use": "work out which date “tomorrow” means where you are."
       },
       {
         "slug": "GOOGLECALENDAR_EVENTS_INSTANCES",
-        "use": "**list the dates in a repeating series.** dusk treats this action as a change; read-only bots use find event instead."
+        "use": "list dates in a recurring series. ask to include cancellations."
+      },
+      {
+        "slug": "GOOGLECALENDAR_EVENTS_LIST_ALL_CALENDARS",
+        "use": "combine calendars without duplicate events. one failed calendar can leave gaps in the list."
       },
       {
         "slug": "GOOGLECALENDAR_CREATE_EVENT",
-        "use": "**add an agreed block.** creating it needs write access."
+        "use": "reserve a block of time. leave guests off a personal reminder."
+      },
+      {
+        "slug": "GOOGLECALENDAR_PATCH_EVENT",
+        "use": "change a meeting’s start and end times without replacing the event."
       },
       {
         "slug": "GOOGLECALENDAR_UPDATE_EVENT",
-        "use": "**move the appointment you chose.** make only the edit you asked for."
+        "use": "replace an event. details you leave out can disappear."
       }
     ],
-    "setup": "**connect the calendar you actually work from.**\n\nsign in through connected apps and enable it for your planning bot. say which calendar counts as work and which time zone to use.\n\ncommitments across accounts? connect each account separately. label them clearly so the bot can tell work from personal."
+    "setup": "**choose Ask for approval before you connect the calendar.** a new bot starts on **Full access**. by default, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to review each one first.[^4]\n\ndusk bot is a desktop app for running ai bots. you choose the ai, such as claude or chatgpt.[^8] under **Connect apps**, link your own composio account once.[^1]\n\nsign in separately for each google account. label them `work` and `personal`. give the bot read-only access and ask which calendars it sees under each label. connect [outlook](/integrations/outlook) separately for microsoft appointments."
   },
-  "routines_intro": "**get the calendar review before the week gets away from you.** copy a job and change its working hours. all three return suggestions in chat and leave events alone.",
+  "routines_intro": "**read-only access covers all three reviews.** adjust the hours and time zone, then send a message to your bot. the schedule card shows the next runs. try **Run now** in the bot’s side panel to see the first review in chat.[^2]",
   "routines": [
     {
-      "name": "focus block shortlist",
-      "message": "every sunday at 6 in the evening, read next week’s work google calendar. find two uninterrupted 90-minute slots between 9 and 5. avoid lunchtime. show the dates and explain the options here. never create or change events.",
+      "name": "where can i fit 90 minutes of focused work?",
+      "message": "every sunday at 18:00 london time, find two 90-minute blocks next week across my work and personal google calendars. use weekdays from 09:00 to 17:00. keep 12:00 to 13:00 for lunch. leave 15 minutes after calls.\n\nif either calendar fails, tell me which one and stop. show the dates and times here and explain why they fit. if there’s only one opening, show just that one. don’t book anything.",
       "when": "sundays at 18:00",
-      "output": "two possible focus blocks, with dates and times"
+      "output": "up to two options for the week"
     },
     {
-      "name": "tomorrow’s breathing room",
-      "message": "every weekday at 4:30, read tomorrow’s work google calendar. flag back-to-back meetings and gaps shorter than 15 minutes. suggest where i could request breathing room. return the suggestions here and leave all events unchanged.",
+      "name": "when do i have back-to-back meetings tomorrow?",
+      "message": "every weekday at 16:30 london time, read tomorrow’s work google calendar. flag back-to-back meetings and gaps under 15 minutes. show me when each meeting ends and the next starts. suggest which one i could ask to move. reply here without contacting anyone or changing events.",
       "when": "weekdays at 16:30",
-      "output": "a short warning about tomorrow’s busiest stretches"
+      "output": "the busiest stretches of tomorrow’s calendar"
     },
     {
-      "name": "recurring meeting review",
-      "message": "on the last friday of each month at 11, read the recurring-meeting list in your memory notes. find next month’s occurrences on my work google calendar. list their dates and the calendar space they occupy here. ask which series i want to keep reviewing. never cancel or change any.",
+      "name": "how much of next month goes to recurring meetings?",
+      "message": "on the last friday of each month at 11:00 london time, review the recurring meetings in your memory notes. use find event on my work google calendar to list next month’s dates. total the hours per series, excluding cancellations. ask me here which series to keep tracking. leave all events alone.",
       "when": "last friday of the month at 11:00",
-      "output": "an inventory of next month’s recurring meetings"
+      "output": "dates and hours for each series"
     }
   ],
-  "asks": "**keep control of the week by starting read only.** you can limit the bot to the app actions it needs. allow focus-block creation later without opening every calendar change.\n\ncreating, moving and deleting events are app edits. they do not wait on the sending rule. before allowing writes, say \"ask me before you change anything\" and name the exact calendar and event.",
+  "asks": "**choose Ask for approval to review each calendar change.** on **Full access**, a bot with write access can create, move or delete events without asking. the sending rule doesn’t cover these edits, even when google emails guests.[^4][^11]\n\nfor focus blocks, allow the bot to read calendars and use **Create Event**. leave updates and deletions off. name the calendar, date and time zone. add “show me the proposed time and ask me before you change anything.”",
   "cannot": [
-    "**a suggestion reserves nothing.** read-only bots cannot move or create events.",
-    "**missing calendars mean missing commitments.** the bot cannot include accounts you never connected.",
-    "**run the review on a machine that will be awake.** local runs missed by less than 12 hours run once when you return. older runs skip; dusk cloud runs on time."
+    "**reserve a slot with read-only access.** a suggestion leaves the time open. look again before booking.",
+    "**see commitments on calendars you left out.** if a calendar fails to load, treat availability as unknown.",
+    "**search a whole year for gaps at once.** composio’s **Find free slots** covers up to 89 days per search. split longer periods into shorter windows.[^11]",
+    "**run locally while your computer sleeps or dusk bot is closed.** a review less than 12 hours late runs once when you return. dusk bot skips older runs. dusk cloud wakes up to run reviews on time.[^2]"
   ],
   "sections": [
     {
-      "h": "say what free time means",
-      "md": "**protect lunch before asking for free time.** include working hours, breaks and travel time. if dates look wrong, ask which time zone the routine uses.\n\nthe [weekly calendar preview](/routines/weekly-calendar-preview) brings you the broader week before you choose what to move."
+      "h": "do i need to set up a google calendar mcp server for claude?",
+      "md": "**no. claude has a google calendar connector.**[^5]\n\n1. in a claude chat, click **+** and open **Connectors**.\n2. choose **Manage connectors**, then click **+** beside **Connectors**.\n3. select **Google Calendar**. click **Connect** or **Install** and sign in with google.[^7]\n\nask claude to list the calendars it can see, including shared ones. claude can also respond to invitations and set up recurring meetings.[^5]\n\non team or enterprise, an owner may need to enable google calendar first.[^5]"
     },
     {
-      "h": "walk into the meeting with the background too",
-      "md": "**once you have the date, get the context.** a [meeting prep routine](/routines/meeting-prep-brief) uses the background material that a calendar slot cannot give you.\n\nif the appointments live in microsoft, use [outlook](/integrations/outlook). connect that calendar separately from google."
+      "h": "what does a google calendar bot cost?",
+      "md": "**claude’s $0 plan covers one-off searches.**[^5][^6] if you already pay for claude pro, try a scheduled review in cowork first.[^10]\n\n| option | monthly price | use it for |\n| --- | --- | --- |\n| dusk bot on your computer | $0 for personal use, $12 for a work license | a [weekly preview](/routines/weekly-calendar-preview) across separate logins. keep the app open and your computer awake.[^2][^9] |\n| claude free | $0 | finding a time everyone can make on shared calendars.[^5][^6] |\n| claude pro | $20 | a scheduled calendar review in cowork with your laptop closed.[^6][^10] |\n| dusk cloud plus | $20 | personal routines while your laptop sleeps.[^2][^9] |\n| dusk cloud pro | $50 | cloud routines with a work license for one person.[^9] |\n\nif you use a paid ai plan in dusk bot, [your ai provider bills you separately](/docs/account-and-billing)."
     }
   ],
   "faq": [
     {
-      "q": "can ai help without moving meetings?",
-      "a": "**yes, keep it read only.** ask for events, gaps and suggestions in chat. leave event-changing actions disabled."
+      "q": "can i find a meeting if i only remember who was there?",
+      "a": "**yes.** give the bot a name or email and a date range. **Find event** searches guest and organiser details one calendar at a time.[^11] for background before the call, use the [meeting prep routine](/routines/meeting-prep-brief)."
     },
     {
-      "q": "will it ask before rescheduling?",
-      "a": "**put the pause in the request before allowing writes.** say \"show the proposed time and wait for my go-ahead\". rescheduling is an app edit, so send approval does not cover it."
+      "q": "why does listing recurring meetings need write access?",
+      "a": "**dusk bot counts Get Event Instances as a change, even though it only lists dates.** the same goes for **List Events from All Calendars**. for a read-only search, use **Find event** on each calendar and ask for individual dates.[^11]"
     },
     {
-      "q": "why did the routine run at the wrong time?",
-      "a": "**ask which time zone the routine uses.** give it yours and your working hours, then look at the next runs on its card."
+      "q": "can i move one meeting without changing the whole series?",
+      "a": "**yes. name the calendar and the exact meeting date.** ask the bot to show both times and the time zone before it moves anything. have it use **Patch Event** with the identifier for that date alone.[^11]"
+    },
+    {
+      "q": "why did my calendar routine run an hour early?",
+      "a": "**ask dusk bot which time zone the routine uses.** tell it the city and working hours you meant. compare the next runs on the schedule card with your local time.[^2][^3]"
     }
   ],
   "sources": [
@@ -149,37 +160,48 @@
     {
       "label": "dusk bot docs: permissions",
       "url": "/docs/computer"
-    }
-  ],
-  "quick": {
-    "steps": [
-      "connect your work calendar with read only",
-      "give your working hours and time zone",
-      "ask for one free 90-minute slot next week",
-      "compare the proposed gap with your breaks and travel time"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "letting the bot call lunchtime free",
-      "fix": "put lunch and travel boundaries in the request."
     },
     {
-      "mistake": "connecting only half your commitments",
-      "fix": "include the relevant calendars before trusting a free-slot suggestion."
+      "label": "anthropic, google workspace connectors",
+      "url": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic, claude plans and pricing",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic, how to connect an app to claude",
+      "url": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot docs, choosing an ai",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot plans and licenses",
+      "url": "/pricing"
+    },
+    {
+      "label": "anthropic, scheduled tasks in claude cowork",
+      "url": "https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork",
+      "checked": "2026-12-28"
     }
   ],
-  "checklist": {
-    "h": "before asking it to change a meeting",
-    "items": [
-      "the bot found the right calendar and event",
-      "the proposed date and time zone match what you want",
-      "the request says ask before changing anything",
-      "the bot has only the change actions the job needs"
-    ]
+  "voice": 2,
+  "shot": {
+    "id": "apps",
+    "at": "connect google calendar",
+    "caption": "in the connect apps window, choose connect beside google calendar. google handles the sign-in."
   },
-  "tip": {
-    "text": "ask for two options. the first free gap is not always the one you want."
-  },
-  "voice": 2
+  "worked": {
+    "h": "which gap fits a 90-minute meeting?",
+    "intro": "**offer thursday.** on tuesday, the train leaves at 15:00 and the walk to the station takes 30 minutes.",
+    "before_label": "gaps in google calendar",
+    "before": "tuesday, 13:30 to 15:00\nthursday, 13:30 to 15:00",
+    "after_label": "usable time",
+    "after": "tuesday, 13:30 to 14:30 (60 minutes)\nthursday, 13:30 to 15:00 (90 minutes)"
+  }
 }

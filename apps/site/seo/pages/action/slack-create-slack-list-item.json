@@ -1,33 +1,37 @@
 {
   "path": "/integrations/slack/create-slack-list-item",
   "type": "action",
-  "title": "Add Slack List items with AI, with the right fields",
-  "nav": "add list item",
-  "h1": "put a new row in the slack list you chose",
-  "description": "Turn a specific request into a Slack List row with a bot. Give the list link and say what goes in each column, or create a subtask under an existing item.",
+  "title": "How to create a to-do list in Slack and add tasks from chat",
+  "nav": "slack to-do lists",
+  "h1": "how do i create a to-do list in slack?",
+  "description": "Make a checklist on Slack Free or turn messages into tasks on a paid plan. See how subtasks count toward the limit and preview AI suggestions before saving.",
   "keyword": "slack add list item with ai",
   "keywords": [
     "chatgpt create slack list row",
     "claude slack list item",
-    "ai add slack list subtask"
+    "ai add slack list subtask",
+    "how to create a to-do list in slack",
+    "slack checklist formatting",
+    "slack add to list"
   ],
-  "answer": "**rescue the repair request before channel scroll buries it.** a bot adds a slack list item with starting values, copies an existing row or creates a subtask. give the list link and columns to fill. ask for a row preview before creation: this counts as a write, so the sending setting won't pause it for you.",
-  "updated": "2026-11-12",
+  "answer": "**on slack free, open a channel canvas and choose checklist in the toolbar.**[^5][^6] on a paid plan, go to **home → files → + → list** on desktop. type your first task in **untitled item**. tick **completion** when you're done.[^4] pro and business+ allow 1,000 items per list. enterprise grid allows 5,000. subtasks count toward both limits.[^4]",
+  "updated": "2026-12-28",
   "review": {
-    "status": "approved",
-    "by": "lead agent, after two independent reviewer passes, against dusk bot docs and the composio catalog",
-    "at": "2026-11-12"
+    "status": "needs_review"
   },
   "tags": [
     "slack",
-    "add list item"
+    "add list item",
+    "to-do list",
+    "checklist"
   ],
   "connectors": [
     "slack"
   ],
   "related": [
     "/integrations/slack",
-    "/integrations/slack/find-users"
+    "/integrations/slack/find-users",
+    "/routines/slack-channel-digest"
   ],
   "art": {
     "logo": "slack",
@@ -38,44 +42,58 @@
     ],
     "bubble": "new list row ready"
   },
-  "og_line": "one request, placed in its list.",
+  "og_line": "turn a slack message into a task.",
   "action": {
     "toolkit": "slack",
     "slug": "SLACK_CREATE_SLACK_LIST_ITEM"
   },
-  "what": "**a list row keeps a request out of channel scroll.** paste the list link and say what belongs in each column. the bot creates the row with those starting values. this action doesn't post a channel message.\n\nfor a subtask, name its parent row. for a copy, name the original and the values to replace. the connection handles slack's rich text for ordinary text values.",
+  "what": "**give each task its own row.** click **add item** at the bottom of the list for the next task. fill in **assignee** and **due date** if you know them. if those columns are missing, choose **task tracking fields** under **field type**.[^4]\n\n### how do i add a slack message to a list?\n\nhover over the message, click the three dots and choose **add to list**. select a list and click **add**, or choose **create new list**. slack opens the task so you can fill in the details. on mobile, press and hold the message to find **add to list**.[^4]\n\n### how do i format a checklist in slack?\n\n**use a canvas for boxes you can tick.** if you only need to share a list, bullets in a message will do.[^6][^7]\n\n| what you need | how to do it |\n| --- | --- |\n| bullets in a message | type an asterisk and press space in the standard message editor.[^7] |\n| a checklist on slack free | start typing in a channel canvas. choose **checklist** from the toolbar at the bottom.[^5][^6] |\n| steps within a task | in a slack list, hover over the task and choose **open item → add subtask**. each step can have its own assignee and due date.[^4] |\n\n### can slack add items automatically?\n\n**yes, slack can add a row for each form response.** open **workflows** in the list and click **set up** beside **form**. choose the questions and publish the workflow.[^8]\n\n### how do i add slack list items with ai?\n\n**connect slack in dusk bot, then paste the list link and name the columns to fill.**[^1][^9] ask for a preview first. a new bot with permission to edit the list can otherwise add the row straight away.[^3]\n\ndusk bot is a desktop app for running ai bots. a work license costs $12 a month if you run it on your computer.[^12]",
   "uses": [
-    "**capture the repair request.** add the facilities problem and the location you gave.",
-    "**split a packing job.** create a subtask beneath the existing event-preparation row.",
-    "**reuse the setup structure.** copy a checklist row and replace its title for the new session."
+    "**two people report the same broken door.** ask the bot to match the room and the fault, then propose one repair.",
+    "**one message mentions two broken doors.** ask for a separate task for each room so you can tick them off independently.",
+    "**the next event needs the same setup.** copy last week's checklist row. replace the assignee and due date along with the title, or the old details can carry over.[^9]"
   ],
   "routine": {
-    "message": "every weekday at 15:25, read today's messages in the alderwick hall facilities-intake slack channel. use requests marked ready for list there.\n\ncompare them with the repairs list and skip requests already represented. show proposed rows here before adding anything. after i approve, create those rows and report which ones succeeded. stop on an uncertain match. leave unknown owners blank. never copy yesterday's requests or post a channel message.",
-    "when": "weekdays at 15:25",
-    "needs": "slack read and write; channel and list reads plus list creation; connect an account that can edit the list",
-    "output": "alderwick hall repairs preview\nrequest: replace meeting room door sign\nlocation: west corridor\nowner: blank\n\nrow ready for review."
+    "message": "every weekday at 15:25, read today's messages marked “ready for list” in #facilities and their replies. compare each problem and room with all open tasks in the repairs list. skip duplicates and ask me about uncertain matches.\n\nshow me one proposed row per repair here, with the problem under name and the room under location. ask me if the room is missing and leave assignee blank unless someone took the job. add only rows i approve and report the result here without posting in the channel.",
+    "when": "weekdays at 15:25. if you run dusk bot on your computer, keep it awake and the app open.[^2]",
+    "needs": "slack **read and write** for this bot, access to #facilities and permission to edit the repairs list",
+    "output": "repairs · 2 reports, 1 proposed row\n\nname       replace the door sign\nlocation   west meeting room\nassignee   blank\n\nboth reports describe the same missing sign.\nshall i add this row?"
   },
   "steps": [
-    "**connect an account that can edit the list.** give this bot slack read and write.",
-    "**map one request.** paste the list link, name the columns and ask for a row preview only.",
-    "**leave gaps visible.** say which fields may stay blank and which missing details should stop the job.",
-    "**open one new row.** read its cells before scheduling daily intake."
+    "in the repairs list, click **+** at the end of the top row. add a text field called **location**.[^4]",
+    "in dusk bot, choose **Connect apps** and sign in to [slack](/integrations/slack) with an account that can edit the list. channel access alone isn't enough.[^1][^4]",
+    "set **Before it acts** to **Ask for approval**. give the bot **read only** access to slack for the first preview. paste the list link and one request.[^3]",
+    "compare the preview with the request. switch slack to **read and write** and ask the bot to save the row. open it in slack before scheduling the routine.[^1][^2]"
   ],
   "watch": [
-    "**the account needs list access.** channel membership alone doesn't promise it can edit this list.",
-    "**values must fit their columns.** dates belong in date columns. preview the mapping before creation.",
-    "**duplicates still become rows.** compare today's marked requests with existing entries before adding more."
+    "**look in the archive before recreating an old task.** slack automatically archives the oldest items when a list fills up. open the list's three-dot menu and choose **view archived items**.[^4] a bot needs a separate lookup for archived rows.[^10]",
+    "**match the value to the column.** put deadlines in a date field. for text columns, type as you normally would. the connector converts plain text to the rich text slack requires.[^9]",
+    "**a request at 15:30 on friday misses the 15:25 run.** by monday it no longer counts as “today”. to catch late requests, replace “today's messages” with “messages since the last successful run”."
   ],
   "faq": [
     {
-      "q": "can it add a subtask instead of a top-level row?",
-      "a": "**yes, name the parent row.** the bot can attach the new entry beneath it."
+      "q": "why can't i create a list in slack?",
+      "a": "slack lists require a paid plan, and frontline members can't create them.[^4] if you're on a paid plan and still don't see **list**, ask a workspace owner whether lists are enabled.[^13]"
     },
     {
-      "q": "does adding a list row count as sending a slack message?",
-      "a": "**it counts as a write.** ask for a review in the routine itself; the sending setting does not pause list creation."
+      "q": "how do i create a slack list on my phone?",
+      "a": "on a paid plan, tap **home → files → + → new list**. name the list and tap **done**. tap an empty item to enter your first task.[^4]"
+    },
+    {
+      "q": "can ai add a subtask to a slack list?",
+      "a": "yes. give dusk bot the list link and ask it to add “pack the microphones” under “prepare the meeting room”. if two tasks share that name, give it the parent item's id.[^9]"
+    },
+    {
+      "q": "can i look up the assignee after adding a slack task?",
+      "a": "yes. ask dusk bot to return the list id and item id when it adds a row. with those ids and **read only** access, it can look up the saved assignee and due date.[^11]"
     }
   ],
+  "rules": "a new bot starts on **Full access**. if you let it edit slack, it can add rows without asking. creating a row doesn't post a channel message.[^3][^9]\n\non **Full access** with no sending rule, emails through connected apps wait for your yes. messages, comments and posts through those apps can go out without asking, up to 25 a day.[^3]",
+  "shot": {
+    "id": "permissions",
+    "at": "how dusk bot handles it",
+    "caption": "choose Ask for approval to review new rows. the separate Ask every time setting covers sends through connected apps."
+  },
   "sources": [
     {
       "label": "dusk bot docs: files and apps",
@@ -88,28 +106,56 @@
     {
       "label": "dusk bot docs: a bot's computer",
       "url": "/docs/computer"
-    }
-  ],
-  "quick": {
-    "steps": [
-      "paste the slack list link",
-      "describe one request and its column values",
-      "ask for a row preview without creation",
-      "confirm it, then read the saved cells"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "inventing an owner to fill the row",
-      "fix": "leave ownership blank or ask. an empty cell beats assigning the wrong person."
     },
     {
-      "mistake": "copying a row with old values intact",
-      "fix": "name the values to replace. a new title alone can leave yesterday's details behind."
+      "label": "slack help, use lists in slack",
+      "url": "https://slack.com/help/articles/27452748828179-Use-lists-in-Slack",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "slack plans and features",
+      "url": "https://slack.com/help/articles/115003205446-Slack-plans-and-features-by-plan",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "slack help, use a canvas in slack",
+      "url": "https://slack.com/help/articles/203950418-Use-a-canvas-in-Slack",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "slack help, format your messages",
+      "url": "https://slack.com/help/articles/202288908-Format-your-messages-in-Slack",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "slack help, set up automations for lists",
+      "url": "https://slack.com/help/articles/37752114318227-Set-up-automations-for-lists-in-Slack",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "slack developer docs, create or copy a list item",
+      "url": "https://docs.slack.dev/reference/methods/slackLists.items.create/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "slack developer docs, read active or archived items",
+      "url": "https://docs.slack.dev/reference/methods/slackLists.items.list/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "slack developer docs, look up a list item",
+      "url": "https://docs.slack.dev/reference/methods/slackLists.items.info/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot pricing",
+      "url": "/pricing"
+    },
+    {
+      "label": "slack help, manage list settings",
+      "url": "https://slack.com/help/articles/28932867593875-Manage-list-settings-in-Slack",
+      "checked": "2026-12-28"
     }
   ],
-  "tip": {
-    "text": "one request per row makes the next action clearer. put packing details beneath it as subtasks when needed."
-  },
   "voice": 2
 }

@@ -1,10 +1,10 @@
 {
   "path": "/use-cases/file-organizer",
   "type": "use-case",
-  "title": "AI file organizer for sorting documents into folders",
+  "title": "AI file organizer for sorting and renaming documents by content",
   "nav": "file organizer",
-  "h1": "ai file organizer for sorting one project folder",
-  "description": "Sort one project folder with an AI file organizer. Get proposed filenames, destinations and reasons, then choose which moves to make after backing up.",
+  "h1": "how do i use an ai file organizer on my computer?",
+  "description": "Copy a prompt to sort documents by content. See a folder before and after, including two receipts that would otherwise get the same filename.",
   "keyword": "ai file organizer",
   "keywords": [
     "ai to rename files",
@@ -21,12 +21,10 @@
     "ai desktop organizer",
     "ai personal file organizer with smart search"
   ],
-  "answer": "**an ai file organizer can sort documents by their contents and show you where each one belongs.** give a local dusk bot one project folder. ask for the old path, proposed path and reason for each move. open your backup, then approve specific moves. leave anything the bot can't identify where it is.",
-  "updated": "2026-11-20",
+  "answer": "an ai file organizer can suggest a filename and folder based on what a document says. the dusk bot desktop app costs $0 for personal use or $12 a month for work.[^5] back up one folder first. switch to **Ask for approval**.[^2] ask for the old path, proposed path and reason for each move before approving it.",
+  "updated": "2026-12-28",
   "review": {
-    "status": "approved",
-    "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
-    "at": "2026-11-12"
+    "status": "needs_review"
   },
   "tags": [
     "files",
@@ -47,49 +45,84 @@
     ],
     "bubble": "moves listed before changes"
   },
-  "og_line": "one folder, a backup, a plan first.",
+  "og_line": "two receipts, one proposed filename.",
+  "shot": {
+    "id": "permissions",
+    "at": "how do i approve only the moves i want?",
+    "caption": "the top setting controls file changes. here the bot needs approval to rename or move a file."
+  },
   "routine": {
-    "intro": "**get a move list you can read before anything moves.** make a separate copy yourself and open a few files from it. then give a local bot the project folder, on ask for approval.",
-    "message": "every friday at 5pm, inspect only the project folder i gave you. propose a tidy-up here.\n\n- list the current path, proposed path and reason for each move\n- group receipts under receipts, reference material under references and unfinished work under working\n- suggest clearer names only when the contents justify them\n- keep file extensions unchanged\n\nleave ambiguous files, shortcuts, hidden files and app-managed folders alone. flag name collisions. never delete, deduplicate or move anything. finish with the proposed plan.",
-    "when": "fridays at 17:00 for inspection; specific approved moves follow separately",
-    "needs": "a local bot, one project folder and a separately tested backup; no connected app",
-    "output": "cedar project: proposed moves\nreceipt-talvo.pdf -> receipts/receipt-talvo.pdf | contents show a receipt\ncedar-style-notes.txt -> references/cedar-style-notes.txt | reference notes\nunfinished-copy.txt -> working/unfinished-copy.txt | marked unfinished\n\nleft alone: final-final.pdf; purpose unclear\ncollision: references/cedar-logo.png already exists\n\nno files moved. confirm the backup and choose which moves to apply."
+    "intro": "**make a backup outside the folder you plan to sort.** open a few files from that copy before you start.\n\na new bot starts on **Full access**, which allows file changes without asking. select **Ask for approval** before giving the bot your project folder.[^1][^2] it can still read files, but it needs your permission to run commands or change files.",
+    "message": "every friday at 5 pm, review only the loose files in this project folder. post a plan here without changing anything.\n\n- receipts/ for proof of payment. use the payment date and seller to suggest a name like yyyy-mm-dd-seller.\n- references/ for style guides and reference notes.\n- working/ for unfinished drafts.\n\nshow each old path, proposed path and one detail from the file that explains the move. keep the extension.\n\nflag destinations that already exist or appear twice in your plan. list unclear or unreadable files separately. skip shortcuts, hidden files and folders managed by apps. never move, rename, overwrite or delete files in this routine.",
+    "when": "fridays at 5 pm. to try it now, choose **Run now** in the bot’s side panel.[^3]",
+    "needs": "a bot running on your computer. no connected app or [screen control](/ai-agent-that-controls-your-computer) needed.",
+    "output": "cedar/  proposed moves\n\nnotes.txt → references/notes.txt\n  lists approved fonts and colors\ncopy.txt → working/copy.txt\n  starts with “first draft”\n\nhold for review\n\nscan-1.pdf and scan-2.pdf → receipts/2026-12-04-talvo.pdf\n  both show a payment to talvo on 4 december 2026\n  scan-1 says receipt 81, scan-2 says receipt 82\nfinal-final.pdf\n  unclear whether this is a draft or a reference\n\nno files changed."
   },
   "sections": [
     {
-      "h": "give it one folder with rules you understand",
-      "md": "**give every destination a job.** name a project folder and explain what belongs under receipts, references and working. an old draft might still be a useful reference. \"make it neat\" leaves those choices to the bot.\n\npoint the bot at the project folder itself, not its own workspace.[^1] the [computer-use overview](/ai-agent-that-controls-your-computer) explains the setup; a folder plan needs no screen control."
+      "h": "what if two files get the same name?",
+      "md": "**leave both files in place if the proposed folder and filename match.** in the example, the receipts folder is empty. you’d miss the conflict if you only looked there.\n\nopen the two talvo receipts. the seller and date match, but the receipt numbers differ. ask the bot to add each receipt number to its filename and show you the revised paths. a matching name alone is no reason to delete a file."
     },
     {
-      "h": "keep a way back to the originals",
-      "md": "**keep a separate copy you have actually opened.** the move list tells you what changed; the backup gives you the original files. use a separate folder or your normal backup method, rather than relying on automatic undo.\n\nbegin on ask for approval. auto-accept edits permits file changes; use that only once you trust the scope.[^2] the [computer safety guide](/guides/is-it-safe-to-let-ai-control-your-computer) explains the settings."
+      "h": "how do i approve only the moves i want?",
+      "md": "**send a separate reply with only the moves you want.** compare each proposed name with the document, then paste the rows you chose below these instructions.\n\n```\napply the moves below once.\nstop if a source has changed\nor a destination exists.\nnever overwrite or delete.\nlist each completed move\nhere with both paths.\n```\n\ncompare the [approval request](/guides/is-it-safe-to-let-ai-control-your-computer) with your list before choosing **Allow**. **Auto-accept edits** lets the bot change files without asking.[^2]"
     },
     {
-      "h": "get the awkward files back as questions",
-      "md": "**let the bot sort the clear cases and bring you the rest.** files called invoice can belong to different customers. have it flag uncertainty rather than force a category.\n\nshortcuts can point outside the folder, and renaming can break links in another document or app. leave app-managed material outside the job and compare completed changes with the plan.\n\nfor collected web material, [web scraping](/use-cases/web-scraping) explains keeping the source information with the files."
+      "h": "which files can an ai document organizer read?",
+      "md": "**dusk bot accepts documents, spreadsheets, pictures and screenshots through Attach files.**[^1] some scans may be unreadable.\n\ntry one pdf first. ask for the seller, payment date and receipt number. compare the answer with the original. if the bot gives you a due date instead of a payment date, leave the file where it is."
     }
   ],
   "safeguards": [
-    "**keep a working backup.** open a few files in a separate copy before approving moves or renames.",
-    "**make the schedule inspection only.** on ask for approval, let the bot propose named operations for you to choose.",
-    "**keep originals safe at the destination.** stop if a path changed or a file already exists. never overwrite, delete or deduplicate."
+    "**start with one project.** point the bot at that folder instead of its own workspace.[^1] shortcuts can lead outside the folder, so leave them out.",
+    "**preserve links.** moving or renaming a file can break a link from another document or app. keep the source address with [files saved from the web](/use-cases/web-scraping).",
+    "**use the backup for recovery.** compare the completed moves with your plan. if one went wrong, use its old path to find the original in your backup. don’t count on automatic undo."
   ],
+  "worked": {
+    "h": "what does the folder look like before and after?",
+    "intro": "**celia moves three files and leaves two in place.** another document links to `copy.txt`, so she skips that move. `final-final.pdf` can wait until she knows what it is.",
+    "before_label": "cedar before review",
+    "before": "cedar/\n  scan-1.pdf\n  scan-2.pdf\n  notes.txt\n  copy.txt\n  final-final.pdf\n  receipts/\n  references/\n  working/",
+    "after_label": "after the three approved moves",
+    "after": "cedar/\n  receipts/\n    2026-12-04-talvo-81.pdf\n    2026-12-04-talvo-82.pdf\n  references/\n    notes.txt\n  working/\n  copy.txt\n  final-final.pdf"
+  },
+  "decide": {
+    "h": "which ai file organizer should i use?",
+    "intro": "**use dusk bot for a scheduled review in chat.** if you want new downloads filed as they arrive, choose namequick.",
+    "cols": [
+      "app",
+      "when to use it",
+      "cost"
+    ],
+    "rows": [
+      [
+        "dusk bot[^3][^5]",
+        "review a folder on your computer each friday and reply with the moves you want.",
+        "$0 for personal use or $12 a month for a work license. paid ai usage is separate."
+      ],
+      [
+        "ai file sorter[^6]",
+        "preview a batch of moves with an undo option. on a mac you need apple silicon and macos 26 or later.",
+        "$0 with a local model."
+      ],
+      [
+        "namequick[^7]",
+        "watch a folder on mac or windows and file new arrivals by rule while the app runs.",
+        "$12 a month for 500 renames on the managed plan."
+      ]
+    ]
+  },
   "faq": [
     {
-      "q": "can it organise one folder without touching everything?",
-      "a": "**give it that project folder and name the boundary.** exclude other folders, ask for an inspection-only plan and compare the proposed paths with the files before approving."
+      "q": "will dusk bot organize files on my laptop while it sleeps?",
+      "a": "**no. local routines need your laptop awake and dusk bot open.** if you’re less than 12 hours late, dusk bot runs the missed review once. if you return on monday after missing friday’s review, choose **Run now**.[^3]\n\ndusk cloud gets a read-only copy of a folder you share. it can’t move the originals on your laptop.[^8]"
     },
     {
-      "q": "can it rename files from their contents?",
-      "a": "**ask for proposed names first.** keep extensions and leave unclear files unchanged. the bot may not be able to read every file type."
+      "q": "can i organize private files without sending them to an ai provider?",
+      "a": "**yes. run ollama or lm studio and choose Use a local model in dusk bot.**[^9] if you choose a cloud model, your messages go directly to your ai provider, even when the files live on your computer.[^10]"
     },
     {
-      "q": "is there an undo button for a bad tidy-up?",
-      "a": "**keep the backup as your way back.** do not rely on an undo button. the completed operation list tells you which originals to recover."
-    },
-    {
-      "q": "can i find a document again after the bot sorts it?",
-      "a": "**ask for the final paths in chat.** once the moves are done, search your chats for a filename with `cmd k` or `ctrl k`. that finds the bot's filing note. use your computer's file search if you need to search the whole desktop.[^4]"
+      "q": "how do i find a file after ai renames it?",
+      "a": "**search for the old filename in dusk bot with `cmd k` or `ctrl k`.** that searches your chats.[^4] if the bot listed both paths, the same line tells you where to look. use your computer’s file search to look across the desktop."
     }
   ],
   "sources": [
@@ -108,48 +141,33 @@
     {
       "label": "dusk bot docs: searching chats",
       "url": "/docs/bots"
-    }
-  ],
-  "quick": {
-    "steps": [
-      "make a separate copy of one folder and open a few files in it",
-      "give a local bot that project folder",
-      "ask for a move plan with no changes",
-      "compare one proposed move with the actual file",
-      "copy the exact moves you approve from the plan into a reply. the bot works from that reply and lists only completed moves."
-    ]
-  },
-  "worked": {
-    "intro": "invented example: celia reviews a folder plan.",
-    "before": "a receipt, reference notes and an unfinished draft sit loose. final-final.pdf gives no clear clue about its purpose.",
-    "after": "the plan gives the three clear files destinations. final-final.pdf stays put. an existing logo would collide, so that move is flagged. celia gets a short list of moves she can choose."
-  },
-  "checklist": {
-    "h": "before allowing a move",
-    "items": [
-      "the backup opens correctly",
-      "the current and destination paths match the plan",
-      "the destination does not already hold a file",
-      "unclear and app-managed files remain outside the move list"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "starting with the whole home folder",
-      "fix": "choose one project you understand and define its destination folders."
     },
     {
-      "mistake": "deleting files because the names look duplicated",
-      "fix": "keep them. deciding whether they are duplicates is a separate job."
+      "label": "dusk bot pricing and work licenses",
+      "url": "/pricing"
     },
     {
-      "mistake": "approving a plan after the files changed",
-      "fix": "compare the paths again and stop at any mismatch."
+      "label": "AI File Sorter features and system requirements",
+      "url": "https://filesorter.app/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "NameQuick watched folders, rules and pricing",
+      "url": "https://www.namequick.app/ai-file-organizer",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot docs: sharing folders with dusk cloud",
+      "url": "/docs/dusk-cloud"
+    },
+    {
+      "label": "dusk bot docs: choosing a local model",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot docs: privacy and data",
+      "url": "/docs/privacy-and-data"
     }
   ],
-  "tip": {
-    "text": "ask for the current path, new path and reason. you should be able to follow the move without guessing.",
-    "careful": true
-  },
   "voice": 2
 }

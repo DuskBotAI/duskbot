@@ -5,10 +5,12 @@
   import AttachmentChip from "./AttachmentChip.svelte";
   import type { Chat, Message } from "../lib/types";
   import { remote } from "../lib/remote";
+  import { checkIns } from "../lib/checkIns.svelte";
   import { voice } from "../lib/voice.svelte";
   import { actionAsTool, appApproval } from "../lib/tools";
   import type { ToolRow } from "../lib/state.svelte";
   import type { ProposedAction } from "../lib/types";
+  import SuggestionCard from "./SuggestionCard.svelte";
   import ApprovalCard from "./ApprovalCard.svelte";
   import SignInCard from "./SignInCard.svelte";
   import RoutineApprovalCard from "./routines/RoutineApprovalCard.svelte";
@@ -349,6 +351,12 @@
       onDecide={(approve) => app.resolveAction(chat.id, action, approve)}
     />
   {/each}
+
+  {#if !reply}
+    {#each checkIns.waitingIn(chat.id) as suggestion (suggestion.id)}
+      <SuggestionCard chatId={chat.id} {suggestion} />
+    {/each}
+  {/if}
 {/snippet}
 
 <svelte:window onkeydown={onKey} />

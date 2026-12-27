@@ -29,6 +29,7 @@ import type {
 } from "../lib/types";
 import { routinesMock } from "./routines";
 import { createRooms, seedRoom } from "./rooms";
+import { createCheckIns } from "./checkIns";
 import { createSandbox } from "./sandbox";
 import { createApps } from "./apps";
 import { addPageCards, newPage, pagesMock } from "./pages";
@@ -799,6 +800,7 @@ function search(query: string): SearchHit[] {
 }
 
 let updateDismissed = false;
+const checkInsMock = createCheckIns(workspace, id);
 const speech = { supported: true, ready: false, installing: false, downloadBytes: 144_997_820 };
 
 seedRoom(workspace);
@@ -1276,6 +1278,11 @@ mockIPC(
       case "sandbox_remove":
       case "sandbox_bot_set":
         return sandboxMock(cmd, args);
+      case "check_ins_get":
+      case "check_ins_set":
+      case "check_in_now":
+      case "suggestion_answer":
+        return checkInsMock(cmd, args);
       case "remote_status":
         return { ...remote };
       case "remote_set_enabled":

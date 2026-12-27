@@ -79,7 +79,7 @@ impl ToolHost for CarefulHost<'_> {
 }
 
 /// Invisible and direction-changing characters can hide text from the person reading the chat.
-fn visible(text: &str) -> String {
+pub(crate) fn visible(text: &str) -> String {
     text.chars()
         .filter(|c| matches!(c, '\n' | '\t') || !(c.is_control() || matches!(c, '\u{200B}'..='\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2060}'..='\u{2069}' | '\u{FEFF}' | '\u{E0000}'..='\u{E007F}')))
         .collect()

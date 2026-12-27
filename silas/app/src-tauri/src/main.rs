@@ -5,6 +5,7 @@ mod apps;
 mod attachments;
 mod background;
 mod browser;
+mod check_ins;
 mod commands;
 mod connections;
 mod documents;
@@ -144,6 +145,10 @@ fn main() {
         apps::apps_status,
         apps::apps_bot_set,
         apps::apps_forget,
+        check_ins::check_ins_get,
+        check_ins::check_ins_set,
+        check_ins::check_in_now,
+        check_ins::suggestion_answer,
         speech::speech_status,
         speech::speech_install,
         speech::speech_remove,

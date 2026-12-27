@@ -1,7 +1,7 @@
 mod approver;
 pub mod events;
 pub mod hooks;
-mod outside;
+pub(crate) mod outside;
 pub(crate) mod run;
 pub mod scheduler;
 pub mod view;

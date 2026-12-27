@@ -12,6 +12,7 @@ import { worldSvg, botSvg, rng } from './world.mjs';
 import { loadRecords, HUBS } from '../../seo/records.mjs';
 import { recordsAhead } from '../../seo/art/ahead.mjs';
 import { theirs } from '../../seo/art/compose.mjs';
+import { SERVICES } from '../../status/catalog.js';
 const here = path.dirname(fileURLToPath(import.meta.url)), D = path.resolve(here, '..', '..'), A = 'file://' + D + '/public/landing/art';
 const OUT = process.argv[2], W = 1200, H = 630, M = 64;
 
@@ -324,6 +325,15 @@ for (const f of fs.readdirSync(path.join(D, 'pages', 'docs')).filter((x) => x.en
   META.brand = { core: ['brand'], alt: 'the bots, the mark, the colours: the dusk bot mark, a purple cat bot winking and five colour swatches, on a hill under a blue pixel sky' }; }
 { const c = familyCard('topic', { seed: '/legal', title: 'the fine print, in plain words', line: 'terms, privacy, license and security.', props: ['p-shield'], pose: 'focus' });
   S.legal = c.html; META.legal = { core: ['legal', 'terms', 'privacy', 'license', 'security', 'delete-account'], alt: c.alt }; }
+
+// the "is it down" pages (status/): the service's bot twice, awake and asleep, since the card cannot know which it is today.
+// the page with all of them has a row that is half awake, the two tools an alarm clock and a stack of paper
+const twice = (shape, colour) => bot(shape, colour, 'open', 190, 420, f0(420)) + bot(shape, colour, 'sleepy', 190, 780, f0(780)) + `<div class="fx" style="left:850px;top:${f0(780) - 250}px;font:600 44px/1 'Geist Mono';color:#fdfdfd">z z</div>`;
+const statusCard = (at, title, line, body, alt, size = 118) => { const id = at.slice(1).replace(/\//g, '--'); S[id] = page({ G: G0, hills: hl0, seed: at, title, line, size, body }); META[id] = { status: at, alt }; };
+for (const s of SERVICES) statusCard(s.path, `is ${s.id === 'openai' ? 'openai' : s.id === 'copilot' ? 'copilot' : s.name} down?`, 'live, from the official status feed.', twice(...s.bot), `is ${s.name} down? the same ${NAMES[s.bot[1]] || s.bot[1]} pixel bot twice on a hill, once awake and once asleep`);
+statusCard('/status', 'which ai is down right now?', 'claude, chatgpt, gemini, grok and more, live.', SERVICES.slice(0, 7).map((s, i) => bot(s.bot[0], s.bot[1], i % 3 === 1 ? 'sleepy' : 'open', 112, 240 + i * 120, f0(240 + i * 120))).join(''), 'which ai is down right now? seven pixel bots in a row on a hill, some awake and some asleep', 100);
+statusCard('/tools/usage-reset', 'when does my limit reset?', 'claude, codex and chatgpt.', prop('s-clock', 170, 480, f0(480)) + bot('loaf', 'tangerine', 'sleepy', 170, 730, f0(730)), 'when does my limit reset? an orange pixel bot asleep beside a pink alarm clock on a hill', 104);
+statusCard('/tools/token-counter', 'how many tokens is this?', 'an honest estimate, in your browser.', prop('p-receipt', 190, 470, f0(470)) + bot('hoot', 'violet', 'focus', 170, 720, f0(720)), 'how many tokens is this? a purple owl bot reading a long paper receipt on a hill', 104);
 
 fs.mkdirSync(OUT, { recursive: true });
 for (const [k, v] of Object.entries(S)) fs.writeFileSync(`${OUT}/${k}.html`, v);

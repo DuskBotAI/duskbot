@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude limit reset time, and Codex and ChatGPT usage too</title>
+<meta name="description" content="Work out when your Claude, Codex or ChatGPT limit resets. Enter when you started and get the time it ends. The rules are quoted from the help pages, with dates.">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="max-image-preview:large">
+<link rel="canonical" href="https://dusk.bot/tools/usage-reset">
+<link rel="alternate" type="text/markdown" href="/tools/usage-reset.md">
+<meta property="og:site_name" content="dusk bot">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dusk.bot/tools/usage-reset">
+<meta property="og:title" content="Claude limit reset time, and Codex and ChatGPT usage too">
+<meta property="og:description" content="Work out when your Claude, Codex or ChatGPT limit resets. Enter when you started and get the time it ends. The rules are quoted from the help pages, with dates.">
+<meta property="og:image" content="https://dusk.bot/art/og6/tools--usage-reset.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="when does my limit reset? an orange pixel bot asleep beside a pink alarm clock on a hill">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Claude limit reset time, and Codex and ChatGPT usage too">
+<meta name="twitter:description" content="Work out when your Claude, Codex or ChatGPT limit resets. Enter when you started and get the time it ends. The rules are quoted from the help pages, with dates.">
+<meta name="twitter:image" content="https://dusk.bot/art/og6/tools--usage-reset.jpg">
+<meta name="twitter:image:alt" content="when does my limit reset? an orange pixel bot asleep beside a pink alarm clock on a hill">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/art/icon-192.png?v=c9cc753c" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/art/apple-touch-icon.png?v=ee212480">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/fonts/general-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=46e9899c">
+<link rel="stylesheet" href="/pages.css?v=2e36529d">
+<link rel="stylesheet" href="/status.css?v=6436c922">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"dusk bot","item":"https://dusk.bot/"},{"@type":"ListItem","position":2,"name":"Free tools","item":"https://dusk.bot/tools"},{"@type":"ListItem","position":3,"name":"Usage reset helper","item":"https://dusk.bot/tools/usage-reset"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Usage reset helper","url":"https://dusk.bot/tools/usage-reset","description":"Work out when your Claude, Codex or ChatGPT limit resets. Enter when you started and get the time it ends. The rules are quoted from the help pages, with dates.","applicationCategory":"UtilitiesApplication","operatingSystem":"any, in a browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","@id":"https://dusk.bot/#organization","name":"dusk bot","url":"https://dusk.bot/","logo":"https://dusk.bot/art/icon-512.png","sameAs":["https://github.com/DuskBotAI/duskbot","https://x.com/duskbot_hq","https://www.producthunt.com/products/dusk-bot"]}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"when does the claude five-hour limit reset?","acceptedAnswer":{"@type":"Answer","text":"five hours after the first message of the session, all at once. it does not refill bit by bit."}},{"@type":"Question","name":"when does the codex limit reset?","acceptedAnswer":{"@type":"Answer","text":"on plus and business standard the five-hour period starts with your first request after the last one ended. the weekly limit has its own date, shown in settings, usage. pro and business premium have only the weekly limit."}},{"@type":"Question","name":"does the five-hour reset give me my weekly usage back?","acceptedAnswer":{"@type":"Answer","text":"no, for all of them. the two are counted apart. when the weekly one is used up, a fresh five hours does not help."}},{"@type":"Question","name":"can you see how much i have left?","acceptedAnswer":{"@type":"Answer","text":"no. only claude or chatgpt know that. this works from the time you type in, and nothing leaves your browser."}}]}</script>
+</head>
+<body>
+<!--email_off-->
+<a class="skip" href="#main">skip to the page</a>
+<header class="bar"><a class="brand" href="/"><img src="/art/logo-96.webp" alt="" width="28" height="28">dusk bot</a><nav aria-label="main"><a href="/download">download</a><a href="/docs">docs</a><a href="/pricing">pricing</a><a class="cta" href="/dashboard/">sign in</a></nav><details class="menu"><summary><span class="vh">menu</span><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span></summary><nav aria-label="every page"><a href="/download">download</a><a href="/docs">docs</a><a href="/pricing">pricing</a><a href="/changelog">what's new</a><a href="/about">about</a><a href="/contact">contact</a><a class="cta" href="/dashboard/">sign in</a></nav></details></header>
+<main id="main" class="inner p-status p-tool">
+<div class="st st-tool">
+<header class="st-top wrap"><p class="crumb"><a href="/">dusk bot</a><span aria-hidden="true">/</span><a href="/tools">free tools</a><span aria-hidden="true">/</span>usage reset</p><h1>when does my limit reset?</h1><p class="st-now">claude, codex and chatgpt count a five-hour period from your first message. say when you sent it, and this gives you the time it ends.</p></header>
+<form class="wrap st-form" data-reset>
+<fieldset class="st-pick"><legend>which one</legend><label><input type="radio" name="ai" value="claude" checked><span>claude</span></label><label><input type="radio" name="ai" value="codex"><span>codex</span></label><label><input type="radio" name="ai" value="chatgpt"><span>chatgpt</span></label></fieldset>
+<div class="st-fields">
+<label>your plan<select name="plan"><option value="five">free, pro, max or team</option><option value="weekly">ultra, verified</option></select></label>
+<label>first message sent at<input type="time" name="started" required></label>
+<button class="btn" type="button" data-now>i'm starting now</button>
+</div>
+<div class="st-back" data-out aria-live="polite"><p class="st-answer" data-big><b>five hours</b> after your first message.</p><p class="st-now" data-small>type the time above to see yours.</p></div>
+<div class="st-scene st-hours is-down" data-scene><svg class="st-ground" viewBox="0 0 848 176" shape-rendering="crispEdges" aria-hidden="true"><g data-ground></g><g data-who transform="translate(740 47)"><svg width="72" height="72" viewBox="0 0 100 100"><svg class="bot c-tangerine" viewBox="0 0 100 100" shape-rendering="crispEdges" aria-hidden="true" data-px="loaf" data-mood="down"><g class="px" transform="translate(10 10) scale(5)"><path class="px-b" fill="currentColor" d="M3 7h10v1h-10zM2 8h12v2h-12zM1 10h14v1h-14zM1 11h3v1h-3zM6 11h4v1h-4zM12 11h3v1h-3zM1 12h14v1h-14zM2 13h12v2h-12zM4 15h8v1h-8z"/><path class="px-e" fill="#fff" d="M4 11h2v1h-2zM10 11h2v1h-2z"/></g></svg></svg></g></svg></div>
+<fieldset class="st-week"><legend>your weekly limit</legend><p>copy the day and time from settings, usage. it is set per account, so nobody can work it out for you.</p><div class="st-fields"><label>day<select name="day"><option value="">pick one</option><option value="1">monday</option><option value="2">tuesday</option><option value="3">wednesday</option><option value="4">thursday</option><option value="5">friday</option><option value="6">saturday</option><option value="0">sunday</option></select></label><label>time<input type="time" name="at"></label></div><p class="st-now" data-week aria-live="polite"></p></fieldset>
+<p class="st-save"><button class="btn" type="button" data-ics disabled>add it to my calendar</button><span>kept in this browser only. <button type="button" class="st-link" data-forget>forget it</button></span></p>
+</form>
+<section class="wrap st-record" aria-labelledby="rules"><h2 id="rules">the rules, as the companies write them</h2><table><thead><tr><th scope="col">plan</th><th scope="col">five hours</th><th scope="col">weekly</th></tr></thead><tbody>
+<tr><th scope="row">claude free</th><td data-label="five hours">yes</td><td data-label="weekly">not stated</td></tr>
+<tr><th scope="row">claude pro, max and team</th><td data-label="five hours">yes, from your first message</td><td data-label="weekly">yes, at a fixed time set for your account</td></tr>
+<tr><th scope="row">claude ultra, verified</th><td data-label="five hours">no</td><td data-label="weekly">yes</td></tr>
+<tr><th scope="row">chatgpt and codex on plus and business standard</th><td data-label="five hours">yes, from your first request</td><td data-label="weekly">yes, both must have room</td></tr>
+<tr><th scope="row">chatgpt and codex on pro and business premium</th><td data-label="five hours">no</td><td data-label="weekly">yes</td></tr>
+</tbody></table>
+<p><strong>claude.</strong> its help page says "your limit resets in full five hours later". chat, claude code and the desktop app draw on the same limit. <a href="https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work" rel="noopener">how usage limits work</a>, read 28 december 2026.</p>
+<p><strong>codex and chatgpt.</strong> openai says the five-hour reset "doesn't refill the weekly allowance". text chats on instant do not count on plus, pro and business. <a href="https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-shared-usage-limits" rel="noopener">shared usage limits</a> and <a href="https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-chatgpt-and-codex" rel="noopener">managing usage</a>, read 28 december 2026.</p>
+<p><strong>chatgpt free and go.</strong> openai's pages give no period we could quote on that day, so the tool leaves those plans out. the limit notice in the app names your time.</p>
+<p class="st-fine">the companies change these rules and sometimes hand out extra resets. what settings, usage says always wins.</p></section>
+<section class="wrap st-faq" aria-labelledby="questions"><h2 id="questions">questions</h2><div><div><h3>when does the claude five-hour limit reset?</h3><p>five hours after the first message of the session, all at once. it does not refill bit by bit.</p></div><div><h3>when does the codex limit reset?</h3><p>on plus and business standard the five-hour period starts with your first request after the last one ended. the weekly limit has its own date, shown in settings, usage. pro and business premium have only the weekly limit.</p></div><div><h3>does the five-hour reset give me my weekly usage back?</h3><p>no, for all of them. the two are counted apart. when the weekly one is used up, a fresh five hours does not help.</p></div><div><h3>can you see how much i have left?</h3><p>no. only claude or chatgpt know that. this works from the time you type in, and nothing leaves your browser.</p></div></div></section>
+<section class="wrap st-tools" aria-labelledby="more"><h2 id="more">not your limit?</h2><ul><li><a href="/is-claude-down"><b>is claude down?</b><span>every part of it, checked about once a minute.</span></a></li><li><a href="/is-codex-down"><b>is codex down?</b><span>the cli, the web, the extension and the app.</span></a></li><li><a href="/is-chatgpt-down"><b>is chatgpt down?</b><span>chats, sign-in, voice, images and files.</span></a></li><li><a href="/tools/token-counter"><b>how many tokens is this?</b><span>an estimate for each model family.</span></a></li></ul></section>
+</div>
+</main>
+<footer class="foot">
+<div class="foot-in">
+<div class="foot-brand"><a class="brand" href="/"><img src="/art/logo-96.webp" alt="" width="28" height="28">dusk bot</a><p>a team of ai bots that runs where you want it to.</p><a class="foot-mail" href="mailto:hello@dusk.bot">hello@dusk.bot</a></div>
+<div><h2>product</h2><a href="/download">download</a><a href="/pricing">pricing</a><a href="/changelog">what's new</a><a href="/dashboard/">sign in</a></div>
+<div><h2>learn</h2><a href="/docs">docs</a><a href="/docs/getting-started">get started</a><a href="/docs/your-own-server">your own server</a><a href="/docs/faq">questions</a><a href="/status">ai status</a></div>
+<div><h2>guides</h2><a href="/guides">guides</a><a href="/alternatives">alternatives</a><a href="/integrations">integrations</a><a href="/use-cases">use cases</a><a href="/routines">routines</a><a href="/glossary">glossary</a><a href="/tools">free tools</a></div>
+<div><h2>dusk bot</h2><a href="/about">about</a><a href="/facts">facts</a><a href="/contact">contact</a><a href="/brand">brand</a><a href="/security">security</a></div>
+<div><h2>legal</h2><a href="/terms">terms</a><a href="/privacy">privacy</a><a href="/cookies">cookies</a><a href="/refunds">refunds</a><a href="/acceptable-use">acceptable use</a><a href="/subprocessors">subprocessors</a><a href="/license">license</a></div>
+</div>
+<p class="foot-fine"><span data-dusk>made at dusk. the bots did most of it.</span></p>
+</footer>
+<script src="/a.js?v=d62f6938" data-api="/v1/t" defer></script>
+<script src="/mascot.js?v=d75a43e6" defer></script>
+<script src="/site.js?v=b335c16d" defer></script>
+<script src="/pages.js?v=286197ec" defer></script>
+<script src="/tools/usage-reset.js?v=12fece7f" defer></script>
+<!--/email_off-->
+</body>
+</html>

@@ -40,6 +40,25 @@ Every page is also served as markdown at its address with .md on the end.
 - [troubleshooting / dusk bot docs](https://dusk.bot/docs/troubleshooting): the things that go wrong most often, and what to do about each.
 - [your own server / dusk bot docs](https://dusk.bot/docs/your-own-server): for people who already rent a server. paste one line and your bots live there, on around the clock.
 
+## live ai status, checked about once a minute
+
+- [Is ChatGPT down? Live ChatGPT status, checked every minute](https://dusk.bot/is-chatgpt-down): Whether ChatGPT is down right now: chats, sign-in, voice, images, files and search. Read from OpenAI's own status page, with 90 days of outages.
+- [Is Claude Code down? Live Claude Code status by part](https://dusk.bot/is-claude-code-down): Whether Claude Code is down right now, and if the cause is the tool, the Claude API or sign-in. Read from Anthropic's status page, with what to try.
+- [Is Claude down? Live Claude status, checked every minute](https://dusk.bot/is-claude-down): Whether Claude is down right now, part by part: claude.ai, the API, Claude Code and Cowork. Read from Anthropic's own status page, with 90 days of outages.
+- [Is Codex down? Live OpenAI Codex status by part](https://dusk.bot/is-codex-down): Whether OpenAI Codex is down right now: the CLI, the web version, the VS Code extension and the desktop app. Read from OpenAI's own status page.
+- [Is Copilot down? Live GitHub Copilot status and outages](https://dusk.bot/is-copilot-down): Whether GitHub Copilot is down right now, or only one of the AI models behind it. Read from GitHub's status page. Microsoft Copilot is explained too.
+- [Is Cursor down? Live Cursor status, editor and agents](https://dusk.bot/is-cursor-down): Whether Cursor is down right now: the editor, the CLI, cloud agents and the outside models it uses. Read from the official feed, with 90 days of outages.
+- [Is DeepSeek down? Live DeepSeek status, chat and API](https://dusk.bot/is-deepseek-down): Whether DeepSeek is down right now, chat and API apart. Read from DeepSeek's own incident feed, with its notices in English and how long each lasted.
+- [Is Gemini down? Live Google Gemini status and outages](https://dusk.bot/is-gemini-down): Whether Google Gemini is down right now: the Gemini app and the Gemini API on Google Cloud, read from Google's two public status dashboards.
+- [Is Grok Bot down? Live Grok Bot status and outages](https://dusk.bot/is-grok-bot-down): Whether Grok Bot is down right now, along with its computers and image making. Read from xAI's own incident feed, with 90 days of outages.
+- [Is Grok down? Live Grok status, checked every minute](https://dusk.bot/is-grok-down): Whether Grok is down right now: grok.com, the iPhone and Android apps, image generation, voice and the Grok API. Read from xAI's own incident feed.
+- [Is Mistral down? Live status of Vibe (Le Chat) and the API](https://dusk.bot/is-mistral-down): Whether Mistral is down right now: Vibe, the app once called Le Chat, the completion API, agents, audio and OCR. Read from Mistral's own status page.
+- [OpenAI status: is the OpenAI API down right now?](https://dusk.bot/is-openai-down): Live OpenAI API status: responses, chat completions, realtime, images, files and batch. Read from OpenAI's status page, with 90 days of incidents.
+- [Is OpenRouter down? Live OpenRouter status and incidents](https://dusk.bot/is-openrouter-down): Whether OpenRouter is down right now, or only one of the model providers behind it. Read from OpenRouter's own incident feed, with recent incidents.
+- [Is Perplexity down? Live Perplexity status by part](https://dusk.bot/is-perplexity-down): Whether Perplexity is down right now: the website, the app, Computer and the Sonar API, each on its own row. Read from Perplexity's own status page.
+- [Is Replit down? Live Replit status, Agent and publishing](https://dusk.bot/is-replit-down): Whether Replit is down right now: the site, Replit Agent, publishing and the apps you already published. Read every minute from Replit's own status page.
+- [AI status: is Claude, ChatGPT, Gemini or Grok down?](https://dusk.bot/status): One page that says which AI is down right now. Claude, ChatGPT, Gemini, Grok, Copilot, Cursor and more, each read from the company's own status feed.
+
 ## guides
 
 - [How to use an AI agent that controls your computer](https://dusk.bot/ai-agent-that-controls-your-computer): An AI agent can click and type on your Mac, Windows PC or Ubuntu desktop. Try a task without signing in and learn which clicks can skip approval.
@@ -335,6 +354,8 @@ Every page is also served as markdown at its address with .md on the end.
 
 - [Free tools for planning AI bots / dusk bot](https://dusk.bot/tools): Small free calculators and helpers for planning AI bots: what keeping one running costs, and more. They run in your browser.
 - [Always-on AI agent cost calculator: laptop, server or cloud](https://dusk.bot/tools/always-on-cost): A free calculator: what a month of keeping AI bots running costs on a spare computer, a rented server or dusk cloud, once your own time counts.
+- [Token counter for GPT, Claude and Gemini, in your browser](https://dusk.bot/tools/token-counter): Paste text and see about how many tokens it is for GPT, Claude and Gemini. An honest estimate with a range, worked out in your browser. Nothing is sent.
+- [Claude limit reset time, and Codex and ChatGPT usage too](https://dusk.bot/tools/usage-reset): Work out when your Claude, Codex or ChatGPT limit resets. Enter when you started and get the time it ends. The rules are quoted from the help pages, with dates.
 
 ## legal and security
 

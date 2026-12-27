@@ -1240,7 +1240,79 @@
   "lastmod": "2026-12-28"
  },
  "/tools": {
-  "hash": "a5351a8f80cfc89a",
+  "hash": "b8d975b0743f1392",
+  "lastmod": "2026-12-28"
+ },
+ "/status": {
+  "hash": "1e74d808266cf802",
+  "lastmod": "2026-12-28"
+ },
+ "/is-claude-down": {
+  "hash": "7b3218c45dc3acf8",
+  "lastmod": "2026-12-28"
+ },
+ "/is-chatgpt-down": {
+  "hash": "c9068f34b95ae236",
+  "lastmod": "2026-12-28"
+ },
+ "/is-gemini-down": {
+  "hash": "e1bf7bb3d4933a8a",
+  "lastmod": "2026-12-28"
+ },
+ "/is-grok-down": {
+  "hash": "b8f35bb6df1c2b58",
+  "lastmod": "2026-12-28"
+ },
+ "/is-copilot-down": {
+  "hash": "75c6ed4c886abc6e",
+  "lastmod": "2026-12-28"
+ },
+ "/is-claude-code-down": {
+  "hash": "9fa51c9ab92c309e",
+  "lastmod": "2026-12-28"
+ },
+ "/is-codex-down": {
+  "hash": "dd3e1e77f2a08480",
+  "lastmod": "2026-12-28"
+ },
+ "/is-cursor-down": {
+  "hash": "1ab75359d16852a1",
+  "lastmod": "2026-12-28"
+ },
+ "/is-perplexity-down": {
+  "hash": "df1988042654712e",
+  "lastmod": "2026-12-28"
+ },
+ "/is-openai-down": {
+  "hash": "379d618a1b409e0c",
+  "lastmod": "2026-12-28"
+ },
+ "/is-deepseek-down": {
+  "hash": "ce6d3fadb77af960",
+  "lastmod": "2026-12-28"
+ },
+ "/is-openrouter-down": {
+  "hash": "eae182d8f2976338",
+  "lastmod": "2026-12-28"
+ },
+ "/is-mistral-down": {
+  "hash": "97e30b51907c8e5f",
+  "lastmod": "2026-12-28"
+ },
+ "/is-replit-down": {
+  "hash": "6778e01272ae3174",
+  "lastmod": "2026-12-28"
+ },
+ "/is-grok-bot-down": {
+  "hash": "0832314fb2887148",
+  "lastmod": "2026-12-28"
+ },
+ "/tools/usage-reset": {
+  "hash": "acddd58cb8032528",
+  "lastmod": "2026-12-28"
+ },
+ "/tools/token-counter": {
+  "hash": "7fb3f291c903b9f7",
   "lastmod": "2026-12-28"
  }
 }

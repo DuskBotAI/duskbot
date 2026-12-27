@@ -111,13 +111,13 @@
   "id": "agents-when-laptop-closed",
   "seo": "/agents-when-laptop-closed",
   "alt": "your laptop's shut. your bots aren't.: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
-  "hash": "56065d9d1fd58b06"
+  "hash": "72c20a90e28d7e21"
  },
  {
   "id": "ai-agent-that-controls-your-computer",
   "seo": "/ai-agent-that-controls-your-computer",
   "alt": "give your bot its own computer: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
-  "hash": "f5dd0ffe412c06ba"
+  "hash": "945b135bb12504b4"
  },
  {
   "id": "ai-chief-of-staff",
@@ -129,13 +129,13 @@
   "id": "ai-employees",
   "seo": "/ai-employees",
   "alt": "ai employees, minus the hype: three pixel bots in a line, heading for a briefcase, on a hill under a blue pixel sky",
-  "hash": "25b28138213792b3"
+  "hash": "d3bf15062a703a77"
  },
  {
   "id": "ai-executive-assistant",
   "seo": "/ai-executive-assistant",
   "alt": "an assistant that preps your day: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
-  "hash": "8962b25a98a16a31"
+  "hash": "6e0de0c16128cca3"
  },
  {
   "id": "ai-group-chat",
@@ -483,7 +483,7 @@
   "id": "alternatives--openclaw-hosting",
   "seo": "/alternatives/openclaw-hosting",
   "alt": "hosting openclaw? read this first: an indigo pixel bot at a signpost, looking at a tile saying OpenClaw hosting, on a hill under a blue pixel sky",
-  "hash": "21cbf793bd3da8b8"
+  "hash": "8ffca6d3848539e8"
  },
  {
   "id": "alternatives--openclaw-no-setup",
@@ -494,8 +494,8 @@
  {
   "id": "alternatives--perplexity-comet",
   "seo": "/alternatives/perplexity-comet",
-  "alt": "tried perplexity comet? read this first: a green pixel bot at a signpost, looking at a tile saying Perplexity Comet, on a hill under a blue pixel sky",
-  "hash": "53fe73d5e6a3540f"
+  "alt": "perplexity comet: a green pixel bot at a signpost, looking at a tile saying Perplexity Comet, on a hill under a blue pixel sky",
+  "hash": "ebfc96ad1de2d7ff"
  },
  {
   "id": "alternatives--poke",
@@ -513,13 +513,13 @@
   "id": "alternatives--sintra",
   "seo": "/alternatives/sintra",
   "alt": "tried sintra? read this first: a blue pixel bot at a signpost, looking at a tile saying Sintra, on a hill under a blue pixel sky",
-  "hash": "122c2015a3041245"
+  "hash": "f7b0ae16a812efc7"
  },
  {
   "id": "alternatives--zapier-agents",
   "seo": "/alternatives/zapier-agents",
-  "alt": "tried zapier agents? read this first: a yellow pixel bot at a signpost, looking at a tile saying Zapier Agents, on a hill under a blue pixel sky",
-  "hash": "32c798252632368b"
+  "alt": "zapier agents: a yellow pixel bot at a signpost, looking at a tile saying Zapier Agents, on a hill under a blue pixel sky",
+  "hash": "d70cfad0ca06db8f"
  },
  {
   "id": "claude-code-from-your-phone",
@@ -590,8 +590,8 @@
  {
   "id": "glossary--always-on-ai-agent",
   "seo": "/glossary/always-on-ai-agent",
-  "alt": "always-on ai agent: a mint pixel bot reading over an open notebook beside a stack of books, on a hill under a blue pixel sky",
-  "hash": "5f1da2bb0f7375ff"
+  "alt": "what is an always-on ai agent?: a mint pixel bot reading over an open notebook beside a stack of books, on a hill under a blue pixel sky",
+  "hash": "638a1fd5bd779031"
  },
  {
   "id": "glossary--background-agent",
@@ -627,7 +627,7 @@
   "id": "guides--apps-that-use-your-ai-subscription",
   "seo": "/guides/apps-that-use-your-ai-subscription",
   "alt": "who can use your ai plan?: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
-  "hash": "acc62658d3fd09c6"
+  "hash": "3202eb6d8e2da205"
  },
  {
   "id": "guides--best-model-for-openclaw",
@@ -710,8 +710,8 @@
  {
   "id": "guides--gemini-scheduled-actions",
   "seo": "/guides/gemini-scheduled-actions",
-  "alt": "gemini scheduled actions: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
-  "hash": "f305057ed91174c5"
+  "alt": "how do gemini scheduled actions work?: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
+  "hash": "27fbb807e8c33351"
  },
  {
   "id": "guides--grok-bot-pricing",
@@ -723,7 +723,7 @@
   "id": "guides--grok-tasks",
   "seo": "/guides/grok-tasks",
   "alt": "grok bot routines: three pixel bots in a line, heading for a cloud, on a hill under a blue pixel sky",
-  "hash": "df68d6adc2bde299"
+  "hash": "2f28df01491a4cbd"
  },
  {
   "id": "guides--how-much-does-an-ai-agent-cost",
@@ -735,7 +735,7 @@
   "id": "guides--is-it-safe-to-let-ai-control-your-computer",
   "seo": "/guides/is-it-safe-to-let-ai-control-your-computer",
   "alt": "is it safe to let ai use your computer: three pixel bots in a line, heading for a shield, on a hill under a blue pixel sky",
-  "hash": "3eb31b1c2651d5bc"
+  "hash": "11a9df2c1243dba7"
  },
  {
   "id": "guides--is-openclaw-safe",
@@ -747,7 +747,7 @@
   "id": "guides--move-from-grok-bot",
   "seo": "/guides/move-from-grok-bot",
   "alt": "move from grok bot: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
-  "hash": "94c182a4a123af41"
+  "hash": "2eb3495a66c04a91"
  },
  {
   "id": "guides--openclaw-clawdbot-moltbot-explained",
@@ -1989,7 +1989,7 @@
   "id": "vs--grok-bot",
   "seo": "/vs/grok-bot",
   "alt": "grok bot vs dusk bot: a purple pixel bot facing a tile saying Grok Bot, with a vs badge between them, on a hill under a blue pixel sky",
-  "hash": "5d3944fe7453308b"
+  "hash": "36ca70a77a03df8b"
  },
  {
   "id": "vs--grok-bot-vs-claude",
@@ -2007,13 +2007,13 @@
   "id": "vs--lindy",
   "seo": "/vs/lindy",
   "alt": "lindy vs dusk bot: a green pixel bot facing a tile saying Lindy, with a vs badge between them, on a hill under a blue pixel sky",
-  "hash": "90022b0360d81092"
+  "hash": "b140a2e1afad1337"
  },
  {
   "id": "vs--manus",
   "seo": "/vs/manus",
   "alt": "manus vs dusk bot: a coral pixel bot facing a tile saying Manus, with a vs badge between them, on a hill under a blue pixel sky",
-  "hash": "2885b22c4c4b547b"
+  "hash": "3eedd2d9262e99a0"
  },
  {
   "id": "vs--openbot",
@@ -2025,13 +2025,13 @@
   "id": "vs--openclaw",
   "seo": "/vs/openclaw",
   "alt": "openclaw vs dusk bot: a blue pixel bot facing a tile saying OpenClaw, with a vs badge between them, on a hill under a blue pixel sky",
-  "hash": "c50ae1c6486682ce"
+  "hash": "fae6f6e4b236a4d7"
  },
  {
   "id": "vs--openclaw-vs-claude",
   "seo": "/vs/openclaw-vs-claude",
   "alt": "openclaw vs claude: an orange pixel bot beside tiles saying OpenClaw and Claude, on a hill under a blue pixel sky",
-  "hash": "66eb49a3ccd62007"
+  "hash": "adf204b7b81b0060"
  },
  {
   "id": "vs--openclaw-vs-hermes-agent",
@@ -2049,145 +2049,13 @@
   "id": "vs--poke",
   "seo": "/vs/poke",
   "alt": "poke vs dusk bot: a mint pixel bot facing a tile saying Poke, with a vs badge between them, on a hill under a blue pixel sky",
-  "hash": "2aff2adb69b8eaa6"
+  "hash": "0b43a9ef2cd4bd67"
  },
  {
   "id": "vs--rakazo",
   "seo": "/vs/rakazo",
   "alt": "rakazo vs dusk bot: a coral pixel bot facing a tile saying Rakazo, with a vs badge between them, on a hill under a blue pixel sky",
   "hash": "070c70b5f13194cb"
- },
- {
-  "id": "alternatives--claude",
-  "seo": "/alternatives/claude",
-  "alt": "claude alternatives: a coral pixel bot at a signpost, looking at a tile saying Claude, on a hill under a blue pixel sky",
-  "hash": "ef0e09f9bbf639f3"
- },
- {
-  "id": "guides--ai-agent-you-can-text",
-  "seo": "/guides/ai-agent-you-can-text",
-  "alt": "ai agent you can text: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
-  "hash": "e2545bbdc55876e7"
- },
- {
-  "id": "guides--ai-agents-for-small-business",
-  "seo": "/guides/ai-agents-for-small-business",
-  "alt": "ai agents for small business: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
-  "hash": "7921b335cabb797c"
- },
- {
-  "id": "guides--ai-assistant-for-linux",
-  "seo": "/guides/ai-assistant-for-linux",
-  "alt": "ai assistant for linux: three pixel bots in a line, heading for a parcel, on a hill under a blue pixel sky",
-  "hash": "f50f2f7ab97218a8"
- },
- {
-  "id": "guides--ai-assistant-for-mac",
-  "seo": "/guides/ai-assistant-for-mac",
-  "alt": "ai assistant for mac: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
-  "hash": "ae7142f3f1eb9ce2"
- },
- {
-  "id": "guides--ai-assistant-for-windows",
-  "seo": "/guides/ai-assistant-for-windows",
-  "alt": "ai assistant for windows: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
-  "hash": "f7e29e03a19dea4a"
- },
- {
-  "id": "guides--best-ai-app-for-iphone",
-  "seo": "/guides/best-ai-app-for-iphone",
-  "alt": "best ai app for iphone: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
-  "hash": "d57068da81c9e4d6"
- },
- {
-  "id": "guides--best-ai-assistant",
-  "seo": "/guides/best-ai-assistant",
-  "alt": "best ai assistant: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
-  "hash": "1a0abb8d0a2cbdb8"
- },
- {
-  "id": "guides--best-computer-use-agent",
-  "seo": "/guides/best-computer-use-agent",
-  "alt": "what's the best computer use agent?: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
-  "hash": "8245e11d532b386e"
- },
- {
-  "id": "guides--best-free-ai-agent",
-  "seo": "/guides/best-free-ai-agent",
-  "alt": "what's the best free ai agent?: three pixel bots in a line, heading for a coin purse, on a hill under a blue pixel sky",
-  "hash": "faade8058c6f6ae1"
- },
- {
-  "id": "guides--best-private-ai",
-  "seo": "/guides/best-private-ai",
-  "alt": "what's the best private ai assistant?: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
-  "hash": "57aa9ca2e0243cc6"
- },
- {
-  "id": "guides--discord-ai-bot",
-  "seo": "/guides/discord-ai-bot",
-  "alt": "discord ai bot: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
-  "hash": "f7e2f6a3e1f49941"
- },
- {
-  "id": "guides--open-source-ai-assistant",
-  "seo": "/guides/open-source-ai-assistant",
-  "alt": "open source ai assistant: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
-  "hash": "04cfa996a195f622"
- },
- {
-  "id": "guides--telegram-ai-agent",
-  "seo": "/guides/telegram-ai-agent",
-  "alt": "what's the best telegram ai bot?: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
-  "hash": "d72baac099f46316"
- },
- {
-  "id": "vs--claude-fable-vs-opus",
-  "seo": "/vs/claude-fable-vs-opus",
-  "alt": "claude fable vs opus: a mint pixel bot beside tiles saying Fable and Opus, on a hill under a blue pixel sky",
-  "hash": "2780807ff56039d5"
- },
- {
-  "id": "vs--claude-vs-chatgpt",
-  "seo": "/vs/claude-vs-chatgpt",
-  "alt": "claude vs chatgpt: a blue pixel bot beside tiles saying Claude and ChatGPT, on a hill under a blue pixel sky",
-  "hash": "a252376fe556d771"
- },
- {
-  "id": "vs--claude-vs-gemini",
-  "seo": "/vs/claude-vs-gemini",
-  "alt": "claude vs gemini: an indigo pixel bot beside tiles saying Claude and Gemini, on a hill under a blue pixel sky",
-  "hash": "9d8f04791be69153"
- },
- {
-  "id": "vs--copilot-vs-chatgpt",
-  "seo": "/vs/copilot-vs-chatgpt",
-  "alt": "microsoft copilot vs chatgpt: a purple pixel bot beside tiles saying Copilot and ChatGPT, on a hill under a blue pixel sky",
-  "hash": "563044ce3af24fee"
- },
- {
-  "id": "vs--grok-vs-chatgpt",
-  "seo": "/vs/grok-vs-chatgpt",
-  "alt": "grok vs chatgpt: an indigo pixel bot beside tiles saying Grok and ChatGPT, on a hill under a blue pixel sky",
-  "hash": "976f36f328fecad0"
- },
- {
-  "id": "vs--perplexity-vs-claude",
-  "seo": "/vs/perplexity-vs-claude",
-  "alt": "perplexity vs claude: an indigo pixel bot beside tiles saying Perplexity and Claude, on a hill under a blue pixel sky",
-  "hash": "c44c6d309cb13170"
- },
- {
-  "id": "guides--claude-api-pricing",
-  "seo": "/guides/claude-api-pricing",
-  "alt": "claude api pricing by model: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
-  "hash": "7731e1ba7abdbf2a"
- },
- {
-  "id": "guides--claude-code-dangerously-skip-permissions",
-  "seo": "/guides/claude-code-dangerously-skip-permissions",
-  "alt": "claude code --dangerously-skip-permissions: three pixel bots in a line, heading for a shield, on a hill under a blue pixel sky",
-  "hash": "14b420642a8dbbc9"
  },
  {
   "id": "ai-plans",
@@ -2353,5 +2221,113 @@
   ],
   "alt": "the fine print, in plain words: a green pixel bot beside a shield, a friend next to it, on a hill under a blue pixel sky",
   "hash": "bd24d38b59fd380a"
+ },
+ {
+  "id": "is-claude-down",
+  "status": "/is-claude-down",
+  "alt": "is claude down? the same orange pixel bot twice on a hill, once awake and once asleep",
+  "hash": "93ca48952cf27639"
+ },
+ {
+  "id": "is-chatgpt-down",
+  "status": "/is-chatgpt-down",
+  "alt": "is chatgpt down? the same green pixel bot twice on a hill, once awake and once asleep",
+  "hash": "37b616b11ce69afb"
+ },
+ {
+  "id": "is-gemini-down",
+  "status": "/is-gemini-down",
+  "alt": "is gemini down? the same blue pixel bot twice on a hill, once awake and once asleep",
+  "hash": "afbe9d4c69217989"
+ },
+ {
+  "id": "is-grok-down",
+  "status": "/is-grok-down",
+  "alt": "is grok down? the same indigo pixel bot twice on a hill, once awake and once asleep",
+  "hash": "f4f5c4a70175db4d"
+ },
+ {
+  "id": "is-copilot-down",
+  "status": "/is-copilot-down",
+  "alt": "is github copilot down? the same purple pixel bot twice on a hill, once awake and once asleep",
+  "hash": "2e70ed1febe02148"
+ },
+ {
+  "id": "is-claude-code-down",
+  "status": "/is-claude-code-down",
+  "alt": "is claude code down? the same coral pixel bot twice on a hill, once awake and once asleep",
+  "hash": "ab436ec8ca4c3474"
+ },
+ {
+  "id": "is-codex-down",
+  "status": "/is-codex-down",
+  "alt": "is codex down? the same mint pixel bot twice on a hill, once awake and once asleep",
+  "hash": "e96a6bac25e1739c"
+ },
+ {
+  "id": "is-cursor-down",
+  "status": "/is-cursor-down",
+  "alt": "is cursor down? the same sky pixel bot twice on a hill, once awake and once asleep",
+  "hash": "69e7a7df4566631c"
+ },
+ {
+  "id": "is-perplexity-down",
+  "status": "/is-perplexity-down",
+  "alt": "is perplexity down? the same cyan pixel bot twice on a hill, once awake and once asleep",
+  "hash": "04fcf5d14ed5fd91"
+ },
+ {
+  "id": "is-openai-down",
+  "status": "/is-openai-down",
+  "alt": "is the openai api down? the same green pixel bot twice on a hill, once awake and once asleep",
+  "hash": "7690042b04c1d5b2"
+ },
+ {
+  "id": "is-deepseek-down",
+  "status": "/is-deepseek-down",
+  "alt": "is deepseek down? the same blue pixel bot twice on a hill, once awake and once asleep",
+  "hash": "0b647c5d0434efd3"
+ },
+ {
+  "id": "is-openrouter-down",
+  "status": "/is-openrouter-down",
+  "alt": "is openrouter down? the same purple pixel bot twice on a hill, once awake and once asleep",
+  "hash": "41021b6305a5dbe5"
+ },
+ {
+  "id": "is-mistral-down",
+  "status": "/is-mistral-down",
+  "alt": "is mistral down? the same orange pixel bot twice on a hill, once awake and once asleep",
+  "hash": "f048c5a74d209743"
+ },
+ {
+  "id": "is-replit-down",
+  "status": "/is-replit-down",
+  "alt": "is replit down? the same yellow pixel bot twice on a hill, once awake and once asleep",
+  "hash": "3345d9960986351d"
+ },
+ {
+  "id": "is-grok-bot-down",
+  "status": "/is-grok-bot-down",
+  "alt": "is grok bot down? the same pink pixel bot twice on a hill, once awake and once asleep",
+  "hash": "952d18b7ea322c0d"
+ },
+ {
+  "id": "status",
+  "status": "/status",
+  "alt": "which ai is down right now? seven pixel bots in a row on a hill, some awake and some asleep",
+  "hash": "cecb2835a3ae1b6e"
+ },
+ {
+  "id": "tools--usage-reset",
+  "status": "/tools/usage-reset",
+  "alt": "when does my limit reset? an orange pixel bot asleep beside a pink alarm clock on a hill",
+  "hash": "497afd4aac9695ac"
+ },
+ {
+  "id": "tools--token-counter",
+  "status": "/tools/token-counter",
+  "alt": "how many tokens is this? a purple owl bot reading a long paper receipt on a hill",
+  "hash": "dae9b84b3b8cc10b"
  }
 ]

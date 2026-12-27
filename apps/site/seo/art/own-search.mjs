@@ -2,7 +2,7 @@
 // so it never comes out of compose.mjs. drawn before some of the records were written: a page whose words end up saying
 // something else should get a new scene here. merged into own-scenes.mjs
 import { C } from './stage.mjs';
-import { house, pane, coins, shop, door, belt, board, tag, gate } from './pieces.mjs';
+import { house, coins, shop, door, belt, board } from './pieces.mjs';
 
 const lines = (s, x, y, list) => list.forEach(([w, c], i) => s.r(x, y + i * 28, w, 12, c));
 const table = (s, x, w, top) => { const g = s.at(x) + 6; s.box(x, w, 36, C.wood, { foot: top + 32, lip: C.cream }).r(x - w / 2 + 24, top + 32, 24, g - top - 32, C.bark).r(x + w / 2 - 48, top + 32, 24, g - top - 32, C.bark); return top; };
@@ -50,7 +50,7 @@ export const SEARCHED = {
   },
   '/vs/copilot-vs-chatgpt': {
     set: { sky: 'terraces', G: 438, clouds: [[620, 16]] },
-    draw: (s, b) => { s.box(350, 480, 370, C.lilac, { foot: 444, lip: C.purple }); [['p-chart', 230], ['p-folder', 350], ['s-mailbox', 470]].forEach(([p, x], i) => s.r(x - 54, 110, 108, 120, C.cream).prop(p, 96, x, { foot: 226 })); s.r(176, 262, 348, 150, C.cream).box(350, 250, 24, C.wood, { foot: 390 }).bot('pip', 'blue', 'focus', 96, 350, { foot: 370 }).box(350, 200, 60, C.paper, { foot: 508, label: 'Copilot', size: 42 }); shop(s, 980, 340, 230, 'ChatGPT', { c: C.pink }); s.bot('mochi', 'pink', 'happy', 90, 980, { foot: 372 }).bot('cheep', 'sun', 'look', 130, 720).bot('egg', 'mint', 'look', 90, 1230).say(b, 640, 136, { size: 36 }); },
+    draw: (s, b) => { s.box(350, 480, 370, C.lilac, { foot: 444, lip: C.purple }); [['p-chart', 230], ['p-folder', 350], ['s-mailbox', 470]].forEach(([p, x], _i) => s.r(x - 54, 110, 108, 120, C.cream).prop(p, 96, x, { foot: 226 })); s.r(176, 262, 348, 150, C.cream).box(350, 250, 24, C.wood, { foot: 390 }).bot('pip', 'blue', 'focus', 96, 350, { foot: 370 }).box(350, 200, 60, C.paper, { foot: 508, label: 'Copilot', size: 42 }); shop(s, 980, 340, 230, 'ChatGPT', { c: C.pink }); s.bot('mochi', 'pink', 'happy', 90, 980, { foot: 372 }).bot('cheep', 'sun', 'look', 130, 720).bot('egg', 'mint', 'look', 90, 1230).say(b, 640, 136, { size: 36 }); },
     alt: 'pixel art: an office cut open to show a chart, a folder and a mailbox upstairs and a blue bot at a desk below, marked Copilot, and an open kiosk outside marked ChatGPT',
   },
   '/guides/claude-code-status': {

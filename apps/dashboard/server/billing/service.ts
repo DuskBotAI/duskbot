@@ -521,6 +521,8 @@ export function createBillingService(options: BillingServiceOptions) {
   function abuseLocked(cloud: StoredCloud, reason: string | null, since: number): boolean {
     if (guard?.mode !== "on" || !reason?.startsWith("abuse_") || !cloud.backend) return false;
     const sub = freeTrialOf(cloud), lock = `${cloud.id}:${since}`;
+    // the card may be being charged for it right now: asked again once the provider answered
+    if (sub?.pendingChange) return false;
     const email = sub && (state.customers.find(row => row.accountId === sub.accountId)?.email || state.checkouts.find(row => row.id === sub.checkoutId)?.email);
     if (!sub || !email || guard.exempt(email) || guard.lockSeen(sub.accountId, lock)) return abusive(cloud);
     if (cloud.suspended === null) void clouds.suspend(cloud.id, "abuse_auto").catch(error => console.warn(`billing: blocking cloud ${cloud.id} failed, tried again (${(error as Error).message})`));
@@ -549,6 +551,9 @@ export function createBillingService(options: BillingServiceOptions) {
     if (guard?.mode !== "on") return 0;
     let blocked = 0;
     for (const cloud of clouds.all?.() ?? []) {
+      // a mining block that stopped the cloud and failed before the plan's cancel was stored
+      const mined = cloud.suspended === "abuse_auto" ? cloud.managed?.pools?.seenAt : null;
+      if (mined && !guard.lockSeen(cloud.accountId, `${cloud.id}:${mined}`)) try { abuseLocked(cloud, "abuse_pool_tries", mined); } catch (error) { console.warn(`billing: finishing the block of cloud ${cloud.id} failed, tried again (${(error as Error).message})`); }
       const lock = cloud.managed?.providerLock;
       if (!lock || lock.retry || lock.serverId !== cloud.serverId || guard.lockSeen(cloud.accountId, `${cloud.id}:${lock.since}`)) continue;
       try { if (abuseLocked(cloud, lock.reason, lock.since)) blocked++; } catch (error) { console.warn(`billing: answering the lock of cloud ${cloud.id} failed, tried again (${(error as Error).message})`); }

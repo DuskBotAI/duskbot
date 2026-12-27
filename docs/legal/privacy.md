@@ -1,6 +1,6 @@
 ## Privacy policy and controller
 
-Effective date: 12 November 2026. Last updated: 25 November 2026.
+Effective date: 12 November 2026. Last updated: 28 December 2026.
 
 dusk bot, the operator of the services (“dusk bot”, “we” or “us”), is the controller for personal data processed through the dusk bot services described here. You can contact privacy@dusk.bot about your information or this policy. Our website is dusk.bot. Our optional account dashboard is dusk.bot/dashboard. Our link service is link.dusk.bot.
 

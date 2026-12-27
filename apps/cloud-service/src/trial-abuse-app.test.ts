@@ -359,17 +359,29 @@ it("a store written before the rules, and one a newer build wrote, both load", a
 
 it("a trial cloud that keeps trying to reach mining pools is blocked and never charged; a paying customer's machine gets no such rules", async () => {
   const f = await fixture();
-  let tries = "new"; const asked = new Set<string>();
+  let tries = "0"; const asked = new Set<string>();
   const bad = await f.trial("hello@wikinime.com"), other = await f.trial("maria.lopez@gmail.com");
   await f.up(bad.cloud); await f.up(other.cloud);
-  f.api.onExec(({ machine, cmd }) => { if (!cmd.includes("dusk_pools")) return null; asked.add(machine.id); return { exitCode: 0, stdout: `pools ${machine.id === bad.cloud.serverId ? tries : "0"}\n` }; });
+  f.api.onExec(({ machine, cmd }) => { if (!cmd.includes("set always4")) return null; asked.add(machine.id); return { exitCode: 0, stdout: `pools ${machine.id === bad.cloud.serverId ? tries : "0"} 0\n` }; });
   f.state().invoices.push({ ...f.state().invoices[0]!, id: "inv_paid", accountId: other.id, status: "paid", amountCents: 2000 });
   await f.run(bad.cloud, () => asked.size > 0, 20);
   tries = "60";
+  // an upgrade that may be charging the card right now is never cancelled under it
+  const sub = f.state().subscriptions.find(row => row.id === bad.sub.id)! as { pendingChange?: unknown };
+  sub.pendingChange = { at: f.now() }; expect(f.billing.service.abuseLocked(bad.cloud, "abuse_pool_tries", 1)).toBe(false); expect(bad.cloud.suspended).toBeNull(); delete sub.pendingChange;
   await f.run(bad.cloud, () => bad.cloud.suspended !== null, 20);
   expect(bad.cloud).toMatchObject({ suspended: "abuse_auto", wantPower: "off" });
   await vi.waitFor(() => expect(f.billing.fake!.cancelNowCalls).toEqual([f.state().subscriptions.find(row => row.id === bad.sub.id)!.providerSubscriptionId]));
   expect(f.alerts(/mining-/)).toHaveLength(1);
   expect(f.billing.clouds.get(other.cloud.id)).toMatchObject({ suspended: null });
   expect([...asked]).toEqual([bad.cloud.serverId]);
+});
+
+it("a mining block that stopped the cloud but never stored the cancel is finished later", async () => {
+  const f = await fixture();
+  const bad = await f.trial("hello@wikinime.com"); await f.up(bad.cloud);
+  bad.cloud.managed!.pools = { serverId: bad.cloud.serverId!, at: f.now(), tries: 60, seenAt: f.now() };
+  await f.billing.clouds.suspend(bad.cloud.id, "abuse_auto");
+  f.billing.service.answerLocks();
+  await vi.waitFor(() => expect(f.billing.fake!.cancelNowCalls).toEqual([f.state().subscriptions.find(row => row.id === bad.sub.id)!.providerSubscriptionId]));
 });

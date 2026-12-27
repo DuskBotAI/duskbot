@@ -1,5 +1,5 @@
 // a page's own words as markdown, for assistants that read the site (served at <page>.md, see server.js). it is the same
-// text the html page shows: what is only decoration, navigation or the live demo is left out, a real screenshot keeps its alt text and caption
+// text the html page shows: what is only decoration, navigation or the live demo is left out, a real screenshot keeps its alt text and caption, and a figure its words
 const LABEL = new Set(['span', 'b', 'strong', 'small', 'time', 'i', 'em']);
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 const SKIP = new Set(['script', 'style', 'svg', 'figure', 'nav', 'button', 'template', 'form', 'dialog', 'video', 'iframe', 'select', 'noscript']);
@@ -63,6 +63,8 @@ export function pageMarkdown(html, { url, title, description, base }) {
         if (caption) put(line(caption));
         continue;
       }
+      // a figure's words are real text, so they stay; its little drawings do not
+      if (k.tag === 'figure' && /(?:^|\s)seo-fig(?:\s|$)/.test(attr(k, 'class') || '')) { flush(); walk(k); continue; }
       if (hidden(k)) continue;
       const h = /^h([1-6])$/.exec(k.tag);
       if (!BLOCK.has(k.tag)) { run.push(k); continue; }

@@ -174,3 +174,68 @@
   .seo-mascot { display: none; }
 }
 @media (pointer: coarse) { .seo-hubs a { padding: 10px 16px; } }
+
+/* a figure inside an article (seo/figures.mjs): small drawn scenes on the site's sky and grass, with real words under them */
+.doc.prose > .seo-fig { max-width: none; margin: 32px 0 8px; }
+.seo-fig { padding: 18px; border-radius: var(--r-xl); background: var(--t-sky); }
+.seo-fig figcaption { margin: 0 4px 14px; font-size: 17px; line-height: 1.3; letter-spacing: -0.02em; color: var(--ink); text-align: left; }
+.seo-fig figcaption b, .seo-fig p b { font-weight: 550; }
+.seo-fig p { margin: 0; }
+.seo-fig :is(ul, ol) { list-style: none; margin: 0; padding: 0; }
+.seo-fig li { margin: 0; padding: 0; }
+.seo-fig-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.seo-fig-cards:is(.n2, .n4) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.seo-fig-cards.plus, .seo-fig-cards.next { gap: 28px; }
+.seo-fig-cards > li, .seo-fig-night li { position: relative; border-radius: var(--r-l); background: #fff; }
+.seo-fig-cards > li > p { padding: 12px 14px 16px; }
+.seo-fig-cards b { display: block; font-size: 16px; line-height: 1.3; letter-spacing: -0.015em; color: var(--ink); }
+.seo-fig-cards span:not([class]) { display: block; margin-top: 4px; font-size: 14.5px; line-height: 1.45; font-weight: 500; color: var(--ink-2); }
+/* the pixel plus and arrow between two cards */
+.seo-fig-cards:is(.plus, .next) > li + li::before { content: ""; position: absolute; top: 48px; left: -26px; width: 24px; height: 24px; background: var(--ink); --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 1h2v2h2v2H5v2H3V5H1V3h2z'/%3E%3C/svg%3E"); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+.seo-fig-cards.next > li + li::before { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M4 1h1v1h1v1h1v2H6v1H5v1H4V5H1V3h3z'/%3E%3C/svg%3E"); }
+/* one scene: a flat sky, a stepped strip of grass, an object and a bot standing on it */
+.seo-pic { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 8px; height: 120px; padding-bottom: 14px; overflow: hidden; border-radius: var(--r-l) var(--r-l) 0 0; background: #90e4fc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='30' shape-rendering='crispEdges'%3E%3Cpath fill='%23c9f63f' d='M0 12h24V6h48V0h60v6h36v6h24v18H0z'/%3E%3Cpath fill='%23a9de33' d='M0 24h60v-6h72v6h60v6H0z'/%3E%3C/svg%3E") left bottom / 192px 30px repeat-x; }
+.seo-pic.dawn { background-color: #ffc4dd; }
+.seo-pic.night { background-color: #283b80; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='30' shape-rendering='crispEdges'%3E%3Cpath fill='%238fb52b' d='M0 12h24V6h48V0h60v6h36v6h24v18H0z'/%3E%3Cpath fill='%2378991f' d='M0 24h60v-6h72v6h60v6H0z'/%3E%3C/svg%3E"); }
+.seo-pic img { display: block; flex: none; margin: 0; border-radius: 0; image-rendering: pixelated; }
+.seo-pic-bot, .seo-fig-face, .seo-fig-face span { display: block; flex: none; line-height: 0; }
+.seo-pic svg, .seo-fig-face svg { display: block; overflow: visible; }
+.seo-pic-up { display: grid; justify-items: center; line-height: 0; }
+.seo-pic-up .seo-pic-bot { margin-bottom: -9px; z-index: 1; }
+/* the same three moments, once per place */
+.seo-fig-night + .seo-fig-night { margin-top: 16px; }
+.seo-fig-row { margin: 0 4px 8px !important; font-size: 15px; color: var(--ink); }
+.seo-fig-night ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.seo-fig-night li { border-radius: 0; overflow: hidden; }
+.seo-fig-night li:first-child { border-radius: var(--r-l) 0 0 var(--r-l); }
+.seo-fig-night li:last-child { border-radius: 0 var(--r-l) var(--r-l) 0; }
+.seo-fig-night .seo-pic { height: 100px; border-radius: 0; }
+.seo-fig-night li > p { padding: 10px 12px 14px; font-size: 14.5px; line-height: 1.4; }
+.seo-fig-night li b { display: block; color: var(--ink); }
+.seo-fig-night li p > span { color: var(--ink-2); font-weight: 500; }
+/* what goes ahead, what waits, what never happens */
+.seo-fig-lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.seo-fig-lanes.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.seo-fig-lanes > div { padding: 16px 16px 18px; border-radius: var(--r-l); background: #fff; }
+.seo-fig-lanes p b { display: block; margin: 12px 0 8px; font-size: 16px; line-height: 1.3; letter-spacing: -0.015em; color: var(--ink); }
+.seo-fig-lanes li { padding: 7px 0; font-size: 14.5px; line-height: 1.4; font-weight: 500; color: var(--ink-2); }
+.seo-fig-lanes .go { background: var(--t-lime); } .seo-fig-lanes .ask { background: var(--t-lemon); } .seo-fig-lanes .stop { background: var(--t-pink); }
+.seo-fig .seo-fig-note { margin: 14px 4px 0; font-size: 14.5px; line-height: 1.45; font-weight: 500; color: var(--ink-2); }
+@media (max-width: 760px) {
+  .seo-fig { padding: 14px; }
+  .seo-fig-cards, .seo-fig-cards:is(.n2, .n4), .seo-fig-lanes, .seo-fig-lanes.n2 { grid-template-columns: minmax(0, 1fr); }
+  .seo-fig-cards > li { display: grid; grid-template-columns: 124px minmax(0, 1fr); overflow: hidden; }
+  .seo-fig-cards .seo-pic { height: auto; min-height: 112px; border-radius: 0; gap: 4px; }
+  .seo-fig-cards .seo-pic > img { height: auto; max-width: 62px; }
+  .seo-fig-cards > li > p { align-self: center; padding: 12px 14px; }
+  .seo-fig-cards:is(.plus, .next) > li { overflow: visible; }
+  .seo-fig-cards:is(.plus, .next) .seo-pic { border-radius: var(--r-l) 0 0 var(--r-l); }
+  .seo-fig-cards:is(.plus, .next) > li + li::before { top: -26px; left: 50px; }
+  .seo-fig-cards.next > li + li::before { rotate: 90deg; }
+  .seo-fig-night .seo-pic { height: 88px; padding-bottom: 12px; gap: 2px; }
+  .seo-fig-night .seo-pic > img { height: auto; max-width: 48px; }
+  .seo-fig-night li > p { padding: 9px 9px 12px; font-size: 14px; }
+  .seo-fig-lanes > div { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; align-items: center; }
+  .seo-fig-lanes p b { margin: 0; }
+  .seo-fig-lanes ul { grid-column: 1 / -1; margin-top: 6px; }
+}

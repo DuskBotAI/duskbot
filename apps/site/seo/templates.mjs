@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { seoDir, HUBS } from './records.mjs';
 import { sceneId } from './art/scene.mjs';
+import { figures } from './figures.mjs';
 import { linkPlan, bodyLinks, closestSection } from './links.mjs';
 
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
@@ -289,8 +290,9 @@ export function templates(ctx) {
     const [w, h] = dims(''), [pw, ph] = dims('-phone');
     return `<figure class="shot seo-shot ${pick(r, ['sky', 'lilac', 'lime', 'lemon', 'pink'])}"><picture><source media="(max-width: 760px)" srcset="${src('-phone')}" width="${pw}" height="${ph}"><img src="${src('')}" srcset="${src('-660')} 660w, ${src('')} ${w}w" sizes="660px" alt="${esc(s.alt)}" width="${w}" height="${h}" loading="lazy" decoding="async"></picture><figcaption>${inline(s.caption)}</figcaption></figure>`;
   };
+  const figuresOf = figures({ esc, inline, kitSizes: SIZE });
   // the answer and the first useful thing (a table, steps, a message to copy) come before any picture. a screenshot sits
-  // under the section it shows; the drawn picture keeps two sections away from it
+  // under the section it shows; the drawn picture keeps two sections away from it, and never lands right by a figure
   function place(r, blocks) {
     const secs = blocks.map((b, i) => i).filter((i) => isSection(blocks[i]));
     const useful = r.kind === 'tool' ? 0 : secs.slice(0, 2).find((i) => /class="(?:table|seo-steps|seo-quick|code)\b/.test(blocks[i])) ?? secs[0] ?? 0;
@@ -304,6 +306,12 @@ export function templates(ctx) {
       after.set(at, shotFigure(r, s));
       if (Math.abs(at - useful) < 2) art = Math.min(at + 2, blocks.length - 1);
     }
+    for (const f of figuresOf(r)) {
+      const at = f.at === 'last' ? secs.at(-1) : secs.find((i) => headOf(blocks[i]) === esc(f.at || '').toLowerCase());
+      if (at === undefined) throw new Error(`${r.file}: a figure goes after "${f.at}", which is not a heading on the page (${secs.map((i) => headOf(blocks[i])).join('; ')})`);
+      after.set(at, `${f.html}\n${after.get(at) || ''}`);
+    }
+    if (r.figures?.length && after.has(art)) art = secs.find((i) => i > art && !after.has(i)) ?? secs.find((i) => !after.has(i)) ?? art;
     after.set(art, `${after.get(art) || ''}${hero(r)}`);
     return blocks.map((b, i) => (after.has(i) ? `${b.trimEnd()}\n${after.get(i)}\n` : b)).join('');
   }

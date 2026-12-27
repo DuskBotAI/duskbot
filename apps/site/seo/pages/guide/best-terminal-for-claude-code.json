@@ -52,7 +52,10 @@
           "allowed",
           "[[Ctrl V]]. previews from claude code 2.1.353[^13]"
         ],
-        "src": [1, 5]
+        "src": [
+          1,
+          5
+        ]
       },
       {
         "label": "kitty",
@@ -62,7 +65,10 @@
           "allowed",
           "[[Ctrl V]]. previews from claude code 2.1.353[^13]"
         ],
-        "src": [1, 6]
+        "src": [
+          1,
+          6
+        ]
       },
       {
         "label": "iterm2",
@@ -72,7 +78,10 @@
           "off by default. hold [[Option]] and drag",
           "[[Cmd V]] or [[Ctrl V]].[^2] previews need iterm2 3.7.9+ and claude code 2.1.354+[^13]"
         ],
-        "src": [1, 4]
+        "src": [
+          1,
+          4
+        ]
       },
       {
         "label": "apple terminal",
@@ -82,7 +91,10 @@
           "no automatic copy. hold [[Fn]] and drag",
           "[[Ctrl V]]"
         ],
-        "src": [1, 4]
+        "src": [
+          1,
+          4
+        ]
       },
       {
         "label": "windows terminal",
@@ -92,7 +104,10 @@
           "supported",
           "[[Alt V]] including wsl"
         ],
-        "src": [1, 9]
+        "src": [
+          1,
+          9
+        ]
       },
       {
         "label": "wezterm",
@@ -102,7 +117,10 @@
           "allowed",
           "[[Ctrl V]]. on windows or wsl, [[Alt V]]"
         ],
-        "src": [1, 10]
+        "src": [
+          1,
+          10
+        ]
       },
       {
         "label": "warp",
@@ -112,7 +130,10 @@
           "blocked by default",
           "[[Ctrl V]]. on windows or wsl, [[Alt V]]"
         ],
-        "src": [1, 11]
+        "src": [
+          1,
+          11
+        ]
       },
       {
         "label": "vs code terminal",
@@ -122,7 +143,10 @@
           "supported since 1.91",
           "[[Ctrl V]]. on windows or wsl, [[Alt V]]"
         ],
-        "src": [1, 12]
+        "src": [
+          1,
+          12
+        ]
       }
     ]
   },
@@ -155,7 +179,7 @@
     },
     {
       "q": "why does option+p type a symbol on my mac?",
-      "a": "your terminal may be using option to type special characters. claude code needs option as meta to switch models with [[Option P]].[^commands.claude-code-keyboard-shortcuts.switch_model] in ghostty, set `macos-option-as-alt` to `left` to keep the right option key for accents.[^5] in iterm2, choose **esc+** for the option keys under **settings**, **profiles**, **keys**, **general**.[^1]"
+      "a": "your terminal may be using option to type special characters. claude code needs option as meta to switch models with [[Option P]].[^commands.claude-code-keyboard-shortcuts.switch_model] \n\nghostty already treats option as alt on u.s. layouts. on other layouts, set `macos-option-as-alt` to `left` and keep the right option key for accents.[^5] in iterm2, choose **esc+** for the option keys under **settings**, **profiles**, **keys**, **general**.[^1]"
     },
     {
       "q": "does a new terminal make claude code ask before every edit?",

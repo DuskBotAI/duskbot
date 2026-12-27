@@ -173,7 +173,7 @@
     },
     {
       "h": "do perplexity and chatgpt train on my searches?",
-      "md": "yes, unless you opt out. both start with it switched on for personal accounts.\n\n- **perplexity.** open settings, then preferences, and turn off **ai data retention**.[^products.perplexity.training_on_your_chats]\n- **chatgpt.** open settings, then data controls, and turn off **improve the model for everyone**. you keep your chat history.[^products.chatgpt.training_on_your_chats]\n\ndo this before you paste in a draft that isn't yours to share."
+      "md": "yes, unless you opt out. it starts switched on for perplexity free, pro and max, and for personal chatgpt free, plus and pro. perplexity never trains on enterprise data. chatgpt leaves out business, enterprise and edu by default.\n\n- **perplexity.** open settings, then preferences, and turn off **ai data retention**.[^products.perplexity.training_on_your_chats] that only covers data collected after you opt out.\n- **chatgpt.** open settings, then data controls, and turn off **improve the model for everyone**. you keep your chat history.[^products.chatgpt.training_on_your_chats]\n\ndo this before you paste in a draft that isn't yours to share."
     }
   ],
   "method": "we compared the makers’ help articles and pricing on 28 december 2026. for features rolling out in stages, we used the plan and region in each announcement. our picks reflect how you find a source or revise a draft. we didn’t score accuracy.",

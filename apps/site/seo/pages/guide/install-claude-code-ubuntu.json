@@ -49,7 +49,9 @@
           "use ubuntu 20.04 or later with internet access",
           "claude code needs {{commands.claude-code-install.hardware}}"
         ],
-        "src": [1]
+        "src": [
+          1
+        ]
       },
       {
         "label": "native script",
@@ -57,7 +59,9 @@
           "run anthropic's script once for your linux account",
           "automatic updates on the `latest` channel by default. restart claude code to use the new version"
         ],
-        "src": [1]
+        "src": [
+          1
+        ]
       },
       {
         "label": "apt",
@@ -65,7 +69,9 @@
           "verify the key, add anthropic's repository and install the `claude-code` package",
           "choose `stable` or `latest`. you install updates through apt"
         ],
-        "src": [1]
+        "src": [
+          1
+        ]
       },
       {
         "label": "`Killed` during setup",
@@ -73,7 +79,10 @@
           "close other programs and retry. {{commands.claude-code-install-errors.memory_needed}}",
           "claude code still needs at least 4 gb of ram to run"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "ssh without a browser",
@@ -81,7 +90,9 @@
           "start sign-in on the server and open the terminal's link on your laptop",
           "the browser gives you a code. paste it into the ssh session, including the `#`"
         ],
-        "src": [2]
+        "src": [
+          2
+        ]
       }
     ]
   },
@@ -96,7 +107,7 @@
     },
     {
       "h": "how do i sign in over ssh without a browser on the server?",
-      "md": "use your laptop's browser for the sign-in. if the browser gets stuck on `localhost`, go back to the separate link above the paste prompt in your ssh terminal.[^2]\n\n1. at the claude code login prompt, press `c` to copy the link or select the whole address yourself.[^2]\n2. sign in on your laptop using that link. the browser will show a code.[^2]\n3. paste the code back into the same ssh session. keep the `#` in the middle and everything after it.[^2]\n\nif pasting does nothing, go back to the server shell and start a fresh login. open the new link on your laptop and paste the new code into the server terminal.[^2]\n\n```bash\nclaude auth login\n```\n\nconfirm the sign-in from the server shell.[^3][^5]\n\n```bash\nclaude auth status --text\n```\n\non a shared server, sign in under your own linux account. claude code keeps your login in `~/.claude/.credentials.json` on the server by default. sign in separately on each machine. copying the file between them can cause repeated logouts.[^3][^2]"
+      "md": "use your laptop's browser for the sign-in. if the browser gets stuck on `localhost`, go back to the separate link above the paste prompt in your ssh terminal.[^2]\n\n1. at the claude code login prompt, press `c` to copy the link or select the whole address yourself.[^2]\n2. sign in on your laptop using that link. the browser will show a code.[^2]\n3. paste the code back into the same ssh session. keep the `#` in the middle and everything after it.[^2]\n\nif pasting does nothing, go back to the server shell and start a fresh login. open the new link on your laptop and paste the new code into the server terminal.[^2]\n\n```bash\nclaude auth login\n```\n\nconfirm the sign-in from the server shell.[^3][^5]\n\n```bash\nclaude auth status --text\n```\n\non a shared server, sign in under your own linux account. claude code keeps your login as plain text in `~/.claude/.credentials.json` on the server by default. sign in separately on each machine. copying the file between them can cause repeated logouts.[^3][^2]"
     },
     {
       "h": "why does the claude code installer say killed on ubuntu?",

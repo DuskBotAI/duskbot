@@ -45,7 +45,9 @@
           "`grok.com/marketplace`",
           "search by bot or maker. choose **from grok bot team** for the team's templates"
         ],
-        "src": [1]
+        "src": [
+          1
+        ]
       },
       {
         "label": "open the grok bot gallery",
@@ -53,7 +55,10 @@
           "**connect apps** in the sidebar, then **bot templates**",
           "the gallery opens in your browser. look for the bot's instructions under **what it already knows**"
         ],
-        "src": [2, 4]
+        "src": [
+          2,
+          4
+        ]
       },
       {
         "label": "review a listing",
@@ -61,7 +66,10 @@
           "the maker, playbooks, jobs and apps",
           "look for what runs on a schedule and who gets the result. adding a third-party bot means accepting its terms"
         ],
-        "src": [4, 6]
+        "src": [
+          4,
+          6
+        ]
       },
       {
         "label": "add a copy",
@@ -69,7 +77,10 @@
           "**import bot** in the gallery or **add to grok bot** on a shared preview on x.ai",
           "you get a copy without the creator's computer, logins or chats. the copy can use your connected apps"
         ],
-        "src": [2, 7]
+        "src": [
+          2,
+          7
+        ]
       },
       {
         "label": "share a template",
@@ -77,7 +88,10 @@
           "in bot details, choose **share**, then **create a copy**. remove secrets before you choose **publish** and **copy link**",
           "{{commands.grok-bot-templates-and-marketplace.public_links}}. anyone with the link can read the bot's identity, description, skills and routines"
         ],
-        "src": [2, 6]
+        "src": [
+          2,
+          6
+        ]
       },
       {
         "label": "turn off the link",
@@ -85,14 +99,16 @@
           "**share**, then **delete template**",
           "the link stops working without deleting the original bot or its chats"
         ],
-        "src": [2]
+        "src": [
+          2
+        ]
       }
     ]
   },
   "sections": [
     {
       "h": "what should i read before adding a grok bot template?",
-      "md": "read the line under each app's name. a slack icon alone won't tell you whether a bot reads a channel or posts to it.[^4][^5]\n\n- **email inbox manager** uses gmail or outlook for [email triage](/use-cases/email-triage). its optional slack connection lets the bot search your team's messages for context before drafting a reply.[^4]\n- **overheard** sends a digest of brand mentions to your chat. if you choose slack delivery, the bot can post that digest to a channel you approve.[^5]\n\nread the playbooks to see where the bot stops for approval. email inbox manager's drafting playbook calls for your permission before sending. the cleanup playbook asks before archiving.[^4]\n\nlook for jobs that run on their own. email inbox manager lists its inbox sweep as disabled by default. if you enable the sweep, it can sort mail and draft replies each weekday.[^4]\n\ncheck **made by** against the name you expected. the marketplace lists bots from the grok bot team and other users.[^1] spacexsi doesn't verify the safety of third-party bots. when you add one, you accept the third-party bot terms.[^commands.grok-bot-templates-and-marketplace.third_party][^6]"
+      "md": "read the line under each app's name. a slack icon alone won't tell you whether a bot reads a channel or posts to it.[^4][^5]\n\n- **email inbox manager** uses gmail or outlook for [email triage](/use-cases/email-triage). its optional slack connection lets the bot search your team's messages for context before drafting a reply.[^4]\n- **overheard** sends a digest of brand mentions to your chat. if you choose slack delivery, the bot can post that digest to a channel you approve.[^5]\n\nread the playbooks to see where the bot stops for approval. email inbox manager's drafting playbook calls for your permission before sending. the cleanup playbook asks before archiving.[^4]\n\nlook for jobs that run on their own. email inbox manager lists its inbox sweep as disabled by default. if you enable the sweep, it can sort mail and draft replies twice each weekday.[^4]\n\ncheck **made by** against the name you expected. the marketplace lists bots from the grok bot team and other users.[^1] spacexsi doesn't verify the safety of third-party bots. when you add one, you accept the third-party bot terms.[^commands.grok-bot-templates-and-marketplace.third_party][^6]"
     },
     {
       "h": "can a new bot use apps i've already connected?",

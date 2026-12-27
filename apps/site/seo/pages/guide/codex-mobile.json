@@ -47,7 +47,10 @@
           "scan the qr code in chatgpt on your mac or windows pc, then choose the project",
           "{{commands.codex-mobile.awake}} with chatgpt open"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "work while your laptop sleeps",
@@ -55,7 +58,10 @@
           "choose **cloud**, then an environment",
           "each task gets its own workspace. you can skip pairing"
         ],
-        "src": [1, 3]
+        "src": [
+          1,
+          3
+        ]
       },
       {
         "label": "follow a task",
@@ -63,7 +69,10 @@
           "open the original chat to see progress or give new instructions",
           "chatgpt can notify you when codex needs an answer or finishes the task"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "decide whether a command can run",
@@ -71,7 +80,9 @@
           "open the request from your connected computer",
           "read the command and choose **approve** or **deny**"
         ],
-        "src": [1]
+        "src": [
+          1
+        ]
       },
       {
         "label": "review the fix",
@@ -79,7 +90,10 @@
           "open the changed files and test results",
           "the diff shows the lines codex added or removed"
         ],
-        "src": [1, 3]
+        "src": [
+          1,
+          3
+        ]
       }
     ]
   },
@@ -106,7 +120,7 @@
     },
     {
       "h": "why can't i see my computer in chatgpt on my phone?",
-      "md": "make sure chatgpt is running on the computer and **allow other devices to connect** is on. match both the account and the workspace on your phone to the ones on your computer.[^2]\n\n- **no codex or remote option?** update both apps. access depends on rollout and workspace settings. ask your admin whether **remote control** is enabled.[^2]\n- **signed out recently?** signing out turns off remote control but keeps the pairing. sign back in and turn remote control back on.[^2]\n- **old connection?** if you haven't used the connection since 8 june 2026, update both apps and pair again.[^2]\n- **computer listed, approval missing?** if the desktop chat is waiting for you, scan the qr code again or restart pairing from the computer.[^2]"
+      "md": "make sure chatgpt is running on the computer and **allow other devices to connect** is on. match both the account and the workspace on your phone to the ones on your computer.[^2]\n\n- **no codex or remote option?** update both apps. access depends on rollout and workspace settings. openai's codex mobile pages don't list countries. ask your admin whether **remote control** is enabled.[^2]\n- **signed out recently?** signing out turns off remote control but keeps the pairing. sign back in and turn remote control back on.[^2]\n- **old connection?** if you haven't used the connection since 8 june 2026, update both apps and pair again.[^2]\n- **computer listed, approval missing?** if the desktop chat is waiting for you, scan the qr code again or restart pairing from the computer.[^2]"
     }
   ],
   "faq": [

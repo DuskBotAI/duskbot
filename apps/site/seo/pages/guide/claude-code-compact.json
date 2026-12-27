@@ -115,7 +115,7 @@
     },
     {
       "h": "what does claude code remember after /compact?",
-      "md": "claude code keeps your requests and key pieces of code in the summary.[^5] an early correction you typed in chat can disappear. your file edits stay on disk.[^6]\n\n- **project instructions.** claude code rereads the root `CLAUDE.md` file, project-wide rules, auto memory and any plan it wrote in plan mode.[^4]\n- **folder rules.** claude code loads nested `CLAUDE.md` files and path-specific rules again when it needs them.[^commands.claude-code-compact.claude_md] the [claude code memory guide](/guides/claude-code-memory) shows where each rule belongs.\n- **background work.** commands and [subagents](/guides/claude-code-subagents) running in the background keep going. wait for their results before starting the same work again.[^4]\n\nif you see `Referenced file` next to a filename, claude has only the path. ask claude to read the file again before relying on a particular line.[^4]"
+      "md": "claude code keeps your requests and key pieces of code in the summary.[^5] an early correction you typed in chat can disappear. your file edits stay on disk.[^6]\n\n- **project instructions.** claude code rereads the root `CLAUDE.md` file, project-wide rules, auto memory and any plan it wrote in plan mode.[^4]\n- **folder rules.** claude code loads nested `CLAUDE.md` files and path-specific rules again when it needs them.[^commands.claude-code-compact.claude_md] the [claude code memory guide](/guides/claude-code-memory) shows where each rule belongs.\n- **skills.** claude code adds back the skills you used, up to a size limit. it cuts long ones from the end and drops the oldest first.[^4]\n- **background work.** commands and [subagents](/guides/claude-code-subagents) running in the background keep going. wait for their results before starting the same work again.[^4]\n\nif you see `Referenced file` next to a filename, claude has only the path. ask claude to read the file again before relying on a particular line.[^4]"
     },
     {
       "h": "can i compact just part of the conversation?",
@@ -145,7 +145,7 @@
     },
     {
       "q": "can i turn off auto-compact and still use /compact?",
-      "a": "yes. turn off **auto-compact** in claude code’s settings. that also stops idle summaries.[^10] if the window fills, new messages can fail until you make room.[^12]\n\nthis environment setting also leaves the manual command available while stopping automatic summaries.[^commands.claude-code-compact.disable_auto]\n\n```text\nDISABLE_AUTO_COMPACT=1\n```\n\nif the manual command is missing too, look for this second variable. it disables all compaction, including the rewind menu’s summary options.[^commands.claude-code-compact.disable_all]\n\n```text\nDISABLE_COMPACT=1\n```"
+      "a": "yes. turn off **auto-compact** in claude code’s settings. that also stops idle summaries.[^10] if the window fills, new messages can fail until you make room.[^12]\n\nin bash or zsh, you can also set a variable before you launch claude code from that terminal. it stops automatic summaries and leaves the manual command available.[^commands.claude-code-compact.disable_auto]\n\n```text\nexport DISABLE_AUTO_COMPACT=1\n```\n\nif the manual command is missing too, look for this second variable. it disables all compaction, including the rewind menu’s summary options.[^commands.claude-code-compact.disable_all]\n\n```text\nDISABLE_COMPACT=1\n```"
     },
     {
       "q": "why does claude code keep compacting?",

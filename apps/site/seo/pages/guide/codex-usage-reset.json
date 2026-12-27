@@ -107,7 +107,7 @@
   "sections": [
     {
       "h": "how do i see my codex reset time in the terminal?",
-      "md": "type this at the chat prompt in the codex cli, openai's coding agent for the terminal.[^commands.codex-usage-reset.cli_check]\n\n```text\n/status\n```\n\nlook for **resets** beside the percentage left.[^4] the codex cli shows the time on the machine running it. over ssh, that can be the server's time zone.[^5]\n\nif the time is missing, look up the same limit in chatgpt under **settings > usage**.[^commands.codex-usage-reset.see_reset_time] use the [reset calculator](/tools/usage-reset) to work out when you can start again.\n\nboth slash commands are from the docs, read 28 december 2026.[^commands.codex-status.status_command]"
+      "md": "type this at the chat prompt in the codex cli, openai's coding agent for the terminal.[^commands.codex-usage-reset.cli_check]\n\n```text\n/status\n```\n\nlook for **resets** beside the percentage left.[^4] the codex cli shows the time on the machine running it. over ssh, that can be the server's time zone.[^5]\n\nif the time is missing, look up the same limit in chatgpt under **settings > usage**.[^commands.codex-usage-reset.see_reset_time] on plus or business standard, use the [reset calculator](/tools/usage-reset) to work out when your five hours end.\n\nboth slash commands are from the docs, read 28 december 2026.[^commands.codex-status.status_command]"
     },
     {
       "h": "when do the five hours start?",

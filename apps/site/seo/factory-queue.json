@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 86,
+ "ready": 100,
  "pages": [
   {
    "order": 1,
@@ -580,7 +580,7 @@
    "search": "google ai vs chatgpt",
    "volume": 720,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "google ai mode vs chatgpt",
     "chatgpt vs google ai",
@@ -592,7 +592,8 @@
     "products.gemini",
     "products.chatgpt"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 26,
@@ -801,7 +802,7 @@
    "search": "perplexity vs chatgpt",
    "volume": 6600,
    "difficulty": 13,
-   "ready": false,
+   "ready": true,
    "also": [
     "chatgpt vs perplexity",
     "is perplexity better than chatgpt"
@@ -813,7 +814,8 @@
     "plans.perplexity",
     "plans.chatgpt"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 36,
@@ -2021,7 +2023,7 @@
    "search": "openclaw mcp",
    "volume": 480,
    "difficulty": 7,
-   "ready": false,
+   "ready": true,
    "also": [
     "openclaw mcp server",
     "add mcp to openclaw"
@@ -2030,7 +2032,8 @@
    "facts": [
     "commands.openclaw-mcp"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 90,
@@ -2041,7 +2044,7 @@
    "search": "install claude code ubuntu",
    "volume": 880,
    "difficulty": 13,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude code linux",
     "install claude code linux",
@@ -2053,7 +2056,8 @@
     "commands.claude-code-install-errors",
     "commands.claude-code-update"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 91,
@@ -2064,7 +2068,7 @@
    "search": "claude code openrouter",
    "volume": 880,
    "difficulty": 13,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude code with openrouter",
     "use openrouter with claude code"
@@ -2074,7 +2078,8 @@
     "commands.claude-code-openrouter",
     "commands.claude-code-ollama-and-gateways"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 92,
@@ -2085,7 +2090,7 @@
    "search": "claude code settings",
    "volume": 880,
    "difficulty": 13,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude code settings.json",
     "claude code config",
@@ -2096,7 +2101,8 @@
     "commands.claude-code-settings",
     "commands.claude-code-modes"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 93,
@@ -2107,7 +2113,7 @@
    "search": "best terminal for claude code",
    "volume": 590,
    "difficulty": 9,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude code terminal",
     "ghostty claude code",
@@ -2118,7 +2124,8 @@
     "commands.claude-code-terminals",
     "commands.claude-code-keyboard-shortcuts"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 94,
@@ -2129,7 +2136,7 @@
    "search": "openclaw architecture",
    "volume": 590,
    "difficulty": 9,
-   "ready": false,
+   "ready": true,
    "also": [
     "how does openclaw work",
     "openclaw gateway",
@@ -2140,7 +2147,8 @@
     "commands.openclaw-architecture",
     "commands.openclaw-memory"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 95,
@@ -2151,7 +2159,7 @@
    "search": "claude code rules",
    "volume": 720,
    "difficulty": 12,
-   "ready": false,
+   "ready": true,
    "also": [
     ".claude/rules",
     "claude rules file",
@@ -2162,7 +2170,8 @@
     "commands.claude-code-rules",
     "commands.claude-code-memory"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 96,
@@ -2173,7 +2182,7 @@
    "search": "claude code compact",
    "volume": 480,
    "difficulty": 8,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude code /compact",
     "claude code auto compact",
@@ -2184,7 +2193,8 @@
     "commands.claude-code-compact",
     "commands.claude-code-costs"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 97,
@@ -2195,7 +2205,7 @@
    "search": "codex usage reset",
    "volume": 1000,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "codex reset tracker 1000/0",
     "codex usage reset 720/15",
@@ -2207,7 +2217,8 @@
     "commands.codex-usage-reset",
     "commands.codex-status"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 98,
@@ -2288,7 +2299,7 @@
    "search": "codex cli install",
    "volume": 5400,
    "difficulty": 10,
-   "ready": false,
+   "ready": true,
    "also": [
     "install codex cli",
     "codex install",
@@ -2301,7 +2312,8 @@
     "commands.codex-sign-in",
     "commands.codex-update"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 100,
@@ -2958,7 +2970,7 @@
    "search": "codex mobile",
    "volume": 1600,
    "difficulty": 9,
-   "ready": false,
+   "ready": true,
    "also": [
     "codex on phone",
     "codex ios",
@@ -2968,7 +2980,8 @@
    "facts": [
     "commands.codex-mobile"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 107,
@@ -3122,7 +3135,7 @@
    "search": "grok bot marketplace",
    "volume": 1900,
    "difficulty": 13,
-   "ready": false,
+   "ready": true,
    "also": [
     "grok bot templates 720/15",
     "grok bot gallery"
@@ -3131,7 +3144,8 @@
    "facts": [
     "commands.grok-bot-templates-and-marketplace"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 109,

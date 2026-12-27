@@ -48,7 +48,10 @@
           "`/logout` once inside claude code",
           "clears the saved login and key approval. skip if you never signed in"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "openrouter key",
@@ -56,7 +59,9 @@
           "`OPENROUTER_API_KEY`",
           "load your openrouter key first"
         ],
-        "src": [1]
+        "src": [
+          1
+        ]
       },
       {
         "label": "gateway",
@@ -64,7 +69,9 @@
           "`ANTHROPIC_BASE_URL`",
           "`https://openrouter.ai/api` without `/v1`"
         ],
-        "src": [1]
+        "src": [
+          1
+        ]
       },
       {
         "label": "key to send",
@@ -72,7 +79,9 @@
           "`ANTHROPIC_AUTH_TOKEN`",
           "`\"$OPENROUTER_API_KEY\"` in bash or zsh"
         ],
-        "src": [1]
+        "src": [
+          1
+        ]
       },
       {
         "label": "key to clear",
@@ -80,7 +89,9 @@
           "`ANTHROPIC_API_KEY`",
           "`\"\"` with nothing between the quotes"
         ],
-        "src": [1]
+        "src": [
+          1
+        ]
       },
       {
         "label": "after restarting",
@@ -88,7 +99,10 @@
           "`/status` in claude code",
           "both `https://openrouter.ai/api` and `ANTHROPIC_AUTH_TOKEN`"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "after a prompt",
@@ -96,7 +110,9 @@
           "model and spend in openrouter activity",
           "{{commands.claude-code-openrouter.billing}}"
         ],
-        "src": [1]
+        "src": [
+          1
+        ]
       },
       {
         "label": "model support",
@@ -104,7 +120,10 @@
           "claude models",
           "openrouter guarantees compatibility only when anthropic serves the request"
         ],
-        "src": [1, 3]
+        "src": [
+          1,
+          3
+        ]
       },
       {
         "label": "unavailable features",
@@ -112,7 +131,9 @@
           "remote control and voice dictation",
           "to restore both, remove the gateway key and url, then sign in to claude.ai"
         ],
-        "src": [2]
+        "src": [
+          2
+        ]
       }
     ]
   },
@@ -143,13 +164,13 @@
     },
     {
       "h": "where does my code go?",
-      "md": "openrouter sends your prompt and any code in it to the provider that runs the model.[^10] the standard openrouter address uses global routing. if your code must stay in a specific country, don't use the address above.[^8]\n\nopenrouter records usage details. prompt logging and use of your prompts to improve openrouter are off by default. openrouter can still keep content for safety reviews or legal reasons.[^6] providers have separate storage and training policies. in openrouter privacy settings, opt out of providers that train on your data.[^7]\n\nclaude code can still send usage metrics to anthropic and third-party logging services outside the gateway. set `DISABLE_TELEMETRY=1` to stop those metrics. this also stops claude code from fetching feature flags, which can keep remote control off after you switch back.[^9]"
+      "md": "openrouter sends your prompt and any code in it to the provider that runs the model.[^10] the standard openrouter address uses global routing. if your code must stay in a specific country, don't use the address above.[^8]\n\nopenrouter records usage details. prompt logging and use of your prompts to improve openrouter are off by default. openrouter can still keep content flagged as child abuse material. it also sorts a small sample of prompts into categories, stored anonymously.[^6]\n\nsome models run on safety retention endpoints. there, openrouter or the provider may keep any prompt or reply to prevent abuse. pick **zdr only** in openrouter's privacy settings to leave those out.[^6]\n\nproviders have separate storage and training policies. in openrouter privacy settings, opt out of providers that train on your data.[^7]\n\nclaude code can still send usage metrics to anthropic and third-party logging services outside the gateway. set `DISABLE_TELEMETRY=1` to stop those metrics. this also stops claude code from fetching feature flags, which can keep remote control off after you switch back.[^9]"
     }
   ],
   "faq": [
     {
       "q": "do openrouter credits count against my claude plan limit?",
-      "a": "no. when you put the openrouter key in `ANTHROPIC_AUTH_TOKEN`, openrouter charges your credits. your claude plan limits don't apply to those requests.[^commands.claude-code-openrouter.billing][^commands.claude-code-ollama-and-gateways.gateway_billing]\n\nopenrouter also offers a separate setup that keeps your claude.ai login active. eligible anthropic requests use your plan and stop at its limit. regional routing, zero data retention and hipaa requests still use credits.[^5]"
+      "a": "no. when you put the openrouter key in `ANTHROPIC_AUTH_TOKEN`, openrouter charges your credits. on its standard pay-as-you-go plan, buying credits by card adds a 5.5% fee, with a minimum of $0.80.[^13] your claude plan limits don't apply to those requests.[^commands.claude-code-openrouter.billing][^commands.claude-code-ollama-and-gateways.gateway_billing]\n\nopenrouter also offers a separate setup that keeps your claude.ai login active. eligible anthropic requests use your plan and stop at its limit. regional routing, zero data retention and hipaa requests still use credits.[^5]"
     },
     {
       "q": "can i use any openrouter model with claude code?",
@@ -219,6 +240,11 @@
     {
       "label": "zsh on saving commands in shell history",
       "url": "https://zsh.sourceforge.io/Doc/Release/Parameters.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openrouter on fees for buying credits",
+      "url": "https://openrouter.ai/docs/faq",
       "checked": "2026-12-28"
     }
   ],

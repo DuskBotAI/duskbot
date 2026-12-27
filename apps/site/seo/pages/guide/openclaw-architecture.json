@@ -181,7 +181,7 @@
     },
     {
       "h": "who gets my message if i have several agents?",
-      "md": "the most specific matching rule, called a binding, picks the agent. a rule for your chat beats one for the telegram account.[^20] if no rule matches, the configured system agent takes the message. with several agents and no fallback owner, nobody gets it.[^commands.openclaw-architecture.agents]\n\nspelling matters. a binding that names an unknown agent stops with an error. a webhook mapping that names one falls back to your default agent instead, with that agent's tools.[^31]\n\ndirect messages to the same agent share history by default, even across chat apps. to separate conversations by sender and channel, set `session.dmScope` to the `per-channel-peer` option.[^21]\n\nopenclaw gives each agent its own files and transcripts. agents can still read each other's sessions by default.[^commands.openclaw-architecture.agents] for people who need privacy from each other, use separate gateways under different operating system accounts or on separate machines.[^28]"
+      "md": "the most specific matching rule, called a binding, picks the agent. a rule for your chat beats one for the telegram account.[^20] if no rule matches, the configured system agent takes the message. \n\nwith several agents and no fallback owner, nobody gets it at first. telegram messages are kept for a while and can still be delivered after you add a rule.[^commands.openclaw-architecture.agents]\n\nspelling matters. a binding that names an unknown agent stops with an error. a webhook mapping that names one falls back to your default agent instead, with that agent's tools.[^31]\n\ndirect messages to the same agent share history by default, even across chat apps. to separate conversations by sender and channel, set `session.dmScope` to the `per-channel-peer` option.[^21]\n\nopenclaw gives each agent its own files and transcripts. agents can still read each other's sessions by default.[^commands.openclaw-architecture.agents] for people who need privacy from each other, use separate gateways under different operating system accounts or on separate machines.[^28]"
     },
     {
       "h": "can openclaw read files outside the workspace?",
@@ -199,7 +199,7 @@
     },
     {
       "q": "does openclaw send my chats with usage reports?",
-      "a": "no. openclaw's update service gets version and system details by default. feature statistics are optional. neither report includes chats or prompts. setting `update.checkOnStart` to `false` stops the gateway's automatic reports and automatic updates.[^26]"
+      "a": "no. by default, openclaw's update service gets version and system details, an installation count and whether updates worked. each update check is stored with an approximate location, down to the city. feature statistics are optional. none of these include chats or prompts. setting `update.checkOnStart` to `false` stops the gateway's automatic reports and automatic updates.[^26]"
     },
     {
       "q": "does deleting a telegram message erase openclaw's copy?",

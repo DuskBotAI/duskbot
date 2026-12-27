@@ -36,7 +36,7 @@
   "answer": "codex cli is openai's coding agent for your terminal. run `npm install -g @openai/codex` if you have npm, or use openai's installer for macos, linux or windows.[^commands.codex-install.npm] in your project folder, run `codex` and choose **sign in with chatgpt** to use your plan.[^commands.codex-install.first_run][^commands.codex-sign-in.methods] openai bills api key usage separately.[^commands.codex-sign-in.api_billing]",
   "table": {
     "h": "which codex cli install command do i need?",
-    "intro": "if you don't have npm, use openai's standalone installer. both commands below run a downloaded script immediately. to read the script first, open its address in your browser.\n\ninstall commands from the docs, read 28 december 2026.[^commands.codex-install.unix_script]\n\non **macos or linux**, run this in your terminal. on **wsl2**, run it inside the linux shell.[^commands.codex-install.wsl]\n\n```sh\n{{agents.codex.install_command}}\n```\n\non **windows**, open a new powershell window. this command bypasses powershell's execution policy for this run, so the script can run without warning.[^1] if you already have npm, the npm command keeps that policy in place.[^commands.codex-install.windows_script]\n\n```powershell\npowershell -ExecutionPolicy ByPass -c \"irm https://chatgpt.com/codex/install.ps1 | iex\"\n```\n\nafter installation, open a new terminal to see which copy of codex starts.[^3][^4]",
+    "intro": "if you don't have npm, use openai's standalone installer. both commands below run a downloaded script immediately. to read the script first, open its address in your browser.\n\ninstall commands from the docs, read 28 december 2026.[^commands.codex-install.unix_script]\n\non **macos or linux**, run this in your terminal. on **wsl2**, run it inside the linux shell.[^commands.codex-install.wsl]\n\n```sh\n{{agents.codex.install_command}}\n```\n\non **windows**, open a new powershell window. this command bypasses powershell's execution policy for this run, so the script can run without warning.[^1] if you already have npm, you can use the npm command below instead.[^commands.codex-install.windows_script]\n\n```powershell\npowershell -ExecutionPolicy ByPass -c \"irm https://chatgpt.com/codex/install.ps1 | iex\"\n```\n\nafter installation, open a new terminal to see which copy of codex starts.[^3][^4]",
     "cols": [
       "where or when",
       "what to use",
@@ -130,7 +130,7 @@
     },
     {
       "h": "how do i sign in with my chatgpt plan?",
-      "md": "choose **sign in with chatgpt** the first time you start codex in your project folder.[^commands.codex-install.first_run]\n\n```sh\ncodex\n```\n\nwhen the browser opens, use the account that has your plan. on a work account, your workspace admin controls access.[^commands.codex-sign-in.methods]\n\nas of 28 december 2026, openai lists [codex cli access](/ai-plans/codex) for chatgpt plus, pro, business, edu and enterprise.[^6] for free and go, the pricing table lists desktop access, subject to rollout. it doesn't list cli access for either plan.[^7]\n\ninside codex, see how much of your [chatgpt allowance](/ai-plans/chatgpt-limits) remains before you start a task.[^7]\n\n```text\n/status\n```\n\non plus and pro, eligible requests can automatically spend credits you already have once you reach the included limit.[^7]"
+      "md": "choose **sign in with chatgpt** the first time you start codex in your project folder.[^commands.codex-install.first_run]\n\n```sh\ncodex\n```\n\nwhen the browser opens, use the account that has your plan. on a work account, your workspace admin controls access.[^commands.codex-sign-in.methods]\n\nas of 28 december 2026, openai lists [codex cli access](/ai-plans/codex) for chatgpt plus, pro, business, edu and enterprise.[^6] openai's pages differ on free and go. its help page says codex is included and names the cli as one way to sign in.[^14] its pricing page lists only the desktop app for both, subject to rollout.[^7]\n\ninside codex, see how much of your [chatgpt allowance](/ai-plans/chatgpt-limits) remains before you start a task.[^7]\n\n```text\n/status\n```\n\non plus and pro, eligible requests can automatically spend credits you already have once you reach the included limit.[^7]"
     },
     {
       "h": "why didn't codex ask me to sign in?",
@@ -223,6 +223,11 @@
     {
       "label": "openai on codex usage data and turning off analytics",
       "url": "https://learn.chatgpt.com/docs/config-file/config-advanced",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai help on codex across chatgpt plans",
+      "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
       "checked": "2026-12-28"
     }
   ],

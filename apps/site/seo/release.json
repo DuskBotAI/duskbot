@@ -1921,6 +1921,101 @@
    "status": "draft",
    "stock": "loop",
    "score": 45
+  },
+  "/guides/ai-agents-for-business": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/ai-agents-for-small-business": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/ai-sales-agent": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/ai-for-real-estate-agents": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/ai-agents-for-ecommerce": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/best-ai-for-data-analysis": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/ai-project-manager": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/ai-agent-you-can-text": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/ai-plans/openrouter": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/ai-plans/perplexity": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/ai-plans/zapier": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/best-ai-assistant": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/best-private-ai": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/best-free-ai-agent": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/open-source-ai-assistant": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/ai-assistant-for-mac": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/ai-assistant-for-windows": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/ai-assistant-for-linux": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/best-computer-use-agent": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
   }
  }
 }

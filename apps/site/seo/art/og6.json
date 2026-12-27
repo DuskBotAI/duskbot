@@ -624,16 +624,106 @@
   "hash": "f9fbecd0a9d8ec52"
  },
  {
+  "id": "guides--ai-agent-you-can-text",
+  "seo": "/guides/ai-agent-you-can-text",
+  "alt": "ai agent you can text: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
+  "hash": "e2545bbdc55876e7"
+ },
+ {
+  "id": "guides--ai-agents-for-business",
+  "seo": "/guides/ai-agents-for-business",
+  "alt": "ai agents for business: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
+  "hash": "4e94c694197602ef"
+ },
+ {
+  "id": "guides--ai-agents-for-ecommerce",
+  "seo": "/guides/ai-agents-for-ecommerce",
+  "alt": "ai agents for ecommerce: three pixel bots in a line, heading for a shopping bag, on a hill under a blue pixel sky",
+  "hash": "717d6e9be25e5866"
+ },
+ {
+  "id": "guides--ai-agents-for-small-business",
+  "seo": "/guides/ai-agents-for-small-business",
+  "alt": "ai agents for small business: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
+  "hash": "7921b335cabb797c"
+ },
+ {
+  "id": "guides--ai-assistant-for-linux",
+  "seo": "/guides/ai-assistant-for-linux",
+  "alt": "ai assistant for linux: three pixel bots in a line, heading for a parcel, on a hill under a blue pixel sky",
+  "hash": "f50f2f7ab97218a8"
+ },
+ {
+  "id": "guides--ai-assistant-for-mac",
+  "seo": "/guides/ai-assistant-for-mac",
+  "alt": "ai assistant for mac: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "ae7142f3f1eb9ce2"
+ },
+ {
+  "id": "guides--ai-assistant-for-windows",
+  "seo": "/guides/ai-assistant-for-windows",
+  "alt": "ai assistant for windows: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
+  "hash": "f7e29e03a19dea4a"
+ },
+ {
+  "id": "guides--ai-for-real-estate-agents",
+  "seo": "/guides/ai-for-real-estate-agents",
+  "alt": "ai for real estate agents: three pixel bots in a line, heading for a little house, on a hill under a blue pixel sky",
+  "hash": "138e40c899b99528"
+ },
+ {
+  "id": "guides--ai-project-manager",
+  "seo": "/guides/ai-project-manager",
+  "alt": "ai project manager: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
+  "hash": "66c0ead25956567e"
+ },
+ {
+  "id": "guides--ai-sales-agent",
+  "seo": "/guides/ai-sales-agent",
+  "alt": "ai sales agent: three pixel bots in a line, heading for a mailbox, on a hill under a blue pixel sky",
+  "hash": "3fb49f0a5f46d505"
+ },
+ {
   "id": "guides--apps-that-use-your-ai-subscription",
   "seo": "/guides/apps-that-use-your-ai-subscription",
   "alt": "who can use your ai plan?: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
   "hash": "3202eb6d8e2da205"
  },
  {
+  "id": "guides--best-ai-assistant",
+  "seo": "/guides/best-ai-assistant",
+  "alt": "best ai assistant: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
+  "hash": "1a0abb8d0a2cbdb8"
+ },
+ {
+  "id": "guides--best-ai-for-data-analysis",
+  "seo": "/guides/best-ai-for-data-analysis",
+  "alt": "ai for data analysis: three pixel bots in a line, heading for a chart, on a hill under a blue pixel sky",
+  "hash": "6d5715ad19032c04"
+ },
+ {
+  "id": "guides--best-computer-use-agent",
+  "seo": "/guides/best-computer-use-agent",
+  "alt": "what's the best computer use agent?: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
+  "hash": "8245e11d532b386e"
+ },
+ {
+  "id": "guides--best-free-ai-agent",
+  "seo": "/guides/best-free-ai-agent",
+  "alt": "what's the best free ai agent?: three pixel bots in a line, heading for a coin purse, on a hill under a blue pixel sky",
+  "hash": "faade8058c6f6ae1"
+ },
+ {
   "id": "guides--best-model-for-openclaw",
   "seo": "/guides/best-model-for-openclaw",
   "alt": "best model for openclaw: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
   "hash": "ee711b11442cffbd"
+ },
+ {
+  "id": "guides--best-private-ai",
+  "seo": "/guides/best-private-ai",
+  "alt": "what's the best private ai assistant?: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
+  "hash": "57aa9ca2e0243cc6"
  },
  {
   "id": "guides--chatgpt-scheduled-tasks",
@@ -808,6 +898,12 @@
   "seo": "/guides/oh-my-claude-code",
   "alt": "oh my claude code: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
   "hash": "29d695903d28bcf6"
+ },
+ {
+  "id": "guides--open-source-ai-assistant",
+  "seo": "/guides/open-source-ai-assistant",
+  "alt": "open source ai assistant: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
+  "hash": "04cfa996a195f622"
  },
  {
   "id": "guides--openclaw-clawdbot-moltbot-explained",

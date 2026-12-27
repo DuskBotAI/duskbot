@@ -16,7 +16,7 @@ after each action, it looks again to decide what comes next. that helps with fid
 
 a computer-use agent is an ai that uses the visible controls on a computer to carry out a task.
 
-see also: [browser agent](https://dusk.bot/glossary/browser-agent), [a bot's computer](https://dusk.bot/ai-agent-that-controls-your-computer), [agent memory](https://dusk.bot/glossary/agent-memory), [human in the loop](https://dusk.bot/glossary/human-in-the-loop)
+see also: [browser agent](https://dusk.bot/glossary/browser-agent), [a bot's computer](https://dusk.bot/ai-agent-that-controls-your-computer), [human in the loop](https://dusk.bot/glossary/human-in-the-loop)
 
 ## an example
 
@@ -57,8 +57,8 @@ a screenshot can answer a question about a visible detail. to open a menu or com
 - [**is it safe to let ai control your computer?** a signed-in browser can still send mail.](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
 - [**claude code for non-developers** was saturday ever confirmed?](https://dusk.bot/guides/claude-code-for-non-developers)
 - [**does claude cowork work on windows and linux?** try the computer you already have.](https://dusk.bot/guides/claude-cowork-windows)
+- [**what is agent memory?** give temporary facts an end date.](https://dusk.bot/glossary/agent-memory)
 - [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 - [**what is an ai routine?** give the repeat job a finish line.](https://dusk.bot/glossary/ai-routine)
-- [**what is an always-on ai agent?** will the report be ready by 7 am?](https://dusk.bot/glossary/always-on-ai-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -99,6 +99,7 @@ struct RoomView: View {
       .onScrollGeometryChange(for: CGFloat.self) { $0.visibleRect.height - $0.contentInsets.top - $0.contentInsets.bottom } action: { _, now in visibleHeight = now }
       .onScrollGeometryChange(for: CGFloat.self) { max(0, $0.contentSize.height - ($0.visibleRect.maxY - $0.contentInsets.bottom)) } action: { _, now in fromEnd = now }
       .onChange(of: focused) {
+        if !focused, draft.isBlank { draft = "" }
         // the keyboard takes the end's room: someone reading it keeps it in view
         guard focused, fromEnd < 120 else { return }
         Task {

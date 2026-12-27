@@ -144,6 +144,9 @@ struct ComposerBar: View {
                             imageRoom: UploadLimits.maxImages - model.imageCount) { picks in
       AttachmentIntake.accept(picks, into: model) { consent.upload($0, session: session) }
     })
+    .onChange(of: isFocused) { _, focused in
+      if !focused, !model.hasText, !model.text.isEmpty { model.text = "" }
+    }
     .onChange(of: reply.target?.id) { _, id in
       if id != nil, !dictation.isActive { isFocused = true }
     }

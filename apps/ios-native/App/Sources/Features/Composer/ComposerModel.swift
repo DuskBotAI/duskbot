@@ -107,7 +107,7 @@ final class ComposerModel {
     self.text = text
   }
 
-  var hasText: Bool { !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+  var hasText: Bool { !text.isBlank }
   var hasPendingUploads: Bool { attachments.contains { $0.isPending } }
   var hasFailedUploads: Bool { attachments.contains { if case .failed = $0.phase { true } else { false } } }
   var imageCount: Int { attachments.filter(\.isImage).count }
@@ -143,7 +143,7 @@ final class ComposerDrafts {
   private var saved: [String: String]
 
   private init() {
-    saved = UserDefaults.standard.dictionary(forKey: Self.defaultsKey) as? [String: String] ?? [:]
+    saved = (UserDefaults.standard.dictionary(forKey: Self.defaultsKey) as? [String: String] ?? [:]).filter { !$0.value.isBlank }
   }
 
   static func key(botId: String?, threadId: String?) -> String {
@@ -174,9 +174,14 @@ final class ComposerDrafts {
   }
 
   fileprivate func save(_ text: String, for key: String) {
-    if text.isEmpty { saved[key] = nil } else { saved[key] = text }
+    if text.isBlank { saved[key] = nil } else { saved[key] = text }
     UserDefaults.standard.set(saved, forKey: Self.defaultsKey)
   }
+}
+
+extension String {
+  /// Nothing but spaces and line breaks: a draft that looks empty.
+  var isBlank: Bool { allSatisfy(\.isWhitespace) }
 }
 
 extension ConsentHold {

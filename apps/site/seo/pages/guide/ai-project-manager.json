@@ -1,0 +1,369 @@
+{
+  "path": "/guides/ai-project-manager",
+  "type": "guide",
+  "title": "Which AI project manager fits your team’s budget?",
+  "nav": "ai project manager",
+  "h1": "which ai project manager should you use?",
+  "description": "Compare AI allowances in 10 project management tools. See which agents pause, which charge extra and what 10 people pay for Asana or monday.com.",
+  "keyword": "ai project manager",
+  "keywords": [
+    "ai project manager",
+    "ai agents for project management",
+    "ai agent for project management",
+    "best ai project management tools"
+  ],
+  "answer": "an ai project manager can chase updates, flag tasks with no owner and draft friday’s report. start with the tool you already use. for software teams, pick linear. even the $0 plan includes the agent. automations cost extra. if projects live in docs, pick notion business at $20 a seat a month. for cross-team plans, choose asana starter at $10.99 per person a month billed yearly. ten seats cover 50 monthly requests for ai teammates and dash.",
+  "updated": "2026-12-28",
+  "voice": 2,
+  "review": {
+    "status": "needs_review"
+  },
+  "tags": [
+    "project management",
+    "projects",
+    "buying-guide",
+    "pricing",
+    "reporting"
+  ],
+  "connectors": [],
+  "related": [
+    "/routines/linear-sprint-recap",
+    "/routines/trello-overdue-cards",
+    "/routines/google-docs-weekly-report-draft",
+    "/guides/ai-agents-for-business"
+  ],
+  "art": {
+    "props": [
+      "p-folder",
+      "s-coins"
+    ],
+    "bubble": "who owns this?"
+  },
+  "og_line": "the seat price is only part of the bill.",
+  "shot": {
+    "id": "permissions",
+    "at": "how do i write one status update across several apps?",
+    "caption": "in this example, the bot is set to **Ask for approval** and **Ask every time**. these settings let you review edits and sends through connected apps."
+  },
+  "table": {
+    "h": "what happens when the ai credits run out?",
+    "intro": "notion pauses its agent.[^6] jira bills for extra rovo credits by default.[^19]\n\non 28 december 2026 we read each maker’s pricing, help and licence pages. we matched each job to what the tools can and can’t do on paper. we make dusk bot and didn’t run the tools side by side.\n\nprices are per seat per month. the rates for asana, clickup, monday, trello and copilot assume annual billing.",
+    "cols": [
+      "plan",
+      "best for",
+      "monthly allowance",
+      "limits and extra costs"
+    ],
+    "rows": [
+      {
+        "label": "linear free ($0)",
+        "cells": [
+          "software teams",
+          "linear agent on every plan",
+          "linear bills automations by use"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "notion business ($20)",
+        "cells": [
+          "projects in docs",
+          "500 select credits per member for custom agents",
+          "the agent pauses until credits reset or you buy more ($10 per 1,000)"
+        ],
+        "src": [
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "label": "asana starter ($10.99)",
+        "cells": [
+          "plans across teams",
+          "teammates and dash share 5 requests per person, capped at 50 per account",
+          "extra requests cost $0.50 each prepaid or $0.60 as you go"
+        ],
+        "src": [
+          9
+        ]
+      },
+      {
+        "label": "clickup business ($17)",
+        "cells": [
+          "delegating email and scheduling",
+          "1,500 pooled credits per paid seat. every super agent run uses credits",
+          "super agents pause until a top-up or the monthly reset"
+        ],
+        "src": [
+          11,
+          12,
+          13
+        ]
+      },
+      {
+        "label": "monday standard ($12)",
+        "cells": [
+          "approvals between teams",
+          "accounts opened since 6 may 2026 must buy at least 2,000 credits",
+          "paid tasks pause, some after a short delay. $10 buys 1,000 more credits"
+        ],
+        "src": [
+          15,
+          16,
+          17
+        ]
+      },
+      {
+        "label": "jira with rovo",
+        "cells": [
+          "teams already using atlassian",
+          "25 credits per standard user ($8.48) or 70 per premium user ($15.56), pooled",
+          "automatic billing at $0.01 per extra credit unless you opt out"
+        ],
+        "src": [
+          18,
+          19
+        ]
+      },
+      {
+        "label": "trello standard ($5)",
+        "cells": [
+          "small boards",
+          "summaries and checklists. no ai request limit listed",
+          "create boards with ai on web or desktop only"
+        ],
+        "src": [
+          21,
+          22
+        ]
+      },
+      {
+        "label": "motion pro ai ($19 as shown)",
+        "cells": [
+          "automatically scheduling tasks on your calendar",
+          "7,500 credits per seat, pooled",
+          "unused credits expire. the price for going over is unclear"
+        ],
+        "src": [
+          23,
+          24
+        ]
+      },
+      {
+        "label": "basecamp",
+        "cells": [
+          "keeping your current assistant",
+          "every account includes the connection",
+          "your assistant may need its own paid plan"
+        ],
+        "src": [
+          25
+        ]
+      },
+      {
+        "label": "microsoft planner agent",
+        "cells": [
+          "status reports in microsoft 365",
+          "routine tasks and reports require a $30 microsoft 365 copilot licence",
+          "colleagues without copilot can collaborate but can’t use the agent"
+        ],
+        "src": [
+          26
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how much does ai project management cost for 10 people?",
+      "md": "at annual rates, ten seats cost $109.90 a month on asana starter.[^9] monday standard costs $140 a month including the minimum credit purchase.[^15][^16]\n\n**asana starter** caps ai teammates and dash at 50 requests a month per account. an eleventh seat adds no requests. the 50,000 ai studio credits are separate.[^9]\n\n```text\nasana starter for 10 people\nbilled yearly   10 × $10.99 = $109.90 a month\nbilled monthly  10 × $13.49 = $134.90 a month\n\nincluded        10 × 5 = 50 requests\n\nmonthly plan, request 51 at $0.60\n$134.90 + $0.60 = $135.50\n```\n\n**monday standard** requires a separate credit purchase for accounts opened on or after 6 may 2026.[^15][^16]\n\n```text\nmonday standard, billed yearly\n10 seats × $12 = $120 a month\n2,000 credits at $10 per 1,000 = $20\n$120 + $20 = $140 a month\n```\n\na simple monday agent task takes roughly 10 to 50 credits. an especially complex one can take 250 or more. a single run can include several tasks.[^16]\n\n```text\nif you only run simple tasks\n2,000 ÷ 50 = about 40 tasks\n2,000 ÷ 10 = about 200 tasks\n```"
+    },
+    {
+      "h": "what’s the best ai project manager for my team?",
+      "md": "choose the tool where your team keeps due dates current. if engineers copy progress from **linear** into a friday report, schedule the agent in linear.[^2] to get suggestions for who should own an issue, you need business or above.[^3]\n\nif the document itself is the plan, use **notion**. you can schedule a custom agent to run every friday.[^8] it draws on its owner’s 500 select credits first. the 1,500 standard credits on business are a separate allowance.[^5]\n\n**asana** lets you choose which projects an ai teammate sees.[^10] for handoffs that need approval, **monday** lets agents pass work back to people. standard allows three active ai workflows.[^16][^17]\n\n**clickup** is the most hands-off pick. super agents can send emails and schedule meetings.[^13] they must see every public item in the workspace. clickup warns they can expose private information to anyone allowed to run them.[^14]"
+    },
+    {
+      "h": "where can i see how many rovo credits we’ve used?",
+      "md": "ask your admin to open **Usage**, then **Meters**, then **Rovo credits** in atlassian administration.[^19]\n\njira can run an agent whenever a task changes status.[^20] before you set that up, look at the billing settings. atlassian turned on **pay as you go** by default on 3 december 2026. your admin can cap spending or switch it off.[^19]"
+    },
+    {
+      "h": "can ai replace a project manager?",
+      "md": "no. ai can write the report. a person still has to make the call.\n\nsay the printer needs the catalogue by noon. an agent can spot the blank name beside “approve final proof”. someone still has to decide whether to drop a page or lose the print slot."
+    },
+    {
+      "h": "what should i let an ai agent do on its own?",
+      "md": "let it draft private updates and reminders. review anything that changes a deadline, assigns work or reaches a client.\n\nsend questions about unassigned tasks to the project lead. the last person to comment hasn’t necessarily volunteered."
+    },
+    {
+      "h": "how do i write one status update across several apps?",
+      "md": "dusk bot can read [linear](/integrations/linear), [asana](/integrations/asana), trello, notion and jira, then draft one friday note in chat.[^27][^28] a work licence costs $12 a month.[^29] keep your project tool for boards and gantt charts.\n\nstart by giving the bot **read-only access** to each connected app. a new bot starts on **Full access**. with write permission it can change dates without asking.[^27][^30]\n\nby default, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to review each send.[^30]"
+    },
+    {
+      "h": "what’s a good first task for an ai project manager?",
+      "md": "ask for a draft of friday’s update. give the agent a link to a project you know well and paste this message.\n\n```\ndraft a friday update here for this project.\nwhat changed since last friday?\nlink each task.\n\nlist open work due by next friday,\nincluding anything overdue.\nput unassigned tasks first.\nif you can’t read the owner field,\nsay so instead.\n\nfor each overdue task with an owner,\nread the latest comment. if it gives\na new date, quote it. otherwise draft\na short question for the owner.\n\ndon’t send anything or edit the project.\n```\n\nopen the first task it calls unassigned. is the owner field empty or hidden?"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i use an ai project manager for free?",
+      "a": "yes. linear’s free plan includes the agent for up to two teams and 250 issues. automations cost extra.[^1] trello requires standard or higher for ai.[^21]"
+    },
+    {
+      "q": "can i use my existing ai assistant with basecamp?",
+      "a": "yes. connect chatgpt or claude to draft updates, add to-dos or move cards. basecamp includes the connection with every account.[^25]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "linear plans and automation pricing",
+      "url": "https://linear.app/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "linear agent schedules and triggers",
+      "url": "https://linear.app/docs/linear-agent",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "linear triage intelligence",
+      "url": "https://linear.app/docs/triage-intelligence",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "notion plans and pricing",
+      "url": "https://www.notion.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "notion standard and select credits",
+      "url": "https://www.notion.com/help/manage-your-ai-credits",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how notion custom agents use credits",
+      "url": "https://www.notion.com/help/how-ai-credits-work-for-custom-agents",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "buying extra notion credits",
+      "url": "https://www.notion.com/help/what-are-notion-credits",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "scheduling notion custom agents",
+      "url": "https://www.notion.com/help/custom-agents",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "asana pricing, ai requests and studio credits",
+      "url": "https://asana.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "asana ai teammate permissions",
+      "url": "https://asana.com/product/ai/ai-teammates",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "clickup plans and pricing",
+      "url": "https://clickup.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "clickup ai credit limits and resets",
+      "url": "https://help.clickup.com/hc/en-us/articles/44297094474391-AI-Credits-availability-and-limits",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "what clickup super agents can do",
+      "url": "https://clickup.com/brain/agents",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "clickup super agent access and privacy",
+      "url": "https://help.clickup.com/hc/en-us/articles/36926065055127-Super-Agent-privacy-security-and-permissions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "monday.com seat and credit prices",
+      "url": "https://monday.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "monday.com credit minimums and costs per task",
+      "url": "https://monday.com/blog/ai-agents/monday-ai-credits/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "monday.com agents and approvals",
+      "url": "https://monday.com/w/agents",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "jira plans and pricing",
+      "url": "https://www.atlassian.com/software/jira/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "atlassian rovo allowances and pay-as-you-go billing",
+      "url": "https://support.atlassian.com/rovo/docs/rovo-usage-limits/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "reviewing agent work in jira",
+      "url": "https://support.atlassian.com/jira-software-cloud/docs/collaborate-on-work-items-with-ai-agents/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "trello pricing and ai features",
+      "url": "https://trello.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "trello ai board creation",
+      "url": "https://support.atlassian.com/trello/docs/ai-generated-boards/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "motion plans and credits",
+      "url": "https://www.usemotion.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "motion credit sharing and resets",
+      "url": "https://www.usemotion.com/help/motions-onboarding-process",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "connecting an assistant to basecamp",
+      "url": "https://basecamp.com/ai",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft planner agent and copilot licences",
+      "url": "https://www.microsoft.com/en-us/microsoft-365/planner/microsoft-planner-plans-and-pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot connected apps",
+      "url": "/docs/files-and-apps"
+    },
+    {
+      "label": "dusk bot routines",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "dusk bot work licence",
+      "url": "/pricing"
+    },
+    {
+      "label": "dusk bot permissions",
+      "url": "/docs/computer"
+    }
+  ]
+}

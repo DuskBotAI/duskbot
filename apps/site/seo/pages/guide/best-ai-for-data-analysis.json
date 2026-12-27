@@ -1,0 +1,434 @@
+{
+  "path": "/guides/best-ai-for-data-analysis",
+  "type": "guide",
+  "title": "Best AI for data analysis in files, spreadsheets and warehouses",
+  "nav": "ai for data analysis",
+  "h1": "which ai data analyst should i use?",
+  "description": "Compare AI data analysts by file size, price and how they show their work. Catch a wrong answer with a row count and one total you already know.",
+  "keyword": "ai data analyst",
+  "keywords": [
+    "ai data analyst",
+    "best ai for data analysis",
+    "ai agents for data analysis",
+    "ai data analysis"
+  ],
+  "answer": "pick chatgpt at $0 for a one-off csv up to about 50 mb. you can inspect its code. choose claude for an excel file with working formulas. edit in place with copilot in excel or gemini in sheets. for weekly exports, julius plus costs $20 a month. shared notebooks in hex cost $36 per editor monthly. for a warehouse, nao shows its sql at $0 for up to 3 users. if you code, try jupyter ai.",
+  "updated": "2026-12-28",
+  "voice": 2,
+  "review": {
+    "status": "needs_review"
+  },
+  "tags": [
+    "data-analysis",
+    "spreadsheets",
+    "buying-guide",
+    "reports",
+    "scheduling"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/best-private-ai",
+    "/scheduled-ai-tasks",
+    "/guides/ai-agents-for-business",
+    "/integrations/excel",
+    "/integrations/google-sheets"
+  ],
+  "art": {
+    "props": [
+      "p-chart",
+      "p-magnifier"
+    ],
+    "bubble": "which rows counted?"
+  },
+  "og_line": "ask for the formula behind the total.",
+  "table": {
+    "h": "which ai can handle my data and show its work?",
+    "intro": "on 28 december 2026 we read each maker's own pricing, help and licence pages. we chose by comparing features and limits on paper, without running the tools side by side. we make dusk bot.",
+    "cols": [
+      "ai data analyst",
+      "pick it for",
+      "price or plan",
+      "file or data limit",
+      "how it shows its work"
+    ],
+    "rows": [
+      {
+        "label": "chatgpt",
+        "cells": [
+          "a one-off csv",
+          "3 uploads a day at $0",
+          "about 50 mb per csv or spreadsheet",
+          "when it runs python, you can read the code"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "claude",
+        "cells": [
+          "an excel file you can recalculate",
+          "$0 to create files, pro or higher for the excel add-in",
+          "30 mb per chat file. up to 2,000 nonempty cells per add-in read",
+          "working formulas in files, clickable cell references in the add-in"
+        ],
+        "src": [
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "label": "copilot in excel",
+        "cells": [
+          "editing the workbook you already use",
+          "qualifying microsoft 365 plan",
+          "2 million cells per table. sorting and filtering are exempt",
+          "open the formulas and pivot tables in excel"
+        ],
+        "src": [
+          6,
+          7,
+          8
+        ]
+      },
+      {
+        "label": "gemini in sheets",
+        "cells": [
+          "a shared google sheet",
+          "eligible workspace or google ai plan",
+          "ai() returns text for up to 350 selected cells at once",
+          "open analysis steps or inspect the formula"
+        ],
+        "src": [
+          10,
+          11
+        ]
+      },
+      {
+        "label": "julius ai",
+        "cells": [
+          "a fresh export every week",
+          "plus costs $20 a month",
+          "no fixed file cap. plus has 16 gb of working memory",
+          "ask for the code behind the result"
+        ],
+        "src": [
+          12,
+          13
+        ]
+      },
+      {
+        "label": "hex",
+        "cells": [
+          "notebooks your team edits together",
+          "professional costs $36 per editor a month",
+          "under 2 gb per upload, up to 100 files per project",
+          "inspect the notebook's sql, python and chart cells"
+        ],
+        "src": [
+          15,
+          16,
+          17
+        ]
+      },
+      {
+        "label": "nao",
+        "cells": [
+          "questions about your warehouse",
+          "$0 for up to 3 users",
+          "no query size given. ask your warehouse administrator",
+          "every answer includes the sql and source files"
+        ],
+        "src": [
+          20,
+          21
+        ]
+      },
+      {
+        "label": "databricks genie",
+        "cells": [
+          "data already in databricks",
+          "sql compute costs extra",
+          "50 tables or views per agent. csv or excel under 200 mb each",
+          "click the citations in genie one to see the sources"
+        ],
+        "src": [
+          22,
+          23,
+          24
+        ]
+      },
+      {
+        "label": "bigquery data agents",
+        "cells": [
+          "recurring questions about bigquery data",
+          "bigquery compute rates apply",
+          "up to 500 gb processed per data query",
+          "verified queries run fixed sql for matching questions"
+        ],
+        "src": [
+          26,
+          27
+        ]
+      },
+      {
+        "label": "copilot for power bi",
+        "cells": [
+          "an existing power bi report",
+          "paid fabric capacity from f2 or power bi premium from p1",
+          "f2 allows up to 3 gb of memory per semantic model",
+          "ask copilot to write a dax query you can inspect"
+        ],
+        "src": [
+          28,
+          29
+        ]
+      },
+      {
+        "label": "jupyter ai",
+        "cells": [
+          "writing your own notebook code",
+          "open source. bring your own model",
+          "file size unspecified. check your notebook's available memory",
+          "read the notebook cells before approving a run"
+        ],
+        "src": [
+          31,
+          32,
+          33
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i know the ai got the answer right?",
+      "md": "ask for the row count and one total you already know. keep both numbers to yourself.\n\nsuppose last week's shipping export has one row per parcel. ask “how many data rows are there, excluding the header? total the units shipped before applying any filters. show me the formula, code or query you used.”\n\ncompare both figures with the original report. if either is off, look for a skipped tab or a subtotal counted twice. if you can't see the calculation, don't rely on the answer.\n\neven if both figures match, try one more question. **how many orders shipped?** an order split across three parcels should count once. in sql, `count(*)` counts parcels here. `count(distinct order_id)` counts orders.\n\nopenai recommends reviewing the code and its assumptions.[^1] google warns that a plausible answer can still be wrong.[^26]"
+    },
+    {
+      "h": "which ai is best for excel and google sheets?",
+      "md": "use copilot for a workbook you already maintain in excel. ask for a pivot table by shipping date. open it to see which date column copilot used.[^6] if you run out of ai credits, you may have to wait for a reset.[^9]\n\nchoose **claude** if someone else needs to recalculate the file. ask for a formula in each total cell.[^3] change a quantity in a copy and see which totals move. the paid excel add-in links answers to cells. it can't work with macros, vba or data tables.[^4]\n\nin **google sheets**, use gemini on a native sheet. save an excel file as a google sheet first. a chart gemini creates from sheet data won't update when the figures change.[^10]"
+    },
+    {
+      "h": "which ai agents can analyse data in my warehouse?",
+      "md": "choose nao to see the sql and files behind each answer. you can host it yourself with docker. the core uses the apache 2.0 licence. files marked enterprise need a commercial licence.[^20] beyond 3 users, nao lists $50 per user a month.[^21]\n\nalready on **databricks**? a genie agent needs a pro or serverless sql warehouse.[^22] in a workspace with many agents, genie one can pick the wrong one. open the citations to see which sources it chose.[^23]\n\nfor **bigquery**, save a verified query for “how many orders shipped last week?” a matching question runs the same sql each time.[^26] make sure it filters by shipping date. an order placed in march can ship in april."
+    },
+    {
+      "h": "which ai data analysts can run a weekly report?",
+      "md": "julius, hex and databricks genie can all run on a schedule.\n\n- **julius** lists scheduled runs on business.[^14] for weekly uploads, plus keeps files for 7 days. pro includes snowflake, bigquery and postgres connections at $45 a month.[^12]\n- **hex professional** allows one scheduled run per project, without custom schedules or slack notifications.[^18] team costs $75 per editor a month and adds alerts.[^15]\n- **genie one** runs a prompt at a set time and can email the result.[^25]\n\neach monday, dusk bot can fetch the latest export from a connected app.[^36] it can run the same summary with your chosen ai and post it in the bot's chat.[^37] dusk bot has no business intelligence dashboard for charts. [desktop routines](/docs/routines) need the app open and the computer awake.[^35]"
+    },
+    {
+      "h": "does a power bi pro licence include copilot?",
+      "md": "no. neither pro nor premium per user qualifies on its own. you need paid fabric capacity starting at f2, or power bi premium starting at p1.[^28]\n\nwe estimate about $263 a month for f2 running around the clock in us east. we used azure's pay-as-you-go rate.[^29][^30]\n\n```text\n2 capacity units × $0.18 per unit per hour = $0.36 per hour\n$0.36 × 730 hours = $262.80\n```"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can chatgpt analyse my spreadsheet, and how big can it be?",
+      "a": "yes. chatgpt reads csv, xls and xlsx files.[^1] the spreadsheet limit is about 50 mb, depending on row size. accounts on the free plan get 3 uploads a day.[^2] openai warns that chatgpt can miss parts of a complex workbook even if the upload succeeds.[^1]"
+    },
+    {
+      "q": "is it safe to upload company data to an ai data analyst?",
+      "a": "only upload data your company has approved for that business plan. hex can send database schema details, project code and output to the model.[^19] even a column name can reveal sensitive information. if the data must stay on your machine, consider [local ai options](/guides/best-private-ai)."
+    },
+    {
+      "q": "can i use jupyter ai with a local model?",
+      "a": "yes. jupyter ai supports local models through ollama and vllm.[^38] you need to configure a local server or connect a model provider with your own credentials.[^32] agents ask before writing files or running commands.[^31]"
+    },
+    {
+      "q": "what happened to rows?",
+      "a": "rows shut down on 31 may 2026 after superhuman acquired it.[^34]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai on data analysis and reviewing code",
+      "url": "https://help.openai.com/en/articles/8437071-data-analysis-with-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai file sizes and upload allowances",
+      "url": "https://help.openai.com/en/articles/8555545-file-uploads-faq",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on creating files and working formulas",
+      "url": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on claude for excel, cell citations and limitations",
+      "url": "https://support.claude.com/en/articles/12650343-use-claude-for-excel",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude for excel limits per read",
+      "url": "https://claude.com/docs/office-agents/performance",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft on how copilot edits a workbook",
+      "url": "https://support.microsoft.com/en-us/excel/copilot/get-started-with-copilot-in-excel",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft on plans for copilot in excel",
+      "url": "https://support.microsoft.com/en-us/excel/copilot/frequently-asked-questions-about-copilot-in-excel",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft on excel table size and exceptions for copilot",
+      "url": "https://support.microsoft.com/en-us/accessibility/copilot/copilot-with-excel-tutorial-for-screen-reader-users",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft on ai credits and feature limits",
+      "url": "https://www.microsoft.com/en-us/copilot/pricing/individuals",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on gemini in sheets, analysis steps and charts",
+      "url": "https://support.google.com/docs/answer/14356410?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google sheets ai function limits",
+      "url": "https://support.google.com/docs/answer/15877199?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "julius plans, memory, file storage and database connections",
+      "url": "https://julius.ai/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "julius on code, file sizes and memory",
+      "url": "https://julius.ai/docs/faqs",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "julius on scheduled runs for business",
+      "url": "https://julius.ai/business",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hex editor prices and alerts",
+      "url": "https://hex.tech/pricing/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hex notebook agent and supported cells",
+      "url": "https://learn.hex.tech/docs/getting-started/ai-overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hex file and project upload limits",
+      "url": "https://learn.hex.tech/docs/connect-to-data/upload-files",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hex scheduled runs by plan",
+      "url": "https://learn.hex.tech/docs/share-insights/scheduled-runs",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hex on what reaches the ai model",
+      "url": "https://learn.hex.tech/docs/trust/ai-data-privacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "nao on sql, source files, self-hosting and licensing",
+      "url": "https://raw.githubusercontent.com/getnao/nao/main/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "nao user pricing",
+      "url": "https://getnao.io/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "databricks genie agent requirements and table limits",
+      "url": "https://docs.databricks.com/aws/en/genie/set-up",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "databricks on genie one citations, uploads and agent selection",
+      "url": "https://docs.databricks.com/aws/en/genie-one/chat",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "databricks genie pricing and sql compute",
+      "url": "https://www.databricks.com/product/pricing/genie",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "databricks on scheduling tasks in genie one",
+      "url": "https://docs.databricks.com/aws/en/genie-one/scheduled-tasks",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on bigquery agents, verified queries and billing",
+      "url": "https://docs.cloud.google.com/bigquery/docs/conversational-analytics",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on data query limits for conversational analytics",
+      "url": "https://docs.cloud.google.com/gemini/data-agents/conversational-analytics-api/known-limitations",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft on copilot for power bi requirements and dax queries",
+      "url": "https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-introduction",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft fabric capacity units and memory limits",
+      "url": "https://learn.microsoft.com/en-us/fabric/enterprise/powerbi/service-premium-what-is",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "azure retail rates for microsoft fabric in us east",
+      "url": "https://prices.azure.com/api/retail/prices?$filter=serviceName%20eq%20%27Microsoft%20Fabric%27%20and%20armRegionName%20eq%20%27eastus%27%20and%20priceType%20eq%20%27Consumption%27",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "jupyter ai on notebook cells and approvals",
+      "url": "https://raw.githubusercontent.com/jupyterlab/jupyter-ai/main/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "jupyter ai model credentials",
+      "url": "https://jupyter-ai.readthedocs.io/en/latest/users/jupyternaut/index.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "jupyter ai licence",
+      "url": "https://raw.githubusercontent.com/jupyterlab/jupyter-ai/main/LICENSE",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rows on the superhuman acquisition and closing date",
+      "url": "https://rows.com/blog/post/rows-is-joining-superhuman",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot routines and missed runs",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "dusk bot files and connected apps",
+      "url": "/docs/files-and-apps"
+    },
+    {
+      "label": "dusk bot model choices and chats",
+      "url": "/docs/bots"
+    },
+    {
+      "label": "jupyter ai on local models",
+      "url": "https://jupyter-ai.readthedocs.io/en/latest/",
+      "checked": "2026-12-28"
+    }
+  ]
+}

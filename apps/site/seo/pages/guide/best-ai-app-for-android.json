@@ -1,0 +1,364 @@
+{
+  "path": "/guides/best-ai-app-for-android",
+  "type": "guide",
+  "title": "Best AI app for Android if you already have Gemini",
+  "nav": "best ai app for android",
+  "h1": "what's the best ai app for android?",
+  "description": "Keep Gemini for alarms and text replies. See how to put Perplexity on the power button, which apps work offline and what runs on an older Android phone.",
+  "keyword": "best ai app for android",
+  "keywords": [
+    "best ai app for android",
+    "ai assistant for android",
+    "best ai assistant for android",
+    "ai agent for android"
+  ],
+  "answer": "gemini is the best ai assistant for android. it sets alarms, opens apps and replies to texts. on supported phones, perplexity can take its place on the power button. add chatgpt for voice, files and images or claude for calendar changes and message drafts. all four start at $0. pick pocketpal for offline chat, google ai edge gallery to try models and poke for reminders by text. use mausbot to approve a bot's actions on your computer.",
+  "updated": "2026-12-28",
+  "voice": 2,
+  "review": {
+    "status": "needs_review"
+  },
+  "tags": [
+    "android",
+    "phone",
+    "buying-guide",
+    "personal",
+    "local"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/best-ai-assistant",
+    "/guides/best-private-ai",
+    "/guides/ai-agent-you-can-text",
+    "/guides/best-computer-use-agent",
+    "/guides/best-ai-app-for-iphone"
+  ],
+  "art": {
+    "props": [
+      "s-mobile",
+      "s-button"
+    ],
+    "bubble": "who answers now?"
+  },
+  "og_line": "what to keep gemini for and what to add.",
+  "table": {
+    "h": "what can each ai app touch on your phone?",
+    "intro": "gemini can read and answer a text from a notification.[^4] claude drafts a text from your instructions. you send it.[^13]\n\nwe read each maker's own pricing, help and licence pages on 28 december 2026. we picked apps by what they can and can't do on paper, without running them side by side. we make dusk bot.",
+    "cols": [
+      "app",
+      "what it can touch",
+      "what you can do",
+      "where it stops"
+    ],
+    "rows": [
+      {
+        "label": "gemini",
+        "cells": [
+          "alarms, timers, apps and message notifications",
+          "set an alarm with the phone locked",
+          "reading your calendar requires an unlocked phone"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      },
+      {
+        "label": "perplexity",
+        "cells": [
+          "phone, clock, spotify, youtube and uber",
+          "make voice requests with the power button on supported phones",
+          "it can write messages and emails but can't read them"
+        ],
+        "src": [
+          6,
+          8
+        ]
+      },
+      {
+        "label": "chatgpt",
+        "cells": [
+          "your camera or a screen you share",
+          "ask what a setting means before changing it",
+          "screen sharing is rolling out on eligible plans"
+        ],
+        "src": [
+          11,
+          12
+        ]
+      },
+      {
+        "label": "claude",
+        "cells": [
+          "calendar, alarms, timers and message drafts",
+          "move an appointment and draft a text about it",
+          "you tap send. it can't set reminders on android"
+        ],
+        "src": [
+          13
+        ]
+      },
+      {
+        "label": "pocketpal ai",
+        "cells": [
+          "a model on your phone",
+          "chat in airplane mode",
+          "even small models need 6 gb of memory"
+        ],
+        "src": [
+          16
+        ]
+      },
+      {
+        "label": "google ai edge gallery",
+        "cells": [
+          "open models and some phone controls",
+          "try different models offline",
+          "needs android 12 or later. performance depends on your hardware"
+        ],
+        "src": [
+          17,
+          18
+        ]
+      },
+      {
+        "label": "poke",
+        "cells": [
+          "its own chat in whatsapp, telegram or rcs",
+          "schedule a meeting by text",
+          "poke doesn't list ordinary sms"
+        ],
+        "src": [
+          19
+        ]
+      },
+      {
+        "label": "mausbot",
+        "cells": [
+          "voice chat and approval requests",
+          "approve or reject an action on your computer",
+          "bots on your computer stop when it sleeps"
+        ],
+        "src": [
+          20,
+          21
+        ]
+      },
+      {
+        "label": "rakazo",
+        "cells": [
+          "notifications and the bot's screen",
+          "take control to finish a scheduled job",
+          "the bot works on a separate computer"
+        ],
+        "src": [
+          22
+        ]
+      },
+      {
+        "label": "dusk bot",
+        "cells": [
+          "chats and notifications about replies, questions and approvals",
+          "answer a bot away from your desk",
+          "download the .apk separately. no google play listing yet"
+        ],
+        "src": [
+          23,
+          29
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what happened to google assistant on android?",
+      "md": "gemini took google assistant's place on android phones. google began removing assistant from phones and tablets on 3 september 2026. once it's gone, you can't switch back. cars with google built-in keep google assistant.[^1]\n\nat bedtime, you can ask gemini to set tomorrow's alarm with the phone locked. to read tomorrow's calendar, it needs the phone unlocked.[^3]"
+    },
+    {
+      "h": "can i replace gemini as my default assistant?",
+      "md": "yes. perplexity says you can make it your default android assistant.[^6] in settings, open **apps**, then **default apps**. under **digital assist app**, select **perplexity**.[^7]\n\ntry holding the power button. depending on your phone, you might hold the home button or swipe in from the bottom left instead.[^6] samsung owners can change the shortcut in **side key settings**. perplexity also covers xiaomi and huawei.[^7]\n\nwe found no current instructions from openai or anthropic for making chatgpt or claude the default."
+    },
+    {
+      "h": "which android assistant can read my messages and reply?",
+      "md": "gemini can read and reply to text in a message notification.[^4] to make calls or answer texts with the phone locked, turn that option on first.[^3]\n\nsay someone sends you the door code. gemini can read the digits if they're in the notification. it can't read a photo or play a voice note or video there.[^4]\n\nperplexity lists messages and email as write only.[^8] keep gemini if your first question is “what did they say?”\n\nfor a change of plans, ask **claude** to move a meeting and draft a text with the new time. tap the card to review and send it in your messaging app. claude has no direct access to your contacts.[^13]"
+    },
+    {
+      "h": "what does chatgpt add if i already have gemini?",
+      "md": "chatgpt is our pick for the widest mix of jobs. for a garden redesign, upload a sketch, talk through where the shade falls and ask for an image of the new layout. the $0 plan limits uploads, voice and image creation.[^10]\n\nopenai is rolling out camera and screen sharing on eligible plans.[^11] some android users can also let chatgpt answer questions about the screen through accessibility services.[^12]"
+    },
+    {
+      "h": "which ai apps work on an old android phone?",
+      "md": "on android 7.0, try deepseek for $0 chat.[^25] these minimum versions come from google play's listing data.\n\n- **chatgpt** runs from android 7.1.[^12]\n- **claude** and the **mausbot** companion start at android 8.0.[^15][^20]\n- **pocketpal** lists android 7.0. the harder requirement is memory.[^16]\n\ngoogle says **gemini** needs android 9 or later and at least 2 gb of ram. it doesn't support android go.[^2]"
+    },
+    {
+      "h": "which ai apps work offline on android?",
+      "md": "pick **pocketpal** for offline chat. its maker says small models need at least 6 gb of ram. it recommends 8 gb or more for better models.[^16] look for ram in your phone's specifications. deleting photos won't give you more of it.\n\non android 12 or later, try **google ai edge gallery** to compare open models.[^18] its mobile actions feature can control some phone functions offline. google says performance depends on your hardware.[^17]"
+    },
+    {
+      "h": "which android apps let me control an ai agent remotely?",
+      "md": "mausbot, rakazo and dusk bot turn your phone into a remote. the work happens on another computer.\n\nchoose **mausbot** to approve or reject actions. its desktop and phone apps cost $0. your computer needs to stay awake and online if the bot runs there.[^20][^21]\n\npick **rakazo** if you might need to finish the job yourself. you can take over the bot's desktop from your phone during a scheduled job.[^22]\n\n**dusk bot** notifies you about replies, questions and approval requests.[^23] personal use on your computer costs $0. to stay connected, keep the computer awake and dusk bot open.[^23][^24] dusk cloud plus costs $20 a month and works with your computer off.[^24]\n\nthe android app comes as an [.apk from the download page](/download). if you only install apps from google play, skip dusk bot for now.[^23]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "which ai assistant works with samsung apps on the galaxy s26?",
+      "a": "perplexity says it can read and write in samsung notes, calendar, gallery, clock and reminders on the galaxy s26. it also says it powers bixby's real-time answers.[^26] samsung lists “hey plex” and the side button as ways to reach perplexity. availability varies by region and one ui version.[^27]"
+    },
+    {
+      "q": "can claude set a reminder on android?",
+      "a": "no. claude can set alarms and timers on android, but it can't create reminders.[^13] for [reminders by text](/guides/ai-agent-you-can-text), message poke in whatsapp, telegram or rcs.[^19]"
+    },
+    {
+      "q": "does gemini nano let me use the gemini app offline?",
+      "a": "no. gemini nano lets developers build features that run on your phone without a network connection. it doesn't give the gemini app an offline mode.[^28]"
+    },
+    {
+      "q": "do i need a paid plan for an ai assistant on android?",
+      "a": "no. gemini has a $0 plan with a google account.[^5] at the same price, perplexity includes basic searches and chatgpt includes limited voice chat.[^9][^10] claude can manage your calendar on its $0 plan.[^13][^14]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "google on removing google assistant from android phones and tablets",
+      "url": "https://support.google.com/assistant/thread/457649886?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on android versions, memory and android go",
+      "url": "https://support.google.com/gemini/answer/14579026?hl=en&co=GENIE.Platform%3DAndroid",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on using gemini with a locked phone",
+      "url": "https://support.google.com/gemini/answer/14576209?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on alarms, apps and message notifications",
+      "url": "https://support.google.com/android/answer/15235441?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google ai plans and us prices",
+      "url": "https://gemini.google/subscriptions/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity on the default assistant, buttons and gestures",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10450852-how-to-use-the-perplexity-android-assistant",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity's android settings and side key instructions",
+      "url": "https://www.perplexity.ai/help-center/en/articles/11066547-setting-up-the-perplexity-android-assistant",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity on supported android apps and write-only access",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10452641-which-apps-is-the-perplexity-assistant-able-to-use",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity plans and search limits",
+      "url": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "chatgpt prices and limits on uploads, images and voice",
+      "url": "https://chatgpt.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on voice, camera and screen sharing",
+      "url": "https://help.openai.com/en/articles/8400625-voice-mode-faq",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "chatgpt on google play, including minimum version data",
+      "url": "https://play.google.com/store/apps/details?id=com.openai.chatgpt&hl=en_US&gl=US",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on using claude with android apps on all plans",
+      "url": "https://support.claude.com/en/articles/11869629-using-claude-with-android-apps",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude plans and prices",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude on google play, including minimum version data",
+      "url": "https://play.google.com/store/apps/details?id=com.anthropic.claude&hl=en_US&gl=US",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "pocketpal on google play, including memory advice and minimum version data",
+      "url": "https://play.google.com/store/apps/details?id=com.pocketpalai&hl=en_US&gl=US",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google ai edge gallery on mobile actions and hardware limits",
+      "url": "https://play.google.com/store/apps/details?id=com.google.ai.edge.gallery&hl=en_US&gl=US",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google ai edge gallery's minimum android version",
+      "url": "https://raw.githubusercontent.com/google-ai-edge/gallery/main/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "poke on messaging services, meetings and reminders",
+      "url": "https://poke.com/docs",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "mausbot companion on google play, including minimum version data",
+      "url": "https://play.google.com/store/apps/details?id=com.openmausbot.companion&hl=en_US&gl=US",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "mausbot on app prices and when bots stop working",
+      "url": "https://mausbot.com/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo on google play, including remote control and schedules",
+      "url": "https://play.google.com/store/apps/details?id=com.rakazo.app&hl=en_US&gl=US",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot phone app, notifications and pairing",
+      "url": "/docs/phone"
+    },
+    {
+      "label": "dusk cloud plans and prices",
+      "url": "/docs/dusk-cloud"
+    },
+    {
+      "label": "deepseek on google play, including price and minimum version data",
+      "url": "https://play.google.com/store/apps/details?id=com.deepseek.chat&hl=en_US&gl=US",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity on samsung apps and bixby on the galaxy s26",
+      "url": "https://www.perplexity.ai/hub/blog/perplexity-apis-deliver-powerful-ai-to-the-world-s-largest-android-device-maker",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "samsung on hey plex, the side button and regional availability",
+      "url": "https://www.samsung.com/ae/news/local/galaxy-ai-expands-multi-agent-ecosystem-to-give-users-more-choice-and-flexibility/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on gemini nano for android developers",
+      "url": "https://developer.android.com/ai/gemini-nano",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot android download",
+      "url": "/download"
+    }
+  ]
+}

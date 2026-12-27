@@ -75,7 +75,7 @@
         "label": "where you give instructions",
         "cells": [
           "chat channels including whatsapp, telegram, slack and signal",
-          "desktop chat, iphone app from the app store, or paired browser on android"
+          "desktop chat, iphone app from the app store, android app as an .apk"
         ],
         "src": [
           3,
@@ -86,7 +86,7 @@
         "label": "recurring jobs",
         "cells": [
           "automations supports recurring jobs, webhooks and chat-channel delivery",
-          "chat creates a routine card; automations lists schedule and run history"
+          "chat creates a routine card; the bot's side panel lists its routines and recent runs"
         ],
         "src": [
           4,
@@ -145,7 +145,7 @@
     },
     {
       "q": "does dusk bot ask before every change?",
-      "a": "**app edits need their own boundary.**[^11] read-only access blocks changes before they reach the app. ordinary writes do not automatically ask. command approvals and sending use separate settings.[^7][^11]"
+      "a": "**app edits need their own boundary.**[^11] read-only access blocks changes before they reach the app. ordinary writes do not automatically ask. a new bot starts on full access: emails wait for your yes, but messages, comments and posts can go out unless you set sending to ask every time.[^7][^11]"
     }
   ],
   "sources": [

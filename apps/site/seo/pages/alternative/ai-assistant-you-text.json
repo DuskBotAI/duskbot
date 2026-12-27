@@ -51,7 +51,7 @@
     "them": [
       "**stay beside your contacts.** you want imessage, whatsapp or telegram without another inbox.",
       "**use the channel you already open.** pick a tool whose hosting and setup you are willing to keep running.",
-      "**keep one place to talk.** a familiar messaging app matters more to you than a dedicated bot team."
+      "**keep one place to talk.** a familiar messaging app matters more to you than a team of separate bots."
     ],
     "dusk": [
       "**give each bot a job.** you want separate names, memories and conversations.",
@@ -77,7 +77,7 @@
           "whatsapp, telegram, imessage, discord, slack, signal and other channels",
           "telegram, whatsapp, discord, slack, signal, email, desktop or terminal",
           "whatsapp, slack, teams, telegram and others; also its own email address",
-          "dusk desktop or iphone app; paired browser on android"
+          "dusk's own desktop, iphone and android apps"
         ],
         "src": [
           1,
@@ -181,7 +181,7 @@
   "sections": [
     {
       "h": "if imessage is the requirement, start there",
-      "md": "**want a contact in imessage? start with poke or openclaw.** poke lists apple messages, whatsapp, telegram and rcs.[^1] openclaw also lists imessage.[^4] compare their setup and hosting before choosing.\n\ndusk uses its own app. on iphone, get dusk from the app store and pair it for reply notifications. on android, use the browser until dusk arrives on google play. the android browser sends no notifications.[^12]\n\nif imessage decides it for you, read the [poke comparison](/alternatives/poke)."
+      "md": "**want a contact in imessage? start with poke or openclaw.** poke lists apple messages, whatsapp, telegram and rcs.[^1] openclaw also lists imessage.[^4] compare their setup and hosting before choosing.\n\ndusk uses its own app. on iphone, get it from the app store. on android, download the .apk from [our download page](/download). it isn't on google play yet. both tell you when a reply or a question arrives.[^12]\n\nif imessage decides it for you, read the [poke comparison](/alternatives/poke)."
     },
     {
       "h": "whatsapp and telegram leave you another decision",
@@ -207,7 +207,7 @@
     },
     {
       "q": "does dusk bot work in whatsapp?",
-      "a": "**you talk to dusk bots in their own app.** pair the iphone app or, on android, open the browser version.[^12][^13]"
+      "a": "**you talk to dusk bots in their own app.** there is an iphone app in the app store and an android .apk on our download page.[^12][^13]"
     }
   ],
   "sources": [
@@ -335,8 +335,8 @@
       "fix": "find which machine does the work. a chat bubble can hide a sleeping laptop."
     },
     {
-      "mistake": "waiting for dusk to notify you on android",
-      "fix": "on android, open the paired browser to read replies. the iphone app can notify you."
+      "mistake": "looking for dusk on google play",
+      "fix": "it isn't there yet. get the android .apk from our download page."
     }
   ],
   "tip": {

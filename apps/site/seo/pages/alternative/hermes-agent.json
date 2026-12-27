@@ -92,7 +92,7 @@
         "label": "local or hosted",
         "cells": [
           "your computer or server; paid nous portal tiers include a cloud agent",
-          "your computer, your server or your own dusk cloud computer, not shared"
+          "your computer, your server or a dusk cloud computer we look after"
         ],
         "src": [
           1,
@@ -113,7 +113,7 @@
       {
         "label": "chat interfaces",
         "cells": [
-          "desktop, terminal, telegram, discord, slack, whatsapp, signal and email; android via a termux package",
+          "desktop, terminal, telegram, discord, slack, whatsapp, signal and email; iphone and android apps",
           "desktop app plus iphone and android phone apps; separate bots can join a group"
         ],
         "src": [
@@ -160,7 +160,7 @@
         "label": "safety controls",
         "cells": [
           "command approval, dm pairing and container isolation; five sandbox backends",
-          "approval levels per bot; sends wait for your allow unless you set a daily amount"
+          "approval levels per bot; a new bot starts on full access, where emails wait for your yes but messages and posts can go out"
         ],
         "src": [
           13,
@@ -181,7 +181,7 @@
     },
     {
       "h": "where you talk to it",
-      "md": "**hermes meets you in the chat apps you already have.** it reaches telegram, discord, slack, whatsapp, signal, email and the terminal. android works through a termux package.[^1]\n\ndusk keeps bots in its own apps. the iphone app is in the app store; android gets an .apk from dusk.bot/download. notifications show the bot's name and “new message”, never the text.[^7]\n\nif your day runs in telegram or whatsapp, that is a real point for hermes. [ai assistants you text](/alternatives/ai-assistant-you-text) covers more of them."
+      "md": "**hermes meets you in the chat apps you already have.** it reaches telegram, discord, slack, whatsapp, signal, email and the terminal. it now has iphone and android apps too.[^1]\n\ndusk keeps bots in its own apps. the iphone app is in the app store; android gets an .apk from [our download page](/download). either one tells you when a reply or a question arrives.[^7]\n\nif your day runs in telegram or whatsapp, that is a real point for hermes. [ai assistants you text](/alternatives/ai-assistant-you-text) covers more of them."
     },
     {
       "h": "hosting removes upkeep, not judgment",
@@ -213,8 +213,8 @@
   "sources": [
     {
       "label": "hermes agent homepage and nous portal tiers",
-      "url": "https://hermes-agent.nousresearch.com/",
-      "checked": "2026-11-12"
+      "url": "https://hermesagent.com/",
+      "checked": "2026-12-28"
     },
     {
       "label": "hermes provider sign-in documentation",

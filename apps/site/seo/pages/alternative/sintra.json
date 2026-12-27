@@ -47,7 +47,7 @@
     "them": [
       "**the packaged roles suit you.** you want helpers for the business areas sintra lists.",
       "**you want ai inside one plan.** you prefer that to a separate provider bill.",
-      "**you want an android app from the store today.** sintra links ios and android apps."
+      "**you only install apps from a store.** sintra links ios and android apps. dusk's android app is a download from our own site."
     ],
     "dusk": [
       "**you want to write the job yourself.** name a bot and change its responsibility as you learn.",
@@ -135,7 +135,7 @@
         "label": "where you use it",
         "cells": [
           "hosted service with web, ios and android apps",
-          "desktop app, iphone app and paired android browser"
+          "desktop app, iphone app and an android .apk"
         ],
         "src": [
           1,
@@ -171,7 +171,7 @@
     },
     {
       "q": "does dusk have a phone app like sintra?",
-      "a": "**on iphone, yes. the dusk bot app is in the app store and sends notifications.** sintra links ios and android apps.[^2] until dusk arrives on google play, android uses a paired browser without notifications.[^8]"
+      "a": "**yes, both have phone apps.** sintra links ios and android apps.[^2] dusk bot is in the app store for iphone. for android you download an .apk from [our site](/download), since it isn't on google play yet. both dusk apps send notifications.[^8]"
     }
   ],
   "sources": [

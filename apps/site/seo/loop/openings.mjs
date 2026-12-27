@@ -1,6 +1,6 @@
 // once a week: what rivals win that we have no page for. with an anyapi key it reads the searches and pages that bring them
 // visits; without one it reads their public sitemaps and takes the topics several of them write about
-import { daysBetween, RIVAL_SITES, TRACKED_MAX } from './config.mjs';
+import { daysBetween, omit, RIVAL_SITES, TRACKED_MAX } from './config.mjs';
 import { familyOf, isMoneyFamily } from './families.mjs';
 import { isBrand, isUsable } from './measure.mjs';
 
@@ -41,7 +41,7 @@ export async function findOpenings({ state, anyapi, tracked, today, log, ours, f
   }
   const best = [...new Map(found.map((k) => [k.q, k])).values()].sort((a, b) => (b.volume || 0) - (a.volume || 0) || (b.rivals || 0) - (a.rivals || 0) || a.q.localeCompare(b.q)).slice(0, 10);
   const keywords = [...tracked.keywords];
-  for (const { from, ...k } of best) if (keywords.length < TRACKED_MAX.keywords) keywords.push({ ...k, auto: true, ...(k.volume ? { day: today } : {}) });
+  for (const k of best) if (keywords.length < TRACKED_MAX.keywords) keywords.push({ ...omit(k, ['from']), auto: true, ...(k.volume ? { day: today } : {}) });
   state.write('openings.json', { day: today, next: (was.next + 3) % RIVAL_SITES.length, found: best, kinds });
   log(`openings from rivals: ${best.length ? best.map((k) => k.q).join(', ') : 'none new'}`);
   return { ...tracked, keywords };

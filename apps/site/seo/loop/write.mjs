@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { seoDir } from '../records.mjs';
+import { omit } from './config.mjs';
 import { acceptRecord, newSources } from './record.mjs';
 import { hostOf, onSite } from './nimble.mjs';
 import { later } from './ship.mjs';
@@ -72,7 +73,7 @@ export async function writeAndReview({ action, before, livePages, folder, write,
   fs.mkdirSync(desk, { recursive: true });
   const search = mainSearch(action, before), task = { job: kind, page: action.path, type, main_search: search, searches: action.queries || [], questions: action.questions || [], why: action.why, today };
   fs.writeFileSync(path.join(desk, 'task.json'), json(task));
-  const { file, state, kind: _kind, hub, indexable, built, alt, parent, ...clean } = before || {};
+  const clean = omit(before || {}, ['file', 'state', 'kind', 'hub', 'indexable', 'built', 'alt', 'parent']);
   fs.writeFileSync(page, json(before ? clean : { path: action.path, type }));
   fs.copyFileSync(path.join(seoDir, 'WRITING.md'), path.join(desk, 'WRITING.md'));
   fs.copyFileSync(path.join(seoDir, 'pages', `${EXAMPLE[type]}.json`), path.join(desk, 'example.json'));

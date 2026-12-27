@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { frozen, lastInLane, evaluateGate, sliceSize } from '../jobs/release.mjs';
 import { seoDir } from '../records.mjs';
-import { addDays, daysBetween, PACE } from './config.mjs';
+import { addDays, daysBetween, omit, PACE } from './config.mjs';
 
 const text = (v) => (typeof v === 'string' ? v : '');
 // the queue, whatever its exact shape: a list, or a list under pages, queue or items. each entry says which page, the
@@ -59,6 +59,6 @@ export function markLive(release, paths, today) {
   let cohort = release.cohorts.find((c) => c.id === id);
   if (!cohort) release.cohorts.push(cohort = { id, label: 'put out by the seo loop (seo/loop)', planned: today });
   cohort.released ??= today;
-  for (const p of paths) { const { stock, score, ...was } = release.pages[p] || {}; release.pages[p] = { ...was, cohort: id, status: 'live', live_at: today }; }
+  for (const p of paths) release.pages[p] = { ...omit(release.pages[p] || {}, ['stock', 'score']), cohort: id, status: 'live', live_at: today };
   return release;
 }

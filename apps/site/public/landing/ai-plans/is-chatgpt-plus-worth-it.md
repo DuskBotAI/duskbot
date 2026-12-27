@@ -84,7 +84,7 @@ total                        $21.16
 
 at api rates, the price of plus buys 17 full hours like that. openai doesn't guarantee a number of coding hours on plus. [2]
 
-see also: [chatgpt plus vs pro](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro), [is claude max worth it](https://dusk.bot/ai-plans/is-claude-max-worth-it), [is claude pro worth it](https://dusk.bot/ai-plans/is-claude-pro-worth-it)
+see also: [chatgpt plus vs pro](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro), [is claude pro worth it](https://dusk.bot/ai-plans/is-claude-pro-worth-it)
 
 ## can chatgpt plus give me a morning briefing?
 
@@ -124,11 +124,11 @@ yes. openai bills plus monthly. if you paid on the web, open **Settings**, then 
 
 ## read next
 
+- [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
+- [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
+- [**how much does codex cost?** the codex cli is included with plus.](https://dusk.bot/ai-plans/codex)
 - [**what’s the best alternative to openai dots?** what $20 covers and who keeps your notes.](https://dusk.bot/alternatives/openai-dots)
 - [**how many scheduled tasks can you have in chatgpt?** one weekday briefing uses one slot.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
-- [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
-- [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
-- [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

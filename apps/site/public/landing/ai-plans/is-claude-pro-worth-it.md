@@ -30,8 +30,6 @@ these are list prices, as a visitor in the united states sees them. tax can come
 - **reports.** free can search the web and create files. pro adds research and lets you schedule a report to run every week. [1]
 - **projects and apps.** pro lets you keep more projects. it also adds claude in chrome, microsoft 365 and google workspace (beta). [1]
 
-see also: [is chatgpt plus worth it](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it)
-
 ## is claude pro worth it for writing or long documents?
 
 **try pro if free keeps making you wait halfway through revisions.** a long document alone is a poor reason to upgrade. anthropic lists the same maximum chat length for free and pro. how much fits depends on the model. [1]
@@ -47,7 +45,7 @@ open **settings**, then **usage**. the clock under **current session** starts wi
 
 suppose you hit your weekly limit in claude code on wednesday. if your week resets on friday, a new session on thursday still won't let you chat on your plan. [2] if this happens most weeks, [compare pro and max](https://dusk.bot/ai-plans/claude-pro-vs-max).
 
-see also: [is claude max worth it](https://dusk.bot/ai-plans/is-claude-max-worth-it)
+see also: [is claude max worth it](https://dusk.bot/ai-plans/is-claude-max-worth-it), [claude pricing](https://dusk.bot/ai-plans/claude)
 
 ## should i pay monthly or yearly for claude pro?
 
@@ -129,10 +127,10 @@ start with free for essays and reading notes. try a month of pro if you need cla
 ## read next
 
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
+- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
-- [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
-- [**what can i use instead of claude duet?** the meeting was cancelled at 7:05.](https://dusk.bot/alternatives/claude-duet)
-- [**can i use my chatgpt subscription with openclaw?** which login uses your plan and what costs extra.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
-- [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
+- [**is chatgpt plus worth $20 a month?** count only the time you save over free.](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it)
+- [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
+- [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -82,7 +82,7 @@ if you spend the day untangling replies, shrink the room or split the chats. if 
 
 choosing one repeat job instead? start with the [small-business guide](https://dusk.bot/for/small-business-owners).
 
-see also: [genspark alternatives](https://dusk.bot/alternatives/genspark), [sintra alternatives](https://dusk.bot/alternatives/sintra)
+see also: [sintra alternatives](https://dusk.bot/alternatives/sintra)
 
 ## try it in 2 minutes
 

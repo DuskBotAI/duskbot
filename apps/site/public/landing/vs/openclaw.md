@@ -24,8 +24,6 @@ a work licence costs $12 a month. [13] openclaw is the better pick for whatsapp 
 - you want your bots to hand work to each other in a group chat. each keeps its own model and permissions. [20]
 - you want to leave your laptop off without maintaining a server. dusk cloud plus includes daily backups for $20 a month. [12]
 
-see also: [manus vs dusk bot](https://dusk.bot/vs/manus)
-
 ## what’s the difference between openclaw and dusk bot?
 
 openclaw runs a program called the gateway. it uses rules called bindings to route incoming chats to agents. [1] in dusk bot, you can message a bot directly or bring several into one conversation. [6] [20]
@@ -40,6 +38,8 @@ openclaw runs a program called the gateway. it uses rules called bindings to rou
 | limiting access [7] [22] | turn off an app for a bot, allow reading only, allow edits or choose specific actions | choose tools for each agent and turn on sandboxing to limit file access |
 | recurring jobs [9] [4] | ask in chat. the bot’s side panel lists routines and recent runs | automations can send results to a chat channel or a webhook |
 | who runs the computer [12] [15] | run it on your computer or server, or let us manage it on dusk cloud | you or a [third-party host](https://dusk.bot/alternatives/openclaw-hosting). openclaw offers no hosting plan |
+
+see also: [openclaw vs hermes agent](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 
 ## what happens if my laptop sleeps through a 9 am report?
 
@@ -165,11 +165,11 @@ yes, if the bots run elsewhere. openclaw’s phone apps need a gateway running o
 
 ## read next
 
-- [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 - [**what's the difference between openclaw and claude code?** what your $20 claude plan covers.](https://dusk.bot/vs/openclaw-vs-claude)
 - [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
 - [**is chatgpt pro worth $80 more a month than plus?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**claude pro vs max: should you upgrade?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
+- [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

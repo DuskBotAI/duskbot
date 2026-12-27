@@ -130,10 +130,10 @@ try your own job. a credit allowance is not a promise of completed work.
 ## read next
 
 - [**should i use manus or dusk bot?** what the two $20 plans cover.](https://dusk.bot/vs/manus)
+- [**how much do claude team and enterprise cost?** what a seat buys and when usage costs extra.](https://dusk.bot/ai-plans/claude-team-and-enterprise)
+- [**how much does genspark cost?** free lets you share a deck by link.](https://dusk.bot/ai-plans/genspark)
+- [**how much does manus cost?** what a chart costs in manus credits.](https://dusk.bot/ai-plans/manus)
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**what can i use instead of genspark?** claw still spends credits in local mode.](https://dusk.bot/alternatives/genspark)
-- [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
-- [**poke ai alternatives when you want an app for your bots** choose where the conversation belongs.](https://dusk.bot/alternatives/poke)
-- [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

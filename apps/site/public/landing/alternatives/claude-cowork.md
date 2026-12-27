@@ -38,6 +38,8 @@ claude already supports windows and linux beta, alongside macos, web and phones.
 | recurring tasks [1] [9] | ask a bot for a routine; local runs depend on an awake app | schedule daily, weekly, monthly or another cadence |
 | separate jobs [1] [7] [10] | named bots with separate chats and memory, also able to share a group thread | agent mode works across chosen folders, apps and connectors |
 
+see also: [openclaw vs claude](https://dusk.bot/vs/openclaw-vs-claude)
+
 ## the name changed; the paid features still cost money
 
 **budget $20 a month for pro if you need hand-off and scheduling.** that is the monthly price as of 12 november 2026; the free plan has neither feature. [6]

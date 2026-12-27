@@ -92,7 +92,7 @@ start with opus 5.6 for a code change, even a large one. [1] if opus keeps openi
 
 before you switch to fable, look at the effort setting. claude code defaults to medium for both models unless you or your organization choose another level. [8] the api defaults to high for fable. [7] if fable stops with a list of tasks left to do, raising effort to high can help. [5]
 
-check your claude code plan, too. on pro and standard team seats, fable always runs on paid usage credits, even when you have included usage left. [12] max, ultra and premium team seats include fable for up to half the weekly limit. [12] the model picker shows a notice when fable needs credits. [8]
+check your [claude code plan](https://dusk.bot/ai-plans/claude-code), too. on pro and standard team seats, fable always runs on paid usage credits, even when you have included usage left. [12] max, ultra and premium team seats include fable for up to half the weekly limit. [12] the model picker shows a notice when fable needs credits. [8]
 
 ## how we checked
 
@@ -133,9 +133,9 @@ partly. on the api, fable 5.2 can read the conversation you send along. the api 
 
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**grok vs claude** one coding hour, two api bills.](https://dusk.bot/vs/grok-vs-claude)
+- [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**claude pro vs max: should you upgrade?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
 - [**is claude max worth $100 a month?** daily coding can still fit on pro.](https://dusk.bot/ai-plans/is-claude-max-worth-it)
-- [**is claude code free?** the download is free. model access costs money.](https://dusk.bot/guides/use-claude-code-free)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

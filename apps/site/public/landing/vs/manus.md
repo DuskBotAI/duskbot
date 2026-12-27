@@ -38,7 +38,7 @@ on your computer, personal use costs $0 and a work license costs $12 a month. [5
 | typical job [1] [4] | give a named bot the job of reviewing bids. it keeps its own chats and memory | turn research into slides or a website in the cloud. manus also makes images and video. [2] |
 | recurring work [16] [9] | runs on a schedule you set. pause a routine or see recent runs in the bot’s side panel | start on a schedule or an app event, such as a new gmail message. review a run in **Updates** |
 
-see also: [genspark alternatives](https://dusk.bot/alternatives/genspark), [manus alternatives](https://dusk.bot/alternatives/manus)
+see also: [manus alternatives](https://dusk.bot/alternatives/manus), [genspark alternatives](https://dusk.bot/alternatives/genspark)
 
 ## how far do 300 free manus credits go?
 
@@ -104,6 +104,8 @@ set **Sending on your behalf** to **Ask every time** to review each send through
 we compared the dusk bot docs with manus’s plans and credit rules. prices are in us dollars. we checked manus’s pricing table and help center on 28 december 2026. [2] [13] [17]
 
 we haven’t run the same brief in both apps. manus published the chart and website examples. [15] we can’t say which produces more accurate research or better files, or what your report will cost.
+
+see also: [manus pricing](https://dusk.bot/ai-plans/manus)
 
 ## questions
 

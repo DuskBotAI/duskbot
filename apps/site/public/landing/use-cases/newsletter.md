@@ -49,7 +49,7 @@ closing: what information is usually missing when a job reaches you?
 editorial note: ask sonia before quoting the private notes.
 ```
 
-see also: [claude code for marketing](https://dusk.bot/guides/claude-code-for-marketing), [mailchimp campaign report](https://dusk.bot/routines/mailchimp-campaign-report), [content repurposing](https://dusk.bot/use-cases/content-repurposing), [youtube](https://dusk.bot/integrations/youtube)
+see also: [claude code for marketing](https://dusk.bot/guides/claude-code-for-marketing), [mailchimp campaign report](https://dusk.bot/routines/mailchimp-campaign-report), [content repurposing](https://dusk.bot/use-cases/content-repurposing)
 
 ![A bot called Quill in dusk bot shows a drafted holiday email and asks which of three subject lines should go out.](https://dusk.bot/art/shots/question.webp?v=06bc03a4)
 

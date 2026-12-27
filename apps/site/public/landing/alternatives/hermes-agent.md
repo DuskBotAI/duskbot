@@ -127,7 +127,7 @@ if a late report is fine, you may not need hosting. on your computer, dusk bot r
 
 your own server can also [run jobs with your laptop closed](https://dusk.bot/agents-when-laptop-closed). you maintain it and bring your own ai. [11]
 
-see also: [self-hosted ai agents](https://dusk.bot/guides/self-hosted-ai-agent), [grok bot alternatives](https://dusk.bot/alternatives/grok-bot)
+see also: [hermes agent pricing](https://dusk.bot/ai-plans/hermes-agent), [self-hosted ai agents](https://dusk.bot/guides/self-hosted-ai-agent)
 
 ## how we checked
 

@@ -151,12 +151,20 @@
   "hash": "3ddf23dac6c1081d",
   "lastmod": "2026-12-28"
  },
+ "/ai-plans/antigravity": {
+  "hash": "1fe1e2578ebf7a64",
+  "lastmod": "2026-12-28"
+ },
  "/ai-plans/api-or-plan": {
   "hash": "9c8bc6c9f8562b82",
   "lastmod": "2026-12-28"
  },
  "/ai-plans/best-ai-subscription": {
   "hash": "35b0a9cff5b2ba5d",
+  "lastmod": "2026-12-28"
+ },
+ "/ai-plans/chatgpt": {
+  "hash": "f1cd7dc906e5f53c",
   "lastmod": "2026-12-28"
  },
  "/ai-plans/chatgpt-limits": {
@@ -167,12 +175,72 @@
   "hash": "862ae65f04a749d6",
   "lastmod": "2026-12-28"
  },
+ "/ai-plans/claude": {
+  "hash": "94cfe97a86c39389",
+  "lastmod": "2026-12-28"
+ },
+ "/ai-plans/claude-code": {
+  "hash": "5260d5ee874e1491",
+  "lastmod": "2026-12-28"
+ },
+ "/ai-plans/claude-limits": {
+  "hash": "0fa8475bf9cf1aa4",
+  "lastmod": "2026-12-28"
+ },
  "/ai-plans/claude-pro-vs-chatgpt-plus": {
   "hash": "16f493fb7dbe4cc8",
   "lastmod": "2026-12-28"
  },
  "/ai-plans/claude-pro-vs-max": {
   "hash": "3b8c537eeff0763f",
+  "lastmod": "2026-12-28"
+ },
+ "/ai-plans/claude-team-and-enterprise": {
+  "hash": "7cea57e23409090a",
+  "lastmod": "2026-12-28"
+ },
+ "/ai-plans/codex": {
+  "hash": "a28711862c510d0d",
+  "lastmod": "2026-12-28"
+ },
+ "/ai-plans/cursor": {
+  "hash": "56bd2e45b28bf9ab",
+  "lastmod": "2026-12-28"
+ },
+ "/ai-plans/deepseek": {
+  "hash": "e9b46f1c572e145c",
+  "lastmod": "2026-12-28"
+ },
+ "/ai-plans/devin": {
+  "hash": "c331391df3e951e7",
+  "lastmod": "2026-12-28"
+ },
+ "/ai-plans/gemini": {
+  "hash": "677b0867412da161",
+  "lastmod": "2026-12-28"
+ },
+ "/ai-plans/gemini-limits": {
+  "hash": "ed86a9e3edcada82",
+  "lastmod": "2026-12-28"
+ },
+ "/ai-plans/genspark": {
+  "hash": "3d78e62091182504",
+  "lastmod": "2026-12-28"
+ },
+ "/ai-plans/github-copilot": {
+  "hash": "0ba6675795b2d6e3",
+  "lastmod": "2026-12-28"
+ },
+ "/ai-plans/grok": {
+  "hash": "3d233b1356257845",
+  "lastmod": "2026-12-28"
+ },
+ "/ai-plans/grok-limits": {
+  "hash": "6234524011b39545",
+  "lastmod": "2026-12-28"
+ },
+ "/ai-plans/hermes-agent": {
+  "hash": "bd1ed3d63e04dbda",
   "lastmod": "2026-12-28"
  },
  "/ai-plans/is-chatgpt-plus-worth-it": {
@@ -189,6 +257,26 @@
  },
  "/ai-plans/is-supergrok-worth-it": {
   "hash": "1b9e80c01aeec20e",
+  "lastmod": "2026-12-28"
+ },
+ "/ai-plans/kimi": {
+  "hash": "acf93a363b3aab89",
+  "lastmod": "2026-12-28"
+ },
+ "/ai-plans/manus": {
+  "hash": "d127c8a5ebfb234f",
+  "lastmod": "2026-12-28"
+ },
+ "/ai-plans/muse": {
+  "hash": "bb1f1b67c2c0ec88",
+  "lastmod": "2026-12-28"
+ },
+ "/ai-plans/n8n": {
+  "hash": "312e83975a20ece6",
+  "lastmod": "2026-12-28"
+ },
+ "/ai-plans/openclaw": {
+  "hash": "566cca8ae296909b",
   "lastmod": "2026-12-28"
  },
  "/ai-teammates": {
@@ -1028,7 +1116,7 @@
   "lastmod": "2026-12-28"
  },
  "/ai-plans": {
-  "hash": "645cd68cde6367e8",
+  "hash": "b7913843d10a3286",
   "lastmod": "2026-12-28"
  },
  "/tools": {

@@ -93,8 +93,6 @@ if you can't connect in the first place, run `claude doctor` to find the failed 
 | couldn't verify eligibility | get back online. see whether a proxy or vpn blocks the connection |
 | unexpected server response | exit claude code. run `claude update` and then `claude --continue` in the terminal. type `/remote-control` in the session |
 
-see also: [antigravity vs claude code](https://dusk.bot/vs/antigravity-vs-claude-code)
-
 ## how do i message claude code from telegram or discord?
 
 **install bun first, then add a channel to claude code on your computer.** channels are in research preview. messages arrive only while that session is open. [3]

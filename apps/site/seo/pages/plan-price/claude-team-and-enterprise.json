@@ -111,7 +111,7 @@
     },
     {
       "h": "when should we choose claude enterprise?",
-      "md": "**choose enterprise if you need audit logs, scim or custom data retention.** claude team already includes single sign-on and central billing.[^claude-pricing]\n\nif you buy enterprise online, you prepay for usage credits. through sales, you pay monthly for what you used. either way, admins can set spending limits for each person and the organization.[^claude-enterprise]"
+      "md": "**choose enterprise if you need audit logs, scim or custom data retention.** claude team already includes single sign-on and central billing.[^claude-pricing]\n\nif you buy enterprise online, you prepay for usage credits. everyone draws on the same balance, and work stops for the whole organization when it hits zero. through sales, you pay monthly for what you used. either way, admins can set spending limits for each person and the organization.[^claude-enterprise]"
     }
   ],
   "faq": [
@@ -134,7 +134,9 @@
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2
 }

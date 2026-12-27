@@ -43,6 +43,8 @@ openclaw's gateway can route your work slack to one agent and your personal tele
 | claude sign-in [11] [7] | can reuse your claude cli login. anthropic may charge extra | max with purchased usage credits only. the plan allowance stays untouched |
 | imports [15] [5] | hermes agent, claude and codex | openclaw, with a preview before you confirm |
 
+see also: [hermes agent pricing](https://dusk.bot/ai-plans/hermes-agent)
+
 ## can openclaw learn from mistakes like hermes agent?
 
 **yes. both agents can turn a correction into instructions for the next job.** [19] [8]

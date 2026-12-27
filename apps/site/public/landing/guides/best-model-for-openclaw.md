@@ -51,6 +51,8 @@ sonnet 5.6   0.3 × $2 + 0.01 × $10 = $0.70
 
 both providers charge less to read cached text. [13] [14] to price your own job, start a fresh chat and run it once. type `/status` to see session tokens and, with an api key, the estimated cost. [17]
 
+see also: [openclaw cost](https://dusk.bot/ai-plans/openclaw)
+
 ## how do i try a model without changing every chat?
 
 **add `-s` to your `/model` command to change only the current chat.** that choice sticks even if you change the default. [8]
@@ -111,8 +113,6 @@ if you have to use a small model with tools, sandbox every session. limit it to 
 - **google.** the pilot runs through 9 january 2027 for personal ai ultra subscribers. pro and plus don't qualify. you get a monthly allowance and need to reconnect every 7 days. [11] google may log prompts and responses from the pilot and use them to improve its products. keep private work out. [11]
 
 read your provider's current terms before [using your subscription in another app](https://dusk.bot/guides/apps-that-use-your-ai-subscription).
-
-see also: [claude plan and api costs](https://dusk.bot/guides/claude-subscription-vs-api)
 
 ## why does openrouter put deepseek ahead of claude?
 
@@ -179,11 +179,11 @@ yes. you choose a model for each bot. when you switch, that bot keeps its chats,
 
 ## read next
 
+- [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
 - [**which self-hosted ai agent should i run?** can a $12 server run the model too?](https://dusk.bot/guides/self-hosted-ai-agent)
 - [**what are ai employees and how much do they cost?** five jobs and the bill for a team of three.](https://dusk.bot/ai-employees)
 - [**run ai agents on the chatgpt or claude plan you already pay for** your bot, an ai you choose.](https://dusk.bot/use-your-ai-subscription)
 - [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
 - [**do i need a vps for openclaw?** the $12 vps costs $15.60 with daily backups.](https://dusk.bot/alternatives/openclaw-hosting)
-- [**what does it really cost to keep an ai agent running?** laptop, spare computer, server or cloud.](https://dusk.bot/tools/always-on-cost)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

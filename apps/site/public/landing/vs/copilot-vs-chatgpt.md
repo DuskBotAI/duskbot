@@ -64,7 +64,7 @@ for a rewrite that needs only the paragraph in front of you, either works. chatg
 
 ## can chatgpt read onedrive and sharepoint without an upload?
 
-yes for supported work or school accounts. openai's sharepoint app can find files your microsoft account can open. access depends on your chatgpt plan and your organization's settings. [4]
+yes for supported work or school accounts. openai's sharepoint app can find files your microsoft account can open. access depends on your [chatgpt plan](https://dusk.bot/ai-plans/chatgpt) and your organization's settings. [4]
 
 your personal onedrive is the exception. the sharepoint app won't connect to it. [4] for an occasional question, you can still attach a copy in chatgpt. [16] if you go back to the same files every week, i'd use microsoft copilot with that personal account. [1]
 
@@ -90,7 +90,7 @@ open the original before you quote either assistant. copilot's sources button sh
 
 ### is github copilot or chatgpt better for coding?
 
-pick github copilot if you want suggestions as you type and reviews on your github pull requests. [12] if you already use chatgpt, look at codex before adding a subscription. you can give it coding tasks in the desktop app or in the cloud.
+pick [github copilot](https://dusk.bot/ai-plans/github-copilot) if you want suggestions as you type and reviews on your github pull requests. [12] if you already use chatgpt, look at [codex](https://dusk.bot/ai-plans/codex) before adding a subscription. you can give it coding tasks in the desktop app or in the cloud.
 
 microsoft copilot also has its own code tool. on personal accounts it is a preview in the us and canada for microsoft 365 premium or pro. [22] [13]
 

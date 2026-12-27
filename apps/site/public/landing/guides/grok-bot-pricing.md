@@ -92,6 +92,8 @@ to make your allowance last longer, try these changes.
 - schedule [grok bot routines](https://dusk.bot/guides/grok-tasks) a few times a day instead of every few minutes. [4]
 - limit slack triggers to a quiet channel. a busy one can use a week's allowance in a day. [5]
 
+see also: [grok usage limits](https://dusk.bot/ai-plans/grok-limits)
+
 ## what happens when i hit the weekly limit?
 
 **grok bot uses prepaid credit if you have it.** otherwise it stops and tells you why. you can wait for the weekly reset or buy credit to continue. [3] [6]
@@ -113,8 +115,6 @@ on a legacy grok build plan, open **settings** → **usage & billing**. turn off
 grok bot picks the model for each job. [2] if you already pay for claude or chatgpt, consider [alternatives that use your plan](https://dusk.bot/alternatives/grok-bot) before adding another subscription.
 
 we make [dusk bot](https://dusk.bot/vs/grok-bot), where you choose the model for each bot. [13] [15] personal use on your computer is free, but routines stop when it sleeps. [9] [14] dusk cloud plus costs $20 a month. your provider bills you separately for paid ai use. [9]
-
-see also: [grok vs chatgpt](https://dusk.bot/vs/grok-vs-chatgpt)
 
 ## questions
 
@@ -155,10 +155,10 @@ you may have hit your monthly additional usage limit. adding credit won't raise 
 ## read next
 
 - [**how much does an ai agent cost?** what you pay to build it and run it.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
+- [**how much does cursor cost now?** what you give up when you leave cursor pro.](https://dusk.bot/ai-plans/cursor)
+- [**how much does google antigravity cost?** what happens when your quota runs out.](https://dusk.bot/ai-plans/antigravity)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
+- [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
-- [**how do i monitor competitors with ai?** compare the bill for the same usage.](https://dusk.bot/use-cases/competitor-monitoring)
-- [**is grok bot worth $10 more a month than claude pro?** what the extra $10 a month buys.](https://dusk.bot/vs/grok-bot-vs-claude)
-- [**should i use grok bot, meta's muse or openai's dots?** grok bot and muse can both call to book.](https://dusk.bot/vs/grok-bot-vs-muse)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

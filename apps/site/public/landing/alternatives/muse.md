@@ -39,7 +39,7 @@ openclaw and hermes agent can both join a whatsapp group. [34] [35] rakazo repli
 | Grok Bot [11] [12] | not listed | $30 for premium on the x subscription | xai’s cloud. grok bot picks the model for each task |
 | dusk bot [18] [19] [20] [27] | no | $0 for personal use on your computer. $20 for dusk cloud plus. paid models cost extra | your computer, your server or dusk cloud. pick chatgpt, claude or a local model for each bot |
 
-see also: [muse vs claude](https://dusk.bot/vs/muse-vs-claude), [muse vs chatgpt](https://dusk.bot/vs/muse-vs-chatgpt)
+see also: [muse pricing](https://dusk.bot/ai-plans/muse), [muse vs chatgpt](https://dusk.bot/vs/muse-vs-chatgpt), [muse vs claude](https://dusk.bot/vs/muse-vs-claude)
 
 ## which muse alternative gives me more than a chat window?
 

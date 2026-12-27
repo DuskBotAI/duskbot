@@ -98,14 +98,28 @@
     }
   ],
   "holds": [
-    ["deepseek.facts.flash_peak_in", "2 * deepseek.models.flash.in"],
-    ["deepseek.facts.flash_peak_out", "2 * deepseek.models.flash.out"],
-    ["deepseek.facts.pro_peak_in", "2 * deepseek.models.pro.in"],
-    ["deepseek.facts.pro_peak_out", "2 * deepseek.models.pro.out"]
+    [
+      "deepseek.facts.flash_peak_in",
+      "2 * deepseek.models.flash.in"
+    ],
+    [
+      "deepseek.facts.flash_peak_out",
+      "2 * deepseek.models.flash.out"
+    ],
+    [
+      "deepseek.facts.pro_peak_in",
+      "2 * deepseek.models.pro.in"
+    ],
+    [
+      "deepseek.facts.pro_peak_out",
+      "2 * deepseek.models.pro.out"
+    ]
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2
 }

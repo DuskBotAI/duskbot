@@ -41,7 +41,7 @@ Perplexity,Enterprise Pro,seat,USD,40,400,33.33,,,"400 pro searches a week, 50 r
 Manus,Free,free,USD,0,,,,,"daily credits, up to 1,500 a month, on manus 2.0 lite",,no,https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus,2026-12-28
 Manus,Pro,person,USD,20,,,,,"4,000 credits a month",,no,https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus,2026-12-28
 Manus,"Pro, larger",person,USD,40,,,,,"8,000 credits a month",,no,https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus,2026-12-28
-Manus,Team,seat,USD,20,,,,,"everything in pro, with team controls",,no,https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus,2026-12-28
+Manus,Team,seat,USD,20,200,16.67,,,"everything in pro, with team controls",,no,https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus,2026-12-28
 Muse,Free,free,USD,0,,,,,"a weekly limit, size not published",,no,https://www.meta.com/help/subscriptions/1021145227643680/,2026-12-28
 Muse,Power,person,USD,20,,,,,"500 million tokens a week, 10 phone calls a day",,no,https://www.meta.com/help/subscriptions/1021145227643680/,2026-12-28
 Muse,Maximum,person,USD,100,,,,,"3 billion tokens a week, 20 phone calls a day",,no,https://www.meta.com/help/subscriptions/1021145227643680/,2026-12-28
@@ -82,4 +82,4 @@ Hermes Agent,"Hostinger managed, VM 1",host,USD,9.99,,,,,"1 vcpu, 4 gb ram, 40 g
 Genspark,Free,free,USD,0,,,,,"100 credits a day, up to a lifetime limit",,no,https://www.genspark.ai/helpcenter/membership-plans,2026-12-28
 Genspark,Plus,person,USD,24.99,239.99,20,,,"10,000 credits a month, plus a weekly allowance",,no,https://www.genspark.ai/helpcenter/membership-plans,2026-12-28
 Genspark,Pro,person,USD,249.99,2399.99,200,,,"125,000 credits a month, 10x the weekly allowance",,no,https://www.genspark.ai/helpcenter/membership-plans,2026-12-28
-Genspark,Team,seat,USD,40,420,35,,,"10,000 credits per seat a month",,no,https://www.genspark.ai/helpcenter/membership-plans,2026-12-28
+Genspark,Team,seat,USD,40,420,35,2,150,"10,000 credits per seat a month",,no,https://www.genspark.ai/helpcenter/membership-plans,2026-12-28

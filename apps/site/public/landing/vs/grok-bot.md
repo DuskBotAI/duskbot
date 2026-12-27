@@ -24,8 +24,6 @@ local bots pause when your computer sleeps. dusk cloud starts at $20 a month. [3
 - you prefer to keep chats and notes on your own disk. a cloud model still receives your prompts. [6]
 - you want to switch a bot from chatgpt to claude mid-project. it keeps its chats, files and memory. [7] [8]
 
-see also: [grok vs chatgpt](https://dusk.bot/vs/grok-vs-chatgpt)
-
 ## can i use my chatgpt or claude plan?
 
 **yes, in dusk bot.** sign in with the plan you already have. [8] your provider's limits and charges still apply, even on dusk cloud. [7] [4] grok bot picks a model for each task. the work counts against your x or legacy grok build plan. [2]
@@ -170,8 +168,8 @@ in grok bot, add an **Ask first** rule for the messages you want to review. [9]
 - [**what are the best free and paid grok bot alternatives?** what it costs and which chats come with you.](https://dusk.bot/alternatives/grok-bot)
 - [**is grok bot worth $10 more a month than claude pro?** what the extra $10 a month buys.](https://dusk.bot/vs/grok-bot-vs-claude)
 - [**should i use grok bot, meta's muse or openai's dots?** grok bot and muse can both call to book.](https://dusk.bot/vs/grok-bot-vs-muse)
+- [**grok vs chatgpt** from the first post to the final report.](https://dusk.bot/vs/grok-vs-chatgpt)
 - [**should i use poke or dusk bot to chat on my phone?** poke works in whatsapp. both work in telegram.](https://dusk.bot/vs/poke)
 - [**which ai assistants can you text like a coworker?** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
-- [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

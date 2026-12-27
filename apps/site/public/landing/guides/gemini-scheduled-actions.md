@@ -22,7 +22,7 @@ chat schedules repeat at a time you choose. on google ai pro or ultra, a new ema
 | task mode without a subscription or with google ai plus [4] | 10 | up to once a day per task. choose overnight, daytime or evening. |
 | task mode with google ai pro or ultra [4] | 50 | once, hourly, daily, weekly, monthly or yearly. you can also monitor gmail or a topic. |
 
-see also: [apps that use your subscription](https://dusk.bot/guides/apps-that-use-your-ai-subscription), [claude vs gemini](https://dusk.bot/vs/claude-vs-gemini)
+see also: [gemini pricing](https://dusk.bot/ai-plans/gemini), [apps that use your subscription](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
 
 ## how do i schedule a weekly update in gemini chat?
 
@@ -124,11 +124,11 @@ as of 28 december 2026, google allows other tools to call the unmodified cli. yo
 
 ## read next
 
+- [**what are gemini's usage limits and when do they reset?** find your reset time before buying credits.](https://dusk.bot/ai-plans/gemini-limits)
+- [**how much does google antigravity cost?** what happens when your quota runs out.](https://dusk.bot/ai-plans/antigravity)
 - [**how do i connect claude to gmail?** save the draft. decide who can send it.](https://dusk.bot/integrations/gmail)
 - [**how do i connect google drive to claude?** ask for the current copy in drive.](https://dusk.bot/integrations/google-drive)
 - [**how do i use a google sheets bot from chat?** a blank stock count is different from zero.](https://dusk.bot/integrations/google-sheets)
-- [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
-- [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
-- [**what are ai employees and how much do they cost?** five jobs and the bill for a team of three.](https://dusk.bot/ai-employees)
+- [**claude vs gemini** both can read a photo. one can make it.](https://dusk.bot/vs/claude-vs-gemini)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

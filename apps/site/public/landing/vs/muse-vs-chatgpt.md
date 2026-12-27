@@ -79,9 +79,9 @@ there’s a catch if you want chatgpt to work from project files every week. a s
 
 ## do i need muse if i already pay for chatgpt plus?
 
-probably not if all you want is an assistant that follows up. look for dots in your personal workspace on a desktop browser. chatgpt plus and pro include dots for adults in supported regions, though some plus accounts may still be waiting for access. [4]
+probably not if all you want is an assistant that follows up. look for dots in your personal workspace on a desktop browser. [chatgpt plus and pro](https://dusk.bot/ai-plans/chatgpt) include dots for adults in supported regions, though some plus accounts may still be waiting for access. [4]
 
-muse is worth a look if you’d prefer to do that work in whatsapp. [10] you can start without paying if you're 18 or older and muse is available in your country. paid muse plans give you more usage, but meta doesn’t put a number on the free allowance in its subscription guide. [7]
+muse is worth a look if you’d prefer to do that work in whatsapp. [10] you can start without paying if you're 18 or older and muse is available in your country. paid [muse plans](https://dusk.bot/ai-plans/muse) give you more usage, but meta doesn’t put a number on the free allowance in its subscription guide. [7]
 
 ## how we checked
 

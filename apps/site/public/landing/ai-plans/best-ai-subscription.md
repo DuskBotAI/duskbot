@@ -29,8 +29,6 @@ google ai plus at $4.99 a month adds ai inbox and proofreading in gmail. [3] if 
 | long reports and claude code | claude pro | $20 [2] |
 | x benefits and grok bot, xai's cloud agent | grok premium | $30 [10] |
 
-see also: [is supergrok worth it](https://dusk.bot/ai-plans/is-supergrok-worth-it)
-
 ## do i need google ai pro for gmail or google docs?
 
 **google ai plus at $4.99 a month adds more gemini to gmail.** drafting with help me write is already in gmail at no charge. ai overviews in gmail search need pro. [3]
@@ -43,7 +41,7 @@ google ai plus per month    $4.99
 extra cost per month        $15
 ```
 
-google ai plus gives you 2x the standard limits in gemini. pro gives you 4x the standard limits. how many prompts that buys depends on their complexity and the length of the chat. [11]
+[google ai plus](https://dusk.bot/ai-plans/gemini) gives you 2x the standard limits in gemini. pro gives you 4x the standard limits. how many prompts that buys depends on their complexity and the length of the chat. [11]
 
 ## do chat and coding share a usage limit?
 
@@ -75,7 +73,7 @@ if you keep running out mid-task in claude code, claude max gives you 5 times pr
 | --- | --- | --- | --- | --- | --- |
 | chatgpt plus [1] [4] [16] | $20 | monthly billing only | a 5-hour limit and a weekly limit, shared with codex | codex: web, cli, ide and ios | yes, signed in to codex |
 | claude pro [2] | $20 | $200 a year ($16.67 a month) | the base amount (1x), per 5 hours and per week | claude code | yes, signed in to claude code |
-| google ai plus [5] [11] [20] | $4.99 | not published | 2x the standard limits | antigravity, weekly quota | yes, with your own sign-in; google's terms decide |
+| google ai plus [5] [11] [20] | $4.99 | offered, but no us price published | 2x the standard limits | antigravity, weekly quota | yes, with your own sign-in; google's terms decide |
 | google ai pro [5] [11] [14] [21] | $19.99 | $199.99 a year ($16.67 a month) | 4x the standard limits | antigravity, refreshed every 5 hours | yes, with your own sign-in; google's terms decide |
 | grok plus [6] [10] | $8 | $80 a year ($6.67 a month) | the base weekly pool | grok build | yes, with your own sign-in |
 | grok premium [6] [10] | $30 | $300 a year ($25 a month) | 4x plus, per week | grok build and grok bot | yes, with your own sign-in |
@@ -88,6 +86,8 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 we compared prices, included tools and usage limits on the vendors' own pages. we didn't score the answers.
 
+see also: [chatgpt pricing](https://dusk.bot/ai-plans/chatgpt), [muse pricing](https://dusk.bot/ai-plans/muse)
+
 ## why am i paying for api use on top of my subscription?
 
 **claude code uses your api key if you have `ANTHROPIC_API_KEY` set in your environment.** that can generate api charges even while you have usage left on your plan. [15]
@@ -95,8 +95,6 @@ we compared prices, included tools and usage limits on the vendors' own pages. w
 claude max includes $100 in monthly api credits. you can't spend them on extra usage in claude code. [2] [15]
 
 codex also bills [api key sessions separately](https://dusk.bot/ai-plans/api-or-plan). to use your chatgpt allowance, sign in with chatgpt. [16]
-
-see also: [claude plan and api costs](https://dusk.bot/guides/claude-subscription-vs-api)
 
 ## can i use my existing ai subscription in dusk bot?
 
@@ -154,9 +152,9 @@ none of these plans covers every task without limits. on chatgpt plus, you can s
 
 - [**is chatgpt pro worth $80 more a month than plus?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 - [**claude pro vs max: should you upgrade?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
+- [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
 - [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
 - [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
 - [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
-- [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

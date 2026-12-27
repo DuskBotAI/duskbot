@@ -135,7 +135,7 @@ if all three bidders attached the same specifications, send one copy. shortening
 
 ### does claude pro include api credits?
 
-no. only claude max, ultra and team plans include monthly api credits. new subscribers can claim them after seven days by linking a claude console organization. unused credits expire each cycle. [10] if you only want to chat, compare [a claude subscription with api billing](https://dusk.bot/guides/claude-subscription-vs-api) before buying credits.
+no. only [claude max, ultra and team plans](https://dusk.bot/ai-plans/claude) include monthly api credits. new subscribers can claim them after seven days by linking a claude console organization. unused credits expire each cycle. [10] if you only want to chat, compare [a claude subscription with api billing](https://dusk.bot/guides/claude-subscription-vs-api) before buying credits.
 
 ### can i try the claude api for free?
 
@@ -169,10 +169,10 @@ yes. anthropic charges $10 per 1,000 searches on the claude api. a search that r
 ## read next
 
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
+- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
+- [**how much do claude team and enterprise cost?** what a seat buys and when usage costs extra.](https://dusk.bot/ai-plans/claude-team-and-enterprise)
+- [**how much does the deepseek api cost?** sunday evening can cost double in new york.](https://dusk.bot/ai-plans/deepseek)
+- [**how much does kimi cost?** even on a yearly plan, credits reset monthly.](https://dusk.bot/ai-plans/kimi)
 - [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
-- [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
-- [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
-- [**claude pro vs max: should you upgrade?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
-- [**is claude max worth $100 a month?** daily coding can still fit on pro.](https://dusk.bot/ai-plans/is-claude-max-worth-it)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -43,7 +43,7 @@ by default, both can edit your code without asking. [3] [4] when the read tool o
 | mcp support [17] [18] | yes, local and remote servers | yes, local and remote servers |
 | open source [19] [20] | yes, mit licence | yes, mit licence |
 
-see also: [claude code for free](https://dusk.bot/guides/use-claude-code-free), [antigravity vs claude code](https://dusk.bot/vs/antigravity-vs-claude-code)
+see also: [antigravity vs claude code](https://dusk.bot/vs/antigravity-vs-claude-code), [claude code for free](https://dusk.bot/guides/use-claude-code-free)
 
 ## when do opencode and pi ask permission?
 
@@ -103,7 +103,7 @@ we compared opencode v2's build agent with the pi terminal app on 28 december 20
 
 ### can i use the same chatgpt plan with opencode and pi?
 
-yes. both let you sign in with chatgpt plus or pro. usage counts against your plan in either app, even when opencode shows no cost for a request. a claude plan is different. opencode can use one through claude code installed and signed in on your machine, while pi doesn't list claude among its supported subscriptions. [21] [22]
+yes. both let you sign in with [chatgpt plus or pro](https://dusk.bot/ai-plans/chatgpt). usage counts against your plan in either app, even when opencode shows no cost for a request. a claude plan is different. opencode can use one through claude code installed and signed in on your machine, while pi doesn't list claude among its supported subscriptions. [21] [22]
 
 ### which is easier to use with ollama?
 

@@ -28,7 +28,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 comparing several bids against a spreadsheet can use more of your allowance than summarising a paragraph. the model and reasoning level matter too. [2]
 
-see also: [chatgpt and codex limits](https://dusk.bot/ai-plans/chatgpt-limits)
+see also: [find file in google drive](https://dusk.bot/integrations/google-drive/find-file)
 
 ## how can i tell which limit stopped me?
 
@@ -110,11 +110,11 @@ not necessarily. if you switch from pro 200 to pro 100 in the same usage week, o
 
 ## read next
 
+- [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
+- [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
+- [**how much does codex cost?** the codex cli is included with plus.](https://dusk.bot/ai-plans/codex)
 - [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
 - [**claude vs chatgpt for writing, research and everyday work** five projects or five files per project.](https://dusk.bot/vs/claude-vs-chatgpt)
 - [**microsoft copilot vs chatgpt** start with where your files live.](https://dusk.bot/vs/copilot-vs-chatgpt)
-- [**grok vs chatgpt** from the first post to the final report.](https://dusk.bot/vs/grok-vs-chatgpt)
-- [**muse vs chatgpt** both can message you first.](https://dusk.bot/vs/muse-vs-chatgpt)
-- [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

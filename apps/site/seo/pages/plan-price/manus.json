@@ -112,7 +112,7 @@
     },
     {
       "q": "do reviewers need a paid manus team seat?",
-      "a": "no. a paid seat costs {{manus.team.month}} a month.[^manus-plans] on [manus team](https://manus.im/team), invite reviewers as guests. they can download files and leave comments without a paid seat. guests can't start tasks or give manus instructions."
+      "a": "no. a paid seat starts at {{manus.team.month}} a month.[^manus-plans] on [manus team](https://manus.im/team), invite reviewers as guests. they can download files and leave comments without a paid seat. guests can't start tasks or give manus instructions."
     }
   ],
   "holds": [
@@ -127,7 +127,9 @@
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2
 }

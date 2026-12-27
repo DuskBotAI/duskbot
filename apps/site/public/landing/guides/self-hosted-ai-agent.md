@@ -24,7 +24,7 @@ dusk bot, which we make, suits people who want several bots with separate memori
 | n8n [17] [29] | building a repeatable workflow in a visual editor | docker [7] | community edition costs $0 for personal or internal business use [6] |
 | dusk bot [8] [18] | giving each bot a different job and texting it from your desktop or phone [37] | your computer or a server with ubuntu 22.04 or 24.04 and at least 2 gb of ram | $0 for personal use. work requires a $12 monthly license [9] [15] |
 
-see also: [openclaw vs hermes agent](https://dusk.bot/vs/openclaw-vs-hermes-agent), [hermes agent alternatives](https://dusk.bot/alternatives/hermes-agent)
+see also: [openclaw vs hermes agent](https://dusk.bot/vs/openclaw-vs-hermes-agent), [openclaw safety](https://dusk.bot/guides/is-openclaw-safe)
 
 ## can a self-hosted ai agent work completely offline?
 
@@ -228,7 +228,7 @@ in dusk bot, chats, files and memory live on the machine running your bots. [35]
 
 ## read next
 
-- [**is openclaw safe to use?** sandboxing is off by default.](https://dusk.bot/guides/is-openclaw-safe)
+- [**which hermes agent alternative can import my setup?** what happens to your monday report?](https://dusk.bot/alternatives/hermes-agent)
 - [**what does it really cost to keep an ai agent running?** laptop, spare computer, server or cloud.](https://dusk.bot/tools/always-on-cost)
 - [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
 - [**what is an always-on ai agent?** will the report be ready by 7 am?](https://dusk.bot/glossary/always-on-ai-agent)

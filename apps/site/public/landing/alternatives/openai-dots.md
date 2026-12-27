@@ -43,7 +43,7 @@ muse handles errands in the cloud for $0 up to a usage limit. [3] [12] for apps 
 | Hermes Agent [18] [6] [19] [40] | $0 to host yourself. nous portal plus includes hosting and ai for $20 | chatgpt, local models or a provider you choose | one or more agents, each with its own memory folder. they can start helpers |
 | Rakazo [20] [7] [21] | $0 to host yourself. $20 for standard, including ai and $7.50 of computer time | chatgpt, claude, local models or api keys | several bots with separate memories on your server or rakazo’s |
 
-see also: [grok bot vs muse vs dots](https://dusk.bot/vs/grok-bot-vs-muse), [muse alternatives](https://dusk.bot/alternatives/muse)
+see also: [muse alternatives](https://dusk.bot/alternatives/muse), [grok bot vs muse vs dots](https://dusk.bot/vs/grok-bot-vs-muse)
 
 ## will i save money if i switch but keep chatgpt plus?
 
@@ -184,6 +184,6 @@ choose grok bot for a team bot in slack. [4] for shared team computers on your o
 - [**claude vs chatgpt for writing, research and everyday work** five projects or five files per project.](https://dusk.bot/vs/claude-vs-chatgpt)
 - [**microsoft copilot vs chatgpt** start with where your files live.](https://dusk.bot/vs/copilot-vs-chatgpt)
 - [**grok vs chatgpt** from the first post to the final report.](https://dusk.bot/vs/grok-vs-chatgpt)
-- [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
+- [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

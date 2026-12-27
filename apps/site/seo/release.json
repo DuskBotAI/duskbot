@@ -1776,6 +1776,116 @@
    "cohort": "09",
    "status": "live",
    "live_at": "2026-12-28"
+  },
+  "/ai-plans/cursor": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/hermes-agent": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/n8n": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/openclaw": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/manus": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/github-copilot": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/antigravity": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/grok": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/claude-team-and-enterprise": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/muse": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/genspark": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/devin": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/gemini": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/deepseek": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/claude-code": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/kimi": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/claude": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/chatgpt": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/codex": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/grok-limits": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/claude-limits": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
+  },
+  "/ai-plans/gemini-limits": {
+   "cohort": "09",
+   "status": "live",
+   "live_at": "2026-12-28"
   }
  }
 }

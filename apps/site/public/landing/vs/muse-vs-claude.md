@@ -41,7 +41,7 @@ pick claude for work you can hand off, like turning a spreadsheet into a report 
 | what visuals can it make? [8] [9] | photos, illustrations and video with sound | charts and interactive diagrams. no photos or illustrations |
 | what can go wrong? [17] [19] | can make mistakes or take unexpected actions | can show quotes that look real but are not grounded in fact |
 
-see also: [muse vs chatgpt](https://dusk.bot/vs/muse-vs-chatgpt), [muse alternatives](https://dusk.bot/alternatives/muse)
+see also: [muse alternatives](https://dusk.bot/alternatives/muse), [muse vs chatgpt](https://dusk.bot/vs/muse-vs-chatgpt)
 
 ## can claude follow up on its own like muse?
 
@@ -63,9 +63,9 @@ in the us, pro, max and ultra include duet. duet is already on for most team pla
 
 muse is open to adults in the uk and the eu. [10] [11]
 
-duet's morning brief and background check-ins count toward your weekly claude limit, even on days you never open claude. hit that limit on an individual plan and they pause until it resets. [2]
+duet's morning brief and background check-ins count toward your [weekly claude limit](https://dusk.bot/ai-plans/claude), even on days you never open claude. hit that limit on an individual plan and they pause until it resets. [2]
 
-if duet is the only reason you'd pay for claude, start with muse's free allowance. [20]
+if duet is the only reason you'd pay for claude, start with [muse's free allowance](https://dusk.bot/ai-plans/muse). [20]
 
 ## what can they do without my approval?
 

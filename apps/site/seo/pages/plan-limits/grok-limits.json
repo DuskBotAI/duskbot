@@ -66,7 +66,7 @@
     },
     {
       "h": "how do i stop grok from charging my card for extra usage?",
-      "md": "**turn off Auto Top-up to stop automatic purchases.** grok can still use credit you've already bought.[^x-credit]\n\n1. open [Billing & invoices](https://grok.com/dashboard/billing) and find **Additional usage credits**.\n2. select the setting beside **Auto Top-up** and switch it off. it only runs if you turn it on and save it.\n3. to cap what you spend, select **Edit** beside **Monthly additional usage limit**. leave it blank and there's no cap.[^x-credit]\n\nthe cap applies when you use credit. buying credit doesn't count toward it. on a team, an admin manages both settings.[^x-credit]"
+      "md": "**turn off Auto Top-up to stop automatic purchases.** grok can still use credit you've already bought until it runs out or expires.[^x-credit]\n\n1. open [Billing & invoices](https://grok.com/dashboard/billing) and find **Additional usage credits**.\n2. select the setting beside **Auto Top-up** and switch it off. it only runs if you turn it on and save it.\n3. to cap what you spend, select **Edit** beside **Monthly additional usage limit**. leave it blank and there's no cap.[^x-credit]\n\nthe cap applies when you use credit. buying credit doesn't count toward it. on a team, an admin manages both settings.[^x-credit]"
     },
     {
       "h": "should i upgrade from grok premium to super?",
@@ -134,7 +134,9 @@
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2
 }

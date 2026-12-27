@@ -18,6 +18,8 @@ choose premium if you regularly make videos or need grok bot, xai's cloud agent.
 
 if you pay for supergrok and x premium separately, add up the monthly charges. if the total is close to $30, keep the separate limits. [xai can't undo the switch](https://docs.x.ai/x-subscription/grok-bot.md).
 
+see also: [grok usage limits](https://dusk.bot/ai-plans/grok-limits)
+
 ## what does grok premium add to plus?
 
 |  | plus [1] [2] | premium [1] [2] | super [1] [2] |
@@ -48,6 +50,8 @@ premium gives you 4 times the weekly allowance of plus. xai doesn't promise a fi
 
 open [usage](https://grok.com/dashboard) after a busy day of coding. see how much you have left and when it resets. if you can wait until then, you can skip the top-up. [4]
 
+see also: [grok pricing](https://dusk.bot/ai-plans/grok)
+
 ## what happens to my old bill if i switch?
 
 **you pay the full price of the new plan at checkout.** xai cancels eligible monthly and annual plans you include in the switch. the refund for unused time comes separately and can take a few days. [1]
@@ -57,8 +61,6 @@ if you paid through an app store, [the refund rules](https://docs.x.ai/x-subscri
 - **grok build through apple** keeps renewing. cancel it in settings on your iphone or ipad and ask apple for a refund. [1]
 - **apple subscriptions for grok, grok bot or x premium** end automatically when you switch. apple decides on the refund.
 - **google play** may still show a renewal for grok, grok bot or x premium. if it does, cancel it there.
-
-see also: [best ai subscription](https://dusk.bot/ai-plans/best-ai-subscription)
 
 ## is grok premium worth it for coding?
 
@@ -79,8 +81,6 @@ if you want grok for chat and claude for code, compare these monthly bills.
 grok plus and claude pro   $8 + $20 = $28
 grok premium alone                    $30
 ```
-
-see also: [grok vs chatgpt](https://dusk.bot/vs/grok-vs-chatgpt)
 
 ## can i run a bot on grok plus?
 
@@ -125,11 +125,11 @@ no. ultra is the highest tier of the x subscription at $200 a month. if you alre
 
 ## read next
 
+- [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
 - [**how do i schedule a task in grok bot?** estimate weekly usage before you schedule.](https://dusk.bot/guides/grok-tasks)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
+- [**grok vs chatgpt** from the first post to the final report.](https://dusk.bot/vs/grok-vs-chatgpt)
 - [**grok vs claude** one coding hour, two api bills.](https://dusk.bot/vs/grok-vs-claude)
 - [**is chatgpt plus worth $20 a month?** count only the time you save over free.](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it)
-- [**is claude max worth $100 a month?** daily coding can still fit on pro.](https://dusk.bot/ai-plans/is-claude-max-worth-it)
-- [**is claude pro worth $20 a month?** chat and claude code share a limit.](https://dusk.bot/ai-plans/is-claude-pro-worth-it)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

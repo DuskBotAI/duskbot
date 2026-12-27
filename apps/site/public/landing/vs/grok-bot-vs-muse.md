@@ -86,7 +86,7 @@ grok bot's faq gives no country list. [9]
 
 [dusk bot](https://dusk.bot/vs/grok-bot) works with your chatgpt or claude plan. personal use on your computer is free. a work license costs $12 a month. [19] [24] dusk bot is source-available. [26] see [grok bot alternatives](https://dusk.bot/alternatives/grok-bot) for open source options.
 
-see also: [muse alternatives](https://dusk.bot/alternatives/muse), [openai dots alternatives](https://dusk.bot/alternatives/openai-dots)
+see also: [openai dots alternatives](https://dusk.bot/alternatives/openai-dots), [muse alternatives](https://dusk.bot/alternatives/muse)
 
 ## how we checked
 

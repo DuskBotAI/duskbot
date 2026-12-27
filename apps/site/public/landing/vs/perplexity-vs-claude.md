@@ -79,7 +79,7 @@ skip both upgrades for occasional searches and the odd spreadsheet. claude's fre
 
 choose perplexity pro if you keep running out of pro searches or want to switch models. each advanced model query counts against your weekly pro search allowance. [10]
 
-choose claude pro for cowork or claude code. [11] [7] the claude usage limits cover chat and code together. a long coding session can leave less room to finish a report. [20]
+choose [claude pro](https://dusk.bot/ai-plans/claude) for cowork or claude code. [11] [7] the [claude usage limits](https://dusk.bot/ai-plans/claude-limits) cover chat and code together. a long coding session can leave less room to finish a report. [20]
 
 ## how we checked
 

@@ -77,7 +77,7 @@
     },
     {
       "h": "does a genspark team seat include more credits than plus?",
-      "md": "**no. a team seat includes the same {{genspark.team.credits}} monthly credits as the starting plus plan.** the extra {{diff genspark.team.month genspark.plus.month}} per month pays for features like central billing.[^genspark-pricing]\n\nfree quota is off by default. on self-serve plans billed through stripe, an admin can turn it on under **team admin > billing > plan > get free quota**.[^genspark-pricing]\n\nbuying team doesn't cancel your personal subscription.[^genspark-plans] suppose you buy seats for yourself and a colleague while keeping plus. here's the monthly cost.\n\n```text\npersonal plus plan   {{genspark.plus.month}}\ntwo team seats       {{times genspark.team.month 2}}\nmonthly total        {{sum genspark.plus.month genspark.team.month genspark.team.month}}\n```\n\nto stop a personal plan you bought on the web, choose **settings > billing > cancel subscription**. for app store or google play purchases, cancel in the store.[^genspark-plans]"
+      "md": "**no. a team seat includes the same {{genspark.team.credits}} monthly credits as the starting plus plan.** the extra {{diff genspark.team.month genspark.plus.month}} per month pays for features like central billing.[^genspark-pricing]\n\nfree quota is off by default. on self-serve plans billed through stripe, an admin can turn it on under **team admin > billing > plan > get free quota**.[^genspark-pricing] it covers the whole team, and you can't turn it off again.[^genspark-team]\n\nbuying team doesn't cancel your personal subscription.[^genspark-plans] suppose you buy seats for yourself and a colleague while keeping plus. here's the monthly cost.\n\n```text\npersonal plus plan   {{genspark.plus.month}}\ntwo team seats       {{times genspark.team.month 2}}\nmonthly total        {{sum genspark.plus.month genspark.team.month genspark.team.month}}\n```\n\nto stop a personal plan you bought on the web, choose **settings > billing > cancel subscription**. for app store or google play purchases, cancel in the store.[^genspark-plans]"
     },
     {
       "h": "do i need genspark if i already pay for claude or chatgpt?",
@@ -95,21 +95,32 @@
     },
     {
       "q": "what does genspark team cost?",
-      "a": "genspark team costs {{genspark.team.month}} per seat each month. annual billing works out to {{peryear genspark.team}} a month per seat, with {{genspark.team.year}} due up front per seat.[^genspark-plans]"
+      "a": "genspark team costs {{genspark.team.month}} per seat each month, and you must buy at least {{genspark.team.min_seats}} seats.[^genspark-team] annual billing works out to {{peryear genspark.team}} a month per seat, with {{genspark.team.year}} due up front per seat.[^genspark-plans]"
     },
     {
       "q": "why did genspark charge me {{genspark.plus.year}} instead of {{genspark.plus.month}}?",
-      "a": "genspark charges for a full year of plus at checkout if you select annual billing. for a mistaken web purchase, ask support for a refund and include your invoice number. cancelling alone stops the next renewal.[^genspark-plans]"
+      "a": "genspark charges for a full year of plus at checkout if you select annual billing. for a mistaken web purchase, ask support for a refund within {{genspark.facts.refund_hours}} hours and include your invoice number. the window is longer in the eu, uk, turkey and korea. genspark may refuse once you've used half the plan. cancelling alone stops the next renewal.[^genspark-plans]"
     }
   ],
   "holds": [
-    ["genspark.pro.month", "10 * genspark.plus.month"],
-    ["genspark.pro.credits / genspark.pro.month", "1.25 * genspark.plus.credits / genspark.plus.month"],
-    ["genspark.team.credits", "genspark.plus.credits"]
+    [
+      "genspark.pro.month",
+      "10 * genspark.plus.month"
+    ],
+    [
+      "genspark.pro.credits / genspark.pro.month",
+      "1.25 * genspark.plus.credits / genspark.plus.month"
+    ],
+    [
+      "genspark.team.credits",
+      "genspark.plus.credits"
+    ]
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2
 }

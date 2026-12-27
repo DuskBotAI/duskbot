@@ -65,7 +65,7 @@
     },
     {
       "h": "what does my chatgpt plan pay for in devin?",
-      "md": "**chatgpt covers eligible gpt requests.** [devin still bills for cloud machine time](https://docs.devin.ai/admin/billing/chatgpt#what-still-uses-your-devin-quota). if you already pay {{chatgpt.plus.month}} a month for chatgpt plus, adding devin pro brings the total to {{sum chatgpt.plus.month devin.pro.month}} a month before extra usage.[^chatgpt-pricing][^devin-pricing]\n\non devin pro, max or teams, open **Settings**, then **Connections**. choose **Continue with ChatGPT** and turn on {{quote devin.facts.chatgpt}}. each team member links their own account. devin free only supports sharing through a [limited-time offer](https://docs.devin.ai/admin/billing/chatgpt#eligibility) that also requires a connected github account.\n\ngpt requests you route through chatgpt use the same allowance as [codex](/ai-plans/codex). to cap devin's share, open **Settings** in chatgpt, then **Usage**. under **App limits**, pick a weekly percentage for devin and save.[^chatgpt-signin]"
+      "md": "**chatgpt covers eligible gpt requests if you have go, plus, pro or business.** [devin still bills for cloud machine time](https://docs.devin.ai/admin/billing/chatgpt#what-still-uses-your-devin-quota). if you already pay {{chatgpt.plus.month}} a month for chatgpt plus, adding devin pro brings the total to {{sum chatgpt.plus.month devin.pro.month}} a month before extra usage.[^chatgpt-pricing][^devin-pricing]\n\non devin pro, max or teams, open **Settings**, then **Connections**. choose **Continue with ChatGPT** and turn on {{quote devin.facts.chatgpt}}. each team member links their own account. on chatgpt business, an admin has to allow sharing first.\n\ndevin free doesn't normally support sharing.{{until 2027-01-04  a [limited-time offer](https://docs.devin.ai/admin/billing/chatgpt#eligibility) lets eligible free accounts claim cloud credit by 3 january 2027. you need a paid chatgpt plan and a connected github account.}}\n\ngpt requests you route through chatgpt use the same allowance as [codex](/ai-plans/codex). to cap devin's share, open **Settings** in chatgpt, then **Usage**. under **App limits**, pick a weekly percentage for devin and save.[^chatgpt-signin]"
     },
     {
       "h": "do i need devin if i already pay for claude or chatgpt?",
@@ -87,14 +87,28 @@
     }
   ],
   "holds": [
-    ["5 * devin.pro.month - devin.teams.month", "devin.pro.month"],
-    ["devin.max.month", "10 * devin.pro.month"],
-    ["claude.pro.month", "devin.pro.month"],
-    ["chatgpt.plus.month", "devin.pro.month"]
+    [
+      "5 * devin.pro.month - devin.teams.month",
+      "devin.pro.month"
+    ],
+    [
+      "devin.max.month",
+      "10 * devin.pro.month"
+    ],
+    [
+      "claude.pro.month",
+      "devin.pro.month"
+    ],
+    [
+      "chatgpt.plus.month",
+      "devin.pro.month"
+    ]
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2
 }

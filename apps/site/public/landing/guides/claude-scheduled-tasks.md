@@ -64,6 +64,8 @@ select **run now**, then open the session under **history**. if a review starts 
 
 for files that only exist on your laptop, open **scheduled** in the **code** tab and choose **new task**. under **advanced settings**, open **general** and turn on **only on this computer**. if you see a choice of local or cloud, pick **local**. [3]
 
+see also: [claude code around the clock](https://dusk.bot/run-claude-code-24-7)
+
 ## can claude code run a task every 15 minutes?
 
 **yes, ask claude in a local desktop session to set it up.** the form rejects intervals under an hour. for a short wait in the terminal, try `/loop 15m tell me whether the build has finished` and keep the session running. [3] [4]
@@ -91,8 +93,6 @@ ask a bot to review new product briefs every monday. its routine card shows upco
 local routines need dusk bot open and your computer awake. dusk bot catches up once if you return less than 12 hours late. reopen at 9 pm and it skips an 8 am briefing. [5]
 
 dusk cloud runs the briefing on time. plus costs $20 a month for personal use. [5] [10] before [changing schedulers](https://dusk.bot/scheduled-ai-tasks), review your ai provider’s terms and usage limits for unattended work.
-
-see also: [muse vs claude](https://dusk.bot/vs/muse-vs-claude)
 
 ![The Routines panel beside a bot's chat in dusk bot: an inbox sweep every 2 hours from 7 AM to 11 PM, and one for each new support email, both switched on.](https://dusk.bot/art/shots/routines.webp?v=1401c246)
 
@@ -131,11 +131,11 @@ no. claude cowork excludes accounts linked through personal finance from schedul
 
 ## read next
 
-- [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
 - [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
 - [**how do i use claude code from my phone?** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
-- [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
+- [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
+- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -53,6 +53,8 @@ if you already pay for plus, only the computer fee is new. it keeps claw running
 
 dusk cloud plus costs $20 a month for personal use. pro costs $50 a month and includes a work license for one person. [5] your ai provider bills you separately. [4] include that cost in your [monthly budget](https://dusk.bot/guides/how-much-does-an-ai-agent-cost) if you need a new ai plan.
 
+see also: [genspark pricing](https://dusk.bot/ai-plans/genspark)
+
 ## why am i running out of genspark credits?
 
 **claw spends credits on scheduled tasks and heartbeat check-ins even when you’re away.** they come from the same balance you use for other genspark tools. an idle cloud computer uses no credits. [1]
@@ -159,10 +161,10 @@ a local dusk bot routine runs once when you return if it’s less than 12 hours 
 ## read next
 
 - [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
+- [**how much does manus cost?** what a chart costs in manus credits.](https://dusk.bot/ai-plans/manus)
 - [**lindy ai alternatives for a smaller team of bots** fit the team before comparing the bill.](https://dusk.bot/alternatives/lindy)
 - [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
 - [**poke ai alternatives when you want an app for your bots** choose where the conversation belongs.](https://dusk.bot/alternatives/poke)
 - [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
-- [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

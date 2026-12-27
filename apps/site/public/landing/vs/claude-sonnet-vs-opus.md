@@ -50,7 +50,7 @@ neither model can sign off on that change for you. a test can pass because it sh
 
 anthropic's rough guide for claude code puts opus at several times sonnet's usage per turn. [3] haiku uses the least. there's no fixed percentage per coding hour. longer chats, more tool calls and higher effort can all use up your allowance faster. [6]
 
-on pro and max, chat and claude code share session and weekly limits. [15] the session resets five hours after your first message. [15] the weekly reset has its own day and time. [15]
+on pro and max, chat and claude code share [session and weekly limits](https://dusk.bot/ai-plans/claude-limits). [15] the session resets five hours after your first message. [15] the weekly reset has its own day and time. [15]
 
 to see how long you have left, open usage in claude's settings. [6] note both percentages before and after an hour with one model. keep other sessions idle. do the math for each bar that went up without a reset.
 
@@ -95,7 +95,7 @@ haiku's higher rate kicks in when a single request passes 100,000 input tokens. 
 
 ## can i use opus to plan and sonnet to code?
 
-yes. claude code can switch for you if you have access to both models. enter this at the claude code prompt, then use plan mode for the design. opus handles the plan and sonnet takes over when you leave plan mode. [8]
+yes. [claude code](https://dusk.bot/ai-plans/claude-code) can switch for you if you have access to both models. enter this at the claude code prompt, then use plan mode for the design. opus handles the plan and sonnet takes over when you leave plan mode. [8]
 
 from the docs, read 28 december 2026. [3]
 
@@ -113,7 +113,7 @@ we read anthropic's pricing and usage guides on 28 december 2026. we left the $0
 
 ### do i need a different plan for opus and sonnet?
 
-no. anthropic includes both sonnet 5.6 and opus 5.6 on all paid claude plans. sonnet 5.6 is also the default on the free plan. [11]
+no. anthropic includes both sonnet 5.6 and opus 5.6 on all paid [claude plans](https://dusk.bot/ai-plans/claude). sonnet 5.6 is also the default on the free plan. [11]
 
 ### does opus fit more code than sonnet?
 

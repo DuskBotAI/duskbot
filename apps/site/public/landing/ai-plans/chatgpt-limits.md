@@ -23,6 +23,8 @@ suppose it's wednesday. the shorter limit resets at noon and the weekly limit re
 
 in the codex cli, type `/status` during a session to see what's left. [2]
 
+see also: [codex pricing](https://dusk.bot/ai-plans/codex)
+
 ## why is send greyed out on instant?
 
 **after you hit a shared limit, picking instant from the model menu may leave Send disabled.** choose **Continue with Instant** in the chat. if that option is missing, start a new chat on instant. [1]
@@ -59,7 +61,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 **chatgpt pro and business premium have only a weekly limit on shared usage.** business standard works like plus. if chatgpt shows a separate notice for a model or feature, use the reset time in that notice. [4]
 
-see also: [chatgpt work vs dusk bot](https://dusk.bot/vs/chatgpt-agent), [is chatgpt plus worth it](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it)
+see also: [claude usage limits](https://dusk.bot/ai-plans/claude-limits)
 
 ## what counts toward my chatgpt plus limit?
 
@@ -126,11 +128,11 @@ no. we make dusk bot, a desktop app for running ai bots. when a bot runs openai'
 
 ## read next
 
+- [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
+- [**is chatgpt plus worth $20 a month?** count only the time you save over free.](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it)
 - [**what’s the best alternative to openai dots?** what $20 covers and who keeps your notes.](https://dusk.bot/alternatives/openai-dots)
 - [**can i use my chatgpt subscription with openclaw?** which login uses your plan and what costs extra.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
 - [**how many scheduled tasks can you have in chatgpt?** one weekday briefing uses one slot.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
-- [**how much does grok bot cost?** $30 a month, or $300 for the year.](https://dusk.bot/guides/grok-bot-pricing)
-- [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

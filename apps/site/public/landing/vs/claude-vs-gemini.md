@@ -39,11 +39,11 @@ claude can explain a photo or draw a diagram. [5] gemini can create a photo from
 | standard api price per million tokens [15] [16] | opus 5.6 costs $4 for input and $20 for output | gemini 4 carbon costs $4 for input and $20 for output |
 | example job, 20,000 uncached input tokens and 4,000 billed output tokens [15] [16] | $0.16 on opus 5.6 | $0.16 on gemini 4 carbon |
 
-see also: [claude sonnet vs opus](https://dusk.bot/vs/claude-sonnet-vs-opus)
+see also: [grok vs claude](https://dusk.bot/vs/grok-vs-claude)
 
 ## should i pick gemini if i use gmail and google docs?
 
-yes, if the details you need for a first draft are scattered across your inbox. in google docs on desktop, gemini can pull those details from gmail and match the style of an earlier document. [3] google ai pro and ultra include gemini in both apps. [10]
+yes, if the details you need for a first draft are scattered across your inbox. in google docs on desktop, gemini can pull those details from gmail and match the style of an earlier document. [3] [google ai pro and ultra](https://dusk.bot/ai-plans/gemini) include gemini in both apps. [10]
 
 if you already have the draft, there's less reason to switch. claude's google docs extension can suggest edits you accept or reject one at a time. the beta needs a paid claude plan and permission to install the extension. [9] [claude's connectors](https://dusk.bot/guides/claude-connectors) also let you search gmail and drive from a chat. [9]
 
@@ -69,7 +69,7 @@ judge a rewrite by what you have to put back. a shorter draft costs you time if 
 
 ## which is better for coding?
 
-choose claude code for a fix that spans several files. from your editor or terminal, claude code can trace the problem, change the files and run the tests. [2] claude code and chat share a usage limit, so a long coding session leaves less room for writing. [13]
+choose claude code for a fix that spans several files. from your editor or terminal, claude code can trace the problem, change the files and run the tests. [2] [claude code and chat share a usage limit](https://dusk.bot/ai-plans/claude-code), so a long coding session leaves less room for writing. [13]
 
 gemini has an advantage when the bug is easier to show than to describe. the web app accepts screen recordings and can import a github repository. [22]
 
@@ -145,9 +145,9 @@ neither is a substitute for the original. anthropic warns that claude can invent
 
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
-- [**grok vs claude** one coding hour, two api bills.](https://dusk.bot/vs/grok-vs-claude)
+- [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
+- [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**claude pro vs max: should you upgrade?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
-- [**is claude max worth $100 a month?** daily coding can still fit on pro.](https://dusk.bot/ai-plans/is-claude-max-worth-it)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

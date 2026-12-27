@@ -83,9 +83,9 @@ both companies can still use flagged chats to improve safety systems. [17] [14] 
 
 ## when is it worth paying?
 
-if you only need more files in a chatgpt project, chatgpt go is enough. go and plus both allow 25 files per project. [2]
+if you only need more files in a chatgpt project, [chatgpt go](https://dusk.bot/ai-plans/chatgpt) is enough. go and plus both allow 25 files per project. [2]
 
-claude pro makes sense if you need claude code or recurring tasks. [15] [19] a long coding session eats into the allowance you have left for writing. [31] compare [claude pro and chatgpt plus](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus) if you use both chat and coding tools every day.
+[claude pro](https://dusk.bot/ai-plans/claude) makes sense if you need claude code or recurring tasks. [15] [19] a long coding session eats into the allowance you have left for writing. [31] compare [claude pro and chatgpt plus](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus) if you use both chat and coding tools every day.
 
 ## how we checked
 

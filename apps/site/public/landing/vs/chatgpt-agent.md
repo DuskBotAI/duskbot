@@ -38,7 +38,7 @@ chatgpt plus and dusk cloud plus each cost $20 a month. chatgpt plus includes ac
 | usage limits [4] [11] | your ai provider sets the limits. the bot tells you when your plan runs out | work and codex share usage, pricing and credits on eligible plans. [19] |
 | scheduled work [5] [9] | set a routine in chat. on your computer, it needs the app open and the computer awake | up to 5 active tasks on plus. free allows 3 and uses flexible time windows |
 
-see also: [chatgpt agent alternatives](https://dusk.bot/alternatives/chatgpt-agent)
+see also: [chatgpt agent alternatives](https://dusk.bot/alternatives/chatgpt-agent), [claude usage limits](https://dusk.bot/ai-plans/claude-limits)
 
 ## how do i start a task if there’s no work tab?
 
@@ -77,8 +77,6 @@ open **Settings**, then **Usage**. if chatgpt and codex share your plus allowanc
 on pro, only the weekly limit applies to shared usage. [18] on either plan, eligible tasks in chatgpt and codex can use the same credit balance. [19]
 
 text replies on **Instant** don’t count against shared usage. switching to higher reasoning for slides does. [2]
-
-see also: [chatgpt and codex limits](https://dusk.bot/ai-plans/chatgpt-limits)
 
 ## can i schedule a report to be ready by 8 am?
 

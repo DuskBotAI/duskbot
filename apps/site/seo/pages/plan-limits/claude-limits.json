@@ -58,7 +58,7 @@
           "read"
         ]
       },
-      "md": "**max gives you {{claude.max.usage_x}} times pro's usage per session and per week.** on monthly billing, max also costs {{per claude.max.month claude.pro.month}} times as much as pro.[^claude-pricing]\n\nstart with pro if you need claude code. the free plan doesn't include it. if you often hit the session limit with plenty of weekly usage left, consider ultra. verified ultra accounts have no session limit. ultra includes {{claude.ultra.usage_x}} times pro's weekly usage.[^claude-pricing]\n\non claude team, the multiples in the table apply per session. some teams also share daily and weekly limits. a team limit can stop you even if you have usage left on your seat.[^claude-team]"
+      "md": "**max gives you {{claude.max.usage_x}} times pro's usage per session and per week.** on monthly billing, max also costs {{per claude.max.month claude.pro.month}} times as much as pro.[^claude-pricing]\n\nstart with pro if you need claude code. the free plan doesn't include it. if you often hit the session limit with plenty of weekly usage left, try max first. ultra is the next step up: verified ultra accounts have no session limit. ultra includes {{claude.ultra.usage_x}} times pro's weekly usage.[^claude-pricing]\n\non claude team, the multiples in the table apply per session. some teams also share daily and weekly limits. a team limit can stop you even if you have usage left on your seat.[^claude-team]\n\n{{until 2027-01-04 **a holiday offer runs until january 3, 2027 at 4 pm pacific time.** until then, what you use on pro, max, ultra, team or seat-based enterprise counts half as much toward your limits. your account, or your organization, must have been created before december 21, 2026. free plans and usage credits aren't included.[^claude-holiday]}}"
     },
     {
       "h": "how many messages can i send on claude pro?",
@@ -113,7 +113,7 @@
     },
     {
       "q": "why does claude code say “wrapping up” after i hit my limit?",
-      "a": "claude code can briefly finish a step in progress when you reach your session limit. that work counts toward the week. you can't start a new request with this allowance.[^claude-code-plan]"
+      "a": "claude code can briefly finish a step in progress when you reach your session limit. that work counts toward the week. you can't start a new request with this allowance. on pro, it applies up to once a week. it's still rolling out, so your account may not have it yet.[^claude-code-plan]"
     },
     {
       "q": "do dusk bot routines count toward my claude limit?",
@@ -128,7 +128,9 @@
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2
 }

@@ -36,7 +36,7 @@ see also: [is claude max worth it](https://dusk.bot/ai-plans/is-claude-max-worth
 **open settings, then usage.** compare **current session** with your weekly usage. claude shows you when each resets. [2]
 
 - **session limit.** the clock starts with your first message. if you run out before lunch, you may be able to finish that afternoon. [2]
-- **weekly limit.** if you run out on thursday and your reset is on monday, a fresh session on friday won't help. claude code and chat share the same limits. [3]
+- **weekly limit.** if you run out on thursday and your reset is on monday, a fresh session on friday won't help. claude code and chat [share the same limits](https://dusk.bot/ai-plans/claude-limits). [3]
 
 for two normal weeks, count the days a limit kept you from finishing a job. until january 3, 2027, anthropic counts usage at half rate, so start after that. [4] if it only happened during one busy project, try capped usage credits on pro first.
 
@@ -109,11 +109,11 @@ no. on claude pro you pay for fable with usage credits. anthropic lists the max 
 
 ## read next
 
+- [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
 - [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
-- [**claude vs chatgpt for writing, research and everyday work** five projects or five files per project.](https://dusk.bot/vs/claude-vs-chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

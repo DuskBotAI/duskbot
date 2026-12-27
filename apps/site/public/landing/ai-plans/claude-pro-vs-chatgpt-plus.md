@@ -36,7 +36,7 @@ claude pro, one annual payment      $200
 
 for a course that runs from september through may, pay monthly. even if you need june for revisions, you break even.
 
-see also: [best ai subscription](https://dusk.bot/ai-plans/best-ai-subscription), [is claude pro worth it](https://dusk.bot/ai-plans/is-claude-pro-worth-it), [is chatgpt plus worth it](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it), [chatgpt plus vs pro](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro), [claude pro vs max](https://dusk.bot/ai-plans/claude-pro-vs-max)
+see also: [best ai subscription](https://dusk.bot/ai-plans/best-ai-subscription), [is claude pro worth it](https://dusk.bot/ai-plans/is-claude-pro-worth-it), [is chatgpt plus worth it](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it)
 
 ## which plan lets me keep chatting when i hit the limit?
 
@@ -112,11 +112,11 @@ yes. if you cancel a monthly plan, you keep access through the paid period. if y
 
 ## read next
 
+- [**is chatgpt pro worth $80 more a month than plus?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
+- [**claude pro vs max: should you upgrade?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
+- [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
+- [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
 - [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
-- [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
-- [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
-- [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
-- [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

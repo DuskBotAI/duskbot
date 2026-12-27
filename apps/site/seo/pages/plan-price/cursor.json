@@ -88,7 +88,7 @@
           ]
         ]
       },
-      "md": "**keep cursor pro if you rely on its included claude usage.** look under **Other Models** in your editor settings. [legacy cursor pro, pro+ and ultra](https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans) include that allowance. if you switch to the x subscription, you lose it permanently.\n\nyou pay the full price of the new plan at checkout. any refund for unused time arrives separately. if apple bills you for grok build, cancel that subscription in your iphone or ipad settings to avoid paying twice.[^x-pricing]"
+      "md": "**keep cursor pro if you rely on its included claude usage.** look under **Other Models** in your editor settings. [legacy cursor pro, pro+ and ultra](https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans) include that allowance. if you switch to the x subscription, you lose it permanently.\n\nyou pay the full price of the new plan at checkout. any refund for unused time arrives separately.\n\non-demand usage you haven't been billed for yet goes on one final invoice, which you must pay before the switch goes through. if apple bills you for grok build, cancel that subscription in your iphone or ipad settings to avoid paying twice.[^x-pricing]"
     },
     {
       "h": "why does cursor ask for credits when i have usage left?",
@@ -114,12 +114,14 @@
     },
     {
       "q": "how much does cursor cost for a team?",
-      "a": "a premium seat costs {{grok.team.month}} a month. teams can mix premium, super and ultra seats. there's no annual billing for teams.[^x-pricing] each seat gets its own weekly allowance. the team shares prepaid credit for extra usage.[^x-limits]"
+      "a": "a premium seat costs {{grok.team.month}} a month. teams can mix premium, super and ultra seats. there's no annual billing for teams.[^x-pricing] each seat gets its own weekly allowance. the team shares prepaid credit for extra usage. on eligible third-party model requests, teams also pay {{grok.facts.team_rate}} per million tokens on top of the model's api price.[^grok-token-rate][^x-limits]"
     }
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2
 }

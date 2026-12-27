@@ -40,8 +40,6 @@ if you would rather describe the job, dusk gives you a bot to steer and a result
 | what the meter counts [2] [5] | cloud hosting has its own price; the ai provider bills usage | workflow executions, rather than each step or each user |
 | free use and license [1] [5] [6] | free personal use locally; source-available, with a work license required for work | free self-hosted community edition; fair-code sustainable use license, not osi open source |
 
-see also: [claude skills](https://dusk.bot/guides/claude-skills)
-
 ## first decide who should spell out the steps
 
 **own the sequence when the sequence matters.** n8n represents multi-step workflows and ai agents visually. [1] inspect the steps you built, then read the result.
@@ -62,6 +60,8 @@ see also: [zapier agents alternatives](https://dusk.bot/alternatives/zapier-agen
 - community edition: free to self-host [2]
 
 n8n cloud also includes ai model access and assistant credits. [2] an execution and a dusk message count different things. price a real run before deciding which bill is smaller.
+
+see also: [n8n pricing](https://dusk.bot/ai-plans/n8n)
 
 ## a server does not turn one tool into the other
 

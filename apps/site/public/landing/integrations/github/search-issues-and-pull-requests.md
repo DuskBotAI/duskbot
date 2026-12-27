@@ -24,8 +24,6 @@ a title search for `silent` would find [issue #786](https://github.com/DuskBotAI
 
 how do you know they belong together? the pull request description says `Closes #786`. [7]
 
-see also: [copilot vs chatgpt](https://dusk.bot/vs/copilot-vs-chatgpt)
-
 ## a routine to copy
 
 paste this into a chat with your bot

@@ -46,7 +46,7 @@ yes. even when claude writes the sentence, you still use copilot to find the ema
 - in **word**, look for claude sonnet or opus in copilot's model selector. microsoft offers that choice on eligible premium subscriptions. [4]
 - in **excel**, pick claude from copilot's model menu before you send your request. [14] switching models requires microsoft 365 premium or a commercial copilot subscription. [5] at work, your organization must also allow anthropic. the choice resets when you close excel. [5]
 
-anthropic's own add-in uses your claude plan. anthropic lists pro, max, team and enterprise. [1] [2] find **claude for microsoft 365** in microsoft appsource and select **get it now**. open the add-in in word or excel and sign in with claude. [1] [2]
+anthropic's own add-in uses your [claude plan](https://dusk.bot/ai-plans/claude). anthropic lists pro, max, team and enterprise. [1] [2] find **claude for microsoft 365** in microsoft appsource and select **get it now**. open the add-in in word or excel and sign in with claude. [1] [2]
 
 ## which is better for checking a number in excel?
 

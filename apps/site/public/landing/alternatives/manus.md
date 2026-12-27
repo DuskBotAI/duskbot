@@ -38,7 +38,7 @@ dusk keeps ongoing bots on the ai you choose, with your provider billing usage. 
 | recurring work [1] [7] [8] | routines made by asking; local app must stay awake, cloud runs on time | automations by tier; scheduled summaries can arrive in telegram |
 | getting into chat [7] [3] [9] | desktop app; iphone app or android browser paired to your computer or cloud | web without installing; desktop and phone apps, slack, telegram |
 
-see also: [poke alternatives](https://dusk.bot/alternatives/poke), [dusk bot vs grok bot](https://dusk.bot/vs/grok-bot)
+see also: [poke alternatives](https://dusk.bot/alternatives/poke)
 
 ## daily credits and monthly credits are different
 
@@ -47,6 +47,8 @@ see also: [poke alternatives](https://dusk.bot/alternatives/poke), [dusk bot vs 
 try a job you actually need and see how much allowance it uses. dusk leaves ai usage with your provider. [2] free personal desktop use still needs that ai.
 
 compare the recurring job, your existing ai allowance and hosting needs. the [agent cost guide](https://dusk.bot/guides/how-much-does-an-ai-agent-cost) separates those costs.
+
+see also: [manus pricing](https://dusk.bot/ai-plans/manus)
 
 ## the ownership story has a second half
 
@@ -120,11 +122,11 @@ read the september 2026 independence report alongside the original announcement.
 
 ## read next
 
+- [**should i use dusk bot or grok bot?** what you pay when your laptop sleeps.](https://dusk.bot/vs/grok-bot)
 - [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
+- [**how much does genspark cost?** free lets you share a deck by link.](https://dusk.bot/ai-plans/genspark)
 - [**a clickup bot that catches the timer still running** find the open timer before you total the week.](https://dusk.bot/integrations/clickup)
 - [**a stripe bot that reads billing before money moves** billing context before a money decision.](https://dusk.bot/integrations/stripe)
 - [**which ai assistants can you text like a coworker?** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
-- [**chatgpt agent is gone: compare work with a team of bots** compare work, not retired agent mode.](https://dusk.bot/alternatives/chatgpt-agent)
-- [**what can i use instead of claude duet?** the meeting was cancelled at 7:05.](https://dusk.bot/alternatives/claude-duet)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

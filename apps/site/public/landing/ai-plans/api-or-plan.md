@@ -74,13 +74,13 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 a coding agent can send the same files back to claude at each step. on sonnet, a cache read costs 5% of the usual input price. [1] set **percent of those from cache** to zero to see what repeated reading would cost without caching.
 
-see also: [claude fable vs opus](https://dusk.bot/vs/claude-fable-vs-opus)
+see also: [deepseek api pricing](https://dusk.bot/ai-plans/deepseek), [kimi pricing](https://dusk.bot/ai-plans/kimi), [claude fable vs opus](https://dusk.bot/vs/claude-fable-vs-opus)
 
 ## what if i already pay for claude pro?
 
 **use the plan first if you have room.** if you'd keep pro for chat, files or voice anyway, a briefing that fits costs you nothing extra. [2]
 
-claude chat and claude code share session and weekly limits. suppose you hit your weekly limit on wednesday and your week resets on friday. starting a new session on thursday won't help. **settings > usage** shows your reset time. [4]
+claude chat and claude code share [session and weekly limits](https://dusk.bot/ai-plans/claude-limits). suppose you hit your weekly limit on wednesday and your week resets on friday. starting a new session on thursday won't help. **settings > usage** shows your reset time. [4]
 
 if you need to finish today, usage credits let you keep working at api rates. choose **adjust limit** under **settings > usage** to cap the extra spend. [5] compare that extra spend with the cost of moving the briefing to the api.
 
@@ -89,8 +89,6 @@ if you need to finish today, usage credits let you keep working at api rates. ch
 **if `ANTHROPIC_API_KEY` is set, claude code uses that key even when you have a subscription.** to use your plan, unset that variable before starting claude code. if you signed in through claude console, run `/login` in claude code and choose your subscription. [6]
 
 to stay within the monthly fee, turn off **usage credits** in **settings > usage**. decline the offer to switch to api billing when you reach a limit. [6]
-
-see also: [best ai subscription](https://dusk.bot/ai-plans/best-ai-subscription)
 
 ## can i use a plan for coding and an api key for briefings?
 
@@ -145,9 +143,9 @@ current prices come from each vendor. older models at the bottom use our own pri
 
 - [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
 - [**how much does an ai agent cost?** what you pay to build it and run it.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
+- [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
+- [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
 - [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
 - [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
-- [**how much does grok bot cost?** $30 a month, or $300 for the year.](https://dusk.bot/guides/grok-bot-pricing)
-- [**what does it really cost to keep an ai agent running?** laptop, spare computer, server or cloud.](https://dusk.bot/tools/always-on-cost)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

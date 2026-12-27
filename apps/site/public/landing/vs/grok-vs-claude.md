@@ -79,7 +79,7 @@ the opus 5.6 context window holds twice as many tokens as grok 4.7's. [6] [5] [c
 
 if your coding tool keeps sending the same files, look at cache reads on your bill. opus charges less than grok to read tokens from the cache. [6] [5] anthropic also charges to write those tokens to the cache in the first place. [7]
 
-see also: [grok vs chatgpt](https://dusk.bot/vs/grok-vs-chatgpt), [claude vs gemini](https://dusk.bot/vs/claude-vs-gemini)
+see also: [grok vs chatgpt](https://dusk.bot/vs/grok-vs-chatgpt)
 
 ## which is better for breaking news?
 
@@ -97,6 +97,8 @@ if you're writing from a pdf, a long appendix can hide a chart from claude. in p
 
 we read the product guides and api price lists on 28 december 2026. the calculation holds token counts constant. a bug could take more turns to fix on one model, so the cheaper hour doesn't tell you which fix will cost less.
 
+see also: [kimi pricing](https://dusk.bot/ai-plans/kimi)
+
 ## questions
 
 ### can claude make videos like grok?
@@ -105,7 +107,7 @@ grok can turn a prompt or a reference image into a video right in chat. there's 
 
 ### can i use grok and claude without paying?
 
-yes. in the us, paid plans start at $8 a month for grok and $20 for claude. [17] [13] both offer a free tier. [18] [19] grok uses 4.7 in expert mode and extends it to fast mode on paid grok plans. [20] the claude free plan starts you on sonnet 5.6. [8] it includes web search. [11]
+yes. in the us, paid plans start at $8 a month for grok and $20 for claude. [17] [13] both offer a free tier. [18] [19] grok uses 4.7 in expert mode and extends it to fast mode on paid [grok plans](https://dusk.bot/ai-plans/grok). [20] the [claude free plan](https://dusk.bot/ai-plans/claude) starts you on sonnet 5.6. [8] it includes web search. [11]
 
 ### do grok and claude train on my chats?
 
@@ -147,8 +149,8 @@ no. grok is the chat assistant. grok bot works on a cloud computer that keeps go
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
 - [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
-- [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
-- [**claude pro vs max: should you upgrade?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
-- [**is claude max worth $100 a month?** daily coding can still fit on pro.](https://dusk.bot/ai-plans/is-claude-max-worth-it)
+- [**claude vs gemini** both can read a photo. one can make it.](https://dusk.bot/vs/claude-vs-gemini)
+- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
+- [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

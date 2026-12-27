@@ -43,7 +43,7 @@ see also: [claude vs gemini](https://dusk.bot/vs/claude-vs-gemini)
 | can it commit changes? [20] [6] | yes, commit your changes from the review view | yes, commits and pull requests, with auto-fix in the cloud |
 | if you run both [2] [6] | give gemini the diff for a second opinion | keep the edits and github replies in claude code |
 
-see also: [claude code for free](https://dusk.bot/guides/use-claude-code-free), [opencode vs pi](https://dusk.bot/vs/opencode-vs-pi)
+see also: [claude code for free](https://dusk.bot/guides/use-claude-code-free)
 
 ## did antigravity replace gemini cli?
 
@@ -57,11 +57,11 @@ on first launch, antigravity cli finds your old settings and asks which extensio
 
 no. choosing claude in antigravity changes the model. google's tool still decides when to ask before editing a file. [2] [5]
 
-the free tier and google ai plus both include gemini helium and hydrogen. [13] the antigravity plans that include claude for individuals are paid google ai pro and ultra. a pro trial doesn't count. [2]
+the free tier and google ai plus both include gemini helium and hydrogen. [13] the [antigravity plans](https://dusk.bot/ai-plans/antigravity) that include claude for individuals are paid google ai pro and ultra. a pro trial doesn't count. [2]
 
 antigravity's orchestrator lets you split a task between models. opus can plan a change and gemini helium can write the code. [2]
 
-claude code needs its own sign-in. [15]
+[claude code](https://dusk.bot/ai-plans/claude-code) needs its own sign-in. [15]
 
 cloud sessions need a claude pro, max, ultra or team plan, or an enterprise seat that includes claude code. with the claude github app on your repository, a cloud session can respond to review comments. [6] auto-fix can push changes to your branch. leave it off if you want to see each fix before it goes up. [6]
 
@@ -143,6 +143,6 @@ yes, if you start a google remote agent or a claude code cloud session. [12] [6]
 - [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
 - [**grok vs claude** one coding hour, two api bills.](https://dusk.bot/vs/grok-vs-claude)
 - [**what's the difference between openclaw and claude code?** what your $20 claude plan covers.](https://dusk.bot/vs/openclaw-vs-claude)
-- [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
+- [**opencode vs pi for coding** both can edit before you say yes.](https://dusk.bot/vs/opencode-vs-pi)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

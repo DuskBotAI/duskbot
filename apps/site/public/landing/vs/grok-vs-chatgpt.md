@@ -51,8 +51,6 @@ say customers are posting screenshots of a checkout error. ask grok for the earl
 
 neither app can tell you how many orders failed from those posts alone. for that you need your checkout records.
 
-see also: [claude vs gemini](https://dusk.bot/vs/claude-vs-gemini)
-
 ## which is better for work?
 
 chatgpt plus is a good fit for turning raw data into a presentation. [13] for that checkout problem, start with a spreadsheet of payment attempts. remove customer details and keep the successful payments. without them you can count failures, but you can't tell how often checkout fails.
@@ -63,11 +61,11 @@ if you already have the deck open in powerpoint, you don't have to switch apps f
 
 ## can you still buy supergrok?
 
-no. new subscribers buy grok through the x subscription. [1] you can keep your existing supergrok or x premium plan. switching to the new bundle is permanent. [10]
+no. new subscribers buy [grok through the x subscription](https://dusk.bot/ai-plans/grok). [1] you can keep your existing supergrok or x premium plan. switching to the new bundle is permanent. [10]
 
 linking a personal x account is optional. [10] if you link yours, plus comes with a checkmark and fewer ads. to keep x premium+ benefits, choose premium or higher. [11]
 
-the two plans called plus cover different jobs. plus on the x subscription costs the same as chatgpt go. [1] [2] neither includes a cloud browser for filling out forms. for that, compare premium on the x subscription with chatgpt plus. [1] [4]
+the two plans called plus cover different jobs. plus on the x subscription costs the same as [chatgpt go](https://dusk.bot/ai-plans/chatgpt). [1] [2] neither includes a cloud browser for filling out forms. for that, compare premium on the x subscription with chatgpt plus. [1] [4]
 
 ## do grok and chatgpt train on your chats by default?
 

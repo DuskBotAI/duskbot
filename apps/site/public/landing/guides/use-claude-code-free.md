@@ -115,7 +115,7 @@ changing only the address can leave your own subscription active. [23] if you do
 
 ### is claude code free in vs code?
 
-no. the vs code extension needs the same access as the terminal. [1] [11] if you already have claude pro, sign in with the same account. the $20 monthly plan covers both within a shared limit. [24] [11]
+no. the vs code extension needs the same access as the terminal. [1] [11] if you already have [claude pro](https://dusk.bot/ai-plans/claude), sign in with the same account. the $20 monthly plan covers both within a shared limit. [24] [11]
 
 ### can i use claude code without a subscription?
 
@@ -164,11 +164,11 @@ yes. remove secrets, then paste the error and the smallest piece of code that re
 
 ## read next
 
+- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
+- [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
 - [**is claude max worth $100 a month?** daily coding can still fit on pro.](https://dusk.bot/ai-plans/is-claude-max-worth-it)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
 - [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
-- [**claude vs gemini** both can read a photo. one can make it.](https://dusk.bot/vs/claude-vs-gemini)
-- [**grok vs claude** one coding hour, two api bills.](https://dusk.bot/vs/grok-vs-claude)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

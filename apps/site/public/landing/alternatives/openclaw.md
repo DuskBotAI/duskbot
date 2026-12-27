@@ -40,8 +40,6 @@ if you want to stop managing a server, compare the hosted prices. switching to a
 | Grok Bot [16] [17] | cloud routines where grok bot chooses the model | $30 for premium on the x subscription, including ai and hosting | none listed |
 | Muse [4] [18] | a personal assistant in whatsapp, where available | meta hosts it. $0 up to a limit, then wait for a reset or pay $20 or $100 | none listed |
 
-see also: [n8n alternatives](https://dusk.bot/alternatives/n8n)
-
 ## can i keep openclaw and stop looking after the server?
 
 **yes. hostinger charges $119.76 up front to run openclaw for 24 months.** the advertised $4.99 monthly rate rises to $9.99 at renewal. [28]
@@ -180,9 +178,9 @@ get the iphone app from the app store or the android `.apk` from [our download p
 
 - [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 - [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
+- [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
 - [**what is the best model for openclaw?** compare the cost of the same job on each model.](https://dusk.bot/guides/best-model-for-openclaw)
 - [**which ai assistants can you text like a coworker?** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
 - [**chatgpt agent is gone: compare work with a team of bots** compare work, not retired agent mode.](https://dusk.bot/alternatives/chatgpt-agent)
-- [**what can i use instead of claude duet?** the meeting was cancelled at 7:05.](https://dusk.bot/alternatives/claude-duet)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

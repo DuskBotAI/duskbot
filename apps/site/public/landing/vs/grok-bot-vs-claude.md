@@ -39,8 +39,6 @@ claude duet is the closest match to grok bot for work that continues while your 
 | what about team seats? [3] [2] | premium costs $30 a seat each month, with no annual option | claude team standard costs $25 a seat each month, or $20 a month billed annually |
 | which limits apply? [10] [1] | grok bot shares a weekly allowance with grok and grok build | duet shares your claude pro five-hour and weekly limits |
 
-see also: [is supergrok worth it](https://dusk.bot/ai-plans/is-supergrok-worth-it)
-
 ## can a slack message trigger grok bot or claude duet?
 
 **a message in a slack channel can trigger grok bot.** duet looks through connected apps every few hours. it can catch a conversation nobody answered, but an urgent message might wait. [14] [1]
@@ -63,7 +61,7 @@ to skip drafts when reviewing the fix, install the claude github app on the repo
 
 you can choose the model for the task. a schedule or an api call can also start it while your laptop sleeps. [7] a local session still needs your computer awake, even if you use [remote control](https://dusk.bot/claude-code-from-your-phone) from your phone. [9]
 
-see also: [grok vs claude](https://dusk.bot/vs/grok-vs-claude)
+see also: [grok vs chatgpt](https://dusk.bot/vs/grok-vs-chatgpt), [grok vs claude](https://dusk.bot/vs/grok-vs-claude)
 
 ## should i use grok bot or claude cowork for reports?
 

@@ -79,9 +79,9 @@ if you see separate api charges, look for `ANTHROPIC_API_KEY` in your terminal e
 
 **consider ultra if long jobs keep hitting max's session limit while you still have weekly usage left.** ultra removes the session limit for verified accounts. it doubles both the monthly price and the weekly allowance. [1]
 
-look at the reset times in **settings** under **usage**. if you use up your weekly allowance on wednesday and it resets on friday, starting a new session on thursday won't help. [5]
+look at the reset times in **settings** under **usage**. if you use up your [weekly allowance](https://dusk.bot/ai-plans/claude-limits) on wednesday and it resets on friday, starting a new session on thursday won't help. [5]
 
-see also: [claude pro vs max](https://dusk.bot/ai-plans/claude-pro-vs-max), [is claude pro worth it](https://dusk.bot/ai-plans/is-claude-pro-worth-it)
+see also: [claude pro vs max](https://dusk.bot/ai-plans/claude-pro-vs-max)
 
 ## do overnight jobs use my claude max allowance?
 
@@ -90,6 +90,8 @@ see also: [claude pro vs max](https://dusk.bot/ai-plans/claude-pro-vs-max), [is 
 we make dusk bot, a desktop app for running ai bots. suppose a bot uses your claude code sign-in to summarise pull requests each morning. [7] pause that [routine](https://dusk.bot/docs/routines) for a week and see if you still run out.
 
 local routines need dusk bot open and your computer awake. [dusk cloud plus](https://dusk.bot/pricing) costs extra and runs the routine while your computer sleeps. [8]
+
+see also: [claude pricing](https://dusk.bot/ai-plans/claude)
 
 ## questions
 
@@ -124,11 +126,11 @@ choose claude team if you need central billing and admin controls. plans start a
 
 ## read next
 
+- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**is claude code free?** the download is free. model access costs money.](https://dusk.bot/guides/use-claude-code-free)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
 - [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
 - [**claude vs gemini** both can read a photo. one can make it.](https://dusk.bot/vs/claude-vs-gemini)
-- [**grok vs claude** one coding hour, two api bills.](https://dusk.bot/vs/grok-vs-claude)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -49,7 +49,10 @@
           "`claude`",
           "start in your project folder. at the empty prompt, `/` lists commands and [[?]] shows shortcuts"
         ],
-        "src": [1, 3]
+        "src": [
+          1,
+          3
+        ]
       },
       {
         "label": "list launch flags",
@@ -57,7 +60,10 @@
           "`claude --help`",
           "`/help` lists commands inside a chat"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "find my version",
@@ -65,7 +71,10 @@
           "`claude --version`",
           "`/status` also shows your model, account and connection"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "resume the last chat here",
@@ -73,7 +82,10 @@
           "`claude --continue`",
           "`claude -c` does the same. both skip chats started with `/loop`"
         ],
-        "src": [1, 4]
+        "src": [
+          1,
+          4
+        ]
       },
       {
         "label": "choose an older chat",
@@ -81,7 +93,10 @@
           "`claude --resume`",
           "`claude -r` for short. use `/resume` inside a chat"
         ],
-        "src": [1, 4]
+        "src": [
+          1,
+          4
+        ]
       },
       {
         "label": "reuse an old prompt",
@@ -89,7 +104,10 @@
           "[[Ctrl R]]",
           "search typed and pasted text"
         ],
-        "src": [3, 7]
+        "src": [
+          3,
+          7
+        ]
       },
       {
         "label": "plan a change",
@@ -97,7 +115,10 @@
           "`claude --permission-mode plan`",
           "use `/plan` mid-chat. shell commands can still change files"
         ],
-        "src": [2, 6]
+        "src": [
+          2,
+          6
+        ]
       },
       {
         "label": "switch models",
@@ -105,7 +126,9 @@
           "`/model`",
           "[[s]] for this chat, [[Enter]] to save a default. at launch, use `--model` with a name"
         ],
-        "src": [11]
+        "src": [
+          11
+        ]
       },
       {
         "label": "change reasoning effort",
@@ -113,7 +136,10 @@
           "`claude --effort high`",
           "`/effort` mid-chat. levels depend on the model"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "ask a side question",
@@ -121,7 +147,9 @@
           "`/btw` then your question",
           "keeps the exchange out of the main conversation"
         ],
-        "src": [3]
+        "src": [
+          3
+        ]
       },
       {
         "label": "stop a reply or tool call",
@@ -129,7 +157,9 @@
           "[[Esc]]",
           "queued messages go next. [[Ctrl C]] also interrupts"
         ],
-        "src": [3]
+        "src": [
+          3
+        ]
       },
       {
         "label": "see what ran",
@@ -137,7 +167,9 @@
           "[[Ctrl O]]",
           "opens or closes the detailed transcript"
         ],
-        "src": [3]
+        "src": [
+          3
+        ]
       },
       {
         "label": "try a different approach",
@@ -145,7 +177,10 @@
           "`/branch`",
           "copies the conversation. `claude --worktree` gives you separate files"
         ],
-        "src": [4, 9]
+        "src": [
+          4,
+          9
+        ]
       },
       {
         "label": "see file changes",
@@ -153,7 +188,9 @@
           "`/diff`",
           "includes your own uncommitted edits"
         ],
-        "src": [3]
+        "src": [
+          3
+        ]
       },
       {
         "label": "find background work",
@@ -161,7 +198,10 @@
           "`/tasks`",
           "lists jobs in this chat. [[Ctrl T]] shows the checklist"
         ],
-        "src": [2, 3]
+        "src": [
+          2,
+          3
+        ]
       },
       {
         "label": "see what's using context",
@@ -169,7 +209,9 @@
           "`/context`",
           "shows usage in a colored grid"
         ],
-        "src": [2]
+        "src": [
+          2
+        ]
       },
       {
         "label": "make room in this chat",
@@ -177,7 +219,9 @@
           "`/compact`",
           "summarizes the chat. add instructions about what to keep"
         ],
-        "src": [2]
+        "src": [
+          2
+        ]
       },
       {
         "label": "start a different task",
@@ -185,7 +229,10 @@
           "`/clear`",
           "starts an empty chat. a name after `/clear` labels the old one"
         ],
-        "src": [2, 4]
+        "src": [
+          2,
+          4
+        ]
       },
       {
         "label": "see how much i've used",
@@ -193,7 +240,9 @@
           "`/usage`",
           "shows session cost, [plan limits](/ai-plans/claude-limits) and activity"
         ],
-        "src": [2]
+        "src": [
+          2
+        ]
       },
       {
         "label": "exit a session",
@@ -201,7 +250,10 @@
           "[[Ctrl D]] twice",
           "within 800 milliseconds at an empty prompt. a background session keeps running"
         ],
-        "src": [3, 13]
+        "src": [
+          3,
+          13
+        ]
       }
     ]
   },
@@ -216,11 +268,11 @@
     },
     {
       "h": "how do i undo an edit without losing the conversation?",
-      "md": "choose **restore code** to keep the conversation. restoring files can overwrite your own later edits. save a copy first.[^5]\n\nopen the claude code checkpoint menu.[^commands.claude-code-restart-and-resume.rewind]\n\n```\n/rewind\n```\n\npick the prompt that started the change. **no code restore** can mean you sent a message while claude was working. select the start of that turn to undo all its tracked edits. files changed only by shell commands stay as they are.[^5]\n\npressing [[Esc]] twice opens the menu at an empty prompt. with a draft, the same keys clear it. press [[Up]] to get it back. in vim mode, start from normal mode.[^commands.claude-code-keyboard-shortcuts.rewind]"
+      "md": "choose **restore code** to keep the conversation. restoring files can overwrite your own later edits. save a copy first.[^5]\n\nopen the claude code checkpoint menu.[^commands.claude-code-restart-and-resume.rewind]\n\n```\n/rewind\n```\n\npick the prompt that started the change. **no code restore** can mean you sent a message while claude was working. select the start of that turn to undo all its tracked edits. files changed only by shell commands or most subagents stay as they are.[^5]\n\npressing [[Esc]] twice opens the menu at an empty prompt. with a draft, the same keys clear it. press [[Up]] to get it back. in vim mode, start from normal mode.[^commands.claude-code-keyboard-shortcuts.rewind]"
     },
     {
       "h": "does branching a chat give me separate files?",
-      "md": "no. `/branch` copies the conversation and keeps your session permissions. both chats share the same files.[^4][^9]\n\nfor a separate folder and branch, start claude code in a git worktree. use a repository you've already trusted in claude code.[^9]\n\n```sh\nclaude --worktree\n```\n\nto copy the last chat in the same folder without carrying over session approvals, launch a new session.[^4]\n\n```sh\nclaude --continue --fork-session\n```"
+      "md": "no. `/branch` copies the conversation and keeps your session permissions. both chats share the same files.[^4][^9]\n\nfor a separate folder and branch, start claude code in a git worktree. use a repository you've already trusted in claude code. the new folder starts from the default branch, so uncommitted edits stay behind. on exit, you can lose ignored files such as `.env`. copy out what you need first.[^9]\n\n```sh\nclaude --worktree\n```\n\nto copy the last chat in the same folder without carrying over session approvals, launch a new session.[^4]\n\n```sh\nclaude --continue --fork-session\n```"
     },
     {
       "h": "how do i get claude code to ask before editing?",
@@ -232,21 +284,21 @@
     },
     {
       "h": "how do i keep a command running and get my terminal back?",
-      "md": "press [[Ctrl B]] while claude code waits for the shell command. press twice in tmux. moving the whole chat first can stop the foreground command.[^commands.claude-code-keyboard-shortcuts.background][^13]\n\nto free the terminal, send the whole session to the background.[^commands.claude-code-slash-commands.background]\n\n```\n/background\n```\n\nfrom your shell, list background sessions. highlight one and press [[Enter]] to rejoin.[^13]\n\n```sh\nclaude agents\n```\n\nto stop every background subagent in the current chat, press [[Ctrl X]] then [[Ctrl K]]. repeat the whole sequence within 3 seconds to confirm.[^commands.claude-code-keyboard-shortcuts.stop_agents]"
+      "md": "press [[Ctrl B]] while claude code waits for the shell command. press twice in tmux. moving the whole chat first can stop the foreground command.[^commands.claude-code-keyboard-shortcuts.background][^13]\n\nto free the terminal, send the whole session to the background.[^commands.claude-code-slash-commands.background]\n\n```\n/background\n```\n\nfrom your shell, list background sessions. highlight one and press [[Enter]] to rejoin.[^13]\n\n```sh\nclaude agents\n```\n\nto stop every background subagent in the current chat, press [[Ctrl X]] then [[Ctrl K]]. repeat the whole sequence within 3 seconds to confirm. it also turns off artifact auto-replies for the rest of the session.[^commands.claude-code-keyboard-shortcuts.stop_agents]"
     },
     {
       "h": "how do i get one answer and exit?",
-      "md": "print mode gives you one answer and exits. it skips the folder trust prompt, so project hooks can run code without asking. in an unfamiliar folder, start with plain `claude` and review the trust prompt first.[^10][^14]\n\nin a folder you trust, this command returns a project summary as json.[^10]\n\n```sh\nclaude -p \"Summarize this project\" --output-format json\n```\n\nomit `--output-format json` for plain text. in a script, read `is_error` first. a failed request can put an error message in `result`.[^10]"
+      "md": "print mode gives you one answer and exits. it skips the folder trust prompt, so project hooks and mcp servers can run without asking. in an unfamiliar folder, start with plain `claude` and review the trust prompt first.[^10][^14]\n\nin a folder you trust, this command returns a project summary as json.[^10]\n\n```sh\nclaude -p \"Summarize this project\" --output-format json\n```\n\nomit `--output-format json` for plain text. in a script, read `is_error` first. a failed request can put an error message in `result`.[^10]"
     }
   ],
   "faq": [
     {
       "q": "does /clear delete my claude code history?",
-      "a": "no. claude code saves chats locally. use `/resume` to reopen one.[^commands.claude-code-restart-and-resume.saved] to shorten only the earlier messages, choose **summarize up to here** in the checkpoint menu. later messages stay in full.[^5]"
+      "a": "no. claude code saves chats locally for 30 days by default. use `/resume` to reopen one.[^commands.claude-code-restart-and-resume.saved] to shorten only the earlier messages, choose **summarize up to here** in the checkpoint menu. later messages stay in full.[^5]"
     },
     {
       "q": "can i ask claude code a question while it works?",
-      "a": "yes. `/btw` answers from existing context without calling tools. in claude code 2.1.314, open a subagent's transcript before asking to get an answer from that agent's conversation.[^3][^7]"
+      "a": "yes. `/btw` answers from existing context without calling tools. in claude code 2.1.314 or later, open a subagent's transcript before asking to get an answer from that agent's conversation.[^3][^7]"
     },
     {
       "q": "where do i put project instructions for claude code?",

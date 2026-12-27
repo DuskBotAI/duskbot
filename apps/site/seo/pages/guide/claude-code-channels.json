@@ -136,7 +136,7 @@
     },
     {
       "h": "can someone else approve changes from chat?",
-      "md": "yes. when a channel relays permission prompts, an allowed sender can approve or deny tool use. claude code takes the first answer from chat or the terminal.[^commands.claude-code-channels.allowlist][^3] only the terminal asks you to trust a project or connect an mcp server.[^3]\n\nin auto mode, claude code can edit project files without asking. eligible interactive terminal sessions start in auto mode by default from version 2.1.283 onward.[^9] press [[Shift Tab]] until you see manual mode to review most edits first.[^9]\n\nkeep a backup. if a bash command deletes a file that claude's editing tools never touched, rewind can't restore it.[^10]"
+      "md": "yes. when a channel relays permission prompts, an allowed sender can approve or deny tool use. claude code takes the first answer from chat or the terminal.[^commands.claude-code-channels.allowlist][^3] only the terminal asks you to trust a project or connect an mcp server.[^3]\n\nin auto mode, claude code can edit files and run commands without asking you. a classifier model reviews actions in your place.[^9] eligible interactive terminal sessions start in auto mode by default from version 2.1.283 onward.[^9] press [[Shift Tab]] until you see manual mode to review most edits first.[^9]\n\nkeep a backup. if a bash command deletes a file that claude's editing tools never touched, rewind can't restore it.[^10]"
     },
     {
       "h": "why isn't my telegram or discord bot replying?",

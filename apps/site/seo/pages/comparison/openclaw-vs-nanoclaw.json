@@ -63,7 +63,10 @@
           "a self-hosted assistant with desktop and mobile apps",
           "a smaller self-hosted assistant with a container for each session"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "runtime typescript lines (nanoclaw’s estimates)",
@@ -71,7 +74,9 @@
           "434,453",
           "about 29,300"
         ],
-        "src": [3]
+        "src": [
+          3
+        ]
       },
       {
         "label": "direct dependencies in the root `package.json`",
@@ -79,7 +84,10 @@
           "77",
           "7"
         ],
-        "src": [25, 26]
+        "src": [
+          25,
+          26
+        ]
       },
       {
         "label": "where tools run",
@@ -87,7 +95,10 @@
           "on your computer. {{commands.openclaw-sandbox.default}}",
           "in a docker container per active session by default"
         ],
-        "src": [6, 7]
+        "src": [
+          6,
+          7
+        ]
       },
       {
         "label": "files the agent can change",
@@ -95,7 +106,11 @@
           "by default, files your account can write to even outside the workspace",
           "the agent group’s working files and any extra folders you make writable"
         ],
-        "src": [16, 7, 22]
+        "src": [
+          16,
+          7,
+          22
+        ]
       },
       {
         "label": "chat apps",
@@ -103,7 +118,11 @@
           "telegram is built in. add whatsapp, slack or discord as plugins",
           "choose telegram, whatsapp, slack or discord during setup"
         ],
-        "src": [4, 5, 2]
+        "src": [
+          4,
+          5,
+          2
+        ]
       },
       {
         "label": "imessage",
@@ -111,7 +130,10 @@
           "the native plugin needs a mac signed in to messages",
           "a signed-in mac or a hosted line from photon"
         ],
-        "src": [18, 19]
+        "src": [
+          18,
+          19
+        ]
       },
       {
         "label": "what powers the assistant",
@@ -119,7 +141,10 @@
           "claude, codex and local models through plugins",
           "claude by default. setup also offers codex, cursor and opencode"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "runs on windows?",
@@ -127,7 +152,10 @@
           "{{agents.openclaw.windows_support}}",
           "yes, through the windows subsystem for linux (wsl2) with docker"
         ],
-        "src": [8, 9]
+        "src": [
+          8,
+          9
+        ]
       },
       {
         "label": "open source?",
@@ -135,7 +163,10 @@
           "{{agents.openclaw.open_source}}",
           "yes, mit licence"
         ],
-        "src": [10, 11]
+        "src": [
+          10,
+          11
+        ]
       }
     ]
   },
@@ -146,7 +177,7 @@
     },
     {
       "h": "is nanoclaw safer than openclaw?",
-      "md": "nanoclaw gives an agent less access to your files by default. the container hides your home folder, but the agent can write to its group’s workspace.[^7] with nanoclaw’s default claude setup, the agent can edit or delete working files there without asking.[^15]\n\nopenclaw can run commands for a trusted owner without asking first.[^agents.openclaw.permission_default][^14] its {{agents.openclaw.known_limit}}.[^agents.openclaw.known_limit]\n\nto protect the originals, [sandbox openclaw’s tools](/guides/is-openclaw-safe) for all sessions and give the docker container read-only access to the workspace.[^commands.openclaw-sandbox.modes][^23] in nanoclaw, keep extra folders read-only.[^22] restarting a container won’t undo a deletion in a shared folder. keep a backup outside the agent’s reach."
+      "md": "nanoclaw gives an agent less access to your files by default. the container hides your home folder, but the agent can write to its group’s workspace.[^7] with nanoclaw’s default claude setup, the agent can edit or delete working files there without asking.[^15]\n\nthe container can still reach the internet. the setting that blocks direct access is off by default.[^7]\n\nopenclaw can run commands for a trusted owner without asking first.[^agents.openclaw.permission_default][^14] its {{agents.openclaw.known_limit}}.[^agents.openclaw.known_limit]\n\nto protect the originals, [sandbox openclaw’s tools](/guides/is-openclaw-safe) for all sessions and give the docker container read-only access to the workspace.[^commands.openclaw-sandbox.modes][^23] in nanoclaw, keep extra folders read-only.[^22] restarting a container won’t undo a deletion in a shared folder. keep a backup outside the agent’s reach."
     },
     {
       "h": "can a work chat see what i told the assistant at home?",
@@ -158,7 +189,7 @@
     },
     {
       "h": "do my messages stay on my computer?",
-      "md": "no. even with a local model, a connected chat app still handles your messages.[^1][^2] openclaw and self-hosted nanoclaw store chat history on your machine.[^16][^7] if you use a cloud model, the provider gets your prompts too.[^1][^2]\n\nopenclaw says the project never receives your prompts or uses them for training.[^20] nanoclaw says the self-hosted version sends no chat messages to nanoco.[^2] nanoco’s hosted service does store messages.[^21] the model provider’s own terms decide whether it can train on what you send."
+      "md": "no. even with a local model, a connected chat app still handles your messages.[^1][^2] openclaw and self-hosted nanoclaw store chat history on your machine.[^16][^7] if you use a cloud model, the provider gets your prompts too.[^1][^2]\n\nopenclaw says the project never receives your prompts or uses them for training.[^20] nanoclaw says the self-hosted version sends no chat messages to nanoco.[^2]\n\nit does send setup diagnostics to posthog unless you set `NANOCLAW_NO_DIAGNOSTICS=1`. the optional nanoclaw account shares more, including your email address.[^2] nanoco’s hosted service does store messages.[^21] the model provider’s own terms decide whether it can train on what you send."
     }
   ],
   "method": "we read both repositories, licence files and setup guides on 28 december 2026. the package counts cover the `dependencies` list in each project’s top-level `package.json`.[^25][^26] they leave out other package lists and the libraries those packages pull in.\n\nnanoclaw publishes both line counts without naming the revisions.[^3] treat those figures as estimates of how much code there is to read. they tell you little about memory use or the size of a docker image.",

@@ -789,7 +789,7 @@
      "checked": "2026-12-28"
     },
     "permission_default": {
-     "value": "reads freely, asks before edits and commands",
+     "value": "reads freely, asks before edits and commands that change things",
      "source": "https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/allowing-tools",
      "label": "github docs: allowing tools in copilot cli",
      "checked": "2026-12-28"
@@ -2334,7 +2334,7 @@
      "checked": "2026-12-28"
     },
     "git_and_pr": {
-     "value": "can publish pull requests in managed sessions, and read public ones",
+     "value": "can publish pull requests in managed sessions, and read any it can access",
      "source": "https://docs.openclaw.ai/gateway/config-tools/github-identity.md",
      "label": "openclaw docs: github identity",
      "checked": "2026-12-28"

@@ -65,7 +65,10 @@
           "an {{agents.openclaw.what_it_is}}",
           "google's agent inside gemini for connected apps and websites"
         ],
-        "src": [1, 2]
+        "src": [
+          1,
+          2
+        ]
       },
       {
         "label": "what you need to start",
@@ -73,7 +76,10 @@
           "a model and a computer running macos, windows or linux",
           "age 18 or older, a personal google account and history on. unavailable in the european economic area, uk, switzerland and nigeria"
         ],
-        "src": [19, 2]
+        "src": [
+          19,
+          2
+        ]
       },
       {
         "label": "files on your computer",
@@ -81,7 +87,12 @@
           "tools can reach outside the working folder unless you restrict them",
           "folders you share on an apple silicon mac with macos 15 or later, or on windows 11 version 24h2 or later"
         ],
-        "src": [22, 3, 13, 14]
+        "src": [
+          22,
+          3,
+          13,
+          14
+        ]
       },
       {
         "label": "from your phone to your mac",
@@ -89,7 +100,10 @@
           "telegram can reach openclaw on your mac over the internet",
           "gemini's mac controls need the same wi-fi network or a bluetooth link"
         ],
-        "src": [4, 3]
+        "src": [
+          4,
+          3
+        ]
       },
       {
         "label": "custom tools",
@@ -97,7 +111,10 @@
           "can start an mcp tool locally or reach one by url",
           "requires an mcp server url. us only, in english"
         ],
-        "src": [7, 8]
+        "src": [
+          7,
+          8
+        ]
       },
       {
         "label": "when your laptop sleeps",
@@ -105,7 +122,11 @@
           "schedules work if you run openclaw on another machine that stays on",
           "cloud tasks can continue. local chrome needs the computer awake"
         ],
-        "src": [5, 2, 21]
+        "src": [
+          5,
+          2,
+          21
+        ]
       },
       {
         "label": "when an email arrives",
@@ -113,7 +134,10 @@
           "connect gmail through google's pub/sub notification service",
           "google ai pro or ultra can start a task when mail matches a filter"
         ],
-        "src": [6, 5]
+        "src": [
+          6,
+          5
+        ]
       },
       {
         "label": "starting cost",
@@ -121,7 +145,11 @@
           "no software fee. you cover model usage and any server rental",
           "no subscription needed for a daily task"
         ],
-        "src": [1, 10, 5]
+        "src": [
+          1,
+          10,
+          5
+        ]
       },
       {
         "label": "before deleting files",
@@ -129,7 +157,10 @@
           "by default, {{agents.openclaw.permission_default}}",
           "expect a confirmation before gemini permanently deletes a mac file"
         ],
-        "src": [9, 3]
+        "src": [
+          9,
+          3
+        ]
       }
     ]
   },
@@ -167,7 +198,7 @@
     },
     {
       "q": "does deleting gemini history clear everything spark saved?",
-      "a": "no. deleting gemini history leaves remote browser cookies and files on google's remote computer.[^products.gemini.training_on_your_chats] on the web, google puts the cookie controls in browser settings and the file controls in task settings.[^products.gemini.agent_actions]"
+      "a": "no. deleting gemini history leaves remote browser cookies and files on google's remote computer. google also keeps chats seen by human reviewers for up to three years.[^products.gemini.training_on_your_chats] on the web, google puts the cookie controls in browser settings and the file controls in task settings.[^products.gemini.agent_actions]"
     }
   ],
   "sources": [

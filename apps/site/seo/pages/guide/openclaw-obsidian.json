@@ -47,7 +47,10 @@
           "read only",
           "openclaw can search the originals when you add this folder to `memory.search.extraPaths`"
         ],
-        "src": [2, 3]
+        "src": [
+          2,
+          3
+        ]
       },
       {
         "label": "`drafts/` in your vault",
@@ -55,7 +58,10 @@
           "read and write",
           "openclaw can create and overwrite drafts. obsidian shows the changes automatically"
         ],
-        "src": [1, 5]
+        "src": [
+          1,
+          5
+        ]
       },
       {
         "label": "your journal and `.obsidian/`",
@@ -63,7 +69,10 @@
           "no access",
           "the account running openclaw can't open your private entries or change vault settings"
         ],
-        "src": [1, 3]
+        "src": [
+          1,
+          3
+        ]
       },
       {
         "label": "`memory/` in the agent workspace",
@@ -71,7 +80,9 @@
           "read and write outside the vault",
           "openclaw can add to its own daily note when it shortens a long chat"
         ],
-        "src": [6]
+        "src": [
+          6
+        ]
       },
       {
         "label": "optional wiki vault",
@@ -79,7 +90,9 @@
           "read and write in a separate folder",
           "`memory-wiki` creates source pages and reports. edits inside the marked notes block survive a rebuild"
         ],
-        "src": [7]
+        "src": [
+          7
+        ]
       }
     ]
   },
@@ -116,7 +129,7 @@
     },
     {
       "q": "can i chat with openclaw inside obsidian?",
-      "a": "yes. the openclaw community plugin adds a chat sidebar to obsidian. its current-note command sends the open note to the agent.[^16] community plugins inherit obsidian's access to your files. leave restricted mode on if you only need openclaw to search the folder.[^17]"
+      "a": "yes, but the openclaw community plugin comes from humanity labs, a third party. it adds a chat sidebar, and its current-note command sends the open note to the agent.[^16]\n\nsetup asks for your gateway token. you must also run its script with `sudo`, which changes openclaw's browser origin check. repeat that after every openclaw update.[^16] community plugins inherit obsidian's access to your files. leave restricted mode on if you only need openclaw to search the folder.[^17]"
     },
     {
       "q": "can i get a note back if openclaw overwrites it?",

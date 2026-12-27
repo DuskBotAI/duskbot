@@ -109,6 +109,10 @@ What an independent reviewer had to correct on the first 17 pages, so do not rep
 - **What runs without asking on a fresh install**, not only in the mode the page is about: Claude Code's terminal starts in auto mode, OpenClaw runs commands on its own computer without a prompt.
 - **Third-party add-ons**: name who makes it, say it is not the vendor's, say what passes through it (prompts, code, keys, telemetry), where it keeps a key, and warn about look-alike packages.
 - **What deleting or reinstalling does to saved chats**, memory and settings, whether there is an undo, and what the tool deletes by itself after some days.
+- **Who a stranger's message reaches** when a routing id is misspelled, a rule does not match or a list is empty: the default agent, everybody, or nobody.
+- **Whether a container or sandbox still has open internet.** Isolated files are not an isolated network. Say it, and how to close it.
+- **Whether setup or the tool sends diagnostics or usage data**, to whom, and the switch that stops it.
+- **What a flag or a clean-up can lose** that git does not hold: ignored files such as `.env`, uncommitted edits, a worktree's own files.
 - Never write "grok bot's own" (a repo test refuses it) or "nothing to report".
 
 `node seo/factory/gate.mjs <record>` must print `gate: ready`: it runs the check below with a 20% likeness limit, plus these rules.

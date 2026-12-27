@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready.",
- "ready": 88,
+ "ready": 86,
  "pages": [
   {
    "order": 1,
@@ -580,7 +580,7 @@
    "search": "google ai vs chatgpt",
    "volume": 720,
    "difficulty": 0,
-   "ready": true,
+   "ready": false,
    "also": [
     "google ai mode vs chatgpt",
     "chatgpt vs google ai",
@@ -592,7 +592,6 @@
     "products.gemini",
     "products.chatgpt"
    ],
-   "reviewed": "2026-12-28",
    "written": true
   },
   {
@@ -802,7 +801,7 @@
    "search": "perplexity vs chatgpt",
    "volume": 6600,
    "difficulty": 13,
-   "ready": true,
+   "ready": false,
    "also": [
     "chatgpt vs perplexity",
     "is perplexity better than chatgpt"
@@ -814,7 +813,6 @@
     "plans.perplexity",
     "plans.chatgpt"
    ],
-   "reviewed": "2026-12-28",
    "written": true
   },
   {

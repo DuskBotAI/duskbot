@@ -1,0 +1,230 @@
+{
+  "path": "/guides/claude-code-openrouter",
+  "type": "guide",
+  "title": "How to use Claude Code with OpenRouter and verify the setup",
+  "nav": "claude code with openrouter",
+  "h1": "how do i use claude code with openrouter?",
+  "description": "Set up Claude Code with OpenRouter, see which key to leave blank and verify the charge in Activity. Find out why Remote Control and dictation stop working.",
+  "keyword": "claude code openrouter",
+  "keywords": [
+    "claude code with openrouter",
+    "use openrouter with claude code"
+  ],
+  "tags": [
+    "claude code",
+    "openrouter",
+    "api gateway"
+  ],
+  "related": [
+    "/guides/install-claude-code",
+    "/ai-plans/openrouter",
+    "/claude-code-from-your-phone",
+    "/guides/claude-code-channels",
+    "/guides/claude-code-subagents"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenRouter",
+    "props": [
+      "s-key",
+      "p-receipt"
+    ],
+    "bubble": "leave this one blank"
+  },
+  "og_line": "one key goes in. one stays blank.",
+  "answer": "point claude code at openrouter with `ANTHROPIC_BASE_URL=https://openrouter.ai/api`. put your openrouter key in `ANTHROPIC_AUTH_TOKEN` and set `ANTHROPIC_API_KEY=\"\"`.[^commands.claude-code-openrouter.blank_api_key] restart claude code and use `/status` to confirm the address and key name. after your first prompt, openrouter activity shows which model answered and what you paid.[^commands.claude-code-openrouter.verify]",
+  "table": {
+    "h": "which settings connect claude code to openrouter?",
+    "intro": "openrouter is an api gateway. claude code can send requests straight to it, so you don't need to install a separate router app.[^1]",
+    "cols": [
+      "claude code setup",
+      "setting or step",
+      "what matters"
+    ],
+    "rows": [
+      {
+        "label": "previous sign-in",
+        "cells": [
+          "`/logout` once inside claude code",
+          "clears the saved login and key approval. skip if you never signed in"
+        ],
+        "src": [1, 2]
+      },
+      {
+        "label": "openrouter key",
+        "cells": [
+          "`OPENROUTER_API_KEY`",
+          "load your openrouter key first"
+        ],
+        "src": [1]
+      },
+      {
+        "label": "gateway",
+        "cells": [
+          "`ANTHROPIC_BASE_URL`",
+          "`https://openrouter.ai/api` without `/v1`"
+        ],
+        "src": [1]
+      },
+      {
+        "label": "key to send",
+        "cells": [
+          "`ANTHROPIC_AUTH_TOKEN`",
+          "`\"$OPENROUTER_API_KEY\"` in bash or zsh"
+        ],
+        "src": [1]
+      },
+      {
+        "label": "key to clear",
+        "cells": [
+          "`ANTHROPIC_API_KEY`",
+          "`\"\"` with nothing between the quotes"
+        ],
+        "src": [1]
+      },
+      {
+        "label": "after restarting",
+        "cells": [
+          "`/status` in claude code",
+          "both `https://openrouter.ai/api` and `ANTHROPIC_AUTH_TOKEN`"
+        ],
+        "src": [1, 2]
+      },
+      {
+        "label": "after a prompt",
+        "cells": [
+          "model and spend in openrouter activity",
+          "{{commands.claude-code-openrouter.billing}}"
+        ],
+        "src": [1]
+      },
+      {
+        "label": "model support",
+        "cells": [
+          "claude models",
+          "openrouter guarantees compatibility only when anthropic serves the request"
+        ],
+        "src": [1, 3]
+      },
+      {
+        "label": "unavailable features",
+        "cells": [
+          "remote control and voice dictation",
+          "to restore both, remove the gateway key and url, then sign in to claude.ai"
+        ],
+        "src": [2]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what do i paste into the terminal?",
+      "md": "paste the exports into bash or zsh, then launch [claude code](/guides/install-claude-code) from that same terminal. on windows, use bash in wsl. commands from the docs, read 28 december 2026.[^1][^2]\n\nif you've signed in to anthropic before, openrouter recommends signing out once inside claude code. this clears your saved login and any prior api key approval. then quit claude code.[^commands.claude-code-openrouter.logout_first][^2]\n\n```text\n/logout\n```\n\nget your key from **api keys** in openrouter settings. pasting a key into a command can save it in shell history. use your keychain or secrets manager to load `OPENROUTER_API_KEY` if you can.[^1][^12]\n\non macos, if you saved the key in keychain under `openrouter`, load it like this.[^1]\n\n```bash\nexport OPENROUTER_API_KEY=\"$(security find-generic-password -s openrouter -w)\"\n```\n\nif you still need to set `OPENROUTER_API_KEY` by hand, replace everything between the quotes.[^1]\n\n```bash\nexport OPENROUTER_API_KEY=\"<your-openrouter-api-key>\"\n```\n\ncopy these lines as they are. leave the last pair of quotes empty even if you signed out.[^commands.claude-code-openrouter.auth_token]\n\n```bash\nexport ANTHROPIC_BASE_URL=\"https://openrouter.ai/api\"\nexport ANTHROPIC_AUTH_TOKEN=\"$OPENROUTER_API_KEY\"\nexport ANTHROPIC_API_KEY=\"\"\n```\n\nlaunch claude code in an empty folder for the first prompt. in claude code 2.1.283 and later, interactive terminals start in auto mode by default when available. that lets claude code edit files and run commands without asking each time.[^4]\n\n```bash\nclaude\n```"
+    },
+    {
+      "h": "how do i know claude code is using openrouter?",
+      "md": "look for both the address and the key name inside claude code. the address alone can't tell you who pays.[^commands.claude-code-ollama-and-gateways.gateway_billing]\n\n```text\n/status\n```\n\nfor the openrouter credit setup, these are the two lines you want.[^commands.claude-code-openrouter.verify]\n\n```text\nAuth token: ANTHROPIC_AUTH_TOKEN\nAnthropic base URL: https://openrouter.ai/api\n```\n\nif the address is missing, claude code didn't pick up your gateway setting. if you see the right address but **login method** names your claude account, the saved login is still active. quit and restart claude code from the terminal where you set the variables.[^1][^2]\n\nwhen both lines match, close the panel and ask claude for a one-word reply. find the request and model in **activity** on openrouter.[^1]\n\non a busy account, choose **1 hour** and group by **api key**. open **spend** to see how many [openrouter credits](/ai-plans/openrouter) that key used in the minute you sent the prompt.[^11]"
+    },
+    {
+      "h": "why leave the anthropic api key blank?",
+      "md": "signing out of claude code leaves any old anthropic key in your shell. setting `ANTHROPIC_API_KEY` to an empty string keeps claude code from sending that key.[^commands.claude-code-openrouter.blank_api_key]\n\nopenrouter expects the key in the `Authorization` header. claude code sends `ANTHROPIC_AUTH_TOKEN` there as a bearer token. a key in `ANTHROPIC_API_KEY` goes in a different header, `x-api-key`.[^commands.claude-code-ollama-and-gateways.gateway_token][^1]\n\na blank **auth token** breaks the connection. the shell copies the value of `OPENROUTER_API_KEY` as soon as you set `ANTHROPIC_AUTH_TOKEN`. if you loaded the key later, repeat the exports and restart claude code.[^1]"
+    },
+    {
+      "h": "why do i get a 401, a 404 or a missing model?",
+      "md": "start with the key for a `401` and the address for a `404`. a missing model can point to a login conflict.[^1][^2]\n\n- **401 after editing settings.** the gateway rejected the key. claude code treats `$OPENROUTER_API_KEY` in a settings file as literal text. a value in the file's `env` block overrides the shell. look for a conflicting entry in `~/.claude/settings.json` or `.claude/settings.local.json` before replacing your key.[^1][^2]\n- **404 on the first message.** claude code adds `/v1/messages` itself. a base url ending in `/api/v1` produces `/api/v1/v1/messages`. end the base url at `/api` instead.[^commands.claude-code-openrouter.base_url]\n- **model not found after switching accounts.** if the status panel names `ANTHROPIC_API_KEY`, signing out again won't help. look for an old key in your shell profile and make sure the empty value comes last.[^1]"
+    },
+    {
+      "h": "what stops working with an openrouter key?",
+      "md": "{{commands.claude-code-ollama-and-gateways.gateway_remote_control}}.[^commands.claude-code-ollama-and-gateways.gateway_remote_control] voice dictation needs your claude.ai login for transcription. [remote control from your phone](/claude-code-from-your-phone) also requires you to remove the openrouter base url.[^2]\n\nan openrouter key alone won't sign you in to [claude code channels](/guides/claude-code-channels). channels require a claude.ai login or an anthropic console api key.[^commands.claude-code-ollama-and-gateways.channels_unsupported] ultrareview runs in anthropic's cloud and needs a claude.ai login.[^commands.claude-code-ollama-and-gateways.ultrareview_unsupported]\n\nto switch back, open a fresh terminal without the gateway exports. if you saved the key and address in a profile or settings file, remove those entries first. start claude code and sign back in.[^2][^5]\n\n```text\n/login\n```"
+    },
+    {
+      "h": "how do i pick an openrouter model in claude code?",
+      "md": "turn on model discovery in the same terminal before starting claude code.[^commands.claude-code-openrouter.model_picker]\n\n```bash\nexport CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1\n```\n\nrestart claude code and open the picker. openrouter shows a selection from its catalog.[^1]\n\n```text\n/model\n```\n\nchoosing sonnet still leaves openrouter a choice of providers. to prefer anthropic and keep backups, put anthropic first in an openrouter preset and use that preset as your model. if you allow only anthropic in privacy settings, you lose other backup providers across that account or workspace.[^commands.claude-code-openrouter.supported_models]\n\nif you want sonnet for coding and opus for [subagents](/guides/claude-code-subagents), set these defaults before launch. choose sonnet in the main session.[^commands.claude-code-openrouter.subagent_model]\n\n```bash\nexport ANTHROPIC_DEFAULT_SONNET_MODEL=\"~anthropic/claude-sonnet-latest[1m]\"\nexport CLAUDE_CODE_SUBAGENT_MODEL=\"~anthropic/claude-opus-latest[1m]\"\n```\n\nkeep `[1m]` on these names. without it, claude code assumes a smaller context window and summarizes the conversation early.[^commands.claude-code-openrouter.model_override]\n\nan `unrecognized_model` warning about a `~anthropic` name can come from claude code's local model list. if the prompt succeeds, look in openrouter activity to see which model answered.[^1]"
+    },
+    {
+      "h": "where does my code go?",
+      "md": "openrouter sends your prompt and any code in it to the provider that runs the model.[^10] the standard openrouter address uses global routing. if your code must stay in a specific country, don't use the address above.[^8]\n\nopenrouter records usage details. prompt logging and use of your prompts to improve openrouter are off by default. openrouter can still keep content for safety reviews or legal reasons.[^6] providers have separate storage and training policies. in openrouter privacy settings, opt out of providers that train on your data.[^7]\n\nclaude code can still send usage metrics to anthropic and third-party logging services outside the gateway. set `DISABLE_TELEMETRY=1` to stop those metrics. this also stops claude code from fetching feature flags, which can keep remote control off after you switch back.[^9]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "do openrouter credits count against my claude plan limit?",
+      "a": "no. when you put the openrouter key in `ANTHROPIC_AUTH_TOKEN`, openrouter charges your credits. your claude plan limits don't apply to those requests.[^commands.claude-code-openrouter.billing][^commands.claude-code-ollama-and-gateways.gateway_billing]\n\nopenrouter also offers a separate setup that keeps your claude.ai login active. eligible anthropic requests use your plan and stop at its limit. regional routing, zero data retention and hipaa requests still use credits.[^5]"
+    },
+    {
+      "q": "can i use any openrouter model with claude code?",
+      "a": "no. the picker can list models from other companies. anthropic doesn't support using claude code with non-claude models.[^commands.claude-code-ollama-and-gateways.non_claude_support] openrouter guarantees compatibility only for claude models served by anthropic itself.[^commands.claude-code-openrouter.supported_models]"
+    },
+    {
+      "q": "why does claude code forget openrouter in a new terminal?",
+      "a": "a new terminal starts without the values you set in the previous one. to keep the setup, add the gateway lines to `~/.zshrc` or `~/.bashrc` after your keychain loads the key. keep the secret itself out of shared files. the native claude code install skips project `.env` files.[^1][^2]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openrouter's claude code setup, model settings and troubleshooting",
+      "url": "https://openrouter.ai/docs/cookbook/coding-agents/claude-code-integration.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on gateway credentials, status and feature limits",
+      "url": "https://code.claude.com/docs/en/llm-gateway-connect",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on model support and subscription billing behind a gateway",
+      "url": "https://code.claude.com/docs/en/llm-gateway",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code permission modes and terminal defaults",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openrouter's separate subscription setup and billing exceptions",
+      "url": "https://openrouter.ai/docs/cookbook/coding-agents/bring-your-own-subscription",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "what openrouter saves about requests",
+      "url": "https://openrouter.ai/docs/guides/privacy/data-collection",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openrouter provider logging and training controls",
+      "url": "https://openrouter.ai/docs/guides/privacy/provider-logging",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openrouter global and regional routing",
+      "url": "https://openrouter.ai/docs/guides/features/in-region-routing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code usage metrics and how to turn them off",
+      "url": "https://code.claude.com/docs/en/data-usage",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openrouter privacy policy on sharing inputs with model providers",
+      "url": "https://openrouter.ai/privacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openrouter activity filters and spend by api key",
+      "url": "https://openrouter.ai/docs/cookbook/administration/activity-export",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "zsh on saving commands in shell history",
+      "url": "https://zsh.sourceforge.io/Doc/Release/Parameters.html",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

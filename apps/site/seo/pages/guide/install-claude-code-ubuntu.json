@@ -1,0 +1,209 @@
+{
+  "path": "/guides/install-claude-code-ubuntu",
+  "type": "guide",
+  "title": "How to install Claude Code on Ubuntu with apt or the script",
+  "nav": "claude code on ubuntu",
+  "h1": "how to install claude code on ubuntu",
+  "description": "Install Claude Code on Ubuntu with apt or the native script. Pick how updates work, fix exit code 137 on a small server and sign in over SSH.",
+  "keyword": "install claude code ubuntu",
+  "keywords": [
+    "claude code linux",
+    "install claude code linux",
+    "claude code ubuntu"
+  ],
+  "tags": [
+    "claude code",
+    "ubuntu",
+    "linux",
+    "install",
+    "ssh"
+  ],
+  "related": [
+    "/ai-plans/claude-code",
+    "/guides/update-claude-code",
+    "/guides/uninstall-claude-code"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "s-server",
+      "p-laptop"
+    ],
+    "bubble": "sign in over ssh"
+  },
+  "og_line": "use your laptop to sign in on a server.",
+  "answer": "to install claude code on ubuntu, run anthropic's script for automatic updates. choose apt to manage updates with the rest of ubuntu.[^commands.claude-code-update.package_managers] open a terminal in your project folder to start claude code, anthropic's coding agent.[^4] over ssh, open the sign-in link on your laptop and paste the code back into the server terminal.[^2]",
+  "table": {
+    "h": "what's the install command for claude code on ubuntu?",
+    "intro": "run this in your ubuntu terminal under your own account. bash runs the script as it downloads. if you'd like to verify anthropic's signing key first, skip the script and use apt.[^commands.claude-code-install.native_unix]\n\ncommands from the docs, read 28 december 2026.[^1]\n\n```bash\ncurl -fsSL https://claude.ai/install.sh | bash\n```\n\nthe download has no progress bar. wait for the installer to finish, then open a fresh terminal.[^commands.claude-code-install.verify] if ubuntu can't find `curl`, use the first apt command below and retry the script.[^1]",
+    "cols": [
+      "claude code on ubuntu",
+      "where to start",
+      "what to expect"
+    ],
+    "rows": [
+      {
+        "label": "system requirements",
+        "cells": [
+          "use ubuntu 20.04 or later with internet access",
+          "claude code needs {{commands.claude-code-install.hardware}}"
+        ],
+        "src": [1]
+      },
+      {
+        "label": "native script",
+        "cells": [
+          "run anthropic's script once for your linux account",
+          "automatic updates on the `latest` channel by default. restart claude code to use the new version"
+        ],
+        "src": [1]
+      },
+      {
+        "label": "apt",
+        "cells": [
+          "verify the key, add anthropic's repository and install the `claude-code` package",
+          "choose `stable` or `latest`. you install updates through apt"
+        ],
+        "src": [1]
+      },
+      {
+        "label": "`Killed` during setup",
+        "cells": [
+          "close other programs and retry. {{commands.claude-code-install-errors.memory_needed}}",
+          "claude code still needs at least 4 gb of ram to run"
+        ],
+        "src": [1, 2]
+      },
+      {
+        "label": "ssh without a browser",
+        "cells": [
+          "start sign-in on the server and open the terminal's link on your laptop",
+          "the browser gives you a code. paste it into the ssh session, including the `#`"
+        ],
+        "src": [2]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i install claude code with apt?",
+      "md": "add anthropic's signed repository first so apt can find the `claude-code` package. skip apt if the script already worked. with two copies, you can update one and keep launching the other.[^commands.claude-code-install.linux_packages][^2]\n\non a fresh ubuntu machine, you may need to install `curl` and `gpg` first.[^1]\n\n```bash\nsudo apt install curl gnupg\n```\n\ndownload the signing key and display its fingerprint.[^1]\n\n```bash\nsudo install -d -m 0755 /etc/apt/keyrings\nsudo curl -fsSL https://downloads.claude.ai/keys/claude-code.asc -o /etc/apt/keyrings/claude-code.asc\ngpg --show-keys /etc/apt/keyrings/claude-code.asc\n```\n\ngpg should show this fingerprint and no others. if the fingerprint is missing or different, stop here.[^1]\n\n```text\n31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE\n```\n\nthe command below selects `stable`, usually about a week behind the newest release.[^1] to get each release right away, replace `stable` with `latest` in **both places** on the first line.[^1]\n\n```bash\necho \"deb [signed-by=/etc/apt/keyrings/claude-code.asc] https://downloads.claude.ai/claude-code/apt/stable stable main\" | sudo tee /etc/apt/sources.list.d/claude-code.list\nsudo apt update\nsudo apt install claude-code\n```\n\nif apt reports `NO_PUBKEY BAA929FF1A7ECACE`, download the key again and verify its fingerprint before you retry.[^1]"
+    },
+    {
+      "h": "how do i know claude code installed correctly?",
+      "md": "in a new terminal, this command should print the claude code version.[^commands.claude-code-install.verify]\n\n```bash\nclaude --version\n```\n\nonce you see a version number, run the next command from your project folder to sign in.[^4]\n\n```bash\nclaude\n```\n\nfor [pro, max, ultra, team or enterprise](/ai-plans/claude-code), sign in with your claude account. claude's free plan doesn't include claude code.[^commands.claude-code-install.account]\n\nclaude console bills api usage separately.[^4] if work pays through a cloud provider such as amazon bedrock, use your team's sign-in instructions.[^3]\n\nfollow the browser prompts. when you return to the terminal, look for your project's folder above the prompt.[^4]"
+    },
+    {
+      "h": "how do i sign in over ssh without a browser on the server?",
+      "md": "use your laptop's browser for the sign-in. if the browser gets stuck on `localhost`, go back to the separate link above the paste prompt in your ssh terminal.[^2]\n\n1. at the claude code login prompt, press `c` to copy the link or select the whole address yourself.[^2]\n2. sign in on your laptop using that link. the browser will show a code.[^2]\n3. paste the code back into the same ssh session. keep the `#` in the middle and everything after it.[^2]\n\nif pasting does nothing, go back to the server shell and start a fresh login. open the new link on your laptop and paste the new code into the server terminal.[^2]\n\n```bash\nclaude auth login\n```\n\nconfirm the sign-in from the server shell.[^3][^5]\n\n```bash\nclaude auth status --text\n```\n\non a shared server, sign in under your own linux account. claude code keeps your login in `~/.claude/.credentials.json` on the server by default. sign in separately on each machine. copying the file between them can cause repeated logouts.[^3][^2]"
+    },
+    {
+      "h": "why does the claude code installer say killed on ubuntu?",
+      "md": "on a small server, `Killed` with exit code 137 usually means linux ran out of memory and stopped the installer.[^commands.claude-code-install-errors.killed_low_memory]\n\n```bash\nfree -h\n```\n\nread the `available` column in the `Mem` row. it estimates how much ram a new program can use.[^8][^9] the claude code installer needs roughly 512 mb free.[^commands.claude-code-install-errors.memory_needed] if you're short, close a program you can spare and retry the script.\n\nif your server has less than 4 gb of ram, move claude code to a larger machine.[^commands.claude-code-install.hardware] swap lets linux use disk space to get through the install. you still need enough ram to run claude code.[^2]\n\nbefore adding temporary swap, see what's active, how much disk space you have and whether the file already exists.[^9]\n\n```bash\nsudo swapon --show\ndf -h\nls -lh /swapfile\n```\n\n**stop if `/swapfile` already exists.** formatting the file for swap can destroy its contents.[^10] if the file is missing, look at `Avail` for the row mounted at `/` and make sure you can spare 2 gb.[^2][^9]\n\non a server you manage, run each line separately. stop if any line fails.[^commands.claude-code-install-errors.killed_low_memory]\n\n```bash\nsudo fallocate -l 2G /swapfile\nsudo chmod 600 /swapfile\nsudo mkswap /swapfile\nsudo swapon /swapfile\n```\n\nconfirm that `/swapfile` appears in the list, then retry the installer.[^2][^9]\n\n```bash\nsudo swapon --show\n```\n\nafter a reboot, the file stays on disk. these steps don't enable swap automatically at startup.[^9]"
+    },
+    {
+      "h": "why do i get command not found after installing claude code?",
+      "md": "bash may be skipping the folder where the native installer put claude code. compare these results.[^commands.claude-code-install-errors.path_linux]\n\n```bash\nls -la ~/.local/bin/claude\nwhich -a claude\n```\n\nif only the first command finds the launcher, add `~/.local/bin` to your bash search path once.[^2]\n\n```bash\necho 'export PATH=\"$HOME/.local/bin:$PATH\"' >> ~/.bashrc\nsource ~/.bashrc\n```\n\nif the file is missing, changing the path won't help. installed only the vs code extension? its copy of claude code works inside the editor. run the linux installer for terminal access.[^2]"
+    },
+    {
+      "h": "how do i update claude code on ubuntu?",
+      "md": "for an apt install, repeat the last two installation commands to [update claude code](/guides/update-claude-code) and its dependencies.[^6][^7]\n\n```bash\nsudo apt update\nsudo apt install claude-code\n```\n\nthe first line refreshes apt's package list. the second asks for the newest version on your chosen channel.[^6][^7]\n\nif you're upgrading the whole server, anthropic gives this command. **apt can upgrade other packages too**, even with `claude-code` at the end. stick to the two lines above for a targeted update.[^commands.claude-code-update.apt][^6]\n\n```bash\nsudo apt update && sudo apt upgrade claude-code\n```\n\nto update a native install right away, run this in your shell.[^commands.claude-code-update.manual]\n\n```bash\nclaude update\n```\n\nif the version still looks wrong, see which copies your shell can find. claude code's read-only diagnostics also show the last recorded update attempt.[^2][^commands.claude-code-install.doctor]\n\n```bash\nwhich -a claude\nclaude doctor\n```\n\nif you see multiple copies, find the one you meant to update before you [remove an extra installation](/guides/uninstall-claude-code).[^2]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "do i need node.js to install claude code on linux?",
+      "a": "no. the native script and apt both work without node.js. {{commands.claude-code-install.npm_node}}, but the installed claude code program runs on its own.[^commands.claude-code-install.npm_node]"
+    },
+    {
+      "q": "can i use claude code anywhere i can run ubuntu?",
+      "a": "no. anthropic limits claude code to supported countries and regions. you must be at least 18 to use a personal claude account.[^11][^12]"
+    },
+    {
+      "q": "will claude code ask before changing my files?",
+      "a": "no. claude code starts new interactive terminal sessions in auto mode by default when available. claude code can edit files and run commands without asking you. press [[Shift Tab]] until you reach manual mode if you want to approve most edits and commands yourself.[^13]"
+    },
+    {
+      "q": "does claude code send usage data from my server?",
+      "a": "yes. with a claude subscription, claude code sends usage metrics to anthropic and third-party logging services by default. set `DISABLE_TELEMETRY=1` to opt out. this can also turn off remote control. to stop separate error reports to a third-party service, set `DISABLE_ERROR_REPORTING=1`.[^14]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic, claude code setup and linux packages",
+      "url": "https://code.claude.com/docs/en/setup",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic, installation and sign-in problems",
+      "url": "https://code.claude.com/docs/en/troubleshoot-install",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic, claude code sign-in and credential storage",
+      "url": "https://code.claude.com/docs/en/authentication",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic, first session and account choices",
+      "url": "https://code.claude.com/docs/en/quickstart",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic, claude code command reference",
+      "url": "https://code.claude.com/docs/en/cli-reference",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "debian, how apt handles update and upgrade",
+      "url": "https://manpages.debian.org/trixie/apt/apt.8.en.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "debian, upgrading individual packages with install",
+      "url": "https://manpages.debian.org/trixie/apt/apt-get.8.en.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "linux manual, reading available memory with free",
+      "url": "https://man7.org/linux/man-pages/man1/free.1.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "digitalocean, inspecting disk space and enabling swap on debian",
+      "url": "https://www.digitalocean.com/community/tutorials/how-to-add-swap-space-on-debian-11",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "ubuntu manual, how mkswap formats a file",
+      "url": "https://manpages.ubuntu.com/manpages/noble/man8/mkswap.8.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic, supported countries and regions",
+      "url": "https://www.anthropic.com/legal/supported-regions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude help center, minimum age for claude",
+      "url": "https://support.claude.com/en/articles/8114491-get-started-with-claude",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic, permission modes in the terminal",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic, usage metrics and error reports",
+      "url": "https://code.claude.com/docs/en/data-usage",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

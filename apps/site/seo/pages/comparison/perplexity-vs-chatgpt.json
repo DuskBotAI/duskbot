@@ -170,6 +170,10 @@
     {
       "h": "is it worth paying for either one?",
       "md": "for occasional web searches, no. both free plans cover that.[^products.perplexity.free_use][^products.chatgpt.web_search]\n\n[perplexity pro](/ai-plans/perplexity) makes sense if you want to choose which model answers a search.[^18] in the merged version, choosing a model counts as higher effort. paid pro includes a separate weekly allowance for that, then draws on credits. auto-refill can buy more credits if you turn it on.[^9]\n\nif uploads are the problem, [chatgpt go](/ai-plans/chatgpt) gives you more than the free plan. chatgpt plus adds more deep research where available.[^plans.chatgpt.go.usage]\n\non chatgpt plus with [shared usage limits](/ai-plans/chatgpt-limits), a web search in an instant text reply leaves your allowance intact. a deep research report can use that allowance even on instant.[^6]"
+    },
+    {
+      "h": "do perplexity and chatgpt train on my searches?",
+      "md": "yes, unless you opt out. both start with it switched on for personal accounts.\n\n- **perplexity.** open settings, then preferences, and turn off **ai data retention**.[^products.perplexity.training_on_your_chats]\n- **chatgpt.** open settings, then data controls, and turn off **improve the model for everyone**. you keep your chat history.[^products.chatgpt.training_on_your_chats]\n\ndo this before you paste in a draft that isn't yours to share."
     }
   ],
   "method": "we compared the makers’ help articles and pricing on 28 december 2026. for features rolling out in stages, we used the plan and region in each announcement. our picks reflect how you find a source or revise a draft. we didn’t score accuracy.",

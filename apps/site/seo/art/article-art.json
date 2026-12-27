@@ -318,7 +318,7 @@
        "mood": "ask",
        "h": "waits for you",
        "items": [
-        "emails",
+        "emails through a connected app",
         "purchases, bookings and payments"
        ]
       }
@@ -394,7 +394,7 @@
        "mood": "ask",
        "h": "waits for you",
        "items": [
-        "emails",
+        "emails through a connected app",
         "purchases, bookings and payments"
        ]
       }
@@ -423,7 +423,7 @@
        "mood": "ask",
        "h": "waits for you",
        "items": [
-        "sending an email"
+        "sending an email through gmail"
        ]
       },
       {
@@ -612,7 +612,7 @@
        "mood": "ask",
        "h": "waits for you",
        "items": [
-        "emails",
+        "emails through a connected app",
         "purchases, bookings and payments"
        ]
       },

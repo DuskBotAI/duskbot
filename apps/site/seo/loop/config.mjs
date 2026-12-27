@@ -51,6 +51,7 @@ export const RIVALS = ['OpenClaw', 'Rakazo', 'OpenBot', 'Turnstone', 'OpenMausBo
 // whose searches and pages the weekly look for openings reads, three at a time
 export const RIVAL_SITES = ['lindy.ai', 'vellum.ai', 'spiritt.ai', 'rakazo.com', 'open.bot', 'simular.ai', 'composio.dev', 'turnstone.bot', 'mausbot.com'];
 
+export const omit = (object, keys) => Object.fromEntries(Object.entries(object).filter(([k]) => !keys.includes(k)));
 export const addDays = (day, n) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 export const daysBetween = (a, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86400000);
 

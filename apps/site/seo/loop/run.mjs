@@ -213,7 +213,7 @@ async function day(ctx) {
     }
   }
   // 7. today's share of the stock goes out
-  ledger = await putOut({ ctx, snapshot, ledger, shipped, git, commit, clean, saveLedger });
+  ledger = await putOut({ ctx, snapshot, ledger, shipped, commit, clean, saveLedger });
 
   // the loop owns the seo files and nothing else, whatever went wrong above
   const strays = (await git('diff', '--name-only', ref, 'HEAD')).split('\n').filter((f) => f && !/^apps\/site\/(?:seo|public\/landing|art-src\/og6)\//.test(f));
@@ -249,7 +249,7 @@ async function day(ctx) {
   return { snapshot, plan, ledger, results };
 }
 
-async function putOut({ ctx, snapshot, ledger, shipped, git, commit, clean, saveLedger }) {
+async function putOut({ ctx, snapshot, ledger, shipped, commit, clean, saveLedger }) {
   const { settings, state, today, log } = ctx, { records, release: cohorts } = pagePlan({ preview: false });
   const going = releasePace({ release: cohorts, records, index: snapshot.index, snapshot: gateSnapshot(snapshot, settings.siteUrl), growth: readJson(path.join(seoDir, 'growth.json')), today, siteUrl: settings.siteUrl, pace: settings.pace });
   const tries = state.read('tries.json', []), rests = (p) => tries.some((t) => t.path === p && daysBetween(t.at, today) < settings.pace.retryDays);

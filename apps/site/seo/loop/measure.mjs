@@ -72,7 +72,7 @@ export function growTracked(tracked, pages, max = TRACKED_MAX) {
   const known = new Set([...keywords, ...questions].map((t) => t.q.toLowerCase()));
   const fresh = [...all].filter(([q]) => !known.has(q.toLowerCase()) && /^[\x20-\x7e]+$/.test(q)).sort((a, b) => b[1] - a[1]);
   for (const [q, n] of fresh.filter(([q, n]) => !isAssistant(q) && n >= 8).slice(0, 5)) if (keywords.length < max.keywords) keywords.push({ q, auto: true, seen: n });
-  for (const [q, n] of fresh.filter(([q]) => isAssistant(q) && /\?$/.test(q) && q.length <= 200).slice(0, 2)) if (questions.length < max.questions) questions.push({ q, auto: true, seen: n });
+  for (const [q, n] of fresh.filter(([q]) => isAssistant(q) && q.endsWith('?') && q.length <= 200).slice(0, 2)) if (questions.length < max.questions) questions.push({ q, auto: true, seen: n });
   return { ...tracked, keywords, questions };
 }
 

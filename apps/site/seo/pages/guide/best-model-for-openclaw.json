@@ -1,0 +1,234 @@
+{
+  "path": "/guides/best-model-for-openclaw",
+  "type": "guide",
+  "title": "Best model for OpenClaw: top pick, cheap pick, local pick",
+  "nav": "best model for openclaw",
+  "h1": "what is the best model for openclaw?",
+  "description": "OpenClaw's own list puts Claude Opus 5.5 first, then GPT-6.2 Sol. See the cheap pick, the local pick by memory, real prices, and how to switch models.",
+  "keyword": "best model for openclaw",
+  "keywords": [
+    "best model for openclaw",
+    "best models for openclaw",
+    "best local model for openclaw",
+    "cheapest model for openclaw",
+    "openclaw model recommendation"
+  ],
+  "answer": "claude opus is the best model for openclaw if you want the fewest mistakes. opus 5.5 is first on openclaw's own recommended list, and new claude setups now start on 5.6 at the same price. gpt-6.2 sol is second and costs half as much. for cheap everyday work, people mostly run deepseek v4.1 flash. for a local model, qwen3.8 27b if you have 32 gb of memory and a graphics card.",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2,
+  "tags": [
+    "openclaw",
+    "models",
+    "cost",
+    "local-models"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/is-openclaw-safe",
+    "/guides/self-hosted-ai-agent",
+    "/alternatives/openclaw",
+    "/guides/claude-subscription-vs-api"
+  ],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "p-magnifier",
+      "s-coins"
+    ],
+    "bubble": "which brain today?"
+  },
+  "og_line": "top pick, cheap pick, local pick.",
+  "table": {
+    "h": "which model for which job",
+    "intro": "prices are per million tokens in and out, read on 28 december 2026. we haven't benchmarked these ourselves. the order is openclaw's.",
+    "cols": [
+      "you want",
+      "use",
+      "price in / out",
+      "why"
+    ],
+    "rows": [
+      {
+        "label": "the most reliable",
+        "cells": [
+          "claude opus 5.6 or 5.5",
+          "$4 / $20",
+          "opus 5.5 is first on openclaw's list; 5.6 is the new default for claude"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "nearly as good, half the price",
+        "cells": [
+          "gpt-6.2 sol",
+          "$2 / $10",
+          "second on openclaw's list"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "claude for less",
+        "cells": [
+          "claude sonnet 5.6 or 5.5",
+          "$2 / $10",
+          "sonnet 5.5 is seventh on the list"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "cheap, all day",
+        "cells": [
+          "deepseek v4.1 flash",
+          "about $0.05 / $0.15 or less",
+          "the most used in openclaw on openrouter"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "titles and small chores",
+        "cells": [
+          "claude haiku 5.5",
+          "$0.10 / $0.50 up to 100k tokens",
+          "openclaw's default small model for claude setups"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "nothing leaves your machine",
+        "cells": [
+          "qwen3.8 27b, run locally",
+          "your electricity",
+          "openclaw suggests it first when it fits"
+        ],
+        "src": [
+          5
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how openclaw ranks them",
+      "md": "the project keeps one ordered list and edits it by hand. it starts from each model's score on arena's agent ranking, then adjusts for real use. the top ten on 28 december 2026:[^1][^6]\n\n1. claude opus 5.5\n2. gpt-6.2 sol\n3. gemini 4 carbon\n4. gemini 4 neon\n5. gpt-6.3 astra\n6. claude fable 5.2\n7. claude sonnet 5.5\n8. muse wonder 1\n9. muse wonder\n10. grok 4.7\n\nnumbers 8 and 9 are two names for one model.[^6] the list changes with new releases, so look at the file before you copy a setting from a blog."
+    },
+    {
+      "h": "what people really run",
+      "md": "openrouter publishes which models openclaw users send the most tokens to. in december 2026 the top five were all cheap ones: three versions of deepseek v4.1 flash, minimax m3.1 flash and glm 5.3 flash.[^4]\n\nthat's popularity, not quality, and openrouter says so itself. cheap models also pile up tokens because people leave them running all day. but it does tell you a flash model is good enough for a lot of routine work."
+    },
+    {
+      "h": "don't put a small model in charge of your inbox",
+      "md": "openclaw's security docs say not to use older or smaller models for agents that run tools or read untrusted content. they're much easier to trick with a hidden instruction in an email or a web page.[^7]\n\nso split the work:\n\n- **strong model:** anything that reads mail or websites, runs commands or can send\n- **small model:** titles, short summaries of your own notes, chores with no tools\n\nif a small model is all you have, turn off web search, web fetch and the browser for it.[^7]"
+    },
+    {
+      "h": "switch model, step by step",
+      "md": "1. see what you have: `openclaw models list`\n2. set the main one: `openclaw models set anthropic/claude-opus-5-6`\n3. for one chat only, type `/model` and pick.\n4. add a fallback, so an outage doesn't stop the agent. it's `agents.defaults.model.fallbacks` in the config.\n5. run a real job, not \"hello\". a model can chat well and still fail at using tools.[^8]\n\na chat you pinned to a model stays pinned when the default changes. `/model default` puts it back. and if you see \"model is not allowed\", your config has an allowlist: add the model to it or empty it.[^8]"
+    },
+    {
+      "h": "the best local model, by memory",
+      "md": "| memory | model | download |\n| --- | --- | --- |\n| 8 gb | qwen3.5 4b | about 2.7 gb |\n| 16 gb | qwen3.5 9b | about 5.7 gb |\n| 24 gb and a graphics card | gemma 4 12b | about 7.1 gb |\n| 32 gb and a graphics card | qwen3.8 27b or muse glimmer 30b | about 17 gb |\n\nrun `openclaw onboard` and choose **managed local server**. it looks at your hardware, suggests one and tests it before switching.[^5][^9] these are the minimums to load it. expect slow replies near the limit."
+    },
+    {
+      "h": "use a plan you already pay for",
+      "md": "- **chatgpt:** openai lists openclaw as an app that can use an eligible chatgpt plan. it draws on your normal allowance.[^10]\n- **claude:** openclaw can run through the claude code app on the same machine. anthropic may bill that as extra usage instead of plan usage, so turn on a limit first. for shared or production use, openclaw's docs say to use an api key.[^2]\n- **google:** ai ultra works in openclaw as a pilot until 9 january 2027. pro and plus don't.[^11]\n\nread your provider's current terms before you build on any of these. [the longer version is here](/guides/apps-that-use-your-ai-subscription)."
+    },
+    {
+      "h": "what a month could cost",
+      "md": "```text\none job: 200,000 tokens in, 5,000 out\n\nopus 5.6      0.2 x $4 + 0.005 x $20 = $0.90\ngpt-6.2 sol   0.2 x $2 + 0.005 x $10 = $0.45\n\n20 jobs a day for 30 days\nopus 5.6      $540\ngpt-6.2 sol   $270\n```\n\nthat's list price with no caching. repeated context is usually billed far lower, so a real bill can be much smaller. the token counts are an example. run your own job once and read `/status`."
+    }
+  ],
+  "faq": [
+    {
+      "q": "what is the best free model for openclaw?",
+      "a": "a local one costs nothing per message. openrouter also lists free versions of some models, including nvidia's nemotron 3 ultra. free hosted models usually come with limits, so keep private mail away until you've read their terms.[^4][^5]"
+    },
+    {
+      "q": "is claude or gpt better for openclaw?",
+      "a": "openclaw ranks claude opus 5.5 first and gpt-6.2 sol second. sol costs half as much per token. start with sol if cost matters and move up for jobs it gets wrong.[^1][^2][^3]"
+    },
+    {
+      "q": "can i use different models for different openclaw agents?",
+      "a": "yes. each agent can have its own model, and there's a separate setting for the small utility model that writes titles and recaps.[^8]"
+    },
+    {
+      "q": "does dusk bot let me choose the model too?",
+      "a": "yes, per bot, and you can change it at any time without losing the bot's chats or memory. it isn't openclaw, though. if you want openclaw's chat channels, stay with openclaw.[^12]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw: the recommended model list",
+      "url": "https://github.com/openclaw/openclaw/blob/main/scripts/lib/recommended-models.json",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw docs: anthropic, models and billing",
+      "url": "https://docs.openclaw.ai/providers/anthropic",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw docs: openai models",
+      "url": "https://docs.openclaw.ai/providers/openai/models",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openrouter: models used by openclaw",
+      "url": "https://openrouter.ai/collections/openclaw",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw docs: local model recommendations",
+      "url": "https://docs.openclaw.ai/plugins/llama-cpp",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw docs: how the list is ordered",
+      "url": "https://docs.openclaw.ai/concepts/recommended-models",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw docs: prompt injection",
+      "url": "https://docs.openclaw.ai/gateway/security/prompt-injection",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw docs: choosing and switching models",
+      "url": "https://docs.openclaw.ai/concepts/models",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw docs: local models",
+      "url": "https://docs.openclaw.ai/gateway/local-models",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai: apps that can use a chatgpt plan",
+      "url": "https://learn.chatgpt.com/docs/sign-in-with-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google: using an ai ultra plan in other apps",
+      "url": "https://aistudio.google.com/docs/google-ai-plan-in-other-apps",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot docs: bots and chats",
+      "url": "/docs/bots"
+    }
+  ],
+  "updated": "2026-12-28"
+}

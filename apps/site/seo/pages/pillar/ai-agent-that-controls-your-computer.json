@@ -1,20 +1,21 @@
 {
   "path": "/ai-agent-that-controls-your-computer",
   "type": "pillar",
-  "title": "An AI agent that uses a computer: how to start",
+  "title": "AI agent that controls your computer: how to start safely",
   "nav": "a bot's computer",
-  "h1": "an ai agent that controls a computer for you",
-  "description": "Give a dusk bot its own desktop, watch it work and take the mouse when needed. A practical first task, platform limits and the approval settings explained.",
+  "h1": "an ai agent that controls your computer: what it can do and how to start",
+  "description": "An AI agent can click, type and browse for you on Mac, Windows or Linux. What it's good at, where it fails, and a first task that takes ten minutes.",
   "keyword": "ai that can control my computer",
   "keywords": [
+    "ai agent that controls your computer",
+    "ai that can control my computer",
     "ai agent to control my pc",
-    "desktop ai agent",
-    "ai desktop assistant",
     "computer use ai agent",
-    "ai agent for windows"
+    "browser agent",
+    "desktop ai agent"
   ],
-  "answer": "**hand over the clicking and keep the mouse within reach.** a dusk bot can work through its own browser and desktop on cloud or your server. open screen to watch, take control for a step that needs you, then hand it back. on a mac, you can choose your own screen too. try a public-page lookup first.",
-  "updated": "2026-11-12",
+  "answer": "yes, an ai agent can control a computer: it looks at the screen, moves the mouse, types and opens pages. it works on mac, windows and linux. it's slower than you and makes mistakes, so use it for sites and forms that have no other way in. the safer setup is to give it a computer of its own and watch, instead of handing it yours.",
+  "updated": "2026-12-28",
   "review": {
     "status": "approved",
     "by": "lead agent: read against seo/facts, automated gate, independent fact-check pass",
@@ -29,7 +30,8 @@
   "connectors": [],
   "related": [
     "/guides/is-it-safe-to-let-ai-control-your-computer",
-    "/use-cases/file-organizer",
+    "/use-cases/form-filling",
+    "/use-cases/web-scraping",
     "/agents-when-laptop-closed"
   ],
   "art": {
@@ -39,46 +41,46 @@
     ],
     "bubble": "watch this part"
   },
-  "og_line": "a first task on a bot's own desktop.",
+  "og_line": "what it can click, and what you should.",
   "table": {
-    "h": "what the four approval levels mean",
-    "intro": "**start with ask for approval for commands and file changes.** the levels below cover those actions. app sends use a separate setting; other app changes do not automatically ask first.",
+    "h": "three ways to let an ai click for you",
+    "intro": "these are the choices in dusk bot. other tools split it the same way.",
     "cols": [
-      "level",
-      "what it permits"
+      "",
+      "what it touches",
+      "good for",
+      "watch out for"
     ],
     "rows": [
       {
-        "label": "**Ask for approval**",
+        "label": "a browser of its own",
         "cells": [
-          "asks before risky steps"
+          "web pages only",
+          "looking things up, forms, dashboards",
+          "sites that block bots"
         ],
         "src": [
           1
         ]
       },
       {
-        "label": "**Auto-accept edits**",
+        "label": "a desktop of its own, hosted or on your server",
         "cells": [
-          "changes files; asks for other steps"
+          "a separate computer",
+          "anything that takes a while. you can watch it",
+          "you sign in to each site once"
         ],
         "src": [
-          1
+          1,
+          2
         ]
       },
       {
-        "label": "**Approve for me**",
+        "label": "your own screen",
         "cells": [
-          "the ai reviews routine actions; you decide the rest"
-        ],
-        "src": [
-          1
-        ]
-      },
-      {
-        "label": "**Full access**",
-        "cells": [
-          "allows everything; questions and missing sign-ins still need you"
+          "everything you can see",
+          "apps that exist only on your computer",
+          "your open tabs, files and passwords"
         ],
         "src": [
           1
@@ -88,107 +90,65 @@
   },
   "sections": [
     {
-      "h": "give it a task you can recognise",
-      "md": "**get the contact instructions without hunting through the site yourself.** use the desktop for looking, clicking and typing. try a public page or a document you chose. some sites will fight it. captchas and sign-ins are your job.\n\ntry: \"open this public page and find its contact instructions. write them here. do not submit forms or create accounts. say if you cannot find them.\"\n\ncompare the answer with the page. screen shows the route it took."
+      "h": "what it's good at, and what it isn't",
+      "md": "**good:** reading a dashboard with no export button. filling a long form from a document. comparing a price on six sites. downloading twenty invoices from a supplier's portal.\n\n**bad:** anything fast, like games. captchas, which are there to stop it. sites that change layout every week. fine work, like photo editing. and anything where one wrong click costs money.\n\nif the app has a proper connection, use that instead. asking a bot to click through gmail is slower and shakier than [connecting gmail](/integrations/gmail)."
     },
     {
-      "h": "choose the computer before the access",
-      "md": "**give it a separate desktop, or choose your mac screen on purpose.** dusk runs on macos 12 or later, windows 10 or 11 in 64-bit, and ubuntu 24.04 in beta. only mac offers own-screen control.[^1]\n\nfor a separate desktop:\n\n- dusk cloud: a desktop for each bot. plus keeps a good amount awake; pro is for heavy workloads\n- your own server: a private desktop there\n\nbots, files and memory live there too. work after the lid closes needs an awake host. compare the [places bots can live](/agents-when-laptop-closed)."
+      "h": "a first task, start to finish",
+      "md": "1. make a bot. give it one job: \"you look things up on websites for me.\"\n2. set it to **Ask for approval** while you learn how it behaves. a new bot starts on **Full access**.\n3. send it something you can verify:\n\n```text\nopen the contact page of [a company you know].\nwrite its phone number, opening hours and address here.\ndon't fill in any form and don't sign in anywhere.\nif something isn't on the page, say so.\n```\n\n4. open **Screen** and watch. you'll see what it finds easy and where it hesitates.\n5. compare the answer with the page. wrong? tell it what it missed and run it again.\n\nnext, try a form with made-up details on a site you own or a test page, stopping before submit."
     },
     {
-      "h": "watch the first run",
-      "md": "**watch the first answer come together.** choose new bot and give it one job. sign in to the ai you already use. dusk has no model of its own; your provider's terms and bill still apply.\n\nstart on ask for approval. send the public-page request and open screen. replies stream in; a line shows each tool in use.[^1][^3]\n\nwrong page? send a correction. cmd . or ctrl . stops the bot. read the answer beside the page before giving it more work."
+      "h": "sign-ins, captchas and codes",
+      "md": "when it hits a login, choose **take control**, type the password yourself, then **hand control back**. the bot stays signed in and never sees what you typed. captchas and two-step codes work the same way.[^1]\n\nit's worth making a separate account for the bot where a site allows it, with fewer rights than yours."
     },
     {
-      "h": "take control for sign-ins",
-      "md": "**take the mouse for sign-ins, then let the bot carry on.** choose take control for passwords, captchas and two-step codes. click and type yourself, then hand control back. the bot stays signed in and never sees the password.[^1]\n\neven full access needs you for missing sign-ins. try the first task on a public page. add an account when the job needs it, and return control on the intended site."
+      "h": "how much it may do alone",
+      "md": "| level | what happens |\n| --- | --- |\n| **Ask for approval** | stops before commands, file changes and sends |\n| **Auto-accept edits** | changes files by itself; asks for the rest |\n| **Approve for me** | the ai reviews routine steps; the rest come to you |\n| **Full access** | everything runs. purchases and emails still wait for you |\n\nthe first level is slower and right for week one. on **Full access**, messages and posts in connected apps can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to stop that. the [safety guide](/guides/is-it-safe-to-let-ai-control-your-computer) goes through the risks."
     },
     {
-      "h": "give each app only the access it needs",
-      "md": "**read-only app access is enough for a report.** connected apps give a bot another way to work. sign in under connected apps, choose the bots, then allow read only or an exact action list.\n\nlabels, meeting changes and page edits skip sending approval. for supervised edits, write \"ask me before you change anything\".\n\nread the [safety checks](/guides/is-it-safe-to-let-ai-control-your-computer) when the next job needs wider access."
+      "h": "which computers it works on",
+      "md": "dusk bot runs on macos 12 or later, windows 10 and 11, and ubuntu 24.04 in beta.[^3] it can use your own screen on a mac or windows, and on ubuntu in an xorg session, also in beta.[^1]\n\non a mac you allow **accessibility** and **screen recording** in system settings first. on windows there's no such system prompt, so choose the bot's computer in its settings before you give it a job.\n\na bot on [dusk cloud](/pricing) gets a hosted desktop and carries on with your laptop shut. on your own computer it stops when the computer sleeps."
     },
     {
-      "h": "graduate to a file you can replace",
-      "md": "**a proposed filing plan is a better next step than your whole home folder.** attach a copy or drop it in chat. bot output appears there too. locally it lives in the bot's folder or your chosen project folder. cloud copies come down to documents/dusk bot.[^4]\n\ntry [file organisation](/use-cases/file-organizer) as a proposal first. decide what should move after reading it.\n\nschedule a job only once its input and finish are clear. local routines stop during sleep or while dusk is closed. seeing the screen isn't understanding it. look at the answer before you use it."
+      "h": "when another tool is the better pick",
+      "md": "- you want one web task done now and don't need a bot to keep: use the agent inside the ai app you already pay for.\n- you do the same clicks in the same order every day: a macro or a workflow tool like n8n is quicker and never improvises.\n- you need open source: [openclaw and hermes agent](/guides/self-hosted-ai-agent) are mit licensed.\n- your company forbids it. some sites do too. read their terms before you automate them."
     }
   ],
   "faq": [
     {
-      "q": "can an ai agent control my windows pc?",
-      "a": "**use a separate bot desktop with the windows app.** dusk cloud or your server provides it. the app supports windows 10 and 11, 64-bit; own-screen control is mac-only."
+      "q": "can ai control my windows pc?",
+      "a": "yes. dusk bot can use your own windows screen, or a separate desktop on dusk cloud or your server. it supports windows 10 and 11, 64-bit.[^1][^3]"
     },
     {
-      "q": "can i watch the bot and click something myself?",
-      "a": "**yes.** screen shows it live. take control gives you the mouse and keyboard; hand control back lets the bot continue."
+      "q": "can ai control my mac?",
+      "a": "yes, on macos 12 or later. you allow accessibility and screen recording first.[^1][^3]"
     },
     {
-      "q": "will it get through a captcha on its own?",
-      "a": "**plan to handle that yourself.** take control for captchas, sign-ins and two-step codes. a higher approval level cannot remove a required human step."
+      "q": "what is a computer use agent?",
+      "a": "an ai that works a computer through the screen, the way a person does: it looks at a picture of the screen, then clicks or types. a browser agent is the same thing limited to web pages."
     },
     {
-      "q": "can it keep working when i close the laptop?",
-      "a": "**only if the bot lives elsewhere.** a sleeping laptop cannot keep its bot working. move the job to cloud or another awake host. watch and steer from your app."
+      "q": "can it get past a captcha?",
+      "a": "it shouldn't, and in dusk bot you do that part. take control, solve it, and hand control back.[^1]"
+    },
+    {
+      "q": "can i use my computer while the ai is working?",
+      "a": "yes, if the bot has its own desktop. on your own screen, you'd be sharing one mouse."
     }
   ],
   "sources": [
     {
-      "label": "dusk bot docs: desktop control and approval levels",
+      "label": "dusk bot docs: a bot's computer",
       "url": "/docs/computer"
     },
     {
-      "label": "dusk bot docs: supported operating systems and ai sign-in",
-      "url": "/docs/getting-started"
-    },
-    {
-      "label": "dusk bot docs: creating and steering a bot",
-      "url": "/docs/bots"
-    },
-    {
-      "label": "dusk bot docs: attached files and connected apps",
-      "url": "/docs/files-and-apps"
-    },
-    {
-      "label": "dusk bot docs: cloud computers",
+      "label": "dusk bot docs: dusk cloud",
       "url": "/docs/dusk-cloud"
     },
     {
-      "label": "dusk bot docs: scheduled jobs",
-      "url": "/docs/routines"
+      "label": "dusk bot docs: getting started",
+      "url": "/docs/getting-started"
     }
   ],
-  "quick": {
-    "steps": [
-      "make a bot for one public-page lookup",
-      "leave it on ask for approval and give it the page link",
-      "open screen and watch it find the contact instructions",
-      "compare the answer with the page yourself"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "starting with your whole computer",
-      "fix": "use one public page, then a copy of one file."
-    },
-    {
-      "mistake": "treating full access as a fix for missing sign-ins",
-      "fix": "take control and finish the sign-in yourself."
-    },
-    {
-      "mistake": "assuming sending approval covers every app change",
-      "fix": "use read only for reviews, or put an ask-first instruction in the job."
-    }
-  ],
-  "tip": {
-    "text": "the useful part is the answer. watch it work, then read what it found."
-  },
-  "checklist": {
-    "items": [
-      "the bot has the intended desktop",
-      "i can open screen and take control",
-      "the task has a clear stopping point",
-      "app access fits the task",
-      "connected apps allow only what this job needs"
-    ]
-  },
   "voice": 2
 }

@@ -1,10 +1,10 @@
 {
   "path": "/vs/openbot",
   "type": "comparison",
-  "title": "OpenBot vs dusk bot: company workspace or personal app",
+  "title": "OpenBot vs dusk bot on price, Linux and approvals",
   "nav": "openbot vs dusk bot",
-  "h1": "openbot by copilotkit vs dusk bot",
-  "description": "OpenBot is a company workspace with an MIT app, SSO and Kubernetes. dusk bot is a personal desktop app. Pricing per user, licences, Linux and approvals.",
+  "h1": "when is dusk bot a good openbot alternative?",
+  "description": "Compare CopilotKit’s OpenBot with dusk bot. See what five people pay, which app runs on Ubuntu and when a bot can send a message without asking.",
   "keyword": "openbot alternative",
   "keywords": [
     "openbot vs dusk bot",
@@ -37,56 +37,67 @@
     ],
     "bubble": "team or just you?"
   },
-  "og_line": "built for companies, or built for you.",
-  "answer": "openbot, by copilotkit, is built for companies: shared bots, sign-in, audit and kubernetes, with an app you can also run alone for $0. dusk bot is built for one person or a small team who want bots on their own computer or server. pick openbot for a whole organisation or to plug in agents you coded. pick dusk bot on linux, or if you don't want an account to begin.[^1][^2][^3][^4]",
+  "og_line": "how an unused seat affects the bill.",
+  "answer": "we make dusk bot for people who want to run several bots on their chatgpt or claude plan.[^4][^5] personal use on your computer costs $0 and requires no dusk account.[^8] for cheaper hosting, choose copilotkit’s openbot. one person gets 500 completed cloud runs free, then pays $5 a month.[^3] dusk cloud starts at $20 a month.[^7]",
   "verdict": {
-    "them_title": "openbot",
+    "them_title": "openbot by copilotkit",
     "them": [
-      "you need single sign-on, roles, an audit trail and a contract.[^2]",
-      "your engineers already have agents in langchain, mastra or similar. openbot can host them beside its own.[^1]",
-      "you want bots that ask before sending, sharing, deleting or paying, straight out of the box.[^3]"
+      "you want to review posts before the bot publishes them in its browser. openbot asks by default.[^3]",
+      "your team needs shared bots and an audit trail.[^1] the annual plan adds single sign-on, role-based access and custom contracts.[^2]",
+      "you already have a langchain or mastra agent. connect it through ag-ui to use it alongside openbot’s own bots.[^1]"
     ],
     "dusk": [
-      "you're on linux. openbot has no linux desktop app.[^3]",
-      "you want to begin without signing up anywhere.[^4]",
-      "you want each bot to have its own ai, memory and computer on one ordinary server, not a cluster.[^5][^6]"
+      "you want a desktop app on ubuntu 24.04 and you’re comfortable with a beta.[^4]",
+      "you want to try a bot before you sign up for an ai plan. the desktop app comes with free models.[^9]",
+      "you have an ubuntu server and want each bot to have its own desktop there.[^6][^12] each keeps its own model and memory.[^5]"
     ]
   },
   "compare": {
-    "h": "openbot and dusk bot compared",
+    "h": "is open.bot the same as openbot.run?",
+    "intro": "no. the openbot at open.bot is copilotkit’s workspace. that’s the one in the table.[^3] synthetify labs makes a different app at openbot.run with a linux installer.[^13]",
     "cols": [
       "dusk bot",
-      "OpenBot"
+      "OpenBot by CopilotKit"
     ],
     "rows": [
       {
-        "label": "alone, on your computer",
+        "label": "personal use on your computer",
         "cells": [
-          "$0 for personal use. no account",
-          "$0. setup signs you in to a copilotkit account"
+          "$0 without a dusk account or card",
+          "$0 for one person. sign in to a free copilotkit account during setup"
+        ],
+        "src": [
+          8,
+          3
+        ]
+      },
+      {
+        "label": "desktop app",
+        "cells": [
+          "macos 12 or later, 64-bit windows 10 or 11, ubuntu 24.04 (beta)",
+          "mac and windows"
         ],
         "src": [
           4,
-          3
+          10
         ]
       },
       {
-        "label": "hosted, for one person",
+        "label": "personal cloud plan",
         "cells": [
-          "from $20 a month",
-          "500 completed runs at no charge, then $5 a month"
+          "plus costs $20 a month for 2 vcpu, 4 gb of memory and 20 gb of disk space",
+          "first 500 completed runs free, then $5 a month for one person"
         ],
         "src": [
           7,
-          2,
           3
         ]
       },
       {
-        "label": "a team",
+        "label": "team pricing per month",
         "cells": [
-          "$30 a month licence with two seats, $20 for each extra person",
-          "$5 each for the first five active people, then up to $29 for each one added"
+          "$30 for a licence with two seats, then $20 per extra seat",
+          "$5 per active user for the first five, then up to $29 per additional user"
         ],
         "src": [
           8,
@@ -94,10 +105,10 @@
         ]
       },
       {
-        "label": "your own servers",
+        "label": "your own server",
         "cells": [
-          "one pasted line on ubuntu, 2 gb of ram or more",
-          "docker or kubernetes. production needs a paid licence for one component"
+          "ubuntu 22.04 or 24.04, at least 2 gb of memory and root or sudo access. paste one line from the app",
+          "docker for local setup, kubernetes for production"
         ],
         "src": [
           6,
@@ -107,8 +118,8 @@
       {
         "label": "licence",
         "cells": [
-          "source-available, noncommercial",
-          "mit for the app. copilotkit intelligence, which it uses, is separate"
+          "source-available under polyform noncommercial. work requires a paid licence",
+          "mit for the app. copilotkit intelligence has a separate licence"
         ],
         "src": [
           9,
@@ -116,33 +127,21 @@
         ]
       },
       {
-        "label": "desktop",
+        "label": "away from your desk",
         "cells": [
-          "mac, windows, ubuntu 24.04 beta",
-          "mac and windows"
+          "iphone app or [android download](/download) (.apk). pair with dusk cloud to use either with your computer off",
+          "web app, iphone and android. slack and microsoft teams are in early access for business.[^1]"
         ],
         "src": [
-          4,
+          11,
           10
         ]
       },
       {
-        "label": "browser and phone",
+        "label": "connected apps by default",
         "cells": [
-          "iphone app, android .apk",
-          "web app, iphone, android. slack and teams in early access"
-        ],
-        "src": [
-          11,
-          10,
-          1
-        ]
-      },
-      {
-        "label": "asking before it acts",
-        "cells": [
-          "emails and payments wait for you. messages, comments and posts go out unless you change one setting",
-          "sending, sharing, posting, deleting and paying all ask by default"
+          "emails and payments wait for approval. messages, comments and posts can go out without asking, up to 25 a day",
+          "asks before sending to others, sharing, posting, deleting or paying"
         ],
         "src": [
           12,
@@ -153,35 +152,40 @@
   },
   "sections": [
     {
-      "h": "openbot is cheaper than us in the cloud",
-      "md": "for one light user it isn't close. openbot cloud gives you 500 completed runs, then charges $5 a month.[^2][^3] dusk cloud starts at $20.[^7] both leave the ai bill with you.\n\nwhat our $20 buys is a computer of a stated size for your bots. if you'd run a few jobs a week, take openbot's offer."
+      "h": "what if only two people on my team of five use it this month?",
+      "md": "**openbot team costs $10 that month. keeping all five dusk bot seats costs $90.**[^2][^8]\n\none interaction makes someone active for the month. openbot counts that person once, even if they use it every day.[^2] if only two people need access, dusk bot’s $30 team licence covers them both.[^8]\n\n```text\nopenbot, 2 active users   2 × $5 = $10\nopenbot, 5 active users   5 × $5 = $25\ndusk bot, 5 seats         $30 + 3 × $20 = $90\n```\n\nthese figures cover the software on your own hardware. your ai provider bills you separately.[^2][^8] openbot adds 5% on the part of your organisation’s monthly ai bill above $5,000.[^2]"
     },
     {
-      "h": "the approvals are stricter there too",
-      "md": "openbot asks before a bot sends, posts, shares, deletes or pays, in its own browser and in connected apps.[^3] that's a good default and we'd rather say so than bury it.\n\nin dusk bot a new bot starts on **Full access**. emails still wait for your yes there, but messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** on day one and you see each one first.[^12]"
+      "h": "will the bot ask before it sends an email?",
+      "md": "**through a connected app, both ask by default. in webmail, only openbot asks before clicking send in its browser.**[^3][^12]\n\nopenbot also asks before sharing, posting, deleting or paying in either place. if you connect an agent you built, its own tools fall outside those rules.[^3]\n\nin dusk bot, a new bot starts on **Full access**. in connected apps, emails wait for your yes. without a sending rule, messages, comments and posts can go out without asking, up to 25 a day.[^12]\n\nto review each send through a connected app, set **Sending on your behalf** to **Ask every time**. a bot can still click **Send** on a web page without asking.[^12]"
     },
     {
-      "h": "what \"open source\" covers in openbot",
-      "md": "the app is mit and you can fork it. it won't run by itself, though. conversations and memory go through copilotkit intelligence, which has its own licence. on your laptop that licence costs nothing and desktop setup handles it. on kubernetes, anything past evaluation needs a paid one.[^1]\n\nthat isn't a trick, since the readme says it clearly. it does matter if you picked openbot to avoid depending on a vendor. rakazo or openmausbot fit that wish better, and neither is ours."
-    },
-    {
-      "h": "size is the real question",
-      "md": "count the people. for one to five, both work, and it comes down to linux, price and taste. past twenty, or with a security team in the room, openbot has the parts they'll ask about and dusk bot mostly doesn't.\n\none naming note: this is openbot from copilotkit at open.bot. other projects share the name."
+      "h": "if openbot is open source, why do i need a licence to self-host it?",
+      "md": "**you can fork the app under mit, but its conversations and memory depend on copilotkit intelligence.** that component has its own licence.[^1]\n\ndesktop setup handles the free local licence for you. on kubernetes, you can request a free trial for evaluation. production requires a paid licence, which openbot for business includes.[^1]\n\ndusk bot is source-available. a work licence for one person costs $12 a month, even on your own computer.[^9][^8]\n\nif you need an open-source alternative for work, [rakazo](/vs/rakazo) uses apache 2.0.[^14] so does [openmausbot](/vs/openmausbot) outside its enterprise folder. those enterprise features need a key in production.[^15]"
     }
   ],
-  "method": "openbot's facts come from its price page, download page, repository and its guide to using ai plans, read on 28 december 2026. we make dusk bot and haven't deployed openbot on a cluster.",
+  "shot": {
+    "id": "permissions",
+    "at": "will the bot ask before it sends an email?",
+    "caption": "in this example, the bot’s owner chose ask every time for connected apps. new bots start on full access."
+  },
+  "method": "on 28 december 2026 we compared copilotkit’s pricing, downloads, setup guide and repository with dusk bot’s docs and prices. we haven’t deployed openbot on a kubernetes cluster.",
   "faq": [
     {
-      "q": "is openbot free?",
-      "a": "the desktop app is $0 for one person, and your ai provider bills you separately. openbot cloud includes 500 completed runs before it charges. team use starts at $5 per active user a month.[^2]"
+      "q": "is openbot still free after 500 runs on my computer?",
+      "a": "yes. the 500-run allowance applies only to openbot cloud.[^2] the desktop app stays free for one person on mac or windows. it excludes team features, and your ai provider bills you separately.[^10]"
     },
     {
       "q": "does openbot work with a chatgpt or claude subscription?",
-      "a": "yes. it signs in with chatgpt plus, pro, team or enterprise, and claude pro, max, team or enterprise.[^3] dusk bot also works with a chatgpt or claude plan, through the vendors' own apps.[^4]"
+      "a": "yes. copilotkit lists chatgpt plus, pro, team and enterprise. for claude it lists pro, max, team and enterprise.[^3]\n\non **Connect your AI**, choose **OpenAI** for chatgpt or **Anthropic** for claude. under **Sign in with my plan**, pick the matching sign-in button and approve in your browser.[^3]\n\nin dusk bot you sign in to the provider’s own app, codex or claude code.[^4][^6] check your [provider’s current terms](/guides/apps-that-use-your-ai-subscription) before connecting a plan."
     },
     {
       "q": "does openbot run on linux?",
-      "a": "not as a desktop app. openbot suggests its cloud in a browser instead, or you can host it on docker or kubernetes.[^3][^1]"
+      "a": "copilotkit offers no linux desktop app. on linux, use openbot cloud in a browser or host openbot yourself with docker or kubernetes.[^3][^1] the separate app from synthetify labs at openbot.run offers an appimage for x64 and arm64 linux.[^13]"
+    },
+    {
+      "q": "can i switch models in dusk bot without losing the chat?",
+      "a": "yes. if you hit your plan limit, switch the bot to another model or wait for a reset. the bot keeps its chats, files and memory.[^5] if you want a backup model to take over, the openbot from synthetify labs can switch providers and show the change in chat.[^13]"
     }
   ],
   "updated": "2026-12-28",
@@ -242,6 +246,21 @@
     {
       "label": "dusk bot: computer and permissions",
       "url": "/docs/computer"
+    },
+    {
+      "label": "openbot by synthetify labs",
+      "url": "https://openbot.run/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo repository and licence",
+      "url": "https://github.com/elie222/rakazo",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openmausbot licensing",
+      "url": "https://github.com/milind-soni/OpenMausBot/blob/main/LICENSING.md",
+      "checked": "2026-12-28"
     }
   ]
 }

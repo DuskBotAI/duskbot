@@ -1,10 +1,10 @@
 {
   "path": "/vs/grok-bot-vs-muse",
   "type": "comparison",
-  "title": "Grok Bot vs Muse vs dots: price, limits, who gets it",
+  "title": "Grok Bot vs Muse vs dots for errands and recurring work",
   "nav": "grok bot vs muse vs dots",
-  "h1": "grok bot vs muse, and where openai's dots fit",
-  "description": "Grok Bot is a team of bots from $30 a month. Muse is one free-to-start agent from Meta. OpenAI's dots come with ChatGPT Plus. Limits, countries, privacy.",
+  "h1": "should i use grok bot, meta's muse or openai's dots?",
+  "description": "Grok Bot starts at $30 a month, Meta's Muse at $0 and OpenAI dots at $20 with ChatGPT Plus. Who can call a restaurant or start work from a Slack message?",
   "keyword": "grok bot vs muse",
   "keywords": [
     "muse vs grok bot",
@@ -38,23 +38,23 @@
     ],
     "bubble": "errands or work?"
   },
-  "og_line": "a team, an errand runner, or a dot.",
-  "answer": "muse is one personal agent for errands and starts free. grok bot is a team of bots for repeated work and starts at $30 a month. openai's dots sit in between: one proactive assistant inside chatgpt, included from the $20 plus plan. all three work on a cloud computer, so your laptop can be shut. none of them lets you bring another company's ai plan.[^1][^2][^3][^4]",
+  "og_line": "grok bot and muse can both call to book.",
+  "answer": "grok bot starts at $30 a month, muse at $0 with limits.[^2][^1] we make dusk bot for people who pay for chatgpt or claude and want several bots on their computer.[^19] those bots pause when the computer sleeps.[^20] choose grok bot if a slack message should start a routine.[^5][^22] meta's muse suits bookings and shopping over whatsapp.[^11] for a morning brief, openai's dots come with chatgpt plus at $20 a month.[^3][^4]",
   "verdict": {
     "them_title": "grok bot",
     "them": [
-      "the work repeats and splits into roles, like one bot for leads and one for reports.",
-      "you want a job to start when a slack message, github event or email lands.[^5]",
-      "your x subscription is already on premium."
+      "you want one bot to find leads and another to turn them into a weekly report.[^6]",
+      "a slack message, a github pull request or an email should start the job.[^5][^22]"
     ],
-    "dusk_title": "muse or dots",
+    "dusk_title": "muse",
     "dusk": [
-      "**muse** if it's bookings, shopping and family admin, you live in whatsapp, or you want to try one for nothing.",
-      "**dots** if you already pay for chatgpt and want it to start from what chatgpt remembers about you.[^3]"
+      "you want to ask for a booking change in whatsapp and approve the email before it goes out.[^11]",
+      "you're arranging a family dinner. invite a relative through **network** so your muses can compare calendars.[^7]"
     ]
   },
   "compare": {
-    "h": "what differs, line by line",
+    "h": "does my subscription already cover it?",
+    "intro": "chatgpt plus includes a dot.[^4] the x subscription includes grok bot on premium, super and ultra. the $8 plus tier leaves it out.[^2]",
     "cols": [
       "Grok Bot",
       "Muse",
@@ -62,23 +62,10 @@
     ],
     "rows": [
       {
-        "label": "what you get",
+        "label": "starting price",
         "cells": [
-          "named bots with separate jobs, and group chats for up to six of them",
-          "one agent, which can also talk to the muses of people you invite",
-          "one personal dot"
-        ],
-        "src": [
-          6,
-          7,
-          3
-        ]
-      },
-      {
-        "label": "cheapest way in",
-        "cells": [
-          "premium tier of the x subscription, $30 a month",
-          "$0, with a usage limit",
+          "premium, $30 a month or $300 a year",
+          "$0 with a usage limit",
           "chatgpt plus, $20 a month"
         ],
         "src": [
@@ -88,42 +75,51 @@
         ]
       },
       {
-        "label": "when you run out",
+        "label": "who does the work",
         "cells": [
-          "super $100, ultra $200, or prepaid credits",
-          "wait for the reset, or pay $20 for 500m tokens a week or $100 for 3b",
-          "wait for the daily limit to reset, or move to pro"
+          "named bots with separate jobs, up to six in a group chat",
+          "one muse per person. muse network connects yours to other people's muses",
+          "one personal dot that starts with your chatgpt memories"
+        ],
+        "src": [
+          6,
+          7,
+          3
+        ]
+      },
+      {
+        "label": "at the usage limit",
+        "cells": [
+          "wait for the weekly reset, use prepaid credits or upgrade",
+          "wait for the free allowance to reset or upgrade",
+          "on plus, chat still works. new tasks in other threads wait for the daily reset"
+        ],
+        "src": [
+          8,
+          1,
+          3,
+          23
+        ]
+      },
+      {
+        "label": "other plans",
+        "cells": [
+          "super at $100 a month or ultra at $200",
+          "power at $20 a month or maximum at $100",
+          "pro and eligible business plans"
         ],
         "src": [
           2,
-          8,
           1,
           3
         ]
       },
       {
-        "label": "where it is sold",
+        "label": "where to chat",
         "cells": [
-          "the docs we read list no countries",
-          "us, uk, eu, india, australia and more. adults only",
-          "worldwide on plus, pro and business. adults only"
-        ],
-        "src": [
-          9,
-          10,
-          11,
-          12,
-          13,
-          14,
-          15
-        ]
-      },
-      {
-        "label": "where you talk to it",
-        "cells": [
-          "mac, windows, linux, iphone, android, x chat, slack",
-          "iphone, android, web, mac, whatsapp",
-          "chatgpt on web, desktop and phone, slack, voice calls"
+          "mac, windows, linux, iphone, android, x chat and slack for team bots",
+          "iphone, android, web, mac and whatsapp",
+          "chatgpt in a desktop browser, the desktop and phone apps, slack and voice calls"
         ],
         "src": [
           9,
@@ -133,11 +129,11 @@
         ]
       },
       {
-        "label": "whose model",
+        "label": "which ai",
         "cells": [
-          "it picks per task, from its maker or another company, and won't show which",
+          "grok bot picks a model for each task, sometimes another company's. it doesn't say which",
           "meta's muse spark",
-          "openai's"
+          "openai's models"
         ],
         "src": [
           9,
@@ -146,11 +142,11 @@
         ]
       },
       {
-        "label": "sending and paying",
+        "label": "before it sends or pays",
         "cells": [
-          "auto review looks at each action. you add ask first rules",
-          "asks before an email or a purchase",
-          "you approve every purchase. it may send an email you already asked for"
+          "auto review checks each action. add an **ask first** rule to require approval",
+          "asks before sending an email or making a purchase",
+          "you approve every wallet purchase. email can go out once you've approved the message and recipients"
         ],
         "src": [
           17,
@@ -160,51 +156,60 @@
         ]
       },
       {
-        "label": "fixing what it remembers",
+        "label": "correcting a memory",
         "cells": [
-          "ask the bot in chat",
-          "read, edit or delete it",
-          "its own memories go only when you delete the dot"
+          "ask the bot in chat to show or change it",
+          "read, edit or delete individual memories",
+          "to clear the dot's own saved memories, you have to delete the dot"
         ],
         "src": [
           9,
           16,
-          3
+          3,
+          25
         ]
       }
     ]
   },
   "sections": [
     {
-      "h": "two facts older comparisons get wrong",
-      "md": "both moved in the last few weeks, and several comparisons we read still have them the old way.\n\n**dots no longer needs a $100 plan.** openai opened it to plus worldwide on 2 december, europe and the uk included.[^15] its help page adds that a few plus accounts may still be waiting.[^3]\n\n**muse is no longer north america only.** meta launched it in the uk in november, then the eu and india in december. india gets iphone and whatsapp first, with android to come.[^11][^12][^13]"
+      "h": "can grok bot or muse call a restaurant for me?",
+      "md": "**yes. both ask you to approve each call.**[^6][^21]\n\n**grok bot** shows a live transcript. if **take over** appears, you can join the call. coverage varies by country, so ask your bot where it can call.[^6]\n\n**muse** can call publicly listed us businesses. calling is available in the us on both paid plans and to some people with early access on the free plan.[^21]\n\n| paid muse plan | tokens per week | calls per 24 hours |\n| --- | --- | --- |\n| power ($20 a month) | 500 million | 10 |\n| maximum ($100 a month) | 3 billion | 20 |\n\nboth paid plans allow five calls in any rolling hour.[^1][^21] if five restaurants have already answered in the past hour, upgrading won't get you a sixth call any sooner."
     },
     {
-      "h": "the part each one would rather you skimmed",
-      "md": "**grok bot:** all your bots share one computer, including browser logins. its own docs say not to treat separate bots as a security boundary.[^9] sign one bot in to your bank and you have signed in the lot.\n\n**muse:** meta is candid here. staff access is limited by policy, and the current design \"does not prevent Meta from accessing data when necessary\".[^18] cleaned-up conversations train its models unless you switch that off.[^18]\n\n**dots:** it can look through connected apps and form memories without being asked. you can't delete those one by one.[^3]"
+      "h": "how much work does $30 buy on grok bot?",
+      "md": "**there's no fixed number of jobs.** grok bot shares a weekly allowance with grok and grok build.[^8][^9] a routine that runs on every message in a busy slack channel can use it up in a day.[^5]\n\nask the bot to run only when someone reacts with a particular emoji. open the routine and look under **when to run** to confirm the rule. for direct messages, the bot checks slack on a schedule.[^22]\n\nextra work draws on prepaid credits. automatic top-ups are off by default. to cap spending on an individual plan, open **billing & invoices**, then **additional usage credits**. choose **edit** beside **monthly additional usage limit**. the cap applies as you spend the credits.[^23]"
     },
     {
-      "h": "a cheap way to decide",
-      "md": "start with muse, since it costs nothing. give it one real errand this week, like moving a booking.\n\nalready on chatgpt plus? make a dot too and ask for a morning brief. you'll know within days whether you want a helper like this at all.\n\npay for grok bot once you can name a second job for a second bot. until then you'd be buying a team to do one person's errands."
+      "h": "who can see my logins and personal information?",
+      "md": "**your grok bots share a cloud computer, including files and browser logins.** a bot you set up for work can reach a personal account you left signed in.[^9]\n\n**meta** limits staff access by policy. it can still access muse data to support, secure or run the service.[^18] by default, meta uses conversations for training after removing some identifying details. you can opt out in muse settings.[^18]\n\n**your dot** can read connected apps and save memories without a new request. disconnecting an app leaves those memories in place.[^3]"
     },
     {
-      "h": "if none of the three fits",
-      "md": "all three choose the model for you and keep your data with them. if that's the sticking point, look at an app on your own computer.\n\nours is [dusk bot](/vs/grok-bot): a team of bots on the ai plan you already have, free for personal use. it stops when your computer sleeps unless you add hosting.[^19][^20] open source options are in [grok bot alternatives](/alternatives/grok-bot)."
+      "h": "can i use muse or dots outside the us?",
+      "md": "**yes, both are available to adults in the uk and eu.** muse launched in the uk in november and the eu in december.[^11][^12] other markets include the us and australia.[^10][^14] in india, muse launched in december on iphone and whatsapp. meta says the android app will follow.[^13]\n\nopenai began rolling out dots worldwide on chatgpt plus on 2 december 2026, including the uk and the european economic area.[^15] some plus accounts are still waiting. look for dots in your personal workspace in a desktop browser.[^3]\n\ngrok bot's faq gives no country list.[^9]"
+    },
+    {
+      "h": "can i bring my own chatgpt or claude plan?",
+      "md": "**grok bot and muse won't run on either plan.** each service chooses the ai and stores data in its own cloud.[^9][^10] dots use openai's models and cloud. you need an eligible chatgpt plan.[^3][^15]\n\n[dusk bot](/vs/grok-bot) works with your chatgpt or claude plan. personal use on your computer is free. a work license costs $12 a month.[^19][^24] dusk bot is source-available.[^26] see [grok bot alternatives](/alternatives/grok-bot) for open source options."
     }
   ],
-  "method": "everything here comes from xai's docs, meta's newsroom and help centre, and openai's help centre, read on 28 december 2026. we haven't run the same job through all three, so we don't say which one is smarter. we make a competing app, which is why it gets one paragraph.",
+  "method": "we compared us prices, permissions and limits in the guides from xai, meta and openai on 28 december 2026. we haven't run the same tasks on all three.",
   "faq": [
     {
-      "q": "is muse better than grok bot?",
-      "a": "for personal errands, probably: it starts free, works in whatsapp and is built to book and buy with your approval.[^1][^11] for repeated work with several roles, grok bot is the one designed for it."
+      "q": "can i try muse or grok bot for free?",
+      "a": "muse has a free plan. meta doesn't say how much usage it includes.[^1] grok bot offers some accounts a trial credit that expires after seven days without a charge. an app store trial on iphone turns into a paid subscription unless you cancel.[^9]"
     },
     {
-      "q": "are dots cheaper than grok bot?",
-      "a": "yes, to get in. dots come with chatgpt plus at $20 a month. grok bot needs the $30 premium plan.[^4][^2] both have usage limits, and neither company says how many jobs that buys."
+      "q": "are openai dots cheaper than grok bot?",
+      "a": "yes, for a new subscriber. chatgpt plus includes dots at $20 a month. grok bot starts at $30 a month.[^4][^2] neither price guarantees a set number of jobs.[^3][^8] if you already pay for premium on the x subscription, grok bot costs $0 extra within your weekly allowance.[^9]"
     },
     {
-      "q": "do they keep working when my laptop is closed?",
-      "a": "yes, all three. each works on a computer in its maker's cloud. a dot can also use your own computer, and that part stops when the computer goes offline.[^9][^10][^3]"
+      "q": "will they keep working with my laptop closed?",
+      "a": "yes. grok bot and muse run in the cloud.[^9][^10] a dot does too. its optional local tasks need your computer online with chatgpt open.[^3] to run dusk bot while your laptop sleeps, use your own server or dusk cloud, from $20 a month.[^20]"
+    },
+    {
+      "q": "does dusk bot ask before it sends a message?",
+      "a": "a new bot starts on **Full access**. in connected apps, emails wait for your yes, but messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to review each send. that rule doesn't cover clicks on a web page.[^27]"
     }
   ],
   "updated": "2026-12-28",
@@ -311,6 +316,38 @@
     {
       "label": "dusk bot: dusk cloud",
       "url": "/docs/dusk-cloud"
+    },
+    {
+      "label": "meta's guide to business calls and muse call limits",
+      "url": "https://www.meta.com/help/superintelligence/1355022073359111/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok bot routine triggers and filters",
+      "url": "https://docs.grok.com/grok-bot/routine-triggers",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "x subscription credits, automatic top-ups and spending caps",
+      "url": "https://docs.x.ai/x-subscription/prepaid-balance.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot accounts and billing",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "viewing and changing grok bot memories",
+      "url": "https://docs.x.ai/grok-bot/bots.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot licensing",
+      "url": "/docs/faq"
+    },
+    {
+      "label": "dusk bot computer access and approvals",
+      "url": "/docs/computer"
     }
   ]
 }

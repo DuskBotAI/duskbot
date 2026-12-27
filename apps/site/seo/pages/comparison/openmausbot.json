@@ -1,10 +1,10 @@
 {
   "path": "/vs/openmausbot",
   "type": "comparison",
-  "title": "OpenMausBot vs dusk bot: the original and the fork",
+  "title": "Is dusk bot a good OpenMausBot alternative?",
   "nav": "openmausbot vs dusk bot",
-  "h1": "openmausbot vs dusk bot: we started as its fork",
-  "description": "dusk bot began as a fork of OpenMausBot (MausBot). What still matches, what differs on licence, price, phones and servers, and when to pick the original.",
+  "h1": "should i switch from openmausbot to dusk bot?",
+  "description": "Both desktop apps cost $0 for personal use. Compare MausBot and dusk bot on work licences, cloud costs and what happens to your bots’ memory if you switch.",
   "keyword": "openmausbot alternative",
   "keywords": [
     "openmausbot vs dusk bot",
@@ -37,24 +37,29 @@
     ],
     "bubble": "same roots"
   },
-  "og_line": "the original and the fork, side by side.",
-  "answer": "dusk bot is a fork of openmausbot, so the two feel alike: bots as contacts in a chat app, your own ai sign-in, $0 on your own computer. pick openmausbot for its open licence, google play, slack, or the cheaper $15 cloud. pick dusk bot if you want to start with no ai account, join your own server by pasting one line, or pay for hosting by machine size and not by the hour.[^1][^2][^3][^4][^5][^6]",
+  "shot": {
+    "id": "permissions",
+    "at": "what can an imported bot send without asking?",
+    "caption": "here the bot asks before changing files and before each send through a connected app. you choose both settings."
+  },
+  "og_line": "what comes with you when you switch.",
+  "answer": "we make dusk bot, a source-available fork of openmausbot.[^1][^8] the desktop app comes with free models, so you can run several bots without an ai account.[^4] both apps cost $0 for personal use on your computer.[^3][^9] for paid work, stick with openmausbot’s free open source edition.[^2] a dusk bot work licence costs $12 a month.[^9] hosting starts at $15 a month for mausbot and $20 for dusk cloud.[^3][^6]",
   "verdict": {
     "them_title": "openmausbot",
     "them": [
-      "the licence decides it. apache 2.0 means work use, changes and resale are fine, outside one enterprise folder.[^2]",
-      "you want to talk to a bot in slack, or install the android app from google play.[^3][^7]",
-      "you're buying for a team. $40 a month covers two people and their cloud machine.[^3]"
+      "you want to change the code and sell a product built on it.[^2]",
+      "you want to mention a bot in a slack channel. you’ll need mausbot team for that. pro and max support direct messages only.[^3]",
+      "your android phone only allows apps from google play.[^7]"
     ],
     "dusk": [
-      "you want to try it before you have any ai plan. it starts you on models that cost nothing.[^4]",
-      "you have a fresh ubuntu server and no ssh key set up.[^5]",
-      "you'd rather pay for hosting by the year. $200 buys twelve months of dusk cloud plus.[^6]"
+      "you want to bring over your bots’ saved memory without importing old conversations.",
+      "you have root or sudo access to a fresh ubuntu server. paste one line from the app to connect it.[^5]",
+      "you’d rather pay for a cloud computer by the year. dusk cloud plus costs $200 for twelve months.[^6]"
     ]
   },
   "compare": {
-    "h": "what differs today",
-    "intro": "chat, routines, memory, group chats, voice and a computer for each bot exist in both. we left those rows out.",
+    "h": "what changes if i switch from mausbot to dusk bot?",
+    "intro": "the licence changes even if you keep your bots on the same laptop.[^2][^8] in both apps you can message a bot like a contact, call it or start a group chat.[^12][^18] each bot can have its own memory, routines and computer.[^12][^4]",
     "cols": [
       "dusk bot",
       "OpenMausBot"
@@ -63,8 +68,8 @@
       {
         "label": "licence",
         "cells": [
-          "polyform noncommercial. public code, not open source",
-          "apache 2.0, except the enterprise folder"
+          "source-available under polyform noncommercial",
+          "open source under apache 2.0 except for the enterprise folder"
         ],
         "src": [
           8,
@@ -72,10 +77,10 @@
         ]
       },
       {
-        "label": "using it for work",
+        "label": "work on your own computer",
         "cells": [
           "$12 a month for one person",
-          "$0"
+          "$0 for the open source edition"
         ],
         "src": [
           9,
@@ -83,10 +88,21 @@
         ]
       },
       {
-        "label": "first cloud plan",
+        "label": "ai on desktop and cloud",
         "cells": [
-          "$20 a month: 2 vcpu, 4 gb of ram, 20 gb of disk",
-          "$15 a month: 100 computer-hours, up to 30 gb, and a cap on bots awake"
+          "free models included, or use your own plan or api key",
+          "bring your own plan or api key. the monthly fee excludes model usage"
+        ],
+        "src": [
+          8,
+          3
+        ]
+      },
+      {
+        "label": "lowest cloud price",
+        "cells": [
+          "plus, $20 a month. 2 vcpu, 4 gb ram, 20 gb disk. work licence sold separately",
+          "starter, $15 a month. 100 computer-hours, up to 30 gb. starter limits how many bots can stay awake"
         ],
         "src": [
           6,
@@ -94,33 +110,43 @@
         ]
       },
       {
-        "label": "next one up",
+        "label": "pro cloud plan",
         "cells": [
-          "$50 a month: 4 vcpu, 8 gb, 60 gb, work licence included",
-          "$49 a month: 300 computer-hours, up to 100 gb"
+          "$50 a month. 4 vcpu, 8 gb ram, 60 gb disk. includes a work licence for one person",
+          "$49 a month. 300 computer-hours, up to 100 gb"
         ],
         "src": [
           6,
+          3
+        ]
+      },
+      {
+        "label": "between jobs",
+        "cells": [
+          "dusk cloud sleeps when idle and wakes in seconds",
+          "the cloud workspace stays online"
+        ],
+        "src": [
+          6,
+          16
+        ]
+      },
+      {
+        "label": "two people at work",
+        "cells": [
+          "$30 a month for the team licence on your own machines. $119 with a dedicated cloud computer",
+          "$40 a month for team, including the cloud computer"
+        ],
+        "src": [
           9,
-          3
-        ]
-      },
-      {
-        "label": "when nothing is happening",
-        "cells": [
-          "the cloud machine sleeps, then wakes by itself",
-          "the cloud machine stays on around the clock"
-        ],
-        "src": [
-          6,
           3
         ]
       },
       {
         "label": "your own server",
         "cells": [
-          "paste one line. no ports, no domain. ubuntu 22.04 or 24.04",
-          "the app installs it over ssh with your key. linux or macos, no root"
+          "ubuntu 22.04 or 24.04 with at least 2 gb of memory. no ports to open or domain to buy",
+          "the desktop app installs over ssh with your key on linux or macos. no root or docker needed"
         ],
         "src": [
           5,
@@ -128,20 +154,21 @@
         ]
       },
       {
-        "label": "connecting gmail and other apps",
+        "label": "gmail and other apps",
         "cells": [
-          "many need your own composio account, gmail included, or an app password",
-          "connected apps come with the cloud plans"
+          "many apps need your own composio account. gmail also accepts an app password",
+          "cloud plans include connections to gmail, github and notion"
         ],
         "src": [
+          15,
           3
         ]
       },
       {
         "label": "android",
         "cells": [
-          ".apk from our download page",
-          "google play"
+          "[get the .apk from dusk.bot](/download)",
+          "install from google play"
         ],
         "src": [
           11,
@@ -149,52 +176,49 @@
         ]
       },
       {
-        "label": "linux",
+        "label": "linux desktop",
         "cells": [
-          "ubuntu 24.04, .deb or appimage, beta",
-          "ubuntu .deb and appimage, plus an .rpm for fedora"
+          "ubuntu 24.04 beta, .deb or appimage",
+          "ubuntu .deb or appimage, plus a community-supported .rpm for fedora"
         ],
         "src": [
           4,
           12
-        ]
-      },
-      {
-        "label": "two people at work",
-        "cells": [
-          "$30 a month licence, on your own machines",
-          "$40 a month, cloud machine included"
-        ],
-        "src": [
-          9,
-          3
         ]
       }
     ]
   },
   "sections": [
     {
-      "h": "what being a fork means here",
-      "md": "milind soni and contributors wrote openmausbot. dusk bot took that code and has been built on separately since. the original parts are still apache 2.0 inside our app, and our about page says thank you for them.[^1]\n\nso don't expect a different species. if you've used one, you'll find your way around the other in a minute. features get added on each side, and a gap you read about here may be closed by spring."
+      "h": "how do i keep my bots’ memory when i leave openmausbot?",
+      "md": "**use dusk bot’s importer on the same computer.** the package you get from openmausbot’s **Share** menu leaves out memory.[^12]\n\nin dusk bot, open **Settings**, then **General**. choose **Start import** to open **Bring in from other apps**.\n\nthe importer reads each bot’s settings, instructions, saved memory, skills and list of routines. it skips logins, keys, sessions and chat transcripts. it leaves the openmausbot folder alone."
     },
     {
-      "h": "the licence is the biggest difference",
-      "md": "openmausbot can be used at work, changed and shipped inside something else.[^2] our licence allows personal and other noncommercial use, and asks businesses to pay.[^8]\n\nwe chose that to fund the work. you may reasonably prefer the other choice. if you plan to build on the code, openmausbot is the right one."
+      "h": "what can an imported bot send without asking?",
+      "md": "**messages, comments and posts can go out through connected apps without asking, up to 25 a day.** that’s the default for new and imported bots, which start on **Full access**. emails through connected apps still wait for your yes.\n\nunder **Sending on your behalf**, choose **Ask every time** to review each send through a connected app.[^14] that setting doesn’t cover a bot clicking **Send** or **Post** on a web page."
     },
     {
-      "h": "reading the cloud plans",
-      "md": "openmausbot meters cloud computers by the hour. starter gives you 100 hours a month, and its page works that out to about three hours a day. pro gives 300.[^3] for bots that mostly read mail and write notes, that's plenty, and $15 beats our $20.\n\ndusk cloud is sold by machine size, and it goes to sleep between jobs.[^6] a bot that sits in a browser all afternoon is the case where that suits you better.\n\nneither price includes ai. your claude or chatgpt plan carries that on both.[^3][^9]"
+      "h": "how long do mausbot’s 100 computer-hours last?",
+      "md": "**mausbot estimates about three hours a day on starter.** all your bots draw from the same monthly allowance when they use cloud computers. the workspace stays online between jobs.[^3][^16]\n\nsuppose a browser job takes four hours every afternoon. an hour on a small computer uses half a computer-hour from your allowance.[^3]\n\n```text\n30 afternoons × 4 hours = 120 hours\nfull rate      120 × 1   = 120 computer-hours\nsmall computer 120 × 0.5 =  60 computer-hours\n```\n\nthe same job fits the $15 plan on a small computer and exceeds it at the full rate. the allowance resets on the first of each month (utc).[^3]\n\ndusk cloud charges by machine size. if you need more than 100 computer-hours, see whether the job fits on plus. you get 4 gb of memory and 20 gb of storage for $20 a month.[^6] for work, add the $12 monthly licence.[^9]"
+    },
+    {
+      "h": "is dusk bot open source like openmausbot?",
+      "md": "**no. dusk bot is source-available.** we started with code by milind soni and the openmausbot contributors. that original code keeps its apache 2.0 licence.[^1]\n\nyou can change and share dusk bot for noncommercial use if you include the licence and required notice.[^13] if you plan to sell your own version, start with openmausbot’s apache 2.0 code and use your own name. its enterprise folder has separate terms and needs a key in production.[^2]"
     }
   ],
-  "method": "we make dusk bot, and we owe openmausbot our starting point. its facts come from its price page, download page, licence file and self-hosting guide on 28 december 2026. it ships new versions almost daily, so look at its own page before you pay.",
+  "method": "we compared both apps’ published prices, licences, downloads and server guides on 28 december 2026. openmausbot released updates on each of the previous three days.[^17] the browser example uses mausbot’s published rates and assumes four hours of use per day.[^3]",
   "faq": [
     {
-      "q": "is mausbot the same as openmausbot?",
-      "a": "yes. openmausbot is the name of the project on github, and mausbot is the shorter name on its site and paid plans. it was once called opengrokbot.[^12]"
+      "q": "are mausbot and openmausbot the same app?",
+      "a": "yes. mausbot is the name on the website and cloud plans. the project on github is openmausbot, formerly opengrokbot.[^12] dusk bot is a separate fork.[^1]"
     },
     {
-      "q": "is dusk bot open source like openmausbot?",
-      "a": "no. dusk bot's code is public and you may change it for noncommercial use, but a business needs a licence. openmausbot is open source under apache 2.0, apart from its enterprise folder.[^8][^2]"
+      "q": "can i keep using my chatgpt or claude plan?",
+      "a": "yes. both apps work with your existing chatgpt or claude plan.[^3][^4] your provider bills you for that usage. the dusk bot desktop app and dusk cloud also come with free models. on your own dusk bot server, you bring the ai yourself.[^8][^9]"
+    },
+    {
+      "q": "does the phone app work when my laptop is closed?",
+      "a": "yes, if your bots run in the cloud. if they run on your laptop, keep it awake with the desktop app open.[^7][^11]"
     }
   ],
   "updated": "2026-12-28",
@@ -256,6 +280,32 @@
       "label": "openmausbot repository",
       "url": "https://github.com/milind-soni/OpenMausBot",
       "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot licence and required notice",
+      "url": "/license"
+    },
+    {
+      "label": "dusk bot computer permissions",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "dusk bot connected apps",
+      "url": "/docs/files-and-apps"
+    },
+    {
+      "label": "mausbot cloud computers and allowances",
+      "url": "https://mausbot.com/pro",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openmausbot releases",
+      "url": "https://github.com/milind-soni/OpenMausBot/releases",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot group chats",
+      "url": "/docs/group-chats"
     }
   ]
 }

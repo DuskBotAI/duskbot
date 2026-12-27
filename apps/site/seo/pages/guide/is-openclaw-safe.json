@@ -1,10 +1,10 @@
 {
   "path": "/guides/is-openclaw-safe",
   "type": "guide",
-  "title": "Is OpenClaw safe? The advisories, the bad skills, the fixes",
+  "title": "Is OpenClaw safe? How to check your setup and spot risky skills",
   "nav": "openclaw safety",
   "h1": "is openclaw safe to use?",
-  "description": "OpenClaw is safe enough if you update it, keep it private and vet every skill. What 723 advisories mean, which version fixes them, and how to test yours.",
+  "description": "OpenClaw leaves sandboxing off by default. Check which version runs your chats, what it can reach and how to spot a malicious ClawHub skill.",
   "keyword": "is openclaw safe",
   "keywords": [
     "is openclaw safe",
@@ -13,12 +13,10 @@
     "openclaw security issues",
     "openclaw malicious skills"
   ],
-  "answer": "yes, with four conditions: you run version 2026.11.4 or later, only you can message it, you read each skill before installing it, and it lives on a computer without your private files. skip any of those and the answer is no. openclaw can run commands and read files on its machine, so a mistake or a bad skill can do real damage.",
+  "answer": "yes, openclaw is safe enough to try on a spare computer with no private files or logins. sandboxing is off by default, so commands run directly on that machine.[^8] version 2026.11.4 includes fixes for all 723 advisories published by 28 december 2026.[^1][^2] even on the latest release, limit chat to your own account and read each skill before installing it.",
   "updated": "2026-12-28",
   "review": {
-    "status": "approved",
-    "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
-    "at": "2026-11-12"
+    "status": "needs_review"
   },
   "tags": [
     "security",
@@ -41,49 +39,49 @@
     ],
     "bubble": "check the version"
   },
-  "og_line": "yes, with four conditions.",
+  "og_line": "sandboxing is off by default.",
   "sections": [
     {
-      "h": "is 723 a scary number?",
-      "md": "less than it looks. it's every problem published since january 2026, all with a fix, not a list of open holes. a busy project that publishes its bugs has a long list.\n\nwhat should worry you is an old install. each advisory tells an attacker exactly what to try on a version that hasn't been updated."
+      "h": "which version of openclaw should i run?",
+      "md": "**use the latest release on your update channel.** in its latest advisory on 19 november 2026, openclaw reported that a restricted agent could change settings without approval. the first patched releases were 2026.11.4 on stable and 2026.10.33 on extended-stable.[^2]\n\nopenclaw published 723 advisories from january to 28 december 2026. each lists a patched version.[^1]\n\n| severity | advisories |\n| --- | --- |\n| critical | 14, the latest on 16 april 2026 |\n| high | 250 |\n| medium | 390 |\n| low | 69 |\n\nuse `openclaw update --dry-run` to preview the changes. make a backup, then run `openclaw update` and follow the instructions for your installation. use `openclaw update status` to confirm the new gateway version.[^4]"
     },
     {
-      "h": "make yours safe in ten minutes",
-      "md": "1. **find your version.** run `openclaw --version`. older than 2026.11.4? make a backup, then run `openclaw update`.[^4]\n2. **run its own audit.** `openclaw security audit` looks for open chats, exposed ports, weak file permissions and risky tools. add `--fix` for the safe repairs.[^5]\n3. **close the door.** the gateway listens only on your own machine by default. leave it that way, and never open its port to the internet.[^6]\n4. **decide who can talk to it.** most channels send strangers a pairing code. don't change that to open.[^6]\n5. **remove skills you can't explain.**\n\n```text\nopenclaw --version\nopenclaw update --dry-run\nopenclaw security audit\nopenclaw security audit --fix\n```"
+      "h": "what does the openclaw security audit fix?",
+      "md": "**`openclaw security audit` reports problems without changing your settings.** it looks for open chats, exposed ports, weak file permissions and risky tools.[^5]\n\n`openclaw security audit --fix` limits open groups to approved senders and tightens file permissions.[^5]\n\nsandboxing is a separate setting. set `agents.defaults.sandbox.mode` to `all` to include every session by default.[^12] even then, `tools.elevated` can let commands run outside the sandbox. if the job needs no commands, deny `exec` in the tool policy.[^15]"
     },
     {
-      "h": "the skills problem",
-      "md": "a skill is instructions and sometimes scripts, written by a stranger, run by an agent with access to your computer. in february 2026 koi security went through 2,857 skills on clawhub and found 341 malicious ones. 335 of them used fake setup steps to install a password stealer on macs.[^3]\n\nclawhub now shows an audit result on each skill: pass, review, warn or malicious. its own docs say a pass is reassuring but no guarantee.[^7]\n\nbefore you install one:\n\n- does it ask you to download or paste something into the terminal first? stop there. that was the february trick.\n- does it need a password or key that has nothing to do with its job?\n- could you say in one sentence what each script does?"
+      "h": "can an email trick openclaw if only i can message it?",
+      "md": "**yes. the sender controls the text you ask openclaw to summarise.** an email could include instructions to forward an earlier invoice to a different address. that's prompt injection. a web page can do the same.[^8]\n\nan inbox summary needs no send button. give the agent read-only access to a test mailbox if the connection allows it. keep it out of any browser where you're signed in to your real inbox.\n\nopenclaw marks web pages as untrusted. it treats attachments you send as your own input. no model is immune. openclaw advises against [small or older models](/guides/best-model-for-openclaw) for agents that use tools.[^8]"
     },
     {
-      "h": "what no update can fix",
-      "md": "**hidden instructions.** a web page or an email can contain text that tells the agent to do something else. openclaw marks outside text and still says no model is immune. it advises against small or old models for agents that run tools.[^8]\n\n**sharing one install.** everyone who can message an agent has its powers. openclaw says plainly that one gateway doesn't separate people who don't trust each other.[^9]\n\n**accounts you connect.** a separate computer protects your files. it doesn't protect the inbox you signed in to."
+      "h": "are clawhub skills safe to install?",
+      "md": "**a passing audit doesn't guarantee a skill is safe.** read the instructions and any scripts before installing it. stop if the setup asks you to download a file you can't identify or paste a command you don't understand.[^7]\n\nin february 2026, koi security found 341 malicious skills among the 2,857 it reviewed on clawhub. of those, 335 used fake setup steps to trick people into installing a password stealer on macs.[^3]\n\nclawhub shows an audit result for each release. `pass` means the scan found no issue above low risk. read the findings for `review` or `warn`. skip `malicious`. even with a pass, reject a skill that asks for an unrelated password or key.[^7]"
     },
     {
-      "h": "a first week that can't hurt much",
-      "md": "use a spare machine or a fresh server. connect no accounts on day one. give it a public web page to summarise. on day three, connect one mailbox you wouldn't mind losing, read only if the connection allows it. leave payments and social accounts out until it has been boring for a month."
+      "h": "what if i already ran a suspicious skill?",
+      "md": "**stop the gateway and remove public access first.** if the skill could read your credentials, change the gateway password or token. replace any exposed app credentials and api keys from a clean device.[^13]\n\nsome paired devices can still connect after a password change. once you restart, use `openclaw devices list` and `openclaw nodes list` to find pairings you don't recognise. remove them, review the logs and run `openclaw security audit --deep` to look for remaining problems.[^13]"
     },
     {
-      "h": "if that sounds like too much work",
-      "md": "it's a fair reaction. openclaw suits people who like looking after a machine.\n\ndusk bot is a different app with less to maintain. each app you connect can be off, read only or read and write per bot, and a purchase waits for your tap. it needs care too: a new bot starts on **Full access**, so put it on **Ask for approval** for the first few days.[^10]\n\nthe general rules are in [is it safe to let ai control your computer](/guides/is-it-safe-to-let-ai-control-your-computer), and [other openclaw alternatives are here](/alternatives/openclaw)."
+      "h": "would dusk bot ask before sending a message?",
+      "md": "**no, a new dusk bot starts on Full access.** through connected apps, emails wait for your yes by default. messages, comments and posts can go out without asking, up to 25 a day. purchases wait unless you told the bot to go ahead.[^10]\n\nwe make dusk bot, one of the [alternatives to openclaw](/alternatives/openclaw). stick with openclaw if you want to manage the sandbox yourself.\n\nfor inbox summaries in dusk bot, choose **read only**. each connected app can also be **off** or **read and write** for that bot.[^14] choose **Ask for approval** for commands and file changes.[^10]\n\nset **Sending on your behalf** to **Ask every time** to review each send through a connected app. that rule doesn't stop a bot from [clicking send on a web page](/guides/is-it-safe-to-let-ai-control-your-computer).[^10]"
     }
   ],
   "faq": [
     {
       "q": "is openclaw safe to use on my main computer?",
-      "a": "i wouldn't start there. it can run commands and read files, so a bad skill reaches everything you can. use a spare machine or a separate user account until you trust your setup."
+      "a": "i'd start on a spare computer or a fresh server. with sandboxing off, openclaw can run commands and read files your account can reach. a separate machine still exposes any inbox you sign in to there.[^8][^9]"
     },
     {
       "q": "is openclaw safe for beginners?",
-      "a": "only if someone helps with updates and access. if a phrase like \"exposed port\" means nothing to you, a hosted product is a better first agent."
+      "a": "yes, for a small trial. start with a public web page to summarise, no personal accounts and no extra skills. if you can't tell who can message the agent or where its commands run, stop there."
     },
     {
-      "q": "has openclaw been hacked?",
-      "a": "researchers found 341 malicious skills on its public skill site in february 2026, and the project has published 723 advisories about its own code. all of those have fixes.[^1][^3]"
+      "q": "can i share openclaw with a team?",
+      "a": "only share a gateway with people you trust with the same tools. for separate clients, openclaw recommends separate gateways, ideally on different machines or under different operating system accounts.[^9]"
     },
     {
-      "q": "which openclaw version is safe?",
-      "a": "2026.11.4 or later has the fixes for every advisory published up to 28 december 2026. new ones will come, so update monthly.[^1][^2]"
+      "q": "does a security advisory mean my openclaw install was hacked?",
+      "a": "no. an advisory tells you which versions have a flaw and which fix it. the malicious skills koi found on clawhub are a separate issue. look at which skills you installed and which setup commands you ran.[^1][^3]"
     }
   ],
   "sources": [
@@ -135,62 +133,86 @@
     {
       "label": "dusk bot docs: a bot's computer and approvals",
       "url": "/docs/computer"
+    },
+    {
+      "label": "openclaw docs: inspecting a session's sandbox",
+      "url": "https://docs.openclaw.ai/cli/sandbox",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw docs: which sessions run in a sandbox",
+      "url": "https://docs.openclaw.ai/gateway/sandboxing/modes-scope-and-backend",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw docs: responding to a suspected compromise",
+      "url": "https://docs.openclaw.ai/gateway/security/operator-incident-response",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot docs: files and connected apps",
+      "url": "/docs/files-and-apps"
+    },
+    {
+      "label": "openclaw docs: sandboxing and tool permissions",
+      "url": "https://docs.openclaw.ai/gateway/sandboxing",
+      "checked": "2026-12-28"
     }
   ],
   "voice": 2,
   "table": {
-    "h": "where things stand",
-    "intro": "counted from openclaw's own advisory list on github on 28 december 2026.",
+    "h": "how do i check my openclaw setup?",
+    "intro": "**use `openclaw update status` to find the running gateway version.** the gateway handles your chats. it can still be running an older version even when `openclaw --version` shows a newer one.[^4]\n\nrun these four commands on the computer that hosts openclaw.\n\n```sh\nopenclaw --version\nopenclaw update status\nopenclaw sandbox explain --session main\nopenclaw security audit\n```",
     "cols": [
-      "question",
-      "answer"
+      "what to look for",
+      "what it means"
     ],
     "rows": [
       {
-        "label": "published security advisories",
+        "label": "different versions",
         "cells": [
-          "723: 14 critical, 250 high, 390 medium, 69 low"
+          "if your terminal shows 2026.11.4 and the gateway shows 2026.11.1, the gateway still needs the november fix."
         ],
         "src": [
-          1
+          2,
+          4
         ]
       },
       {
-        "label": "any without a fix?",
+        "label": "sandbox mode",
         "cells": [
-          "none. every one names a fixed version"
+          "by default, both `off` and `non-main` leave your main chat outside the sandbox. choose `all` to include it, then inspect that chat again."
         ],
         "src": [
-          1
+          11,
+          12
         ]
       },
       {
-        "label": "version that covers all of them",
+        "label": "open chats",
         "cells": [
-          "**2026.11.4** or later. the newest advisory, from 19 november, is also fixed in 2026.10.33"
+          "anyone who can message the agent shares its tools. most channels send strangers a pairing code. approve only your own account."
         ],
         "src": [
-          2
+          6,
+          9
         ]
       },
       {
-        "label": "last critical one",
+        "label": "a public gateway",
         "cells": [
-          "16 april 2026"
+          "keep the gateway port off the internet. it normally listens only on its own machine. containers are an exception and need authentication."
         ],
         "src": [
-          1
-        ]
-      },
-      {
-        "label": "known bad skills",
-        "cells": [
-          "341 found among 2,857 checked in february 2026"
-        ],
-        "src": [
-          3
+          5,
+          6
         ]
       }
     ]
+  },
+  "shot": {
+    "id": "permissions",
+    "at": "last",
+    "caption": "dusk bot's permissions after you turn on both approval settings. the sending rule applies to connected apps only."
   }
 }

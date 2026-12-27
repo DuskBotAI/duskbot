@@ -1891,5 +1891,113 @@
   ],
   "alt": "the fine print, in plain words: a green pixel bot beside a shield, a friend next to it, on a hill under a blue pixel sky",
   "hash": "bd24d38b59fd380a"
+ },
+ {
+  "id": "is-claude-down",
+  "status": "/is-claude-down",
+  "alt": "is claude down? the same orange pixel bot twice on a hill, once awake and once asleep",
+  "hash": "93ca48952cf27639"
+ },
+ {
+  "id": "is-chatgpt-down",
+  "status": "/is-chatgpt-down",
+  "alt": "is chatgpt down? the same green pixel bot twice on a hill, once awake and once asleep",
+  "hash": "37b616b11ce69afb"
+ },
+ {
+  "id": "is-gemini-down",
+  "status": "/is-gemini-down",
+  "alt": "is gemini down? the same blue pixel bot twice on a hill, once awake and once asleep",
+  "hash": "afbe9d4c69217989"
+ },
+ {
+  "id": "is-grok-down",
+  "status": "/is-grok-down",
+  "alt": "is grok down? the same indigo pixel bot twice on a hill, once awake and once asleep",
+  "hash": "f4f5c4a70175db4d"
+ },
+ {
+  "id": "is-copilot-down",
+  "status": "/is-copilot-down",
+  "alt": "is github copilot down? the same purple pixel bot twice on a hill, once awake and once asleep",
+  "hash": "2e70ed1febe02148"
+ },
+ {
+  "id": "is-claude-code-down",
+  "status": "/is-claude-code-down",
+  "alt": "is claude code down? the same coral pixel bot twice on a hill, once awake and once asleep",
+  "hash": "ab436ec8ca4c3474"
+ },
+ {
+  "id": "is-codex-down",
+  "status": "/is-codex-down",
+  "alt": "is codex down? the same mint pixel bot twice on a hill, once awake and once asleep",
+  "hash": "e96a6bac25e1739c"
+ },
+ {
+  "id": "is-cursor-down",
+  "status": "/is-cursor-down",
+  "alt": "is cursor down? the same sky pixel bot twice on a hill, once awake and once asleep",
+  "hash": "69e7a7df4566631c"
+ },
+ {
+  "id": "is-perplexity-down",
+  "status": "/is-perplexity-down",
+  "alt": "is perplexity down? the same cyan pixel bot twice on a hill, once awake and once asleep",
+  "hash": "04fcf5d14ed5fd91"
+ },
+ {
+  "id": "is-openai-down",
+  "status": "/is-openai-down",
+  "alt": "is the openai api down? the same green pixel bot twice on a hill, once awake and once asleep",
+  "hash": "7690042b04c1d5b2"
+ },
+ {
+  "id": "is-deepseek-down",
+  "status": "/is-deepseek-down",
+  "alt": "is deepseek down? the same blue pixel bot twice on a hill, once awake and once asleep",
+  "hash": "0b647c5d0434efd3"
+ },
+ {
+  "id": "is-openrouter-down",
+  "status": "/is-openrouter-down",
+  "alt": "is openrouter down? the same purple pixel bot twice on a hill, once awake and once asleep",
+  "hash": "41021b6305a5dbe5"
+ },
+ {
+  "id": "is-mistral-down",
+  "status": "/is-mistral-down",
+  "alt": "is mistral down? the same orange pixel bot twice on a hill, once awake and once asleep",
+  "hash": "f048c5a74d209743"
+ },
+ {
+  "id": "is-replit-down",
+  "status": "/is-replit-down",
+  "alt": "is replit down? the same yellow pixel bot twice on a hill, once awake and once asleep",
+  "hash": "3345d9960986351d"
+ },
+ {
+  "id": "is-grok-bot-down",
+  "status": "/is-grok-bot-down",
+  "alt": "is grok bot down? the same pink pixel bot twice on a hill, once awake and once asleep",
+  "hash": "952d18b7ea322c0d"
+ },
+ {
+  "id": "status",
+  "status": "/status",
+  "alt": "which ai is down right now? seven pixel bots in a row on a hill, some awake and some asleep",
+  "hash": "cecb2835a3ae1b6e"
+ },
+ {
+  "id": "tools--usage-reset",
+  "status": "/tools/usage-reset",
+  "alt": "when does my limit reset? an orange pixel bot asleep beside a pink alarm clock on a hill",
+  "hash": "497afd4aac9695ac"
+ },
+ {
+  "id": "tools--token-counter",
+  "status": "/tools/token-counter",
+  "alt": "how many tokens is this? a purple owl bot reading a long paper receipt on a hill",
+  "hash": "dae9b84b3b8cc10b"
  }
 ]

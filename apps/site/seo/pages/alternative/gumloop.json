@@ -134,7 +134,7 @@
         "label": "conversation channels",
         "cells": [
           "chat, slack, teams, imessage and email on its homepage",
-          "desktop or iphone app; on android, pair through the browser until the google play release"
+          "desktop app, iphone app from the app store, android app from our download page"
         ],
         "src": [
           1,

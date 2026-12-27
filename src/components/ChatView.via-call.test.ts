@@ -56,7 +56,7 @@ describe("via call label", () => {
     expect(markup).not.toContain("Via call");
   });
 
-  it("draws a finished call's row as its record, and keeps the spoken request inline", () => {
+  it("draws a finished call's row as its record, and folds the spoken request into it", () => {
     const markup = renderToStaticMarkup(createElement(ChatView, {
       bot: bot([
         message("m1", "spoken words", { via: "call", callId: "c1" }),
@@ -69,8 +69,8 @@ describe("via call label", () => {
     }));
     expect(markup).toContain('data-testid="call-record"');
     expect(markup).toContain("call with Pepper");
-    expect(markup).toContain("spoken words");
-    expect(markup.match(/>Via call</g)).toHaveLength(1);
+    expect(markup).not.toContain("spoken words");
+    expect(markup).not.toContain(">Via call<");
     expect(markup).not.toContain("call with Pepper · 0:42");
   });
 });
@@ -103,7 +103,7 @@ describe("a call's record at the end of a chat that is still working", () => {
     noteTurnEvent({ eventId: "end", provider: "claudeAgent", threadId: "t1", createdAt: "2026-10-23T12:00:00.000Z", turnId: "u1", type: "turn.completed", ok: true });
     const markup = drawWorking(settled);
     resetTurnLive();
-    expect(markup).toContain("All tests pass.");
+    expect(markup, "the reply is in the call's card").not.toContain("All tests pass.");
     expect(markup).not.toContain("data-turn-status");
   });
 

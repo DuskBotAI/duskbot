@@ -15,7 +15,9 @@ import { serverListeningReady } from "@/lib/speech";
 import { callLanguage } from "@/lib/voice-call/language";
 import { voicePrefs as voiceInputPrefs } from "@/lib/voice-input/prefs";
 import { VoiceCallSession, type CallFacts, type CallSnapshot } from "@/lib/voice-call/session";
-import { useStore, visibleMessages, type Bot } from "@/state/store";
+import { api, useStore, visibleMessages, type Bot } from "@/state/store";
+import { desktopCapabilitiesNow } from "@/lib/desktop";
+import { liveClient } from "@/lib/live-call-media";
 import { spokenProgressOf, type SpokenProgress } from "../../shared/spoken-progress";
 import { BotAvatar } from "./Avatar";
 import { OpenSystemSettings } from "./OpenSystemSettings";
@@ -105,6 +107,11 @@ export function VoiceCall({ bot }: { bot: Bot }) {
         send: (text, callId) => dispatch({ type: "send", botId: id, threadId, text, voiceCall: { callId } }),
         decide: (requestId, allow) => dispatch({ type: "decideRequest", threadId, requestId, behavior: allow ? "allow" : "deny", message: allow ? undefined : t("call.denied") }),
         answer: (messageId, text) => dispatch({ type: "answerCard", botId: id, threadId, messageId, answer: text }),
+        // without its card the call's lines stay in the chat, so a failure here loses nothing
+        ended: (callId, seconds) => void api(`/api/bots/${id}/voice-call/end`, {
+          method: "POST",
+          body: JSON.stringify({ threadId, callId, seconds, client: liveClient(desktopCapabilitiesNow()) }),
+        }).catch(() => undefined),
       },
       {
         voice: voiceForBot(id), speed: callSpeedFor(voicePrefs(id), callPrefs().speed), accountVoiceId: botRef.current.voice,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Message } from "@/state/store";
-import { callConversation, callRecordIsPartial, callRecordLines } from "./call-record";
+import { callConversation, callRecordIsPartial, callRecordLines, foldedCallLines } from "./call-record";
 
 let at = 0;
 const msg = (id: string, fields: Partial<Message>): Message => ({ id, role: "bot", kind: "text", at: ++at, ...fields }) as Message;
@@ -281,5 +281,37 @@ describe("callRecordIsPartial", () => {
 
   it("is false for a transcript with nothing in it", () => {
     expect(callRecordIsPartial([], call, true)).toBe(false);
+  });
+});
+
+describe("foldedCallLines", () => {
+  it("folds a finished call's lines, plain replies and settled steps into its card", () => {
+    const transcript = [
+      msg("t1", { role: "user", text: "typed" }),
+      msg("tb", { text: "typed answer", requestMessageId: "t1" }),
+      spoken("m1", "check the build", "c1"),
+      step("s1", "m1", "Bash"),
+      approval("o1", "m1", { answered: "allow" }),
+      msg("b1", { text: "Green.", requestMessageId: "m1" }),
+      callRow("r1", "c1"),
+    ];
+    expect([...foldedCallLines(transcript)]).toEqual([["m1", "r1"], ["s1", "r1"], ["o1", "r1"], ["b1", "r1"]]);
+  });
+
+  it("folds nothing while the call has no card", () => {
+    expect(foldedCallLines([spoken("m1", "hi", "c1"), msg("b1", { text: "Hello.", requestMessageId: "m1" })]).size).toBe(0);
+  });
+
+  it("keeps what the bot made, what waits for an answer and what came after the call", () => {
+    const transcript = [
+      spoken("m1", "draw a cat and clean up", "c1"),
+      msg("f1", { text: "Here it is.", requestMessageId: "m1", attachments: [{ path: "cat.png" }] as unknown as Message["attachments"] }),
+      msg("w1", { kind: "widget", text: "A form", requestMessageId: "m1" }),
+      approval("o1", "m1"),
+      msg("t1", { role: "user", text: "typed on the call" }),
+      callRow("r1", "c1"),
+      msg("late", { text: "All clean.", requestMessageId: "m1" }),
+    ];
+    expect([...foldedCallLines(transcript).keys()]).toEqual(["m1"]);
   });
 });

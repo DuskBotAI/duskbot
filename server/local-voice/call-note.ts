@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 /** Put before a line someone said on a voice call: the bot's reply is read aloud by the built-in voice. */
 export const VOICE_CALL_NOTE = [
   "[Voice call: the person said this out loud and your reply will be spoken back to them by a voice.",
@@ -10,6 +12,17 @@ export const VOICE_CALL_NOTE = [
 ].join("\n");
 
 const CALL_ID = /^[\w-]{8,80}$/;
+
+const endedCall = z.object({
+  threadId: z.string().regex(/^[\w-]+$/),
+  callId: z.string().regex(CALL_ID),
+  seconds: z.number().int().min(0).max(86_400),
+  client: z.enum(["desktop", "web"]),
+}).strict();
+
+export function parseEndedVoiceCall(value: unknown): z.infer<typeof endedCall> | null {
+  return endedCall.safeParse(value).data ?? null;
+}
 
 /** Undefined when absent, null when malformed. */
 export function parseVoiceCall(value: unknown): { callId: string } | null | undefined {

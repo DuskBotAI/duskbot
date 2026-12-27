@@ -88,7 +88,9 @@ DUSK_VOICE_MODELS_DIR=~/Library/Caches/bot.dusk.app/voice FAKE_CLAUDE_STREAM_CAD
 ```
 
 Expected: the phase goes connecting, listening, hearing, thinking, speaking,
-listening; the chat shows the question "Via call" and the reply.
+listening; the chat shows the question "Via call" and the reply. After hanging
+up, both leave the chat for one "Call with <bot>" card, and clicking the card
+opens the transcript. A call with nothing said leaves no card.
 
 ## Gotchas
 
@@ -96,6 +98,10 @@ listening; the chat shows the question "Via call" and the reply.
   (vite.config.ts ignores it): restart `ui launch` after a change.
 - `echoCancellation: "all"` gave pure silence in headless Chromium 151; the
   call asks plain `true`.
+- When the waveform stays flat, Chromium's audio sandbox may be blocking the
+  WAV: add `--disable-features=AudioServiceSandbox,AudioServiceOutOfProcess`.
+- A page closed in the middle of a call leaves no card; its lines stay in the
+  chat.
 - Playwright's video has no sound; listen to the voice through the samples.
 
 ## Last exercised

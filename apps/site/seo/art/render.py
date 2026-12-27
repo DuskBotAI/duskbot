@@ -52,6 +52,7 @@ async def main():
     # pictures of pages that are gone go too; a planned page may have its picture before its record
     ids = {s['id'] for s in scenes}
     planned = {p.lstrip('/').replace('/', '--') for p in json.load(open(os.path.join(here, '..', 'planned.json')))['paths']}
+    planned |= {p.lstrip('/').replace('/', '--') for p in json.load(open(os.path.join(here, 'ahead.json')))}
     for f in glob.glob(os.path.join(out, '*.webp')):
         name = os.path.basename(f).rsplit('.', 1)[0].removesuffix('-660')
         if name not in ids | planned:

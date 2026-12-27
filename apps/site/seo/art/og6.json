@@ -1994,8 +1994,8 @@
  {
   "id": "vs--grok-bot-vs-claude",
   "seo": "/vs/grok-bot-vs-claude",
-  "alt": "grok bot / claude vs dusk bot: a pink pixel bot beside tiles saying Grok Bot and Claude, on a hill under a blue pixel sky",
-  "hash": "6d0374f8bf14b6b5"
+  "alt": "grok bot vs claude: a pink pixel bot beside tiles saying Grok Bot and Claude, on a hill under a blue pixel sky",
+  "hash": "e2de4eb0879e1daa"
  },
  {
   "id": "vs--grok-bot-vs-muse",
@@ -2056,6 +2056,138 @@
   "seo": "/vs/rakazo",
   "alt": "rakazo vs dusk bot: a coral pixel bot facing a tile saying Rakazo, with a vs badge between them, on a hill under a blue pixel sky",
   "hash": "070c70b5f13194cb"
+ },
+ {
+  "id": "alternatives--claude",
+  "seo": "/alternatives/claude",
+  "alt": "claude alternatives: a coral pixel bot at a signpost, looking at a tile saying Claude, on a hill under a blue pixel sky",
+  "hash": "ef0e09f9bbf639f3"
+ },
+ {
+  "id": "guides--ai-agent-you-can-text",
+  "seo": "/guides/ai-agent-you-can-text",
+  "alt": "ai agent you can text: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
+  "hash": "e2545bbdc55876e7"
+ },
+ {
+  "id": "guides--ai-agents-for-small-business",
+  "seo": "/guides/ai-agents-for-small-business",
+  "alt": "ai agents for small business: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
+  "hash": "7921b335cabb797c"
+ },
+ {
+  "id": "guides--ai-assistant-for-linux",
+  "seo": "/guides/ai-assistant-for-linux",
+  "alt": "ai assistant for linux: three pixel bots in a line, heading for a parcel, on a hill under a blue pixel sky",
+  "hash": "f50f2f7ab97218a8"
+ },
+ {
+  "id": "guides--ai-assistant-for-mac",
+  "seo": "/guides/ai-assistant-for-mac",
+  "alt": "ai assistant for mac: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "ae7142f3f1eb9ce2"
+ },
+ {
+  "id": "guides--ai-assistant-for-windows",
+  "seo": "/guides/ai-assistant-for-windows",
+  "alt": "ai assistant for windows: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
+  "hash": "f7e29e03a19dea4a"
+ },
+ {
+  "id": "guides--best-ai-app-for-iphone",
+  "seo": "/guides/best-ai-app-for-iphone",
+  "alt": "best ai app for iphone: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
+  "hash": "d57068da81c9e4d6"
+ },
+ {
+  "id": "guides--best-ai-assistant",
+  "seo": "/guides/best-ai-assistant",
+  "alt": "best ai assistant: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
+  "hash": "1a0abb8d0a2cbdb8"
+ },
+ {
+  "id": "guides--best-computer-use-agent",
+  "seo": "/guides/best-computer-use-agent",
+  "alt": "what's the best computer use agent?: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
+  "hash": "8245e11d532b386e"
+ },
+ {
+  "id": "guides--best-free-ai-agent",
+  "seo": "/guides/best-free-ai-agent",
+  "alt": "what's the best free ai agent?: three pixel bots in a line, heading for a coin purse, on a hill under a blue pixel sky",
+  "hash": "faade8058c6f6ae1"
+ },
+ {
+  "id": "guides--best-private-ai",
+  "seo": "/guides/best-private-ai",
+  "alt": "what's the best private ai assistant?: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
+  "hash": "57aa9ca2e0243cc6"
+ },
+ {
+  "id": "guides--discord-ai-bot",
+  "seo": "/guides/discord-ai-bot",
+  "alt": "discord ai bot: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
+  "hash": "f7e2f6a3e1f49941"
+ },
+ {
+  "id": "guides--open-source-ai-assistant",
+  "seo": "/guides/open-source-ai-assistant",
+  "alt": "open source ai assistant: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
+  "hash": "04cfa996a195f622"
+ },
+ {
+  "id": "guides--telegram-ai-agent",
+  "seo": "/guides/telegram-ai-agent",
+  "alt": "what's the best telegram ai bot?: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
+  "hash": "d72baac099f46316"
+ },
+ {
+  "id": "vs--claude-fable-vs-opus",
+  "seo": "/vs/claude-fable-vs-opus",
+  "alt": "claude fable vs opus: a mint pixel bot beside tiles saying Fable and Opus, on a hill under a blue pixel sky",
+  "hash": "2780807ff56039d5"
+ },
+ {
+  "id": "vs--claude-vs-chatgpt",
+  "seo": "/vs/claude-vs-chatgpt",
+  "alt": "claude vs chatgpt: a blue pixel bot beside tiles saying Claude and ChatGPT, on a hill under a blue pixel sky",
+  "hash": "a252376fe556d771"
+ },
+ {
+  "id": "vs--claude-vs-gemini",
+  "seo": "/vs/claude-vs-gemini",
+  "alt": "claude vs gemini: an indigo pixel bot beside tiles saying Claude and Gemini, on a hill under a blue pixel sky",
+  "hash": "9d8f04791be69153"
+ },
+ {
+  "id": "vs--copilot-vs-chatgpt",
+  "seo": "/vs/copilot-vs-chatgpt",
+  "alt": "microsoft copilot vs chatgpt: a purple pixel bot beside tiles saying Copilot and ChatGPT, on a hill under a blue pixel sky",
+  "hash": "563044ce3af24fee"
+ },
+ {
+  "id": "vs--grok-vs-chatgpt",
+  "seo": "/vs/grok-vs-chatgpt",
+  "alt": "grok vs chatgpt: an indigo pixel bot beside tiles saying Grok and ChatGPT, on a hill under a blue pixel sky",
+  "hash": "976f36f328fecad0"
+ },
+ {
+  "id": "vs--perplexity-vs-claude",
+  "seo": "/vs/perplexity-vs-claude",
+  "alt": "perplexity vs claude: an indigo pixel bot beside tiles saying Perplexity and Claude, on a hill under a blue pixel sky",
+  "hash": "c44c6d309cb13170"
+ },
+ {
+  "id": "guides--claude-api-pricing",
+  "seo": "/guides/claude-api-pricing",
+  "alt": "claude api pricing by model: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
+  "hash": "7731e1ba7abdbf2a"
+ },
+ {
+  "id": "guides--claude-code-dangerously-skip-permissions",
+  "seo": "/guides/claude-code-dangerously-skip-permissions",
+  "alt": "claude code --dangerously-skip-permissions: three pixel bots in a line, heading for a shield, on a hill under a blue pixel sky",
+  "hash": "14b420642a8dbbc9"
  },
  {
   "id": "ai-plans",

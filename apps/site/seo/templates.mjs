@@ -8,6 +8,7 @@ import path from 'node:path';
 import { seoDir, HUBS } from './records.mjs';
 import { sceneId } from './art/scene.mjs';
 import { ownScene } from './art/own-scenes.mjs';
+import { composed } from './art/picks.mjs';
 import { figures } from './figures.mjs';
 import { linkPlan, bodyLinks, closestSection } from './links.mjs';
 import { planBlocks } from './plans/template.mjs';
@@ -105,8 +106,8 @@ export function templates(ctx) {
   const inline = (s) => md(s).replace(/^<p>([\s\S]*)<\/p>$/, '$1');
   const slug = (s) => s.toLowerCase().replace(/<[^>]+>|&\w+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const copyBox = (message, label) => `<div class="code seo-copy${label ? ' labelled' : ''}">${label ? `<span class="code-label">${esc(label)}</span>` : ''}<pre><code>${esc(message)}</code></pre><button class="copy" type="button" data-copy>copy</button></div>`;
-  // clouds drift over a hero, except one set by hand: its words and signs would sit behind them on a phone
-  const hero = (r) => `<figure class="seo-hero"><img src="/art/seo/${sceneId(r.path)}.webp" srcset="/art/seo/${sceneId(r.path)}-660.webp 660w, /art/seo/${sceneId(r.path)}.webp 1320w" sizes="(max-width: 760px) 100vw, 660px" alt="${esc(r.alt)}" width="1320" height="528" loading="lazy" decoding="async">${ownScene(r.path) ? '' : '<i class="seo-drift d1" aria-hidden="true"></i><i class="seo-drift d2" aria-hidden="true"></i>'}<i class="seo-twinkle t1" aria-hidden="true"></i><i class="seo-twinkle t2" aria-hidden="true"></i></figure>`;
+  // clouds drift over a hero, except one with words of its own drawn in: they would sit behind them on a phone
+  const hero = (r) => `<figure class="seo-hero"><img src="/art/seo/${sceneId(r.path)}.webp" srcset="/art/seo/${sceneId(r.path)}-660.webp 660w, /art/seo/${sceneId(r.path)}.webp 1320w" sizes="(max-width: 760px) 100vw, 660px" alt="${esc(r.alt)}" width="1320" height="528" loading="lazy" decoding="async">${ownScene(r.path) || composed(r) ? '' : '<i class="seo-drift d1" aria-hidden="true"></i><i class="seo-drift d2" aria-hidden="true"></i>'}<i class="seo-twinkle t1" aria-hidden="true"></i><i class="seo-twinkle t2" aria-hidden="true"></i></figure>`;
   const section = (h, body, cls = '') => `<section class="seo-sec${cls ? ' ' + cls : ''}" aria-labelledby="${slug(h)}"><h2 id="${slug(h)}">${esc(h)}</h2>\n${body}\n</section>`;
   const list = (items) => `<ul>${items.map((i) => `<li>${inline(i)}</li>`).join('')}</ul>`;
   const sections = (r) => (r.sections || []).map((s) => section(s.h, md(s.md))).join('\n');

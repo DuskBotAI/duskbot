@@ -5,6 +5,7 @@
 import { stage, C } from './stage.mjs';
 import { house, pane, jar } from './pieces.mjs';
 import { PLANS } from './own-plans.mjs';
+import { SEARCHED } from './own-search.mjs';
 
 const hill = (c, half, rise) => [c, half, rise];
 const row = (s, list, foot) => list.forEach(([shape, colour, pose, size, x, o = {}]) => s.bot(shape, colour, pose, size, x, { ...(foot ? { foot } : {}), ...o }));
@@ -307,7 +308,7 @@ export const OWN = {
   },
 };
 
-Object.assign(OWN, PLANS);
+Object.assign(OWN, PLANS, SEARCHED);
 
 // a price or a limit changes sooner than a picture is redrawn, so a bubble that carries one gives way to the scene's own words
 const words = (path, bubble) => (/[\d$€£¥%]/.test(bubble || '') ? OWN[path].say || '' : bubble || OWN[path].say || '');

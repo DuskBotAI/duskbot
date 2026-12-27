@@ -7,6 +7,8 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { plan, seoDir, HUBS, TYPES } from './records.mjs';
 import { templates, connector, day } from './templates.mjs';
+import { assign, composed, readPicks } from './art/picks.mjs';
+import { ownScene } from './art/own-scenes.mjs';
 import { scene, sceneHtml, signature, altText, sceneId, PROPS } from './art/scene.mjs';
 const webpDims = (file) => { const b = fs.readFileSync(file), k = b.toString('ascii', 12, 16); if (k === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)]; if (k === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff]; const n = b.readUInt32LE(21); return [1 + (n & 0x3fff), 1 + ((n >> 14) & 0x3fff)]; };
 import { checkPages } from './quality.mjs';
@@ -21,13 +23,16 @@ export function seoFooter() {
 
 const hash = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
 
+// the staging of every composed page, in hub order. the build only reads the remembered ones; seo/art/scenes.mjs saves new ones
+export const scenePicks = (records) => assign(records.filter((r) => composed(r) && !ownScene(r.path)).sort((a, b) => a.type.localeCompare(b.type)), readPicks());
+
 // every scene, kept unique: a page whose picture would repeat another's gets a salted one
 export function buildScenes(records, kitDir) {
-  const seen = new Map(), out = [];
+  const seen = new Map(), out = [], picks = scenePicks(records);
   const hubRecords = Object.values(HUBS).map((h) => ({ path: h.at, kind: 'guide', h1: h.h1, og_line: h.lede.split('. ')[0].replace(/\.$/, '') + '.', art: h.art }));
   for (const r of [...hubRecords, ...records]) {
     let s, salt = '';
-    for (let n = 0; n < 50; n++) { s = scene(r, kitDir, salt); if (!seen.has(signature(s))) break; salt = `#${n + 1}`; }
+    for (let n = 0; n < 50; n++) { s = scene(r, kitDir, salt, picks[r.path]); if (!seen.has(signature(s))) break; salt = `#${n + 1}`; }
     seen.set(signature(s), r.path);
     s.alt = altText(s);
     out.push(s);

@@ -228,7 +228,7 @@ public final class DuskSession {
 
   /// The open place is out of reach and nothing else is already looking for it.
   private var needsRecovery: Bool {
-    guard inForeground, wakeTask == nil, cloudPower == nil, paused == nil, place != nil || direct != nil else { return false }
+    guard inForeground, wakeTask == nil, paused == nil, place != nil || direct != nil else { return false }
     switch phase {
     case .connected: return !streamReady
     case .unreachable, .refused: return true
@@ -252,7 +252,12 @@ public final class DuskSession {
     }
   }
 
-  private var recoverWait: Duration { recoverWaits[min(recoverTries, recoverWaits.count - 1)] }
+  /// A sleeping cloud can be woken from anywhere (a message from here, another device, a routine), and only a new walk
+  /// hears of it, so its walks stay close together.
+  private var recoverWait: Duration {
+    let wait = recoverWaits[min(recoverTries, recoverWaits.count - 1)]
+    return cloudPower == nil ? wait : min(wait, .seconds(10))
+  }
 
   private func stopRecovering() {
     recoverTask?.cancel()
@@ -289,7 +294,7 @@ public final class DuskSession {
       if let power = connection.cloudPower {
         Self.close(connection.client)
         cloudPower = power
-        return true
+        return false
       }
       Task {
         guard turn == generation else { return Self.close(connection.client) }
@@ -719,6 +724,7 @@ public final class DuskSession {
     case .connected(let hello, let resumed):
       isLive = true
       streamReady = true
+      cloudPower = nil
       recoverTries = 0
       stopRecovering()
       if resumed {

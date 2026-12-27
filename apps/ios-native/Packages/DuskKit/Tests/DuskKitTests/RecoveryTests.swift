@@ -112,6 +112,24 @@ import Testing
     #expect(await settles { StubProtocol.seen(host: home).contains { $0.url.path == "/api/mobile/presence" } })
   }
 
+  @Test func `a cloud that fell asleep and was woken elsewhere goes live again by itself, without a wake from here`() async throws {
+    let asleep = (503, "{\"error\":\"asleep\"}")
+    answers(home, true)
+    answers(away, false)
+    StubProtocol.set(host: home, "GET /api/events", asleep)
+    StubProtocol.set(host: home, "GET /api/auth/session", auth)
+    let s = try session()
+    await s.start()
+    StubProtocol.set(host: home, "GET /api/auth/session", asleep)
+    #expect(await settles { s.cloudPower == "asleep" })
+    try await Task.sleep(for: .milliseconds(200))
+    #expect(s.cloudPower == "asleep" && !s.isLive)
+    #expect(!StubProtocol.seen(host: home).contains { $0.url.path == "/api/cloud/wake" })
+    answers(home, true)
+    #expect(await settles { s.isLive })
+    #expect(s.cloudPower == nil && s.phase == .connected)
+  }
+
   @Test func `a chat order naming a bot twice is taken, not a crash`() {
     let store = HomeStore()
     _ = store.apply(.botsOrder(botIds: ["a", "b", "a"]))

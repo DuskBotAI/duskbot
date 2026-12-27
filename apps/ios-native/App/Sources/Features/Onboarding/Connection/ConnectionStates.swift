@@ -253,8 +253,8 @@ extension DuskSession {
   }
 }
 
-/// The card Home shows once the place is stuck (design-spec 2.14 Problem card), the wake-slow card after 90s for a
-/// sleeping cloud. Until then the place pill's own glyph is the only sign.
+/// The card Home shows once the place is stuck (design-spec 2.14 Problem card). A sleeping cloud says so and
+/// offers the wake; one being woken says that, and that it is slow after 90s. Until then the place pill's own glyph is the only sign.
 struct ConnectionProblemCard: View {
   @Environment(DuskSession.self) private var session
   @Environment(\.scenePhase) private var scenePhase
@@ -264,16 +264,48 @@ struct ConnectionProblemCard: View {
   private var isCloud: Bool { session.place?.transport == "https" || session.cloudPower != nil }
   private var name: String { session.place?.label ?? (isCloud ? "your dusk cloud" : "your computer") }
 
+  private enum Trouble: Equatable {
+    case unreachable, asleep, waking, slowWake
+  }
+
+  private func trouble(at date: Date) -> Trouble {
+    if let since = session.wakingSince { return date.timeIntervalSince(since) >= 90 ? .slowWake : .waking }
+    switch session.cloudPower {
+    case "waking": return date.timeIntervalSince(grace.downSince ?? date) >= 90 ? .slowWake : .waking
+    case .some: return .asleep
+    case nil: return .unreachable
+    }
+  }
+
+  private func title(_ trouble: Trouble) -> String {
+    switch trouble {
+    case .unreachable: "Can't reach \(name)"
+    case .asleep: "\(name) is asleep"
+    case .waking: "\(name) is waking up"
+    case .slowWake: "\(name) is taking a while to wake"
+    }
+  }
+
+  private func detail(_ trouble: Trouble) -> String {
+    switch trouble {
+    case .unreachable:
+      isCloud ? "Your dusk cloud isn't answering, so new messages can't arrive yet."
+        : "Check that it's on and online, and new messages will arrive once it answers."
+    case .asleep: "Your cloud sleeps while nobody's using it. Waking it takes under a minute."
+    case .waking: "Usually under a minute."
+    case .slowWake: "It usually wakes in under a minute. Try again, or check back in a moment."
+    }
+  }
+
   var body: some View {
     Group {
       if grace.downSince != nil, scenePhase != .background {
         TimelineView(.periodic(from: .now, by: 1)) { context in
           let stage = session.checkingPaused ? .fine : grace.stage(at: context.date, gaveUp: session.placeGaveUp)
-          let slowWake = session.cloudPower != nil && context.date.timeIntervalSince(grace.downSince ?? context.date) >= 90
           Group {
             switch stage {
             case .stuck:
-              card(slowWake: slowWake)
+              card(trouble(at: context.date))
                 .transition(.opacity.combined(with: .offset(y: -6)))
             case .waiting, .fine:
               EmptyView()
@@ -285,36 +317,37 @@ struct ConnectionProblemCard: View {
     }
   }
 
-  private func card(slowWake: Bool) -> some View {
+  private func card(_ trouble: Trouble) -> some View {
     HStack(alignment: .top, spacing: 12) {
       PixelArtView(art: isCloud ? .cloud : .computer, size: 44)
       VStack(alignment: .leading, spacing: 4) {
-        Text(slowWake ? "\(name) is taking a while to wake" : "Can't reach \(name)")
+        Text(title(trouble))
           .font(DuskFont.geist(15, .semibold, relativeTo: .subheadline))
           .foregroundStyle(DuskColor.ink)
-        Text(slowWake ? "It usually wakes in under a minute. Try again, or check back in a moment."
-             : (isCloud ? "Your dusk cloud isn't answering, so new messages can't arrive yet."
-                : "Check that it's on and online, and new messages will arrive once it answers."))
+        Text(detail(trouble))
           .font(DuskFont.geist(14, relativeTo: .footnote))
           .foregroundStyle(DuskColor.inkSecondary)
-        Button {
-          Task {
-            trying = true
-            await session.retry()
-            trying = false
+        if trouble != .waking {
+          Button {
+            if trouble == .asleep { return PlaceWatch.shared.wake(session) }
+            Task {
+              trying = true
+              await session.retry()
+              trying = false
+            }
+          } label: {
+            Text(trouble == .asleep ? "Wake it up" : trying ? "Trying…" : "Try again")
+              .font(DuskFont.geist(15, .semibold, relativeTo: .subheadline))
+              .foregroundStyle(DuskColor.app)
+              .padding(.horizontal, 4)
+              .frame(minHeight: 28)
           }
-        } label: {
-          Text(trying ? "Trying…" : "Try again")
-            .font(DuskFont.geist(15, .semibold, relativeTo: .subheadline))
-            .foregroundStyle(DuskColor.app)
-            .padding(.horizontal, 4)
-            .frame(minHeight: 28)
+          .buttonStyle(.borderedProminent)
+          .buttonBorderShape(.capsule)
+          .tint(DuskColor.ink)
+          .disabled(trying)
+          .padding(.top, 6)
         }
-        .buttonStyle(.borderedProminent)
-        .buttonBorderShape(.capsule)
-        .tint(DuskColor.ink)
-        .disabled(trying)
-        .padding(.top, 6)
       }
       Spacer(minLength: 0)
     }

@@ -37,7 +37,7 @@
   "related": [
     "/use-cases/email-triage",
     "/use-cases/daily-briefing",
-    "/ai-chief-of-staff",
+    "/ai-executive-assistant",
     "/ai-employees"
   ],
   "art": {
@@ -126,7 +126,7 @@
     },
     {
       "q": "can dusk bot work as an ai chief of staff?",
-      "a": "yes, for delegating work. choose **Leader** in a [group chat](/ai-group-chat) to have a lead bot assign tasks.[^2] each bot keeps its own memory. bots don't learn from group chats, so send friday's figures and any relevant excerpts directly to the writer.[^7] see the [ai chief of staff setup](/ai-chief-of-staff)."
+      "a": "yes, for delegating work. choose **Leader** in a [group chat](/ai-group-chat) to have a lead bot assign tasks.[^2] each bot keeps its own memory. bots don't learn from group chats, so send friday's figures and any relevant excerpts directly to the writer.[^7] see the [ai chief of staff setup](/ai-executive-assistant)."
     },
     {
       "q": "does my investor update need access to my inbox?",

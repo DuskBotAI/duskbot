@@ -45,11 +45,7 @@ connect apps, in the sidebar. you sign in on each app's own page.
 - [create a reminder](https://dusk.bot/integrations/slack/create-a-reminder)
 - [create slack canvas](https://dusk.bot/integrations/slack/create-slack-canvas)
 - [slack to-do lists](https://dusk.bot/integrations/slack/create-slack-list-item)
-- [read conversation history](https://dusk.bot/integrations/slack/fetch-conversation-history)
-- [list unread channel messages](https://dusk.bot/integrations/slack/list-unread-channel-messages)
 - [schedule message](https://dusk.bot/integrations/slack/schedule-message)
-- [search messages](https://dusk.bot/integrations/slack/search-messages)
-- [send message](https://dusk.bot/integrations/slack/send-message)
 - [update a message](https://dusk.bot/integrations/slack/update-a-slack-message)
 
 ## connect Slack
@@ -110,6 +106,8 @@ scheduling a message and editing a posted one count as writes, not sends. exclud
 - **find conversations the account cannot access.** a workspace search does not reveal every company discussion.
 - **post with reading access alone.** it can propose text in dusk chat. posting needs the allowed action and follows sending rules.
 - **work overnight on a sleeping desktop.** routines need a running machine. dusk cloud keeps routines running.
+
+see also: [discord](https://dusk.bot/integrations/discord)
 
 ## keep the source beside the claim
 
@@ -184,6 +182,6 @@ keep it read only. drafts can stay in dusk chat.
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**permanently delete one gmail conversation with ai** permanent means every message in it.](https://dusk.bot/integrations/gmail/delete-thread)
 - [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
-- [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
+- [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

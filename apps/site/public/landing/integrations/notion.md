@@ -53,17 +53,8 @@ see also: [airtable](https://dusk.bot/integrations/airtable), [confluence](https
 ## more things a bot can do in Notion
 
 - [add content blocks](https://dusk.bot/integrations/notion/add-multiple-content-blocks)
-- [create comment](https://dusk.bot/integrations/notion/create-comment)
-- [create a page](https://dusk.bot/integrations/notion/create-notion-page)
-- [fetch comments](https://dusk.bot/integrations/notion/fetch-comments)
 - [summarise a page](https://dusk.bot/integrations/notion/get-page-markdown)
-- [add database row](https://dusk.bot/integrations/notion/insert-row-database)
-- [move page](https://dusk.bot/integrations/notion/move-page)
-- [query database with filter](https://dusk.bot/integrations/notion/query-database-with-filter)
-- [replace page content](https://dusk.bot/integrations/notion/replace-page-content)
 - [search pages and databases](https://dusk.bot/integrations/notion/search-notion-pages-and-databases)
-- [update page properties](https://dusk.bot/integrations/notion/update-page)
-- [add or update database rows](https://dusk.bot/integrations/notion/upsert-database-rows)
 
 ## connect Notion
 
@@ -109,8 +100,6 @@ on the first monday of each month at 10 am, read the linked notion onboarding pa
 ```
 
 first monday of the month at 10:00 · a private review in chat
-
-see also: [meeting notes to notion tasks](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
 
 ## what it asks you first
 
@@ -234,8 +223,8 @@ yes. each dusk bot has its own chats and memory. [13] tell it which headings and
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
-- [**openclaw setup without the terminal** the installer is only the start.](https://dusk.bot/alternatives/openclaw-no-setup)
-- [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
+- [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
+- [**how do i create a github issue with ai?** search for the symptom before you file.](https://dusk.bot/integrations/github/create-an-issue)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

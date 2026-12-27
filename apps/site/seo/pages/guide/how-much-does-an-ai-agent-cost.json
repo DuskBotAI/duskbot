@@ -28,7 +28,7 @@
   "related": [
     "/tools/always-on-cost",
     "/guides/claude-subscription-vs-api",
-    "/alternatives/manus",
+    "/vs/manus",
     "/alternatives/poke"
   ],
   "art": {
@@ -58,7 +58,7 @@
     },
     {
       "h": "a budget you can compare with next month",
-      "md": "**write down three costs before subscribing.**\n\n- the product charge\n- the hosting charge\n- the ai charge\n\nmark bundled costs so you don't count them twice. keep currencies, annual commitments and extra-usage rules beside the prices.\n\nwork only at your laptop? you may not need hosting. need a brief before waking? compare machines in the [always-on calculator](/tools/always-on-cost).\n\ntry one small job and time the repairs it needs. [manus](/alternatives/manus) and [poke](/alternatives/poke) have different bundles. a cheap plan still costs attention when the output needs constant repair."
+      "md": "**write down three costs before subscribing.**\n\n- the product charge\n- the hosting charge\n- the ai charge\n\nmark bundled costs so you don't count them twice. keep currencies, annual commitments and extra-usage rules beside the prices.\n\nwork only at your laptop? you may not need hosting. need a brief before waking? compare machines in the [always-on calculator](/tools/always-on-cost).\n\ntry one small job and time the repairs it needs. [manus](/vs/manus) and [poke](/alternatives/poke) have different bundles. a cheap plan still costs attention when the output needs constant repair."
     }
   ],
   "faq": [

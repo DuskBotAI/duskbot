@@ -25,7 +25,7 @@
   ],
   "connectors": [],
   "related": [
-    "/alternatives/manus",
+    "/vs/manus",
     "/ai-teammates",
     "/guides/how-much-does-an-ai-agent-cost"
   ],
@@ -85,7 +85,7 @@
       {
         "label": "research a list of companies",
         "cells": [
-          "[manus](/alternatives/manus) wide research",
+          "[manus](/vs/manus) wide research",
           "manus can research companies in parallel. pro includes wide research. manus is rolling it out to plus and basic."
         ],
         "src": [

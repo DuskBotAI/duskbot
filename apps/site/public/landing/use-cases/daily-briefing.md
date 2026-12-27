@@ -57,7 +57,7 @@ no prep requested in the invite.
 couldn’t read · the loading bay map attached to karim’s email.
 ```
 
-see also: [ai executive assistant](https://dusk.bot/ai-executive-assistant), [ai chief of staff](https://dusk.bot/ai-chief-of-staff)
+see also: [ai executive assistant](https://dusk.bot/ai-executive-assistant), [weekly calendar preview](https://dusk.bot/routines/weekly-calendar-preview)
 
 ![The Connect apps window in dusk bot, listing Gmail, Google Calendar, Google Drive, Slack, GitHub, Notion and more, each with a Connect button.](https://dusk.bot/art/shots/apps.webp?v=e6d21e90)
 
@@ -133,6 +133,6 @@ yes. try claude duet first if you already have pro, max, ultra or team in a supp
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
 - [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
+- [**draft gmail replies with ai, then send them yourself** replies in your drafts, sent by you.](https://dusk.bot/integrations/gmail/create-email-draft)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

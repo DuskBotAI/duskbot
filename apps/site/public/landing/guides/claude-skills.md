@@ -24,8 +24,6 @@ for a document review, that might mean:
 
 write steps you could follow yourself. "compare dates in the draft with the brief" gives it a job. "make it excellent" leaves it guessing.
 
-see also: [read a task in asana](https://dusk.bot/integrations/asana/get-a-task)
-
 ## give claude the folder once
 
 **your method goes in a zip; you do not need to build an app.** on individual plans, the setup as of 12 november 2026 is: [2]

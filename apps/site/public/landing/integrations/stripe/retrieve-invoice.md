@@ -55,7 +55,7 @@ rosewater print asks about its november bill
 ready to use when you write the customer reply.
 ```
 
-see also: [stripe failed payments](https://dusk.bot/routines/stripe-failed-payments-check)
+see also: [stripe](https://dusk.bot/integrations/stripe)
 
 ## set it up
 
@@ -113,11 +113,11 @@ the invoice gives you its status. why it reached that status can take another qu
 
 ## read next
 
-- [**a stripe bot that reads billing before money moves** billing context before a money decision.](https://dusk.bot/integrations/stripe)
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 - [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
 - [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
+- [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

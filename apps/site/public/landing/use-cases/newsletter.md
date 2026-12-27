@@ -49,7 +49,7 @@ closing: what information is usually missing when a job reaches you?
 editorial note: ask sonia before quoting the private notes.
 ```
 
-see also: [claude code for marketing](https://dusk.bot/guides/claude-code-for-marketing), [mailchimp campaign report](https://dusk.bot/routines/mailchimp-campaign-report), [content repurposing](https://dusk.bot/use-cases/content-repurposing)
+see also: [claude code for marketing](https://dusk.bot/guides/claude-code-for-marketing), [mailchimp campaign report](https://dusk.bot/routines/mailchimp-campaign-report), [content repurposing](https://dusk.bot/use-cases/content-repurposing), [youtube](https://dusk.bot/integrations/youtube)
 
 ![A bot called Quill in dusk bot shows a drafted holiday email and asks which of three subject lines should go out.](https://dusk.bot/art/shots/question.webp?v=06bc03a4)
 
@@ -141,10 +141,10 @@ compare against past issues, including the original announcement date.
 ## read next
 
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
-- [**remember what you finished before friday slips away** keep the evidence underneath each win.](https://dusk.bot/routines/friday-wins-summary)
 - [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
 - [**claude vs chatgpt for writing, research and everyday work** five projects or five files per project.](https://dusk.bot/vs/claude-vs-chatgpt)
 - [**draft job application answers from work you actually did** every answer starts with your own work.](https://dusk.bot/use-cases/job-applications)
 - [**an ai agent for the shop work between orders** order facts ready, customer reply drafted.](https://dusk.bot/for/ecommerce)
+- [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

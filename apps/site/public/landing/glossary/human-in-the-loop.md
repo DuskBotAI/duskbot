@@ -24,7 +24,7 @@ a bot stops and asks when the choice is yours. demo data.
 
 **dennis finds two recordings with the same concert title.** in this example, an agent proposes removing the shorter one. dennis asks for the running times and the recording dates. the short one is a rehearsal he wants to keep. he rejects the deletion while both recordings still exist.
 
-see also: [ai agent sandbox](https://dusk.bot/glossary/ai-agent-sandbox), [computer-use agent](https://dusk.bot/glossary/computer-use-agent)
+see also: [computer-use agent](https://dusk.bot/glossary/computer-use-agent)
 
 ## give the reviewer a real decision
 
@@ -63,8 +63,8 @@ no. the agent can gather filenames and dates on its own. reserve your attention 
 ## read next
 
 - [**is it safe to let ai control your computer?** a signed-in browser can still send mail.](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
+- [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 - [**claude code --dangerously-skip-permissions: what it does, and safer ways** what still prompts in bypass mode.](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
-- [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**is openclaw safe to use?** sandboxing is off by default.](https://dusk.bot/guides/is-openclaw-safe)
 - [**what is mcp, and why would a bot need it?** connect the bot to where the work lives.](https://dusk.bot/guides/what-is-mcp)

@@ -42,7 +42,7 @@ monthly prices in us dollars as of 28 december 2026.
 | scheduled reports [2] [8] | describe the routine in chat. on your computer, keep the app open and the computer awake | daily briefs and routines that post to slack [15] | the gateway runs the schedule and needs to stay on [17] |
 | app access [2] [9] | 60+ connected apps. set access per bot, including read-only | lindy lists 3,000+ integrations and supports mcp | gmail, github and browser tools [3] |
 
-see also: [lindy alternatives](https://dusk.bot/alternatives/lindy), [manus vs dusk bot](https://dusk.bot/vs/manus)
+see also: [lindy alternatives](https://dusk.bot/alternatives/lindy)
 
 ## is openclaw cheaper than lindy for two people?
 
@@ -135,11 +135,11 @@ yes with lindy, which hosts the routine. [1] [15] openclaw needs its gateway run
 
 ## read next
 
-- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
+- [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
 - [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
+- [**should i use manus or dusk bot?** what the two $20 plans cover.](https://dusk.bot/vs/manus)
 - [**what's the difference between openclaw and claude code?** what your $20 claude plan covers.](https://dusk.bot/vs/openclaw-vs-claude)
 - [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 - [**what can i use instead of genspark?** claw still spends credits in local mode.](https://dusk.bot/alternatives/genspark)
-- [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

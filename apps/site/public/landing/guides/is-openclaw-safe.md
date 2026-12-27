@@ -57,6 +57,8 @@ use `openclaw update --dry-run` to preview the changes. make a backup, then run 
 
 sandboxing is a separate setting. set `agents.defaults.sandbox.mode` to `all` to include every session by default. [12] even then, `tools.elevated` can let commands run outside the sandbox. if the job needs no commands, deny `exec` in the tool policy. [15]
 
+see also: [openclaw vs dusk bot](https://dusk.bot/vs/openclaw)
+
 ## can an email trick openclaw if only i can message it?
 
 **yes. the sender controls the text you ask openclaw to summarise.** an email could include instructions to forward an earlier invoice to a different address. that's prompt injection. a web page can do the same. [8]
@@ -135,9 +137,9 @@ no. an advisory tells you which versions have a flaw and which fix it. the malic
 
 - [**which self-hosted ai agent should i run?** can a $12 server run the model too?](https://dusk.bot/guides/self-hosted-ai-agent)
 - [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
-- [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
 - [**claude code --dangerously-skip-permissions: what it does, and safer ways** what still prompts in bypass mode.](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
 - [**do i need a vps for openclaw?** the $12 vps costs $15.60 with daily backups.](https://dusk.bot/alternatives/openclaw-hosting)
-- [**openclaw setup without the terminal** the installer is only the start.](https://dusk.bot/alternatives/openclaw-no-setup)
+- [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
+- [**what does human in the loop mean?** decide while you can still change the result.](https://dusk.bot/glossary/human-in-the-loop)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

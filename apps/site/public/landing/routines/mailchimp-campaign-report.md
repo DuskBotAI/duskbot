@@ -37,6 +37,8 @@ write "unavailable" for a missing figure. use 0 only when the report gives 0. fl
 
 in dusk bot, use **connect apps** to [connect mailchimp](https://dusk.bot/integrations/mailchimp) through your own composio account. [2] give the bot read access to the campaign list and reports. [3] replace “winter glaze list” with your audience name.
 
+see also: [todoist](https://dusk.bot/integrations/todoist)
+
 ## what comes back
 
 an example, not a real run
@@ -112,8 +114,6 @@ a larger segment can produce more clicks even when a smaller share of its recipi
 **the summary appears in the bot’s chat.** for a single newsletter, opening the report in mailchimp is quicker. for regular sends, paste [the daily message](https://dusk.bot/routines/mailchimp-campaign-report#the-message) into dusk bot, a desktop app for running ai bots. the reply shows the schedule and next runs. [1]
 
 if the summary doesn’t arrive, look at recent runs in the bot’s side panel. a local routine needs your computer awake and dusk bot open. if you return less than 12 hours late, the routine runs once. dusk bot skips older runs. [1]
-
-see also: [friday wins summary](https://dusk.bot/routines/friday-wins-summary)
 
 ![The Routines panel beside a bot's chat in dusk bot: an inbox sweep every 2 hours from 7 AM to 11 PM, and one for each new support email, both switched on.](https://dusk.bot/art/shots/routines.webp?v=1401c246)
 

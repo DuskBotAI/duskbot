@@ -41,7 +41,7 @@ sheet target £0.19 each before delivery | in stock at one pack
 shipping unknown | confirm the delivered total before ordering
 ```
 
-see also: [competitor pricing changes](https://dusk.bot/routines/competitor-pricing-page-check), [google sheets](https://dusk.bot/integrations/google-sheets)
+see also: [google sheets](https://dusk.bot/integrations/google-sheets)
 
 ## write down what your target buys
 
@@ -85,6 +85,8 @@ the new pack costs £0.20 per eyelet. the bot flags the pack change. eileen keep
 
 an illustration with made-up names and numbers.
 
+see also: [competitor monitoring](https://dusk.bot/use-cases/competitor-monitoring)
+
 ## mistakes people make
 
 **rounding down to trigger the target**
@@ -118,7 +120,7 @@ only if a run sees it. local runs need dusk open and the machine awake. [3] use 
 - [**can ai fill out a web form from a spreadsheet?** see the answers before the bot types.](https://dusk.bot/use-cases/form-filling)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**add new records to the end of a google sheets table** new entries after the table you chose.](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet)
-- [**copy one google sheets tab into another spreadsheet** the briefing tab goes where you need it.](https://dusk.bot/integrations/google-sheets/copy-sheet-to-another-spreadsheet)
-- [**start a named google spreadsheet where it belongs** a named spreadsheet with its location checked.](https://dusk.bot/integrations/google-sheets/create-a-google-sheet)
+- [**what is a browser agent?** look at the filters behind the answer.](https://dusk.bot/glossary/browser-agent)
+- [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -35,11 +35,6 @@ on a new bot an email or a payment waits for your **Allow**. other sends go out,
 
 see also: [confluence](https://dusk.bot/integrations/confluence)
 
-## more things a bot can do in Jira
-
-- [add issue comment](https://dusk.bot/integrations/jira/add-comment)
-- [assign an issue](https://dusk.bot/integrations/jira/assign-issue)
-
 ## connect Jira
 
 1. open **Connected apps** in the sidebar.
@@ -157,8 +152,8 @@ give the bot your real status rule and verify a first example.
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**how do i triage github issues with ai?** two similar reports, one useful question.](https://dusk.bot/routines/github-issue-triage)
 - [**triage bug reports before they reach an engineer** give the engineer a better starting point.](https://dusk.bot/use-cases/bug-triage)
-- [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
-- [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
+- [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
+- [**how do i create a github issue with ai?** search for the symptom before you file.](https://dusk.bot/integrations/github/create-an-issue)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

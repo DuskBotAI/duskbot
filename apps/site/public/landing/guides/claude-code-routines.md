@@ -34,7 +34,7 @@ that suits a recurring code review. a household reminder probably needs less set
 
 those ceilings count different things. 100 account runs does not give one recurring task a one-minute interval. the old name survives in the setup address.
 
-see also: [claude code for marketing](https://dusk.bot/guides/claude-code-for-marketing)
+see also: [grok bot routines](https://dusk.bot/guides/grok-tasks)
 
 ## three timers, three different homes
 
@@ -120,10 +120,10 @@ see also: [ai routine](https://dusk.bot/glossary/ai-routine)
 ## read next
 
 - [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
+- [**how do i use claude code for marketing?** does a $50 order qualify?](https://dusk.bot/guides/claude-code-for-marketing)
 - [**how do i use claude code from my phone?** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
 - [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 - [**what is an always-on ai agent?** will the report be ready by 7 am?](https://dusk.bot/glossary/always-on-ai-agent)
 - [**what is a background agent?** know what you will come back to.](https://dusk.bot/glossary/background-agent)
-- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

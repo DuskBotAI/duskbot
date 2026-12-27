@@ -61,7 +61,7 @@ final-final.pdf
 no files changed.
 ```
 
-see also: [add table in excel](https://dusk.bot/integrations/excel/add-table), [search workbook files in excel](https://dusk.bot/integrations/excel/search-drive-files), [dropbox inbox folder sort](https://dusk.bot/routines/dropbox-inbox-folder-sort)
+see also: [dropbox inbox folder sort](https://dusk.bot/routines/dropbox-inbox-folder-sort), [airtable](https://dusk.bot/integrations/airtable)
 
 ## what if two files get the same name?
 
@@ -180,8 +180,8 @@ dusk cloud gets a read-only copy of a folder you share. it can’t move the orig
 - [**claude code for non-developers** was saturday ever confirmed?](https://dusk.bot/guides/claude-code-for-non-developers)
 - [**a dropbox bot for files that arrive out of order** settle the destination before moving the file.](https://dusk.bot/integrations/dropbox)
 - [**how do i connect google drive to claude?** ask for the current copy in drive.](https://dusk.bot/integrations/google-drive)
-- [**put a new google drive folder in the right place** a new folder with a known parent.](https://dusk.bot/integrations/google-drive/create-a-folder)
 - [**move the exact drive file into its agreed folder** the right file, moved to the agreed folder.](https://dusk.bot/integrations/google-drive/move-file)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
+- [**an ai agent for the shop work between orders** order facts ready, customer reply drafted.](https://dusk.bot/for/ecommerce)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

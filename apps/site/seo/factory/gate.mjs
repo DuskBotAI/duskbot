@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const seo = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), site = path.join(seo, '..');
+const seo = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP = new Set(['path', 'type', 'keyword', 'keywords', 'tags', 'related', 'art', 'sources', 'review', 'updated', 'competitor', 'nav', 'title', 'description', 'og_line']);
 const strings = (v) => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : []);
 // the kinds that are about giving a bot a job, where dusk bot is the subject
@@ -40,7 +40,7 @@ if (files.length && process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const f of files) for (const p of lint(JSON.parse(fs.readFileSync(f, 'utf8')))) { bad++; console.log(`problem: ${path.basename(f)}: ${p}`); }
   const run = spawnSync(process.execPath, [path.join(seo, 'check.mjs'), ...files], { env: { ...process.env, DUSK_SEO_DRAFT: '1', SEO_ALIKE_MAX: '0.2' }, encoding: 'utf8' });
   const only = files.map((f) => JSON.parse(fs.readFileSync(f, 'utf8')).path);
-  console.log((run.stdout + run.stderr).split('\n').filter((l) => /^problem|^all checks|^\d+ problems|Error/.test(l) || (/^warning/.test(l) && only.some((p) => l.includes(`${p}:`)))).join('\n'));
+  console.log((run.stdout + run.stderr).split('\n').filter((l) => /^problem|^all checks|^\d+ problems|Error/.test(l) || (l.startsWith('warning') && only.some((p) => l.includes(`${p}:`)))).join('\n'));
   if (bad || run.status) { console.log(`gate: ${bad} rule problems, check exit ${run.status}`); process.exit(1); }
   console.log('gate: ready');
 }

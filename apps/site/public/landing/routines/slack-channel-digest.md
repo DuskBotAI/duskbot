@@ -39,7 +39,7 @@ weekdays at 17:30, in your chosen time zone; covers that day in the named channe
 
 slack read access to the chosen workspace and channels, with history, thread reads and message links
 
-see also: [read conversation history in slack](https://dusk.bot/integrations/slack/fetch-conversation-history), [list unread channel messages in slack](https://dusk.bot/integrations/slack/list-unread-channel-messages)
+see also: [weekly google docs report](https://dusk.bot/routines/google-docs-weekly-report-draft)
 
 ![The Routines panel beside a bot's chat in dusk bot: an inbox sweep every 2 hours from 7 AM to 11 PM, and one for each new support email, both switched on.](https://dusk.bot/art/shots/routines.webp?v=1401c246)
 
@@ -96,6 +96,8 @@ name the channel it could not read. save silence for days it read successfully.
 
 find the confirming reply and link it.
 
+see also: [create slack canvas in slack](https://dusk.bot/integrations/slack/create-slack-canvas)
+
 the best catch-up is short enough to read before you open slack again.
 
 ## questions
@@ -126,6 +128,6 @@ the best catch-up is short enough to read before you open slack again.
 - [**turn a request into a slack reminder** a reminder with a clear recipient.](https://dusk.bot/integrations/slack/create-a-reminder)
 - [**how do i create a to-do list in slack?** turn a slack message into a task.](https://dusk.bot/integrations/slack/create-slack-list-item)
 - [**queue a slack message for later** choose the time before it is queued.](https://dusk.bot/integrations/slack/schedule-message)
-- [**find the slack message behind a question** a focused search beats a remembered phrase.](https://dusk.bot/integrations/slack/search-messages)
+- [**correct the slack message people already have** one existing message, corrected carefully.](https://dusk.bot/integrations/slack/update-a-slack-message)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -97,8 +97,6 @@ if a customer answer needs [hubspot](https://dusk.bot/integrations/hubspot) reco
 
 use the order record for shipment status. the message history alone can't tell you the parcel shipped.
 
-see also: [ai you text alternatives](https://dusk.bot/alternatives/ai-assistant-you-text)
-
 ## give the reply a source it can point to
 
 **give the customer a date someone can stand behind.** name the conversations in the support handover file, then let the bot find the matching business history.
@@ -106,6 +104,8 @@ see also: [ai you text alternatives](https://dusk.bot/alternatives/ai-assistant-
 keep exceptions, such as a refund outside policy, with a person. have the draft name the information it still needs.
 
 if the lookup fails, report the missing history. a familiar customer name is no substitute for the order details.
+
+see also: [intercom](https://dusk.bot/integrations/intercom)
 
 ## before enabling customer replies
 
@@ -148,11 +148,11 @@ save the approved contact details in the bot’s memory notes.
 
 ## read next
 
-- [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
-- [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
-- [**find the canva design someone shared with you** the shared design you were trying to find.](https://dusk.bot/integrations/canva/list-user-designs)
-- [**make a real excel table from the range you choose** a table with its boundaries agreed.](https://dusk.bot/integrations/excel/add-table)
-- [**find the excel workbook before reading its cells** find candidate workbooks before opening.](https://dusk.bot/integrations/excel/search-drive-files)
+- [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
+- [**how do i create a github issue with ai?** search for the symptom before you file.](https://dusk.bot/integrations/github/create-an-issue)
+- [**how do i search github issues and pull requests with ai?** from a bug report to the proposed fix.](https://dusk.bot/integrations/github/search-issues-and-pull-requests)
+- [**apply one gmail filing decision to a batch of messages** file the notices. keep the customer replies.](https://dusk.bot/integrations/gmail/batch-modify-gmail-messages)
+- [**draft gmail replies with ai, then send them yourself** replies in your drafts, sent by you.](https://dusk.bot/integrations/gmail/create-email-draft)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

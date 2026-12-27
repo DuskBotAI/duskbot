@@ -35,9 +35,7 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-## more things a bot can do in Canva
-
-- [find designs](https://dusk.bot/integrations/canva/list-user-designs)
+see also: [claude connectors](https://dusk.bot/guides/claude-connectors)
 
 ## connect Canva
 
@@ -155,11 +153,11 @@ name a ready-for-handoff folder and keep uncertain versions out.
 
 ## read next
 
-- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**a morning digest of unresolved sentry errors** one issue can explain a noisy night.](https://dusk.bot/routines/sentry-error-digest)
-- [**which urgent zendesk tickets still need an owner?** start the shift with unclaimed urgent work.](https://dusk.bot/routines/zendesk-urgent-tickets)
 - [**give the next support shift a ticket handoff** pick up where the last shift left off.](https://dusk.bot/use-cases/customer-support-inbox)
-- [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
+- [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
+- [**how do i create a github issue with ai?** search for the symptom before you file.](https://dusk.bot/integrations/github/create-an-issue)
+- [**how do i search github issues and pull requests with ai?** from a bug report to the proposed fix.](https://dusk.bot/integrations/github/search-issues-and-pull-requests)
+- [**apply one gmail filing decision to a batch of messages** file the notices. keep the customer replies.](https://dusk.bot/integrations/gmail/batch-modify-gmail-messages)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -46,7 +46,7 @@ read incomplete: the studio changelog wouldn't load. last good baseline kept.
 the other pages read successfully had no reportable changes.
 ```
 
-see also: [competitor pricing changes](https://dusk.bot/routines/competitor-pricing-page-check)
+see also: [price monitoring](https://dusk.bot/use-cases/price-monitoring)
 
 ## save the qualifications with the price
 

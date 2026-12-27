@@ -13,8 +13,7 @@
   ],
   "related": [
     "/use-cases/market-research",
-    "/guides/how-much-does-an-ai-agent-cost",
-    "/alternatives/manus"
+    "/guides/how-much-does-an-ai-agent-cost"
   ],
   "competitor": {
     "key": "manus",
@@ -166,7 +165,7 @@
     },
     {
       "q": "is manus still part of meta?",
-      "a": "no. manus said on 1 september 2026 that it had resumed independent operations, led by its founding team.[^21] meta’s acquisition was announced in december 2025. china ordered the deal reversed in april 2026.[^1][^12] the [manus alternatives guide](/alternatives/manus) covers what changed for existing accounts."
+      "a": "no. manus said on 1 september 2026 that it had resumed independent operations, led by its founding team.[^21] meta’s acquisition was announced in december 2025. china ordered the deal reversed in april 2026.[^1][^12] the [manus alternatives guide](/vs/manus) covers what changed for existing accounts."
     }
   ],
   "sources": [

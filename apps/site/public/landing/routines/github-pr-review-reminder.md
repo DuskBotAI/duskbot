@@ -30,7 +30,7 @@ weekdays at 10 am, just before your review block
 
 github read only for open pull requests, their details and requested reviewers [3]. enter your repository and reviewer handle in the message.
 
-see also: [gitlab merge request digest](https://dusk.bot/routines/gitlab-merge-request-digest), [github](https://dusk.bot/integrations/github)
+see also: [gitlab merge request digest](https://dusk.bot/routines/gitlab-merge-request-digest), [github issue triage](https://dusk.bot/routines/github-issue-triage)
 
 ## what comes back
 
@@ -78,11 +78,11 @@ if you need a second pair of eyes immediately, ask a teammate directly. a mornin
 
 ## read next
 
-- [**how do i triage github issues with ai?** two similar reports, one useful question.](https://dusk.bot/routines/github-issue-triage)
+- [**a github bot that reads the work before you weigh in** issues and pull requests, with context.](https://dusk.bot/integrations/github)
 - [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
-- [**close a specific github issue after you confirm the outcome** close the issue for the reason you chose.](https://dusk.bot/integrations/github/close-an-issue)
-- [**write the github issue comment that moves things along** the right comment on the right issue.](https://dusk.bot/integrations/github/create-an-issue-comment)
-- [**read one github pull request before the next decision** start with the exact pull request.](https://dusk.bot/integrations/github/get-a-pull-request)
-- [**get a github issue list with the filters you mean** the queue, narrowed to your question.](https://dusk.bot/integrations/github/list-repository-issues)
+- [**how do i search github issues and pull requests with ai?** from a bug report to the proposed fix.](https://dusk.bot/integrations/github/search-issues-and-pull-requests)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**how do i create a github issue with ai?** search for the symptom before you file.](https://dusk.bot/integrations/github/create-an-issue)
+- [**triage bug reports before they reach an engineer** give the engineer a better starting point.](https://dusk.bot/use-cases/bug-triage)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

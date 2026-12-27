@@ -28,8 +28,6 @@ ask these five questions about any tool:
 - can you limit each app to read only?
 - is there one button that stops it?
 
-see also: [agent vs chatbot](https://dusk.bot/vs/ai-agent-vs-chatbot)
-
 ## does a sandbox protect my accounts?
 
 **a sandbox alone won’t protect your accounts.** it gives the agent a separate workspace that limits what it can reach on your computer. sign in to your inbox inside the sandbox and the agent can still read your mail. [4]
@@ -41,6 +39,8 @@ when a job needs a login, sign in to that account alone. i’d keep these out of
 - your bank, brokerage and tax accounts
 - your password manager and the inbox that gets your password reset links
 - admin accounts for systems other people rely on
+
+see also: [ai agent sandbox](https://dusk.bot/glossary/ai-agent-sandbox)
 
 ## can a website or email trick an ai agent?
 
@@ -132,9 +132,9 @@ only for work you can undo, with private data out of reach. try a job where you 
 
 - [**is openclaw safe to use?** sandboxing is off by default.](https://dusk.bot/guides/is-openclaw-safe)
 - [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
-- [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 - [**what is a browser agent?** look at the filters behind the answer.](https://dusk.bot/glossary/browser-agent)
 - [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)
 - [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

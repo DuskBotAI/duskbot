@@ -18,7 +18,7 @@ give the destination, wording, time and time zone. once queued, slack posts it l
 
 the connected account must belong to the destination channel. for a thread, link the original message. layout attachments mean formatting here; document uploads need another action.
 
-find the thread to answer with [search messages](https://dusk.bot/integrations/slack/search-messages). for a nudge only to yourself, a [reminder](https://dusk.bot/integrations/slack/create-a-reminder) suits better.
+find the thread to answer with [search messages](https://dusk.bot/integrations/slack). for a nudge only to yourself, a [reminder](https://dusk.bot/integrations/slack/create-a-reminder) suits better.
 
 see also: [slack channel digest](https://dusk.bot/routines/slack-channel-digest)
 
@@ -83,13 +83,10 @@ the permissions Slack asks for to run it: `chat:write`.
 ## more a bot can do in Slack
 
 - [add reaction to message](https://dusk.bot/integrations/slack/add-reaction-to-message)
-- [send message](https://dusk.bot/integrations/slack/send-message)
 - [update a message](https://dusk.bot/integrations/slack/update-a-slack-message)
 - [create a reminder](https://dusk.bot/integrations/slack/create-a-reminder)
 - [slack to-do lists](https://dusk.bot/integrations/slack/create-slack-list-item)
-- [read conversation history](https://dusk.bot/integrations/slack/fetch-conversation-history)
-- [list unread channel messages](https://dusk.bot/integrations/slack/list-unread-channel-messages)
-- [search messages](https://dusk.bot/integrations/slack/search-messages)
+- [create slack canvas](https://dusk.bot/integrations/slack/create-slack-canvas)
 
 [everything a bot can do in Slack](https://dusk.bot/integrations/slack)
 
@@ -145,8 +142,8 @@ state the time zone and compare it with the confirmed delivery time.
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**turn your handover notes into a new slack canvas** a new canvas for a specific handover.](https://dusk.bot/integrations/slack/create-slack-canvas)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 - [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
+- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

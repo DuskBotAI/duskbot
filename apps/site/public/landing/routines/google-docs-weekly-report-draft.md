@@ -32,7 +32,7 @@ fridays at 3pm in your time zone, after the last work-log update
 
 google docs reads by id, document search and permission to create a document from the approved draft
 
-see also: [google docs](https://dusk.bot/integrations/google-docs)
+see also: [google docs](https://dusk.bot/integrations/google-docs), [job applications](https://dusk.bot/use-cases/job-applications)
 
 ## what comes back
 
@@ -52,8 +52,6 @@ create this draft?
 - **cap the length.** ask for one sentence per outcome when the report goes into a larger update.
 - **choose the evidence.** name the tab holding sign-offs if several tabs discuss the same work. a plan in monday’s notes can change by friday.
 
-see also: [meeting notes to notion tasks](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
-
 ## when it goes wrong
 
 - **old news fills the draft.** use dates inside the work log. the document’s last edit can belong to a spelling fix in an old entry.
@@ -65,6 +63,8 @@ see also: [meeting notes to notion tasks](https://dusk.bot/routines/notion-meeti
 **look for the entry that confirms the work happened.** “proof due friday” belongs under plans. “buyer approved the proof” can go under outcomes. keep the tab and date so the reader can find the same line.
 
 if the team needs an audited report with signed figures, use its reporting process. dusk bot can prepare prose for review.
+
+see also: [mailchimp campaign report](https://dusk.bot/routines/mailchimp-campaign-report)
 
 ## questions
 
@@ -85,9 +85,9 @@ if the team needs an audited report with signed figures, use its reporting proce
 ## read next
 
 - [**an end-of-day digest of the slack channels you choose** read the decisions, then follow the thread.](https://dusk.bot/routines/slack-channel-digest)
+- [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
 - [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
 - [**repurpose an article without losing the advice** shorter copy can still keep the caveat.](https://dusk.bot/use-cases/content-repurposing)
-- [**draft job application answers from work you actually did** every answer starts with your own work.](https://dusk.bot/use-cases/job-applications)
 - [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
 - [**what is an ai routine?** give the repeat job a finish line.](https://dusk.bot/glossary/ai-routine)
 

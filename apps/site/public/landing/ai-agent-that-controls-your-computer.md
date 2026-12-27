@@ -25,7 +25,7 @@ a browser agent works only on web pages. it can download an invoice from a suppl
 | a separate desktop on dusk cloud [1] [2] | you want to download invoices while your laptop sleeps, or keep a mistake away from your own files | plus costs $20 a month for personal use. pro costs $50 a month and includes a work license [4] |
 | a private desktop on your server [1] [7] | you already have a server and want to run the job there | you maintain the server and bring your own ai |
 
-see also: [browser agent](https://dusk.bot/glossary/browser-agent), [price monitoring](https://dusk.bot/use-cases/price-monitoring)
+see also: [browser agent](https://dusk.bot/glossary/browser-agent), [computer-use agent](https://dusk.bot/glossary/computer-use-agent), [price monitoring](https://dusk.bot/use-cases/price-monitoring)
 
 ![The Computer screen in dusk bot's settings, under the heading where your bots live: this computer is online and current, with a second row to add a cloud or your own server.](https://dusk.bot/art/shots/computer.webp?v=3dc119ed)
 
@@ -73,8 +73,6 @@ a new bot starts on **Full access**. here’s what each [approval level](https:/
 | **Approve for me** | the ai reviews routine steps. you decide the rest, including sends through connected apps. |
 
 on **Full access**, messages, comments and posts through connected apps can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first. if you choose **Allow a daily amount**, even emails can go out without asking.
-
-see also: [competitor pricing changes](https://dusk.bot/routines/competitor-pricing-page-check)
 
 ## what jobs are worth handing over?
 
@@ -131,11 +129,11 @@ yes. you can text a dusk bot and answer approval requests from your phone. keep 
 
 ## read next
 
-- [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)
 - [**claude code for non-developers** was saturday ever confirmed?](https://dusk.bot/guides/claude-code-for-non-developers)
 - [**does claude cowork work on windows and linux?** try the computer you already have.](https://dusk.bot/guides/claude-cowork-windows)
-- [**openclaw setup without the terminal** the installer is only the start.](https://dusk.bot/alternatives/openclaw-no-setup)
 - [**can i use my chatgpt subscription with openclaw?** which login uses your plan and what costs extra.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
 - [**what is the best model for openclaw?** compare the cost of the same job on each model.](https://dusk.bot/guides/best-model-for-openclaw)
+- [**how many scheduled tasks can you have in chatgpt?** one weekday briefing uses one slot.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
+- [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -71,14 +71,11 @@ the permissions Slack asks for to run it: `reactions:write`.
 
 ## more a bot can do in Slack
 
-- [search messages](https://dusk.bot/integrations/slack/search-messages)
 - [schedule message](https://dusk.bot/integrations/slack/schedule-message)
-- [send message](https://dusk.bot/integrations/slack/send-message)
 - [update a message](https://dusk.bot/integrations/slack/update-a-slack-message)
 - [create a reminder](https://dusk.bot/integrations/slack/create-a-reminder)
 - [slack to-do lists](https://dusk.bot/integrations/slack/create-slack-list-item)
-- [read conversation history](https://dusk.bot/integrations/slack/fetch-conversation-history)
-- [list unread channel messages](https://dusk.bot/integrations/slack/list-unread-channel-messages)
+- [create slack canvas](https://dusk.bot/integrations/slack/create-slack-canvas)
 
 [everything a bot can do in Slack](https://dusk.bot/integrations/slack)
 
@@ -137,6 +134,6 @@ look at who already added that emoji.
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**turn your handover notes into a new slack canvas** a new canvas for a specific handover.](https://dusk.bot/integrations/slack/create-slack-canvas)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

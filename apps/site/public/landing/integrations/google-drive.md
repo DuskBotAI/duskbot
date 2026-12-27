@@ -44,12 +44,8 @@ see also: [gmail](https://dusk.bot/integrations/gmail)
 
 ## more things a bot can do in Google Drive
 
-- [create a folder](https://dusk.bot/integrations/google-drive/create-a-folder)
-- [create permission](https://dusk.bot/integrations/google-drive/create-permission)
-- [export workspace file](https://dusk.bot/integrations/google-drive/export-google-workspace-file)
 - [find file](https://dusk.bot/integrations/google-drive/find-file)
 - [move a file](https://dusk.bot/integrations/google-drive/move-file)
-- [upload file](https://dusk.bot/integrations/google-drive/upload-file)
 
 ## connect Google Drive
 
@@ -220,6 +216,6 @@ claude creates a local file if you ask for a document without naming google. ask
 - [**sort a dropbox inbox without guessing where files belong** see both paths before a file moves.](https://dusk.bot/routines/dropbox-inbox-folder-sort)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**a dropbox bot for files that arrive out of order** settle the destination before moving the file.](https://dusk.bot/integrations/dropbox)
-- [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
+- [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -76,8 +76,6 @@ on the first weekday of each month at 10, read the customer list in your memory 
 
 first weekday of the month at 10:00 · a customer billing brief with dates and unanswered questions
 
-see also: [stripe failed payments](https://dusk.bot/routines/stripe-failed-payments-check)
-
 ## what it asks you first
 
 **keep the refund decision beside the customer, charge, currency and amount.** refunds, charges, transfers and invoice payments count as sends. with **ask every time**, they wait for **allow**.
@@ -165,6 +163,6 @@ see also: [shopify](https://dusk.bot/integrations/shopify)
 - [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
 - [**should i use dusk bot or grok bot?** what you pay when your laptop sleeps.](https://dusk.bot/vs/grok-bot)
 - [**a clickup bot that catches the timer still running** find the open timer before you total the week.](https://dusk.bot/integrations/clickup)
-- [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
+- [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

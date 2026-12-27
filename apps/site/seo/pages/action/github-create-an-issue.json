@@ -28,8 +28,7 @@
   ],
   "related": [
     "/integrations/github",
-    "/integrations/github/add-labels-to-an-issue",
-    "/integrations/github/close-an-issue"
+    "/integrations/github/add-labels-to-an-issue"
   ],
   "art": {
     "logo": "github",

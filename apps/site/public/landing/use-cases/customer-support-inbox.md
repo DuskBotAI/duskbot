@@ -41,7 +41,7 @@ example handoff
 #703 | latest comment has no readable text. open the ticket.
 ```
 
-see also: [zendesk urgent tickets](https://dusk.bot/routines/zendesk-urgent-tickets), [zendesk](https://dusk.bot/integrations/zendesk), [unanswered intercom conversations](https://dusk.bot/routines/intercom-unanswered-conversations), [intercom](https://dusk.bot/integrations/intercom)
+see also: [intercom](https://dusk.bot/integrations/intercom), [zendesk](https://dusk.bot/integrations/zendesk)
 
 ![A dusk bot chat where a bot called Echo sums up five new emails, says two need a reply, and lists all five in a table by priority, sender and subject.](https://dusk.bot/art/shots/inbox.webp?v=036f12df)
 
@@ -122,7 +122,7 @@ keep the ticket number in the handoff. an agent can open the original before tak
 - [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
 - [**a figma bot that gathers the handoff details** comments and components, ready for review.](https://dusk.bot/integrations/figma)
 - [**a hubspot assistant for the customer handover** know the account before the kickoff call.](https://dusk.bot/integrations/hubspot)
-- [**a morning digest of unresolved sentry errors** one issue can explain a noisy night.](https://dusk.bot/routines/sentry-error-digest)
 - [**an ai agent for the shop work between orders** order facts ready, customer reply drafted.](https://dusk.bot/for/ecommerce)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

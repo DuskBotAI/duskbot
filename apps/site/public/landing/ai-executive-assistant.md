@@ -49,6 +49,8 @@ the $70 total includes the work license. your ai provider bills you separately f
 3. open **about me** in **settings**. add your name, time zone and writing preferences. every bot sees those details. [2]
 4. ask for today's agenda in chat. compare the times with your calendar. do this two days in a row before you schedule the brief.
 
+see also: [daily briefing](https://dusk.bot/use-cases/daily-briefing)
+
 ## what should be in my morning brief?
 
 **list what you owe before each meeting.** the calendar tells you when the client will call. the email tells you they expect a quote first.
@@ -151,8 +153,6 @@ leave the sheet unchanged.
 
 if other bots cover sales or support, make the chief of staff the **Leader** in a [group chat](https://dusk.bot/ai-group-chat). it can ask them for updates and bring you one answer. each bot keeps its own app permissions. [3]
 
-see also: [ai chief of staff](https://dusk.bot/ai-chief-of-staff)
-
 ## questions
 
 ### is there a free ai executive assistant?
@@ -189,11 +189,11 @@ only for part of the job. keep a person in charge of priorities and sensitive co
 
 ## read next
 
-- [**what’s in my daily brief from gmail and google calendar?** what needs a reply before your first meeting.](https://dusk.bot/use-cases/daily-briefing)
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
 - [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
+- [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

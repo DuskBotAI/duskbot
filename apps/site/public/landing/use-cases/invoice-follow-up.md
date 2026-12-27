@@ -70,7 +70,7 @@ read only also blocks invoice edits and money movement. [3] emails, charges and 
 
 **catch the disputed total before it becomes an awkward email.** put conflicting evidence together: partial payments, changed due dates and missing records belong in the review. newer-looking does not always mean right.
 
-leave disputes, late fees and accounting decisions to someone who knows the account. use the [receipts sweep](https://dusk.bot/routines/weekly-receipts-sweep) for expenses.
+leave disputes, late fees and accounting decisions to someone who knows the account. use the [receipts sweep](https://dusk.bot/use-cases/expense-reports) for expenses.
 
 local runs need dusk open and the machine awake. if monday's review is missing, open the routine in the bot's side panel for its recent runs.
 
@@ -148,7 +148,7 @@ look for new payments, disputes and changed dates first.
 - [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**draft gmail replies with ai, then send them yourself** replies in your drafts, sent by you.](https://dusk.bot/integrations/gmail/create-email-draft)
-- [**revise a gmail draft without starting over** shorter draft, same files attached.](https://dusk.bot/integrations/gmail/update-draft)
-- [**which of yesterday's failed stripe payments still need attention?** a failed attempt can end in a paid order.](https://dusk.bot/routines/stripe-failed-payments-check)
+- [**how does ai email triage work in gmail and outlook?** who needs a reply and by when.](https://dusk.bot/use-cases/email-triage)
+- [**an ai agent for the shop work between orders** order facts ready, customer reply drafted.](https://dusk.bot/for/ecommerce)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

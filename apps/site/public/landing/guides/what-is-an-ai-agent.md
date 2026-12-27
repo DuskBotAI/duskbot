@@ -14,7 +14,7 @@ give it 3 meeting notes and ask which launch date the team chose. if monday’s 
 
 ## how is an ai agent different from a chatbot?
 
-**a chatbot answers your messages. an ai agent can act without waiting for you to spell out each step.** the same app can be [both a chatbot and an agent](https://dusk.bot/vs/ai-agent-vs-chatbot). [5]
+**a chatbot answers your messages. an ai agent can act without waiting for you to spell out each step.** the same app can be [both a chatbot and an agent](https://dusk.bot/guides/what-is-an-ai-agent). [5]
 
 even with 200 files to rename, a simple rule might be enough. [4]
 
@@ -60,6 +60,8 @@ look for both filenames in the index. compare the quote with the original.
 
 now repeat the request in a new chat with **only the proposal attached**. the agent should say it can’t confirm a date. even if it remembers the decision, the note you gave it this time can’t prove it.
 
+see also: [ai group chat](https://dusk.bot/ai-group-chat)
+
 ## which ai agent can i use for my files?
 
 **if you already pay for claude, try claude cowork first.** every paid claude plan includes it. keep claude desktop open and connected for work on local files. [5]
@@ -68,7 +70,7 @@ we make dusk bot, a desktop app for running ai bots. for projects you want to ke
 
 dusk bot has no model of its own. it runs each provider’s official command-line app on the computer where your bots live. [1] [6]
 
-see also: [claude code for non-developers](https://dusk.bot/guides/claude-code-for-non-developers), [agent memory](https://dusk.bot/glossary/agent-memory)
+see also: [claude code for non-developers](https://dusk.bot/guides/claude-code-for-non-developers)
 
 ## can an ai agent change my files without asking?
 
@@ -149,7 +151,7 @@ an illustration with made-up names and numbers.
 - [**how to connect claude code to telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
 - [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
 - [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
-- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
 - [**what are ai employees and how much do they cost?** five jobs and the bill for a team of three.](https://dusk.bot/ai-employees)
+- [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

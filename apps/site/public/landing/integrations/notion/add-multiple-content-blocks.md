@@ -18,6 +18,8 @@ append them at the bottom or insert them after a chosen block. keep long notes i
 
 name the page and insertion point. the bot reads the page to find them. without a chosen position, notes go at the bottom. adding after a heading and nesting inside a block are different placements.
 
+see also: [claude code for marketing](https://dusk.bot/guides/claude-code-for-marketing)
+
 ## a routine to copy
 
 paste this into a chat with your bot
@@ -45,7 +47,7 @@ marlowfen glaze tests
 proposed placement: directly after test results.
 ```
 
-see also: [meeting notes to notion tasks](https://dusk.bot/routines/notion-meeting-notes-to-tasks), [meeting notes](https://dusk.bot/use-cases/meeting-notes)
+see also: [meeting notes](https://dusk.bot/use-cases/meeting-notes)
 
 ## good jobs for it
 
@@ -73,14 +75,8 @@ the permissions Notion asks for to run it: `Insert content`.
 
 ## more a bot can do in Notion
 
-- [replace page content](https://dusk.bot/integrations/notion/replace-page-content)
-- [create a page](https://dusk.bot/integrations/notion/create-notion-page)
-- [create comment](https://dusk.bot/integrations/notion/create-comment)
-- [add database row](https://dusk.bot/integrations/notion/insert-row-database)
-- [move page](https://dusk.bot/integrations/notion/move-page)
-- [query database with filter](https://dusk.bot/integrations/notion/query-database-with-filter)
-- [update page properties](https://dusk.bot/integrations/notion/update-page)
-- [add or update database rows](https://dusk.bot/integrations/notion/upsert-database-rows)
+- [summarise a page](https://dusk.bot/integrations/notion/get-page-markdown)
+- [search pages and databases](https://dusk.bot/integrations/notion/search-notion-pages-and-databases)
 
 [everything a bot can do in Notion](https://dusk.bot/integrations/notion)
 
@@ -137,9 +133,9 @@ split the text into shorter blocks, then read the saved ending.
 
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**collect unresolved comments from a notion page with ai** unresolved feedback, ready to inspect.](https://dusk.bot/integrations/notion/fetch-comments)
-- [**how do i get ai to read a notion page as markdown?** see the line behind each decision.](https://dusk.bot/integrations/notion/get-page-markdown)
-- [**find a notion page or database by asking for its title** find the title before reading the page.](https://dusk.bot/integrations/notion/search-notion-pages-and-databases)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
+- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
+- [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

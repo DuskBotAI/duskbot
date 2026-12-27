@@ -55,7 +55,7 @@ composio holds the connection; dusk stores no provider tokens. **disconnect** re
 - **excel:** list worksheets before choosing one to read. [22]
 - **discord:** review the servers your account belongs to. [23]
 
-see also: [find designs in canva](https://dusk.bot/integrations/canva/list-user-designs), [discord](https://dusk.bot/integrations/discord)
+see also: [canva](https://dusk.bot/integrations/canva), [find file in google drive](https://dusk.bot/integrations/google-drive/find-file)
 
 ## one connection can be enough
 
@@ -142,8 +142,8 @@ start with one app and one result you can verify.
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
 - [**what is a meeting brief and how do i write one?** one meeting brief in six lines.](https://dusk.bot/routines/meeting-prep-brief)
-- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
-- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
 - [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
+- [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
+- [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

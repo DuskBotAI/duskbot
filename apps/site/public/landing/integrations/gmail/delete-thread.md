@@ -16,7 +16,7 @@ it skips trash, so there is no undo. use it only for mail you want gone for good
 
 **read back to the first reply before saying goodbye.** a search may match the last message, while the signed file sits further back. the bot needs the thread's id, so it [searches your mail](https://dusk.bot/integrations/gmail/fetch-emails) and reads the match back. have it show the subject, people and message count, then open the whole conversation.
 
-for an ordinary inbox clear-out, [move the message to trash](https://dusk.bot/integrations/gmail/move-to-trash) instead. permanent deletion is for the conversation you have decided must go.
+for an ordinary inbox clear-out, [move the message to trash](https://dusk.bot/integrations/gmail/batch-modify-gmail-messages) instead. permanent deletion is for the conversation you have decided must go.
 
 see also: [email triage](https://dusk.bot/use-cases/email-triage)
 
@@ -72,14 +72,10 @@ the permissions Gmail asks for to run it: `https://mail.google.com/`.
 
 ## more a bot can do in Gmail
 
-- [send draft](https://dusk.bot/integrations/gmail/send-draft)
-- [reply to email thread](https://dusk.bot/integrations/gmail/reply-to-email-thread)
-- [change message labels in bulk](https://dusk.bot/integrations/gmail/batch-modify-gmail-messages)
 - [create email draft](https://dusk.bot/integrations/gmail/create-email-draft)
+- [change message labels in bulk](https://dusk.bot/integrations/gmail/batch-modify-gmail-messages)
 - [fetch emails](https://dusk.bot/integrations/gmail/fetch-emails)
 - [get an attachment](https://dusk.bot/integrations/gmail/get-gmail-attachment)
-- [list drafts](https://dusk.bot/integrations/gmail/list-drafts)
-- [move to trash](https://dusk.bot/integrations/gmail/move-to-trash)
 
 [everything a bot can do in Gmail](https://dusk.bot/integrations/gmail)
 
@@ -115,7 +111,7 @@ read the whole conversation first.
 
 **expecting to restore it later**
 
-this skips trash and has no undo. trash keeps [a way back](https://dusk.bot/integrations/gmail/untrash-message) until it empties.
+this skips trash and has no undo. trash keeps [a way back](https://dusk.bot/integrations/gmail/batch-modify-gmail-messages) until it empties.
 
 ## questions
 
@@ -136,11 +132,11 @@ this skips trash and has no undo. trash keeps [a way back](https://dusk.bot/inte
 
 ## read next
 
-- [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
-- [**look up a gmail contact before choosing an address** recognise the person before using the address.](https://dusk.bot/integrations/gmail/search-people)
-- [**send a gmail email by telling your bot what to say** your words, checked before sending.](https://dusk.bot/integrations/gmail/send-email)
-- [**revise a gmail draft without starting over** shorter draft, same files attached.](https://dusk.bot/integrations/gmail/update-draft)
-- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
 - [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
+- [**an ai agent for the shop work between orders** order facts ready, customer reply drafted.](https://dusk.bot/for/ecommerce)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
+- [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
+- [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
+- [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

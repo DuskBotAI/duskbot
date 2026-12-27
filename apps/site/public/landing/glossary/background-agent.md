@@ -16,6 +16,8 @@ before walking away, agree on what it should leave for you and what should make 
 
 a background agent is an ai that can work without you following each step as it happens.
 
+see also: [ai agent sandbox](https://dusk.bot/glossary/ai-agent-sandbox)
+
 ## an example
 
 **gordon wants a list of missing costume sizes before a dress rehearsal.** in this example, he leaves an agent comparing the cast list with the fitting sheets while he sets out chairs. one fitting sheet won't open. a useful result distinguishes people with no size on file from those whose sheets it couldn't read.
@@ -57,9 +59,9 @@ on your computer, a routine less than 12 hours late runs once when you return. o
 
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 - [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
-- [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 - [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
 - [**how do i schedule a task in grok bot?** estimate weekly usage before you schedule.](https://dusk.bot/guides/grok-tasks)
 - [**what is an ai agent?** what it finds changes what it does next.](https://dusk.bot/guides/what-is-an-ai-agent)
+- [**how do i triage github issues with ai?** two similar reports, one useful question.](https://dusk.bot/routines/github-issue-triage)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

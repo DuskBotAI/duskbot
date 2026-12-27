@@ -32,7 +32,7 @@ fridays at 3 pm, with moves waiting for your choice in chat
 
 dropbox folder listing and metadata reads. allow the move action only if you want the bot to carry out your choices. [3]
 
-see also: [file organizer](https://dusk.bot/use-cases/file-organizer)
+see also: [move a file in google drive](https://dusk.bot/integrations/google-drive/move-file)
 
 ## what comes back
 
@@ -83,11 +83,10 @@ if the only reliable filing clue is inside a scanned document, this filename rou
 
 ## read next
 
+- [**how do i use an ai file organizer on my computer?** two receipts, one proposed filename.](https://dusk.bot/use-cases/file-organizer)
 - [**how do i use ai to prepare an expense report?** two slips can still mean one train fare.](https://dusk.bot/use-cases/expense-reports)
-- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
 - [**claude code for non-developers** was saturday ever confirmed?](https://dusk.bot/guides/claude-code-for-non-developers)
 - [**how do i connect google drive to claude?** ask for the current copy in drive.](https://dusk.bot/integrations/google-drive)
-- [**sort a google sheets range without splitting records** sort records with all their columns.](https://dusk.bot/integrations/google-sheets/sort-range)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

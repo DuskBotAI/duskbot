@@ -25,7 +25,7 @@ outlook’s defaults can surprise you:
 
 set those choices before the search and spare everyone another scheduling round.
 
-picked a slot? [create calendar event](https://dusk.bot/integrations/outlook/create-calendar-event) books it with the same start, end and time zone.
+picked a slot? [create calendar event](https://dusk.bot/integrations/outlook) books it with the same start, end and time zone.
 
 ## when you would use it
 
@@ -83,13 +83,6 @@ the permissions Outlook asks for to run it: `Calendars.Read.Shared`, `Calendars.
 ## more a bot can do in Outlook
 
 - [create an email draft](https://dusk.bot/integrations/outlook/create-email-draft)
-- [create to do task](https://dusk.bot/integrations/outlook/create-to-do-task)
-- [decline a calendar invitation](https://dusk.bot/integrations/outlook/decline-calendar-event)
-- [download an attachment](https://dusk.bot/integrations/outlook/download-outlook-attachment)
-- [move message to folder](https://dusk.bot/integrations/outlook/move-message-to-folder)
-- [query emails in a folder](https://dusk.bot/integrations/outlook/query-emails)
-- [search calendar events](https://dusk.bot/integrations/outlook/search-calendar-events)
-- [send email](https://dusk.bot/integrations/outlook/send-email)
 
 [everything a bot can do in Outlook](https://dusk.bot/integrations/outlook)
 
@@ -145,9 +138,9 @@ require all attendees and read the returned reasons.
 
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
-- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
 - [**how does ai email triage work in gmail and outlook?** who needs a reply and by when.](https://dusk.bot/use-cases/email-triage)
-- [**review one microsoft to do list with your ai bot** one task list, read without changes.](https://dusk.bot/integrations/outlook/list-tasks-from-a-to-do-list)
-- [**ask ai to reply to a specific outlook email** a reply tied to the message you meant.](https://dusk.bot/integrations/outlook/reply-to-email)
+- [**ask ai which google calendars are busy at a given time** compare busy times without event details.](https://dusk.bot/integrations/google-calendar/query-calendar-availability)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

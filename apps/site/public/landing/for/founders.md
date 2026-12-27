@@ -56,7 +56,7 @@ draft the update here in under 250 words. lead with what shipped. show each figu
 
 prefer a document? allow **Create a document** in google docs or **Create a File from Text** in google drive. [14] [15] ask for the link in chat and choose a private folder.
 
-see also: [relevance ai alternatives](https://dusk.bot/alternatives/relevance-ai), [daily briefing](https://dusk.bot/use-cases/daily-briefing)
+see also: [relevance ai alternatives](https://dusk.bot/alternatives/relevance-ai), [read an invoice in stripe](https://dusk.bot/integrations/stripe/retrieve-invoice)
 
 ## can dusk bot send a message without asking me?
 
@@ -127,7 +127,7 @@ yes. scan the pairing code to text your bots while your computer is awake and ru
 
 ### can dusk bot work as an ai chief of staff?
 
-yes, for delegating work. choose **Leader** in a [group chat](https://dusk.bot/ai-group-chat) to have a lead bot assign tasks. [2] each bot keeps its own memory. bots don't learn from group chats, so send friday's figures and any relevant excerpts directly to the writer. [7] see the [ai chief of staff setup](https://dusk.bot/ai-chief-of-staff).
+yes, for delegating work. choose **Leader** in a [group chat](https://dusk.bot/ai-group-chat) to have a lead bot assign tasks. [2] each bot keeps its own memory. bots don't learn from group chats, so send friday's figures and any relevant excerpts directly to the writer. [7] see the [ai chief of staff setup](https://dusk.bot/ai-executive-assistant).
 
 ### does my investor update need access to my inbox?
 
@@ -155,10 +155,10 @@ no. attach last week's update and this week's figures directly to the writer's c
 
 ## read next
 
+- [**what’s in my daily brief from gmail and google calendar?** what needs a reply before your first meeting.](https://dusk.bot/use-cases/daily-briefing)
 - [**what are ai employees and how much do they cost?** five jobs and the bill for a team of three.](https://dusk.bot/ai-employees)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
-- [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
 - [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
 - [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
 

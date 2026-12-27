@@ -54,15 +54,13 @@ draft a short update here: confirmed shipped work, open rollout questions and fa
 
 **name the release boundary.** keep unrelated teams out by choosing the project and release label.
 
-see also: [assign an issue in jira](https://dusk.bot/integrations/jira/assign-issue)
+see also: [github issue triage](https://dusk.bot/routines/github-issue-triage), [asana](https://dusk.bot/integrations/asana)
 
 ## choose one home for each fact
 
 **know which source owns the delivery date.** name the tracker for status and the slack channels for discussion. a copied ticket adds no new evidence. put project boundaries in the routine instead of relying on a broad keyword.
 
 linear and jira both support issue and comment reads. connect the tracker your team uses. fewer sources make missing or contradictory details easier to spot.
-
-see also: [add issue comment in jira](https://dusk.bot/integrations/jira/add-comment)
 
 ## ask for the disagreement, not a smoother story
 
@@ -140,7 +138,7 @@ use them as discovery evidence. compare them with existing commitments before ch
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**a github bot that reads the work before you weigh in** issues and pull requests, with context.](https://dusk.bot/integrations/github)
 - [**how to connect claude code to telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
-- [**find a linear issue from the words you remember** the ticket behind a half-remembered phrase.](https://dusk.bot/integrations/linear/search-linear-issues)
-- [**change a linear issue without replacing the wrong details** one field corrected, with the rest left alone.](https://dusk.bot/integrations/linear/update-issue)
+- [**a slack assistant that finds the decision in the thread** catch up without losing the thread.](https://dusk.bot/integrations/slack)
+- [**let a bot acknowledge a slack message with a reaction** an acknowledgement with an agreed meaning.](https://dusk.bot/integrations/slack/add-reaction-to-message)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

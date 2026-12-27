@@ -16,8 +16,6 @@ chatgpt free supports 3 active tasks, each limited to one run a day in a flexibl
 
 a background agent can finish a job you started. an always-on agent can start tomorrow's job on its own.
 
-see also: [agent memory](https://dusk.bot/glossary/agent-memory)
-
 ## an example
 
 you want a daily trend report **by 7 am**.

@@ -27,7 +27,6 @@
     "trello"
   ],
   "related": [
-    "/routines/trello-overdue-cards",
     "/integrations/dropbox",
     "/integrations/asana"
   ],

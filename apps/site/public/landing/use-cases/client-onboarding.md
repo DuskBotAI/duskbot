@@ -42,7 +42,7 @@ ready | menu copy received in intake.
 blocked | no print dimensions. ask who has the printer's final spec.
 ```
 
-see also: [monday.com](https://dusk.bot/integrations/monday), [typeform](https://dusk.bot/integrations/typeform), [calendly booking prep](https://dusk.bot/routines/calendly-booking-prep), [calendly](https://dusk.bot/integrations/calendly)
+see also: [calendly](https://dusk.bot/integrations/calendly), [monday.com](https://dusk.bot/integrations/monday), [typeform](https://dusk.bot/integrations/typeform)
 
 ## start with what the client already told you
 

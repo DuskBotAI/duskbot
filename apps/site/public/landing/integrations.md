@@ -58,32 +58,14 @@ connect an app once and a bot can work inside it. each page lists what it can re
 
 ## what a bot can do, app by app
 
-### airtable
-
-- [create records](https://dusk.bot/integrations/airtable/create-records)
-
 ### asana
 
 - [add task comment](https://dusk.bot/integrations/asana/create-task-comment)
-- [read a task](https://dusk.bot/integrations/asana/get-a-task)
-
-### canva
-
-- [find designs](https://dusk.bot/integrations/canva/list-user-designs)
-
-### excel
-
-- [add table](https://dusk.bot/integrations/excel/add-table)
-- [search workbook files](https://dusk.bot/integrations/excel/search-drive-files)
 
 ### github
 
 - [add labels to an issue](https://dusk.bot/integrations/github/add-labels-to-an-issue)
-- [close an issue](https://dusk.bot/integrations/github/close-an-issue)
 - [create an issue](https://dusk.bot/integrations/github/create-an-issue)
-- [add an issue comment](https://dusk.bot/integrations/github/create-an-issue-comment)
-- [get a pull request](https://dusk.bot/integrations/github/get-a-pull-request)
-- [list repository issues](https://dusk.bot/integrations/github/list-repository-issues)
 - [search issues and pull requests](https://dusk.bot/integrations/github/search-issues-and-pull-requests)
 
 ### gmail
@@ -93,88 +75,32 @@ connect an app once and a bot can work inside it. each page lists what it can re
 - [delete thread](https://dusk.bot/integrations/gmail/delete-thread)
 - [fetch emails](https://dusk.bot/integrations/gmail/fetch-emails)
 - [get an attachment](https://dusk.bot/integrations/gmail/get-gmail-attachment)
-- [list drafts](https://dusk.bot/integrations/gmail/list-drafts)
-- [move to trash](https://dusk.bot/integrations/gmail/move-to-trash)
-- [reply to email thread](https://dusk.bot/integrations/gmail/reply-to-email-thread)
-- [search people](https://dusk.bot/integrations/gmail/search-people)
-- [send draft](https://dusk.bot/integrations/gmail/send-draft)
-- [send email](https://dusk.bot/integrations/gmail/send-email)
-- [restore trashed message](https://dusk.bot/integrations/gmail/untrash-message)
-- [update a draft](https://dusk.bot/integrations/gmail/update-draft)
 
 ### google calendar
 
-- [create a calendar](https://dusk.bot/integrations/google-calendar/create-a-new-calendar)
 - [create event](https://dusk.bot/integrations/google-calendar/create-event)
-- [delete event](https://dusk.bot/integrations/google-calendar/delete-event)
 - [find event](https://dusk.bot/integrations/google-calendar/find-event)
-- [get event instances](https://dusk.bot/integrations/google-calendar/get-event-instances)
-- [list events across calendars](https://dusk.bot/integrations/google-calendar/list-events-from-all-calendars)
-- [patch event details](https://dusk.bot/integrations/google-calendar/patch-event)
 - [query calendar availability](https://dusk.bot/integrations/google-calendar/query-calendar-availability)
 
 ### google drive
 
-- [create a folder](https://dusk.bot/integrations/google-drive/create-a-folder)
-- [create permission](https://dusk.bot/integrations/google-drive/create-permission)
-- [export workspace file](https://dusk.bot/integrations/google-drive/export-google-workspace-file)
 - [find file](https://dusk.bot/integrations/google-drive/find-file)
 - [move a file](https://dusk.bot/integrations/google-drive/move-file)
-- [upload file](https://dusk.bot/integrations/google-drive/upload-file)
 
 ### google sheets
 
 - [append values to spreadsheet](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet)
-- [copy a tab to another spreadsheet](https://dusk.bot/integrations/google-sheets/copy-sheet-to-another-spreadsheet)
-- [create a spreadsheet](https://dusk.bot/integrations/google-sheets/create-a-google-sheet)
-- [export sheet as pdf](https://dusk.bot/integrations/google-sheets/export-sheet-as-pdf)
-- [get spreadsheet values](https://dusk.bot/integrations/google-sheets/get-spreadsheet-values)
-- [search spreadsheets](https://dusk.bot/integrations/google-sheets/search-spreadsheets)
-- [set a basic filter](https://dusk.bot/integrations/google-sheets/set-basic-filter)
-- [set data validation](https://dusk.bot/integrations/google-sheets/set-data-validation-rule)
-- [sort a range](https://dusk.bot/integrations/google-sheets/sort-range)
-- [update spreadsheet values](https://dusk.bot/integrations/google-sheets/update-spreadsheet-values)
-- [upsert rows](https://dusk.bot/integrations/google-sheets/upsert-rows)
-
-### jira
-
-- [add issue comment](https://dusk.bot/integrations/jira/add-comment)
-- [assign an issue](https://dusk.bot/integrations/jira/assign-issue)
-
-### linear
-
-- [search issues](https://dusk.bot/integrations/linear/search-linear-issues)
-- [update issue](https://dusk.bot/integrations/linear/update-issue)
 
 ### notion
 
 - [add content blocks](https://dusk.bot/integrations/notion/add-multiple-content-blocks)
-- [create comment](https://dusk.bot/integrations/notion/create-comment)
-- [create a page](https://dusk.bot/integrations/notion/create-notion-page)
-- [fetch comments](https://dusk.bot/integrations/notion/fetch-comments)
 - [summarise a page](https://dusk.bot/integrations/notion/get-page-markdown)
-- [add database row](https://dusk.bot/integrations/notion/insert-row-database)
-- [move page](https://dusk.bot/integrations/notion/move-page)
-- [query database with filter](https://dusk.bot/integrations/notion/query-database-with-filter)
-- [replace page content](https://dusk.bot/integrations/notion/replace-page-content)
 - [search pages and databases](https://dusk.bot/integrations/notion/search-notion-pages-and-databases)
-- [update page properties](https://dusk.bot/integrations/notion/update-page)
-- [add or update database rows](https://dusk.bot/integrations/notion/upsert-database-rows)
 
 ### outlook
 
-- [create calendar event](https://dusk.bot/integrations/outlook/create-calendar-event)
 - [create an email draft](https://dusk.bot/integrations/outlook/create-email-draft)
-- [create to do task](https://dusk.bot/integrations/outlook/create-to-do-task)
-- [decline a calendar invitation](https://dusk.bot/integrations/outlook/decline-calendar-event)
-- [download an attachment](https://dusk.bot/integrations/outlook/download-outlook-attachment)
 - [find meeting times](https://dusk.bot/integrations/outlook/find-meeting-times)
-- [list tasks from a to do list](https://dusk.bot/integrations/outlook/list-tasks-from-a-to-do-list)
-- [move message to folder](https://dusk.bot/integrations/outlook/move-message-to-folder)
-- [query emails in a folder](https://dusk.bot/integrations/outlook/query-emails)
-- [reply to email](https://dusk.bot/integrations/outlook/reply-to-email)
-- [search calendar events](https://dusk.bot/integrations/outlook/search-calendar-events)
-- [send email](https://dusk.bot/integrations/outlook/send-email)
 
 ### slack
 
@@ -182,11 +108,7 @@ connect an app once and a bot can work inside it. each page lists what it can re
 - [create a reminder](https://dusk.bot/integrations/slack/create-a-reminder)
 - [create slack canvas](https://dusk.bot/integrations/slack/create-slack-canvas)
 - [slack to-do lists](https://dusk.bot/integrations/slack/create-slack-list-item)
-- [read conversation history](https://dusk.bot/integrations/slack/fetch-conversation-history)
-- [list unread channel messages](https://dusk.bot/integrations/slack/list-unread-channel-messages)
 - [schedule message](https://dusk.bot/integrations/slack/schedule-message)
-- [search messages](https://dusk.bot/integrations/slack/search-messages)
-- [send message](https://dusk.bot/integrations/slack/send-message)
 - [update a message](https://dusk.bot/integrations/slack/update-a-slack-message)
 
 ### stripe

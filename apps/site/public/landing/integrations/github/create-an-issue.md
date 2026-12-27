@@ -118,10 +118,6 @@ for github issues, choose **Ask for approval** under **Before it acts**. the sen
 ## more a bot can do in GitHub
 
 - [add labels to an issue](https://dusk.bot/integrations/github/add-labels-to-an-issue)
-- [close an issue](https://dusk.bot/integrations/github/close-an-issue)
-- [add an issue comment](https://dusk.bot/integrations/github/create-an-issue-comment)
-- [get a pull request](https://dusk.bot/integrations/github/get-a-pull-request)
-- [list repository issues](https://dusk.bot/integrations/github/list-repository-issues)
 - [search issues and pull requests](https://dusk.bot/integrations/github/search-issues-and-pull-requests)
 
 [everything a bot can do in GitHub](https://dusk.bot/integrations/github)

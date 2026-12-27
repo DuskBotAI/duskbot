@@ -33,16 +33,12 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-see also: [github review reminder](https://dusk.bot/routines/github-pr-review-reminder)
+see also: [github review reminder](https://dusk.bot/routines/github-pr-review-reminder), [sentry](https://dusk.bot/integrations/sentry)
 
 ## more things a bot can do in GitHub
 
 - [add labels to an issue](https://dusk.bot/integrations/github/add-labels-to-an-issue)
-- [close an issue](https://dusk.bot/integrations/github/close-an-issue)
 - [create an issue](https://dusk.bot/integrations/github/create-an-issue)
-- [add an issue comment](https://dusk.bot/integrations/github/create-an-issue-comment)
-- [get a pull request](https://dusk.bot/integrations/github/get-a-pull-request)
-- [list repository issues](https://dusk.bot/integrations/github/list-repository-issues)
 - [search issues and pull requests](https://dusk.bot/integrations/github/search-issues-and-pull-requests)
 
 ## connect GitHub
@@ -172,7 +168,7 @@ keep the review job read only.
 - [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
 - [**a jira bot that shows what changed in your sprint** read the issue history before the verdict.](https://dusk.bot/integrations/jira)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
+- [**apply one gmail filing decision to a batch of messages** file the notices. keep the customer replies.](https://dusk.bot/integrations/gmail/batch-modify-gmail-messages)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

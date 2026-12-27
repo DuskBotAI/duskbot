@@ -27,8 +27,8 @@
     "zendesk"
   ],
   "related": [
-    "/routines/zendesk-urgent-tickets",
-    "/routines/intercom-unanswered-conversations",
+    "/integrations/zendesk",
+    "/integrations/intercom",
     "/use-cases/email-triage"
   ],
   "art": {

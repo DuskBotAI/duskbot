@@ -32,7 +32,7 @@ use the owner, repository and issue number together. "acessibility" becomes a re
 3. **try one report.** ask for the issue and proposed label before it changes anything.
 4. **open the issue.** confirm the saved labels match your choice, then set the routine. pause it when label rules change.
 
-see also: [github issue triage](https://dusk.bot/routines/github-issue-triage), [bug triage](https://dusk.bot/use-cases/bug-triage)
+see also: [copilot vs chatgpt](https://dusk.bot/vs/copilot-vs-chatgpt), [github issue triage](https://dusk.bot/routines/github-issue-triage)
 
 ## send this to your bot
 
@@ -75,11 +75,7 @@ the permissions GitHub asks for to run it: `repo`, `public_repo`.
 
 ## more a bot can do in GitHub
 
-- [close an issue](https://dusk.bot/integrations/github/close-an-issue)
 - [create an issue](https://dusk.bot/integrations/github/create-an-issue)
-- [add an issue comment](https://dusk.bot/integrations/github/create-an-issue-comment)
-- [get a pull request](https://dusk.bot/integrations/github/get-a-pull-request)
-- [list repository issues](https://dusk.bot/integrations/github/list-repository-issues)
 - [search issues and pull requests](https://dusk.bot/integrations/github/search-issues-and-pull-requests)
 
 [everything a bot can do in GitHub](https://dusk.bot/integrations/github)
@@ -131,9 +127,9 @@ match the owner, repository and issue number.
 
 - [**see which github pull requests still need your review** the reviews that still have your name on them.](https://dusk.bot/routines/github-pr-review-reminder)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**triage bug reports before they reach an engineer** give the engineer a better starting point.](https://dusk.bot/use-cases/bug-triage)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 - [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
 - [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
-- [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

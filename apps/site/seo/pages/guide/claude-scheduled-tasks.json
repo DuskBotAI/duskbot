@@ -28,7 +28,6 @@
   "connectors": [],
   "related": [
     "/scheduled-ai-tasks",
-    "/guides/claude-code-routines",
     "/run-claude-code-24-7"
   ],
   "art": {
@@ -46,7 +45,7 @@
     },
     {
       "h": "claude code has three other meanings of schedule",
-      "md": "**pick the schedule that can reach your work.** claude code offers cloud, desktop and loop, each with its own behaviour.[^2][^3][^4]\n\n- code cloud schedules, formerly routines, package prompts, repositories and connectors\n- local tasks in the desktop app need the app open and computer awake\n- `/loop` repeats a prompt inside an open code session\n\nloop needs the machine on and has a minimum interval of one minute.[^4] the [code routines guide](/guides/claude-code-routines) covers cloud setup and its separate limits."
+      "md": "**pick the schedule that can reach your work.** claude code offers cloud, desktop and loop, each with its own behaviour.[^2][^3][^4]\n\n- code cloud schedules, formerly routines, package prompts, repositories and connectors\n- local tasks in the desktop app need the app open and computer awake\n- `/loop` repeats a prompt inside an open code session\n\nloop needs the machine on and has a minimum interval of one minute.[^4] the [code routines guide](/guides/claude-scheduled-tasks) covers cloud setup and its separate limits."
     },
     {
       "h": "match your plan to where you want to work",

@@ -166,7 +166,7 @@
   "faq": [
     {
       "q": "do i need docker or a terminal to install openclaw?",
-      "a": "no. the [desktop installers](/alternatives/openclaw-no-setup) for mac, windows and linux handle setup.[^17] the terminal route needs node.js 24 (from 24.16) or 26 (from 26.1).[^2] the installer can add node.js for you.[^17]"
+      "a": "no. the [desktop installers](/alternatives/openclaw) for mac, windows and linux handle setup.[^17] the terminal route needs node.js 24 (from 24.16) or 26 (from 26.1).[^2] the installer can add node.js for you.[^17]"
     },
     {
       "q": "can i use my chatgpt or claude subscription without an api key?",

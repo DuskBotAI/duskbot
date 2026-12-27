@@ -38,6 +38,8 @@ on your computer, personal use costs $0 and a work license costs $12 a month. [5
 | typical job [1] [4] | give a named bot the job of reviewing bids. it keeps its own chats and memory | turn research into slides or a website in the cloud. manus also makes images and video. [2] |
 | recurring work [16] [9] | runs on a schedule you set. pause a routine or see recent runs in the bot’s side panel | start on a schedule or an app event, such as a new gmail message. review a run in **Updates** |
 
+see also: [manus alternatives](https://dusk.bot/alternatives/manus), [genspark alternatives](https://dusk.bot/alternatives/genspark)
+
 ## how far do 300 free manus credits go?
 
 **manus used 200 credits for an nba scoring chart and 360 for a wedding invitation website.** only the chart fit within a day’s allowance in those examples. [15]
@@ -87,7 +89,7 @@ trace two claims back to their pages. a blank next to delivery doesn’t mean sh
 
 in dusk bot, look for old supplier prices in **Memory**. turn off **Let this bot use memory** to leave saved notes out of the comparison. the files stay on disk. [10]
 
-see also: [lindy ai vs openclaw](https://dusk.bot/vs/lindy), [openclaw vs dusk bot](https://dusk.bot/vs/openclaw)
+see also: [lindy ai vs openclaw](https://dusk.bot/vs/lindy)
 
 ## can i review the report before it goes out?
 
@@ -123,7 +125,7 @@ the dusk bot phone app alerts you to replies, questions and approvals. get it fr
 
 ### is manus still part of meta?
 
-no. manus said on 1 september 2026 that it had resumed independent operations, led by its founding team. [21] meta’s acquisition was announced in december 2025. china ordered the deal reversed in april 2026. [1] [12] the [manus alternatives guide](https://dusk.bot/alternatives/manus) covers what changed for existing accounts.
+no. manus said on 1 september 2026 that it had resumed independent operations, led by its founding team. [21] meta’s acquisition was announced in december 2025. china ordered the deal reversed in april 2026. [1] [12] the [manus alternatives guide](https://dusk.bot/vs/manus) covers what changed for existing accounts.
 
 ## sources
 
@@ -151,11 +153,11 @@ no. manus said on 1 september 2026 that it had resumed independent operations, l
 
 ## read next
 
-- [**what can i use instead of genspark?** claw still spends credits in local mode.](https://dusk.bot/alternatives/genspark)
 - [**lindy ai alternatives for a smaller team of bots** fit the team before comparing the bill.](https://dusk.bot/alternatives/lindy)
 - [**poke ai alternatives when you want an app for your bots** choose where the conversation belongs.](https://dusk.bot/alternatives/poke)
 - [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
 - [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
 - [**is chatgpt pro worth $80 more a month than plus?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
+- [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

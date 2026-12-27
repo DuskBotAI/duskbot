@@ -44,7 +44,7 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-see also: [recruiters](https://dusk.bot/for/recruiters), [claude code for email](https://dusk.bot/guides/claude-code-for-email)
+see also: [recruiters](https://dusk.bot/for/recruiters), [ecommerce](https://dusk.bot/for/ecommerce)
 
 ## more things a bot can do in Gmail
 
@@ -53,14 +53,6 @@ see also: [recruiters](https://dusk.bot/for/recruiters), [claude code for email]
 - [delete thread](https://dusk.bot/integrations/gmail/delete-thread)
 - [fetch emails](https://dusk.bot/integrations/gmail/fetch-emails)
 - [get an attachment](https://dusk.bot/integrations/gmail/get-gmail-attachment)
-- [list drafts](https://dusk.bot/integrations/gmail/list-drafts)
-- [move to trash](https://dusk.bot/integrations/gmail/move-to-trash)
-- [reply to email thread](https://dusk.bot/integrations/gmail/reply-to-email-thread)
-- [search people](https://dusk.bot/integrations/gmail/search-people)
-- [send draft](https://dusk.bot/integrations/gmail/send-draft)
-- [send email](https://dusk.bot/integrations/gmail/send-email)
-- [restore trashed message](https://dusk.bot/integrations/gmail/untrash-message)
-- [update a draft](https://dusk.bot/integrations/gmail/update-draft)
 
 ## connect Gmail
 
@@ -72,6 +64,8 @@ see also: [recruiters](https://dusk.bot/for/recruiters), [claude code for email]
 **in dusk bot, select Connect apps even if gmail already works in claude.** link your own free composio account once, then sign in on google's page. your password never reaches the bot. composio holds the connection and **Disconnect** revokes it there too. [1]
 
 you can also use a gmail app password. name your inboxes `work` and `personal`, then ask for “a brief from my work inbox only.”
+
+see also: [daily briefing](https://dusk.bot/use-cases/daily-briefing)
 
 ## routines to copy
 
@@ -225,11 +219,11 @@ if you connect gmail through composio, mail reaches the bot through composio. if
 
 ## read next
 
-- [**what’s in my daily brief from gmail and google calendar?** what needs a reply before your first meeting.](https://dusk.bot/use-cases/daily-briefing)
 - [**an outlook bot for the mail around your meetings** meeting context from the mail you have.](https://dusk.bot/integrations/outlook)
 - [**how do i use claude as a google calendar bot?** find 90 minutes without moving a meeting.](https://dusk.bot/integrations/google-calendar)
-- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
 - [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
+- [**what is a meeting brief and how do i write one?** one meeting brief in six lines.](https://dusk.bot/routines/meeting-prep-brief)
+- [**an invoice follow-up bot that leaves reminders for review** the invoice, the evidence, the reminder.](https://dusk.bot/use-cases/invoice-follow-up)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

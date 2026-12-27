@@ -20,7 +20,9 @@ a dusk bot can bring you customer questions, invoice mismatches and tomorrow’s
 | mid-morning | **answer from the invoice in front of you.** put the customer’s question beside any amount disagreement. |
 | between appointments | **draft a review response.** paste the review and keep invented visit details out. |
 | before closing | **look at tomorrow’s diary.** flag overlaps and missing details without moving bookings. |
-| weekly admin time | **line up receipts with your spending records.** the [receipts sweep](https://dusk.bot/routines/weekly-receipts-sweep) compares emailed receipts with the sheet you maintain. |
+| weekly admin time | **line up receipts with your spending records.** the [receipts sweep](https://dusk.bot/use-cases/expense-reports) compares emailed receipts with the sheet you maintain. |
+
+see also: [recruiters](https://dusk.bot/for/recruiters)
 
 ## the routines
 
@@ -77,8 +79,6 @@ you post the reply yourself in this setup. if the complaint needs investigation,
 
 local routines need dusk running on an awake computer. dusk cloud is another home for the bots. keep reviewing bookings normally during the trial; the bot only sees the mail, calendar and records you give it.
 
-see also: [ai teammates](https://dusk.bot/ai-teammates)
-
 ## what it looks like
 
 invented example: ruth runs a repair shop.
@@ -134,9 +134,9 @@ name the current file and retire conflicting copies from the job.
 
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
-- [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
 - [**what’s in my daily brief from gmail and google calendar?** what needs a reply before your first meeting.](https://dusk.bot/use-cases/daily-briefing)
-- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
 - [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**what is a meeting brief and how do i write one?** one meeting brief in six lines.](https://dusk.bot/routines/meeting-prep-brief)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

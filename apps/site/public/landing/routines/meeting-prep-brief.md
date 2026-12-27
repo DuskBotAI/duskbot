@@ -39,7 +39,7 @@ match guests by exact email address. read the past month’s mail on the topic, 
 
 read-only access to [google calendar](https://dusk.bot/integrations/google-calendar) and gmail [4] [5] or to [outlook](https://dusk.bot/integrations/outlook) for both calendar and mail. [6]
 
-see also: [real estate agents](https://dusk.bot/for/real-estate-agents), [ai executive assistant](https://dusk.bot/ai-executive-assistant)
+see also: [real estate agents](https://dusk.bot/for/real-estate-agents), [find meeting times in outlook](https://dusk.bot/integrations/outlook/find-meeting-times)
 
 ## what comes back
 
@@ -93,8 +93,6 @@ if the search finds no reply, write “no answer found in work mail”. you may 
 
 for an overview of the whole day, use the [daily briefing](https://dusk.bot/use-cases/daily-briefing).
 
-see also: [calendly booking prep](https://dusk.bot/routines/calendly-booking-prep)
-
 ## questions
 
 ### can i use outlook without connecting gmail?
@@ -128,11 +126,11 @@ no. this routine prepares a written brief before the call. if you want a bot to 
 
 ## read next
 
+- [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
 - [**how does ai email triage work in gmail and outlook?** who needs a reply and by when.](https://dusk.bot/use-cases/email-triage)
 - [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
-- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
+- [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

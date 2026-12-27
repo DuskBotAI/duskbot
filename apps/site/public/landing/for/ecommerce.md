@@ -22,6 +22,8 @@ it can also review abandoned checkouts and suggest product copy. shopify needs y
 | late afternoon | **finish the replies that need you.** read open customer threads and choose which drafts to send. |
 | end of week | **notice the repeated questions.** choose which product descriptions need clearer answers. |
 
+see also: [zendesk](https://dusk.bot/integrations/zendesk)
+
 ![A dusk bot chat where a bot called Echo sums up five new emails, says two need a reply, and lists all five in a table by priority, sender and subject.](https://dusk.bot/art/shots/inbox.webp?v=036f12df)
 
 a bot's morning inbox summary, in the app. the shop and its orders are demo data.
@@ -52,7 +54,7 @@ every thursday at 3, read the product-review list and specification files in our
 
 **keep a small, current review list.** use the folder as the recurring input, so each run checks products that need attention.
 
-see also: [shopify low-stock alert](https://dusk.bot/routines/shopify-low-stock-alert), [email triage](https://dusk.bot/use-cases/email-triage)
+see also: [email triage](https://dusk.bot/use-cases/email-triage)
 
 ## shopify has an extra setup step
 

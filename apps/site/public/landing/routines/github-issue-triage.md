@@ -41,7 +41,7 @@ every 30 minutes while your computer is awake and dusk bot is open. [1]
 
 choose github in **Connect apps**. use your github token or your own composio account. give this bot read-only access to issues, comments, labels and search. [2] [3]
 
-see also: [sentry error digest](https://dusk.bot/routines/sentry-error-digest)
+see also: [create an issue in github](https://dusk.bot/integrations/github/create-an-issue)
 
 ## what comes back
 
@@ -140,10 +140,10 @@ open the routine in the bot’s side panel for [run history](https://dusk.bot/sc
 ## read next
 
 - [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
-- [**close a specific github issue after you confirm the outcome** close the issue for the reason you chose.](https://dusk.bot/integrations/github/close-an-issue)
-- [**how do i create a github issue with ai?** search for the symptom before you file.](https://dusk.bot/integrations/github/create-an-issue)
-- [**write the github issue comment that moves things along** the right comment on the right issue.](https://dusk.bot/integrations/github/create-an-issue-comment)
-- [**read one github pull request before the next decision** start with the exact pull request.](https://dusk.bot/integrations/github/get-a-pull-request)
-- [**get a github issue list with the filters you mean** the queue, narrowed to your question.](https://dusk.bot/integrations/github/list-repository-issues)
+- [**how do i search github issues and pull requests with ai?** from a bug report to the proposed fix.](https://dusk.bot/integrations/github/search-issues-and-pull-requests)
+- [**see which github pull requests still need your review** the reviews that still have your name on them.](https://dusk.bot/routines/github-pr-review-reminder)
+- [**how does ai email triage work in gmail and outlook?** who needs a reply and by when.](https://dusk.bot/use-cases/email-triage)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

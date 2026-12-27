@@ -35,7 +35,7 @@ one question, and each bot in the group answers for its own job. demo data.
 
 **a few focused bots beat a crowd.** if one has nothing distinct to add, leave it out. every bot that answers also uses its own ai plan.
 
-see also: [agent vs chatbot](https://dusk.bot/vs/ai-agent-vs-chatbot)
+see also: [what is an ai agent](https://dusk.bot/guides/what-is-an-ai-agent)
 
 ## room one: a writing desk
 
@@ -71,7 +71,7 @@ read both against the attachment. if they repeat each other, switch to **only wh
 
 group instructions: "the coordinator assigns tasks. the drafter names the current draft, supporting files and open questions. the reviewer compares those with the originals. bring missing owners to me; don't invent them. ask before changing anything."
 
-the lead keeps its own permissions. the [chief of staff setup](https://dusk.bot/ai-chief-of-staff) covers ongoing coordination with scheduled briefs.
+the lead keeps its own permissions. the [chief of staff setup](https://dusk.bot/ai-executive-assistant) covers ongoing coordination with scheduled briefs.
 
 ## shared instructions are different from memory
 

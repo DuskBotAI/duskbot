@@ -28,8 +28,7 @@
   ],
   "related": [
     "/integrations/notion",
-    "/integrations/notion/search-notion-pages-and-databases",
-    "/integrations/notion/fetch-comments"
+    "/integrations/notion/search-notion-pages-and-databases"
   ],
   "art": {
     "logo": "notion",
@@ -68,7 +67,7 @@
     "**ask the bot to retry missing blocks by id.** notion lists them in `unknown_block_ids`. if the page was too long, a second request can recover the missing section. if notion returns `404`, check the link and the connection's access.[^4]",
     "**look for `<unknown>` in the markdown.** a link preview can leave this tag even when the text doesn't cut off. follow the link in the tag to see the block in notion.[^10]"
   ],
-  "rules": "to [replace the page text](/integrations/notion/replace-page-content) or [leave a comment](/integrations/notion/create-comment), the bot needs write access. before you grant it, choose **Ask for approval** for edits. set **Sending on your behalf** to **Ask every time** for comments through the connection.[^3]",
+  "rules": "to [replace the page text](/integrations/notion) or [leave a comment](/integrations/notion), the bot needs write access. before you grant it, choose **Ask for approval** for edits. set **Sending on your behalf** to **Ask every time** for comments through the connection.[^3]",
   "worked": {
     "h": "did opening night move to friday?",
     "intro": "**the notes only confirm that someone proposed friday.** the missing block is the one you need.",
@@ -84,7 +83,7 @@
     },
     {
       "q": "does the summary include meeting transcripts and comments?",
-      "a": "**no, unless you ask for them.** ask the bot to include the meeting transcript when it reads the page. that turns on `include_transcript`.[^4] to [read unresolved comments](/integrations/notion/fetch-comments), the bot needs a separate action and permission to read comments."
+      "a": "**no, unless you ask for them.** ask the bot to include the meeting transcript when it reads the page. that turns on `include_transcript`.[^4] to [read unresolved comments](/integrations/notion), the bot needs a separate action and permission to read comments."
     },
     {
       "q": "what if i want the summary on the notion page itself?",

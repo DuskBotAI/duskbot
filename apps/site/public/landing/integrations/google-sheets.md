@@ -54,16 +54,6 @@ see also: [mailchimp](https://dusk.bot/integrations/mailchimp), [price monitorin
 ## more things a bot can do in Google Sheets
 
 - [append values to spreadsheet](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet)
-- [copy a tab to another spreadsheet](https://dusk.bot/integrations/google-sheets/copy-sheet-to-another-spreadsheet)
-- [create a spreadsheet](https://dusk.bot/integrations/google-sheets/create-a-google-sheet)
-- [export sheet as pdf](https://dusk.bot/integrations/google-sheets/export-sheet-as-pdf)
-- [get spreadsheet values](https://dusk.bot/integrations/google-sheets/get-spreadsheet-values)
-- [search spreadsheets](https://dusk.bot/integrations/google-sheets/search-spreadsheets)
-- [set a basic filter](https://dusk.bot/integrations/google-sheets/set-basic-filter)
-- [set data validation](https://dusk.bot/integrations/google-sheets/set-data-validation-rule)
-- [sort a range](https://dusk.bot/integrations/google-sheets/sort-range)
-- [update spreadsheet values](https://dusk.bot/integrations/google-sheets/update-spreadsheet-values)
-- [upsert rows](https://dusk.bot/integrations/google-sheets/upsert-rows)
 
 ## connect Google Sheets
 
@@ -106,7 +96,7 @@ every friday at 2 pm, read the weekly totals table in my sales sheet. report the
 
 fridays at 14:00 · a date range, missing weeks and a proposed chart
 
-see also: [airtable](https://dusk.bot/integrations/airtable)
+see also: [airtable](https://dusk.bot/integrations/airtable), [typeform](https://dusk.bot/integrations/typeform)
 
 ## what it asks you first
 
@@ -115,8 +105,6 @@ see also: [airtable](https://dusk.bot/integrations/airtable)
 on **Full access** with no sending rule, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to review each one first. [3]
 
 that rule doesn't cover a **Send** button the bot clicks on a web page.
-
-see also: [clickup](https://dusk.bot/integrations/clickup)
 
 ![A bot's Permissions screen in dusk bot: before it acts is set to Ask for approval, and emails, messages and posts are set to Ask every time.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
 
@@ -247,10 +235,10 @@ if the file ends in `.xlsx`, choose **File**, then **Save as Google Sheets**. fo
 ## read next
 
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
 - [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
 - [**how do i use ai to prepare an expense report?** two slips can still mean one train fare.](https://dusk.bot/use-cases/expense-reports)
 - [**how do gemini scheduled actions work?** 10 in chat, up to 50 in task mode.](https://dusk.bot/guides/gemini-scheduled-actions)
 - [**how do i connect claude to gmail?** save the draft. decide who can send it.](https://dusk.bot/integrations/gmail)
+- [**a google docs bot for the draft that needs a second read** catch the old promise before the client does.](https://dusk.bot/integrations/google-docs)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

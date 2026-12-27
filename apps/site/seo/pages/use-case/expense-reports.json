@@ -27,7 +27,6 @@
     "googlesheets"
   ],
   "related": [
-    "/routines/weekly-receipts-sweep",
     "/integrations/google-sheets",
     "/use-cases/invoice-follow-up"
   ],
@@ -57,7 +56,7 @@
     },
     {
       "h": "how do i find missing receipts in gmail or outlook?",
-      "md": "**search for the merchant and amount, even in mail that arrived after the trip.** for a [weekly receipt check](/routines/weekly-receipts-sweep), give the bot read-only access to your work [gmail](/integrations/gmail) or [outlook](/integrations/outlook) account.[^5][^6] insert this request before “match each receipt” in the friday prompt.\n\n“search my work email and attachments for this trip’s receipts. match by purchase date. group forwarded copies by receipt reference. show each email’s subject and date. say which mailbox and dates you searched.”\n\nif an outlook email links to a receipt, save a copy in the trip folder. **Download Outlook attachment** needs an attached file.[^6]"
+      "md": "**search for the merchant and amount, even in mail that arrived after the trip.** for a [weekly receipt check](/use-cases/expense-reports), give the bot read-only access to your work [gmail](/integrations/gmail) or [outlook](/integrations/outlook) account.[^5][^6] insert this request before “match each receipt” in the friday prompt.\n\n“search my work email and attachments for this trip’s receipts. match by purchase date. group forwarded copies by receipt reference. show each email’s subject and date. say which mailbox and dates you searched.”\n\nif an outlook email links to a receipt, save a copy in the trip folder. **Download Outlook attachment** needs an attached file.[^6]"
     },
     {
       "h": "when should i use expense software instead?",

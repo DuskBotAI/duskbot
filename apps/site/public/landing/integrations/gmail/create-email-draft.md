@@ -18,7 +18,7 @@ nothing is sent: the draft waits in gmail for you to read, edit and send. it's a
 
 if it can't find the thread you meant, gmail still saves the draft, just as a new email. worth knowing when you go looking for it.
 
-**fix it or ship it from chat.** ask for [an edit to the saved draft](https://dusk.bot/integrations/gmail/update-draft) when a line needs work. once it reads right, [send that exact draft](https://dusk.bot/integrations/gmail/send-draft) or press send yourself.
+**fix it or ship it from chat.** ask for [an edit to the saved draft](https://dusk.bot/integrations/gmail/create-email-draft) when a line needs work. once it reads right, [send that exact draft](https://dusk.bot/integrations/gmail/create-email-draft) or press send yourself.
 
 ## a routine to copy
 
@@ -48,7 +48,7 @@ what comes back looks like this (an example)
 nothing sent.
 ```
 
-see also: [claude code for email](https://dusk.bot/guides/claude-code-for-email), [email triage](https://dusk.bot/use-cases/email-triage)
+see also: [email triage](https://dusk.bot/use-cases/email-triage)
 
 ## good jobs for it
 
@@ -77,12 +77,10 @@ the permissions Gmail asks for to run it: `https://mail.google.com/`, `gmail.com
 - a draft has your name on it. read before you send.
 - it doesn't know what you said on a call. tell it once and it keeps a note.
 
+see also: [create an email draft in outlook](https://dusk.bot/integrations/outlook/create-email-draft)
+
 ## more a bot can do in Gmail
 
-- [update a draft](https://dusk.bot/integrations/gmail/update-draft)
-- [reply to email thread](https://dusk.bot/integrations/gmail/reply-to-email-thread)
-- [send draft](https://dusk.bot/integrations/gmail/send-draft)
-- [send email](https://dusk.bot/integrations/gmail/send-email)
 - [change message labels in bulk](https://dusk.bot/integrations/gmail/batch-modify-gmail-messages)
 - [delete thread](https://dusk.bot/integrations/gmail/delete-thread)
 - [fetch emails](https://dusk.bot/integrations/gmail/fetch-emails)
@@ -147,8 +145,8 @@ it can. tell it to include your gmail signature, the one set up under send mail 
 - [**what is a meeting brief and how do i write one?** one meeting brief in six lines.](https://dusk.bot/routines/meeting-prep-brief)
 - [**what’s in my daily brief from gmail and google calendar?** what needs a reply before your first meeting.](https://dusk.bot/use-cases/daily-briefing)
 - [**an invoice follow-up bot that leaves reminders for review** the invoice, the evidence, the reminder.](https://dusk.bot/use-cases/invoice-follow-up)
-- [**find the gmail drafts you have left unfinished** unfinished mail, gathered for review.](https://dusk.bot/integrations/gmail/list-drafts)
-- [**clear one gmail message without deleting it forever** clear the message, keep recovery possible.](https://dusk.bot/integrations/gmail/move-to-trash)
-- [**look up a gmail contact before choosing an address** recognise the person before using the address.](https://dusk.bot/integrations/gmail/search-people)
+- [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
+- [**an ai agent for the shop work between orders** order facts ready, customer reply drafted.](https://dusk.bot/for/ecommerce)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

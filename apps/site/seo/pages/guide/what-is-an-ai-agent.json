@@ -26,7 +26,6 @@
   ],
   "connectors": [],
   "related": [
-    "/vs/ai-agent-vs-chatbot",
     "/guides/what-is-mcp",
     "/scheduled-ai-tasks",
     "/guides/is-it-safe-to-let-ai-control-your-computer"
@@ -42,7 +41,7 @@
   "sections": [
     {
       "h": "how is an ai agent different from a chatbot?",
-      "md": "**a chatbot answers your messages. an ai agent can act without waiting for you to spell out each step.** the same app can be [both a chatbot and an agent](/vs/ai-agent-vs-chatbot).[^5]\n\neven with 200 files to rename, a simple rule might be enough.[^4]\n\n| use | when you want | what happens |\n| --- | --- | --- |\n| a chatbot | ideas for clearer names | you choose a naming scheme and apply it |\n| a fixed rule | the same prefix on every file | a script adds the prefix |\n| an ai agent | names based on the contents | the agent reads each file and can rename it with your permission |\n\nif two names clash, an agent can look inside the files for dates to tell them apart. a script needs a rule for that case."
+      "md": "**a chatbot answers your messages. an ai agent can act without waiting for you to spell out each step.** the same app can be [both a chatbot and an agent](/guides/what-is-an-ai-agent).[^5]\n\neven with 200 files to rename, a simple rule might be enough.[^4]\n\n| use | when you want | what happens |\n| --- | --- | --- |\n| a chatbot | ideas for clearer names | you choose a naming scheme and apply it |\n| a fixed rule | the same prefix on every file | a script adds the prefix |\n| an ai agent | names based on the contents | the agent reads each file and can rename it with your permission |\n\nif two names clash, an agent can look inside the files for dates to tell them apart. a script needs a rule for that case."
     },
     {
       "h": "how does an ai agent work?",

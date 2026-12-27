@@ -30,8 +30,7 @@
   ],
   "related": [
     "/integrations/gmail",
-    "/use-cases/email-triage",
-    "/guides/claude-code-for-email"
+    "/use-cases/email-triage"
   ],
   "art": {
     "logo": "gmail",
@@ -47,7 +46,7 @@
     "toolkit": "gmail",
     "slug": "GMAIL_CREATE_EMAIL_DRAFT"
   },
-  "what": "**it writes the email and parks it in your drafts. you press send.** it can file the draft inside the right conversation, add people on cc, attach a file and add your signature.\n\nif it can't find the thread you meant, gmail still saves the draft, just as a new email. worth knowing when you go looking for it.\n\n**fix it or ship it from chat.** ask for [an edit to the saved draft](/integrations/gmail/update-draft) when a line needs work. once it reads right, [send that exact draft](/integrations/gmail/send-draft) or press send yourself.",
+  "what": "**it writes the email and parks it in your drafts. you press send.** it can file the draft inside the right conversation, add people on cc, attach a file and add your signature.\n\nif it can't find the thread you meant, gmail still saves the draft, just as a new email. worth knowing when you go looking for it.\n\n**fix it or ship it from chat.** ask for [an edit to the saved draft](/integrations/gmail/create-email-draft) when a line needs work. once it reads right, [send that exact draft](/integrations/gmail/create-email-draft) or press send yourself.",
   "uses": [
     "answer the three clients who wrote overnight, so you just read and send",
     "turn your call notes into a follow-up with the agreed next steps",

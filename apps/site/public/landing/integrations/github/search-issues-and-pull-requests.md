@@ -58,7 +58,7 @@ repo:larchstone-dev/atlas is:pr is:open "export timeout"
 #52 doesn’t mention scheduled exports. i can’t tell whether it fixes #47.
 ```
 
-see also: [github issue triage](https://dusk.bot/routines/github-issue-triage)
+see also: [github issue triage](https://dusk.bot/routines/github-issue-triage), [github review reminder](https://dusk.bot/routines/github-pr-review-reminder)
 
 ## good jobs for it
 
@@ -97,11 +97,7 @@ at 1,000, split the search by date. run it once with `created:<2026-07-01` and a
 
 ## more a bot can do in GitHub
 
-- [add an issue comment](https://dusk.bot/integrations/github/create-an-issue-comment)
-- [get a pull request](https://dusk.bot/integrations/github/get-a-pull-request)
-- [list repository issues](https://dusk.bot/integrations/github/list-repository-issues)
 - [add labels to an issue](https://dusk.bot/integrations/github/add-labels-to-an-issue)
-- [close an issue](https://dusk.bot/integrations/github/close-an-issue)
 - [create an issue](https://dusk.bot/integrations/github/create-an-issue)
 
 [everything a bot can do in GitHub](https://dusk.bot/integrations/github)
@@ -141,11 +137,11 @@ yes, with a $12 monthly work license. [4] dusk bot is source-available under the
 
 ## read next
 
-- [**see which github pull requests still need your review** the reviews that still have your name on them.](https://dusk.bot/routines/github-pr-review-reminder)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**triage bug reports before they reach an engineer** give the engineer a better starting point.](https://dusk.bot/use-cases/bug-triage)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 - [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
 - [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
+- [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

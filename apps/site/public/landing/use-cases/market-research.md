@@ -136,6 +136,6 @@ put it in the access gaps and leave its claims unconfirmed.
 - [**what is a browser agent?** look at the filters behind the answer.](https://dusk.bot/glossary/browser-agent)
 - [**how do i set up a reddit bot to find unanswered questions?** see which questions still need an answer.](https://dusk.bot/integrations/reddit)
 - [**an x assistant that brings the conversation to you** read the conversation before you post.](https://dusk.bot/integrations/twitter)
-- [**spot a real price change on a competitor’s pricing page** hold the terms steady before comparing prices.](https://dusk.bot/routines/competitor-pricing-page-check)
+- [**perplexity vs claude** when a link is enough and when you need a file.](https://dusk.bot/vs/perplexity-vs-claude)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -33,10 +33,7 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-## more things a bot can do in Linear
-
-- [search issues](https://dusk.bot/integrations/linear/search-linear-issues)
-- [update issue](https://dusk.bot/integrations/linear/update-issue)
+see also: [bug triage](https://dusk.bot/use-cases/bug-triage)
 
 ## connect Linear
 
@@ -83,7 +80,7 @@ every other tuesday at 4, read updates for the linear projects listed in your me
 
 alternate tuesdays at 16:00 · a project communication checklist with gaps left visible
 
-see also: [linear sprint recap](https://dusk.bot/routines/linear-sprint-recap), [figma](https://dusk.bot/integrations/figma)
+see also: [figma](https://dusk.bot/integrations/figma)
 
 ## what it asks you first
 
@@ -157,9 +154,9 @@ look at the description and comments. a label can hide the question that matters
 
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**how do i triage github issues with ai?** two similar reports, one useful question.](https://dusk.bot/routines/github-issue-triage)
-- [**pick tomorrow’s first todoist task tonight** one first move for tomorrow morning.](https://dusk.bot/routines/todoist-evening-plan)
 - [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
-- [**triage bug reports before they reach an engineer** give the engineer a better starting point.](https://dusk.bot/use-cases/bug-triage)
 - [**how do i use claude as a google calendar bot?** find 90 minutes without moving a meeting.](https://dusk.bot/integrations/google-calendar)
+- [**a jira bot that shows what changed in your sprint** read the issue history before the verdict.](https://dusk.bot/integrations/jira)
+- [**a todoist bot for deciding what gets tomorrow morning** pick a first task without moving every date.](https://dusk.bot/integrations/todoist)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

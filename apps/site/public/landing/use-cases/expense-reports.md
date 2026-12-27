@@ -60,7 +60,7 @@ monica, do you have the receipt?
 draft total         £23.60
 ```
 
-see also: [invoice follow-up](https://dusk.bot/use-cases/invoice-follow-up), [stripe failed payments](https://dusk.bot/routines/stripe-failed-payments-check)
+see also: [invoice follow-up](https://dusk.bot/use-cases/invoice-follow-up), [small business owners](https://dusk.bot/for/small-business-owners)
 
 ## how do i match receipts to card transactions?
 
@@ -81,7 +81,7 @@ use **Get Spreadsheet by Data Filter** to read the full range, including cell va
 
 ## how do i find missing receipts in gmail or outlook?
 
-**search for the merchant and amount, even in mail that arrived after the trip.** for a [weekly receipt check](https://dusk.bot/routines/weekly-receipts-sweep), give the bot read-only access to your work [gmail](https://dusk.bot/integrations/gmail) or [outlook](https://dusk.bot/integrations/outlook) account. [5] [6] insert this request before “match each receipt” in the friday prompt.
+**search for the merchant and amount, even in mail that arrived after the trip.** for a [weekly receipt check](https://dusk.bot/use-cases/expense-reports), give the bot read-only access to your work [gmail](https://dusk.bot/integrations/gmail) or [outlook](https://dusk.bot/integrations/outlook) account. [5] [6] insert this request before “match each receipt” in the friday prompt.
 
 “search my work email and attachments for this trip’s receipts. match by purchase date. group forwarded copies by receipt reference. show each email’s subject and date. say which mailbox and dates you searched.”
 
@@ -134,9 +134,9 @@ yes. send the full prompt, then select **Run now** in the bot’s side panel. [3
 
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**add new records to the end of a google sheets table** new entries after the table you chose.](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet)
-- [**copy one google sheets tab into another spreadsheet** the briefing tab goes where you need it.](https://dusk.bot/integrations/google-sheets/copy-sheet-to-another-spreadsheet)
-- [**start a named google spreadsheet where it belongs** a named spreadsheet with its location checked.](https://dusk.bot/integrations/google-sheets/create-a-google-sheet)
-- [**make a pdf of the google sheets tab you chose** a pdf from the tab you actually need.](https://dusk.bot/integrations/google-sheets/export-sheet-as-pdf)
-- [**ask about the values in a specific google sheets range** the numbers from the range you chose.](https://dusk.bot/integrations/google-sheets/get-spreadsheet-values)
+- [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
+- [**can ai fill out a web form from a spreadsheet?** see the answers before the bot types.](https://dusk.bot/use-cases/form-filling)
+- [**watch the unit price on items you reorder** compare the pack you actually buy.](https://dusk.bot/use-cases/price-monitoring)
+- [**an ai agent for the shop work between orders** order facts ready, customer reply drafted.](https://dusk.bot/for/ecommerce)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

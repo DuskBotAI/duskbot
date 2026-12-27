@@ -32,7 +32,7 @@ mondays at 8:30am before the sales meeting, in your team’s time zone
 
 hubspot read only for pipeline stages and deal searches with deal properties. use the name and id of your sales pipeline.
 
-see also: [crm updates](https://dusk.bot/use-cases/crm-updates), [hubspot](https://dusk.bot/integrations/hubspot)
+see also: [crm updates](https://dusk.bot/use-cases/crm-updates), [salesforce](https://dusk.bot/integrations/salesforce)
 
 ## what comes back
 
@@ -80,11 +80,11 @@ if you need proof of the last customer conversation, a stale-record routine is t
 
 ## read next
 
+- [**a hubspot assistant for the customer handover** know the account before the kickoff call.](https://dusk.bot/integrations/hubspot)
 - [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
 - [**what is an ai routine?** give the repeat job a finish line.](https://dusk.bot/glossary/ai-routine)
 - [**what is an always-on ai agent?** will the report be ready by 7 am?](https://dusk.bot/glossary/always-on-ai-agent)
-- [**what is a background agent?** know what you will come back to.](https://dusk.bot/glossary/background-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

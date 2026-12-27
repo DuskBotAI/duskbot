@@ -29,8 +29,6 @@ keep the original wording.
 list any gaps below the code block.
 ```
 
-see also: [add database row in notion](https://dusk.bot/integrations/notion/insert-row-database)
-
 ## step by step
 
 1. in dusk bot, open **Connect apps** and choose notion. use a notion token or your own composio account. [1]
@@ -66,8 +64,6 @@ partial checklist for opening night
 - confirm the lighting call in notion. i couldn't read the lighting schedule.
 ```
 
-see also: [meeting notes to notion tasks](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
-
 ## what can go wrong
 
 - **even a short page can come back incomplete.** notion sets `truncated` to `true` if it hits the size limit or can't access a child page. [4]
@@ -78,18 +74,12 @@ see also: [meeting notes to notion tasks](https://dusk.bot/routines/notion-meeti
 
 dusk bot counts **Get page markdown** as a read: it looks and changes nothing. a bot you allow only to read can use it.
 
-to [replace the page text](https://dusk.bot/integrations/notion/replace-page-content) or [leave a comment](https://dusk.bot/integrations/notion/create-comment), the bot needs write access. before you grant it, choose **Ask for approval** for edits. set **Sending on your behalf** to **Ask every time** for comments through the connection. [3]
+to [replace the page text](https://dusk.bot/integrations/notion) or [leave a comment](https://dusk.bot/integrations/notion), the bot needs write access. before you grant it, choose **Ask for approval** for edits. set **Sending on your behalf** to **Ask every time** for comments through the connection. [3]
 
 ## more a bot can do in Notion
 
-- [fetch comments](https://dusk.bot/integrations/notion/fetch-comments)
 - [search pages and databases](https://dusk.bot/integrations/notion/search-notion-pages-and-databases)
-- [create a page](https://dusk.bot/integrations/notion/create-notion-page)
-- [move page](https://dusk.bot/integrations/notion/move-page)
-- [replace page content](https://dusk.bot/integrations/notion/replace-page-content)
-- [update page properties](https://dusk.bot/integrations/notion/update-page)
 - [add content blocks](https://dusk.bot/integrations/notion/add-multiple-content-blocks)
-- [create comment](https://dusk.bot/integrations/notion/create-comment)
 
 [everything a bot can do in Notion](https://dusk.bot/integrations/notion)
 
@@ -127,7 +117,7 @@ an illustration with made-up names and numbers.
 
 ### does the summary include meeting transcripts and comments?
 
-**no, unless you ask for them.** ask the bot to include the meeting transcript when it reads the page. that turns on `include_transcript`. [4] to [read unresolved comments](https://dusk.bot/integrations/notion/fetch-comments), the bot needs a separate action and permission to read comments.
+**no, unless you ask for them.** ask the bot to include the meeting transcript when it reads the page. that turns on `include_transcript`. [4] to [read unresolved comments](https://dusk.bot/integrations/notion), the bot needs a separate action and permission to read comments.
 
 ### what if i want the summary on the notion page itself?
 
@@ -156,8 +146,8 @@ an illustration with made-up names and numbers.
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
-- [**ask for the notion records that match your conditions** the matching rows, with their criteria clear.](https://dusk.bot/integrations/notion/query-database-with-filter)
-- [**match a notion record before adding another row** match the reference before writing the record.](https://dusk.bot/integrations/notion/upsert-database-rows)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
+- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

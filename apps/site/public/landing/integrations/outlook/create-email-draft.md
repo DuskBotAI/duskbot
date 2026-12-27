@@ -24,7 +24,7 @@ it starts a new conversation rather than replying in an old thread. saving needs
 
 answering an existing conversation? use create draft reply instead. that keeps the thread, but dusk counts that separate action as a send, so it follows your sending setting.
 
-the draft waits in outlook until you send it yourself. want a bot to answer someone directly instead? that is [reply to email](https://dusk.bot/integrations/outlook/reply-to-email), and a brand new message is [send email](https://dusk.bot/integrations/outlook/send-email). both follow your sending setting.
+the draft waits in outlook until you send it yourself. want a bot to answer someone directly instead? that is [reply to email](https://dusk.bot/integrations/outlook/create-email-draft), and a brand new message is [send email](https://dusk.bot/integrations/outlook/create-email-draft). both follow your sending setting.
 
 see also: [email triage](https://dusk.bot/use-cases/email-triage)
 
@@ -77,14 +77,7 @@ the permissions Outlook asks for to run it: `Mail.ReadWrite`.
 
 ## more a bot can do in Outlook
 
-- [download an attachment](https://dusk.bot/integrations/outlook/download-outlook-attachment)
-- [create to do task](https://dusk.bot/integrations/outlook/create-to-do-task)
-- [send email](https://dusk.bot/integrations/outlook/send-email)
-- [decline a calendar invitation](https://dusk.bot/integrations/outlook/decline-calendar-event)
 - [find meeting times](https://dusk.bot/integrations/outlook/find-meeting-times)
-- [move message to folder](https://dusk.bot/integrations/outlook/move-message-to-folder)
-- [query emails in a folder](https://dusk.bot/integrations/outlook/query-emails)
-- [search calendar events](https://dusk.bot/integrations/outlook/search-calendar-events)
 
 [everything a bot can do in Outlook](https://dusk.bot/integrations/outlook)
 
@@ -145,8 +138,8 @@ turn on html for formatted drafts. otherwise the tags show up as plain text.
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**how do i connect claude to gmail?** save the draft. decide who can send it.](https://dusk.bot/integrations/gmail)
 - [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
-- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
-- [**put an agreed appointment on your outlook calendar with ai** an agreed time, on the intended calendar.](https://dusk.bot/integrations/outlook/create-calendar-event)
-- [**review one microsoft to do list with your ai bot** one task list, read without changes.](https://dusk.bot/integrations/outlook/list-tasks-from-a-to-do-list)
+- [**repurpose an article without losing the advice** shorter copy can still keep the caveat.](https://dusk.bot/use-cases/content-repurposing)
+- [**an invoice follow-up bot that leaves reminders for review** the invoice, the evidence, the reminder.](https://dusk.bot/use-cases/invoice-follow-up)
+- [**turn your shipped work into posts you approve** real changes, reviewed before posting.](https://dusk.bot/use-cases/social-media-posting)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

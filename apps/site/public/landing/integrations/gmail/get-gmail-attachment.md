@@ -18,9 +18,7 @@ it finds the gmail message, selects the attachment and returns a download in you
 
 give it the sender and rough date as well as the filename. open the returned file and look for the signature.
 
-**it starts from the email, not the filename.** the download needs the message and the attachment's internal id. the bot [searches your mail](https://dusk.bot/integrations/gmail/fetch-emails) to get both. once you've read the file, it can [reply in the same thread](https://dusk.bot/integrations/gmail/reply-to-email-thread).
-
-see also: [download an attachment in outlook](https://dusk.bot/integrations/outlook/download-outlook-attachment)
+**it starts from the email, not the filename.** the download needs the message and the attachment's internal id. the bot [searches your mail](https://dusk.bot/integrations/gmail/fetch-emails) to get both. once you've read the file, it can [reply in the same thread](https://dusk.bot/integrations/gmail/create-email-draft).
 
 ## when you would use it
 
@@ -71,6 +69,8 @@ dusk bot counts **Get Gmail attachment** as a read: it looks and changes nothing
 
 the permissions Gmail asks for to run it: `https://mail.google.com/`, `gmail.modify`, `gmail.readonly`.
 
+see also: [claude connectors](https://dusk.bot/guides/claude-connectors)
+
 ## where it stops
 
 - **same filename, different emails.** name the sender and rough date to distinguish them.
@@ -80,14 +80,10 @@ see also: [file organizer](https://dusk.bot/use-cases/file-organizer)
 
 ## more a bot can do in Gmail
 
-- [list drafts](https://dusk.bot/integrations/gmail/list-drafts)
-- [send email](https://dusk.bot/integrations/gmail/send-email)
-- [change message labels in bulk](https://dusk.bot/integrations/gmail/batch-modify-gmail-messages)
 - [create email draft](https://dusk.bot/integrations/gmail/create-email-draft)
+- [change message labels in bulk](https://dusk.bot/integrations/gmail/batch-modify-gmail-messages)
 - [delete thread](https://dusk.bot/integrations/gmail/delete-thread)
 - [fetch emails](https://dusk.bot/integrations/gmail/fetch-emails)
-- [move to trash](https://dusk.bot/integrations/gmail/move-to-trash)
-- [reply to email thread](https://dusk.bot/integrations/gmail/reply-to-email-thread)
 
 [everything a bot can do in Gmail](https://dusk.bot/integrations/gmail)
 
@@ -139,11 +135,11 @@ read the email and open the file. a newer attachment can still be a draft.
 
 ## read next
 
-- [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
-- [**look up a gmail contact before choosing an address** recognise the person before using the address.](https://dusk.bot/integrations/gmail/search-people)
-- [**ask ai to send the gmail draft you already checked** your finished draft, ready to release.](https://dusk.bot/integrations/gmail/send-draft)
-- [**bring a gmail message out of trash** recover the email you meant to keep.](https://dusk.bot/integrations/gmail/untrash-message)
-- [**revise a gmail draft without starting over** shorter draft, same files attached.](https://dusk.bot/integrations/gmail/update-draft)
-- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
+- [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
+- [**an ai agent for the shop work between orders** order facts ready, customer reply drafted.](https://dusk.bot/for/ecommerce)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
+- [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
+- [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
+- [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

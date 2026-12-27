@@ -41,7 +41,7 @@ close date | keep current value | tuesday refers to the fitting.
 amount | no proposal | buyer asked for a quote on a larger order.
 ```
 
-see also: [hubspot stale deals](https://dusk.bot/routines/hubspot-stale-deals), [hubspot](https://dusk.bot/integrations/hubspot), [salesforce](https://dusk.bot/integrations/salesforce)
+see also: [hubspot stale deals](https://dusk.bot/routines/hubspot-stale-deals), [hubspot](https://dusk.bot/integrations/hubspot), [meeting notes](https://dusk.bot/use-cases/meeting-notes)
 
 ## start with the right opportunity
 
@@ -85,6 +85,8 @@ the rep updates the next step and books the fitting separately. the forecast kee
 
 an illustration with made-up names and numbers.
 
+see also: [add task comment in asana](https://dusk.bot/integrations/asana/create-task-comment)
+
 ## mistakes people make
 
 **overwriting an amount with a range**
@@ -113,8 +115,8 @@ sort the notes by call date and look for a buyer correction. ask the rep about c
 
 ## read next
 
-- [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**a salesforce assistant that checks the record first** deal reviews with the record beside them.](https://dusk.bot/integrations/salesforce)
 - [**a lead research bot that explains why each company fits** a shortlist with reasons, not guesses.](https://dusk.bot/use-cases/lead-research)
 - [**an ai agent for the shop work between orders** order facts ready, customer reply drafted.](https://dusk.bot/for/ecommerce)
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)

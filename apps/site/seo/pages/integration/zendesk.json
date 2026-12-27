@@ -27,7 +27,6 @@
     "zendesk"
   ],
   "related": [
-    "/routines/zendesk-urgent-tickets",
     "/integrations/intercom",
     "/use-cases/customer-support-inbox"
   ],

@@ -20,9 +20,9 @@ name the tab exactly and compare the proposed column order with its headings. â€
 
 say whether codes should stay literal text or whether sheets should interpret values such as dates.
 
-find the file with [search spreadsheets](https://dusk.bot/integrations/google-sheets/search-spreadsheets) and read its headings with [get spreadsheet values](https://dusk.bot/integrations/google-sheets/get-spreadsheet-values). rows that may already exist suit [upsert rows](https://dusk.bot/integrations/google-sheets/upsert-rows) better.
+find the file with [search spreadsheets](https://dusk.bot/integrations/google-sheets) and read its headings with [get spreadsheet values](https://dusk.bot/integrations/google-sheets). rows that may already exist suit [upsert rows](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet) better.
 
-see also: [create records in airtable](https://dusk.bot/integrations/airtable/create-records)
+see also: [form filling](https://dusk.bot/use-cases/form-filling)
 
 ## when you would use it
 
@@ -60,8 +60,6 @@ session date | attendee name | attendance status
 ready to add below the existing sessions after your review.
 ```
 
-see also: [export sheet as pdf in google sheets](https://dusk.bot/integrations/google-sheets/export-sheet-as-pdf)
-
 ## set it up
 
 1. **share the right sheet.** connect sheets and paste the attendance fileâ€™s link.
@@ -80,19 +78,6 @@ the permissions Google Sheets asks for to run it: `spreadsheets`, `drive`, `driv
 - **the table decides the next row.** an unexpected gap or table boundary can change where entries land.
 - **read back what matters.** ask to see the saved rows instead of assuming the preview matches them.
 - **retrying can duplicate records.** append adds; it does not match and repair existing entries. look for the batch in the table before another attempt.
-
-## more a bot can do in Google Sheets
-
-- [update spreadsheet values](https://dusk.bot/integrations/google-sheets/update-spreadsheet-values)
-- [upsert rows](https://dusk.bot/integrations/google-sheets/upsert-rows)
-- [get spreadsheet values](https://dusk.bot/integrations/google-sheets/get-spreadsheet-values)
-- [copy a tab to another spreadsheet](https://dusk.bot/integrations/google-sheets/copy-sheet-to-another-spreadsheet)
-- [create a spreadsheet](https://dusk.bot/integrations/google-sheets/create-a-google-sheet)
-- [set a basic filter](https://dusk.bot/integrations/google-sheets/set-basic-filter)
-- [set data validation](https://dusk.bot/integrations/google-sheets/set-data-validation-rule)
-- [sort a range](https://dusk.bot/integrations/google-sheets/sort-range)
-
-[everything a bot can do in Google Sheets](https://dusk.bot/integrations/google-sheets)
 
 ## what it looks like
 
@@ -143,10 +128,10 @@ have the bot list the real tabs before choosing the destination.
 ## read next
 
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**match weekly receipts to the sheet you already keep** find the gaps before updating your records.](https://dusk.bot/routines/weekly-receipts-sweep)
 - [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
 - [**how do i use ai to prepare an expense report?** two slips can still mean one train fare.](https://dusk.bot/use-cases/expense-reports)
-- [**can ai fill out a web form from a spreadsheet?** see the answers before the bot types.](https://dusk.bot/use-cases/form-filling)
 - [**watch the unit price on items you reorder** compare the pack you actually buy.](https://dusk.bot/use-cases/price-monitoring)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

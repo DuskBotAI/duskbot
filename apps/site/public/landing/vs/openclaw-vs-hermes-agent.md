@@ -26,7 +26,7 @@ choose openclaw if you want one gateway sending work and family chats to differe
 - you want nous research to look after the server. [2]
 - you want to switch between your laptop, pc and hermes cloud in one phone app. [9]
 
-see also: [openclaw vs claude](https://dusk.bot/vs/openclaw-vs-claude), [openclaw vs dusk bot](https://dusk.bot/vs/openclaw)
+see also: [openclaw vs claude](https://dusk.bot/vs/openclaw-vs-claude)
 
 ## how do openclaw and hermes agent differ?
 
@@ -187,7 +187,7 @@ openclaw and hermes agent are open source under the mit licence. [30] [8] dusk b
 ## read next
 
 - [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
-- [**openclaw setup without the terminal** the installer is only the start.](https://dusk.bot/alternatives/openclaw-no-setup)
+- [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
 - [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
 - [**is chatgpt pro worth $80 more a month than plus?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)

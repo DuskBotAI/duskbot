@@ -59,7 +59,7 @@ proposed: collection at 16:00, east entrance.
 waiting before replacing the original wording.
 ```
 
-see also: [patch event details in google calendar](https://dusk.bot/integrations/google-calendar/patch-event), [claude code in chat apps](https://dusk.bot/guides/claude-code-telegram-discord-slack)
+see also: [slack channel digest](https://dusk.bot/routines/slack-channel-digest), [claude code in chat apps](https://dusk.bot/guides/claude-code-telegram-discord-slack)
 
 ## what can go wrong
 
@@ -75,13 +75,10 @@ the permissions Slack asks for to run it: `chat:write`.
 ## more a bot can do in Slack
 
 - [create a reminder](https://dusk.bot/integrations/slack/create-a-reminder)
-- [read conversation history](https://dusk.bot/integrations/slack/fetch-conversation-history)
 - [add reaction to message](https://dusk.bot/integrations/slack/add-reaction-to-message)
 - [slack to-do lists](https://dusk.bot/integrations/slack/create-slack-list-item)
 - [schedule message](https://dusk.bot/integrations/slack/schedule-message)
-- [send message](https://dusk.bot/integrations/slack/send-message)
-- [list unread channel messages](https://dusk.bot/integrations/slack/list-unread-channel-messages)
-- [search messages](https://dusk.bot/integrations/slack/search-messages)
+- [create slack canvas](https://dusk.bot/integrations/slack/create-slack-canvas)
 
 [everything a bot can do in Slack](https://dusk.bot/integrations/slack)
 
@@ -116,11 +113,11 @@ after an edit, open the original message link. that is where the correction need
 
 ## read next
 
-- [**an end-of-day digest of the slack channels you choose** read the decisions, then follow the thread.](https://dusk.bot/routines/slack-channel-digest)
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**turn your handover notes into a new slack canvas** a new canvas for a specific handover.](https://dusk.bot/integrations/slack/create-slack-canvas)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
+- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

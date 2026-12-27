@@ -79,8 +79,10 @@
   },
   "/ai-chief-of-staff": {
    "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/ai-executive-assistant",
+   "pruned_at": "2026-12-28"
   },
   "/ai-employees": {
    "cohort": "01",
@@ -159,8 +161,10 @@
   },
   "/alternatives/openclaw-no-setup": {
    "cohort": "01",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/alternatives/openclaw",
+   "pruned_at": "2026-12-28"
   },
   "/alternatives/perplexity-comet": {
    "cohort": "04",
@@ -244,8 +248,10 @@
   },
   "/guides/claude-code-for-email": {
    "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/gmail",
+   "pruned_at": "2026-12-28"
   },
   "/guides/claude-code-for-marketing": {
    "cohort": "04",
@@ -364,13 +370,17 @@
   },
   "/integrations/excel/add-table": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/excel",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/excel/search-drive-files": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/excel",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/figma": {
    "cohort": "02",
@@ -389,8 +399,10 @@
   },
   "/integrations/github/close-an-issue": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/github",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/github/create-an-issue": {
    "cohort": "05",
@@ -399,18 +411,24 @@
   },
   "/integrations/github/create-an-issue-comment": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/github",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/github/get-a-pull-request": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/github",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/github/list-repository-issues": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/github",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/github/search-issues-and-pull-requests": {
    "cohort": "05",
@@ -449,43 +467,59 @@
   },
   "/integrations/gmail/list-drafts": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/gmail/create-email-draft",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/gmail/move-to-trash": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/gmail/batch-modify-gmail-messages",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/gmail/reply-to-email-thread": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/gmail/create-email-draft",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/gmail/search-people": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/gmail/fetch-emails",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/gmail/send-draft": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/gmail/create-email-draft",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/gmail/send-email": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/gmail/create-email-draft",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/gmail/untrash-message": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/gmail/batch-modify-gmail-messages",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/gmail/update-draft": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/gmail/create-email-draft",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/google-calendar": {
    "cohort": "01",
@@ -494,8 +528,10 @@
   },
   "/integrations/google-calendar/create-a-new-calendar": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/google-calendar/create-event",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/google-calendar/create-event": {
    "cohort": "05",
@@ -504,8 +540,10 @@
   },
   "/integrations/google-calendar/delete-event": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/google-calendar/create-event",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/google-calendar/find-event": {
    "cohort": "05",
@@ -514,18 +552,24 @@
   },
   "/integrations/google-calendar/get-event-instances": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/google-calendar",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/google-calendar/list-events-from-all-calendars": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/google-calendar",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/google-calendar/patch-event": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/google-calendar/create-event",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/google-calendar/query-calendar-availability": {
    "cohort": "05",
@@ -539,18 +583,24 @@
   },
   "/integrations/google-drive/create-a-folder": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/google-drive",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/google-drive/create-permission": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/google-drive",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/google-drive/export-google-workspace-file": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/google-drive/find-file",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/google-drive/find-file": {
    "cohort": "05",
@@ -564,8 +614,10 @@
   },
   "/integrations/google-drive/upload-file": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/google-drive",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/google-sheets": {
    "cohort": "01",
@@ -579,53 +631,73 @@
   },
   "/integrations/google-sheets/copy-sheet-to-another-spreadsheet": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/google-sheets",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/google-sheets/create-a-google-sheet": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/google-sheets",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/google-sheets/export-sheet-as-pdf": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/google-sheets",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/google-sheets/get-spreadsheet-values": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/google-sheets",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/google-sheets/search-spreadsheets": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/google-sheets",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/google-sheets/set-basic-filter": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/google-sheets",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/google-sheets/set-data-validation-rule": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/google-sheets",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/google-sheets/sort-range": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/google-sheets",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/google-sheets/update-spreadsheet-values": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/google-sheets/append-values-to-spreadsheet",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/google-sheets/upsert-rows": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/google-sheets/append-values-to-spreadsheet",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/hubspot": {
    "cohort": "03",
@@ -659,18 +731,24 @@
   },
   "/integrations/notion/create-comment": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/notion",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/notion/create-notion-page": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/notion",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/notion/fetch-comments": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/notion",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/notion/get-page-markdown": {
    "cohort": "05",
@@ -679,23 +757,31 @@
   },
   "/integrations/notion/insert-row-database": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/notion",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/notion/move-page": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/notion",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/notion/query-database-with-filter": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/notion",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/notion/replace-page-content": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/notion",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/notion/search-notion-pages-and-databases": {
    "cohort": "05",
@@ -704,13 +790,17 @@
   },
   "/integrations/notion/update-page": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/notion",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/notion/upsert-database-rows": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/notion",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/obsidian": {
    "cohort": "03",
@@ -724,8 +814,10 @@
   },
   "/integrations/outlook/create-calendar-event": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/outlook",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/outlook/create-email-draft": {
    "cohort": "05",
@@ -734,18 +826,24 @@
   },
   "/integrations/outlook/create-to-do-task": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/outlook",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/outlook/decline-calendar-event": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/outlook",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/outlook/download-outlook-attachment": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/outlook",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/outlook/find-meeting-times": {
    "cohort": "05",
@@ -754,33 +852,45 @@
   },
   "/integrations/outlook/list-tasks-from-a-to-do-list": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/outlook",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/outlook/move-message-to-folder": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/outlook",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/outlook/query-emails": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/outlook",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/outlook/reply-to-email": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/outlook/create-email-draft",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/outlook/search-calendar-events": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/outlook",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/outlook/send-email": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/outlook/create-email-draft",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/salesforce": {
    "cohort": "03",
@@ -819,13 +929,17 @@
   },
   "/integrations/slack/fetch-conversation-history": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/routines/slack-channel-digest",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/slack/list-unread-channel-messages": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/routines/slack-channel-digest",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/slack/schedule-message": {
    "cohort": "05",
@@ -834,13 +948,17 @@
   },
   "/integrations/slack/search-messages": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/slack",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/slack/send-message": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/slack",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/slack/update-a-slack-message": {
    "cohort": "05",
@@ -894,8 +1012,10 @@
   },
   "/routines/weekly-receipts-sweep": {
    "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/use-cases/expense-reports",
+   "pruned_at": "2026-12-28"
   },
   "/run-claude-code-24-7": {
    "cohort": "01",
@@ -969,8 +1089,10 @@
   },
   "/vs/ai-agent-vs-chatbot": {
    "cohort": "04",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/guides/what-is-an-ai-agent",
+   "pruned_at": "2026-12-28"
   },
   "/vs/chatgpt-agent": {
    "cohort": "02",
@@ -1009,8 +1131,10 @@
   },
   "/integrations/airtable/create-records": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/airtable",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/asana/create-task-comment": {
    "cohort": "05",
@@ -1019,33 +1143,45 @@
   },
   "/integrations/asana/get-a-task": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/asana",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/canva/list-user-designs": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/canva",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/jira/add-comment": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/jira",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/jira/assign-issue": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/jira",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/linear/search-linear-issues": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/linear",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/linear/update-issue": {
    "cohort": "05",
-   "status": "live",
-   "live_at": "2026-11-12"
+   "status": "pruned",
+   "live_at": "2026-11-12",
+   "to": "/integrations/linear",
+   "pruned_at": "2026-12-28"
   },
   "/integrations/stripe/retrieve-invoice": {
    "cohort": "05",
@@ -1174,18 +1310,24 @@
   },
   "/routines/sentry-error-digest": {
    "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
+   "status": "pruned",
+   "live_at": "2026-11-20",
+   "to": "/integrations/sentry",
+   "pruned_at": "2026-12-28"
   },
   "/routines/stripe-failed-payments-check": {
    "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
+   "status": "pruned",
+   "live_at": "2026-11-20",
+   "to": "/integrations/stripe",
+   "pruned_at": "2026-12-28"
   },
   "/routines/shopify-low-stock-alert": {
    "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
+   "status": "pruned",
+   "live_at": "2026-11-20",
+   "to": "/integrations/shopify",
+   "pruned_at": "2026-12-28"
   },
   "/routines/hubspot-stale-deals": {
    "cohort": "06",
@@ -1194,28 +1336,38 @@
   },
   "/routines/zendesk-urgent-tickets": {
    "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
+   "status": "pruned",
+   "live_at": "2026-11-20",
+   "to": "/integrations/zendesk",
+   "pruned_at": "2026-12-28"
   },
   "/routines/intercom-unanswered-conversations": {
    "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
+   "status": "pruned",
+   "live_at": "2026-11-20",
+   "to": "/integrations/intercom",
+   "pruned_at": "2026-12-28"
   },
   "/routines/trello-overdue-cards": {
    "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
+   "status": "pruned",
+   "live_at": "2026-11-20",
+   "to": "/integrations/trello",
+   "pruned_at": "2026-12-28"
   },
   "/routines/linear-sprint-recap": {
    "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
+   "status": "pruned",
+   "live_at": "2026-11-20",
+   "to": "/integrations/linear",
+   "pruned_at": "2026-12-28"
   },
   "/routines/notion-meeting-notes-to-tasks": {
    "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
+   "status": "pruned",
+   "live_at": "2026-11-20",
+   "to": "/use-cases/meeting-notes",
+   "pruned_at": "2026-12-28"
   },
   "/routines/google-docs-weekly-report-draft": {
    "cohort": "06",
@@ -1224,13 +1376,17 @@
   },
   "/routines/calendly-booking-prep": {
    "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
+   "status": "pruned",
+   "live_at": "2026-11-20",
+   "to": "/integrations/calendly",
+   "pruned_at": "2026-12-28"
   },
   "/routines/todoist-evening-plan": {
    "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
+   "status": "pruned",
+   "live_at": "2026-11-20",
+   "to": "/integrations/todoist",
+   "pruned_at": "2026-12-28"
   },
   "/routines/reddit-mentions-watch": {
    "cohort": "06",
@@ -1259,13 +1415,17 @@
   },
   "/routines/competitor-pricing-page-check": {
    "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
+   "status": "pruned",
+   "live_at": "2026-11-20",
+   "to": "/use-cases/competitor-monitoring",
+   "pruned_at": "2026-12-28"
   },
   "/routines/friday-wins-summary": {
    "cohort": "06",
-   "status": "live",
-   "live_at": "2026-11-20"
+   "status": "pruned",
+   "live_at": "2026-11-20",
+   "to": "/integrations/todoist",
+   "pruned_at": "2026-12-28"
   },
   "/routines/gitlab-merge-request-digest": {
    "cohort": "06",

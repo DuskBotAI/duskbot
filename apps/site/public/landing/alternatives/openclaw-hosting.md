@@ -26,8 +26,6 @@ if your laptop sleeps, run openclaw on digitalocean’s 2 gb vps for $12 a month
 - you want openclaw to work on local files or use a browser you can watch. [2]
 - you plan to run the model at home too. size the computer for the model. a 1 gb vps won’t do. [8]
 
-see also: [openclaw setup](https://dusk.bot/alternatives/openclaw-no-setup)
-
 ## how much does openclaw hosting cost for a year?
 
 a 2 gb digitalocean vps costs $144 a year before backups. [1] openclaw is free under the mit licence. the project sells no hosting. [6]
@@ -115,6 +113,8 @@ dusk bot can use your existing chatgpt or claude plan. [15] the desktop app cost
 
 dusk cloud plus costs $20 a month and includes daily backups. it sleeps when idle and wakes for scheduled work. [14] your ai provider bills you separately. [19]
 
+see also: [openclaw vs hermes agent](https://dusk.bot/vs/openclaw-vs-hermes-agent)
+
 ![The Computer screen in dusk bot's settings, under the heading where your bots live: this computer is online and current, with a second row to add a cloud or your own server.](https://dusk.bot/art/shots/computer.webp?v=3dc119ed)
 
 in dusk bot, open settings and choose computer to see where your bots run.
@@ -173,11 +173,11 @@ no. digitalocean keeps charging for a powered-off droplet because it reserves th
 
 ## read next
 
-- [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 - [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
 - [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
 - [**what's the difference between openclaw and claude code?** what your $20 claude plan covers.](https://dusk.bot/vs/openclaw-vs-claude)
 - [**should i run rakazo or dusk bot on my computer?** what keeps running when you quit the app.](https://dusk.bot/vs/rakazo)
 - [**what is the best model for openclaw?** compare the cost of the same job on each model.](https://dusk.bot/guides/best-model-for-openclaw)
+- [**how much does an ai agent cost each month?** three costs to put in your budget.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

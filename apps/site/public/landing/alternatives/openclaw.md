@@ -40,7 +40,7 @@ if you want to stop managing a server, compare the hosted prices. switching to a
 | Grok Bot [16] [17] | cloud routines where grok bot chooses the model | $30 for premium on the x subscription, including ai and hosting | none listed |
 | Muse [4] [18] | a personal assistant in whatsapp, where available | meta hosts it. $0 up to a limit, then wait for a reset or pay $20 or $100 | none listed |
 
-see also: [openclaw setup](https://dusk.bot/alternatives/openclaw-no-setup), [n8n alternatives](https://dusk.bot/alternatives/n8n)
+see also: [n8n alternatives](https://dusk.bot/alternatives/n8n)
 
 ## can i keep openclaw and stop looking after the server?
 

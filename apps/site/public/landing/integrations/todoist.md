@@ -68,7 +68,7 @@ each friday at 4, read tasks i completed since monday in my work project. group 
 
 fridays at 16:00 · finished work for a weekly update, including unscheduled tasks
 
-see also: [todoist evening plan](https://dusk.bot/routines/todoist-evening-plan), [friday wins summary](https://dusk.bot/routines/friday-wins-summary)
+see also: [google tasks](https://dusk.bot/integrations/google-tasks)
 
 ## what it asks you first
 
@@ -125,9 +125,9 @@ see also: [trello](https://dusk.bot/integrations/trello)
 
 - [**how do i use claude as a google calendar bot?** find 90 minutes without moving a meeting.](https://dusk.bot/integrations/google-calendar)
 - [**what is a personal ai agent, and which app should i use?** what runs before you open your laptop.](https://dusk.bot/personal-ai-agent)
-- [**recap a linear cycle before the sprint closes** bring the open decision to sprint review.](https://dusk.bot/routines/linear-sprint-recap)
-- [**turn promises in notion meeting notes into tasks** give each task a line in the minutes.](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
 - [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
 - [**a linear bot that spots missing context before planning** better issue context before the planning call.](https://dusk.bot/integrations/linear)
+- [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
+- [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

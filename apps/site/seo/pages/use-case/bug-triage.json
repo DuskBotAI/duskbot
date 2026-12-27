@@ -28,8 +28,8 @@
   ],
   "related": [
     "/integrations/github",
-    "/routines/sentry-error-digest",
-    "/routines/linear-sprint-recap"
+    "/integrations/sentry",
+    "/integrations/linear"
   ],
   "art": {
     "props": [

@@ -32,7 +32,7 @@
     "/integrations/stripe/retrieve-invoice",
     "/integrations/gmail",
     "/integrations/stripe",
-    "/routines/weekly-receipts-sweep"
+    "/use-cases/expense-reports"
   ],
   "art": {
     "props": [
@@ -60,7 +60,7 @@
     },
     {
       "h": "hold conflicts instead of guessing",
-      "md": "**catch the disputed total before it becomes an awkward email.** put conflicting evidence together: partial payments, changed due dates and missing records belong in the review. newer-looking does not always mean right.\n\nleave disputes, late fees and accounting decisions to someone who knows the account. use the [receipts sweep](/routines/weekly-receipts-sweep) for expenses.\n\nlocal runs need dusk open and the machine awake. if monday's review is missing, open the routine in the bot's side panel for its recent runs."
+      "md": "**catch the disputed total before it becomes an awkward email.** put conflicting evidence together: partial payments, changed due dates and missing records belong in the review. newer-looking does not always mean right.\n\nleave disputes, late fees and accounting decisions to someone who knows the account. use the [receipts sweep](/use-cases/expense-reports) for expenses.\n\nlocal runs need dusk open and the machine awake. if monday's review is missing, open the routine in the bot's side panel for its recent runs."
     }
   ],
   "safeguards": [

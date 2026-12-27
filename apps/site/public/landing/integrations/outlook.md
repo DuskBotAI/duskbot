@@ -33,20 +33,12 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
+see also: [google calendar](https://dusk.bot/integrations/google-calendar)
+
 ## more things a bot can do in Outlook
 
-- [create calendar event](https://dusk.bot/integrations/outlook/create-calendar-event)
 - [create an email draft](https://dusk.bot/integrations/outlook/create-email-draft)
-- [create to do task](https://dusk.bot/integrations/outlook/create-to-do-task)
-- [decline a calendar invitation](https://dusk.bot/integrations/outlook/decline-calendar-event)
-- [download an attachment](https://dusk.bot/integrations/outlook/download-outlook-attachment)
 - [find meeting times](https://dusk.bot/integrations/outlook/find-meeting-times)
-- [list tasks from a to do list](https://dusk.bot/integrations/outlook/list-tasks-from-a-to-do-list)
-- [move message to folder](https://dusk.bot/integrations/outlook/move-message-to-folder)
-- [query emails in a folder](https://dusk.bot/integrations/outlook/query-emails)
-- [reply to email](https://dusk.bot/integrations/outlook/reply-to-email)
-- [search calendar events](https://dusk.bot/integrations/outlook/search-calendar-events)
-- [send email](https://dusk.bot/integrations/outlook/send-email)
 
 ## connect Outlook
 
@@ -120,8 +112,6 @@ use the [meeting prep brief](https://dusk.bot/routines/meeting-prep-brief) to tu
 
 use a short date window or named folder first. if deciding which messages need you is the main pain, try [email triage](https://dusk.bot/use-cases/email-triage).
 
-see also: [weekly receipts sweep](https://dusk.bot/routines/weekly-receipts-sweep)
-
 ## what it looks like
 
 an invented example, with made-up names.
@@ -182,8 +172,8 @@ outlook draft replies count as sends in dusk. set sending to ask every time.
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**draft gmail replies with ai, then send them yourself** replies in your drafts, sent by you.](https://dusk.bot/integrations/gmail/create-email-draft)
 - [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
-- [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
-- [**turn a calendly booking into an opening question** start where the booking form left off.](https://dusk.bot/routines/calendly-booking-prep)
-- [**turn promises in notion meeting notes into tasks** give each task a line in the minutes.](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
+- [**what’s in my daily brief from gmail and google calendar?** what needs a reply before your first meeting.](https://dusk.bot/use-cases/daily-briefing)
+- [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
+- [**does a zoom bot have to join my meeting?** see who joined without joining the call.](https://dusk.bot/integrations/zoom)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

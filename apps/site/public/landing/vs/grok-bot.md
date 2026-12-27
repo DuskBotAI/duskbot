@@ -41,7 +41,7 @@ see also: [grok vs chatgpt](https://dusk.bot/vs/grok-vs-chatgpt)
 | if you cancel [3] [2] | local bots keep running. dusk keeps your cloud computer for 30 days, then deletes it | you need a qualifying plan for continued access. deleting your account is a separate step |
 | what you can save [6] [15] | a full backup with a password, excluding sign-ins and keys | download a file or all the items in a message. a bot template omits conversations [11] |
 
-see also: [the ai you already sign in to](https://dusk.bot/use-your-ai-subscription)
+see also: [the ai you already sign in to](https://dusk.bot/use-your-ai-subscription), [clickup](https://dusk.bot/integrations/clickup)
 
 ## how much extra will i pay each month?
 

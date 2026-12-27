@@ -28,7 +28,7 @@
     "/use-cases/market-research",
     "/use-cases/newsletter",
     "/use-cases/social-media-posting",
-    "/guides/claude-code-routines"
+    "/guides/claude-scheduled-tasks"
   ],
   "art": {
     "label": "Claude Code",
@@ -54,7 +54,7 @@
     },
     {
       "h": "can claude code review a campaign every friday?",
-      "md": "**yes. schedule a local task if the drafts live on your laptop.** keep claude desktop open and your computer awake.[^12]\n\n1. in **Code**, open **Scheduled** and choose **New task**.\n2. name the review and paste the full prompt. under **Advanced settings**, turn on **Only on this computer**.\n3. select the campaign folder. set the schedule to weekly on friday and choose **Create**.[^12]\n\n**for a site on github, choose a claude code cloud scheduled task.** you might know these as routines. each saves your prompt, repositories and connectors. a schedule, an api call or a github event can start a run.[^4]\n\nthe review runs in anthropic’s cloud even with your laptop closed. each run counts against your plan.[^4] a last-minute change saved only on your laptop won’t reach the cloud review.[^12]\n\nuse `/loop` to repeat a prompt during an open session.[^12] compare [claude code scheduling options](/guides/claude-code-routines)."
+      "md": "**yes. schedule a local task if the drafts live on your laptop.** keep claude desktop open and your computer awake.[^12]\n\n1. in **Code**, open **Scheduled** and choose **New task**.\n2. name the review and paste the full prompt. under **Advanced settings**, turn on **Only on this computer**.\n3. select the campaign folder. set the schedule to weekly on friday and choose **Create**.[^12]\n\n**for a site on github, choose a claude code cloud scheduled task.** you might know these as routines. each saves your prompt, repositories and connectors. a schedule, an api call or a github event can start a run.[^4]\n\nthe review runs in anthropic’s cloud even with your laptop closed. each run counts against your plan.[^4] a last-minute change saved only on your laptop won’t reach the cloud review.[^12]\n\nuse `/loop` to repeat a prompt during an open session.[^12] compare [claude code scheduling options](/guides/claude-scheduled-tasks)."
     },
     {
       "h": "when would i use dusk bot for marketing?",

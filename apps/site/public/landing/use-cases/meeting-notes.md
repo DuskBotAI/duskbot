@@ -41,7 +41,7 @@ action | terence will order the labels | due date open
 question | switch to foil for the full run? no decision in the notes
 ```
 
-see also: [meeting notes to notion tasks](https://dusk.bot/routines/notion-meeting-notes-to-tasks), [miro](https://dusk.bot/integrations/miro), [zoom](https://dusk.bot/integrations/zoom), [microsoft teams](https://dusk.bot/integrations/microsoft-teams)
+see also: [microsoft teams](https://dusk.bot/integrations/microsoft-teams), [miro](https://dusk.bot/integrations/miro), [zoom](https://dusk.bot/integrations/zoom)
 
 ## what counts as a decision
 
@@ -62,6 +62,8 @@ see also: [crm updates](https://dusk.bot/use-cases/crm-updates)
 **take disputed wording back to whoever made the call.** read the proposed action aloud if it changes someone's workload. the meeting chair can settle an ambiguous date or ask for a volunteer. keep the log in chat until that review finishes.
 
 if you need a recording or a transcript from a live call, pick a meeting recorder. this routine starts with text.
+
+see also: [weekly google docs report](https://dusk.bot/routines/google-docs-weekly-report-draft)
 
 ## the guard rails
 
@@ -116,10 +118,10 @@ add a dated follow-up from the decision maker. ask for a fresh log that distingu
 ## read next
 
 - [**how do i connect claude to notion?** a page link doesn’t limit access.](https://dusk.bot/integrations/notion)
-- [**give new notion notes a proper home** new notes, under the parent you chose.](https://dusk.bot/integrations/notion/create-notion-page)
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**can i use dusk bot for free as a student?** quiz me on my notes, one question at a time.](https://dusk.bot/for/students)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**add a batch of notes to an existing notion page** add the notes where they belong.](https://dusk.bot/integrations/notion/add-multiple-content-blocks)
+- [**how do i get ai to read a notion page as markdown?** see the line behind each decision.](https://dusk.bot/integrations/notion/get-page-markdown)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

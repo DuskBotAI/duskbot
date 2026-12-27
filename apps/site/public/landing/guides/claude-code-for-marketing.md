@@ -45,7 +45,7 @@ orders open friday. first orders of $50 or more get free standard shipping.
 
 before publishing, compare the final [newsletter](https://dusk.bot/use-cases/newsletter) and [social posts](https://dusk.bot/use-cases/social-media-posting) with the offer. include subject lines, preview text and links.
 
-see also: [add content blocks in notion](https://dusk.bot/integrations/notion/add-multiple-content-blocks), [replace page content in notion](https://dusk.bot/integrations/notion/replace-page-content)
+see also: [add content blocks in notion](https://dusk.bot/integrations/notion/add-multiple-content-blocks)
 
 ## what else can marketers do with claude code?
 
@@ -89,7 +89,7 @@ try raising the minimum in nadia’s sample offer to $60. leave the ad alone. no
 
 the review runs in anthropic’s cloud even with your laptop closed. each run counts against your plan. [4] a last-minute change saved only on your laptop won’t reach the cloud review. [12]
 
-use `/loop` to repeat a prompt during an open session. [12] compare [claude code scheduling options](https://dusk.bot/guides/claude-code-routines).
+use `/loop` to repeat a prompt during an open session. [12] compare [claude code scheduling options](https://dusk.bot/guides/claude-scheduled-tasks).
 
 ## when would i use dusk bot for marketing?
 
@@ -175,10 +175,10 @@ dusk cloud wakes for the review, but a shared folder only updates while your com
 
 ## read next
 
+- [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
 - [**how do i use claude code from my phone?** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
 - [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
 - [**repurpose an article without losing the advice** shorter copy can still keep the caveat.](https://dusk.bot/use-cases/content-repurposing)
-- [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
 - [**claude code for non-developers** was saturday ever confirmed?](https://dusk.bot/guides/claude-code-for-non-developers)
 - [**how to connect claude code to telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
 

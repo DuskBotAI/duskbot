@@ -22,7 +22,7 @@
     "/integrations/gmail/fetch-emails"
   ],
   "og_line": "file the notices. keep the customer replies.",
-  "what": "**turn a pile of delivery notices into a clear inbox.** removing inbox archives a message. removing unread marks it read. work on individual messages, so a customer reply in the same conversation stays put.\n\nthe bot searches first and looks up custom labels by name. gmail's success response means it accepted the request. have the bot read back the saved labels to see which changes stuck.\n\n**find the messages first.** this change needs message ids, so the bot runs a [search of your mail](/integrations/gmail/fetch-emails) before touching labels. one request covers up to 1,000 messages. for a single stray email, [moving it to trash](/integrations/gmail/move-to-trash) is the simpler tool.",
+  "what": "**turn a pile of delivery notices into a clear inbox.** removing inbox archives a message. removing unread marks it read. work on individual messages, so a customer reply in the same conversation stays put.\n\nthe bot searches first and looks up custom labels by name. gmail's success response means it accepted the request. have the bot read back the saved labels to see which changes stuck.\n\n**find the messages first.** this change needs message ids, so the bot runs a [search of your mail](/integrations/gmail/fetch-emails) before touching labels. one request covers up to 1,000 messages. for a single stray email, [moving it to trash](/integrations/gmail/batch-modify-gmail-messages) is the simpler tool.",
   "uses": [
     "archive delivery notices after the parcels arrive",
     "mark a chosen group of newsletters read",

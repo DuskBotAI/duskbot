@@ -27,6 +27,8 @@ as of 12 november 2026, the choice runs from free personal desktop software to c
 
 n8n showed euros. keep that currency when comparing. manus credits, n8n executions and a provider's text usage aren't interchangeable units. a matching sticker price doesn't promise a matching result.
 
+see also: [manus alternatives](https://dusk.bot/alternatives/manus)
+
 ## the dusk bill and the ai bill
 
 **pay for the home you need, then add the ai.** dusk personal desktop use includes every feature. work use needs a work license. your own server costs nothing from dusk; you pay the host and maintain it. [1] [7] [13]
@@ -50,7 +52,7 @@ before other charges or tax
 
 that adds the prices. it doesn't promise enough capacity for every job. all-night work uses your ai plan all night. heavy use can need a bigger plan or your own api key. [1] [8]
 
-see also: [claude api pricing](https://dusk.bot/guides/claude-api-pricing), [claude fable vs opus](https://dusk.bot/vs/claude-fable-vs-opus)
+see also: [claude api pricing](https://dusk.bot/guides/claude-api-pricing)
 
 ## the ai plan is another line
 
@@ -101,7 +103,7 @@ mark bundled costs so you don't count them twice. keep currencies, annual commit
 
 work only at your laptop? you may not need hosting. need a brief before waking? compare machines in the [always-on calculator](https://dusk.bot/tools/always-on-cost).
 
-try one small job and time the repairs it needs. [manus](https://dusk.bot/alternatives/manus) and [poke](https://dusk.bot/alternatives/poke) have different bundles. a cheap plan still costs attention when the output needs constant repair.
+try one small job and time the repairs it needs. [manus](https://dusk.bot/vs/manus) and [poke](https://dusk.bot/alternatives/poke) have different bundles. a cheap plan still costs attention when the output needs constant repair.
 
 ## try it in 2 minutes
 
@@ -160,7 +162,7 @@ measure the text sent and returned. the workload drives the usage bill.
 - [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
 - [**what are the best free and paid grok bot alternatives?** what it costs and which chats come with you.](https://dusk.bot/alternatives/grok-bot)
 - [**do i need a vps for openclaw?** the $12 vps costs $15.60 with daily backups.](https://dusk.bot/alternatives/openclaw-hosting)
-- [**spot a real price change on a competitor’s pricing page** hold the terms steady before comparing prices.](https://dusk.bot/routines/competitor-pricing-page-check)
 - [**hear about the competitor changes worth your monday** old wording, new wording, a source.](https://dusk.bot/use-cases/competitor-monitoring)
+- [**should i run rakazo or dusk bot on my computer?** what keeps running when you quit the app.](https://dusk.bot/vs/rakazo)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

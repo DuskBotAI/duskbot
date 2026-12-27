@@ -32,12 +32,12 @@ you can run separate bots on your existing chatgpt or claude plan within its lim
 | --- | --- | --- |
 | make a slide deck [13] | gamma | the free plan exports to powerpoint, google slides and pdf. removing gamma branding takes a paid plan. |
 | fix formulas in a workbook [14] | chatgpt for excel or google sheets | in excel, go to **Home**, then **Add-ins** and search for chatgpt. in sheets, install it from google workspace marketplace. chatgpt free and go include limited use. |
-| research a list of companies [15] | [manus](https://dusk.bot/alternatives/manus) wide research | manus can research companies in parallel. pro includes wide research. manus is rolling it out to plus and basic. |
+| research a list of companies [15] | [manus](https://dusk.bot/vs/manus) wide research | manus can research companies in parallel. pro includes wide research. manus is rolling it out to plus and basic. |
 | edit slides and sheets together [2] | genspark ai workspace | plus includes a weekly allowance for standard mode. once you use it up, those tasks start spending credits. |
 | repeat a report every week [3] [8] | dusk bot | set the schedule in chat. for a local run, leave the app open and your computer awake. |
 | work with agents in a team chat [18] | genspark genteam | cloud agents spend their creator’s credits, even when a colleague asks for the work. |
 
-see also: [ai you text alternatives](https://dusk.bot/alternatives/ai-assistant-you-text), [export workspace file in google drive](https://dusk.bot/integrations/google-drive/export-google-workspace-file)
+see also: [ai you text alternatives](https://dusk.bot/alternatives/ai-assistant-you-text)
 
 ## how much does genspark plus cost with claw?
 
@@ -159,10 +159,10 @@ a local dusk bot routine runs once when you return if it’s less than 12 hours 
 ## read next
 
 - [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
-- [**should i use manus or dusk bot?** what the two $20 plans cover.](https://dusk.bot/vs/manus)
 - [**lindy ai alternatives for a smaller team of bots** fit the team before comparing the bill.](https://dusk.bot/alternatives/lindy)
+- [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
 - [**poke ai alternatives when you want an app for your bots** choose where the conversation belongs.](https://dusk.bot/alternatives/poke)
-- [**ai agent vs chatbot: answers, actions and responsibility** decide what you want to hand over.](https://dusk.bot/vs/ai-agent-vs-chatbot)
 - [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
+- [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

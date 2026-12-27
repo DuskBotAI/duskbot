@@ -42,7 +42,7 @@ possible match | #208 also mentions an empty export. that report concerns a save
 question | did this export use a saved filter?
 ```
 
-see also: [sentry error digest](https://dusk.bot/routines/sentry-error-digest), [gitlab](https://dusk.bot/integrations/gitlab), [sentry](https://dusk.bot/integrations/sentry), [linear sprint recap](https://dusk.bot/routines/linear-sprint-recap)
+see also: [sentry](https://dusk.bot/integrations/sentry), [gitlab](https://dusk.bot/integrations/gitlab), [gitlab merge request digest](https://dusk.bot/routines/gitlab-merge-request-digest)
 
 ## find the observation hiding in the title
 
@@ -117,10 +117,10 @@ leave version blank. if the candidate applies to a single release, the version b
 ## read next
 
 - [**a github bot that reads the work before you weigh in** issues and pull requests, with context.](https://dusk.bot/integrations/github)
+- [**a linear bot that spots missing context before planning** better issue context before the planning call.](https://dusk.bot/integrations/linear)
 - [**how do i triage github issues with ai?** two similar reports, one useful question.](https://dusk.bot/routines/github-issue-triage)
 - [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
-- [**close a specific github issue after you confirm the outcome** close the issue for the reason you chose.](https://dusk.bot/integrations/github/close-an-issue)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

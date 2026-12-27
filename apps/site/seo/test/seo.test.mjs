@@ -303,7 +303,7 @@ test('a page as markdown keeps a real screenshot\'s words, and its table in one 
 
 test('a copy button copies the message, not the label above it', () => {
   // pages.js copies the first code or p in the box
-  const html = fs.readFileSync(path.join(site, 'public', 'landing', 'integrations', 'gmail', 'send-email', 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(site, 'public', 'landing', 'integrations', 'github', 'create-an-issue', 'index.html'), 'utf8');
   const box = /<div class="code seo-copy labelled">([\s\S]*?)<\/div>/.exec(html)[1];
   assert.match(box, /paste this into a chat with your bot/);
   assert.equal(/<(code|p)\b/.exec(box)[1], 'code');

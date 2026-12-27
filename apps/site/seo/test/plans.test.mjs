@@ -158,3 +158,7 @@ test('a sentence with an end date leaves on that day', () => {
   const said = (day) => data.resolvePlanRecord(record({ answer: `one. {{until ${day} two.}} three.` })).answer;
   assert.equal(said('2999-01-01'), 'one. two. three.'); assert.equal(said('2020-01-01'), 'one. three.');
 });
+test('a plan\'s old name still finds it', () => {
+  assert.equal(data.plan('muse.paid').ref, 'muse.power'); assert.equal(data.show('muse.paid.month'), data.show('muse.power.month'));
+  assert.equal(data.allPlans().filter((p) => p.vendorId === 'muse').length, 3);
+});

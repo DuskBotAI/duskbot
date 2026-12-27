@@ -573,6 +573,13 @@
     "Free Plan Price",
     "Team Plan Price"
    ]
+  },
+  "perplexity-app": {
+   "url": "https://apps.apple.com/us/app/perplexity-ai-agent-search/id1668000334",
+   "label": "perplexity in the app store",
+   "must": [
+    "In-App Purchases"
+   ]
   }
  },
  "vendors": {
@@ -3036,6 +3043,13 @@
      "value": 10,
      "source": "perplexity-plans",
      "read": "\\(\\$([\\d,]+(?:\\.\\d+)?)/mo with verification from SheerID\\)",
+     "checked": "2026-12-28",
+     "history": []
+    },
+    "app_month": {
+     "value": 20,
+     "source": "perplexity-app",
+     "read": "In-App Purchases.{0,40}?Perplexity Pro \\$([\\d,]+(?:\\.\\d+)?)",
      "checked": "2026-12-28",
      "history": []
     }

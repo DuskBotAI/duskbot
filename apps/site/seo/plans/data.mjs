@@ -13,7 +13,7 @@ export const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMo
 const file = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'facts', 'plans.json');
 export const PLANS = JSON.parse(fs.readFileSync(file, 'utf8'));
 const SIGN = { USD: '$', EUR: '€', CNY: '¥' };
-const MONEY = new Set(['month', 'year', 'year_month', 'api_credit', 'intro_month', 'renew_month', 'upfront', 'in', 'out', 'cached', 'min_fee', 'code_day', 'code_month_low', 'code_month_high', 'code_day_top', 'pro_dollars', 'max_dollars', 'edu', 'flash_peak_in', 'flash_peak_out', 'pro_peak_in', 'pro_peak_out']);
+const MONEY = new Set(['month', 'year', 'year_month', 'api_credit', 'intro_month', 'renew_month', 'upfront', 'in', 'out', 'cached', 'min_fee', 'code_day', 'code_month_low', 'code_month_high', 'code_day_top', 'pro_dollars', 'max_dollars', 'edu', 'app_month', 'flash_peak_in', 'flash_peak_out', 'pro_peak_in', 'pro_peak_out']);
 
 export const count = (v) => v.toLocaleString('en-US', { maximumFractionDigits: 2 });
 // whole amounts without cents, the rest with two; a price under ten cents keeps what it needs
@@ -21,15 +21,18 @@ export function money(v, currency = 'USD') {
   const s = Number.isInteger(v) ? v.toLocaleString('en-US') : v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: Math.abs(v) < 0.1 ? 3 : 2 });
   return `${SIGN[currency]}${s}`;
 }
-export function plan(ref) {
-  const [v, p] = ref.split('.'), found = PLANS.vendors[v]?.plans[p];
+// names a plan used to have, for records that still use them
+const WAS = { 'muse.paid': 'muse.power' };
+const nowNamed = (ref) => { const [v, p, ...rest] = ref.split('.'), to = WAS[`${v}.${p}`]; return to ? [to, ...rest].join('.') : ref; };
+export function plan(named) {
+  const ref = nowNamed(named), [v, p] = ref.split('.'), found = PLANS.vendors[v]?.plans[p];
   if (!found) throw new Error(`plans.json has no plan ${ref}`);
   return { ref, id: p, vendorId: v, vendor: PLANS.vendors[v], ...found };
 }
 export const planName = (p, long = true) => { const n = p.name.toLowerCase(), v = p.vendor.name.toLowerCase(); return long && !n.startsWith('google ai') && p.vendorId !== 'openclaw' ? `${v} ${n}` : n; };
 // claude.pro.month, claude.facts.weekly, claude.models.opus.in
-export function entry(ref) {
-  const parts = ref.split('.'), v = PLANS.vendors[parts[0]];
+export function entry(named) {
+  const ref = nowNamed(named), parts = ref.split('.'), v = PLANS.vendors[parts[0]];
   const e = parts[1] === 'facts' ? v?.facts[parts[2]] : parts[1] === 'models' ? v?.models[parts[2]]?.[parts[3]] : v?.plans[parts[1]]?.[parts[2]];
   if (!e || typeof e !== 'object') throw new Error(`plans.json has no value ${ref}`);
   return e;

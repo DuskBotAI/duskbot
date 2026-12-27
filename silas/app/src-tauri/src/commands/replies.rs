@@ -394,23 +394,28 @@ pub async fn message_send(
     reply_to: Option<String>,
 ) -> Res<MessageView> {
     let state = shared.get()?;
+    state.telegram.answered_here(&chat_id);
+    send(&app, &state, chat_id, &text, attachments.unwrap_or_default(), reply_to).await
+}
+
+pub(crate) async fn send(app: &AppHandle, state: &Arc<AppState>, chat_id: String, text: &str, attachments: Vec<String>, reply_to: Option<String>) -> Res<MessageView> {
     let body = text.trim().to_owned();
-    check_tools(&state, &chat_id).await;
-    let files = take_staged(&state, &attachments.unwrap_or_default()).map_err(crate::state::text)?;
-    let quote = quoted(&state, &chat_id, reply_to.as_deref());
+    check_tools(state, &chat_id).await;
+    let files = take_staged(state, &attachments).map_err(crate::state::text)?;
+    let quote = quoted(state, &chat_id, reply_to.as_deref());
     let entry = lock(&state.browsers).get(&chat_id).cloned().filter(|e| e.session.accepts_reply(&chat_id, &body));
-    let (saved, waiting) = save_or_resend(&state, &chat_id, &body, files, quote, entry.is_none()).map_err(crate::state::text)?;
-    let reply_view = MessageView { waiting, ..view(&state, &chat_id, &saved) };
+    let (saved, waiting) = save_or_resend(state, &chat_id, &body, files, quote, entry.is_none()).map_err(crate::state::text)?;
+    let reply_view = MessageView { waiting, ..view(state, &chat_id, &saved) };
     if waiting {
         state.approvals.cancel_chat(&chat_id);
         return Ok(reply_view);
     }
     if let Some(entry) = entry {
         entry.session.resume();
-        emit_done(&app, ReplyDone { chat_id, bot_id: None, message: None, actions: Vec::new(), more: false });
+        emit_done(app, ReplyDone { chat_id, bot_id: None, message: None, actions: Vec::new(), more: false });
         return Ok(reply_view);
     }
-    begin(&app, &state, &chat_id, reply_work(&app, &state, &chat_id, &body)?).map_err(crate::state::text)?;
+    begin(app, state, &chat_id, reply_work(app, state, &chat_id, &body)?).map_err(crate::state::text)?;
     Ok(reply_view)
 }
 
@@ -468,7 +473,9 @@ pub async fn group_send(
     attachments: Option<Vec<String>>,
     reply_to: Option<String>,
 ) -> Res<MessageView> {
-    crate::commands::rooms::send(app, shared.get()?, chat_id, text, attachments.unwrap_or_default(), reply_to).await
+    let state = shared.get()?;
+    state.telegram.answered_here(&chat_id);
+    crate::commands::rooms::send(app, state, chat_id, text, attachments.unwrap_or_default(), reply_to).await
 }
 
 #[tauri::command]
@@ -479,9 +486,10 @@ pub async fn reply_stop(shared: State<'_, Shared>, chat_id: String) -> Res<()> {
     Ok(())
 }
 
-/// Shows an OS notification that a bot replied while the person was elsewhere.
+/// Shows an OS notification that a bot replied while the person was elsewhere, and tells their phone.
 #[tauri::command]
-pub async fn reply_notify(app: AppHandle, title: String, body: String) -> Res<()> {
+pub async fn reply_notify(app: AppHandle, shared: State<'_, Shared>, chat_id: String, title: String, body: String) -> Res<()> {
+    shared.get()?.telegram.alert(&app, &chat_id, &title, &body);
     let note = crate::routines::run::Note { title: crate::routines::run::clip(&title, 80), body: crate::routines::run::clip(&body, 200) };
     crate::routines::run::notify(&app, &note);
     Ok(())

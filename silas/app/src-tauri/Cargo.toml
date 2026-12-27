@@ -33,7 +33,7 @@ silas-desktop.workspace = true
 url = "2"
 async-trait = "0.1"
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
-reqwest.workspace = true
+reqwest = { workspace = true, features = ["multipart"] }
 semver = "1"
 tauri-plugin-updater = "2"
 tar = "0.4"

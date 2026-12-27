@@ -225,11 +225,14 @@ pub fn add_file(data_dir: &Path, source: &Path) -> Result<Attachment> {
 
 /// Saves a pasted file, sent as base64 by the window.
 pub fn add_pasted(data_dir: &Path, name: &str, base64: &str) -> Result<Attachment> {
-    let bytes = STANDARD.decode(base64.trim()).context("The pasted file could not be read.")?;
-    ensure!(!bytes.is_empty(), "The pasted file is empty.");
-    ensure!(bytes.len() as u64 <= MAX_FILE_BYTES, "Paste a file of 25 MB or less.");
+    add_bytes(data_dir, name, &STANDARD.decode(base64.trim()).context("The pasted file could not be read.")?)
+}
+
+pub fn add_bytes(data_dir: &Path, name: &str, bytes: &[u8]) -> Result<Attachment> {
+    ensure!(!bytes.is_empty(), "This file is empty.");
+    ensure!(bytes.len() as u64 <= MAX_FILE_BYTES, "Send a file of 25 MB or less.");
     store(data_dir, name, |path| {
-        std::fs::write(path, &bytes)?;
+        std::fs::write(path, bytes)?;
         Ok(bytes.len() as u64)
     })
 }

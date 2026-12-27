@@ -4,6 +4,7 @@
   import { app } from "../../lib/state.svelte";
   import type { RemoteStatus } from "../../lib/types";
   import Icon from "../Icon.svelte";
+  import Telegram from "./Telegram.svelte";
 
   let status = $state<RemoteStatus | null>(null);
   let busy = $state(false);
@@ -121,6 +122,8 @@
     </div>
   </section>
 {/if}
+
+<Telegram />
 
 <style>
   .toggle {

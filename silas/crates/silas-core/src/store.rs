@@ -287,6 +287,15 @@ impl Store {
         Ok(name)
     }
 
+    /// A value the app keeps under a name of its own; the default until it is set.
+    pub fn setting_get<T: DeserializeOwned + Default>(&self, key: &str) -> Result<T> {
+        setting(&*self.lock()?, key)
+    }
+
+    pub fn setting_set<T: Serialize>(&self, key: &str, value: &T) -> Result<()> {
+        set_setting(&*self.lock()?, key, &to_json(value)?)
+    }
+
     pub(crate) fn lock(&self) -> Result<MutexGuard<'_, Connection>> {
         self.connection
             .lock()

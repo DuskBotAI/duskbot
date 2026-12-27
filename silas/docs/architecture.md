@@ -381,6 +381,18 @@ New code goes in new files you own.
 - A suggestion does nothing until the person answers it. "Do it" sends the request shown on the card as their own message,
   so the usual approvals apply. "Add" saves the routine turned on. Most checks find nothing and stay silent.
 
+# Telegram
+
+- `app/telegram`: the person makes a bot with BotFather and gives Silas its token, which is kept in the keychain. Silas asks
+  Telegram for messages (`getUpdates`), so no port or public address is needed and messages wait while Silas is closed.
+- One account is linked, with a one-time code that Silas shows. `wish` drops everything from anyone else and from groups.
+- A message goes to the active chat, or to the chat of the message it replies to. An answer goes to Telegram when the
+  chat's newest message came from there (`answering`); sending from Silas takes the chat back.
+- Alerts (replies, routine results, check-ins and approvals) go out only while the Silas window isn't in front.
+- A step can be approved in Telegram only when the message shows all of it. What must be allowed at the computer still must.
+- Messages pass through Telegram's servers and bots' chats there aren't end-to-end encrypted. Link previews are off, because
+  Telegram would open the addresses in a bot's text.
+
 # Voice
 
 - `app/speech` turns dictation into text on this computer with sherpa-onnx and the Moonshine English model. Neither is in

@@ -14,6 +14,7 @@ pub const EVENTS: &[&str] = &[
     "apps:changed",
     "approval:request",
     "browser:status",
+    "chat:changed",
     "check_in:changed",
     "page:changed",
     "page:removed",

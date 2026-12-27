@@ -58,8 +58,9 @@
      "checked": "2026-12-28"
     },
     "video_generation": {
-     "value": null,
-     "note": "not mentioned in the claude help centre article list, the product overview or the image article (support.claude.com, claude.com/product/overview)",
+     "value": "no realistic footage; claude motion exports animations on team and enterprise",
+     "source": "https://support.claude.com/en/articles/17454997-get-started-with-claude-motion",
+     "label": "claude help: claude motion",
      "checked": "2026-12-28"
     },
     "voice": {
@@ -731,11 +732,11 @@
      "checked": "2026-12-28"
     },
     "training_on_your_chats": {
-     "value": "used unless you opt out under privacy, training on conversation activity",
-     "source": "https://support.microsoft.com/en-us/microsoft-copilot/microsoft-copilot-privacy-controls",
-     "label": "microsoft support: copilot privacy controls",
+     "value": "work and school chats are not used; the personal account setting is not clear",
+     "source": "https://support.microsoft.com/en-us/privacy/data-protection-when-using-microsoft-365-copilot-chat-for-work-or-school",
+     "label": "microsoft: data protection in copilot chat",
      "checked": "2026-12-28",
-     "note": "chats in microsoft 365 copilot are not used for training"
+     "note": "the opt-out steps on support.microsoft.com/en-us/microsoft-copilot/microsoft-copilot-privacy-controls describe the older copilot app only"
     },
     "open_weights": {
      "value": null,
@@ -799,10 +800,11 @@
      "checked": "2026-12-28"
     },
     "sources_shown": {
-     "value": "yes, numbered citations on every answer",
-     "source": "https://www.perplexity.ai/help-center/en/articles/10352895-how-does-perplexity-work",
-     "label": "perplexity help: how it works",
-     "checked": "2026-12-28"
+     "value": "yes, numbered citations on answers that search the web",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10354775-technical-capabilities-of-threads",
+     "label": "perplexity help: what threads can do",
+     "checked": "2026-12-28",
+     "note": "requests that need no web search have none"
     },
     "image_generation": {
      "value": "yes, using image models from openai, google and others",

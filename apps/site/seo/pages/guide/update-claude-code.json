@@ -1,0 +1,332 @@
+{
+  "path": "/guides/update-claude-code",
+  "type": "guide",
+  "title": "How to update Claude Code or roll back one version",
+  "nav": "update claude code",
+  "h1": "how to update claude code",
+  "description": "Find out how you installed Claude Code and get the right update command for Mac, Windows or Linux. Choose stable or latest, pin a version or roll back.",
+  "keyword": "how to update claude code",
+  "keywords": [
+    "update claude code",
+    "claude code update",
+    "claude code latest version",
+    "downgrade claude code"
+  ],
+  "tags": [
+    "claude-code",
+    "updates",
+    "how to"
+  ],
+  "related": [
+    "/claude-code-from-your-phone",
+    "/run-claude-code-24-7"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "p-magnifier",
+      "s-parcel"
+    ],
+    "bubble": "which copy runs?"
+  },
+  "og_line": "find your copy, then update it.",
+  "answer": "to update claude code, first run `claude doctor` to see which copy your terminal opens.[^1] run `claude update` for a native install, or use the package manager you installed claude code with.[^commands.claude-code-update.manual] save the number from `claude --version` in case you need to go back. restart claude code after updating and compare versions.[^commands.claude-code-update.when_applied]",
+  "table": {
+    "h": "which claude code update command should i use?",
+    "intro": "match the install shown by `claude doctor` to the table. if you see more than one, find the path your terminal uses before you choose.[^2]\n\nfrom the docs, read 28 december 2026.[^1]\n\n```sh\nclaude doctor\nclaude --version\n```",
+    "cols": [
+      "install or goal",
+      "what to look for",
+      "command or setting"
+    ],
+    "rows": [
+      {
+        "label": "native, updates automatically",
+        "cells": [
+          "`~/.local/bin/claude` on mac or linux, `%USERPROFILE%\\.local\\bin\\claude.exe` on windows",
+          "`claude update`"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "homebrew, stable",
+        "cells": [
+          "homebrew lists `claude-code` without a suffix",
+          "`brew upgrade claude-code`"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "homebrew, latest",
+        "cells": [
+          "homebrew lists `claude-code@latest`",
+          "`brew upgrade claude-code@latest`"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "winget",
+        "cells": [
+          "`winget list` shows `Anthropic.ClaudeCode`",
+          "`winget upgrade Anthropic.ClaudeCode`"
+        ],
+        "src": [
+          1,
+          7
+        ]
+      },
+      {
+        "label": "global npm",
+        "cells": [
+          "`@anthropic-ai/claude-code` in npm's global list. npm 12 skips install scripts by default",
+          "`npm install -g @anthropic-ai/claude-code@latest`"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "apt",
+        "cells": [
+          "`ii` beside `claude-code` in `dpkg -l` on debian or ubuntu",
+          "`sudo apt update` then `sudo apt install claude-code`"
+        ],
+        "src": [
+          1,
+          15
+        ]
+      },
+      {
+        "label": "dnf",
+        "cells": [
+          "`claude-code` in `dnf list --installed` on fedora or rhel",
+          "`sudo dnf upgrade claude-code`"
+        ],
+        "src": [
+          1,
+          9
+        ]
+      },
+      {
+        "label": "apk",
+        "cells": [
+          "`claude-code` in `apk list --installed` on alpine",
+          "`apk update && apk upgrade claude-code`"
+        ],
+        "src": [
+          1,
+          10
+        ]
+      },
+      {
+        "label": "verify the update",
+        "cells": [
+          "the version after a restart",
+          "`claude --version`"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "choose a channel for a native install",
+        "cells": [
+          "latest gets new releases right away. stable waits about a week",
+          "`/config` then **auto-update channel**"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      },
+      {
+        "label": "move to stable without going back",
+        "cells": [
+          "the option to stay on your current version",
+          "choose it to set `minimumVersion` and allow newer releases"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      },
+      {
+        "label": "pin one release",
+        "cells": [
+          "you'll need to install security fixes yourself",
+          "set `DISABLE_AUTOUPDATER` to `1` for native or npm"
+        ],
+        "src": [
+          1,
+          6
+        ]
+      },
+      {
+        "label": "go back one native release",
+        "cells": [
+          "the entry below yours in anthropic's changelog",
+          "`claude install <version>` using the previous release number"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how can i tell which copy of claude code i'm using?",
+      "md": "the path your terminal picks tells you which copy to update. updating a second copy leaves the one you use unchanged.[^2]\n\non mac or linux, the first command lists every match. use the second command to see which file runs.[^2] for wsl, run both in your linux terminal.[^1]\n\n```sh\nwhich -a claude\nls -la \"$(command -v claude)\"\n```\n\n- a link to `~/.local/share/claude/versions/` points to a native install.[^2]\n- `~/.claude/local/` belongs to an older local npm install. a global npm update leaves that copy alone. anthropic recommends moving it to the native installer.[^2]\n\non windows, compare the list from `where.exe` with the path powershell returns on the second line.[^2]\n\n```powershell\nwhere.exe claude\nGet-Command claude | Select-Object Source\n```\n\nif you use [claude code from your phone](/claude-code-from-your-phone) through remote control, run the update on the computer where you started the session.[^13]"
+    },
+    {
+      "h": "how do i update a native install?",
+      "md": "{{commands.claude-code-update.native_auto}}.[^commands.claude-code-update.native_auto] to get an update now, run this in your terminal, outside the conversation.[^commands.claude-code-update.manual]\n\n```sh\nclaude update\n```\n\nrestart claude code when you're ready to switch versions.[^commands.claude-code-update.when_applied]\n\nif you see **auto-update failed**, `claude doctor` gives you the date of the failed attempt. running the update by hand can show you what went wrong.[^2]"
+    },
+    {
+      "h": "how do i update claude code with homebrew or winget?",
+      "md": "upgrade the package you already have. on a mac, this shows which homebrew package, or cask, you installed.[^2]\n\n```sh\nbrew list --cask | grep claude-code\n```\n\nif you see `claude-code`, stay on stable with this command.[^commands.claude-code-update.brew]\n\n```sh\nbrew upgrade claude-code\n```\n\nuse this only if you see `claude-code@latest`. homebrew treats that as a separate cask.[^2]\n\n```sh\nbrew upgrade claude-code@latest\n```\n\non windows, look for `Anthropic.ClaudeCode` in the id column. winget also lists apps installed another way, so confirm the path first.[^7][^2]\n\n```powershell\nwinget list\n```\n\nclose claude code before upgrading if windows has locked the file.[^commands.claude-code-update.winget]\n\n```powershell\nwinget upgrade Anthropic.ClaudeCode\n```"
+    },
+    {
+      "h": "how do i update claude code with npm?",
+      "md": "reinstall the global package with `@latest`. a regular npm update can miss newer releases outside the original version range.[^commands.claude-code-update.npm]\n\non mac or linux, confirm that npm lists the global package first.[^2]\n\n```sh\nnpm -g ls @anthropic-ai/claude-code 2>/dev/null\n```\n\nfind your npm version before reinstalling.[^2]\n\n```sh\nnpm --version\n```\n\nif the number starts with `12`, npm can finish without putting the `claude` command in place. follow anthropic's npm 12 instructions to allow claude code's install script or switch to the native installer.[^17]\n\nonce the script can run, leave off `sudo` so later updates can write to the same folder.[^1]\n\n```sh\nnpm install -g @anthropic-ai/claude-code@latest\n```"
+    },
+    {
+      "h": "how do i update a linux package?",
+      "md": "use the package manager that lists `claude-code` as installed. your linux repository determines whether you get stable or latest.[^1]\n\non **debian or ubuntu**, look for `ii` beside `claude-code` in the package list.[^8][^15]\n\n```sh\ndpkg -l\n```\n\nto update claude code and its dependencies, ask apt to install the named package again.[^1][^16]\n\n```sh\nsudo apt update\nsudo apt install claude-code\n```\n\nanthropic's upgrade command can update other packages too. use this only if you want those upgrades as well.[^commands.claude-code-update.apt][^11]\n\n```sh\nsudo apt update && sudo apt upgrade claude-code\n```\n\non **fedora or red hat enterprise linux**, look for `claude-code` in dnf's list.[^9]\n\n```sh\ndnf list --installed\n```\n\nif it's there, upgrade with dnf.[^1]\n\n```sh\nsudo dnf upgrade claude-code\n```\n\non **alpine linux**, look for `claude-code` in apk's list.[^10]\n\n```sh\napk list --installed\n```\n\nif it's there, refresh the list and upgrade the package.[^1]\n\n```sh\napk update && apk upgrade claude-code\n```"
+    },
+    {
+      "h": "what's the latest version of claude code?",
+      "md": "as of 28 december 2026, the newest release in anthropic's changelog is `2.1.358`, published on 24 december.[^3] compare that number with the one your terminal prints.[^1]\n\n```sh\nclaude --version\n```\n\nclaude code can announce a release before your package manager has it. if you're already on the right channel, try again later.[^1]"
+    },
+    {
+      "h": "should i choose stable or latest?",
+      "md": "pick **latest** if a fix or a new model needs the newest release. pick **stable** if you'd rather wait about a week and skip releases with major problems.[^commands.claude-code-update.channels]\n\nthe native installer defaults to latest. inside claude code, open `/config` and choose **auto-update channel**. `autoUpdatesChannel` controls both background and manual updates.[^5]\n\nswitching to stable can move you to an older release. choose to stay on your current version when prompted. claude code saves that number as `minimumVersion` and waits until stable offers a newer release.[^commands.claude-code-update.pin_minimum]\n\nswitching back to latest in `/config` clears the minimum. homebrew ignores this setting and follows the cask you installed.[^5]"
+    },
+    {
+      "h": "how do i turn off automatic updates and pin a version?",
+      "md": "to keep the exact version you have, pause background updates. you'll need to install security fixes yourself. if you only want to avoid a downgrade, keep updates on and use `minimumVersion` instead.[^1]\n\nfor a native or npm install, add `env` to `~/.claude/settings.json` alongside your other settings. if `env` already exists, add only the line inside it.[^commands.claude-code-update.disable_auto]\n\n```json\n{\n  \"env\": {\n    \"DISABLE_AUTOUPDATER\": \"1\"\n  }\n}\n```\n\nrun `claude doctor` again and look for `disabled` beside **auto-updates**. you can still update by hand. to resume automatic updates, remove the `DISABLE_AUTOUPDATER` entry.[^1]\n\nleave `DISABLE_UPDATES` unset if you plan to roll back. setting it to `1` also blocks `claude update` and `claude install`.[^commands.claude-code-update.disable_all]"
+    },
+    {
+      "h": "how do i downgrade claude code by one version?",
+      "md": "to undo your last update, use the number you saved before updating. for the previous published release, read the entry below yours in anthropic's changelog. release numbers can skip, so don't subtract one.[^3]\n\non a native install, pause automatic updates first so the older version stays put.[^1] replace `<version>`, including the brackets, with the release number. to go back one release from `2.1.358`, use `2.1.357`.[^3][^4]\n\n```text\nclaude install <version>\n```\n\nfor global npm, replace `latest` after the last `@` in the npm command with the release number.[^12] if you use homebrew, winget or a linux package, avoid `claude install` here. that command installs a separate native copy.[^4]\n\nopen a new terminal and compare `claude --version` with the number you picked.[^1]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can homebrew or winget update claude code automatically?",
+      "a": "yes. both default to manual updates. set `CLAUDE_CODE_PACKAGE_MANAGER_AUTO_UPDATE=1` to let claude code upgrade its own package in the background. apt, dnf and apk still need a manual upgrade.[^commands.claude-code-update.pm_auto]"
+    },
+    {
+      "q": "why does claude code still open the old version after an update?",
+      "a": "if the terminal points to the right copy, look for a custom launcher warning in `claude doctor`. on mac and linux, updates leave your own launch script in place. that script can keep starting an older version.[^1]"
+    },
+    {
+      "q": "do i need to restart background sessions after updating claude code?",
+      "a": "yes, to pick up the new version. if you [keep claude code running overnight](/run-claude-code-24-7), let active work finish first. to restart one background session, replace `<id>` with its session id.[^14]\n\n```text\nclaude respawn <id>\n```\n\nuse this only when you want to restart every running background session.[^14]\n\n```sh\nclaude respawn --all\n```"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic on installing and updating claude code",
+      "url": "https://code.claude.com/docs/en/setup",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on conflicting installs, paths and failed updates",
+      "url": "https://code.claude.com/docs/en/troubleshoot-install",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's claude code changelog",
+      "url": "https://code.claude.com/docs/en/changelog",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's claude code command line reference",
+      "url": "https://code.claude.com/docs/en/cli-reference",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on release channels and minimum versions",
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on update environment variables",
+      "url": "https://code.claude.com/docs/en/env-vars",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft on listing installed apps with winget",
+      "url": "https://learn.microsoft.com/en-us/windows/package-manager/winget/list",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "ubuntu on finding installed packages with dpkg",
+      "url": "https://ubuntu.com/server/docs/how-to/software/package-management/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "red hat on listing installed packages with dnf",
+      "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/managing_software_with_the_dnf_tool/assembly_yum-commands-list_managing-software-with-the-dnf-tool",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "alpine linux on listing installed packages with apk",
+      "url": "https://github.com/alpinelinux/apk-tools/blob/master/doc/apk-list.8.scd",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "debian on what apt upgrade can change",
+      "url": "https://manpages.debian.org/testing/apt/apt.8.en.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "npm on installing a package by version number",
+      "url": "https://docs.npmjs.com/cli/v11/commands/npm-install/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on where remote control sessions run",
+      "url": "https://code.claude.com/docs/en/remote-control",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on restarting background sessions",
+      "url": "https://code.claude.com/docs/en/agent-view",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "debian on reading package status in dpkg",
+      "url": "https://manpages.debian.org/testing/dpkg/dpkg-query.1.en.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "debian on upgrading only the named package and its dependencies",
+      "url": "https://manpages.debian.org/testing/apt/apt-get.8.en.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's fix for npm 12 installs",
+      "url": "https://code.claude.com/docs/en/troubleshoot-install#fix-an-npm-12-install",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

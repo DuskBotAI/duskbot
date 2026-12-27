@@ -1,0 +1,272 @@
+{
+  "path": "/vs/opencode-vs-pi",
+  "type": "comparison",
+  "title": "OpenCode vs Pi for coding in the terminal",
+  "nav": "opencode vs pi",
+  "h1": "opencode vs pi for coding",
+  "description": "OpenCode has plan mode and subagents. Pi starts with four tools. Compare permission prompts, plugins, file recovery and LSP support in OpenCode v2 and Pi.",
+  "keyword": "opencode vs pi",
+  "keywords": [
+    "pi vs opencode",
+    "pi coding agent vs opencode"
+  ],
+  "tags": [
+    "opencode",
+    "pi",
+    "coding agents",
+    "comparison"
+  ],
+  "related": [
+    "/guides/is-it-safe-to-let-ai-control-your-computer",
+    "/guides/what-is-mcp",
+    "/ai-plans/chatgpt"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "opencode",
+    "name": "OpenCode",
+    "url": "https://opencode.ai/docs"
+  },
+  "art": {
+    "label": "OpenCode / Pi",
+    "props": [
+      "p-folder",
+      "s-plug"
+    ],
+    "bubble": "ask before editing?"
+  },
+  "og_line": "both can edit before you say yes.",
+  "answer": "pick opencode if you want plan mode and subagents built in.[^agents.opencode.subagents] pick pi if you want a small terminal coding agent you can extend with typescript.[^agents.pi.what_it_is] by default, both can edit your code without asking.[^agents.opencode.permission_default][^4] when the read tool opens your `.env` file, opencode asks first and pi doesn't.[^3][^5]",
+  "verdict": {
+    "them_title": "opencode",
+    "them": [
+      "you want a second agent to trace a bug in the background and report back.[^1]",
+      "you want to set approval rules for shell commands without writing a plugin.[^3]",
+      "you want to undo a reply and the file changes that went with it.[^12]"
+    ],
+    "dusk_title": "pi",
+    "dusk": [
+      "you want to choose the tools the model sees for each job.[^2]",
+      "you want to change a tool's arguments before it runs.[^11]",
+      "you like to go back to an earlier question and keep both versions of the conversation.[^13]"
+    ]
+  },
+  "compare": {
+    "h": "what comes with opencode and pi?",
+    "cols": [
+      "OpenCode",
+      "Pi"
+    ],
+    "rows": [
+      {
+        "label": "best fit",
+        "cells": [
+          "you want the agent to plan and delegate work",
+          "you want a small terminal agent you can extend"
+        ],
+        "src": [1, 9]
+      },
+      {
+        "label": "starting tools",
+        "cells": [
+          "file editing, code search, shell commands and web tools",
+          "four tools (`read`, `bash`, `edit` and `write`)"
+        ],
+        "src": [15, 2]
+      },
+      {
+        "label": "planning and delegation",
+        "cells": [
+          "plan mode plus the explore and general subagents",
+          "{{agents.pi.known_limit}}"
+        ],
+        "src": [1, 9]
+      },
+      {
+        "label": "edits and shell commands by default",
+        "cells": [
+          "the build agent can do both without asking",
+          "pi can do both even if you decline to trust the project"
+        ],
+        "src": [3, 4]
+      },
+      {
+        "label": "opening an `.env` file with the read tool",
+        "cells": [
+          "asks first for `.env` and `.env.local` files",
+          "no prompt if your account can read the file"
+        ],
+        "src": [3, 5]
+      },
+      {
+        "label": "outside the project",
+        "cells": [
+          "{{agents.opencode.known_limit}}",
+          "commands can reach other files your account can access"
+        ],
+        "src": [3, 4]
+      },
+      {
+        "label": "how to add an approval step",
+        "cells": [
+          "set a rule for a command or file path",
+          "use an extension to ask before a tool runs"
+        ],
+        "src": [3, 11]
+      },
+      {
+        "label": "language servers (lsp)",
+        "cells": [
+          "v1 runs language servers. v2 keeps the settings only",
+          "add an extension and a language server"
+        ],
+        "src": [6, 7, 8]
+      },
+      {
+        "label": "custom tools",
+        "cells": [
+          "server plugins can add tools and agents",
+          "typescript extensions can add tools or change existing ones"
+        ],
+        "src": [10, 11]
+      },
+      {
+        "label": "going back to an earlier message",
+        "cells": [
+          "snapshots can also restore files in the active git folder",
+          "branches keep chat history. save file changes separately"
+        ],
+        "src": [12, 13]
+      },
+      {
+        "fact": "agents.mcp",
+        "of": ["opencode", "pi"],
+        "label": "mcp support"
+      },
+      {
+        "fact": "agents.open_source",
+        "of": ["opencode", "pi"],
+        "label": "open source"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "when do opencode and pi ask permission?",
+      "md": "opencode asks before its read tool opens `.env.local` but lets `.env.example` through. pi treats both like ordinary files.[^3][^5]\n\nthe catch is how the agent opens the file. opencode's default build agent follows separate rules for shell commands. a command can still read the same file with your account's permissions.[^3]\n\npi can ask whether you trust a project before loading its settings and extensions. even if you decline, pi still reads project instructions by default. your answer doesn't limit which files its tools can reach.[^4]\n\nif you need to keep private files out of reach, neither default fits. [limit what the agent can access](/guides/is-it-safe-to-let-ai-control-your-computer) by running the whole app in a container or virtual machine. share only the files it needs and leave unrelated credentials outside.[^4]"
+    },
+    {
+      "h": "does opencode still have built-in lsp?",
+      "md": "opencode v1 has built-in language server support. v2 keeps your `lsp` settings but doesn't start a language server.[^7][^6]\n\nin v1, a language server can flag a type error for the agent after an edit. in v2, opencode recommends using the project's type checker or compiler instead.[^7][^6]\n\npi's default tools don't include lsp either.[^2] the third-party `pi-lsp-extension` can find references to a function. it can also report errors after an edit if the language server for that file is already running.[^8]"
+    },
+    {
+      "h": "how much do you have to build in pi?",
+      "md": "you can fix a bug in pi without writing an extension. the default tools can read the code, edit it and run the project's tests.[^2] for a separate planning mode or a subagent, you'll need a package or your own code.[^9]\n\nopencode's plan mode blocks direct edits to project files. shell commands still follow their own permission rules.[^1][^3] if you want a reviewer you can call by name, you can define one in markdown. give the reviewer its own restrictions on edits and shell commands. it won't inherit them from the parent agent.[^1]\n\npi lets you pick tools for a single review. this command leaves out the shell and file edits. it doesn't switch off [mcp tools](/guides/what-is-mcp), so look at what your connected servers can change first.[^2]\n\nfrom the docs, read 28 december 2026.[^2]\n\n```sh\npi --tools read,grep,find,ls --print \"Review this project\"\n```"
+    },
+    {
+      "h": "do i need a plugin to approve edits?",
+      "md": "opencode has approval rules built in. in pi, use an extension to ask before each edit.[^3][^11]\n\nin opencode, set the `edit` rule to `ask` for the paths you care about. that covers writes and patches too. use `external_directory` to ask about access outside the repo. reserve plugins for jobs like adding a tool to the server or changing the terminal interface.[^3][^10]\n\na pi extension can show you the arguments of a proposed tool call and block it if you decline. pi's extension examples include approval prompts and rules to protect particular files.[^11]"
+    },
+    {
+      "h": "can you undo what the agent changed?",
+      "md": "opencode can bring back files it captured in a git snapshot. pi's session tree takes you back to an earlier message.[^12][^13]\n\nsay you start opencode in the `web` folder of a git repo. build can edit a file in the neighbouring `api` folder without asking. that edit falls outside the snapshot, even though both folders belong to the same repo.[^3][^12]\n\nsave your own changes before restoring a snapshot. opencode can overwrite newer edits to the same file.[^12]\n\nin pi, you can revise a question and keep the original answer on another branch. the branch records the conversation. use git to keep a matching copy of the code.[^13][^11]"
+    }
+  ],
+  "method": "we compared opencode v2's build agent with the pi terminal app on 28 december 2026.[^1][^6] we read each maker's permission rules and the code for pi's read tool.[^4][^5] we kept optional extensions separate from the defaults.",
+  "faq": [
+    {
+      "q": "can i use the same chatgpt plan with opencode and pi?",
+      "a": "yes. both let you sign in with [chatgpt plus or pro](/ai-plans/chatgpt). usage counts against your plan in either app, even when opencode shows no cost for a request.[^agents.opencode.sign_in][^agents.pi.sign_in]"
+    },
+    {
+      "q": "which is easier to use with ollama?",
+      "a": "opencode finds compatible models on a local ollama server automatically. in pi, you add the server and model to `models.json` yourself. if you already use the llama.cpp router, pi connects to it directly.[^agents.opencode.models][^14]"
+    },
+    {
+      "q": "can i keep my project instructions if i switch to pi?",
+      "a": "yes. both read `AGENTS.md` files. opencode falls back to `CLAUDE.md` when the same folder has no `AGENTS.md` file. pi also looks for `AGENTS.override.md` and gives it priority in that folder.[^agents.opencode.instructions_file][^agents.pi.instructions_file]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "opencode agents and reviewer permissions",
+      "url": "https://opencode.ai/docs/agents",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "pi command line and default tools",
+      "url": "https://docs.earendil.com/pi/latest/cli",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode permission defaults and directory rules",
+      "url": "https://opencode.ai/docs/permissions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "pi project trust and isolation",
+      "url": "https://docs.earendil.com/pi/latest/security",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "pi's built-in read tool source code",
+      "url": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/src/core/tools/read.ts",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode v2 migration guide and lsp settings",
+      "url": "https://opencode.ai/docs/migrate-v1/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode v1 language servers",
+      "url": "https://opencode.ai/v1/docs/lsp/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "pi package directory, pi-lsp-extension",
+      "url": "https://pi.dev/packages/pi-lsp-extension",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "pi coding agent readme",
+      "url": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode plugins for the server and interface",
+      "url": "https://opencode.ai/docs/build/plugins/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "pi extensions and tool approval examples",
+      "url": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/extensions.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode snapshot coverage and restore limits",
+      "url": "https://opencode.ai/docs/snapshots",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "pi sessions and conversation branches",
+      "url": "https://docs.earendil.com/pi/latest/sessions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "pi local models and ollama setup",
+      "url": "https://docs.earendil.com/pi/latest/models",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode built-in tools",
+      "url": "https://opencode.ai/docs/tools/",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

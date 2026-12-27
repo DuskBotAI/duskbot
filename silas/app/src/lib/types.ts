@@ -177,6 +177,17 @@ export interface ApprovalRequest {
   risk: Risk;
   /** The app on the computer that the step uses, as Silas sees it and not as the bot describes it. */
   about?: AboutApp | null;
+  /** The login the step needs, typed on a sign-in card instead of an approval. */
+  signIn?: SignInRequest | null;
+}
+
+export interface SignInRequest {
+  /** The website the login is for, as Silas reads it from the page. */
+  site: string;
+  /** A user name to start from, or empty. */
+  user: string;
+  /** The website refused the login the bot had. */
+  rejected: boolean;
 }
 
 export interface AboutApp {

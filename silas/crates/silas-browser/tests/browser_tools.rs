@@ -324,7 +324,7 @@ async fn sign_in_fills_the_saved_login_without_showing_the_password() {
     let snapshot = browser.open("/login").await;
     assert!(snapshot.contains("this page asks to sign in"), "{snapshot}");
     let filled = browser.call("browser_sign_in", json!({})).await;
-    assert!(filled.starts_with("Filled the saved user name and password for 127.0.0.1. To continue, press [e"), "{filled}");
+    assert!(filled.starts_with("Filled the user name and password for 127.0.0.1. To continue, press [e"), "{filled}");
     assert_eq!(browser.eval("document.getElementById('user').value").await, "me@example.test");
     assert_eq!(browser.eval("document.getElementById('pass').value").await, PASSWORD);
     let after = browser.call("browser_snapshot", json!({})).await;
@@ -352,7 +352,7 @@ async fn sign_in_fills_one_time_codes_without_showing_them() {
 
     browser.open("/login-code").await;
     let filled = browser.call("browser_sign_in", json!({})).await;
-    assert!(filled.starts_with("Filled the saved user name and password for 127.0.0.1. Filled a one-time code. To continue, press [e"), "{filled}");
+    assert!(filled.starts_with("Filled the user name and password for 127.0.0.1. Filled a one-time code. To continue, press [e"), "{filled}");
     assert_eq!(browser.eval("document.getElementById('user').value").await, "me@example.test");
     let typed = browser.eval("document.getElementById('otp').value").await;
     assert!(current(&typed), "{typed}");

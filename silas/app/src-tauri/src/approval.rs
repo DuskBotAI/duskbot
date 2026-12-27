@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
 use anyhow::{Context, Result};
@@ -9,39 +9,71 @@ use silas_ai::{Approver, Risk, ToolCall, ToolSpec};
 use tokio::sync::oneshot;
 
 use crate::apps::AppTools;
+use crate::sign_in::{SignIn, SignIns};
 use crate::state::{lock, new_id};
 
 struct Waiting {
     chat_id: String,
+    bot_id: String,
+    call_id: String,
     pc_only: bool,
+    sign_in: Option<SignIn>,
     answer: oneshot::Sender<bool>,
 }
 
 /// Tool calls waiting for the person's answer, by request id.
 #[derive(Default)]
-pub struct Approvals(Mutex<HashMap<String, Waiting>>);
+pub struct Approvals {
+    waiting: Mutex<HashMap<String, Waiting>>,
+    /// Calls whose sign-in the person did on the page instead, by call id.
+    by_hand: Mutex<HashSet<String>>,
+}
 
 impl Approvals {
-    fn ask(&self, chat_id: &str, pc_only: bool) -> (String, oneshot::Receiver<bool>) {
+    fn ask(&self, chat_id: &str, bot_id: &str, call_id: &str, pc_only: bool, sign_in: Option<SignIn>) -> (String, oneshot::Receiver<bool>) {
         let (answer, receiver) = oneshot::channel();
         let request_id = new_id();
-        lock(&self.0).insert(request_id.clone(), Waiting { chat_id: chat_id.to_owned(), pc_only, answer });
+        let waiting = Waiting { chat_id: chat_id.to_owned(), bot_id: bot_id.to_owned(), call_id: call_id.to_owned(), pc_only, sign_in, answer };
+        lock(&self.waiting).insert(request_id.clone(), waiting);
         (request_id, receiver)
     }
 
     pub fn resolve(&self, request_id: &str, approve: bool) -> Result<()> {
-        let waiting = lock(&self.0).remove(request_id).context("This step was already answered or the reply stopped.")?;
+        let waiting = lock(&self.waiting).remove(request_id).context("This step was already answered or the reply stopped.")?;
         waiting.answer.send(approve).ok().context("This reply stopped before the step could run.")
     }
 
     /// Whether this request can be approved only at the computer.
     pub fn pc_only(&self, request_id: &str) -> bool {
-        lock(&self.0).get(request_id).is_some_and(|waiting| waiting.pc_only)
+        lock(&self.waiting).get(request_id).is_some_and(|waiting| waiting.pc_only)
+    }
+
+    /// The bot and the login a waiting sign-in asks for.
+    pub fn sign_in(&self, request_id: &str) -> Result<(String, SignIn)> {
+        lock(&self.waiting)
+            .get(request_id)
+            .and_then(|waiting| Some((waiting.bot_id.clone(), waiting.sign_in.clone()?)))
+            .context("This sign-in was already answered or the reply stopped.")
+    }
+
+    /// The person handed `bot_id`'s browser back: its waiting sign-ins go on from the page as they left it.
+    pub fn handed_back(&self, bot_id: &str) {
+        let mut waiting = lock(&self.waiting);
+        let done: Vec<String> = waiting.iter().filter(|(_, w)| w.bot_id == bot_id && w.sign_in.is_some()).map(|(id, _)| id.clone()).collect();
+        for request in done.iter().filter_map(|id| waiting.remove(id)) {
+            lock(&self.by_hand).insert(request.call_id);
+            let _ = request.answer.send(true);
+        }
+    }
+
+    /// Whether the person handled this call's sign-in on the page; true once.
+    pub fn take_by_hand(&self, call_id: &str) -> bool {
+        lock(&self.by_hand).remove(call_id)
     }
 
     /// Declines everything the chat's turn is still waiting on.
     pub fn cancel_chat(&self, chat_id: &str) {
-        lock(&self.0).retain(|_, waiting| waiting.chat_id != chat_id);
+        lock(&self.waiting).retain(|_, waiting| waiting.chat_id != chat_id);
     }
 }
 
@@ -57,6 +89,8 @@ pub struct ApprovalRequest {
     pub risk: Risk,
     /// The app on this computer that the step uses.
     pub about: Option<AboutApp>,
+    /// The login the step needs; answered with `sign_in_submit`, or by signing in on the page.
+    pub sign_in: Option<SignIn>,
 }
 
 /// Security invariant: read from the window by Silas, never taken from the bot's arguments.
@@ -76,6 +110,7 @@ pub struct AppApprover {
     pub chat_id: String,
     pub bot_id: String,
     pub apps: Option<Arc<AppTools>>,
+    pub sign_ins: Option<SignIns>,
     pub notify: Box<dyn Fn(ApprovalRequest) + Send + Sync>,
 }
 
@@ -83,7 +118,9 @@ pub struct AppApprover {
 impl Approver for AppApprover {
     async fn approve(&self, call: &ToolCall, spec: &ToolSpec) -> bool {
         let about = self.apps.as_ref().and_then(|apps| apps.about(call));
-        let (request_id, answer) = self.approvals.ask(&self.chat_id, about.as_ref().is_some_and(|about| about.allow));
+        let sign_in = self.sign_ins.as_ref().and_then(|sign_ins| sign_ins.wanted(call));
+        let pc_only = sign_in.is_some() || about.as_ref().is_some_and(|about| about.allow);
+        let (request_id, answer) = self.approvals.ask(&self.chat_id, &self.bot_id, &call.id, pc_only, sign_in.clone());
         (self.notify)(ApprovalRequest {
             request_id,
             call_id: call.id.clone(),
@@ -93,6 +130,7 @@ impl Approver for AppApprover {
             arguments: call.arguments.clone(),
             risk: spec.risk,
             about,
+            sign_in,
         });
         answer.await.unwrap_or(false)
     }
@@ -110,6 +148,7 @@ mod tests {
             chat_id: chat_id.into(),
             bot_id: "bot".into(),
             apps: None,
+            sign_ins: None,
             notify: Box::new(move |request| {
                 let _ = sender.send(request);
             }),
@@ -160,8 +199,26 @@ mod tests {
     #[tokio::test]
     async fn only_an_app_permission_must_be_approved_at_the_computer() {
         let approvals = Approvals::default();
-        let (permission, _answer) = approvals.ask("chat", true);
-        let (step, _other) = approvals.ask("chat", false);
+        let (permission, _answer) = approvals.ask("chat", "bot", "call-1", true, None);
+        let (step, _other) = approvals.ask("chat", "bot", "call-2", false, None);
         assert!(approvals.pc_only(&permission) && !approvals.pc_only(&step) && !approvals.pc_only("gone"));
+    }
+
+    #[tokio::test]
+    async fn handing_the_browser_back_finishes_that_bots_sign_ins_only() {
+        let approvals = Approvals::default();
+        let sign_in = SignIn { site: "jobs.example.org".into(), user: String::new(), rejected: false };
+        let (first, first_answer) = approvals.ask("chat", "nova", "call-1", true, Some(sign_in.clone()));
+        let (other, _other_answer) = approvals.ask("chat", "rivet", "call-2", true, Some(sign_in.clone()));
+        let (step, _step_answer) = approvals.ask("chat", "nova", "call-3", false, None);
+        assert_eq!(approvals.sign_in(&first).unwrap(), ("nova".to_owned(), sign_in));
+        assert!(approvals.sign_in(&step).is_err());
+
+        approvals.handed_back("nova");
+        assert!(first_answer.await.unwrap());
+        assert!(approvals.sign_in(&first).is_err() && approvals.sign_in(&other).is_ok());
+        assert!(approvals.take_by_hand("call-1") && !approvals.take_by_hand("call-1"));
+        assert!(!approvals.take_by_hand("call-2") && !approvals.take_by_hand("call-3"));
+        approvals.resolve(&step, true).unwrap();
     }
 }

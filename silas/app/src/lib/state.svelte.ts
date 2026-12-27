@@ -335,14 +335,16 @@ class AppStore {
     }
   }
 
+  dropApproval(request: ApprovalRequest) {
+    this.approvals[request.chatId] = (this.approvals[request.chatId] ?? []).filter((r) => r.requestId !== request.requestId);
+  }
+
   async resolveApproval(request: ApprovalRequest, approve: boolean) {
-    const remove = () =>
-      (this.approvals[request.chatId] = (this.approvals[request.chatId] ?? []).filter((r) => r.requestId !== request.requestId));
     try {
       await api.approvalResolve(request.requestId, approve);
-      remove();
+      this.dropApproval(request);
     } catch (error) {
-      remove();
+      this.dropApproval(request);
       this.errors[request.chatId] = errorText(error);
     }
   }

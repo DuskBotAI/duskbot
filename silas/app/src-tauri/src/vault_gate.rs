@@ -59,6 +59,16 @@ pub fn remember<S: SecretStore>(vault: &Vault<S>, store: &Store, bot_id: &str, s
     Ok(outcome)
 }
 
+/// Takes a login away from one bot; it stays in the vault and with other bots.
+pub fn revoke(store: &Store, bot_id: &str, site: &str, user: &str) -> Result<()> {
+    let mut grant = store.vault_grants_get(site, user)?;
+    if grant.allows_bot(bot_id) {
+        grant.bot_ids.retain(|id| id != bot_id);
+        store.vault_grants_upsert(&grant)?;
+    }
+    Ok(())
+}
+
 /// The vault as one bot sees it: only logins the person granted to that bot, and every use
 /// written to the audit log.
 pub struct VaultGate<S: SecretStore = Keychain> {
@@ -97,6 +107,11 @@ impl<S: SecretStore + Send + Sync + 'static> VaultGate<S> {
 
     pub fn allows(&self, host: &str) -> bool {
         !self.granted(host).is_empty()
+    }
+
+    /// The user name of the login [`Self::login`] fills on `host`.
+    pub fn user(&self, host: &str) -> Option<String> {
+        self.granted(host).into_iter().next().map(|entry| entry.user)
     }
 
     pub fn login(&self, host: &str) -> Option<Login> {
@@ -195,6 +210,17 @@ mod tests {
         let grant = fixture.store.vault_grants_get("jobs.example.org", "first@example.test").unwrap();
         assert_eq!(grant.bot_ids, ["nova", "rivet"]);
         assert_eq!(fixture.gate("nova").login("jobs.example.org").map(|l| l.password).as_deref(), Some("changed-secret"));
+    }
+
+    #[test]
+    fn a_login_a_site_refused_is_taken_from_that_bot_only() {
+        let fixture = Fixture::new();
+        fixture.grant("jobs.example.org", "first@example.test", &["nova", "rivet"]);
+        revoke(&fixture.store, "nova", "jobs.example.org", "first@example.test").unwrap();
+        remember(&fixture.vault(), &fixture.store, "nova", "jobs.example.org", "new@example.test", "new-secret").unwrap();
+        assert_eq!(fixture.gate("nova").user("jobs.example.org").as_deref(), Some("new@example.test"));
+        assert_eq!(fixture.gate("rivet").user("jobs.example.org").as_deref(), Some("first@example.test"));
+        assert!(fixture.vault().password("jobs.example.org", "first@example.test").unwrap().is_some());
     }
 
     #[test]

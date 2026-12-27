@@ -28,11 +28,13 @@ const MAX_WAIT_MS: u64 = 10_000;
 const SETTLE_DELAY: Duration = Duration::from_millis(300);
 const SETTLE_TIMEOUT: Duration = Duration::from_secs(10);
 const HIDDEN: &str = "[hidden]";
+/// How long a login the person chose not to save stays usable, for sites that ask in two steps.
+const ONCE_FOR: Duration = Duration::from_secs(10 * 60);
 
 const CAPTCHA_NOTE: &str = "Note: this page shows a captcha or a check that a human is present. Do not try to solve it. \
 Ask the user to take over the browser, complete it and hand it back.";
-const SIGN_IN_NOTE: &str = "Note: this page asks to sign in. If a login is saved for this site, use browser_sign_in; \
-otherwise ask the user to take over the browser, sign in and hand it back.";
+const SIGN_IN_NOTE: &str = "Note: this page asks to sign in. Use browser_sign_in: it fills the saved login, or shows the user \
+a sign-in card when none is saved. Never ask for a password in the chat.";
 
 /// Finds the saved login for a host. Must only return a login saved for that host's own site.
 pub type LoginLookup = Arc<dyn Fn(&str) -> Option<Login> + Send + Sync>;
@@ -53,6 +55,7 @@ pub struct BrowserTools {
     totp: Option<TotpLookup>,
     sign_up: Option<SignUp>,
     secrets: Mutex<Vec<String>>,
+    once: Mutex<Option<(Login, Instant)>>,
 }
 
 fn spec(name: &str, description: &str, parameters: Value, risk: Risk) -> ToolSpec {
@@ -96,8 +99,8 @@ pub fn specs() -> Vec<ToolSpec> {
             object(json!({"ms": {"type": "integer", "minimum": 0, "maximum": MAX_WAIT_MS}}), &["ms"]), Safe),
         spec("browser_click_sensitive", "Click an element that submits, applies, pays, buys, orders, sends, deletes or signs out. Only when the user asked for that step.",
             object(json!({"ref": reference()}), &["ref"]), Risky),
-        spec("browser_sign_in", "Fill the user's saved login for the current website into its sign-in form. The password is never shown to you.",
-            object(json!({}), &[]), Risky),
+        spec("browser_sign_in", "Fill the user's login for the current website into its sign-in form. When none is saved, the user is shown a card to type it. The password is never shown to you.",
+            object(json!({"rejected": {"type": "boolean", "description": "true only when the website refused the login you filled, to ask the user for the right one."}}), &[]), Risky),
         spec("browser_sign_up", "On a website's sign-up form, fill the user's sign-up email and a new strong password, which is saved to the vault for this website. The password is never shown to you. Use it when the user asks you to create an account.",
             object(json!({"email": {"type": "string", "description": "Only when the user named another email or user name for this account."}}), &[]), Risky),
     ]
@@ -180,7 +183,7 @@ impl BrowserTools {
     }
 
     pub fn with_logins(driver: Arc<dyn PageDriver>, control: Arc<Control>, logins: LoginLookup) -> Self {
-        Self { driver, control, logins, totp: None, sign_up: None, secrets: Mutex::new(Vec::new()) }
+        Self { driver, control, logins, totp: None, sign_up: None, secrets: Mutex::new(Vec::new()), once: Mutex::default() }
     }
 
     /// Lets `browser_sign_in` fill a one-time code from `lookup` when the page asks for one.
@@ -193,6 +196,35 @@ impl BrowserTools {
     pub fn with_sign_up(mut self, sign_up: SignUp) -> Self {
         self.sign_up = Some(sign_up);
         self
+    }
+
+    /// Lets the next sign-in on this login's site fill it without saving it anywhere.
+    pub fn use_login_once(&self, login: Login) {
+        self.hide(&login.password);
+        *self.once.lock().unwrap() = Some((login, Instant::now()));
+    }
+
+    pub fn forget_login_once(&self) {
+        *self.once.lock().unwrap() = None;
+    }
+
+    pub fn has_login_once(&self, host: &str) -> bool {
+        self.login_once(host).is_some()
+    }
+
+    fn login_once(&self, host: &str) -> Option<Login> {
+        let mut once = self.once.lock().unwrap();
+        if once.as_ref().is_some_and(|(_, since)| since.elapsed() > ONCE_FOR) {
+            *once = None;
+        }
+        once.as_ref().filter(|(login, _)| vault::serves(&login.site, host)).map(|(login, _)| login.clone())
+    }
+
+    /// The answer to a sign-in the person did on the page themselves.
+    pub async fn after_user(&self) -> Result<String> {
+        let look = ToolCall { id: String::new(), name: "browser_snapshot".into(), arguments: json!({}) };
+        let page = self.call(&look).await?;
+        Ok(format!("The user used the browser themselves and handed it back. Go on from the page as it is now.\n\n{page}"))
     }
 
     pub fn specs(&self) -> Vec<ToolSpec> {
@@ -416,7 +448,9 @@ impl BrowserTools {
         let mut sentences = Vec::new();
         let mut submit = None;
         let mut password_later = false;
-        let (site, asks_code) = match (self.logins)(&host) {
+        let once = self.login_once(&host);
+        let used_once = once.is_some();
+        let (site, asks_code) = match once.or_else(|| (self.logins)(&host)) {
             Some(login) => {
                 if !vault::serves(&login.site, &host) {
                     bail!("The saved login is not for {host}.");
@@ -425,15 +459,18 @@ impl BrowserTools {
                 let reply = self.run("sign_in", json!({"site": login.site, "user": login.user, "password": login.password})).await?;
                 let (user, password) = (reply["user"] == Value::Bool(true), reply["password"] == Value::Bool(true));
                 let filled = match (user, password) {
-                    (true, true) => Some("the saved user name and password"),
-                    (false, true) => Some("the saved password"),
-                    (true, false) => Some("the saved user name"),
+                    (true, true) => Some("the user name and password"),
+                    (false, true) => Some("the password"),
+                    (true, false) => Some("the user name"),
                     (false, false) => None,
                 };
                 if let Some(filled) = filled {
                     sentences.push(format!("Filled {filled} for {host}."));
                 }
                 password_later = user && !password;
+                if used_once && password {
+                    self.forget_login_once();
+                }
                 submit = reply["submit"].as_str().map(str::to_owned);
                 (login.site, reply["otp"] == Value::Bool(true))
             }

@@ -11,6 +11,7 @@ use tauri::{AppHandle, Emitter};
 use tauri_plugin_notification::NotificationExt;
 
 use super::approver::RoutineApprover;
+use crate::sign_in::SignIns;
 use super::outside::{self, CarefulHost};
 use super::view::{detail, run_view};
 use crate::commands::replies::{answer_waiting, picked_up, skills_for};
@@ -282,18 +283,22 @@ async fn turn(app: &AppHandle, state: &Arc<AppState>, routine: &Routine, bot: &B
 
     let asks_always = outside::asks_always(routine, events);
     let apps = if asks_always { None } else { crate::apps::for_turn(app, state, bot) };
+    let browser = state.embedded.get(app, &state.data_dir, &state.store, &bot.id);
     let approver = {
         let (waiting_app, waiting_state) = (app.clone(), state.clone());
         let (routine, run_id, bot_name) = (routine.clone(), run_id.to_owned(), bot.name.clone());
-        RoutineApprover::new(app, state, chat_id, &bot.id, apps.clone(), move |request| {
+        RoutineApprover::new(app, state, chat_id, &bot.id, apps.clone(), SignIns::new(state, browser.clone(), &bot.id), move |request| {
             let (app, state) = (&waiting_app, &waiting_state);
-            let summary = format!("Waiting for your approval: {}", request.tool);
+            let (summary, body) = match &request.sign_in {
+                Some(sign_in) => (format!("Waiting for you to sign in to {}", sign_in.site), format!("{bot_name} needs you to sign in to {}. Open Silas to do it.", sign_in.site)),
+                None => (format!("Waiting for your approval: {}", request.tool), format!("{bot_name} wants to use {}. Open Silas to approve or decline.", request.tool)),
+            };
             match state.store.run_finish(&run_id, RunStatus::NeedsApproval, &summary, None, now_ms()) {
                 Ok(run) => emit_run(app, state, &run),
                 Err(error) => eprintln!("Could not record the waiting routine run: {error:#}"),
             }
             emit_routine(app, state, &routine.id);
-            notify(app, &Note { title: format!("{} needs you", routine.name), body: format!("{bot_name} wants to use {}. Open Silas to approve or decline.", request.tool) });
+            notify(app, &Note { title: format!("{} needs you", routine.name), body });
         })
     };
     let commands = crate::sandbox::for_turn(app, state, bot);
@@ -307,11 +312,10 @@ async fn turn(app: &AppHandle, state: &Arc<AppState>, routine: &Routine, bot: &B
         autonomy: outside::autonomy(routine.autonomy_override.unwrap_or(bot.autonomy), asks_always),
         ..AgentRequest::default()
     };
-    let browser = Some(state.embedded.get(app, &state.data_dir, &state.store, &bot.id));
     let application = if lock(&state.local).external_browser { ApplicationBrowser::External } else { ApplicationBrowser::Embedded };
     let job_folder = state.ws().job_folder.clone();
     let connectors = state.connections.hub_for(&state.store, &job_folder, &bot.id).await.map_err(|error| eprintln!("Connectors are unavailable this run: {error:#}")).ok();
-    let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id: chat_id.to_owned(), bot: bot.clone(), own_chat: true, browser, application, connectors, files: crate::documents::for_turn(app, state), commands, apps: apps.clone(), can_ask_bots: !asks_always };
+    let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id: chat_id.to_owned(), bot: bot.clone(), own_chat: true, browser: Some(browser), application, connectors, files: crate::documents::for_turn(app, state), commands, apps: apps.clone(), can_ask_bots: !asks_always };
     let inbox = ChatInbox { state: state.clone(), chat_id: chat_id.to_owned() };
     let (emitter, worker, id, bot_id) = (app.clone(), state.clone(), chat_id.to_owned(), bot.id.clone());
     let careful = asks_always.then(|| CarefulHost::new(&host, host.connectors.as_ref()));

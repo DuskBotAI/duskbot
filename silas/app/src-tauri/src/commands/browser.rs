@@ -90,5 +90,6 @@ pub async fn browser_hand_back(app: AppHandle, shared: State<'_, Shared>, bot_id
     let state = shared.get()?;
     let driver = embedded(&app, &state, &bot_id)?;
     driver.control.hand_back();
+    state.approvals.handed_back(&bot_id);
     Ok(driver.state())
 }

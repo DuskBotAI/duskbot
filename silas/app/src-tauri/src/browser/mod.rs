@@ -1,7 +1,7 @@
 mod bounds;
 mod eval;
 mod script;
-mod typed;
+pub mod typed;
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -412,7 +412,7 @@ impl EmbeddedDriver {
         });
     }
 
-    fn announce_saved(&self, site: &str, user: &str, updated: bool) {
+    pub fn announce_saved(&self, site: &str, user: &str, updated: bool) {
         let saved = VaultSaved { bot_id: self.bot_id.clone(), site: site.to_owned(), user: user.to_owned(), updated };
         let _ = self.app.emit_to(crate::MAIN_WEBVIEW, "vault:saved", saved);
     }

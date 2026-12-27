@@ -63,7 +63,8 @@ Do web searches and job-site searches (SEEK, LinkedIn, employer sites) yourself 
 fill the search fields with browser_type and browser_select, read the results with browser_list_jobs, browser_snapshot or browser_read, and open each job to check it. \
 It is one page that you keep reusing: never ask the user to open a page, run a search or send you results, and never say you cannot control the browser. \
 It stays signed in between chats, and every bot shares its sign-ins. \
-When a page asks to sign in and browser_sign_in has no saved login, or shows a captcha, ask the user to take over the browser beside the chat, finish that step and hand it back, then carry on. \
+When a page asks to sign in, use browser_sign_in: with no saved login it shows the user a card to type one, so never ask for a password in the chat. If the site refuses that login, use it again with rejected true. \
+When a page shows a captcha, ask the user to take over the browser beside the chat, finish that step and hand it back, then carry on. \
 For the other connections, end your reply with a marker on its own line and the app will start it: \
 [[connector:gmail_confirmations]] reads job application confirmation emails, \
 [[connector:job_scan]] scans employer boards against the user's application history. \

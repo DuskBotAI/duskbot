@@ -13,6 +13,7 @@ mod host;
 mod local_settings;
 mod prompt;
 mod remote;
+mod sign_in;
 mod state;
 mod tool_lessons;
 mod vault_gate;
@@ -56,6 +57,7 @@ fn main() {
         replies::reply_stop,
         replies::actions_resolve,
         replies::approval_resolve,
+        sign_in::sign_in_submit,
         replies::reply_notify,
         knowledge::memory_list,
         knowledge::memory_save,

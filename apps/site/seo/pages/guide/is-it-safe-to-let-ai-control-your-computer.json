@@ -19,8 +19,8 @@
   "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent, against dusk bot docs",
-    "at": "2026-11-12"
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "tags": [
     "safety",
@@ -54,7 +54,7 @@
     },
     {
       "h": "does dusk bot ask before it sends or buys?",
-      "md": "**its own computer.** on [dusk cloud](/docs/dusk-cloud) or your own server, a bot gets a desktop of its own. on a mac or windows it can also use your screen. a mac makes you allow that in system settings first. windows has no such step, so look at which computer the bot is set to.[^2]\n\n**what it does without asking.** a new bot starts on **Full access**. on that setting:\n\n| action | does it wait for you? |\n| --- | --- |\n| reading and drafting | no |\n| running commands, changing files | no |\n| sending an email | yes, you see the text first |\n| messages, comments and posts | no, up to 25 a day |\n| buying, booking, paying | yes, unless you told it to go ahead |\n\nwant it stricter? choose **Ask for approval** and it stops before commands, file changes and sends. set **Sending on your behalf** to **Ask every time** to see every message at any level.\n\n**watching.** open **Screen** to see it work. **Take control** gives you the mouse for a password or a captcha. the bot stays signed in and never sees what you typed.[^2]\n\n**per app.** each app can be off, read only, or read and write, for each bot. dusk bot blocks the rest before it reaches the app.[^3]\n\n**stopping.** [[⌘ .]], or [[Ctrl .]] on windows and linux."
+      "md": "**its own computer.** on [dusk cloud](/docs/dusk-cloud) or your own server, a bot gets a desktop of its own. on a mac or windows it can also use your screen. a mac makes you allow that in system settings first. windows has no such step, so look at which computer the bot is set to.[^2]\n\n**what it does without asking.** a new bot starts on **Full access**. on that setting:\n\n| action | does it wait for you? |\n| --- | --- |\n| reading and drafting | no |\n| running commands, changing files | no |\n| sending an email through a connected app | yes, you see the text first |\n| clicking send or post on a web page | no |\n| messages, comments and posts | no, up to 25 a day |\n| buying, booking, paying | yes, unless you told it to go ahead |\n\nwant it stricter? choose **Ask for approval** and it stops before commands, file changes and sends through connected apps. set **Sending on your behalf** to **Ask every time** to see every message sent through a connected app.\n\n**watching.** open **Screen** to see it work. **Take control** gives you the mouse for a password or a captcha. the bot stays signed in and never sees what you typed.[^2]\n\n**per app.** each app can be off, read only, or read and write, for each bot. dusk bot blocks the rest before it reaches the app.[^3]\n\n**stopping.** [[⌘ .]], or [[Ctrl .]] on windows and linux."
     },
     {
       "h": "settings i'd use in week one",

@@ -10,7 +10,7 @@ side by side, with a date and a source on every claim. where another tool fits y
 
 ## alternatives
 
-- [**ai assistants you text: choose the channel and the computer** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
+- [**which ai assistants can you text like a coworker?** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
 - [**chatgpt agent is gone: compare work with a team of bots** compare work, not retired agent mode.](https://dusk.bot/alternatives/chatgpt-agent)
 - [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
 - [**genspark alternatives for people who want ongoing bots** a workspace and a bot team do different jobs.](https://dusk.bot/alternatives/genspark)
@@ -20,7 +20,7 @@ side by side, with a date and a source on every claim. where another tool fits y
 - [**lindy ai alternatives for a smaller team of bots** fit the team before comparing the bill.](https://dusk.bot/alternatives/lindy)
 - [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
 - [**an n8n alternative for people who do not want to build workflows** build the steps, or describe the job.](https://dusk.bot/alternatives/n8n)
-- [**openclaw alternatives for people who'd rather not run a server** four alternatives, dated and sourced.](https://dusk.bot/alternatives/openclaw)
+- [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
 - [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
 - [**openclaw setup without the terminal** the installer is only the start.](https://dusk.bot/alternatives/openclaw-no-setup)
 - [**perplexity comet alternatives beyond your browser** your browser, or a bot's computer.](https://dusk.bot/alternatives/perplexity-comet)
@@ -38,5 +38,5 @@ side by side, with a date and a source on every claim. where another tool fits y
 - [**lindy vs dusk bot: shared work, credits and control** price the weekly job your team needs done.](https://dusk.bot/vs/lindy)
 - [**manus vs dusk bot: a task service or bots you keep** task credits and bot costs, explained.](https://dusk.bot/vs/manus)
 - [**openclaw vs dusk bot: running it day to day** the setup is only the first decision.](https://dusk.bot/vs/openclaw)
-- [**openclaw vs hermes agent: which one should you run?** two open agents, a third way to work.](https://dusk.bot/vs/openclaw-vs-hermes-agent)
+- [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 - [**poke vs dusk bot: where you text your assistant** a familiar contact or named bot roles.](https://dusk.bot/vs/poke)

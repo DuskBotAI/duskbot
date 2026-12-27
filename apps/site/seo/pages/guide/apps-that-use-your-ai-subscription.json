@@ -17,8 +17,8 @@
   "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
-    "at": "2026-11-12"
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "tags": [
     "terms",
@@ -52,7 +52,7 @@
     },
     {
       "h": "google: two different things",
-      "md": "**ai ultra in other apps** is a pilot. pick \"google ai ultra plan\" in the app's settings and sign in with a personal gmail account. work accounts and family members don't qualify, and you reconnect every 7 days. google warns that using it in unlisted apps can lose you the feature for good.[^4]\n\n**antigravity**, google's coding tool, has its own rule. running the unmodified tool is fine, even when another app starts it. taking its sign-in and using that directly in other software isn't.[^7]"
+      "md": "**ai ultra in other apps** is a pilot. pick \"google ai ultra plan\" in the app's settings and sign in with a personal gmail account. work accounts and family members don't qualify, and you reconnect every 7 days. google warns that using it in unlisted apps can lose you the feature for good.\n\nit may also log prompts and responses from this pilot and use them to improve its products, so keep private work out.[^4]\n\n**antigravity**, google's coding tool, has its own rule. running the unmodified tool is fine, even when another app starts it. taking its sign-in and using that directly in other software isn't.[^7]"
     },
     {
       "h": "how dusk bot does it",

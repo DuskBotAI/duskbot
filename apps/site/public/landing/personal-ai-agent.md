@@ -82,7 +82,7 @@ leave your bank out of it. the [safety guide](https://dusk.bot/guides/is-it-safe
 
 it's the right pick if you want a researcher, an inbox helper and a bookkeeper as three different contacts, each with its own memory, and a say in which ai each one uses.
 
-see also: [ai you text alternatives](https://dusk.bot/alternatives/ai-assistant-you-text)
+see also: [poke vs dusk bot](https://dusk.bot/vs/poke)
 
 ## a good first week
 
@@ -127,11 +127,11 @@ you talk to it from your phone, but the work happens on another computer. poke, 
 
 ## read next
 
-- [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
-- [**how much does grok bot cost?** $30 a month, and what happens after the limit.](https://dusk.bot/guides/grok-bot-pricing)
+- [**which ai assistants can you text like a coworker?** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
+- [**which ai agents keep working when your laptop is closed?** what keeps running, on which plan, at what price.](https://dusk.bot/agents-when-laptop-closed)
+- [**how much does grok bot cost?** $30 a month, or $300 for the year.](https://dusk.bot/guides/grok-bot-pricing)
 - [**poke ai alternatives when you want an app for your bots** choose where the conversation belongs.](https://dusk.bot/alternatives/poke)
 - [**a todoist bot for deciding what gets tomorrow morning** pick a first task without moving every date.](https://dusk.bot/integrations/todoist)
 - [**dusk bot vs grok bot for a month of use** price a month, then plan the exit.](https://dusk.bot/vs/grok-bot)
-- [**poke vs dusk bot: where you text your assistant** a familiar contact or named bot roles.](https://dusk.bot/vs/poke)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -1,33 +1,64 @@
 ---
-title: "Where do AI agents run when your laptop is closed?"
-description: "An AI agent on your laptop stops when the lid closes. The four places it can live instead, what each costs, who looks after it, and which one fits you."
+title: "Which AI agents keep working when your laptop is closed?"
+description: "22 AI agent setups compared: which keep working with the laptop closed, on which plan, at what price a month. Checked 28 December 2026, with a CSV."
 url: https://dusk.bot/agents-when-laptop-closed
 ---
 
-# where do ai agents run when your laptop is closed?
+# which ai agents keep working when your laptop is closed?
 
-on your laptop, they don't. close the lid and the agent stops: the 7am report doesn't come and your phone can't reach it.
+grok bot ($30 a month), claude cowork and claude duet ($20), openai's dots ($20), muse and chatgpt scheduled tasks (free, with limits) keep working with your laptop closed, because they run in the maker's cloud.
 
 by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/agents-when-laptop-closed#how-made)
 
-to keep it working, it has to live on a computer that stays on. you have three choices: a spare machine at home, a server you rent and look after, or a hosted computer like dusk cloud that someone else keeps running.
+openclaw, hermes agent and dusk bot stop when the laptop sleeps, unless you put them on a server or pay for a hosted computer. dusk cloud is $20 a month.
 
-## the four options side by side
+## what runs with the laptop closed, and what it costs
 
-these are dusk bot's own prices. a spare machine and a rented server cost whatever you or your host charge, and the ai is separate in every column.
+cheapest plan that keeps working, billed monthly unless the row says otherwise, in us dollars. sorted by price. each price was read on the maker's own page on 28 december 2026. we make dusk bot. [download the table as a csv](https://dusk.bot/data/ai-agents-laptop-closed.csv).
 
-|  | your laptop | a spare computer at home | a server you rent | dusk cloud |
+| product | laptop closed | a month | cheapest plan, and its catch | whose ai |
 | --- | --- | --- | --- | --- |
-| works with the lid shut [1] [2] | no | yes, while it stays on and online | yes | yes |
-| dusk bot's charge [2] [3] | free for personal use | free for personal use | free; you pay the server | $20 a month (plus) or $50 (pro) |
-| who keeps it running [2] [4] | you | you: power, updates, wi-fi | you: the bill, backups, the operating system | we do, with daily backups |
-| setting it up [2] [4] | install the app | install the app, set it never to sleep | ubuntu, one pasted line, about ten minutes | check out, sign in, about a minute |
-| your phone reaches it [5] | only while the laptop is awake | while that computer is on | yes | yes, with your computer off |
-| a screen for the bot to click on [6] | your own screen, if you allow it | that computer's own screen | a private desktop on the server | its own desktop, which you can watch |
+| chatgpt scheduled tasks [9] | yes | $0 | **free.** 3 active tasks, each at most once a day | included |
+| gemini schedules [10] | yes | $0 | **personal google account.** up to 10 active; still rolling out to personal accounts | included |
+| muse [11] [12] | yes | $0 | **free.** up to a usage limit; paid plans from $20; not in every country yet | included |
+| openbot cloud [13] | yes | $0 | **free.** the first 500 runs are free; team is from $5 a user | your own |
+| openclaw on hostinger [14] | yes | $4.99 | **managed openclaw, vm 1.** $119.76 up front for 24 months, then $9.99 a month | yours or their credits |
+| mausbot cloud [15] | yes | $15 | **starter.** 100 computer-hours a month | your own |
+| poke [16] | yes | $19 | **pro.** background automations start on pro; there is a free plan without them | included |
+| dusk cloud [2] [3] | yes | $20 | **plus.** sleeps when idle and wakes for work; personal use | your own, or the free models it comes with |
+| claude cowork [17] [18] | yes | $20 | **claude pro.** a task that needs your own files or browser still needs the desktop app open | included |
+| claude duet [19] [18] | yes | $20 | **claude pro.** not on plans billed in the uk, switzerland or the eea | included |
+| claude code scheduled tasks [20] [18] | yes | $20 | **claude pro.** research preview; works on code repositories | included |
+| dots [21] [22] | yes | $20 | **chatgpt plus.** still rolling out to plus, with a daily limit | included |
+| hermes agent, hosted [23] | yes | $20 | **nous portal plus.** one cloud agent | included |
+| rakazo, hosted [24] | yes | $20 | **standard.** $16 a month if you pay yearly | included, or your own |
+| grok bot [8] [25] | yes | $30 | **x subscription premium.** shares one weekly usage pool with grok | included |
+| turnstone cloud [26] | yes | $49 | **cloud standard.** 2 cpus, 8 gb of memory | your own |
+| lindy [27] | yes | $49.99 | **team.** 5,000 credits a month; free credits last 7 days | included |
+| dusk bot, on your own server [4] | yes | the server | **free app, your server.** you pay the server; the app is free for personal use | your own |
+| openclaw, on your own server [28] | yes | the server | **free, your server.** free and open source; you pay the server and the ai | your own |
+| dusk bot, on your laptop [1] | no | $0 | **free.** nothing runs while it sleeps; a routine missed by under 12 hours runs once when you're back | your own, or the free models it comes with |
+| turnstone, on your laptop [26] | no | $0 | **free.** works while the computer is on | your own |
+| mausbot, on your laptop [15] | no | $0 | **free.** runs while the computer is on | your own |
+
+see also: [always-on cost calculator](https://dusk.bot/tools/always-on-cost)
 
 ![The Computer screen in dusk bot's settings, under the heading where your bots live: this computer is online and current, with a second row to add a cloud or your own server.](https://dusk.bot/art/shots/computer.webp?v=3dc119ed)
 
 settings, computer: bots can live on this computer, a dusk cloud or a server of your own.
+
+## where a dusk bot can live
+
+dusk bot is a desktop app for running ai bots. the app is the same in all four places; what changes is who keeps the computer on. [2] [3] [4]
+
+|  | your laptop | a spare computer at home | a server you rent | dusk cloud |
+| --- | --- | --- | --- | --- |
+| **works with the lid shut** | no | yes, while it stays on and online | yes | yes |
+| **dusk bot's charge** | free for personal use | free for personal use | free; you pay the server | $20 a month (plus) or $50 (pro) |
+| **who keeps it running** | you | you: power, updates, wi-fi | you: the bill, backups, the operating system | we do, with daily backups |
+| **setting it up** | install the app | install the app, set it never to sleep | ubuntu, one pasted line, about ten minutes | check out, sign in, about a minute |
+| **your phone reaches it** | only while the laptop is awake | while that computer is on | yes | yes, with your computer off |
+| **a screen for the bot to click on** | your own screen, if you allow it | that computer's own screen | a private desktop on the server | its own desktop, which you can watch |
 
 ## find out what your agent does now
 
@@ -69,10 +100,11 @@ the same question decides it: which computer is doing the work?
 
 - **claude code** has cloud sessions and cloud scheduled tasks that ignore your laptop. remote control doesn't; it needs the computer on. [7]
 - **chatgpt, claude and gemini schedules** run on their servers already.
-- **grok bot** runs in the cloud and keeps going with every device off. [8]
-- **openclaw or hermes on your laptop** stops with the laptop. put it on a server.
+- **grok bot**, xai's agent app, runs in the cloud and keeps going with every device off. [8]
+- **claude cowork** keeps working in the cloud, but a task that needs your own files or browser still wants the desktop app open.
+- **openclaw or hermes on your laptop** stops with the laptop. put it on a server, or pay for a hosted one.
 
-see also: [claude code from your phone](https://dusk.bot/claude-code-from-your-phone), [claude code around the clock](https://dusk.bot/run-claude-code-24-7)
+see also: [claude code from your phone](https://dusk.bot/claude-code-from-your-phone)
 
 ## which one fits you
 
@@ -111,10 +143,30 @@ bots on your own computer carry on. the cloud computer is kept for 30 days after
 6. [dusk bot docs: a bot's computer](https://dusk.bot/docs/computer)
 7. [claude code docs: cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web), checked 28 december 2026
 8. [grok bot faq](https://docs.x.ai/grok-bot/faq.md), checked 28 december 2026
+9. [openai help: scheduled tasks in chatgpt](https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt), checked 28 december 2026
+10. [google help: schedules in gemini apps](https://support.google.com/gemini/answer/16316416?hl=en), checked 28 december 2026
+11. [meta: introducing muse](https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/), checked 28 december 2026
+12. [meta: muse subscriptions](https://www.meta.com/help/subscriptions/1021145227643680/), checked 28 december 2026
+13. [openbot pricing](https://open.bot/pricing), checked 28 december 2026
+14. [hostinger: managed openclaw](https://www.hostinger.com/managed-openclaw), checked 28 december 2026
+15. [mausbot pricing](https://mausbot.com/pricing), checked 28 december 2026
+16. [poke pricing](https://poke.com/pricing), checked 28 december 2026
+17. [claude help: get started with cowork](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork), checked 28 december 2026
+18. [claude pricing](https://claude.com/pricing), checked 28 december 2026
+19. [claude help: get started with claude duet](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet), checked 28 december 2026
+20. [claude code docs: cloud scheduled tasks](https://code.claude.com/docs/en/routines), checked 28 december 2026
+21. [openai help: getting started with your dot](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot), checked 28 december 2026
+22. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 28 december 2026
+23. [hermes agent site](https://hermesagent.com/), checked 28 december 2026
+24. [rakazo pricing](https://rakazo.com/pricing), checked 28 december 2026
+25. [x subscription pricing](https://docs.x.ai/x-subscription/pricing.md), checked 28 december 2026
+26. [turnstone pricing](https://turnstone.bot/pricing), checked 28 december 2026
+27. [lindy pricing](https://www.lindy.ai/pricing), checked 28 december 2026
+28. [openclaw docs: what is openclaw](https://docs.openclaw.ai/help/faq/what-is-openclaw), checked 28 december 2026
 
 ## read next
 
-- [**what does it really cost to keep an ai agent running?** laptop, spare computer, server or cloud.](https://dusk.bot/tools/always-on-cost)
+- [**how to run claude code 24/7, even with your laptop closed** four ways to keep it going overnight.](https://dusk.bot/run-claude-code-24-7)
 - [**scheduled ai tasks: which app, how many, and what it costs** four schedulers and their real limits.](https://dusk.bot/scheduled-ai-tasks)
 - [**what is an always-on ai agent, and how do you keep one running?** five ways to keep one running.](https://dusk.bot/glossary/always-on-ai-agent)
 - [**what is a background agent?** know what you will come back to.](https://dusk.bot/glossary/background-agent)

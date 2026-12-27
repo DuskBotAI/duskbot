@@ -24,7 +24,7 @@ dusk bot has no model of its own to sell you. you sign in with the one you alrea
 
 ### you stay in charge
 
-bots ask before the scary stuff: sending, buying, deleting. you can watch a bot work on its computer and take the mouse back at any moment.
+a new bot asks before it pays or emails through a connected app. messages and posts can go out, up to 25 a day. you can watch a bot work on its computer and take the mouse back at any moment.
 
 ## who makes it.
 
@@ -36,6 +36,7 @@ dusk bot is a fork of [openmausbot](https://github.com/milind-soni/OpenMausBot),
 
 the fastest way to reach us is [hello@dusk.bot](mailto:hello@dusk.bot). a person reads every message.
 
+- price, platforms, license, limits [the facts, in one page](https://dusk.bot/facts)
 - how it all works [read the docs](https://dusk.bot/docs)
 - choosing a personal ai agent [how to pick one](https://dusk.bot/personal-ai-agent)
 - jobs that repeat on their own [scheduled ai tasks](https://dusk.bot/scheduled-ai-tasks)

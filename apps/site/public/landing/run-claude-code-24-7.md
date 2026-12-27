@@ -6,11 +6,11 @@ url: https://dusk.bot/run-claude-code-24-7
 
 # how to run claude code 24/7, even with your laptop closed
 
-the simplest way is a cloud session: run `claude --cloud "your task"`, or start one in the claude app, and it keeps going on anthropic's computers with your laptop shut.
+**claude code stops when your laptop sleeps, unless the session runs somewhere else.**
 
 by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/run-claude-code-24-7#how-made)
 
-for a job that repeats, use a cloud scheduled task. rent a server when it needs your own tools or files. whichever you choose, your plan's limits still apply, so it can stop at 3am because the allowance ran out.
+the simplest place is anthropic's cloud: run `claude --cloud "your task"` and close the lid. it costs nothing on top of a paid claude plan. for a job that repeats, use a cloud scheduled task, at most once an hour. for your own tools or files, run it in tmux on a server. your plan's limits still apply everywhere.
 
 ## four ways, side by side
 
@@ -23,8 +23,6 @@ read from anthropic's docs and dusk bot's pricing on 28 december 2026. the first
 | your own server with tmux [3] | yes | your own tools, databases and files | the server |
 | dusk bot on dusk cloud [4] | yes | bots with jobs you text from your phone | $20 a month |
 | your laptop, kept awake | **no** | one night, plugged in, lid open | nothing |
-
-see also: [always-on cost calculator](https://dusk.bot/tools/always-on-cost)
 
 ![The Computer screen in dusk bot's settings, under the heading where your bots live: this computer is online and current, with a second row to add a cloud or your own server.](https://dusk.bot/art/shots/computer.webp?v=3dc119ed)
 
@@ -43,9 +41,9 @@ settings, computer: bots can live on this computer, a dusk cloud or a server of 
 1. type `/schedule` in claude code, or go to claude.ai/code/routines.
 2. give it the prompt, the repository and the time. once an hour is the most often it runs. [2]
 
-both work on a fresh copy from github. they can't see files that live only on your laptop. [1] [2]
+scheduled tasks work on a fresh copy from github. a cloud session does too, or on a copy of your repository that claude code uploads. [1] [2]
 
-see also: [when your laptop is closed](https://dusk.bot/agents-when-laptop-closed)
+see also: [when your laptop is closed](https://dusk.bot/agents-when-laptop-closed), [claude scheduled tasks](https://dusk.bot/guides/claude-scheduled-tasks)
 
 ## your own server
 
@@ -55,7 +53,7 @@ for work that needs a private database, a big local dataset or odd tools.
 ssh you@your-server
 tmux new -s claude        # keeps running after you disconnect
 cd your-project
-claude --remote-control   # so you can reach it from your phone
+claude --remote-control   # reach it from your phone; needs a claude plan, not an api key
 ```
 
 press ctrl-b, then d to leave it running. `tmux attach -t claude` brings it back. anthropic's docs suggest tmux or screen for exactly this. [3]
@@ -106,9 +104,9 @@ anthropic's own cloud sessions and scheduled tasks are the plainest case for a p
 
 it can run at any hour in a cloud session, on a schedule or on a server. it can't run without stopping, because every plan has usage limits. [1] [6]
 
-### how do i keep claude code running after i close my laptop?
+### does claude code keep running when i close my laptop?
 
-start it with `claude --cloud` and the task in quotes, or run it inside tmux on a server. a session on the laptop itself pauses when the lid closes. [1] [3]
+not a session on the laptop: it pauses when the lid closes and picks up when it wakes. start it with `claude --cloud` and the task in quotes, or run it inside tmux on a server, and it carries on. [1] [3]
 
 ### how much does it cost to run claude code all night?
 
@@ -131,11 +129,11 @@ any small linux server will do, since the ai itself runs at anthropic. pay for m
 
 ## read next
 
-- [**claude scheduled tasks: which kind are you using?** four meanings of a scheduled task.](https://dusk.bot/guides/claude-scheduled-tasks)
 - [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
 - [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
 - [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
 - [**what is an always-on ai agent, and how do you keep one running?** five ways to keep one running.](https://dusk.bot/glossary/always-on-ai-agent)
+- [**what does it really cost to keep an ai agent running?** laptop, spare computer, server or cloud.](https://dusk.bot/tools/always-on-cost)
 - [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

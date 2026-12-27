@@ -8,7 +8,7 @@ url: https://dusk.bot/privacy
 
 ## Privacy policy and controller
 
-Effective date: 12 November 2026. Last updated: 25 November 2026.
+Effective date: 12 November 2026. Last updated: 28 December 2026.
 
 dusk bot, the operator of the services (“dusk bot”, “we” or “us”), is the controller for personal data processed through the dusk bot services described here. You can contact [privacy@dusk.bot](mailto:privacy@dusk.bot) about your information or this policy. Our website is dusk.bot. Our optional account dashboard is dusk.bot/dashboard. Our link service is link.dusk.bot.
 
@@ -98,6 +98,8 @@ Tool traffic can include information needed to carry out your requested action i
 The website, account service, link service and our database run on a server rented from Contabo GmbH in the European Union. Cloudflare sits in front of dusk.bot as a proxy and content delivery network, runs the connected-apps broker and the cloud desktops' public edge, provides DNS and forwards mail sent to our dusk.bot addresses. Spaceship is the domain registrar. Let's Encrypt provides TLS certificates.
 
 Server access logs include IP addresses. We keep them for 14 days for security and abuse prevention, then they are deleted. Encrypted backups of account service data are made daily and deleted within 30 days: daily copies after 7 days, one weekly copy after 4 weeks. They are encrypted on our server before they leave it, with a key kept off that server, and stored with Oracle Cloud and Cloudflare R2, which cannot read them. We do not use advertising or third-party analytics. Visiting the website does not give us access to content held on your computer or VPS.
+
+To keep free trials to one per person and to stop abuse of dusk cloud, we keep keyed hashes of a few details when you start a trial or open its checkout: your email address, your Google or Apple sign-in identifier, your IP address and its network, the billing name and country on the payment, and, for some less common email domains, the domain and its mail server. A keyed hash lets us recognise the same detail again, but does not show what it was. Hashes of IP addresses are kept for 14 days, of mail domains and servers for 30 days, of billing names for 180 days, and of email addresses and sign-in identifiers for up to 12 months. If you had a trial, the email and sign-in hashes are kept for up to 12 months after you delete your account. We use them, with facts such as how new an account is, to decide automatically whether a plan can start with a free trial; you can always start a paid plan instead, or write to [hello@dusk.bot](mailto:hello@dusk.bot) to have a person look at it.
 
 ## Purposes and legal bases
 

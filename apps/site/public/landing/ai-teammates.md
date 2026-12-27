@@ -133,7 +133,7 @@ have the accepting person read the source before anything reaches the client.
 - [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
 - [**a trello bot that spots unfinished handoffs** find the missing proof before the press runs.](https://dusk.bot/integrations/trello)
 - [**which apps can use your chatgpt, claude, gemini or grok subscription?** what each plan allows, with the date.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
-- [**chatgpt scheduled tasks: how many you can have, and how to set one up** limits by plan, setup, and 25 to copy.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
+- [**how many scheduled tasks can you have in chatgpt?** one weekday briefing uses one slot.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
 - [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
 - [**claude code for marketing that gets past the blank brief** catch the promise your brief never made.](https://dusk.bot/guides/claude-code-for-marketing)
 

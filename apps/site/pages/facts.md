@@ -63,7 +63,7 @@ plus and pro start with a 3-day free trial, which needs a card. current prices a
 
 ## what it asks before doing
 
-a new bot starts on **full access**. there, emails sent through a connected app and purchases wait for your yes. chat messages, comments and posts can go out without asking, up to 25 a day. set **sending on your behalf** to **ask every time** to see each one first. a send button the bot clicks on a web page is not held back, so use a stricter level for that work.
+a new bot starts on **full access**. there, emails sent through a connected app and purchases wait for your yes. chat messages, comments and posts can go out without asking, up to 25 a day. set **sending on your behalf** to **ask every time** to see each one first. a send button the bot clicks on a web page is not held back, even on a stricter level, so watch that work or don't sign the bot in there.
 
 ## limits
 

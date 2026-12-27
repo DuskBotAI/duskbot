@@ -6,11 +6,11 @@ url: https://dusk.bot/ai-agent-that-controls-your-computer
 
 # an ai agent that controls your computer: what it can do and how to start
 
-yes, an ai agent can control a computer: it looks at the screen, moves the mouse, types and opens pages. it works on mac, windows and linux.
+**yes, and it doesn't have to take over your screen.** an ai agent looks at a screen, moves a mouse, types and opens pages.
 
 by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · [how we made this](https://dusk.bot/ai-agent-that-controls-your-computer#how-made)
 
-it's slower than you and makes mistakes, so use it for sites and forms that have no other way in. the safer setup is to give it a computer of its own and watch, instead of handing it yours.
+in dusk bot, a desktop app for mac, windows and linux, a bot can use a browser of its own, a separate desktop you watch live, or your own screen if you allow it. pick the separate desktop: you keep your mouse, and a mistake stays off your files.
 
 ## three ways to let an ai click for you
 
@@ -22,7 +22,7 @@ these are the choices in dusk bot. other tools split it the same way.
 | a desktop of its own, hosted or on your server [1] [2] | a separate computer | anything that takes a while. you can watch it | you sign in to each site once |
 | your own screen [1] | everything you can see | apps that exist only on your computer | your open tabs, files and passwords |
 
-see also: [form filling](https://dusk.bot/use-cases/form-filling), [perplexity comet alternatives](https://dusk.bot/alternatives/perplexity-comet), [browser agent](https://dusk.bot/glossary/browser-agent), [competitor pricing changes](https://dusk.bot/routines/competitor-pricing-page-check)
+see also: [form filling](https://dusk.bot/use-cases/form-filling), [perplexity comet alternatives](https://dusk.bot/alternatives/perplexity-comet), [browser agent](https://dusk.bot/glossary/browser-agent)
 
 ![The Computer screen in dusk bot's settings, under the heading where your bots live: this computer is online and current, with a second row to add a cloud or your own server.](https://dusk.bot/art/shots/computer.webp?v=3dc119ed)
 
@@ -64,12 +64,14 @@ it's worth making a separate account for the bot where a site allows it, with fe
 
 | level | what happens |
 | --- | --- |
-| **Ask for approval** | stops before commands, file changes and sends |
+| **Ask for approval** | stops before commands, file changes and sends through connected apps |
 | **Auto-accept edits** | changes files by itself; asks for the rest |
 | **Approve for me** | the ai reviews routine steps; the rest come to you |
-| **Full access** | everything runs. purchases and emails still wait for you |
+| **Full access** | everything runs. purchases wait for you, and so do emails sent through a connected app. a send button it clicks on a web page doesn't |
 
 the first level is slower and right for week one. on **Full access**, messages and posts in connected apps can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to stop that. the [safety guide](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer) goes through the risks.
+
+see also: [competitor pricing changes](https://dusk.bot/routines/competitor-pricing-page-check)
 
 ## which computers it works on
 
@@ -104,9 +106,9 @@ an ai that works a computer through the screen, the way a person does: it looks 
 
 it shouldn't, and in dusk bot you do that part. take control, solve it, and hand control back. [1]
 
-### can i use my computer while the ai is working?
+### can an ai use a computer without taking over my screen?
 
-yes, if the bot has its own desktop. on your own screen, you'd be sharing one mouse.
+yes, if it has its own. on dusk cloud or your own server a bot gets a separate desktop, so you keep working on yours. on your own screen, you'd be sharing one mouse. [1]
 
 ## sources
 
@@ -117,7 +119,7 @@ yes, if the bot has its own desktop. on your own screen, you'd be sharing one mo
 ## read next
 
 - [**ask a bot to read web pages into a table** chosen fields, with the source beside them.](https://dusk.bot/use-cases/web-scraping)
-- [**where do ai agents run when your laptop is closed?** four places a bot can live, and what each costs.](https://dusk.bot/agents-when-laptop-closed)
+- [**which ai agents keep working when your laptop is closed?** what keeps running, on which plan, at what price.](https://dusk.bot/agents-when-laptop-closed)
 - [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)
 - [**claude code for non-developers: start with one folder** start with a result you can inspect.](https://dusk.bot/guides/claude-code-for-non-developers)
 - [**does claude cowork work on windows and linux?** try the computer you already have.](https://dusk.bot/guides/claude-cowork-windows)

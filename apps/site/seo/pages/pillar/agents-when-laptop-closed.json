@@ -16,8 +16,8 @@
   "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent, against dusk bot docs",
-    "at": "2026-11-12"
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "tags": [
     "always-on",
@@ -135,6 +135,6 @@
   "dataset": {
     "id": "ai-agents-laptop-closed",
     "h": "what runs with the laptop closed, and what it costs",
-    "intro": "cheapest plan that keeps working, billed monthly, in us dollars. sorted by price. each price was read on the maker's own page on 28 december 2026. we make dusk bot. [download the table as a csv](/data/ai-agents-laptop-closed.csv)."
+    "intro": "cheapest plan that keeps working, billed monthly unless the row says otherwise, in us dollars. sorted by price. each price was read on the maker's own page on 28 december 2026. we make dusk bot. [download the table as a csv](/data/ai-agents-laptop-closed.csv)."
   }
 }

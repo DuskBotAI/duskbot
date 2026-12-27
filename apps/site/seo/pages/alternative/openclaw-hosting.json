@@ -1,295 +1,279 @@
 {
   "path": "/alternatives/openclaw-hosting",
   "type": "alternative",
-  "title": "OpenClaw hosting: Mac mini, VPS or managed, with real costs",
-  "nav": "where to run openclaw",
-  "h1": "where to run openclaw: mac mini, vps or managed hosting",
-  "description": "What it costs to run OpenClaw on a laptop, Raspberry Pi, Mac mini, VPS or managed host, with first-year totals, renewal prices and who does the updates.",
-  "keyword": "vps for openclaw",
+  "title": "OpenClaw hosting: managed offers versus dusk cloud",
+  "nav": "openclaw hosting",
+  "h1": "openclaw hosting or a different cloud bot app?",
+  "description": "Compare Hostinger and Elestio managed OpenClaw with dusk cloud: promotional rates, renewal costs, included care and the decisions that remain yours.",
+  "keyword": "openclaw hosting",
   "keywords": [
-    "openclaw hosting",
-    "openclaw vps",
-    "openclaw mac mini",
-    "mac mini for openclaw",
     "managed openclaw",
-    "best vps for openclaw"
+    "openclaw cloud",
+    "openclaw vps",
+    "openclaw hosted",
+    "openclaw mac mini"
   ],
+  "answer": "**get your weekends back without giving up openclaw.** managed hosting keeps the assistant you chose and hands server care to someone else. dusk cloud runs a different product: dusk bots, chats, memory and routines. choose the assistant first, then compare renewal rates and ai charges. the opening rate is only part of what you'll pay.[^1][^2][^3][^4]",
+  "updated": "2026-11-12",
+  "review": {
+    "status": "approved",
+    "by": "lead agent: read against seo/facts, automated gate, independent fact-check pass",
+    "at": "2026-11-12"
+  },
   "tags": [
     "openclaw",
     "hosting",
-    "vps",
-    "mac mini"
+    "cloud",
+    "pricing"
   ],
+  "connectors": [],
   "related": [
-    "/alternatives/openclaw",
+    "/alternatives/openclaw-no-setup",
     "/tools/always-on-cost",
-    "/guides/is-openclaw-safe",
-    "/vs/openclaw-vs-hermes-agent"
+    "/guides/is-openclaw-safe"
   ],
   "competitor": {
     "key": "openclaw-hosting",
-    "name": "OpenClaw hosting",
-    "url": "https://docs.openclaw.ai/vps"
+    "name": "Managed OpenClaw hosting",
+    "url": "https://www.hostinger.com/openclaw"
   },
   "art": {
-    "label": "OpenClaw hosting",
     "props": [
       "s-cloud",
       "s-server"
     ],
+    "label": "OpenClaw hosting",
     "bubble": "what does it renew at?"
   },
-  "og_line": "every place to run it, and the real bill.",
-  "answer": "for most setups, run openclaw on a small vps: $12 a month gets 2 gb of ram at digitalocean, and it stays on when your laptop doesn't. buy a mac mini, from $899, only if you need imessage, mac-only tools or a local model. don't want to do updates? managed hosting starts at $4.99 a month on a two-year deal, or $16 with no commitment. openclaw itself sells no hosting.[^1][^2][^3][^4][^5][^6]",
+  "og_line": "the host is only part of the bill.",
   "verdict": {
-    "them_title": "your own hardware",
+    "them_title": "managed openclaw",
     "them": [
-      "you need imessage. some mac has to be signed in to messages, though the gateway itself can live elsewhere.[^2]",
-      "you want to run the ai model at home too. a small vps can't.",
-      "you already own an old computer you can leave on."
+      "**keep openclaw's channels and skills.** let a host handle server care.",
+      "**pay for upkeep rather than a product move.** you already want the open-source project."
     ],
-    "dusk_title": "a rented server",
     "dusk": [
-      "you use claude, gpt or another hosted model, so the machine only passes messages along.",
-      "you want it up when your home power or wifi is not.",
-      "you want to start this afternoon and stop next month."
+      "**keep named dusk bots.** each has its own chats on your dedicated hosted computer.",
+      "**move existing dusk work off your laptop.** bring chats, memory and routines to dusk cloud."
     ]
   },
   "compare": {
-    "h": "what each place costs",
-    "intro": "machine only. the ai is extra everywhere, unless a row says otherwise. first-year totals are our own sums from the listed prices.",
+    "h": "what the host is selling",
+    "intro": "**put the renewal beside the offer before you compare hosts.** prices are as of 12 november 2026; hostinger's promotion varies by region. these services run different products, so choose the assistant as well as the machine.",
     "cols": [
-      "price",
-      "first year",
-      "when your laptop is closed",
-      "what you look after"
+      "Hostinger managed OpenClaw",
+      "Elestio managed OpenClaw",
+      "dusk cloud"
     ],
     "rows": [
       {
-        "label": "the computer you have",
+        "label": "the product on the machine",
         "cells": [
-          "$0",
-          "$0",
-          "openclaw stops when it sleeps",
-          "everything"
-        ],
-        "src": [
-          2
-        ]
-      },
-      {
-        "label": "raspberry pi",
-        "cells": [
-          "$35 to $80, once",
-          "$35 to $80",
-          "keeps going",
-          "everything. 2 gb of ram or more is the advice"
-        ],
-        "src": [
-          7
-        ]
-      },
-      {
-        "label": "mac mini",
-        "cells": [
-          "from $899, once (m6, 16 gb)",
-          "$899",
-          "keeps going",
-          "everything, plus macos updates"
-        ],
-        "src": [
-          3
-        ]
-      },
-      {
-        "label": "digitalocean, 1 gb",
-        "cells": [
-          "$6 a month",
-          "$72",
-          "keeps going",
-          "updates, security, backups. needs swap space"
+          "third-party hosted openclaw",
+          "fully managed openclaw instance",
+          "dusk bots on your own hosted machine"
         ],
         "src": [
           1,
-          8
-        ]
-      },
-      {
-        "label": "digitalocean, 2 gb",
-        "cells": [
-          "$12 a month",
-          "$144",
-          "keeps going",
-          "updates, security, backups"
-        ],
-        "src": [
-          1,
-          8
-        ]
-      },
-      {
-        "label": "hetzner, 8 gb",
-        "cells": [
-          "€30.49 a month before vat",
-          "€365.88",
-          "keeps going",
-          "updates, security, backups. openclaw's docker guide here asks for 6 gb or more"
-        ],
-        "src": [
-          9,
-          10
-        ]
-      },
-      {
-        "label": "oracle cloud, always free tier",
-        "cells": [
-          "$0",
-          "$0",
-          "keeps going",
-          "updates, security, backups. sign-up often fails for lack of capacity"
-        ],
-        "src": [
-          11
-        ]
-      },
-      {
-        "label": "hostinger managed",
-        "cells": [
-          "$4.99 a month for 24 months, then $9.99",
-          "$119.76, paid up front for both years",
-          "keeps going",
-          "which skills and accounts it gets. some ai credits included"
-        ],
-        "src": [
+          2,
           4
         ]
       },
       {
-        "label": "elestio managed",
+        "label": "starting rate",
         "cells": [
-          "from $16 a month, billed by the hour",
-          "$192",
-          "keeps going",
-          "which skills and accounts it gets"
+          "$4.99 a month, promotional 24-month term",
+          "from $16 a month",
+          "plus $20 a month; pro $50 a month"
         ],
         "src": [
+          1,
+          2,
+          4
+        ]
+      },
+      {
+        "label": "budget detail to keep",
+        "cells": [
+          "$119.76 up front; renews at $11.99 a month",
+          "starting rate includes compute, storage and bandwidth",
+          "ai usage is separate from the cloud price"
+        ],
+        "src": [
+          1,
+          2,
+          4,
+          5
+        ]
+      },
+      {
+        "label": "setup description",
+        "cells": [
+          "one-click install, according to hostinger",
+          "fully managed deployment in minutes, according to elestio",
+          "pick a plan and sign in under settings, dusk cloud; docs say about a minute"
+        ],
+        "src": [
+          1,
+          2,
+          4
+        ]
+      },
+      {
+        "label": "who handles machine care",
+        "cells": [
+          "hostinger says it handles security, updates and backups",
+          "elestio says it handles encryption, monitoring, os updates and backups",
+          "dusk hosts and looks after the computer, with daily backups"
+        ],
+        "src": [
+          1,
+          2,
+          4
+        ]
+      },
+      {
+        "label": "where it lives",
+        "cells": [
+          "on hostinger's servers",
+          "managed instance on a cloud of your choice",
+          "your own computer hosted by dusk, not shared"
+        ],
+        "src": [
+          1,
+          2,
+          4
+        ]
+      },
+      {
+        "label": "ai cost arrangement",
+        "cells": [
+          "includes ai credits; check the current allowance",
+          "openclaw model usage is paid to the connected provider",
+          "your ai sign-in stays yours; provider bills your usage"
+        ],
+        "src": [
+          3,
+          6,
+          4,
           5
         ]
       }
     ]
   },
+  "method": "**compare the bill and the upkeep each host says it handles.** we sell dusk cloud. hostinger and elestio offers were checked on 12 november 2026.\n\nmaintenance descriptions come from the hosts. we didn't test uptime, run matching jobs or benchmark machines. the prices show what you pay for hosting; task costs also depend on ai usage.",
   "sections": [
     {
-      "h": "do you need a mac mini for openclaw?",
-      "md": "no. openclaw's own docs say it in one word, and list a small vps, a home server or a raspberry pi as fine.[^2]\n\na mac earns its place in two cases. imessage needs a mac signed in to messages. and tools that only exist on macos need, well, macos. even then you can keep the gateway on a cheap server and pair the mac to it as a node.[^2]\n\nat $899, a mac mini costs as much as six years of that $12 server. buy one because you want a mac."
+      "h": "read the term beside the rate",
+      "md": "**$4.99 monthly asks for $119.76 up front.** hostinger's promotion covers a 24-month term and renews at $11.99 monthly. those terms are from 12 november 2026; region and date can change them.[^1]\n\nelestio starts at $16 monthly, including compute, storage, bandwidth, updates and backups.[^2]\n\ndusk cloud plus costs $20 monthly or $200 yearly. pro costs $50 monthly or $500 yearly and includes one person's work license.[^4] ai usage costs extra.[^5] use the [cost tool](/tools/always-on-cost) with both bills in mind."
     },
     {
-      "h": "how much server does openclaw need?",
-      "md": "less than hosting ads suggest, if the model runs somewhere else.\n\n- **1 gb of ram** works with swap switched on, and it's tight.[^8]\n- **2 gb** is where openclaw's raspberry pi guide says to start.[^7]\n- **6 gb** is only for building it from source with docker.[^10]\n\nwant the agent to browse all day, or run a local model? then size up. nothing in the first two lines will run a useful model."
+      "h": "managed doesn't choose what the agent may touch",
+      "md": "**pay the host to patch the server; choose the agent's reach yourself.** hostinger and elestio describe handling security and backups.[^1][^2] openclaw's skills and plugins still need your judgement.[^6] use the [safety guide](/guides/is-openclaw-safe) before adding them.\n\nin dusk, start a new bot with read only access.[^7] for app edits later, put 'ask me before changing anything' into the routine.[^7]"
     },
     {
-      "h": "what does managed hosting take off your hands?",
-      "md": "the server: patches, updates and backups. hostinger and elestio both say they cover those.[^4][^5]\n\nit doesn't take the judgement. you still decide which skills to add, which inbox to connect and who may message it. a host can't undo a bad skill with your email password.\n\nread the renewal line too. hostinger's $4.99 needs $119.76 today and becomes $9.99 after two years.[^4] elestio costs more each month and lets you leave any day.[^5]"
-    },
-    {
-      "h": "how do you keep a vps safe?",
-      "md": "openclaw's server guide is short on this and worth following to the letter.[^12]\n\n1. lock down ssh before you install anything.\n2. keep the gateway on loopback, so it isn't on the open internet.\n3. reach it through tailscale or an ssh tunnel.\n4. back up the state folder and the workspace on a schedule.\n\nthe fuller list is in [is openclaw safe](/guides/is-openclaw-safe)."
-    },
-    {
-      "h": "what if you want hosting without a server at all?",
-      "md": "openclaw has no hosted plan, but its closest rival does. hermes agent runs in nous's cloud from $20 a month with ai included, and it imports an openclaw setup.[^13]\n\nwe make dusk bot, and dusk cloud is a different app with its own hosted computer, from $20 a month plus your ai.[^14] go that way only if you want bots in an app. if you like openclaw, a $12 server is the better buy."
+      "h": "choose the assistant before the server",
+      "md": "**if openclaw fits, hosting may be all you need.** its [desktop installers](/alternatives/openclaw-no-setup) also reduce setup work.[^8]\n\ndusk cloud moves existing dusk chats, memory and routines.[^4] moving from openclaw means rebuilding the jobs, instructions and schedules in dusk; there's no importer.\n\nlook at the finished job, even when someone else handles the machine. server backups cover the server; don't count on them to restore every connected service."
     }
   ],
-  "method": "prices are the public us or euro list prices on each company's own page on 28 december 2026, before tax. hostinger's is a sale price. we multiplied by twelve and did not guess at electricity. we haven't run openclaw on every one of these.",
   "faq": [
     {
-      "q": "what is the cheapest way to run openclaw all day?",
-      "a": "a computer you already leave on, or oracle's always free tier if you can get an instance. among paid servers in our table, digitalocean's 1 gb plan is lowest at $6 a month.[^11][^1]"
+      "q": "is there an official hosted openclaw?",
+      "a": "**the project says it has no hosted tier.** hostinger and elestio sell third-party offers. look at who handles support and who gets your payment.[^6][^1][^2]"
     },
     {
-      "q": "does openclaw run on a raspberry pi?",
-      "a": "yes. openclaw's docs recommend a pi 4 or 5 with 2 gb of ram or more and a 64-bit system. the ai runs in the cloud, so the pi only does the light work.[^7]"
+      "q": "is openclaw hosting free?",
+      "a": "**the mit software is free; hosting costs money.** these managed offers charge for the machine and care. ai usage has its own arrangement.[^6][^3]"
     },
     {
-      "q": "does openclaw keep running when my laptop is closed?",
-      "a": "not if it lives on that laptop. it stops when the machine sleeps, restarts or loses its network. put it on a server, a pi or a desktop that stays awake.[^2]"
+      "q": "do i need to buy a mac mini to keep an agent running?",
+      "a": "**no, these routes use hosted servers.** dusk cloud keeps bots available with your computer off too. a mac mini has purchase and power costs outside this comparison.[^1][^2][^4]"
     }
   ],
-  "updated": "2026-12-28",
-  "review": {
-    "status": "needs_review"
-  },
-  "voice": 2,
-  "connectors": [],
   "sources": [
     {
-      "label": "digitalocean droplet prices",
-      "url": "https://www.digitalocean.com/pricing/droplets",
-      "checked": "2026-12-28"
+      "label": "hostinger managed openclaw offer and promotional terms",
+      "url": "https://www.hostinger.com/openclaw",
+      "checked": "2026-11-12"
     },
     {
-      "label": "openclaw faq: hardware and hosting",
-      "url": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting",
-      "checked": "2026-12-28"
-    },
-    {
-      "label": "apple mac mini",
-      "url": "https://www.apple.com/shop/buy-mac/mac-mini",
-      "checked": "2026-12-28"
-    },
-    {
-      "label": "hostinger managed openclaw",
-      "url": "https://www.hostinger.com/managed-openclaw",
-      "checked": "2026-12-28"
-    },
-    {
-      "label": "elestio openclaw",
+      "label": "elestio managed openclaw",
       "url": "https://elest.io/open-source/openclaw",
-      "checked": "2026-12-28"
+      "checked": "2026-11-12"
     },
     {
-      "label": "openclaw faq: what it is and who funds it",
-      "url": "https://docs.openclaw.ai/help/faq/what-is-openclaw",
-      "checked": "2026-12-28"
+      "label": "hostinger ai automation credits",
+      "url": "https://www.hostinger.com/pricing/ai-automations",
+      "checked": "2026-11-12"
     },
     {
-      "label": "openclaw on a raspberry pi",
-      "url": "https://docs.openclaw.ai/install/raspberry-pi",
-      "checked": "2026-12-28"
-    },
-    {
-      "label": "openclaw on digitalocean",
-      "url": "https://docs.openclaw.ai/install/digitalocean",
-      "checked": "2026-12-28"
-    },
-    {
-      "label": "hetzner cloud prices",
-      "url": "https://www.hetzner.com/cloud/regular-performance/",
-      "checked": "2026-12-28"
-    },
-    {
-      "label": "openclaw on hetzner",
-      "url": "https://docs.openclaw.ai/install/hetzner",
-      "checked": "2026-12-28"
-    },
-    {
-      "label": "openclaw on oracle cloud",
-      "url": "https://docs.openclaw.ai/install/oracle",
-      "checked": "2026-12-28"
-    },
-    {
-      "label": "openclaw on a linux server",
-      "url": "https://docs.openclaw.ai/vps",
-      "checked": "2026-12-28"
-    },
-    {
-      "label": "hermes agent and nous portal plans",
-      "url": "https://hermesagent.com/",
-      "checked": "2026-12-28"
-    },
-    {
-      "label": "dusk bot: dusk cloud",
+      "label": "dusk cloud plans, care and moving bots",
       "url": "/docs/dusk-cloud"
+    },
+    {
+      "label": "dusk separate ai billing",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "openclaw product and hosting position",
+      "url": "https://openclaw.ai/",
+      "checked": "2026-11-12"
+    },
+    {
+      "label": "dusk connected apps and permissions",
+      "url": "/docs/files-and-apps"
+    },
+    {
+      "label": "openclaw desktop installation",
+      "url": "https://docs.openclaw.ai/start/getting-started",
+      "checked": "2026-11-12"
     }
-  ]
+  ],
+  "quick": {
+    "steps": [
+      "write down whether you need openclaw or dusk bots",
+      "open the host's full payment terms",
+      "note the upfront bill and renewal rate",
+      "add ai charges before comparing the monthly totals"
+    ]
+  },
+  "mistakes": [
+    {
+      "mistake": "comparing only the promotional month",
+      "fix": "read the term, upfront charge and renewal rate together."
+    },
+    {
+      "mistake": "assuming managed means every skill is safe",
+      "fix": "choose apps and add-ons carefully. server care doesn't make those decisions."
+    }
+  ],
+  "decide": {
+    "h": "what problem are you paying to solve?",
+    "cols": [
+      "you need",
+      "look at"
+    ],
+    "rows": [
+      [
+        "openclaw with someone else handling upkeep",
+        "managed openclaw"
+      ],
+      [
+        "existing dusk bots working with your laptop off",
+        "dusk cloud"
+      ],
+      [
+        "an easier openclaw installation",
+        "openclaw's desktop installers"
+      ],
+      [
+        "the smallest real bill",
+        "hosting, renewal and ai costs together"
+      ]
+    ]
+  },
+  "tip": {
+    "text": "write the renewal price beside the deal before you enter your card details."
+  },
+  "voice": 2
 }

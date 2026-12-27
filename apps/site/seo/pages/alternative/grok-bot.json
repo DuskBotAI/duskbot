@@ -193,11 +193,11 @@
     },
     {
       "h": "which grok bot alternatives are open source?",
-      "md": "**rakazo is open source under apache 2.0.**[^23] openclaw and hermes agent use mit.[^16][^9] grok bot and muse are closed source.[^2][^12] we found no open licence on turnstone’s site.[^25]\n\n- **openmausbot** uses apache 2.0 except for its enterprise folder. you need a licence key to run that code in production.[^20]\n- the **openbot** app uses mit. it needs copilotkit intelligence, free locally and paid in production.[^15]\n- **dusk bot** began as a fork of openmausbot.[^27] our own code is source-available under polyform noncommercial. it isn’t open source. you can read and change it for personal use. a work licence costs $12 a month.[^7][^6]"
+      "md": "**rakazo is open source under apache 2.0.**[^23] openclaw and hermes agent use mit.[^51][^9] grok bot and muse are closed source.[^2][^12] we found no open licence on turnstone’s site.[^25]\n\n- **openmausbot** uses apache 2.0 except for its enterprise folder. you need a licence key to run that code in production.[^20]\n- the **openbot** app uses mit. it needs copilotkit intelligence, free locally and paid in production.[^15]\n- **dusk bot** began as a fork of openmausbot.[^27] our own code is source-available under polyform noncommercial. it isn’t open source. you can read and change it for personal use. a work licence costs $12 a month.[^7][^6]"
     },
     {
       "h": "which apps run on mac, windows and linux?",
-      "md": "**six of the eight run on all three.** openbot’s desktop app needs mac or windows. setup creates a copilotkit account.[^14]\n\n| app | what to know before installing |\n| --- | --- |\n| openmausbot | ubuntu and fedora packages available.[^42] |\n| hermes agent | macos 12 or later, windows 10 or 11, linux via terminal.[^9] |\n| dusk bot | macos 12 or later, 64-bit windows 10 or 11, or ubuntu 24.04 in beta.[^4] |\n| openclaw | the mac app needs macos 26.2 or later. on older macs, use the terminal installer.[^43] |\n| rakazo | local setup needs docker unless you have the bundled server on an apple silicon mac running macos 26 or later.[^23] also on the web, app store and google play.[^44] |\n| turnstone | linux and both phone apps are in beta. on a mac, bots can use native apps and imessage. their shared memory lives in plain files you can edit.[^25] |"
+      "md": "**six of the eight run on all three.** openbot’s desktop app needs mac or windows. setup creates a copilotkit account.[^14]\n\n| app | what to know before installing |\n| --- | --- |\n| openmausbot | ubuntu package, or an appimage for other linux systems.[^42] |\n| hermes agent | macos 12 or later, windows 10 or 11, linux via terminal.[^9] |\n| dusk bot | macos 12 or later, 64-bit windows 10 or 11, or ubuntu 24.04 in beta.[^4] |\n| openclaw | the mac app needs macos 26.2 or later. on older macs, use the terminal installer.[^43] |\n| rakazo | local setup needs docker unless you have the bundled server on an apple silicon mac running macos 26 or later.[^23] also on the web, app store and google play.[^44] |\n| turnstone | linux and both phone apps are in beta. on a mac, bots can use native apps and imessage. their shared memory lives in plain files you can edit.[^25] |"
     },
     {
       "h": "which alternatives work in whatsapp and telegram?",
@@ -226,7 +226,7 @@
     },
     {
       "q": "which alternative asks before sending a message?",
-      "a": "openbot by copilotkit asks by default before sending, sharing, posting, deleting or paying. that covers its browser and connected apps.[^14]\n\nin dusk bot, new and imported bots start on **Full access**. by default, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day.[^41]\n\nset **Sending on your behalf** to **Ask every time** to review each send through a connected app. that setting doesn’t stop a bot from clicking send or post on a web page."
+      "a": "openbot by copilotkit asks by default before sending, sharing, posting, deleting or paying. that covers its browser and connected apps.[^14] muse asks before important actions, such as sending an email or buying something.[^29]\n\nin dusk bot, new and imported bots start on **Full access**. by default, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day.[^41]\n\nset **Sending on your behalf** to **Ask every time** to review each send through a connected app. that setting doesn’t stop a bot from clicking send or post on a web page."
     },
     {
       "q": "what happens if my laptop sleeps through a dusk bot routine?",
@@ -235,7 +235,9 @@
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2,
   "connectors": [],
@@ -478,6 +480,11 @@
     {
       "label": "dusk bot messaging updates",
       "url": "/changelog"
+    },
+    {
+      "label": "openclaw on github",
+      "url": "https://github.com/openclaw/openclaw",
+      "checked": "2026-12-28"
     }
   ]
 }

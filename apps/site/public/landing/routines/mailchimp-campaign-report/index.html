@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="robots" content="max-image-preview:large">
 <link rel="canonical" href="https://dusk.bot/routines/mailchimp-campaign-report">
+<link rel="alternate" type="text/markdown" href="/routines/mailchimp-campaign-report.md">
 <meta property="og:site_name" content="dusk bot">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://dusk.bot/routines/mailchimp-campaign-report">
@@ -30,10 +31,10 @@
 <link rel="preload" href="/fonts/general-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css?v=46e9899c">
 <link rel="stylesheet" href="/pages.css?v=9d213616">
-<link rel="stylesheet" href="/seo.css?v=2af2fe7e">
+<link rel="stylesheet" href="/seo.css?v=0f244b5b">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"dusk bot","item":"https://dusk.bot/"},{"@type":"ListItem","position":2,"name":"Routines","item":"https://dusk.bot/routines"},{"@type":"ListItem","position":3,"name":"mailchimp campaign report","item":"https://dusk.bot/routines/mailchimp-campaign-report"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"give a mailchimp campaign a day before reading the results","description":"Get sent, bounced, opened and clicked figures for one newsletter audience. Each Mailchimp report carries its send time and the time you read the numbers.","image":"https://dusk.bot/art/seo/routines--mailchimp-campaign-report.webp","datePublished":"2026-11-20","dateModified":"2026-11-20","author":{"@type":"Organization","@id":"https://dusk.bot/#organization","name":"dusk bot","url":"https://dusk.bot/","logo":"https://dusk.bot/art/icon-512.png","sameAs":["https://github.com/DuskBotAI/duskbot","https://x.com/duskbot_hq","https://www.producthunt.com/products/dusk-bot"]},"publisher":{"@type":"Organization","@id":"https://dusk.bot/#organization","name":"dusk bot","url":"https://dusk.bot/","logo":"https://dusk.bot/art/icon-512.png","sameAs":["https://github.com/DuskBotAI/duskbot","https://x.com/duskbot_hq","https://www.producthunt.com/products/dusk-bot"]},"mainEntityOfPage":"https://dusk.bot/routines/mailchimp-campaign-report"}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"are these the final campaign numbers?","acceptedAnswer":{"@type":"Answer","text":"treat them as a reading at the stated time. a subscriber can interact later. ask for another report on the same campaign if the later figures matter."}},{"@type":"Question","name":"does reporting need permission to send campaigns?","acceptedAnswer":{"@type":"Answer","text":"read only is enough for this report. a separate send asks first by default."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"are these the final campaign numbers?","acceptedAnswer":{"@type":"Answer","text":"treat them as a reading at the stated time. a subscriber can interact later. ask for another report on the same campaign if the later figures matter."}},{"@type":"Question","name":"does reporting need permission to send campaigns?","acceptedAnswer":{"@type":"Answer","text":"read only is enough for this report. sending is a separate action the report never uses."}}]}</script>
 </head>
 <body>
 <!--email_off-->
@@ -47,17 +48,18 @@
 <p class="crumb"><a href="/">dusk bot</a><span aria-hidden="true">/</span><a href="/routines">routines</a></p>
 <header class="seo-top"><h1>give a mailchimp campaign a day before reading the results</h1>
 <p class="lede seo-answer"><strong>give a newsletter time to collect clicks before you judge it.</strong> each morning, a bot reads mailchimp campaigns sent two calendar days ago to the audience you choose.</p>
-<p class="seo-meta seo-boiler">by <a href="/about">the dusk bot team</a> · checked <time datetime="2026-11-20">20 november 2026</time> · <a href="#how-made">how we made this</a></p></header>
+<p class="seo-meta seo-boiler">by <a href="/about">the dusk bot team</a> · edited <time datetime="2026-11-20">20 nov 2026</time> · sources read <time datetime="2026-11-20">20 nov 2026</time> · <a href="#how-made">how we made this</a></p></header>
 <p class="seo-answer seo-answer-more">you get delivery and engagement figures side by side in chat. each line names the metric so repeat clicks never masquerade as extra readers.</p>
-<figure class="seo-hero"><img src="/art/seo/routines--mailchimp-campaign-report.webp?v=c77fc4e0" srcset="/art/seo/routines--mailchimp-campaign-report-660.webp 660w, /art/seo/routines--mailchimp-campaign-report.webp 1320w" sizes="(max-width: 760px) 100vw, 660px" alt="pixel art: a mint pixel bot, an orange pixel bot and a blue pixel bot beside a tile saying Mailchimp, a chart on an easel and a newspaper, on a sandy path in front of white cliffs with a waterfall, one saying &quot;who clicked through&quot;" width="1320" height="528" fetchpriority="high" decoding="async"><i class="seo-drift d1" aria-hidden="true"></i><i class="seo-drift d2" aria-hidden="true"></i><i class="seo-twinkle t1" aria-hidden="true"></i><i class="seo-twinkle t2" aria-hidden="true"></i></figure>
 <section class="seo-sec" aria-labelledby="the-message"><h2 id="the-message">the message</h2>
-<div class="code seo-copy"><p class="code-label">paste this into a chat with your bot</p><pre><code>daily at 9 am, list the sent campaigns from two calendar days ago for the mailchimp audience &quot;winter glaze list&quot;. use my local time for the date boundaries. read each matching campaign report.
+<div class="code seo-copy labelled"><span class="code-label">paste this into a chat with your bot</span><pre><code>daily at 9 am, list the sent campaigns from two calendar days ago for the mailchimp audience &quot;winter glaze list&quot;. use my local time for the date boundaries. read each matching campaign report.
 
 bring the campaign title, send time and report time into this chat. give emails sent, hard and soft bounces, unique opens and unique clicks when available. label each figure exactly. mark an absent field as unavailable. use zero only when the report actually gives zero.
 
 never change an audience, resend a campaign or look up individual subscribers. stay quiet when the complete list has no qualifying campaign. flag a campaign whose report you couldn't read.</code></pre><button class="copy" type="button" data-copy>copy</button></div><dl class="seo-specs"><div><dt>when</dt><dd>9 am every day for campaigns sent on the calendar date two days earlier</dd></div><div><dt>needs</dt><dd>mailchimp read access to the campaign list and campaign reports for the chosen audience<sup><a href="#src-3" aria-label="source 3">3</a></sup>. put your audience name in the message.</dd></div></dl>
+<p class="seo-see seo-boiler">see also: <a href="/integrations/mailchimp">mailchimp</a></p>
 </section>
-<section class="seo-sec seo-spotted" aria-labelledby="what-comes-back"><h2 id="what-comes-back">what comes back</h2><img class="seo-spot" src="/art/kit/p-bubbles.webp?v=8f058ef0" alt="" width="420" height="316" loading="lazy" decoding="async">
+<figure class="seo-hero"><img src="/art/seo/routines--mailchimp-campaign-report.webp?v=c77fc4e0" srcset="/art/seo/routines--mailchimp-campaign-report-660.webp 660w, /art/seo/routines--mailchimp-campaign-report.webp 1320w" sizes="(max-width: 760px) 100vw, 660px" alt="pixel art: a mint pixel bot, an orange pixel bot and a blue pixel bot beside a tile saying Mailchimp, a chart on an easel and a newspaper, on a sandy path in front of white cliffs with a waterfall, one saying &quot;who clicked through&quot;" width="1320" height="528" loading="lazy" decoding="async"><i class="seo-drift d1" aria-hidden="true"></i><i class="seo-drift d2" aria-hidden="true"></i><i class="seo-twinkle t1" aria-hidden="true"></i><i class="seo-twinkle t2" aria-hidden="true"></i></figure>
+<section class="seo-sec" aria-labelledby="what-comes-back"><h2 id="what-comes-back">what comes back</h2>
 <p class="code-label">an example, not a real run</p><div class="code plain seo-sample"><pre><code>marta’s kiln notes · winter glaze list
 sent tuesday 2 pm · report read thursday 9 am
 emails sent 240 · hard bounces 2 · soft bounces 1
@@ -72,23 +74,18 @@ unique opens 88 · unique clicks 19</code></pre></div>
 <section class="seo-sec" aria-labelledby="read-delivery-before-interpreting-engagement"><h2 id="read-delivery-before-interpreting-engagement">read delivery before interpreting engagement</h2>
 <p><strong>start with how many emails went out and how many bounced.</strong> then look at unique clicks. total clicks can include several from the same reader. keep the labels beside the counts when you copy them into a weekly note.</p>
 <p>for a single newsletter you only review once, opening its mailchimp report directly is simpler.</p>
+<p class="seo-see seo-boiler">see also: <a href="/routines/friday-wins-summary">friday wins summary</a></p>
 </section>
-
-
-
-
-
-
 
 <section class="seo-sec seo-faq" aria-labelledby="questions"><h2 id="questions">questions</h2>
 <h3 id="are-these-the-final-campaign-numbers">are these the final campaign numbers?</h3>
 <p><strong>treat them as a reading at the stated time.</strong> a subscriber can interact later. ask for another report on the same campaign if the later figures matter.</p>
 <h3 id="does-reporting-need-permission-to-send-campaigns">does reporting need permission to send campaigns?</h3>
-<p><strong>read only is enough for this report.</strong> a separate send asks first by default.</p>
+<p><strong>read only is enough for this report.</strong> sending is a separate action the report never uses.</p>
 </section>
 <aside class="seo-cta seo-boiler" aria-label="get dusk bot"><svg class="bot c-violet" viewBox="0 0 100 100" shape-rendering="crispEdges" aria-hidden="true" data-px="kit"><g class="px" transform="translate(10 10) scale(5)"><path class="px-b" fill="currentColor" d="M2 2h2v1h-2zM12 2h2v1h-2zM2 3h3v2h-3zM11 3h3v2h-3zM2 5h4v1h-4zM10 5h4v1h-4zM2 6h12v2h-12zM1 8h14v1h-14zM1 9h3v3h-3zM6 9h4v3h-4zM12 9h3v3h-3zM1 12h14v1h-14zM2 13h12v2h-12zM3 15h10v1h-10z"/><path class="px-e" fill="#fff" d="M4 9h2v3h-2zM10 9h2v3h-2z"/></g></svg><div><p>free on your own computer, with every feature. no account, no card.</p><a class="btn dark" href="/download" data-dusk-source="seo:/routines/mailchimp-campaign-report">download dusk bot</a></div></aside>
 <section class="seo-sources" aria-labelledby="sources"><h2 id="sources">sources</h2><ol><li id="src-1"><a href="/docs/routines">dusk bot docs: routines</a></li><li id="src-2"><a href="/docs/files-and-apps">dusk bot docs: files and apps</a></li><li id="src-3"><a href="https://docs.composio.dev/toolkits/mailchimp" rel="nofollow noopener">composio: mailchimp actions</a>, checked 20 november 2026</li></ol></section>
-<section class="seo-related seo-boiler" aria-labelledby="related"><h2 id="related">read next</h2><ul class="seo-cards"><li><a href="/integrations/mailchimp"><img src="/art/seo/integrations--mailchimp-660.webp?v=68ce8865" alt="" width="660" height="264" loading="lazy" decoding="async"><b>a mailchimp bot for the moments before and after a send</b><span>find the error before launch morning.</span></a></li><li><a href="/use-cases/newsletter"><img src="/art/seo/use-cases--newsletter-660.webp?v=b49ff9bd" alt="" width="660" height="264" loading="lazy" decoding="async"><b>a weekly newsletter draft from the sources you choose</b><span>your sources, a draft, your final say.</span></a></li><li><a href="/routines/friday-wins-summary"><img src="/art/seo/routines--friday-wins-summary-660.webp?v=d99c085e" alt="" width="660" height="264" loading="lazy" decoding="async"><b>remember what you finished before friday slips away</b><span>keep the evidence underneath each win.</span></a></li><li><a href="/routines/google-docs-weekly-report-draft"><img src="/art/seo/routines--google-docs-weekly-report-draft-660.webp?v=f556e898" alt="" width="660" height="264" loading="lazy" decoding="async"><b>draft the weekly report from the work log in google docs</b><span>let dated notes carry the weekly report.</span></a></li></ul></section>
+<section class="seo-related seo-boiler" aria-labelledby="related"><h2 id="related">read next</h2><ul class="seo-cards"><li><a href="/use-cases/newsletter"><img src="/art/seo/use-cases--newsletter-660.webp?v=b49ff9bd" alt="" width="660" height="264" loading="lazy" decoding="async"><b>a weekly newsletter draft from the sources you choose</b><span>your sources, a draft, your final say.</span></a></li><li><a href="/routines/google-docs-weekly-report-draft"><img src="/art/seo/routines--google-docs-weekly-report-draft-660.webp?v=f556e898" alt="" width="660" height="264" loading="lazy" decoding="async"><b>draft the weekly report from the work log in google docs</b><span>let dated notes carry the weekly report.</span></a></li></ul></section>
 <p class="seo-made seo-boiler" id="how-made">drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.</p>
 </article>
 <aside class="doc-toc"><nav aria-label="on this page"><h2>on this page</h2><ol><li><a href="#the-message">the message</a></li><li><a href="#what-comes-back">what comes back</a></li><li><a href="#make-it-yours">make it yours</a></li><li><a href="#when-it-goes-wrong">when it goes wrong</a></li><li><a href="#read-delivery-before-interpreting-engagement">read delivery before interpreting engagement</a></li><li><a href="#questions">questions</a></li><li><a href="#sources">sources</a></li></ol></nav></aside>
@@ -100,7 +97,7 @@ unique opens 88 · unique clicks 19</code></pre></div>
 <div><h2>product</h2><a href="/download">download</a><a href="/pricing">pricing</a><a href="/changelog">what's new</a><a href="/dashboard/">sign in</a></div>
 <div><h2>learn</h2><a href="/docs">docs</a><a href="/docs/getting-started">get started</a><a href="/docs/your-own-server">your own server</a><a href="/docs/faq">questions</a></div>
 <div><h2>guides</h2><a href="/guides">guides</a><a href="/alternatives">alternatives</a><a href="/integrations">integrations</a><a href="/use-cases">use cases</a><a href="/routines">routines</a><a href="/glossary">glossary</a><a href="/tools">free tools</a></div>
-<div><h2>dusk bot</h2><a href="/about">about</a><a href="/contact">contact</a><a href="/brand">brand</a><a href="/security">security</a></div>
+<div><h2>dusk bot</h2><a href="/about">about</a><a href="/facts">facts</a><a href="/contact">contact</a><a href="/brand">brand</a><a href="/security">security</a></div>
 <div><h2>legal</h2><a href="/terms">terms</a><a href="/privacy">privacy</a><a href="/cookies">cookies</a><a href="/refunds">refunds</a><a href="/acceptable-use">acceptable use</a><a href="/subprocessors">subprocessors</a><a href="/license">license</a></div>
 </div>
 <p class="foot-fine"><span data-dusk>made at dusk. the bots did most of it.</span></p>

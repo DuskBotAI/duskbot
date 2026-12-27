@@ -18,8 +18,8 @@
   "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent: read against seo/facts, automated gate, independent fact-check pass",
-    "at": "2026-11-12"
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "tags": [
     "desktop",
@@ -103,7 +103,7 @@
     },
     {
       "h": "how much it may do alone",
-      "md": "| level | what happens |\n| --- | --- |\n| **Ask for approval** | stops before commands, file changes and sends |\n| **Auto-accept edits** | changes files by itself; asks for the rest |\n| **Approve for me** | the ai reviews routine steps; the rest come to you |\n| **Full access** | everything runs. purchases and emails still wait for you |\n\nthe first level is slower and right for week one. on **Full access**, messages and posts in connected apps can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to stop that. the [safety guide](/guides/is-it-safe-to-let-ai-control-your-computer) goes through the risks."
+      "md": "| level | what happens |\n| --- | --- |\n| **Ask for approval** | stops before commands, file changes and sends through connected apps |\n| **Auto-accept edits** | changes files by itself; asks for the rest |\n| **Approve for me** | the ai reviews routine steps; the rest come to you |\n| **Full access** | everything runs. purchases wait for you, and so do emails sent through a connected app. a send button it clicks on a web page doesn't |\n\nthe first level is slower and right for week one. on **Full access**, messages and posts in connected apps can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to stop that. the [safety guide](/guides/is-it-safe-to-let-ai-control-your-computer) goes through the risks."
     },
     {
       "h": "which computers it works on",

@@ -84,7 +84,7 @@ using dusk bot at or for a business. that needs a work license: pro includes one
 
 **how does yearly billing work?**
 
-you pay for ten months and get twelve. plus is $200 a year, pro is $500 a year and team is $1,190 a year.
+you pay for ten months and get twelve. plus is $200 a year, pro is $500 a year, and a team with its own dedicated machine is $1,190 a year.
 
 **who bills me for the ai?**
 

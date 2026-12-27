@@ -1,6 +1,6 @@
 ---
 title: routines
-description: ask once and a bot does it on a schedule, or the moment something happens.
+description: ask once and a bot does it on a schedule you choose.
 section: using
 order: 3
 art: s-clock
@@ -44,4 +44,4 @@ for routines that must run on time, put your bots on [dusk cloud](/docs/dusk-clo
 
 ## when a run needs you
 
-a routine asks before the scary stuff like any other chat. you get a notification naming the routine, and it waits for your answer.
+a routine follows the bot's own approval level. when it needs a yes, you get a notification naming the routine, and it waits for your answer.

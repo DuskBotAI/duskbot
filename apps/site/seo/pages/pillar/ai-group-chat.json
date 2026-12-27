@@ -17,8 +17,8 @@
   "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent: read against seo/facts, automated gate, independent fact-check pass",
-    "at": "2026-11-12"
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "tags": [
     "groups",
@@ -104,7 +104,7 @@
     },
     {
       "h": "give each participant only the access it needs",
-      "md": "**give the reviewer just the files it needs.** attached files can be enough. choose app access per bot: off, read only, read and write, or an exact action list.\n\nordinary app changes, such as labels or page edits, don't ask first. keep access read only or write \"ask me before you change anything\".\n\nyou still decide whether the result is usable. the [ai teammates guide](/ai-teammates) covers fitting the room into a team's work."
+      "md": "**give the reviewer just the files it needs.** attached files can be enough. choose app access per bot: off, read only, read and write, or an exact action list.\n\non **Full access**, where a new bot starts, ordinary app changes such as labels or page edits don't ask first. keep access read only or write \"ask me before you change anything\".\n\nyou still decide whether the result is usable. the [ai teammates guide](/ai-teammates) covers fitting the room into a team's work."
     }
   ],
   "faq": [

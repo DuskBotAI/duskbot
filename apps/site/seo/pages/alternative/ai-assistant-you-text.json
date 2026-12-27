@@ -16,8 +16,8 @@
   "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
-    "at": "2026-11-12"
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "tags": [
     "texting",
@@ -75,7 +75,7 @@
         "cells": [
           "apple messages (imessage), whatsapp, telegram, rcs",
           "whatsapp, telegram, imessage, discord, slack, signal, sms and other channels",
-          "telegram, whatsapp, discord, slack, signal, sms, email, desktop or terminal",
+          "telegram, whatsapp, imessage, discord, slack, signal, sms, email, desktop or terminal",
           "whatsapp, slack, teams, telegram and others; also its own email address",
           "telegram, discord, sms on your own twilio number, email, and its own desktop, iphone and android apps"
         ],
@@ -196,7 +196,7 @@
   "faq": [
     {
       "q": "is there an ai agent for imessage?",
-      "a": "**yes, poke and openclaw list it.** poke hosts the agent. openclaw runs on your machine or server. compare that responsibility before choosing the shared channel.[^1][^3][^4]"
+      "a": "**yes: poke, openclaw and hermes agent list it.** poke hosts the agent. openclaw and hermes agent run on your machine or server. compare that responsibility before choosing the shared channel.[^1][^3][^4]"
     },
     {
       "q": "which ai assistants work in telegram?",

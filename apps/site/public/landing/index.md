@@ -52,7 +52,7 @@ a browser and a desktop it signs in to and clicks through. watch it live, and ta
 
 ### ask once and it becomes a routine
 
-it runs on a schedule, or the moment something happens. routines run while you sleep.
+it runs on a schedule you choose. routines run while you sleep.
 
 ### every bot has a memory
 
@@ -166,7 +166,7 @@ sorting 41 new emails fixing the login bug drafting the launch post moving your 
 1. download it and open it it's a normal app. no account, no card, nothing to set up first. [download](https://dusk.bot/download)
 2. sign in to your ai pick the one you already pay for and sign in the usual way, or start on the free models. signed in sign in
 3. make a bot name it, pick a shape, and tell it its job in plain words.
-4. hand it something real the thing you've been putting off. it asks before the scary stuff. summarise what came in overnight
+4. hand it something real the thing you've been putting off. watch it work and take over whenever you like. summarise what came in overnight
 
 ## the same bots on every computer.
 
@@ -202,7 +202,7 @@ a chatbot answers. a bot here has a computer, signs in to your tools, runs on a 
 
 **is it safe to let bots click around?**
 
-bots ask before the scary stuff: sending, buying, deleting. you can watch or take over at any time.
+a new bot asks before it pays or emails through a connected app. messages and posts can go out, up to 25 a day. you can watch or take over at any time.
 
 **can i run it on my own server?**
 

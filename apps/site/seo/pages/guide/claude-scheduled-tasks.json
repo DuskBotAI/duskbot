@@ -12,12 +12,12 @@
     "claude cowork scheduled tasks not working",
     "claude scheduled tasks on phone"
   ],
-  "answer": "**yes, if they are cowork tasks or claude code cloud tasks.** both run on anthropic's computers, so your laptop can be asleep. no, if they are claude code desktop tasks or a `/loop`: those need the computer awake and the app or session open. you need a paid plan, from pro at $20 a month. cowork tasks made before 6 october 2026 may still run on your computer.",
+  "answer": "**yes, if they are cowork tasks or claude code cloud tasks.** both run on anthropic's computers, so your laptop can be asleep. no, if they are claude code desktop tasks or a `/loop`: those need the computer awake and the app or session open. you need a paid plan, from pro at $20 a month. a cowork task that uses a folder on your computer still needs it awake.",
   "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
-    "at": "2026-11-12"
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "tags": [
     "claude",
@@ -42,7 +42,7 @@
   "sections": [
     {
       "h": "current cowork schedules keep going remotely",
-      "md": "**your current cowork schedule can run while you sleep.** saved prompts run remotely on a schedule or on demand. pro, max, ultra, team and enterprise support them; free does not.[^1]\n\nmanual setup offers hourly, daily, weekly, weekdays and manual. each run starts its own cowork session and can use connectors, skills and plugins.[^1]\n\nolder tasks created before 6 october 2026 can still run locally. open yours to see where it lives. scheduled tasks cannot use linked personal finance accounts.[^1]"
+      "md": "**your current cowork schedule can run while you sleep.** saved prompts run remotely on a schedule or on demand. pro, max, ultra, team and enterprise support them; free does not.[^1]\n\nmanual setup offers hourly, daily, weekly, weekdays and manual. each run starts its own cowork session and can use connectors, skills and plugins.[^1]\n\non pro, max and ultra, scheduled tasks you made on your computer moved to the cloud automatically. one that uses a folder there still needs it awake and claude desktop open. scheduled tasks cannot use linked personal finance accounts.[^1]"
     },
     {
       "h": "claude code has three other meanings of schedule",
@@ -68,7 +68,7 @@
     },
     {
       "q": "why are claude scheduled tasks not working when my laptop sleeps?",
-      "a": "**a local task needs that laptop.** code desktop needs the app open and computer awake. current cowork and code cloud schedules run remotely; older cowork tasks may remain local.[^1][^2][^3]"
+      "a": "**a local task needs that laptop.** code desktop needs the app open and computer awake. current cowork and code cloud schedules run remotely; a cowork task tied to a folder on your computer still needs it awake.[^1][^2][^3]"
     },
     {
       "q": "are claude code routines and scheduled tasks different?",

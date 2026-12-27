@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="robots" content="max-image-preview:large">
 <link rel="canonical" href="https://dusk.bot/routines/gitlab-merge-request-digest">
+<link rel="alternate" type="text/markdown" href="/routines/gitlab-merge-request-digest.md">
 <meta property="og:site_name" content="dusk bot">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://dusk.bot/routines/gitlab-merge-request-digest">
@@ -30,7 +31,7 @@
 <link rel="preload" href="/fonts/general-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css?v=46e9899c">
 <link rel="stylesheet" href="/pages.css?v=9d213616">
-<link rel="stylesheet" href="/seo.css?v=2af2fe7e">
+<link rel="stylesheet" href="/seo.css?v=0f244b5b">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"dusk bot","item":"https://dusk.bot/"},{"@type":"ListItem","position":2,"name":"Routines","item":"https://dusk.bot/routines"},{"@type":"ListItem","position":3,"name":"gitlab merge request digest","item":"https://dusk.bot/routines/gitlab-merge-request-digest"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"see what is holding up open gitlab merge requests","description":"Read open GitLab merge requests aimed at one branch. Get the failing pipeline or unresolved discussion behind each entry before the release meeting.","image":"https://dusk.bot/art/seo/routines--gitlab-merge-request-digest.webp","datePublished":"2026-11-20","dateModified":"2026-11-20","author":{"@type":"Organization","@id":"https://dusk.bot/#organization","name":"dusk bot","url":"https://dusk.bot/","logo":"https://dusk.bot/art/icon-512.png","sameAs":["https://github.com/DuskBotAI/duskbot","https://x.com/duskbot_hq","https://www.producthunt.com/products/dusk-bot"]},"publisher":{"@type":"Organization","@id":"https://dusk.bot/#organization","name":"dusk bot","url":"https://dusk.bot/","logo":"https://dusk.bot/art/icon-512.png","sameAs":["https://github.com/DuskBotAI/duskbot","https://x.com/duskbot_hq","https://www.producthunt.com/products/dusk-bot"]},"mainEntityOfPage":"https://dusk.bot/routines/gitlab-merge-request-digest"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"does a clean digest mean every request can merge?","acceptedAnswer":{"@type":"Answer","text":"silence has a narrower meaning. the bot found none of the conditions you asked it to list. approvals and other merge requirements sit outside this routine."}},{"@type":"Question","name":"why leave drafts out of the release meeting?","acceptedAnswer":{"@type":"Answer","text":"their authors may still be writing the change. if an upcoming draft matters, ask for it under a separate heading so it keeps its draft status."}}]}</script>
@@ -46,18 +47,19 @@
 <article class="doc prose seo-page">
 <p class="crumb"><a href="/">dusk bot</a><span aria-hidden="true">/</span><a href="/routines">routines</a></p>
 <header class="seo-top"><h1>see what is holding up open gitlab merge requests</h1>
-<p class="lede seo-answer"><strong>go into the release meeting knowing which merge request needs a fix and which needs an answer.</strong> this digest reads the pipelines and discussions on open gitlab merge requests aimed at one branch.</p>
-<p class="seo-meta seo-boiler">by <a href="/about">the dusk bot team</a> · checked <time datetime="2026-11-20">20 november 2026</time> · <a href="#how-made">how we made this</a></p></header>
-<p class="seo-answer seo-answer-more">it brings the evidence to chat. a failed pipeline and an unresolved thread each get their own line, even on the same change.</p>
-<figure class="seo-hero"><img src="/art/seo/routines--gitlab-merge-request-digest.webp?v=9ff084ed" srcset="/art/seo/routines--gitlab-merge-request-digest-660.webp 660w, /art/seo/routines--gitlab-merge-request-digest.webp 1320w" sizes="(max-width: 760px) 100vw, 660px" alt="pixel art: an indigo pixel bot and a blue pixel bot beside a tile saying GitLab, a magnifying glass and a newspaper, on a grassy meadow in front of snowy hills and green fields, one saying &quot;one thread still open&quot;" width="1320" height="528" fetchpriority="high" decoding="async"><i class="seo-drift d1" aria-hidden="true"></i><i class="seo-drift d2" aria-hidden="true"></i><i class="seo-twinkle t1" aria-hidden="true"></i><i class="seo-twinkle t2" aria-hidden="true"></i></figure>
+<p class="lede seo-answer"><strong>go into the release meeting knowing which merge request needs a fix and which needs an answer.</strong></p>
+<p class="seo-meta seo-boiler">by <a href="/about">the dusk bot team</a> · edited <time datetime="2026-11-20">20 nov 2026</time> · sources read <time datetime="2026-11-20">20 nov 2026</time> · <a href="#how-made">how we made this</a></p></header>
+<p class="seo-answer seo-answer-more">this digest reads the pipelines and discussions on open gitlab merge requests aimed at one branch. it brings the evidence to chat. a failed pipeline and an unresolved thread each get their own line, even on the same change.</p>
 <section class="seo-sec" aria-labelledby="the-message"><h2 id="the-message">the message</h2>
-<div class="code seo-copy"><p class="code-label">paste this into a chat with your bot</p><pre><code>every weekday at 11 am, list all open, non-draft merge requests targeting the branch &quot;release&quot; in my gitlab project brookmill/print.
+<div class="code seo-copy labelled"><span class="code-label">paste this into a chat with your bot</span><pre><code>every weekday at 11 am, list all open, non-draft merge requests targeting the branch &quot;release&quot; in my gitlab project brookmill/print.
 
 read each request’s latest commit and its pipelines and discussions. use the newest pipeline for that commit. list a failed pipeline, unresolved review thread or missing current pipeline in this chat. include the project, request number, title and the evidence. group by request. don't treat a running pipeline as failed.
 
 never merge, approve, retry a pipeline or resolve a thread. stay quiet if all reads succeed and none of those conditions apply. if discussions or pipelines are inaccessible, name the request and the missing source.</code></pre><button class="copy" type="button" data-copy>copy</button></div><dl class="seo-specs"><div><dt>when</dt><dd>weekdays at 11 am, looking at the current state of one target branch</dd></div><div><dt>needs</dt><dd>gitlab read access for project merge requests, commits, pipelines and discussions<sup><a href="#src-3" aria-label="source 3">3</a></sup>. swap in your project path and target branch.</dd></div></dl>
+<p class="seo-see seo-boiler">see also: <a href="/integrations/gitlab">gitlab</a>, <a href="/routines/github-pr-review-reminder">github review reminder</a></p>
 </section>
-<section class="seo-sec seo-spotted" aria-labelledby="what-comes-back"><h2 id="what-comes-back">what comes back</h2><img class="seo-spot" src="/art/kit/p-megaphone.webp?v=58f0def6" alt="" width="420" height="333" loading="lazy" decoding="async">
+<figure class="seo-hero"><img src="/art/seo/routines--gitlab-merge-request-digest.webp?v=9ff084ed" srcset="/art/seo/routines--gitlab-merge-request-digest-660.webp 660w, /art/seo/routines--gitlab-merge-request-digest.webp 1320w" sizes="(max-width: 760px) 100vw, 660px" alt="pixel art: an indigo pixel bot and a blue pixel bot beside a tile saying GitLab, a magnifying glass and a newspaper, on a grassy meadow in front of snowy hills and green fields, one saying &quot;one thread still open&quot;" width="1320" height="528" loading="lazy" decoding="async"><i class="seo-drift d1" aria-hidden="true"></i><i class="seo-drift d2" aria-hidden="true"></i><i class="seo-twinkle t1" aria-hidden="true"></i><i class="seo-twinkle t2" aria-hidden="true"></i></figure>
+<section class="seo-sec" aria-labelledby="what-comes-back"><h2 id="what-comes-back">what comes back</h2>
 <p class="code-label">an example, not a real run</p><div class="code plain seo-sample"><pre><code>brookmill/print · release branch
 !36 · keep trim marks inside the proof
 - pipeline 582 failed on current commit 8b62f11.
@@ -76,12 +78,6 @@ never merge, approve, retry a pipeline or resolve a thread. stay quiet if all re
 <p>if the decision is whether to merge right now, open gitlab and inspect the current request. the 11 am digest describes what the bot saw then.</p>
 </section>
 
-
-
-
-
-
-
 <section class="seo-sec seo-faq" aria-labelledby="questions"><h2 id="questions">questions</h2>
 <h3 id="does-a-clean-digest-mean-every-request-can-merge">does a clean digest mean every request can merge?</h3>
 <p><strong>silence has a narrower meaning.</strong> the bot found none of the conditions you asked it to list. approvals and other merge requirements sit outside this routine.</p>
@@ -90,7 +86,7 @@ never merge, approve, retry a pipeline or resolve a thread. stay quiet if all re
 </section>
 <aside class="seo-cta seo-boiler" aria-label="get dusk bot"><svg class="bot c-violet" viewBox="0 0 100 100" shape-rendering="crispEdges" aria-hidden="true" data-px="kit"><g class="px" transform="translate(10 10) scale(5)"><path class="px-b" fill="currentColor" d="M2 2h2v1h-2zM12 2h2v1h-2zM2 3h3v2h-3zM11 3h3v2h-3zM2 5h4v1h-4zM10 5h4v1h-4zM2 6h12v2h-12zM1 8h14v1h-14zM1 9h3v3h-3zM6 9h4v3h-4zM12 9h3v3h-3zM1 12h14v1h-14zM2 13h12v2h-12zM3 15h10v1h-10z"/><path class="px-e" fill="#fff" d="M4 9h2v3h-2zM10 9h2v3h-2z"/></g></svg><div><p>free on your own computer, with every feature. no account, no card.</p><a class="btn dark" href="/download" data-dusk-source="seo:/routines/gitlab-merge-request-digest">download dusk bot</a></div></aside>
 <section class="seo-sources" aria-labelledby="sources"><h2 id="sources">sources</h2><ol><li id="src-1"><a href="/docs/routines">dusk bot docs: routines</a></li><li id="src-2"><a href="/docs/files-and-apps">dusk bot docs: files and apps</a></li><li id="src-3"><a href="https://docs.composio.dev/toolkits/gitlab" rel="nofollow noopener">composio: gitlab actions</a>, checked 20 november 2026</li></ol></section>
-<section class="seo-related seo-boiler" aria-labelledby="related"><h2 id="related">read next</h2><ul class="seo-cards"><li><a href="/integrations/gitlab"><img src="/art/seo/integrations--gitlab-660.webp?v=0756c40b" alt="" width="660" height="264" loading="lazy" decoding="async"><b>which gitlab merge request needs a reviewer?</b><span>go straight to the job that failed.</span></a></li><li><a href="/use-cases/bug-triage"><img src="/art/seo/use-cases--bug-triage-660.webp?v=47c67f9c" alt="" width="660" height="264" loading="lazy" decoding="async"><b>triage bug reports before they reach an engineer</b><span>give the engineer a better starting point.</span></a></li><li><a href="/routines/github-pr-review-reminder"><img src="/art/seo/routines--github-pr-review-reminder-660.webp?v=2e44e6f0" alt="" width="660" height="264" loading="lazy" decoding="async"><b>see which github pull requests still need your review</b><span>the reviews that still have your name on them.</span></a></li></ul></section>
+<section class="seo-related seo-boiler" aria-labelledby="related"><h2 id="related">read next</h2><ul class="seo-cards"><li><a href="/use-cases/bug-triage"><img src="/art/seo/use-cases--bug-triage-660.webp?v=47c67f9c" alt="" width="660" height="264" loading="lazy" decoding="async"><b>triage bug reports before they reach an engineer</b><span>give the engineer a better starting point.</span></a></li></ul></section>
 <p class="seo-made seo-boiler" id="how-made">drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.</p>
 </article>
 <aside class="doc-toc"><nav aria-label="on this page"><h2>on this page</h2><ol><li><a href="#the-message">the message</a></li><li><a href="#what-comes-back">what comes back</a></li><li><a href="#make-it-yours">make it yours</a></li><li><a href="#when-it-goes-wrong">when it goes wrong</a></li><li><a href="#keep-pipeline-status-and-human-feedback-separate">keep pipeline status and human feedback separate</a></li><li><a href="#questions">questions</a></li><li><a href="#sources">sources</a></li></ol></nav></aside>
@@ -102,7 +98,7 @@ never merge, approve, retry a pipeline or resolve a thread. stay quiet if all re
 <div><h2>product</h2><a href="/download">download</a><a href="/pricing">pricing</a><a href="/changelog">what's new</a><a href="/dashboard/">sign in</a></div>
 <div><h2>learn</h2><a href="/docs">docs</a><a href="/docs/getting-started">get started</a><a href="/docs/your-own-server">your own server</a><a href="/docs/faq">questions</a></div>
 <div><h2>guides</h2><a href="/guides">guides</a><a href="/alternatives">alternatives</a><a href="/integrations">integrations</a><a href="/use-cases">use cases</a><a href="/routines">routines</a><a href="/glossary">glossary</a><a href="/tools">free tools</a></div>
-<div><h2>dusk bot</h2><a href="/about">about</a><a href="/contact">contact</a><a href="/brand">brand</a><a href="/security">security</a></div>
+<div><h2>dusk bot</h2><a href="/about">about</a><a href="/facts">facts</a><a href="/contact">contact</a><a href="/brand">brand</a><a href="/security">security</a></div>
 <div><h2>legal</h2><a href="/terms">terms</a><a href="/privacy">privacy</a><a href="/cookies">cookies</a><a href="/refunds">refunds</a><a href="/acceptable-use">acceptable use</a><a href="/subprocessors">subprocessors</a><a href="/license">license</a></div>
 </div>
 <p class="foot-fine"><span data-dusk>made at dusk. the bots did most of it.</span></p>

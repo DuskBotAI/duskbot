@@ -10,7 +10,7 @@ open it, sign in to the ai you already use or start on the free models, and your
 
 [download for mac](https://github.com/DuskBotAI/duskbot-releases/releases/latest/download/DuskBot.dmg) [all downloads](https://dusk.bot/download#all)
 
-apple silicon · version 0.2.49
+apple silicon · version 0.2.50
 
 ```
 curl -fsSL https://dusk.bot/install-mac | sh
@@ -18,14 +18,14 @@ curl -fsSL https://dusk.bot/install-mac | sh
 
 ## all downloads.
 
-version 0.2.49 · [what's new](https://dusk.bot/changelog)
+version 0.2.50 · [what's new](https://dusk.bot/changelog)
 
 - **mac** apple silicon.dmg 178 mb [download](https://github.com/DuskBotAI/duskbot-releases/releases/latest/download/DuskBot.dmg)
 - **mac** intel.dmg 189 mb [download](https://github.com/DuskBotAI/duskbot-releases/releases/latest/download/DuskBot-intel.dmg)
 - **windows** x64 installer .exe 278 mb [download](https://github.com/DuskBotAI/duskbot-releases/releases/latest/download/DuskBot-setup.exe)
 - **linux** x64.deb 291 mb [download](https://github.com/DuskBotAI/duskbot-releases/releases/latest/download/DuskBot-amd64.deb)
 - **linux** x64.appimage 344 mb [download](https://github.com/DuskBotAI/duskbot-releases/releases/latest/download/DuskBot.AppImage)
-- **android** phone app · 1.2.15.apk 24 mb [download](https://github.com/DuskBotAI/duskbot-releases/releases/latest/download/DuskBot.apk)
+- **android** phone app · 1.2.17.apk 24 mb [download](https://github.com/DuskBotAI/duskbot-releases/releases/latest/download/DuskBot.apk)
 
 windows builds aren't code-signed yet, so if windows says it protected your pc, click more info, then run anyway.
 
@@ -43,7 +43,7 @@ first time? [the two minute guide](https://dusk.bot/docs/getting-started). comfo
 
 ## check a download.
 
-every release lists each installer's sha-256 fingerprint in `SHA256SUMS` ([open it](https://dusk.bot/releases/0.2.49/SHA256SUMS)). yours should match exactly.
+every release lists each installer's sha-256 fingerprint in `SHA256SUMS` ([open it](https://dusk.bot/releases/0.2.50/SHA256SUMS)). yours should match exactly.
 
 mac
 

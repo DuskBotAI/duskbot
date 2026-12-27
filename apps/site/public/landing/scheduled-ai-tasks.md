@@ -25,7 +25,7 @@ each row comes from that company's own page, read on 28 december 2026.
 | grok bot routines [6] [7] | 50 per bot | every 5 minutes at most, or on an event | x premium, $30 a month | yes |
 | dusk bot routines [8] [9] | no plan limit listed | any schedule you ask for | free on your computer; $20 a month hosted | only on dusk cloud or your own server |
 
-see also: [grok bot routines](https://dusk.bot/guides/grok-tasks), [claude code scheduled tasks](https://dusk.bot/guides/claude-code-routines), [gemini scheduled actions](https://dusk.bot/guides/gemini-scheduled-actions)
+see also: [claude code scheduled tasks](https://dusk.bot/guides/claude-code-routines), [gemini scheduled actions](https://dusk.bot/guides/gemini-scheduled-actions), [grok bot routines](https://dusk.bot/guides/grok-tasks)
 
 ![The Routines panel beside a bot's chat in dusk bot: an inbox sweep every 2 hours from 7 AM to 11 PM, and one for each new support email, both switched on.](https://dusk.bot/art/shots/routines.webp?v=1401c246)
 
@@ -117,10 +117,10 @@ some can, if you connect your mail and allow it. ask for drafts first. an unatte
 
 ## read next
 
-- [**chatgpt scheduled tasks: how many you can have, and how to set one up** limits by plan, setup, and 25 to copy.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
+- [**how many scheduled tasks can you have in chatgpt?** one weekday briefing uses one slot.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
 - [**which apps can use your chatgpt, claude, gemini or grok subscription?** what each plan allows, with the date.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**how much does claude cowork cost?** no separate price. it starts with pro.](https://dusk.bot/guides/claude-cowork-pricing)
+- [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
 - [**claude skills for people who do not write code** a reusable method, with its materials.](https://dusk.bot/guides/claude-skills)
 - [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
 

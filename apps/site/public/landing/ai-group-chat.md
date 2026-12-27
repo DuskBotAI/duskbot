@@ -1,16 +1,16 @@
 ---
-title: "AI group chat: three useful rooms to set up"
-description: "Set up three practical AI group chats in dusk bot. Choose who answers, hand work over with mentions, and keep each bot's memory and permissions clear."
+title: "AI group chat: ChatGPT, Claude and Gemini in one thread"
+description: "Yes. In dusk bot each bot in a group can run on a different AI, and they hand work over with mentions. Who answers, three rooms to copy, and the limits."
 url: https://dusk.bot/ai-group-chat
 ---
 
-# ai group chat with a job for everyone
+# can chatgpt, claude and gemini talk to each other in one group chat?
 
-**get a draft and a second pair of eyes in the same thread.** dusk puts several bots in one group, each with its own job, ai and permissions.
+yes. in dusk bot, a desktop app for ai bots, a group chat can hold a bot on chatgpt, one on claude and one on gemini.
 
-by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · [how we made this](https://dusk.bot/ai-group-chat#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · [how we made this](https://dusk.bot/ai-group-chat#how-made)
 
-they hand work over with @mentions. choose everyone, mentioned bots only, or a leader. give the room a clear finish: a draft, a decision list or a reviewed handoff.
+each keeps its own ai, job and permissions, and they pass work to each other with @mentions. you choose who answers: everyone, only the bots you mention, or a leader that hands out tasks. it is free for personal use, on ai accounts you already have.
 
 ## choose who answers before the first brief
 
@@ -26,13 +26,16 @@ they hand work over with @mentions. choose everyone, mentioned bots only, or a l
 
 one question, and each bot in the group answers for its own job. demo data.
 
-## give the room an ending
+## how do you set up a group chat with several ais?
 
-**give the room something to finish.** ask for a revised paragraph, open questions or a plan you can decide on.
+1. make one bot per job through **new bot**, and pick an ai for each.
+2. put the bots in a group. each keeps its own ai and permissions. [1]
+3. choose who answers.
+4. pin one short brief, and ask for something that ends: a revised paragraph, open questions or a plan you can decide on.
 
-make each distinct job through **new bot**, then add the bots to a group. each keeps its own ai and permissions. mentions hand work between them. [1]
+**a few focused bots beat a crowd.** if one has nothing distinct to add, leave it out. every bot that answers also uses its own ai plan.
 
-**a few focused bots beat a crowd.** if one has nothing distinct to add, leave it out.
+see also: [agent vs chatbot](https://dusk.bot/vs/ai-agent-vs-chatbot)
 
 ## room one: a writing desk
 
@@ -43,6 +46,8 @@ group instructions: "the writer proposes wording. the editor checks clarity and 
 start with: "@writer, shorten this introduction for a new reader. keep the claims. @editor, wait for my review request." then ask the editor to compare it with the original.
 
 pin the agreed brief. the room can pin one thing, so make it the constraints rather than another draft.
+
+see also: [discord](https://dusk.bot/integrations/discord)
 
 ## room two: a decision workshop
 
@@ -74,7 +79,7 @@ put preferences such as your time zone and writing style in settings, **about me
 
 **give the reviewer just the files it needs.** attached files can be enough. choose app access per bot: off, read only, read and write, or an exact action list.
 
-ordinary app changes, such as labels or page edits, don't ask first. keep access read only or write "ask me before you change anything".
+on **Full access**, where a new bot starts, ordinary app changes such as labels or page edits don't ask first. keep access read only or write "ask me before you change anything".
 
 you still decide whether the result is usable. the [ai teammates guide](https://dusk.bot/ai-teammates) covers fitting the room into a team's work.
 
@@ -99,21 +104,19 @@ tell the bot that should keep it directly, or add it to the group instructions.
 
 each bot keeps its own limits. give access only where the job needs it.
 
-see also: [agent vs chatbot](https://dusk.bot/vs/ai-agent-vs-chatbot), [openclaw vs hermes agent](https://dusk.bot/vs/openclaw-vs-hermes-agent)
-
 ## questions
 
-### did anyone create a group chat of agents?
+### is there an app where different ai models can talk to each other?
 
-**yes, that's what this is.** put a few bots in one thread and they pass work with @mentions.
+yes. dusk bot puts bots on different ai models in one thread, and they pass work with @mentions. [1] [4]
 
 ### how do i stop every bot answering every message?
 
 **choose only when mentioned.** then address the bot you need. choose leader when you want a lead bot to hand out tasks.
 
-### can bots with different ai models share a room?
+### do i need a separate subscription for each ai?
 
-**yes, each keeps its own ai.** permissions stay separate too. joining the room does not give everyone the same access.
+each bot uses the ai you sign it in to, so a claude bot needs a claude plan or key. the app also comes with free models, and local models work too. [4] [5]
 
 ### will all the bots remember what we decided?
 
@@ -125,6 +128,7 @@ see also: [agent vs chatbot](https://dusk.bot/vs/ai-agent-vs-chatbot), [openclaw
 2. [dusk bot docs: learning from groups and about me](https://dusk.bot/docs/memory)
 3. [dusk bot docs: per-bot app access](https://dusk.bot/docs/files-and-apps)
 4. [dusk bot docs: creating bots](https://dusk.bot/docs/bots)
+5. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 
 ## read next
 
@@ -133,6 +137,6 @@ see also: [agent vs chatbot](https://dusk.bot/vs/ai-agent-vs-chatbot), [openclaw
 - [**an x assistant that brings the conversation to you** read the conversation before you post.](https://dusk.bot/integrations/twitter)
 - [**find a product mention buried in a reddit comment** find the words that made a thread worth opening.](https://dusk.bot/routines/reddit-mentions-watch)
 - [**which apps can use your chatgpt, claude, gemini or grok subscription?** what each plan allows, with the date.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
-- [**chatgpt scheduled tasks: how many you can have, and how to set one up** limits by plan, setup, and 25 to copy.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
+- [**how many scheduled tasks can you have in chatgpt?** one weekday briefing uses one slot.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

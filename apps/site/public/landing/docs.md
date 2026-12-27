@@ -27,7 +27,7 @@ search the docs
 
 - [**tips for using bots** the habits that turn a bot from a chat window into a teammate. short, with examples.](https://dusk.bot/docs/tips)
 - [**bots and chats** making a bot, picking its ai, and talking to it while it works, by text or by voice.](https://dusk.bot/docs/bots)
-- [**routines** ask once and a bot does it on a schedule, or the moment something happens.](https://dusk.bot/docs/routines)
+- [**routines** ask once and a bot does it on a schedule you choose.](https://dusk.bot/docs/routines)
 - [**group chats** put several bots in one thread and they hand work to each other. you step in when one needs a yes.](https://dusk.bot/docs/group-chats)
 - [**memory** bots remember how you like things done. the notes are plain files you can read, edit and delete.](https://dusk.bot/docs/memory)
 - [**files and apps** give a bot files to work with, find what it made, and plug it into gmail, slack, notion and 60+ other apps.](https://dusk.bot/docs/files-and-apps)

@@ -18,8 +18,8 @@
   "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent: read against seo/facts, automated gate, independent fact-check pass",
-    "at": "2026-11-12"
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "tags": [
     "claude-code",
@@ -110,11 +110,11 @@
   "sections": [
     {
       "h": "anthropic's cloud: start here",
-      "md": "**one long task**\n\n1. connect github once, either at claude.ai/code or by running `/web-setup` in your terminal.[^1]\n2. run `claude --cloud \"fix the failing tests\"` in your terminal, or open the claude app, tap **code**, and pick the repository.\n3. describe the task and what finished looks like. close the laptop.\n\n**every night**\n\n1. type `/schedule` in claude code, or go to claude.ai/code/routines.\n2. give it the prompt, the repository and the time. once an hour is the most often it runs.[^2]\n\nboth work on a fresh copy from github. they can't see files that live only on your laptop.[^1][^2]"
+      "md": "**one long task**\n\n1. connect github once, either at claude.ai/code or by running `/web-setup` in your terminal.[^1]\n2. run `claude --cloud \"fix the failing tests\"` in your terminal, or open the claude app, tap **code**, and pick the repository.\n3. describe the task and what finished looks like. close the laptop.\n\n**every night**\n\n1. type `/schedule` in claude code, or go to claude.ai/code/routines.\n2. give it the prompt, the repository and the time. once an hour is the most often it runs.[^2]\n\nscheduled tasks work on a fresh copy from github. a cloud session does too, or on a copy of your repository that claude code uploads.[^1][^2]"
     },
     {
       "h": "your own server",
-      "md": "for work that needs a private database, a big local dataset or odd tools.\n\n```text\nssh you@your-server\ntmux new -s claude        # keeps running after you disconnect\ncd your-project\nclaude --remote-control   # so you can reach it from your phone\n```\n\npress ctrl-b, then d to leave it running. `tmux attach -t claude` brings it back. anthropic's docs suggest tmux or screen for exactly this.[^3]\n\nuse a fresh server with nothing private on it. updates, backups and the bill are yours. [phone setup and fixes are here](/claude-code-from-your-phone)."
+      "md": "for work that needs a private database, a big local dataset or odd tools.\n\n```text\nssh you@your-server\ntmux new -s claude        # keeps running after you disconnect\ncd your-project\nclaude --remote-control   # reach it from your phone; needs a claude plan, not an api key\n```\n\npress ctrl-b, then d to leave it running. `tmux attach -t claude` brings it back. anthropic's docs suggest tmux or screen for exactly this.[^3]\n\nuse a fresh server with nothing private on it. updates, backups and the bill are yours. [phone setup and fixes are here](/claude-code-from-your-phone)."
     },
     {
       "h": "dusk bot",

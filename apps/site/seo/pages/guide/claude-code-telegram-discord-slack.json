@@ -14,8 +14,8 @@
   "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
-    "at": "2026-11-12"
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "tags": [
     "claude-code",
@@ -46,11 +46,11 @@
   "sections": [
     {
       "h": "how do you connect claude code to telegram?",
-      "md": "you need [bun](https://bun.sh) installed and a claude sign-in or a console api key. channels don't work on bedrock or google cloud.[^1]\n\n1. in telegram, message **@botfather**, send `/newbot` and copy the token.\n2. in claude code, run `/plugin install telegram@claude-plugins-official`.\n3. run `/telegram:configure` followed by the token.\n4. close claude code and start it again with the channel on:\n\n```text\nclaude --channels plugin:telegram@claude-plugins-official\n```\n\n5. send your bot any message. it replies with a pairing code. run `/telegram:access pair` with that code.\n6. run `/telegram:access policy allowlist`, so only you can text it.[^1][^2]\n\ndon't skip step 6. anyone who can reach the bot can send work to your session."
+      "md": "you need [bun](https://bun.sh) installed and a claude sign-in or a console api key. channels don't work on bedrock or google cloud.[^1]\n\n1. in telegram, message **@botfather**, send `/newbot` and copy the token.\n2. in claude code, run `/plugin install telegram@claude-plugins-official`.\n3. run `/telegram:configure` followed by the token.\n4. close claude code and start it again with the channel on:\n\n```text\nclaude --channels plugin:telegram@claude-plugins-official\n```\n\n5. send your bot any message. it replies with a pairing code. run `/telegram:access pair` with that code.\n6. run `/telegram:access policy allowlist`, so only you can text it.[^1][^2]\n\ndon't skip step 6. until you do, strangers who message the bot get a pairing code back."
     },
     {
       "h": "does it work in discord and slack too?",
-      "md": "**discord: yes.** the same steps, with anthropic's discord plugin and a bot from discord's developer page.[^1]\n\n**imessage: yes, on a mac.** it's the third channel in the preview.[^1]\n\n**slack: not the old way.** anthropic retired the earlier claude code app for slack. team and enterprise plans have claude tag. on pro, max and ultra, anthropic points you to cloud sessions instead.[^3]"
+      "md": "**discord: yes.** the same steps, with anthropic's discord plugin and a bot from discord's developer page. turn on message content intent there and invite the bot to your server first.[^1]\n\n**imessage: yes, on a mac.** it's the third channel in the preview.[^1]\n\n**slack: not the old way.** anthropic retired the earlier claude code app for slack. team and enterprise plans have claude tag. on pro, max and ultra, anthropic points you to cloud sessions instead.[^3]"
     },
     {
       "h": "why does the bot stop answering?",

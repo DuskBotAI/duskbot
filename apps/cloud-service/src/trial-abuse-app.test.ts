@@ -356,3 +356,20 @@ it("a store written before the rules, and one a newer build wrote, both load", a
   f.state().trialChecks!.push({ id: "tc_new", accountId: "acct_gone", at: 1, expiresAt: f.now() + DAY, score: 9, signals: ["a_later_signal"], level: "extreme", keys: [] }); f.billing.store.commit(); await f.restart();
   expect(JSON.parse(readFileSync(join(f.dir, "billing.json"), "utf8")).trialChecks).toHaveLength(1);
 });
+
+it("a trial cloud that keeps trying to reach mining pools is blocked and never charged; a paying customer's machine gets no such rules", async () => {
+  const f = await fixture();
+  let tries = "new"; const asked = new Set<string>();
+  const bad = await f.trial("hello@wikinime.com"), other = await f.trial("maria.lopez@gmail.com");
+  await f.up(bad.cloud); await f.up(other.cloud);
+  f.api.onExec(({ machine, cmd }) => { if (!cmd.includes("dusk_pools")) return null; asked.add(machine.id); return { exitCode: 0, stdout: `pools ${machine.id === bad.cloud.serverId ? tries : "0"}\n` }; });
+  f.state().invoices.push({ ...f.state().invoices[0]!, id: "inv_paid", accountId: other.id, status: "paid", amountCents: 2000 });
+  await f.run(bad.cloud, () => asked.size > 0, 20);
+  tries = "60";
+  await f.run(bad.cloud, () => bad.cloud.suspended !== null, 20);
+  expect(bad.cloud).toMatchObject({ suspended: "abuse_auto", wantPower: "off" });
+  await vi.waitFor(() => expect(f.billing.fake!.cancelNowCalls).toEqual([f.state().subscriptions.find(row => row.id === bad.sub.id)!.providerSubscriptionId]));
+  expect(f.alerts(/mining-/)).toHaveLength(1);
+  expect(f.billing.clouds.get(other.cloud.id)).toMatchObject({ suspended: null });
+  expect([...asked]).toEqual([bad.cloud.serverId]);
+});

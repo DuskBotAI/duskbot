@@ -538,6 +538,12 @@ export function createBillingService(options: BillingServiceOptions) {
     kickProviderCancels();
     return true;
   }
+  /** a free trial the trial rules act on: the mining guard looks after its cloud */
+  function freeTrial(cloud: StoredCloud): boolean {
+    const sub = guard?.mode === "on" && cloud.suspended === null ? freeTrialOf(cloud) : null;
+    const email = sub && (state.customers.find(row => row.accountId === sub.accountId)?.email || state.checkouts.find(row => row.id === sub.checkoutId)?.email);
+    return !!email && !guard!.exempt(email);
+  }
   /** locks a restart or a failed step left unanswered; a machine the operator lets try again is left alone */
   function answerLocks() {
     if (guard?.mode !== "on") return 0;
@@ -1791,7 +1797,7 @@ export function createBillingService(options: BillingServiceOptions) {
     allowTrial: guarded((account: AccountRef) => { if (!guard) fail(503, "unavailable"); guard.allow(account.id); store.commit(); return trialDays(account); }),
     seenDevice: guarded((accountId: string, install: string) => { if (guard?.device(accountId, install)) store.changed(); }),
     trialNotes: guarded((): Map<string, TrialNote> => guard?.notes() ?? new Map()),
-    abuseLocked: guarded(abuseLocked), answerLocks: guarded(answerLocks),
+    abuseLocked: guarded(abuseLocked), freeTrial: guarded(freeTrial), answerLocks: guarded(answerLocks),
     trialDays: guarded((account: AccountRef | null, cart?: Cart) => trialDays(account, cart)), trialRefusal: guarded((account: AccountRef) => trialRefusal(account)), quote: guarded((input: unknown) => quote(parsed(input), config)), checkout: guarded(checkout), handleWebhook: guarded(handleWebhook),
     subscriptions: guarded((accountId: string) => state.subscriptions.filter(sub => sub.accountId === accountId).map(view)), licenses: guarded(licenses), licenseCheck: guarded(licenseCheck), addMember: guarded(addMember), removeMember: guarded(removeMember),
     cancel: guarded((account: AccountRef, subscriptionId: string, survey?: CancelSurvey) => setCancel(account, subscriptionId, true, survey)), keep: guarded((account: AccountRef, subscriptionId: string) => setCancel(account, subscriptionId, false)),

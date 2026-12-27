@@ -4,6 +4,7 @@ import type { PowerMemory } from "./power/rails.ts";
 import type { PlannedRun } from "./power/schedule.ts";
 import type { HomeUpdateState } from "./home-update.ts";
 import type { EgressState } from "./egress.ts";
+import type { PoolState } from "./pools.ts";
 import type { ComputerState } from "./computer-health.ts";
 import type { DiskState } from "./disk-upkeep.ts";
 
@@ -100,6 +101,8 @@ export interface HomeLifecycleState {
   restoreSnapshot?: string | null;
   /** this month's internet upload and what the egress guard did about it (egress.ts) */
   egress?: EgressState | null;
+  /** the mining guard's last look at this trial's machine (pools.ts) */
+  pools?: PoolState | null;
   recoveries: number;
   hold: boolean;
   /** first setups that failed on their machine */

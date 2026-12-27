@@ -29,6 +29,7 @@ import { homeVersion, relayExits, takesLinkGrant, type HomeUpdates } from "./hom
 import type { ComputerHealthChecks } from "./computer-health.ts";
 import type { DiskUpkeeps } from "./disk-upkeep.ts";
 import { createEgressGuard } from "./egress.ts";
+import { createPoolGuard, createPoolNames } from "./pools.ts";
 
 /** how long open apps have between the owner's pause notice and the machine stopping (the reconciler's next pass or so) */
 export const OWNER_SLEEP_GRACE_MS = 10_000;
@@ -133,6 +134,10 @@ export interface LifecycleDeps {
   alert?(entry: AuditEntry): void;
   /** billing's answer to the provider's abuse lock on a cloud: true when the cloud is blocked for it */
   abuseLocked?(cloud: StoredCloud, reason: string | null, since: number): boolean;
+  /** the cloud runs on a free trial the trial rules cover, so the mining guard looks after it */
+  freeTrial?(cloud: StoredCloud): boolean;
+  /** the mining pools' names, resolved (the system's DNS by default) */
+  poolNames?: () => Promise<string[]>;
   provider: MachineProvider;
   image: MachineImage;
   backups: BackupStore;
@@ -245,6 +250,11 @@ export function createLifecycle(deps: LifecycleDeps) {
       await deps.home.plan(homeOrigin(c), secret(c), { cancelled: held });
       return true;
     } });
+  const pools = createPoolGuard({ provider, now, save: c => deps.save(c), log: (c, action, reason, detail) => log(c, action, "reconciler", reason, detail),
+    trial: c => deps.freeTrial?.(c) === true, names: deps.poolNames ?? createPoolNames(undefined, now),
+    mining: (c, since) => blockedForLock(c, { reason: "abuse_pool_tries", since }),
+    alert: (c, since, blocked, tries) => deps.alert?.(outageEntry(true, now(), c.id, `mining-${c.id}-${since}`, `cloud ${c.id.slice(0, 8)}: tried to mine`,
+      `cloud ${c.id}: ${tries} connections to mining pools were refused. ${blocked ? "It is on a free trial, so it was blocked and its plan cancelled before any charge. If that is wrong, unblock it in admin." : "It was not blocked by itself. In admin, block it if it is abuse."}`)) });
   /** the home's power memory (its starts, stops, failed starts and activity), checked on every read */
   function memory(c: StoredCloud): PowerMemory {
     const b = state(c), m = b.power ?? freshMemory(now());
@@ -1085,6 +1095,7 @@ export function createLifecycle(deps: LifecycleDeps) {
     const b = state(c);
     if (b.limitStreak || b.setupRetries) { b.limitStreak = 0; b.setupRetries = 0; deps.save(c); }
     if (c.status === "running" || c.status === "sleeping") {
+      await pools.step(c, c.status === "running" && b.wakeStartedAt === null).catch(error => console.warn(`managed: the mining check of ${c.id} failed: ${(error as Error).message}`));
       await egress.step(c, c.status === "running" && b.wakeStartedAt === null).catch(error => console.warn(`managed: the egress check of ${c.id} failed: ${(error as Error).message}`));
     }
   }

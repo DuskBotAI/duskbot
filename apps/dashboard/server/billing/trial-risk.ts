@@ -79,8 +79,8 @@ const COMMON = new Set(("gmail.com googlemail.com icloud.com me.com mac.com priv
   + "bigpond.com optusnet.com.au xtra.co.nz telenet.be skynet.be ziggo.nl kpnmail.nl home.nl planet.nl xs4all.nl bluewin.ch seznam.cz email.cz centrum.cz wp.pl o2.pl onet.pl interia.pl op.pl "
   + "uol.com.br bol.com.br terra.com.br ig.com.br rediffmail.com abv.bg walla.co.il").split(" "));
 const COMMON_REGIONAL = /^(?:hotmail|outlook|live|yahoo|gmx|yandex)\.(?:com|net|(?:co\.|com\.)?[a-z]{2})$/;
-/** schools and governments: a mail host nobody rents by the day */
-const INSTITUTION = /(?:^|\.)(?:edu|gov|mil)(?:\.[a-z]{2})?$|\.ac\.[a-z]{2}$/;
+/** schools and governments: a mail host nobody rents by the day. Anyone can register under edu.kg and edu.pl, so those are looked up like any other domain */
+const INSTITUTION = /(?:^|\.)(?:edu|gov|mil)(?:\.(?!kg$|pl$)[a-z]{2})?$|\.ac\.[a-z]{2}$/;
 const DISPOSABLE = new Set(("mailinator.com guerrillamail.com guerrillamail.net guerrillamail.org guerrillamail.biz guerrillamail.de guerrillamailblock.com sharklasers.com grr.la spam4.me pokemail.net "
   + "10minutemail.com 10minutemail.net 10minutemail.org 20minutemail.com 1secmail.com 1secmail.net 1secmail.org temp-mail.org temp-mail.io tempmail.com tempmail.net tempmail.dev tempmailo.com tempmail.plus tempr.email "
   + "discard.email discardmail.com discardmail.de throwawaymail.com throwaway.email trashmail.com trashmail.de trashmail.net trashmail.me trash-mail.com wegwerfmail.de wegwerfmail.net wegwerfemail.de "

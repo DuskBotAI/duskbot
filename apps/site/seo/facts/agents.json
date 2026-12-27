@@ -9,7 +9,7 @@
    "facts": {
     "maker": {
      "value": "anthropic",
-     "source": "https://raw.githubusercontent.com/anthropics/claude-code/main/LICENSE",
+     "source": "https://raw.githubusercontent.com/anthropics/claude-code/main/LICENSE.md",
      "label": "claude code docs: licence",
      "checked": "2026-12-28",
      "note": "licence file in the claude code repository"
@@ -53,7 +53,7 @@
     },
     "open_source": {
      "value": "no, all rights reserved",
-     "source": "https://raw.githubusercontent.com/anthropics/claude-code/main/LICENSE",
+     "source": "https://raw.githubusercontent.com/anthropics/claude-code/main/LICENSE.md",
      "label": "claude code docs: licence",
      "checked": "2026-12-28"
     },
@@ -154,13 +154,13 @@
    "facts": {
     "maker": {
      "value": "openai",
-     "source": "https://raw.githubusercontent.com/openai/codex/main/README",
+     "source": "https://raw.githubusercontent.com/openai/codex/main/README.md",
      "label": "codex repository: readme",
      "checked": "2026-12-28"
     },
     "what_it_is": {
      "value": "coding agent for terminal, editor, desktop and cloud tasks",
-     "source": "https://raw.githubusercontent.com/openai/codex/main/README",
+     "source": "https://raw.githubusercontent.com/openai/codex/main/README.md",
      "label": "codex repository: readme",
      "checked": "2026-12-28"
     },
@@ -438,7 +438,7 @@
    "facts": {
     "maker": {
      "value": "anomaly",
-     "source": "https://raw.githubusercontent.com/anomalyco/opencode/dev/README",
+     "source": "https://raw.githubusercontent.com/anomalyco/opencode/dev/README.md",
      "label": "opencode repository: readme",
      "checked": "2026-12-28",
      "note": "the github organisation that owns the repository is anomalyco"
@@ -590,7 +590,7 @@
     },
     "runs_where": {
      "value": "your machine or your own server",
-     "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/security",
+     "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/security.md",
      "label": "pi docs: security",
      "checked": "2026-12-28"
     },
@@ -608,7 +608,7 @@
     },
     "free_way_in": {
      "value": "yes, free app, you bring a model plan or key",
-     "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/README",
+     "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/README.md",
      "label": "pi: readme",
      "checked": "2026-12-28"
     },
@@ -632,7 +632,7 @@
     },
     "subagents": {
      "value": "not built in, add a package or build your own",
-     "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/README",
+     "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/README.md",
      "label": "pi: readme",
      "checked": "2026-12-28"
     },
@@ -652,19 +652,19 @@
     },
     "permission_default": {
      "value": "runs without asking before each tool call",
-     "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/security",
+     "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/security.md",
      "label": "pi docs: security",
      "checked": "2026-12-28"
     },
     "sandbox": {
      "value": "not built in, the docs suggest a container or virtual machine",
-     "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/security",
+     "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/security.md",
      "label": "pi docs: security",
      "checked": "2026-12-28"
     },
     "skip_permissions_flag": {
      "value": "not needed, pi does not ask by default",
-     "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/security",
+     "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/security.md",
      "label": "pi docs: security",
      "checked": "2026-12-28"
     },
@@ -674,7 +674,7 @@
     },
     "windows_support": {
      "value": "yes, native or in wsl",
-     "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/windows",
+     "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/docs/windows.md",
      "label": "pi docs: windows",
      "checked": "2026-12-28"
     },
@@ -686,13 +686,13 @@
     },
     "best_for": {
      "value": "people who want to shape the agent to their own workflow",
-     "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/README",
+     "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/README.md",
      "label": "pi: readme",
      "checked": "2026-12-28"
     },
     "known_limit": {
      "value": "no subagents or plan mode out of the box",
-     "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/README",
+     "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/README.md",
      "label": "pi: readme",
      "checked": "2026-12-28"
     }
@@ -789,9 +789,9 @@
      "checked": "2026-12-28"
     },
     "permission_default": {
-     "value": "asks before each action",
-     "source": "https://raw.githubusercontent.com/github/copilot-cli/main/README.md",
-     "label": "copilot cli repository: readme",
+     "value": "reads freely, asks before edits and commands",
+     "source": "https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/allowing-tools",
+     "label": "github docs: allowing tools in copilot cli",
      "checked": "2026-12-28"
     },
     "sandbox": {
@@ -847,20 +847,20 @@
    "facts": {
     "maker": {
      "value": "google",
-     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README",
+     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README.md",
      "label": "gemini cli repository: readme",
      "checked": "2026-12-28"
     },
     "what_it_is": {
      "value": "terminal coding agent, now kept for enterprise google cloud licences",
-     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README",
+     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README.md",
      "label": "gemini cli repository: readme",
      "checked": "2026-12-28",
      "note": "replaced by antigravity cli for free and google ai plan users on june 18, 2026"
     },
     "runs_on": {
      "value": "terminal, with an editor companion",
-     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README",
+     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README.md",
      "label": "gemini cli repository: readme",
      "checked": "2026-12-28"
     },
@@ -873,26 +873,26 @@
     },
     "models": {
      "value": "own only, gemini models, not tuned for gemini 4",
-     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README",
+     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README.md",
      "label": "gemini cli repository: readme",
      "checked": "2026-12-28"
     },
     "sign_in": {
      "value": "gemini code assist standard or enterprise, or a paid api key",
-     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README",
+     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README.md",
      "label": "gemini cli repository: readme",
      "checked": "2026-12-28"
     },
     "free_way_in": {
      "value": "no, free access moved to antigravity cli",
-     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README",
+     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README.md",
      "label": "gemini cli repository: readme",
      "checked": "2026-12-28",
      "note": "the quota page still describes a free tier: https://geminicli.com/docs/resources/quota-and-pricing"
     },
     "open_source": {
      "value": "yes, apache 2.0 licence",
-     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README",
+     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README.md",
      "label": "gemini cli repository: readme",
      "checked": "2026-12-28"
     },
@@ -948,7 +948,7 @@
     },
     "git_and_pr": {
      "value": "can query pull requests, plus code assist for github",
-     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README",
+     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README.md",
      "label": "gemini cli repository: readme",
      "checked": "2026-12-28"
     },
@@ -960,19 +960,19 @@
     },
     "install_command": {
      "value": "npm install -g @google/gemini-cli",
-     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README",
+     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README.md",
      "label": "gemini cli repository: readme",
      "checked": "2026-12-28"
     },
     "best_for": {
      "value": "organisations with gemini code assist licences",
-     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README",
+     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README.md",
      "label": "gemini cli repository: readme",
      "checked": "2026-12-28"
     },
     "known_limit": {
      "value": "not optimised for gemini 4 or later models",
-     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README",
+     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README.md",
      "label": "gemini cli repository: readme",
      "checked": "2026-12-28"
     }
@@ -1008,10 +1008,11 @@
      "checked": "2026-12-28"
     },
     "models": {
-     "value": "gemini, plus claude on paid plans",
-     "source": "https://antigravity.google/docs/plans/",
-     "label": "antigravity docs: plans",
-     "checked": "2026-12-28"
+     "value": "gemini, plus claude on google ai pro and ultra",
+     "source": "https://antigravity.google/docs/models/",
+     "label": "antigravity docs: models",
+     "checked": "2026-12-28",
+     "note": "google ai plus and pro trials do not include claude"
     },
     "sign_in": {
      "value": "google account or google ai plan, google cloud, or gemini api key",
@@ -1104,7 +1105,7 @@
     },
     "best_for": {
      "value": "interactive work with several agents in the terminal",
-     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README",
+     "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README.md",
      "label": "gemini cli repository: readme",
      "checked": "2026-12-28"
     },
@@ -1306,7 +1307,7 @@
     },
     "open_source": {
      "value": "yes, apache 2.0 licence",
-     "source": "https://raw.githubusercontent.com/cline/cline/main/README",
+     "source": "https://raw.githubusercontent.com/cline/cline/main/README.md",
      "label": "cline repository: readme",
      "checked": "2026-12-28"
     },
@@ -2231,13 +2232,13 @@
    "facts": {
     "maker": {
      "value": "openclaw foundation, an independent nonprofit",
-     "source": "https://raw.githubusercontent.com/openclaw/openclaw/main/README",
+     "source": "https://raw.githubusercontent.com/openclaw/openclaw/main/README.md",
      "label": "openclaw repository: readme",
      "checked": "2026-12-28"
     },
     "what_it_is": {
      "value": "open source personal assistant you reach through chat apps",
-     "source": "https://raw.githubusercontent.com/openclaw/openclaw/main/README",
+     "source": "https://raw.githubusercontent.com/openclaw/openclaw/main/README.md",
      "label": "openclaw repository: readme",
      "checked": "2026-12-28"
     },
@@ -2249,7 +2250,7 @@
     },
     "runs_where": {
      "value": "your machine or your own server",
-     "source": "https://raw.githubusercontent.com/openclaw/openclaw/main/README",
+     "source": "https://raw.githubusercontent.com/openclaw/openclaw/main/README.md",
      "label": "openclaw repository: readme",
      "checked": "2026-12-28"
     },
@@ -2267,7 +2268,7 @@
     },
     "free_way_in": {
      "value": "yes, free app with no paid tier, you bring a model",
-     "source": "https://raw.githubusercontent.com/openclaw/openclaw/main/README",
+     "source": "https://raw.githubusercontent.com/openclaw/openclaw/main/README.md",
      "label": "openclaw repository: readme",
      "checked": "2026-12-28"
     },
@@ -2309,7 +2310,7 @@
     },
     "remote_or_phone": {
      "value": "yes, from chat apps such as whatsapp and telegram, plus phone apps",
-     "source": "https://raw.githubusercontent.com/openclaw/openclaw/main/README",
+     "source": "https://raw.githubusercontent.com/openclaw/openclaw/main/README.md",
      "label": "openclaw repository: readme",
      "checked": "2026-12-28"
     },
@@ -2333,8 +2334,10 @@
      "checked": "2026-12-28"
     },
     "git_and_pr": {
-     "value": null,
-     "note": "no pull request feature found in the docs index: https://docs.openclaw.ai/llms.txt"
+     "value": "can publish pull requests in managed sessions, and read public ones",
+     "source": "https://docs.openclaw.ai/gateway/config-tools/github-identity.md",
+     "label": "openclaw docs: github identity",
+     "checked": "2026-12-28"
     },
     "windows_support": {
      "value": "yes, a windows hub app, native cli, or wsl2",

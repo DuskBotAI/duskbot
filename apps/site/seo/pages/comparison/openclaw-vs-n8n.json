@@ -1,0 +1,262 @@
+{
+  "path": "/vs/openclaw-vs-n8n",
+  "type": "comparison",
+  "title": "OpenClaw vs n8n for automation and when to use both",
+  "nav": "openclaw vs n8n",
+  "h1": "openclaw vs n8n for automation",
+  "description": "Follow the same overdue invoice through OpenClaw and n8n. See which decisions need a rule, which need judgement and when to use both tools.",
+  "keyword": "openclaw vs n8n",
+  "keywords": [
+    "n8n vs openclaw"
+  ],
+  "tags": [
+    "openclaw",
+    "n8n",
+    "automation",
+    "comparison"
+  ],
+  "related": [
+    "/use-cases/invoice-follow-up",
+    "/guides/what-is-mcp",
+    "/ai-plans/n8n",
+    "/ai-plans/openclaw",
+    "/guides/is-openclaw-safe"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "openclaw",
+    "name": "OpenClaw",
+    "url": "https://openclaw.ai/"
+  },
+  "art": {
+    "label": "OpenClaw / n8n",
+    "props": [
+      "p-receipt",
+      "s-signpost"
+    ],
+    "bubble": "does friday count?"
+  },
+  "og_line": "a fixed path or a judgement call.",
+  "answer": "pick openclaw, a personal ai assistant, when the next step depends on what someone meant.[^1] pick n8n, a visual workflow builder, when you can write the rules in advance.[^2] for overdue invoices, you can use both. let openclaw suggest a reply and n8n save the draft only if the customer still owes you money.",
+  "verdict": {
+    "them_title": "openclaw",
+    "them": [
+      "you want to work through an awkward reply in a chat you already use.[^1]",
+      "you want the assistant to decide what to look up next as the conversation changes.[^2]"
+    ],
+    "dusk_title": "n8n",
+    "dusk": [
+      "you can name the exact conditions that should stop a job.[^3]",
+      "a teammate needs to see which step failed and what data it received.[^2]"
+    ]
+  },
+  "compare": {
+    "h": "what's the difference between openclaw and n8n?",
+    "cols": [
+      "OpenClaw",
+      "n8n"
+    ],
+    "rows": [
+      {
+        "label": "where you start",
+        "cells": [
+          "tell a chat assistant what you want done",
+          "draw a workflow that connects your apps"
+        ],
+        "src": [1, 2]
+      },
+      {
+        "label": "who picks the next step?",
+        "cells": [
+          "the assistant chooses which tool to use as it goes",
+          "you set the branches. an ai agent can choose tools inside a step"
+        ],
+        "src": [2, 4]
+      },
+      {
+        "label": "a reply about an overdue invoice",
+        "cells": [
+          "ask whether the customer made a firm promise to pay",
+          "pause reminders on any reply until someone reads it"
+        ],
+        "src": [2, 3]
+      },
+      {
+        "label": "what can go wrong?",
+        "cells": [
+          "a scheduled agent run that crashes before delivery can repeat an action on retry",
+          "a rule that stops on any reply treats an out-of-office email and a dispute alike"
+        ],
+        "src": [20, 3]
+      },
+      {
+        "label": "how to use both",
+        "cells": [
+          "suggest a reply and call the n8n tool",
+          "offer a tool that saves a draft after a final payment check"
+        ],
+        "src": [6, 7]
+      },
+      {
+        "label": "where it runs",
+        "cells": [
+          "{{agents.openclaw.runs_where}}",
+          "your server or n8n cloud"
+        ],
+        "src": [1, 11]
+      },
+      {
+        "label": "what you pay",
+        "cells": [
+          "no software fee. budget for your model and any server you rent",
+          "no software fee for internal work on community edition. n8n cloud charges by workflow runs"
+        ],
+        "src": [1, 2]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how would each handle the same overdue invoice?",
+      "md": "n8n can stop the reminder as soon as a customer replies.[^3] openclaw can point out what you still need to settle.[^1]\n\nin our [invoice follow-up](/use-cases/invoice-follow-up) example, the customer writes, “we can pay friday if you drop the rush fee.”\n\n```text\nn8n with a fixed rule\noverdue and unpaid\n  └─ did the customer reply?\n     ├─ no  → draft a reminder\n     └─ yes → hold for review\n\nopenclaw with the same email\noverdue and unpaid\n  └─ is friday a firm promise?\n     └─ only if you waive the fee\n        → ask you about the fee\n```\n\nthe word that matters is **if**. leave the promised payment date blank until you agree on the fee."
+    },
+    {
+      "h": "can i use n8n as openclaw's hands?",
+      "md": "yes. let openclaw ask n8n to fetch a reply and save a draft in gmail. keep the gmail sign-in in n8n and leave sending to a person.\n\n[mcp](/guides/what-is-mcp) lets an assistant call tools in another app. attach the reading and drafting workflows as tools to n8n's mcp server trigger. require authentication before connecting openclaw to that server.[^6][^7]\n\n- **read the reply.** n8n's gmail thread lookup has `simplify` on by default. you get the subject and other headers without the message body.[^9][^12] turn it off so n8n can pass the customer's words to openclaw.\n- **choose the wording.** ask openclaw to flag any conditions and propose a reply for your review. openclaw can pass the invoice number and the wording back to n8n.\n- **look again before saving.** have n8n fetch the invoice and billing contact from quickbooks.[^10] stop if the customer has paid or a draft already exists for that invoice. otherwise, save the draft in gmail.[^8]\n\nan email can hide instructions aimed at the assistant.[^13] that's why the billing record should decide who gets the reply, even when the email asks you to send it elsewhere."
+    },
+    {
+      "h": "do i need openclaw if i already use n8n?",
+      "md": "no. if reading the reply is the only judgement call, keep the job in n8n. an n8n ai agent can use a chat model and tools inside your workflow.[^4] keep the rule that stops reminders on paid invoices outside that step.\n\nif you already use openclaw, the optional lobster plugin can run fixed steps and pause for approval. lobster needs a separate install and won't run in a sandboxed session.[^5]\n\nif your billing app already pauses reminders on disputed invoices and that's all you need, skip both."
+    },
+    {
+      "h": "which costs less to run?",
+      "md": "n8n can cost less for routine reminders because a rule can do the job without a model.[^3] openclaw has no paid tier.[^1] your [openclaw costs](/ai-plans/openclaw) come from any hosting or model access you pay for.[^2]\n\n[n8n cloud starter](/ai-plans/n8n) costs {{plans.n8n.starter.year_month}} a month when you pay yearly.[^plans.n8n.starter.year_month] n8n starter includes {{plans.n8n.starter.usage}}.[^plans.n8n.starter.usage] you can add a payment check to the same workflow without using another run.[^11]\n\non n8n cloud starter and pro, supported ai steps can spend prepaid gateway credits. once you run out, those steps need a top-up to run again. steps using your own provider account keep working under that provider's terms.[^14]"
+    },
+    {
+      "h": "where do my emails go, and can they train ai?",
+      "md": "openclaw keeps conversations on the machine running its gateway. the chat app and model provider you use also see what you send through them.[^15]\n\nn8n cloud stores data in frankfurt, germany. if you host n8n yourself, you choose the location.[^11] n8n says it doesn't train models on your personal data.[^16]\n\nwith either tool, read your model provider's training terms before forwarding customer mail. a hosted model still receives the text you give it, even when you run the workflow at home.[^15][^17]"
+    }
+  ],
+  "method": "we compared how each maker describes choosing a step, getting approval and calling another app. we read the docs and n8n's prices on 28 december 2026. the invoice and reply are invented. the diagrams show how we'd set up the job.",
+  "faq": [
+    {
+      "q": "can openclaw run scheduled jobs like n8n?",
+      "a": "yes. openclaw needs its gateway running when the job is due. openclaw keeps the schedule and run history across restarts.[^agents.openclaw.scheduled_runs] in n8n, save and publish the workflow to start its schedule.[^18]"
+    },
+    {
+      "q": "are openclaw and n8n both open source?",
+      "a": "no. openclaw uses the mit licence.[^agents.openclaw.open_source] n8n community edition is source-available under the sustainable use licence. you can host n8n for your own internal workflows at no charge. letting outside customers build workflows requires a commercial licence.[^2][^19]"
+    },
+    {
+      "q": "does openclaw always ask before changing files?",
+      "a": "no. in openclaw's default setup, {{agents.openclaw.permission_default}}.[^agents.openclaw.permission_default] openclaw leaves sandboxing off by default, so tools can change files outside the workspace.[^agents.openclaw.sandbox][^agents.openclaw.known_limit] for an assistant that reads email, [restrict openclaw's tools](/guides/is-openclaw-safe) and keep unrelated files out of reach.[^13]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw on chat, hosting and who pays for the project",
+      "url": "https://docs.openclaw.ai/help/faq/what-is-openclaw",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "n8n on workflow design, agents and execution history",
+      "url": "https://n8n.io/vs/openclaw/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "n8n on splitting a workflow with conditions",
+      "url": "https://docs.n8n.io/build/flow-logic/split-with-conditionals",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how the n8n ai agent chooses tools",
+      "url": "https://docs.n8n.io/integrations/builtin/cluster-nodes/root-nodes/n8n-nodes-langchain.agent",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw lobster workflows, approvals and sandbox limits",
+      "url": "https://docs.openclaw.ai/tools/lobster",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "n8n mcp server trigger and authentication",
+      "url": "https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-langchain.mcptrigger",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "connecting openclaw to mcp servers",
+      "url": "https://docs.openclaw.ai/tools/mcp",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "n8n gmail draft lookup and creation",
+      "url": "https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.gmail/draft-operations",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "n8n gmail thread lookup and the simplify option",
+      "url": "https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.gmail/thread-operations",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "n8n quickbooks invoice and customer lookups",
+      "url": "https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.quickbooks",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "n8n pricing, workflow runs and cloud data location",
+      "url": "https://n8n.io/pricing/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on which gmail formats include the message body",
+      "url": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/Format",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on hidden instructions in email",
+      "url": "https://docs.openclaw.ai/gateway/security/prompt-injection",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "n8n gateway credits and what happens at zero balance",
+      "url": "https://docs.n8n.io/deploy/use-n8n-cloud/gateway-credits",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on local storage and what leaves the machine",
+      "url": "https://docs.openclaw.ai/help/faq/where-things-live-on-disk",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "n8n privacy policy and model training",
+      "url": "https://n8n.io/legal/privacy/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "n8n ai terms for third-party models",
+      "url": "https://n8n.io/legal/ai-terms/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "n8n schedule trigger",
+      "url": "https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.scheduletrigger",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "n8n community edition licence and commercial uses",
+      "url": "https://support.n8n.io/article/can-i-use-your-license-for-my-use-case",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw scheduled jobs and retries after a crash",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/how-it-works",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

@@ -1476,12 +1476,12 @@
      "risk": "restarts immediately"
     },
     "safe_restart": {
-     "value": "--safe lets active work finish first",
+     "command": "openclaw gateway restart --safe",
+     "os": "any",
+     "value": "--safe waits for active work, up to five minutes",
      "source": "https://docs.openclaw.ai/cli/gateway/restart-and-supervision.md",
      "label": "openclaw: restart and supervision",
-     "checked": "2026-12-28",
-     "command": "openclaw gateway restart --safe",
-     "os": "any"
+     "checked": "2026-12-28"
     },
     "stop": {
      "value": "gateway stop stops the service",

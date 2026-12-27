@@ -12,7 +12,7 @@
     "cheapest ai subscription",
     "which ai subscription"
   ],
-  "answer": "chatgpt plus and claude pro each cost {{chatgpt.plus.month}} a month. if you already pay for either, you can run several bots on your computer in dusk bot, the desktop app we make. pick chatgpt plus for everyday chat with voice and images.[^chatgpt-plus] choose claude pro for code and long documents. google ai plus at {{gemini.plus.month}} a month is enough for gemini in gmail.[^google-plans] if you only ask occasional questions, stick with chatgpt at {{chatgpt.free.month}}.",
+  "answer": "chatgpt plus and claude pro each cost {{chatgpt.plus.month}} a month. pick chatgpt plus for everyday chat and image generation.[^chatgpt-plus] choose claude pro for claude code.[^claude-pricing] google ai plus at {{gemini.plus.month}} a month adds ai inbox and proofreading in gmail.[^gmail-features] if you only ask occasional questions, stick with chatgpt at {{chatgpt.free.month}}.",
   "tags": [
     "plans",
     "comparison",
@@ -43,11 +43,11 @@
   "sections": [
     {
       "h": "which ai plan should i try first?",
-      "md": "**try the free tiers for a week.** each time you hit a limit, write down what you had to finish by hand. if the list stays empty, skip the subscription.\n\n| what you need | pick | us price per month |\n| --- | --- | --- |\n| occasional questions and rewrites | chatgpt free | {{chatgpt.free.month}}[^chatgpt-pricing] |\n| gemini in gmail and extra storage | google ai plus | {{gemini.plus.month}}[^google-plans] |\n| more uploads and images in chatgpt | chatgpt go | {{chatgpt.go.month}}[^chatgpt-pricing] |\n| grok chat and grok build | grok plus | {{grok.plus.month}}[^grok-pricing] |\n| code suggestions in your editor and pull request reviews | github copilot pro | {{copilot.pro.month}}[^copilot-pricing] |\n| pro search and several models for research | perplexity pro | {{perplexity.pro.year_month}} billed yearly[^perplexity-plans][^perplexity-pricing] |\n| gemini in google docs and sheets, plus {{gemini.pro.storage_tb}} tb of storage | google ai pro | {{gemini.pro.month}}[^google-plans] |\n| voice, image generation and codex | chatgpt plus | {{chatgpt.plus.month}}[^chatgpt-plus] |\n| long reports and claude code | claude pro | {{claude.pro.month}}[^claude-pricing] |\n| x benefits and grok bot, xai's cloud agent | grok premium | {{grok.premium.month}}[^x-pricing] |"
+      "md": "**try the free tiers for a week.** each time you hit a limit, write down what you had to finish by hand. if the list stays empty, skip the subscription.\n\n| what you need | pick | us price per month |\n| --- | --- | --- |\n| occasional questions and rewrites | chatgpt free | {{chatgpt.free.month}}[^chatgpt-pricing] |\n| gemini in gmail and extra storage | google ai plus | {{gemini.plus.month}}[^google-plans] |\n| more uploads and images in chatgpt | chatgpt go | {{chatgpt.go.month}}[^chatgpt-pricing] |\n| grok chat and grok build | grok plus | {{grok.plus.month}}[^grok-pricing] |\n| code suggestions in your editor and pull request reviews | github copilot pro | {{copilot.pro.month}}[^copilot-pricing] |\n| pro search and several models for research | perplexity pro | {{perplexity.pro.year_month}} billed yearly[^perplexity-plans][^perplexity-pricing] |\n| gemini in google docs and sheets, plus {{gemini.pro.storage_tb}} tb of storage | google ai pro | {{gemini.pro.month}}[^google-plans] |\n| image generation and codex | chatgpt plus | {{chatgpt.plus.month}}[^chatgpt-plus] |\n| long reports and claude code | claude pro | {{claude.pro.month}}[^claude-pricing] |\n| x benefits and grok bot, xai's cloud agent | grok premium | {{grok.premium.month}}[^x-pricing] |"
     },
     {
       "h": "do i need google ai pro for gmail or google docs?",
-      "md": "**google ai plus at {{gemini.plus.month}} a month covers gmail.** choose pro if you want gemini to edit a report in google docs as well as draft the email that goes with it.[^google-plans]\n\n```text\ngoogle ai pro per month     {{gemini.pro.month}}\ngoogle ai plus per month    {{gemini.plus.month}}\nextra cost per month        {{diff gemini.pro.month gemini.plus.month}}\n```\n\n[google ai plus](/ai-plans/gemini) gives you {{gemini.plus.usage}} in gemini. pro gives you {{gemini.pro.usage}}. how many prompts that buys depends on their complexity and the length of the chat.[^gemini-limits]"
+      "md": "**google ai plus at {{gemini.plus.month}} a month adds more gemini to gmail.** drafting with help me write is already in gmail at no charge. ai overviews in gmail search need pro.[^gmail-features]\n\nchoose pro if you want gemini to edit a report in google docs as well as draft the email that goes with it.[^google-plans]\n\n```text\ngoogle ai pro per month     {{gemini.pro.month}}\ngoogle ai plus per month    {{gemini.plus.month}}\nextra cost per month        {{diff gemini.pro.month gemini.plus.month}}\n```\n\n[google ai plus](/ai-plans/gemini) gives you {{gemini.plus.usage}} in gemini. pro gives you {{gemini.pro.usage}}. how many prompts that buys depends on their complexity and the length of the chat.[^gemini-limits]"
     },
     {
       "h": "do chat and coding share a usage limit?",
@@ -79,7 +79,7 @@
           "dusk"
         ]
       },
-      "md": "**perplexity pro's {{perplexity.pro.year_month}} monthly rate requires annual billing.** the annual figure above is an estimate based on that rate.[^perplexity-pricing]\n\nwe compared us list prices before tax, included tools and usage limits on the vendors' own pages. we didn't score the answers."
+      "md": "**perplexity pro's {{perplexity.pro.year_month}} monthly rate requires annual billing.** the annual figure above is an estimate based on that rate.[^perplexity-pricing]\n\nwe compared prices, included tools and usage limits on the vendors' own pages. we didn't score the answers."
     },
     {
       "h": "why am i paying for api use on top of my subscription?",
@@ -87,7 +87,7 @@
     },
     {
       "h": "can i use my existing ai subscription in dusk bot?",
-      "md": "**yes, with a supported plan from chatgpt, claude, gemini, grok or github copilot.** perplexity pro doesn't work in dusk bot. you sign in to the provider's own app, such as claude code or codex. the provider's terms and usage limits still apply.[^dusk-start]\n\npersonal use on your computer is free. work requires a license.[^dusk-billing] for scheduled jobs and phone replies, keep that computer awake with dusk bot open.[^dusk-cloud]\n\nif you want a cloud agent that keeps working with the laptop closed, grok premium includes grok bot for {{grok.premium.month}} a month. grok bot uses the same weekly allowance as grok chat.[^x-pricing]"
+      "md": "**yes, with a supported plan from chatgpt, claude, gemini, grok or github copilot.** we make dusk bot, a desktop app for running several ai bots. perplexity pro doesn't work in it. you sign in to the provider's own app, such as claude code or codex. the provider's terms and usage limits still apply.[^dusk-start]\n\npersonal use on your computer is free. work requires a license.[^dusk-billing] for scheduled jobs and phone replies, keep that computer awake with dusk bot open.[^dusk-cloud]\n\nif you want a cloud agent that keeps working with the laptop closed, grok premium includes grok bot for {{grok.premium.month}} a month. grok bot uses the same weekly allowance as grok chat.[^x-pricing]"
     }
   ],
   "faq": [

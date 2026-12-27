@@ -13,7 +13,7 @@
     "llm cost calculator",
     "chatgpt api vs plus"
   ],
-  "answer": "for a daily briefing alone, use the claude api. our example costs {{runs claude-sonnet-5-6 30}} for 30 briefings on sonnet versus {{claude.pro.month}} a month for claude pro.[^claude-api][^claude-pricing] at {{up1 claude-opus-5-6 coding claude.pro.month}} hours a month in our opus coding example, pro costs less if you stay within its limits. we make dusk bot, a desktop app for running several bots on your computer. if you only need help coding, use claude code directly.",
+  "answer": "for a daily briefing alone, use the claude api. our example costs {{runs claude-sonnet-5-6 30}} for 30 briefings on sonnet versus {{claude.pro.month}} a month for claude pro.[^claude-api][^claude-pricing] at {{up1 claude-opus-5-6 coding claude.pro.month}} hours a month in our opus coding example, pro costs less if you stay within its limits. if you only need help coding, use claude code directly.",
   "tags": [
     "api",
     "pricing",
@@ -81,13 +81,13 @@
     },
     {
       "h": "can i use a plan for coding and an api key for briefings?",
-      "md": "**yes. in dusk bot, you choose the ai for each bot.** sign in to claude code with your plan for the coding bot. add an anthropic key under **settings > api keys** for the briefing bot.[^dusk-start]\n\nthe briefing then uses your api budget. your requests go straight to your provider, who bills your account. dusk bot adds no fee to ai usage.[^dusk-billing] if your computer runs the briefing, it needs to be awake at the scheduled time."
+      "md": "**yes. we make dusk bot, a desktop app where you choose the ai for each bot.** sign in to claude code with your plan for the coding bot. add an anthropic key under **settings > api keys** for the briefing bot.[^dusk-start]\n\nthe briefing then uses your api budget. your requests go straight to your provider, who bills your account. dusk bot adds no fee to ai usage.[^dusk-billing] if your computer runs the briefing, it needs to be awake at the scheduled time."
     }
   ],
   "faq": [
     {
       "q": "does claude pro include api credits?",
-      "a": "no. claude max includes {{claude.max.api_credit}} a month in api credits and ultra includes {{claude.ultra.api_credit}}.[^claude-pricing] those credits can't pay for extra time in claude code or the claude apps.[^claude-code-plan]"
+      "a": "no. claude max includes {{claude.max.api_credit}} a month in api credits and ultra includes {{claude.ultra.api_credit}}.[^claude-pricing] you can claim them after seven days on the plan, and unused credits expire each billing cycle.[^claude-api-credits] those credits can't pay for extra time in claude code or the claude apps.[^claude-code-plan]"
     },
     {
       "q": "does chatgpt plus cover openai api calls?",
@@ -99,7 +99,7 @@
     },
     {
       "q": "why might my api bill differ from the calculator?",
-      "a": "the calculator leaves out cache writes, web searches, other tool fees and tax. it uses deepseek's off-peak rates and short prompt rates for gemini and gpt. current prices come from each vendor. older models at the bottom use dusk bot's price list. the last column dates each rate."
+      "a": "the calculator leaves out cache writes, web searches and other tool fees. it uses deepseek's off-peak rates.\n\nclaude haiku 5.5, grok and gpt charge more when a single prompt is long, so set **longest single prompt** to match your job. haiku costs {{longrate claude haiku}} times as much past {{longfrom claude haiku}} tokens.[^claude-api]\n\ncurrent prices come from each vendor. older models at the bottom use our own price list and its short prompt rates. the last column dates each rate."
     }
   ],
   "updated": "2026-12-28",

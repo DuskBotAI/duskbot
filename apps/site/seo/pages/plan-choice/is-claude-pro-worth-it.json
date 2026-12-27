@@ -87,7 +87,7 @@
     },
     {
       "h": "why did claude charge me extra on pro?",
-      "md": "**usage credits and api calls can both add to your bill.** the listed plan price also excludes tax.[^claude-pricing]\n\n- **“now using credits”** means claude has switched to paid usage at api rates. to cap monthly spending, open **settings**, then **usage** and choose **adjust limit** under **usage credits**.[^claude-credits] on pro, fable uses paid credits even if you have regular usage left.[^claude-pricing]\n- **a separate api bill** can come from an old key. if your terminal has `ANTHROPIC_API_KEY` set, claude code uses that key. to use pro, unset the variable and run `/login` in claude code with your pro account.[^claude-code-plan]"
+      "md": "**usage credits and api calls can both add to your bill.**\n\n- **“now using credits”** means claude has switched to paid usage at api rates. to cap monthly spending, open **settings**, then **usage** and choose **adjust limit** under **usage credits**.[^claude-credits] on pro, fable uses paid credits even if you have regular usage left.[^claude-pricing]\n- **a separate api bill** can come from an old key. if your terminal has `ANTHROPIC_API_KEY` set, claude code uses that key. to use pro, unset the variable and run `/login` in claude code with your pro account.[^claude-code-plan]"
     },
     {
       "h": "do i need dusk bot to schedule tasks on claude pro?",
@@ -105,7 +105,7 @@
     },
     {
       "q": "does claude pro get priority at busy times?",
-      "a": "no. anthropic lists priority access during busy periods for max and ultra. pro gives you more usage than free.[^claude-pricing]"
+      "a": "anthropic's pages disagree. its pricing table lists priority access for max and ultra only.[^claude-pricing] its pro help page lists it for pro too.[^claude-pro]"
     },
     {
       "q": "is claude pro worth it for students?",

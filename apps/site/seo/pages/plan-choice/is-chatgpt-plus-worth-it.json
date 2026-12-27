@@ -50,7 +50,7 @@
           "read"
         ]
       },
-      "md": "**chatgpt plus lets you choose an advanced reasoning model and run more deep research reports.**[^chatgpt-pricing] on free and go, you can already give a tricky question more time. select **Think** in the message box on the web. on mobile, tap **+**, then **Think harder**.[^chatgpt-models]\n\ntry it with supplier quotes you've already compared by hand. ask which offer is cheapest once you include delivery. if free gets the totals right, keep it. if you hit the upload limit before the last pdf, try go. it may show ads.[^chatgpt-pricing]"
+      "md": "**chatgpt plus lets you choose an advanced reasoning model and run more deep research reports.**[^chatgpt-pricing] on free and go, you can already give a tricky question more time. select **Think** in the message box on the web. on mobile, tap **+**, then **Think harder**.[^chatgpt-models]\n\ntry it with supplier quotes you've already compared by hand. ask which offer is cheapest once you include delivery. if free gets the totals right, keep it. if you hit the upload limit before the last pdf, try go. free and go may both show ads.[^chatgpt-ads]"
     },
     {
       "h": "how do i know if plus pays for itself?",
@@ -58,7 +58,7 @@
     },
     {
       "h": "can i still hit a limit on chatgpt plus?",
-      "md": "**yes. chatgpt plus has {{chatgpt.plus.usage}}.** you need room in both. if you use up your weekly allowance in codex on thursday, the shorter reset won't help with friday's research.[^chatgpt-plus]\n\nplain text replies on instant don't use the shared allowance. higher reasoning, voice and image generation do. a deep research report can count even if you start on instant.[^chatgpt-plus]\n\nopen **Settings**, then **Usage** to see [when your limits reset](/ai-plans/chatgpt-limits). openai is still rolling out shared usage. if a feature shows its own reset time, use that one.[^chatgpt-plus]"
+      "md": "**yes. chatgpt plus is getting {{chatgpt.plus.usage}}.** you need room in both. if you use up your weekly allowance in codex on thursday, the shorter reset won't help with friday's research.[^chatgpt-plus]\n\nplain text replies on instant don't use the shared allowance. higher reasoning, voice and image generation do. a deep research report can count even if you start on instant.[^chatgpt-plus]\n\nopen **Settings**, then **Usage** to see [when your limits reset](/ai-plans/chatgpt-limits). openai is still rolling out shared usage. if a feature shows its own reset time, use that one.[^chatgpt-plus]"
     },
     {
       "h": "does chatgpt plus cover codex if i use an api key?",
@@ -72,7 +72,7 @@
           "gpt-6.2-sol"
         ]
       },
-      "md": "**no. openai bills api use separately, even if you pay for plus.** sign in to codex with chatgpt to use your plan instead.[^chatgpt-plus][^codex-pricing]\n\nhere's the combined cost of plus and one hour of coding by api, using the table's assumptions.\n\n```text\nchatgpt plus for the month   {{chatgpt.plus.month}}\none hour on gpt-6.2 sol      {{job gpt-6.2-sol coding}}\ntotal before tax             {{withhours chatgpt.plus.month gpt-6.2-sol 1}}\n```\n\nat api rates, the price of plus buys {{jobs gpt-6.2-sol coding chatgpt.plus.month}} full hours like that. openai doesn't guarantee a number of coding hours on plus.[^codex-pricing]"
+      "md": "**no. openai bills api use separately, even if you pay for plus.** sign in to codex with chatgpt to use your plan instead.[^chatgpt-plus][^codex-pricing]\n\nhere's the combined cost of plus and one hour of coding by api, using the table's assumptions.\n\n```text\nchatgpt plus for the month   {{chatgpt.plus.month}}\none hour on gpt-6.2 sol      {{job gpt-6.2-sol coding}}\ntotal                        {{withhours chatgpt.plus.month gpt-6.2-sol 1}}\n```\n\nat api rates, the price of plus buys {{jobs gpt-6.2-sol coding chatgpt.plus.month}} full hours like that. openai doesn't guarantee a number of coding hours on plus.[^codex-pricing]"
     },
     {
       "h": "can chatgpt plus give me a morning briefing?",

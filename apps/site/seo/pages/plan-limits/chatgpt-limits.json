@@ -100,7 +100,7 @@
     },
     {
       "h": "can i set a usage limit for a connected app?",
-      "md": "**yes, you can cap a participating app's share of your weekly allowance.** signing in with chatgpt and letting an app use your plan are separate choices. if you allow both, the app draws from your existing allowance.[^chatgpt-plus]\n\n1. in chatgpt, open **Settings**, then **Usage**.\n2. under **App limits**, open the percentage menu beside the app.\n3. choose a weekly percentage and select **Save**.[^chatgpt-signin]\n\nthe cap doesn't reserve any usage for the app. you can also stop connected apps from spending credits after you reach your limit.[^chatgpt-signin]"
+      "md": "**yes, you can cap a participating app's share of your weekly allowance.** signing in with chatgpt and letting an app use your plan are separate choices. if you allow both, the app draws from your existing allowance.[^chatgpt-plus]\n\n1. in chatgpt, open **Settings**, then **Usage**.\n2. under **App limits**, open the percentage menu beside the app.\n3. choose a weekly percentage and select **Save**.[^chatgpt-signin]\n\nthe cap doesn't reserve any usage for the app. connected apps can spend your chatgpt credits after you reach your limit only if you've allowed it.[^chatgpt-plan-apps]"
     },
     {
       "h": "should i wait, buy credits or upgrade to pro?",
@@ -122,7 +122,7 @@
     },
     {
       "q": "does dusk bot get its own codex allowance?",
-      "a": "no. dusk bot is a desktop app for running ai bots. when a bot runs openai's codex cli with your chatgpt sign-in, it uses your plan.[^dusk-start][^codex-pricing] a nightly routine can leave less for the morning. try a lighter model for that job or [switch the bot to another ai](/docs/bots)."
+      "a": "no. we make dusk bot, a desktop app for running ai bots. when a bot runs openai's codex cli with your chatgpt sign-in, it uses your plan.[^dusk-start][^codex-pricing] a nightly routine can leave less for the morning. try a lighter model for that job or [switch the bot to another ai](/docs/bots)."
     }
   ],
   "updated": "2026-12-28",

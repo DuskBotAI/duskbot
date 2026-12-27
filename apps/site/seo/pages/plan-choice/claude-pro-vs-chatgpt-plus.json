@@ -11,7 +11,7 @@
     "chatgpt plus vs claude pro",
     "claude vs chatgpt subscription"
   ],
-  "answer": "claude pro and chatgpt plus each cost {{claude.pro.month}} a month. if you want several bots on your computer, either plan works in dusk bot, the desktop app we make.[^dusk-start] pick claude pro for editing long drafts in projects or working in claude code. paying for a full year up front saves {{save claude.pro}}.[^claude-pricing] pick chatgpt plus for images or frequent questions. plain text replies on instant don't use your codex allowance.[^chatgpt-plus]",
+  "answer": "claude pro and chatgpt plus each cost {{claude.pro.month}} a month. pick claude pro for editing long drafts in projects or working in claude code. paying for a full year up front saves {{save claude.pro}}.[^claude-pricing] pick chatgpt plus for images or frequent questions. plain text replies on instant don't use your codex allowance.[^chatgpt-plus]",
   "tags": [
     "claude",
     "chatgpt",
@@ -74,7 +74,7 @@
     },
     {
       "h": "does codex on plus give me more messages than claude code on pro?",
-      "md": "**you can't tell from the published limits.** anthropic gives no message estimate for claude code on pro.[^claude-code-plan]\n\nchatgpt plus has {{chatgpt.plus.usage}}. if a feature still shows a separate reset time, follow that notice.[^chatgpt-plus]\n\nfor the shorter window, openai estimates {{chatgpt.facts.sol_low}} to {{chatgpt.facts.sol_high}} local codex messages on gpt-6.2 sol. a change across many files can use far more per message than a quick fix.[^codex-pricing]\n\nboth tools run in a terminal. to compare [claude code and codex](/ai-plans/claude-code-vs-codex), look at **usage** before and after a job you do every week."
+      "md": "**you can't tell from the published limits.** anthropic gives no message estimate for claude code on pro.[^claude-code-plan]\n\nopenai is rolling out {{chatgpt.plus.usage}} on chatgpt plus. if a feature still shows a separate reset time, follow that notice.[^chatgpt-plus]\n\nfor the shorter window, openai estimates {{chatgpt.facts.sol_low}} to {{chatgpt.facts.sol_high}} local codex messages on gpt-6.2 sol. a change across many files can use far more per message than a quick fix.[^codex-pricing]\n\nboth tools run in a terminal. to compare [claude code and codex](/ai-plans/claude-code-vs-codex), look at **usage** before and after a job you do every week."
     },
     {
       "h": "is it worth paying for both subscriptions?",
@@ -82,7 +82,7 @@
     },
     {
       "h": "can i switch from claude to chatgpt without starting over?",
-      "md": "**if you started in dusk bot, your bot keeps its chats, files and memory when you [switch its ai](/docs/bots).** sign in to claude code and codex with your own accounts, then pick the ai for each bot.[^dusk-start]\n\neach plan keeps its own limits. dusk bot is free for personal use on your computer. work use needs a license.[^dusk-billing][^dusk-faq]"
+      "md": "**if you started in dusk bot, the desktop app we make, your bot keeps its chats, files and memory when you [switch its ai](/docs/bots).** sign in to claude code and codex with your own accounts, then pick the ai for each bot.[^dusk-start]\n\neach plan keeps its own limits. dusk bot is free for personal use on your computer. work use needs a license.[^dusk-billing][^dusk-faq]"
     }
   ],
   "faq": [

@@ -12,7 +12,7 @@
     "claude max plan",
     "claude ultra vs max"
   ],
-  "answer": "stay on claude pro at {{claude.pro.month}} a month if you rarely hit a limit. claude max costs {{claude.max.month}} a month for {{claude.max.usage_x}} times the usage.[^claude-pricing] we make dusk bot, a desktop app for running several ai bots. any that use claude share your allowance.[^dusk-start] try max if limits regularly interrupt work or you'd save {{diff claude.max.month claude.pro.month}} a month in usage credits.",
+  "answer": "stay on claude pro at {{claude.pro.month}} a month if you rarely hit a limit. claude max costs {{claude.max.month}} a month for {{claude.max.usage_x}} times the usage.[^claude-pricing] try max if limits regularly interrupt work or you'd save {{diff claude.max.month claude.pro.month}} a month in usage credits.",
   "tags": [
     "claude",
     "plans",
@@ -57,7 +57,7 @@
     },
     {
       "h": "how can i tell which claude limit i hit?",
-      "md": "**open settings, then usage.** compare **current session** with your weekly usage. claude shows you when each resets.[^claude-limits]\n\n- **session limit.** the clock starts with your first message. if you run out before lunch, you may be able to finish that afternoon.[^claude-limits]\n- **weekly limit.** if you run out on thursday and your reset is on monday, a fresh session on friday won't help. claude code and chat [share the same limits](/ai-plans/claude-limits).[^claude-code-plan]\n\nfor two weeks, count the days a limit kept you from finishing a job. if it only happened during one busy project, try capped usage credits on pro first."
+      "md": "**open settings, then usage.** compare **current session** with your weekly usage. claude shows you when each resets.[^claude-limits]\n\n- **session limit.** the clock starts with your first message. if you run out before lunch, you may be able to finish that afternoon.[^claude-limits]\n- **weekly limit.** if you run out on thursday and your reset is on monday, a fresh session on friday won't help. claude code and chat [share the same limits](/ai-plans/claude-limits).[^claude-code-plan]\n\nfor two normal weeks, count the days a limit kept you from finishing a job. {{until 2027-01-04 until january 3, 2027, anthropic counts usage at half rate, so start after that.[^claude-holiday]}} if it only happened during one busy project, try capped usage credits on pro first."
     },
     {
       "h": "is it cheaper to buy usage credits on pro?",
@@ -65,11 +65,11 @@
     },
     {
       "h": "how much would pro cost with 40 extra hours of claude code?",
-      "md": "**our example month costs {{withhours claude.pro.month claude-opus-5-6 40}} with opus or {{withhours claude.pro.month claude-sonnet-5-6 40}} with sonnet.** both totals include monthly pro. compare them with {{claude.max.month}} for max if its allowance covers the whole job.\n\nanthropic bills usage credits by the token at api rates. these are estimates for work beyond pro's limits.[^claude-credits][^claude-api]\n\n| model | estimated cost per hour | full hours for {{diff claude.max.month claude.pro.month}} |\n| --- | --- | --- |\n| opus 5.6 | {{job claude-opus-5-6 coding}} | {{extra claude-opus-5-6}} |\n| sonnet 5.6 | {{job claude-sonnet-5-6 coding}} | {{extra claude-sonnet-5-6}} |\n\nwe assume the coding agent reads 3 million tokens an hour, 92% from cache, and writes 40,000. totals use unrounded rates and exclude tax, cache writes and tool fees."
+      "md": "**our example month costs {{withhours claude.pro.month claude-opus-5-6 40}} with opus or {{withhours claude.pro.month claude-sonnet-5-6 40}} with sonnet.** both totals include monthly pro. compare them with {{claude.max.month}} for max if its allowance covers the whole job.\n\nanthropic bills usage credits by the token at api rates. these are estimates for work beyond pro's limits.[^claude-credits][^claude-api]\n\n| model | estimated cost per hour | full hours for {{diff claude.max.month claude.pro.month}} |\n| --- | --- | --- |\n| opus 5.6 | {{job claude-opus-5-6 coding}} | {{extra claude-opus-5-6}} |\n| sonnet 5.6 | {{job claude-sonnet-5-6 coding}} | {{extra claude-sonnet-5-6}} |\n\nwe assume the coding agent reads 3 million tokens an hour, 92% from cache, and writes 40,000. totals use unrounded rates and leave out cache writes and tool fees."
     },
     {
       "h": "can i spend max's api credits on claude code?",
-      "md": "**no. the {{claude.max.api_credit}} in monthly api credits on max won't cover chat or interactive claude code.** they're for building with the claude api. you still pay separately for usage credits.[^claude-code-plan]\n\nif you already pay for the api, look at how much of that bill the credit would replace. {{diff claude.max.month claude.pro.month}} in avoided api charges covers the upgrade from monthly pro."
+      "md": "**no. the {{claude.max.api_credit}} in monthly api credits on max won't cover chat or interactive claude code.** they're for building with the claude api. you can claim them after seven days on the plan, and unused credits expire each billing cycle.[^claude-api-credits] you still pay separately for usage credits.[^claude-code-plan]\n\nif you already pay for the api, look at how much of that bill the credit would replace. {{diff claude.max.month claude.pro.month}} in avoided api charges covers the upgrade from monthly pro."
     },
     {
       "h": "what happens if i already paid for a year of pro?",
@@ -77,7 +77,7 @@
     },
     {
       "h": "can i run my routines without using up claude pro?",
-      "md": "**yes. switch the bot that runs those routines to another ai plan or a local model.** in dusk bot, you can keep claude for code reviews and use a local model for daily summaries.[^dusk-start]\n\nfor that setup, run ollama or lm studio and choose **use a local model** in dusk bot. [routines on your computer](/docs/routines) pause while it sleeps."
+      "md": "**yes. switch the bot that runs those routines to another ai plan or a local model.** we make dusk bot, a desktop app for running several ai bots. in it you can keep claude for code reviews and use a local model for daily summaries.[^dusk-start]\n\nfor that setup, run ollama or lm studio and choose **use a local model** in dusk bot. [routines on your computer](/docs/routines) pause while it sleeps."
     }
   ],
   "faq": [

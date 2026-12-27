@@ -1,0 +1,260 @@
+{
+  "path": "/guides/restart-openclaw",
+  "type": "guide",
+  "title": "How to restart OpenClaw safely or keep the gateway stopped",
+  "nav": "restart openclaw",
+  "h1": "how do i restart openclaw?",
+  "description": "Restart the OpenClaw gateway now or let a reply finish first. Find out how to keep OpenClaw stopped and which log to read if the gateway won't come back.",
+  "keyword": "how to restart openclaw",
+  "keywords": [
+    "openclaw gateway restart",
+    "stop openclaw",
+    "openclaw stop gateway"
+  ],
+  "tags": [
+    "openclaw",
+    "gateway",
+    "troubleshooting",
+    "how to"
+  ],
+  "related": [
+    "/guides/uninstall-openclaw",
+    "/guides/openclaw-telegram",
+    "/guides/best-model-for-openclaw"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "s-server",
+      "s-clock"
+    ],
+    "bubble": "still typing?"
+  },
+  "og_line": "let the reply finish first.",
+  "answer": "to restart openclaw, run `openclaw gateway restart` on the computer running the gateway.[^commands.openclaw-gateway-restart-stop.restart][^8] if your agent is busy, use `openclaw gateway restart --safe` instead.[^commands.openclaw-gateway-restart-stop.safe_restart] with `--safe`, your terminal prompt returns right away. openclaw waits up to 5 minutes for work to finish, then restarts anyway.[^1]",
+  "table": {
+    "h": "what does each openclaw gateway command do?",
+    "intro": "the gateway connects your openclaw ai assistant to your chat apps.[^7] a restart brings the gateway back automatically. a stop takes every channel on that gateway offline.[^1][^2]\n\nif openclaw runs on a server, open a terminal there.[^8] commands from the docs, read 28 december 2026.[^1][^2]",
+    "cols": [
+      "what you want",
+      "command",
+      "what happens next"
+    ],
+    "rows": [
+      {
+        "label": "restart now",
+        "cells": [
+          "`openclaw gateway restart`",
+          "interrupts active replies. waits for the new gateway to be ready"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "let a reply finish",
+        "cells": [
+          "`openclaw gateway restart --safe`",
+          "restarts when work finishes or after 5 minutes, whichever comes first"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "stop for now",
+        "cells": [
+          "`openclaw gateway stop`",
+          "leaves the service installed. openclaw can return at login on mac or linux, or at boot on linux"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "stay stopped on mac",
+        "cells": [
+          "`openclaw gateway stop --disable`",
+          "prevents automatic startup until you start the service again"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      },
+      {
+        "label": "stay stopped on linux or windows",
+        "cells": [
+          "`openclaw gateway uninstall`",
+          "after a stop, removes the service and keeps your settings, plugins, sessions and workspaces"
+        ],
+        "src": [
+          2,
+          9
+        ]
+      },
+      {
+        "label": "start again after a stop",
+        "cells": [
+          "`openclaw gateway start`",
+          "waits for the installed gateway to be ready"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "diagnose a failed restart",
+        "cells": [
+          "`openclaw gateway status --deep`",
+          "shows whether the gateway answers, along with recent crashes and any duplicate services"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "should i use --safe or --wait to restart openclaw?",
+      "md": "use `--safe` to give openclaw time to finish a reply. the older `--wait` flag can still cut the reply short.[^commands.openclaw-gateway-restart-stop.safe_restart]\n\n```sh\nopenclaw gateway restart --safe\n```\n\nif the job needs more than 5 minutes and you can't interrupt it, wait for the result before restarting.[^1]\n\na safe restart can keep old environment variables. if you changed one, let the current job finish and use a plain restart.[^1] there's no need to stop and start the gateway separately.[^2]\n\n```sh\nopenclaw gateway restart\n```\n\nwith `--safe`, exit code `0` means openclaw accepted the request.[^1] after a plain restart, `0` means the new gateway is ready.[^commands.openclaw-gateway-restart-stop.restart]"
+    },
+    {
+      "h": "how can i tell if openclaw is back?",
+      "md": "look for the latest restart in `~/.openclaw/logs/gateway-restart.log` on a default install.[^2][^12] right after a safe restart request, the old gateway can still answer.[^1]\n\nonce you see the restart, use `--require-rpc` to find out whether the new gateway can answer a request.[^4]\n\n```sh\nopenclaw gateway status --deep --require-rpc\n```\n\nlook for `Runtime: running`, a successful connection and the access you expect under `Capability`.[^3] without `--require-rpc`, exit code `0` tells you only that the status command finished.[^4]"
+    },
+    {
+      "h": "what if openclaw gateway restart hangs?",
+      "md": "open a second terminal on the same computer and see how far openclaw got.[^commands.openclaw-gateway-restart-stop.status]\n\n```sh\nopenclaw gateway status --deep\n```\n\na plain openclaw restart can wait up to 5 minutes for the new gateway to start.[^1] on windows, openclaw allows up to 90 minutes for a large database on a slow disk.[^1]\n\n- **`still-starting` or exit code `2`** means the gateway needs more time. leave it running and read the status again before retrying.[^1][^2]\n- **exit code `1`** means the restart failed, the gateway stopped or the health check failed.[^1] on windows, look for `restart failed` in the restart log. if you find it, run the command it shows in a terminal outside openclaw.[^1]\n- **`Runtime: stopped`** means the service isn't running. read the exit reason. if `Config (cli)` and `Config (service)` differ, make sure you're using the service's profile and state folder.[^4][^16]\n- **`EADDRINUSE`** means the port is in use. look for a second gateway before stopping anything. on mac, {{commands.openclaw-gateway-errors.eaddrinuse}}.[^commands.openclaw-gateway-errors.port_in_use][^commands.openclaw-gateway-errors.eaddrinuse]\n\nif the gateway crashed or failed to restart, read the last saved report. openclaw can show the error even while the gateway is down.[^4]\n\n```sh\nopenclaw gateway stability --bundle latest\n```\n\nif you see `Invalid config`, validate your last edit. a running gateway can ignore a bad edit, then refuse to start with that same file.[^17]\n\n```sh\nopenclaw config validate\n```\n\nfix the setting openclaw names, then start the service again.[^1][^8]"
+    },
+    {
+      "h": "how do i stop openclaw for now?",
+      "md": "stop the gateway from a terminal outside openclaw. use the account and profile that own the service.[^commands.openclaw-gateway-restart-stop.stop][^1]\n\n```sh\nopenclaw gateway stop\n```\n\nstill getting replies? the stop command can succeed even when there's no service installed.[^2] if you started the gateway by hand, press [[Ctrl C]] in its terminal.[^6] if an external process manager runs the gateway, stop it there.[^1]\n\nwhen you're ready for replies again, start the installed service. on windows, this also turns a disabled scheduled task back on.[^commands.openclaw-gateway-restart-stop.start]\n\n```sh\nopenclaw gateway start\n```"
+    },
+    {
+      "h": "how do i keep openclaw from starting again at login?",
+      "md": "on a mac, add `--disable` when you stop the gateway. openclaw stays off across logins and reboots until you start the service again.[^2][^3]\n\n```sh\nopenclaw gateway stop --disable\n```\n\nif macos says the gui domain is unavailable, sign in to the desktop with the account that owns the service.[^commands.openclaw-gateway-errors.launchd_gui_domain]\n\non linux or windows, stop the gateway first. to keep openclaw off, remove the background service. {{commands.openclaw-gateway-restart-stop.uninstall}}.[^commands.openclaw-gateway-restart-stop.uninstall][^9]\n\n```sh\nopenclaw gateway uninstall\n```\n\nif you want your local data gone too, follow the [full openclaw uninstall steps](/guides/uninstall-openclaw) instead.\n\nto restore automatic startup, reinstall the service. the second command waits until the gateway can answer.[^2][^14]\n\n```sh\nopenclaw gateway install\nopenclaw gateway start\n```"
+    },
+    {
+      "h": "why does openclaw say running when i can't connect?",
+      "md": "the service can be running even if your terminal is trying the wrong address. compare the connection address with `Listening:` in the status output. if nothing is listening, read `Last gateway error:` for the cause.[^commands.openclaw-gateway-errors.port_in_use]\n\nif openclaw reports error `1008`, read the words beside the code.[^commands.openclaw-gateway-errors.pairing_required][^commands.openclaw-gateway-errors.invalid_handshake_1008]\n\n- **`invalid handshake`** usually means the address or port is wrong, or a proxy changed the request.[^commands.openclaw-gateway-errors.invalid_handshake_1008]\n- **`pairing required`** means the gateway answered. your device still needs approval. from a device with pairing access, look for your pending request.[^commands.openclaw-gateway-errors.pairing_required][^15]\n\n```sh\nopenclaw devices list\n```"
+    },
+    {
+      "h": "why is openclaw running but still not replying?",
+      "md": "openclaw can accept connections before your conversation resumes. look for `restart-resume` in the logs.[^5][^6]\n\n```sh\nopenclaw logs --follow\n```\n\n`waiting-for-access` means openclaw is still verifying the original sender's access. `resumed` means openclaw asked the agent to continue. the job may still be running.[^5]\n\nif only one chat app went quiet, use a new terminal to see which channels answer. when the gateway is unreachable, this command can only show saved settings.[^3]\n\n```sh\nopenclaw channels status --probe\n```\n\nif [telegram](/guides/openclaw-telegram) answers in private but ignores a group, look for a required mention or a group missing from the allowed list.[^13]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "how do i restart openclaw if i never installed the service?",
+      "a": "start the gateway in a terminal. if the old copy is still running there, press [[Ctrl C]] first. on windows, use powershell for a native install or your linux shell for a wsl install.[^6]\n\n```sh\nopenclaw gateway run\n```"
+    },
+    {
+      "q": "will restarting openclaw delete my chats?",
+      "a": "no. openclaw keeps your chat history, but background commands end. an agent can repeat an action when a conversation resumes.[^5]\n\nsay the gateway restarted while your agent was sending an email. look in your sent folder before asking the agent to send it again."
+    },
+    {
+      "q": "can i stop one openclaw task without stopping the gateway?",
+      "a": "yes. press **stop** in the chat or send the following as a message on its own. typing the word stop without the slash sends a normal message to the agent.[^10]\n\n```text\n/stop\n```"
+    },
+    {
+      "q": "do i need to restart openclaw after changing models?",
+      "a": "no. by default, openclaw uses your [new model](/guides/best-model-for-openclaw) on the next turn. a reply in progress finishes with the previous settings. if you turned off config reload, restart the gateway to apply the change.[^11]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw restart options, wait times and exit codes",
+      "url": "https://docs.openclaw.ai/cli/gateway/restart-and-supervision.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw gateway service commands",
+      "url": "https://docs.openclaw.ai/cli/gateway/service.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw gateway runbook",
+      "url": "https://docs.openclaw.ai/gateway.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw gateway status and connection checks",
+      "url": "https://docs.openclaw.ai/cli/gateway/query.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how openclaw resumes interrupted work",
+      "url": "https://docs.openclaw.ai/gateway/restart-recovery.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw logs and restarting from a terminal",
+      "url": "https://docs.openclaw.ai/help/faq/logging-and-debugging.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "what openclaw and the gateway do",
+      "url": "https://docs.openclaw.ai/help/faq/what-is-openclaw.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw service recovery on a local or remote computer",
+      "url": "https://docs.openclaw.ai/cli/doctor/recovery.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw service removal by operating system",
+      "url": "https://docs.openclaw.ai/install/uninstall.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw chat commands for stopping a task",
+      "url": "https://docs.openclaw.ai/help/faq/chat-commands-and-stopping.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "which openclaw settings take effect without a restart",
+      "url": "https://docs.openclaw.ai/gateway/configuration/hot-reload.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "where openclaw keeps its state and logs",
+      "url": "https://docs.openclaw.ai/help/faq/where-things-live-on-disk.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw troubleshooting for missing replies",
+      "url": "https://docs.openclaw.ai/gateway/troubleshooting/agent-replies-and-control-ui.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw setup and service startup",
+      "url": "https://docs.openclaw.ai/start/getting-started.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw device pairing requests and permissions",
+      "url": "https://docs.openclaw.ai/cli/devices.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw service errors and duplicate processes",
+      "url": "https://docs.openclaw.ai/gateway/troubleshooting/gateway-service-and-process.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw config errors and connection warnings",
+      "url": "https://docs.openclaw.ai/gateway/troubleshooting/config-validation-and-probes.md",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

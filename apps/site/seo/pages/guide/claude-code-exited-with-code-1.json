@@ -1,0 +1,233 @@
+{
+  "path": "/guides/claude-code-exited-with-code-1",
+  "type": "guide",
+  "title": "Claude Code exited with code 1? Find the cause and fix it",
+  "nav": "claude code exit code 1",
+  "h1": "claude code exited with code 1. what went wrong?",
+  "description": "Find out why Claude Code, Anthropic’s coding assistant, quit. Use VS Code logs or your terminal to fix startup, sign-in and saved chat errors.",
+  "keyword": "claude code exited with code 1",
+  "keywords": [
+    "claude code process exited with code 1",
+    "claude code vs code exited with code 1"
+  ],
+  "tags": [
+    "claude-code",
+    "vs-code",
+    "troubleshooting"
+  ],
+  "related": [
+    "/guides/update-claude-code",
+    "/guides/claude-subscription-vs-api",
+    "/guides/restart-claude-code",
+    "/guides/what-is-mcp"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "p-magnifier",
+      "p-laptop"
+    ],
+    "bubble": "what failed?"
+  },
+  "og_line": "find the error behind the number.",
+  "answer": "exit code 1 only tells you that claude code failed.[^commands.claude-code-install-errors.exit_code_1] to see why, click **show logs** in vs code or run `claude` from your project folder in a terminal.[^1] if the same action fails in both places, fix the error they share. if it works in the terminal, start with the vs code extension.",
+  "table": {
+    "h": "how do i fix claude code exit code 1?",
+    "intro": "if the message names a cause, start there. otherwise, open a fresh chat in the same project. if that works, retry the original chat. if neither opens, check the installation first.[^1][^5]\n\ncommands from the docs, read 28 december 2026.[^1][^10]",
+    "cols": [
+      "what you see",
+      "what to do next"
+    ],
+    "rows": [
+      {
+        "label": "only code 1",
+        "cells": [
+          "click **show logs** in vs code or run `claude` in the same project folder to see why it stopped"
+        ],
+        "src": [1]
+      },
+      {
+        "label": "the terminal can't find `claude`",
+        "cells": [
+          "look for a standalone install first. the vs code extension includes a separate copy for chat"
+        ],
+        "src": [3, 4]
+      },
+      {
+        "label": "missing current directory",
+        "cells": [
+          "open a new terminal in the project's current location"
+        ],
+        "src": [1]
+      },
+      {
+        "label": "no prompt appears",
+        "cells": [
+          "run `claude doctor` for install and settings errors. if a managed policy won't load, contact your administrator"
+        ],
+        "src": [5, 1]
+      },
+      {
+        "label": "a terms notice or expired login",
+        "cells": [
+          "review the notice with the account it names. for an expired login, sign in again with `/login`"
+        ],
+        "src": [1, 4]
+      },
+      {
+        "label": "invalid api key",
+        "cells": [
+          "use `/status` to see which login is active. if you intended to use a key, look for typos or a revoked key"
+        ],
+        "src": [1, 6]
+      },
+      {
+        "label": "403 after login",
+        "cells": [
+          "confirm your plan is active or your console role allows access. a work proxy can also block the request"
+        ],
+        "src": [4]
+      },
+      {
+        "label": "api error 500",
+        "cells": [
+          "wait a minute and retry. if the anthropic api still fails, look for an incident at `status.claude.com`"
+        ],
+        "src": [1]
+      },
+      {
+        "label": "only one chat fails",
+        "cells": [
+          "start a fresh terminal chat and use `/resume` there. a failed retry leaves the new chat open"
+        ],
+        "src": [1]
+      },
+      {
+        "label": "only the vs code panel fails",
+        "cells": [
+          "update the extension and reload the window. for missing cloud credentials, reopen vs code from the working terminal"
+        ],
+        "src": [2, 4]
+      },
+      {
+        "label": "no clear error yet",
+        "cells": [
+          "start with `claude --debug` and look in `~/.claude/debug/` for the log from that launch"
+        ],
+        "src": [9]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "where do i find the real error message?",
+      "md": "look right after “claude code process exited with code 1” for a second message.[^1] if the line ends at the number, open the log.\n\nin vs code, **show logs** sits under the error. older versions say **view output logs**.[^1] if the notice disappeared, open the command palette. press [[Cmd Shift P]] on mac or [[Ctrl Shift P]] on windows and linux. choose this command.[^2]\n\n```text\nClaude Code: Show Logs\n```\n\nin a terminal, start claude code in the folder you had open when it failed.[^1]\n\n```sh\nclaude\n```\n\nlook for the line that names a file, an account or a failed request."
+    },
+    {
+      "h": "why does claude code work in the terminal but fail in vs code?",
+      "md": "by default, vs code runs its own copy of claude code in the chat panel. [updating the terminal copy](/guides/update-claude-code) leaves the extension's copy alone.[^3]\n\nupdate **claude code** in the **extensions** view. then run this from the command palette.[^2]\n\n```text\nDeveloper: Reload Window\n```\n\n- **sign-in prompt.** finish signing in through your browser. to confirm the account, open the `/` menu in chat and choose **status**.[^11]\n- **missing cloud credentials.** quit vs code. launch it from the terminal where your cloud login works so the editor gets the same environment variables.[^4]\n- **missing build.** if the extension contains a build for another platform, install the one the message requests. otherwise, reinstall the extension.[^1]"
+    },
+    {
+      "h": "why can't my terminal find claude?",
+      "md": "the vs code extension doesn't install the terminal command. if you installed only the extension, use **show logs** or install the standalone command-line tool.[^3]\n\nif you used the native installer, look for the program before changing `PATH`, the list of folders your shell searches.[^4]\n\non mac or linux, look for the file here. if present, make sure your shell adds `~/.local/bin` to its path at startup.[^4]\n\n```sh\nls -la ~/.local/bin/claude\n```\n\non windows, run this in powershell.[^4]\n\n```powershell\nTest-Path \"$env:USERPROFILE\\.local\\bin\\claude.exe\"\n```\n\nif you see `True`, look for `%USERPROFILE%\\.local\\bin` in your windows user path. add it if missing, then quit and reopen vs code. a powershell profile change alone won't reach the extension.[^1][^4]\n\nhomebrew, npm and winget can install elsewhere. whichever method you used, a new terminal should print the version.[^4]\n\n```sh\nclaude --version\n```"
+    },
+    {
+      "h": "what if claude code closes before i can type anything?",
+      "md": "run claude code's read-only diagnostic from your terminal. it checks the installation and settings without opening a session.[^commands.claude-code-status.doctor]\n\n```sh\nclaude doctor\n```\n\n- **missing folder.** even if you recreated the folder under the same name, your shell can still point to the old one. leave and reenter the folder.[^1]\n- **settings error.** look for a trailing comma or comment in the json file the report names. a warning about one entry can leave the rest working.[^7]\n- **unreadable managed settings.** if the diagnostic itself stops here, send the policy name to your administrator. your own settings can't fix it.[^1]\n- **`ENOSPC` creating a temporary folder.** on mac or linux, free space on the disk named in the error.[^1]"
+    },
+    {
+      "h": "why does claude code fail even though i'm signed in?",
+      "md": "an api key you approved can override your [claude subscription](/guides/claude-subscription-vs-api). in a terminal chat, see which account and login method claude code is using.[^commands.claude-code-status.status_command][^6]\n\n```text\n/status\n```\n\nif `ANTHROPIC_API_KEY` is active and you want your subscription, open settings and turn off **use custom api key**.[^6]\n\n```text\n/config\n```\n\nif claude code mentions updated terms, review them in the terminal or at the link in the notice. use the account it names.[^1]\n\nfor an expired claude login, sign in again inside the chat.[^4]\n\n```text\n/login\n```\n\nif claude code returns **403** after login on pro, max or ultra, confirm your subscription is active. in anthropic console, ask an admin to verify you have the **claude code** or **developer** role.[^commands.claude-code-install-errors.subscription_403]"
+    },
+    {
+      "h": "what if claude code exits only when i reopen a chat?",
+      "md": "open a new terminal chat and pick the old conversation from there. if claude code can't read the transcript, your new chat stays open. starting with `claude --resume` can exit with code 1 on the same error.[^1]\n\n```text\n/resume\n```\n\nif claude code can't find the session id, use the computer where you started the chat. to [search across projects](/guides/restart-claude-code), open the picker from your shell and press [[Ctrl A]].[^1]\n\n```sh\nclaude --resume\n```\n\nif vs code says the chat didn't reopen, the conversation is intact. choose **open it anyway** to retry.[^2]"
+    },
+    {
+      "h": "what if the terminal still gives me no reason?",
+      "md": "start claude code with debug logging on. the extra detail goes into a file, so your terminal can look exactly the same.[^9]\n\n```sh\nclaude --debug\n```\n\nopen the new text file in `~/.claude/debug/` and look near the time of the failure. remove private details before sharing any lines.[^9][^2]\n\nif you suspect a plugin or startup script, try safe mode. it skips your own hooks, including any safety checks they enforce. use it only to see if the prompt opens. save edits for a normal session.[^8]\n\n```sh\nclaude --safe-mode\n```\n\nif claude code starts now, review recent changes to plugins, hooks or [mcp servers](/guides/what-is-mcp) one at a time. normal permissions and managed policies still apply.[^8]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "does exit code 1 mean i'm signed out of claude code?",
+      "a": "no. the general process error says nothing about your account.[^1] claude code's login check returns code 1 if you're signed out and code 0 if you're signed in.[^10]\n\n```sh\nclaude auth status\n```"
+    },
+    {
+      "q": "did claude code crash if a command returned exit code 1?",
+      "a": "no. claude code can keep running after a command exits. in the powershell tool, `rg` and `grep` return code 1 when a search finds no matches.[^12]"
+    },
+    {
+      "q": "should i sign out of claude code in vs code to reset it?",
+      "a": "no. the extension and terminal share a saved login. signing out also clears saved mcp logins and plugin secrets. if the wrong account appears, choose **switch account** from the `/` menu in chat.[^11]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic on claude code process exits and error messages",
+      "url": "https://code.claude.com/docs/en/errors",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on troubleshooting the vs code extension",
+      "url": "https://code.claude.com/docs/en/vs-code-troubleshooting",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code in the vs code chat panel and terminal",
+      "url": "https://code.claude.com/docs/en/vs-code-settings",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on installation paths and sign-in errors",
+      "url": "https://code.claude.com/docs/en/troubleshoot-install",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code setup and installation checks",
+      "url": "https://code.claude.com/docs/en/setup",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how claude code chooses a login or api key",
+      "url": "https://code.claude.com/docs/en/authentication",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on errors in claude code settings files",
+      "url": "https://code.claude.com/docs/en/settings",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "what claude code turns off in safe mode",
+      "url": "https://code.claude.com/docs/en/debug-your-config",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on debug logs and hooks",
+      "url": "https://code.claude.com/docs/en/hooks",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code command-line reference",
+      "url": "https://code.claude.com/docs/en/cli-reference",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on switching accounts in vs code",
+      "url": "https://code.claude.com/docs/en/vs-code",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code powershell tool and search exit codes",
+      "url": "https://code.claude.com/docs/en/tools-reference",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

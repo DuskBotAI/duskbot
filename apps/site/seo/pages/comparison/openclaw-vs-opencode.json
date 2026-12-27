@@ -1,0 +1,263 @@
+{
+  "path": "/vs/openclaw-vs-opencode",
+  "type": "comparison",
+  "title": "OpenClaw vs OpenCode and when to use both",
+  "nav": "openclaw vs opencode",
+  "h1": "openclaw vs opencode",
+  "description": "OpenClaw is an assistant you can text. OpenCode works in your codebase. See how OpenClaw can start OpenCode from Telegram and which app handles the reply.",
+  "keyword": "openclaw vs opencode",
+  "keywords": [
+    "opencode vs openclaw"
+  ],
+  "tags": [
+    "openclaw",
+    "opencode",
+    "coding agents",
+    "comparison"
+  ],
+  "related": [
+    "/guides/openclaw-telegram",
+    "/guides/is-openclaw-safe",
+    "/agents-when-laptop-closed",
+    "/guides/best-model-for-openclaw"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "openclaw",
+    "name": "OpenClaw",
+    "url": "https://openclaw.ai/"
+  },
+  "art": {
+    "label": "OpenClaw / OpenCode",
+    "props": [
+      "s-mobile",
+      "p-folder"
+    ],
+    "bubble": "send it to opencode"
+  },
+  "og_line": "openclaw can start opencode from chat.",
+  "answer": "choose openclaw for a personal assistant you can text on whatsapp or telegram.[^agents.openclaw.best_for] choose opencode for a coding agent that can track down bugs and edit your project files.[^agents.opencode.what_it_is][^4] if you want to work on code from chat, openclaw can start opencode for you.[^1] link a telegram topic to that session and opencode answers you there.[^2][^3]",
+  "verdict": {
+    "them_title": "openclaw",
+    "them": [
+      "you want a recurring reminder in the chat where you asked for it.[^agents.openclaw.scheduled_runs]",
+      "you want to read a public github issue and its discussion alongside your messages.[^17]"
+    ],
+    "dusk_title": "opencode",
+    "dusk": [
+      "you want to review specific files without leaving your terminal.[^4]",
+      "you want to undo a bad edit and try a different prompt in the same git project.[^5]"
+    ]
+  },
+  "compare": {
+    "h": "what's the difference between openclaw and opencode?",
+    "cols": [
+      "OpenClaw",
+      "OpenCode"
+    ],
+    "rows": [
+      {
+        "label": "what you get",
+        "cells": [
+          "an {{agents.openclaw.what_it_is}}",
+          "an {{agents.opencode.what_it_is}}"
+        ],
+        "src": [6, 7]
+      },
+      {
+        "label": "where you ask",
+        "cells": [
+          "whatsapp, telegram and other chat apps, or openclaw's own apps",
+          "{{agents.opencode.runs_on}}"
+        ],
+        "src": [6, 7]
+      },
+      {
+        "label": "when you use both",
+        "cells": [
+          "starts opencode and passes along messages from a linked chat",
+          "edits files on the computer running openclaw and replies in that chat"
+        ],
+        "src": [1, 2]
+      },
+      {
+        "label": "automating a task",
+        "cells": [
+          "schedules jobs and sends results to chat while the gateway runs",
+          "runs from a script or a github actions workflow you set up"
+        ],
+        "src": [15, 4]
+      },
+      {
+        "label": "recovering code changes",
+        "cells": [
+          "saves a snapshot before removing a git worktree it manages",
+          "can roll back a prompt and the files it changed in a git project"
+        ],
+        "src": [8, 5]
+      },
+      {
+        "fact": "agents.known_limit",
+        "of": ["openclaw", "opencode"],
+        "label": "file access by default"
+      },
+      {
+        "label": "model costs",
+        "cells": [
+          "run a local model or use a provider's plan or api key",
+          "some chat models cost nothing inside opencode. that offer doesn't carry over to other apps"
+        ],
+        "src": [6, 13, 16]
+      },
+      {
+        "fact": "agents.open_source",
+        "of": ["openclaw", "opencode"],
+        "label": "open source?"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "can i start opencode from an openclaw chat?",
+      "md": "yes. openclaw can give opencode a single task or link a [telegram topic](/guides/openclaw-telegram) to a coding session.[^2][^3]\n\nsay a discount disappears at checkout. ask openclaw to have opencode trace the bug as a one-off task. openclaw reads the result and sends you a summary.[^2][^19]\n\nif you want to work through the fix, ask openclaw to start opencode in a topic of its own. every follow-up there goes straight to opencode while the link lasts. keep personal requests in another chat.[^3][^19]\n\nopenclaw starts opencode on the computer running its gateway, the service that connects your chats.[^1][^6] that computer needs openclaw's `acpx` plugin and the opencode command-line app. opencode needs access to the project folder and its own model sign-in there.[^1]"
+    },
+    {
+      "h": "does picking opencode as a model provider start the coding agent?",
+      "md": "no. choosing a model from opencode zen or go tells openclaw where to send prompts. openclaw still handles the task.[^9]\n\nfor the coding agent, ask openclaw to start an opencode session through the agent client protocol (acp). that's how the `acpx` plugin talks to the coding app.[^1][^18]\n\nopencode reserves its free chat models for the opencode app.[^agents.opencode.free_way_in] [choosing a model for openclaw](/guides/best-model-for-openclaw) from those catalogs requires a paid zen model or a separate go subscription.[^16][^9]"
+    },
+    {
+      "h": "can openclaw write code without opencode?",
+      "md": "yes. openclaw can edit files and run commands when you allow those tools.[^20] you can also ask openclaw to open a github pull request. you need write access and the workspace must be idle.[^10][^11]\n\nstart in opencode if you expect a few rounds of edits. you can go back to an earlier message, restore the files opencode changed and rewrite the request. file recovery needs a git repository and a successful snapshot.[^5]\n\nopenclaw can give a task its own copy of the project on a separate branch. that's a managed git worktree. before openclaw removes the worktree, it saves a snapshot so you can recover the changes later.[^8]"
+    },
+    {
+      "h": "what can opencode change when openclaw starts it?",
+      "md": "opencode can change files its undo feature can't restore. by default, opencode can edit files outside the project without asking.[^agents.opencode.known_limit] its snapshots cover only the active folder in a git checkout.[^5]\n\nif you need a guarantee that edits stay in one folder, neither app gives you that by default.[^agents.openclaw.known_limit][^agents.opencode.known_limit] opencode uses its own permissions when openclaw starts a session through acp. openclaw blocks that launch from a sandboxed chat.[^2]\n\nset opencode to ask before accessing outside folders and limit which shell commands it can run.[^agents.opencode.known_limit] if the work needs to stay inside [openclaw's sandbox](/guides/is-openclaw-safe), use an openclaw sub-agent with sandboxing required.[^2]"
+    },
+    {
+      "h": "do i need openclaw to automate a code review?",
+      "md": "no. github actions can start opencode when someone opens a pull request. opencode's guide shows a workflow that reviews the checked-out code and prints its findings.[^4]\n\nchoose openclaw when you want a report in chat at a set time. the gateway has to be running when the job is due. if the gateway restarts, openclaw reschedules overdue agent jobs.[^agents.openclaw.scheduled_runs]\n\nif you need the report [while your laptop sleeps](/agents-when-laptop-closed), run the gateway on a server that stays on.[^13]"
+    }
+  ],
+  "method": "we compared the steps in both projects' guides, from the first message to the file changes you can undo. we also read openclaw's separate guides to starting opencode and using its models. all sources read on 28 december 2026.",
+  "faq": [
+    {
+      "q": "can i continue an existing opencode session in openclaw?",
+      "a": "yes, if the session lives on the gateway machine. openclaw's opencode plugin lists saved sessions in the sidebar. choose **continue** on a local session to pick up the conversation. sessions on a paired device are view-only.[^12]"
+    },
+    {
+      "q": "can i use opencode from my phone without openclaw?",
+      "a": "yes. opencode's web app works in a browser. by default the server only accepts connections on the computer running opencode. remote pairing makes the server reachable over the internet and requires a password. keep the pairing link private.[^agents.opencode.remote_or_phone]"
+    },
+    {
+      "q": "do openclaw and opencode read the same instructions?",
+      "a": "both read `AGENTS.md`, but the location matters. openclaw reads the copy in the assistant's workspace. opencode looks for project instructions starting in the directory where you work. put the build and test rules in the project so opencode can find them.[^agents.openclaw.instructions_file][^agents.opencode.instructions_file]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw's acp setup and supported coding agents",
+      "url": "https://docs.openclaw.ai/tools/acp-agents/quickstart",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw's acp replies and sandbox limits",
+      "url": "https://docs.openclaw.ai/tools/acp-agents/delivery",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "linking an openclaw chat to a coding session",
+      "url": "https://docs.openclaw.ai/tools/acp-agents/bindings",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode commands and github actions",
+      "url": "https://opencode.ai/docs/cli/commands",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode snapshots and file recovery",
+      "url": "https://opencode.ai/docs/snapshots",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw project overview",
+      "url": "https://raw.githubusercontent.com/openclaw/openclaw/main/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode introduction",
+      "url": "https://opencode.ai/docs",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw managed git worktrees",
+      "url": "https://docs.openclaw.ai/concepts/managed-worktrees",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode zen and go models in openclaw",
+      "url": "https://docs.openclaw.ai/providers/opencode",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "publishing a github pull request from openclaw",
+      "url": "https://docs.openclaw.ai/gateway/config-tools/github-identity",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw chat controls and github access",
+      "url": "https://docs.openclaw.ai/web/control-ui/chat",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw's opencode plugin and saved sessions",
+      "url": "https://docs.openclaw.ai/plugins/reference/opencode",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on a laptop or server",
+      "url": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode web access and browser pairing",
+      "url": "https://opencode.ai/docs/cli/web",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how openclaw schedules jobs",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/how-it-works",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode console model access and free tier",
+      "url": "https://opencode.ai/docs/console/models",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw's github reader",
+      "url": "https://docs.openclaw.ai/plugins/github",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how openclaw runs coding agents through acp",
+      "url": "https://docs.openclaw.ai/tools/acp-agents",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "asking openclaw to start a coding session in chat",
+      "url": "https://docs.openclaw.ai/tools/acp-agents/runbook",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw file edits and command tools",
+      "url": "https://docs.openclaw.ai/tools",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

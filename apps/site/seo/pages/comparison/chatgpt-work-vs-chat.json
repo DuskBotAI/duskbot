@@ -1,0 +1,209 @@
+{
+  "path": "/vs/chatgpt-work-vs-chat",
+  "type": "comparison",
+  "title": "ChatGPT Work vs Chat (and where the Work tab went)",
+  "nav": "chatgpt work vs chat",
+  "h1": "chatgpt work vs chat",
+  "description": "Where to find Work in ChatGPT, when to use it for files and websites, and why a chat that starts on Instant can still use your allowance.",
+  "keyword": "chatgpt work vs chat",
+  "keywords": [
+    "chatgpt chat vs work",
+    "what is chatgpt work"
+  ],
+  "tags": [
+    "chatgpt work",
+    "chatgpt",
+    "usage limits",
+    "comparison"
+  ],
+  "related": [
+    "/ai-plans/chatgpt",
+    "/ai-plans/chatgpt-limits",
+    "/vs/chatgpt-work-vs-codex",
+    "/guides/chatgpt-scheduled-tasks"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "ChatGPT",
+    "props": [
+      "p-bubbles",
+      "p-chart"
+    ],
+    "bubble": "where did work go?"
+  },
+  "og_line": "where work went and what counts.",
+  "answer": "use chatgpt work to build a spreadsheet and chat to understand one.[^6][^products.chatgpt.file_uploads] on plus, pro and eligible business accounts, work's tools are now part of chat.[^2] if you still see both tabs, choose work to make the file.[^agents.chatgpt-work.best_for] text replies on instant don't count toward your shared limit. higher reasoning counts even when chatgpt switches on its own.[^1]",
+  "verdict": {
+    "them_title": "chatgpt work",
+    "them": [
+      "you want chatgpt to handle {{agents.chatgpt-work.best_for}}.[^agents.chatgpt-work.best_for]",
+      "you want chatgpt to fill in a form on a supported website.[^products.chatgpt.agent_actions]"
+    ],
+    "dusk_title": "chat",
+    "dusk": [
+      "you want to work through a question one step at a time.[^products.chatgpt.what_it_is]",
+      "you want to read the sources behind an answer before deciding what to do.[^products.chatgpt.sources_shown]"
+    ]
+  },
+  "compare": {
+    "h": "when should i use work or chat?",
+    "cols": [
+      "ChatGPT Work",
+      "Chat"
+    ],
+    "rows": [
+      {
+        "label": "separate tabs",
+        "cells": [
+          "open work to have chatgpt carry out the steps",
+          "open chat to ask how to do something yourself"
+        ],
+        "src": [1, 2]
+      },
+      {
+        "label": "one slider, no tabs",
+        "cells": [
+          "on plus, pro and eligible business accounts, choose medium or higher in the same chat",
+          "start on instant. chatgpt can suggest a switch or change levels for you"
+        ],
+        "src": [1, 5]
+      },
+      {
+        "label": "files",
+        "cells": [
+          "create slides or edit a spreadsheet in the cloud",
+          "ask about an uploaded copy without changing the original"
+        ],
+        "src": [1, 6]
+      },
+      {
+        "label": "websites",
+        "cells": [
+          "fill in forms on supported sites. the browser pauses for sign-in or approval",
+          "look up information and follow links to the sources"
+        ],
+        "src": [4, 7]
+      },
+      {
+        "label": "interactive answers with separate tabs",
+        "cells": [
+          "the work tab lacks chatgpt's built-in interactive replies",
+          "on web and mobile, gpt-6 and gpt-6.2 can show interactive elements alongside the text"
+        ],
+        "src": [2]
+      },
+      {
+        "label": "free and go",
+        "cells": [
+          "no work on the web or mobile",
+          "ask for more thinking time on a single question"
+        ],
+        "src": [5]
+      },
+      {
+        "label": "what uses your shared allowance",
+        "cells": [
+          "higher reasoning counts, even after an automatic switch. usage varies by task and model",
+          "text replies on instant use none, even with web search or an uploaded file"
+        ],
+        "src": [1, 3]
+      },
+      {
+        "label": "at the shared limit",
+        "cells": [
+          "wait for the reset or use credits for eligible tasks",
+          "you can still start a new chat on instant"
+        ],
+        "src": [3]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "where did the work tab go?",
+      "md": "openai began moving work's tools for longer tasks into regular chats on 14 december 2026.[^agents.chatgpt-work.what_it_is] the word work can still appear in a model name after the tab disappears.[^2]\n\nlook for a choice between chat and work in a new conversation. on a phone, start from home and tap the model name in the message box.[^2]\n\n- **you can choose chat or work.** you have separate modes, even if you also see a slider inside work.[^2]\n- **you see a slider starting at instant and no tabs.** you have the combined version. move the slider to medium to use work's tools without leaving the conversation.[^1]\n- **you see neither.** look at your [chatgpt plan](/ai-plans/chatgpt) first. free and go offer **think** on the web and **think harder** on mobile. those settings give chatgpt more time to answer a question.[^5]\n\nif work disappears only inside a shared project, try a chat outside it. projects can restrict tools.[^1] in eligible enterprise workspaces, the owner decides who gets the combined version during the beta.[^2]"
+    },
+    {
+      "h": "how much of my limit does a work task use?",
+      "md": "there's no fixed percentage per work task. openai counts the text a model reads and writes in units called tokens. the percentage left in **settings → usage** won't tell you how many reports you can finish.[^3]\n\nsay you upload a list of invoices. an instant text reply pointing out duplicate invoice numbers uses none of your shared allowance. if chatgpt switches to higher reasoning to highlight those rows in a new spreadsheet, that step counts.[^1][^6]\n\nthe chat shows which reasoning level chatgpt used.[^1] that level can stay on for follow-ups. switch back to instant before your next quick question.[^2]\n\non pro, chatgpt shares an allowance with [codex, openai's coding tool](/vs/chatgpt-work-vs-codex). the same rule covers standard and premium seats in eligible self-serve business workspaces. openai is rolling out shared usage to plus.[^5]\n\ngenerating images and using voice on the web or mobile also count.[^2][^3] a deep research report can use your allowance even if you start on instant.[^1]"
+    },
+    {
+      "h": "why did i hit a limit when i still have weekly usage left?",
+      "md": "on plus with shared usage or a business standard seat, you can hit the five-hour limit first.[^3] **settings → usage** shows both reset times. you need room in both periods. the five-hour reset leaves your weekly balance unchanged.[^plans.chatgpt.plus.usage][^3]\n\non pro and business premium, only the weekly limit applies to shared usage.[^3] if you hit a separate [chatgpt limit](/ai-plans/chatgpt-limits) for a model or feature, follow the reset time in that notice.[^1]\n\nif the send button stays grey, choose **continue with instant** when chatgpt offers it. otherwise start a new chat on instant. a fresh chat won't resume a paused task or refill your allowance.[^2]"
+    },
+    {
+      "h": "does chatgpt work cost extra?",
+      "md": "no, as long as you stay within your included plus or pro allowance.[^1] once you reach the limit, you can wait or buy credits for eligible tasks where available. on business, your workspace's credit balance and your spending limit both matter.[^3]\n\nenterprise billing depends on the agreement. on credit-based plans, an instant text summary uses no workspace credits. on enterprise plans that bill by the token in us dollars, even that summary costs money.[^8]"
+    },
+    {
+      "h": "can chatgpt work keep going if i close my laptop?",
+      "md": "yes for a cloud browser task you start on the web or your phone. chatgpt pauses if a site needs you to sign in or approve an action.[^products.chatgpt.agent_actions]\n\nto change an original file on your computer, open its folder in the desktop app and give chatgpt permission to save there.[^1] {{agents.chatgpt-work.known_limit}}.[^agents.chatgpt-work.known_limit]"
+    }
+  ],
+  "method": "we read openai's help articles, release notes and billing guides on 28 december 2026. openai's estimates for codex cover coding tasks. we left those numbers out because they can't tell you how many presentations you can make.[^2]",
+  "faq": [
+    {
+      "q": "is chatgpt work better than chat for studying?",
+      "a": "start with chat for explanations and follow-up questions. for a difficult problem, you can give chatgpt more thinking time without changing models.[^5] choose work when you want to turn your notes into slides.[^1] neither guarantees accurate citations. open the sources before you quote them.[^products.chatgpt.known_limit]"
+    },
+    {
+      "q": "can i stop chatgpt from switching to higher reasoning?",
+      "a": "yes. under settings → general, turn off higher intelligence if you see it. chatgpt can still offer to switch, and you decide each time. this won't bring back the work tab.[^1]"
+    },
+    {
+      "q": "where are my old chatgpt work conversations?",
+      "a": "use the same account and workspace. on desktop, look in recents or the original project. on the web or phone, search for the chat. for a task that ran only on your computer, reopen the desktop app on that machine.[^1]"
+    },
+    {
+      "q": "do i need work to schedule a reminder?",
+      "a": "no. even the free plan supports one-time reminders and daily [scheduled tasks](/guides/chatgpt-scheduled-tasks). a task that starts when an email arrives needs work, an eligible paid account and a connected gmail account.[^products.chatgpt.scheduled_tasks] a scheduled task can use your allowance even when it finds no update to send.[^products.chatgpt.scheduled_tasks]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai on bringing chat and work together",
+      "url": "https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on finding work tools in each version of chatgpt",
+      "url": "https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on shared usage limits for chatgpt and codex",
+      "url": "https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-shared-usage-limits",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on chatgpt's cloud browser",
+      "url": "https://help.openai.com/en/articles/20001280-using-cloud-browser-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on choosing a model and reasoning level in chatgpt",
+      "url": "https://help.openai.com/en/articles/20001354-gpt-6-and-other-models-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on using chatgpt for work",
+      "url": "https://learn.chatgpt.com/docs/use-chatgpt-for-work",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on web search and citations",
+      "url": "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on enterprise billing for chat and work",
+      "url": "https://learn.chatgpt.com/docs/enterprise/chatgpt-work-usage-and-cost",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

@@ -1,0 +1,241 @@
+{
+  "path": "/vs/notebooklm-vs-chatgpt",
+  "type": "comparison",
+  "title": "Gemini Notebook (formerly NotebookLM) vs ChatGPT for files",
+  "nav": "notebooklm vs chatgpt",
+  "h1": "gemini notebook (formerly notebooklm) vs chatgpt",
+  "description": "Gemini Notebook answers from your sources. ChatGPT Projects can draw on earlier chats. Use a five-minute test to pick one for your own files.",
+  "keyword": "notebooklm vs chatgpt",
+  "keywords": [
+    "notebooklm vs chatgpt projects",
+    "gemini notebook vs chatgpt"
+  ],
+  "tags": [
+    "gemini notebook",
+    "notebooklm",
+    "chatgpt",
+    "research",
+    "comparison"
+  ],
+  "related": [
+    "/ai-plans/chatgpt-limits",
+    "/vs/google-ai-vs-chatgpt",
+    "/ai-plans/chatgpt"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "notebooklm",
+    "name": "Gemini Notebook",
+    "url": "https://notebook.google/"
+  },
+  "art": {
+    "label": "Gemini Notebook / ChatGPT",
+    "props": [
+      "s-notebook",
+      "p-magnifier"
+    ],
+    "bubble": "which file says that?"
+  },
+  "og_line": "leave out the file with the answer.",
+  "answer": "pick gemini notebook (formerly notebooklm) for answers only from your sources.[^products.notebooklm.strongest_at][^products.notebooklm.projects_or_workspaces] pick chatgpt for a general assistant that can draw on outside knowledge.[^products.chatgpt.what_it_is][^products.chatgpt.known_limit] in gemini notebook, you choose which files count for each question.[^products.notebooklm.projects_or_workspaces] a chatgpt project can also use what you said about those files in earlier chats.[^products.chatgpt.projects_or_workspaces]",
+  "verdict": {
+    "them_title": "gemini notebook",
+    "them": [
+      "you need to show someone the exact passage behind an answer.[^products.notebooklm.projects_or_workspaces]",
+      "you want to hear two hosts discuss your reading in an audio overview.[^12]"
+    ],
+    "dusk_title": "chatgpt",
+    "dusk": [
+      "you want to compare what your files say with what's changed since you wrote them.[^products.chatgpt.web_search]",
+      "you want to keep revising a draft across chats, with the same writing instructions each time.[^products.chatgpt.projects_or_workspaces]"
+    ]
+  },
+  "compare": {
+    "h": "what changes when you upload the same files?",
+    "cols": [
+      "Gemini Notebook (formerly NotebookLM)",
+      "ChatGPT"
+    ],
+    "rows": [
+      {
+        "fact": "products.what_it_is",
+        "of": [
+          "notebooklm",
+          "chatgpt"
+        ],
+        "label": "what you get"
+      },
+      {
+        "label": "where answers come from",
+        "cells": [
+          "the sources you select for a question about your files",
+          "project files and earlier chats in the same project, even with project-only memory"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "how to find the original",
+        "cells": [
+          "open a citation to jump to the passage in your source",
+          "ask for a quote and the file name, then look up the passage"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "if a fact is missing",
+        "cells": [
+          "notebook chat can decline to answer when the sources don't cover it",
+          "chatgpt can offer an answer from general knowledge. watch for invented quotes"
+        ],
+        "src": [
+          4,
+          5
+        ]
+      },
+      {
+        "label": "web search",
+        "cells": [
+          "turn off web research for a notebook and keep the links you added as sources",
+          "chatgpt can search automatically for recent information and cite web pages"
+        ],
+        "src": [
+          6,
+          7
+        ]
+      },
+      {
+        "label": "without a paid plan",
+        "cells": [
+          "up to 50 sources per notebook, excluding notes",
+          "up to 5 files per project on chatgpt free. up to 3 uploads per day, sometimes fewer at peak times"
+        ],
+        "src": [
+          8,
+          3
+        ]
+      },
+      {
+        "label": "when a google drive file changes",
+        "cells": [
+          "imported drive sources update automatically",
+          "a project can look up a linked drive file, but doesn't sync it in advance"
+        ],
+        "src": [
+          9,
+          2
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how can i test both on my files in five minutes?",
+      "md": "leave out the file with the answer and see if either assistant guesses.\n\npick two short files you know well and can share. find a question the first file answers and one that needs the second.\n\nsay the agenda tells you when a vote was due. only the meeting minutes tell you whether the motion passed.\n\n1. put the first file in a fresh gemini notebook and a new private chatgpt project.\n2. ask both questions together in each chat. end each prompt with \"use only my files. quote the evidence or say what's missing.\"\n3. find the first quote in the file. does it support the answer? the second question should stay open. even a lucky guess counts as a miss.\n4. add the second file to the notebook and the project. repeat the prompt. now each answer needs a quote from the right file.\n\nif only one assistant passes both rounds, use that one. if neither passes, go straight to the originals for quotes.\n\nif both pass, pick the one that made the quotes easier to find. if you mostly write, ask both for the same draft and see which needs less editing."
+    },
+    {
+      "h": "does project-only memory make chatgpt work like notebooklm?",
+      "md": "no. chatgpt's project-only memory excludes saved memories and chats from outside the project. chats within the project can still draw on each other.[^products.chatgpt.projects_or_workspaces]\n\nyesterday's brainstorm can be useful when you're drafting. it's less useful when you need to know exactly what a document says. in gemini notebook, select that document alone. open a citation to read the passage in context.[^products.notebooklm.projects_or_workspaces]\n\nin chatgpt, use project instructions to ask for a quote with every claim. ask chatgpt to keep its suggestions separate. project instructions take priority over your usual custom instructions.[^products.chatgpt.projects_or_workspaces]\n\nchatgpt deep research gives you more control over sources for a report. you can choose files and websites, review the research plan and follow citations in the result.[^10] a report can count against your [chatgpt usage limits](/ai-plans/chatgpt-limits) even when you start on instant.[^10]"
+    },
+    {
+      "h": "can gemini notebook look beyond my sources?",
+      "md": "yes. google's experimental chat tools can search the web and work without uploaded sources.[^products.notebooklm.projects_or_workspaces]\n\nto stick to your files, open gemini notebook in a browser. under configure chat, turn off the web app for that notebook. any web pages you've already added still count as sources, so leave them out of your selection.[^products.notebooklm.connected_apps][^products.notebooklm.projects_or_workspaces]\n\nopen the same notebook in the gemini app and the answer can include web results.[^11] if you'd prefer to start with the web, compare [google ai mode and chatgpt search](/vs/google-ai-vs-chatgpt)."
+    },
+    {
+      "h": "what if the answer is in the file and the chat missed it?",
+      "md": "look for a footnote or a chart in the original. the assistant may never have seen it.\n\n- gemini notebook skips comments and footnotes when importing google files. if the detail lives in a footnote, copy that text into a separate source.[^9]\n- chatgpt can miss an image inside a pdf saved as a project file. for a chart, attach the pdf directly to the chat or upload the chart as an image.[^products.chatgpt.file_uploads]\n\nfor a very short source, gemini notebook may point to the whole document instead of a particular line.[^4]"
+    }
+  ],
+  "method": "we compared google's and openai's help pages on 28 december 2026. the table separates how many files a project holds from how many you can upload in a day. the five-minute test is a suggestion for your files. we didn't run it.",
+  "faq": [
+    {
+      "q": "did google replace notebooklm?",
+      "a": "no. google changed the name from notebooklm to gemini notebook in july 2026.[^products.notebooklm.strongest_at] your existing notebooks are still there."
+    },
+    {
+      "q": "is notebooklm or chatgpt better for studying?",
+      "a": "pick gemini notebook for a test on assigned reading. with edit access, you can turn your sources into flashcards and practice only the cards you missed.[^13] pick chatgpt for explanations that go beyond the reading.[^products.chatgpt.what_it_is] chatgpt projects can generate practice questions, though study mode doesn't run in project chats.[^products.chatgpt.projects_or_workspaces]"
+    },
+    {
+      "q": "why won't chatgpt accept another file when my project has room?",
+      "a": "on [chatgpt free](/ai-plans/chatgpt), the daily upload limit applies across projects. even a failed upload can count. if chatgpt gives you a retry time, wait until then.[^products.chatgpt.file_uploads]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2,
+  "sources": [
+    {
+      "label": "google on selecting sources, following citations and experimental chat tools",
+      "url": "https://support.google.com/gemininotebook/answer/16179559?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on project instructions, memory and files",
+      "url": "https://help.openai.com/en/articles/10169521-projects-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on file uploads, daily limits and images in pdfs",
+      "url": "https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on unanswered questions and short sources",
+      "url": "https://support.google.com/gemininotebook/answer/16269187?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on errors in quotes and citations",
+      "url": "https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on the web app in gemini notebook",
+      "url": "https://support.google.com/gemininotebook/answer/18784282?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on web search in chatgpt",
+      "url": "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google's source limits by plan",
+      "url": "https://support.google.com/gemininotebook/answer/16213268?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on importing sources and syncing drive files",
+      "url": "https://support.google.com/gemininotebook/answer/16215270?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on source selection and usage in deep research",
+      "url": "https://help.openai.com/en/articles/10500283-deep-research-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on opening the same notebook in different apps",
+      "url": "https://support.google.com/gemininotebook/answer/17003757?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on audio overview formats and who can create them",
+      "url": "https://support.google.com/gemininotebook/answer/16212820?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on making flashcards and reviewing missed questions",
+      "url": "https://support.google.com/gemininotebook/answer/16958963?hl=en",
+      "checked": "2026-12-28"
+    }
+  ]
+}

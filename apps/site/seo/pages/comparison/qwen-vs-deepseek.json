@@ -1,0 +1,346 @@
+{
+  "path": "/vs/qwen-vs-deepseek",
+  "type": "comparison",
+  "title": "Qwen vs DeepSeek on your laptop and by the token",
+  "nav": "qwen vs deepseek",
+  "h1": "qwen vs deepseek",
+  "description": "Compare Qwen and DeepSeek by download size, licence, context and API price. See which model to run at home, when off-peak matters and who runs each chat app.",
+  "keyword": "qwen vs deepseek",
+  "keywords": [
+    "deepseek vs qwen"
+  ],
+  "tags": [
+    "qwen",
+    "deepseek",
+    "local models",
+    "api pricing",
+    "comparison"
+  ],
+  "related": [
+    "/guides/self-hosted-ai-agent",
+    "/ai-plans/deepseek",
+    "/ai-plans/api-or-plan"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Qwen / DeepSeek",
+    "props": [
+      "p-laptop",
+      "s-clock"
+    ],
+    "bubble": "will it fit?"
+  },
+  "og_line": "what fits at home and what costs less.",
+  "answer": "pick qwen for a small model that can read screenshots on your laptop.[^1] pick deepseek if you need longer answers in a single api call.[^3][^4] qwen3.8-flash costs less per output token than deepseek v4.1 flash, even off-peak.[^models.qwen3.8-flash.api_output_per_mtok][^models.deepseek-flash.api_output_per_mtok] deepseek v4.1 flash charges less for text it can reuse from earlier requests.[^models.qwen3.8-flash.cached_input_per_mtok][^models.deepseek-flash.cached_input_per_mtok]",
+  "verdict": {
+    "them_title": "qwen",
+    "them": [
+      "you want to make images or videos from a prompt in the chat app.[^products.qwen.image_generation]",
+      "you have little disk space. ollama's smallest qwen3.5 download takes 1.2 to 1.3 gb and accepts photos.[^1]",
+      "your app reads a different file each time. qwen3.8-flash costs less for new input during deepseek's peak hours.[^models.qwen3.8-flash.api_input_per_mtok][^models.deepseek-flash.api_input_per_mtok]"
+    ],
+    "dusk_title": "deepseek",
+    "dusk": [
+      "you ask lots of short questions about the same long document and can wait for off-peak rates.[^models.deepseek-flash.cached_input_per_mtok]",
+      "you want to download the exact flash model behind the api. deepseek publishes v4.1 flash under the mit licence.[^models.deepseek-flash.api_id][^models.deepseek-flash.open_weights]",
+      "you need more room for a reply than qwen4-max allows, even with thinking on.[^3][^4]"
+    ]
+  },
+  "compare": {
+    "h": "how do qwen and deepseek compare?",
+    "intro": "qwen and deepseek both offer a chat app and models you can download. ollama is an app for running those models on your computer. api prices are in us dollars per million tokens as of 28 december 2026.",
+    "cols": [
+      "Qwen",
+      "DeepSeek"
+    ],
+    "rows": [
+      {
+        "label": "which to run at home",
+        "cells": [
+          "qwen3.5-4b for text and screenshots",
+          "deepseek r1 8b for text-only reasoning"
+        ],
+        "src": [1, 2]
+      },
+      {
+        "label": "ollama download and maximum context",
+        "cells": [
+          "`qwen3.5:4b` is 3.3 to 4.0 gb, up to 256k tokens",
+          "`deepseek-r1:8b` is 5.2 gb, up to 128k tokens"
+        ],
+        "src": [1, 2]
+      },
+      {
+        "label": "licence for that model",
+        "cells": [
+          "apache 2.0 for qwen3.5-4b",
+          "mit for deepseek r1-0528-qwen3-8b"
+        ],
+        "src": [5, 6]
+      },
+      {
+        "label": "larger open weights",
+        "cells": [
+          "qwen4-35b-a3b under apache 2.0",
+          "v4.1 flash and v4 pro under mit"
+        ],
+        "src": [7, 8, 9]
+      },
+      {
+        "label": "full repositories on hugging face",
+        "cells": [
+          "qwen4-35b-a3b, 114 gb",
+          "v4.1 flash (1214), 510 gb. v4 pro (0813), 893 gb"
+        ],
+        "src": [10, 11, 12]
+      },
+      {
+        "label": "who runs the chat app",
+        "cells": [
+          "nth power global tech singapore pte. ltd.",
+          "hangzhou deepseek artificial intelligence co., ltd."
+        ],
+        "src": [13, 14]
+      },
+      {
+        "label": "what can i do in chat?",
+        "cells": [
+          "search the web and make images or videos from a prompt",
+          "search the web and ask questions about a link or a file"
+        ],
+        "src": [25, 26]
+      },
+      {
+        "label": "api context window",
+        "cells": [
+          "{{models.qwen3.8-flash.context_window}} on qwen3.8-flash and qwen4-max",
+          "{{models.deepseek-flash.context_window}} on v4.1 flash and v4 pro"
+        ],
+        "src": [4, 15]
+      },
+      {
+        "label": "maximum output per api call",
+        "cells": [
+          "qwen3.8-flash allows {{models.qwen3.8-flash.max_output}}. qwen4-max allows {{models.qwen4-max.max_output}}. thinking uses part of that allowance",
+          "up to 393,216 tokens on chat completions for either model, provided the prompt leaves enough room"
+        ],
+        "src": [3, 4, 16]
+      },
+      {
+        "label": "api pricing per million tokens",
+        "cells": [
+          "alibaba cloud international (singapore). same rates at all hours",
+          "deepseek's own api. peak hours run from 01:00 to 04:00 and 06:00 to 10:00 utc, monday to friday except chinese public holidays. all other hours are off-peak"
+        ],
+        "src": [16, 17, 15]
+      },
+      {
+        "fact": "models.api_input_per_mtok",
+        "of": ["qwen3.8-flash", "deepseek-flash"],
+        "label": "flash input, uncached"
+      },
+      {
+        "fact": "models.cached_input_per_mtok",
+        "of": ["qwen3.8-flash", "deepseek-flash"],
+        "label": "flash input, cache hit"
+      },
+      {
+        "fact": "models.api_output_per_mtok",
+        "of": ["qwen3.8-flash", "deepseek-flash"],
+        "label": "flash output"
+      },
+      {
+        "fact": "models.api_input_per_mtok",
+        "of": ["qwen4-max", "deepseek-v4-pro"],
+        "label": "max vs pro input, uncached"
+      },
+      {
+        "label": "max vs pro input, cache hit",
+        "cells": [
+          "see the alibaba cloud console for qwen4-max",
+          "{{models.deepseek-v4-pro.cached_input_per_mtok}}"
+        ],
+        "src": [18, 15]
+      },
+      {
+        "fact": "models.api_output_per_mtok",
+        "of": ["qwen4-max", "deepseek-v4-pro"],
+        "label": "max vs pro output"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which model should i run on my laptop?",
+      "md": "start with qwen3.5-4b for everyday use. the download is smaller than deepseek r1 8b and you can show qwen a screenshot of an error.[^1][^2] deepseek r1 8b needs the error as text.[^2]\n\nchoose `deepseek-r1:8b` in ollama if you want a small model trained on deepseek's reasoning.[^2] the full name includes qwen because deepseek trained qwen3 8b on examples of how deepseek r1 worked through problems.[^6]\n\nthe download size tells you how much disk space to set aside. you also need memory for the conversation. with less than 24 gib of video memory, ollama defaults to 4k tokens of context.[^19] if qwen3.5-4b runs out of memory on a long document, qwen suggests reducing the context window.[^5]"
+    },
+    {
+      "h": "why is the qwen4 download so large?",
+      "md": "the 3b in qwen4-35b-a3b means about 3 billion parameters are active at each step. the download includes the parts the model needs for other steps too.[^7] even the compressed `Q4_K_M` version in ollama takes 37 gb.[^21]\n\nqwen counts 35 billion parameters in the main model. hugging face counts 57 billion across the whole release, including extra weights for recognising word patterns and predicting several tokens ahead.[^7][^24]\n\ndeepseek v4.1 flash uses 8 billion parameters per token to read and 16 billion to write. the main model holds 552 billion.[^20] using deepseek v4.1 flash through the api saves you the 510 gb download from hugging face.[^11][^15]"
+    },
+    {
+      "h": "which api costs less at peak and off-peak?",
+      "md": "qwen3.8-flash costs less than deepseek v4.1 flash for an uncached question and answer with equal token counts.[^16][^15] even at peak, deepseek v4 pro charges less than qwen4-max for both uncached input and output.[^17][^15]\n\ndeepseek v4.1 flash can cost less when you keep asking about the same file. both apis give a discount when they can reuse the start of a prompt. put the document first and the changing question last. neither api guarantees a cache hit.[^18][^22]\n\nour example covers questions about one handbook, with qwen's automatic cache and deepseek's standard cache.[^18][^22] we assume the same totals for each api and compare the bill inside and outside [deepseek's peak hours](/ai-plans/deepseek).[^16][^15]\n\n```text\nexample totals across all requests, in millions of tokens\ncached input  100\nnew input       2\noutput          2\n\nqwen3.8-flash, international\ncached   100 × {{models.qwen3.8-flash.cached_input_per_mtok}} = $1.60\nfresh      2 × {{models.qwen3.8-flash.api_input_per_mtok}} = $0.30\noutput     2 × {{models.qwen3.8-flash.api_output_per_mtok}} = $0.94\nall day  $1.60 + $0.30 + $0.94 = $2.84\n\ndeepseek v4.1 flash, off-peak / peak\ncached  100 × ({{models.deepseek-flash.cached_input_per_mtok}}) = $0.30 / $0.60\nfresh     2 × ({{models.deepseek-flash.api_input_per_mtok}}) = $0.30 / $0.60\noutput    2 × ({{models.deepseek-flash.api_output_per_mtok}}) = $1.20 / $2.40\noff-peak  $0.30 + $0.30 + $1.20 = $1.80\npeak      $0.60 + $0.60 + $2.40 = $3.60\n```\n\nfor the handbook, deepseek wins off-peak and qwen wins at peak. to [estimate your deepseek bill](/ai-plans/api-or-plan), use the cache hits the api reports. the second question can still cost the full input rate even if the document hasn't changed.[^22]"
+    },
+    {
+      "h": "where do my chats go?",
+      "md": "qwen sends your prompts to alibaba cloud for processing in singapore.[^13] deepseek says it collects, processes and stores personal data in china.[^14]\n\nqwen may train on content after removing identifying details.[^13] email `privacy@qwen.com` to opt out. qwen still trains on feedback you send after opting out.[^products.qwen.training_on_your_chats]\n\ndeepseek uses personal data for training. the right to opt out depends on where you live. deepseek takes requests at `privacy@deepseek.com`.[^14]\n\nif a file must stay on your computer, neither hosted chat fits. a [self-hosted ai agent](/guides/self-hosted-ai-agent) can still send prompts to a remote api. use a local model and keep the file out of web searches and remote tools."
+    }
+  ],
+  "method": "we read the makers' model cards, api rates and app policies on 28 december 2026. the laptop downloads come from ollama. the larger file sizes cover each maker's whole repository on hugging face. the example holds token counts constant to isolate the price difference.",
+  "faq": [
+    {
+      "q": "can i use qwen and deepseek without paying?",
+      "a": "yes. both offer chat without a subscription.[^products.qwen.free_use][^products.deepseek.free_use] the token prices apply when software calls the api.[^16][^15]"
+    },
+    {
+      "q": "is qwen or deepseek better for coding from a screenshot?",
+      "a": "qwen4-max and deepseek v4.1 flash can both read a screenshot through the api.[^17][^15] deepseek v4 pro can't. for a bug report with an image, use `{{models.deepseek-flash.api_id}}` on deepseek.[^15]"
+    },
+    {
+      "q": "does qwen publish qwen4-max on hugging face?",
+      "a": "no. qwen's public qwen4 collection lists qwen4-35b-a3b and its fp8 version.[^24] alibaba cloud offers qwen4-max through model studio.[^models.qwen4-max.where_you_get_it]"
+    },
+    {
+      "q": "can i download the same flash model i use on the api?",
+      "a": "yes for deepseek. the `{{models.deepseek-flash.api_id}}` api serves the v4.1 flash release of 14 december 2026.[^models.deepseek-flash.released][^models.deepseek-flash.api_id] deepseek publishes those weights under the mit licence.[^models.deepseek-flash.open_weights] qwen's download is qwen3.8-flash-next. the hosted qwen3.8-flash builds on that model and adds built-in tools.[^23]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "ollama's qwen3.5 downloads, inputs and context sizes",
+      "url": "https://ollama.com/library/qwen3.5",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "ollama's deepseek r1 downloads and the models behind them",
+      "url": "https://ollama.com/library/deepseek-r1",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "deepseek chat completions and the exact output limit",
+      "url": "https://api-docs.deepseek.com/api/create-chat-completion",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "alibaba cloud's context and output limits for qwen",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/text-generation-model",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "qwen3.5-4b model card and licence",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-4B",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "deepseek r1-0528-qwen3-8b model card and licence",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "qwen4-35b-a3b architecture and licence",
+      "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "deepseek v4.1 flash december release and licence",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "deepseek v4 pro august release and licence",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "qwen4-35b-a3b files",
+      "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/tree/main",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "deepseek v4.1 flash 1214 files",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/tree/main",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "deepseek v4 pro 0813 files",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813/tree/main",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "qwen privacy policy and the role of alibaba cloud",
+      "url": "https://qwen.ai/privacypolicy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "deepseek privacy policy, data controller and training choices",
+      "url": "https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "deepseek api model versions, features and peak rates",
+      "url": "https://api-docs.deepseek.com/quick_start/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "alibaba cloud's qwen3.8-flash rates and limits",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "alibaba cloud's qwen4-max rates and inputs",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "alibaba cloud's cache rules and pricing exceptions",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/context-cache",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how ollama picks a context length from available memory",
+      "url": "https://docs.ollama.com/context-length",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "deepseek v4.1 flash architecture and active parameters",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "ollama's qwen4 download formats and sizes",
+      "url": "https://ollama.com/library/qwen4",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how deepseek counts cache hits and misses",
+      "url": "https://api-docs.deepseek.com/guides/kv_cache",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "qwen on the difference between flash-next and the hosted flash model",
+      "url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "qwen's public qwen4 releases on hugging face",
+      "url": "https://huggingface.co/Qwen/models?search=Qwen4",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "qwen chat features",
+      "url": "https://qwen.ai/qwenchat",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "deepseek's app features and model updates",
+      "url": "https://api-docs.deepseek.com/updates",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

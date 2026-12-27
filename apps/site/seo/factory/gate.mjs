@@ -24,6 +24,7 @@ export function lint(r) {
   }
   if (/\bdusk bot\b[^.\n]{0,40}\bis (?:an? )?(?:fully )?open[- ]source/i.test(text)) out.push('calls dusk bot open source');
   if (/\b(?:we|i)(?:'ve| have)? (?:tested|tried|measured|benchmarked|timed)\b|\bin our tests?\b/i.test(text)) out.push('says something was tested');
+  if ([...(r.table?.rows || []), ...(r.compare?.rows || [])].some((row) => (row.cells || []).some((c) => /```/.test(c)))) out.push('a table cell holds a code block, which gets cut off: use `one line` in the cell, or put the block in the text');
   if (/nothing to report/i.test(text)) out.push('says "nothing to report", which the publish check reads as an empty page');
   if (/grok bot's own/i.test(JSON.stringify(r))) out.push('says "grok bot\'s own", which the repo\'s own test refuses');
   const order = [r.answer, ...(r.verdict ? strings(r.verdict) : []), ...(r.table ? strings(r.table) : []), ...(r.compare ? strings(r.compare) : []), ...strings(r.sections), ...strings(r.steps), ...strings(r.faq)].filter(Boolean).join('\n');

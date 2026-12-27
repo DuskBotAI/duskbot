@@ -1,0 +1,238 @@
+{
+  "path": "/vs/claude-vs-claude-code",
+  "type": "comparison",
+  "title": "Claude vs Claude Code and what each can do on your computer",
+  "nav": "claude vs claude code",
+  "h1": "claude vs claude code",
+  "description": "Claude chat, Claude Desktop and Claude Code share usage limits on one plan. See which can edit your files, run tests or click in your apps.",
+  "keyword": "claude vs claude code",
+  "keywords": [
+    "claude code vs claude",
+    "claude code vs desktop",
+    "claude desktop vs claude code"
+  ],
+  "tags": [
+    "claude",
+    "claude code",
+    "claude desktop",
+    "comparison"
+  ],
+  "related": [
+    "/ai-plans/claude",
+    "/ai-plans/claude-limits",
+    "/guides/claude-subscription-vs-api",
+    "/vs/claude-chat-vs-cowork",
+    "/claude-code-from-your-phone"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "claude",
+    "name": "Claude",
+    "url": "https://claude.com"
+  },
+  "art": {
+    "label": "Claude / Claude Code",
+    "props": [
+      "p-folder",
+      "s-computer"
+    ],
+    "bubble": "which file changes?"
+  },
+  "og_line": "one account, shared limits, different access.",
+  "answer": "use claude chat to write a draft or understand an error.[^products.claude.what_it_is] use claude code, anthropic's coding agent, to fix a bug in your project and run the tests.[^4] claude desktop includes chat and a code tab that runs the same agent as the terminal.[^agents.claude-desktop.what_it_is] on pro, max or ultra, all three share one claude account and one set of usage limits.[^1][^plans.claude.facts.shared]",
+  "verdict": {
+    "them_title": "claude",
+    "them": [
+      "you can show the problem in a few lines of code. you'd like to make the edit yourself.",
+      "you want a spreadsheet you can download without giving claude access to the folder it came from.[^5]"
+    ],
+    "dusk_title": "claude code",
+    "dusk": [
+      "you know what broke, but you don't know which file to open.[^agents.claude-code.what_it_is]",
+      "you want to see what changed line by line and leave comments on the fix.[^agents.claude-desktop.best_for]"
+    ]
+  },
+  "compare": {
+    "h": "what can each touch on your computer?",
+    "intro": "upload a file to claude chat and the original stays put.[^5] connect a folder to cowork, claude's tool for longer tasks, and claude can edit the originals. even a task you start on the web can reach that folder while claude desktop is open.[^6]",
+    "cols": [
+      "Claude web chat with Desktop closed",
+      "Claude Desktop",
+      "Claude Code in a local terminal"
+    ],
+    "rows": [
+      {
+        "label": "when to open it",
+        "cells": [
+          "get an explanation or a revised document",
+          "organize files in cowork or review changes in the code tab",
+          "fix a bug or pass a build log straight from a script"
+        ],
+        "src": [5, 7, 3, 12]
+      },
+      {
+        "label": "files it can read",
+        "cells": [
+          "uploads and files in apps you connect",
+          "connected folders in cowork. the project you choose in the code tab",
+          "your working folder, including changes you haven't committed to git"
+        ],
+        "src": [7, 3, 4]
+      },
+      {
+        "label": "can it edit the original on disk?",
+        "cells": [
+          "no. you download the revised copy",
+          "yes. cowork can save to connected folders. the code tab can edit your local project",
+          "yes. commands can even change files outside the project"
+        ],
+        "src": [5, 6, 3, 13]
+      },
+      {
+        "label": "where code runs",
+        "cells": [
+          "in claude's separate workspace, even on the free plan",
+          "in the cloud for new cowork tasks. on your computer for local code sessions",
+          "on your computer, with your installed tools and tests"
+        ],
+        "src": [5, 11, 4]
+      },
+      {
+        "label": "can it click in desktop apps on pro, max or ultra?",
+        "cells": [
+          "no",
+          "yes, with approval on windows or macos 14 and up. no on linux",
+          "only in an interactive session on macos 14 and up, with your approval"
+        ],
+        "src": [6, 3, 8]
+      },
+      {
+        "label": "which personal plan?",
+        "cells": [
+          "chat starts on the free plan",
+          "chat on every plan. cowork and code on pro, max or ultra",
+          "pro, max or ultra with your claude login"
+        ],
+        "src": [9, 1]
+      },
+      {
+        "label": "which usage limits apply?",
+        "cells": [
+          "your claude plan's limits",
+          "chat, cowork and code share the same limits",
+          "the same account limits with a claude login. separate billing with an api key"
+        ],
+        "src": [1, 2, 7]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "do i need a second subscription for claude code?",
+      "md": "no. claude's free plan includes chat but leaves out claude code.[^agents.claude-code.free_way_in][^9] [claude pro](/ai-plans/claude) is the first personal plan that covers both.[^products.claude.coding_tool]\n\nif you hit your plan limit in the terminal, switching to chat won't reset it.[^plans.claude.facts.shared] on pro and max, the session limit resets five hours after your first message.[^plans.claude.facts.five_hour] your weekly limit has its own reset time. look under usage in settings to see when your [claude limits](/ai-plans/claude-limits) reset.[^plans.claude.facts.weekly]\n\nto stay within your subscription, sign in with your claude account and leave usage credits off.[^1] on pro, max and ultra, those credits pay for work beyond your limit at api rates.[^plans.claude.facts.credits] if you approve an api key in the terminal, claude code uses [separate api billing](/guides/claude-subscription-vs-api) even while you have plan usage left.[^agents.claude-code.sign_in][^1]"
+    },
+    {
+      "h": "can regular claude write and run code?",
+      "md": "yes. with file creation on, claude chat can run python or javascript in a private workspace.[^5] uploading a file doesn't give chat the rest of the project.[^6]\n\nsay your app splits the name `\"lee, sam\"` across two columns when it imports a csv file. claude chat can explain why splitting each row at every comma breaks a quoted name. claude code can find the importer in your project, fix it and add a test for that name.[^4]"
+    },
+    {
+      "h": "do i need the terminal if i have claude desktop?",
+      "md": "no. claude desktop installs its own copy of claude code. the code tab can show your running app beside the lines that changed. the terminal makes sense if you want to call claude code from a script.[^3]\n\nyou can switch halfway through a fix. once you close the terminal session, claude desktop can reopen the same conversation on that computer.[^3]\n\nfor a folder of documents, start with [chat or cowork](/vs/claude-chat-vs-cowork). anthropic is combining them on pro, max and ultra. if you no longer see a cowork button, ask in the chat box. the code tab stays separate.[^7]"
+    },
+    {
+      "h": "can claude code change files outside my project?",
+      "md": "yes. by default, a command that claude code runs locally can change any file you could edit yourself. the folder you picked tells claude where to start.[^agents.claude-code.sandbox][^4]\n\nchoose manual mode if you want claude code to ask before most edits and commands. in auto mode a model reviews actions for you.[^agents.claude-code.permission_default]\n\nif you want to compare a fix with your own work, give claude code a git worktree. that's a separate copy of the project with its own branch. the worktree keeps edits apart, but commands can still reach outside it.[^agents.claude-code.parallel_work][^agents.claude-code.sandbox]"
+    }
+  ],
+  "method": "we compared anthropic's help articles for personal plans with the claude code docs on 28 december 2026. for each way in, we looked at where commands run and which copy of a file claude can change.",
+  "faq": [
+    {
+      "q": "is claude code a different ai model?",
+      "a": "no. claude code is a {{agents.claude-code.what_it_is}}.[^agents.claude-code.what_it_is] a claude model can use the output of a failed test to decide which file to open next.[^4]"
+    },
+    {
+      "q": "what happens to a cowork task when i quit claude desktop?",
+      "a": "a cloud task keeps going, but claude loses access to the folders on your computer. leave claude desktop open if you want cowork to save the result back to a local folder.[^6]"
+    },
+    {
+      "q": "does local claude code work offline?",
+      "a": "no. local means the files and commands are on your computer. claude code still sends prompts and relevant code to the model provider. neither web chat nor local claude code fits a project that has to stay entirely offline.[^3][^10]"
+    },
+    {
+      "q": "can i use claude code without installing anything?",
+      "a": "yes. on pro, max or ultra, open claude code in a browser and connect a github repository. a cloud session can keep working with your laptop shut.[^agents.claude-code.runs_where] if you use [your phone to control a local session](/claude-code-from-your-phone), the computer running claude code has to stay on.[^agents.claude-code.remote_or_phone]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "claude help on plan sign-in and billing for claude code",
+      "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude help on shared usage and reset times",
+      "url": "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code in desktop and the terminal",
+      "url": "https://code.claude.com/docs/en/desktop",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how claude code uses models, files and commands",
+      "url": "https://code.claude.com/docs/en/how-claude-code-works",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "running code and editing files in claude chat",
+      "url": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how cowork reaches local files from the web",
+      "url": "https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's rollout of combined chat and cowork",
+      "url": "https://support.claude.com/en/articles/16761823-claude-cowork-and-chat-are-one-claude",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code computer use in the terminal",
+      "url": "https://code.claude.com/docs/en/computer-use",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude desktop features by plan",
+      "url": "https://claude.com/download",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "network connections for local claude code",
+      "url": "https://code.claude.com/docs/en/data-usage",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "where cowork runs code",
+      "url": "https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code for scripts and development tasks",
+      "url": "https://code.claude.com/docs/en/overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "what local claude code commands can change",
+      "url": "https://code.claude.com/docs/en/sandboxing",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

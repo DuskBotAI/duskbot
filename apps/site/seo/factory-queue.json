@@ -1203,10 +1203,7 @@
     "agents.openclaw",
     "commands.openclaw-sandbox"
    ],
-   "written": true,
-   "problems": [
-    "/vs/openclaw-vs-nemoclaw: filler or hype words: supplies"
-   ]
+   "written": true
   },
   {
    "order": 54,
@@ -1251,7 +1248,7 @@
     "commands.claude-code-agent-teams",
     "commands.claude-code-ultracode"
    ],
-   "written": false
+   "written": true
   },
   {
    "order": 56,
@@ -3379,5 +3376,5 @@
    "written": false
   }
  ],
- "written": 55
+ "written": 56
 }

@@ -1,0 +1,273 @@
+{
+  "path": "/guides/uninstall-claude-code",
+  "type": "guide",
+  "title": "How to uninstall Claude Code on Mac, Windows and Linux",
+  "nav": "uninstall claude code",
+  "h1": "how do i uninstall claude code?",
+  "description": "Uninstall Claude Code on Mac, Windows or Linux. Match the command to your install, keep your chats and find out why the .claude folder comes back.",
+  "keyword": "uninstall claude code",
+  "keywords": [
+    "how to uninstall claude code",
+    "remove claude code",
+    "claude code uninstall mac"
+  ],
+  "tags": [
+    "claude code",
+    "uninstall",
+    "how to"
+  ],
+  "related": [
+    "/guides/claude-skills",
+    "/guides/what-is-mcp"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "p-folder",
+      "s-computer"
+    ],
+    "bubble": "keep my chats"
+  },
+  "og_line": "remove the command and keep your chats.",
+  "answer": "to uninstall claude code, use the package manager that installed anthropic's coding assistant. for a native install, remove the launcher and the versions folder.[^commands.claude-code-uninstall.native_unix] on a mac, those paths are `~/.local/bin/claude` and `~/.local/share/claude/` by default. leave `~/.claude/` and `~/.claude.json` alone to keep your chats and settings.[^commands.claude-code-uninstall.leftovers]",
+  "table": {
+    "h": "which claude code uninstall command do i need?",
+    "intro": "if you're unsure how you installed claude code, start with this read-only report in your terminal.[^1]\n\n```sh\nclaude doctor\n```\n\n[export chats or sign out](#what-should-i-save-before-i-uninstall-claude-code) while claude code still runs. close your sessions before uninstalling. if you see several installs, [find the path](#why-does-claude-still-run-after-i-uninstall-it) before choosing a row.[^2] on linux, [removing the package source](#how-do-i-remove-the-claude-code-repository-on-linux) takes a separate step.[^1]\n\ncommands from the docs, read 28 december 2026.[^1][^2]",
+    "cols": [
+      "install or issue",
+      "look for",
+      "what to do"
+    ],
+    "rows": [
+      {
+        "label": "native on mac, linux or wsl",
+        "cells": [
+          "`~/.local/bin/claude` links to a saved version",
+          "[remove the launcher](#how-do-i-uninstall-claude-code-on-mac-linux-or-wsl) and the whole `~/.local/share/claude/` folder"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "homebrew, stable",
+        "cells": [
+          "the `claude-code` cask on mac",
+          "`brew uninstall --cask claude-code`"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "homebrew, latest",
+        "cells": [
+          "the `claude-code@latest` cask on mac",
+          "`brew uninstall --cask claude-code@latest`"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "native on windows",
+        "cells": [
+          "`claude.exe` in `%USERPROFILE%\\.local\\bin`",
+          "[remove the file in powershell](#how-do-i-uninstall-claude-code-on-windows) along with `%USERPROFILE%\\.local\\share\\claude`"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "winget",
+        "cells": [
+          "windows package `Anthropic.ClaudeCode`",
+          "`winget uninstall Anthropic.ClaudeCode`"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "global npm",
+        "cells": [
+          "npm lists `@anthropic-ai/claude-code` globally",
+          "`npm uninstall -g @anthropic-ai/claude-code`"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "older local npm",
+        "cells": [
+          "the launcher points into `~/.claude/local/`",
+          "[remove only the local subfolder](#why-does-claude-still-run-after-i-uninstall-it) to keep your chats"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      },
+      {
+        "label": "apt",
+        "cells": [
+          "`claude-code` package on debian or ubuntu",
+          "`sudo apt remove claude-code`"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "dnf",
+        "cells": [
+          "`claude-code` package on fedora or red hat enterprise linux",
+          "`sudo dnf remove claude-code`"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "apk",
+        "cells": [
+          "`claude-code` package on alpine linux",
+          "`apk del claude-code`"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "chats and settings",
+        "cells": [
+          "transcripts in `~/.claude/projects/`",
+          "keep [your settings](#what-files-does-claude-code-leave-behind) in `~/.claude/` and `~/.claude.json` too"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "the command still works",
+        "cells": [
+          "another copy or a shell alias",
+          "[find the remaining path](#why-does-claude-still-run-after-i-uninstall-it) in a new terminal"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "the folder returns",
+        "cells": [
+          "the vs code extension, jetbrains plugin or claude desktop",
+          "keep the folder or [uninstall those extensions and apps](#why-does-the-claude-folder-keep-coming-back) first"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i uninstall claude code on mac, linux or wsl?",
+      "md": "on a mac with homebrew, {{commands.claude-code-uninstall.homebrew}}. match the output below to the [stable or latest row](#which-claude-code-uninstall-command-do-i-need).[^commands.claude-code-uninstall.homebrew][^2]\n\n```sh\nbrew list --cask | grep claude-code\n```\n\nfor a native install on mac, linux or wsl, find the launcher first.[^2]\n\n```sh\nls -la ~/.local/bin/claude\n```\n\nan arrow pointing into `~/.local/share/claude/versions/` identifies a native install. if the file is missing, skip the next block and [look for an npm copy](#why-does-claude-still-run-after-i-uninstall-it).[^2]\n\nthese lines permanently delete the launcher and every version in the folder. if you replaced the launcher with your own script, save a copy first.[^commands.claude-code-uninstall.native_unix]\n\n```sh\nrm -f ~/.local/bin/claude\nrm -rf ~/.local/share/claude\n```"
+    },
+    {
+      "h": "how do i uninstall claude code on windows?",
+      "md": "use winget to remove its `Anthropic.ClaudeCode` package. for a native install, locate the file in powershell first.[^commands.claude-code-uninstall.winget][^2]\n\n```powershell\nTest-Path \"$env:USERPROFILE\\.local\\bin\\claude.exe\"\n```\n\nif you see `False`, skip the next block. for wsl, follow the [linux steps](#how-do-i-uninstall-claude-code-on-mac-linux-or-wsl) inside wsl.[^1][^2]\n\nonly continue if you see `True`. these lines permanently delete the windows program and all its installed versions.[^commands.claude-code-uninstall.native_windows]\n\n```powershell\nRemove-Item -Path \"$env:USERPROFILE\\.local\\bin\\claude.exe\" -Force\nRemove-Item -Path \"$env:USERPROFILE\\.local\\share\\claude\" -Recurse -Force\n```"
+    },
+    {
+      "h": "what should i save before i uninstall claude code?",
+      "md": "export a chat as plain text from inside the conversation. save the file outside the folders you'll delete.[^4]\n\n```text\n/export\n```\n\nto resume the chat in claude code, keep its project folder under `~/.claude/projects/` too. transcripts can contain passwords or keys from command output.[^3]\n\nif you're handing over the computer, sign out in your terminal before uninstalling. this clears saved [mcp](/guides/what-is-mcp) logins and plugin secrets. skip this step to keep your connections.[^5]\n\n```sh\nclaude auth logout\n```\n\ndeleting `~/.claude/` can leave your claude code login in the mac keychain. on linux and windows, the folder contains your login in `.credentials.json` by default. keep backups private.[^6]"
+    },
+    {
+      "h": "what files does claude code leave behind?",
+      "md": "your personal files stay in your home folder (`~` on mac and linux, `%USERPROFILE%` on windows). if you set `CLAUDE_CONFIG_DIR`, look there instead.[^3]\n\n- `~/.claude/CLAUDE.md` holds your instructions across projects. copy `~/.claude/skills/` to keep [skills you wrote](/guides/claude-skills).[^3]\n- `~/.claude/settings.json` holds permissions, hooks and model preferences.[^3]\n- `~/.claude.json` sits beside the folder. it holds account details, trusted projects and personal mcp server settings.[^3]\n- `~/.claude/projects/` contains the `.jsonl` transcripts and each project's memory folder. `~/.claude/history.jsonl` alone gives you your prompts without claude's replies.[^3]\n- `~/.claude/file-history/` holds copies of files before claude edited them. keep these for checkpoint restores.[^3]\n- on mac and linux, look in `~/.cache/claude/` for staged downloads and `~/.local/state/claude/` for lock files.[^2]\n\nleave the `.claude/` folder inside your project alone. teammates may share its settings and the `.mcp.json` file beside it. the `.claude/worktrees/` folder can even contain copies of your code with unfinished edits.[^3][^7]"
+    },
+    {
+      "h": "why does claude still run after i uninstall it?",
+      "md": "another install or a shell alias can keep the command working. in a fresh terminal, ask for the version.[^commands.claude-code-uninstall.still_runs]\n\n```sh\nclaude --version\n```\n\na missing command means the shell can't find claude code. a version number means another copy still works.[^2]\n\non mac, linux or wsl, list the remaining paths and match each to the table.[^2]\n\n```sh\nwhich -a claude\n```\n\nin windows powershell, use this instead.[^2]\n\n```powershell\nwhere.exe claude\n```\n\non mac or linux, look in `~/.zshrc` or `~/.bashrc` for an old `claude` alias. remove only the line pointing to the old copy. reopen the terminal.[^2]\n\nglobal npm removal leaves older local copies alone. on mac or linux, compare the local folder with npm's global list.[^2]\n\n```sh\nls -la ~/.claude/local/\nnpm -g ls @anthropic-ai/claude-code 2>/dev/null\n```\n\nthe command for your system permanently deletes the `local` subfolder. skip this unless you found the old npm install there.[^2]\n\n**mac or linux**\n\n```sh\nrm -rf ~/.claude/local\n```\n\n**windows powershell**\n\n```powershell\nRemove-Item -Recurse -Force \"$env:USERPROFILE\\.claude\\local\"\n```"
+    },
+    {
+      "h": "why does the .claude folder keep coming back?",
+      "md": "the vs code extension, jetbrains plugin and claude desktop each recreate `~/.claude/` the next time they run.[^commands.claude-code-uninstall.recreated]\n\nkeep the folder if you use those apps. otherwise, uninstall them first. in vs code, open **extensions**, choose **claude code**, then **uninstall**.[^1][^8]\n\nstop here to keep your data. the next commands permanently delete local chats, settings, tool permissions and mcp connections across projects. [save what you need](#what-should-i-save-before-i-uninstall-claude-code) first.[^commands.claude-code-uninstall.leftovers]\n\n**mac, linux or wsl** with default paths\n\n```sh\nrm -rf ~/.claude\nrm ~/.claude.json\n```\n\n**windows powershell** with default paths\n\n```powershell\nRemove-Item -Path \"$env:USERPROFILE\\.claude\" -Recurse -Force\nRemove-Item -Path \"$env:USERPROFILE\\.claude.json\" -Force\n```"
+    },
+    {
+      "h": "how do i remove the claude code repository on linux?",
+      "md": "removing a linux package leaves its repository in place. keep it if you plan to reinstall.[^1]\n\nfor **apt**, this deletes the claude code source list and signing key.[^1]\n\n```sh\nsudo rm /etc/apt/sources.list.d/claude-code.list /etc/apt/keyrings/claude-code.asc\n```\n\nfor **dnf**, this deletes the claude code repository file.[^1]\n\n```sh\nsudo rm /etc/yum.repos.d/claude-code.repo\n```\n\nfor **apk**, save a copy of the system repository list first. these lines edit that list and delete the claude code signing key.[^1]\n\n```sh\nsed -i '\\|downloads.claude.ai/claude-code/apk|d' /etc/apk/repositories\nrm /etc/apk/keys/claude-code.rsa.pub\n```"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i delete one project's claude code history without uninstalling?",
+      "a": "yes. replace `~/work/my-repo` with your project path in both commands. the first previews the files without deleting anything.[^commands.claude-code-uninstall.project_purge][^3]\n\n```sh\nclaude purge ~/work/my-repo --dry-run\n```\n\nstop at the preview to keep your data. confirming the next command permanently deletes that project's local chats, memory, tasks and file history. temporary images and older settings backups can remain.[^3]\n\n```sh\nclaude purge ~/work/my-repo\n```"
+    },
+    {
+      "q": "why did the claude code extension reinstall itself in vs code?",
+      "a": "connecting claude code to an open vs code window from an external terminal can reinstall the extension. to prevent that, set `autoInstallIdeExtension` to `false` in `~/.claude.json` before you uninstall the extension again.[^5]"
+    },
+    {
+      "q": "does removing the vs code extension uninstall the claude command?",
+      "a": "no. the vs code chat panel uses its own copy of claude code. the terminal command comes from a separate install. both can read the same conversations and settings.[^8]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic on installing and uninstalling claude code",
+      "url": "https://code.claude.com/docs/en/setup",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on finding duplicate installs and older npm copies",
+      "url": "https://code.claude.com/docs/en/troubleshoot-install",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on the .claude folders, local history and project cleanup",
+      "url": "https://code.claude.com/docs/en/claude-directory",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code commands for saving a conversation",
+      "url": "https://code.claude.com/docs/en/commands",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on returning vs code extensions and saved logins",
+      "url": "https://code.claude.com/docs/en/vs-code-troubleshooting",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "where claude code stores login credentials",
+      "url": "https://code.claude.com/docs/en/authentication",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on files in claude code worktrees",
+      "url": "https://code.claude.com/docs/en/worktrees",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on uninstalling the vs code extension",
+      "url": "https://code.claude.com/docs/en/vs-code-settings",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

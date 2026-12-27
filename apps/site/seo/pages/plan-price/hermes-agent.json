@@ -1,0 +1,117 @@
+{
+  "path": "/ai-plans/hermes-agent",
+  "type": "plan-price",
+  "vendor": "hermes",
+  "title": "Hermes Agent pricing: Nous plans or your own hosting",
+  "nav": "hermes agent pricing",
+  "h1": "how much does hermes agent cost?",
+  "description": "Hermes Agent Plus is {{hermes.plus.month}} a month with a cloud agent and model use included. How that compares with hosting it yourself.",
+  "keyword": "hermes agent pricing",
+  "keywords": [
+    "hermes agent pricing",
+    "hermes agent hosting",
+    "hermes agent cost",
+    "nous portal pricing"
+  ],
+  "answer": "hermes agent has a $0 plan, then plus at {{hermes.plus.month}} a month, super at {{hermes.super.month}} and ultra at {{hermes.ultra.month}}. paid plans include model use and one cloud agent. you can also host it yourself: a managed server is {{hermes.vm1.renew_month}} a month at the renewal price, but then you pay for the model as well. for most single users, plus is the simpler bill.[^hermes-plans]",
+  "tags": [
+    "hermes agent",
+    "hosting",
+    "pricing"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/openclaw",
+    "/alternatives/hermes-agent",
+    "/vs/openclaw-vs-hermes-agent",
+    "/ai-plans/api-or-plan"
+  ],
+  "art": {
+    "label": "Hermes agent",
+    "props": [
+      "s-cloud",
+      "s-server"
+    ],
+    "bubble": "hosting is the small part"
+  },
+  "og_line": "one bill from nous, or two of your own.",
+  "sections": [
+    {
+      "h": "the nous plans",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "hermes.free",
+          "hermes.plus",
+          "hermes.super",
+          "hermes.ultra"
+        ],
+        "cols": [
+          "month",
+          "usage",
+          "read"
+        ]
+      },
+      "md": "**the agent, the models and the machine sit on one bill.**"
+    },
+    {
+      "h": "usage for each dollar",
+      "show": {
+        "t": "value",
+        "plans": [
+          "hermes.plus",
+          "hermes.super",
+          "hermes.ultra"
+        ]
+      },
+      "md": "**plus and super are the same rate. ultra is the same again.** you get five times the use for five times the money, and ten for ten. moving up buys room and, on ultra, a bigger machine."
+    },
+    {
+      "h": "hosting it yourself",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "hermes.vm1"
+        ],
+        "cols": [
+          "first",
+          "renew",
+          "usage",
+          "read"
+        ]
+      },
+      "md": "**the server is the cheap half.** this is one host that sells hermes ready to run. its price leaves out the model."
+    },
+    {
+      "h": "nous or your own host?",
+      "md": "```text\nnous plus          {{hermes.plus.month}} a month, model use included\nyour own server    {{hermes.vm1.renew_month}} + a chatgpt plus plan {{chatgpt.plus.month}} = {{sum hermes.vm1.renew_month chatgpt.plus.month}}\nyour own server    {{hermes.vm1.renew_month}} + api tokens, no ceiling\n```\n\n- **take nous plus** if you hold no other ai plan.\n- **host it** if you already pay for chatgpt. then the server is the only new cost.\n- **use the desktop app** if one computer is enough. it is on the download page at no cost."
+    },
+    {
+      "h": "limits to plan around",
+      "md": "{{quote hermes.facts.resets}} so three meters run at once. a heavy monday can hit the daily one with the month barely touched. nous doesn't print the size of any of them.\n\nthe $0 plan uses only models that cost nothing and has no cloud machine."
+    },
+    {
+      "h": "another way to get the same thing",
+      "md": "hermes suits people who like a terminal and want one agent.\n\ndusk bot is a chat app for several, each with its own job. it can bring a hermes setup over from the same computer: persona, memory, skills and routines. logins don't come along. the app is free for personal use, and a cloud computer is $20 a month without model use.[^dusk-cloud]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "is hermes agent free?",
+      "a": "the software is, and there is a $0 plan limited to free models. cloud hosting starts at {{hermes.plus.month}} a month.[^hermes-plans]"
+    },
+    {
+      "q": "does hermes plus include the ai?",
+      "a": "yes. paid plans include use in hermes agent and a list of models.[^hermes-plans]"
+    },
+    {
+      "q": "how big a server does hermes need?",
+      "a": "nous gives its plus users 4 gb of ram and 25 gb of disk. that is a fair starting size for your own.[^hermes-plans]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

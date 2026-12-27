@@ -1,0 +1,96 @@
+{
+  "path": "/ai-plans/codex-vs-cursor",
+  "type": "plan-tools",
+  "title": "Codex vs Cursor: your ChatGPT plan or a new subscription",
+  "nav": "codex vs cursor",
+  "h1": "codex vs cursor: do you need a second subscription?",
+  "description": "Codex comes with ChatGPT Plus at {{chatgpt.plus.month}}. Cursor now comes with an X plan, and GPT models in it are billed on top. What that does to the bill for the same work.",
+  "keyword": "codex vs cursor",
+  "keywords": [
+    "codex vs cursor",
+    "cursor vs codex",
+    "openai codex vs cursor"
+  ],
+  "answer": "if you pay for chatgpt plus, you already have codex, so start there. it runs in the terminal, your editor and the cloud. cursor is now sold as grok build, from {{grok.plus.month}} a month, and gpt models in it cost extra on premium at {{grok.premium.month}} and up. choose cursor for its editor and tab completion. don't buy it to run gpt models.[^x-pricing]",
+  "tags": [
+    "codex",
+    "cursor",
+    "coding",
+    "comparison"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/codex",
+    "/ai-plans/cursor",
+    "/ai-plans/claude-code-vs-cursor",
+    "/ai-plans/codex-vs-opencode"
+  ],
+  "art": {
+    "label": "Codex",
+    "props": [
+      "s-computer",
+      "s-key"
+    ],
+    "bubble": "look in your chatgpt plan"
+  },
+  "og_line": "you may already own the answer.",
+  "sections": [
+    {
+      "h": "side by side",
+      "show": {
+        "t": "versus",
+        "plans": [
+          "chatgpt.plus",
+          "grok.plus",
+          "grok.premium"
+        ],
+        "cols": [
+          "month",
+          "year",
+          "usage",
+          "tool",
+          "read"
+        ]
+      }
+    },
+    {
+      "h": "gpt models, both ways",
+      "md": "**codex includes them. cursor meters them.** twenty of our example hours on gpt-6.2 sol:\n\n```text\ncodex on plus        {{chatgpt.plus.month}}, if the weekly limit holds\ncursor on premium    {{grok.premium.month}} + 20 x {{job gpt-6.2-sol coding}} = {{withhours grok.premium.month gpt-6.2-sol 20}}\n```\n\nthat uses openai's list price. xai's rate for the same model may differ."
+    },
+    {
+      "h": "what cursor has that codex doesn't",
+      "md": "an editor of its own. completions while you type. several models in one picker. a team view of changes.\n\nand {{grok.plus.month}} a month is a low price for an editor with an agent, if grok's models are good enough for you."
+    },
+    {
+      "h": "what codex has that cursor doesn't",
+      "md": "- a published range of messages per model, so you can plan.[^codex-pricing]\n- chatgpt itself, with images, voice and research.\n- cloud tasks and github review on the same plan.\n- use in other tools: openai lists apps and open projects that may use your chatgpt plan.[^chatgpt-signin]"
+    },
+    {
+      "h": "pick by situation",
+      "md": "| you | pick |\n| --- | --- |\n| already pay for chatgpt | codex |\n| already pay for x premium | cursor, it is included |\n| type most of your own code | cursor |\n| hand over tasks and review | codex |\n| want both | codex's extension inside the cursor editor |"
+    },
+    {
+      "h": "codex after hours",
+      "md": "since codex is a command-line app, other software can start it. dusk bot does: you text a bot from your phone, it runs codex on your computer with your sign-in, and sends back the result. cursor isn't supported there. the work counts toward your chatgpt allowance.[^dusk-start]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i use codex inside cursor?",
+      "a": "codex has an ide extension, included from plus.[^codex-pricing] anthropic's help page counts cursor among the vs code forks, which take the same extensions.[^claude-code-plan]"
+    },
+    {
+      "q": "is codex or cursor cheaper?",
+      "a": "cursor has the lower entry at {{grok.plus.month}}. for gpt models, codex on plus is cheaper because they are included.[^codex-pricing]"
+    },
+    {
+      "q": "do i need chatgpt pro for codex?",
+      "a": "no. plus covers the cli, editor and cloud. pro removes the five-hour limit.[^chatgpt-pro]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

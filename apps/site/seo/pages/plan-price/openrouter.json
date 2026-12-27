@@ -1,0 +1,92 @@
+{
+  "path": "/ai-plans/openrouter",
+  "type": "plan-price",
+  "vendor": "openrouter",
+  "title": "OpenRouter pricing: the fee, the minimum, the free tier",
+  "nav": "openrouter pricing",
+  "h1": "how much does openrouter cost?",
+  "description": "OpenRouter adds {{openrouter.standard.fee_pct}}% when you buy credit by card, with a minimum of {{openrouter.facts.min_fee}}. What a $5, $20 and $100 top-up really costs, and the free model limits.",
+  "keyword": "openrouter pricing",
+  "keywords": [
+    "openrouter pricing",
+    "openrouter fees",
+    "openrouter free tier",
+    "openrouter free models limit"
+  ],
+  "answer": "openrouter charges the model's own price and takes a {{openrouter.standard.fee_pct}}% fee when you buy credit by card, at least {{openrouter.facts.min_fee}}. crypto is {{openrouter.facts.crypto_pct}}% with no minimum. there is no monthly plan. models marked free allow {{openrouter.free.requests_day}} requests a day, or {{openrouter.facts.free_paid}} once you have bought {{openrouter.facts.ten}} credits. small top-ups cost the most, so buy in larger steps.[^openrouter-faq]",
+  "tags": [
+    "openrouter",
+    "api",
+    "pricing"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/deepseek",
+    "/ai-plans/api-or-plan",
+    "/ai-plans/kimi",
+    "/guides/best-model-for-openclaw"
+  ],
+  "art": {
+    "label": "Openrouter",
+    "props": [
+      "s-plug",
+      "s-coins"
+    ],
+    "bubble": "don't top up $5"
+  },
+  "og_line": "small top-ups pay the biggest fee.",
+  "sections": [
+    {
+      "h": "the plans",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "openrouter.free",
+          "openrouter.standard",
+          "openrouter.business"
+        ],
+        "cols": [
+          "month",
+          "usage",
+          "read"
+        ]
+      },
+      "md": "**no plan has a monthly price.** you pay a cut of each top-up."
+    },
+    {
+      "h": "what a top-up really costs",
+      "md": "**the minimum bites below about $15.** we worked these out from the published fee.\n\n| credit you want | fee by card | fee as a share |\n| --- | --- | --- |\n{{topups}}\n\nfees go on top of the credit you buy.[^openrouter-faq] buying $20 once beats $5 four times."
+    },
+    {
+      "h": "the free models",
+      "md": "- **{{openrouter.free.requests_day}} requests a day** to start. an agent can use that in one long task.\n- **{{openrouter.facts.free_paid}} a day** once you have ever bought {{openrouter.facts.ten}} credits. you don't have to spend them on anything else.\n- openrouter itself says the free ones are usually not suitable for production.[^openrouter-faq]\n\nthat makes a $10 top-up the best deal on the page."
+    },
+    {
+      "h": "using your own provider keys",
+      "md": "you can route your own keys through openrouter. it is without a fee up to a large monthly amount, then costs {{openrouter.facts.byok_pct}}% of what the call would have cost.[^openrouter-pricing] you give up nothing by starting this way, and you keep one place to see spending."
+    },
+    {
+      "h": "openrouter or a plan?",
+      "md": "**openrouter wins when you use many models a little.** a plan wins when you use one a lot. the line sits near {{jobs claude-sonnet-5-6 coding claude.pro.month}} example coding hours a month on claude sonnet, for a {{claude.pro.month}} plan. see [the full sums](/ai-plans/api-or-plan).\n\ndusk bot takes an openrouter key as one of its ais. each bot can use a different model on it. set a credit limit on the key first, since routines spend while you sleep.[^dusk-start]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "does openrouter mark up model prices?",
+      "a": "it says no. you pay the provider's listed price, and the fee sits on the credit purchase.[^openrouter-faq]"
+    },
+    {
+      "q": "do openrouter credits expire?",
+      "a": "openrouter keeps the right to expire unused credits a year after you buy them.[^openrouter-faq]"
+    },
+    {
+      "q": "what does openrouter business cost?",
+      "a": "a {{openrouter.business.fee_pct}}% fee in place of {{openrouter.standard.fee_pct}}%, for admin controls and routing rules.[^openrouter-pricing]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { resolvePlanRecord } from './plans/data.mjs';
 
 export const seoDir = path.dirname(fileURLToPath(import.meta.url));
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -21,6 +22,11 @@ export const TYPES = {
   routine: { kind: 'routine', hub: 'routines', words: 280, needs: ['routine', 'knobs', 'fails'] },
   glossary: { kind: 'glossary', hub: 'glossary', words: 200, needs: ['definition', 'example'] },
   tool: { kind: 'tool', hub: 'tools', words: 280, needs: ['tool', 'method'] },
+  // the ai plan pages: their numbers, sums and sources come from seo/facts/plans.json (seo/plans/)
+  'plan-price': { kind: 'plan', hub: 'plans', words: 300, needs: ['sections'] },
+  'plan-limits': { kind: 'plan', hub: 'plans', words: 300, needs: ['sections'] },
+  'plan-choice': { kind: 'plan', hub: 'plans', words: 300, needs: ['sections'] },
+  'plan-tools': { kind: 'plan', hub: 'plans', words: 300, needs: ['sections'] },
   // one composio action of a connected app: /integrations/<app>/<action>, listed on its app's page (seo/scripts/plan-actions.mjs)
   action: { kind: 'action', hub: 'integrations', words: 320, needs: ['action', 'what', 'uses', 'routine', 'steps', 'watch'] },
 };
@@ -51,6 +57,10 @@ export const HUBS = {
   glossary: { at: '/glossary', nav: 'glossary', title: 'Glossary: AI agent words in plain English / dusk bot',
     description: 'Short, plain definitions of the words around AI agents and bots, each with an example of what it means in practice.',
     h1: 'glossary', lede: 'the words around ai agents, in plain english, each with an example.', groups: [{ id: 'words', title: 'words', types: ['glossary'] }] },
+  plans: { at: '/ai-plans', nav: 'ai plans', title: 'AI plan prices and limits, compared and dated / dusk bot',
+    description: 'What Claude, ChatGPT, Gemini, Grok, Copilot and more cost and allow: every plan in one table, each price with its source and the day it was last read.',
+    h1: 'what ai plans cost and allow', lede: 'every plan in one table, each price with its source and the day we last read it. sort it, download it, or open a vendor for the limits and the sums.',
+    groups: [{ id: 'prices', title: 'prices, vendor by vendor', types: ['plan-price'] }, { id: 'limits', title: 'usage limits', types: ['plan-limits'] }, { id: 'choosing', title: 'which plan, and is it worth it', types: ['plan-choice'] }, { id: 'coding-tools', title: 'coding tools compared', types: ['plan-tools'] }] },
   tools: { at: '/tools', nav: 'free tools', title: 'Free tools for planning AI bots / dusk bot',
     description: 'Small free calculators and helpers for planning AI bots: what keeping one running costs, and more. They run in your browser.',
     h1: 'free tools', lede: 'small helpers that run in your browser. nothing you type leaves the page.', groups: [{ id: 'tools', title: 'tools', types: ['tool'] }],
@@ -77,6 +87,7 @@ export function loadRecords() {
       }
       if (rec.type !== type) throw new Error(`seo/pages/${type}/${file}: type is "${rec.type}" but the file sits in ${type}/`);
       if (!/^\/[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*){0,2}$/.test(rec.path || '')) throw new Error(`seo/pages/${type}/${file}: path "${rec.path}" is not a lowercase /address`);
+      if (TYPES[type].kind === 'plan') rec = resolvePlanRecord(rec);
       out.push({ ...rec, kind: TYPES[type].kind, hub: TYPES[type].hub, file: `seo/pages/${type}/${file}` });
     }
   }

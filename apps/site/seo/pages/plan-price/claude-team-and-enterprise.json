@@ -1,0 +1,125 @@
+{
+  "path": "/ai-plans/claude-team-and-enterprise",
+  "type": "plan-price",
+  "title": "Claude Team and Enterprise pricing, seat by seat",
+  "nav": "claude team and enterprise",
+  "h1": "what claude team and enterprise cost",
+  "description": "Claude Team is {{claude.team.month}} a seat, or {{claude.team.year_month}} paid yearly. Enterprise is {{claude.enterprise.year_month}} a seat plus every token at API rates. What a team of 5, 20 or 50 pays.",
+  "keyword": "claude team pricing",
+  "keywords": [
+    "claude team pricing",
+    "claude enterprise pricing",
+    "claude enterprise cost",
+    "claude team plan price per user"
+  ],
+  "answer": "claude team costs {{claude.team.month}} a seat each month, or {{claude.team.year_month}} paid yearly. a premium seat is {{claude.team_premium.month}}, or {{claude.team_premium.year_month}} yearly. enterprise looks cheaper at {{claude.enterprise.year_month}} a seat, but that covers access only. every message is billed on top at api rates, and you must take {{claude.enterprise.min_seats}} seats or more.",
+  "tags": [
+    "claude",
+    "team",
+    "enterprise",
+    "pricing"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/claude",
+    "/ai-plans/claude-code",
+    "/ai-plans/claude-limits",
+    "/ai-plans/chatgpt"
+  ],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "p-briefcase",
+      "p-receipt"
+    ],
+    "bubble": "read the seat line twice"
+  },
+  "og_line": "why the cheaper seat can cost more.",
+  "sections": [
+    {
+      "h": "the seats",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "claude.team",
+          "claude.team_premium",
+          "claude.enterprise"
+        ],
+        "cols": [
+          "month",
+          "year",
+          "seats",
+          "usage",
+          "read"
+        ]
+      },
+      "md": "**team includes usage. enterprise does not.** that one line decides most of the bill."
+    },
+    {
+      "h": "what a year costs before anyone types",
+      "show": {
+        "t": "seats",
+        "plans": [
+          "claude.team",
+          "claude.team_premium",
+          "claude.enterprise"
+        ],
+        "sizes": [
+          2,
+          5,
+          20,
+          50,
+          200
+        ]
+      },
+      "md": "**below {{claude.enterprise.min_seats}} people, enterprise still bills {{claude.enterprise.min_seats}} seats.** above it, the seat price matches a team standard seat. then the usage arrives."
+    },
+    {
+      "h": "how much usage to budget on enterprise",
+      "md": "**use anthropic's own number.** it reports {{claude.facts.code_month_low}} to {{claude.facts.code_month_high}} per developer per month for claude code in large companies.[^claude-code-costs]\n\n```text\nenterprise seat          {{claude.enterprise.year_month}}\n+ usage, low end        {{claude.facts.code_month_low}}\n= per developer, a month {{sum claude.enterprise.year_month claude.facts.code_month_low}}\npremium seat, yearly    {{claude.team_premium.year_month}}\n```\n\nfor heavy coders a premium seat is the cheaper line, while its limit holds. for people who ask a question a day, enterprise by the token can cost less than any seat with usage in it."
+    },
+    {
+      "h": "limits that surprise a team",
+      "show": {
+        "t": "facts",
+        "facts": [
+          [
+            "claude.facts.team_shared",
+            "a limit on the whole team"
+          ],
+          [
+            "claude.facts.ent_none",
+            "what an enterprise seat holds"
+          ],
+          [
+            "claude.facts.weekly",
+            "when the week starts over"
+          ]
+        ]
+      }
+    },
+    {
+      "h": "when to pick which",
+      "md": "- **2 to {{claude.team.max_seats}} people, ordinary use:** team, standard seats. give premium to the two or three who run out.\n- **you need audit logs, scim or custom retention:** enterprise. team does not have them.\n- **mostly light users:** ask for enterprise and model the tokens first.\n- **one person:** neither. pro is {{claude.pro.month}}.\n\nif the goal is a shared assistant and not more chat seats, dusk bot is another route. its team license is $30 a month with 2 seats, and each person still brings an ai plan.[^dusk-billing]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "what is the minimum for claude enterprise?",
+      "a": "{{claude.enterprise.min_seats}} seats, billed yearly.[^claude-pricing]"
+    },
+    {
+      "q": "can a team mix standard and premium seats?",
+      "a": "yes. anthropic lets an organization mix them and give premium to the people who need more.[^claude-team]"
+    },
+    {
+      "q": "does claude enterprise include usage?",
+      "a": "no. the seat fee covers access, and all use is billed at standard api rates.[^claude-enterprise]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

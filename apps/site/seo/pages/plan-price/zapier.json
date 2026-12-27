@@ -1,0 +1,110 @@
+{
+  "path": "/ai-plans/zapier",
+  "type": "plan-price",
+  "vendor": "zapier",
+  "title": "Zapier pricing: what tasks cost, with worked examples",
+  "nav": "zapier pricing",
+  "h1": "how much does zapier cost?",
+  "description": "Zapier starts at {{zapier.pro.year_month}} a month paid yearly for {{zapier.pro.tasks}} tasks. How to count tasks, what a 4-step Zap uses in a month, and when a bot is cheaper.",
+  "keyword": "zapier pricing",
+  "keywords": [
+    "zapier pricing",
+    "zapier cost",
+    "zapier task limit",
+    "zapier free plan",
+    "zapier professional price"
+  ],
+  "answer": "zapier costs {{zapier.pro.year_month}} a month on professional and {{zapier.team.year_month}} on team, both paid yearly. those are starting prices for {{zapier.pro.tasks}} and {{zapier.team.tasks}} tasks. the $0 plan has {{zapier.free.tasks}}. every action that works counts as one task, so a zap with four actions uses four. count your tasks before you pick a plan.[^zapier-pricing]",
+  "tags": [
+    "zapier",
+    "automation",
+    "pricing"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/n8n",
+    "/alternatives/zapier-agents",
+    "/ai-plans/openclaw",
+    "/guides/how-much-does-an-ai-agent-cost"
+  ],
+  "art": {
+    "label": "Zapier",
+    "props": [
+      "s-plug",
+      "p-chart"
+    ],
+    "bubble": "4 steps, 4 tasks"
+  },
+  "og_line": "count tasks first, then pick a plan.",
+  "sections": [
+    {
+      "h": "the plans",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "zapier.free",
+          "zapier.pro",
+          "zapier.team"
+        ],
+        "cols": [
+          "year",
+          "usage",
+          "seats",
+          "read"
+        ]
+      },
+      "md": "**the page opens on yearly prices.** paying monthly costs more, and the page prints that only after you flip a switch. we show what it prints."
+    },
+    {
+      "h": "count your tasks",
+      "md": "```text\ntasks a month = runs a day x actions in the zap x 30\n```\n\n| the zap | runs a day | actions | tasks a month | fits in |\n| --- | --- | --- | --- | --- |\n| new form lead to a sheet | 3 | 1 | 90 | the $0 plan |\n| new lead: sheet, crm, slack, email | 6 | 4 | 720 | professional, just |\n| every order: 5 steps | 20 | 5 | 3,000 | more than team's first tier |\n\ntriggers and looking for new data don't count.[^zapier-pricing] filters and formatters don't either."
+    },
+    {
+      "h": "what one task costs",
+      "md": "**a task is about {{cents zapier.pro}} on professional and {{cents zapier.team}} on team.** the bigger plan does not make tasks cheaper at its first tier. you buy team for shared connections and up to {{zapier.team.max_seats}} users.\n\nai steps can use more than one task each, so an ai zap costs more than its step count suggests.[^zapier-pricing]"
+    },
+    {
+      "h": "the rules to know",
+      "show": {
+        "t": "facts",
+        "facts": [
+          [
+            "zapier.facts.task",
+            "what counts"
+          ],
+          [
+            "zapier.facts.over",
+            "at the limit"
+          ],
+          [
+            "zapier.facts.mcp",
+            "zapier for ai agents"
+          ]
+        ]
+      }
+    },
+    {
+      "h": "zapier, or something else?",
+      "md": "- **a fixed rule between two apps:** zapier. it is hard to beat and needs no thought.\n- **thousands of runs with many steps:** n8n counts the run, not the steps. see [n8n pricing](/ai-plans/n8n).\n- **work that needs reading and judgement:** a bot.\n\ndusk bot doesn't count tasks. a bot reads the inbox, decides and drafts, on the ai plan you have. it is slower and less exact than a zap, so keep zapier for the plumbing. personal use on your own computer is free.[^dusk-billing]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "is zapier free?",
+      "a": "there is a $0 plan with {{zapier.free.tasks}} tasks a month and two-step zaps.[^zapier-pricing]"
+    },
+    {
+      "q": "what happens when i run out of tasks?",
+      "a": "with pay-per-task on, zaps keep running at a higher rate. with it off, they pause until the next period.[^zapier-pricing]"
+    },
+    {
+      "q": "does zapier mcp use tasks?",
+      "a": "calls are without charge until noon eastern on january 5, 2027. after that a successful call uses one task.[^zapier-pricing]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

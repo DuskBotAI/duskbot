@@ -110,6 +110,24 @@ Figures planned for pages whose text is still moving wait in `seo/art/article-ar
 - About AI vendors' own features and terms, use only `seo/facts/vendors.json` the same way.
 - Never invent: features, numbers, users, ratings, testimonials, measured results, quotes, dates. Example outputs are allowed only where the template labels them as examples, and must use made-up names (sam, priya, acme).
 
+## ai plan pages (`plan-price`, `plan-limits`, `plan-choice`, `plan-tools`)
+
+Every price, limit and date on `/ai-plans/...` comes from `seo/facts/plans.json`. Never type one into a record.
+
+- `{{claude.pro.month}}` prints a value; `{{claude.facts.weekly}}` and `{{claude.models.opus.in}}` work the same way. Sums: `{{sum a b}}`, `{{diff a b}}`, `{{ratio a b}}`, `{{year12 claude.pro}}`, `{{save claude.pro}}`, `{{job claude-opus-5-6 coding}}` and the rest of `FN` in `seo/plans/data.mjs`. A value nobody published stops the build.
+- `[^claude-pricing]` cites a source by its name in `plans.json`; the build numbers it and dates it. No `sources` field.
+- a section's `show` draws a table from the data (`seo/plans/template.mjs`): `plans`, `versus`, `facts`, `value`, `credits`, `breakeven`, `rates`, `seats`, `changes`, `calc`.
+- `holds`: when words say "half", "the same" or "twice", add the two sums that make it true. If a price breaks one, the page fails the gate until its words are rewritten.
+- a price goes in digits and tokens, a rule goes in the vendor's own words (`facts`).
+
+Refresh, once a day (needs `NIMBLE_API_KEY` or `~/.config/nimble/key`):
+
+```sh
+node apps/site/seo/plans/refresh.mjs --json        # add --dry-run to write nothing
+```
+
+Exit 0: all read, nothing changed. 10: prices changed, commit `plans.json`. 20: something is held or a page failed; what was read is still written, and `held`, `failed` and `rewrite` in the JSON say what a person must look at. 1: it broke, nothing written. A changed price needs two reads that agree; a jump over half is always held. Run one at a time. New value: add it to `plans.json` with `checked: null`, a `read` pattern (one captured number) or a `quote`, then run the refresh.
+
 ## claims the build refuses
 
 Never imply that an AI vendor endorses, approves or partners with Dusk Bot, and never call any AI free or unlimited (the

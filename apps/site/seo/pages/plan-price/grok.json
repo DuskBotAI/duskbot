@@ -1,0 +1,115 @@
+{
+  "path": "/ai-plans/grok",
+  "type": "plan-price",
+  "vendor": "grok",
+  "title": "Grok pricing: Plus, Premium, Super and Ultra explained",
+  "nav": "grok pricing",
+  "h1": "how much does grok cost?",
+  "description": "Grok costs {{grok.plus.month}} a month on Plus, {{grok.premium.month}} on Premium, {{grok.super.month}} on Super and {{grok.ultra.month}} on Ultra. What a dollar buys, and what SuperGrok owners should do.",
+  "keyword": "grok pricing",
+  "keywords": [
+    "grok pricing",
+    "supergrok price",
+    "grok premium price",
+    "x premium grok",
+    "grok subscription cost"
+  ],
+  "answer": "grok costs {{grok.plus.month}} a month on plus, {{grok.premium.month}} on premium, {{grok.super.month}} on super and {{grok.ultra.month}} on ultra. paying yearly takes about {{savepct grok.premium}} off. supergrok is no longer sold to new buyers, though old plans carry on. each step up gives more usage per dollar, which is unusual among ai plans.[^x-pricing]",
+  "tags": [
+    "grok",
+    "x",
+    "pricing"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/grok-limits",
+    "/ai-plans/is-supergrok-worth-it",
+    "/guides/grok-bot-pricing",
+    "/ai-plans/cursor"
+  ],
+  "art": {
+    "label": "Grok",
+    "props": [
+      "s-coins",
+      "p-megaphone"
+    ],
+    "bubble": "supergrok is now premium"
+  },
+  "og_line": "the bigger plan is the cheaper one, per use.",
+  "sections": [
+    {
+      "h": "the plans",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "grok.free",
+          "grok.plus",
+          "grok.premium",
+          "grok.super",
+          "grok.ultra"
+        ],
+        "cols": [
+          "month",
+          "year",
+          "usage",
+          "tool",
+          "read"
+        ]
+      },
+      "md": "**one subscription covers grok, grok build and x.** grok bot starts at premium."
+    },
+    {
+      "h": "usage for each dollar",
+      "show": {
+        "t": "value",
+        "plans": [
+          "grok.plus",
+          "grok.premium",
+          "grok.super",
+          "grok.ultra"
+        ]
+      },
+      "md": "**ultra costs {{ratio grok.ultra.month grok.plus.month}} times plus and gives {{grok.ultra.usage_x}} times the week.** claude's bigger plans don't do that.\n\npremium barely beats plus on this measure. you pay for premium to get grok bot, video and cloud agents, not cheaper chat."
+    },
+    {
+      "h": "if you have supergrok",
+      "md": "**you don't have to move.** xai says existing supergrok, grok build and x premium plans continue until you change or cancel them.[^x-pricing]\n\nif you do switch, eligible old plans are cancelled and the unused part comes back to you. one exception: a plan bought through apple. switching doesn't cancel it, so do that yourself or you pay twice.[^x-pricing]"
+    },
+    {
+      "h": "what costs extra",
+      "md": "- **other companies' models in grok build.** they use paid credit from the first request, even with a full week left.[^x-pricing]\n- **work past the week.** that needs prepaid credit. auto top-up stays off until you turn it on.[^x-credit]\n- **tax**, where it applies.\n\nfor the bot itself, see [what grok bot costs](/guides/grok-bot-pricing)."
+    },
+    {
+      "h": "what changed, and when",
+      "show": {
+        "t": "changes",
+        "vendors": [
+          "grok"
+        ]
+      }
+    },
+    {
+      "h": "grok in your own bots",
+      "md": "a grok plan can also run bots on your own computer. dusk bot takes grok as one of its ais, with your own sign-in. xai's terms apply, and the bots share your weekly pool. there's no charge for the app in personal use.[^dusk-start]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "is grok free?",
+      "a": "there is a $0 plan with limited chat and image requests. it leaves out video and grok bot.[^grok-pricing]"
+    },
+    {
+      "q": "does grok premium include x premium?",
+      "a": "yes. paid personal plans include x premium benefits once you connect your x account.[^x-pricing]"
+    },
+    {
+      "q": "can i still buy supergrok?",
+      "a": "no. the x subscription plans are the only new ones on sale.[^x-pricing]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

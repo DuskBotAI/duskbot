@@ -1,0 +1,96 @@
+{
+  "path": "/ai-plans/codex-vs-opencode",
+  "type": "plan-tools",
+  "title": "Codex vs OpenCode: the same ChatGPT plan, two tools",
+  "nav": "codex vs opencode",
+  "h1": "codex vs opencode: same plan, different tool",
+  "description": "A ChatGPT plan works in both Codex and OpenCode, so the price can be the same. What you give up in each, and what OpenCode Go adds.",
+  "keyword": "codex vs opencode",
+  "keywords": [
+    "codex vs opencode",
+    "opencode vs codex",
+    "opencode chatgpt plan"
+  ],
+  "answer": "your chatgpt plan works in both, so price doesn't have to decide it. codex is openai's own tool, with cloud tasks and github review built in. opencode is open source and lets you switch to other models when the allowance runs out. use codex if you live on gpt models. use opencode if you want a second model a keystroke away.[^opencode-providers]",
+  "tags": [
+    "codex",
+    "opencode",
+    "coding",
+    "comparison"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/codex",
+    "/ai-plans/claude-code-vs-opencode",
+    "/ai-plans/codex-vs-cursor",
+    "/ai-plans/openrouter"
+  ],
+  "art": {
+    "label": "Codex",
+    "props": [
+      "s-plug",
+      "s-computer"
+    ],
+    "bubble": "same plan works in both"
+  },
+  "og_line": "one plan, two ways to spend it.",
+  "sections": [
+    {
+      "h": "what you can pay",
+      "show": {
+        "t": "versus",
+        "plans": [
+          "chatgpt.plus",
+          "opencode.go",
+          "opencode.go_plus"
+        ],
+        "cols": [
+          "month",
+          "year",
+          "usage",
+          "tool",
+          "read"
+        ]
+      }
+    },
+    {
+      "h": "one plan in two tools",
+      "md": "openai runs a program that lets other tools use your plan. opencode is on the list of open projects.[^chatgpt-signin] opencode's docs say the use counts against your plan, so there is no second allowance.\n\nboth tools drain the same meter. switching to opencode when codex says stop will not help, unless you also switch model."
+    },
+    {
+      "h": "where the go plan fits",
+      "md": "**plus and go together cost {{sum chatgpt.plus.month opencode.go.month}}.** that buys gpt models for the hard parts and low-cost ones for the rest.\n\n```text\nchatgpt pro 100            {{chatgpt.pro_100.month}} a month\nplus + go                  {{sum chatgpt.plus.month opencode.go.month}} a month\nplus + go plus             {{sum chatgpt.plus.month opencode.go_plus.month}} a month\n```\n\nbefore you pay for pro, try that middle line for a month."
+    },
+    {
+      "h": "what you give up",
+      "md": "| leave codex and you lose | leave opencode and you lose |\n| --- | --- |\n| cloud tasks | a choice of model makers |\n| review on github and slack | source code you can read and change |\n| openai's newest features first | local models on your own machine |"
+    },
+    {
+      "h": "pick by situation",
+      "md": "- **you want it to work today, with one sign-in:** codex.\n- **you run out most weeks:** opencode, with go as the spare tyre.\n- **you want to run a model on your own computer:** opencode.\n- **your company needs one contract:** codex."
+    },
+    {
+      "h": "and if you want neither open",
+      "md": "dusk bot uses both under the hood. a bot can run on codex with your chatgpt sign-in or on opencode with another model, and you can change it later without losing its memory. you talk to it in a chat, not a terminal. for close work on code, the terminal is still better.[^dusk-start]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can opencode use my chatgpt plus plan?",
+      "a": "yes. its docs offer sign in with chatgpt, and use counts toward your plan.[^opencode-providers]"
+    },
+    {
+      "q": "is opencode open source?",
+      "a": "yes, its docs say so.[^opencode-docs] codex is openai's own tool."
+    },
+    {
+      "q": "does opencode give me more codex usage?",
+      "a": "no. it is the same allowance, spent from a different tool.[^opencode-providers]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

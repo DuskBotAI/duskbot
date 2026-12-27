@@ -1,0 +1,97 @@
+{
+  "path": "/ai-plans/claude-pro-vs-max",
+  "type": "plan-choice",
+  "title": "Claude Pro vs Max vs Ultra: when moving up pays off",
+  "nav": "claude pro vs max",
+  "h1": "claude pro vs max: which one do you need?",
+  "description": "Max is {{claude.max.usage_x}} times the use of Claude Pro for {{ratio claude.max.month claude.pro.month}} times the price. So the choice is about your limit, not value. A simple test that tells you which plan to buy.",
+  "keyword": "claude pro vs max",
+  "keywords": [
+    "claude pro vs max",
+    "claude max vs pro",
+    "claude max plan",
+    "claude ultra vs max"
+  ],
+  "answer": "stay on pro unless its limit stops you most days. max costs {{ratio claude.max.month claude.pro.month}} times as much and gives {{claude.max.usage_x}} times the use, so there is no discount for going bigger. ultra makes sense for long jobs, because verified accounts lose the five-hour limit. if you only run out now and then, usage credits on pro cost less than a year of max.[^claude-pricing]",
+  "tags": [
+    "claude",
+    "plans",
+    "comparison"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/claude",
+    "/ai-plans/is-claude-max-worth-it",
+    "/ai-plans/is-claude-pro-worth-it",
+    "/ai-plans/claude-limits"
+  ],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "s-signpost",
+      "s-clock"
+    ],
+    "bubble": "count the bad days"
+  },
+  "og_line": "no discount for going bigger.",
+  "sections": [
+    {
+      "h": "side by side",
+      "show": {
+        "t": "versus",
+        "plans": [
+          "claude.pro",
+          "claude.max",
+          "claude.ultra"
+        ],
+        "cols": [
+          "month",
+          "year",
+          "usage",
+          "tool",
+          "api",
+          "read"
+        ]
+      }
+    },
+    {
+      "h": "the test: count your bad days",
+      "md": "**for two weeks, note each day claude stopped you with work left.**\n\n- **0 to 2 days:** stay on pro.\n- **3 to 6 days:** stay on pro and turn on usage credits with a cap.\n- **7 or more, by the five-hour limit:** max.\n- **7 or more, mid-way through long runs:** ultra.\n- **stopped by the weekly limit in both weeks:** max at least. a refill at 2pm won't save you."
+    },
+    {
+      "h": "credits on pro, or max?",
+      "md": "**max costs {{diff claude.max.month claude.pro.month}} more a month.** that sum also buys api-rate use on top of pro.\n\n```text\n{{diff claude.max.month claude.pro.month}} / {{job claude-opus-5-6 coding}} an hour on opus    = about {{extra claude-opus-5-6}} extra hours\n{{diff claude.max.month claude.pro.month}} / {{job claude-sonnet-5-6 coding}} an hour on sonnet  = about {{extra claude-sonnet-5-6}} extra hours\n```\n\nneed fewer extra hours than that? pro with credits wins. the hour is our own example: 3 million tokens read, mostly from cache, and 40,000 written."
+    },
+    {
+      "h": "what max adds besides room",
+      "md": "- **fable inside the plan**, up to half your week. on pro it is paid by credits.\n- **{{claude.max.api_credit}} of api credit a month.** it is worth the money only if you build on the api. it can't be used in claude code.[^claude-code-plan]\n- **priority at busy times.**[^claude-pricing]\n\nbuild on the api already? then max costs you nothing extra in practice. few people are in that spot."
+    },
+    {
+      "h": "the yearly question",
+      "md": "pro has a yearly price and max doesn't. if you move up from a yearly pro, anthropic turns the unused part into credit on your account.[^claude-max] a year of pro is not wasted, then. it comes back as credit, not cash."
+    },
+    {
+      "h": "before you upgrade, move the background work",
+      "md": "routines and research runs often eat the week, not your own chats. put those on a second, cheaper ai and pro may be enough.\n\ndusk bot lets you do that per bot: one on claude, one on another plan or a local model. it doesn't raise your claude limit. it only stops the bots from using it.[^dusk-start]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "is claude max 5x or 20x?",
+      "a": "max is {{claude.max.usage_x}} times pro. the larger plan is now called ultra, and gives {{claude.ultra.usage_x}} times pro each week.[^claude-pricing]"
+    },
+    {
+      "q": "can i go from max back to pro?",
+      "a": "yes. plans are monthly, so you can drop down at the next renewal."
+    },
+    {
+      "q": "does max make claude smarter?",
+      "a": "no. pro has opus, sonnet and haiku as well. max adds use, and fable without extra charges.[^claude-pricing]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

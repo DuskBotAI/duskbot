@@ -1,0 +1,122 @@
+{
+  "path": "/ai-plans/chatgpt",
+  "type": "plan-price",
+  "vendor": "chatgpt",
+  "title": "ChatGPT pricing: Go, Plus, Pro and Business compared",
+  "nav": "chatgpt pricing",
+  "h1": "how much does chatgpt cost?",
+  "description": "ChatGPT costs {{chatgpt.go.month}} on Go, {{chatgpt.plus.month}} on Plus and {{chatgpt.pro_100.month}} to {{chatgpt.pro_500.month}} on Pro. What each step adds, with the limits OpenAI states and those it leaves out.",
+  "keyword": "chatgpt pricing",
+  "keywords": [
+    "chatgpt pricing",
+    "chatgpt plus price",
+    "chatgpt pro price",
+    "chatgpt go price",
+    "chatgpt business pricing"
+  ],
+  "answer": "chatgpt plus costs {{chatgpt.plus.month}} a month. go is {{chatgpt.go.month}}. pro now comes in three sizes: {{chatgpt.pro_100.month}}, {{chatgpt.pro_200.month}} and {{chatgpt.pro_500.month}}. business seats are {{chatgpt.business.month}}, or {{chatgpt.business.year_month}} paid yearly. everyday text chat has no fixed message cap on any plan, so you pay for reasoning, images, agents and codex.[^chatgpt-pricing]",
+  "tags": [
+    "chatgpt",
+    "pricing",
+    "plans",
+    "codex"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/chatgpt-limits",
+    "/ai-plans/chatgpt-plus-vs-pro",
+    "/ai-plans/codex",
+    "/ai-plans/is-chatgpt-plus-worth-it"
+  ],
+  "art": {
+    "label": "Chatgpt",
+    "props": [
+      "p-receipt",
+      "p-bubbles"
+    ],
+    "bubble": "pro has three prices"
+  },
+  "og_line": "go, plus, three sizes of pro, and business.",
+  "sections": [
+    {
+      "h": "personal plans",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "chatgpt.free",
+          "chatgpt.go",
+          "chatgpt.plus",
+          "chatgpt.pro_100",
+          "chatgpt.pro_200",
+          "chatgpt.pro_500"
+        ],
+        "cols": [
+          "month",
+          "usage",
+          "tool",
+          "read"
+        ]
+      },
+      "md": "**none of these has a yearly price on openai's pages.** you pay by the month and can stop any month."
+    },
+    {
+      "h": "what each step really adds",
+      "md": "- **free to go ({{chatgpt.go.month}}):** more uploads, images and voice. go may show ads.[^chatgpt-pricing]\n- **go to plus ({{diff chatgpt.plus.month chatgpt.go.month}} more):** the stronger reasoning models, dots, and codex outside the desktop app.\n- **plus to pro 100 ({{diff chatgpt.pro_100.month chatgpt.plus.month}} more):** the five-hour limit goes away and the week gets bigger.\n- **pro 100 to pro 500:** more week again, faster modes, and up to {{chatgpt.pro_500.api_credit}} of api credit a month.[^chatgpt-pro]\n\nthe jump that changes what you can do is go to plus. after that you buy room."
+    },
+    {
+      "h": "business seats",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "chatgpt.business",
+          "chatgpt.business_premium",
+          "chatgpt.enterprise"
+        ],
+        "cols": [
+          "month",
+          "year",
+          "seats",
+          "usage",
+          "read"
+        ]
+      },
+      "md": "**one person can start a business workspace.** it takes one paid seat. a premium seat has no five-hour limit.[^chatgpt-business]"
+    },
+    {
+      "h": "what openai does not say",
+      "md": "**pro's sizes are ranked, not measured.** the help page calls them \"lowest\", \"more\" and \"highest\". it gives no multiple of plus.[^chatgpt-pro]\n\nso nobody outside openai can tell you what the extra {{diff chatgpt.pro_500.month chatgpt.pro_200.month}} buys in messages. buy pro 100 first and watch settings, usage for a week."
+    },
+    {
+      "h": "what changed, and when",
+      "show": {
+        "t": "changes",
+        "vendors": [
+          "chatgpt"
+        ]
+      }
+    },
+    {
+      "h": "use the plan outside chatgpt",
+      "md": "**plus includes codex, and codex can work for a bot.** in dusk bot you sign in to openai's own codex cli with your chatgpt account. bots then draw on the same five-hour and weekly allowance as you do. the app costs nothing for personal use on your own computer.[^dusk-start]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "how much is chatgpt plus a year?",
+      "a": "{{year12 chatgpt.plus}}, paid as twelve months of {{chatgpt.plus.month}}. openai lists plus as billed monthly.[^chatgpt-plus]"
+    },
+    {
+      "q": "is chatgpt pro {{chatgpt.pro_100.month}} or {{chatgpt.pro_200.month}}?",
+      "a": "both exist, along with a {{chatgpt.pro_500.month}} tier. they differ in weekly usage and in which models run at the fastest speed.[^chatgpt-pro]"
+    },
+    {
+      "q": "does chatgpt plus include the api?",
+      "a": "no. api use is separate and billed on its own.[^chatgpt-plus]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

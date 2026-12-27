@@ -1,0 +1,106 @@
+{
+  "path": "/ai-plans/is-claude-pro-worth-it",
+  "type": "plan-choice",
+  "title": "Is Claude Pro worth it? What it adds over free, in numbers",
+  "nav": "is claude pro worth it",
+  "h1": "is claude pro worth {{claude.pro.month}} a month?",
+  "description": "Claude Pro adds Opus, Claude Code and research for {{claude.pro.month}} a month. When it pays for itself, when the $0 plan is enough, and when to buy the year.",
+  "keyword": "is claude pro worth it",
+  "keywords": [
+    "is claude pro worth it",
+    "claude pro worth it",
+    "claude pro vs free"
+  ],
+  "answer": "claude pro is worth it if you write, code or work with long files most weeks. it adds opus, claude code, research and scheduled tasks, and a bigger allowance. it isn't worth it for a few questions a day, because the $0 plan has sonnet, web search, files and memory. claude code alone can repay the {{claude.pro.month}} in about {{jobs claude-opus-5-6 coding claude.pro.month}} hours of coding.[^claude-pricing]",
+  "tags": [
+    "claude",
+    "worth it",
+    "plans"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/claude",
+    "/ai-plans/claude-pro-vs-max",
+    "/ai-plans/claude-pro-vs-chatgpt-plus",
+    "/ai-plans/claude-code"
+  ],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "p-magnifier",
+      "s-notebook"
+    ],
+    "bubble": "free is better than you think"
+  },
+  "og_line": "one good coding week pays for it.",
+  "sections": [
+    {
+      "h": "what pro adds",
+      "show": {
+        "t": "versus",
+        "plans": [
+          "claude.free",
+          "claude.pro"
+        ],
+        "cols": [
+          "month",
+          "year",
+          "usage",
+          "tool",
+          "read"
+        ]
+      },
+      "md": "**the $0 plan is not a demo.** it searches the web, makes files, remembers and connects to apps. so compare against that, not against nothing."
+    },
+    {
+      "h": "only on pro and up",
+      "md": "- opus, the stronger model\n- claude code, in the terminal and your editor\n- research\n- scheduled tasks\n- claude in chrome, and in microsoft 365 and google workspace\n- more than five projects[^claude-pricing]\n\nread that list again. if you'd use two of them weekly, buy it."
+    },
+    {
+      "h": "when claude code pays for the plan",
+      "show": {
+        "t": "breakeven",
+        "plans": [
+          "claude.pro"
+        ],
+        "models": [
+          "claude-opus-5-6",
+          "claude-sonnet-5-6",
+          "claude-haiku-5-5"
+        ]
+      },
+      "md": "**on an api key, these jobs would cost you this.**"
+    },
+    {
+      "h": "worth it, by person",
+      "md": "| you are | pro? |\n| --- | --- |\n| a developer, any level | yes |\n| a writer or analyst with long files | yes |\n| a student with two essays a month | try $0 first |\n| someone who asks it things on the phone | no |\n| a heavy user who hits limits daily | yes, then look at max |"
+    },
+    {
+      "h": "buy the month before the year",
+      "md": "the year saves {{save claude.pro}}, and it pays off after {{months claude.pro}} months. but anthropic says it may change limits at its discretion.[^claude-limits] and rivals ship something new each month.\n\nuse the first month as the test. if you opened it on 15 days or more, buy the year."
+    },
+    {
+      "h": "a second job for the same plan",
+      "md": "you pay for pro at 3am as well. claude has its own scheduled tasks. dusk bot adds bots you text, each with its own memory and job, using claude code under your sign-in. they share your limit, so one small routine is plenty on pro. the app costs nothing for personal use on your computer.[^dusk-billing]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "is claude's $0 plan enough?",
+      "a": "for light use, yes. it has sonnet and haiku, web search, files, memory and connectors, with a limited allowance.[^claude-pricing]"
+    },
+    {
+      "q": "does claude pro include claude code?",
+      "a": "yes, and it counts toward the same limit as your chats.[^claude-code-plan]"
+    },
+    {
+      "q": "is claude pro worth it for students?",
+      "a": "if you code or work through long readings weekly, yes. the plan pages we read show no student price."
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

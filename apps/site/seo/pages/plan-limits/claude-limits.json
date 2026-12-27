@@ -1,0 +1,123 @@
+{
+  "path": "/ai-plans/claude-limits",
+  "type": "plan-limits",
+  "title": "Claude usage limits: 5-hour, weekly, and what resets",
+  "nav": "claude usage limits",
+  "h1": "claude usage limits, plan by plan",
+  "description": "Every paid Claude plan has a five-hour and a weekly limit, except verified Ultra. What counts, when each resets, and what to do when you hit one.",
+  "keyword": "claude usage limits",
+  "keywords": [
+    "claude usage limits",
+    "claude weekly limit",
+    "claude pro limits",
+    "claude code limits",
+    "claude 5 hour limit"
+  ],
+  "answer": "claude has two limits. one covers five hours and starts with your first message. the other covers a week and resets at a fixed time set for your account. claude, claude code and cowork all share them. max gives {{claude.max.usage_x}} times pro on both. ultra gives {{claude.ultra.usage_x}} times the week, and verified accounts have no five-hour limit.[^claude-limits]",
+  "tags": [
+    "claude",
+    "usage limits",
+    "claude code"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/claude",
+    "/ai-plans/claude-pro-vs-max",
+    "/ai-plans/claude-code",
+    "/ai-plans/chatgpt-limits"
+  ],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "s-clock",
+      "p-shield"
+    ],
+    "bubble": "which wall did you hit?"
+  },
+  "og_line": "two clocks, one shared pool.",
+  "sections": [
+    {
+      "h": "the limits by plan",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "claude.free",
+          "claude.pro",
+          "claude.max",
+          "claude.ultra",
+          "claude.team",
+          "claude.team_premium"
+        ],
+        "cols": [
+          "month",
+          "usage",
+          "read"
+        ]
+      },
+      "md": "**anthropic publishes multiples, not message counts.** any page that gives you a number of messages is guessing."
+    },
+    {
+      "h": "the rules, in anthropic's words",
+      "show": {
+        "t": "facts",
+        "facts": [
+          [
+            "claude.facts.five_hour",
+            "the five-hour limit"
+          ],
+          [
+            "claude.facts.weekly",
+            "the weekly limit"
+          ],
+          [
+            "claude.facts.shared",
+            "what shares it"
+          ],
+          [
+            "claude.facts.fable",
+            "fable on max and ultra"
+          ],
+          [
+            "claude.facts.change",
+            "can it change?"
+          ]
+        ]
+      }
+    },
+    {
+      "h": "which wall did you hit?",
+      "md": "- **\"session limit\".** the five-hour one. it clears five hours after your first message, not after your last.\n- **\"weekly limit\".** waiting an evening won't help. the reset day sits in settings, usage.\n- **a fable limit.** other models still work. switch and carry on.\n- **a team limit.** some teams share a ceiling. you can be stopped with your own share unused.[^claude-limits]"
+    },
+    {
+      "h": "start the clock on purpose",
+      "md": "the five hours begin with your first message. so the time you send it decides when you get a fresh allowance.\n\n```text\nfirst message at 9:00    refill at 14:00\nfirst message at 7:00    refill at 12:00, and again at 17:00\n```\n\nsend one short message at 7 and a working day holds three windows, not two. the weekly limit still counts all of it."
+    },
+    {
+      "h": "ways to go further",
+      "md": "- start a new chat for each task. long chats are read again on every turn.\n- use sonnet for routine work and keep opus for the hard part.\n- lower the effort level when the job is simple.\n- turn off connectors you aren't using. they add tokens to each message.[^claude-limits]"
+    },
+    {
+      "h": "when you must keep going",
+      "md": "**usage credits carry on past the limit at api rates.** set a monthly cap first.[^claude-credits] an hour of our example coding work costs {{job claude-opus-5-6 coding}} on opus that way. if you pay that more than {{per claude.max.month claude.pro.month}} times a week, look at max.\n\nbots count too. dusk bot runs claude code under your sign-in, so a routine at 6am spends the same week you do. you can put one bot on a different ai to protect it.[^dusk-start]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "when does the claude weekly limit reset?",
+      "a": "at a fixed time each week that anthropic assigns to your account. you can see it under settings, usage.[^claude-limits]"
+    },
+    {
+      "q": "does claude code have its own limit?",
+      "a": "no. claude and claude code draw on the same one.[^claude-code-plan]"
+    },
+    {
+      "q": "how many messages does claude pro give?",
+      "a": "anthropic doesn't publish a number. it says the count depends on message length, files, model and features."
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

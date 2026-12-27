@@ -1,0 +1,94 @@
+{
+  "path": "/ai-plans/devin",
+  "type": "plan-price",
+  "vendor": "devin",
+  "title": "Devin pricing: Pro, Max and Teams, and the $0 way in",
+  "nav": "devin pricing",
+  "h1": "how much does devin cost?",
+  "description": "Devin costs {{devin.pro.month}} a month on Pro, {{devin.max.month}} on Max and {{devin.teams.month}} for a team of up to {{devin.teams.max_seats}}. What each allows, and when a ChatGPT plan covers the AI.",
+  "keyword": "devin pricing",
+  "keywords": [
+    "devin pricing",
+    "devin ai cost",
+    "devin pro price",
+    "devin teams pricing"
+  ],
+  "answer": "devin costs {{devin.pro.month}} a month on pro and {{devin.max.month}} on max. a team pays {{devin.teams.month}} a month in total, for up to {{devin.teams.max_seats}} people, plus the credits they use. there is a $0 plan with a light quota. pro is the first with cloud agents. devin can also run on your chatgpt plan, which may save you the bigger tier.[^devin-pricing]",
+  "tags": [
+    "devin",
+    "coding",
+    "pricing"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/codex",
+    "/ai-plans/claude-code",
+    "/ai-plans/cursor",
+    "/ai-plans/github-copilot"
+  ],
+  "art": {
+    "label": "Devin",
+    "props": [
+      "p-laptop",
+      "p-receipt"
+    ],
+    "bubble": "bring your chatgpt plan"
+  },
+  "og_line": "one team price, not one per seat.",
+  "sections": [
+    {
+      "h": "the plans",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "devin.free",
+          "devin.pro",
+          "devin.max",
+          "devin.teams"
+        ],
+        "cols": [
+          "month",
+          "seats",
+          "usage",
+          "read"
+        ]
+      },
+      "md": "**the team price is for the whole team.** most rivals charge that much for three or four seats."
+    },
+    {
+      "h": "what the team price hides",
+      "md": "{{devin.teams.month}} buys the workspace. the work itself draws on shared credits you pay for as you go.[^devin-pricing]\n\n```text\n5 people on teams     {{devin.teams.month}} a month + credits used\n5 people on pro       {{times devin.pro.month 5}} a month, a quota each\n5 copilot business    {{times copilot.business.month 5}} a month, credits included\n```\n\nteams is cheap for a group that uses devin now and then. for five heavy users, price the credits before you sign."
+    },
+    {
+      "h": "pro to max is a big step",
+      "md": "**max costs {{ratio devin.max.month devin.pro.month}} times pro, and devin won't say how much more you get.** the page says \"significantly higher quotas\" and gives no number.\n\npro lets you buy extra use at api pricing. so stay on pro, buy extra in a busy month, and move up only if the extra passes {{diff devin.max.month devin.pro.month}}."
+    },
+    {
+      "h": "the chatgpt route",
+      "md": "{{quote devin.facts.chatgpt}} appears on the free, pro, max and team offers. your chatgpt allowance then pays for the thinking. a {{chatgpt.plus.month}} plus plan next to devin pro is {{sum chatgpt.plus.month devin.pro.month}} a month, well short of max."
+    },
+    {
+      "h": "is it the right kind of tool?",
+      "md": "- **you want to hand over a ticket and get a pull request:** that is devin's job.\n- **you code beside the agent:** claude code or codex costs the same and keeps you closer.\n- **the work is not code:** neither fits well.\n\nfor inbox, research or a daily report, dusk bot runs bots on the claude or chatgpt plan you have. it won't replace a cloud engineer, and on your own computer it stops when the computer sleeps.[^dusk-billing]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "is devin free?",
+      "a": "there is a $0 plan with a light quota and limited models. it leaves out the full model list.[^devin-pricing]"
+    },
+    {
+      "q": "does devin charge per user?",
+      "a": "pro and max are for one person. teams is one monthly price for up to {{devin.teams.max_seats}} members.[^devin-pricing]"
+    },
+    {
+      "q": "does devin have a yearly price?",
+      "a": "the pricing page shows monthly prices only, so we list the yearly one as not published.[^devin-pricing]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

@@ -10,6 +10,7 @@ import { sceneId } from './art/scene.mjs';
 import { ownScene } from './art/own-scenes.mjs';
 import { figures } from './figures.mjs';
 import { linkPlan, bodyLinks, closestSection } from './links.mjs';
+import { planBlocks } from './plans/template.mjs';
 
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 export const day = (iso) => { const [y, m, d] = String(iso).split('-').map(Number); return `${d} ${MONTHS[m - 1]} ${y}`; };
@@ -65,6 +66,7 @@ const EXTRA_ORDER = {
   routine: ['mistakes', 'checklist', 'worked', 'decide', 'tip'],
   glossary: ['decide', 'mistakes', 'tip'],
   tool: ['mistakes', 'tip', 'quick'],
+  plan: ['decide', 'mistakes', 'tip'],
 };
 const EXTRA_LAYOUT = ['quick', 'worked', 'decide', 'checklist', 'mistakes', 'tip'];
 export function pickExtras(r) {
@@ -155,8 +157,12 @@ export function templates(ctx) {
     return section(`more a bot can do in ${appName}`, `<ul class="seo-actions">${list.map((o) => `<li><a href="${o.path}">${esc(o.nav || o.h1)}</a></li>`).join('')}</ul>${hubLink}`, 'seo-boiler seo-more');
   }
 
+  const plans = planBlocks({ esc, table, srcRefs, day });
   // the body each kind of page is built around
   const BODY = {
+    // sections that may open with a table drawn from seo/facts/plans.json (seo/plans/template.mjs)
+    plan: (r) => r.sections.map((s) => section(s.h, `${s.show ? plans.show(r, s.show, s.h) : ''}${s.md ? md(s.md) : ''}`)).join('\n'),
+
     guide: (r) => `${r.table ? section(r.table.h, `${r.table.intro ? md(r.table.intro) : ''}${table(r.table.cols.map(esc), r.table.rows.map((row) => [inline(row.label) + srcRefs(row.src), ...row.cells.map((c) => inline(c) || '')]), r.table.h)}`) : ''}${sections(r)}${r.steps ? section(r.steps.h, `<ol class="seo-steps">${r.steps.items.map((s) => `<li>${inline(s)}</li>`).join('')}</ol>`) : ''}`,
 
     compare: (r) => {
@@ -355,6 +361,7 @@ ${toc}
     const actBlock = acts.length ? `<section class="wrap seo-hub seo-hubs" aria-labelledby="actions"><h2 id="actions">what a bot can do, app by app</h2>${acts.map(([app, l]) => `<h3>${esc(app.nav || app.h1)}</h3><ul>${l.map((o) => `<li><a href="${o.path}">${esc(o.nav || o.h1)}</a></li>`).join('')}</ul>`).join('')}</section>` : '';
     const body = `<header class="phead wrap"><p class="crumb"><a href="/">dusk bot</a><span aria-hidden="true">/</span>${esc(hub.nav)}</p><h1>${esc(hub.h1)}</h1><p class="lede">${esc(hub.lede)}</p></header>
 <figure class="wrap seo-hub-hero"><img src="/art/seo/${sceneId(hub.at)}.webp" srcset="/art/seo/${sceneId(hub.at)}-660.webp 660w, /art/seo/${sceneId(hub.at)}.webp 1320w" sizes="(max-width: 760px) 100vw, 1160px" alt="${esc(HUBS[hub.id].alt)}" width="1320" height="528" fetchpriority="high" decoding="async"></figure>
+${hub.id === 'plans' ? plans.index(new Map(pages.filter((o) => o.type === 'plan-price' && o.vendor).map((o) => [o.vendor, o.path]))) : ''}
 ${groups.map(([g, l], i) => `<section class="wrap seo-hub" aria-labelledby="${g.id}"><h2 id="${g.id}">${esc(g.title)}</h2><ul class="seo-cards">${l.map((o) => card(o, i > 0 || l.indexOf(o) > 2)).join('')}</ul></section>`).join('\n')}
 ${actBlock}
 ${hub.intro ? `<section class="wrap seo-hub prose" aria-labelledby="${slug(hub.intro.h)}"><h2 id="${slug(hub.intro.h)}">${esc(hub.intro.h)}</h2>\n${md(hub.intro.md)}</section>` : ''}
@@ -362,5 +369,5 @@ ${others.length ? `<nav class="wrap seo-hubs" aria-label="more"><h2>more to read
     return { body, pages };
   }
 
-  return { page, hubPage, related };
+  return { page, hubPage, related, planDataset: plans.dataset };
 }

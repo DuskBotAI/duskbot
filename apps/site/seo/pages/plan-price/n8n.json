@@ -1,0 +1,109 @@
+{
+  "path": "/ai-plans/n8n",
+  "type": "plan-price",
+  "vendor": "n8n",
+  "title": "n8n pricing: cloud, self-hosted and the cost per run",
+  "nav": "n8n pricing",
+  "h1": "how much does n8n cost?",
+  "description": "n8n Cloud starts at {{n8n.starter.year_month}} a month paid yearly for 2,500 runs. Self-hosting is $0. The cost per run, the jump to Business, and Zapier compared.",
+  "keyword": "n8n pricing",
+  "keywords": [
+    "n8n pricing",
+    "n8n cloud pricing",
+    "n8n self hosted cost",
+    "n8n vs zapier cost"
+  ],
+  "answer": "n8n cloud costs {{n8n.starter.year_month}} a month on starter and {{n8n.pro.year_month}} on pro, paid yearly. it bills by workflow run, not by step. the community version is $0 if you run your own server. the gap to watch is business at {{n8n.business.year_month}} a month, which you still have to host yourself.[^n8n-pricing]",
+  "tags": [
+    "n8n",
+    "automation",
+    "pricing"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/zapier",
+    "/alternatives/n8n",
+    "/ai-plans/openclaw",
+    "/ai-plans/hermes-agent"
+  ],
+  "art": {
+    "label": "N8n",
+    "props": [
+      "s-server",
+      "p-chart"
+    ],
+    "bubble": "steps are free here"
+  },
+  "og_line": "one run is one run, however many steps.",
+  "sections": [
+    {
+      "h": "the plans",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "n8n.community",
+          "n8n.starter",
+          "n8n.pro",
+          "n8n.business"
+        ],
+        "cols": [
+          "year",
+          "usage",
+          "read"
+        ]
+      },
+      "md": "**prices are in euros on the page, as a us visitor sees it.** we leave them that way."
+    },
+    {
+      "h": "the cost of one run",
+      "md": "| plan | runs a month | cost of a thousand runs |\n| --- | --- | --- |\n| starter | {{thousand n8n.starter}} | {{perk n8n.starter}} |\n| pro | {{thousand n8n.pro}} | {{perk n8n.pro}} |\n| business | {{thousand n8n.business}} | {{perk n8n.business}} |\n\n**business costs more per run than pro.** you pay for single sign-on, environments and version control, not for volume."
+    },
+    {
+      "h": "the same job on n8n and zapier",
+      "md": "take a new-lead workflow with four actions, 20 times a day.\n\n```text\nn8n:    20 x 30      =   600 runs   fits starter, {{n8n.starter.year_month}} a month\nzapier: 20 x 30 x 4  = 2,400 tasks  over team's first {{zapier.team.tasks}}\n```\n\nthe more steps in a flow, the more n8n saves you. with one step, the gap closes. and n8n asks more of you to set up."
+    },
+    {
+      "h": "what self-hosting really costs",
+      "md": "the software is $0. you pay for a small server and your own time. updates, backups and a broken workflow at 11pm are yours.\n\na rough rule: if an hour of your time is worth more than {{n8n.starter.year_month}}, and the server takes an hour a month, starter is cheaper."
+    },
+    {
+      "h": "the rules to know",
+      "show": {
+        "t": "facts",
+        "facts": [
+          [
+            "n8n.facts.whole",
+            "users and workflows"
+          ],
+          [
+            "n8n.facts.regardless",
+            "what a run is"
+          ]
+        ]
+      }
+    },
+    {
+      "h": "when you don't want to build flows",
+      "md": "n8n is for people who like to see every step. if you would sooner describe the job in a sentence, look at a bot.\n\ndusk bot is that: you text a bot and it sets up the routine. it runs on your own computer for free, or your own server. it is less predictable than a drawn workflow, so keep n8n for anything that must happen the same way each time.[^dusk-billing] more in [n8n alternatives](/alternatives/n8n)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "is n8n free?",
+      "a": "the community version is, if you host it yourself. the cloud plans are paid, with a trial.[^n8n-pricing]"
+    },
+    {
+      "q": "does n8n charge per step?",
+      "a": "no. a run counts once, however many steps it has.[^n8n-pricing]"
+    },
+    {
+      "q": "what does n8n cost monthly?",
+      "a": "the page opens on yearly billing and says that saves {{n8n.facts.save}}%. we list the monthly price as not published because we could not read it there."
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

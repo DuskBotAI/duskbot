@@ -1,0 +1,95 @@
+{
+  "path": "/ai-plans/claude-code-vs-cursor",
+  "type": "plan-tools",
+  "title": "Claude Code vs Cursor: cost and limits after the change",
+  "nav": "claude code vs cursor",
+  "h1": "claude code vs cursor: which one to pay for",
+  "description": "Claude Code comes with Claude Pro at {{claude.pro.month}}. Cursor is now sold as Grok Build, and Claude models in it cost extra. What the same week of work costs in each.",
+  "keyword": "claude code vs cursor",
+  "keywords": [
+    "claude code vs cursor",
+    "cursor vs claude code",
+    "claude code or cursor"
+  ],
+  "answer": "if you want claude models, pay for claude code. it comes with claude pro at {{claude.pro.month}} a month and claude is inside the plan. cursor is now sold as grok build in the x subscription, from {{grok.plus.month}}. there, claude costs extra from the first request, on top of premium at {{grok.premium.month}}. pick cursor if you want an editor built around the agent and grok's own models suit you.[^x-pricing]",
+  "tags": [
+    "claude code",
+    "cursor",
+    "coding",
+    "comparison"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/claude-code",
+    "/ai-plans/cursor",
+    "/ai-plans/claude-code-vs-codex",
+    "/ai-plans/codex-vs-cursor"
+  ],
+  "art": {
+    "label": "Claude code",
+    "props": [
+      "s-computer",
+      "s-signpost"
+    ],
+    "bubble": "whose model, though?"
+  },
+  "og_line": "claude inside cursor now costs extra.",
+  "sections": [
+    {
+      "h": "side by side",
+      "show": {
+        "t": "versus",
+        "plans": [
+          "claude.pro",
+          "grok.premium"
+        ],
+        "cols": [
+          "month",
+          "year",
+          "usage",
+          "tool",
+          "read"
+        ]
+      }
+    },
+    {
+      "h": "ten hours of coding on claude opus, both ways",
+      "md": "```text\nclaude code on pro    {{claude.pro.month}}, if the week's limit holds\ncursor on premium     {{grok.premium.month}} + 10 x {{job claude-opus-5-6 coding}} = {{withhours grok.premium.month claude-opus-5-6 10}}\ncursor on grok        {{grok.premium.month}}, from the weekly pool\n```\n\nthe hour is our example, at anthropic's list price. xai sets its own rates for other companies' models, so your bill there can differ."
+    },
+    {
+      "h": "how they feel to use",
+      "md": "- **claude code** starts in a terminal. it also runs in vs code, jetbrains, a desktop app and the web.[^claude-code-docs] it works inside cursor too.\n- **cursor** is the editor. you see each change as it lands, and tab completion is part of it.\n\nif you review by reading diffs in an editor, cursor feels natural. if you hand over a task and come back, claude code does."
+    },
+    {
+      "h": "the move many people miss",
+      "md": "**you can keep the editor and change the engine.** claude code has an extension that runs in cursor.[^claude-code-plan] so a claude plan plus the $0 cursor tier gives you both.\n\nyou lose cursor's own agent features beyond the small $0 allowance. that can be a fair trade."
+    },
+    {
+      "h": "pick by situation",
+      "md": "| you | pick |\n| --- | --- |\n| want claude, all day | claude code on pro or max |\n| like tab completion most | cursor |\n| have an old cursor plan with claude in it | keep it, compare at renewal |\n| run agents on a server | claude code with an api key |"
+    },
+    {
+      "h": "when nobody is at the keyboard",
+      "md": "both are built for a person at a desk. for work that starts by itself, dusk bot can run claude code on a schedule and message you with the result. it doesn't run cursor. it uses your claude limit, so a big nightly job may cost you the morning.[^dusk-start]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "is claude code cheaper than cursor?",
+      "a": "for claude models, yes. they are included in claude pro and billed as extra in cursor.[^x-pricing]"
+    },
+    {
+      "q": "can i use claude code inside cursor?",
+      "a": "yes. anthropic lists cursor among the editors its extension supports.[^claude-code-plan]"
+    },
+    {
+      "q": "is cursor owned by xai now?",
+      "a": "cursor's pricing page opens grok's, and xai's docs call the app grok build. that is as far as the pages we read go."
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

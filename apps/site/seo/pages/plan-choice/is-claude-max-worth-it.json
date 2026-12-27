@@ -1,0 +1,106 @@
+{
+  "path": "/ai-plans/is-claude-max-worth-it",
+  "type": "plan-choice",
+  "title": "Is Claude Max worth it? The hours that justify $100",
+  "nav": "is claude max worth it",
+  "h1": "is claude max worth {{claude.max.month}} a month?",
+  "description": "Claude Max pays off at about {{jobs claude-opus-5-6 coding claude.max.month}} example coding hours a month on Opus. The sum behind that, three cheaper fixes to try first, and when Ultra is the better buy.",
+  "keyword": "is claude max worth it",
+  "keywords": [
+    "is claude max worth it",
+    "claude max worth it",
+    "claude max plan review",
+    "claude ultra worth it"
+  ],
+  "answer": "claude max is worth {{claude.max.month}} if claude code is part of your working day. at api prices, about {{jobs claude-opus-5-6 coding claude.max.month}} hours of our example coding session on opus cost the same. anthropic's own average for company developers is {{claude.facts.code_day}} a day, which passes the price of max in {{down claude.max.month claude.facts.code_day}} to {{up claude.max.month claude.facts.code_day}} working days. for chat only, it is hard to use that much.[^claude-code-costs]",
+  "tags": [
+    "claude",
+    "worth it",
+    "claude code"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/claude-pro-vs-max",
+    "/ai-plans/claude-code",
+    "/ai-plans/claude-limits",
+    "/ai-plans/claude"
+  ],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "p-chart",
+      "s-clock"
+    ],
+    "bubble": "do you code daily?"
+  },
+  "og_line": "eight working days, by the average.",
+  "sections": [
+    {
+      "h": "the break-even",
+      "show": {
+        "t": "breakeven",
+        "plans": [
+          "claude.max"
+        ],
+        "models": [
+          "claude-fable-5-2",
+          "claude-opus-5-6",
+          "claude-sonnet-5-6"
+        ]
+      },
+      "md": "**compare max with what the same work costs by the token.**"
+    },
+    {
+      "h": "check it against real spending",
+      "md": "```text\nanthropic's average      {{claude.facts.code_day}} per active day\n20 working days         {{times claude.facts.code_day 20}}\nclaude max              {{claude.max.month}}\nstill in your pocket    {{left claude.facts.code_day 20 claude.max.month}}\n```\n\nthat average comes from companies on api billing.[^claude-code-costs] it only holds for you if max's week is big enough for the same work. anthropic doesn't publish its size, so your first month is the test."
+    },
+    {
+      "h": "three cheaper things to try first",
+      "md": "1. **drop to sonnet for routine edits.** it costs half of opus per token, so the same allowance should stretch further.\n2. **clear the chat between tasks.** long threads get read again each turn.\n3. **turn on usage credits with a $30 cap.** if you never reach it, you never needed max."
+    },
+    {
+      "h": "max or ultra?",
+      "show": {
+        "t": "versus",
+        "plans": [
+          "claude.max",
+          "claude.ultra"
+        ],
+        "cols": [
+          "month",
+          "usage",
+          "api",
+          "read"
+        ]
+      },
+      "md": "**ultra costs double and doubles the week.** so it is not a better rate. it wins on one thing: verified accounts have no five-hour limit.\n\nbuy ultra if you start long runs and walk away. a run that stops at hour four and waits is the thing you are paying to avoid."
+    },
+    {
+      "h": "who should not buy it",
+      "md": "- you hit the limit once a fortnight.\n- you mostly chat. pro already has the same models, bar fable.\n- you want it for the api credit alone. buy api credit.\n- you buy for a group. a premium seat is {{claude.team_premium.year_month}} a month paid yearly, with admin controls."
+    },
+    {
+      "h": "use the whole week",
+      "md": "max is wasted if it sleeps when you do. some people give the quiet hours to a bot: a nightly test run, a morning summary of yesterday's pull requests.\n\ndusk bot can run those with claude code on your sign-in. on your own computer it needs the machine awake. on dusk cloud, from $20 a month, it doesn't.[^dusk-cloud]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "how many hours of claude code does max give?",
+      "a": "anthropic doesn't publish hours. it says {{claude.max.usage_x}} times pro, per five hours and per week.[^claude-pricing]"
+    },
+    {
+      "q": "can i buy max for one month?",
+      "a": "yes. it is sold monthly, with no yearly option.[^claude-pricing]"
+    },
+    {
+      "q": "does the {{claude.max.api_credit}} api credit make max free?",
+      "a": "only if you would spend it on the api anyway. it can't pay for claude code or chat.[^claude-code-plan]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

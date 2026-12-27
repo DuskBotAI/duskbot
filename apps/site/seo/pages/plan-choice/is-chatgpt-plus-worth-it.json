@@ -1,0 +1,104 @@
+{
+  "path": "/ai-plans/is-chatgpt-plus-worth-it",
+  "type": "plan-choice",
+  "title": "Is ChatGPT Plus worth it? A break-even you can check",
+  "nav": "is chatgpt plus worth it",
+  "h1": "is chatgpt plus worth {{chatgpt.plus.month}} a month?",
+  "description": "ChatGPT Plus costs {{perday chatgpt.plus.month}} a day. It pays off if you use reasoning, images or Codex every week. If you only chat, the $0 plan already does that without a cap.",
+  "keyword": "is chatgpt plus worth it",
+  "keywords": [
+    "is chatgpt plus worth it",
+    "chatgpt plus worth it",
+    "should i get chatgpt plus"
+  ],
+  "answer": "chatgpt plus is worth it if you use its stronger models, codex, images or dots every week. it isn't if you only ask everyday questions, since the $0 plan already has text chat without a fixed cap. at {{chatgpt.plus.month}} a month it needs to save you about {{mins chatgpt.plus.month 40}} minutes a month, if an hour of your time is worth $40.[^chatgpt-pricing]",
+  "tags": [
+    "chatgpt",
+    "worth it",
+    "plans"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/chatgpt",
+    "/ai-plans/chatgpt-plus-vs-pro",
+    "/ai-plans/claude-pro-vs-chatgpt-plus",
+    "/ai-plans/chatgpt-limits"
+  ],
+  "art": {
+    "label": "Chatgpt",
+    "props": [
+      "p-magnifier",
+      "s-coins"
+    ],
+    "bubble": "what did you use last week?"
+  },
+  "og_line": "chat alone is not a reason to pay.",
+  "sections": [
+    {
+      "h": "what you get that $0 and go don't",
+      "show": {
+        "t": "versus",
+        "plans": [
+          "chatgpt.free",
+          "chatgpt.go",
+          "chatgpt.plus"
+        ],
+        "cols": [
+          "month",
+          "usage",
+          "tool",
+          "read"
+        ]
+      }
+    },
+    {
+      "h": "the break-even, in minutes",
+      "md": "```text\nminutes to save each month = price / your hourly value x 60\n```\n\n| your hour is worth | minutes a month | a week |\n| --- | --- | --- |\n| $15 | {{mins chatgpt.plus.month 15}} | {{minsweek chatgpt.plus.month 15}} |\n| $25 | {{mins chatgpt.plus.month 25}} | {{minsweek chatgpt.plus.month 25}} |\n| $40 | {{mins chatgpt.plus.month 40}} | {{minsweek chatgpt.plus.month 40}} |\n| $80 | {{mins chatgpt.plus.month 80}} | {{minsweek chatgpt.plus.month 80}} |\n\nthe bar is low. the honest question is if the time saved comes from plus, or from chatgpt, which you can have for $0."
+    },
+    {
+      "h": "the break-even, in api use",
+      "show": {
+        "t": "breakeven",
+        "plans": [
+          "chatgpt.plus"
+        ],
+        "models": [
+          "gpt-6.3-astra",
+          "gpt-6.2-sol"
+        ]
+      },
+      "md": "**codex alone can cover the price.** about {{jobs gpt-6.2-sol coding chatgpt.plus.month}} of our example coding hours on sol cost {{chatgpt.plus.month}} on an api key."
+    },
+    {
+      "h": "worth it",
+      "md": "- you hit \"limit reached\" on images, files or thinking more than once a week.\n- you code, even a few hours a month.\n- you want a dot to look at your calendar or inbox each morning.\n- you would sign in to other tools with your chatgpt plan. eligible apps can use it.[^chatgpt-plus]"
+    },
+    {
+      "h": "not worth it",
+      "md": "- you ask a few questions a day. stay on $0.\n- you only want more images. go at {{chatgpt.go.month}} gives more, though it may show ads.\n- you want the api. plus doesn't include it.[^chatgpt-plus]\n- you already pay for claude or gemini and like it. a second chat window is not a new skill."
+    },
+    {
+      "h": "how to get more than chat out of it",
+      "md": "if plus sits idle at night, give it a job. dusk bot signs in to codex with your plan and runs routines: a morning brief, a weekly tidy of your notes. the runs use your allowance, and your computer has to be on.[^dusk-start] if you wouldn't use that, and you don't code, keep your {{chatgpt.plus.month}}."
+    }
+  ],
+  "faq": [
+    {
+      "q": "is chatgpt plus still worth it now that chat is unlimited?",
+      "a": "for chat alone, no. text chat has no fixed cap on the $0 plan. you pay for reasoning, tools, codex and dots.[^chatgpt-pricing]"
+    },
+    {
+      "q": "is go enough?",
+      "a": "if you want more uploads and images for {{chatgpt.go.month}}, yes. it leaves out codex in the terminal and the stronger models.[^codex-pricing]"
+    },
+    {
+      "q": "can i try plus for one month?",
+      "a": "yes. it is billed monthly and you can cancel before the next one.[^chatgpt-plus]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2
+}

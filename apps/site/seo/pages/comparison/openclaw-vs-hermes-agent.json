@@ -1,10 +1,10 @@
 {
   "path": "/vs/openclaw-vs-hermes-agent",
   "type": "comparison",
-  "title": "OpenClaw vs Hermes Agent: which one should you run?",
+  "title": "Hermes Agent vs OpenClaw: what they learn and what you pay",
   "nav": "openclaw vs hermes agent",
-  "h1": "openclaw vs hermes agent: which one should you run?",
-  "description": "OpenClaw reaches more chat apps. Hermes Agent writes its own skills and can be hosted from $20. Claude billing, phone apps, security and switching compared.",
+  "h1": "hermes agent vs openclaw: which should you run?",
+  "description": "OpenClaw and Hermes Agent both learn skills. See how to control edits, what your AI plan covers and why $4.99 hosting can cost more up front than $20.",
   "keyword": "hermes vs openclaw",
   "keywords": [
     "openclaw vs hermes",
@@ -36,35 +36,35 @@
     ],
     "bubble": "reach or memory?"
   },
-  "og_line": "more chat apps, or skills it writes itself.",
-  "answer": "pick openclaw if you want your assistant in the most chat apps, imessage included, with separate agents you route yourself. pick hermes agent if you want one that turns repeated jobs into its own skills, or one that somebody else hosts: nous runs it for you from $20 a month, and openclaw has no hosted plan. both are free, mit-licensed, and import each other's setup.[^1][^2][^3][^4][^5]",
+  "og_line": "both learn. who gets to edit the steps?",
+  "answer": "hermes agent and openclaw both write their own skills.[^8][^19] we make dusk bot for people who want several bots on their computer using a chatgpt or claude plan.[^20] choose openclaw if you want different agents answering work and family chats.[^6] it supports about 30 channels, including imessage.[^1] choose hermes to lock the instructions for a recurring job.[^21] nous hosts hermes from $20 a month.[^2]",
   "verdict": {
     "them_title": "openclaw",
     "them": [
-      "you live in imessage, signal, teams or something rarer. it lists around 30 chat channels.[^1]",
-      "you want a work agent and a home agent kept apart, each with its own accounts and workspace.[^6]",
-      "you want to use a claude pro plan. hermes won't take one.[^7]"
+      "you want your work and personal agents to have separate accounts and workspaces.[^6]",
+      "you need imessage. even with a server, you'll need a mac signed in to messages.[^22]",
+      "you have claude pro and can budget for extra usage. hermes won't accept that login.[^11][^7]"
     ],
     "dusk_title": "hermes agent",
     "dusk": [
-      "you do the same kinds of jobs again and again and want it to get better at them.[^8]",
-      "you want it running tonight without renting a server.[^2]",
-      "you want one phone app that reaches your laptop, your pc and a cloud machine.[^9]"
+      "you want the agent to improve a weekly report, then leave the instructions alone once they're right.[^21]",
+      "you want nous research to look after the server.[^2]",
+      "you want to switch between your laptop, pc and hermes cloud in one phone app.[^9]"
     ]
   },
   "compare": {
-    "h": "where they really differ",
-    "intro": "both have desktop apps, schedules, sub-agents and local models. those rows would only waste your time, so here are the ones that split them.",
+    "h": "how do openclaw and hermes agent differ?",
+    "intro": "openclaw's gateway can route your work slack to one agent and your personal telegram to another. run `openclaw agents list --bindings` to see those assignments.[^6] hermes can carry a conversation from one app to another.[^8] both have desktop apps, schedules, sub-agents and local models.[^14][^8]",
     "cols": [
       "OpenClaw",
       "Hermes Agent"
     ],
     "rows": [
       {
-        "label": "hosted by its maker",
+        "label": "hosting by the maker",
         "cells": [
-          "no. there is no paid tier or hosted service",
-          "yes. plus is $20 a month with usage and one cloud agent, 4 gb of ram"
+          "none. run it yourself or pay a [third-party host](/alternatives/openclaw-hosting)",
+          "nous portal plus includes model usage and one cloud agent with 4 gb ram and 25 gb disk for $20 a month"
         ],
         "src": [
           3,
@@ -72,32 +72,10 @@
         ]
       },
       {
-        "label": "your chatgpt plan",
+        "label": "chat channels",
         "cells": [
-          "works through chatgpt sign-in",
-          "works through chatgpt sign-in"
-        ],
-        "src": [
-          10,
-          7
-        ]
-      },
-      {
-        "label": "your claude plan",
-        "cells": [
-          "reuses a claude cli login. anthropic may bill it as extra usage",
-          "max only, and only on extra credits you buy. pro is refused"
-        ],
-        "src": [
-          11,
-          7
-        ]
-      },
-      {
-        "label": "chat apps",
-        "cells": [
-          "about 30, with imessage, signal, teams, line and wechat among them",
-          "telegram, discord, slack, whatsapp, signal and email up front"
+          "about 30, including imessage, signal, microsoft teams, line and wechat",
+          "telegram, discord, slack, whatsapp, signal and email, among others"
         ],
         "src": [
           1,
@@ -105,22 +83,32 @@
         ]
       },
       {
-        "label": "on your phone",
+        "label": "phone apps",
         "cells": [
-          "iphone (ios 26.2 or later) and android apps that need your own gateway running",
-          "iphone and android apps that also reach its cloud"
+          "iphone (ios 26.2 or later) and android. both need a running gateway",
+          "iphone and android. connect to your computer or hermes cloud[^9]"
         ],
         "src": [
           12,
-          13,
-          9
+          13
         ]
       },
       {
-        "label": "learning",
+        "label": "memory",
         "cells": [
-          "skills you install or write",
-          "writes a skill after a hard task and edits it as it goes"
+          "long-term notes in `MEMORY.md`, daily notes in separate files",
+          "by default, 2,200 characters for notes and 1,375 for your profile"
+        ],
+        "src": [
+          26,
+          27
+        ]
+      },
+      {
+        "label": "skills",
+        "cells": [
+          "write or install skills, or let skill workshop learn from corrections[^19]",
+          "saves the steps of a difficult task and revises them as it works"
         ],
         "src": [
           14,
@@ -128,10 +116,32 @@
         ]
       },
       {
-        "label": "moving in",
+        "label": "chatgpt sign-in",
         "cells": [
-          "imports from hermes, claude and codex",
-          "imports from openclaw, with a preview first"
+          "yes, through codex",
+          "yes, through codex"
+        ],
+        "src": [
+          10,
+          7
+        ]
+      },
+      {
+        "label": "claude sign-in",
+        "cells": [
+          "can reuse your claude cli login. anthropic may charge extra",
+          "max with purchased usage credits only. the plan allowance stays untouched"
+        ],
+        "src": [
+          11,
+          7
+        ]
+      },
+      {
+        "label": "imports",
+        "cells": [
+          "hermes agent, claude and codex",
+          "openclaw, with a preview before you confirm"
         ],
         "src": [
           15,
@@ -142,39 +152,47 @@
   },
   "sections": [
     {
-      "h": "start with the plan you already pay for",
-      "md": "this settles it for a lot of people, and most comparisons bury it.\n\n**on chatgpt:** either works.\n\n**on claude pro:** hermes says no. its docs call pro the plan that \"looks like it should work; it doesn't\".[^7] openclaw can use the claude login on your machine. its docs warn that anthropic may treat that as a third-party app and charge extra usage.[^11]\n\n**on claude max:** hermes connects, then spends only the extra credits you bought. the allowance in your plan stays untouched.[^7]\n\n**on an api key:** either works, and you pay by the token."
+      "h": "can openclaw learn from mistakes like hermes agent?",
+      "md": "**yes. both agents can turn a correction into instructions for the next job.**[^19][^8]\n\nsay a client pays a february invoice in march. memory can hold that fact. a skill tells the agent to group payments by the day the money arrived, even on next month's report.\n\n**openclaw** applies changes by default and gives you an undo button. to review background changes first, choose **propose** under **plugins → skill workshop**. review the drafts there or type `/learn drafts` in chat. the chat command won't work in a sandboxed session.[^19][^33]\n\n**hermes** also edits skills by default. some reddit users reported losing their own edits.[^16] type `/skills approval on` to review each change. to protect a particular skill, run `hermes curator lock <skill>` with its name. hermes can still use it, but can't rewrite it.[^21]"
     },
     {
-      "h": "one is a switchboard, the other is a student",
-      "md": "openclaw's centre is its gateway, one process that holds your sessions and connects every chat app. agents hang off it. if you want the family group, the work slack and your own telegram answered by different agents, that is what it's for.[^6]\n\nhermes puts the agent first. it saves what it worked out as a skill, then reuses and rewrites it.[^8] good when your work repeats. watch it if you hand-tune things, because some reddit users complain it rewrote skills they had edited.[^16]"
+      "h": "which costs less to run?",
+      "md": "**the software costs $0 either way.** you pay for any server you rent and for model usage outside your plan.[^3][^8]\n\nif you need hosting for three months, hermes cloud costs less up front than hostinger's $4.99 openclaw offer. nous bills monthly. hostinger collects two years at checkout.[^2][^23]\n\nhere's what you'd pay at 28 december 2026 prices, before extra ai charges.\n\n```text\nhermes cloud, 3 months     3 × $20   =  $60.00\nhermes cloud, 6 months     6 × $20   = $120.00\nopenclaw on hostinger     24 × $4.99 = $119.76\n```\n\nby month six you've paid about the same. you still have 18 months of hosting left with hostinger. it renews at $9.99 a month.[^23]"
     },
     {
-      "h": "what the security numbers can and cannot tell you",
-      "md": "on 28 december 2026 github showed 723 published advisories for openclaw, 14 of them critical, and 4 for hermes agent.[^17][^18]\n\nthat looks damning, and it's a poor way to choose. openclaw is the more examined project, and a published advisory usually means a hole was found and fixed. a short list can mean safe, or it can mean nobody has looked.\n\nthe useful move is the same for both. stay updated, read a skill before you add it, and don't put the machine on the open internet. more in [is openclaw safe](/guides/is-openclaw-safe)."
+      "h": "will my chatgpt or claude plan cover it?",
+      "md": "**both can use an eligible chatgpt plan. don't count on claude pro covering either.**[^24][^25]\n\non **chatgpt go, plus, pro or business**, both apps draw on your existing allowance. to limit each app's share, open **settings → usage → app limits** in chatgpt. pick a weekly percentage beside the app and save.[^24]\n\n**claude pro** can work through openclaw's local claude login. anthropic may charge usage credits for third-party requests.[^11][^25] hermes rejects pro sign-in. even on **claude max**, hermes spends only extra credits you buy.[^7]\n\nboth agents accept an api key for separate, per-token billing.[^10][^7] check your provider's [current terms](/guides/apps-that-use-your-ai-subscription) before you connect."
     },
     {
-      "h": "you can change your mind",
-      "md": "neither choice is a trap. to go to hermes, run `hermes import-agent openclaw`. it shows what will move (persona, memory, skills) and copies api keys only if you add a flag.[^5] to go the other way, `openclaw migrate` reads a hermes setup.[^15]\n\ntry both on one dull weekly job for a week each. keep the one you stopped thinking about."
+      "h": "can i switch without losing my scheduled jobs?",
+      "md": "**you'll need to recreate the schedules in either direction.** both importers archive the old jobs.[^4][^5]\n\n**from openclaw to hermes**, install the importer once per profile. then preview the move.[^5]\n\n```sh\nhermes plugins install agent-importers\nhermes import-agent openclaw --dry-run\n```\n\nrun `hermes import-agent openclaw` to copy your persona, memory and skills. the command skips api keys unless you add the `--migrate-secrets` flag. if you accept the import during `hermes setup`, it adds that flag automatically.[^5]\n\n**from hermes to openclaw**, start with a preview.[^4]\n\n```sh\nopenclaw migrate hermes --dry-run\n```\n\nthe `openclaw migrate` command asks about copying credentials. the default answer is yes.[^15] choose no if you plan to keep using the same login in hermes.[^4]\n\ntest the replacement once. turn off the old schedule before you enable the new one."
     },
     {
-      "h": "if running a server is the part you dislike",
-      "md": "then hermes cloud is the closest fit. if you'd also rather have a chat app with a few named bots than an agent in telegram, [dusk bot](/alternatives/openclaw) is the one we make. it brings over openclaw or hermes bots, but it isn't open source."
+      "h": "is hermes agent safer than openclaw?",
+      "md": "**the advisory counts can't tell you which is safer.** on 28 december 2026, github listed 723 openclaw advisories, including 14 critical ones. all 723 listed a patched version.[^17] hermes had 4 published advisories.[^18]\n\n[openclaw](/guides/is-openclaw-safe) leaves sandboxing off by default. turn it on to limit which files an agent's tools can reach.[^28]\n\nin a shared hermes chat, anyone you've admitted can approve a command by default. use `approvals.approvers` to restrict who can say yes.[^29]\n\nkeep either app up to date, read skills before installing them and keep the gateway off the public internet."
+    },
+    {
+      "h": "can i bring my telegram or discord bot into dusk bot?",
+      "md": "**yes. the same people can keep talking to the same telegram or discord bot.**\n\nin [dusk bot](/alternatives/openclaw), open **settings → general → start import** on the computer running openclaw or hermes. the import reads the bot's setup, memory, skills and routine list. it skips logins, keys and chat history. the original files stay put.\n\na new or imported bot starts on **Full access**. in connected apps, emails wait for your yes. messages, comments and posts can go out without asking, up to 25 a day.\n\nset **Sending on your behalf** to **Ask every time** to review each message sent through a connected app. this doesn't cover a send button the bot clicks on a web page."
     }
   ],
-  "method": "we read both projects' docs, prices and github pages on 28 december 2026. the advisory counts come straight from github that day. we haven't raced them on the same task. the point about edited skills is what users say on reddit, not something we tested.",
+  "method": "we compared both projects' docs, prices and github advisories on 28 december 2026. the examples from reddit come from kilo's review.[^16] we didn't benchmark the agents or measure what the same job would cost in model usage.",
   "faq": [
     {
-      "q": "is hermes agent better than openclaw?",
-      "a": "for repeated work and easy hosting, hermes has the edge. for chat apps, several separate agents and a claude pro plan, openclaw does.[^2][^1][^7]"
+      "q": "can i run openclaw and hermes agent together?",
+      "a": "yes. they use separate folders. some people use openclaw to plan a job and hermes to carry it out.[^16] if you import an openai login into openclaw, sign in again in one app before running both.[^4]"
     },
     {
-      "q": "are both of them free?",
-      "a": "the software is, under the mit licence. you still pay for the ai and for any server. hermes also sells hosting from $20 a month with some ai included.[^3][^2]"
+      "q": "can i run openclaw or hermes from my phone with my laptop off?",
+      "a": "yes, if the agent runs elsewhere. openclaw's iphone and android apps need a live gateway on another machine.[^12][^13] hermes mobile can reach an agent on hermes cloud even when your laptop is off.[^9]"
     },
     {
-      "q": "can openclaw and hermes run together?",
-      "a": "yes, they're separate programs with separate folders. some people let openclaw plan and hand the longer jobs to hermes.[^16] start with one, though. both reading one inbox gets confusing fast."
+      "q": "what happens when an agent's memory fills up?",
+      "a": "openclaw keeps the full `MEMORY.md` file on disk. if it's too long, the agent sees a shorter copy when a chat starts.[^26] hermes rejects a note that won't fit. the agent can shorten or remove older entries and try again.[^27]"
+    },
+    {
+      "q": "are openclaw, hermes agent and dusk bot all open source?",
+      "a": "openclaw and hermes agent are open source under the mit licence.[^30][^8] dusk bot is source-available. personal use on your computer costs $0. work use needs a licence.[^32] bots on your computer stop when it sleeps.[^31]"
     }
   ],
   "updated": "2026-12-28",
@@ -272,6 +290,78 @@
     {
       "label": "hermes security advisories",
       "url": "https://github.com/NousResearch/hermes-agent/security/advisories",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw self-learning",
+      "url": "https://docs.openclaw.ai/tools/self-learning",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot getting started",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "hermes skills, approvals and locks",
+      "url": "https://hermesagent.com/docs/user-guide/features/skills",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw imessage setup",
+      "url": "https://docs.openclaw.ai/channels/imessage",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hostinger openclaw pricing and renewals",
+      "url": "https://www.hostinger.com/managed-openclaw",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai sign in with chatgpt and app limits",
+      "url": "https://learn.chatgpt.com/docs/sign-in-with-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic sign-in and third-party usage credits",
+      "url": "https://support.claude.com/en/articles/13189465-log-in-to-your-claude-account",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw memory",
+      "url": "https://docs.openclaw.ai/concepts/memory",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes persistent memory",
+      "url": "https://hermesagent.com/docs/user-guide/features/memory",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw sandboxing",
+      "url": "https://docs.openclaw.ai/gateway/sandboxing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes command approvals in shared chats",
+      "url": "https://hermesagent.com/docs/user-guide/security",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw repository and licence",
+      "url": "https://github.com/openclaw/openclaw",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot routines",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "dusk bot licence and personal use",
+      "url": "/docs/faq"
+    },
+    {
+      "label": "openclaw skill workshop and draft review",
+      "url": "https://docs.openclaw.ai/tools/skill-workshop",
       "checked": "2026-12-28"
     }
   ]

@@ -1,10 +1,10 @@
 {
   "path": "/vs/grok-bot-vs-claude",
   "type": "comparison",
-  "title": "Grok Bot vs Claude: Duet, Cowork and Claude Code compared",
+  "title": "Grok Bot vs Claude Duet, Cowork and Claude Code",
   "nav": "grok bot vs claude",
-  "h1": "grok bot vs claude: which claude do you mean?",
-  "description": "Grok Bot against Claude Duet, Cowork and Claude Code: plans from $20 and $30, model choice, triggers, limits and the countries where Duet is missing.",
+  "h1": "is grok bot worth $10 more a month than claude pro?",
+  "description": "A Slack channel message can start a Grok Bot routine. Claude Duet checks every few hours. Compare the $30 and $20 plans for follow-ups, files and code.",
   "keyword": "grok bot vs claude",
   "keywords": [
     "grok bot vs claude code",
@@ -37,54 +37,88 @@
     ],
     "bubble": "which claude?"
   },
-  "og_line": "grok bot against three kinds of claude.",
-  "answer": "grok bot's real rival is claude duet, anthropic's always-on assistant. duet comes with claude pro at $20 a month and lets you choose the model, but it isn't sold in the uk, switzerland or the eea yet. grok bot starts at $30, gives you several bots instead of one, and picks the model itself. for writing software, compare claude code, which is in the same claude plan.[^1][^2][^3][^4]",
+  "og_line": "what the extra $10 a month buys.",
+  "answer": "grok bot starts at $30 a month and claude pro at $20.[^3][^2] we make dusk bot to run several bots on your computer with your existing claude or chatgpt plan.[^11][^12] pick grok bot if slack channel messages should trigger a routine.[^5] choose claude pro for reports in cowork, pull request reviews in claude code or duet's morning briefs where available.[^2][^1]",
   "verdict": {
     "them_title": "grok bot",
     "them": [
-      "you want bots with separate roles that pass work along in a group chat.",
-      "a slack message, email, webhook or github event should start the job at once.[^5]",
-      "you're in the uk or eu, where duet isn't available.[^1]"
+      "you want a support bot to hand a problem to a billing bot in the same group chat.[^13]",
+      "you want to start a routine from an email, a github event or a webhook.[^14]"
     ],
-    "dusk_title": "claude",
+    "dusk_title": "claude pro",
     "dusk": [
-      "you want one assistant that also writes, codes and builds files, for $10 a month less.",
-      "you care which model does the work.",
-      "the job is code. claude code is included with pro.[^2]"
+      "you want a morning brief and a reminder when a conversation goes quiet.[^1]",
+      "you need a weekly sales spreadsheet or a code review when a pull request opens.[^6][^7]"
     ]
   },
   "compare": {
-    "h": "grok bot next to duet, cowork and claude code",
-    "intro": "cowork is now part of the ordinary claude app on most accounts, so it isn't a separate thing to buy.[^6]",
+    "h": "how does grok bot compare with claude duet?",
+    "intro": "claude duet is the closest match to grok bot for work that continues while your laptop sleeps.[^1][^4] duet follows up across conversations. in grok bot, you choose which bot handles each routine.[^1][^5]",
     "cols": [
       "Grok Bot",
-      "Claude Duet",
-      "Claude with Cowork",
-      "Claude Code"
+      "Claude Duet"
     ],
     "rows": [
       {
-        "label": "made for",
+        "label": "who remembers the work?",
         "cells": [
-          "a team of bots with standing jobs",
-          "one assistant that starts work before you ask",
-          "handing over a report, sheet or folder",
-          "software"
+          "each bot keeps its own conversations and role",
+          "one assistant uses the same memory across chats and channels"
         ],
         "src": [
           4,
-          1,
-          6,
-          7
+          1
         ]
       },
       {
-        "label": "cheapest plan",
+        "label": "what do they share?",
         "cells": [
-          "premium tier of the x subscription, $30 a month",
-          "claude pro, $20 a month or $200 a year",
-          "claude pro",
-          "claude pro"
+          "your bots share a cloud computer, including files and browser logins",
+          "duet uses your claude memory, skills and connected apps"
+        ],
+        "src": [
+          4,
+          1
+        ]
+      },
+      {
+        "label": "what starts a job?",
+        "cells": [
+          "you, a schedule or an event in a connected app",
+          "you, a schedule or a check-in every few hours"
+        ],
+        "src": [
+          5,
+          1
+        ]
+      },
+      {
+        "label": "can i choose the model?",
+        "cells": [
+          "no. grok bot picks one for each task",
+          "yes for chats and tasks you start on pro. briefs, check-ins and scheduled tasks use defaults"
+        ],
+        "src": [
+          4,
+          1
+        ]
+      },
+      {
+        "label": "can it use my computer?",
+        "cells": [
+          "it asks before each desktop command by default",
+          "it sees files you attach and can use folders and apps you allow on a mac"
+        ],
+        "src": [
+          4,
+          1
+        ]
+      },
+      {
+        "label": "what do i pay?",
+        "cells": [
+          "premium on the x subscription, $30 a month or $300 a year",
+          "claude pro, $20 a month or $200 a year"
         ],
         "src": [
           3,
@@ -92,111 +126,64 @@
         ]
       },
       {
-        "label": "who chooses the model",
+        "label": "what about team seats?",
         "cells": [
-          "grok bot does",
-          "you, except in briefs, check-ins and scheduled tasks",
-          "you",
-          "you"
+          "premium costs $30 a seat each month, with no annual option",
+          "claude team standard costs $25 a seat each month, or $20 a month billed annually"
         ],
         "src": [
-          4,
-          1,
+          3,
           2
         ]
       },
       {
-        "label": "what starts a job",
+        "label": "which limits apply?",
         "cells": [
-          "you, a schedule, or an event in slack, github, email and others",
-          "you, a schedule, or its own look at your apps every few hours",
-          "you or a schedule",
-          "you, a schedule, an api call or a github event"
-        ],
-        "src": [
-          5,
-          1,
-          8,
-          7
-        ]
-      },
-      {
-        "label": "laptop closed",
-        "cells": [
-          "keeps going",
-          "keeps going",
-          "keeps going, unless it needs your files or screen",
-          "cloud tasks keep going. sessions on your machine stop"
-        ],
-        "src": [
-          4,
-          1,
-          8,
-          9
-        ]
-      },
-      {
-        "label": "your own computer",
-        "cells": [
-          "runs commands there if you allow it",
-          "files you attach, or what you allow in its mac app",
-          "folders, browser and screen, through the desktop app",
-          "yes, it works in your project"
-        ],
-        "src": [
-          4,
-          1,
-          8,
-          9
-        ]
-      },
-      {
-        "label": "limits",
-        "cells": [
-          "one weekly pool, shared with grok and grok build",
-          "the same five-hour and weekly limits as the rest of claude",
-          "same pool",
-          "same pool"
+          "grok bot shares a weekly allowance with grok and grok build",
+          "duet shares your claude pro five-hour and weekly limits"
         ],
         "src": [
           10,
-          1,
-          2
+          1
         ]
       }
     ]
   },
   "sections": [
     {
-      "h": "duet waits less, grok bot reacts faster",
-      "md": "duet sends a brief each morning, looks at your apps every few hours and nudges threads that went quiet. anthropic says plainly that something urgent may sit until the next look.[^1]\n\ngrok bot is better at the opposite: a trigger. a new github issue or a message in one slack channel can start a routine right away.[^5]\n\nso think about your worst day. if things slip because you forgot them, duet. if things slip because nobody saw them arrive, grok bot."
+      "h": "can a slack message trigger grok bot or claude duet?",
+      "md": "**a message in a slack channel can trigger grok bot.** duet looks through connected apps every few hours. it can catch a conversation nobody answered, but an urgent message might wait.[^14][^1]\n\nsay you want an alert when someone reports a failed payment. invite the grok build app to `#support`. if the bot has its own slack app, invite the bot instead.[^14]\n\nask the bot to flag new messages in that channel containing `payment failed`. open the [routine](/guides/grok-tasks) and look under **When to run** for the channel and phrase.[^5]\n\na direct message can't trigger a grok bot routine. the bot has to look for those on a schedule.[^14]"
     },
     {
-      "h": "what the extra $10 buys",
-      "md": "grok bot's $30 brings the grok apps, grok build and x premium perks with it. claude's $20 brings chat, claude code, cowork and duet, all drawing on one set of limits.[^3][^2]\n\nneither company tells you how many jobs you get. on claude, duet's background work counts toward the weekly limit but not the five-hour one.[^1] on x, a bigger plan is only described as a multiple of the smallest.[^3]\n\nfor a team, a grok premium seat is $30. a standard claude team seat is $25, or $20 paid yearly.[^3][^2]"
+      "h": "is grok bot or claude code better for github?",
+      "md": "**use claude code for pull request reviews.** grok bot suits a team that hands off work in a group chat.[^7][^13]\n\nsuppose someone opens a github issue about the failed payment. claude code can start as soon as the issue opens. grok bot's issue trigger waits for someone to assign it.[^7][^14]\n\nto skip drafts when reviewing the fix, install the claude github app on the repository. edit the claude code cloud task and choose **GitHub event** under **Trigger**. select **Pull request**, set **Is draft** to `false` and save.[^7]\n\nyou can choose the model for the task. a schedule or an api call can also start it while your laptop sleeps.[^7] a local session still needs your computer awake, even if you use [remote control](/claude-code-from-your-phone) from your phone.[^9]"
     },
     {
-      "h": "grok bot may be running claude anyway",
-      "md": "xai's docs say a task can go to its own model or to one from another company, and they mention opus 5.5 by name.[^4] you won't be told which one answered.\n\nthat makes \"is grok smarter than claude\" the wrong question here. you're choosing who drives, and whether you get a say."
+      "h": "should i use grok bot or claude cowork for reports?",
+      "md": "**use cowork if the job ends with a report or spreadsheet.** ask it to turn a folder of orders into a weekly sales report with failed payments on a separate tab.[^6]\n\non claude pro, chat and cowork share a message box. there's no separate [cowork subscription](/guides/claude-cowork-pricing).[^8][^2]\n\nyou can choose the model and schedule the report in the cloud.[^15] if the orders sit in a local folder, leave your laptop awake with claude desktop open. cowork needs the desktop app for your browser and screen too.[^8]"
     },
     {
-      "h": "wanting both at once",
-      "md": "a team of bots, each on claude: grok bot can't promise it, and duet is one assistant. that gap is what apps like our [dusk bot](/alternatives/grok-bot) fill. it runs claude code with your own sign-in and gives each bot its own job and memory.[^11][^12] you give up the vendor's polish, and it needs a computer that stays on."
+      "h": "what if i keep claude pro and add grok bot?",
+      "md": "**you'll pay $50 a month for both.** the $10 gap matters only when you're choosing between them.[^3][^2]\n\n```text\nboth plans monthly     $20 + $30 = $50\n12 monthly payments    12 × $50 = $600\nboth plans yearly      $200 + $300 = $500\n```\n\npremium includes the grok apps and grok build. link your x account for x premium benefits.[^3]\n\nneither plan promises a fixed number of jobs. x says premium gets four times the weekly allowance of plus. it doesn't give a figure for plus. prepaid credits cover work beyond that allowance.[^3][^10]"
+    },
+    {
+      "h": "can i make grok bot use claude?",
+      "md": "**no. grok bot chooses the model for each task.** it can use its own model or another company's. its faq mentions claude opus 5.5, but you can't request it or see which model answered.[^4]\n\nif you want several bots to use claude, [dusk bot](/alternatives/grok-bot) runs claude code with your own sign-in. each bot keeps its job and memory when you switch models.[^11][^12]\n\ndusk bot is source-available. personal use on your computer costs $0 and a work licence costs $12 a month.[^19][^17] your ai plan is separate. local routines pause when your computer sleeps or you close the app.[^18]\n\na new bot starts on **Full access**. in connected apps, emails wait for your yes, but messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to review each one. this setting doesn't cover clicks on a website."
     }
   ],
-  "method": "prices, limits and countries are from xai's docs, claude.com and the claude help centre, opened on 28 december 2026. we didn't score answers against each other. grok bot changes models without saying so, which would make any score stale in a week.",
+  "method": "we compared the vendors' prices in us dollars on 28 december 2026. the totals use individual plans before tax or extra usage.[^3][^2] we used the help guides for triggers and limits. we didn't test answer quality.",
   "faq": [
     {
-      "q": "is grok bot better than claude?",
-      "a": "for several bots with standing jobs and instant triggers, yes. for choosing your model, writing code or working on documents, claude is ahead and costs $10 a month less to start.[^3][^2]"
+      "q": "does claude duet use up my claude code allowance?",
+      "a": "yes. chat, cowork, duet and claude code share your claude pro limits.[^16] duet's morning briefs and check-ins use your weekly allowance without counting towards the five-hour limit. to save weekly usage, turn off either in duet settings.[^1]"
     },
     {
       "q": "can i use claude duet in the uk or europe?",
-      "a": "not yet. on 28 december 2026 it covers 153 countries by billing address, without the uk, switzerland or the eea. anthropic says it's working on those and has a waitlist.[^1]"
+      "a": "duet isn't available for plans billed in the uk, switzerland or the european economic area. anthropic offers a waitlist there. as of 28 december 2026, duet comes with claude pro in 153 countries, based on your billing address.[^1]"
     },
     {
-      "q": "grok bot or claude code for programming?",
-      "a": "claude code. it works inside your project and can review pull requests on a github trigger.[^7] grok's own equivalent is grok build, a separate product in the same x plan.[^3]"
+      "q": "if i already pay for grok bot, do i need claude code?",
+      "a": "try grok build first. it's a separate coding tool included in the same x plan as grok bot.[^3][^4] if you want to pick a claude model for scheduled pull request reviews, claude code gives you that choice.[^7]"
     }
   ],
   "updated": "2026-12-28",
@@ -263,6 +250,43 @@
     {
       "label": "dusk bot: bots",
       "url": "/docs/bots"
+    },
+    {
+      "label": "grok bot group chats",
+      "url": "https://docs.x.ai/grok-bot/chat-and-collaboration.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok bot routine triggers and limits",
+      "url": "https://docs.grok.com/grok-bot/routine-triggers",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude help: scheduling tasks in cowork",
+      "url": "https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude help: how claude code uses your plan",
+      "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot: account and billing",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "dusk bot: routines",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "dusk bot licence",
+      "url": "/license"
     }
-  ]
+  ],
+  "shot": {
+    "id": "permissions",
+    "at": "last",
+    "caption": "in this example, the bot asks before each send through a connected app."
+  }
 }

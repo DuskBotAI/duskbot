@@ -1833,9 +1833,9 @@
      "checked": "2026-12-28"
     },
     "runs_where": {
-     "value": "anthropic's cloud, or your machine",
-     "source": "https://support.claude.com/en/articles/13345190-get-started-with-cowork",
-     "label": "claude help: get started with cowork",
+     "value": "anthropic's cloud for new sessions, or your machine in some cases",
+     "source": "https://claude.com/docs/cowork/surfaces",
+     "label": "claude docs: where cowork runs",
      "checked": "2026-12-28"
     },
     "models": {

@@ -1886,6 +1886,41 @@
    "cohort": "09",
    "status": "live",
    "live_at": "2026-12-28"
+  },
+  "/ai-plans/claude-code-vs-cursor": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 90
+  },
+  "/ai-plans/claude-code-vs-opencode": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 80
+  },
+  "/ai-plans/claude-code-vs-codex": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 70
+  },
+  "/ai-plans/codex-vs-cursor": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/ai-plans/claude-code-vs-github-copilot": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 55
+  },
+  "/ai-plans/claude-code-vs-gemini-cli": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 50
+  },
+  "/ai-plans/codex-vs-opencode": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 45
   }
  }
 }

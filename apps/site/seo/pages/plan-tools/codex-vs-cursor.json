@@ -1,17 +1,17 @@
 {
   "path": "/ai-plans/codex-vs-cursor",
   "type": "plan-tools",
-  "title": "Codex vs Cursor: your ChatGPT plan or a new subscription",
+  "title": "Codex vs Cursor pricing and how to use both on one plan",
   "nav": "codex vs cursor",
-  "h1": "codex vs cursor: do you need a second subscription?",
-  "description": "Codex comes with ChatGPT Plus at {{chatgpt.plus.month}}. Cursor now comes with an X plan, and GPT models in it are billed on top. What that does to the bill for the same work.",
+  "h1": "codex vs cursor: do i need to pay for both?",
+  "description": "ChatGPT Plus includes Codex for {{chatgpt.plus.month}} a month. Cursor's paid plans start at {{grok.plus.month}} a month. Compare what 20 hours of coding with GPT would cost.",
   "keyword": "codex vs cursor",
   "keywords": [
     "codex vs cursor",
     "cursor vs codex",
     "openai codex vs cursor"
   ],
-  "answer": "if you pay for chatgpt plus, you already have codex, so start there. it runs in the terminal, your editor and the cloud. cursor is now sold as grok build, from {{grok.plus.month}} a month, and gpt models in it cost extra on premium at {{grok.premium.month}} and up. choose cursor for its editor and tab completion. don't buy it to run gpt models.[^x-pricing]",
+  "answer": "chatgpt plus ({{chatgpt.plus.month}} a month) covers codex in cursor's free editor.[^codex-pricing] on new plans, gpt in cursor's own agent needs premium ({{grok.premium.month}} a month) or higher and prepaid credit.[^x-limits] pick cursor for tab completion as you type. pick codex to hand off a fix and review the changes.",
   "tags": [
     "codex",
     "cursor",
@@ -33,10 +33,14 @@
     ],
     "bubble": "look in your chatgpt plan"
   },
-  "og_line": "you may already own the answer.",
+  "og_line": "chatgpt plus covers codex inside cursor.",
   "sections": [
     {
-      "h": "side by side",
+      "h": "when would i use cursor instead of codex?",
+      "md": "**use cursor for a series of related edits.** say you add a time zone argument to `sendReport`. [cursor tab](https://cursor.com/docs/tab/overview) can suggest changes where you call that function, even in another file. press `Tab` to accept an edit and again to jump to the next one.\n\nif all you know is that monday's report arrived on sunday, start with codex. give it the schedule and the recipient's time zone. ask it to reproduce the bug in a test, then fix it.\n\ncursor's [pull request view](https://cursor.com/changelog/05-07-26) shows your team's comments and changes. chatgpt plus includes codex cloud tasks and automatic reviews on github.[^codex-pricing]"
+    },
+    {
+      "h": "which plan do i need for codex or cursor?",
       "show": {
         "t": "versus",
         "plans": [
@@ -51,46 +55,49 @@
           "tool",
           "read"
         ]
-      }
+      },
+      "md": "**chatgpt plus and cursor's {{grok.free.month}} plan are enough to use the codex extension.** cursor limits requests to its own agent on that plan.[^cursor-pricing]\n\n[cursor](/ai-plans/cursor) now appears as **grok build** on the x subscription. if you already pay for premium on that subscription, you have grok build.[^x-pricing] for grok or composer, start with grok plus at {{grok.plus.month}} a month.[^x-limits]\n\ngrok premium gives you {{grok.premium.usage_x}} times the weekly allowance of grok plus. grok build shares that allowance with grok chat and, on premium, with xai's agent app grok bot.[^x-pricing]"
     },
     {
-      "h": "gpt models, both ways",
-      "md": "**codex includes them. cursor meters them.** twenty of our example hours on gpt-6.2 sol:\n\n```text\ncodex on plus        {{chatgpt.plus.month}}, if the weekly limit holds\ncursor on premium    {{grok.premium.month}} + 20 x {{job gpt-6.2-sol coding}} = {{withhours grok.premium.month gpt-6.2-sol 20}}\n```\n\nthat uses openai's list price. xai's rate for the same model may differ."
+      "h": "is chatgpt plus worth adding if i keep grok premium?",
+      "md": "**yes, if you spend more than {{chatgpt.plus.month}} a month on gpt in cursor and the work fits within chatgpt plus.** count only the credit you spent on gpt. a top-up can also pay for grok after you hit the weekly limit.[^x-credit]\n\nsay you use gpt-6.2 sol for an hour each weekday for four weeks. these monthly totals include the plans and credit used for those 20 hours. both codex examples assume you stay within plus limits.\n\n```text\ncursor free  + codex on chatgpt plus   {{chatgpt.plus.month}}\ngrok premium + codex on chatgpt plus   {{sum grok.premium.month chatgpt.plus.month}}\ngrok premium + gpt in cursor's agent   {{withhours grok.premium.month gpt-6.2-sol 20}}\n```\n\ncursor bills by the token.[^x-credit] our example hour costs about {{job gpt-6.2-sol coding}} at openai's standard api rates.[^openai-api] at that pace, spending on gpt passes the monthly fee for chatgpt plus during hour {{up1 gpt-6.2-sol coding chatgpt.plus.month}}.\n\neach hour assumes 3 million input tokens, 92% from cache, and 40,000 output tokens. we use unrounded rates for the totals. the estimate excludes tool fees and [grok build's charges for cache writes, fast mode and long context](https://docs.grok.com/build/agents-window/models/gpt-6-2-sol)."
     },
     {
-      "h": "what cursor has that codex doesn't",
-      "md": "an editor of its own. completions while you type. several models in one picker. a team view of changes.\n\nand {{grok.plus.month}} a month is a low price for an editor with an agent, if grok's models are good enough for you."
+      "h": "how do i use my chatgpt plan in cursor?",
+      "md": "**send the request from the codex sidebar.** choosing gpt in cursor's model picker spends prepaid credit from the first request on the x subscription.[^x-limits]\n\n1. if you're in the [agents window](https://docs.grok.com/build/agents-window/agent/agents-window), open the command palette and run `Open IDE`.\n2. in the editor, open **Extensions** and install [openai's codex extension](https://developers.openai.com/codex/ide/).\n3. select the codex icon. if it's missing, run `Codex: Open Codex Sidebar` from the command palette.\n4. choose **Sign in with ChatGPT**. an api key puts the work on a separate bill.[^codex-pricing]\n\nopenai also lists apps such as [opencode](/ai-plans/codex-vs-opencode) that can use your chatgpt plan directly. they draw on your existing allowance.[^chatgpt-signin]"
     },
     {
-      "h": "what codex has that cursor doesn't",
-      "md": "- a published range of messages per model, so you can plan.[^codex-pricing]\n- chatgpt itself, with images, voice and research.\n- cloud tasks and github review on the same plan.\n- use in other tools: openai lists apps and open projects that may use your chatgpt plan.[^chatgpt-signin]"
+      "h": "why can't i use codex after my session resets?",
+      "md": "**your weekly limit can still stop you after the shorter limit resets.** on chatgpt plus, openai is rolling out {{chatgpt.plus.usage}}. open **Settings > Usage** in chatgpt to see when each limit resets.[^chatgpt-plus] if you reach either one, eligible requests can use credits you already own.[^codex-pricing]\n\nfor the shorter window, openai estimates {{chatgpt.facts.sol_low}} to {{chatgpt.facts.sol_high}} local codex messages on gpt-6.2 sol. cloud tasks can use more of your allowance per request.[^codex-pricing]\n\nplus also includes voice, image generation and deep research where available. once chatgpt and codex share your allowance, a research report on monday can leave less for friday's code review. text replies on instant don't count.[^chatgpt-plus]"
     },
     {
-      "h": "pick by situation",
-      "md": "| you | pick |\n| --- | --- |\n| already pay for chatgpt | codex |\n| already pay for x premium | cursor, it is included |\n| type most of your own code | cursor |\n| hand over tasks and review | codex |\n| want both | codex's extension inside the cursor editor |"
-    },
-    {
-      "h": "codex after hours",
-      "md": "since codex is a command-line app, other software can start it. dusk bot does: you text a bot from your phone, it runs codex on your computer with your sign-in, and sends back the result. cursor isn't supported there. the work counts toward your chatgpt allowance.[^dusk-start]"
+      "h": "can i run tests on my computer from my phone?",
+      "md": "**yes. we make dusk bot, a desktop app for running ai bots. in it, give the bot your [project folder](/docs/files-and-apps) and [pair your phone](/docs/phone).** text the bot to run the failing test and report back. leave dusk bot open and your computer awake.\n\nchoose codex and sign in with chatgpt. dusk bot runs openai's command-line app on your computer.[^dusk-start] the request counts toward your chatgpt allowance. cursor's agent isn't involved.\n\ndusk bot is free for personal use on your computer. work requires a license.[^dusk-billing]"
     }
   ],
   "faq": [
     {
-      "q": "can i use codex inside cursor?",
-      "a": "codex has an ide extension, included from plus.[^codex-pricing] anthropic's help page counts cursor among the vs code forks, which take the same extensions.[^claude-code-plan]"
+      "q": "do i have to switch from vs code to cursor for codex?",
+      "a": "no. [openai's extension](https://developers.openai.com/codex/ide/) works in vs code and in cursor, a vs code fork.[^claude-code-plan]"
     },
     {
-      "q": "is codex or cursor cheaper?",
-      "a": "cursor has the lower entry at {{grok.plus.month}}. for gpt models, codex on plus is cheaper because they are included.[^codex-pricing]"
+      "q": "does the price of cursor include gpt?",
+      "a": "new cursor plans don't include gpt. grok plus ({{grok.plus.month}} a month) doesn't offer gpt in cursor's agent. premium ({{grok.premium.month}} a month) and higher tiers charge extra for it.[^x-limits] if cursor asks for credits and you still have weekly usage left, choose **Grok** or **Composer** in the model picker.[^x-limits]"
+    },
+    {
+      "q": "what if i still have cursor pro?",
+      "a": "look under **Other Models** in your editor settings before you switch. [legacy cursor pro](https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans) includes a monthly allowance for gpt. you can keep that plan. switching to the x subscription gives up that allowance.[^x-pricing]"
     },
     {
       "q": "do i need chatgpt pro for codex?",
-      "a": "no. plus covers the cli, editor and cloud. pro removes the five-hour limit.[^chatgpt-pro]"
+      "a": "no. chatgpt plus includes [codex](/ai-plans/codex) in your terminal, editor and the cloud.[^codex-pricing] consider pro if you keep hitting the shorter limit with room left for the week. pro drops that limit and keeps the weekly one.[^chatgpt-pro]"
     }
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2
 }

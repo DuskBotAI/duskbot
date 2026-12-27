@@ -1886,6 +1886,171 @@
    "cohort": "09",
    "status": "live",
    "live_at": "2026-12-28"
+  },
+  "/ai-plans/claude-code-vs-cursor": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 90
+  },
+  "/ai-plans/claude-code-vs-opencode": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 80
+  },
+  "/ai-plans/claude-code-vs-codex": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 70
+  },
+  "/ai-plans/codex-vs-cursor": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/ai-plans/claude-code-vs-github-copilot": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 55
+  },
+  "/ai-plans/claude-code-vs-gemini-cli": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 50
+  },
+  "/ai-plans/codex-vs-opencode": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 45
+  },
+  "/guides/ai-agents-for-business": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/ai-agents-for-small-business": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/ai-sales-agent": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/ai-for-real-estate-agents": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/ai-agents-for-ecommerce": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/best-ai-for-data-analysis": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/ai-project-manager": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/ai-agent-you-can-text": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/ai-plans/openrouter": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/ai-plans/perplexity": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/ai-plans/zapier": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/best-ai-assistant": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/best-private-ai": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/best-free-ai-agent": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/open-source-ai-assistant": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/ai-assistant-for-mac": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/ai-assistant-for-windows": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/ai-assistant-for-linux": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/best-computer-use-agent": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/discord-ai-bot": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/alternatives/chatgpt": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/alternatives/cursor": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/best-ai-app-for-android": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/best-ai-app-for-iphone": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/alternatives/claude": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
+  },
+  "/guides/telegram-ai-agent": {
+   "status": "draft",
+   "stock": "loop",
+   "score": 60
   }
  }
 }

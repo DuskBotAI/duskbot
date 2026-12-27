@@ -23,6 +23,8 @@ export const GONE = [
   [/\bautomations(?:\*\*)? in the sidebar\b|\bopen (?:\*\*)?automations\b|\bunder automations\b/i, 'the automations page is gone: a routine and its recent runs are in the bot\'s side panel'],
   [/\bimport(?:\*\*)?\s*(?:→|,|, then)\s*(?:\*\*)?move from grok bot\b/i, 'settings has no move from grok bot: the move is settings, general, start import'],
 ];
+// words scripts/testing/third-party-assets.test.ts refuses anywhere in the repo, so a page with one could never be merged
+export const REFUSED = [/\bgrok bot[\u2019']s[ ]own\b/i, /\bcursor[ -]icons\b/i, /\bgrok[ ]icons\b/i, /\bnot for[ ]redistribution\b/i, /\btree-shaken[ ]out of\b|\beager[-]common\b/i];
 // product facts that changed, and claims about people nobody measured. 'warn' while the records are being corrected; set it
 // to 'fail' once the build prints no "stale:" or "unsourced:" warning
 export const STALE_FACTS = 'warn';
@@ -135,11 +137,14 @@ export function checkPages({ rendered, records, site, TYPES, hubPages, check = f
     for (const j of json) { try { JSON.parse(j); } catch { say(r, 'structured data that does not parse'); } }
     const bold = strayBold(html); if (bold) say(r, `shows raw ** marks: "${bold}"`);
     for (const msg of [...staleFacts(r), ...unsourcedClaims(r)]) { if (STALE_FACTS === 'fail') say(r, msg); else warnings.push(`${r.path}: ${msg}`); }
+    const shown = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' '); if (/```/.test(shown.replace(/<pre[\s\S]*?<\/pre>/g, ' '))) say(r, 'shows raw ``` marks: a table cell holds `one line of code`, a code block goes in the text');
+    if (/\{\{\s*(?:products|models|agents|commands|plans)\./.test(shown)) say(r, 'shows a fact\'s name instead of its value');
     if (r.saves) warnings.push(`${r.path}: carries "saves", which no page shows any more; delete the field`);
     if (/—/.test(html) || /—/.test(JSON.stringify(r))) say(r, 'has an em dash');
     const m = PLACEHOLDER.exec(text); if (m) say(r, `placeholder text: "${m[0]}"`);
     for (const [re, why] of SUBSCRIPTION) { const hit = re.exec(text) || re.exec(r.title || ''); if (hit) say(r, `${why}: "${hit[0]}" (see SUBSCRIPTION in seo/quality.mjs)`); }
     for (const [re, why] of GONE) { const hit = re.exec(text); if (hit) say(r, `${why}: "${hit[0]}" (see GONE in seo/quality.mjs)`); }
+    for (const re of REFUSED) { const hit = re.exec(JSON.stringify(r)); if (hit) say(r, `a repo test refuses the words "${hit[0]}"`); }
     for (const s of r.sources || []) if (!s.url.startsWith('/') && !s.checked) say(r, `source "${s.label}" has no checked date`);
     for (const [, at] of ((/<article[\s\S]*<\/article>/.exec(html) || [''])[0]).matchAll(/<a href="(\/[^"]*)"/g)) if (!exists(at.replace(/&amp;/g, '&'))) {
       if (check && planned.has(at.split(/[?#]/)[0])) continue;

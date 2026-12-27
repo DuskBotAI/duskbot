@@ -192,6 +192,9 @@ test('growth.json stays above the pace: its freeze, its cap and its gate on the 
   assert.equal(paceOf(many, undefined, { growth: { ...growth, freeze: [{ from: '2027-02-01', until: '2027-02-20', why: 'x' }] } }).room, 0);
   assert.equal(paceOf(many, undefined, { growth: { ...growth, caps: { ...growth.caps, per_day: 8 } } }).room, 8);
   assert.equal(paceOf(outOn(100, '2026-11-12', '01', 30), [first]).room, 0, 'the last hand-made cohort is red');
+  assert.equal(paceOf([...outOn(100, '2026-11-12', '01', 30), ...outOn(10, '2027-02-08', loopCohortId(day))], [first]).room, 0, 'the loop having started does not lift that');
+  const fresh = [first, { id: '02', released: '2027-02-08' }], young = [...many, ...outOn(70, '2027-02-08', '02', 0)];
+  assert.equal(paceOf(young, fresh).room, 10, 'too young to measure: a small daily slice'); assert.equal(paceOf([...young, ...outOn(4, day, loopCohortId(day))], fresh).room, 6);
 });
 test('stock is the queue\'s ready pages in its order, then the loop\'s own; held, unreviewed and live ones never', () => {
   const rec = (at, state, review = 'approved') => page(at, { review: { status: review }, state }), release = { cohorts: [{ id: 'h', hold: 'why' }], pages: {} };
@@ -214,6 +217,11 @@ test('price, versus, best and alternatives searches only fit a page about just t
   assert.equal(bestFit('claude pricing', [page('/guides/claude-cowork-pricing', { keywords: ['claude pricing'] }), page('/pricing')]).fit, 0); assert.equal(bestFit('openclaw vs hermes', [page('/vs/openclaw', { type: 'comparison' })]).fit, 0); assert.equal(bestFit('openclaw alternatives', [page('/alternatives/openclaw', { type: 'alternative' })]).fit, 1);
   assert.equal(slugOf('claude alternatives', 'alternative'), 'claude'); assert.equal(slugOf('best ai assistant', 'guide'), 'best-ai-assistant'); assert.equal(slugOf('claude code vs codex', 'comparison'), 'claude-code-vs-codex');
   assert.equal(clusters(['claude code vs codex', 'claude code vs cursor', 'claude pricing', 'claude pro price', 'claude code pricing'].map((q) => ({ q, weight: 1 }))).length, 4);
+});
+test('a maker\'s price page answers for each of its plans, and only for that maker', () => {
+  const recs = ['claude', 'claude-code', 'chatgpt', 'grok'].map((k) => page(`/ai-plans/${k}`, { type: 'plan-price', keyword: `${k.replace('-', ' ')} pricing` })), home = (q) => bestFit(q, recs).record?.path;
+  assert.equal(home('claude pro cost'), '/ai-plans/claude'); assert.equal(home('claude code max price'), '/ai-plans/claude-code'); assert.equal(home('chatgpt plus price per month'), '/ai-plans/chatgpt'); assert.equal(home('supergrok price'), '/ai-plans/grok');
+  assert.equal(home('cursor pro price'), undefined); assert.equal(home('chatgpt api pricing'), undefined); assert.equal(home('claude and chatgpt price'), undefined);
 });
 test('one product\'s limits are not another\'s, and a search a page was written for stays with it', () => {
   assert.equal(clusters(['claude usage limits', 'codex usage limits', 'claude weekly limit'].map((q) => ({ q, weight: 1 }))).length, 2);

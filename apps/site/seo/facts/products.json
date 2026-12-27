@@ -150,6 +150,12 @@
      "source": "https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on",
      "label": "claude help: incorrect responses",
      "checked": "2026-12-28"
+    },
+    "data_stored_in": {
+     "value": "united states and other countries",
+     "source": "https://www.anthropic.com/legal/privacy",
+     "label": "anthropic: privacy policy",
+     "checked": "2026-12-28"
     }
    }
   },
@@ -302,6 +308,18 @@
      "value": "can sound confident when wrong, and can make up quotes or citations",
      "source": "https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth",
      "label": "chatgpt help: does chatgpt tell the truth",
+     "checked": "2026-12-28"
+    },
+    "data_stored_in": {
+     "value": "united states and other countries",
+     "source": "https://openai.com/policies/us-privacy-policy/",
+     "label": "openai: us privacy policy",
+     "checked": "2026-12-28"
+    },
+    "minimum_age": {
+     "value": "13, with a parent's permission under 18",
+     "source": "https://openai.com/policies/us-privacy-policy/",
+     "label": "openai: us privacy policy",
      "checked": "2026-12-28"
     }
    }
@@ -1047,6 +1065,12 @@
      "source": "https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html",
      "label": "deepseek: terms of use",
      "checked": "2026-12-28"
+    },
+    "data_stored_in": {
+     "value": "china",
+     "source": "https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html",
+     "label": "deepseek: privacy policy",
+     "checked": "2026-12-28"
     }
    }
   },
@@ -1193,6 +1217,12 @@
      "value": "the agent can forget early details in long back-and-forth work",
      "source": "https://www.kimi.com/en/help/agent/agent-features-and-limits",
      "label": "kimi help: agent limits",
+     "checked": "2026-12-28"
+    },
+    "data_stored_in": {
+     "value": "mainland china",
+     "source": "https://www.kimi.com/en/help/others/data-usage",
+     "label": "kimi help: data usage",
      "checked": "2026-12-28"
     }
    }
@@ -1630,6 +1660,12 @@
      "value": "can miss slang, cultural references and subtle meaning",
      "source": "https://manus.im/terms",
      "label": "manus: terms",
+     "checked": "2026-12-28"
+    },
+    "data_stored_in": {
+     "value": "united states and singapore",
+     "source": "https://manus.im/blog/a-note-to-our-users",
+     "label": "manus: a note to our users",
      "checked": "2026-12-28"
     }
    },

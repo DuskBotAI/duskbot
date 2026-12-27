@@ -35,10 +35,18 @@ function isAbout(r, need, family) {
   const all = about.length > 0 && about.every((t) => asked.includes(t)) && asked.every((t) => !TOPIC.has(t) || about.includes(t));
   return family === 'versus' ? all && about.length === asked.length : all && about.length * 2 >= asked.length;
 }
+// a maker's price page lists every plan it sells, so a search for the price of one of them is met by it
+const PLAN_WORDS = new Set(tokens('price plan pro plus max go ultra premium standard basic lite starter hobby team business enterprise individual personal student month monthly year yearly annual annually per 5x 20x upgrade buy usd dollar'));
+const MAKER = { supergrok: 'grok' };
+function sellsIt(r, need) {
+  if (r.type !== 'plan-price') return false;
+  const maker = tokens(r.path.split('/').at(-1).replace(/-/g, ' ')), asked = need.map((t) => MAKER[t] || t);
+  return maker.every((t) => asked.includes(t)) && asked.every((t) => maker.includes(t) || PLAN_WORDS.has(t));
+}
 export function bestFit(q, records) {
   const need = tokens(q), family = familyOf(q), strict = isMoneyFamily(family);
   let best = { fit: 0, record: null };
-  for (const r of records) { const fit = !strict ? share(need, pageWords(r)) : familyOfPage(r) === family && (isAbout(r, need, family) || (sameWords(productsIn(tokens(r.path.replace(/[/-]/g, ' '))), productsIn(need)) && (r.keywords || []).some((k) => sameWords(tokens(k), need)))) ? 1 : 0; if (fit > best.fit) best = { fit, record: r }; }
+  for (const r of records) { const fit = !strict ? share(need, pageWords(r)) : familyOfPage(r) === family && (isAbout(r, need, family) || (sameWords(productsIn(tokens(r.path.replace(/[/-]/g, ' '))), productsIn(need)) && (r.keywords || []).some((k) => sameWords(tokens(k), need)))) ? 1 : family === 'prices' && sellsIt(r, need) ? 0.9 : 0; if (fit > best.fit) best = { fit, record: r }; }
   return best;
 }
 const allWords = (r) => new Set(tokens([...pageWords(r), r.answer, JSON.stringify(r.sections || [])].join(' ')));

@@ -26,7 +26,7 @@ check them, puts them out, and later judges whether each one worked. Nobody has 
 8. **Release.** New pages wait in stock once written and approved: the page factory's ready ones (`seo/factory-queue.json`, best first),
    then the loop's own. 20 go out a day. When at least 10 of them are older than 10 days, Google decides: 30 a day while it has 60% of
    those or more, 5 a day under 40%. `seo/growth.json` stays above that: its freeze, its caps, and its gate on the last cohort made by
-   hand before the first one goes out. When the stock is under two days' worth, the next ones are written, the queue's open specs and
+   hand: 10 a day while that is under 7 days old, none when Google turns it down, until the loop's own pages can be measured. When the stock is under two days' worth, the next ones are written, the queue's open specs and
    the best groups of searches first, up to 12 a day. For every change the build, the link and
    index checks and the seo tests run. A branch that touches anything but the seo files is never pushed. Each change is one commit. The branch is pushed and one pull request into `dev` kept up to date.
 9. **Deploy**, only when `DUSK_SEO_DEPLOY` is set, and never over a newer site: it is refused unless the build has every live address, a
@@ -47,7 +47,8 @@ check them, puts them out, and later judges whether each one worked. Nobody has 
 
 | name | is | what |
 | --- | --- | --- |
-| `DUSK_SEO_RELEASE_START`, `_HIGH`, `_LOW` | 20, 30, 5 | new pages a day |
+| `DUSK_SEO_RELEASE_YOUNG` | 10 | new pages a day while the last cohort made by hand is too young to measure |
+| `DUSK_SEO_RELEASE_START`, `_HIGH`, `_LOW` | 20, 30, 5 | new pages a day after that |
 | `DUSK_SEO_RELEASE_HIGH_SHARE`, `_LOW_SHARE` | 0.6, 0.4 | the share Google has, for high and for low |
 | `DUSK_SEO_RELEASE_SETTLED_DAYS` | 10 | how old a page is before it counts |
 | `DUSK_SEO_WRITE_PER_DAY`, `DUSK_SEO_STOCK_DAYS` | 12, 2 | new pages written a day, and how many days of stock to keep |

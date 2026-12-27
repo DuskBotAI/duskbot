@@ -37,7 +37,8 @@
      "source": "https://code.claude.com/docs/en/permission-modes",
      "label": "claude code help: permission modes",
      "checked": "2026-12-28",
-     "command": "claude --allow-dangerously-skip-permissions", "risk": "edits and commands can run during plan mode before you approve a plan",
+     "command": "claude --allow-dangerously-skip-permissions",
+     "risk": "edits and commands can run during plan mode before you approve a plan",
      "os": "any"
     },
     "settings_default": {
@@ -705,7 +706,7 @@
      "checked": "2026-12-28"
     },
     "vs_subagents": {
-     "value": "teammates message each other, subagents only report back",
+     "value": "teammates share a task list and message each other; subagents report back, and named ones can message too",
      "source": "https://code.claude.com/docs/en/agent-teams",
      "label": "claude code help: agent teams",
      "checked": "2026-12-28"
@@ -793,7 +794,7 @@
      "checked": "2026-12-28"
     },
     "quota": {
-     "value": "every session draws on your subscription quota separately",
+     "value": "all sessions share one subscription quota. ten at once use it roughly ten times as fast as one",
      "source": "https://code.claude.com/docs/en/agent-view",
      "label": "claude code help: agent view",
      "checked": "2026-12-28"
@@ -2112,10 +2113,11 @@
      "os": "any"
     },
     "limit": {
-     "value": "the condition can be up to 4,000 characters",
-     "source": "https://code.claude.com/docs/en/goal",
-     "label": "claude code help: goal",
-     "checked": "2026-12-28"
+     "value": "the condition can be up to 8,000 characters from v2.1.354, or 4,000 on older versions",
+     "source": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
+     "label": "anthropic: claude code changelog",
+     "checked": "2026-12-28",
+     "note": "the goal help page still said 4,000 on 28 december 2026"
     },
     "permissions": {
      "value": "does not change your permission mode",
@@ -2725,7 +2727,7 @@
     },
     "non_interactive": {
      "value": "an env variable runs the install script without prompts",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh",
@@ -2776,7 +2778,7 @@
    "facts": {
     "built_in": {
      "value": "codex update checks for and applies an update",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "codex update",
@@ -2841,7 +2843,7 @@
     },
     "windows_sandbox": {
      "value": "codex sandbox uninstall removes the legacy windows sandbox accounts and rules",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "codex sandbox uninstall",
@@ -2850,7 +2852,7 @@
     },
     "keeps_home": {
      "value": "removing the windows sandbox keeps your codex home",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "codex sandbox uninstall",
@@ -2858,14 +2860,14 @@
     },
     "windows_app": {
      "value": "uninstall the windows desktop app through windows settings",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "os": "windows"
     },
     "app_data": {
      "value": "local chats and settings stay in codex_home by default",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28"
     }
@@ -2958,7 +2960,7 @@
    "facts": {
     "command": {
      "value": "/plan switches the chat into plan mode",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/plan",
@@ -2966,7 +2968,7 @@
     },
     "inline_prompt": {
      "value": "add a prompt after /plan to start planning right away",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/plan Propose a migration plan for this service",
@@ -2974,19 +2976,19 @@
     },
     "what": {
      "value": "codex proposes an execution plan before implementing",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28"
     },
     "implement_fresh": {
      "value": "you can clear context and implement the finished plan",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28"
     },
     "busy": {
      "value": "/plan is unavailable while codex is already working",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28"
     }
@@ -3066,7 +3068,7 @@
     },
     "add_http": {
      "value": "use --url for a streamable http server",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "codex mcp add <name> --url https://example.com/mcp",
@@ -3090,7 +3092,7 @@
     },
     "remove": {
      "value": "codex mcp remove deletes a server definition",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "codex mcp remove <name>",
@@ -3124,7 +3126,7 @@
     },
     "mcp_server_removed": {
      "value": "the codex mcp-server command has been removed",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "note": "the source says to use the codex app server instead"
@@ -3151,7 +3153,7 @@
     },
     "cli_launch": {
      "value": "codex app opens it, or starts the installer if missing",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "codex app",
@@ -3159,7 +3161,7 @@
     },
     "workspace_path": {
      "value": "on macos codex app can open a given folder",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "codex app .",
@@ -3475,7 +3477,7 @@
     },
     "sandbox_modes": {
      "value": "read-only, workspace-write and danger-full-access",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "codex --sandbox workspace-write",
@@ -3483,7 +3485,7 @@
     },
     "approval_policies": {
      "value": "on-request and never",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "codex --ask-for-approval on-request",
@@ -3507,7 +3509,7 @@
     },
     "full_access": {
      "value": "danger-full-access removes filesystem and network limits",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "codex --sandbox danger-full-access",
@@ -3516,7 +3518,7 @@
     },
     "config_keys": {
      "value": "sandbox_mode and approval_policy in config.toml",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "sandbox_mode = \"workspace-write\"\napproval_policy = \"on-request\"",
@@ -3524,7 +3526,7 @@
     },
     "safer_choice": {
      "value": "--approve-for-me sends approvals to automatic review inside workspace-write",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "codex --approve-for-me",
@@ -3550,13 +3552,13 @@
     },
     "when_to_use": {
      "value": "only inside an externally hardened environment",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28"
     },
     "hook_trust_flag": {
      "value": "a separate flag runs enabled hooks without saved trust",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "codex --dangerously-bypass-hook-trust",
@@ -3610,7 +3612,7 @@
     },
     "init": {
      "value": "/init creates an agents.md scaffold",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/init",
@@ -3735,7 +3737,7 @@
    "facts": {
     "status_command": {
      "value": "/status shows session configuration and token usage",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/status",
@@ -3743,13 +3745,13 @@
     },
     "shows": {
      "value": "model, approval policy, writable roots and remaining context",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28"
     },
     "usage_command": {
      "value": "/usage shows account token use and redeems resets",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/usage",
@@ -3757,7 +3759,7 @@
     },
     "statusline": {
      "value": "/statusline picks and reorders footer fields",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/statusline",
@@ -3765,7 +3767,7 @@
     },
     "doctor": {
      "value": "codex doctor checks install, config, sign in and runtime health",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "codex doctor",
@@ -3794,7 +3796,7 @@
    "facts": {
     "command": {
      "value": "codex resume reopens a saved session by id or picker",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "codex resume",
@@ -3802,7 +3804,7 @@
     },
     "last": {
      "value": "--last resumes the latest chat from this folder",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "codex resume --last",
@@ -3810,7 +3812,7 @@
     },
     "all": {
      "value": "--all includes sessions from other folders",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "codex resume --all",
@@ -3818,7 +3820,7 @@
     },
     "by_id": {
      "value": "pass a session id or name",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "codex resume <session-id>",
@@ -3826,7 +3828,7 @@
     },
     "in_session": {
      "value": "/resume picks a saved chat from inside the cli",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/resume",
@@ -3834,7 +3836,7 @@
     },
     "fork": {
      "value": "codex fork branches a previous session into a new chat",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "codex fork --last",
@@ -3842,7 +3844,7 @@
     },
     "non_interactive": {
      "value": "exec sessions are hidden unless you add --include-non-interactive",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "codex resume --include-non-interactive",
@@ -3850,7 +3852,7 @@
     },
     "delete": {
      "value": "codex delete permanently removes a saved session",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "codex delete <session>",
@@ -3866,7 +3868,7 @@
    "facts": {
     "permissions": {
      "value": "set what codex can do without asking",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/permissions",
@@ -3874,7 +3876,7 @@
     },
     "model": {
      "value": "choose the model and reasoning effort",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/model",
@@ -3882,7 +3884,7 @@
     },
     "plan": {
      "value": "switch to plan mode",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/plan",
@@ -3890,7 +3892,7 @@
     },
     "goal": {
      "value": "set, pause, resume or clear a task goal",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/goal",
@@ -3898,7 +3900,7 @@
     },
     "status": {
      "value": "show session setup and token usage",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/status",
@@ -3906,7 +3908,7 @@
     },
     "usage": {
      "value": "view token usage or use a reset",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/usage",
@@ -3914,7 +3916,7 @@
     },
     "compact": {
      "value": "summarize the chat to free tokens",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/compact",
@@ -3922,7 +3924,7 @@
     },
     "clear": {
      "value": "clear the terminal and start a fresh chat",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/clear",
@@ -3930,7 +3932,7 @@
     },
     "new": {
      "value": "start a new chat in the same session",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/new",
@@ -3938,7 +3940,7 @@
     },
     "resume": {
      "value": "resume a saved chat",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/resume",
@@ -3946,7 +3948,7 @@
     },
     "fork": {
      "value": "fork the current chat",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/fork",
@@ -3954,7 +3956,7 @@
     },
     "review": {
      "value": "review your working tree",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/review",
@@ -3962,7 +3964,7 @@
     },
     "diff": {
      "value": "show the git diff, untracked files included",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/diff",
@@ -3970,7 +3972,7 @@
     },
     "init": {
      "value": "generate an agents.md scaffold",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/init",
@@ -3978,7 +3980,7 @@
     },
     "mcp": {
      "value": "list mcp tools",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/mcp",
@@ -3986,7 +3988,7 @@
     },
     "plugins": {
      "value": "browse and manage plugins",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/plugins",
@@ -3994,7 +3996,7 @@
     },
     "skills": {
      "value": "browse and use skills",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/skills",
@@ -4002,7 +4004,7 @@
     },
     "subagents": {
      "value": "switch the active subagent thread",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/subagents",
@@ -4010,7 +4012,7 @@
     },
     "agents": {
      "value": "open the agent command center",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/agents",
@@ -4018,7 +4020,7 @@
     },
     "import": {
      "value": "import claude code or cursor setup and chats",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/import",
@@ -4026,7 +4028,7 @@
     },
     "side": {
      "value": "open a side chat without disrupting the main one",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/side",
@@ -4034,7 +4036,7 @@
     },
     "mention": {
      "value": "attach a file to the chat",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/mention",
@@ -4042,7 +4044,7 @@
     },
     "copy": {
      "value": "copy a response or code block",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/copy",
@@ -4050,7 +4052,7 @@
     },
     "export": {
      "value": "export the conversation as markdown",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/export",
@@ -4058,7 +4060,7 @@
     },
     "config": {
      "value": "search and change terminal preferences",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/config",
@@ -4066,7 +4068,7 @@
     },
     "theme": {
      "value": "choose a syntax highlighting theme",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/theme",
@@ -4074,7 +4076,7 @@
     },
     "statusline": {
      "value": "configure status line fields",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/statusline",
@@ -4082,7 +4084,7 @@
     },
     "worktree": {
      "value": "work in a managed git worktree",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/worktree",
@@ -4090,7 +4092,7 @@
     },
     "logout": {
      "value": "sign out of codex",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/logout",
@@ -4098,7 +4100,7 @@
     },
     "quit": {
      "value": "leave the cli",
-     "source": "https://learn.chatgpt.com/docs/codex-manual",
+     "source": "https://learn.chatgpt.com/docs/codex-manual.md",
      "label": "codex help: codex manual",
      "checked": "2026-12-28",
      "command": "/quit",

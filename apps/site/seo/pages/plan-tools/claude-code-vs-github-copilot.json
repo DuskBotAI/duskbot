@@ -1,17 +1,17 @@
 {
   "path": "/ai-plans/claude-code-vs-github-copilot",
   "type": "plan-tools",
-  "title": "Claude Code vs GitHub Copilot: a week or a credit pool",
+  "title": "Claude Code vs GitHub Copilot: do you need both?",
   "nav": "claude code vs github copilot",
-  "h1": "claude code vs github copilot: which is better value?",
-  "description": "Copilot Pro is {{copilot.pro.month}} with a monthly credit pool. Claude Code needs Claude Pro at {{claude.pro.month}} with a weekly limit. How far each goes, and why some people run both.",
+  "h1": "claude code vs github copilot: which should i pay for?",
+  "description": "GitHub Copilot Pro costs {{copilot.pro.month}} a month and includes Claude Code as an agent. When is it worth paying {{claude.pro.month}} a month for Claude Pro too?",
   "keyword": "claude code vs github copilot",
   "keywords": [
     "claude code vs github copilot",
     "github copilot vs claude code",
     "copilot vs claude code"
   ],
-  "answer": "copilot is better value for typing help. {{copilot.pro.month}} a month buys completions without a cap and some agent work. claude code is better for handing over whole tasks, from {{claude.pro.month}} on claude pro. copilot pro's credits are worth {{copilot.facts.pro_dollars}} of model use a month, so heavy agent work empties it fast. the two also work well together, one for typing and one for whole tasks.[^copilot-pricing]",
+  "answer": "on github copilot pro ({{copilot.pro.month}} a month), claude code spends github credits.[^copilot-pricing] on claude pro ({{claude.pro.month}} a month), claude code shares your chat limits.[^claude-code-plan] choose copilot for autocomplete and pull request reviews. choose claude pro if you want to hand off a failing test in your terminal and review the fix.",
   "tags": [
     "claude code",
     "github copilot",
@@ -33,10 +33,18 @@
     ],
     "bubble": "typing or delegating?"
   },
-  "og_line": "typing help, or a task handed over.",
+  "og_line": "which plan pays when claude writes the fix?",
   "sections": [
     {
-      "h": "side by side",
+      "h": "do i need claude pro if i already have copilot pro?",
+      "md": "**no. you can assign a github issue to claude on copilot pro.** copilot pro, pro+ and max include claude code and codex as third-party agents in preview.[^copilot-pricing]\n\n1. in [copilot settings](https://docs.github.com/en/copilot/how-tos/manage-your-account/manage-policies#enabling-or-disabling-third-party-coding-agents-in-your-repositories), open **Cloud agent**. review **Repository access** before you enable claude under **Partner agents**.\n2. open the **Agents** tab in your repository and choose claude below the prompt box.\n3. pick a model your plan includes. github's [list for the claude agent](https://docs.github.com/en/copilot/concepts/agent-capabilities/about-agents/about-third-party-coding-agents#anthropic-claude-supported-models) has sonnet 5 and sonnet 4.6, but not sonnet 5.6 or opus 5.6.\n4. describe the bug. ask claude to add a failing test and open a pull request with the fix.\n\non github, the agent uses [actions minutes as well as ai credits](https://docs.github.com/en/copilot/concepts/agent-capabilities/about-agents/about-third-party-coding-agents#usage-costs).\n\nif the bug only appears in your local changes, open claude code in your project folder. sign in with claude pro to use your claude allowance.[^claude-code-plan]"
+    },
+    {
+      "h": "is it cheaper to buy both pro plans or copilot pro+?",
+      "md": "**both pro plans together cost less per month than copilot pro+.** the allowances stay separate.[^copilot-plans][^claude-pricing]\n\n```text\nmonthly subscriptions\ncopilot pro + claude pro   {{sum copilot.pro.month claude.pro.month}}\ncopilot pro+ alone         {{copilot.pro_plus.month}}\n```\n\nlook at last month’s charges for [extra copilot credits](/ai-plans/github-copilot). count only the tasks you could move to claude code. if they cost more than {{claude.pro.month}} and fit within claude pro’s limits, adding claude pro saves money.\n\nchoose pro+ if you want opus inside copilot. you also get more credits for github code reviews. a claude subscription won’t cover those reviews.[^copilot-pricing]"
+    },
+    {
+      "h": "what happens if i hit a limit midweek?",
       "show": {
         "t": "versus",
         "plans": [
@@ -52,46 +60,47 @@
           "tool",
           "read"
         ]
-      }
+      },
+      "md": "**on copilot pro, autocomplete keeps working after you run out of credits.** code completions and next edit suggestions have no cap. for chat, code reviews and agents, wait for the monthly reset or set a budget for extra usage.[^copilot-pricing]\n\nclaude pro and max include chat, research, file editing and scheduled tasks.[^claude-pricing] chat and claude code share session and weekly limits. open **Settings > Usage** in claude to see when each resets.[^claude-limits]\n\nsay you use up your weekly allowance on tuesday and it resets on friday. starting a new session on wednesday won’t help. if you enable usage credits, anthropic bills the extra work at standard api rates.[^claude-credits]"
     },
     {
-      "h": "how much agent work fits in copilot",
-      "md": "**a github credit is one cent, so you can do the sum.** at list prices, our example coding hour on opus costs {{job claude-opus-5-6 coding}}.\n\n| plan | credits | example hours on opus | on sonnet |\n| --- | --- | --- | --- |\n| pro | {{copilot.pro.credits}} | {{credithours copilot.pro claude-opus-5-6}} | {{credithours copilot.pro claude-sonnet-5-6}} |\n| pro+ | {{copilot.pro_plus.credits}} | {{credithours copilot.pro_plus claude-opus-5-6}} | {{credithours copilot.pro_plus claude-sonnet-5-6}} |\n| max | {{copilot.max.credits}} | {{credithours copilot.max claude-opus-5-6}} | {{credithours copilot.max claude-sonnet-5-6}} |\n\npro leaves opus out, so read its opus cell as a yardstick. github's own rate per model can differ from list price."
+      "h": "how many hours of coding do copilot credits buy?",
+      "md": "**at an hour a day on sonnet, copilot pro would cover {{credithours copilot.pro claude-sonnet-5-6}} workdays in our example.** that assumes you use sonnet 5.6 in copilot itself, because github's claude agent doesn't list it, and spend all your credits on coding. chat and code reviews draw from the same balance.[^copilot-pricing]\n\npro includes {{copilot.facts.pro_dollars}} of model use a month at {{per copilot.pro.credits copilot.facts.pro_dollars}} credits per dollar. github can change the {{gap copilot.pro}} flex credits in that total.[^copilot-pricing][^copilot-plans]\n\n| copilot plan | monthly credits | sonnet hours | opus hours |\n| --- | --- | --- | --- |\n| pro | {{copilot.pro.credits}} | {{credithours copilot.pro claude-sonnet-5-6}} | opus unavailable |\n| pro+ | {{copilot.pro_plus.credits}} | {{credithours copilot.pro_plus claude-sonnet-5-6}} | {{credithours copilot.pro_plus claude-opus-5-6}} |\n| max | {{copilot.max.credits}} | {{credithours copilot.max claude-sonnet-5-6}} | {{credithours copilot.max claude-opus-5-6}} |\n\ncopilot pro’s credits would cover {{credithours copilot.pro claude-opus-5-6}} full hours at opus rates, but you can’t select opus 5.6 on pro.[^copilot-plans]\n\nat anthropic’s list rates, our example hour costs {{job claude-sonnet-5-6 coding}} on sonnet 5.6 and {{job claude-opus-5-6 coding}} on opus 5.6.[^claude-api] github’s rates can differ. we assumed 3 million input tokens, 92% from cache, and 40,000 output tokens. we left out cache writes and tool fees."
     },
     {
-      "h": "a month's pool against a week's limit",
-      "md": "**copilot can run dry on the 9th.** then you wait three weeks or buy credits. claude's limit comes back every week, and the short one every five hours.[^claude-limits]\n\nif your work comes in bursts, a weekly limit forgives you. if it is steady and light, the monthly pool is simpler."
-    },
-    {
-      "h": "what each does that the other doesn't",
-      "md": "- **copilot:** completions as you type, code review on github, seats that pool credits. from pro it can also run claude code and codex as outside agents.[^copilot-pricing]\n- **claude code:** the full claude plan comes with it: chat, research, files, scheduled tasks."
-    },
-    {
-      "h": "the pair that works",
-      "md": "copilot pro and claude pro together cost {{sum copilot.pro.month claude.pro.month}}. that is less than copilot pro+ at {{copilot.pro_plus.month}}. you get completions from one and delegated work from the other.\n\nif you must pick one: copilot when you write most of the code, claude code when you review most of it."
-    },
-    {
-      "h": "for jobs with no developer in the room",
-      "md": "dusk bot can use either one. it signs in to the copilot cli or claude code with your account and runs a routine, such as sorting new issues each morning. on copilot that spends credits every time, so weekly may suit it better than hourly.[^dusk-start]"
+      "h": "can dusk bot use either plan to sort github issues?",
+      "md": "**yes. we make dusk bot, a desktop app where you sign in to github copilot cli or claude code.** each [routine](/docs/routines) uses your plan.[^dusk-start]\n\ngive the bot read-only access to github. ask it to group new issues by likely cause each morning and put the list in its chat. for local runs, keep dusk bot open and your computer awake.\n\ncopilot cli spends credits each time.[^copilot-pricing] if you only review issues on mondays, run the report weekly instead of hourly."
     }
   ],
   "faq": [
     {
-      "q": "is claude code included in github copilot?",
-      "a": "copilot pro and up can use claude code as a third-party agent. it spends your copilot credits.[^copilot-pricing]"
+      "q": "is choosing claude in copilot chat the same as using claude code?",
+      "a": "no. choosing sonnet in copilot chat changes the model that answers you. claude code is a coding agent that can edit files and run tests. copilot pro offers it separately as a third-party agent.[^claude-code-docs][^copilot-pricing]"
     },
     {
-      "q": "is copilot's $0 plan enough?",
-      "a": "for completions, maybe. it stops at {{copilot.free.completions}} a month and limits agent use.[^copilot-plans]"
+      "q": "can i use both in vs code without paying for two plans?",
+      "a": "yes. use your claude pro sign-in for the claude code extension.[^claude-code-plan] the {{copilot.free.month}} copilot free plan includes {{copilot.free.completions}} completions a month and limits chat and agent use.[^copilot-plans]"
     },
     {
-      "q": "which is better for a team?",
-      "a": "copilot business costs {{copilot.business.month}} a seat and pools credits. claude team starts at {{claude.team.year_month}} a seat paid yearly, with a limit per person.[^copilot-plans]"
+      "q": "which plan lets a team share usage?",
+      "a": "copilot business pools credits across the team at {{copilot.business.month}} per seat per month.[^copilot-plans] claude team starts at {{claude.team.year_month}} per seat per month with annual billing. each person has a limit. some teams also have shared daily and weekly limits.[^claude-pricing][^claude-limits]"
     }
+  ],
+  "holds": [
+    [
+      "copilot.pro_plus.month - (copilot.pro.month + claude.pro.month)",
+      "9"
+    ],
+    [
+      "copilot.pro.credits",
+      "100 * copilot.facts.pro_dollars"
+    ]
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2
 }

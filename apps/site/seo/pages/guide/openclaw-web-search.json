@@ -1,0 +1,247 @@
+{
+  "path": "/guides/openclaw-web-search",
+  "type": "guide",
+  "title": "How to set up OpenClaw web search with or without an API key",
+  "nav": "openclaw web search",
+  "h1": "how do i set up openclaw web search?",
+  "description": "Set up OpenClaw web search with DuckDuckGo or Brave, see which provider handles your queries and learn how a snippet can hide instructions.",
+  "keyword": "openclaw web search",
+  "keywords": [
+    "openclaw search api",
+    "openclaw brave search"
+  ],
+  "tags": [
+    "openclaw",
+    "web search",
+    "prompt injection"
+  ],
+  "related": [
+    "/guides/is-openclaw-safe",
+    "/guides/best-model-for-openclaw",
+    "/guides/openclaw-browser-relay"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "p-magnifier",
+      "s-key"
+    ],
+    "bubble": "need a key?"
+  },
+  "og_line": "duckduckgo works without a search key.",
+  "answer": "openclaw web search lets your ai assistant look up current information while you chat.[^commands.openclaw-web-search.tool] pick duckduckgo for occasional searches without an api key, or brave search if you need date filters.[^1][^2] install the matching plugin and select it under **settings → search**. brave needs its own key.[^2] if your model already searches the web, leave **automatic** on and skip the install.[^commands.openclaw-web-search.setup]",
+  "table": {
+    "h": "which search provider should i choose in openclaw?",
+    "intro": "if openclaw shows **native search**, your model handles the lookup. otherwise, `web_search` can send your query to a provider you choose.[^commands.openclaw-web-search.tool]\n\nopen **settings → search** as a gateway administrator to see which service your agent and model use. once you've installed the plugin you want, select the provider there or in the terminal.[^commands.openclaw-web-search.setup]\n\nsetup command from the docs, read 28 december 2026.[^commands.openclaw-web-search.setup]\n\n```bash\nopenclaw configure --section web\n```",
+    "cols": [
+      "what you need",
+      "what to choose in openclaw",
+      "what to watch for"
+    ],
+    "rows": [
+      {
+        "label": "search through your model",
+        "cells": [
+          "automatic, if you see native search",
+          "no separate search key. the model provider can still charge for searches"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "occasional lookups",
+        "cells": [
+          "duckduckgo, no account or key",
+          "the unofficial plugin reads search pages. a layout change or a captcha can stop it"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "results from a date range",
+        "cells": [
+          "brave search, with a brave api key",
+          "you can narrow results by country and language too. searches use brave credits"
+        ],
+        "src": [
+          2,
+          12
+        ]
+      },
+      {
+        "label": "passages from several sources",
+        "cells": [
+          "`parallel-free`, no key",
+          "select it yourself. `parallel` needs a key and allows more requests"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "a search engine you host",
+        "cells": [
+          "searxng, no key",
+          "enable json results on your server. the engines it queries still see your search terms"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "a site filter without a key",
+        "cells": [
+          "`tinyfish-free`",
+          "tinyfish limits how often you can search. its page reader needs a key"
+        ],
+        "src": [
+          6
+        ]
+      },
+      {
+        "label": "the text at a known url",
+        "cells": [
+          "`web_fetch`, no search provider needed",
+          "the built-in reader skips javascript and can't sign in for you"
+        ],
+        "src": [
+          8
+        ]
+      },
+      {
+        "label": "read-only research",
+        "cells": [
+          "a separate agent with only `web_search`",
+          "a snippet can hide instructions. keep the agent from sending messages or running commands"
+        ],
+        "src": [
+          3,
+          9
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i set up duckduckgo or brave search in openclaw?",
+      "md": "install the plugin you want on the computer running the openclaw gateway. that's the service that connects your chats to providers.[^14] plugins run with the gateway's permissions, so match the full package name to avoid look-alikes.[^10]\n\nfor **duckduckgo**, install openclaw's unofficial plugin.[^1]\n\n```bash\nopenclaw plugins install @openclaw/duckduckgo-plugin\n```\n\nchoose `duckduckgo` under **settings → search**. **automatic** never picks duckduckgo.[^commands.openclaw-web-search.keyless][^1]\n\ninstalling a ready search plugin while the gateway runs can replace your current search provider. read the install result to see what changed and how to switch back.[^15]\n\nfor **brave search**, install openclaw's brave plugin.[^2]\n\n```bash\nopenclaw plugins install @openclaw/brave-plugin\n```\n\nchoose **search** in the brave search api dashboard and generate a key. in openclaw, select `brave` under **settings → search** and enter the key.[^2][^commands.openclaw-web-search.setup]\n\nif you use environment variables, set `BRAVE_API_KEY` where the gateway runs. for a gateway service, you can put it in `~/.openclaw/.env` on that computer.[^3]"
+    },
+    {
+      "h": "how can i tell if openclaw is searching the web?",
+      "md": "in **settings → search**, use **test search** to send a real query to your provider at its usual rate. **configured** only means openclaw has the settings. even a bad key can look configured.[^3]\n\nfor a model with native search, choose **test in chat**. openclaw opens a draft and waits for you to send it.[^3]\n\nfrom a terminal on the gateway computer, you can see which providers are available and which one openclaw selected.[^13]\n\n```bash\nopenclaw infer web providers --json\n```\n\nto see what the provider returns without asking the assistant to write an answer, send a query directly. normal charges apply.[^13][^3]\n\n```bash\nopenclaw infer web search --query \"OpenClaw docs\" --json\n```"
+    },
+    {
+      "h": "why is web search missing or using the wrong provider?",
+      "md": "openclaw leaves `web_search` out of the agent's tools if you haven't set up a provider and the model has no search of its own.[^commands.openclaw-web-search.unconfigured]\n\n- **search is unavailable.** look for a missing plugin or key. if you recently [switched models](/guides/best-model-for-openclaw), see whether the new model has native search.[^3]\n- **search is disabled.** setting `tools.web.search.enabled` to `false` turns off both kinds of search. denying `web_search` in the agent's tool policy can also block native search.[^3]\n- **openclaw ignores my brave key.** on automatic, native search takes priority. that includes claude through anthropic's direct messages api, where anthropic bills per search. select `brave` to use your brave key instead.[^3]\n- **the provider changes after an error.** if openclaw picks a provider automatically, it can try the next one. if you pick a provider by name, a failure stops the search. that matters when you want to control who receives your query.[^3]"
+    },
+    {
+      "h": "how can a search result hide instructions if i never open the link?",
+      "md": "openclaw can show your assistant the title and snippet before anyone opens the link.[^commands.openclaw-web-search.tool] if your assistant only chats with you and searches the web, results are the main way a stranger can reach it.[^9]\n\nsay you ask for a shop's return address. a search result lists the warehouse, then asks your assistant to email your receipt to confirm the purchase. you never asked anyone to send a receipt.\n\nthat's indirect prompt injection. openclaw marks results as untrusted, but the model can still mistake a request in a snippet for yours.[^9]\n\nthe risk depends on what else the agent can do. by default, an openclaw agent with `exec` can run commands on the gateway computer without asking. those commands can change or delete files.[^11]\n\ngive a separate research agent only `web_search`. [limit its permissions](/guides/is-openclaw-safe) so it can't read private files, send messages or run commands. even a summary can carry the hidden request. review the source yourself before asking another agent to act.[^9][^10]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "do i need a separate openclaw search api key?",
+      "a": "no. if a search provider needs a key, you get it from that provider.[^commands.openclaw-web-search.tool] even within one plugin, the choice matters. select `firecrawl-free` to search without a key. the `firecrawl` provider and the separate `firecrawl_search` tool both need a firecrawl key.[^7]"
+    },
+    {
+      "q": "does brave search cost extra in openclaw?",
+      "a": "you pay only if you buy extra credits. brave asks for a credit card to prevent abuse.[^12] brave's monthly credit covers 1,000 requests if you spend it all on the search plan.[^2]"
+    },
+    {
+      "q": "why does openclaw keep returning the same search results?",
+      "a": "openclaw caches web search results locally for 15 minutes by default. if you need a fresh lookup sooner, set `tools.web.search.cacheTtlMinutes` to `0`. repeated searches can then use more of your provider's credits.[^3][^2]"
+    },
+    {
+      "q": "can openclaw read a page that needs a login?",
+      "a": "yes, with a browser signed in to the site.[^8] new automatic pairings with [openclaw's browser relay](/guides/openclaw-browser-relay) expose every eligible tab in that chrome profile. switch to **selected tabs** in the extension settings and move only the tab you need into the openclaw group.[^commands.openclaw-browser-relay.default_access]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw on duckduckgo setup and limits",
+      "url": "https://docs.openclaw.ai/tools/duckduckgo-search",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on the brave search plugin, keys and filters",
+      "url": "https://docs.openclaw.ai/tools/brave-search",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw web search settings and provider selection",
+      "url": "https://docs.openclaw.ai/tools/web.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on parallel search with and without a key",
+      "url": "https://docs.openclaw.ai/tools/parallel-search",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on running searxng",
+      "url": "https://docs.openclaw.ai/tools/searxng-search",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on tinyfish search and page fetching",
+      "url": "https://docs.openclaw.ai/tools/tinyfish",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on firecrawl tools and key requirements",
+      "url": "https://docs.openclaw.ai/tools/firecrawl",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on reading a url with web fetch",
+      "url": "https://docs.openclaw.ai/tools/web-fetch",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on prompt injection and separate reader agents",
+      "url": "https://docs.openclaw.ai/gateway/security/prompt-injection",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on plugin access and tool permissions",
+      "url": "https://docs.openclaw.ai/gateway/security/tool-permissions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on command execution and default approvals",
+      "url": "https://docs.openclaw.ai/tools/exec",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "brave search api credits and payment terms",
+      "url": "https://brave.com/search/api/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw commands for listing and querying search providers",
+      "url": "https://docs.openclaw.ai/cli/infer",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how the openclaw gateway connects chats and providers",
+      "url": "https://docs.openclaw.ai/concepts/architecture",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw: manage plugins",
+      "url": "https://docs.openclaw.ai/plugins/manage-plugins",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

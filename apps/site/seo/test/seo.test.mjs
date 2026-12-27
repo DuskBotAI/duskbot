@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { GONE, SUBSCRIPTION, jaccard, ownText, staleFacts, strayBold, unsourcedClaims } from '../quality.mjs';
+import { GONE, REFUSED, SUBSCRIPTION, jaccard, ownText, staleFacts, strayBold, unsourcedClaims } from '../quality.mjs';
 import { evaluateGate, sliceSize, frozen, lastInLane, nextCohort } from '../jobs/release.mjs';
 import { answerParts, ctaLink, duskFirst, MAX_EXTRAS, pickExtras, shotOf, sourcesRead } from '../templates.mjs';
 import { bodyLinks, linkPlan, MIN_BODY_LINKS } from '../links.mjs';
@@ -35,6 +35,11 @@ const gone = (text) => GONE.filter(([re]) => re.test(text)).map(([, why]) => why
 test('the gone rule catches the retired automations page and grok bot menu', () => {
   for (const bad of ['**automations** in the sidebar lists every routine', 'open **automations** and look at the history', 'run history under automations', 'settings → import → **Move from Grok Bot**', 'choose import, then **Move from Grok Bot**', 'Settings, Import, **Move from Grok Bot**']) assert.ok(gone(bad).length, bad);
   for (const ok of ['the tasks page calls its feature automations', 'open settings and choose **start import** under general', 'the routine in the bot\'s side panel lists its recent runs']) assert.deepEqual(gone(ok), [], ok);
+});
+test('the words a repo test refuses are refused on a page too', () => {
+  const refused = (text) => REFUSED.some((re) => re.test(text));
+  for (const bad of [['grok bot', 's own app'].join("'"), ['Grok Bot', 's own app'].join('\u2019'), ['cursor', 'icons'].join(' ')]) assert.ok(refused(bad), bad);
+  for (const ok of ['grok bot has an app of its own', 'the icons in cursor']) assert.ok(!refused(ok), ok);
 });
 test('no page, doc or fact sends people to an app place that is gone', () => {
   const files = [

@@ -1,0 +1,216 @@
+{
+  "path": "/guides/claude-code-ultracode",
+  "type": "guide",
+  "title": "How Claude Code ultracode works and what it costs",
+  "nav": "claude code ultracode",
+  "h1": "what does claude code's ultracode switch do?",
+  "description": "Use ultracode for one task or a whole Claude Code session. See how to switch it off, track the extra tokens and choose between ultrathink and ultracode.",
+  "keyword": "claude code ultracode",
+  "keywords": [
+    "ultracode",
+    "ultracode claude code",
+    "ultrathink vs ultracode"
+  ],
+  "tags": [
+    "claude-code",
+    "workflows",
+    "subagents",
+    "usage limits"
+  ],
+  "related": [
+    "/ai-plans/claude-limits",
+    "/guides/claude-api-pricing",
+    "/guides/update-claude-code"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "s-button",
+      "s-map"
+    ],
+    "bubble": "one task or all?"
+  },
+  "og_line": "one workflow or a whole session.",
+  "answer": "in claude code, ultracode is {{commands.claude-code-ultracode.what}}.[^commands.claude-code-ultracode.what] claude can split the job among subagents without raising the model's effort level.[^commands.claude-code-ultracode.not_effort_level] for one task, leave the switch off and type `ultracode` in your prompt. with the switch on, {{commands.claude-code-ultracode.cost}}.[^commands.claude-code-ultracode.cost]",
+  "table": {
+    "h": "which claude code keyword or command do i need?",
+    "intro": "use the keyword for one job if you want a warning when a workflow gets large. the session switch hides that warning, even if claude expects to use over 1.5 million tokens.[^1]\n\nthe switch also lifts the limit on how many subagents the `Agent` tool can run at once. in auto mode, the first workflow can start without asking you.[^1]\n\nfrom the docs, read 28 december 2026.",
+    "cols": [
+      "what you want",
+      "what to type",
+      "what changes"
+    ],
+    "rows": [
+      {
+        "label": "one workflow",
+        "cells": [
+          "`ultracode` in your prompt",
+          "subagents work on this task only. your effort level stays the same"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "automatic workflows for this session",
+        "cells": [
+          "`/effort ultracode` in claude code",
+          "claude splits up substantial tasks at your current effort level. expect more tokens and longer waits"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "automatic workflows at `xhigh`",
+        "cells": [
+          "`claude --effort ultracode` in your terminal",
+          "starts a new session and requests extra-high reasoning effort"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      },
+      {
+        "label": "turn ultracode off",
+        "cells": [
+          "`/effort ultracode off` in claude code",
+          "claude stops planning workflows automatically. your effort level stays the same"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "see the cost",
+        "cells": [
+          "`/usage` in claude code",
+          "shows session tokens and estimated cost. workflows count toward your plan limits"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "deeper reasoning",
+        "cells": [
+          "`ultrathink` in your prompt",
+          "asks claude to think harder for this turn only"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "ultrareview",
+        "cells": [
+          "`/code-review ultra` in claude code",
+          "cloud reviewers look for bugs. you need a claude.ai sign-in. after any free runs, a review typically costs $5 to $25 in usage credits. `/ultrareview` is an alias"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "a plan before edits",
+        "cells": [
+          "`claude --permission-mode plan` in your terminal",
+          "starts plan mode, the replacement for `/ultraplan`"
+        ],
+        "src": [
+          6,
+          3
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "when should i use ultrathink vs ultracode?",
+      "md": "use `ultrathink` to reason through one problem and `ultracode` to divide a job into independent parts.[^2][^1]\n\nsay a refund comes back a cent short. use `ultrathink` to figure out why the rounding formula loses that cent. use `ultracode` to find every other place in the codebase that rounds refunds the same way.\n\nin the terminal, `ultrathink` lights up in rainbow colors when it can raise that turn to `xhigh`. your next prompt goes back to the session's effort level.[^2]\n\nwith `ultracode`, claude writes a script that runs subagents in parallel. the script can ask another agent to double-check each finding. only the final answer goes into your conversation.[^1]"
+    },
+    {
+      "h": "how do i turn ultracode on and off?",
+      "md": "turn on automatic workflows for this session at the claude code prompt.[^commands.claude-code-ultracode.enable]\n\n```text\n/effort ultracode\n```\n\nwhen you're back to routine edits, switch them off at the same prompt.[^commands.claude-code-ultracode.disable]\n\n```text\n/effort ultracode off\n```\n\nto request `xhigh` effort as well, start a new session from your terminal.[^commands.claude-code-ultracode.flag]\n\n```sh\nclaude --effort ultracode\n```\n\nif you started at `xhigh`, switching ultracode off leaves you there. to lower effort too, open the slider in claude code and pick a level. press `s` to keep that choice for this session only.[^2]\n\n```text\n/effort\n```"
+    },
+    {
+      "h": "is ultracode a higher effort level than max?",
+      "md": "no. `max` is the deepest reasoning level. ultracode has its own switch in the same menu. the slider controls how hard claude thinks. press `tab` to flip the workflow switch and `enter` to apply it.[^commands.claude-code-ultracode.not_effort_level]\n\nbefore claude code `2.1.284`, turning on ultracode forced `xhigh`, and picking another level switched it off. now the switch stays on when you lower effort. if the off command returns `invalid argument`, [update claude code](/guides/update-claude-code).[^2][^1]"
+    },
+    {
+      "h": "how much does ultracode cost?",
+      "md": "anthropic lists no fixed price or token multiplier for ultracode. each agent sends its own requests, and one prompt can start several workflows.[^1][^4]\n\non a subscription, the extra tokens bring you closer to your [session or weekly limit](/ai-plans/claude-limits). with an api key, you pay [the model's token rates](/guides/claude-api-pricing).[^commands.claude-code-ultracode.cost][^4]\n\nto estimate the cost before handing over a whole repository, start with one directory. open usage before you send the prompt and again when the workflow finishes.[^1][^commands.claude-code-costs.usage_command]\n\n```text\n/usage\n```\n\ncompare token totals under **session**. {{commands.claude-code-costs.estimate}}. if you subscribe, the plan bars show how much of your allowance you've used. the breakdown shows how much of your recent usage came from subagents.[^commands.claude-code-costs.estimate]\n\nto ask claude to use fewer agents, choose **small** under **dynamic workflow size** in the configuration menu. treat that as a preference. claude can still use more agents if the task calls for them.[^1]\n\n```text\n/config\n```"
+    },
+    {
+      "h": "how do i stop a workflow that's already running?",
+      "md": "open the workflow list and stop the run itself. the ultracode switch controls what happens on later prompts.[^1]\n\n```text\n/workflows\n```\n\nselect the run and press `x` to stop it or `p` to pause. if you're looking at a particular agent, press `esc` to back out first. otherwise `x` stops only that agent.[^1]"
+    },
+    {
+      "h": "what happened to ultrareview and ultraplan?",
+      "md": "`/ultrareview` still works as an alias on eligible accounts. anthropic removed `/ultraplan`.[^commands.claude-code-ultrareview.command][^commands.claude-code-ultraplan.status]\n\nultrareview needs a claude.ai sign-in. for a branch review, claude code uploads a copy of your repository to a cloud sandbox. to review the branch locally, use the ordinary review command.[^commands.claude-code-ultrareview.account]\n\n```text\n/code-review\n```\n\nthe cloud review isn't part of your plan's included usage. pro, max and ultra accounts get three free runs in total. after that, each review typically costs $5 to $25 in usage credits.\n\na review you stop early still uses up a free run. look at the scope and the estimated charge before you confirm. reviewers reproduce bugs before reporting them.[^commands.claude-code-ultrareview.verified]\n\n```text\n/code-review ultra\n```\n\nfor a proposal you can read before work starts, launch claude code in plan mode from your terminal.[^commands.claude-code-ultraplan.replacement][^3]\n\n```sh\nclaude --permission-mode plan\n```"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why can't i see the ultracode switch?",
+      "a": "you need dynamic workflows and a model that supports `xhigh`. on pro, turn on **dynamic workflows** in the configuration menu. you can leave your effort level below `xhigh` once the switch appears.[^1][^2]"
+    },
+    {
+      "q": "why does ultracode come back in a new session?",
+      "a": "the off command lasts for one session. look for the `ultracode` key in your claude code settings. if it's `true`, change it to `false` to start future sessions with the switch off.[^7]"
+    },
+    {
+      "q": "can i type ultracode without starting a workflow?",
+      "a": "yes. with the session switch off, put the word between backticks. to keep typing it as ordinary text, turn off **ultracode keyword trigger** in the configuration menu. the keyword also has no effect in prompts passed with `-p` or sent by a scheduled task.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "claude code dynamic workflows and ultracode",
+      "url": "https://code.claude.com/docs/en/workflows",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code effort levels, ultracode and ultrathink",
+      "url": "https://code.claude.com/docs/en/model-config",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code command line flags",
+      "url": "https://code.claude.com/docs/en/cli-reference",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code costs and session usage",
+      "url": "https://code.claude.com/docs/en/costs",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code ultrareview requirements and billing",
+      "url": "https://code.claude.com/docs/en/ultrareview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code commands and the replacement for ultraplan",
+      "url": "https://code.claude.com/docs/en/commands",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code settings for new sessions",
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

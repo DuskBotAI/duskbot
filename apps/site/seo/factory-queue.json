@@ -1,6 +1,6 @@
 {
- "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists and passes seo/factory/gate.mjs. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready.",
- "ready": 25,
+ "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready.",
+ "ready": 88,
  "pages": [
   {
    "order": 1,
@@ -22,7 +22,9 @@
     "products.chatgpt",
     "plans.grok",
     "plans.chatgpt"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 2,
@@ -46,7 +48,9 @@
     "models.claude-opus-5-6",
     "models.claude-sonnet-5-6",
     "models.claude-haiku-5-5"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 3,
@@ -68,7 +72,9 @@
     "products.gemini",
     "models.claude-opus-5-6",
     "models.gemini-4-carbon"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 4,
@@ -89,7 +95,9 @@
     "products.copilot",
     "products.chatgpt",
     "agents.github-copilot"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 5,
@@ -112,7 +120,9 @@
     "products.chatgpt",
     "plans.claude",
     "plans.chatgpt"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 6,
@@ -133,7 +143,9 @@
     "products.claude",
     "plans.perplexity",
     "plans.claude"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 7,
@@ -156,7 +168,9 @@
     "models.claude-opus-5-6",
     "models.claude-fable-5",
     "models.claude-opus-5"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 8,
@@ -177,7 +191,9 @@
     "products.claude",
     "models.grok-4.7",
     "models.claude-opus-5-6"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 9,
@@ -199,7 +215,9 @@
     "products.copilot",
     "agents.claude-code",
     "agents.github-copilot"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 10,
@@ -221,7 +239,9 @@
     "models.claude-haiku-5-5",
     "models.claude-sonnet-5-6",
     "models.claude-opus-5-6"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 11,
@@ -241,7 +261,9 @@
    "facts": [
     "products.muse",
     "products.chatgpt"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 12,
@@ -261,7 +283,9 @@
    "facts": [
     "agents.antigravity",
     "agents.claude-code"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 13,
@@ -284,7 +308,9 @@
     "commands.claude-code-skip-permissions",
     "commands.claude-code-modes",
     "commands.claude-code-sandbox"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 14,
@@ -308,7 +334,9 @@
     "agents.claude-code",
     "agents.opencode",
     "plans.claude"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 15,
@@ -328,7 +356,9 @@
    "facts": [
     "agents.opencode",
     "agents.pi"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 16,
@@ -349,7 +379,9 @@
    "must_have": "find out how it was installed, then the right command for that. stable or latest, pinning a version, going back one, turning updates off",
    "facts": [
     "commands.claude-code-update"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 17,
@@ -370,7 +402,9 @@
     "products.muse",
     "products.claude",
     "models.muse-spark-1.3"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 18,
@@ -392,7 +426,9 @@
     "models.deepseek-v4-pro",
     "models.claude-sonnet-5-6",
     "models.claude-opus-5-6"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 19,
@@ -413,7 +449,9 @@
     "models.claude-opus-5",
     "models.claude-opus-4-8",
     "models.claude-opus-5-6"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 20,
@@ -436,7 +474,9 @@
     "commands.claude-code-ultrareview",
     "commands.claude-code-ultraplan",
     "commands.claude-code-costs"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 21,
@@ -456,7 +496,9 @@
    "facts": [
     "agents.kiro",
     "agents.claude-code"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 22,
@@ -476,7 +518,9 @@
    "facts": [
     "commands.claude-code-ultraplan",
     "commands.claude-code-modes"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 23,
@@ -498,7 +542,9 @@
     "products.claude",
     "plans.manus",
     "plans.claude"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 24,
@@ -521,7 +567,9 @@
     "models.kimi-k3.1-pro",
     "models.claude-opus-5-6",
     "models.claude-sonnet-5-6"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 25,
@@ -543,7 +591,9 @@
     "products.google-ai-mode",
     "products.gemini",
     "products.chatgpt"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 26,
@@ -554,7 +604,7 @@
    "search": "claude vs chatgpt vs gemini",
    "volume": 8100,
    "difficulty": 13,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude vs chatgpt vs gemini vs grok 880/0",
     "chatgpt vs gemini vs claude"
@@ -565,7 +615,9 @@
     "products.chatgpt",
     "products.gemini",
     "products.grok"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 27,
@@ -576,7 +628,7 @@
    "search": "chatgpt work vs codex",
    "volume": 590,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "codex vs chatgpt work"
    ],
@@ -584,7 +636,9 @@
    "facts": [
     "agents.chatgpt-work",
     "agents.codex"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 28,
@@ -595,7 +649,7 @@
    "search": "replit vs claude code",
    "volume": 590,
    "difficulty": 1,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude code vs replit"
    ],
@@ -603,7 +657,9 @@
    "facts": [
     "agents.replit",
     "agents.claude-code"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 29,
@@ -614,7 +670,7 @@
    "search": "cline vs claude code",
    "volume": 590,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude code vs cline"
    ],
@@ -622,7 +678,9 @@
    "facts": [
     "agents.cline",
     "agents.claude-code"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 30,
@@ -633,7 +691,7 @@
    "search": "devin vs claude code",
    "volume": 590,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude code vs devin"
    ],
@@ -642,7 +700,9 @@
     "agents.devin",
     "agents.claude-code",
     "plans.devin"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 31,
@@ -653,7 +713,7 @@
    "search": "perplexity computer vs claude cowork",
    "volume": 590,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude cowork vs perplexity computer"
    ],
@@ -661,7 +721,9 @@
    "facts": [
     "agents.perplexity-computer",
     "agents.claude-cowork"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 32,
@@ -672,7 +734,7 @@
    "search": "claude code themes",
    "volume": 590,
    "difficulty": 1,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude code theme",
     "claude code dark mode",
@@ -682,7 +744,9 @@
    "facts": [
     "commands.claude-code-themes",
     "commands.claude-code-terminals"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 33,
@@ -693,7 +757,7 @@
    "search": "how to restart claude code",
    "volume": 590,
    "difficulty": 1,
-   "ready": false,
+   "ready": true,
    "also": [
     "restart claude code",
     "claude code resume",
@@ -703,7 +767,9 @@
    "must_have": "restart without losing the conversation: continue, resume, rewind. what comes back and what does not, permissions included",
    "facts": [
     "commands.claude-code-restart-and-resume"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 34,
@@ -714,7 +780,7 @@
    "search": "openclaw telegram",
    "volume": 590,
    "difficulty": 1,
-   "ready": false,
+   "ready": true,
    "also": [
     "openclaw telegram bot",
     "openclaw telegram setup"
@@ -723,7 +789,9 @@
    "facts": [
     "commands.openclaw-telegram",
     "commands.openclaw-gateway-errors"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 35,
@@ -734,7 +802,7 @@
    "search": "perplexity vs chatgpt",
    "volume": 6600,
    "difficulty": 13,
-   "ready": false,
+   "ready": true,
    "also": [
     "chatgpt vs perplexity",
     "is perplexity better than chatgpt"
@@ -745,7 +813,9 @@
     "products.chatgpt",
     "plans.perplexity",
     "plans.chatgpt"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 36,
@@ -756,7 +826,7 @@
    "search": "qwen vs deepseek",
    "volume": 480,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "deepseek vs qwen"
    ],
@@ -768,7 +838,9 @@
     "models.qwen3.8-flash",
     "models.deepseek-v4-pro",
     "models.deepseek-flash"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 37,
@@ -779,7 +851,7 @@
    "search": "lovable vs claude code",
    "volume": 480,
    "difficulty": 1,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude code vs lovable"
    ],
@@ -787,7 +859,9 @@
    "facts": [
     "agents.lovable",
     "agents.claude-code"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 38,
@@ -798,7 +872,7 @@
    "search": "codex vs copilot",
    "volume": 480,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "codex vs github copilot",
     "copilot vs codex"
@@ -807,7 +881,9 @@
    "facts": [
     "agents.codex",
     "agents.github-copilot"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 39,
@@ -818,7 +894,7 @@
    "search": "claude chat vs cowork",
    "volume": 1900,
    "difficulty": 4,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude cowork vs chat",
     "claude vs claude cowork"
@@ -828,7 +904,9 @@
     "agents.claude-cowork",
     "agents.claude-desktop",
     "products.claude"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 40,
@@ -839,7 +917,7 @@
    "search": "openclaw mac mini",
    "volume": 880,
    "difficulty": 2,
-   "ready": false,
+   "ready": true,
    "also": [
     "mac mini openclaw 720/4",
     "mac mini for openclaw 720/5",
@@ -850,7 +928,9 @@
     "commands.openclaw-hardware-and-mac-mini",
     "commands.openclaw-system-requirements",
     "commands.openclaw-imessage"
-   ]
+   ],
+   "reviewed": "2026-12-28",
+   "written": true
   },
   {
    "order": 41,
@@ -861,7 +941,7 @@
    "search": "claude vs claude code",
    "volume": 2400,
    "difficulty": 6,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude code vs claude",
     "claude code vs desktop 720/0",
@@ -872,7 +952,9 @@
     "products.claude",
     "agents.claude-code",
     "agents.claude-desktop"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 42,
@@ -883,7 +965,7 @@
    "search": "notebooklm vs chatgpt",
    "volume": 390,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "notebooklm vs chatgpt projects",
     "gemini notebook vs chatgpt"
@@ -892,7 +974,9 @@
    "facts": [
     "products.notebooklm",
     "products.chatgpt"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 43,
@@ -903,7 +987,7 @@
    "search": "meta ai vs chatgpt",
    "volume": 390,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "chatgpt vs meta ai"
    ],
@@ -911,7 +995,9 @@
    "facts": [
     "products.meta-ai",
     "products.chatgpt"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 44,
@@ -922,7 +1008,7 @@
    "search": "opencode vs cursor",
    "volume": 390,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "cursor vs opencode"
    ],
@@ -930,7 +1016,9 @@
    "facts": [
     "agents.opencode",
     "agents.cursor"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 45,
@@ -941,7 +1029,7 @@
    "search": "openclaw slack",
    "volume": 390,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "openclaw slack bot",
     "openclaw slack setup"
@@ -949,7 +1037,9 @@
    "must_have": "the two tokens and which goes where, no public address needed, and what a workspace admin will ask you",
    "facts": [
     "commands.openclaw-slack"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 46,
@@ -960,7 +1050,7 @@
    "search": "openclaw gateway token",
    "volume": 390,
    "difficulty": 1,
-   "ready": false,
+   "ready": true,
    "also": [
     "openclaw gateway token missing",
     "openclaw unauthorized gateway token"
@@ -969,7 +1059,9 @@
    "facts": [
     "commands.openclaw-gateway-token",
     "commands.openclaw-gateway-errors"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 47,
@@ -980,7 +1072,7 @@
    "search": "how to restart openclaw",
    "volume": 390,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "openclaw gateway restart 320/6",
     "stop openclaw 170/2",
@@ -990,32 +1082,12 @@
    "facts": [
     "commands.openclaw-gateway-restart-stop",
     "commands.openclaw-gateway-errors"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
    "order": 48,
-   "page": "/guides/claude-code-status",
-   "type": "guide",
-   "record": "seo/pages/guide/claude-code-status.json",
-   "cluster": "claude code help",
-   "search": "claude code status",
-   "volume": 5400,
-   "difficulty": 14,
-   "ready": false,
-   "also": [
-    "is claude code down",
-    "claude status",
-    "claude code statusline",
-    "claude code outage"
-   ],
-   "must_have": "three meanings on one page: is it down, what is my session using, and the status line at the bottom. a two-minute order of checks",
-   "facts": [
-    "commands.claude-code-status",
-    "commands.claude-code-install-errors"
-   ]
-  },
-  {
-   "order": 49,
    "page": "/guides/claude-code-agent-teams",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-agent-teams.json",
@@ -1023,7 +1095,7 @@
    "search": "claude code agent teams",
    "volume": 2900,
    "difficulty": 8,
-   "ready": false,
+   "ready": true,
    "also": [
     "agent teams claude code",
     "claude code teams",
@@ -1034,10 +1106,12 @@
     "commands.claude-code-agent-teams",
     "commands.claude-code-subagents-view",
     "commands.claude-code-costs"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 50,
+   "order": 49,
    "page": "/guides/uninstall-claude-code",
    "type": "guide",
    "record": "seo/pages/guide/uninstall-claude-code.json",
@@ -1045,7 +1119,7 @@
    "search": "uninstall claude code",
    "volume": 1600,
    "difficulty": 5,
-   "ready": false,
+   "ready": true,
    "also": [
     "how to uninstall claude code",
     "remove claude code",
@@ -1054,10 +1128,12 @@
    "must_have": "one row per install method, what stays on disk and what is in it, why it comes back, and what to keep before you delete",
    "facts": [
     "commands.claude-code-uninstall"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 51,
+   "order": 50,
    "page": "/vs/openclaw-vs-opencode",
    "type": "comparison",
    "record": "seo/pages/comparison/openclaw-vs-opencode.json",
@@ -1065,7 +1141,7 @@
    "search": "openclaw vs opencode",
    "volume": 320,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "opencode vs openclaw"
    ],
@@ -1073,10 +1149,12 @@
    "facts": [
     "agents.openclaw",
     "agents.opencode"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 52,
+   "order": 51,
    "page": "/vs/chatgpt-work-vs-chat",
    "type": "comparison",
    "record": "seo/pages/comparison/chatgpt-work-vs-chat.json",
@@ -1084,7 +1162,7 @@
    "search": "chatgpt work vs chat",
    "volume": 1900,
    "difficulty": 6,
-   "ready": false,
+   "ready": true,
    "also": [
     "chatgpt chat vs work",
     "what is chatgpt work"
@@ -1093,10 +1171,12 @@
    "facts": [
     "agents.chatgpt-work",
     "products.chatgpt"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 53,
+   "order": 52,
    "page": "/guides/claude-code-exited-with-code-1",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-exited-with-code-1.json",
@@ -1104,7 +1184,7 @@
    "search": "claude code exited with code 1",
    "volume": 590,
    "difficulty": 2,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude code process exited with code 1",
     "claude code vs code exited with code 1"
@@ -1113,10 +1193,12 @@
    "facts": [
     "commands.claude-code-install-errors",
     "commands.claude-code-status"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 54,
+   "order": 53,
    "page": "/vs/openclaw-vs-nemoclaw",
    "type": "comparison",
    "record": "seo/pages/comparison/openclaw-vs-nemoclaw.json",
@@ -1124,7 +1206,7 @@
    "search": "openclaw vs nemoclaw",
    "volume": 590,
    "difficulty": 2,
-   "ready": false,
+   "ready": true,
    "also": [
     "nemoclaw vs openclaw",
     "what is nemoclaw"
@@ -1133,10 +1215,12 @@
    "facts": [
     "agents.openclaw",
     "commands.openclaw-sandbox"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 55,
+   "order": 54,
    "page": "/guides/install-claude-code",
    "type": "guide",
    "record": "seo/pages/guide/install-claude-code.json",
@@ -1144,7 +1228,7 @@
    "search": "how to install claude code",
    "volume": 4400,
    "difficulty": 15,
-   "ready": false,
+   "ready": true,
    "also": [
     "install claude code",
     "claude code install brew 1300/7",
@@ -1155,10 +1239,12 @@
    "facts": [
     "commands.claude-code-install",
     "commands.claude-code-install-errors"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 56,
+   "order": 55,
    "page": "/guides/oh-my-claude-code",
    "type": "guide",
    "record": "seo/pages/guide/oh-my-claude-code.json",
@@ -1166,7 +1252,7 @@
    "search": "oh my claude code",
    "volume": 1600,
    "difficulty": 6,
-   "ready": false,
+   "ready": true,
    "also": [
     "omc claude code",
     "oh-my-claudecode"
@@ -1176,10 +1262,12 @@
     "commands.claude-code-plugins",
     "commands.claude-code-agent-teams",
     "commands.claude-code-ultracode"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 57,
+   "order": 56,
    "page": "/guides/claude-code-router",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-router.json",
@@ -1187,7 +1275,7 @@
    "search": "claude code router",
    "volume": 2900,
    "difficulty": 11,
-   "ready": false,
+   "ready": true,
    "also": [
     "ccr claude code",
     "claude code router setup",
@@ -1197,10 +1285,12 @@
    "facts": [
     "commands.claude-code-ollama-and-gateways",
     "commands.claude-code-openrouter"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 58,
+   "order": 57,
    "page": "/vs/openclaw-vs-nanoclaw",
    "type": "comparison",
    "record": "seo/pages/comparison/openclaw-vs-nanoclaw.json",
@@ -1208,7 +1298,7 @@
    "search": "openclaw vs nanoclaw",
    "volume": 260,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "nanoclaw vs openclaw",
     "nanoclaw"
@@ -1217,10 +1307,12 @@
    "facts": [
     "agents.openclaw",
     "commands.openclaw-sandbox"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 59,
+   "order": 58,
    "page": "/vs/openclaw-vs-n8n",
    "type": "comparison",
    "record": "seo/pages/comparison/openclaw-vs-n8n.json",
@@ -1228,7 +1320,7 @@
    "search": "openclaw vs n8n",
    "volume": 260,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "n8n vs openclaw"
    ],
@@ -1236,10 +1328,12 @@
    "facts": [
     "agents.openclaw",
     "plans.n8n"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 60,
+   "order": 59,
    "page": "/guides/claude-code-plugins",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-plugins.json",
@@ -1247,7 +1341,7 @@
    "search": "claude code plugins",
    "volume": 720,
    "difficulty": 3,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude code plugin marketplace",
     "install claude code plugin"
@@ -1255,10 +1349,12 @@
    "must_have": "what a plugin can put on your machine, how to read one before you install it, the scopes, and removing one fully",
    "facts": [
     "commands.claude-code-plugins"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 61,
+   "order": 60,
    "page": "/guides/openclaw-browser-relay",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-browser-relay.json",
@@ -1266,7 +1362,7 @@
    "search": "openclaw browser relay",
    "volume": 1900,
    "difficulty": 8,
-   "ready": false,
+   "ready": true,
    "also": [
     "openclaw chrome extension",
     "openclaw browser extension"
@@ -1274,10 +1370,12 @@
    "must_have": "what it is called now, pairing step by step, and the risk most guides skip: by default a paired browser shows the agent every tab",
    "facts": [
     "commands.openclaw-browser-relay"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 62,
+   "order": 61,
    "page": "/alternatives/claude-code",
    "type": "alternative",
    "record": "seo/pages/alternative/claude-code.json",
@@ -1285,7 +1383,7 @@
    "search": "claude code alternative",
    "volume": 1300,
    "difficulty": 6,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude code alternatives",
     "alternatives to claude code",
@@ -1299,10 +1397,12 @@
     "agents.antigravity",
     "agents.github-copilot",
     "agents.pi"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 63,
+   "order": 62,
    "page": "/guides/openclaw-hooks",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-hooks.json",
@@ -1310,7 +1410,7 @@
    "search": "openclaw hooks",
    "volume": 210,
    "difficulty": 1,
-   "ready": false,
+   "ready": true,
    "also": [
     "openclaw webhook",
     "openclaw hooks setup"
@@ -1319,10 +1419,12 @@
    "facts": [
     "commands.openclaw-hooks",
     "commands.openclaw-gmail"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 64,
+   "order": 63,
    "page": "/guides/openclaw-gmail",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-gmail.json",
@@ -1330,7 +1432,7 @@
    "search": "openclaw gmail",
    "volume": 210,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "openclaw email",
     "connect gmail to openclaw"
@@ -1338,10 +1440,12 @@
    "must_have": "why the push setup is the hard way, the mailbox route that is not, and why the agent that reads mail should not be able to send it",
    "facts": [
     "commands.openclaw-gmail"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 65,
+   "order": 64,
    "page": "/guides/install-claude-code-windows",
    "type": "guide",
    "record": "seo/pages/guide/install-claude-code-windows.json",
@@ -1349,7 +1453,7 @@
    "search": "install claude code windows",
    "volume": 1000,
    "difficulty": 5,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude code windows",
     "claude code windows install",
@@ -1359,10 +1463,12 @@
    "facts": [
     "commands.claude-code-install",
     "commands.claude-code-install-errors"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 66,
+   "order": 65,
    "page": "/guides/claude-md-vs-agents-md",
    "type": "guide",
    "record": "seo/pages/guide/claude-md-vs-agents-md.json",
@@ -1370,7 +1476,7 @@
    "search": "claude md vs agents md",
    "volume": 590,
    "difficulty": 3,
-   "ready": false,
+   "ready": true,
    "also": [
     "agents.md vs claude.md",
     "claude code agents.md"
@@ -1385,10 +1491,12 @@
     "agents.kiro",
     "commands.claude-code-memory",
     "commands.codex-agents-md"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 67,
+   "order": 66,
    "page": "/guides/claude-code-cheat-sheet",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-cheat-sheet.json",
@@ -1396,7 +1504,7 @@
    "search": "claude code cheat sheet",
    "volume": 590,
    "difficulty": 3,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude code commands",
     "claude code shortcuts",
@@ -1408,10 +1516,12 @@
     "commands.claude-code-keyboard-shortcuts",
     "commands.claude-code-restart-and-resume",
     "commands.claude-code-modes"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 68,
+   "order": 67,
    "page": "/guides/openclaw-mission-control",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-mission-control.json",
@@ -1419,7 +1529,7 @@
    "search": "openclaw mission control",
    "volume": 880,
    "difficulty": 5,
-   "ready": false,
+   "ready": true,
    "also": [
     "mission control openclaw",
     "openclaw dashboard"
@@ -1428,10 +1538,12 @@
    "facts": [
     "commands.openclaw-mission-control",
     "commands.openclaw-gateway-token"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 69,
+   "order": 68,
    "page": "/vs/openclaw-vs-manus",
    "type": "comparison",
    "record": "seo/pages/comparison/openclaw-vs-manus.json",
@@ -1439,7 +1551,7 @@
    "search": "openclaw vs manus",
    "volume": 170,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "manus vs openclaw"
    ],
@@ -1448,10 +1560,12 @@
     "agents.openclaw",
     "products.manus",
     "plans.manus"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 70,
+   "order": 69,
    "page": "/vs/openclaw-vs-gemini-spark",
    "type": "comparison",
    "record": "seo/pages/comparison/openclaw-vs-gemini-spark.json",
@@ -1459,7 +1573,7 @@
    "search": "openclaw vs gemini spark",
    "volume": 170,
    "difficulty": 1,
-   "ready": false,
+   "ready": true,
    "also": [
     "gemini spark vs openclaw",
     "gemini spark"
@@ -1468,10 +1582,12 @@
    "facts": [
     "agents.openclaw",
     "products.gemini"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 71,
+   "order": 70,
    "page": "/guides/claude-code-channels",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-channels.json",
@@ -1479,7 +1595,7 @@
    "search": "claude code channels",
    "volume": 1900,
    "difficulty": 12,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude channels",
     "claude code telegram channel",
@@ -1488,10 +1604,12 @@
    "must_have": "channels only reach a session that is open: what that means in practice, setup from the docs, the allowlist, and channels against remote control",
    "facts": [
     "commands.claude-code-channels"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 72,
+   "order": 71,
    "page": "/guides/claude-code-subagents",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-subagents.json",
@@ -1499,7 +1617,7 @@
    "search": "claude code subagents",
    "volume": 590,
    "difficulty": 4,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude code subagent view",
     "claude code agents view",
@@ -1509,10 +1627,12 @@
    "facts": [
     "commands.claude-code-subagents-view",
     "commands.claude-code-agent-teams"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 73,
+   "order": 72,
    "page": "/guides/openclaw-obsidian",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-obsidian.json",
@@ -1520,7 +1640,7 @@
    "search": "openclaw obsidian",
    "volume": 260,
    "difficulty": 2,
-   "ready": false,
+   "ready": true,
    "also": [
     "openclaw obsidian vault",
     "obsidian openclaw"
@@ -1529,10 +1649,12 @@
    "facts": [
     "commands.openclaw-obsidian",
     "commands.openclaw-memory"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 74,
+   "order": 73,
    "page": "/guides/claude-code-harness",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-harness.json",
@@ -1540,7 +1662,7 @@
    "search": "claude code harness",
    "volume": 1000,
    "difficulty": 8,
-   "ready": false,
+   "ready": true,
    "also": [
     "what is a harness ai",
     "agent harness",
@@ -1552,10 +1674,12 @@
     "agents.opencode",
     "agents.pi",
     "agents.codex"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 75,
+   "order": 74,
    "page": "/vs/deepseek-vs-chatgpt",
    "type": "comparison",
    "record": "seo/pages/comparison/deepseek-vs-chatgpt.json",
@@ -1563,7 +1687,7 @@
    "search": "deepseek vs chatgpt",
    "volume": 1600,
    "difficulty": 13,
-   "ready": false,
+   "ready": true,
    "also": [
     "chatgpt vs deepseek",
     "is deepseek better than chatgpt"
@@ -1575,10 +1699,12 @@
     "models.deepseek-v4-pro",
     "models.deepseek-flash",
     "models.gpt-6.2-sol"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 76,
+   "order": 75,
    "page": "/guides/claude-code-mcp-servers",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-mcp-servers.json",
@@ -1586,7 +1712,7 @@
    "search": "claude code mcp servers",
    "volume": 590,
    "difficulty": 5,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude code mcp",
     "add mcp server claude code",
@@ -1595,10 +1721,12 @@
    "must_have": "adding one three ways, the scope mistake that makes it vanish in the next folder, what servers cost in context, and trust before you add",
    "facts": [
     "commands.claude-code-mcp"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 77,
+   "order": 76,
    "page": "/guides/claude-code-ollama",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-ollama.json",
@@ -1606,7 +1734,7 @@
    "search": "claude code ollama",
    "volume": 1000,
    "difficulty": 9,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude code with ollama",
     "run claude code locally",
@@ -1615,10 +1743,12 @@
    "must_have": "the one-line launch and the manual way, the context setting that decides whether it works, what breaks, and whether your machine is enough",
    "facts": [
     "commands.claude-code-ollama-and-gateways"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 78,
+   "order": 77,
    "page": "/guides/claude-code-memory",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-memory.json",
@@ -1626,7 +1756,7 @@
    "search": "claude code memory",
    "volume": 1300,
    "difficulty": 12,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude.md",
     "claude code memory file",
@@ -1636,35 +1766,12 @@
    "facts": [
     "commands.claude-code-memory",
     "commands.claude-code-rules"
-   ]
-  },
-  {
-   "order": 79,
-   "page": "/alternatives/cursor",
-   "type": "alternative",
-   "record": "seo/pages/alternative/cursor.json",
-   "cluster": "coding agents and apps",
-   "search": "cursor alternatives",
-   "volume": 1000,
-   "difficulty": 10,
-   "ready": false,
-   "also": [
-    "cursor alternative",
-    "alternatives to cursor",
-    "grok build alternatives"
    ],
-   "must_have": "why people look now (the rename, the new plans), sorted by the reason you are leaving, not a top ten",
-   "facts": [
-    "agents.cursor",
-    "agents.antigravity",
-    "agents.github-copilot",
-    "agents.devin",
-    "agents.kiro",
-    "agents.opencode"
-   ]
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 80,
+   "order": 78,
    "page": "/guides/claude-code-goal",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-goal.json",
@@ -1672,7 +1779,7 @@
    "search": "claude code goal",
    "volume": 1000,
    "difficulty": 10,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude code /goal",
     "claude goal command"
@@ -1681,10 +1788,12 @@
    "facts": [
     "commands.claude-code-goal",
     "commands.claude-code-routines"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 81,
+   "order": 79,
    "page": "/vs/pi-vs-claude-code",
    "type": "comparison",
    "record": "seo/pages/comparison/pi-vs-claude-code.json",
@@ -1692,7 +1801,7 @@
    "search": "pi vs claude code",
    "volume": 590,
    "difficulty": 6,
-   "ready": false,
+   "ready": true,
    "also": [
     "pi coding agent vs claude code",
     "claude code vs pi"
@@ -1701,10 +1810,12 @@
    "facts": [
     "agents.pi",
     "agents.claude-code"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 82,
+   "order": 80,
    "page": "/guides/openclaw-qmd",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-qmd.json",
@@ -1712,7 +1823,7 @@
    "search": "openclaw qmd",
    "volume": 390,
    "difficulty": 4,
-   "ready": false,
+   "ready": true,
    "also": [
     "qmd openclaw",
     "openclaw qmd memory"
@@ -1721,10 +1832,12 @@
    "facts": [
     "commands.openclaw-qmd",
     "commands.openclaw-memory"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 83,
+   "order": 81,
    "page": "/vs/cursor-vs-claude-code-vs-codex",
    "type": "comparison",
    "record": "seo/pages/comparison/cursor-vs-claude-code-vs-codex.json",
@@ -1732,7 +1845,7 @@
    "search": "cursor vs claude code vs codex",
    "volume": 480,
    "difficulty": 5,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude code vs codex vs cursor",
     "codex vs claude code vs cursor"
@@ -1742,10 +1855,12 @@
     "agents.cursor",
     "agents.claude-code",
     "agents.codex"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 84,
+   "order": 82,
    "page": "/guides/claude-code-sandbox",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-sandbox.json",
@@ -1753,7 +1868,7 @@
    "search": "claude code sandbox",
    "volume": 1300,
    "difficulty": 14,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude code sandboxing",
     "sandbox claude code"
@@ -1762,10 +1877,12 @@
    "facts": [
     "commands.claude-code-sandbox",
     "commands.claude-code-skip-permissions"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 85,
+   "order": 83,
    "page": "/vs/gpt-5-6-sol-vs-fable-5",
    "type": "comparison",
    "record": "seo/pages/comparison/gpt-5-6-sol-vs-fable-5.json",
@@ -1773,7 +1890,7 @@
    "search": "gpt 5.6 sol vs fable 5",
    "volume": 720,
    "difficulty": 8,
-   "ready": false,
+   "ready": true,
    "also": [
     "fable 5 vs gpt 5.6 sol"
    ],
@@ -1783,10 +1900,12 @@
     "models.claude-fable-5",
     "models.gpt-6.3-astra",
     "models.claude-fable-5-2"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 86,
+   "order": 84,
    "page": "/guides/openclaw-web-search",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-web-search.json",
@@ -1794,7 +1913,7 @@
    "search": "openclaw web search",
    "volume": 260,
    "difficulty": 3,
-   "ready": false,
+   "ready": true,
    "also": [
     "openclaw search api",
     "openclaw brave search"
@@ -1802,10 +1921,12 @@
    "must_have": "what works without a key, how to pick a provider, the setup command, and why search results are the main way in for hidden instructions",
    "facts": [
     "commands.openclaw-web-search"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 87,
+   "order": 85,
    "page": "/vs/openclaw-vs-perplexity-computer",
    "type": "comparison",
    "record": "seo/pages/comparison/openclaw-vs-perplexity-computer.json",
@@ -1813,7 +1934,7 @@
    "search": "openclaw vs perplexity computer",
    "volume": 170,
    "difficulty": 2,
-   "ready": false,
+   "ready": true,
    "also": [
     "perplexity computer vs openclaw"
    ],
@@ -1821,10 +1942,12 @@
    "facts": [
     "agents.openclaw",
     "agents.perplexity-computer"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 88,
+   "order": 86,
    "page": "/guides/claude-code-tmux",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-tmux.json",
@@ -1832,7 +1955,7 @@
    "search": "claude code tmux",
    "volume": 590,
    "difficulty": 8,
-   "ready": false,
+   "ready": true,
    "also": [
     "tmux claude code",
     "claude code in tmux"
@@ -1842,10 +1965,12 @@
     "commands.claude-code-tmux",
     "commands.claude-code-subagents-view",
     "commands.claude-code-restart-and-resume"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 89,
+   "order": 87,
    "page": "/guides/reduce-claude-code-token-usage",
    "type": "guide",
    "record": "seo/pages/guide/reduce-claude-code-token-usage.json",
@@ -1853,7 +1978,7 @@
    "search": "claude code token cost",
    "volume": 720,
    "difficulty": 10,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude code token usage",
     "reduce claude code tokens",
@@ -1864,10 +1989,12 @@
     "commands.claude-code-costs",
     "commands.claude-code-compact",
     "commands.claude-code-mcp"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 90,
+   "order": 88,
    "page": "/guides/openclaw-plugins",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-plugins.json",
@@ -1875,7 +2002,7 @@
    "search": "openclaw plugins",
    "volume": 720,
    "difficulty": 10,
-   "ready": false,
+   "ready": true,
    "also": [
     "openclaw plugin install",
     "clawhub"
@@ -1883,10 +2010,12 @@
    "must_have": "plugins run inside the gateway without a sandbox, so: how to read one first, install, turn off, remove",
    "facts": [
     "commands.openclaw-plugins"
-   ]
+   ],
+   "written": true,
+   "reviewed": "2026-12-28"
   },
   {
-   "order": 91,
+   "order": 89,
    "page": "/guides/openclaw-mcp",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-mcp.json",
@@ -1902,10 +2031,11 @@
    "must_have": "openclaw works both ways, as a client and as a server. adding one, testing it, and keeping its permissions small",
    "facts": [
     "commands.openclaw-mcp"
-   ]
+   ],
+   "written": true
   },
   {
-   "order": 92,
+   "order": 90,
    "page": "/guides/install-claude-code-ubuntu",
    "type": "guide",
    "record": "seo/pages/guide/install-claude-code-ubuntu.json",
@@ -1924,10 +2054,11 @@
     "commands.claude-code-install",
     "commands.claude-code-install-errors",
     "commands.claude-code-update"
-   ]
+   ],
+   "written": true
   },
   {
-   "order": 93,
+   "order": 91,
    "page": "/guides/claude-code-openrouter",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-openrouter.json",
@@ -1944,10 +2075,11 @@
    "facts": [
     "commands.claude-code-openrouter",
     "commands.claude-code-ollama-and-gateways"
-   ]
+   ],
+   "written": true
   },
   {
-   "order": 94,
+   "order": 92,
    "page": "/guides/claude-code-settings",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-settings.json",
@@ -1965,10 +2097,11 @@
    "facts": [
     "commands.claude-code-settings",
     "commands.claude-code-modes"
-   ]
+   ],
+   "written": true
   },
   {
-   "order": 95,
+   "order": 93,
    "page": "/guides/best-terminal-for-claude-code",
    "type": "guide",
    "record": "seo/pages/guide/best-terminal-for-claude-code.json",
@@ -1986,10 +2119,11 @@
    "facts": [
     "commands.claude-code-terminals",
     "commands.claude-code-keyboard-shortcuts"
-   ]
+   ],
+   "written": true
   },
   {
-   "order": 96,
+   "order": 94,
    "page": "/guides/openclaw-architecture",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-architecture.json",
@@ -2007,10 +2141,11 @@
    "facts": [
     "commands.openclaw-architecture",
     "commands.openclaw-memory"
-   ]
+   ],
+   "written": true
   },
   {
-   "order": 97,
+   "order": 95,
    "page": "/guides/claude-code-rules",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-rules.json",
@@ -2028,10 +2163,11 @@
    "facts": [
     "commands.claude-code-rules",
     "commands.claude-code-memory"
-   ]
+   ],
+   "written": true
   },
   {
-   "order": 98,
+   "order": 96,
    "page": "/guides/claude-code-compact",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-compact.json",
@@ -2049,10 +2185,11 @@
    "facts": [
     "commands.claude-code-compact",
     "commands.claude-code-costs"
-   ]
+   ],
+   "written": true
   },
   {
-   "order": 99,
+   "order": 97,
    "page": "/guides/codex-usage-reset",
    "type": "guide",
    "record": "seo/pages/guide/codex-usage-reset.json",
@@ -2064,16 +2201,18 @@
    "also": [
     "codex reset tracker 1000/0",
     "codex usage reset 720/15",
-    "when does codex reset"
+    "when does codex reset",
+    "codex banked reset"
    ],
-   "must_have": "nobody needs a tracker site: the command that shows your own reset time, the kinds of reset, banked ones and how to spend them",
+   "must_have": "/tools/usage-reset on this site works out the time, so link it once. this page: the command that shows your own reset time, the kinds of reset, banked ones and how to spend them well, and why no site can predict a surprise reset",
    "facts": [
     "commands.codex-usage-reset",
     "commands.codex-status"
-   ]
+   ],
+   "written": true
   },
   {
-   "order": 100,
+   "order": 98,
    "page": "/guides/codex-dangerously-skip-permissions",
    "type": "guide",
    "record": "seo/pages/guide/codex-dangerously-skip-permissions.json",
@@ -2091,10 +2230,11 @@
    "must_have": "codex has two locks, not one. the risk first, then the flag, and the pair of settings that gives silence and keeps the sandbox",
    "facts": [
     "commands.codex-skip-permissions"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 101,
+   "order": 99,
    "page": "/guides/install-codex-cli",
    "type": "guide",
    "record": "seo/pages/guide/install-codex-cli.json",
@@ -2114,10 +2254,11 @@
     "commands.codex-install",
     "commands.codex-sign-in",
     "commands.codex-update"
-   ]
+   ],
+   "written": true
   },
   {
-   "order": 102,
+   "order": 100,
    "page": "/guides/codex-mcp",
    "type": "guide",
    "record": "seo/pages/guide/codex-mcp.json",
@@ -2134,10 +2275,11 @@
    "must_have": "the command and the config block side by side, signing in, what the app and the terminal share, and the server mode that was removed",
    "facts": [
     "commands.codex-mcp"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 103,
+   "order": 101,
    "page": "/vs/grok-bot-vs-grok",
    "type": "comparison",
    "record": "seo/pages/comparison/grok-bot-vs-grok.json",
@@ -2154,31 +2296,11 @@
    "facts": [
     "commands.grok-bot-what-it-is",
     "products.grok"
-   ]
-  },
-  {
-   "order": 104,
-   "page": "/guides/ai-agents-for-business",
-   "type": "guide",
-   "record": "seo/pages/guide/ai-agents-for-business.json",
-   "cluster": "agents by job",
-   "search": "ai agents for business",
-   "volume": 3600,
-   "difficulty": 9,
-   "ready": false,
-   "also": [
-    "business ai agents",
-    "ai agent for business"
    ],
-   "must_have": "a buying checklist from the docs of the tools themselves (who can see the data, what asks first, who pays for the ai), a first job worth giving one, and jobs to keep. not a ranked list, which another page has",
-   "facts": [
-    "products.claude",
-    "products.chatgpt",
-    "agents.claude-cowork"
-   ]
+   "written": false
   },
   {
-   "order": 105,
+   "order": 102,
    "page": "/vs/grok-bot-vs-chatgpt",
    "type": "comparison",
    "record": "seo/pages/comparison/grok-bot-vs-chatgpt.json",
@@ -2195,10 +2317,11 @@
     "commands.grok-bot-what-it-is",
     "commands.grok-bot-safety-approvals",
     "products.chatgpt"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 106,
+   "order": 103,
    "page": "/vs/hermes-agent-vs-claude-code",
    "type": "comparison",
    "record": "seo/pages/comparison/hermes-agent-vs-claude-code.json",
@@ -2216,10 +2339,11 @@
     "commands.hermes-use-cases",
     "commands.hermes-permissions",
     "agents.claude-code"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 107,
+   "order": 104,
    "page": "/guides/hermes-agent-discord",
    "type": "guide",
    "record": "seo/pages/guide/hermes-agent-discord.json",
@@ -2235,10 +2359,11 @@
    "must_have": "two switches in discord's portal, the allowed list, and mentions in a busy server",
    "facts": [
     "commands.hermes-discord"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 108,
+   "order": 105,
    "page": "/guides/hermes-agent-use-cases",
    "type": "guide",
    "record": "seo/pages/guide/hermes-agent-use-cases.json",
@@ -2255,10 +2380,11 @@
    "facts": [
     "commands.hermes-use-cases",
     "commands.hermes-commands"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 109,
+   "order": 106,
    "page": "/guides/codex-mobile",
    "type": "guide",
    "record": "seo/pages/guide/codex-mobile.json",
@@ -2275,10 +2401,11 @@
    "must_have": "it lives in the chatgpt app and drives a computer that must be awake, or the cloud. pairing, and what you can approve from a phone",
    "facts": [
     "commands.codex-mobile"
-   ]
+   ],
+   "written": true
   },
   {
-   "order": 110,
+   "order": 107,
    "page": "/vs/hermes-agent-vs-opencode",
    "type": "comparison",
    "record": "seo/pages/comparison/hermes-agent-vs-opencode.json",
@@ -2295,27 +2422,11 @@
     "commands.hermes-use-cases",
     "commands.hermes-models",
     "agents.opencode"
-   ]
-  },
-  {
-   "order": 111,
-   "page": "/use-cases/data-analysis",
-   "type": "use-case",
-   "record": "seo/pages/use-case/data-analysis.json",
-   "cluster": "agents by job",
-   "search": "ai agent for data analysis",
-   "volume": 170,
-   "difficulty": 0,
-   "ready": false,
-   "also": [
-    "ai data analysis agent",
-    "ai to analyze spreadsheet"
    ],
-   "must_have": "a weekly numbers check with the sum shown, so a wrong total is visible",
-   "facts": []
+   "written": false
   },
   {
-   "order": 112,
+   "order": 108,
    "page": "/guides/grok-bot-marketplace",
    "type": "guide",
    "record": "seo/pages/guide/grok-bot-marketplace.json",
@@ -2331,10 +2442,11 @@
    "must_have": "shared bots and templates: where they are, what a template link makes public, and what to read before adding one",
    "facts": [
     "commands.grok-bot-templates-and-marketplace"
-   ]
+   ],
+   "written": true
   },
   {
-   "order": 113,
+   "order": 109,
    "page": "/guides/codex-plan-mode",
    "type": "guide",
    "record": "seo/pages/guide/codex-plan-mode.json",
@@ -2350,10 +2462,11 @@
    "must_have": "how to enter it, what a plan stops and what it does not, and a prompt that makes the plan worth reading",
    "facts": [
     "commands.codex-plan-mode"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 114,
+   "order": 110,
    "page": "/guides/codex-plugin-for-claude-code",
    "type": "guide",
    "record": "seo/pages/guide/codex-plugin-for-claude-code.json",
@@ -2369,10 +2482,11 @@
    "must_have": "openai's own plugin: what each command does, whose limit it uses, and one honest use for a second model",
    "facts": [
     "commands.codex-claude-code-plugin"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 115,
+   "order": 111,
    "page": "/guides/grok-bot-prompts",
    "type": "guide",
    "record": "seo/pages/guide/grok-bot-prompts.json",
@@ -2389,10 +2503,11 @@
    "facts": [
     "commands.grok-bot-prompts",
     "commands.grok-bot-safety-approvals"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 116,
+   "order": 112,
    "page": "/vs/grok-bot-vs-hermes-agent",
    "type": "comparison",
    "record": "seo/pages/comparison/grok-bot-vs-hermes-agent.json",
@@ -2410,10 +2525,11 @@
     "commands.grok-bot-what-it-is",
     "commands.hermes-permissions",
     "commands.hermes-models"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 117,
+   "order": 113,
    "page": "/guides/codex-subagents",
    "type": "guide",
    "record": "seo/pages/guide/codex-subagents.json",
@@ -2429,10 +2545,11 @@
    "must_have": "what starts them, a custom agent file to paste, how to watch and cap them, and what they do to your limit",
    "facts": [
     "commands.codex-subagents"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 118,
+   "order": 114,
    "page": "/guides/hermes-agent-dashboard",
    "type": "guide",
    "record": "seo/pages/guide/hermes-agent-dashboard.json",
@@ -2448,10 +2565,11 @@
    "must_have": "the dashboard command is on its way out: the new one, what moved, and opening it from another computer safely",
    "facts": [
     "commands.hermes-dashboard"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 119,
+   "order": 115,
    "page": "/guides/codex-app-mac-linux",
    "type": "guide",
    "record": "seo/pages/guide/codex-app-mac-linux.json",
@@ -2470,10 +2588,11 @@
     "commands.codex-mac-app",
     "commands.codex-linux-app",
     "commands.codex-windows-app"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 120,
+   "order": 116,
    "page": "/guides/grok-bot-review",
    "type": "guide",
    "record": "seo/pages/guide/grok-bot-review.json",
@@ -2492,10 +2611,11 @@
     "commands.grok-bot-security",
     "commands.grok-bot-usage-limits",
     "plans.grok"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 121,
+   "order": 117,
    "page": "/guides/openclaw-discord",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-discord.json",
@@ -2511,10 +2631,11 @@
    "must_have": "the setup in order, the one developer portal switch that causes silence, and who can talk to the bot by default",
    "facts": [
     "commands.openclaw-discord"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 122,
+   "order": 118,
    "page": "/guides/openclaw-whatsapp",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-whatsapp.json",
@@ -2530,10 +2651,11 @@
    "must_have": "use a second number and why, linking by qr, who may write to it, and what whatsapp's own terms say about bots",
    "facts": [
     "commands.openclaw-whatsapp"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 123,
+   "order": 119,
    "page": "/guides/best-model-for-hermes-agent",
    "type": "guide",
    "record": "seo/pages/guide/best-model-for-hermes-agent.json",
@@ -2553,10 +2675,11 @@
     "models.gpt-6.2-sol",
     "models.deepseek-flash",
     "models.kimi-k3.1-pro"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 124,
+   "order": 120,
    "page": "/guides/openclaw-tutorial",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-tutorial.json",
@@ -2575,10 +2698,11 @@
     "commands.openclaw-install",
     "commands.openclaw-commands",
     "commands.openclaw-memory"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 125,
+   "order": 121,
    "page": "/guides/claude-code-modes",
    "type": "guide",
    "record": "seo/pages/guide/claude-code-modes.json",
@@ -2596,10 +2720,11 @@
    "facts": [
     "commands.claude-code-modes",
     "commands.claude-code-skip-permissions"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 126,
+   "order": 122,
    "page": "/guides/openclaw-review",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-review.json",
@@ -2617,31 +2742,33 @@
     "commands.openclaw-architecture",
     "commands.openclaw-sandbox",
     "agents.openclaw"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 127,
-   "page": "/guides/grok-bot-not-working",
+   "order": 123,
+   "page": "/guides/claude-code-status",
    "type": "guide",
-   "record": "seo/pages/guide/grok-bot-not-working.json",
-   "cluster": "hermes and grok bot help",
-   "search": "is grok bot down",
+   "record": "seo/pages/guide/claude-code-status.json",
+   "cluster": "claude code help",
+   "search": "claude code status line",
    "volume": 590,
-   "difficulty": 13,
+   "difficulty": 14,
    "ready": false,
    "also": [
-    "grok bot not working 70/9",
-    "grok bot failed to respond",
-    "grok bot login loop"
+    "claude code statusline",
+    "claude code /status",
+    "claude code status 5400/14"
    ],
-   "must_have": "the status page (it is not where you would look), then the named errors in the docs with their fixes, in order",
+   "must_have": "/is-claude-code-down and /is-claude-down (live pages on this site) answer whether it is down, so link there in one line and do not explain outages. this page is about seeing your own session: the /status page, the bar at the bottom, a small script to paste for it with every line explained, and why it can stay blank",
    "facts": [
-    "commands.grok-bot-not-working",
-    "commands.grok-bot-status-page"
-   ]
+    "commands.claude-code-status",
+    "commands.claude-code-costs"
+   ],
+   "written": false
   },
   {
-   "order": 128,
+   "order": 124,
    "page": "/guides/openclaw-ollama",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-ollama.json",
@@ -2658,10 +2785,11 @@
    "must_have": "the address that works and the one that quietly breaks tools, the context to set, and what a small local model should not be trusted with",
    "facts": [
     "commands.openclaw-ollama-and-local-models"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 129,
+   "order": 125,
    "page": "/guides/openclaw-heartbeat",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-heartbeat.json",
@@ -2677,10 +2805,11 @@
    "must_have": "heartbeat was replaced by automations: what happened to yours, the one-way upgrade, and what each check costs in tokens",
    "facts": [
     "commands.openclaw-heartbeat"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 130,
+   "order": 126,
    "page": "/guides/openclaw-memory",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-memory.json",
@@ -2697,10 +2826,11 @@
    "must_have": "the files it writes, which are read when, moving memory in from other tools, and what to fix when it forgets",
    "facts": [
     "commands.openclaw-memory"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 131,
+   "order": 127,
    "page": "/guides/openclaw-imessage",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-imessage.json",
@@ -2716,10 +2846,11 @@
    "must_have": "bluebubbles support is gone: what to use now, which mac permissions it asks for, and the extras that need a mac protection switched off (don't)",
    "facts": [
     "commands.openclaw-imessage"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 132,
+   "order": 128,
    "page": "/guides/is-grok-bot-safe",
    "type": "guide",
    "record": "seo/pages/guide/is-grok-bot-safe.json",
@@ -2737,10 +2868,11 @@
     "commands.grok-bot-security",
     "commands.grok-bot-privacy",
     "commands.grok-bot-safety-approvals"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 133,
+   "order": 129,
    "page": "/guides/openclaw-gui-501-gateway-error",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-gui-501-gateway-error.json",
@@ -2758,10 +2890,11 @@
    "facts": [
     "commands.openclaw-gateway-errors",
     "commands.openclaw-gateway-restart-stop"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 134,
+   "order": 130,
    "page": "/guides/hermes-agent-vps",
    "type": "guide",
    "record": "seo/pages/guide/hermes-agent-vps.json",
@@ -2780,10 +2913,11 @@
     "commands.hermes-vps",
     "commands.hermes-install",
     "commands.hermes-permissions"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 135,
+   "order": 131,
    "page": "/guides/hermes-agent-mobile",
    "type": "guide",
    "record": "seo/pages/guide/hermes-agent-mobile.json",
@@ -2801,27 +2935,11 @@
    "facts": [
     "commands.hermes-mobile",
     "commands.hermes-install"
-   ]
-  },
-  {
-   "order": 136,
-   "page": "/for/sales",
-   "type": "role",
-   "record": "seo/pages/role/sales.json",
-   "cluster": "agents by job",
-   "search": "ai agents for sales",
-   "volume": 390,
-   "difficulty": 14,
-   "ready": false,
-   "also": [
-    "ai agent for sales",
-    "ai sales assistant"
    ],
-   "must_have": "the hour before a call, the hour after, and the list that goes stale. nothing is sent without a person",
-   "facts": []
+   "written": false
   },
   {
-   "order": 137,
+   "order": 132,
    "page": "/guides/grok-bot-for-teams",
    "type": "guide",
    "record": "seo/pages/guide/grok-bot-for-teams.json",
@@ -2838,10 +2956,11 @@
    "facts": [
     "commands.grok-bot-teams",
     "commands.grok-bot-slack"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 138,
+   "order": 133,
    "page": "/guides/openclaw-sandbox",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-sandbox.json",
@@ -2858,10 +2977,11 @@
    "facts": [
     "commands.openclaw-sandbox",
     "commands.openclaw-docker"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 139,
+   "order": 134,
    "page": "/guides/hermes-agent-kanban",
    "type": "guide",
    "record": "seo/pages/guide/hermes-agent-kanban.json",
@@ -2876,10 +2996,11 @@
    "must_have": "a board the agent works from: commands, where it is stored, and a first board of three cards",
    "facts": [
     "commands.hermes-kanban"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 140,
+   "order": 135,
    "page": "/guides/openclaw-change-model",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-change-model.json",
@@ -2897,27 +3018,11 @@
    "facts": [
     "commands.openclaw-change-model",
     "commands.openclaw-openrouter"
-   ]
-  },
-  {
-   "order": 141,
-   "page": "/for/project-managers",
-   "type": "role",
-   "record": "seo/pages/role/project-managers.json",
-   "cluster": "agents by job",
-   "search": "ai agents for project management",
-   "volume": 170,
-   "difficulty": 7,
-   "ready": false,
-   "also": [
-    "ai agent for project managers",
-    "ai project management assistant"
    ],
-   "must_have": "the status report written from the tracker, not from memory. what it must never change by itself",
-   "facts": []
+   "written": false
   },
   {
-   "order": 142,
+   "order": 136,
    "page": "/guides/hermes-agent-review",
    "type": "guide",
    "record": "seo/pages/guide/hermes-agent-review.json",
@@ -2935,10 +3040,11 @@
     "commands.hermes-permissions",
     "commands.hermes-vps",
     "commands.hermes-models"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 143,
+   "order": 137,
    "page": "/guides/openclaw-raspberry-pi",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-raspberry-pi.json",
@@ -2954,10 +3060,11 @@
    "facts": [
     "commands.openclaw-raspberry-pi",
     "commands.openclaw-system-requirements"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 144,
+   "order": 138,
    "page": "/guides/openclaw-openrouter",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-openrouter.json",
@@ -2974,10 +3081,11 @@
    "facts": [
     "commands.openclaw-openrouter",
     "commands.openclaw-change-model"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 145,
+   "order": 139,
    "page": "/guides/uninstall-hermes-agent",
    "type": "guide",
    "record": "seo/pages/guide/uninstall-hermes-agent.json",
@@ -2993,10 +3101,11 @@
    "must_have": "the default keeps your data: the dry run, the full removal, and what the desktop app leaves",
    "facts": [
     "commands.hermes-uninstall"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 146,
+   "order": 140,
    "page": "/guides/openclaw-commands",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-commands.json",
@@ -3014,10 +3123,11 @@
    "facts": [
     "commands.openclaw-commands",
     "commands.openclaw-gateway-restart-stop"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 147,
+   "order": 141,
    "page": "/guides/openclaw-docker",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-docker.json",
@@ -3034,10 +3144,11 @@
    "facts": [
     "commands.openclaw-docker",
     "commands.openclaw-sandbox"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 148,
+   "order": 142,
    "page": "/guides/openclaw-home-assistant",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-home-assistant.json",
@@ -3054,10 +3165,11 @@
     "commands.openclaw-home-assistant",
     "commands.openclaw-mcp",
     "commands.openclaw-hooks"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 149,
+   "order": 143,
    "page": "/guides/grok-bot-for-windows",
    "type": "guide",
    "record": "seo/pages/guide/grok-bot-for-windows.json",
@@ -3075,10 +3187,11 @@
    "facts": [
     "commands.grok-bot-which-surfaces",
     "commands.grok-bot-security"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 150,
+   "order": 144,
    "page": "/guides/openclaw-command-not-found",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-command-not-found.json",
@@ -3096,10 +3209,11 @@
    "facts": [
     "commands.openclaw-install-errors",
     "commands.openclaw-install"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 151,
+   "order": 145,
    "page": "/guides/openclaw-system-requirements",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-system-requirements.json",
@@ -3117,10 +3231,11 @@
    "facts": [
     "commands.openclaw-system-requirements",
     "commands.openclaw-raspberry-pi"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 152,
+   "order": 146,
    "page": "/guides/openclaw-pairing-required",
    "type": "guide",
    "record": "seo/pages/guide/openclaw-pairing-required.json",
@@ -3138,10 +3253,11 @@
    "facts": [
     "commands.openclaw-gateway-errors",
     "commands.openclaw-gateway-token"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 153,
+   "order": 147,
    "page": "/guides/hermes-agent-plugins",
    "type": "guide",
    "record": "seo/pages/guide/hermes-agent-plugins.json",
@@ -3157,10 +3273,11 @@
    "must_have": "off until you switch them on: finding, pinning a version, removing",
    "facts": [
     "commands.hermes-plugins"
-   ]
+   ],
+   "written": false
   },
   {
-   "order": 154,
+   "order": 148,
    "page": "/guides/grok-bot-connectors",
    "type": "guide",
    "record": "seo/pages/guide/grok-bot-connectors.json",
@@ -3180,7 +3297,31 @@
     "commands.grok-bot-mcp",
     "commands.grok-bot-slack",
     "commands.grok-bot-discord"
-   ]
+   ],
+   "written": false
+  },
+  {
+   "order": 149,
+   "page": "/guides/grok-bot-not-working",
+   "type": "guide",
+   "record": "seo/pages/guide/grok-bot-not-working.json",
+   "cluster": "hermes and grok bot help",
+   "search": "grok bot not working",
+   "volume": 70,
+   "difficulty": 9,
+   "ready": false,
+   "also": [
+    "grok bot failed to respond",
+    "grok bot login loop",
+    "grok bot computer unreachable"
+   ],
+   "must_have": "/is-grok-bot-down on this site answers whether it is down, so link it once. this page is the named errors in the docs with their fixes, in the order to try them",
+   "facts": [
+    "commands.grok-bot-not-working",
+    "commands.grok-bot-status-page"
+   ],
+   "written": false
   }
- ]
+ ],
+ "written": 100
 }

@@ -552,9 +552,9 @@
      "checked": "2026-12-28"
     },
     "long_term_file": {
-     "value": "memory.md holds long-term facts and decisions and loads each session",
+     "value": "`MEMORY.md` holds long-term facts and decisions and loads each session",
      "source": "https://docs.openclaw.ai/concepts/memory.md",
-     "label": "openclaw: memory overview",
+     "label": "openclaw: memory",
      "checked": "2026-12-28"
     },
     "daily_notes": {
@@ -576,12 +576,12 @@
      "checked": "2026-12-28"
     },
     "rebuild_index": {
-     "value": "reset clears only the index, then reindex",
-     "source": "https://docs.openclaw.ai/concepts/memory.md",
-     "label": "openclaw: memory overview",
-     "checked": "2026-12-28",
      "command": "openclaw memory index",
-     "os": "any"
+     "os": "any",
+     "value": "reset clears the index and keeps your memory files, then reindex",
+     "source": "https://docs.openclaw.ai/concepts/memory.md",
+     "label": "openclaw: memory",
+     "checked": "2026-12-28"
     }
    }
   },
@@ -1476,12 +1476,12 @@
      "risk": "restarts immediately"
     },
     "safe_restart": {
-     "value": "--safe lets active work finish first",
+     "command": "openclaw gateway restart --safe",
+     "os": "any",
+     "value": "--safe waits for active work, up to five minutes",
      "source": "https://docs.openclaw.ai/cli/gateway/restart-and-supervision.md",
      "label": "openclaw: restart and supervision",
-     "checked": "2026-12-28",
-     "command": "openclaw gateway restart --safe",
-     "os": "any"
+     "checked": "2026-12-28"
     },
     "stop": {
      "value": "gateway stop stops the service",

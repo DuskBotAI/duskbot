@@ -129,10 +129,10 @@ $200 a month buys ultra. max costs $100 a month. if you're looking at a $200 ann
 ## read next
 
 - [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
-- [**scheduled ai tasks: which app, how many, and what it costs** four schedulers and their real limits.](https://dusk.bot/scheduled-ai-tasks)
-- [**what can i use instead of claude duet?** the meeting was cancelled at 7:05.](https://dusk.bot/alternatives/claude-duet)
-- [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
-- [**spot a real price change on a competitor’s pricing page** hold the terms steady before comparing prices.](https://dusk.bot/routines/competitor-pricing-page-check)
-- [**hear about the competitor changes worth your monday** old wording, new wording, a source.](https://dusk.bot/use-cases/competitor-monitoring)
+- [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
+- [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
+- [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
+- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
+- [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

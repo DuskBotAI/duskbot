@@ -55,14 +55,14 @@ proposed slack reminders
 both reminders are for your connected account. create these?
 ```
 
-see also: [github review reminder](https://dusk.bot/routines/github-pr-review-reminder)
-
 ## set it up
 
 1. **connect slack narrowly.** allow read and write for the reminder job.
 2. **write the actual nudge.** include text, time, recipient and whether it repeats.
 3. **try a personal reminder.** ask for a preview if you want to approve the schedule first.
 4. **open slack’s reminders.** confirm the saved text, time and recipient before leaving the routine running.
+
+see also: [slack channel digest](https://dusk.bot/routines/slack-channel-digest)
 
 ## how dusk bot handles it
 
@@ -77,14 +77,11 @@ the permissions Slack asks for to run it: `reminders:write`.
 
 ## more a bot can do in Slack
 
-- [read conversation history](https://dusk.bot/integrations/slack/fetch-conversation-history)
 - [update a message](https://dusk.bot/integrations/slack/update-a-slack-message)
-- [add list item](https://dusk.bot/integrations/slack/create-slack-list-item)
+- [slack to-do lists](https://dusk.bot/integrations/slack/create-slack-list-item)
 - [add reaction to message](https://dusk.bot/integrations/slack/add-reaction-to-message)
-- [list unread channel messages](https://dusk.bot/integrations/slack/list-unread-channel-messages)
 - [schedule message](https://dusk.bot/integrations/slack/schedule-message)
-- [search messages](https://dusk.bot/integrations/slack/search-messages)
-- [send message](https://dusk.bot/integrations/slack/send-message)
+- [create slack canvas](https://dusk.bot/integrations/slack/create-slack-canvas)
 
 [everything a bot can do in Slack](https://dusk.bot/integrations/slack)
 
@@ -120,10 +117,10 @@ a reminder should say what to do, not just the project name.
 ## read next
 
 - [**how to connect claude code to telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
-- [**an end-of-day digest of the slack channels you choose** read the decisions, then follow the thread.](https://dusk.bot/routines/slack-channel-digest)
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**turn your handover notes into a new slack canvas** a new canvas for a specific handover.](https://dusk.bot/integrations/slack/create-slack-canvas)
+- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

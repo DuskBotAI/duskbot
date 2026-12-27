@@ -2,10 +2,10 @@
   "path": "/ai-plans/genspark",
   "type": "plan-price",
   "vendor": "genspark",
-  "title": "Genspark pricing: Plus, Pro and what credits buy",
+  "title": "Genspark pricing for Free, Plus, Pro and Team",
   "nav": "genspark pricing",
   "h1": "how much does genspark cost?",
-  "description": "Genspark Plus is {{genspark.plus.month}} a month and Pro is {{genspark.pro.month}}. What {{genspark.plus.credits}} credits buy, how the weekly allowance changes the sum, and which plan to skip.",
+  "description": "Genspark Plus starts at {{genspark.plus.month}} a month and Pro at {{genspark.pro.month}}. See how far {{genspark.plus.credits}} credits go in Standard and Ultra, and when to pay for a year.",
   "keyword": "genspark pricing",
   "keywords": [
     "genspark pricing",
@@ -13,7 +13,7 @@
     "genspark pro price",
     "genspark credits"
   ],
-  "answer": "genspark costs {{genspark.plus.month}} a month on plus and {{genspark.pro.month}} on pro. paid yearly, plus is {{genspark.plus.year}} and pro {{genspark.pro.year}}. plus has {{genspark.plus.credits}} credits a month and pro {{genspark.pro.credits}}. a weekly allowance covers many standard jobs before credits are touched, so plus goes further than its credit count suggests.[^genspark-plans]",
+  "answer": "genspark plus starts at {{genspark.plus.month}} a month for {{genspark.plus.credits}} credits. pro starts at {{genspark.pro.month}} a month for {{genspark.pro.credits}} credits.[^genspark-pricing] team costs {{genspark.team.month}} a month per seat.[^genspark-plans] genspark free gives you {{genspark.free.credits_day}} credits a day up to a lifetime cap. you can present slides and share a link on free. exporting the deck requires a paid plan such as plus.[^genspark-plans]",
   "tags": [
     "genspark",
     "pricing",
@@ -34,10 +34,10 @@
     ],
     "bubble": "credits are plan b"
   },
-  "og_line": "the weekly allowance matters more.",
+  "og_line": "free lets you share a deck by link.",
   "sections": [
     {
-      "h": "the plans",
+      "h": "should i pay monthly or yearly for genspark?",
       "show": {
         "t": "plans",
         "plans": [
@@ -53,10 +53,10 @@
           "read"
         ]
       },
-      "md": "**pro costs ten times plus.** nothing sits between them."
+      "md": "**pay monthly unless you expect to use genspark plus for at least {{months genspark.plus}} months.** over a full year, paying up front saves {{save genspark.plus}}.\n\ngenspark charges {{genspark.plus.year}} up front for a year of plus or {{genspark.pro.year}} for pro. credits still arrive monthly. you can't spend next month's credits on this week's project.[^genspark-plans]\n\nteam rates are per seat. enterprise customers get a custom quote.[^genspark-pricing]"
     },
     {
-      "h": "credits for each dollar",
+      "h": "when is genspark pro worth it?",
       "show": {
         "t": "credits",
         "plans": [
@@ -65,42 +65,62 @@
           "genspark.team"
         ]
       },
-      "md": "**pro gives a quarter more credits per dollar.** that only helps if you use them all, because the gap in price is {{diff genspark.pro.month genspark.plus.month}} a month."
+      "md": "**for credits alone, stay on plus if top-ups cost less than {{diff genspark.pro.month genspark.plus.month}} a month.** that's the gap between the starting prices. pro costs about {{ratio genspark.pro.month genspark.plus.month}} times as much as plus. you get roughly a quarter more credits per dollar and a larger weekly allowance.[^genspark-pricing]\n\na top-up can cover an unusually busy week.[^genspark-agent] if you run short every month, open **manage plan** and click the credit amount under plus. compare the higher plus tiers with pro before you switch.[^genspark-plans]"
     },
     {
-      "h": "what a credit buys",
-      "md": "genspark says a standard message typically uses {{genspark.facts.std_low}} to {{genspark.facts.std_high}} credits, and an ultra one {{genspark.facts.ultra_low}} to {{genspark.facts.ultra_high}}.[^genspark-agent]\n\n```text\nplus, all standard   {{genspark.plus.credits}} / {{genspark.facts.std_high}} = at least {{down genspark.plus.credits genspark.facts.std_high}} messages\nplus, all ultra      {{genspark.plus.credits}} / {{genspark.facts.ultra_high}} = at least {{down genspark.plus.credits genspark.facts.ultra_high}} messages\n```\n\nyour first standard jobs each week come out of the free quota, not credits. genspark shows a blue bar when that applies. video, audio and ultra always use credits.[^genspark-plans]"
+      "h": "when does genspark start using my credits?",
+      "md": "**on plus and pro, eligible standard tasks use your weekly allowance before they use any credits.** genspark calls this allowance free quota. ultra messages and video or audio generation always use credits.[^genspark-plans]\n\nsay you draft a deck in ai slides on monday. on the web, a blue bar above the message box shows when free quota covers the work. if the allowance runs out by friday, your next revision automatically draws on monthly credits.[^genspark-plans]\n\nto approve that switch yourself, turn on **ask first** on the usage page. the mobile app uses the same allowance without showing the blue bar.[^genspark-plans]"
     },
     {
-      "h": "who pays more than they should",
-      "md": "- **yearly on day one.** it saves {{save genspark.plus}} on plus, and costs {{genspark.plus.year}} if you stop using it in march.\n- **pro for one big week.** buy extra credits for that week and stay on plus.\n- **a team seat for one person.** it costs {{diff genspark.team.month genspark.plus.month}} more than plus for the same credits, and the weekly allowance is off until an admin turns it on."
+      "h": "how many super agent messages do {{genspark.plus.credits}} credits buy?",
+      "md": "**at {{genspark.facts.ultra_high}} credits per message, {{genspark.plus.credits}} credits cover {{down genspark.plus.credits genspark.facts.ultra_high}} ultra messages.** that's the high end of genspark's typical range. long chats and large files can cost more.[^genspark-agent]\n\n| super agent mode | typical credits per message | messages at the low rate | messages at the high rate |\n| --- | --- | --- | --- |\n| standard | {{genspark.facts.std_low}} to {{genspark.facts.std_high}} | {{down genspark.plus.credits genspark.facts.std_low}} | {{down genspark.plus.credits genspark.facts.std_high}} |\n| ultra | {{genspark.facts.ultra_low}} to {{genspark.facts.ultra_high}} | {{down genspark.plus.credits genspark.facts.ultra_low}} | {{down genspark.plus.credits genspark.facts.ultra_high}} |\n\neach request to revise a deck counts as another message. super agent remembers your last mode. before a small edit, open the **+** menu and switch back to standard.[^genspark-agent] to budget for next week's deck, add up the draft and revisions in credit history."
     },
     {
-      "h": "the $0 plan is a demo",
-      "md": "it gives {{genspark.free.credits_day}} credits a day and no weekly allowance. two standard messages can end the day. enough to see the output, too little to work with."
+      "h": "does a genspark team seat include more credits than plus?",
+      "md": "**no. a team seat includes the same {{genspark.team.credits}} monthly credits as the starting plus plan.** the extra {{diff genspark.team.month genspark.plus.month}} per month pays for features like central billing.[^genspark-pricing]\n\nfree quota is off by default. on self-serve plans billed through stripe, an admin can turn it on under **team admin > billing > plan > get free quota**.[^genspark-pricing] it covers the whole team, and you can't turn it off again.[^genspark-team]\n\nbuying team doesn't cancel your personal subscription.[^genspark-plans] suppose you buy seats for yourself and a colleague while keeping plus. here's the monthly cost.\n\n```text\npersonal plus plan   {{genspark.plus.month}}\ntwo team seats       {{times genspark.team.month 2}}\nmonthly total        {{sum genspark.plus.month genspark.team.month genspark.team.month}}\n```\n\nto stop a personal plan you bought on the web, choose **settings > billing > cancel subscription**. for app store or google play purchases, cancel in the store.[^genspark-plans]"
     },
     {
-      "h": "one plan for output, one for upkeep",
-      "md": "genspark is good at making a thing: a deck, a sheet, a page. it is less suited to the same check every morning.\n\nfor that, dusk bot runs a routine on the claude or chatgpt plan you have, with no credits to count. it won't match genspark's slides. personal use on your own computer is free, and it needs that computer awake.[^dusk-billing] here are [other genspark alternatives](/alternatives/genspark)."
+      "h": "do i need genspark if i already pay for claude or chatgpt?",
+      "md": "**for a daily inbox summary, your existing claude or chatgpt plan can do the job.** we make dusk bot, a desktop app for running ai bots. it can [schedule the summary](/docs/routines) without using genspark credits. your ai plan's limits still apply.[^dusk-start]\n\npersonal use is free on your computer. keep the app open and the computer awake for the routine to run. work requires a license.[^dusk-billing]\n\nchoose genspark over dusk bot for a finished slide deck, spreadsheet or web page.[^genspark-agent] compare [other genspark alternatives](/alternatives/genspark)."
     }
   ],
   "faq": [
     {
-      "q": "is genspark free?",
-      "a": "there is a $0 plan with {{genspark.free.credits_day}} credits a day and limited models.[^genspark-pricing]"
+      "q": "how far do genspark's free credits go?",
+      "a": "genspark free includes {{genspark.free.credits_day}} credits a day, limited model access and no weekly allowance.[^genspark-pricing][^genspark-plans] a standard super agent message at {{genspark.facts.std_high}} credits would use {{share genspark.facts.std_high genspark.free.credits_day}} of the day's balance.[^genspark-agent] once you hit the lifetime cap, daily refills stop. you can spend the credits you have left.[^genspark-plans]"
     },
     {
-      "q": "do genspark credits cover everything?",
-      "a": "no need. the weekly free quota on plus and pro pays for many standard jobs first.[^genspark-plans]"
+      "q": "do i keep my credits if i upgrade from plus to pro?",
+      "a": "yes, if you keep the same billing schedule. if you move from monthly plus to annual pro, genspark replaces your unused credits with the first month of pro credits.[^genspark-plans]"
     },
     {
       "q": "what does genspark team cost?",
-      "a": "{{genspark.team.month}} a seat each month, or {{genspark.team.year}} a seat for the year.[^genspark-plans]"
+      "a": "genspark team costs {{genspark.team.month}} per seat each month, and you must buy at least {{genspark.team.min_seats}} seats.[^genspark-team] annual billing works out to {{peryear genspark.team}} a month per seat, with {{genspark.team.year}} due up front per seat.[^genspark-plans]"
+    },
+    {
+      "q": "why did genspark charge me {{genspark.plus.year}} instead of {{genspark.plus.month}}?",
+      "a": "genspark charges for a full year of plus at checkout if you select annual billing. for a mistaken web purchase, ask support for a refund within {{genspark.facts.refund_hours}} hours and include your invoice number. the window is longer in the eu, uk, turkey and korea. genspark may refuse once you've used half the plan. cancelling alone stops the next renewal.[^genspark-plans]"
     }
+  ],
+  "holds": [
+    [
+      "genspark.pro.month",
+      "10 * genspark.plus.month"
+    ],
+    [
+      "genspark.pro.credits / genspark.pro.month",
+      "1.25 * genspark.plus.credits / genspark.plus.month"
+    ],
+    [
+      "genspark.team.credits",
+      "genspark.plus.credits"
+    ]
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2
 }

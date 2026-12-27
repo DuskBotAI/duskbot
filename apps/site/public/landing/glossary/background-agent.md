@@ -57,11 +57,11 @@ on your computer, a routine less than 12 hours late runs once when you return. o
 
 ## read next
 
-- [**scheduled ai tasks: which app, how many, and what it costs** four schedulers and their real limits.](https://dusk.bot/scheduled-ai-tasks)
-- [**which ai agents keep working when your laptop is closed?** what keeps running, on which plan, at what price.](https://dusk.bot/agents-when-laptop-closed)
-- [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
+- [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
+- [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
 - [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
-- [**grok bot routines: how to schedule a task, and what it costs you** one message, every morning, laptop shut.](https://dusk.bot/guides/grok-tasks)
-- [**what is an ai agent, in plain english?** a goal, some tools, and your limits.](https://dusk.bot/guides/what-is-an-ai-agent)
+- [**how do i schedule a task in grok bot?** estimate weekly usage before you schedule.](https://dusk.bot/guides/grok-tasks)
+- [**what is an ai agent?** what it finds changes what it does next.](https://dusk.bot/guides/what-is-an-ai-agent)
+- [**how do i triage github issues with ai?** two similar reports, one useful question.](https://dusk.bot/routines/github-issue-triage)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

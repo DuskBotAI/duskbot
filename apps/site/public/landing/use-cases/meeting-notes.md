@@ -1,125 +1,154 @@
 ---
-title: "Turn meeting notes into decisions and action items"
-description: "Use a Notion meeting page to recover decisions, agreed owners and open questions. Try a routine that keeps the exact wording beside each action."
+title: "AI meeting notes without recording the call"
+description: "Turn rough notes or a transcript into decisions and action items. Copy a Notion routine that quotes each commitment and flags dates nobody agreed to."
 url: https://dusk.bot/use-cases/meeting-notes
 ---
 
-# turn meeting notes into a decision log
+# how do i get ai meeting notes without recording?
 
-**“we could try friday” makes a terrible deadline.** ask a dusk bot to turn your written meeting notes into a decision log.
+paste rough notes into dusk bot and ask for a quote beside each decision and action item. on your computer, personal use is free and a work license costs $12 a month. [4]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/use-cases/meeting-notes#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/use-cases/meeting-notes#how-made)
 
-it can read the notion page and put each agreement beside the line that supports it. take unanswered questions back to the room before anyone starts work.
+for live transcription, otter basic costs $0. it covers up to 30 minutes per meeting and 300 minutes a month. [5]
 
 ## the routine
 
-**use the notes the participants can correct.** give the bot the notion page for your recurring review.
+**for one meeting, start with the date and who said what.** paste your notes or transcript into chat with this prompt.
+
+```
+what did we decide? who agreed to do what, and by when? quote the line behind each answer. leave the owner or date open if nobody agreed. list unanswered questions separately.
+```
+
+for a weekly recap, choose **Connect apps** in dusk bot. link [notion](https://dusk.bot/integrations/notion) through your own composio account. share the meeting page and give the bot read-only access. [1] [2] replace the sample link below with yours.
 
 paste this into a chat with your bot
 
 ```
-each thursday at noon, read today's dated section on our notion review page at https://www.notion.so/c0b67ca1355243a8888f1b197d2d7ae1. return decisions, accepted actions and open questions here. quote a short line for each decision. for actions, copy the owner and due date only when someone agreed to them. leave either blank when missing.
+every thursday at noon, read the notes under today’s date on our notion review page. include nested notes. use only the notion connection.
+https://www.notion.so/c0b67ca1355243a8888f1b197d2d7ae1
 
-if two statements disagree, look for a later decision that settles them. if you can't find one, show both lines. skip last week's items. if today's notes are missing or unfinished, say so. leave notion as you found it.
+skip the agenda and earlier meetings. if the notes are missing, unfinished or partly unreadable, tell me what’s missing and stop.
+
+reply here with the meeting date and three headings.
+
+decisions · what did we agree on?
+action items · keep the exact verb. copy the owner and due date only when agreed. mark either as open if missing. don’t assume last week’s owner took the job again.
+open questions · include proposals nobody accepted.
+
+quote a short line for each decision and action. use the corrected wording if someone amended the notes. if two lines still disagree, show both under open questions. leave notion unchanged.
 ```
 
 **when**
 
-thursdays at noon, after the team finishes writing
+thursdays at noon, after the team finishes writing. confirm the next run on the schedule card. [3]
 
 **needs**
 
-read only access to notion and a link to the recurring meeting page. paste your own page link into the message.
+read-only access to the meeting page. link to the page itself because the notion block reader can’t use a database view link. [1]
 
 what comes back looks like this (an example, not a real inbox)
 
 ```
-example minutes
-agreed | keep paper labels for the pilot | “paper for this run”
-action | terence will order the labels | due date open
-question | switch to foil for the full run? no decision in the notes
+10 december · packaging review
+
+decisions
+paper labels for the pilot · “paper for this run.”
+
+action items
+order paper labels · due date open
+terence · “i’ll order the paper labels.”
+
+open questions
+“can we get them by friday?”
+“should we switch to foil for the full run?”
 ```
 
-see also: [meeting notes to notion tasks](https://dusk.bot/routines/notion-meeting-notes-to-tasks), [miro](https://dusk.bot/integrations/miro), [zoom](https://dusk.bot/integrations/zoom), [microsoft teams](https://dusk.bot/integrations/microsoft-teams)
+see also: [microsoft teams](https://dusk.bot/integrations/microsoft-teams), [miro](https://dusk.bot/integrations/miro)
 
-## what counts as a decision
+## how do i tell if a date is a deadline?
 
-**a useful recap tells someone what they can act on.** keep suggestions under discussion until the notes record an agreement. look for words like “i'll order” or “let's keep the current version.” a person mentioned in a question hasn't accepted an assignment.
+**a date counts as a deadline when someone agrees to do a specific job by then.** terence agreed to order the labels. someone asked about friday delivery. even a confirmed delivery date wouldn’t tell terence when to place the order.
 
-## build the log from the page
+read the proposed task back to the person doing the work. if someone suggested their name, look for the reply where they accepted. if nobody volunteered, ask the meeting chair to find an owner.
 
-**make each entry traceable to the meeting.**
+## how do i turn notion meeting notes into tasks?
 
-1. open the dated heading in notion and read the blocks beneath it. [1]
-2. follow relevant nested notes. mark any section the bot cannot read.
-3. put each decision and its supporting line together. pull out actions separately so a decision without an owner stays visible.
+**keep the minutes read-only and copy the actions you approve to a separate follow-up page.** compare each action with open and completed tasks first. a reminder about the pilot order belongs with the existing task. a new order for the full run gets its own checkbox.
+
+if you want dusk bot to add the checkboxes, switch to **Ask for approval** first. [6] keep the read actions and allow **Append task blocks** as the only extra notion action. [1] [2] send the follow-up page link with this separate request.
+
+```
+read the follow-up page, including completed tasks. compare the action, owner and meeting date with each proposed task. show me only new tasks. ask me before you change anything. reread the list before adding one checkbox per approved task. skip duplicates. leave the minutes alone.
+```
+
+the name on a checkbox is plain text. it doesn’t assign the task to a person in a notion database. [1]
 
 see also: [crm updates](https://dusk.bot/use-cases/crm-updates)
 
-## give participants the last word
+![A bot's Permissions screen in dusk bot: before it acts is set to Ask for approval, and emails, messages and posts are set to Ask every time.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
 
-**take disputed wording back to whoever made the call.** read the proposed action aloud if it changes someone's workload. the meeting chair can settle an ambiguous date or ask for a volunteer. keep the log in chat until that review finishes.
+in dusk bot, choose **Ask for approval** to review new notion checkboxes. **Ask every time** covers sends through connected apps.
 
-if you need a recording or a transcript from a live call, pick a meeting recorder. this routine starts with text.
+## why did the ai meeting summary miss a decision?
+
+**the bot may have read the summary without the transcript.** in notion notetaker, click a citation in the summary to see the original words. [8]
+
+| where the answer is | how to recover it |
+| --- | --- |
+| inside a notion toggle | ask the bot to read nested blocks under the date and flag anything it couldn’t reach. [1] |
+| in a notion meeting transcript | use **Get page markdown** with `include_transcript` set to `true`. by default, notion returns a link in place of the transcript. [1] [7] |
+| in a later conversation | add a dated follow-up from the person who decided. ask for a fresh recap that separates it from the original decision. |
+
+## which ai note taker should i use for a live meeting?
+
+**choose otter basic for short calls on zoom, google meet or microsoft teams.** a 45-minute review exceeds the 30-minute limit even if you have all 300 monthly minutes left. [5]
+
+if you have notion business or enterprise, try **notion notetaker** in the desktop app. the browser only picks up your microphone, so it misses voices you hear through headphones. [8]
+
+type `/meet` on a notion page. get everyone’s consent before selecting **Start transcribing**. select **Stop** when the call ends to generate the summary. [8]
+
+see also: [zoom](https://dusk.bot/integrations/zoom)
 
 ## the guard rails
 
-- give the bot read only access to the notes. [2] creating tasks is a separate decision.
-- keep personnel discussions out of the page you give it. quote only what the recap needs.
-- when the note taker records a correction, use the corrected wording and keep the meeting date with it.
-
-## what it looks like
-
-invented notes from a packaging review
-
-before
-
-```
-“foil might look better.” later: “paper for this run.” terence offers to order paper labels. someone asks if friday is possible.
-```
-
-after the bot
-
-```
-the decision log gives the pilot a material and the order an owner. friday stays in the questions until terence accepts it.
-```
-
-an illustration with made-up names and numbers.
-
-## mistakes people make
-
-**turning the agenda into minutes**
-
-use the part written during the meeting. an agenda item only shows what people meant to discuss.
-
-**carrying last week's owner forward**
-
-ask who accepted the action this time. leave it open if the notes never say.
+- keep personnel discussions off the meeting page. quote only what the recap needs. if you use a cloud model, your ai provider receives the notes you paste into chat. [9]
+- a new bot starts on **Full access**. with no sending rule, emails through connected apps wait for your yes. messages, comments and posts through those apps can go out without asking, up to 25 a day. [6]
+- set **Sending on your behalf** to **Ask every time** to review each send through a connected app. this setting doesn’t stop a bot from clicking send on a website. [6]
 
 ## questions
 
-### can it work with notes i typed by hand?
+### can i use my own notes without connecting notion?
 
-yes. paste the text into chat for a single recap. include the date and who was speaking where that affects the meaning.
+yes. dusk bot, a desktop app for running ai bots, accepts pasted text or a document via **Attach files**. [2] include the part where someone accepted the work. the agenda only tells you what people planned to discuss.
 
-### what if a decision happened after the meeting?
+### what if someone corrects the minutes?
 
-add a dated follow-up from the decision maker. ask for a fresh log that distinguishes it from what the group agreed in the room.
+use the corrected wording and keep the original meeting date. if the note taker finishes late, open the routine in the bot’s side panel and choose **Run now** that day. [3] for an older meeting, give the bot the exact date in chat.
+
+### will the recap run if my laptop is closed?
+
+a desktop routine pauses while your computer sleeps or dusk bot is closed. if you return less than 12 hours late, it runs once. dusk bot skips older runs. dusk cloud wakes up for the scheduled recap. [3]
 
 ## sources
 
-1. [composio: notion actions](https://docs.composio.dev/toolkits/notion), checked 12 november 2026
+1. [composio: notion actions](https://docs.composio.dev/toolkits/notion), checked 28 december 2026
 2. [dusk bot docs: files and connected apps](https://dusk.bot/docs/files-and-apps)
 3. [dusk bot docs: routines](https://dusk.bot/docs/routines)
+4. [dusk bot pricing and work licenses](https://dusk.bot/pricing)
+5. [otter plans and transcription limits](https://otter.ai/pricing), checked 28 december 2026
+6. [dusk bot docs on approval levels and sending](https://dusk.bot/docs/computer)
+7. [notion on including meeting transcripts in page text](https://developers.notion.com/reference/retrieve-page-markdown), checked 28 december 2026
+8. [notion notetaker setup, audio and transcript citations](https://www.notion.com/help/how-to-use-notion-notetaker), checked 28 december 2026
+9. [dusk bot docs on privacy and data](https://dusk.bot/docs/privacy-and-data)
 
 ## read next
 
-- [**a notion bot that keeps the next step easy to find** clearer notes, with a smaller edit scope.](https://dusk.bot/integrations/notion)
-- [**give new notion notes a proper home** new notes, under the parent you chose.](https://dusk.bot/integrations/notion/create-notion-page)
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
-- [**an ai assistant for students who want to learn** study help that leaves the learning to you.](https://dusk.bot/for/students)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
+- [**can i use dusk bot for free as a student?** quiz me on my notes, one question at a time.](https://dusk.bot/for/students)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**add a batch of notes to an existing notion page** add the notes where they belong.](https://dusk.bot/integrations/notion/add-multiple-content-blocks)
+- [**how do i get ai to read a notion page as markdown?** see the line behind each decision.](https://dusk.bot/integrations/notion/get-page-markdown)
+- [**find a notion page or database by asking for its title** find the title before reading the page.](https://dusk.bot/integrations/notion/search-notion-pages-and-databases)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

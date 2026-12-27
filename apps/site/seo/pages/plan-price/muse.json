@@ -2,10 +2,10 @@
   "path": "/ai-plans/muse",
   "type": "plan-price",
   "vendor": "muse",
-  "title": "Meta Muse pricing: what is free and what Meta won't say",
+  "title": "Meta Muse pricing: Free, Power and Maximum compared",
   "nav": "muse pricing",
-  "h1": "how much does muse cost?",
-  "description": "Meta says Muse is free for most needs, with paid plans for more, and prints no price on its public pages. What we could read, and what to look for.",
+  "h1": "how much does meta muse cost per month?",
+  "description": "Meta Muse is free up to a weekly limit. Power costs {{muse.power.month}} a month and Maximum {{muse.maximum.month}}. Compare tokens and phone calls, and learn when to buy tokens separately.",
   "keyword": "meta muse pricing",
   "keywords": [
     "meta muse pricing",
@@ -13,7 +13,7 @@
     "is muse free",
     "muse subscription price"
   ],
-  "answer": "muse starts at $0. meta says it is \"free for most of what people need\", with paid plans for people who want to do more.[^muse-launch] it doesn't name those plans or their price on muse.ai, in its launch post, or in the app store text. so treat any exact figure you see elsewhere as unconfirmed until the app shows it to you.",
+  "answer": "meta muse is free until you reach a weekly limit. power costs {{muse.power.month}} a month for {{muse.power.tokens_m}} million tokens a week. maximum costs {{muse.maximum.month}} for {{muse.maximum.tokens_b}} billion.[^muse-plans] so maximum is five times the price for six times the tokens. if you hit the free limit, you can wait for it to reset or [buy extra tokens](https://www.meta.com/help/subscriptions/28153473374286914/) without subscribing.",
   "tags": [
     "muse",
     "meta",
@@ -34,48 +34,43 @@
     ],
     "bubble": "no price on the page"
   },
-  "og_line": "free to start. the rest is unpublished.",
+  "og_line": "extra tokens don't need a subscription.",
   "sections": [
     {
-      "h": "what meta has published",
-      "show": {
-        "t": "facts",
-        "head": "what we looked for",
-        "facts": [
-          [
-            "muse.free.month",
-            "the price"
-          ],
-          [
-            "muse.facts.iap",
-            "the app store listing"
-          ],
-          [
-            "muse.facts.vm",
-            "where it runs"
-          ]
-        ]
-      },
-      "md": "**one sentence about money, and an app store label.** that is all we found on meta's own pages."
-    },
-    {
-      "h": "what the paid part probably affects, and what we can't tell you",
-      "md": "meta does not say which limits a paid plan lifts. muse gives each person a cloud computer, and long jobs on it cost meta money. that is the usual place for a cap. it is our guess, not a statement from meta.\n\nwe don't know:\n\n- the monthly price\n- the number of paid plans\n- what the $0 limit is, in tasks or hours\n- if price differs by country"
-    },
-    {
-      "h": "how to find your real price",
-      "md": "1. open muse and use it for a normal week.\n2. when it stops or offers an upgrade, read that screen. it is the only price that applies to you.\n3. write down what you were doing. a cap on long jobs matters less if you ask short things.\n4. on an iphone, look at the renewal terms under your apple subscriptions after you buy."
-    },
-    {
-      "h": "what others charge for the same kind of help",
+      "h": "what do i get on each muse plan?",
       "show": {
         "t": "plans",
         "plans": [
           "muse.free",
-          "muse.paid",
+          "muse.power",
+          "muse.maximum"
+        ],
+        "cols": [
+          "month",
+          "year",
+          "usage",
+          "read"
+        ]
+      },
+      "md": "**try your usual errands on free for a week.** if you never have to put one off, stay there. meta doesn't say how many tokens the free limit holds.[^muse-plans]\n\nmeta says muse is in limited testing and isn't available everywhere yet.[^muse-plans] plans can vary by account and region. to [see your options in muse](https://www.meta.com/help/subscriptions/1627861775532967/), open **menu**, then **settings**. look for **menu** at the top left on your phone or the bottom left on the web."
+    },
+    {
+      "h": "should i buy extra muse tokens or subscribe?",
+      "md": "**for one busy week, compare the cost of extra tokens with a month of power.** [tokens you buy separately](https://www.meta.com/help/subscriptions/28153473374286914/) never expire, even if you cancel a paid plan. unused weekly tokens from a subscription don't carry into the next billing cycle.\n\nin **settings**, find **usage**. choose **upgrade** on free or **manage subscription** on a paid plan. select **buy additional tokens** to see the amounts on offer.\n\nif you run out most weeks, add up last month's token purchases. consider power if its {{muse.power.month}} fee is lower and its weekly allowance covers your busiest week."
+    },
+    {
+      "h": "is muse maximum worth it for phone calls?",
+      "md": "**stay on power if you keep hitting the hourly call limit.** maximum gives you {{muse.maximum.calls}} calls a day, and power {{muse.power.calls}}.[^muse-plans] both plans have the same [hourly limit and daily limit per business](https://www.meta.com/help/superintelligence/1355022073359111/).\n\nsay you're looking for a table tonight. maximum can help if you run out of calls for the day while trying different restaurants. it won't help if you've hit the limit for calling the same restaurant. midnight doesn't reset either daily limit.\n\ncalling is for power and maximum subscribers in the united states. muse can call us businesses at publicly listed numbers. you approve each call. on the free plan, calling is available only to some people who requested early access."
+    },
+    {
+      "h": "how much do alternatives to muse cost?",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "muse.power",
           "manus.pro",
-          "grok.premium",
-          "hermes.plus"
+          "hermes.plus",
+          "grok.premium"
         ],
         "cols": [
           "month",
@@ -83,30 +78,54 @@
           "read"
         ]
       },
-      "md": "**{{claude.pro.month}} a month is the common entry price.** use it as your yardstick when muse shows you a number."
+      "md": "**{{muse.power.month}} a month is the going rate for a cloud agent.** manus pro and hermes agent plus cost the same as power. grok premium includes [grok bot](/vs/grok-bot-vs-muse), xai's agent app, for {{grok.premium.month}}.[^x-pricing] if you're already paying for premium, try it before adding another subscription."
     },
     {
-      "h": "if you want the cost up front",
-      "md": "muse is easy to start and you pay nothing to learn if it fits. keep it if it does.\n\nif an unknown bill bothers you, dusk bot prints its prices. the app is free for personal use on your own computer. a hosted computer is $20 a month, and you bring your own ai.[^dusk-billing] it takes more setup than muse, and there's no whatsapp. here are [the other options](/alternatives/muse)."
+      "h": "do i need muse if i already pay for claude pro?",
+      "md": "**choose muse if you want a personal ai agent you can message on whatsapp.** muse runs on its own cloud computer.[^muse-launch] dusk bot doesn't support whatsapp.\n\nfor separate bots on your computer, [one alternative to muse](/alternatives/muse) is dusk bot, the desktop app we make. [claude pro](/ai-plans/claude) costs {{claude.pro.month}} a month.[^claude-pricing] sign in to claude code in dusk bot and your bots use that plan's allowance.[^dusk-start]\n\ndusk bot is free for personal use on your computer. work requires a license.[^dusk-billing] local routines stop when your computer sleeps. [dusk cloud plus](/pricing) costs extra."
     }
   ],
   "faq": [
     {
-      "q": "is meta muse free?",
-      "a": "mostly. meta's words are \"free for most of what people need, with subscription plans for people who want to do more\".[^muse-launch]"
+      "q": "how many tasks can muse finish with my tokens?",
+      "a": "there's no fixed number. [meta counts token use](https://www.meta.com/help/subscriptions/28153473374286914/) based on the model, the tools muse uses and how much it reads and writes. a hotel search and a follow-up question can use different amounts."
     },
     {
-      "q": "how much is the muse subscription?",
-      "a": "meta has not published a price on the pages we read. we will add it when it does."
+      "q": "when will muse charge me again?",
+      "a": "muse renews monthly on the date you subscribed. to see your [next renewal date](https://www.meta.com/help/subscriptions/28510110068583598/), open **settings** and choose **manage subscription** under **usage**. use the same account and device type you used to subscribe."
     },
     {
-      "q": "does muse have in-app purchases?",
-      "a": "yes. the app store listing carries that label, without a list of prices.[^muse-app]"
+      "q": "can i pay for just one month of muse?",
+      "a": "yes. [cancel muse](https://www.meta.com/help/subscriptions/1348439670603568/) before your first renewal and you keep paid features until the billing period ends. on the web, open **manage subscription**, choose **cancel**, then **yes, cancel**. if you paid through apple or google play, cancel through that store. deleting the app won't stop the charge."
     }
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
-  "voice": 2
+  "voice": 2,
+  "holds": [
+    [
+      "muse.maximum.month",
+      "5 * muse.power.month"
+    ],
+    [
+      "1000 * muse.maximum.tokens_b",
+      "6 * muse.power.tokens_m"
+    ],
+    [
+      "muse.power.month",
+      "manus.pro.month"
+    ],
+    [
+      "muse.power.month",
+      "hermes.plus.month"
+    ],
+    [
+      "muse.maximum.calls",
+      "2 * muse.power.calls"
+    ]
+  ]
 }

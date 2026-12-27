@@ -47,8 +47,6 @@ see also: [google docs](https://dusk.bot/integrations/google-docs)
 
 **record what you personally did on the project.** give each example a heading, your role, an action and an outcome you can defend. “i tested the returns screen” tells the bot more than “worked on a launch.” remove client names if they belong in confidence.
 
-see also: [form filling](https://dusk.bot/use-cases/form-filling)
-
 ## fit the evidence to the actual question
 
 **a screening question deserves its own answer.**
@@ -97,6 +95,8 @@ use the posting to choose evidence. only your own history can support the claim.
 
 describe an observable result you can explain. add a number only if your records support it.
 
+see also: [form filling](https://dusk.bot/use-cases/form-filling)
+
 ## questions
 
 ### what if i have no direct experience with a requirement?
@@ -116,11 +116,11 @@ start from the same work example, then read the new question. the second employe
 
 ## read next
 
-- [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**how do i get ai meeting notes without recording?** who agreed to what, in their own words.](https://dusk.bot/use-cases/meeting-notes)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**draft the weekly report from the work log in google docs** let dated notes carry the weekly report.](https://dusk.bot/routines/google-docs-weekly-report-draft)
 - [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
 - [**repurpose an article without losing the advice** shorter copy can still keep the caveat.](https://dusk.bot/use-cases/content-repurposing)
-- [**a weekly newsletter draft from the sources you choose** your sources, a draft, your final say.](https://dusk.bot/use-cases/newsletter)
+- [**claude vs chatgpt for writing, research and everyday work** five projects or five files per project.](https://dusk.bot/vs/claude-vs-chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

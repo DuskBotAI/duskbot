@@ -45,8 +45,6 @@ all eight can. use a hosted plan or run the app on another computer that stays o
 | Hermes Agent [9] [10] | $0 | your server or nous portal plus at $20 with ai usage | chatgpt, claude max with extra credits, api keys, local models or a nous plan |
 | OpenClaw [16] [17] | $0 | any computer you leave on. you pay for ai and any server [18] | chatgpt, claude command-line sign-in, api keys or local models |
 
-see also: [muse alternatives](https://dusk.bot/alternatives/muse)
-
 ## can i keep my grok bot chats when i switch?
 
 **openmausbot’s desktop connector copies individual chats, pages and files.** the file import skips all three. group chats, passwords and app sign-ins stay in grok bot either way. [34]
@@ -237,11 +235,11 @@ dusk cloud wakes to run routines on time and includes models. [5] [7] you can al
 
 ## read next
 
-- [**dusk bot vs grok bot for a month of use** price a month, then plan the exit.](https://dusk.bot/vs/grok-bot)
+- [**should i use dusk bot or grok bot?** what you pay when your laptop sleeps.](https://dusk.bot/vs/grok-bot)
+- [**what are the best meta muse alternatives?** a call to your bot isn’t a call to the hotel.](https://dusk.bot/alternatives/muse)
 - [**is grok bot worth $10 more a month than claude pro?** what the extra $10 a month buys.](https://dusk.bot/vs/grok-bot-vs-claude)
 - [**should i use grok bot, meta's muse or openai's dots?** grok bot and muse can both call to book.](https://dusk.bot/vs/grok-bot-vs-muse)
-- [**how much does grok bot cost?** $30 a month, or $300 for the year.](https://dusk.bot/guides/grok-bot-pricing)
-- [**how much does an ai agent cost each month?** three costs to put in your budget.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
-- [**how to run claude code 24/7, even with your laptop closed** four ways to keep it going overnight.](https://dusk.bot/run-claude-code-24-7)
+- [**grok vs chatgpt** from the first post to the final report.](https://dusk.bot/vs/grok-vs-chatgpt)
+- [**how much does hermes agent cost per month?** what the server price leaves out.](https://dusk.bot/ai-plans/hermes-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -1,105 +1,137 @@
 ---
-title: "Apps that work with your ChatGPT or Claude subscription"
-description: "ChatGPT plans work in OpenClaw, Hermes Agent, OpenCode and more. Claude mostly stays in Anthropic's own apps. The rules for each plan, read today."
+title: "Can I use my ChatGPT subscription with OpenClaw and other apps?"
+description: "Yes. See which OpenClaw login lets you cap ChatGPT usage, when Claude costs extra and which apps can use a Google AI Ultra or Grok plan."
 url: https://dusk.bot/guides/apps-that-use-your-ai-subscription
 ---
 
-# which apps can use your chatgpt, claude, gemini or grok subscription?
+# can i use my chatgpt subscription with openclaw?
 
-**chatgpt plans work in other apps. claude plans mostly don't.**
+yes, openclaw can use chatgpt plus ($20 a month) without an api key. [10] [11] eligible go, pro and business plans work too. [1]
 
 by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/apps-that-use-your-ai-subscription#how-made)
 
-openai lists openclaw, hermes agent, opencode, kilo code and notion among the apps a go, plus, pro or business plan can pay for. a claude plan is meant for anthropic's own apps, including the unmodified claude code. google ai ultra works in seven apps as a pilot until 9 january 2027. none of the chatgpt or claude routes adds usage.
+openclaw draws on your existing allowance. choose **sign in with chatgpt** to set a weekly cap for openclaw. [1] [10] **codex login** also uses your plan, but has no per-app cap. [10]
 
-## plan by plan
+## how do i connect chatgpt to openclaw?
 
-read from each company's own page on 28 december 2026. these rules change often. dusk bot, a desktop app for ai bots, is in the last two rows.
+**start in openclaw's model settings.** openai asks separately for permission to use your plan. [1] [10]
 
-| your plan | works in other apps? | which ones | what pays |
-| --- | --- | --- | --- |
-| chatgpt go, plus, pro, business [1] | **yes**, in listed apps | amp code, conductor, dactyl, devin, hermes agent, hyperagent, kilo code, notion, openclaw, opencode, pi, t3, vercel, vorflux, warp | your normal chatgpt allowance |
-| claude pro, max, ultra [2] [3] | **mostly no** | anthropic's own apps, including the unmodified claude code app wherever you run it | your plan; anthropic may charge usage credits for third-party use |
-| google ai ultra [4] | **yes**, as a pilot to 9 january 2027 | amp, fx, hermes agent, omp, openclaw, opencode, pi | a separate monthly allowance |
-| google ai pro and plus [4] | **no** | use a gemini api key | the api, by use |
-| x premium, super, ultra [5] [6] | through grok build | grok build can run in scripts and inside other apps | your weekly pool |
-| any of these, in dusk bot [8] | through the vendor's own app | claude code for claude, codex for chatgpt, grok's own app for grok; you sign in yourself | your plan, at its normal limits |
-| no plan at all [8] | not needed | dusk bot comes with free models; ollama and lm studio run local ones | nothing, or your own hardware |
+1. in openclaw, open **settings**, then **models**. select your agent and choose **connect provider**, then **openai**. [10]
+2. select **sign in with chatgpt**. on openai's site, allow **use your chatgpt plan**. [1] never paste a session token into an app.
+3. back in openclaw, [pick a model](https://dusk.bot/guides/best-model-for-openclaw) and choose **test & use**. type `/status` in the chat to see which login it uses. [10]
 
-see also: [the ai you already sign in to](https://dusk.bot/use-your-ai-subscription), [best model for openclaw](https://dusk.bot/guides/best-model-for-openclaw)
+for terminal setup, run this on the same computer as openclaw. without `--method siwc`, openclaw defaults to codex login. [10]
+
+```
+openclaw models auth login --provider openai --method siwc
+```
+
+| openclaw login | billing | what it covers |
+| --- | --- | --- |
+| sign in with chatgpt [1] [10] | your chatgpt plan | chat with a weekly app limit. generating images and transcribing audio require another login. |
+| codex login [10] | codex usage on your chatgpt plan | chat, plus image generation and transcription if your account includes them. no per-app cap. |
+| openai api key [10] [11] | separate api bill | models and tools your api project can access. plus doesn't cover these charges. |
+
+## how do i stop openclaw from using up my chatgpt plan?
+
+**in chatgpt, open settings, then usage.** under **app limits**, find openclaw, choose a weekly percentage and select **save**. [1]
+
+a cap doesn't reserve part of your plan. suppose you set openclaw's limit to 20% and use codex until only 5% remains. openclaw can use at most that last 5%. [1]
+
+**go, plus and pro.** a cap below 100% also prevents the app from spending credits. at 100%, you still have to allow credit use separately. [12] on plus, look at both reset times. a five-hour reset won't refill your weekly allowance. [11]
+
+**business.** your admin decides which apps can use the plan. on standard and premium seats, your cap applies to the share your admin allows. a 50% app cap can be less than half your plan. [12]
+
+```
+share for all apps       20%
+openclaw's cap           50% of that share
+maximum for openclaw     20% × 50% = 10% of your allowance
+```
+
+## which other apps can use my chatgpt subscription?
+
+**notion can use your chatgpt allowance.** canva can only sign you in. look for the separate **use your chatgpt plan** permission after you choose **continue with chatgpt**. [1]
+
+as of 28 december 2026, five apps accept both chatgpt and google ai ultra plans. [1] [4]
+
+| app | chatgpt plan | google ai ultra pilot |
+| --- | --- | --- |
+| amp code (amp), hermes agent, openclaw, opencode, pi | yes | yes |
+| conductor, dactyl, devin, hyperagent, kilo code, notion, t3, vercel, vorflux, warp | yes | no |
+| airtable, canva, gitlab, hubspot, supabase | sign-in only | no |
+| fx, omp | not on openai's list | yes |
+
+an app can still charge for features or hosting. look for it on your provider's current list before you connect. [1] [4]
+
+## can i use my claude subscription with openclaw?
+
+**openclaw can use claude code on the same computer.** anthropic may bill you for usage credits even if you have plan usage left. [3] [9]
+
+choose **claude cli** in openclaw setup. try a short request, then open **settings** and **usage** in claude to see what it cost. [9]
+
+a claude plan is meant for anthropic's own apps. pro ($20 a month), max and ultra cover ordinary use of claude and claude code. [2] [15] you can sign in to the unmodified claude code app yourself, even when another company hosts it under anthropic's conditions. [2]
+
+developers can't put a claude.ai login in their own apps or send requests through your plan for you. [2] for third-party tools, open source ones included, anthropic prefers an api key. it may allow certain tools if you enable usage credits, and can charge the credits instead of your plan. [3]
+
+**hermes agent** requires claude max and purchased credits for claude sign-in. it spends only those credits, leaving your included max allowance untouched. claude pro doesn't qualify. [14]
+
+## can i use google ai ultra with openclaw?
+
+**yes, google ai ultra works in openclaw through 9 january 2027.** all seven apps in the pilot share a separate monthly allowance. using it leaves your gemini app, ai studio and antigravity limits untouched. [4]
+
+1. in openclaw, open **models**, then **add a provider**. choose **google**, then **sign in with google (ai ultra)**. other apps may call it **google ai ultra plan**. [4] [16]
+2. sign in with the personal gmail account that pays for ultra. only the plan manager qualifies on a family plan. work accounts don't qualify. [4]
+3. confirm that google's consent screen names openclaw. reconnect every 7 days. if you have google ai pro or plus, use a gemini api key instead. [4] [16]
+
+**keep private work out of the pilot.** google may log prompts, code, tool calls and responses and use them to improve its products. [4]
+
+google's coding tool, **antigravity**, has a separate rule. another app can run the unmodified tool through a supported interface. it can't use antigravity's credentials to call the model directly. [7]
+
+## does my x subscription cover grok in other apps?
+
+**yes, through grok build.** sign in through your browser the first time you run it. grok build works in scripts, bots and other apps. [5]
+
+grok and grok build share a weekly allowance for grok models. [6] on x premium, super and ultra, claude and gpt in grok build use prepaid credits from the first request. that's true even if you haven't touched your weekly allowance. x plus doesn't offer those models. [6] [20]
+
+## when should i use an api key instead?
+
+**use a key for jobs that run unattended all day or serve a team.** openclaw recommends an anthropic api key for shared production work. [9] for apps you build for others, anthropic also suggests a supported cloud provider or linked billing. [2] [3]
+
+for your own chats, drafts or occasional routines, start with a plan if the provider allows it. [compare claude plan and api costs](https://dusk.bot/guides/claude-subscription-vs-api) before you schedule more. set a monthly spending limit where available.
+
+## how does dusk bot use my subscription?
+
+**dusk bot runs the provider's own command-line app.** you sign in to openai's codex for chatgpt, claude code for claude or grok's own app for grok. your sign-in stays on the machine running your bots. [17] [18]
+
+we make dusk bot, a desktop app for running several ai bots on your computer. personal use costs $0. a work license costs $12 a month. your ai provider bills you separately. [21]
+
+if you want a weekly chatgpt cap for the app, choose openclaw. dusk bot isn't on openai's list. [1] [10] this describes how it works. your provider's current terms decide what your plan covers. anthropic sets conditions for products that run claude code. [2] when you reach a limit, wait for the reset or switch models. [19]
+
+dusk bot has no model of its own. the desktop app comes with free models through opencode. [8] you can also add a key under **settings**, then **api keys**. for a local model, start ollama or lm studio and choose **use a local model**. [8]
+
+see also: [the ai you already sign in to](https://dusk.bot/use-your-ai-subscription), [claude code around the clock](https://dusk.bot/run-claude-code-24-7)
 
 ![The Models screen in dusk bot's settings, with ChatGPT, Claude, Grok, Cursor and GitHub Copilot connected, and Gemini, OpenRouter and a local model still to connect.](https://dusk.bot/art/shots/models.webp?v=bb23963d)
 
-settings, models: connect the ai accounts you already have.
-
-## how do you connect a chatgpt plan to an app?
-
-1. in the app, choose **continue with chatgpt** and sign in.
-2. a second screen asks whether it may **use your chatgpt plan**. that's a separate yes.
-3. in chatgpt, open **settings**, **usage** and set a weekly cap for that app, as a share of your plan. [1]
-
-the app can't read your chatgpt conversations or memories through this. it may charge its own fee on top. some apps, such as canva and airtable, only use it to sign you in and never touch your plan. [1]
-
-## can you use a claude plan in other apps?
-
-anthropic says plan sign-in is for people using claude code and its other own apps. it doesn't let other developers offer claude.ai login inside their products, or send requests through your plan for you. they should use api keys. [2]
-
-one thing it does allow by name: you signing in to the unmodified claude code app with your own plan, including where another company's platform hosts it for you. [2]
-
-there's a grey area. anthropic says it may let some third-party tools use a paid plan if you've turned on usage credits, and may charge the credits instead of the plan. [3] if a tool says it "supports claude max", look at your usage page after the first hour.
-
-older posts contradict each other because the rule moved several times in 2026. trust the page, not the post.
-
-## google: two different things
-
-**ai ultra in other apps** is a pilot. pick "google ai ultra plan" in the app's settings and sign in with a personal gmail account. work accounts and family members don't qualify, and you reconnect every 7 days. google warns that using it in unlisted apps can lose you the feature for good.
-
-it may also log prompts and responses from this pilot and use them to improve its products, so keep private work out. [4]
-
-**antigravity**, google's coding tool, has its own rule. running the unmodified tool is fine, even when another app starts it. taking its sign-in and using that directly in other software isn't. [7]
-
-## how dusk bot does it
-
-dusk bot has no ai of its own. it runs the vendor's own command-line app, such as claude code or openai's codex, on the machine your bots live on. you sign in to that app yourself, and the sign-in stays on that machine. [8]
-
-dusk bot isn't on openai's list above. for chatgpt plans it runs openai's own codex app.
-
-that's a description of how it works, not a promise about your provider's terms. anthropic sets conditions for products that run or host claude code, and it can change them. [2] read the current page before you lean on it. dusk bot also takes api keys, local models, and comes with free models to start on. [8]
-
-## plan or api key?
-
-use the **plan** when a person is there and the work is ordinary: chats, drafts, a few routines a day. the cost is fixed and the limit is real.
-
-use an **api key** when it runs unattended all day, when several people share it, or when your provider's terms point you there. set a monthly cap on the key before the first run. [the sums are here](https://dusk.bot/guides/claude-subscription-vs-api).
-
-## before you connect a plan to anything
-
-- is the app on the vendor's own list? a badge on the app's website isn't the same.
-- does the sign-in page belong to the vendor? look at the address bar. never paste a session token into an app.
-- can you cap it? chatgpt lets you, per app.
-- do you know how to disconnect it? in chatgpt it's **settings**, **security and login**. [1]
+a bot keeps its chats, files and memory when you switch models.
 
 ## questions
 
-### can i use my chatgpt subscription with openclaw?
+### will i pay extra to use chatgpt plus with openclaw?
 
-yes. openai lists openclaw among the integrations that can use an eligible go, plus, pro or business plan. it counts toward your normal limits. [1]
+if you already pay $20 a month for plus, eligible replies within your allowance cost $0 extra. [11] openclaw has no subscription fee. you still pay for any server you rent, api usage or extra credits. [12] [13]
 
-### can i use my claude subscription with openclaw?
+### can openclaw read my chatgpt conversations?
 
-openclaw can run through the claude code app on your machine. anthropic may treat that as third-party use and charge usage credits, and it recommends an api key for third-party tools. [3] [9]
+no. letting openclaw use your chatgpt plan doesn't give it access to your conversations or memories. review any other permissions separately. [1]
 
-### can i use claude pro instead of paying for the api?
+### how do i disconnect openclaw from chatgpt?
 
-for your own work in claude and claude code, yes. for a product you build or an app that isn't anthropic's, it tells you to use an api key. [2]
+in chatgpt, open **settings**, then **security and login**. under **login connections**, choose **sign in with chatgpt**. select openclaw, then **manage connection**. choose **disconnect** and confirm. signing out of the app alone leaves its access in place. [1] [12]
 
-### does using my plan in another app give me more usage?
+### can i lose access for using my subscription in another app?
 
-no. it draws on the same allowance. google's ai ultra pilot is the exception, with a separate monthly amount. [1] [4]
-
-### can i get banned for using my subscription in another app?
-
-anthropic and google both say they can act on use that breaks their terms. google says it can suspend antigravity access, with a way to appeal. stick to listed apps and official sign-in pages. [2] [7]
+yes. google can permanently withdraw pilot access if you use an unlisted app. [4] it can also suspend antigravity access for misuse, with an option to appeal. [7] anthropic can enforce its sign-in rules without notice. [2]
 
 ## sources
 
@@ -112,14 +144,26 @@ anthropic and google both say they can act on use that breaks their terms. googl
 7. [google antigravity faq](https://antigravity.google/docs/faq), checked 28 december 2026
 8. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 9. [openclaw docs: anthropic billing](https://docs.openclaw.ai/providers/anthropic), checked 28 december 2026
+10. [openclaw docs: chatgpt sign-in, codex login and api keys](https://docs.openclaw.ai/providers/openai/authentication), checked 28 december 2026
+11. [openai: chatgpt plus pricing and usage limits](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 28 december 2026
+12. [openai: app limits, credits and disconnecting an app](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites), checked 28 december 2026
+13. [openclaw docs: hosting and fees](https://docs.openclaw.ai/help/faq/what-is-openclaw), checked 28 december 2026
+14. [hermes agent docs: plan sign-in and billing](https://hermesagent.com/docs/integrations/providers), checked 28 december 2026
+15. [anthropic: claude plans and prices](https://claude.com/pricing), checked 28 december 2026
+16. [openclaw docs: google ai ultra setup](https://docs.openclaw.ai/providers/google-ai-ultra-plan), checked 28 december 2026
+17. [dusk bot docs: running the provider's own app](https://dusk.bot/docs/your-own-server)
+18. [dusk bot docs: where sign-ins stay](https://dusk.bot/docs/privacy-and-data)
+19. [dusk bot docs: switching models](https://dusk.bot/docs/bots)
+20. [grok build: third-party models and prepaid credits](https://docs.grok.com/x-subscription/overview), checked 28 december 2026
+21. [dusk bot docs: personal use, work licenses and ai billing](https://dusk.bot/docs/account-and-billing)
 
 ## read next
 
-- [**how to run claude code 24/7, even with your laptop closed** four ways to keep it going overnight.](https://dusk.bot/run-claude-code-24-7)
-- [**scheduled ai tasks: which app, how many, and what it costs** four schedulers and their real limits.](https://dusk.bot/scheduled-ai-tasks)
-- [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
-- [**what can i use instead of claude duet?** the meeting was cancelled at 7:05.](https://dusk.bot/alternatives/claude-duet)
-- [**which hermes agent alternative can import my setup?** what happens to your monday report?](https://dusk.bot/alternatives/hermes-agent)
-- [**claude cowork vs dusk bot: files, schedules and bot teams** claude tasks or separate bot teammates.](https://dusk.bot/vs/claude-cowork)
+- [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
+- [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
+- [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
+- [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
+- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
+- [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

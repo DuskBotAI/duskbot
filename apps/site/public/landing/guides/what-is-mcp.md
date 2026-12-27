@@ -24,8 +24,6 @@ mcp gives those pieces a common connection standard. [1] anthropic introduced an
 
 on 9 december 2025, anthropic donated mcp to the agentic ai foundation under the linux foundation. [3] the name describes the connection; each server decides what it offers.
 
-see also: [what is an ai agent](https://dusk.bot/guides/what-is-an-ai-agent)
-
 ## name the task before choosing the connection
 
 **start with the file or service you keep going back to.** name the task, then see whether your app already reaches that material. an existing connection may be enough.
@@ -41,6 +39,8 @@ reading a folder and changing a workspace are different jobs. keep that distinct
 for a trusted mcp server, open plugins, then mcp servers. [4] that is a separate route with the server’s own access. connected-app controls do not automatically apply to it.
 
 [claude connectors](https://dusk.bot/guides/claude-connectors) explains how anthropic’s connections also differ from dusk’s sign-in.
+
+see also: [skip permissions in claude code](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
 
 ## five questions before adding one
 
@@ -85,6 +85,8 @@ look up who operates the server itself.
 
 find a narrower option before connecting it.
 
+see also: [opencode vs pi](https://dusk.bot/vs/opencode-vs-pi)
+
 ## questions
 
 ### must i understand mcp to use connected apps?
@@ -111,8 +113,8 @@ find a narrower option before connecting it.
 - [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 - [**what does human in the loop mean?** decide while you can still change the result.](https://dusk.bot/glossary/human-in-the-loop)
 - [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
-- [**ai agent vs chatbot: answers, actions and responsibility** decide what you want to hand over.](https://dusk.bot/vs/ai-agent-vs-chatbot)
-- [**openclaw vs dusk bot: running it day to day** the setup is only the first decision.](https://dusk.bot/vs/openclaw)
-- [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
+- [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
+- [**is openclaw safe to use?** sandboxing is off by default.](https://dusk.bot/guides/is-openclaw-safe)
+- [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

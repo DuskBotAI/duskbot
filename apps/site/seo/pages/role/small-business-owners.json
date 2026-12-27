@@ -32,7 +32,7 @@
   "related": [
     "/use-cases/email-triage",
     "/use-cases/invoice-follow-up",
-    "/routines/weekly-receipts-sweep"
+    "/use-cases/expense-reports"
   ],
   "art": {
     "props": [
@@ -62,7 +62,7 @@
     },
     {
       "when": "weekly admin time",
-      "what": "**line up receipts with your spending records.** the [receipts sweep](/routines/weekly-receipts-sweep) compares emailed receipts with the sheet you maintain."
+      "what": "**line up receipts with your spending records.** the [receipts sweep](/use-cases/expense-reports) compares emailed receipts with the sheet you maintain."
     }
   ],
   "pack": [

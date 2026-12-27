@@ -38,7 +38,7 @@ claude already supports windows and linux beta, alongside macos, web and phones.
 | recurring tasks [1] [9] | ask a bot for a routine; local runs depend on an awake app | schedule daily, weekly, monthly or another cadence |
 | separate jobs [1] [7] [10] | named bots with separate chats and memory, also able to share a group thread | agent mode works across chosen folders, apps and connectors |
 
-see also: [best model for openclaw](https://dusk.bot/guides/best-model-for-openclaw)
+see also: [openclaw vs claude](https://dusk.bot/vs/openclaw-vs-claude)
 
 ## the name changed; the paid features still cost money
 
@@ -121,11 +121,11 @@ match your distribution and version to the supported systems.
 
 ## read next
 
-- [**claude scheduled tasks: do they run with your laptop asleep?** four meanings of a scheduled task.](https://dusk.bot/guides/claude-scheduled-tasks)
-- [**is grok bot worth $10 more a month than claude pro?** what the extra $10 a month buys.](https://dusk.bot/vs/grok-bot-vs-claude)
-- [**which apps can use your chatgpt, claude, gemini or grok subscription?** what each plan allows, with the date.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
-- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**claude skills for people who do not write code** a reusable method, with its materials.](https://dusk.bot/guides/claude-skills)
-- [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
+- [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
+- [**which claude scheduled tasks run with your laptop closed?** a local folder can keep a report waiting.](https://dusk.bot/guides/claude-scheduled-tasks)
+- [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
+- [**claude vs chatgpt for writing, research and everyday work** five projects or five files per project.](https://dusk.bot/vs/claude-vs-chatgpt)
+- [**claude vs copilot for word and excel** copilot can use claude in word and excel.](https://dusk.bot/vs/claude-vs-copilot)
+- [**claude vs gemini** both can read a photo. one can make it.](https://dusk.bot/vs/claude-vs-gemini)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

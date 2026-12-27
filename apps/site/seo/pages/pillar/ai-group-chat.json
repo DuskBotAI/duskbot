@@ -28,9 +28,9 @@
   ],
   "connectors": [],
   "related": [
-    "/ai-chief-of-staff",
+    "/ai-executive-assistant",
     "/ai-teammates",
-    "/vs/ai-agent-vs-chatbot"
+    "/guides/what-is-an-ai-agent"
   ],
   "art": {
     "props": [
@@ -96,7 +96,7 @@
     },
     {
       "h": "room three: a project handoff",
-      "md": "**put someone in charge of the handoff.** choose **leader** and let the coordinator hand out narrow tasks with mentions. a drafter prepares the handoff; a reviewer compares it with your files.\n\ngroup instructions: \"the coordinator assigns tasks. the drafter names the current draft, supporting files and open questions. the reviewer compares those with the originals. bring missing owners to me; don't invent them. ask before changing anything.\"\n\nthe lead keeps its own permissions. the [chief of staff setup](/ai-chief-of-staff) covers ongoing coordination with scheduled briefs."
+      "md": "**put someone in charge of the handoff.** choose **leader** and let the coordinator hand out narrow tasks with mentions. a drafter prepares the handoff; a reviewer compares it with your files.\n\ngroup instructions: \"the coordinator assigns tasks. the drafter names the current draft, supporting files and open questions. the reviewer compares those with the originals. bring missing owners to me; don't invent them. ask before changing anything.\"\n\nthe lead keeps its own permissions. the [chief of staff setup](/ai-executive-assistant) covers ongoing coordination with scheduled briefs."
     },
     {
       "h": "shared instructions are different from memory",
@@ -182,6 +182,27 @@
   },
   "voice": 2,
   "figures": [
-    {"kind":"route","at":"room one: a writing desk","h":"one draft, passed round the room","items":[{"pic":"notes","name":"the writer","text":"posts a draft and mentions the next bot."},{"pic":"looking","name":"the reviewer","text":"says what to fix, in the same thread."},{"pic":"chat","name":"you","text":"say yes, or send it back."}]}
+    {
+      "kind": "route",
+      "at": "room one: a writing desk",
+      "h": "one draft, passed round the room",
+      "items": [
+        {
+          "pic": "notes",
+          "name": "the writer",
+          "text": "posts a draft and mentions the next bot."
+        },
+        {
+          "pic": "looking",
+          "name": "the reviewer",
+          "text": "says what to fix, in the same thread."
+        },
+        {
+          "pic": "chat",
+          "name": "you",
+          "text": "say yes, or send it back."
+        }
+      ]
+    }
   ]
 }

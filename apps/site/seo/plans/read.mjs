@@ -44,21 +44,27 @@ export function entries(plans) {
 export function whole(source, text) {
   if (!text || text.length < (source.min || 400)) return 'the page came back empty or cut short';
   const gone = (source.must || []).filter((w) => !text.toLowerCase().includes(flat(w).toLowerCase()));
+  // the words of the other view: a monthly switch that had not taken when the page was read
+  const wrong = (source.not || []).find((w) => text.toLowerCase().includes(flat(w).toLowerCase()));
+  if (wrong) return `the page still shows "${wrong}"`;
   return gone.length ? `the page no longer has "${gone[0]}"` : null;
 }
 
 const KEY = () => (process.env.NIMBLE_API_KEY || (() => { try { return fs.readFileSync(path.join(os.homedir(), '.config/nimble/key'), 'utf8'); } catch { return ''; } })()).trim();
-// vendors show prices by where the reader is, so every page is read as a visitor in the united states
+// vendors show prices by where the reader is, so every page is read as a visitor in the united states. a source with
+// "click" shows its value only after that button is pressed (a monthly or yearly switch), so a real browser presses it
 export async function fetchPage(source) {
   const key = KEY();
   if (!key) throw new Error('no key: set NIMBLE_API_KEY or write ~/.config/nimble/key');
   const format = source.format || 'markdown', wire = format === 'source' ? 'html' : format;
   const res = await fetch('https://api.nimbleway.com/v2/extract', {
     method: 'POST', headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' }, signal: AbortSignal.timeout(75_000),
-    body: JSON.stringify({ url: source.url, driver: 'max', country: 'US', locale: 'en-US', formats: [wire] }),
+    body: JSON.stringify({ url: source.url, country: 'US', locale: 'en-US', formats: [wire], ...(source.click ? { driver: 'vx10', render: true, browser_actions: [{ wait: 3000 }, { click: source.click }, { wait: 2500 }] } : { driver: 'max' }) }),
   });
   if (!res.ok) throw new Error(`the page reader answered ${res.status}`);
   const body = await res.json();
   if (body.status_code >= 400) throw new Error(`the page answered ${body.status_code}`);
+  // a switch that was not pressed leaves the other price on the page, so its text is not what was asked for
+  if (source.click && body.data?.browser_actions?.success !== true) throw new Error('the switch on the page could not be pressed');
   return flat(body.data?.[wire], format);
 }

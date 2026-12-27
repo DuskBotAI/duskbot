@@ -1,10 +1,10 @@
 {
   "path": "/ai-plans/is-supergrok-worth-it",
   "type": "plan-choice",
-  "title": "Is SuperGrok worth it now? Old plan vs X Premium",
+  "title": "Is SuperGrok worth it? When to keep it and when to switch",
   "nav": "is supergrok worth it",
-  "h1": "is supergrok still worth it?",
-  "description": "SuperGrok is closed to new buyers. Premium at {{grok.premium.month}} took its place, with X and Grok Bot included. Whether to keep an old plan, switch, or pay for Grok at all.",
+  "h1": "is supergrok worth it?",
+  "description": "SuperGrok is closed to new buyers. Compare Plus with Premium at {{grok.premium.month}} a month and see what happens to your chat limit and your bill if you switch.",
   "keyword": "is supergrok worth it",
   "keywords": [
     "is supergrok worth it",
@@ -12,7 +12,7 @@
     "supergrok vs x premium",
     "is grok premium worth it"
   ],
-  "answer": "you can't buy supergrok any more. premium at {{grok.premium.month}} a month replaced it, and it adds grok bot and x premium. it is worth it if you use x every day or want grok bot. for chat alone, plus at {{grok.plus.month}} is the better deal. if you already have supergrok and it does the job, keep it: xai lets old plans continue.[^x-pricing]",
+  "answer": "supergrok is worth keeping if you want separate limits for chat and grok bot. xai no longer sells supergrok, and the closest replacement is premium at {{grok.premium.month}} a month.[^x-pricing] choose premium if you regularly make videos or need grok bot, xai's cloud agent.[^grok-pricing] for occasional questions, start with the {{grok.free.month}} plan. try plus at {{grok.plus.month}} a month if you keep hitting the chat limit.",
   "tags": [
     "grok",
     "supergrok",
@@ -33,10 +33,20 @@
     ],
     "bubble": "do you use x?"
   },
-  "og_line": "the name is gone. is the plan?",
+  "og_line": "your old plan may already cover grok bot.",
+  "holds": [
+    [
+      "chatgpt.plus.month",
+      "claude.pro.month"
+    ]
+  ],
   "sections": [
     {
-      "h": "what you would buy today",
+      "h": "what changes if i switch from supergrok to x premium?",
+      "md": "**on premium, grok chat and grok bot share a weekly allowance.**[^x-pricing] if your bot spends monday researching a report, you have less left for chat. on a [linked supergrok account](https://docs.x.ai/grok-bot/faq.md), the bot has its own allowance.\n\nif you pay for supergrok and x premium separately, add up the monthly charges. if the total is close to {{grok.premium.month}}, keep the separate limits. [xai can't undo the switch](https://docs.x.ai/x-subscription/grok-bot.md)."
+    },
+    {
+      "h": "what does grok premium add to plus?",
       "show": {
         "t": "versus",
         "plans": [
@@ -51,18 +61,19 @@
           "tool",
           "read"
         ]
-      }
+      },
+      "md": "**premium adds video generation, grok bot and cloud agents.** if you only make still images for thumbnails or posts, plus already covers that.[^grok-pricing]\n\nif you follow live posts on x for work, connect your x account. both plans include x premium benefits. plus gives you a checkmark and fewer ads in your timeline. premium gives your replies a bigger boost.[^x-pricing][^grok-pricing]"
     },
     {
-      "h": "split the bill in three",
-      "md": "**premium is a bundle, so price the parts you'd use.**\n\n```text\ngrok chat, as sold on plus            {{grok.plus.month}}\neverything else in premium            {{diff grok.premium.month grok.plus.month}}\n  - grok bot\n  - x premium perks\n  - {{grok.premium.usage_x}}x the weekly pool, video, cloud agents\n```\n\nask what you would pay for that second line on its own. if the answer is under {{diff grok.premium.month grok.plus.month}}, buy plus."
+      "h": "is it cheaper to buy extra credits or upgrade?",
+      "md": "**for chat alone, stay on plus if you spend less than {{diff grok.premium.month grok.plus.month}} a month on extra usage.** once you run out for the week, extra chats use prepaid credit.[^x-credit]\n\n```text\nplus                       {{grok.plus.month}}\nextra grok chats        + {{diff grok.premium.month grok.plus.month}}\ntotal, same as premium  = {{grok.premium.month}}\n```\n\npremium gives you {{grok.premium.usage_x}} times the weekly allowance of plus. xai doesn't promise a fixed number of messages. grok chat and grok build use the allowance at different rates.[^x-limits]\n\nopen [usage](https://grok.com/dashboard) after a busy day of coding. see how much you have left and when it resets. if you can wait until then, you can skip the top-up.[^x-limits]"
     },
     {
-      "h": "keep your old plan, or switch?",
-      "md": "| you | do this |\n| --- | --- |\n| use grok to chat, and it is enough | keep supergrok |\n| also pay for x premium | switch, and stop paying twice |\n| want grok bot | see if your old plan can link to it first |\n| pay through apple | cancel there before you switch |\n\nwhen you switch, eligible old plans end and the unused part is refunded.[^x-pricing] [what grok bot costs](/guides/grok-bot-pricing) covers the linking rules."
+      "h": "what happens to my old bill if i switch?",
+      "md": "**you pay the full price of the new plan at checkout.** xai cancels eligible monthly and annual plans you include in the switch. the refund for unused time comes separately and can take a few days.[^x-pricing]\n\nif you paid through an app store, [the refund rules](https://docs.x.ai/x-subscription/invoices-and-refunds.md) depend on what you bought.\n\n- **grok build through apple** keeps renewing. cancel it in settings on your iphone or ipad and ask apple for a refund.[^x-pricing]\n- **apple subscriptions for grok, grok bot or x premium** end automatically when you switch. apple decides on the refund.\n- **google play** may still show a renewal for grok, grok bot or x premium. if it does, cancel it there."
     },
     {
-      "h": "against the other $20 plans",
+      "h": "is grok premium worth it for coding?",
       "show": {
         "t": "plans",
         "plans": [
@@ -78,34 +89,36 @@
           "read"
         ]
       },
-      "md": "**premium costs {{diff grok.premium.month chatgpt.plus.month}} more than chatgpt plus or claude pro.** x is what you get for the difference. if you don't use x, that money buys nothing."
+      "md": "**skip premium if you mainly code with claude or gpt.** choose claude pro for claude code or chatgpt plus for codex. grok premium costs {{diff grok.premium.month chatgpt.plus.month}} more a month than either.\n\nin grok build, claude and gpt use prepaid credit from the first request. that applies even when your weekly allowance is full.[^x-credit][^x-limits]\n\nif you want grok for chat and claude for code, compare these monthly bills.\n\n```text\ngrok plus and claude pro   {{grok.plus.month}} + {{claude.pro.month}} = {{sum grok.plus.month claude.pro.month}}\ngrok premium alone                    {{grok.premium.month}}\n```"
     },
     {
-      "h": "worth it, or not",
-      "md": "- **yes:** x is part of your work, and live posts matter to your questions.\n- **yes:** you want a cloud bot with nothing to set up.\n- **no:** you want the best coding agent for the money. other companies' models cost extra in grok build.\n- **no:** you ask it things twice a week. the $0 plan does that."
-    },
-    {
-      "h": "grok without grok bot",
-      "md": "plus leaves grok bot out. you can still have a bot on it. dusk bot is free for personal use on your own computer, and takes grok with your own sign-in. you set it up yourself, and it stops when the computer sleeps.[^dusk-billing] that makes {{grok.plus.month}} a month the cheap way to try the idea."
+      "h": "can i run a bot on grok plus?",
+      "md": "**yes, if you run it yourself.** plus at {{grok.plus.month}} a month leaves out grok bot.[^x-pricing] we make dusk bot, a desktop app for running ai bots. you sign in to grok and set up the bot on your computer.[^dusk-start]\n\ndusk bot is free for personal use on your computer. work requires a license.[^dusk-billing] the bot stops when your computer sleeps. if you need a morning report before you open your laptop, pick [grok bot](/guides/grok-bot-pricing) on premium."
     }
   ],
   "faq": [
     {
-      "q": "what replaced supergrok?",
-      "a": "the x subscription: plus, premium, super and ultra. premium is the closest match.[^x-pricing]"
+      "q": "can i get supergrok back if i cancel?",
+      "a": "no. xai lets you keep supergrok until you change or cancel it. xai now sells plus, premium, super and ultra under the x subscription. super is a different plan from supergrok.[^x-pricing]"
     },
     {
-      "q": "will my supergrok stop working?",
-      "a": "no. xai says existing plans continue unless you change or cancel them.[^x-pricing]"
+      "q": "does my old supergrok plan include grok bot?",
+      "a": "yes. you can link individual supergrok, supergrok plus and supergrok heavy plans to an older grok build account. supergrok lite doesn't qualify. on the **get started with grok bot** screen, confirm the account before choosing **link grok account**. [the link is permanent](https://docs.x.ai/grok-bot/faq.md)."
     },
     {
-      "q": "is supergrok heavy still sold?",
-      "a": "no. the new top plan is ultra at {{grok.ultra.month}} a month.[^x-pricing]"
+      "q": "how do i stop grok from charging me for extra usage?",
+      "a": "on the x subscription, open [billing & invoices](https://grok.com/dashboard/billing). under **additional usage credits**, turn off **auto top-up** to stop automatic charges. you can still spend credit you already bought. set a **monthly additional usage limit** to cap how much you use.[^x-credit]"
+    },
+    {
+      "q": "can i still buy supergrok heavy?",
+      "a": "no. ultra is the highest tier of the x subscription at {{grok.ultra.month}} a month. if you already have supergrok heavy, you can keep it.[^x-pricing]"
     }
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2
 }

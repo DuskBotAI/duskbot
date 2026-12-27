@@ -32,6 +32,8 @@ it can fetch further matches too. once you have the shortlist, open the contents
 3. **try the folder once.** open a returned link and confirm it points into the folder you meant.
 4. **keep up with revisions.** change the routine when the folder or reporting dates change.
 
+see also: [claude cowork vs claude code](https://dusk.bot/vs/claude-cowork)
+
 ## send this to your bot
 
 paste this into a chat with your bot
@@ -63,8 +65,6 @@ workshop-press-certificate-copy.pdf: changed friday; viewing link
 two candidates to open for a validity review.
 ```
 
-see also: [create a spreadsheet in google sheets](https://dusk.bot/integrations/google-sheets/create-a-google-sheet), [grok bot vs claude](https://dusk.bot/vs/grok-bot-vs-claude)
-
 ## what can go wrong
 
 - **choose a version by what is inside it.** a filename alone cannot tell you which contract is current or approved.
@@ -79,11 +79,7 @@ the permissions Google Drive asks for to run it: `drive`, `drive.appdata`, `driv
 
 ## more a bot can do in Google Drive
 
-- [export workspace file](https://dusk.bot/integrations/google-drive/export-google-workspace-file)
 - [move a file](https://dusk.bot/integrations/google-drive/move-file)
-- [upload file](https://dusk.bot/integrations/google-drive/upload-file)
-- [create a folder](https://dusk.bot/integrations/google-drive/create-a-folder)
-- [create permission](https://dusk.bot/integrations/google-drive/create-permission)
 
 [everything a bot can do in Google Drive](https://dusk.bot/integrations/google-drive)
 

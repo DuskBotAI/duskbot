@@ -24,8 +24,6 @@ dusk gives you bots with separate jobs, memories and ai choices. the provider bi
 - **you want distinct jobs.** each bot has its own chats and memory.
 - **you want to choose the ai.** start with personal jobs on your computer and keep provider billing separate.
 
-see also: [chatgpt agent alternatives](https://dusk.bot/alternatives/chatgpt-agent)
-
 ## the work plan behind the headline price
 
 **count active people before comparing the headline price.** figures are as of 12 november 2026. lindy pools credits across the team; dusk bills ai separately and needs a license for work.
@@ -54,6 +52,8 @@ dusk lists 60+ connected apps and lets you add trusted mcp servers. [9] try the 
 - send the result to the place someone will read it
 
 [lindy versus dusk](https://dusk.bot/vs/lindy) gives the direct comparison. [ai employees](https://dusk.bot/ai-employees) helps narrow the job before you buy.
+
+see also: [relevance ai alternatives](https://dusk.bot/alternatives/relevance-ai)
 
 ## find out how fast your job spends credits
 
@@ -129,11 +129,11 @@ try your own job. a credit allowance is not a promise of completed work.
 
 ## read next
 
-- [**manus vs dusk bot: a task service or bots you keep** task credits and bot costs, explained.](https://dusk.bot/vs/manus)
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**should i use manus or dusk bot?** what the two $20 plans cover.](https://dusk.bot/vs/manus)
+- [**how much do claude team and enterprise cost?** what a seat buys and when usage costs extra.](https://dusk.bot/ai-plans/claude-team-and-enterprise)
+- [**how much does genspark cost?** free lets you share a deck by link.](https://dusk.bot/ai-plans/genspark)
+- [**how much does manus cost?** what a chart costs in manus credits.](https://dusk.bot/ai-plans/manus)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**what can i use instead of genspark?** claw still spends credits in local mode.](https://dusk.bot/alternatives/genspark)
-- [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
-- [**poke ai alternatives when you want an app for your bots** choose where the conversation belongs.](https://dusk.bot/alternatives/poke)
-- [**ai agent vs chatbot: answers, actions and responsibility** decide what you want to hand over.](https://dusk.bot/vs/ai-agent-vs-chatbot)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

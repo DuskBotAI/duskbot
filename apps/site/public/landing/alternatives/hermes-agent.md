@@ -127,7 +127,7 @@ if a late report is fine, you may not need hosting. on your computer, dusk bot r
 
 your own server can also [run jobs with your laptop closed](https://dusk.bot/agents-when-laptop-closed). you maintain it and bring your own ai. [11]
 
-see also: [self-hosted ai agents](https://dusk.bot/guides/self-hosted-ai-agent), [grok bot alternatives](https://dusk.bot/alternatives/grok-bot)
+see also: [hermes agent pricing](https://dusk.bot/ai-plans/hermes-agent), [self-hosted ai agents](https://dusk.bot/guides/self-hosted-ai-agent)
 
 ## how we checked
 
@@ -202,11 +202,11 @@ hermes also supports command approval, direct message pairing and container isol
 
 ## read next
 
-- [**which apps can use your chatgpt, claude, gemini or grok subscription?** what each plan allows, with the date.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
+- [**can i use my chatgpt subscription with openclaw?** which login uses your plan and what costs extra.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
 - [**run ai agents on the chatgpt or claude plan you already pay for** your bot, an ai you choose.](https://dusk.bot/use-your-ai-subscription)
-- [**ai agent vs chatbot: answers, actions and responsibility** decide what you want to hand over.](https://dusk.bot/vs/ai-agent-vs-chatbot)
-- [**chatgpt agent is gone: chatgpt work vs dusk bot** compare work, not retired agent mode.](https://dusk.bot/vs/chatgpt-agent)
-- [**claude cowork vs dusk bot: files, schedules and bot teams** claude tasks or separate bot teammates.](https://dusk.bot/vs/claude-cowork)
-- [**dusk bot vs grok bot for a month of use** price a month, then plan the exit.](https://dusk.bot/vs/grok-bot)
+- [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
+- [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
+- [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
+- [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

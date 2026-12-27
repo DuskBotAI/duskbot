@@ -42,7 +42,7 @@ cowork comes with paid pro, max, ultra, team and enterprise plans at no extra pr
 
 match the feature you need to your plan and platform, then download the app. [4]
 
-see also: [claude cowork alternatives](https://dusk.bot/alternatives/claude-cowork), [claude cowork vs dusk bot](https://dusk.bot/vs/claude-cowork)
+see also: [claude cowork alternatives](https://dusk.bot/alternatives/claude-cowork), [claude cowork vs claude code](https://dusk.bot/vs/claude-cowork)
 
 ## dusk bot has its own system requirements
 
@@ -111,11 +111,11 @@ match the named distribution and keep the beta label visible.
 
 ## read next
 
-- [**an ai agent that controls your computer: what it can do and how to start** what it can click, and what you should.](https://dusk.bot/ai-agent-that-controls-your-computer)
-- [**openclaw setup without the terminal** the installer is only the start.](https://dusk.bot/alternatives/openclaw-no-setup)
+- [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
 - [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)
-- [**claude scheduled tasks: do they run with your laptop asleep?** four meanings of a scheduled task.](https://dusk.bot/guides/claude-scheduled-tasks)
-- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
-- [**ai employees: what can one really do for you?** jobs worth handing over, and the real bill.](https://dusk.bot/ai-employees)
+- [**which claude scheduled tasks run with your laptop closed?** a local folder can keep a report waiting.](https://dusk.bot/guides/claude-scheduled-tasks)
+- [**what are ai employees and how much do they cost?** five jobs and the bill for a team of three.](https://dusk.bot/ai-employees)
+- [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
+- [**can chatgpt, claude and gemini talk to each other in one group chat?** three rooms, with a reason to talk.](https://dusk.bot/ai-group-chat)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -10,8 +10,8 @@ import { strayBold } from './seo/quality.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, 'public', 'landing');
 const redirects = JSON.parse(fs.readFileSync(path.join(root, '_redirects.json'), 'utf8'));
-// files that deploy.sh and publish-downloads.sh put on the site, so they are not in the repo
-const AT_DEPLOY = [/^\/install\.sh(\.sha256)?$/, /^\/releases\//];
+// files that deploy.sh and publish-downloads.sh put on the site, so they are not in the repo, and what server.js makes itself (status/)
+const AT_DEPLOY = [/^\/install\.sh(\.sha256)?$/, /^\/releases\//, /^\/status(\/[a-z-]+)?\.(json|xml|svg)$/];
 // the account app (DUSK_APP_URL, the same default as build-pages.mjs) and its api are served beside the site on the same origin
 const APP_PATH = (process.env.DUSK_APP_URL || '/dashboard').replace(/\/+$/, '');
 const ELSEWHERE = APP_PATH.startsWith('/') ? [APP_PATH, '/v1'] : ['/v1'];
@@ -128,12 +128,15 @@ for (const file of pages.filter((f) => f.endsWith('.html'))) {
       if (d.aggregateRating || d.review) bad('carries ratings or reviews; only real ones may ever go here');
     } else if (d['@type'] === 'WebPage') {
       if (!abs(d.url) || !d.name || !isoDay(d.dateModified)) bad('needs a url, a name and a dateModified');
-      else if (!page.includes(`datetime="${d.dateModified}"`)) bad(`says it changed on ${d.dateModified}, which the page does not show`);
+      // a live status page shows when it was checked instead
+      else if (!/^\/(status$|is-.*-down$)/.test(at) && !page.includes(`datetime="${d.dateModified}"`)) bad(`says it changed on ${d.dateModified}, which the page does not show`);
     } else if (d['@type'] === 'Dataset') {
       if (!d.name || !d.description || d.description.length < 50 || d.description.length > 5000) bad('needs a name and a description of 50 to 5000 characters');
       if (!isoDay(d.dateModified) || !d.creator?.name) bad('needs a dateModified and a creator');
       if (!(d.distribution || []).length) bad('has no file to download');
       for (const f of d.distribution || []) if (!abs(f.contentUrl) || !fs.existsSync(path.join(root, new URL(f.contentUrl).pathname))) bad(`offers ${f.contentUrl}, which is not there`);
+    } else if (d['@type'] === 'WebApplication') {
+      if (!d.name || !abs(d.url) || d.offers?.price === undefined || !d.applicationCategory) bad('needs a name, a url, a category and an offer with a price');
     } else if (d['@type'] === 'FAQPage') {
       if (!(d.mainEntity || []).length) bad('has no questions');
     } else problems.push(`${at}: structured data of a type this check doesn't know (${d['@type']}); add a rule for it`);

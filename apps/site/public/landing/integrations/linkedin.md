@@ -1,37 +1,45 @@
 ---
-title: "LinkedIn AI assistant for post reviews, not inbox outreach"
-description: "See what a dusk bot can do in LinkedIn: draft and publish posts, read page stats and company details. No inbox messages or connection requests."
+title: "A bot for LinkedIn that can post but can't send direct messages"
+description: "Use Claude in dusk bot to draft LinkedIn posts, review them before publishing and read company page stats. No direct messages or connection requests."
 url: https://dusk.bot/integrations/linkedin
 ---
 
-# a linkedin assistant for posts worth reading
+# can claude post on linkedin for me?
 
-**turn a useful customer question into your next linkedin post.**
+a dusk bot using claude can draft linkedin posts and publish them with write access. on your computer, dusk bot costs $0 for personal use or $12 a month for work. [4]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/linkedin#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/linkedin#how-made)
 
-a dusk bot can draft in chat, publish posts and read named posts, company details and selected statistics. as of 12 november 2026, the toolkit has 29 actions. it has no inbox messaging, connection requests or general people search. give it the source posts and choose the ai you already sign in to.
+your claude plan is separate. [6] the linkedin connection can't search for people, send connection requests or access your inbox. a new bot with write access can publish posts and comments without asking, up to 25 a day. choose **read only** for drafts in chat.
 
 ## what a bot can do in LinkedIn
 
-**give it the post that deserves a follow-up.** it can read that post, look up a profile or company, and gather available statistics. bring the links you want reviewed; the connection has no general people search.
+**you don't need to connect linkedin to write a post.** choose claude for your bot and sign in with your own account. [5] paste a post you wrote, a customer question and the answer you're happy to share.
+
+```
+write a linkedin follow-up in my voice. start with the customer's question and answer it in the next sentence. use my old post for tone only. below the draft, list any facts you still need from me. keep the draft in chat.
+```
+
+before you allow publishing, set **Sending on your behalf** to **Ask every time**. the table and setup steps below assume you've chosen that setting. [3]
 
 | action | dusk bot treats it as | what you would use it for |
 | --- | --- | --- |
-| Get my info | read | show which account your post would appear under |
-| Get company info | read | pull the company description before drafting a post about it |
-| Get post content | read | read the post you linked before writing a follow-up |
-| Get share statistics | read | bring the share statistics into your monday review |
-| Get organization page statistics | read | pull your organisation page statistics for the team meeting |
-| List reactions on entity | read | show who reacted to the post you named |
-| Create a LinkedIn post | send: emails wait for your yes, the rest can go out alone | publish the post you approved |
-| Create comment on LinkedIn post | send: emails wait for your yes, the rest can go out alone | add the comment you read and approved |
+| Get my info | read | confirm the name and headline on the profile you connected |
+| Get company info | read | confirm the company name and id before posting as a page |
+| Get post content | read | read the text and attachments of a specific post |
+| Get share statistics | read | compare weekly totals for impressions, clicks, likes, comments and shares on company posts |
+| Get organization page statistics | read | see how many times people viewed your company page or clicked its custom button |
+| List reactions on entity | read | see who reacted to the post and which reaction they chose |
+| Create a LinkedIn post | send: emails wait for your yes, the rest can go out alone | publish up to 3,000 characters as yourself or a company you manage |
+| Create comment on LinkedIn post | send: emails wait for your yes, the rest can go out alone | comment on a post or reply to a particular comment |
 
-composio, the connection service behind dusk bot's apps, lists **29 LinkedIn actions** (version 20261101_00, read 12 november 2026 [4]). dusk bot treats 15 as reads, 7 as sends and 7 as changes.
+composio, the connection service behind dusk bot's apps, lists **29 LinkedIn actions** (version 20261101_00, read 12 november 2026 [8]). dusk bot treats 15 as reads, 7 as sends and 7 as changes.
 
 only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like create a linkedin post.
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
+
+see also: [x (twitter)](https://dusk.bot/integrations/twitter)
 
 ## connect LinkedIn
 
@@ -40,111 +48,112 @@ on a new bot an email or a payment waits for your **Allow**. other sends go out,
 3. choose which bots may use it, and whether each may only read or may also change things. your bookkeeper doesn't need your LinkedIn.
 4. ask in plain words. reading and drafting happen freely. a new bot shows you an email before it goes; to see messages, comments and posts first too, set **Sending on your behalf** to **Ask every time**.
 
-**start by asking which account is connected.** connect linkedin, confirm the identity and give the bot reading access. add the post links or company you want reviewed. private company stats still depend on what your linkedin account can see.
+**link your own free composio account once.** in dusk bot, choose linkedin under **Connect apps** and start with read-only access. [1] ask the bot to show your linkedin name and headline.
+
+the default sign-in covers your profile, posts and comments. company details, page figures, reactions and reading a post back [need more linkedin permissions](https://dusk.bot/integrations/linkedin#why-can-i-post-on-linkedin-but-not-see-company-page-views). [8]
+
+if your connection has them and you manage several pages, ask for the company name and id too. **Get company info** returns the first match for your role and approval status. [8] confirm the page before you use its numbers or publish under its name.
 
 ## routines to copy
 
-**get the page review before the meeting and the draft before you need to post.** these jobs work from named posts and companies, with proposed copy kept in dusk. they need no feed reader or inbox watcher.
+**keep linkedin on read only for these routines.** the two page reviews need the extra linkedin permissions described below. save the company page id in the bot's memory for them. send a routine in chat, then choose **Run now** in the bot's side panel to try it. [2]
 
-### page review before the team meeting
-
-```
-every monday at 11, read available linkedin page statistics for the organisation named in your memory notes. show each returned measure with its reporting period. flag missing data. don't claim a campaign caused a change without evidence. return the note here. never change or publish anything.
-```
-
-mondays at 11:00 · a page review with reporting periods and visible gaps
-
-### follow-up from a post you pick
+### what changed on our company page last week?
 
 ```
-every wednesday at 2, read the linkedin post links added this week to the content review file in our project folder. pick one with a useful unanswered question. show its source, the question and proposed follow-up wording here. if there are no new links, say so briefly. never publish or comment.
+every monday at 11 am, use the linkedin company page id in your memory. compare last monday through sunday with the week before. show page views and custom button clicks for each week, with dates. mark missing figures as unavailable. if you can't read the page, tell me why. don't guess what caused a change. report here only.
 ```
 
-wednesdays at 14:00 · one follow-up proposal tied to a named source post
+mondays at 11:00 · two weeks side by side in chat
 
-### company wording check
+### which post needs a follow-up?
 
 ```
-on the first day each month at 10, read linkedin company information for the company named in your memory notes. compare its returned description with the approved company description file in our project folder. list wording differences here. never edit the company page or claim you can.
+every wednesday at 2 pm, read this week's entries in the content review file in our project folder. use the saved post text or linkedin post id. pick a question the post leaves open. show the link and draft a follow-up from our approved notes. ask me for any missing facts. if there are no new entries, say so. never publish or comment.
 ```
 
-first day monthly at 10:00 · a comparison with the approved company description
+wednesdays at 14:00 · a draft beside its source, or a question for you
+
+### does our linkedin description still match?
+
+```
+on the first day of each month at 10 am, look up our linkedin company details. compare the page id with the one in your memory. if it differs or the description is missing, stop and tell me. otherwise, compare the description with the approved version in our project folder. quote only the lines that differ. leave the page alone.
+```
+
+first day of the month at 10:00 · a list of wording changes to review
 
 ## what it asks you first
 
-**read the public words while they're still a private draft.** posts and comments count as sends.
+**with read-only access, a bot can't upload, publish or delete anything through the linkedin connection.** for [social posting](https://dusk.bot/use-cases/social-media-posting), allow only the actions you need. [1]
 
-a new bot starts on **Full access**, where posts and comments can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.
+a new bot starts on **Full access**. emails through connected apps still wait for your yes, but messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first. [3]
 
-read only blocks uploads, publication and deletion. if you enable changes, allow the exact actions needed. for changes beyond sending, add 'ask me before changing anything'.
+dusk bot counts deleting a linkedin post as a send. deleting a comment counts as a change. choose **Ask for approval** to review those changes too. [3] [8]
+
+the sending rule only covers connected apps. it won't stop a bot from clicking **Post** on a web page. linkedin's [user agreement](https://www.linkedin.com/legal/user-agreement) bans bots and other unauthorised automated ways to post, comment or send messages. linkedin's [user agreement](https://www.linkedin.com/legal/user-agreement) bans bots and other unauthorised automated ways to post, comment or send messages.
+
+![A bot's Permissions screen in dusk bot: before it acts is set to Ask for approval, and emails, messages and posts are set to Ask every time.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
+
+the lower setting makes each post through the linkedin connection wait for your approval. the upper one covers changes such as deleting a comment.
 
 ## what it cannot do
 
-- **no inbox outreach.** none of the 29 actions reads or sends linkedin direct messages.
-- **no connection requests or general people search.** ad targeting search doesn't replace either one.
-- **no full feed or comment-inbox digest.** you can read named posts and reactions, and create comments. there's no general feed reader or comment list.
-- **no linkedin event triggers.** use scheduled reads rather than promising instant alerts.
-- **no local review while your computer sleeps.** dusk cloud keeps schedules running with your desktop off.
+- **read or send direct messages, or invite someone to connect.** use linkedin itself to follow up privately. composio's catalog grew from 29 actions on 12 november 2026 [8] to [31 on 28 december 2026](https://docs.composio.dev/toolkits/linkedin) without adding inbox access.
+- **find people by name or job title.** a profile lookup needs a member id. ad targeting can find a job title, but it won't tell you who holds it. for [lead research](https://dusk.bot/use-cases/lead-research), use another source for people's email addresses and phone numbers.
+- **watch your feed or alert you to every comment.** the linkedin connection has no feed reader, comment list or event triggers. schedule a review of specific posts instead.
+- **run locally while your computer sleeps or dusk bot is closed.** a routine less than 12 hours late runs once when you return. dusk bot skips older runs. dusk cloud wakes up for the schedule even with your computer off. [2]
 
-## give the writer facts it can point to
+## why can i post on linkedin but not see company page views?
 
-**give the writer a fact worth saying in public.** keep approved wording and source post links in a file. tell the bot which facts it may use.
+**linkedin gives personal profiles and company pages different permissions.** as of 28 december 2026, [composio's default sign-in](https://docs.composio.dev/toolkits/linkedin#scopes) requests permission to post as you. it doesn't request access to page statistics.
 
-for [social posting](https://dusk.bot/use-cases/social-media-posting), decide who reviews before enabling publication. for [lead research](https://dusk.bot/use-cases/lead-research), use a separate workflow. this connection can't find people, email addresses or phone numbers.
+to see page views, you need the page administrator role and a connection with `rw_organization_admin`. posting as the page needs `w_organization_social`. [8] the default sign-in requests neither, so you'd set up your own linkedin app in composio. changing a bot's access in dusk bot can't grant them.
 
-see also: [x (twitter)](https://dusk.bot/integrations/twitter)
+for a weekly report, compare two full weeks and show the dates. a missing figure isn't a zero. a rise in reactions alone can't tell you whether sales went up.
 
-## keep the statistics brief small
+## why can the bot see reactions but not the post itself?
 
-**put the measure and reporting period where the team can see them.** choose measures your team already uses. a reaction increase says people reacted; sales need their own evidence.
+**a linkedin activity id works for reactions, but reading the post takes a different id.** the prefix tells you which one you have. [8]
 
-have the report name unavailable statistics so the team knows which questions remain open.
+| if the id starts with | what you can do with the right permissions |
+| --- | --- |
+| `urn:li:activity:` | list reactions |
+| `urn:li:share:` or `urn:li:ugcPost:` | read the post, list reactions or add a comment |
 
-## before any public post
-
-- the connected account is right
-- every company claim has a source
-- the wording has a human reviewer
-- sending is set to ask every time
-
-## mistakes people make
-
-**planning a direct-message campaign here**
-
-the toolkit has no inbox messaging or connection requests.
-
-**calling a reaction increase a sales result**
-
-report the measure and period. keep causal guesses out.
+if you only have a link, paste the post text into chat alongside it. claude can draft from the text and keep the link with the draft.
 
 ## questions
 
-### can a linkedin ai agent send connection requests and messages?
+### do i need a linkedin mcp server to use claude in dusk bot?
 
-**not through this toolkit.** neither appears among its 29 actions. it supports posts and comments. set the bot to **Ask every time** to approve each one.
+**no.** dusk bot is a desktop app for running ai bots. choose claude for the bot and connect linkedin through your composio account. you can skip the connection if you only want help writing. [1] [5]
 
-### can claude write my linkedin posts?
+### can claude read all the comments on my linkedin posts?
 
-**yes. ask a dusk bot to draft in chat.** choose the ai and provide approved facts and source posts. publishing uses a separate action if you allow it later.
+**no.** the linkedin connection in dusk bot can count comments across company posts. it can't list what people wrote. paste the comment you want to answer into chat for a draft. [8]
 
-### can it monitor every new comment automatically?
+### can i post a job on linkedin from claude?
 
-**no. there are no event triggers or comment-listing action.** ask for a scheduled review of specific posts instead.
+**yes, if you're eligible for linkedin hiring pro in claude.** as of 28 december 2026, the plugin covers one free job listing. linkedin shows you the listing before you select **Agree and post**. the plugin doesn't manage applicants. [7]
 
 ## sources
 
 1. [dusk bot docs: files and apps](https://dusk.bot/docs/files-and-apps)
 2. [dusk bot docs: routines](https://dusk.bot/docs/routines)
 3. [dusk bot docs: permissions and sends](https://dusk.bot/docs/computer)
-4. [composio, LinkedIn toolkit (catalog version 20261101_00)](https://docs.composio.dev/toolkits/linkedin), checked 12 november 2026
+4. [dusk bot pricing and work licenses](https://dusk.bot/pricing)
+5. [dusk bot docs: choosing your ai](https://dusk.bot/docs/getting-started)
+6. [dusk bot docs: who bills you for ai](https://dusk.bot/docs/account-and-billing)
+7. [anthropic: linkedin hiring pro in claude](https://claude.com/marketplace/plugins/linkedin-hiring-pro), checked 28 december 2026
+8. [composio, LinkedIn toolkit (catalog version 20261101_00)](https://docs.composio.dev/toolkits/linkedin), checked 12 november 2026
 
 ## read next
 
-- [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
-- [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
-- [**find the canva design someone shared with you** the shared design you were trying to find.](https://dusk.bot/integrations/canva/list-user-designs)
-- [**make a real excel table from the range you choose** a table with its boundaries agreed.](https://dusk.bot/integrations/excel/add-table)
-- [**find the excel workbook before reading its cells** find candidate workbooks before opening.](https://dusk.bot/integrations/excel/search-drive-files)
+- [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
+- [**how do i create a github issue with ai?** search for the symptom before you file.](https://dusk.bot/integrations/github/create-an-issue)
+- [**how do i search github issues and pull requests with ai?** from a bug report to the proposed fix.](https://dusk.bot/integrations/github/search-issues-and-pull-requests)
+- [**how do i use ai to label gmail messages in bulk?** archive the notices. keep the replies.](https://dusk.bot/integrations/gmail/batch-modify-gmail-messages)
+- [**can ai draft gmail replies without sending them?** one draft per unanswered thread.](https://dusk.bot/integrations/gmail/create-email-draft)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

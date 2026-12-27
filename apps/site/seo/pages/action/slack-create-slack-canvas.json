@@ -28,8 +28,7 @@
   ],
   "related": [
     "/integrations/slack",
-    "/integrations/slack/send-message",
-    "/integrations/slack/list-unread-channel-messages"
+    "/routines/slack-channel-digest"
   ],
   "art": {
     "logo": "slack",

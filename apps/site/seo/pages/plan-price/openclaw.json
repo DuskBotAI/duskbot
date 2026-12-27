@@ -2,10 +2,10 @@
   "path": "/ai-plans/openclaw",
   "type": "plan-price",
   "vendor": "openclaw",
-  "title": "What OpenClaw costs to run: server, model and time",
+  "title": "OpenClaw pricing for self-hosting, ChatGPT and API use",
   "nav": "openclaw cost",
-  "h1": "how much does openclaw cost to run?",
-  "description": "OpenClaw has no fee, but it needs a computer and an AI. A small managed server is {{openclaw.vm1.renew_month}} a month at renewal, and the model costs more.",
+  "h1": "how much does openclaw cost per month?",
+  "description": "OpenClaw is free. Hostinger's VM 1 renews at {{openclaw.vm1.renew_month}} a month. Compare the total with ChatGPT Plus and the API cost of a daily or hourly briefing.",
   "keyword": "openclaw pricing",
   "keywords": [
     "openclaw pricing",
@@ -14,7 +14,7 @@
     "openclaw hosting cost",
     "openclaw api cost"
   ],
-  "answer": "openclaw itself costs nothing. you pay for two things: the computer it runs on and the ai it thinks with. on your own laptop the first is $0. a managed server is {{openclaw.vm1.intro_month}} a month for the first term and {{openclaw.vm1.renew_month}} after it. the model is the larger bill, from {{chatgpt.plus.month}} on a chatgpt plan to far more on an api key left running.[^openclaw-costs]",
+  "answer": "openclaw has no subscription fee. running it on your own laptop with chatgpt plus costs {{chatgpt.plus.month}} a month in total.[^openclaw-hosting][^chatgpt-pricing] with hostinger's managed vm 1, the total averages {{sum openclaw.vm1.intro_month chatgpt.plus.month}} a month for the prepaid term and {{sum openclaw.vm1.renew_month chatgpt.plus.month}} at renewal.[^openclaw-hostinger] these totals assume you stay within your plus allowance and skip paid tools. if you use an api key instead, your model provider bills by usage.[^openclaw-costs]",
   "tags": [
     "openclaw",
     "pricing",
@@ -35,10 +35,16 @@
     ],
     "bubble": "two bills, not one"
   },
-  "og_line": "the app is $0. the model is not.",
+  "og_line": "what you pay today and at renewal.",
+  "holds": [
+    [
+      "openclaw.vm1.upfront",
+      "openclaw.vm1.intro_month * 24"
+    ]
+  ],
   "sections": [
     {
-      "h": "the computer",
+      "h": "what does hostinger charge up front for openclaw?",
       "show": {
         "t": "plans",
         "plans": [
@@ -53,18 +59,18 @@
           "read"
         ]
       },
-      "md": "**a managed server looks cheaper than it is.** hostinger is one host that sells it ready made. the low price needs two years paid up front."
+      "md": "**hostinger charges {{openclaw.vm1.upfront}} up front for vm 1.** that's {{per openclaw.vm1.upfront openclaw.vm1.intro_month}} months of hosting at {{openclaw.vm1.intro_month}} a month. at {{openclaw.vm1.renew_month}} a month, the next full term costs {{times openclaw.vm1.renew_month 24}} up front.[^openclaw-hostinger]\n\nif you also sign up for chatgpt plus today, budget {{sum openclaw.vm1.upfront chatgpt.plus.month}} for both payments. only the first month of plus is in that total.[^chatgpt-pricing]"
     },
     {
-      "h": "the model",
-      "md": "**{{quote openclaw.facts.main}}**\n\nwith an api key, one of our example morning briefings costs {{job claude-sonnet-5-6 briefing}} on claude sonnet and {{job gpt-6-luna briefing}} on gpt-6 luna. the trouble starts when the bot wakes every few minutes.\n\n| how often it runs | runs a month | on claude sonnet | on gpt-6 luna |\n| --- | --- | --- | --- |\n| once a day | 30 | {{runs claude-sonnet-5-6 30}} | {{runs gpt-6-luna 30}} |\n| every hour | 720 | {{runs claude-sonnet-5-6 720}} | {{runs gpt-6-luna 720}} |\n| every 10 minutes | 4,320 | {{runs claude-sonnet-5-6 4320}} | {{runs gpt-6-luna 4320}} |\n\nsame job, same bot. only the clock changed."
+      "h": "what if i already pay for chatgpt plus?",
+      "md": "**you can use your existing chatgpt plus allowance in openclaw.**[^openclaw-hosting][^chatgpt-signin] the totals below include your subscription. if you stay on plus, only the hosting cost is new. openai bills api usage separately.[^chatgpt-plus]\n\n| hosting at renewal | chatgpt plan | monthly total |\n| --- | --- | --- |\n| your laptop ({{openclaw.own.month}}) | plus ({{chatgpt.plus.month}}) | {{chatgpt.plus.month}} |\n| vm 1 ({{openclaw.vm1.renew_month}}) | plus ({{chatgpt.plus.month}}) | {{sum openclaw.vm1.renew_month chatgpt.plus.month}} |\n| vm 2 ({{openclaw.vm2.renew_month}}) | plus ({{chatgpt.plus.month}}) | {{sum openclaw.vm2.renew_month chatgpt.plus.month}} |\n| vm 2 ({{openclaw.vm2.renew_month}}) | pro 100 ({{chatgpt.pro_100.month}})[^chatgpt-pro] | {{sum openclaw.vm2.renew_month chatgpt.pro_100.month}} |\n\nif openclaw uses up your weekly allowance by thursday, a bigger server won't help. to set a cap, open **settings** in chatgpt and choose **usage**. under **app limits**, select a percentage for openclaw and save.[^chatgpt-signin]\n\nleave credit use off if you want apps to stop when your plan allowance runs out.[^chatgpt-plan-apps]"
     },
     {
-      "h": "three budgets",
-      "md": "```text\nto try it      laptop $0 + chatgpt plus {{chatgpt.plus.month}}          = {{chatgpt.plus.month}} a month\nsmall and on   server {{openclaw.vm1.renew_month}} + chatgpt plus {{chatgpt.plus.month}}      = {{sum openclaw.vm1.renew_month chatgpt.plus.month}} a month\nheavy          server {{openclaw.vm2.renew_month}} + chatgpt pro 100 {{chatgpt.pro_100.month}} = {{sum openclaw.vm2.renew_month chatgpt.pro_100.month}} a month\n```\n\nthe chatgpt route is allowed: openclaw's docs say openai permits it.[^openclaw-hosting] a plan also gives you something an api key doesn't, which is a ceiling."
+      "h": "how much does openclaw cost with an api key?",
+      "md": "**one morning briefing in our example costs {{job claude-sonnet-5-6 briefing}} on claude sonnet 5.6 and {{job gpt-6-luna briefing}} on gpt-6 luna.**[^claude-api][^openai-api]\n\nwe assume 150,000 input tokens per run, with 80% cached, and 3,000 output tokens. we round the monthly cost after adding up the runs.\n\n| how often you run the briefing | runs in 30 days | claude sonnet 5.6 | gpt-6 luna |\n| --- | --- | --- | --- |\n| once a day | 30 | {{runs claude-sonnet-5-6 30}} | {{runs gpt-6-luna 30}} |\n| every hour | 720 | {{runs claude-sonnet-5-6 720}} | {{runs gpt-6-luna 720}} |\n| every 10 minutes | 4,320 | {{runs claude-sonnet-5-6 4320}} | {{runs gpt-6-luna 4320}} |\n\nin this example, {{up1 claude-sonnet-5-6 briefing openclaw.vm1.renew_month}} briefings on sonnet cost more than a month of vm 1 at renewal. if you only read the briefing over breakfast, run it once each morning."
     },
     {
-      "h": "what the server needs",
+      "h": "do i need a vps to run openclaw?",
       "show": {
         "t": "facts",
         "facts": [
@@ -81,30 +87,41 @@
             "on a laptop"
           ]
         ]
-      }
+      },
+      "md": "**no. your laptop is enough if you only use openclaw at your desk.** for a briefing that arrives before you open your laptop, use a computer that stays awake and online.[^openclaw-hosting]\n\nhostinger's vm 1 meets openclaw's recommendations. consider vm 2 if browser tasks or several chat channels leave you short of memory.[^openclaw-hosting][^openclaw-hostinger]"
     },
     {
-      "h": "the bill nobody lists",
-      "md": "**your evenings.** updates, a gateway that won't start, a channel that signed out. put a price on two hours a month and add it.\n\nif that number is the big one, look at something that is looked after for you. dusk bot's app is free on your own computer, and dusk cloud is $20 a month with the upkeep done. it can bring openclaw bots over. it has fewer chat channels than openclaw, and no whatsapp.[^dusk-cloud]"
+      "h": "how can i see what openclaw is spending?",
+      "md": "**send `/usage cost` in an openclaw chat for a quick estimate.** for a weekly breakdown, open **usage** in openclaw's control panel. select the dates and compare totals by agent and model. if openclaw flags missing prices, use your provider's bill.[^openclaw-costs]\n\n{{quote openclaw.facts.main}}\n\nfor a news briefing, your search provider can charge for finding the articles even if chatgpt covers the summary.[^openclaw-costs]"
+    },
+    {
+      "h": "when is managed openclaw hosting worth it?",
+      "md": "**choose [managed openclaw hosting](/alternatives/openclaw-hosting) if you need whatsapp and want someone else to run the server.** if you host it yourself, allow time for updates and restarting a stalled gateway.[^openclaw-hostinger]\n\nwe make dusk bot, a desktop app for running ai bots. it can import openclaw bots from the same computer and keep their telegram or discord connections. dusk bot supports fewer chat channels than openclaw and has no whatsapp.[^openclaw-hosting]\n\ndusk bot is free for personal use on your computer. work requires a license.[^dusk-billing] [dusk cloud plus](/pricing) costs extra and covers hosting, maintenance and daily backups.[^dusk-cloud]"
     }
   ],
   "faq": [
     {
       "q": "is openclaw free?",
-      "a": "the software has no fee. the model and any server are your cost.[^openclaw-costs]"
+      "a": "yes. the openclaw software is free. your bill depends on where you host it and which models and tools you use.[^openclaw-costs]"
     },
     {
-      "q": "what is the cheapest way to run openclaw?",
-      "a": "your own computer plus a plan you already pay for. it stops when the computer sleeps.[^openclaw-hosting]"
+      "q": "what's the cheapest way to run openclaw?",
+      "a": "run openclaw on your own computer. use a local model if the machine can handle it, or stay within an existing subscription. openclaw stops when the computer sleeps.[^openclaw-hosting]"
     },
     {
-      "q": "can openclaw use my chatgpt plan?",
-      "a": "yes. openclaw's docs say openai allows subscription sign-in in outside tools like it.[^openclaw-hosting]"
+      "q": "can i use chatgpt with openclaw without an api key?",
+      "a": "yes. to connect your subscription from the terminal, run `openclaw models auth login --provider openai` and sign in with chatgpt.[^openclaw-hosting]"
+    },
+    {
+      "q": "does hostinger include ai credits for openclaw?",
+      "a": "yes. hostinger includes credits with managed openclaw. when they run out, you can buy more in the dashboard.[^openclaw-hostinger]"
     }
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2
 }

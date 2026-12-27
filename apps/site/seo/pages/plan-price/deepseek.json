@@ -1,10 +1,10 @@
 {
   "path": "/ai-plans/deepseek",
   "type": "plan-price",
-  "title": "DeepSeek API pricing: peak hours cost twice as much",
+  "title": "DeepSeek API pricing and peak hours for V4.1 Flash and V4 Pro",
   "nav": "deepseek api pricing",
   "h1": "how much does the deepseek api cost?",
-  "description": "DeepSeek Flash costs {{deepseek.models.flash.in}} in and {{deepseek.models.flash.out}} out per million tokens off-peak, and double at peak. When peak falls in your time zone, and what real jobs cost.",
+  "description": "DeepSeek Flash costs {{deepseek.models.flash.in}} per million uncached input tokens and {{deepseek.models.flash.out}} per million output tokens off-peak. Compare V4 Pro rates and find local peak hours.",
   "keyword": "deepseek api pricing",
   "keywords": [
     "deepseek api pricing",
@@ -12,7 +12,7 @@
     "deepseek peak hours",
     "deepseek v4 pricing"
   ],
-  "answer": "the deepseek api costs {{deepseek.models.flash.in}} per million tokens in and {{deepseek.models.flash.out}} out on flash, outside peak hours. v4 pro is {{deepseek.models.pro.in}} in and {{deepseek.models.pro.out}} out. at peak, both double. peak covers seven hours of the working day in china, and most of it falls at night in the us, so schedule around it.[^deepseek-api]",
+  "answer": "off-peak, the deepseek api charges {{deepseek.models.flash.in}} per million uncached input tokens and {{deepseek.models.flash.out}} per million output tokens on v4.1 flash. on v4 pro, those rates are {{deepseek.models.pro.in}} and {{deepseek.models.pro.out}}. peak rates are double for both models. weekends are off-peak in utc. in new york, monday's peak can start on sunday evening.[^deepseek-api]",
   "tags": [
     "deepseek",
     "api",
@@ -33,10 +33,10 @@
     ],
     "bubble": "mind the clock"
   },
-  "og_line": "half price, if you pick the hour.",
+  "og_line": "sunday evening can cost double in new york.",
   "sections": [
     {
-      "h": "the rates",
+      "h": "what does deepseek charge per million tokens off-peak?",
       "show": {
         "t": "rates",
         "models": [
@@ -44,18 +44,18 @@
           "deepseek-v4-pro"
         ]
       },
-      "md": "**cached input is close to nothing on flash.** agents re-read the same text all day, so this matters more than the headline price."
+      "md": "**off-peak, a million cached input tokens on flash cost {{deepseek.models.flash.cached}}, or {{share deepseek.models.flash.cached deepseek.models.flash.in}} of the uncached rate.**[^deepseek-api]\n\nsay you send the same report with a new question each day. if deepseek finds the report in its cache, you pay the cached rate for that part. the new question counts as uncached input. the reply counts as output."
     },
     {
-      "h": "what peak adds",
-      "md": "| for a million tokens | off-peak | peak |\n| --- | --- | --- |\n| flash, new input | {{deepseek.models.flash.in}} | {{deepseek.facts.flash_peak_in}} |\n| flash, output | {{deepseek.models.flash.out}} | {{deepseek.facts.flash_peak_out}} |\n| v4 pro, new input | {{deepseek.models.pro.in}} | {{deepseek.facts.pro_peak_in}} |\n| v4 pro, output | {{deepseek.models.pro.out}} | {{deepseek.facts.pro_peak_out}} |"
+      "h": "how much more does deepseek cost at peak times?",
+      "md": "**deepseek doubles the price of every token at peak times, including cache hits.**[^deepseek-api]\n\n| per million tokens | off-peak | peak |\n| --- | --- | --- |\n| flash, uncached input | {{deepseek.models.flash.in}} | {{deepseek.facts.flash_peak_in}} |\n| flash, cached input | {{deepseek.models.flash.cached}} | {{times deepseek.models.flash.cached 2}} |\n| flash, output | {{deepseek.models.flash.out}} | {{deepseek.facts.flash_peak_out}} |\n| v4 pro, uncached input | {{deepseek.models.pro.in}} | {{deepseek.facts.pro_peak_in}} |\n| v4 pro, cached input | {{deepseek.models.pro.cached}} | {{times deepseek.models.pro.cached 2}} |\n| v4 pro, output | {{deepseek.models.pro.out}} | {{deepseek.facts.pro_peak_out}} |\n\nsuppose your flash requests add up to a million uncached input tokens and a million output tokens. the batch costs {{sum deepseek.models.flash.in deepseek.models.flash.out}} off-peak or {{sum deepseek.facts.flash_peak_in deepseek.facts.flash_peak_out}} at peak."
     },
     {
-      "h": "when peak falls for you",
-      "md": "**{{quote deepseek.facts.peak}}**\n\n| you are in | first peak window | second peak window |\n| --- | --- | --- |\n| new york (winter) | 8 to 11 in the evening, sunday to thursday | 1 to 5 in the morning |\n| los angeles (winter) | 5 to 8 in the evening, sunday to thursday | 10 at night to 2 in the morning |\n| london (winter) | 1 to 4 in the morning | 6 to 10 in the morning |\n| delhi | 6:30 to 9:30 in the morning | 11:30 to 3:30 in the afternoon |\n\na 7am job in new york is off-peak. the same job in delhi pays double."
+      "h": "when are deepseek peak hours in my time zone?",
+      "md": "**{{quote deepseek.facts.peak}}**\n\nthose seven hours fall during china's working day. in the us, the first window starts the evening before.\n\n| city | first peak | second peak |\n| --- | --- | --- |\n| new york (winter) | 20:00 to 23:00, sun to thu | 01:00 to 05:00, mon to fri |\n| los angeles (winter) | 17:00 to 20:00, sun to thu | 22:00 to 02:00, starts sun to thu |\n| london (winter) | 01:00 to 04:00, mon to fri | 06:00 to 10:00, mon to fri |\n| delhi | 06:30 to 09:30, mon to fri | 11:30 to 15:30, mon to fri |\n\na weekday briefing at 7 am runs off-peak in new york. in delhi, 7 am falls in the first peak. move it to 10 am to catch the gap between peaks."
     },
     {
-      "h": "what real jobs cost",
+      "h": "what does a week of morning briefings cost?",
       "show": {
         "t": "breakeven",
         "plans": [
@@ -68,30 +68,58 @@
           "claude-opus-5-6"
         ]
       },
-      "md": "**an hour of our example coding session is {{job deepseek-flash coding}} on flash.** the same session on claude opus is {{job claude-opus-5-6 coding}}. price is not quality, so try your own task on both."
+      "md": "**five off-peak briefings cost {{runs deepseek-flash 5}} on flash or {{runs deepseek-v4-pro 5}} on v4 pro in our example.** we round the total after all five runs.\n\nthe estimate assumes deepseek can reuse most of the input. if your bot reads a different report each day, try the [cost calculator](/ai-plans/api-or-plan) with the cached share set to zero."
     },
     {
-      "h": "before you switch",
-      "md": "there is no monthly plan and no included amount. you pay for tokens only.\n\nyour prompts go to deepseek's own service. read its privacy terms before you send it client work. some companies block it outright.\n\ndusk bot can use any service that speaks the openai api, with your key. cheap tokens suit bots that read a lot and write little. set a spending cap with the provider first, because a bot on a schedule keeps going.[^dusk-start]"
+      "h": "should i use deepseek flash or v4 pro?",
+      "md": "**choose flash if your bot needs to read screenshots.** v4 pro doesn't accept images.[^deepseek-api] for text, try flash on last week's report. if it misses a deadline or gets a figure wrong, give v4 pro the same task.\n\nfor coding, compare the cost of a working fix. our example hour costs {{job deepseek-flash coding}} on flash off-peak and {{job claude-opus-5-6 coding}} on claude opus 5.6. run the same tests on each fix and count any retries."
+    },
+    {
+      "h": "how do i schedule a briefing at off-peak rates?",
+      "md": "**leave enough time for the briefing to finish before the next peak.** we make dusk bot, a desktop app for running ai bots. in it, add your deepseek key under **settings > api keys**.[^dusk-start] deepseek supports the openai api format.[^deepseek-api]\n\ninclude your time zone when you ask for a [weekday briefing](/docs/routines). confirm the next run on the schedule card. if your computer sleeps through it, a late run can land in peak hours.\n\nyour prompts go straight to deepseek, which bills your account.[^dusk-billing] review deepseek's privacy terms before sending client work."
     }
   ],
   "faq": [
     {
       "q": "is deepseek cheaper at night?",
-      "a": "it is cheaper outside peak hours, which follow china's working day. weekends are off-peak in full.[^deepseek-api]"
+      "a": "that depends on your time zone. in new york in winter, sunday at 9 pm is already monday in utc. deepseek charges peak rates then unless monday is a chinese public holiday.[^deepseek-api]"
     },
     {
-      "q": "does deepseek have a subscription?",
-      "a": "the pricing page lists token prices only.[^deepseek-api]"
+      "q": "do i need a monthly subscription for the deepseek api?",
+      "a": "no. deepseek lists no monthly fee or monthly token allowance for the api. it deducts usage from any credit it grants you before using money you added.[^deepseek-api]"
     },
     {
-      "q": "which model does deepseek-flash run?",
-      "a": "deepseek points that name at its current flash model, so the model behind it can change while the name stays.[^deepseek-api]"
+      "q": "does deepseek charge extra for web search?",
+      "a": "deepseek bills each successful request to the standalone search or fetch api. when the model uses its built-in web tools, the results count as input tokens. there's no separate charge for the tool call.[^deepseek-api]"
+    },
+    {
+      "q": "which model does deepseek-flash use?",
+      "a": "deepseek currently routes `deepseek-flash` to `DeepSeek-V4.1-Flash-1214`. the version can change without a change to your code. the older name `deepseek-v4-flash` also uses this model at the flash rate.[^deepseek-api]"
     }
+  ],
+  "holds": [
+    [
+      "deepseek.facts.flash_peak_in",
+      "2 * deepseek.models.flash.in"
+    ],
+    [
+      "deepseek.facts.flash_peak_out",
+      "2 * deepseek.models.flash.out"
+    ],
+    [
+      "deepseek.facts.pro_peak_in",
+      "2 * deepseek.models.pro.in"
+    ],
+    [
+      "deepseek.facts.pro_peak_out",
+      "2 * deepseek.models.pro.out"
+    ]
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2
 }

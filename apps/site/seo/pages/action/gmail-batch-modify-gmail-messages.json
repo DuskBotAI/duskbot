@@ -1,17 +1,17 @@
 {
   "path": "/integrations/gmail/batch-modify-gmail-messages",
   "type": "action",
-  "title": "Label or archive Gmail messages in bulk with AI",
-  "nav": "change message labels in bulk",
-  "h1": "apply one gmail filing decision to a batch of messages",
-  "description": "Clear delivery notices, label registrations or mark newsletters read in Gmail. Preview the messages, then file up to 1,000 at a time.",
+  "title": "How to label and archive Gmail messages in bulk with AI",
+  "nav": "label and archive emails in bulk",
+  "h1": "how do i use ai to label gmail messages in bulk?",
+  "description": "Label emails in bulk with Gemini in Gmail or schedule a cleanup in dusk bot. See which replies stay in your inbox and how to undo a mistake.",
   "keyword": "gmail bulk label emails with ai",
   "keywords": [
     "chatgpt archive gmail messages",
     "claude bulk label gmail",
     "gmail mark emails read with ai"
   ],
-  "answer": "**clear the delivery notices without losing the customer replies beside them.** the bot finds individual gmail messages and adds or removes labels. that can archive mail or mark it read. one request covers up to 1,000 messages. filing skips sending approval, so tell it to show the matches and ask before changing them.",
+  "answer": "in gmail on your computer, click **Ask Gemini** and name an existing label. try “apply the deliveries label to last month’s delivery confirmations.” review the matches, then confirm.[^4] you need an eligible google ai or google workspace plan. if more than 10,000 threads match, narrow the dates and try again.[^4] for a scheduled cleanup, dusk bot can label or archive up to 1,000 individual messages per request.[^5]",
   "tags": [
     "gmail",
     "labels",
@@ -21,50 +21,66 @@
     "/integrations/gmail",
     "/integrations/gmail/fetch-emails"
   ],
-  "og_line": "file the notices. keep the customer replies.",
-  "what": "**turn a pile of delivery notices into a clear inbox.** removing inbox archives a message. removing unread marks it read. work on individual messages, so a customer reply in the same conversation stays put.\n\nthe bot searches first and looks up custom labels by name. gmail's success response means it accepted the request. have the bot read back the saved labels to see which changes stuck.\n\n**find the messages first.** this change needs message ids, so the bot runs a [search of your mail](/integrations/gmail/fetch-emails) before touching labels. one request covers up to 1,000 messages. for a single stray email, [moving it to trash](/integrations/gmail/move-to-trash) is the simpler tool.",
+  "og_line": "archive the notices. keep the replies.",
+  "what": "**create the label in gmail first if it’s missing.** gemini can’t create it for you.[^4] click **Create new label** next to **Labels**, type `deliveries` and click **Create**.[^6]\n\nyou have up to **60 seconds** to undo a change after you confirm it in gemini. sending another prompt ends that window early.[^4]",
   "uses": [
-    "archive delivery notices after the parcels arrive",
-    "mark a chosen group of newsletters read",
-    "label workshop registrations from one named sender",
-    "remove an old project label from emails you have reviewed"
+    "**a few newsletters.** select them in gmail and click **Labels** to apply the same label to all of them.[^6]",
+    "**workshop registrations from one address.** a gmail filter can label new signups. select a registration, open **More** and choose **Filter messages like these**.[^7]",
+    "**delivery notices mixed with customer replies.** ask dusk bot to archive confirmations and leave questions about missing parcels in the inbox."
   ],
   "routine": {
-    "message": "on the second wednesday of each month at 4, find last month's delivery notices from heron parcel notices in work gmail. show every sender, subject and date here. ask me before you change anything. after i agree, remove only the inbox label from those messages. read back their labels and report any failures. never delete mail or include customer-written messages.",
-    "when": "second wednesday of the month at 16:00",
-    "needs": "work gmail; read and write for message search and label changes",
-    "output": "archive proposal\n- heron parcel notices, 3 october: delivered to studio\n- heron parcel notices, 9 october: delivery window updated\nremove inbox from these messages?"
+    "message": "on the second wednesday of each month at 4 pm, search my work gmail inbox for last month’s delivery confirmations. exclude delivery estimates, failed deliveries and customer replies. show me the sender, subject and date for each match here and ask before changing anything. once i agree, use batch modify to add my existing “deliveries” label and archive only the messages i approved. leave read status alone and never delete mail. read back each message’s labels and report any changes you couldn’t verify.",
+    "when": "the second wednesday of each month at 4 pm",
+    "needs": "work gmail with read and write access and a label called “deliveries”",
+    "output": "3 october · heron parcel notices · delivered to studio\n9 october · heron parcel notices · left at reception\n\nleft out “delivery window updated” because it gives an estimate.\n\nlabel and archive these 2 confirmations?"
   },
   "steps": [
-    "connect work gmail. allow the search and label actions with read and write.",
-    "try a small group first. ask for the matching messages without any changes.",
-    "name the exact label to add or remove. keep the preview-and-agree step in the routine.",
-    "inspect the labels after it finishes. **Pause** stops future runs if the search catches too much."
+    "open **Connect apps** in dusk bot. link your own composio account and sign in to the [gmail account](/integrations/gmail) you want to use.[^1]",
+    "start with **read only**. ask for five delivery confirmations and the line in each that says the parcel arrived.",
+    "choose **Ask for approval** before granting **read and write** access to gmail.[^3] you can limit the bot to searching, reading messages, looking up labels and changing them in bulk.",
+    "paste the routine into chat and review the next run on the card. **Pause** stops future runs while you adjust the search.[^2]"
   ],
+  "rules": "**a new bot starts on Full access.** if you allow it to write to gmail, it can change a batch without asking. **Ask for approval** makes it wait for your yes.[^3]\n\nadding a label to a single email counts as a send. on **Full access** with no sending rule, it uses one of the 25 daily sends without asking. **Ask every time** makes that single label change wait.",
+  "shot": {
+    "id": "permissions",
+    "at": "how dusk bot handles it",
+    "alt": "The dusk bot permissions panel shows Ask for approval under Before it acts and Ask every time under Sending on your behalf.",
+    "caption": "to review bulk label changes, set **Before it acts** to **Ask for approval**."
+  },
   "watch": [
-    "**file up to 1,000 messages in one request.** split larger approved groups and keep the message list for each.",
-    "**look up custom labels before filing.** an unmatched label name can leave mail unchanged without a clear failure.",
-    "**read back the labels to see what stuck.** an accepted request can still leave individual messages unchanged."
+    "**finish the search before changing labels.** a [gmail search](/integrations/gmail/fetch-emails) returns up to 500 messages per page.[^9] ask the bot to collect message ids from every page. group the approved ids into batches of up to 1,000.[^5]",
+    "**look up the label in the right account.** you can say “deliveries”, but the bot needs the label’s id. the name alone can leave mail unchanged.",
+    "**verify the result on each message.** gmail accepts a batch without saying which emails changed.[^5] after archiving, ask which of the approved messages still have `INBOX`."
+  ],
+  "sections": [
+    {
+      "h": "how do i archive emails in gmail without marking them read?",
+      "md": "**remove only the `INBOX` label.** gmail keeps the message in **All Mail** and leaves its read status alone.[^10][^11]\n\n| what you want | what to change |\n| --- | --- |\n| label mail and keep it in the inbox | add the custom label only |\n| clear an old project label | remove it from the messages you reviewed |\n| mark newsletters read | remove `UNREAD` |\n| mark messages unread again | add `UNREAD` |\n| archive and mark read | remove both `INBOX` and `UNREAD` |"
+    },
+    {
+      "h": "how do i get a message back after a cleanup?",
+      "md": "**for archived mail, search gmail for `in:archive` and select the message.** click **Move to Inbox**.[^11]\n\nif you [move one message to trash](/integrations/gmail/batch-modify-gmail-messages), the rest of the conversation stays put. you have up to 30 days to restore the message. emptying trash ends that option sooner.[^12]\n\nif you move a whole thread to trash, you can restore it with its replies. the separate **Delete thread** action permanently deletes every message in the conversation.[^15]"
+    }
   ],
   "faq": [
     {
-      "q": "does archiving delete the emails?",
-      "a": "**no.** archiving removes the inbox label. it leaves the email in gmail."
+      "q": "can i use chatgpt or claude to label gmail messages?",
+      "a": "**yes.** in dusk bot, a desktop app for running ai bots, choose chatgpt or claude and connect gmail.[^13][^1] on your computer, dusk bot costs $0 for personal use or $12 a month for a work license.[^14] your ai provider bills you separately."
     },
     {
-      "q": "can it mark a group of messages unread?",
-      "a": "**yes.** it adds unread to the messages you choose."
+      "q": "will new replies get the same gmail label?",
+      "a": "**no.** later replies don’t inherit a label from the conversation.[^8] a gmail filter can label a new reply if it matches the filter’s rules.[^7]"
     },
     {
-      "q": "will it ask me before it files anything?",
-      "a": "**tell it to ask before filing.** sending settings do not cover labels. read only blocks filing entirely."
+      "q": "how do i undo a bulk label change without losing older labels?",
+      "a": "**remove the label only from messages that gained it in this batch.** before adding it, ask the bot to skip any email that already has it. save the list of message ids that changed."
     }
   ],
-  "updated": "2026-11-27",
+  "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent, after two independent reviewer passes, against dusk bot docs and the composio catalog",
-    "at": "2026-11-12"
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "connectors": [
     "gmail"
@@ -84,50 +100,83 @@
   },
   "sources": [
     {
-      "label": "dusk bot docs: files and apps",
+      "label": "dusk bot docs, files and apps",
       "url": "/docs/files-and-apps"
     },
     {
-      "label": "dusk bot docs: routines",
+      "label": "dusk bot docs, routines",
       "url": "/docs/routines"
     },
     {
-      "label": "dusk bot docs: a bot's computer",
+      "label": "dusk bot docs, a bot’s computer",
       "url": "/docs/computer"
-    }
-  ],
-  "quick": {
-    "steps": [
-      "connect gmail and allow search plus label changes",
-      "ask for five newsletter matches, without changing them",
-      "read the list, then ask it to mark only those messages read",
-      "ask it to read back their saved labels"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "filing whole conversations from one matching message",
-      "fix": "review individual messages. a customer reply can share a thread with a notice."
     },
     {
-      "mistake": "trusting the word success",
-      "fix": "have the bot inspect the labels after the batch."
+      "label": "google, organising email with gemini in gmail",
+      "url": "https://support.google.com/mail/answer/14355636",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google, gmail batch changes and the 1,000-message limit",
+      "url": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/batchModify",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google, organising and archiving email",
+      "url": "https://support.google.com/mail/answer/9259770?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google, creating gmail filters",
+      "url": "https://support.google.com/mail/answer/6579?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google, how gmail labels work on messages and threads",
+      "url": "https://developers.google.com/workspace/gmail/api/guides/labels",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google, gmail search results and the 500-message limit",
+      "url": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google, how gmail labels control archiving and read status",
+      "url": "https://developers.google.com/workspace/gmail/api/guides/filter_settings",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google, finding archived mail and returning it to the inbox",
+      "url": "https://support.google.com/mail/answer/6576",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google, deleting and recovering gmail messages",
+      "url": "https://support.google.com/mail/answer/7401?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot docs, choosing an ai",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot plans and work licenses",
+      "url": "/pricing"
+    },
+    {
+      "label": "google, permanent deletion of a gmail thread",
+      "url": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.threads/delete",
+      "checked": "2026-12-28"
     }
   ],
-  "tip": {
-    "text": "archive a handful first. a bad search hurts more at 1,000 messages."
-  },
-  "checklist": {
-    "items": [
-      "the account and date window match the job",
-      "every selected message belongs in this group",
-      "the requested change names the label to add or remove",
-      "the saved labels show the filing worked"
-    ]
-  },
   "voice": 2,
   "worked": {
-    "before": "140 messages from cedarline freight:\n139 delivery notices\n1 reply from bram about a damaged box",
-    "after": "139 notices archived and marked read.\nbram's reply left in the inbox, still unread.\nlabels read back afterwards to confirm the change."
+    "h": "why is a thread still in my inbox after archiving?",
+    "intro": "**a reply in the same thread may still have the `INBOX` label.** gmail can show a label on a conversation even when only one message has it.[^8]",
+    "before_label": "before the cleanup",
+    "before": "139 unread delivery notices\n1 unread reply from bram in a delivery thread\n“the box arrived damaged. can you replace it?”",
+    "after_label": "after archiving and marking notices read",
+    "after": "139 notices archived and marked read\nbram’s reply still unread in the inbox"
   }
 }

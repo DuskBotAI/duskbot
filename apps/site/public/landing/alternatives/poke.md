@@ -24,6 +24,8 @@ dusk bot suits separate bots in their own app, with an ai you choose per bot. po
 - you want separate jobs, memories and conversations for several bots
 - you want to choose each bot's ai and the machine holding its chats and files
 
+see also: [whatsapp](https://dusk.bot/integrations/whatsapp)
+
 ## the conversation and the bill
 
 **nobody can tell you what a poke credit buys.** poke doesn't publish it. prices as of 12 november 2026.
@@ -45,8 +47,6 @@ see also: [manus alternatives](https://dusk.bot/alternatives/manus)
 **another app can be one app too many.** poke works in messaging services you already use, including apple messages. [1] if texting a familiar contact solves it, stay there. the [texting-assistant comparison](https://dusk.bot/alternatives/ai-assistant-you-text) covers more choices.
 
 dusk gives each bot a name, job, chats and memory. [5] keep your personal helper apart from your work bot, and choose the ai for each. that organisation is the reason to switch; we haven't compared reply quality.
-
-see also: [whatsapp](https://dusk.bot/integrations/whatsapp)
 
 ## the phone works only if its host does
 
@@ -126,11 +126,11 @@ watch credits and actual usage on the jobs you intend to repeat.
 
 ## read next
 
-- [**dusk bot vs grok bot for a month of use** price a month, then plan the exit.](https://dusk.bot/vs/grok-bot)
-- [**lindy vs dusk bot: shared work, credits and control** price the weekly job your team needs done.](https://dusk.bot/vs/lindy)
-- [**manus vs dusk bot: a task service or bots you keep** task credits and bot costs, explained.](https://dusk.bot/vs/manus)
-- [**which ai agents keep working when your laptop is closed?** what keeps running, on which plan, at what price.](https://dusk.bot/agents-when-laptop-closed)
-- [**how do i use claude code from my phone?** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
-- [**what can i use instead of genspark?** claw still spends credits in local mode.](https://dusk.bot/alternatives/genspark)
+- [**should i use dusk bot or grok bot?** what you pay when your laptop sleeps.](https://dusk.bot/vs/grok-bot)
+- [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
+- [**should i use manus or dusk bot?** what the two $20 plans cover.](https://dusk.bot/vs/manus)
+- [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
+- [**how much does genspark cost?** free lets you share a deck by link.](https://dusk.bot/ai-plans/genspark)
+- [**how much does manus cost?** what a chart costs in manus credits.](https://dusk.bot/ai-plans/manus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

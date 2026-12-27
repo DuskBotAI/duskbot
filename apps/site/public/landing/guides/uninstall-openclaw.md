@@ -25,6 +25,8 @@ if your terminal says **command not found**, skip to [manual service removal](ht
 | workspace [1] [3] | `openclaw uninstall --workspace` | deletes the workspace and its contents, including instructions, memory and skills. keeps sessions and credentials |
 | mac app [1] [2] | `openclaw uninstall --app` | removes the app at `/Applications/OpenClaw.app` |
 
+see also: [openclaw safety](https://dusk.bot/guides/is-openclaw-safe)
+
 ## where should i run the uninstall commands?
 
 **use the computer that runs the gateway.** if you connect to a server, that's where your sessions and workspace live. [2] [3] open a terminal on mac or linux, powershell on windows, or a linux shell in wsl2. [5]
@@ -38,8 +40,6 @@ compare the two config paths, one for the command line (cli) and one for the ser
 the default data folder is `~/.openclaw` in your home directory. [3] a profile called `work` uses `~/.openclaw-work` instead. start each openclaw command for that profile with `openclaw --profile work` and repeat for each profile you want to remove. [2] [7]
 
 **on older linux installs**, look for `clawdbot-gateway.service` or `openclaw.service` with `systemctl --user status` followed by the service name. if it belongs to this install, stop it before you back up. versions 2026.12.15 and 2026.11.33 can delete data while the old service still runs. [2]
-
-see also: [openclaw, clawdbot and moltbot](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained)
 
 ## how do i back up my agent before deleting openclaw?
 
@@ -199,11 +199,11 @@ no. the gateway and its data stay on the server until you remove them there. [2]
 
 ## read next
 
-- [**is openclaw safe to use?** sandboxing is off by default.](https://dusk.bot/guides/is-openclaw-safe)
-- [**openclaw setup without the terminal** the installer is only the start.](https://dusk.bot/alternatives/openclaw-no-setup)
-- [**openclaw vs dusk bot: running it day to day** the setup is only the first decision.](https://dusk.bot/vs/openclaw)
+- [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
+- [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
+- [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
+- [**what's the difference between openclaw and claude code?** what your $20 claude plan covers.](https://dusk.bot/vs/openclaw-vs-claude)
 - [**what is the best model for openclaw?** compare the cost of the same job on each model.](https://dusk.bot/guides/best-model-for-openclaw)
-- [**which ai agents keep working when your laptop is closed?** what keeps running, on which plan, at what price.](https://dusk.bot/agents-when-laptop-closed)
-- [**an ai agent that controls your computer: what it can do and how to start** what it can click, and what you should.](https://dusk.bot/ai-agent-that-controls-your-computer)
+- [**when did openclaw come out, and did openai buy it?** the names changed. follow the dates.](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

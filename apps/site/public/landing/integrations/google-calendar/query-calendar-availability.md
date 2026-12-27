@@ -18,9 +18,7 @@ use **find free slots** for calculated openings. dusk classes this query as a wr
 
 name the calendars or let the bot list them first. it needs at least free-busy access to each one. ask it to explain the intervals here; use **find free slots** for calculated openings.
 
-picked a slot? [create event](https://dusk.bot/integrations/google-calendar/create-event) books it. need titles as well? [list events from all calendars](https://dusk.bot/integrations/google-calendar/list-events-from-all-calendars) shows the meetings themselves.
-
-see also: [find meeting times in outlook](https://dusk.bot/integrations/outlook/find-meeting-times)
+picked a slot? [create event](https://dusk.bot/integrations/google-calendar/create-event) books it. need titles as well? [list events from all calendars](https://dusk.bot/integrations/google-calendar) shows the meetings themselves.
 
 ## when you would use it
 
@@ -58,6 +56,8 @@ friday, london time
 elodie needs access to studio west before choosing. no titles read and no room booked.
 ```
 
+see also: [daily briefing](https://dusk.bot/use-cases/daily-briefing)
+
 ## set it up
 
 1. **connect the calendar account.** name both calendars and the time zone you want in the answer.
@@ -82,13 +82,8 @@ the permissions Google Calendar asks for to run it: `calendar`, `calendar.readon
 
 ## more a bot can do in Google Calendar
 
-- [get event instances](https://dusk.bot/integrations/google-calendar/get-event-instances)
-- [create a calendar](https://dusk.bot/integrations/google-calendar/create-a-new-calendar)
 - [create event](https://dusk.bot/integrations/google-calendar/create-event)
-- [delete event](https://dusk.bot/integrations/google-calendar/delete-event)
 - [find event](https://dusk.bot/integrations/google-calendar/find-event)
-- [list events across calendars](https://dusk.bot/integrations/google-calendar/list-events-from-all-calendars)
-- [patch event details](https://dusk.bot/integrations/google-calendar/patch-event)
 
 [everything a bot can do in Google Calendar](https://dusk.bot/integrations/google-calendar)
 
@@ -141,11 +136,11 @@ state it in the request. the response otherwise uses utc.
 
 ## read next
 
-- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
-- [**ai executive assistant or ai chief of staff: which do you need?** one runs your day. one chases the loose ends.](https://dusk.bot/ai-executive-assistant)
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
-- [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
+- [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
+- [**how can real estate agents use ai between showings?** see which buyers still need an answer.](https://dusk.bot/for/real-estate-agents)
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
 - [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
+- [**can i use dusk bot for free as a student?** quiz me on my notes, one question at a time.](https://dusk.bot/for/students)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

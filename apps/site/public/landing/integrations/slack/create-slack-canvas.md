@@ -18,8 +18,6 @@ leave out the notes to start blank. naming a channel adds a tab with write permi
 
 title and content are optional: slack names an untitled canvas, and no content gives you a blank document. each run creates a fresh canvas rather than updating last week's.
 
-see also: [hubspot](https://dusk.bot/integrations/hubspot)
-
 ## a routine to copy
 
 paste this into a chat with your bot
@@ -50,6 +48,8 @@ destination: fenwick-shift channel tab, with write permissions
 review the notes and channel placement together.
 ```
 
+see also: [slack channel digest](https://dusk.bot/routines/slack-channel-digest), [claude connectors](https://dusk.bot/guides/claude-connectors)
+
 ## good jobs for it
 
 - **hand over the next shift.** turn confirmed notes into one canvas people can find.
@@ -70,8 +70,6 @@ the permissions Slack asks for to run it: `canvases:write`.
 3. **ask for the proposal.** review the notes and destination before creating anything.
 4. **open the first canvas.** find its tab and read the notes. pause the routine when the shift changes.
 
-see also: [slack channel digest](https://dusk.bot/routines/slack-channel-digest)
-
 ## limits worth knowing
 
 - **review before creation.** canvas writes follow your ask-first instruction, rather than sending approval.
@@ -81,13 +79,10 @@ see also: [slack channel digest](https://dusk.bot/routines/slack-channel-digest)
 
 ## more a bot can do in Slack
 
-- [list unread channel messages](https://dusk.bot/integrations/slack/list-unread-channel-messages)
-- [send message](https://dusk.bot/integrations/slack/send-message)
-- [add list item](https://dusk.bot/integrations/slack/create-slack-list-item)
+- [slack to-do lists](https://dusk.bot/integrations/slack/create-slack-list-item)
 - [create a reminder](https://dusk.bot/integrations/slack/create-a-reminder)
 - [update a message](https://dusk.bot/integrations/slack/update-a-slack-message)
 - [add reaction to message](https://dusk.bot/integrations/slack/add-reaction-to-message)
-- [read conversation history](https://dusk.bot/integrations/slack/fetch-conversation-history)
 - [schedule message](https://dusk.bot/integrations/slack/schedule-message)
 
 [everything a bot can do in Slack](https://dusk.bot/integrations/slack)
@@ -128,11 +123,11 @@ use new dated shift notes and skip handovers already saved.
 
 ## read next
 
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
 - [**how to connect claude code to telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
-- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**find the slack message behind a question** a focused search beats a remembered phrase.](https://dusk.bot/integrations/slack/search-messages)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
+- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

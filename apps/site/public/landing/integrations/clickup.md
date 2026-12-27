@@ -43,6 +43,8 @@ see also: [asana](https://dusk.bot/integrations/asana)
 
 **give the bot your workspace id and the delivery view id.** add the home list for intake and the exact name of your client code field. allow these reads. try asking about one entry you recognize so you can confirm the date range and whose time it reads.
 
+see also: [trello](https://dusk.bot/integrations/trello)
+
 ## routines to copy
 
 **use the same week boundaries as billing.** tell the bot which day starts your week, which time zone to use and what your review status means. these jobs return exceptions in chat for the person who can resolve them.
@@ -104,8 +106,6 @@ packaging revisions: timer running, excluded. open this entry before totaling th
 
 an illustration with made-up names and numbers.
 
-see also: [trello](https://dusk.bot/integrations/trello)
-
 ## questions
 
 ### why did the bot leave a negative duration out of my total?
@@ -124,11 +124,11 @@ see also: [trello](https://dusk.bot/integrations/trello)
 
 ## read next
 
-- [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
+- [**how do i use a google sheets bot from chat?** a blank stock count is different from zero.](https://dusk.bot/integrations/google-sheets)
 - [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
 - [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
-- [**which of yesterday's failed stripe payments still need attention?** a failed attempt can end in a paid order.](https://dusk.bot/routines/stripe-failed-payments-check)
-- [**dusk bot vs grok bot for a month of use** price a month, then plan the exit.](https://dusk.bot/vs/grok-bot)
+- [**should i use dusk bot or grok bot?** what you pay when your laptop sleeps.](https://dusk.bot/vs/grok-bot)
 - [**a stripe bot that reads billing before money moves** billing context before a money decision.](https://dusk.bot/integrations/stripe)
+- [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

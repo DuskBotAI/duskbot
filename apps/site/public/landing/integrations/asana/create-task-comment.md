@@ -49,7 +49,7 @@ proposed comment: 'coralie at tallowmere confirmed delivery on 21 november in he
 ready to post after approval. due date and owner stay as they are.
 ```
 
-see also: [meeting notes to notion tasks](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
+see also: [asana](https://dusk.bot/integrations/asana)
 
 ## good jobs for it
 
@@ -75,12 +75,6 @@ dusk bot counts **Create task comment** as a send: it reaches people or moves mo
 - **keep the final word on comments.** a daily sending allowance skips individual reviews.
 - **sleep can cost you a run.** a miss under 12 hours runs once when you return. older runs skip. dusk cloud runs on time.
 
-## more a bot can do in Asana
-
-- [read a task](https://dusk.bot/integrations/asana/get-a-task)
-
-[everything a bot can do in Asana](https://dusk.bot/integrations/asana)
-
 ## mistakes people make
 
 **posting under a familiar title**
@@ -91,7 +85,7 @@ open the project too. repeated task names are an easy way to tell the wrong team
 
 say "comment only; leave dates and owners alone". a delivery note is not a reschedule.
 
-see also: [crm updates](https://dusk.bot/use-cases/crm-updates)
+see also: [update claude code](https://dusk.bot/guides/update-claude-code)
 
 include who confirmed the date and when. a bare new date leaves the next reader guessing.
 
@@ -119,10 +113,10 @@ include who confirmed the date and when. a bare new date leaves the next reader 
 ## read next
 
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**a youtube assistant for the work around your videos** turn comments into a useful review list.](https://dusk.bot/integrations/youtube)
-- [**put a clear test update on a jira issue** test evidence where the team can read it.](https://dusk.bot/integrations/jira/add-comment)
+- [**can i use a youtube comment bot for free?** find the questions you haven’t answered.](https://dusk.bot/integrations/youtube)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 - [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
 - [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
+- [**a clickup bot that catches the timer still running** find the open timer before you total the week.](https://dusk.bot/integrations/clickup)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

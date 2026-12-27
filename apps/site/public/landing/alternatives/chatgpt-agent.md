@@ -26,6 +26,8 @@ work handles longer, multi-step tasks and finished deliverables instead. it can 
 - **change the ai per bot.** its chats, files and memory stay put.
 - **bring bots together.** use a group thread with a leader or mentions.
 
+see also: [perplexity comet alternatives](https://dusk.bot/alternatives/perplexity-comet)
+
 ## the current comparison: work and dusk bot
 
 **compare today's work, not yesterday's agent caps.** status and prices are as of 12 november 2026. old agent message limits aren't work allowances.
@@ -40,7 +42,7 @@ work handles longer, multi-step tasks and finished deliverables instead. it can 
 | phone access [3] [11] | pair the iphone app from the app store or use the browser on android until the google play release | ios and android, plus web access |
 | connected tools [2] [12] | connected apps assigned per bot, plus trusted mcp servers | plugins library, including slack and google drive |
 
-see also: [perplexity comet alternatives](https://dusk.bot/alternatives/perplexity-comet), [lindy alternatives](https://dusk.bot/alternatives/lindy)
+see also: [lindy alternatives](https://dusk.bot/alternatives/lindy)
 
 ## your old agent guide might be the problem
 

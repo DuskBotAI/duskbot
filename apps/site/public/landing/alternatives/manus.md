@@ -24,8 +24,6 @@ dusk keeps ongoing bots on the ai you choose, with your provider billing usage. 
 - **you want bots you keep.** give each one a job, chats, memory and its own ai.
 - **you want a separate ai bill.** start with personal desktop use and pay your provider for usage.
 
-see also: [genspark alternatives](https://dusk.bot/alternatives/genspark)
-
 ## a task allowance or a team you keep
 
 **the same $20 buys credits here and hosting there.** prices and ownership are as of 12 november 2026. compare what you need delivered before comparing the allowances.
@@ -49,6 +47,8 @@ see also: [poke alternatives](https://dusk.bot/alternatives/poke)
 try a job you actually need and see how much allowance it uses. dusk leaves ai usage with your provider. [2] free personal desktop use still needs that ai.
 
 compare the recurring job, your existing ai allowance and hosting needs. the [agent cost guide](https://dusk.bot/guides/how-much-does-an-ai-agent-cost) separates those costs.
+
+see also: [manus pricing](https://dusk.bot/ai-plans/manus)
 
 ## the ownership story has a second half
 
@@ -122,11 +122,11 @@ read the september 2026 independence report alongside the original announcement.
 
 ## read next
 
-- [**dusk bot vs grok bot for a month of use** price a month, then plan the exit.](https://dusk.bot/vs/grok-bot)
-- [**lindy vs dusk bot: shared work, credits and control** price the weekly job your team needs done.](https://dusk.bot/vs/lindy)
+- [**should i use dusk bot or grok bot?** what you pay when your laptop sleeps.](https://dusk.bot/vs/grok-bot)
+- [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
+- [**how much does genspark cost?** free lets you share a deck by link.](https://dusk.bot/ai-plans/genspark)
 - [**a clickup bot that catches the timer still running** find the open timer before you total the week.](https://dusk.bot/integrations/clickup)
 - [**a stripe bot that reads billing before money moves** billing context before a money decision.](https://dusk.bot/integrations/stripe)
-- [**which of yesterday's failed stripe payments still need attention?** a failed attempt can end in a paid order.](https://dusk.bot/routines/stripe-failed-payments-check)
 - [**which ai assistants can you text like a coworker?** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

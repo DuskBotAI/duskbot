@@ -23,7 +23,7 @@ read from anthropic's docs on 28 december 2026.
 | claude tag in slack [3] | slack, by tagging claude | nothing of yours | team and enterprise plans only |
 | a bot in dusk bot [5] [6] | telegram, discord, sms, email or its phone app | your computer or server; on dusk cloud a message wakes it | ongoing jobs with a memory and a schedule |
 
-see also: [discord](https://dusk.bot/integrations/discord), [claude code from your phone](https://dusk.bot/claude-code-from-your-phone)
+see also: [discord](https://dusk.bot/integrations/discord), [slack](https://dusk.bot/integrations/slack)
 
 ## how do you connect claude code to telegram?
 
@@ -119,11 +119,11 @@ the earlier slack app is retired. team and enterprise plans can use claude tag. 
 
 ## read next
 
-- [**a slack assistant that finds the decision in the thread** catch up without losing the thread.](https://dusk.bot/integrations/slack)
+- [**how do i use claude code from my phone?** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**let a bot acknowledge a slack message with a reaction** an acknowledgement with an agreed meaning.](https://dusk.bot/integrations/slack/add-reaction-to-message)
 - [**turn a request into a slack reminder** a reminder with a clear recipient.](https://dusk.bot/integrations/slack/create-a-reminder)
-- [**put a new row in the slack list you chose** one request, placed in its list.](https://dusk.bot/integrations/slack/create-slack-list-item)
-- [**read a stretch of slack channel history with ai** the announcements you missed, in order.](https://dusk.bot/integrations/slack/fetch-conversation-history)
+- [**how do i create a to-do list in slack?** turn a slack message into a task.](https://dusk.bot/integrations/slack/create-slack-list-item)
+- [**queue a slack message for later** choose the time before it is queued.](https://dusk.bot/integrations/slack/schedule-message)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

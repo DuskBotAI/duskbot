@@ -1,142 +1,153 @@
 ---
-title: "AI assistant for students: study routines you control"
-description: "Build reading lists, draft flashcards from your own notes and check deadlines. Three study routines, with clear limits on handing in AI work."
+title: "A free AI assistant for students who study from lecture notes"
+description: "Study for $0 on your computer. Copy three prompts to draft flashcards from lecture notes, plan your reading and track deadlines in Google Calendar."
 url: https://dusk.bot/for/students
 ---
 
-# an ai assistant for students who want to learn
+# can i use dusk bot for free as a student?
 
-**turn the notes you keep rereading into questions you can actually answer.** give the bot your reading list, lecture notes and current deadlines.
+yes, dusk bot costs $0 for personal study on your own computer. [2] the desktop app comes with free models, so you can start without an account or card. [3]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/for/students#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/for/students#how-made)
 
-get short reading sessions, flashcard drafts and a view of what's due next. dusk is free for personal use on your computer; ai costs stay separate. follow your course rules and keep assessed work yours.
+attach a page of lecture notes and tell your study bot, “ask me three questions from these notes, one at a time. after each answer, show me what i missed and quote the line you used.”
 
-## small study jobs through the day
+## what can a study bot help me with this week?
 
 | when | what a bot does |
 | --- | --- |
-| before class | **know what to read.** get today's items from your attached reading list, with chapter references beside them. |
-| after a lecture | **turn notes into practice.** attach the lecture notes and ask for flashcard drafts, with unclear answers flagged. |
-| study break | **try before seeing the answer.** ask for a quiz on one topic, with a hint only after you respond. |
-| evening | **see what's due tomorrow before bed.** read the named study calendar and list deadlines that need attention. |
-| sunday | **spot the crowded week.** use a [calendar preview](https://dusk.bot/routines/weekly-calendar-preview) before an assignment and exam compete for the same afternoon. |
-
-see also: [small business owners](https://dusk.bot/for/small-business-owners)
+| before class | finds today's chapters and page numbers in the reading list you attach. [1] |
+| after a lecture | drafts flashcards from your notes. an unfinished definition becomes a question for your tutor. |
+| on a study break | quizzes you on one topic. ask for a hint only after you've tried to answer. |
+| at 7 pm | lists assignments due in the next three days and flags any missing due times. |
+| sunday | shows where exams and deadlines overlap in a [weekly calendar preview](https://dusk.bot/routines/weekly-calendar-preview). |
 
 ## the routines
 
-### the reading planner
+### which flashcards can i make from this week's notes?
 
 ```
-every sunday at 5pm, read the reading list and progress file in my study folder. split unread items into short sessions for the coming week. keep chapter and page references. count an item as finished only when the progress file says so. never add reading. show the plan here and ask which sessions fit.
+every wednesday at 6 pm, read only the lecture notes dated this week in my study folder. draft flashcards here. put one question on the front. on the back, give a short answer, the file name and the line that supports it.
+
+if the notes don't give a full answer, leave that card out. put the missing detail under “ask my tutor” as a question.
 ```
 
-keep the reading list and progress file current; a changed syllabus needs a changed source
+give the bot your study folder first. [1] compare each answer with the original passage. then hide the answer and explain it in your own words.
 
-### the flashcard drafter
-
-```
-every wednesday at 6pm, read lecture-note files dated this week in my study folder. draft question-and-answer flashcards using only those files. put a note reference beside each answer. list gaps separately instead of filling them from memory. leave the cards here for me to check.
-```
-
-compare draft cards with the original notes before studying them
-
-### the deadline lookout
+### where should i pick up my reading?
 
 ```
-every evening at 7, read my study calendar for deadlines in the next three days. list each assignment, its due time and how soon it is due here. ask about unclear deadlines. never move events or mark work complete. if none are due, stay quiet.
+every sunday at 5 pm, open the reading list and progress file in my study folder. count only pages i've marked as finished. split the remaining reading into short sessions for the week ahead.
+
+show the chapter and page range for each session here. use only assigned texts. ask which sessions fit my week.
 ```
 
-google calendar needs only read access; [scheduled tasks](https://dusk.bot/scheduled-ai-tasks) explains when routines run
+record the last page you finished, even if you stopped halfway through a chapter. replace the reading list when the syllabus changes.
+
+### what's due in the next three days?
+
+```
+every evening at 7 pm, read the calendar called “study” in google calendar. show me the next three days of assignment deadlines here, earliest first. include each assignment's due date, time, time zone and how long i have left.
+
+if a time is missing or unclear, ask me. never move events or mark work complete. tell me if you can't read the calendar. stay quiet if you read it and found no deadlines.
+```
+
+open **Connect apps** and link google calendar through your own composio account. give your study bot read-only access. [1] replace “study” with your calendar's name. without a calendar name, **List Events** defaults to your main calendar. [6]
 
 see also: [obsidian](https://dusk.bot/integrations/obsidian)
 
-## start with the paragraph that lost you
+## which study bot should i use for flashcards?
 
-**get an explanation, then find out if it stuck.** attach the notes that made no sense in class. ask for an explanation followed by a question, and steer the reply while it works.
+**choose gemini notebook if you want to repeat only the cards you missed.** upload your notes and select **Flashcards** in **Studio**. mark each card as you go. at the end, choose **Only cards you missed**. gemini notebook saves your progress. [9]
 
-keep the reading list and deadline source current. the bot won't know your lecturer changed the syllabus until you give it the update. the [personal agent setup](https://dusk.bot/personal-ai-agent) covers broader planning.
+choose dusk bot if you want fresh drafts from your study folder each week. [4] you can steer the bot as it works. [7] try “pause the cards. explain the second paragraph, then ask me a question about it.”
 
-## keep the hard part yours
+## how do i know the deadline reminder works?
 
-**close the answer and explain it yourself.** recognising the words is easier than recalling the idea. ask the bot for practice, questions and gaps to work on. keep assessed work yours and follow the course's ai and disclosure rules.
+**test the routine with an assignment due tomorrow.** paste the message into chat and confirm the next run time on the schedule card. open the routine in the bot's side panel and choose **Run now**. recent runs appear there too. [4]
 
-if its answer conflicts with your notes, ask your lecturer or tutor. references and reasoning still need your judgment before you hand anything in.
+compare the date, time and time zone with the course site. an all-day event won't tell you whether the paper is due at noon or midnight. if your lecturer changes a deadline, update the calendar or file your bot reads.
 
-## the app and ai have separate costs
+## will i get the reminder if my laptop is asleep?
 
-**the app costs nothing for personal use; budget for the ai separately.** every feature is included on your computer, without an account or card. your provider bills ai on your plan. you can also choose a local model through ollama or lm studio.
+**no, a routine on your laptop needs dusk bot open and the computer awake.** dusk bot runs a missed routine once if you return less than 12 hours late. [4]
 
-leave dusk open and the laptop awake for evening routines. open the routine in the bot's side panel to see its recent runs, and keep the course's own deadline system as your reference.
+reopen dusk bot at 6:59 am and last night's 7 pm routine runs then. at 7:01 am, dusk bot skips it. keep your course alerts on. a morning reminder won't help with a midnight deadline.
 
-## what it looks like
+dusk cloud plus costs $20 a month and runs [scheduled tasks](https://dusk.bot/scheduled-ai-tasks) on time with your laptop off. [8]
 
-an invented example, with made-up names.
+![The Computer screen in dusk bot's settings, under the heading where your bots live: this computer is online and current, with a second row to add a cloud or your own server.](https://dusk.bot/art/shots/computer.webp?v=3dc119ed)
 
-before
+with “this computer” selected, pick a reminder time when your laptop will be awake.
+
+## what if my notes leave out part of the answer?
+
+**turn the missing detail into a question for your tutor.** oliver can compare seedling counts from his notes. comparing densities takes one more piece of information.
+
+oliver's field notes, page 4
 
 ```
-oliver has lecture notes but no practice questions.
-one definition has a gap in the notes.
+shaded plot, 18 seedlings
+sunny plot, 12 seedlings
+
+density means seedlings per square metre.
+plot sizes?
 ```
 
-after the bot
+one card and a question for the tutor
 
 ```
-practice set for oliver
-- questions use the attached notes
-- answers include note references
-- incomplete definition stays under "ask the tutor"
-start with the questions the notes can answer.
+which plot had more seedlings?
+the shaded plot. page 4 lists 18 in shade and 12 in sun.
+
+which plot had more per square metre?
+can't tell. ask the tutor for the area of each plot.
 ```
 
 an illustration with made-up names and numbers.
 
-## mistakes people make
-
-**studying unchecked flashcards**
-
-compare each answer with its note reference first.
-
-**updating the calendar but not its time zone**
-
-enter the official due time and zone together.
-
-**asking the bot to infer finished reading**
-
-keep a progress file that names the items you finished.
+see also: [small business owners](https://dusk.bot/for/small-business-owners)
 
 ## questions
 
-### what are useful ai agent routines for student life?
+### can i get dusk bot as a student without a school email?
 
-**get a reading plan, a practice set or the next deadlines.** use your own notes and calendar so every answer has somewhere to point back to.
+yes. [download dusk bot](https://dusk.bot/download), a desktop app for running ai bots. you get every feature for personal use on your computer without signing up. [2] choose **New bot** and describe its job in plain words. [7] the [personal agent guide](https://dusk.bot/personal-ai-agent) covers planning beyond class.
 
-### can i text the study bot from my phone?
+### do my lecture notes stay on my computer?
 
-**yes. pair your phone before heading to class.** on iphone, get dusk from the app store for reply alerts. on android, download the .apk from [the download page](https://dusk.bot/download); it notifies you too. bots on your computer answer only while it stays on with dusk running.
+dusk bot stores your files on your computer when your bot runs there. if you use a cloud model, your prompts and the material the bot reads go to your ai provider. [10] your provider bills you separately if you use a paid plan. [2]
 
-### will it know all my assignment deadlines?
+to run the ai on your computer too, start ollama or lm studio and choose **Use a local model**. [3]
 
-**give it the official dates in your calendar or files.** include the due time and time zone. it can only report dates you let it read.
+### can i text my study bot from my phone?
+
+yes. get dusk bot from the app store on iphone or [download the android app](https://dusk.bot/download) as an .apk. both apps notify you when your bot replies. pair your phone with your computer and leave it awake with dusk bot running. if you pair with dusk cloud, your computer can be off. [5]
+
+### can i use ai for a graded assignment?
+
+that depends on your course's rules. if they allow practice questions, ask for a quiz on the topic and write the assignment yourself. verify your references and reasoning. if the bot contradicts your notes, ask your lecturer or tutor. disclose ai use as your course requires.
 
 ## sources
 
-1. [dusk bot docs: files and apps](https://dusk.bot/docs/files-and-apps)
-2. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-3. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
-4. [dusk bot docs: routines](https://dusk.bot/docs/routines)
-5. [dusk bot docs: phone](https://dusk.bot/docs/phone)
-6. [composio: google calendar actions](https://docs.composio.dev/toolkits/googlecalendar), checked 12 november 2026
+1. [dusk bot files and connected apps](https://dusk.bot/docs/files-and-apps)
+2. [dusk bot accounts and billing](https://dusk.bot/docs/account-and-billing)
+3. [getting started with dusk bot](https://dusk.bot/docs/getting-started)
+4. [dusk bot routines and missed runs](https://dusk.bot/docs/routines)
+5. [dusk bot on your phone](https://dusk.bot/docs/phone)
+6. [composio google calendar actions](https://docs.composio.dev/toolkits/googlecalendar), checked 28 december 2026
+7. [creating a bot and guiding its replies](https://dusk.bot/docs/bots)
+8. [dusk cloud plans](https://dusk.bot/docs/dusk-cloud)
+9. [google's guide to flashcards and quizzes in gemini notebook](https://support.google.com/gemininotebook/answer/16958963?hl=en), checked 28 december 2026
+10. [dusk bot privacy and data](https://dusk.bot/docs/privacy-and-data)
 
 ## read next
 
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
-- [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
+- [**how can real estate agents use ai between showings?** see which buyers still need an answer.](https://dusk.bot/for/real-estate-agents)
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
-- [**your morning brief: today's meetings and the mail behind them** today, with the context you need.](https://dusk.bot/use-cases/daily-briefing)
-- [**an ai chief of staff for the loose ends** bring the decisions back to you.](https://dusk.bot/ai-chief-of-staff)
-- [**ai executive assistant or ai chief of staff: which do you need?** one runs your day. one chases the loose ends.](https://dusk.bot/ai-executive-assistant)
+- [**what’s in my daily brief from gmail and google calendar?** what needs a reply before your first meeting.](https://dusk.bot/use-cases/daily-briefing)
+- [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

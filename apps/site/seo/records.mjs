@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { resolvePlanRecord } from './plans/data.mjs';
+import { resolveFacts } from './facts.mjs';
 
 export const seoDir = path.dirname(fileURLToPath(import.meta.url));
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -66,7 +67,7 @@ export const HUBS = {
     h1: 'free tools', lede: 'small helpers that run in your browser. nothing you type leaves the page.', groups: [{ id: 'tools', title: 'tools', types: ['tool'] }],
     // a tool is a page of real working parts, so one is enough for the hub to be indexed; the intro says what it works out
     min: 1,
-    intro: { h: 'what the calculator works out', md: "**keeping a bot running costs less in power than in your time.** the always-on cost calculator puts four places side by side: your own laptop, a spare computer at home, a rented server and dusk cloud.\n\nyou type six numbers:\n\n- how many hours a day bots should run\n- your electricity price, from your last bill\n- what the spare computer draws when idle\n- your server's monthly price\n- the hours a month you'd spend on upkeep\n- what an hour of your time is worth\n\nit then shows a month of each, with your time counted. dusk bot is free to run on your own computer or [your own server](/docs/your-own-server). dusk cloud is a flat $20 a month on plus or $50 on pro, and we do the upkeep ([pricing](/pricing)).\n\nevery sum runs in your browser, and the page shows the arithmetic one step per line, so you can check it against your own bill." } },
+    intro: { h: 'what the calculator works out', md: "**keeping a bot running costs less in power than in your time.** the always-on cost calculator puts four places side by side: your own laptop, a spare computer at home, a rented server and dusk cloud.\n\nyou type six numbers:\n\n- how many hours a day bots should run\n- your electricity price, from your last bill\n- what the spare computer draws when idle\n- your server's monthly price\n- the hours a month you'd spend on upkeep\n- what an hour of your time is worth\n\nit then shows a month of each, with your time counted. dusk bot is free to run on your own computer or [your own server](/docs/your-own-server). dusk cloud is a flat $20 a month on plus or $50 on pro, and we do the upkeep ([pricing](/pricing)).\n\nevery sum runs in your browser, and the page shows the arithmetic one step per line, so you can check it against your own bill.\n\nthree more that live here: [when does my limit reset](/tools/usage-reset) for claude, codex and chatgpt, a [token counter](/tools/token-counter), and [which ai is down right now](/status)." } },
 };
 export const STATUSES = ['draft', 'queued', 'live', 'noindex', 'pruned'];
 
@@ -87,7 +88,10 @@ export function loadRecords() {
       }
       if (rec.type !== type) throw new Error(`seo/pages/${type}/${file}: type is "${rec.type}" but the file sits in ${type}/`);
       if (!/^\/[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*){0,2}$/.test(rec.path || '')) throw new Error(`seo/pages/${type}/${file}: path "${rec.path}" is not a lowercase /address`);
-      if (TYPES[type].kind === 'plan') rec = resolvePlanRecord(rec);
+      try { rec = TYPES[type].kind === 'plan' ? resolvePlanRecord(rec) : resolveFacts(rec); } catch (err) {
+        if (process.env.SEO_CHECK === '1' && !(process.env.SEO_CHECK_ONLY || '').includes(rec.path)) { console.log(`warning: skipped seo/pages/${type}/${file}: ${err.message}`); continue; }
+        throw err;
+      }
       out.push({ ...rec, kind: TYPES[type].kind, hub: TYPES[type].hub, file: `seo/pages/${type}/${file}` });
     }
   }

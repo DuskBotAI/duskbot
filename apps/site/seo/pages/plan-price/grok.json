@@ -2,10 +2,10 @@
   "path": "/ai-plans/grok",
   "type": "plan-price",
   "vendor": "grok",
-  "title": "Grok pricing: Plus, Premium, Super and Ultra explained",
+  "title": "Grok pricing by month and year, from Free to Ultra",
   "nav": "grok pricing",
   "h1": "how much does grok cost?",
-  "description": "Grok costs {{grok.plus.month}} a month on Plus, {{grok.premium.month}} on Premium, {{grok.super.month}} on Super and {{grok.ultra.month}} on Ultra. What a dollar buys, and what SuperGrok owners should do.",
+  "description": "Grok Plus costs {{grok.plus.month}} a month, Premium {{grok.premium.month}}, Super {{grok.super.month}} and Ultra {{grok.ultra.month}}. See when yearly billing pays off and which charges an upgrade won't cover.",
   "keyword": "grok pricing",
   "keywords": [
     "grok pricing",
@@ -14,7 +14,7 @@
     "x premium grok",
     "grok subscription cost"
   ],
-  "answer": "grok costs {{grok.plus.month}} a month on plus, {{grok.premium.month}} on premium, {{grok.super.month}} on super and {{grok.ultra.month}} on ultra. paying yearly takes about {{savepct grok.premium}} off. supergrok is no longer sold to new buyers, though old plans carry on. each step up gives more usage per dollar, which is unusual among ai plans.[^x-pricing]",
+  "answer": "grok has a {{grok.free.month}} plan with limited chat and image generation.[^grok-pricing] in the us, plus costs {{grok.plus.month}} a month, premium {{grok.premium.month}}, super {{grok.super.month}} and ultra {{grok.ultra.month}}.[^x-pricing] premium is the first plan with grok bot, xai's agent app.[^grok-pricing] paying yearly saves about {{savepct grok.premium}} on any paid personal plan.[^x-pricing]",
   "tags": [
     "grok",
     "x",
@@ -35,10 +35,10 @@
     ],
     "bubble": "supergrok is now premium"
   },
-  "og_line": "the bigger plan is the cheaper one, per use.",
+  "og_line": "when to pay for a year of grok.",
   "sections": [
     {
-      "h": "the plans",
+      "h": "should i get grok plus or premium?",
       "show": {
         "t": "plans",
         "plans": [
@@ -56,10 +56,14 @@
           "read"
         ]
       },
-      "md": "**one subscription covers grok, grok build and x.** grok bot starts at premium."
+      "md": "**try plus if you keep hitting the free plan's chat or image limits.** choose premium for video generation, cloud agents or [grok bot](/guides/grok-bot-pricing).[^grok-pricing]\n\npremium gives you {{grok.premium.usage_x}} times the weekly allowance of plus. grok chat, [grok build](/ai-plans/cursor) and grok bot all draw on that allowance at different rates.[^x-pricing][^x-limits]\n\nsay your [weekly allowance resets](/ai-plans/grok-limits) on monday. if a coding job in grok build uses the last of it on thursday, friday's chats need prepaid credit.[^x-limits]"
     },
     {
-      "h": "usage for each dollar",
+      "h": "when is it cheaper to pay for grok yearly?",
+      "md": "**pay yearly if you'll keep the same grok plan for more than {{months grok.premium}} months.** on every paid personal plan, {{months grok.premium}} monthly payments equal the annual price.[^x-pricing]\n\nif you only need premium from september through may, pay monthly. for a full year, paying up front saves {{save grok.premium}}.\n\n```text\ngrok premium\nseptember to may     9 × {{grok.premium.month}} = {{times grok.premium.month 9}}\nfull year monthly   12 × {{grok.premium.month}} = {{year12 grok.premium}}\nfull year up front             {{grok.premium.year}}\n```"
+    },
+    {
+      "h": "which grok plan gives the most usage per dollar?",
       "show": {
         "t": "value",
         "plans": [
@@ -69,18 +73,18 @@
           "grok.ultra"
         ]
       },
-      "md": "**ultra costs {{ratio grok.ultra.month grok.plus.month}} times plus and gives {{grok.ultra.usage_x}} times the week.** claude's bigger plans don't do that.\n\npremium barely beats plus on this measure. you pay for premium to get grok bot, video and cloud agents, not cheaper chat."
+      "md": "**grok ultra gives you twice as much weekly usage per dollar as plus.** you pay {{ratio grok.ultra.month grok.plus.month}} times the monthly price for {{grok.ultra.usage_x}} times the allowance.[^x-pricing]\n\neach grok upgrade buys more usage per dollar, though the gain from plus to premium is small. on [claude's monthly plans](/ai-plans/claude), weekly usage per dollar stays flat from pro through ultra.[^claude-pricing]\n\nbefore upgrading from super, add up a month's worth of charges for going over your weekly grok allowance. if the total is below {{diff grok.ultra.month grok.super.month}}, super still costs less than ultra on monthly billing.[^x-pricing] exclude claude and gpt in grok build. you pay extra for both even on ultra.[^x-credit]"
     },
     {
-      "h": "if you have supergrok",
-      "md": "**you don't have to move.** xai says existing supergrok, grok build and x premium plans continue until you change or cancel them.[^x-pricing]\n\nif you do switch, eligible old plans are cancelled and the unused part comes back to you. one exception: a plan bought through apple. switching doesn't cancel it, so do that yourself or you pay twice.[^x-pricing]"
+      "h": "why does grok build ask me to buy credits when i have usage left?",
+      "md": "**in grok build, third-party models such as claude and gpt use prepaid credit from the first request.** you can choose them on premium, super and ultra. plus doesn't offer them.[^x-pricing][^x-limits]\n\nto use your remaining weekly allowance, choose **Grok** or **Composer** in the model picker.[^x-limits]\n\nto manage extra charges, open [Billing & invoices](https://grok.com/dashboard/billing) and find **Additional usage credits**.[^x-credit]\n\n- **Auto Top-up** charges your card when your balance runs low. it stays off until you turn it on and save it.[^x-credit]\n- **Monthly additional usage limit** caps how much credit you use. you can still buy more than that amount. leave the limit blank and there's no cap.[^x-credit]"
     },
     {
-      "h": "what costs extra",
-      "md": "- **other companies' models in grok build.** they use paid credit from the first request, even with a full week left.[^x-pricing]\n- **work past the week.** that needs prepaid credit. auto top-up stays off until you turn it on.[^x-credit]\n- **tax**, where it applies.\n\nfor the bot itself, see [what grok bot costs](/guides/grok-bot-pricing)."
+      "h": "do i have to switch from supergrok?",
+      "md": "**no. you can [keep supergrok](/ai-plans/is-supergrok-worth-it) until you change or cancel it.** the same goes for existing grok build and x premium plans.[^x-pricing]\n\nif you [switch to the x subscription](https://accounts.x.ai/unify), you pay the full new price at checkout. xai cancels the eligible monthly and annual plans you select and refunds unused time. the refund goes back to your original payment method and can take a few days.[^x-pricing]\n\n**grok build subscriptions bought through the apple app store keep renewing after you switch.** cancel yours in **Settings** on your iphone or ipad to avoid a second bill. only apple can refund that purchase.[^x-pricing]"
     },
     {
-      "h": "what changed, and when",
+      "h": "how have grok prices changed?",
       "show": {
         "t": "changes",
         "vendors": [
@@ -89,27 +93,71 @@
       }
     },
     {
-      "h": "grok in your own bots",
-      "md": "a grok plan can also run bots on your own computer. dusk bot takes grok as one of its ais, with your own sign-in. xai's terms apply, and the bots share your weekly pool. there's no charge for the app in personal use.[^dusk-start]"
+      "h": "do i need grok premium to run a bot on my computer?",
+      "md": "**no. we make dusk bot, a desktop app for running ai bots, and grok plus works in it.** sign in with your own grok account.[^dusk-start] your bots draw on your weekly grok allowance.[^x-limits] [xai's terms](https://x.ai/legal/terms-of-service) apply.\n\ndusk bot is free for personal use on your computer. work requires a license.[^dusk-billing] [routines stop when your computer sleeps](/docs/routines). if you need a report before you open your laptop, [grok bot runs in the cloud](https://docs.x.ai/grok-bot/faq.md) on premium.[^x-pricing]"
     }
   ],
   "faq": [
     {
       "q": "is grok free?",
-      "a": "there is a $0 plan with limited chat and image requests. it leaves out video and grok bot.[^grok-pricing]"
+      "a": "yes. grok's {{grok.free.month}} plan limits chat, image generation and grok build requests. it excludes video and grok bot.[^grok-pricing]"
     },
     {
       "q": "does grok premium include x premium?",
-      "a": "yes. paid personal plans include x premium benefits once you connect your x account.[^x-pricing]"
+      "a": "yes. the x subscription combines grok, grok build and x. connect your x account to get x premium benefits on any paid personal plan.[^x-pricing] plus includes a checkmark and fewer ads in your timeline.[^grok-pricing]"
     },
     {
       "q": "can i still buy supergrok?",
-      "a": "no. the x subscription plans are the only new ones on sale.[^x-pricing]"
+      "a": "no. new customers choose a plan under the x subscription. super at {{grok.super.month}} a month is a different plan from supergrok.[^x-pricing]"
+    },
+    {
+      "q": "how much does the grok api cost?",
+      "a": "at standard global rates, grok 4.7 costs {{grok.models.g47.in}} per million input tokens and {{grok.models.g47.out}} per million output tokens. cached input costs {{grok.models.g47.cached}} per million tokens. for long prompts, higher rates apply to the whole request.[^x-api]"
     }
+  ],
+  "holds": [
+    [
+      "grok.plus.year",
+      "grok.plus.month * 10"
+    ],
+    [
+      "grok.premium.year",
+      "grok.premium.month * 10"
+    ],
+    [
+      "grok.super.year",
+      "grok.super.month * 10"
+    ],
+    [
+      "grok.ultra.year",
+      "grok.ultra.month * 10"
+    ],
+    [
+      "grok.premium.usage_x * grok.plus.month",
+      "1.07 * grok.premium.month"
+    ],
+    [
+      "grok.super.usage_x * grok.plus.month",
+      "1.2 * grok.super.month"
+    ],
+    [
+      "grok.ultra.usage_x * grok.plus.month",
+      "2 * grok.ultra.month"
+    ],
+    [
+      "claude.max.month",
+      "claude.pro.month * claude.max.usage_x"
+    ],
+    [
+      "claude.ultra.month",
+      "claude.pro.month * claude.ultra.usage_x"
+    ]
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2
 }

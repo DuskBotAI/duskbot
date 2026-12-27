@@ -1,125 +1,135 @@
 ---
-title: "Fill recurring web forms from an approved answer sheet"
-description: "Use a bot’s own browser to copy approved answers into a recurring form. See where to take control, resolve ambiguous fields and submit it yourself."
+title: "AI form filling from Google Sheets, one row at a time"
+description: "Copy a Google Sheets header row and a routine for filling web forms with AI. See which fields to leave blank and when to take over."
 url: https://dusk.bot/use-cases/form-filling
 ---
 
-# let a bot fill a web form up to the review screen
+# can ai fill out a web form from a spreadsheet?
 
-**the venue wants the same stall details again, but this time the form asks for watts.** let a bot copy the answers you already approved into its own browser.
+dusk bot can fill a web form from one row in google sheets. [1] [2] on your computer, the app costs $0 for personal use or $12 a month for work. [5]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/use-cases/form-filling#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/use-cases/form-filling#how-made)
 
-tell it to stop at unfamiliar units, declarations or the final button. you settle the exceptions while you can still see the fields.
+review the answers in chat before the bot types. some sites save as you go. the bot can click submit without asking.
 
 ## the routine
 
-**pick an application you can review before it goes through.** confirm how the site saves entries first.
+**start with a practice form.** if the sheet says “one socket” and the form asks for watts, the bot should leave that field blank.
+
+in dusk bot, a desktop app for running ai bots, choose **Connect apps** and link your own composio account. give the bot read-only access to [google sheets](https://dusk.bot/integrations/google-sheets). [3] for a one-off application, start the message at “look up”.
 
 paste this into a chat with your bot
 
 ```
-each monday at 10, look for a row marked ready in my stalls sheet. use the first ready row only. ask me to confirm it hasn't already gone through. open its venue link on your own desktop. enter approved answers only where the field, unit and event date match. skip blanks. if a next button might send the application, stop there.
+every monday at 10 am, look up the first row marked “ready” in my stalls spreadsheet. search stalls!A2:F. if there’s no match, stop.
 
-show me what you entered and what needs an answer. stop before declarations, uploads, signatures, payment or submission. don't start a second copy. if the site saves entries as you type and i haven't approved that, stop before typing.
+show me the trader, event date as displayed and venue link. wait for me to confirm there’s no draft or receipt.
+
+open the form in the browser i chose. stop if the event dates differ. before typing, show each question beside its proposed answer and unit. leave blanks for missing answers or mismatched units.
+
+wait for me to confirm how the site saves entries. fill only the fields i approve. read them back and stop before “next” or “submit”. leave uploads, declarations, signatures and payment to me. don’t start another copy.
 ```
 
 **when**
 
-mondays at 10 am when the stall coordinator is available
+mondays at 10 am. if you run dusk bot on your computer, keep it awake and the app open. [4]
 
 **needs**
 
-an approved row in google sheets, read only access and the bot's own browser
+a sheet named `stalls`. use your own screen or the bot’s separate desktop on dusk cloud or your server. [2]
 
 what comes back looks like this (an example, not a real inbox)
 
 ```
-example field review
-curtis | saturday craft stall | frontage 3 metres entered
-power draw | blank | sheet says 'one socket', form asks for watts
-trader declaration | untouched | coordinator needs to read and sign
+curtis · saturday craft market · preview before typing
+
+stall frontage (metres) → 3
+floor area (square metres) → blank. i only have the width.
+total power (watts) → blank. the sheet says “one socket”.
+trader declaration → for curtis to read and sign
 ```
 
-see also: [job applications](https://dusk.bot/use-cases/job-applications), [price monitoring](https://dusk.bot/use-cases/price-monitoring)
+see also: [append values to spreadsheet in google sheets](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet), [client onboarding](https://dusk.bot/use-cases/client-onboarding), [job applications](https://dusk.bot/use-cases/job-applications)
 
-## decide what can safely go in the boxes
+## how do i set up google sheets for form filling?
 
-**reuse answers only where the question still means the same thing.** “stall frontage” and “total floor area” can both look like size fields. keep the form label, value and unit together. include the event date so last year's insurance details don't slip in.
+**use one row per application.** name the spreadsheet and its tab `stalls`. paste these headings into cell `A1`.
 
-## move from the sheet to the form
+```
+status	trader	event date	venue link	frontage (metres)	power request
+```
 
-**keep the source row open beside the work.**
+1. fill in row 2. include the year in the event date to catch last year’s details.
+2. type `ready` in `A2` once you approve the row. reserve that word for the status column. **Look up spreadsheet row** finds the first row with a matching cell anywhere in the range. [1]
+3. when you get a receipt, change `ready` to `submitted` yourself. the read-only connection can’t do that for you.
 
-1. have the bot read the named range from google sheets. [1]
-2. open the venue form on the bot's own desktop. use screen to watch the field labels. [2]
-3. enter the clear matches. read back the visible entries after any page transition. report fields the site cleared or changed.
+## will dusk bot ask before it submits a form?
 
-## take over at the point of commitment
+**dusk bot can submit a web form without a prompt.** in a browser, only the last step of a purchase always stops for approval. read-only access to sheets has no effect on the venue’s website.
 
-**you make the declaration and press submit.** take control to handle a sign-in, captcha or two-step code. hand control back when the form is ready. [2] if the site blocks automation, finish it manually.
+watch in **Screen** and choose **Take control** before clicking **Next**. [2] keep the sheet open beside the form. after each page change, look for entries the site cleared or changed.
 
-choose ordinary browser autofill for a simple address form. dusk bot makes sense when you have several differently worded questions to match.
+if you can’t risk an early submission, skip the routine. attach a screenshot of the blank form and your approved answers in chat. [3] ask for the matches, then enter them yourself.
+
+![A bot's Permissions screen in dusk bot: before it acts is set to Ask for approval, and emails, messages and posts are set to Ask every time.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
+
+for connected apps, this bot has **Ask every time** switched on. that setting doesn’t cover a submit button in the browser.
+
+## which form filler should i use?
+
+**use chrome autofill for a saved name and address.** [6] use ai when a form asks familiar questions in different words.
+
+| job | tool | what to expect |
+| --- | --- | --- |
+| review each web form | dusk bot | watch the bot fill approved fields. [2] on your computer, $0 for personal use or $12 a month for work. [5] |
+| fill and sign a pdf | adobe acrobat fill & sign | upload the file and sign in to fill it online for free. [7] |
+| submit one form per row | axiom.ai | loop through the sheet and mark completed rows. [8] starter costs $15 a month for 5 hours of runtime. [9] |
 
 ## the guard rails
 
-- confirm whether typing creates a saved draft. use a blank practice form if the site's behavior is unclear.
-- keep passwords, payment details and signatures out of the answer sheet. enter them yourself when needed.
-- read only applies to the sheets connection. watch what the bot types into the website separately.
-- buying, booking and paying wait for your tap. [2] browser forms still need a clear stopping point.
-
-## what it looks like
-
-an invented application for a weekend market
-
-before
-
-```
-curtis has a three-metre stand and asks for a socket. the venue wants frontage in metres, total watts and the trader's signature.
-```
-
-after the bot
-
-```
-frontage goes in as 3. the bot leaves watts blank. curtis reads the appliance label, enters the correct draw and signs after reviewing the venue terms.
-```
-
-an illustration with made-up names and numbers.
-
-## mistakes people make
-
-**treating a required box as permission to guess**
-
-leave it blank and quote the full question. a required field still needs a true answer.
-
-**starting again after a timeout**
-
-look for an existing draft or receipt first. the site may already hold the entry.
+- use a form that permits automation. if the site blocks the bot, finish by hand.
+- keep passwords, signatures and payment details out of the sheet. enter them yourself.
+- a new bot starts on **Full access**. on **Auto**, it can use your own screen. choose the computer before the first run. [2]
+- on **Full access** with no sending rule, emails through connected apps wait for your yes. messages, comments and posts through those apps can go out without asking, up to 25 a day.
+- through connected apps, purchases, bookings and payments wait for your tap unless you’ve already told the bot to go ahead. [2]
 
 ## questions
 
-### can i give it a verification code in chat?
+### what if the form requires an answer i don’t have?
 
-enter the code yourself with take control. that also lets you see which account and site requested it.
+leave it blank and ask for the full question. in the stall example, curtis reads the wattage on the appliance label. he enters it himself and reviews the terms before signing and submitting.
 
-### what if there is no final review screen?
+### should i give the bot a verification code in chat?
 
-choose an earlier stopping point with a clear boundary. if the first field commits the entry, fill that form yourself.
+no. choose **Take control** to sign in, solve a captcha or enter a two-step code yourself. verify the site and account first. choose **Hand control back** when you’re ready. [2]
+
+### what if there’s no review screen?
+
+stop before the first button that could send the form, even if it says next. if typing in the first field commits the entry, fill it yourself.
+
+### should i start again if the form times out?
+
+look for a saved draft or receipt before trying again. mark the row `hold` until you know whether the site received the application.
 
 ## sources
 
-1. [composio: google sheets actions](https://docs.composio.dev/toolkits/googlesheets), checked 12 november 2026
+1. [composio: google sheets actions](https://docs.composio.dev/toolkits/googlesheets), checked 28 december 2026
 2. [dusk bot docs: a bot’s computer](https://dusk.bot/docs/computer)
 3. [dusk bot docs: files and connected apps](https://dusk.bot/docs/files-and-apps)
 4. [dusk bot docs: routines](https://dusk.bot/docs/routines)
+5. [dusk bot pricing and work licenses](https://dusk.bot/pricing)
+6. [google chrome help, fill out forms automatically](https://support.google.com/chrome/answer/142893?hl=en), checked 28 december 2026
+7. [adobe acrobat, fill and sign a pdf](https://www.adobe.com/acrobat/online/sign-pdf.html), checked 28 december 2026
+8. [axiom.ai, automate form filling](https://axiom.ai/automate/form-filling/), checked 28 december 2026
+9. [axiom.ai, browser automation plans](https://axiom.ai/pricing/), checked 28 december 2026
 
 ## read next
 
-- [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
-- [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
-- [**an ai agent that controls your computer: what it can do and how to start** what it can click, and what you should.](https://dusk.bot/ai-agent-that-controls-your-computer)
+- [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
+- [**watch the unit price on items you reorder** compare the pack you actually buy.](https://dusk.bot/use-cases/price-monitoring)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**add new records to the end of a google sheets table** new entries after the table you chose.](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet)
-- [**copy one google sheets tab into another spreadsheet** the briefing tab goes where you need it.](https://dusk.bot/integrations/google-sheets/copy-sheet-to-another-spreadsheet)
+- [**what is a browser agent?** look at the filters behind the answer.](https://dusk.bot/glossary/browser-agent)
+- [**how do i use ai to prepare an expense report?** two slips can still mean one train fare.](https://dusk.bot/use-cases/expense-reports)
+- [**a lead research bot that explains why each company fits** a shortlist with reasons, not guesses.](https://dusk.bot/use-cases/lead-research)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

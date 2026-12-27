@@ -1,10 +1,10 @@
 {
   "path": "/vs/manus",
-  "title": "Manus vs dusk bot: finished tasks and recurring roles",
+  "title": "Manus vs dusk bot on price, credits and scheduled tasks",
   "nav": "manus",
-  "h1": "manus vs dusk bot: a task service or bots you keep",
-  "description": "Compare Manus credits, cloud tasks and automation limits with dusk bot roles and separate AI billing, without guessing a cost per task.",
-  "answer": "**want a finished deck or a colleague for the next brief too?** manus produces research, websites and slides in its cloud computers.[^1] dusk bots keep lasting jobs, chats and memory. manus bundles models into credit plans; dusk separates hosting from your ai bill.[^2][^5] choose the handoff you want, then try the same small brief before paying for more.",
+  "h1": "should i use manus or dusk bot?",
+  "description": "Manus Free lets you spend 300 daily credits, up to 1,500 a month. Compare both $20 plans and budget for a weekly report in a month with five Fridays.",
+  "answer": "we make dusk bot. it suits you if you already pay for chatgpt or claude and want separate bots for research and review.[^4][^6] on your computer, personal use costs $0 and a work license costs $12 a month.[^5][^11] your ai plan’s limits still apply. pick manus for reports or slides without installing an app.[^2][^3] manus pro starts at $20 a month for 4,000 credits.[^17]",
   "tags": [
     "manus",
     "comparison",
@@ -13,8 +13,7 @@
   ],
   "related": [
     "/use-cases/market-research",
-    "/guides/how-much-does-an-ai-agent-cost",
-    "/alternatives/manus"
+    "/guides/how-much-does-an-ai-agent-cost"
   ],
   "competitor": {
     "key": "manus",
@@ -29,77 +28,64 @@
     "label": "Manus",
     "bubble": "count the credits"
   },
-  "og_line": "task credits and bot costs, explained.",
+  "og_line": "what the two $20 plans cover.",
   "verdict": {
     "them_title": "manus",
     "them": [
-      "you want a hosted task to produce research, slides or a website",
-      "you want models inside a credit plan instead of a separate ai bill"
+      "you want to send a brief in telegram and get a finished pdf back there.[^3]",
+      "you want the same report to build on last week’s files and results in the cloud.[^16]"
     ],
     "dusk": [
-      "you want bots that keep their jobs and memory between tasks",
-      "you want to choose an ai per bot and decide on hosting separately"
+      "you want a researcher and a reviewer to keep separate notes you can edit.[^4][^10]",
+      "you want to change the ai for a job without losing the bot’s chats, files or memory.[^4]"
     ]
   },
   "compare": {
-    "h": "compare the budget and the handoff",
-    "intro": "**$20 buys different things here.** these are monthly usd figures as of 12 november 2026. manus credits cover work inside its service; dusk cloud buys the machine, with ai billed separately.",
+    "h": "what do the two $20 plans cover?",
+    "intro": "**manus pro includes ai usage. dusk cloud plus covers a computer that runs your bots while yours is off.** if you choose a paid model in dusk bot, your ai provider bills you separately.[^5][^8]",
     "cols": [
       "Manus",
       "dusk bot"
     ],
     "rows": [
       {
-        "label": "main arrangement",
+        "label": "free plan",
         "cells": [
-          "cloud agent for research and other finished work",
-          "named bots with separate jobs, chats and memory"
+          "300 credits per day for manus 2.0 lite, up to 1,500 a month",
+          "every feature for personal use on your computer. the app comes with free models.[^6]"
         ],
         "src": [
-          1,
-          4
-        ]
-      },
-      {
-        "label": "starting a conversation",
-        "cells": [
-          "use the web without an install, or link telegram",
-          "desktop app, plus iphone and android apps paired to your computer or cloud"
-        ],
-        "src": [
-          3,
-          6,
-          7
-        ]
-      },
-      {
-        "label": "free option",
-        "cells": [
-          "300 credits a day; manus 2.0 lite; 3 tasks at once; 2 automations",
-          "every app feature for personal use on your computer; ai billed separately"
-        ],
-        "src": [
-          2,
+          13,
           5
         ]
       },
       {
-        "label": "monthly paid starting point",
+        "label": "$20 a month",
         "cells": [
-          "pro $20/month: 4,000 monthly credits, 20 tasks at once, 20 automations",
-          "cloud plus $20/month for the computer; ai provider bills the thinking"
+          "pro includes 4,000 monthly credits, 20 tasks at once and 20 automations",
+          "cloud plus includes daily backups, 2 vcpu, 4 gb of memory and 20 gb of storage. for work, add a $12 license.[^5]"
         ],
         "src": [
-          2,
-          8,
-          5
+          17,
+          8
         ]
       },
       {
-        "label": "ai arrangement",
+        "label": "larger plans",
         "cells": [
-          "models in the plan; pro lists manus flex for your own keys",
-          "sign in to your ai, add an api key or run a local model"
+          "max starts at $200 a month for 40,000 credits, then pay as you go",
+          "cloud pro costs $50 a month and includes a work license for one person"
+        ],
+        "src": [
+          2,
+          8
+        ]
+      },
+      {
+        "label": "choice of ai",
+        "cells": [
+          "pro adds manus 2.0 and 2.0 max. manus flex accepts your own keys",
+          "choose a model for each bot. sign in, add an api key or run a local model"
         ],
         "src": [
           2,
@@ -107,63 +93,96 @@
         ]
       },
       {
-        "label": "repeated work",
+        "label": "where you work",
         "cells": [
-          "automation allowances in plans; telegram post describes recurring summaries",
-          "scheduled routines with pause and run history; local host must stay awake, cloud runs on time"
+          "web, desktop, iphone, android, telegram or slack.[^16]",
+          "desktop app or telegram.[^19] pair the iphone or android app with your computer or dusk cloud"
         ],
         "src": [
-          2,
           3,
+          7
+        ]
+      },
+      {
+        "label": "typical job",
+        "cells": [
+          "turn research into slides or a website in the cloud. manus also makes images and video.[^2]",
+          "give a named bot the job of reviewing bids. it keeps its own chats and memory"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "recurring work",
+        "cells": [
+          "start on a schedule or an app event, such as a new gmail message. review a run in **Updates**",
+          "runs on a schedule you set. pause a routine or see recent runs in the bot’s side panel"
+        ],
+        "src": [
+          16,
           9
         ]
       }
     ]
   },
-  "method": "**we make dusk bot. we haven't run the same brief through both.** this compares manus's product and pricing as of 12 november 2026 with dusk docs.\n\nwe cannot price an identical report in manus credits or name a winner for research accuracy and finished files.",
+  "method": "we compared the dusk bot docs with manus’s plans and credit rules. prices are in us dollars. we checked manus’s pricing table and help center on 28 december 2026.[^2][^13][^17]\n\nwe haven’t run the same brief in both apps. manus published the chart and website examples.[^15] we can’t say which produces more accurate research or better files, or what your report will cost.",
   "sections": [
     {
-      "h": "a finished task or a lasting role",
-      "md": "**start with what you want to hand over.** manus offers research, websites, slides, images and video.[^1] its telegram post also describes recurring summaries.[^3]\n\ndusk keeps a bot's job and editable memory between tasks. change its ai and the chats, files and memory stay.[^4] try an ongoing reviewer if that suits your work.\n\nuse the [research brief](/use-cases/market-research) to narrow the task. manus said on 1 september 2026 that it resumed independent operations.[^12]"
+      "h": "how far do 300 free manus credits go?",
+      "md": "**manus used 200 credits for an nba scoring chart and 360 for a wedding invitation website.** only the chart fit within a day’s allowance in those examples.[^15]\n\nsign in to claim 300 credits for the day. they work only with manus 2.0 lite. you can’t save monday’s credits for tuesday.[^13]\n\non manus free, you can spend up to 1,500 of these credits a month. that’s five days at full use. once you hit the cap, daily credits stop until the first of next month at midnight utc.[^13]"
     },
     {
-      "h": "credits leave one number unknown",
-      "md": "**run your brief once and watch the credits it eats.** as of 12 november 2026, manus lists:[^2]\n\n- free: 300 daily credits, separate from the monthly pools\n- pro: $20/month and 4,000 monthly credits\n- max: $200/month and 40,000 monthly credits, then pay as you go\n\nthat gives you the allowance, but only a trial tells you what your report consumes.\n\ndusk's bill has two parts: the machine and ai. personal local use is free; cloud plus is $20/month and pro $50/month. your provider bills ai.[^5][^8] work needs a license; cloud pro includes one for one person.[^8][^11] put every line in the [cost guide](/guides/how-much-does-an-ai-agent-cost)."
+      "h": "will 4,000 manus pro credits cover a weekly report?",
+      "md": "**if five reports are all you run, each can use 800 credits on average.** count the fridays before your next reset. manus clears unused monthly credits on the day of the month you subscribed, even on an annual plan.[^14]\n\n```text\n4,000 credits ÷ 4 fridays = 1,000 per report\n4,000 credits ÷ 5 fridays =   800 per report\n```\n\ntry your [research brief](/use-cases/market-research) once, including revisions. compare what you spent with that budget. longer or more complex tasks use more credits.[^14]\n\non lite, note your balance before and after. the **Details** view in **Usage** leaves out daily credits.[^13]"
     },
     {
-      "h": "make the missing answers visible",
-      "md": "**get the unanswered questions before they reach the client.** give both products a few proposals and your requirements. ask for file evidence beside each claim, with missing answers left open. read the claims against the files.\n\nfor dusk, start with attachments. inspect notes under memory, or turn off let this bot use memory.[^10] ask for the source file even when the bot remembers the context. see [manus alternatives](/alternatives/manus) for other ways to hand over the work."
+      "h": "can both update last week’s report?",
+      "md": "**yes. in manus, choose Same task to keep earlier messages, files and results together.** choose **New task** if you want a fresh review each week.[^16]\n\nin dusk bot, tell your reviewer “every friday, compare the new supplier quotes with last week’s. show me only the prices that changed.” the schedule card shows the next runs. try **Run now** in the bot’s side panel.[^9]\n\nif you run dusk bot on your laptop, keep it awake with the app open. if you return less than 12 hours late, the routine runs once. the app skips older runs. dusk cloud runs it on time with your laptop off.[^9]"
+    },
+    {
+      "h": "what should i test before switching from manus?",
+      "md": "**give both apps the same proposals and a question the files leave unanswered.** in dusk bot, use **Attach files** to add the bids and your requirements.[^18]\n\n```text\ncompare the bids against each requirement.\nquote the line that supports each answer.\ngive the file name and page number.\ndoes the price include delivery? if the bid doesn’t say, write “not stated”.\nlist the questions i still need to ask each supplier.\n```\n\ntrace two claims back to their pages. a blank next to delivery doesn’t mean shipping is free.\n\nin dusk bot, look for old supplier prices in **Memory**. turn off **Let this bot use memory** to leave saved notes out of the comparison. the files stay on disk.[^10]"
+    },
+    {
+      "h": "can i review the report before it goes out?",
+      "md": "**yes. in the manus automation, choose Approval required in Confirmations.** use **Test run** to see a result first.[^16]\n\nnew dusk bots start on **Full access**. by default, emails through connected apps wait for your yes. messages, comments and posts through those apps can go out without asking, up to 25 a day.[^20]\n\nset **Sending on your behalf** to **Ask every time** to review each send through a connected app. this setting doesn’t stop a bot from clicking send or post on a web page."
     }
   ],
   "faq": [
     {
-      "q": "how many free credits does manus ai give?",
-      "a": "**300 a day, as of 12 november 2026.** free includes manus 2.0 lite, 3 tasks at once and 2 automations. that does not tell you how many of your tasks will finish.[^2]"
+      "q": "how many tasks can i run at once on manus free?",
+      "a": "manus gives two answers. its pricing table lists 3 tasks at once, while its help center lists 1. both list 2 automations.[^2][^17] if you need parallel runs, try starting a second task while the first is running."
     },
     {
-      "q": "what should i compare before switching from manus?",
-      "a": "**test the work you actually repeat.** compare the same narrow brief, sources, usage and where files live. we have not run that comparison, so we cannot name a quality or cost winner."
+      "q": "is dusk bot a free alternative to manus for work?",
+      "a": "no. dusk bot is source-available under polyform noncommercial.[^11] if you already pay for ai, a work license adds $12 a month on your computer.[^5] dusk cloud pro includes that license for one person in its $50 monthly price.[^8] see the [agent cost guide](/guides/how-much-does-an-ai-agent-cost) for a full budget."
     },
     {
-      "q": "can i message manus from telegram?",
-      "a": "**yes.** its launch post describes linking telegram and getting recurring summaries there.[^3] dusk has its own desktop and paired phone interface. get the iphone app from the app store, or the android .apk from [our download page](/download).[^7]"
+      "q": "can i use manus and dusk bot in telegram?",
+      "a": "yes. in manus, open **Agents**, select **Connect** and scan the qr code. you can ask for recurring summaries in that chat.[^3]\n\nin dusk bot, ask your bot to connect to telegram. give it a token from botfather and claim the bot with the pairing link or code.[^19]\n\nthe dusk bot phone app alerts you to replies, questions and approvals. get it from the app store on iphone or [download the android .apk](/download).[^7]"
+    },
+    {
+      "q": "is manus still part of meta?",
+      "a": "no. manus said on 1 september 2026 that it had resumed independent operations, led by its founding team.[^21] meta’s acquisition was announced in december 2025. china ordered the deal reversed in april 2026.[^1][^12] the [manus alternatives guide](/vs/manus) covers what changed for existing accounts."
     }
   ],
   "sources": [
     {
-      "label": "manus: cloud agent and deliverables",
+      "label": "manus cloud tasks and original meta announcement",
       "url": "https://manus.im/blog/manus-joins-meta-for-next-era-of-innovation",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "manus: current plan and credit table",
+      "label": "manus plans, credits and task limits",
       "url": "https://manus.im/pricing",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "manus: agents on telegram",
+      "label": "manus agents on telegram",
       "url": "https://manus.im/blog/manus-agents-telegram",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
       "label": "dusk bot: lasting jobs and model changes",
@@ -178,7 +197,7 @@
       "url": "/docs/getting-started"
     },
     {
-      "label": "dusk bot: current phone interface",
+      "label": "dusk bot phone apps and pairing",
       "url": "/docs/phone"
     },
     {
@@ -200,7 +219,49 @@
     {
       "label": "global times: manus resumes independent operations",
       "url": "https://www.globaltimes.cn/page/202609/1369553.shtml",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "manus help on daily credits and the monthly cap",
+      "url": "https://help.manus.im/en/articles/11985189-what-should-i-do-if-my-daily-refresh-credits-have-not-refreshed",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "manus help on credit use and reset dates",
+      "url": "https://help.manus.im/en/articles/11711097-what-are-the-rules-for-credits-consumption-and-how-can-i-obtain-them",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "manus examples of credits used per task",
+      "url": "https://manus.im/help/credits",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "manus scheduling, run history and approval settings",
+      "url": "https://manus.im/features/automations",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "manus help on free and pro plan limits",
+      "url": "https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot file attachments",
+      "url": "/docs/files-and-apps"
+    },
+    {
+      "label": "dusk bot changelog for telegram support",
+      "url": "/changelog"
+    },
+    {
+      "label": "dusk bot computer access and approvals",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "manus resumes independent operations",
+      "url": "https://manus.im/blog/manus-resumes-independent-operations",
+      "checked": "2026-12-28"
     }
   ],
   "type": "comparison",
@@ -209,60 +270,17 @@
     "manus ai vs chatgpt",
     "openclaw vs manus"
   ],
-  "updated": "2026-11-20",
+  "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
-    "at": "2026-11-12"
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "connectors": [],
-  "quick": {
-    "steps": [
-      "choose two short proposals and a requirement list",
-      "ask for a comparison with evidence beside each claim",
-      "trace two claims to the files and note actual usage before expanding the task"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "turning 4,000 credits into an invented report count",
-      "fix": "run your own small brief and inspect what it uses."
-    },
-    {
-      "mistake": "accepting a missing answer as a yes",
-      "fix": "require a separate list of requirements the files do not answer."
-    }
-  ],
-  "tip": {
-    "text": "bring the same files and questions to each trial. a different brief cannot settle the comparison."
-  },
-  "decide": {
-    "h": "pick the handoff that fits",
-    "cols": [
-      "you want",
-      "try first"
-    ],
-    "rows": [
-      [
-        "a cloud service for one finished task",
-        "manus"
-      ],
-      [
-        "models in a credit-based allowance",
-        "manus"
-      ],
-      [
-        "a bot that keeps its job and editable memory",
-        "dusk bot"
-      ],
-      [
-        "to choose the ai and host separately",
-        "dusk bot"
-      ]
-    ]
-  },
   "voice": 2,
-  "figures": [
-    {"kind":"places","at":"credits leave one number unknown","h":"one bill or two","items":[{"pic":"coins","name":"manus","text":"one: models and cloud tasks, both paid in credits."},{"pic":"bill","name":"dusk bot","text":"two: your ai provider, plus hosting if you want it."}]}
-  ]
+  "shot": {
+    "id": "routines",
+    "at": "can both update last week’s report?",
+    "caption": "in dusk bot, the switch beside each routine pauses that job. the inbox shown here uses demo data."
+  }
 }

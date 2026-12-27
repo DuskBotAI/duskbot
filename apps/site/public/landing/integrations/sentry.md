@@ -73,8 +73,6 @@ on wednesdays at 11, read the browser tag values for <issue id> in production. l
 
 wednesdays at 11:00 · a browser to test first, with the tag evidence
 
-see also: [sentry error digest](https://dusk.bot/routines/sentry-error-digest)
-
 ## what it asks you first
 
 **keep the issue open while you investigate.** these reads can run without an approval card. resolving or changing an issue is a write. the sending setting doesn't review status edits. keep triage read only, even if the same engineer can resolve issues in sentry.
@@ -126,11 +124,11 @@ an illustration with made-up names and numbers.
 
 ## read next
 
-- [**a github bot that reads the work before you weigh in** issues and pull requests, with context.](https://dusk.bot/integrations/github)
-- [**triage a github issue when it opens** a new report, with context for a maintainer.](https://dusk.bot/routines/github-issue-triage)
-- [**ai email triage: let a bot sort your inbox and draft the replies** the routine, the guard rails, the limits.](https://dusk.bot/use-cases/email-triage)
-- [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
+- [**how do i use claude with github?** the review came before the fix.](https://dusk.bot/integrations/github)
+- [**how do i triage github issues with ai?** two similar reports, one useful question.](https://dusk.bot/routines/github-issue-triage)
+- [**how does ai email triage work in gmail and outlook?** who needs a reply and by when.](https://dusk.bot/use-cases/email-triage)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
-- [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
+- [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
+- [**how do i create a github issue with ai?** search for the symptom before you file.](https://dusk.bot/integrations/github/create-an-issue)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

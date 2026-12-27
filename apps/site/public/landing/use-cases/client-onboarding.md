@@ -42,7 +42,7 @@ ready | menu copy received in intake.
 blocked | no print dimensions. ask who has the printer's final spec.
 ```
 
-see also: [monday.com](https://dusk.bot/integrations/monday), [typeform](https://dusk.bot/integrations/typeform), [calendly booking prep](https://dusk.bot/routines/calendly-booking-prep), [calendly](https://dusk.bot/integrations/calendly)
+see also: [calendly](https://dusk.bot/integrations/calendly), [monday.com](https://dusk.bot/integrations/monday), [typeform](https://dusk.bot/integrations/typeform)
 
 ## start with what the client already told you
 
@@ -98,6 +98,8 @@ ask who can sign off. an assistant can complete intake on someone else's behalf.
 
 name the doc for this engagement. recurring clients can have several agreements in force.
 
+see also: [dropbox](https://dusk.bot/integrations/dropbox)
+
 ## questions
 
 ### what if the client just submitted the form?
@@ -119,10 +121,10 @@ tie the missing asset to the work that depends on it. the team might be able to 
 ## read next
 
 - [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
-- [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
+- [**how do i get ai meeting notes without recording?** who agreed to what, in their own words.](https://dusk.bot/use-cases/meeting-notes)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**a google docs bot for the draft that needs a second read** catch the old promise before the client does.](https://dusk.bot/integrations/google-docs)
-- [**a google sheets bot that flags low stock by row** name the tab. bound the change.](https://dusk.bot/integrations/google-sheets)
+- [**how do i use a google sheets bot from chat?** a blank stock count is different from zero.](https://dusk.bot/integrations/google-sheets)
 - [**add new records to the end of a google sheets table** new entries after the table you chose.](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

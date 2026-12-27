@@ -31,7 +31,7 @@ the api charges for incoming and outgoing text separately. rates per million tex
 
 output costs more. pricing everything at the input rate makes your estimate look pleasantly wrong.
 
-see also: [claude cowork pricing](https://dusk.bot/guides/claude-cowork-pricing)
+see also: [claude code for free](https://dusk.bot/guides/use-claude-code-free), [api or subscription](https://dusk.bot/ai-plans/api-or-plan)
 
 ## three invented bills, with the sums shown
 
@@ -94,8 +94,6 @@ read your provider's current terms. they don't rule on a particular app here. th
 
 put the machine in the [always-on calculator](https://dusk.bot/tools/always-on-cost) and other costs in the [agent cost guide](https://dusk.bot/guides/how-much-does-an-ai-agent-cost).
 
-see also: [claude code around the clock](https://dusk.bot/run-claude-code-24-7)
-
 ![The Models screen in dusk bot's settings, with ChatGPT, Claude, Grok, Cursor and GitHub Copilot connected, and Gemini, OpenRouter and a local model still to connect.](https://dusk.bot/art/shots/models.webp?v=bb23963d)
 
 settings, models: connect the ai accounts you already have.
@@ -146,11 +144,11 @@ read the plan limits. dollars do not map to a fixed text allowance.
 
 ## read next
 
-- [**ai employees: what can one really do for you?** jobs worth handing over, and the real bill.](https://dusk.bot/ai-employees)
-- [**scheduled ai tasks: which app, how many, and what it costs** four schedulers and their real limits.](https://dusk.bot/scheduled-ai-tasks)
-- [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
-- [**what can i use instead of claude duet?** the meeting was cancelled at 7:05.](https://dusk.bot/alternatives/claude-duet)
-- [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
-- [**spot a real price change on a competitor’s pricing page** hold the terms steady before comparing prices.](https://dusk.bot/routines/competitor-pricing-page-check)
+- [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
+- [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
+- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
+- [**how much do claude team and enterprise cost?** what a seat buys and when usage costs extra.](https://dusk.bot/ai-plans/claude-team-and-enterprise)
+- [**how much does the deepseek api cost?** sunday evening can cost double in new york.](https://dusk.bot/ai-plans/deepseek)
+- [**how much does kimi cost?** even on a yearly plan, credits reset monthly.](https://dusk.bot/ai-plans/kimi)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

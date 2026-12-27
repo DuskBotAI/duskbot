@@ -1,125 +1,137 @@
 ---
-title: "Grok Bot routines: how to schedule one, limits and cost"
-description: "Schedule a Grok Bot routine in one message. The 5-minute minimum, 50 routines per bot, what each run does to your weekly usage, and what happens at the limit."
+title: "How to schedule Grok Bot routines and estimate weekly usage"
+description: "Schedule a Grok Bot routine in chat. Copy an account research prompt, estimate weekly usage and see what happens if you hit a limit overnight."
 url: https://dusk.bot/guides/grok-tasks
 ---
 
-# grok bot routines: how to schedule a task, and what it costs you
+# how do i schedule a task in grok bot?
 
-tell the bot what to do and when, in one message: "every weekday at 8am, read the rail notices for my route and post what changed." it makes the routine and runs it in the cloud, with your laptop shut.
+to schedule a grok bot routine, type “brief me on my accounts every weekday at 8 am” in chat. [1] for new subscribers, grok bot starts at $30 a month on premium. [3]
 
 by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/grok-tasks#how-made)
 
-runs can be as close as five minutes apart. every run uses your weekly allowance, and grok bot needs x premium at $30 a month or higher.
+each bot can have up to 50 routines. the shortest schedule is every 5 minutes. [2] routines run in the cloud with your computer off. [1] each run uses your weekly allowance, then prepaid credit if available. [6]
 
-## the limits
+## how often can grok bot run a task?
 
-from x's own docs, read on 28 december 2026.
+**a grok bot routine can run every 5 minutes on a schedule.** events can trigger runs more often, up to the hourly limits. [2]
 
-| limit | value |
+| grok bot routines | limits and prices on 28 december 2026 |
 | --- | --- |
-| time between scheduled runs [2] | 5 minutes at least |
-| routines per bot [2] | 50 |
-| triggers per routine [2] | 8 |
-| runs an hour, one routine [2] | 200 |
-| runs an hour, all your routines [2] | 300 |
-| past runs kept [2] | 20 per routine |
-| plans that include it [3] | premium $30, super $100, ultra $200 a month |
-
-## set up a routine
-
-1. pick the bot that should own the job, and do the job once in chat. fix it until you like the result.
-2. ask for the routine. say the time, the source, where the answer goes, and what to do if the source is down.
-3. open the bot's details and read **when to run**. if it misunderstood, choose **edit**.
-4. press **test**. careful: a test does the real work, including any sending. [1]
-5. look at the first scheduled run.
-
-```
-every weekday at 8:00 am, read the open accounts sheet and today's news
-about each company. post three lines per account here, with links.
-don't contact anyone. if the sheet won't open, tell me instead of
-using yesterday's data.
-```
-
-two surprises. a new routine waits for its next time, so one made at 8:05 for 8:00 starts tomorrow. and it follows the time zone in settings, under **bot**, not the one in your head. [1]
-
-## start it from an event instead
-
-a routine can wait for something to happen: a slack or teams message, a github pull request, a linear issue, a sentry or pagerduty alert, new gmail, or a call from another service. you describe it and the bot picks the trigger. [2]
-
-name one channel, one repository or one sender. a trigger on a busy slack channel can burn a week of usage in a day. [1]
-
-## how to estimate usage before you schedule
-
-x doesn't publish a price per run, so measure one.
-
-1. note your **weekly usage** in settings, **usage & billing**.
-2. run the job once by hand.
-3. look again. the difference is one run.
-
-```
-one run x runs per week = share of your week
-```
-
-say one run moves the meter by 2%. five a week is 10%. every hour, day and night, is 168 runs, which is more than three full weeks. that 2% is an example, so use your own number. the settings page also splits usage **by bot** and **by source**. [4]
-
-## what happens at the limit
-
-the bot stops when the week's allowance is gone, and that includes routines due overnight. it comes back at the weekly reset. to keep going sooner, you add prepaid credit or move up a plan. [5]
-
-for a job that must finish by morning, look at the meter the evening before. pause the routines you don't need. ask the bot to widen the schedule before you pay for more. [1]
-
-grok bot can also pause routines by itself. if you've been away a long time it may ask whether to keep them running, and it pauses them if you don't answer. [1]
-
-see also: [grok bot pricing](https://dusk.bot/guides/grok-bot-pricing)
-
-## can it work while i'm in meetings or offline?
-
-yes. the work runs on a cloud computer, so closing the app, the laptop or the phone doesn't stop it. [6]
-
-approvals are the catch. if a routine stops to ask you something, that request expires after about 30 minutes. [6] for overnight work, ask for research and drafts, and leave sending for the morning.
-
-## grok tasks, automations, routines: which is which
-
-**grok bot routines** are the ones described here. they belong to a bot with its own computer.
-
-**automations** are a separate feature at grok.com, listed with cloud agents on premium and above. [7] an old link to grok.com/tasks now lands there.
-
-for a plain daily summary without the $30 plan, [chatgpt's free tasks](https://dusk.bot/guides/chatgpt-scheduled-tasks) or [gemini schedules](https://dusk.bot/guides/gemini-scheduled-actions) will do.
+| runs per hour [2] | 200 per routine, 300 across all routines |
+| routines per bot [2] | up to 50 |
+| triggers per routine [2] [10] | up to 8. a gmail trigger or an app watch must be the only trigger |
+| run history [2] | last 20 runs per routine |
+| x subscription [3] | premium $30, super $100 or ultra $200 a month |
 
 see also: [scheduled ai tasks](https://dusk.bot/scheduled-ai-tasks)
 
-## doing the same in dusk bot
+## how do i set up a daily brief in grok bot?
 
-you say it the same way, and a card shows the next runs with edit, pause and undo. [8] the difference is what it runs on. each bot uses the ai you already pay for, so there's no second subscription for the thinking.
+**send the bot a schedule in chat.** on your phone, tap **add routine** in its profile. [1]
 
-the free app runs routines only while your computer is awake. a run missed by less than 12 hours happens once when you're back. [8] [dusk cloud](https://dusk.bot/pricing), from $20 a month, runs them on time. already have routines in grok bot? [bring them over](https://dusk.bot/guides/move-from-grok-bot), paused, and switch them one at a time.
+1. try the job once in chat. open a source link to confirm the company and date.
+2. replace “open accounts” with your sheet's name and send this to the same bot. `every weekday at 8 am, read the open accounts sheet. find news since the last brief, or from the past 24 hours on the first run. reply here with three lines per company. include what changed, a dated link and one question for my call. distinguish “no news” from “couldn't reach the source”. if the sheet won't open, tell me. don't use an old copy. don't contact anyone or edit any records.`
+3. on desktop, click the bot's name. open the routine in **details**. read **when to run** and choose **edit** to correct it. [1]
+4. if you see **test**, remove any sending steps before you click it. a test can send real messages. [1]
+
+compare the first scheduled brief with the sheet. every company should appear, even on a quiet day.
+
+see also: [grok bot alternatives](https://dusk.bot/alternatives/grok-bot)
+
+## can grok bot research accounts while i'm in meetings or offline?
+
+**yes. grok bot works on a cloud computer even with your laptop or phone off.** closing the app won't interrupt it. your bots share files and sign-ins there. [6]
+
+if a routine needs approval, you have about 30 minutes to respond. after that, the request expires and the action won't run. [5] [6] ask for drafts in chat overnight and leave sending for the morning.
+
+## how can i estimate weekly usage for several grok bot routines?
+
+**measure one run of each job and multiply by its weekly frequency.** grok bot doesn't publish a flat price per run. [6]
+
+in **settings** → **usage & billing** → **usage limits**, note the percentage before and after each job. run it alone so you don't count other work. the chart also breaks usage down **by bot** or **by source**. [4]
+
+here's a marketing team's weekly estimate using example readings.
+
+```
+one news brief    32% − 30% = 2% of the week
+weekday briefs     5 × 2% = 10%
+competitor scans   2 × 3% =  6%
+newsletter draft   1 × 4% =  4%
+weekly estimate   10% + 6% + 4% = 20%
+```
+
+at the same rate, an hourly brief alone would need over three weeks of usage.
+
+```
+24 × 7 = 168 runs a week
+168 × 2% = 336% of one week's allowance
+```
+
+if you only read the brief before your first call, schedule it once each weekday. leave room for grok chats, which use the same allowance. [3]
+
+## what happens if grok bot hits its weekly limit overnight?
+
+**on the x subscription, grok bot switches to prepaid credit if you have any.** without it, work stops until the weekly reset, a top-up or a [plan upgrade](https://dusk.bot/guides/grok-bot-pricing). [5] [9]
+
+before signing off, look at the reset time in **usage limits**. if you're close to the limit, pause less urgent routines. [1] [4] if the brief stops halfway through, ask for only the missing accounts after the reset.
+
+**auto top-up** is off by default. grok bot can still spend existing credit. set a **monthly additional usage limit** in [billing & invoices](https://grok.com/dashboard/billing) under **additional usage credits**. at that cap, extra usage stops even with credit left. [9]
+
+on legacy plans, a running job can finish slightly over the **on-demand monthly limit**. [5]
+
+## what can trigger a grok bot routine?
+
+**a new message in slack, microsoft teams or gmail can start a routine.** grok bot also supports github pull requests, linear issues, sentry or pagerduty alerts and webhooks from other services. [2]
+
+describe the event in chat and grok bot picks the trigger. name one repository, sender or channel. a busy slack channel can use a week's allowance in a day. [1] for slack, invite the grok build app to the channel first, or the trigger never runs. [2]
+
+```
+when a new message in #sales includes “demo booked”,
+find the company's latest announcement. reply here
+with the link. don't post back to slack.
+```
+
+## why didn't my grok bot routine run?
+
+**run history shows why a run failed.** on your phone, open the bot's profile and select the routine. [1]
+
+- **no first run.** create an 8 am weekday brief at 8:05 am on friday and it waits until monday. schedules use **settings** → **bot** → **timezone**. [1]
+- **paused.** after a long absence, grok bot may ask whether to keep running routines. it can pause them if you don't reply. choose **resume**. [1]
+- **late.** grok bot retries scheduled runs when the service is busy. [10]
+- **hourly limit.** if you see `Automation run rate limit exceeded`, grok bot won't retry. narrow the trigger and rerun the job yourself. [10]
+
+## can i move grok bot routines to my own computer?
+
+**yes. dusk bot, the desktop app we make for running ai bots, can [import grok bot routines](https://dusk.bot/guides/move-from-grok-bot).** scheduled ones arrive paused. routines started by an event don't come over as routines. switch each one off in grok bot before enabling it in dusk bot.
+
+you can use your existing ai plan. its limits still apply. [13] ask for a schedule in chat. the card shows upcoming runs with **edit**, **pause** and **undo**. [8]
+
+local routines need dusk bot open and your computer awake. a run missed by less than 12 hours happens once when you return. dusk bot skips older runs. [8]
+
+if you already pay for premium and need overnight briefs, keep them in grok bot. [1] [3] for personal use, dusk bot costs $0 on your computer. [dusk cloud plus](https://dusk.bot/pricing) runs routines with your computer off for $20 a month. work requires a license. [8] [14]
 
 ![The Routines panel beside a bot's chat in dusk bot: an inbox sweep every 2 hours from 7 AM to 11 PM, and one for each new support email, both switched on.](https://dusk.bot/art/shots/routines.webp?v=1401c246)
 
-a bot's routines sit beside its chat, each with its own switch. demo data.
+in dusk bot, the switch beside the inbox sweep pauses that routine alone. the shop and orders are demo data.
 
 ## questions
 
-### how do i schedule a grok bot task?
+### where did grok tasks go?
 
-ask the bot in chat, with a time and a job: "every monday at 9am, list new tenders in my region." it creates the routine, and you can read it under the bot's details. [1]
+[grok.com/tasks](https://grok.com/tasks) now takes you to [automations](https://grok.com/automations). grok lists cloud agents and automations on premium and above. [7] [11] in grok bot, the separate agent app, look for routines in the bot's **details** tab. [1] [6]
 
-### how often can a grok bot routine run?
+### can grok bot watch a pricing page every 5 minutes?
 
-every five minutes at the most. one routine can run up to 200 times an hour when events start it. [2]
+no. grok bot can watch up to 5 web pages. it checks each one at most once every 15 minutes. [10]
 
-### does a grok bot routine run when my computer is off?
+### does a paused grok bot routine use my allowance?
 
-yes. it runs in the cloud and posts the result in the bot's chat. [1] [6]
+no. only runs use your allowance, and **test** counts as a run. [1]
 
-### what happens if grok bot hits its limit overnight?
+### do i need the $30 plan for a daily summary?
 
-it stops until the weekly reset, unless you have prepaid credit for it to use. [5]
-
-### does a paused routine use my allowance?
-
-no. only runs do, and a test counts as a run. [1]
+no. [chatgpt free](https://dusk.bot/guides/chatgpt-scheduled-tasks) allows 3 active tasks, each running once a day in a window like morning. [12] [gemini](https://dusk.bot/guides/gemini-scheduled-actions) allows 10 active schedules on eligible accounts with history on. [15]
 
 ## sources
 
@@ -131,14 +143,21 @@ no. only runs do, and a test counts as a run. [1]
 6. [grok bot faq](https://docs.x.ai/grok-bot/faq.md), checked 28 december 2026
 7. [grok plans and what each includes](https://grok.com/pricing), checked 28 december 2026
 8. [dusk bot docs: routines](https://dusk.bot/docs/routines)
+9. [the x subscription and prepaid credit](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 28 december 2026
+10. [grok bot triggers, web page watches and failed runs](https://docs.grok.com/grok-bot/routine-triggers), checked 28 december 2026
+11. [grok tasks redirect to automations](https://grok.com/tasks), checked 28 december 2026
+12. [openai help on scheduled tasks in chatgpt](https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt), checked 28 december 2026
+13. [dusk bot docs on choosing an ai plan](https://dusk.bot/docs/getting-started)
+14. [dusk bot docs on plans and billing](https://dusk.bot/docs/account-and-billing)
+15. [google help on schedules in gemini apps](https://support.google.com/gemini/answer/16316416?hl=en), checked 28 december 2026
 
 ## read next
 
-- [**what are the best free and paid grok bot alternatives?** what it costs and which chats come with you.](https://dusk.bot/alternatives/grok-bot)
-- [**which ai agents keep working when your laptop is closed?** what keeps running, on which plan, at what price.](https://dusk.bot/agents-when-laptop-closed)
-- [**how to run claude code 24/7, even with your laptop closed** four ways to keep it going overnight.](https://dusk.bot/run-claude-code-24-7)
-- [**openclaw hosting or a different cloud bot app?** the host is only part of the bill.](https://dusk.bot/alternatives/openclaw-hosting)
+- [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
+- [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
+- [**how much does grok cost?** when to pay for a year of grok.](https://dusk.bot/ai-plans/grok)
+- [**what are grok's usage limits?** your reset date is in the grok dashboard.](https://dusk.bot/ai-plans/grok-limits)
+- [**is supergrok worth it?** your old plan may already cover grok bot.](https://dusk.bot/ai-plans/is-supergrok-worth-it)
 - [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
-- [**what is an always-on ai agent, and how do you keep one running?** five ways to keep one running.](https://dusk.bot/glossary/always-on-ai-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

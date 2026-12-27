@@ -26,6 +26,8 @@ choose openclaw if you want one gateway sending work and family chats to differe
 - you want nous research to look after the server. [2]
 - you want to switch between your laptop, pc and hermes cloud in one phone app. [9]
 
+see also: [openclaw vs claude](https://dusk.bot/vs/openclaw-vs-claude)
+
 ## how do openclaw and hermes agent differ?
 
 openclaw's gateway can route your work slack to one agent and your personal telegram to another. run `openclaw agents list --bindings` to see those assignments. [6] hermes can carry a conversation from one app to another. [8] both have desktop apps, schedules, sub-agents and local models. [14] [8]
@@ -40,6 +42,8 @@ openclaw's gateway can route your work slack to one agent and your personal tele
 | chatgpt sign-in [10] [7] | yes, through codex | yes, through codex |
 | claude sign-in [11] [7] | can reuse your claude cli login. anthropic may charge extra | max with purchased usage credits only. the plan allowance stays untouched |
 | imports [15] [5] | hermes agent, claude and codex | openclaw, with a preview before you confirm |
+
+see also: [hermes agent pricing](https://dusk.bot/ai-plans/hermes-agent)
 
 ## can openclaw learn from mistakes like hermes agent?
 
@@ -122,8 +126,6 @@ a new or imported bot starts on **Full access**. in connected apps, emails wait 
 
 set **Sending on your behalf** to **Ask every time** to review each message sent through a connected app. this doesn't cover a send button the bot clicks on a web page.
 
-see also: [openclaw vs dusk bot](https://dusk.bot/vs/openclaw)
-
 ## how we checked
 
 we compared both projects' docs, prices and github advisories on 28 december 2026. the examples from reddit come from kilo's review. [16] we didn't benchmark the agents or measure what the same job would cost in model usage.
@@ -186,11 +188,11 @@ openclaw and hermes agent are open source under the mit licence. [30] [8] dusk b
 
 ## read next
 
-- [**openclaw setup without the terminal** the installer is only the start.](https://dusk.bot/alternatives/openclaw-no-setup)
-- [**what is the best model for openclaw?** compare the cost of the same job on each model.](https://dusk.bot/guides/best-model-for-openclaw)
-- [**when did openclaw come out, and did openai buy it?** the names changed. follow the dates.](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained)
-- [**which self-hosted ai agent should i run?** can a $12 server run the model too?](https://dusk.bot/guides/self-hosted-ai-agent)
-- [**how do i uninstall openclaw completely?** remove the gateway before the command.](https://dusk.bot/guides/uninstall-openclaw)
-- [**ai agent vs chatbot: answers, actions and responsibility** decide what you want to hand over.](https://dusk.bot/vs/ai-agent-vs-chatbot)
+- [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
+- [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
+- [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
+- [**is chatgpt pro worth $80 more a month than plus?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
+- [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
+- [**claude pro vs max: should you upgrade?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

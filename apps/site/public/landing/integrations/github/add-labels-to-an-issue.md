@@ -32,7 +32,7 @@ use the owner, repository and issue number together. "acessibility" becomes a re
 3. **try one report.** ask for the issue and proposed label before it changes anything.
 4. **open the issue.** confirm the saved labels match your choice, then set the routine. pause it when label rules change.
 
-see also: [bug triage](https://dusk.bot/use-cases/bug-triage)
+see also: [github issue triage](https://dusk.bot/routines/github-issue-triage), [bug triage](https://dusk.bot/use-cases/bug-triage)
 
 ## send this to your bot
 
@@ -67,8 +67,6 @@ proposed addition: access-check. current labels will stay.
 - **use the full issue reference.** the same number can belong to a different repository.
 - **keep triage running overnight.** github events arrive at once. dusk cloud keeps the bot working while your computer sleeps.
 
-see also: [github issue triage](https://dusk.bot/routines/github-issue-triage)
-
 ## permissions and asking first
 
 dusk bot counts **Add labels to an issue** as a change: it alters something in GitHub, and the sending setting does not cover it. a bot you allow only to read can never call it.
@@ -77,11 +75,7 @@ the permissions GitHub asks for to run it: `repo`, `public_repo`.
 
 ## more a bot can do in GitHub
 
-- [close an issue](https://dusk.bot/integrations/github/close-an-issue)
 - [create an issue](https://dusk.bot/integrations/github/create-an-issue)
-- [add an issue comment](https://dusk.bot/integrations/github/create-an-issue-comment)
-- [get a pull request](https://dusk.bot/integrations/github/get-a-pull-request)
-- [list repository issues](https://dusk.bot/integrations/github/list-repository-issues)
 - [search issues and pull requests](https://dusk.bot/integrations/github/search-issues-and-pull-requests)
 
 [everything a bot can do in GitHub](https://dusk.bot/integrations/github)

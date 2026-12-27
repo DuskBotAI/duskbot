@@ -10,6 +10,9 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { worldSvg, botSvg, rng } from './world.mjs';
 import { loadRecords, HUBS } from '../../seo/records.mjs';
+import { recordsAhead } from '../../seo/art/ahead.mjs';
+import { theirs } from '../../seo/art/compose.mjs';
+import { SERVICES } from '../../status/catalog.js';
 const here = path.dirname(fileURLToPath(import.meta.url)), D = path.resolve(here, '..', '..'), A = 'file://' + D + '/public/landing/art';
 const OUT = process.argv[2], W = 1200, H = 630, M = 64;
 
@@ -58,7 +61,7 @@ h1 { font-weight: 600; line-height: 1.02; letter-spacing: -0.045em; text-wrap: b
 .doc b { position: absolute; height: 12px; background: #dcdbe6; } .doc b.hi { background: #c9f63f; } .doc b.h { height: 18px; background: #212121; }
 .pole { position: absolute; width: 12px; background: #b07a3c; }
 </style>${worldSvg(mood, W, H, G, hills, seed, { clearTop: top - 40, clearBottom: top + 190, words: [M, top - 20, W - M, top + 200] })}${body}
-<div class="text"><h1 style="font-size:${size}px">${title}</h1>${line ? `<p style="font-size:${lineSize}px">${line}</p>` : ''}</div>
+<div class="text"><h1 style="font-size:${size}px${title.includes('--') ? ';font-variant-ligatures:none' : ''}">${title}</h1>${line ? `<p style="font-size:${lineSize}px">${line}</p>` : ''}</div>
 <script>(async()=>{await document.fonts.ready;const h=document.querySelector('h1');let f=parseFloat(h.style.fontSize);while(h.scrollWidth>h.clientWidth+1||h.getBoundingClientRect().height>f*1.1){f-=2;h.style.fontSize=f+'px'}document.body.dataset.ready=1})()</script>`;
 }
 
@@ -197,7 +200,7 @@ const FAM = {
   vs: (p) => { const [b] = crewOf(p.seed, 1), ts = 140; return { body: bot(b[0], b[1], 'big', 140, 450, f0(450)) + `<div class="vs" style="left:562px;top:${f0(600) - 110}px">vs</div>` + appTile(null, p.label || 'them', ts, 680, f0(750) - ts - 6, 3),
     alt: `${said(b)} facing a tile saying ${p.label}, with a vs badge between them, on a hill under a blue pixel sky` }; },
   // two or three rivals side by side: their names on tiles, a vs badge between, a bot reading along
-  duel: (p) => { const [b] = crewOf(p.seed, 1), names = p.label.split(' / '), ts = names.length > 2 ? 116 : 140, step = names.length > 2 ? 170 : 250, x0 = 640 - (step * (names.length - 1)) / 2;
+  duel: (p) => { const [b] = crewOf(p.seed, 1), names = p.label.split(' / '), ts = names.length > 3 ? 104 : names.length > 2 ? 116 : 140, step = names.length > 3 ? 136 : names.length > 2 ? 170 : 250, x0 = 640 - (step * (names.length - 1)) / 2;
     return { body: bot(b[0], b[1], 'look', 112, x0 - ts / 2 - 90, f0(x0 - ts / 2 - 90), { flip: true }) + names.map((n, i) => appTile(null, n, ts, x0 + i * step - ts / 2, f0(x0 + i * step) - ts - 6, i % 2 ? 3 : -3)).join('') + (names.length === 2 ? `<div class="vs" style="left:602px;top:${f0(640) - 105}px">vs</div>` : ''),
       alt: `${said(b)} beside tiles saying ${names.slice(0, -1).join(', ')} and ${names.at(-1)}, on a hill under a blue pixel sky` }; },
   // a plan's price: the vendor's name on a tile, the page's object, coins a bot is counting
@@ -260,7 +263,7 @@ function shortTitle(r) {
     case 'integration': return `${app}, handled by your bots`;
     case 'action': return words(`${nav} in ${app}`) <= 6 ? `${nav} in ${app}` : nav;
     case 'alternative': return /alternative/.test(r.h1) && r.art?.label ? `tried ${lower(r.art.label)}? read this first` : words(p) <= 6 ? p : nav;
-    case 'comparison': return / vs /.test(p) && words(p) <= 6 ? p : `${lower(r.art?.label || nav)} vs dusk bot`;
+    case 'comparison': return / vs /.test(p) && words(p) <= 6 ? p : theirs(r.path) ? (words(nav) <= 6 && / vs |,/.test(nav) ? nav : theirs(r.path).map(lower).join(' vs ')) : `${lower(r.art?.label || nav)} vs dusk bot`;
     case 'role': return `an ai team for ${nav}`;
     // a price moves, so a plan's card never carries one
     case 'plan-price': case 'plan-limits': case 'plan-choice': case 'plan-tools': return words(p) <= 6 && !/\d/.test(p) ? p : nav;
@@ -271,11 +274,11 @@ function shortTitle(r) {
 }
 const KIND = { integration: 'app', action: 'app', alternative: 'rival', comparison: 'vs', 'use-case': 'usecase', role: 'role', routine: 'routine', guide: 'guide', pillar: 'guide', glossary: 'word', tool: 'tool' };
 // a plan or a tool against another names both sides; the rest go by their type
-const sides = (r) => (r.type.startsWith('plan-') && / vs /.test(r.nav || '') ? lower(r.nav).replace('github ', '').split(' vs ') : null);
+const sides = (r) => (r.type.startsWith('plan-') && / vs /.test(r.nav || '') ? lower(r.nav).replace('github ', '').split(' vs ') : r.type === 'comparison' && !r.art?.label?.includes(' / ') ? theirs(r.path)?.map(lower) : null);
 const family = (r) => (sides(r) || (r.type === 'comparison' && / vs /.test(r.nav || '') && r.art?.label?.includes(' / ')) ? 'duel' : { 'plan-price': 'price', 'plan-limits': 'limit', 'plan-choice': 'worth' }[r.type] || KIND[r.type]);
 const handSeo = new Set(Object.values(META).map((m) => m.seo).filter(Boolean));
 const sceneId = (at) => at.replace(/^\//, '').replace(/\//g, '--');
-const records = loadRecords();
+const here2 = loadRecords(), records = [...here2, ...recordsAhead(here2)];
 for (const r of records) {
   if (handSeo.has(r.path)) continue;
   const app = r.type === 'integration' ? r.app?.toolkit : r.type === 'action' ? r.action?.toolkit : null;
@@ -322,6 +325,15 @@ for (const f of fs.readdirSync(path.join(D, 'pages', 'docs')).filter((x) => x.en
   META.brand = { core: ['brand'], alt: 'the bots, the mark, the colours: the dusk bot mark, a purple cat bot winking and five colour swatches, on a hill under a blue pixel sky' }; }
 { const c = familyCard('topic', { seed: '/legal', title: 'the fine print, in plain words', line: 'terms, privacy, license and security.', props: ['p-shield'], pose: 'focus' });
   S.legal = c.html; META.legal = { core: ['legal', 'terms', 'privacy', 'license', 'security', 'delete-account'], alt: c.alt }; }
+
+// the "is it down" pages (status/): the service's bot twice, awake and asleep, since the card cannot know which it is today.
+// the page with all of them has a row that is half awake, the two tools an alarm clock and a stack of paper
+const twice = (shape, colour) => bot(shape, colour, 'open', 190, 420, f0(420)) + bot(shape, colour, 'sleepy', 190, 780, f0(780)) + `<div class="fx" style="left:850px;top:${f0(780) - 250}px;font:600 44px/1 'Geist Mono';color:#fdfdfd">z z</div>`;
+const statusCard = (at, title, line, body, alt, size = 118) => { const id = at.slice(1).replace(/\//g, '--'); S[id] = page({ G: G0, hills: hl0, seed: at, title, line, size, body }); META[id] = { status: at, alt }; };
+for (const s of SERVICES) statusCard(s.path, `is ${s.id === 'openai' ? 'openai' : s.id === 'copilot' ? 'copilot' : s.name} down?`, 'live, from the official status feed.', twice(...s.bot), `is ${s.name} down? the same ${NAMES[s.bot[1]] || s.bot[1]} pixel bot twice on a hill, once awake and once asleep`);
+statusCard('/status', 'which ai is down right now?', 'claude, chatgpt, gemini, grok and more, live.', SERVICES.slice(0, 7).map((s, i) => bot(s.bot[0], s.bot[1], i % 3 === 1 ? 'sleepy' : 'open', 112, 240 + i * 120, f0(240 + i * 120))).join(''), 'which ai is down right now? seven pixel bots in a row on a hill, some awake and some asleep', 100);
+statusCard('/tools/usage-reset', 'when does my limit reset?', 'claude, codex and chatgpt.', prop('s-clock', 170, 480, f0(480)) + bot('loaf', 'tangerine', 'sleepy', 170, 730, f0(730)), 'when does my limit reset? an orange pixel bot asleep beside a pink alarm clock on a hill', 104);
+statusCard('/tools/token-counter', 'how many tokens is this?', 'an honest estimate, in your browser.', prop('p-receipt', 190, 470, f0(470)) + bot('hoot', 'violet', 'focus', 170, 720, f0(720)), 'how many tokens is this? a purple owl bot reading a long paper receipt on a hill', 104);
 
 fs.mkdirSync(OUT, { recursive: true });
 for (const [k, v] of Object.entries(S)) fs.writeFileSync(`${OUT}/${k}.html`, v);

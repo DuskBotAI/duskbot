@@ -26,7 +26,7 @@ openclaw and hermes agent answer in telegram, whatsapp, discord and sms from a c
 - **choose the ai per bot.** switch models while keeping its chats.
 - **pair to your own machine.** reach your bots on your computer, server or dusk cloud from a paired phone.
 
-see also: [whatsapp](https://dusk.bot/integrations/whatsapp)
+see also: [whatsapp](https://dusk.bot/integrations/whatsapp), [poke vs dusk bot](https://dusk.bot/vs/poke)
 
 ## five ways to text an assistant
 
@@ -41,7 +41,7 @@ see also: [whatsapp](https://dusk.bot/integrations/whatsapp)
 | work that starts later [11] [16] [7] [9] [15] | routines created in chat; local computer must be awake | reminders and scheduled tasks; background automations on pro | built-in scheduler with delivery to chat channels | plain-language cron scheduling through the gateway | scheduled tasks and background monitoring consume credits |
 | can the laptop be off? [3] [4] [7] [9] [12] [14] | pair to dusk cloud; pairing to your computer needs it on with dusk running | work runs in poke's cloud | run the agent on your server instead of the laptop | use a server or the optional hosted cloud agent | use the cloud computer rather than local mode |
 
-see also: [zapier agents alternatives](https://dusk.bot/alternatives/zapier-agents), [poke vs dusk bot](https://dusk.bot/vs/poke)
+see also: [zapier agents alternatives](https://dusk.bot/alternatives/zapier-agents)
 
 ![A chat with a bot called Nova in dusk bot: asked for three days in Lisbon under 600 euros, it answers with a day by day table and a total of about 540 euros.](https://dusk.bot/art/shots/chat.webp?v=2146b4d2)
 
@@ -143,8 +143,8 @@ yes. openclaw and hermes agent list sms. dusk bot answers sms on your own twilio
 
 ## read next
 
-- [**dusk bot vs grok bot for a month of use** price a month, then plan the exit.](https://dusk.bot/vs/grok-bot)
-- [**which ai agents keep working when your laptop is closed?** what keeps running, on which plan, at what price.](https://dusk.bot/agents-when-laptop-closed)
+- [**should i use dusk bot or grok bot?** what you pay when your laptop sleeps.](https://dusk.bot/vs/grok-bot)
+- [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
 - [**how do i use claude code from my phone?** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
 - [**what is a personal ai agent, and which app should i use?** what runs before you open your laptop.](https://dusk.bot/personal-ai-agent)
 - [**chatgpt agent is gone: compare work with a team of bots** compare work, not retired agent mode.](https://dusk.bot/alternatives/chatgpt-agent)

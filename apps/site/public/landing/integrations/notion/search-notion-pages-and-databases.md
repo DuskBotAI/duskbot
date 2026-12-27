@@ -34,8 +34,6 @@ asking for fewer page details makes the result smaller. it does not search docum
 3. **pick the right document.** compare the candidate titles before a separate action reads its contents.
 4. **schedule only a useful watch.** inspect the routine card and pause it when the version watch stops helping.
 
-see also: [add or update database rows in notion](https://dusk.bot/integrations/notion/upsert-database-rows)
-
 ## send this to your bot
 
 paste this into a chat with your bot
@@ -74,18 +72,10 @@ page links beside both results. contents not read. no approved version assumed.
 
 dusk bot counts **Search Notion pages and databases** as a read: it looks and changes nothing. a bot you allow only to read can use it.
 
-see also: [update page properties in notion](https://dusk.bot/integrations/notion/update-page)
-
 ## more a bot can do in Notion
 
-- [fetch comments](https://dusk.bot/integrations/notion/fetch-comments)
-- [get page markdown](https://dusk.bot/integrations/notion/get-page-markdown)
-- [create a page](https://dusk.bot/integrations/notion/create-notion-page)
+- [summarise a page](https://dusk.bot/integrations/notion/get-page-markdown)
 - [add content blocks](https://dusk.bot/integrations/notion/add-multiple-content-blocks)
-- [create comment](https://dusk.bot/integrations/notion/create-comment)
-- [add database row](https://dusk.bot/integrations/notion/insert-row-database)
-- [move page](https://dusk.bot/integrations/notion/move-page)
-- [query database with filter](https://dusk.bot/integrations/notion/query-database-with-filter)
 
 [everything a bot can do in Notion](https://dusk.bot/integrations/notion)
 
@@ -120,11 +110,11 @@ give it the odd word from the title. “supplier” finds less noise than “pol
 
 ## read next
 
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**turn promises in notion meeting notes into tasks** give each task a line in the minutes.](https://dusk.bot/routines/notion-meeting-notes-to-tasks)
-- [**turn meeting notes into a decision log** keep the words behind each decision.](https://dusk.bot/use-cases/meeting-notes)
-- [**review a notion rewrite before replacing its blocks** a rewrite needs more than a backup.](https://dusk.bot/integrations/notion/replace-page-content)
+- [**how do i get ai meeting notes without recording?** who agreed to what, in their own words.](https://dusk.bot/use-cases/meeting-notes)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
+- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
+- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

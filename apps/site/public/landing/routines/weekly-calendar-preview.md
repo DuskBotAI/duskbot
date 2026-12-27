@@ -35,6 +35,8 @@ sundays at 18:00 in your time zone
 
 google calendar or outlook connected; reading is enough
 
+see also: [google calendar](https://dusk.bot/integrations/google-calendar)
+
 ![The Routines panel beside a bot's chat in dusk bot: an inbox sweep every 2 hours from 7 AM to 11 PM, and one for each new support email, both switched on.](https://dusk.bot/art/shots/routines.webp?v=1401c246)
 
 a bot's routines sit beside its chat, each with its own switch. demo data.
@@ -71,8 +73,6 @@ suggestion: move the 1:1 to wednesday, which is open.
 - it didn't run. on your own computer nothing runs while it's asleep or dusk bot is closed; a run missed by less than 12 hours runs once when you're back. the routine in the bot's side panel shows what happened to each run.
 - the list is too long to read. say "shorter" or "only tell me about problems" after the first run; it keeps the change.
 
-see also: [students](https://dusk.bot/for/students), [trello overdue cards](https://dusk.bot/routines/trello-overdue-cards)
-
 ## why sunday, and why it only reads
 
 **sunday night is the last cheap moment to fix a week.** people can still say yes to a new time.
@@ -90,6 +90,8 @@ name the two that matter: work and the team calendar.
 **no quiet rule**
 
 "if the week looks fine, just say so" keeps sunday short.
+
+see also: [students](https://dusk.bot/for/students)
 
 put your time zone in **About me** once. every routine then gets the hours right.
 
@@ -112,11 +114,11 @@ yes. the routine's card has **Pause**, and the bot's side panel lists its routin
 
 ## read next
 
-- [**a calendar bot that finds you room to think** see the gaps before changing the week.](https://dusk.bot/integrations/google-calendar)
-- [**your morning brief: today's meetings and the mail behind them** today, with the context you need.](https://dusk.bot/use-cases/daily-briefing)
-- [**scheduled ai tasks: which app, how many, and what it costs** four schedulers and their real limits.](https://dusk.bot/scheduled-ai-tasks)
-- [**meeting prep briefs for outside calls, every weekday at 8** the last conversation, before the next one.](https://dusk.bot/routines/meeting-prep-brief)
+- [**what’s in my daily brief from gmail and google calendar?** what needs a reply before your first meeting.](https://dusk.bot/use-cases/daily-briefing)
+- [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
+- [**what is a meeting brief and how do i write one?** one meeting brief in six lines.](https://dusk.bot/routines/meeting-prep-brief)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**ai executive assistant or ai chief of staff: which do you need?** one runs your day. one chases the loose ends.](https://dusk.bot/ai-executive-assistant)
+- [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
+- [**how does ai email triage work in gmail and outlook?** who needs a reply and by when.](https://dusk.bot/use-cases/email-triage)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

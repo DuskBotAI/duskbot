@@ -2,10 +2,10 @@
   "path": "/ai-plans/devin",
   "type": "plan-price",
   "vendor": "devin",
-  "title": "Devin pricing: Pro, Max and Teams, and the $0 way in",
+  "title": "Devin pricing for Free, Pro, Max and Teams",
   "nav": "devin pricing",
   "h1": "how much does devin cost?",
-  "description": "Devin costs {{devin.pro.month}} a month on Pro, {{devin.max.month}} on Max and {{devin.teams.month}} for a team of up to {{devin.teams.max_seats}}. What each allows, and when a ChatGPT plan covers the AI.",
+  "description": "Devin Pro costs {{devin.pro.month}} a month and Max costs {{devin.max.month}}. Teams costs {{devin.teams.month}} for up to {{devin.teams.max_seats}} people. See how shared credits compare with five Pro plans.",
   "keyword": "devin pricing",
   "keywords": [
     "devin pricing",
@@ -13,7 +13,7 @@
     "devin pro price",
     "devin teams pricing"
   ],
-  "answer": "devin costs {{devin.pro.month}} a month on pro and {{devin.max.month}} on max. a team pays {{devin.teams.month}} a month in total, for up to {{devin.teams.max_seats}} people, plus the credits they use. there is a $0 plan with a light quota. pro is the first with cloud agents. devin can also run on your chatgpt plan, which may save you the bigger tier.[^devin-pricing]",
+  "answer": "devin costs {{devin.free.month}} a month on free, {{devin.pro.month}} on pro and {{devin.max.month}} on max. on devin teams, the full {{devin.teams.month}} monthly fee buys shared credits for up to {{devin.teams.max_seats}} people.[^devin-pricing] you pay extra only for credit top-ups. enterprise pricing is by quote.",
   "tags": [
     "devin",
     "coding",
@@ -34,10 +34,10 @@
     ],
     "bubble": "bring your chatgpt plan"
   },
-  "og_line": "one team price, not one per seat.",
+  "og_line": "your team shares the full monthly credit.",
   "sections": [
     {
-      "h": "the plans",
+      "h": "what does devin pro add to the free plan?",
       "show": {
         "t": "plans",
         "plans": [
@@ -53,42 +53,62 @@
           "read"
         ]
       },
-      "md": "**the team price is for the whole team.** most rivals charge that much for three or four seats."
+      "md": "**devin pro adds cloud agents and access to every model.** it also raises your agent quota. if you mainly use tab completions and inline edits, stay on free. devin puts no limit on either feature.[^devin-pricing]"
     },
     {
-      "h": "what the team price hides",
-      "md": "{{devin.teams.month}} buys the workspace. the work itself draws on shared credits you pay for as you go.[^devin-pricing]\n\n```text\n5 people on teams     {{devin.teams.month}} a month + credits used\n5 people on pro       {{times devin.pro.month 5}} a month, a quota each\n5 copilot business    {{times copilot.business.month 5}} a month, credits included\n```\n\nteams is cheap for a group that uses devin now and then. for five heavy users, price the credits before you sign."
+      "h": "how much does devin teams cost for five developers?",
+      "md": "**five developers pay {{devin.teams.month}} a month for devin teams before top-ups.** if a bug fix uses most of the shared balance on monday, everyone has less for code reviews on friday.[^devin-pricing]\n\non [github copilot business](/ai-plans/github-copilot), each seat adds credits. inviting another developer to devin teams leaves the balance unchanged.[^copilot-plans][^devin-pricing]\n\n```text\nmonthly cost for five developers\ndevin teams              {{devin.teams.month}}    shared credits\ngithub copilot business  {{times copilot.business.month 5}}    pooled ai credits\nfive devin pro plans     {{times devin.pro.month 5}}   separate quotas\n```\n\n**with {{left devin.pro.month 5 devin.teams.month}} in top-ups, devin teams costs as much as five individual pro plans.** that assumes each developer stays within their pro allowance. admins can [cap each person's spending](https://docs.devin.ai/admin/billing/self-serve#cost-controls) under **Settings**, then **Usage policies**."
     },
     {
-      "h": "pro to max is a big step",
-      "md": "**max costs {{ratio devin.max.month devin.pro.month}} times pro, and devin won't say how much more you get.** the page says \"significantly higher quotas\" and gives no number.\n\npro lets you buy extra use at api pricing. so stay on pro, buy extra in a busy month, and move up only if the extra passes {{diff devin.max.month devin.pro.month}}."
+      "h": "when is devin max worth it?",
+      "md": "**consider devin max if you regularly spend more than {{diff devin.max.month devin.pro.month}} a month on extra pro usage.** count the credits you used that month, since [unused credits carry over](https://docs.devin.ai/admin/billing/self-serve#on-demand-credits). max costs {{ratio devin.max.month devin.pro.month}} times as much as pro, but cognition doesn't say how much larger the weekly allowance is.[^devin-pricing]\n\non devin pro, you can hit the daily limit on tuesday with plenty left for the week. to finish a fix that afternoon, you can buy extra usage at api rates.[^devin-pricing] [devin max has a weekly allowance](https://docs.devin.ai/admin/billing/self-serve#how-quotas-work) with no daily cap."
     },
     {
-      "h": "the chatgpt route",
-      "md": "{{quote devin.facts.chatgpt}} appears on the free, pro, max and team offers. your chatgpt allowance then pays for the thinking. a {{chatgpt.plus.month}} plus plan next to devin pro is {{sum chatgpt.plus.month devin.pro.month}} a month, well short of max."
+      "h": "what does my chatgpt plan pay for in devin?",
+      "md": "**chatgpt covers eligible gpt requests if you have go, plus, pro or business.** [devin still bills for cloud machine time](https://docs.devin.ai/admin/billing/chatgpt#what-still-uses-your-devin-quota). if you already pay {{chatgpt.plus.month}} a month for chatgpt plus, adding devin pro brings the total to {{sum chatgpt.plus.month devin.pro.month}} a month before extra usage.[^chatgpt-pricing][^devin-pricing]\n\non devin pro, max or teams, open **Settings**, then **Connections**. choose **Continue with ChatGPT** and turn on {{quote devin.facts.chatgpt}}. each team member links their own account. on chatgpt business, an admin has to allow sharing first.\n\ndevin free doesn't normally support sharing.{{until 2027-01-04  a [limited-time offer](https://docs.devin.ai/admin/billing/chatgpt#eligibility) lets eligible free accounts claim cloud credit by 3 january 2027. you need a paid chatgpt plan and a connected github account.}}\n\ngpt requests you route through chatgpt use the same allowance as [codex](/ai-plans/codex). to cap devin's share, open **Settings** in chatgpt, then **Usage**. under **App limits**, pick a weekly percentage for devin and save.[^chatgpt-signin]"
     },
     {
-      "h": "is it the right kind of tool?",
-      "md": "- **you want to hand over a ticket and get a pull request:** that is devin's job.\n- **you code beside the agent:** claude code or codex costs the same and keeps you closer.\n- **the work is not code:** neither fits well.\n\nfor inbox, research or a daily report, dusk bot runs bots on the claude or chatgpt plan you have. it won't replace a cloud engineer, and on your own computer it stops when the computer sleeps.[^dusk-billing]"
+      "h": "do i need devin if i already pay for claude or chatgpt?",
+      "md": "**if you want help as you code, try the tool your plan includes first.** claude pro includes [claude code](/ai-plans/claude-code). chatgpt plus includes codex. each subscription costs the same per month as devin pro.[^claude-pricing][^codex-pricing]\n\nchoose devin cloud if you want to hand over a ticket and come back to review a pull request.\n\nfor inbox summaries or research, you can skip devin. we make dusk bot, a desktop app for running ai bots. it can prepare a daily report using your claude or chatgpt plan.[^dusk-start] personal use on your computer is free. work requires a license.[^dusk-billing] local [routines](/docs/routines) pause while your computer sleeps."
     }
   ],
   "faq": [
     {
       "q": "is devin free?",
-      "a": "there is a $0 plan with a light quota and limited models. it leaves out the full model list.[^devin-pricing]"
+      "a": "yes. devin free includes a small agent allowance and a limited choice of models.[^devin-pricing] for a [public github pull request](https://docs.devin.ai/admin/billing/self-serve#devin-review-and-automations-pricing), replace `github.com` with `devinreview.com` in the address. you can get a review without an account or credits."
     },
     {
       "q": "does devin charge per user?",
-      "a": "pro and max are for one person. teams is one monthly price for up to {{devin.teams.max_seats}} members.[^devin-pricing]"
+      "a": "devin pro and max are individual subscriptions. devin teams charges a flat monthly fee for up to {{devin.teams.max_seats}} members. there's no per-seat charge.[^devin-pricing]"
     },
     {
-      "q": "does devin have a yearly price?",
-      "a": "the pricing page shows monthly prices only, so we list the yearly one as not published.[^devin-pricing]"
+      "q": "can i pay for devin annually?",
+      "a": "no. devin bills pro, max and teams [monthly only](https://docs.devin.ai/admin/billing/self-serve#plan-overview).[^devin-pricing]"
     }
+  ],
+  "holds": [
+    [
+      "5 * devin.pro.month - devin.teams.month",
+      "devin.pro.month"
+    ],
+    [
+      "devin.max.month",
+      "10 * devin.pro.month"
+    ],
+    [
+      "claude.pro.month",
+      "devin.pro.month"
+    ],
+    [
+      "chatgpt.plus.month",
+      "devin.pro.month"
+    ]
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2
 }

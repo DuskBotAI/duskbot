@@ -1,10 +1,10 @@
 {
   "path": "/ai-plans/antigravity",
   "type": "plan-price",
-  "title": "Antigravity pricing: which Google plan you need, from $0",
+  "title": "Google Antigravity pricing | Free, Pro, Ultra and AI credits",
   "nav": "antigravity pricing",
   "h1": "how much does google antigravity cost?",
-  "description": "Antigravity is $0 with a weekly quota. Google AI Pro at {{gemini.pro.month}} refills every five hours and adds the bigger models. Which plan fits.",
+  "description": "Google Antigravity starts at {{gemini.free.month}}. Plus keeps the free quota. See what Pro adds for {{gemini.pro.month}} a month and how to turn off AI credit overages.",
   "keyword": "antigravity pricing",
   "keywords": [
     "antigravity pricing",
@@ -13,7 +13,7 @@
     "is antigravity free",
     "antigravity quota"
   ],
-  "answer": "antigravity costs nothing to start, with a quota that refills once a week. google ai pro at {{gemini.pro.month}} a month refills every five hours and adds the bigger gemini models. ultra starts at {{gemini.ultra_5x.month}} for the highest quota. google ai plus gives you the same antigravity tier as paying nothing, so don't buy plus for it.[^antigravity-plans]",
+  "answer": "google antigravity starts at {{gemini.free.month}} a month. google ai pro raises your weekly coding quota for {{gemini.pro.month}} a month.[^antigravity-pricing] google ai plus costs {{gemini.plus.month}} a month but keeps the free tier's quota.[^antigravity-plans] google ai ultra has the highest limits at {{gemini.ultra_5x.month}} or {{gemini.ultra_20x.month}} a month.[^google-plans][^antigravity-pricing]",
   "tags": [
     "antigravity",
     "google",
@@ -35,10 +35,10 @@
     ],
     "bubble": "skip plus for this"
   },
-  "og_line": "plus adds nothing here. pro does.",
+  "og_line": "what happens when your quota runs out.",
   "sections": [
     {
-      "h": "what each plan gives antigravity",
+      "h": "which google ai plan do i need for antigravity?",
       "show": {
         "t": "plans",
         "plans": [
@@ -54,18 +54,18 @@
           "read"
         ]
       },
-      "md": "**the clock changes at pro.** a weekly quota means one hard monday can end your week."
+      "md": "**stay on free for occasional fixes.** if you use up your quota on monday, buying plus won't shorten the wait. the extra allowance for [gemini chat](/ai-plans/gemini-limits) doesn't carry over to antigravity.[^gemini-limits][^antigravity-plans]\n\nchoose paid pro if you keep running out midweek. it also adds gemini neon, gemini carbon and claude. ultra includes the full set of partner models.[^antigravity-pricing]"
     },
     {
-      "h": "which models come with it",
-      "md": "- **$0 and plus:** gemini helium and hydrogen, the lighter pair.\n- **pro:** adds neon and carbon, plus some models from other companies.\n- **ultra:** everything, at the highest limits.[^antigravity-plans]\n\na free trial of pro may get less than paid pro. google calls it a \"lower trial entitlement\".[^antigravity-plans] judge the plan on a paid month."
+      "h": "when does my antigravity quota reset on pro or ultra?",
+      "md": "**your quota refreshes every five hours, up to a weekly limit.**[^antigravity-plans] if you use up the week's quota by thursday, the next short reset won't help.\n\nopen **Settings**, then **Usage** to see the remaining quota and reset time for each group of models. in antigravity cli, run `/usage` before starting a large job.[^antigravity-plans]\n\na `/swarm` worker that hits the limit stays paused even after the reset. message the coordinator to resume it.[^antigravity-plans]"
     },
     {
-      "h": "when the quota runs out",
-      "md": "**pro and ultra can buy ai credits. nobody else can.** overages are a switch. off means you wait for the refill. on means credits go at google's api-style prices until it comes.[^antigravity-plans]\n\nparallel agents burn quota faster, because each one makes its own calls. look at the meter before you start a big run."
+      "h": "does antigravity charge extra when i run out?",
+      "md": "**antigravity waits for the reset unless you turn on credit overages.** on personal accounts, only paid pro and ultra subscribers can buy extra usage. with overages on, antigravity automatically spends ai credits at gemini enterprise rates until your quota returns.[^antigravity-plans]\n\n- **desktop or web.** open **Settings**, then **Usage**. under **Model Credits**, turn off **Enable AI credit overages**.\n- **antigravity cli.** the cli can inherit the desktop setting. run `/config` and turn off **Use AI Credits**.[^antigravity-plans]\n\nif you use credits, open **See Activity** under **Model Credits**. compare last month's spending on antigravity credits with the {{diff gemini.ultra_5x.month gemini.pro.month}} monthly price gap between pro and ultra {{gemini.ultra_5x.usage_x}}x. count only the credits you expect ultra's higher quota to replace.[^antigravity-plans][^google-plans]"
     },
     {
-      "h": "by the token instead",
+      "h": "when is a gemini api key cheaper than pro?",
       "show": {
         "t": "breakeven",
         "plans": [
@@ -76,34 +76,40 @@
           "gemini-helium"
         ]
       },
-      "md": "**a gemini api key skips the plan.** there is no seat fee, and you pay for tokens.[^antigravity-plans]"
+      "md": "**in our example, the api bill passes pro's {{gemini.pro.month}} monthly price in hour {{up1 gemini-4-carbon coding gemini.pro.month}} on gemini carbon.** on gemini helium, it crosses that line in hour {{up1 gemini-helium coding gemini.pro.month}}. the estimates use unrounded api rates. pro doesn't guarantee that many coding hours.[^gemini-api][^antigravity-plans]\n\na personal gemini api key covers local gemini sessions. you pay per token with no seat fee. google one credits don't cover these charges. track spending in google ai studio.[^antigravity-plans]"
     },
     {
-      "h": "work accounts",
-      "md": "a normal google workspace seat does not include antigravity use.[^antigravity-plans] a company needs a gemini team seat, from {{gemini.team.year_month}} a month paid yearly, or pay as you go.[^google-plans]"
+      "h": "does google workspace include antigravity?",
+      "md": "**no. a standard workspace seat doesn't include antigravity usage.** your admin can set up pay-as-you-go billing with prepaid credits.[^antigravity-plans]\n\ngemini team standard includes usage for {{gemini.team.year_month}} per person per month with annual billing. the monthly plan costs {{gemini.team.month}} per person.[^google-plans]"
     },
     {
-      "h": "running it for you",
-      "md": "antigravity is an editor and a set of agents you start. for a job that runs each morning and tells you about it on your phone, you want something around it.\n\ndusk bot does that part and can think with gemini on your own sign-in. google's terms limit how a personal plan may be used by other software, so an api key is the safer choice there.[^dusk-start]"
+      "h": "do i need pro to schedule a coding task?",
+      "md": "**no. antigravity includes scheduled tasks and mobile access on the free plan.** for a recurring code review, start there.[^antigravity-pricing]\n\nwe make dusk bot, a desktop app for running ai bots. it can use your gemini sign-in to [summarise github issues](/routines/github-issue-triage) each morning.[^dusk-start] you can read the summary on your phone. on your computer, the [routine](/docs/routines) runs only while the app is open and the computer is awake.\n\ncheck [google's rules for other apps](https://antigravity.google/docs/faq) before using a personal plan. if you use an api key, your ai provider bills you separately.[^dusk-billing]"
     }
   ],
   "faq": [
     {
-      "q": "is antigravity free?",
-      "a": "yes, to start. the $0 tier has a weekly limit and two lighter gemini models.[^antigravity-plans]"
+      "q": "is google antigravity free?",
+      "a": "yes. the {{gemini.free.month}} tier includes gemini helium and gemini hydrogen in the editor and antigravity cli. you can run agents in parallel on the free plan.[^antigravity-plans]"
     },
     {
-      "q": "does google ai plus help with antigravity?",
-      "a": "not in the plan table. google lists free and plus together, with the same weekly quota.[^antigravity-plans]"
+      "q": "how many prompts do i get in antigravity?",
+      "a": "there's no fixed prompt count. asking why a test failed can use less quota than asking an agent to fix it and rerun the suite. parallel agents use quota faster because each makes its own model calls.[^antigravity-plans]"
     },
     {
-      "q": "is antigravity the new gemini cli?",
-      "a": "for personal plans, yes. google moved free, pro and ultra accounts from gemini cli to the antigravity cli on june 18, 2026.[^gemini-cli]"
+      "q": "why can't i use claude on my google ai pro trial?",
+      "a": "on personal plans, claude sonnet and opus require paid pro or ultra. a standard pro trial can also have less quota and fewer gemini models. trials bundled with eligible premium devices get paid pro's gemini access.[^antigravity-pricing][^antigravity-plans]"
+    },
+    {
+      "q": "did antigravity cli replace gemini cli?",
+      "a": "yes, for personal accounts. {{gemini.facts.cli_moved}}. free individual access moved the same day.[^gemini-cli]"
     }
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2
 }

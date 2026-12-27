@@ -303,7 +303,7 @@ test('a page as markdown keeps a real screenshot\'s words, and its table in one 
 
 test('a copy button copies the message, not the label above it', () => {
   // pages.js copies the first code or p in the box
-  const html = fs.readFileSync(path.join(site, 'public', 'landing', 'integrations', 'gmail', 'send-email', 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(site, 'public', 'landing', 'integrations', 'github', 'create-an-issue', 'index.html'), 'utf8');
   const box = /<div class="code seo-copy labelled">([\s\S]*?)<\/div>/.exec(html)[1];
   assert.match(box, /paste this into a chat with your bot/);
   assert.equal(/<(code|p)\b/.exec(box)[1], 'code');
@@ -326,4 +326,17 @@ test('a figure keeps its words in the page and in its markdown, and a page shows
     for (const f of drawn) { assert.doesNotMatch(f.html, /\sstyle=/); assert.match(f.html, /role="img" aria-label="[^"]{8,}"/); }
   }
   assert.throws(() => draw({ path: '/x', figures: [1, 2, 3] }), /2 at most/);
+});
+
+test('composed scenes: neighbours on a hub never share a sky and a drawing, a page keeps its picks, and no price is drawn', async () => {
+  const { assign } = await import('../art/picks.mjs');
+  const { compose, sides } = await import('../art/compose.mjs');
+  const topics = ['telegram', 'discord', 'slack', 'whatsapp', 'memory', 'plugins', 'mcp', 'hooks', 'sandbox', 'docker', 'commands', 'review', 'not-working', 'command-not-found', 'ollama', 'settings'];
+  const pages = topics.map((t) => ({ path: `/guides/openclaw-${t}`, type: 'guide', art: { bubble: 'what now?' } }));
+  const first = assign(pages);
+  for (let i = 1; i < pages.length; i++) { const [a, b] = [first[pages[i - 1].path], first[pages[i].path]]; assert.notEqual(a.look, b.look); assert.notEqual(a.cast, b.cast); assert.ok(a.group !== b.group || a.v !== b.v); }
+  const later = assign([{ path: '/guides/openclaw-aaa', type: 'guide' }, ...pages], first);
+  for (const p of pages) assert.deepEqual(later[p.path], first[p.path]);
+  assert.deepEqual(sides('/vs/claude-vs-claude-code'), ['Claude', 'Claude Code']);
+  assert.doesNotMatch(compose({ ...pages[0], art: { bubble: 'only $5' } }, first[pages[0].path], { base: '', font: '' }).html, /\$5/);
 });

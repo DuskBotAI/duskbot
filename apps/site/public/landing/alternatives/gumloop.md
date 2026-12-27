@@ -37,7 +37,7 @@ a work license costs $12 a month plus any ai charges. [6] keep gumloop if you ne
 | Zapier Free [17] [19] | $0 | 100 tasks a month. each classic zap has one trigger and one action |
 | Zapier Professional [17] | from $19.99 a month, billed annually | 750 tasks a month at this price, with multi-step zaps |
 
-see also: [relevance ai alternatives](https://dusk.bot/alternatives/relevance-ai)
+see also: [relevance ai alternatives](https://dusk.bot/alternatives/relevance-ai), [sintra alternatives](https://dusk.bot/alternatives/sintra)
 
 ## how many runs do 20,000 gumloop credits buy?
 

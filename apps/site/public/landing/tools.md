@@ -28,3 +28,5 @@ you type six numbers:
 it then shows a month of each, with your time counted. dusk bot is free to run on your own computer or [your own server](https://dusk.bot/docs/your-own-server). dusk cloud is a flat $20 a month on plus or $50 on pro, and we do the upkeep ([pricing](https://dusk.bot/pricing)).
 
 every sum runs in your browser, and the page shows the arithmetic one step per line, so you can check it against your own bill.
+
+three more that live here: [when does my limit reset](https://dusk.bot/tools/usage-reset) for claude, codex and chatgpt, a [token counter](https://dusk.bot/tools/token-counter), and [which ai is down right now](https://dusk.bot/status).

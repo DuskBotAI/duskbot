@@ -1,38 +1,38 @@
 ---
-title: "YouTube AI assistant for comments and channel reviews"
-description: "Review YouTube comments, playlists and channel data with dusk bot. See available caption actions, three routines and the limits on video summaries."
+title: "Can a free YouTube comment bot draft replies without posting?"
+description: "Find unanswered questions with a YouTube comment bot that’s free for personal use on your computer. Draft replies in chat and choose when to post."
 url: https://dusk.bot/integrations/youtube
 ---
 
-# a youtube assistant for the work around your videos
+# can i use a youtube comment bot for free?
 
-**your next video idea may already be sitting in the comments.** a dusk bot can collect viewer questions, group recurring topics and bring you the comments behind them.
+**with youtube set to read only, dusk bot can group viewer questions and draft replies in chat without posting.**
 
-by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/youtube#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/youtube#how-made)
 
-it also reads video details and playlists with the ai you choose. spoken-content summaries need downloadable captions; that action requires video ownership, so a link alone is not enough.
+the desktop app is free for personal use on your computer. a work license costs $12 a month. [4] if you enable replies, a new bot on **Full access** can send up to 25 messages, comments and posts a day without asking.
 
 ## what a bot can do in YouTube
 
-**turn the work around your videos into a list you can act on.**
+**youtube sends the bot up to 5 replies with each comment thread.** [6] your answer could be the sixth.
 
-- comments show what viewers keep asking.
-- playlists show the videos in your series.
-- video details give you titles and descriptions to review.
-- captions, when available, give you the spoken content for a summary.
+before drafting a reply, ask the bot to compare the number of replies it sees with youtube’s total. if the counts differ, have it fetch the rest with **List Comments**.
+
+the table and setup steps assume you’ve set **Sending on your behalf** to **Ask every time**. [3] turn it on before you allow replies.
 
 | action | dusk bot treats it as | what you would use it for |
 | --- | --- | --- |
-| List channel videos | read | **find the uploads.** collect videos from the channel you name. |
-| Video Details Batch | read | **spot outdated descriptions.** read the details of selected videos together. |
-| List Comment Threads | read | **gather viewer questions.** read comment threads for the chosen videos. |
-| List Comments | read | **read the replies.** inspect individual comments needed for a response review. |
-| List Playlist Items | read | **review a lesson series.** list the videos in the playlist you give it. |
-| List captions | read | **find the caption track.** see what the connection returns for your video. |
-| Download YouTube caption track | change | **download an owned track.** get caption text when your account owns the video. |
-| Insert Comment Reply | send: emails wait for your yes, the rest can go out alone | **answer a viewer.** send a reviewed reply under the sending rule. |
+| List Comment Threads | read | read 20 threads per page by default, newest first. ask for more pages to include older questions. [7] |
+| List Comments | read | fetch replies using the original comment’s id. |
+| Insert Comment Reply | send: emails wait for your yes, the rest can go out alone | post a reply under the viewer’s comment. **Ask every time** holds it for your approval. |
+| List channel videos | read | give the bot your channel handle to find your uploads. |
+| Video Details Batch | read | read several titles and descriptions together to find outdated links. |
+| List Playlist Items | read | compare the videos in a playlist with your lesson plan. |
+| List captions | read | find the track id for the language you want. |
+| Download YouTube caption track | change | get the text of an accessible caption track on a video you own. |
+| Update video | change | replace an old link in the description. leave tags out of the request to keep them. an empty list removes them all. |
 
-composio, the connection service behind dusk bot's apps, lists **68 YouTube actions** (version 20261101_00, read 12 november 2026 [4]). dusk bot treats 31 as reads, 6 as sends and 31 as changes.
+composio, the connection service behind dusk bot's apps, lists **68 YouTube actions** (version 20261101_00, read 12 november 2026 [12]). dusk bot treats 31 as reads, 6 as sends and 31 as changes.
 
 only actions starting with a read word (get, list, search) count as reads, so a read-only bot can't call the rest. a send reaches people or moves money, like post comment on video.
 
@@ -45,111 +45,116 @@ on a new bot an email or a payment waits for your **Allow**. other sends go out,
 3. choose which bots may use it, and whether each may only read or may also change things. your bookkeeper doesn't need your YouTube.
 4. ask in plain words. reading and drafting happen freely. a new bot shows you an email before it goes; to see messages, comments and posts first too, set **Sending on your behalf** to **Ask every time**.
 
-**start with the questions under one video.**
+**choose read only for drafts.** [1] in **Connect apps**, link your own composio account and sign in to youtube. pick claude, chatgpt or a model that comes with dusk bot. [5]
 
-connect youtube with read access and name the channel or videos. leave replies and moderation out of that first job.
+paste a video link from your channel into chat with this request.
 
-for captions, allow the download action separately: dusk counts it as a change, so read only blocks it. your account must still own the video; extra app access does not bypass that requirement.
+```
+read the questions under this video. fetch any replies missing from the thread preview. skip questions my channel has answered. if a thread is incomplete, flag it for me. otherwise, show the original question and a draft reply here. don’t post or moderate anything.
+```
 
-see also: [claude connectors](https://dusk.bot/guides/claude-connectors)
+see also: [x (twitter)](https://dusk.bot/integrations/twitter), [claude connectors](https://dusk.bot/guides/claude-connectors)
 
 ## routines to copy
 
-**have the useful bits ready for the next recording.** keep video links, lesson lists and current contact details in project files. these routines bring the review to chat without publishing or moderating.
+**all three routines work with read-only access.** put the links and notes in the bot’s project folder. send the message, then open the routine in the bot’s side panel. choose **Run now** to see the result in chat. [2]
 
-### viewer question notebook
-
-```
-every tuesday at 10, read the beginner-series video links in the project’s youtube-review file. gather their youtube comment threads. group practical questions by topic, with the video and comment behind each. return the notebook here. never reply or moderate comments.
-```
-
-tuesdays at 10:00 · a topic notebook for the next recording
-
-### playlist coverage check
+### what should i cover in the next video?
 
 ```
-on the first friday of each month at noon, read the onboarding playlist link and lesson checklist in the project folder. list its youtube videos and compare their titles with that checklist. show possible missing topics here. flag title gaps for a lesson review; do not assume the lesson itself is missing. never change the playlist.
+every tuesday at 10 am, read the last 7 days of youtube comments on the beginner videos in my youtube-review file. group repeated questions by topic. show the video link and the viewer’s words for each one. read the replies and flag questions my channel already answered. put the list here. don’t reply or moderate.
 ```
 
-first friday monthly at 12:00 · a playlist review with possible topic gaps
+tuesdays at 10:00 · recurring questions with the original comments
 
-### video description housekeeping
+### which lessons are hard to find?
 
 ```
-every thursday at 3, read video links from the project’s description-review file. compare their youtube descriptions with the current contact address and resource links in that file. show mismatches beside the current wording here. never update the videos.
+at noon on the first friday of each month, open the youtube playlist linked in my lesson plan. compare each topic in the plan with the video titles. if no title mentions a topic, show me the closest match here so i can watch it before recording a replacement. leave the playlist alone.
 ```
 
-thursdays at 15:00 · description mismatches beside the current wording
+first friday monthly at 12:00 · topics to look for inside the lessons
+
+### which descriptions still point to the old files?
+
+```
+every thursday at 3 pm, read the youtube descriptions for the videos in my description-review file. compare the contact address and resource links with the current ones in that file. for each mismatch, show the video, the old line and its replacement here. if everything matches, stay quiet. don’t edit any videos.
+```
+
+thursdays at 15:00 · old and proposed wording side by side
 
 ## what it asks you first
 
-**a viewer will read the reply as yours.** comments and replies count as sends.
+a new bot starts on **Full access**. emails through connected apps still wait for your yes. messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first. [3]
 
-a new bot starts on **Full access**, where comments and replies can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.
+**to reply without starting new threads**, allow **Insert Comment Reply** alongside **List Comment Threads** and **List Comments**. leave **Post Comment on Video** off. these rules cover connected apps only. they won’t stop a bot from clicking a post button on a website.
 
-video edits, playlist changes and moderation use different rules. read-only access blocks them. if you allow writes, choose the exact actions and say "ask me before you change anything". the question notebook can stay read only.
+read only also blocks moderation, playlist changes and edits to video details. if you allow any of those actions, choose **Ask for approval** to review each change. [3]
+
+![A bot's Permissions screen in dusk bot: before it acts is set to Ask for approval, and emails, messages and posts are set to Ask every time.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
+
+choose Ask every time for youtube replies and Ask for approval for changes to video descriptions.
 
 ## what it cannot do
 
-- **summaries need caption text.** downloading it requires video ownership and a track the connection can access.
-- **use titles and comments for a details review.** they cannot tell you what the speaker said.
-- **allow caption download separately.** dusk counts it as a change, which read-only access blocks.
-- **a sleeping laptop misses scheduled reviews.** local jobs need dusk running on an awake computer. dusk cloud provides a host that stays on.
+- **the bot can’t diagnose a broken link from a complaint alone.** open the link while signed out. you might see a request for access instead of a missing file.
+- **titles alone can’t tell you which lessons to record.** a video may cover a topic without naming it. watch the closest match first.
+- **local routines pause when your computer sleeps or you close dusk bot.** a routine you missed by less than 12 hours runs once when you return. dusk bot skips older runs. dusk cloud wakes up for scheduled runs. [2]
 
-## viewer questions can shape the next recording
+## do i need a bot to find unanswered youtube comments?
 
-**make the next recording answer a question people actually asked.** group repeated viewer questions and keep the original comment beside each summary. read the tone and context before choosing a topic. a reported problem alone cannot tell you what caused it.
+**no. for a quick search, use youtube studio.** on your computer, open **Community** and select **Published**. filter by questions and response status. [8]
 
-[market research](https://dusk.bot/use-cases/market-research) covers broader topic work. for a [newsletter](https://dusk.bot/use-cases/newsletter), keep caption evidence separate from your own commentary.
+open the three-dot menu on a published comment and choose **Find similar comments**. youtube looks back 90 days for similar comments. to find older ones, search by keyword. [8]
 
-see also: [x (twitter)](https://dusk.bot/integrations/twitter)
+use dusk bot if you want a weekly list across videos. for [market research](https://dusk.bot/use-cases/market-research), keep each viewer’s wording beside the topic so you can tell a request from a complaint.
 
-## choose the review you need
+## can claude summarise any youtube video from a link?
 
-**for channel planning, comments and video details may be plenty.** ask for a question list or description review by name. you can get useful work without a transcript.
+**no. claude needs caption text to summarise what the speaker said.** a link alone isn’t enough. this youtube connection can only download accessible tracks on videos your account owns.
 
-for a spoken-content summary, get the caption track and text first. if the download fails, have the bot say so and stop that summary. titles and comments cannot stand in for the words spoken.
+1. ask the bot to list caption tracks for the video.
+2. allow **Download YouTube caption track** separately. dusk bot counts this download as a change, so read only blocks it.
+3. ask it to download the text using the caption track id. the video id won’t work.
 
-## mistakes people make
-
-**asking for a summary when only the title came back**
-
-require caption text first. if unavailable, stop or request a details review.
-
-**treating a playlist-title gap as a missing lesson**
-
-read the actual lesson before planning a replacement.
-
-ask for the comment behind every topic. a viewer’s own words are a better brief than a guess.
+if the download fails, skip the summary. you can still review titles, descriptions and comments. if you use captions for a [newsletter](https://dusk.bot/use-cases/newsletter), keep the speaker’s words separate from your commentary.
 
 ## questions
 
-### can claude summarise any youtube video here?
+### do i need a paid ai plan to use a youtube comment bot?
 
-**no, caption access must succeed first.** this download action requires ownership of the video. if the bot has only titles and descriptions, it should say that and review those details.
+**no. the dusk bot desktop app comes with free models.** if you use your own ai plan, your provider bills you separately. [5] the youtube connection needs your own composio account. its free plan includes 10,000 tool calls a month. [9] reading a page of threads and fetching more replies use separate calls.
 
-### can it answer comments for me?
+### can a youtube bot reply to comments for me?
 
-**yes, use the reply action for an answer you reviewed.** keep sending on **Ask every time** for replies you want to approve. [3] the question routine only reads.
+**yes, if you allow the reply action.** set **Sending on your behalf** to **Ask every time** to review each reply through the youtube connection. [3] avoid posting the same promotion across videos. youtube treats repetitive comments meant to drive traffic as spam. [10]
 
-### what can it do besides video summaries?
+### can it edit videos?
 
-**get viewer questions and channel housekeeping into a short list.** group recurring questions, compare playlist titles with a lesson plan or find descriptions with outdated links.
+**the youtube connection can edit titles, descriptions and tags. it can’t cut footage.** to trim a video under 6 hours long, open **Content** in youtube studio on a computer. select the video, then **Editor** and **Trim & cut**. you keep the same link, views and comments. [11]
 
 ## sources
 
 1. [dusk bot docs: files and apps](https://dusk.bot/docs/files-and-apps)
 2. [dusk bot docs: routines](https://dusk.bot/docs/routines)
 3. [dusk bot docs: approval and sending](https://dusk.bot/docs/computer)
-4. [composio, YouTube toolkit (catalog version 20261101_00)](https://docs.composio.dev/toolkits/youtube), checked 12 november 2026
+4. [dusk bot personal use and work licenses](https://dusk.bot/docs/account-and-billing)
+5. [dusk bot models and ai costs](https://dusk.bot/docs/faq)
+6. [youtube data api, reply counts and missing replies](https://developers.google.com/youtube/data/reference/rest/v3/commentThreads), checked 28 december 2026
+7. [youtube data api, comment order and page size](https://developers.google.com/youtube/data/reference/rest/v3/commentThreads/list), checked 28 december 2026
+8. [youtube help, finding and answering comments in studio](https://support.google.com/youtube/answer/9482367?co=GENIE.Platform%3DDesktop&hl=en), checked 28 december 2026
+9. [composio free plan and monthly tool calls](https://composio.dev/pricing/for-you), checked 28 december 2026
+10. [youtube help, comment spam](https://support.google.com/youtube/answer/2801973?hl=en), checked 28 december 2026
+11. [youtube help, trimming a video in studio](https://support.google.com/youtube/answer/9057455?hl=en), checked 28 december 2026
+12. [composio, YouTube toolkit (catalog version 20261101_00)](https://docs.composio.dev/toolkits/youtube), checked 12 november 2026
 
 ## read next
 
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
-- [**put a clear test update on a jira issue** test evidence where the team can read it.](https://dusk.bot/integrations/jira/add-comment)
-- [**add new airtable rows without rewriting existing records** the sign-in sheet becomes attendance rows.](https://dusk.bot/integrations/airtable/create-records)
-- [**ask what an asana task actually says** the task details before you begin.](https://dusk.bot/integrations/asana/get-a-task)
-- [**find the canva design someone shared with you** the shared design you were trying to find.](https://dusk.bot/integrations/canva/list-user-designs)
-- [**make a real excel table from the range you choose** a table with its boundaries agreed.](https://dusk.bot/integrations/excel/add-table)
+- [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
+- [**how do i create a github issue with ai?** search for the symptom before you file.](https://dusk.bot/integrations/github/create-an-issue)
+- [**how do i search github issues and pull requests with ai?** from a bug report to the proposed fix.](https://dusk.bot/integrations/github/search-issues-and-pull-requests)
+- [**how do i use ai to label gmail messages in bulk?** archive the notices. keep the replies.](https://dusk.bot/integrations/gmail/batch-modify-gmail-messages)
+- [**can ai draft gmail replies without sending them?** one draft per unanswered thread.](https://dusk.bot/integrations/gmail/create-email-draft)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

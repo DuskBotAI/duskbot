@@ -1,17 +1,17 @@
 {
   "path": "/ai-plans/is-claude-pro-worth-it",
   "type": "plan-choice",
-  "title": "Is Claude Pro worth it? What it adds over free, in numbers",
+  "title": "Is Claude Pro worth it? When to upgrade from Free",
   "nav": "is claude pro worth it",
   "h1": "is claude pro worth {{claude.pro.month}} a month?",
-  "description": "Claude Pro adds Opus, Claude Code and research for {{claude.pro.month}} a month. When it pays for itself, when the $0 plan is enough, and when to buy the year.",
+  "description": "Claude Pro costs {{claude.pro.month}} a month. See which limits it raises, when Free is enough and why Claude Code can still appear on a separate bill.",
   "keyword": "is claude pro worth it",
   "keywords": [
     "is claude pro worth it",
     "claude pro worth it",
     "claude pro vs free"
   ],
-  "answer": "claude pro is worth it if you write, code or work with long files most weeks. it adds opus, claude code, research and scheduled tasks, and a bigger allowance. it isn't worth it for a few questions a day, because the $0 plan has sonnet, web search, files and memory. claude code alone can repay the {{claude.pro.month}} in about {{jobs claude-opus-5-6 coding claude.pro.month}} hours of coding.[^claude-pricing]",
+  "answer": "claude pro is worth {{claude.pro.month}} a month if you need claude code or opus, or if free keeps cutting you off mid-draft. for occasional questions and edits, stay on free.[^claude-pricing] try pro during a busy month before paying {{claude.pro.year}} for a year. a long session in claude code leaves less of your weekly allowance for chat.[^claude-code-plan]",
   "tags": [
     "claude",
     "worth it",
@@ -32,10 +32,16 @@
     ],
     "bubble": "free is better than you think"
   },
-  "og_line": "one good coding week pays for it.",
+  "og_line": "chat and claude code share a limit.",
+  "holds": [
+    [
+      "claude.pro.year",
+      "10 * claude.pro.month"
+    ]
+  ],
   "sections": [
     {
-      "h": "what pro adds",
+      "h": "what does claude pro add to free?",
       "show": {
         "t": "versus",
         "plans": [
@@ -50,14 +56,22 @@
           "read"
         ]
       },
-      "md": "**the $0 plan is not a demo.** it searches the web, makes files, remembers and connects to apps. so compare against that, not against nothing."
+      "md": "**claude pro raises your session and weekly limits.** you also get access to opus.[^claude-pricing]\n\n- **coding.** free can run code you paste into a chat. pro adds claude code, which works on your project in a terminal or supported editor.[^claude-pricing][^claude-code-plan]\n- **reports.** free can search the web and create files. pro adds research and lets you schedule a report to run every week.[^claude-pricing]\n- **projects and apps.** pro lets you keep more projects. it also adds claude in chrome, microsoft 365 and google workspace (beta).[^claude-pricing]"
     },
     {
-      "h": "only on pro and up",
-      "md": "- opus, the stronger model\n- claude code, in the terminal and your editor\n- research\n- scheduled tasks\n- claude in chrome, and in microsoft 365 and google workspace\n- more than five projects[^claude-pricing]\n\nread that list again. if you'd use two of them weekly, buy it."
+      "h": "is claude pro worth it for writing or long documents?",
+      "md": "**try pro if free keeps making you wait halfway through revisions.** a long document alone is a poor reason to upgrade. anthropic lists the same maximum chat length for free and pro. how much fits depends on the model.[^claude-pricing]\n\n- **conversation too long?** start a new chat with your latest draft and the edits you still want.\n- **waiting for a reset?** a new chat won't help. you've hit a usage limit that applies across chats.[^claude-limits]"
     },
     {
-      "h": "when claude code pays for the plan",
+      "h": "how many messages do you get with claude pro?",
+      "md": "**anthropic doesn't promise a fixed number of messages on pro.** longer chats and larger files use more of your allowance. your choice of model matters too.[^claude-pricing]\n\nopen **settings**, then **usage**. the clock under **current session** starts with your first message. the weekly reset has its own fixed day and time.[^claude-limits]\n\nsuppose you hit your weekly limit in claude code on wednesday. if your week resets on friday, a new session on thursday still won't let you chat on your plan.[^claude-code-plan] if this happens most weeks, [compare pro and max](/ai-plans/claude-pro-vs-max)."
+    },
+    {
+      "h": "should i pay monthly or yearly for claude pro?",
+      "md": "**pay yearly only if you expect to need pro for more than {{months claude.pro}} months.** at {{months claude.pro}} months the two options cost the same. for a full year, paying up front saves {{save claude.pro}}.[^claude-pricing]\n\n```text\n8 months of classes     {{times claude.pro.month 8}}\na year up front         {{claude.pro.year}}\na year paid monthly     {{year12 claude.pro}}\n```\n\nanthropic can change usage limits during the year.[^claude-limits]"
+    },
+    {
+      "h": "is claude code cheaper on pro or on the api?",
       "show": {
         "t": "breakeven",
         "plans": [
@@ -69,38 +83,40 @@
           "claude-haiku-5-5"
         ]
       },
-      "md": "**on an api key, these jobs would cost you this.**"
+      "md": "**in our opus example, the api costs less for up to {{jobs claude-opus-5-6 coding claude.pro.month}} full hours of coding a month.** each hour costs about {{job claude-opus-5-6 coding}}. the next full hour pushes the api bill above {{claude.pro.month}}.[^claude-api]\n\nanthropic doesn't guarantee a number of coding hours on pro. if you already pay by the token, compare the fee with the part of your api bill you could move to pro."
     },
     {
-      "h": "worth it, by person",
-      "md": "| you are | pro? |\n| --- | --- |\n| a developer, any level | yes |\n| a writer or analyst with long files | yes |\n| a student with two essays a month | try $0 first |\n| someone who asks it things on the phone | no |\n| a heavy user who hits limits daily | yes, then look at max |"
+      "h": "why did claude charge me extra on pro?",
+      "md": "**usage credits and api calls can both add to your bill.**\n\n- **“now using credits”** means claude has switched to paid usage at api rates. to cap monthly spending, open **settings**, then **usage** and choose **adjust limit** under **usage credits**.[^claude-credits] on pro, fable uses paid credits even if you have regular usage left.[^claude-pricing]\n- **a separate api bill** can come from an old key. if your terminal has `ANTHROPIC_API_KEY` set, claude code uses that key. to use pro, unset the variable and run `/login` in claude code with your pro account.[^claude-code-plan]"
     },
     {
-      "h": "buy the month before the year",
-      "md": "the year saves {{save claude.pro}}, and it pays off after {{months claude.pro}} months. but anthropic says it may change limits at its discretion.[^claude-limits] and rivals ship something new each month.\n\nuse the first month as the test. if you opened it on 15 days or more, buy the year."
-    },
-    {
-      "h": "a second job for the same plan",
-      "md": "you pay for pro at 3am as well. claude has its own scheduled tasks. dusk bot adds bots you text, each with its own memory and job, using claude code under your sign-in. they share your limit, so one small routine is plenty on pro. the app costs nothing for personal use on your computer.[^dusk-billing]"
+      "h": "do i need dusk bot to schedule tasks on claude pro?",
+      "md": "**no. for a weekly report, use claude pro's own scheduled tasks.**[^claude-pricing]\n\nwe make dusk bot, a desktop app for running ai bots. use it if you want to text a writing tutor and a coding assistant that each keep their own memory.[^dusk-start] when they run claude code under your pro sign-in, their routines use your claude allowance.[^claude-code-plan]\n\ndusk bot is free for personal use on your computer. work use requires a license.[^dusk-billing] local routines need your computer awake and the app open."
     }
   ],
   "faq": [
     {
-      "q": "is claude's $0 plan enough?",
-      "a": "for light use, yes. it has sonnet and haiku, web search, files, memory and connectors, with a limited allowance.[^claude-pricing]"
+      "q": "is claude free enough for everyday use?",
+      "a": "yes, if you finish your work without hitting a limit. the {{claude.free.month}} plan includes sonnet and haiku. you can search the web, create files and connect apps. claude also remembers details across chats.[^claude-pricing]"
     },
     {
       "q": "does claude pro include claude code?",
-      "a": "yes, and it counts toward the same limit as your chats.[^claude-code-plan]"
+      "a": "yes. sign in to claude code with your pro account to use your subscription in a terminal or supported editor. coding and chat count toward the same limits.[^claude-code-plan]"
+    },
+    {
+      "q": "does claude pro get priority at busy times?",
+      "a": "anthropic's pages disagree. its pricing table lists priority access for max and ultra only.[^claude-pricing] its pro help page lists it for pro too.[^claude-pro]"
     },
     {
       "q": "is claude pro worth it for students?",
-      "a": "if you code or work through long readings weekly, yes. the plan pages we read show no student price."
+      "a": "start with free for essays and reading notes. try a month of pro if you need claude code for a course or keep hitting a limit while revising. anthropic's individual plans list no student price.[^claude-pricing]"
     }
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2
 }

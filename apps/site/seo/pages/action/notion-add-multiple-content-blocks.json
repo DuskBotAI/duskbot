@@ -27,9 +27,7 @@
     "notion"
   ],
   "related": [
-    "/integrations/notion",
-    "/integrations/notion/create-notion-page",
-    "/integrations/notion/replace-page-content"
+    "/integrations/notion"
   ],
   "art": {
     "logo": "notion",

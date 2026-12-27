@@ -1,22 +1,22 @@
 {
   "path": "/use-cases/invoice-follow-up",
   "type": "use-case",
-  "title": "AI invoice follow-up: draft reminders, check the evidence",
+  "title": "AI invoice follow-up with Stripe and Gmail",
   "nav": "invoice follow-up",
-  "h1": "an invoice follow-up bot that leaves reminders for review",
-  "description": "Copy an invoice follow-up routine using Gmail or Stripe evidence. Get reminder drafts, disputed items and gaps, without automatic sends or payments.",
-  "keyword": "ai invoice processing",
+  "h1": "how can i use ai to follow up on overdue invoices?",
+  "description": "Match Stripe invoices to Gmail replies and draft a polite reminder. Copy the prompt and see which email to hold when a client reports a £480 transfer.",
+  "keyword": "ai invoice follow-up",
   "keywords": [
-    "ai invoice automation",
-    "ai bookkeeping agent",
-    "ai bookkeeping"
+    "overdue invoice reminder email",
+    "automated invoice reminders",
+    "ai invoice processing"
   ],
-  "answer": "**spend monday chasing the right invoices instead of assembling the evidence.** let the bot read gmail threads or stripe invoices and draft reminders in chat. amounts, recipients and payment details sit beside each draft. keep the apps read only. before sending, look at live payment status: money can arrive outside the records the bot can see.",
-  "updated": "2026-11-12",
+  "answer": "ask ai to match stripe invoices to gmail replies by invoice number and draft reminders in chat. a work license for dusk bot costs $12 a month.[^6] keep both connections read only. before emailing a client, confirm the agreed due date has passed and they still owe the money. if two invoices are for £480, the transfer amount alone won’t tell you which one they paid.",
+  "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
-    "at": "2026-11-12"
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "tags": [
     "invoices",
@@ -32,7 +32,7 @@
     "/integrations/stripe/retrieve-invoice",
     "/integrations/gmail",
     "/integrations/stripe",
-    "/routines/weekly-receipts-sweep"
+    "/use-cases/expense-reports"
   ],
   "art": {
     "props": [
@@ -41,110 +41,107 @@
     ],
     "bubble": "reminders for your review"
   },
-  "og_line": "the invoice, the evidence, the reminder.",
+  "og_line": "two £480 invoices and one bank transfer.",
   "routine": {
-    "intro": "**get the reminder beside the reason to send it.** use gmail for conversations, stripe for invoices held there, or both. keep access read only and reminder text in chat.",
-    "message": "every monday at 9:45, review invoice evidence in my named work gmail, stripe account or both. put the review here only.\n\nfor each apparently overdue invoice, show its reference, customer, amount, currency, due date and evidence source. include the latest available payment information. read recent replies for payments, disputes or changed due dates. put unclear cases under \"resolve before chasing\". silence in email does not prove nonpayment.\n\ndraft a short reminder only where unpaid status is clear and no dispute remains open. leave recipient details for me to verify. never send, save gmail drafts, edit invoices or move money. never charge, refund or transfer. do not add fees or payment links.",
-    "when": "mondays at 9:45, using the accounts you named",
-    "needs": "gmail, stripe or both, read only; all review text and reminder drafts stay in chat",
-    "output": "fictional invoice review\n\nready for review: hannah at briarwake, invoice ac-104, £480, due 5 november. stripe shows unpaid. no later payment reply found.\n\ndraft: hi hannah, a quick question about invoice ac-104 for £480, due 5 november. could you let me know its payment status? thanks.\n\nresolve before chasing: felix at tarnbasket says payment was made. the mail does not confirm receipt. hold the reminder until someone looks at the payment record.\n\nverify the recipient and live payment status before sending."
+    "intro": "**use this routine for invoices you sent.** for bills you receive, [microsoft ai builder can extract the figures](#how-do-i-use-ai-to-process-invoices-i-receive).[^10]\n\nopen **Connect apps** in dusk bot, a desktop app for running ai bots. link [stripe](/integrations/stripe) and [gmail](/integrations/gmail) through your own composio account. set each connection to read only for this bot.[^2]\n\nreplace “work” with your account labels. send the message once and review the schedule on the card.[^1]",
+    "message": "every monday at 9:45 am, review invoices we sent. use only the connected stripe and gmail accounts labelled “work”. don’t use a browser or my screen. report in this chat only.\n\nlist open stripe invoices that customers pay manually (send_invoice). read every page. find balances due before today. flag missing due dates.\n\nsearch gmail by customer and invoice number. read the matching conversations in date order, including my replies. skip unsent drafts. match payments by invoice reference. if a payment could match several invoices, hold all their reminders.\n\nshow the customer, billing email, invoice number, amount, currency, due date and balance. include the latest stripe payment status and any relevant email with its date.\n\nhold reminders for partial or pending payments, reported transfers, disputes, changed dates or missing details. tell me what to verify. draft a short email only for clearly overdue, unpaid invoices. ask when to expect payment. leave out fees and payment links.\n\ndon’t send anything, save gmail drafts, edit invoices, charge, refund or transfer money.",
+    "when": "mondays at 9:45 am",
+    "needs": "read-only access to your stripe invoices and work gmail",
+    "output": "monday 9 november · carmen · carmen@example.com\n\nac-104 · £480 due 5 november\nstripe · open, £480 remaining, no payment recorded\ngmail · no reply about ac-104\n\ndraft for review\nsubject: invoice ac-104, due 5 november\n\nhi carmen,\n\ncould you let me know when to expect payment of £480 for invoice ac-104? i’m happy to resend the invoice if that helps.\n\nthanks,\nduncan\n\nac-105 · £480 due 6 november · hold\nstripe · open, £480 remaining\ngmail · 9 november, carmen wrote “i sent £480 by bank transfer for ac-105 this morning.”\nlook for ac-105 on the bank statement before following up."
   },
   "sections": [
     {
-      "h": "choose the record you trust",
-      "md": "**put the invoice and the latest customer reply together.** gmail can fetch invoice threads and attachments; stripe can list invoices.[^4][^5] name the invoice source and say where other payments live.\n\nwith gmail alone, this is a correspondence review. a client can pay by bank transfer without replying, and neither source shows every payment your business receives.\n\nread the [gmail](/integrations/gmail) and [stripe](/integrations/stripe) guides to choose where the review starts."
+      "h": "does “open” in stripe mean an invoice is overdue?",
+      "md": "**no. an open stripe invoice can still be weeks away from its due date.** stripe marks it open when it’s ready for payment.[^7]\n\nfor a one-off invoice, look at the invoice list too. a payment in progress can show as **Pending** there while the invoice details still say **Open**.[^7]\n\n| what you find | what to do |\n| --- | --- |\n| payment pending | wait for the result before asking again |\n| partial payment | confirm how much remains and when the rest is due |\n| an extension agreed by email | wait until the new due date has passed |\n| a disputed total | resolve the disputed amount with the client first |"
     },
     {
-      "h": "keep drafts in chat and the apps read only",
-      "md": "**read the reminder beside the amount and evidence.** chat drafts let both apps stay read only. verify the recipient and live payment record before copying the words into email.\n\nread only also blocks invoice edits and money movement.[^3] emails, charges and refunds follow sending controls; some stripe payment steps use different controls. this routine needs none of those actions."
+      "h": "what if the client says they’ve already paid?",
+      "md": "**look for the transfer in the account that should have received it.** in the example, carmen’s email names ac-105. that tells you which invoice to look up. it doesn’t confirm the money arrived.\n\nif carmen had written only “i sent £480”, either invoice could fit. hold both reminders. ask “could you send me the invoice number and the reference you used for the transfer?”"
     },
     {
-      "h": "hold conflicts instead of guessing",
-      "md": "**catch the disputed total before it becomes an awkward email.** put conflicting evidence together: partial payments, changed due dates and missing records belong in the review. newer-looking does not always mean right.\n\nleave disputes, late fees and accounting decisions to someone who knows the account. use the [receipts sweep](/routines/weekly-receipts-sweep) for expenses.\n\nlocal runs need dusk open and the machine awake. if monday's review is missing, open the routine in the bot's side panel for its recent runs."
+      "h": "why did the bot miss an older stripe invoice?",
+      "md": "**stripe returns the 10 newest invoices by default.** an older unpaid invoice can be on the next page.[^5][^8]\n\nask the bot to keep going while `has_more` is true. the last invoice id on each page goes in `starting_after` for the next one.[^8]\n\nto [retrieve a single invoice](/integrations/stripe/retrieve-invoice), use its stripe id, which usually starts with `in_`.[^5] use the number printed on the invoice when you write to the client."
+    },
+    {
+      "h": "can stripe send payment reminders automatically?",
+      "md": "**yes. stripe can send reminders based on the due date.**[^9] choose a draft in dusk bot if a client’s reply could change what you send.\n\nfor recurring invoices, open **Settings** > **Billing** > **Subscriptions and emails** in stripe. under **Manage invoices sent to customers**, turn on reminders for unpaid recurring invoices. choose a time before, on or after the due date.[^9]\n\nfor one-off invoices, use **Advanced invoicing features**.[^9] look for an existing reminder before sending your own."
     }
   ],
   "safeguards": [
-    "**keep both apps read only.** reminder wording stays in chat; saving a gmail draft would need write access.",
-    "**leave payment actions out.** sending controls hold emails, charges and refunds, but some stripe payment steps use different controls.",
-    "**look at live payment status before sending.** a client can pay or reply after the review.",
-    "**hold uncertainty.** disputed totals, missing currencies and unclear recipients need a person.",
-    "**no invoice changes.** keep late fees and payment links outside the reminder routine."
+    "before copying a draft into email, verify the recipient, currency and live balance. a payment or reply may have arrived since 9:45. leave late fees and accounting decisions to the person who handles the account.",
+    "a new bot starts on **Full access**. with no sending rule, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day.[^3]",
+    "set **Sending on your behalf** to **Ask every time** to review each send through a connected app. **Allow a daily amount** can let emails go out without asking. these settings don’t stop a bot clicking send on a web page."
   ],
+  "shot": {
+    "id": "permissions",
+    "at": "the guard rails",
+    "caption": "before the first invoice review, select **Ask for approval** and **Ask every time** as shown in this demo."
+  },
   "faq": [
     {
-      "q": "can ai bookkeeping chase unpaid invoices for me?",
-      "a": "**it can collect evidence and draft the words.** you decide whether to chase. unpaid status and customer context can be incomplete."
+      "q": "can i use gmail or stripe on its own?",
+      "a": "yes. for gmail alone, ask for invoice threads and attachments.[^4] compare them with your payment records before asking for a draft. a client can pay by bank transfer without replying.\n\nfor stripe alone, ask for a list of overdue balances.[^5] read the client’s recent messages yourself in case you agreed to a new date."
     },
     {
-      "q": "do i need stripe if my invoices are in email?",
-      "a": "**gmail alone can review the correspondence.** use the live payment record to confirm whether money arrived outside that mail."
+      "q": "can this routine charge a client or issue a refund?",
+      "a": "no. a read-only stripe connection blocks charges, refunds, transfers and invoice edits.[^3][^5] dusk bot treats charges and refunds as sends. attaching a payment to an invoice counts as an edit.[^5] saving a draft in gmail also needs write access.[^4]"
     },
     {
-      "q": "can it take payment or refund a customer?",
-      "a": "**read only blocks money movement.** emails, charges and refunds use sending controls, but some stripe payment steps differ. keep this routine limited to reading and chat drafts.[^3][^5]"
+      "q": "what if monday’s review doesn’t arrive?",
+      "a": "open the routine in the bot’s side panel to see recent runs. your computer needs to be awake with dusk bot open. if you return less than 12 hours late, it runs once. dusk bot skips older runs. select **Run now** to start a fresh review.[^1]"
+    },
+    {
+      "q": "how do i use ai to process invoices i receive?",
+      "a": "for supplier bills, use microsoft ai builder’s invoice processing model. it can extract the supplier, invoice number, due date and amount due. give it one clear scan per bill, up to 20 mb per file.[^10]\n\ncompare the amount due with the new charges. the difference could be an earlier unpaid balance.[^10] for expense receipts, use the [weekly receipts sweep](/use-cases/expense-reports)."
     }
   ],
   "sources": [
     {
-      "label": "dusk bot docs: routines",
+      "label": "dusk bot routines and missed runs",
       "url": "/docs/routines"
     },
     {
-      "label": "dusk bot docs: files and apps",
+      "label": "dusk bot files and connected apps",
       "url": "/docs/files-and-apps"
     },
     {
-      "label": "dusk bot docs: a bot’s computer",
+      "label": "dusk bot permissions and approvals",
       "url": "/docs/computer"
     },
     {
-      "label": "composio: gmail actions",
+      "label": "composio gmail actions",
       "url": "https://docs.composio.dev/toolkits/gmail",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "composio: stripe actions",
+      "label": "composio stripe actions",
       "url": "https://docs.composio.dev/toolkits/stripe",
-      "checked": "2026-11-12"
-    }
-  ],
-  "quick": {
-    "steps": [
-      "connect the invoice source with read only access",
-      "ask for one overdue candidate, its evidence and latest payment information",
-      "open the live payment record yourself",
-      "request reminder text in chat only"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "chasing because the client never replied",
-      "fix": "look at the payment record. a quiet email thread says nothing about money received."
+      "checked": "2026-12-28"
     },
     {
-      "mistake": "saving drafts by granting broad mail access",
-      "fix": "keep reminder text in chat so mail can stay read only."
+      "label": "dusk bot work license pricing",
+      "url": "/pricing"
     },
     {
-      "mistake": "sending yesterday's reminder without opening the payment record",
-      "fix": "look for new payments, disputes and changed dates first."
+      "label": "stripe invoice statuses and pending payments",
+      "url": "https://docs.stripe.com/invoicing/overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "stripe invoice list order and page limits",
+      "url": "https://docs.stripe.com/api/invoices/list",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "stripe email reminders for recurring and one-off invoices",
+      "url": "https://docs.stripe.com/invoicing/send-email",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft ai builder invoice processing model",
+      "url": "https://learn.microsoft.com/en-us/ai-builder/prebuilt-invoice-processing",
+      "checked": "2026-12-28"
     }
   ],
-  "tip": {
-    "text": "the most expensive reminder is the one you send to someone who paid this morning."
-  },
-  "checklist": {
-    "items": [
-      "the invoice reference, amount and currency match",
-      "the due date is still current",
-      "no payment or dispute has arrived since the review",
-      "the recipient belongs to this account"
-    ]
-  },
-  "worked": {
-    "intro": "an invented example, with made-up names.",
-    "before": "hannah's £480 invoice ac-104 was due 5 november.\nno reply appears in the original invoice thread.\nopen the payment record before deciding to chase.",
-    "after": "review for briarwake\n- stripe shows unpaid\n- no later payment reply found in the returned mail\n- reminder wording stays in chat\n- verify live status and recipient before sending"
-  },
   "voice": 2
 }

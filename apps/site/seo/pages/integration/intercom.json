@@ -27,7 +27,6 @@
     "intercom"
   ],
   "related": [
-    "/routines/intercom-unanswered-conversations",
     "/integrations/zendesk",
     "/use-cases/customer-support-inbox"
   ],

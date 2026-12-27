@@ -32,8 +32,6 @@ every morning at 9, covering the previous 24 hours
 
 reddit read only for post search, recent subreddit comments and thread context [3]. use your own subreddit list, product name and aliases.
 
-see also: [reddit](https://dusk.bot/integrations/reddit)
-
 ## what comes back
 
 an example, not a real run
@@ -62,7 +60,7 @@ comment: /r/paperbinders/comments/1abc123/tracking_short_rolls/m2abc34/
 
 if you need an immediate alert for every mention across reddit, a daily look through selected communities is the wrong fit.
 
-see also: [market research](https://dusk.bot/use-cases/market-research)
+see also: [reddit](https://dusk.bot/integrations/reddit), [market research](https://dusk.bot/use-cases/market-research)
 
 ## questions
 
@@ -82,10 +80,11 @@ see also: [market research](https://dusk.bot/use-cases/market-research)
 
 ## read next
 
-- [**give the next support shift a ticket handoff** pick up where the last shift left off.](https://dusk.bot/use-cases/customer-support-inbox)
+- [**how can ai triage a customer support inbox in zendesk?** see which reply is due first.](https://dusk.bot/use-cases/customer-support-inbox)
 - [**an x assistant that brings the conversation to you** read the conversation before you post.](https://dusk.bot/integrations/twitter)
 - [**can chatgpt, claude and gemini talk to each other in one group chat?** three rooms, with a reason to talk.](https://dusk.bot/ai-group-chat)
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
+- [**perplexity vs claude** when a link is enough and when you need a file.](https://dusk.bot/vs/perplexity-vs-claude)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

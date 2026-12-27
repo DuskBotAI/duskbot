@@ -11,6 +11,7 @@ import { buildDocs } from './build-docs.mjs';
 import { buildSeo, seoFooter } from './seo/build-seo.mjs';
 import { writeSitemaps, robotsTxt, llmsTxt } from './seo/sitemaps.mjs';
 import { pageMarkdown } from './seo/page-markdown.mjs';
+import { buildStatus, statusRedirects } from './status/pages.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const site = path.join(here, 'public', 'landing');
@@ -244,7 +245,7 @@ const NAV = [['/download', 'download'], ['/docs', 'docs'], ['/pricing', 'pricing
 const MENU = [...NAV, ['/changelog', "what's new"], ['/about', 'about'], ['/contact', 'contact']];
 const FOOT = [
   ['product', [['/download', 'download'], ['/pricing', 'pricing'], ['/changelog', "what's new"], [`${APP_URL}/`, 'sign in']]],
-  ['learn', [['/docs', 'docs'], ['/docs/getting-started', 'get started'], ['/docs/your-own-server', 'your own server'], ['/docs/faq', 'questions']]],
+  ['learn', [['/docs', 'docs'], ['/docs/getting-started', 'get started'], ['/docs/your-own-server', 'your own server'], ['/docs/faq', 'questions'], ['/status', 'ai status']]],
   ['dusk bot', [['/about', 'about'], ['/facts', 'facts'], ['/contact', 'contact'], ['/brand', 'brand'], ['/security', 'security']]],
   ['legal', [['/terms', 'terms'], ['/privacy', 'privacy'], ['/cookies', 'cookies'], ['/refunds', 'refunds'], ['/acceptable-use', 'acceptable use'], ['/subprocessors', 'subprocessors'], ['/license', 'license']]],
 ];
@@ -484,6 +485,10 @@ fs.writeFileSync(path.join(bots_, 'kit-white.svg'), `<svg xmlns="http://www.w3.o
 const docs = buildDocs({ here, site, markdown, layout, macros, strip, slug, text, write, esc, icon });
 const seo = buildSeo({ site, markdown, layout, macros, text, write, esc, icon, bot, SITE_URL, release, waitlistHome: WAITLIST_HOME, sameAs: SAME_AS });
 
+// the "is it down" pages, which server.js fills in live (status/)
+const statusCards = (at) => { const c = OG6.find((x) => x.status === at); if (!c || !has(`art/og6/${c.id}.jpg`)) throw new Error(`${at}: no share card (python3 art-src/og6/render.py)`); return { ogImage: `/art/og6/${c.id}.jpg`, ogAlt: c.alt }; };
+if (!WAITLIST_HOME) buildStatus({ site, layout, write, SITE_URL, cards: statusCards, sameAs: SAME_AS });
+
 // the rest of what a site answers: where robots may go, every page, the installable-app manifest, and the short addresses
 fs.writeFileSync(path.join(site, 'robots.txt'), robotsTxt(SITE_URL));
 // the sitemap index, one sitemap for the core pages, one for the hubs and one per seo cohort, each with real lastmod dates
@@ -509,7 +514,7 @@ fs.writeFileSync(path.join(site, 'site.webmanifest'), JSON.stringify({
   icons: [{ src: '/art/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/art/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: '/art/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }],
 }, null, 2) + '\n');
 // server.js reads this: short and old addresses, each sent on to the page that answers it
-const redirects = { ...JSON.parse(fs.readFileSync(path.join(here, 'redirects.json'), 'utf8')), ...seo.redirects };
+const redirects = { ...JSON.parse(fs.readFileSync(path.join(here, 'redirects.json'), 'utf8')), ...(WAITLIST_HOME ? {} : statusRedirects()), ...seo.redirects };
 // with the waitlist at home, its own address and everything that pointed at it go home
 if (release.released && !WAITLIST_HOME) redirects['/waitlist'] = '/download';
 if (WAITLIST_HOME) { fs.rmSync(path.join(site, 'waitlist'), { recursive: true, force: true }); for (const [k, v] of Object.entries(redirects)) if (v.split('#')[0] === '/waitlist') redirects[k] = '/'; redirects['/waitlist'] = '/'; }

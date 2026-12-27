@@ -39,13 +39,13 @@ openclaw and hermes agent can both join a whatsapp group. [34] [35] rakazo repli
 | Grok Bot [11] [12] | not listed | $30 for premium on the x subscription | xai’s cloud. grok bot picks the model for each task |
 | dusk bot [18] [19] [20] [27] | no | $0 for personal use on your computer. $20 for dusk cloud plus. paid models cost extra | your computer, your server or dusk cloud. pick chatgpt, claude or a local model for each bot |
 
+see also: [muse pricing](https://dusk.bot/ai-plans/muse), [muse vs chatgpt](https://dusk.bot/vs/muse-vs-chatgpt), [muse vs claude](https://dusk.bot/vs/muse-vs-claude)
+
 ## which muse alternative gives me more than a chat window?
 
 **grok bot can show you hotels on a map or in a grid.** open a hotel to compare room rates and cancellation terms. the hotel’s own site sets the final price. [30]
 
 if you’ve already booked and want the itinerary in one place, keep muse. ask it to build a space with your flights, hotel and daily plans. add that space to your main tabs. [32]
-
-see also: [grok bot alternatives](https://dusk.bot/alternatives/grok-bot)
 
 ## which muse alternative can call a business for me?
 
@@ -61,8 +61,6 @@ in the us, muse can call businesses with public phone numbers. it asks before ea
 | maximum, $100 a month | 3 billion | 20 |
 
 both paid plans cap calls at five per hour and five to the same business in 24 hours. [7] [29] if the hotel has already answered five times in the past day, upgrading won’t get you a sixth call to reception.
-
-see also: [ai you text alternatives](https://dusk.bot/alternatives/ai-assistant-you-text)
 
 ## do i need a subscription if i hit the free muse limit?
 
@@ -180,11 +178,11 @@ no. meta ai is the chat assistant in meta’s apps. muse is a separate personal 
 
 ## read next
 
+- [**which ai assistants can you text like a coworker?** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
 - [**chatgpt agent is gone: compare work with a team of bots** compare work, not retired agent mode.](https://dusk.bot/alternatives/chatgpt-agent)
+- [**what are the best free and paid grok bot alternatives?** what it costs and which chats come with you.](https://dusk.bot/alternatives/grok-bot)
 - [**which gumloop alternative fits my workflow?** one workflow, four ways to pay.](https://dusk.bot/alternatives/gumloop)
 - [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
 - [**an n8n alternative for people who do not want to build workflows** build the steps, or describe the job.](https://dusk.bot/alternatives/n8n)
-- [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
-- [**perplexity comet alternatives beyond your browser** your browser, or a bot's computer.](https://dusk.bot/alternatives/perplexity-comet)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -39,7 +39,7 @@ chatgpt plus includes a dot. [4] the x subscription includes grok bot on premium
 | before it sends or pays [17] [10] [3] [15] | auto review checks each action. add an **ask first** rule to require approval | asks before sending an email or making a purchase | you approve every wallet purchase. email can go out once you've approved the message and recipients |
 | correcting a memory [9] [16] [3] [25] | ask the bot in chat to show or change it | read, edit or delete individual memories | to clear the dot's own saved memories, you have to delete the dot |
 
-see also: [grok bot vs claude](https://dusk.bot/vs/grok-bot-vs-claude)
+see also: [muse vs chatgpt](https://dusk.bot/vs/muse-vs-chatgpt)
 
 ## can grok bot or muse call a restaurant for me?
 
@@ -86,7 +86,7 @@ grok bot's faq gives no country list. [9]
 
 [dusk bot](https://dusk.bot/vs/grok-bot) works with your chatgpt or claude plan. personal use on your computer is free. a work license costs $12 a month. [19] [24] dusk bot is source-available. [26] see [grok bot alternatives](https://dusk.bot/alternatives/grok-bot) for open source options.
 
-see also: [muse alternatives](https://dusk.bot/alternatives/muse), [openai dots alternatives](https://dusk.bot/alternatives/openai-dots)
+see also: [openai dots alternatives](https://dusk.bot/alternatives/openai-dots), [muse alternatives](https://dusk.bot/alternatives/muse)
 
 ## how we checked
 
@@ -142,11 +142,11 @@ a new bot starts on **Full access**. in connected apps, emails wait for your yes
 
 ## read next
 
+- [**is grok bot worth $10 more a month than claude pro?** what the extra $10 a month buys.](https://dusk.bot/vs/grok-bot-vs-claude)
 - [**how much does grok bot cost?** $30 a month, or $300 for the year.](https://dusk.bot/guides/grok-bot-pricing)
-- [**how to export your grok bot, with the message to send it** no export button. one message does it.](https://dusk.bot/guides/move-from-grok-bot)
-- [**ai agent vs chatbot: answers, actions and responsibility** decide what you want to hand over.](https://dusk.bot/vs/ai-agent-vs-chatbot)
-- [**chatgpt agent is gone: chatgpt work vs dusk bot** compare work, not retired agent mode.](https://dusk.bot/vs/chatgpt-agent)
-- [**claude cowork vs dusk bot: files, schedules and bot teams** claude tasks or separate bot teammates.](https://dusk.bot/vs/claude-cowork)
-- [**lindy vs dusk bot: shared work, credits and control** price the weekly job your team needs done.](https://dusk.bot/vs/lindy)
+- [**grok vs chatgpt** from the first post to the final report.](https://dusk.bot/vs/grok-vs-chatgpt)
+- [**muse vs claude for everyday tasks** muse and claude duet can message you first.](https://dusk.bot/vs/muse-vs-claude)
+- [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
+- [**is chatgpt pro worth $80 more a month than plus?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

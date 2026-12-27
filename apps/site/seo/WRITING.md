@@ -30,7 +30,8 @@ the record carries what is this page's own. Read one finished exemplar of the sa
 - `tags`, `connectors` (Composio toolkit slugs like `gmail`, `googlecalendar`), `related` (2 to 5 paths from seo/planned.json): these pick the related pages, the sidebar and the "see also" links the build adds under your sections until every page has three links from other pages' text (`seo/links.mjs`).
 - `figures`: at most two drawn figures inside the article, see "figures" below.
 - `art`: `{ "props": [one or two kit objects], "bubble": "a short line, 2 to 5 words" }`, plus `"logo": "<file in public/landing/art/logos without extension>"` for an app that has one there, or `"label": "Name"` for a neutral name tile (competitors: always a label, never a drawn mark). Kit objects: s-books s-button s-clock s-cloud s-coins s-computer s-key s-mailbox s-map s-mobile s-notebook s-palette s-parcel s-phone s-plug s-server s-signpost p-bag p-binoculars p-briefcase p-bubbles p-cap p-chart p-folder p-house p-laptop p-magnifier p-megaphone p-mug p-newspaper p-receipt p-shield.
-- `og_line`: under 50 characters, lowercase, ends with a full stop; shown on the share card under the h1. A key page's hero is set by hand in `seo/art/own-scenes.mjs`, by address; it takes only its `bubble` from here.
+- `og_line`: under 50 characters, lowercase, ends with a full stop; shown on the share card under the h1. A key page's hero is set by hand, by address (`seo/art/own-scenes.mjs`, `own-plans.mjs`, `own-search.mjs`); it takes only its `bubble` from here. Every other guide and comparison gets one composed for its topic (`seo/art/compose.mjs`): a "vs" address names both sides, words like `telegram`, `sandbox` or `not-working` in the address pick what is drawn, a list page shows the names in its table, and anything else shows `art.props`. Keep `bubble` under 26 characters with no price or limit in it (one with a digit is not drawn).
+- Pictures for records on another branch: `SEO_FROM=<checkout> node seo/art/scenes.mjs`, then the two `render.py`. Commit `scene-picks.json` and `ahead.json` with them.
 - `sections`: `[{ "h": "lowercase heading", "md": "markdown" }]`. Markdown: paragraphs, `- lists`, `1. lists`, `**bold**`, `` `code` ``, `[words](/address)`, `| tables |`, `> note:` callouts, and `[^3]` to cite source 3.
 - `faq`: 2 to 4 `{ "q", "a" }` taken from how people actually ask (the plan's keywords, the Reddit phrasing in omb-ref/seo-research/03-keywords-competitors.md section 3). The build turns them into FAQPage structured data, so each answer must be true on its own and match what the page shows.
 - `sources`: `[{ "label", "url", "checked" }]`. Dusk Bot docs as `/docs/...` with no date. Every outside source needs `checked`. Integration pages get their Composio source added by the build; do not add it yourself.
@@ -127,6 +128,18 @@ node apps/site/seo/plans/refresh.mjs --json        # add --dry-run to write noth
 ```
 
 Exit 0: all read, nothing changed. 10: prices changed, commit `plans.json`. 20: something is held or a page failed; what was read is still written, and `held`, `failed` and `rewrite` in the JSON say what a person must look at. 1: it broke, nothing written. A changed price needs two reads that agree; a jump over half is always held. Run one at a time. New value: add it to `plans.json` with `checked: null`, a `read` pattern (one captured number) or a `quote`, then run the refresh.
+
+## pages that compare products or explain a command
+
+Facts about products, models, coding agents and commands live in `seo/facts/products.json`, `models.json`, `agents.json`, `commands-coding.json` and `commands-assistants.json`, each value with its source and the day it was read. Any record may name one, so one correction fixes every page (`seo/facts.mjs`):
+
+- `{{products.claude.context_window}}` prints it. `{{plans.claude.pro.month}}` prints a price from `plans.json`: never type a plan price.
+- `[^agents.codex.sandbox]` cites the page it was read from.
+- `{ "fact": "agents.sandbox", "of": ["claude-code", "codex"], "label": "sandbox" }` is a whole table row, sources included.
+
+A flag that removes a safety check comes after its risk, with the safer way beside it. "from the docs" or "from claude --help on macos" is said only when true. dusk bot is named once at most, with "we make it" and its limit.
+
+`node seo/factory/gate.mjs <record>` must print `gate: ready`: it runs the check below with a 20% likeness limit, plus these rules.
 
 ## claims the build refuses
 

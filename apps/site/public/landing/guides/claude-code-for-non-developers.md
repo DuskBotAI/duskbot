@@ -1,125 +1,197 @@
 ---
-title: "Claude Code for non-developers: a small first task"
-description: "Try Claude Code on a few files you understand. Write a clear first request, check the result, and compare dusk bot with Claude’s own Cowork experience."
+title: "Claude Code for non-developers: start without a terminal"
+description: "Compare a draft with your notes in Claude Desktop. Try two sample files, copy the prompts and catch an unconfirmed date before it goes into an invitation."
 url: https://dusk.bot/guides/claude-code-for-non-developers
 ---
 
-# claude code for non-developers: start with one folder
+# claude code for non-developers
 
-**that folder of notes can become a useful outline without you learning to code.** give claude code a few files you understand and a clear job.
+**you can use claude code to compare documents without programming or opening a terminal.** [9] claude pro includes it for $20 a month. [10]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/guides/claude-code-for-non-developers#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/claude-code-for-non-developers#how-made)
 
-dusk runs the official command-line app while you text a bot. prefer anthropic's own route without a terminal? cowork is another option, now becoming part of claude. [1] [2] [3]
+put copies of your meeting notes and a draft invitation in one folder. open it in claude desktop’s **Code** tab. ask, “which details in the invitation did we agree on? quote the notes.”
 
-## pick the notes you keep putting off
+## how do i start claude code without a terminal?
 
-**turn the reading packet into decisions you can use.** start with personal project notes or a planning document. ask for a summary and leave the originals alone.
+**install [claude desktop](https://code.claude.com/docs/en/desktop-quickstart) and sign in.** claude code comes with the app. [9]
 
-a useful first request names:
+1. make a new folder. put copies of two short, non-sensitive text files in it, or use the example below.
+2. open **Code** at the top of the sidebar. under the message box, choose **Local**. use **Open folder** to select your new folder. [9]
+3. select a model. in the **+** menu, choose **Permission mode**, then **Manual**. [11]
 
-- the files to read
-- what the answer should contain
-- what must stay untouched
-- where to leave unanswered questions
+**Manual** lets you review edits before claude changes your notes. claude code can read files in the folder without asking, even ones you didn’t name. [11] [12]
 
-"organise my computer" is a lot to hand over on day one. the [agent introduction](https://dusk.bot/guides/what-is-an-ai-agent) explains the trade-off.
+## what should i type for my first non-coding task?
 
-see also: [claude code for email](https://dusk.bot/guides/claude-code-for-email)
+**ask claude code to separate decisions from suggestions.** try it with these two sample files.
 
-## make one bot for the job
+| file | text to put in it |
+| --- | --- |
+| `notes.txt` | we agreed to a book swap. everyone will bring one book. ida will call the library by friday to see if the room is free on saturday. |
+| `invite.txt` | join us at the library on saturday for a book swap. bring one book. |
 
-**give the bot the job you wish you had finished yesterday.** choose new bot, then a name, shape, colour and plain-word job. pick its ai.
+paste this into the message box. the `@` before each filename tells claude code which file to bring into the conversation. [11]
 
-dusk has no model of its own. it runs vendors' official command-line apps where your bots live; you sign in yourself. [8]
+```
+read @notes.txt and @invite.txt.
+tell me which files you could read.
+compare each claim in the invitation with the notes.
+quote the words that support each claim and name the file.
+list open questions at the end.
+reply here. leave both files unchanged.
+```
 
-read your provider's current terms before choosing sign-in. dusk also accepts an api key or local model if another route fits better. [1]
+if claude misses a file, type `@` and select it by name before you ask again. [11]
 
-## give it only the files it needs
+## how do i know if claude got it right?
 
-**drop the packet in chat and ask what it could read.** attach files accepts documents, spreadsheets, pictures and screenshots. [5]
+**a good reply leaves the date and venue open.** everyone agreed to bring one book. friday is ida’s deadline to call the library. the words “to see if” tell you saturday is still a question.
 
-request an outline with a source beside each point and unanswered questions at the end. compare it with the originals.
+if claude treats saturday as a booking, point to the exact words it missed.
 
-output appears in chat and lives in the bot's folder or a project folder you choose. use copies for the first try.
+```
+look again at “to see if the room is free” in notes.txt.
+move the date and venue to open questions.
+rewrite the invitation here in two short sentences.
+keep the one-book rule. don’t change the files.
+```
 
-## watch and correct the first run
+compare the result with the [sample reply](https://dusk.bot/guides/claude-code-for-non-developers#what-does-the-corrected-invitation-look-like). when it reads well, ask claude to save the invitation in a new file called `revised.txt`.
 
-**steer it while it works.** replies stream in and a line shows each tool. send another message when it takes the wrong turn. cmd. on mac, or ctrl. on windows and linux, stops it. answer its questions with allow or deny cards. [4]
+in **Manual**, read the proposed edit and the filename. if claude wants to replace your original invitation, decline. [9]
 
-keep ask for approval on for commands and file edits. [6] this file exercise needs no mail, chat or payment connections.
+## what else can i use claude code for besides coding?
 
-## give corrections it can use
+**claude code can group interview notes, compare proposals or suggest clearer filenames.** it’s an [ai agent](https://dusk.bot/guides/what-is-an-ai-agent) that can search a folder and edit files. [18] start with a job you can judge by reading the originals.
 
-**"you missed the decision in paragraph three" beats "try again".** point to the source. if the tone is wrong, name the change you want.
+- **research notes** “group these interview notes by topic. give me a quote and a filename for each theme. flag anyone who disagrees.”
+- **a revised proposal** “compare the two versions. list changes to prices and deadlines. ignore spelling fixes.”
+- **a cluttered folder** “show the current and suggested names side by side. flag any duplicates. leave the files where they are and don’t rename them yet.”
 
-dusk remembers what you tell it. read or edit notes in memory, or turn memory off. [7]
+## when should i use claude chat or cowork instead?
 
-keep lasting preferences apart from one-off facts. "short paragraphs" can travel; one document's deadline should not become a rule. [skills](https://dusk.bot/guides/claude-skills) can hold a way of working you want to reuse.
+**if all you need is a second opinion on a few lines, paste them into claude chat.** use cowork when you want a finished document. [2] [10]
 
-## when claude’s own app fits better
+| what you want to do | where to start | monthly cost |
+| --- | --- | --- |
+| compare text you paste | claude chat | $0 on the free plan [10] |
+| review proposed edits to files on your computer | claude code in **Manual** | $20 on pro [9] [10] |
+| turn notes into a finished slide deck | claude cowork | $20 on pro [2] [10] |
 
-**try cowork if you want claude's own file-work interface.** as of 12 november 2026, anthropic includes it in paid plans without a terminal. it now describes cowork and chat as one claude, bringing in cowork for file work. [2] [3]
+as of 28 december 2026, one pro subscription covers both claude code and [claude cowork](https://dusk.bot/guides/claude-cowork-pricing). neither comes with the $0 plan. [2] [10]
 
-read the [pricing guide](https://dusk.bot/guides/claude-cowork-pricing) for that route. choose dusk when you want named bots, separate conversations and an ai per bot.
+all paid plans include cowork. claude brings it into chat automatically for file work. some organisations still see a separate **Cowork** option. keep claude desktop open if cowork needs a folder on your computer. [2] [3]
 
-use the same small packet to see which way of working fits you.
+see also: [claude cowork vs claude code](https://dusk.bot/vs/claude-cowork)
+
+## how do i try the same task in dusk bot?
+
+**choose claude code for a bot and drop both files into its chat.** for one invitation, i’d stay in claude desktop.
+
+we make dusk bot, a desktop app for running ai bots. use it if you want a regular editor with its own name, chats and choice of ai. [1] [4]
+
+dusk bot costs $0 for personal use on your computer. a work licence costs $12 a month. your ai provider bills you separately. [16] [17]
+
+1. select **New bot**. pick a name, shape and colour. give it a job like “compare my drafts with my notes”. choose claude code and sign in yourself. [4] [8]
+2. switch from **Full access** to **Ask for approval** for commands and file edits. leave your inbox, messaging and payment apps disconnected. [6]
+3. drop copies into chat or use **Attach files** for documents, spreadsheets, pictures and screenshots. send the same request without the `@` signs. [5]
+
+you can steer the bot as the reply comes in. each tool gets a line in chat. answer approval cards with **Allow** or **Deny**. press ⌘. on mac or Ctrl. on windows or linux to stop it. [4]
+
+new bots start on **Full access**. with no sending rule, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day. [6]
+
+set **Sending on your behalf** to **Ask every time** to review each one. this setting covers connected apps only. it won’t stop a bot clicking **Send** on a web page. [6]
 
 see also: [cowork on windows and linux](https://dusk.bot/guides/claude-cowork-windows)
 
-## try it in 2 minutes
+![The dusk bot permissions panel shows Ask for approval under Before it acts and Ask every time for emails, messages and posts.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
 
-1. attach two short notes you already understand
-2. ask: "summarise the decisions, with a source beside each; change no files"
-3. trace each decision back to the notes
-4. give one precise correction
+the dusk bot settings for reviewing file edits and sends through connected apps.
 
-## mistakes people make
+## what does the corrected invitation look like?
 
-**starting with a folder you cannot review**
+**the revised invitation asks about saturday without promising a room.** the first reply mistakes a mention of saturday for confirmation.
 
-use two files whose contents you know.
+example reply with a mistake
 
-**approving an unfamiliar command to keep things moving**
+```
+i read notes.txt and invite.txt.
 
-stop and ask what it does before allowing it.
+confirmed
+• one book each (“everyone will bring one book”, notes.txt)
+• saturday at the library
 
-**saving one deadline as a lasting preference**
+open questions
+• none
+```
 
-keep task facts tied to their source; reserve memory rules for habits.
+example after your correction
+
+```
+confirmed in notes.txt
+• “we agreed to a book swap”
+• “everyone will bring one book”
+
+open question
+• can we get the library room on saturday?
+
+draft
+if the library room is free, can you join us on saturday for a book swap? please bring one book.
+```
+
+an illustration with made-up names and numbers.
 
 ## questions
 
-### can i use claude code without a terminal?
+### why can’t i find manual mode in claude code?
 
-**yes, with a different interface.** dusk lets you text a bot running the official command-line app. anthropic offers cowork for knowledge work without a terminal. [1] [2]
+claude code’s cloud sessions don’t offer **Manual**. start a **Local** session instead. open **+**, then **Permission mode**. [11] if you don’t understand a command, decline it and ask what it would do.
 
-### do i need to learn programming first?
+### does local mean my notes stay on my computer?
 
-**no programming lesson needed for this exercise.** ask it to read files and explain them. do not approve a command you cannot understand.
+no. **Local** means claude code runs on your computer. your prompts and the text claude reads still go to the model over the internet. [13] [15] remove private details from the copies before you start.
 
-### what should i try before giving it my inbox?
+### do i need an api key to use claude code in dusk bot?
 
-**turn a small packet into an outline with references.** choose non-sensitive files you understand, then compare the outline with them.
+no. as of 28 december 2026, you can sign in to the unmodified claude code app with your own eligible claude plan. read anthropic’s current terms first. [14]
+
+dusk bot runs anthropic’s own command-line app on the computer where your bot lives. you text the bot. [8] dusk bot has no model of its own. you can also use an api key or choose a local model for a different setup. [1]
+
+### where does dusk bot save my work?
+
+files the bot makes appear in chat. on your computer they live in the bot’s folder or a project folder you choose. [5]
+
+dusk bot can remember your preferences. read or edit the notes in **Memory**, or turn memory off. [7] keep a deadline in the project notes. save recurring instructions like “quote the source for every date” in a [skill](https://dusk.bot/guides/claude-skills).
 
 ## sources
 
 1. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
-2. [anthropic: get started with cowork](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork), checked 12 november 2026
-3. [anthropic: cowork and claude](https://claude.com/product/cowork), checked 12 november 2026
+2. [anthropic: get started with cowork](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork), checked 28 december 2026
+3. [anthropic: cowork and claude](https://claude.com/product/cowork), checked 28 december 2026
 4. [dusk bot docs: bots](https://dusk.bot/docs/bots)
 5. [dusk bot docs: files and apps](https://dusk.bot/docs/files-and-apps)
 6. [dusk bot docs: a bot computer and approvals](https://dusk.bot/docs/computer)
 7. [dusk bot docs: memory](https://dusk.bot/docs/memory)
 8. [dusk bot docs: official ai apps and sign-in](https://dusk.bot/docs/your-own-server)
+9. [anthropic’s guide to starting claude code on desktop](https://code.claude.com/docs/en/desktop-quickstart), checked 28 december 2026
+10. [anthropic’s claude plans and prices](https://claude.com/pricing), checked 28 december 2026
+11. [anthropic on files and permission modes in claude desktop](https://code.claude.com/docs/en/desktop), checked 28 december 2026
+12. [anthropic on what claude code can read and change](https://code.claude.com/docs/en/permissions), checked 28 december 2026
+13. [anthropic on how claude code uses data](https://code.claude.com/docs/en/data-usage), checked 28 december 2026
+14. [anthropic’s rules for signing in to claude code](https://code.claude.com/docs/en/legal-and-compliance), checked 28 december 2026
+15. [anthropic on what claude sees in a session](https://code.claude.com/docs/en/context-window), checked 28 december 2026
+16. [dusk bot account and billing](https://dusk.bot/docs/account-and-billing)
+17. [dusk bot pricing](https://dusk.bot/pricing)
+18. [anthropic on how claude code works with files](https://code.claude.com/docs/en/how-claude-code-works), checked 28 december 2026
 
 ## read next
 
-- [**an ai agent that controls your computer: what it can do and how to start** what it can click, and what you should.](https://dusk.bot/ai-agent-that-controls-your-computer)
+- [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
 - [**how do i use claude code from my phone?** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
-- [**how to run claude code 24/7, even with your laptop closed** four ways to keep it going overnight.](https://dusk.bot/run-claude-code-24-7)
-- [**openclaw setup without the terminal** the installer is only the start.](https://dusk.bot/alternatives/openclaw-no-setup)
+- [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
 - [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)
 - [**a dropbox bot for files that arrive out of order** settle the destination before moving the file.](https://dusk.bot/integrations/dropbox)
+- [**how do i connect google drive to claude?** ask for the current copy in drive.](https://dusk.bot/integrations/google-drive)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

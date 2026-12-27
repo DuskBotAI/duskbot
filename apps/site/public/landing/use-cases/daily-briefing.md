@@ -1,130 +1,138 @@
 ---
-title: "AI morning briefing from your email and calendar"
-description: "Copy a morning routine that joins today’s calendar with relevant email, flags missing prep and leaves both apps unchanged."
+title: "AI morning briefing prompt for Gmail and Google Calendar"
+description: "Copy an 8:15 am weekday prompt and see a sample daily brief. Find deadlines that fall during meetings and spot conflicting directions before you leave."
 url: https://dusk.bot/use-cases/daily-briefing
 ---
 
-# your morning brief: today's meetings and the mail behind them
+# what’s in my daily brief from gmail and google calendar?
 
-**walk into the 9:30 knowing what you owe by noon.** a morning brief joins today's calendar with the mail behind it.
+an ai morning briefing shows what to bring to meetings and which replies can’t wait.
 
-by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/use-cases/daily-briefing#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/use-cases/daily-briefing#how-made)
 
-give the bot read-only access to work email and calendar. get confirmed requests, suggested prep and missing sources here, with links when available. read the few things that matter before the first meeting starts.
+on your computer, dusk bot costs $12 a month for work and is free for personal use. [6] connect gmail and google calendar with read-only access. ask for a weekday brief in chat at 8:15 am. keep dusk bot open and your computer awake. [1]
 
 ## the routine
 
-**start with work mail and one work calendar.** allow this bot to read both under connected apps. change the time and calendar name to match your morning.
+in dusk bot, a desktop app for running ai bots, choose **Connect apps**. use your own composio account to link [gmail](https://dusk.bot/integrations/gmail) and [google calendar](https://dusk.bot/integrations/google-calendar). set both to **Read only** for this bot. [2]
+
+replace `work` with your account labels and `london` with your time zone. send the message once. the schedule card shows the next runs. [1]
 
 paste this into a chat with your bot
 
 ```
-every weekday at 8:15, brief me here using work gmail and my work calendar only. start with today’s date and time zone. read today’s meetings and recent email threads about their attendees or projects. join them only when the connection is clear.
+every weekday at 8:15 am london time, give me a short brief in this chat. use only the connected gmail and google calendar accounts labelled work. start with the date and time zone.
 
-list my first meeting, what i need to bring and requests due today. name the time, sender or event and source link when available. separate confirmed requests from suggested prep. show both sources if they disagree. finish with any source you could not read.
+read today’s calendar and the past week’s email threads in time order. include my replies and skip drafts. list open requests due today, even those unrelated to meetings. quote each deadline. if it falls during a meeting, suggest an earlier time to reply. mark any deadline that’s already passed.
 
-keep it short. if there is nothing to prepare, say so. never label mail, create drafts, reply or change events.
+list meetings from earliest to latest. say what to bring. if there’s no prep, say so. match email by project or event. a shared name alone isn’t enough. show both sources if they disagree.
+
+mark suggestions separately from requests. name the sender or event. link to the original when possible. flag anything you couldn’t read. don’t label mail, draft replies, send anything or change events.
 ```
 
 **when**
 
-weekdays at 8:15; confirm the time zone with the bot
+weekdays at 8:15 am, london time
 
 **needs**
 
-work gmail and google calendar connected with read only
+read-only access to work gmail and google calendar
 
 what comes back looks like this (an example, not a real inbox)
 
 ```
-morning brief for alex, 8:15 local time
-first: 9:30, brambleford handover with ben.
-confirmed: ben’s latest email asks for the revised delivery note. source: "brambleford handover" thread.
-due today: chloe needs a venue decision before noon. source: "venue hold" email.
-suggested: read your delivery note before the handover.
-could not read: ben’s attachment. its contents still need a look.
+tuesday 15 december · 8:15 am · london
+
+room booking · tell tess whether to keep the room.
+gmail · tess, “venue hold” · “please confirm before noon.”
+suggestion · reply before 9:30 am. your meetings run until 12:30 pm.
+
+9:30 to 11 am · warehouse handover
+bring the revised delivery note. karim asked for it in his 7:50 am email.
+location unclear · the invite says bay 2. karim’s email says bay 3.
+
+11 am to 12:30 pm · staff training
+no prep requested in the invite.
+
+couldn’t read · the loading bay map attached to karim’s email.
 ```
 
-see also: [ai executive assistant](https://dusk.bot/ai-executive-assistant)
+see also: [ai executive assistant](https://dusk.bot/ai-executive-assistant), [weekly calendar preview](https://dusk.bot/routines/weekly-calendar-preview)
 
-## join the right context, not every message
+![The Connect apps window in dusk bot, listing Gmail, Google Calendar, Google Drive, Slack, GitHub, Notion and more, each with a Connect button.](https://dusk.bot/art/shots/apps.webp?v=e6d21e90)
 
-**get the email behind the meeting, without the rest of the inbox.** name the work accounts and ask why each thread belongs beside its event. an attendee's name alone can pull in the wrong conversation.
+the connect button beside gmail starts the sign-in. connect google calendar separately using the same work account.
 
-gmail can read messages and full threads. google calendar can find events. the brief needs no writes to either app. [4] [5]
+## why reply before 9:30 if the deadline is noon?
 
-leave loose matches out, or show them as questions. the brief earns its place by making the next conversation easier.
+**your meetings run from 9:30 am to 12:30 pm without a break.** tess asked for a decision before noon. the bot suggests replying before the handover because your next break comes too late.
 
-see also: [ai chief of staff](https://dusk.bot/ai-chief-of-staff)
+the room booking has no calendar entry of its own. a search limited to emails about today’s meetings would miss it.
 
-## separate requests from suggestions
+## what if the email and the calendar invite disagree?
 
-**know what you owe, then what would help you prepare.** 'send the note by noon' is a request. 'you could read the note' is a suggestion. keep them separate.
+**show both versions until the organiser confirms which is right.** in the example, open karim’s map before you leave. if it shows both loading bays, ask him where to meet.
 
-if the event title is vague, add the project name to the routine. use the [meeting prep brief](https://dusk.bot/routines/meeting-prep-brief) for a call needing a deeper read.
+- **same person, different project?** google calendar can find events by attendee or title. [5] if the invitation just says “handover”, add the project name to the prompt.
+- **two sets of instructions?** gmail can return the messages in a thread out of order. [4] compare the times on the replies before you act on the last message in the list.
 
-the [gmail guide](https://dusk.bot/integrations/gmail) and [calendar guide](https://dusk.bot/integrations/google-calendar) cover each connection. put a source beside each commitment so you can open the request yourself.
+for a closer look at one call, use the [meeting prep brief](https://dusk.bot/routines/meeting-prep-brief).
 
-## let the brief admit what it missed
+## will my briefing run if my laptop is asleep?
 
-**get the brief before you open the laptop.** [dusk cloud](https://dusk.bot/docs/dusk-cloud) runs routines on time. local runs need dusk open and the computer awake. a run missed by less than 12 hours happens once when you return; older runs skip.
+**a local briefing waits until your laptop wakes and dusk bot is open.** if you return less than 12 hours late, the routine runs once. dusk bot skips older runs. [1]
 
-ask the brief to show missing attachments and other gaps. it can't know about a call outside your calendar or a deadline only mentioned aloud.
+| when you reopen dusk bot | what happens to the 8:15 am brief |
+| --- | --- |
+| 9 am | runs before the handover |
+| 1 pm | runs after the room deadline |
+| 9 pm | skips the missed brief |
 
-open the original event before heading to the meeting. use its time and location to plan the trip.
+[dusk cloud](https://dusk.bot/docs/dusk-cloud) wakes up for the scheduled run even with your laptop off. [1]
 
 ## the guard rails
 
-- **keep both apps read only.** a morning reading job needs no changes.
-- **name the work accounts.** leave personal mail and appointments outside the request.
-- **require a source for each deadline.** mark prep suggestions as suggestions.
-- **quote only what you need.** an event title and link can spare sensitive message text.
-
-## mistakes people make
-
-**turning every attendee email into prep**
-
-require a clear project or meeting connection.
-
-**counting suggestions as agreed deadlines**
-
-keep confirmed requests and suggested prep in separate groups.
-
-the missed attachment might be the thing your first meeting is about. keep that gap visible.
+- **leave personal accounts out.** read-only access blocks changes through the work connections. [2] ask for a subject and link instead of copying private email into chat.
+- **look beyond the past week when needed.** if a request came in earlier, add its subject and date to the prompt. tell the bot about calls and deadlines that never made it into either app.
+- a new bot starts on **Full access**. without a sending rule, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day.
+- set **Sending on your behalf** to **Ask every time** to review each send through a connected app. [8] that setting doesn’t cover clicks on a website’s send button.
 
 ## questions
 
-### what are people actually using scheduled ai tasks for?
+### how can i see today’s brief without waiting until tomorrow?
 
-**the morning brief is the one people keep.** today's meetings, the email behind each one, and what you owe by noon.
+open the routine in the bot’s side panel and choose **Run now**. the brief appears in chat. the same panel shows recent runs. [1] if the schedule looks wrong, ask which time zone the bot used. [3]
 
-### can it brief me on two gmail accounts?
+### can i include two gmail accounts in my daily brief?
 
-**yes, name both labelled accounts.** dusk supports up to five connected accounts per app. name the calendar too.
+yes. dusk bot supports up to five accounts per app. give each mailbox a distinct label and name both in the prompt. say which calendar to use too. [2]
 
-### why did my brief arrive after i opened my laptop?
+### how much does a daily briefing cost?
 
-**local routines pause during sleep.** open the routine in the bot's side panel to see its recent runs, and ask which time zone the routine uses.
+dusk bot is free for personal use on your computer. a [work license](https://dusk.bot/docs/account-and-billing) costs $12 a month. dusk cloud pro costs $50 a month and includes a work license for one person. [6] your ai provider bills you separately for any paid usage.
 
-### can i use this for my job?
+### does claude already have a morning brief?
 
-**work use needs a work license.** personal use is free. dusk cloud pro includes a work license for one person; see [billing](https://dusk.bot/docs/account-and-billing).
+yes. try claude duet first if you already have pro, max, ultra or team in a supported country. as of 28 december 2026, the plan includes a morning brief at no extra cost. it runs in the cloud and counts toward your weekly limit. [7]
 
 ## sources
 
 1. [dusk bot docs: routines](https://dusk.bot/docs/routines)
 2. [dusk bot docs: files and apps](https://dusk.bot/docs/files-and-apps)
 3. [dusk bot docs: troubleshooting](https://dusk.bot/docs/troubleshooting)
-4. [composio: gmail actions](https://docs.composio.dev/toolkits/gmail), checked 12 november 2026
-5. [composio: google calendar actions](https://docs.composio.dev/toolkits/googlecalendar), checked 12 november 2026
+4. [composio: gmail actions](https://docs.composio.dev/toolkits/gmail), checked 28 december 2026
+5. [composio: google calendar actions](https://docs.composio.dev/toolkits/googlecalendar), checked 28 december 2026
+6. [dusk bot pricing and work licenses](https://dusk.bot/pricing)
+7. [anthropic on the claude duet morning brief and usage limits](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet), checked 28 december 2026
+8. [dusk bot docs on computer use and approvals](https://dusk.bot/docs/computer)
 
 ## read next
 
-- [**ai agents for founders and solopreneurs** a starter team, and the routines to copy.](https://dusk.bot/for/founders)
-- [**an ai agent for listing drafts and showing prep** property facts first, polished copy second.](https://dusk.bot/for/real-estate-agents)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
+- [**how can real estate agents use ai between showings?** see which buyers still need an answer.](https://dusk.bot/for/real-estate-agents)
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
 - [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**claude code for email: clean up one slice first** find the mail you will need next month.](https://dusk.bot/guides/claude-code-for-email)
+- [**can ai draft gmail replies without sending them?** one draft per unanswered thread.](https://dusk.bot/integrations/gmail/create-email-draft)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

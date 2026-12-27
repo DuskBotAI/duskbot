@@ -32,12 +32,12 @@ you can run separate bots on your existing chatgpt or claude plan within its lim
 | --- | --- | --- |
 | make a slide deck [13] | gamma | the free plan exports to powerpoint, google slides and pdf. removing gamma branding takes a paid plan. |
 | fix formulas in a workbook [14] | chatgpt for excel or google sheets | in excel, go to **Home**, then **Add-ins** and search for chatgpt. in sheets, install it from google workspace marketplace. chatgpt free and go include limited use. |
-| research a list of companies [15] | [manus](https://dusk.bot/alternatives/manus) wide research | manus can research companies in parallel. pro includes wide research. manus is rolling it out to plus and basic. |
+| research a list of companies [15] | [manus](https://dusk.bot/vs/manus) wide research | manus can research companies in parallel. pro includes wide research. manus is rolling it out to plus and basic. |
 | edit slides and sheets together [2] | genspark ai workspace | plus includes a weekly allowance for standard mode. once you use it up, those tasks start spending credits. |
 | repeat a report every week [3] [8] | dusk bot | set the schedule in chat. for a local run, leave the app open and your computer awake. |
 | work with agents in a team chat [18] | genspark genteam | cloud agents spend their creator’s credits, even when a colleague asks for the work. |
 
-see also: [ai you text alternatives](https://dusk.bot/alternatives/ai-assistant-you-text), [export workspace file in google drive](https://dusk.bot/integrations/google-drive/export-google-workspace-file)
+see also: [ai you text alternatives](https://dusk.bot/alternatives/ai-assistant-you-text)
 
 ## how much does genspark plus cost with claw?
 
@@ -52,6 +52,8 @@ $24.99  plus, 10,000 monthly credits
 if you already pay for plus, only the computer fee is new. it keeps claw running on a dedicated machine when you close your laptop. [1] we couldn’t verify the renewal price. [12] [17]
 
 dusk cloud plus costs $20 a month for personal use. pro costs $50 a month and includes a work license for one person. [5] your ai provider bills you separately. [4] include that cost in your [monthly budget](https://dusk.bot/guides/how-much-does-an-ai-agent-cost) if you need a new ai plan.
+
+see also: [genspark pricing](https://dusk.bot/ai-plans/genspark)
 
 ## why am i running out of genspark credits?
 
@@ -158,11 +160,11 @@ a local dusk bot routine runs once when you return if it’s less than 12 hours 
 
 ## read next
 
-- [**lindy vs dusk bot: shared work, credits and control** price the weekly job your team needs done.](https://dusk.bot/vs/lindy)
-- [**manus vs dusk bot: a task service or bots you keep** task credits and bot costs, explained.](https://dusk.bot/vs/manus)
+- [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
+- [**how much does manus cost?** what a chart costs in manus credits.](https://dusk.bot/ai-plans/manus)
 - [**lindy ai alternatives for a smaller team of bots** fit the team before comparing the bill.](https://dusk.bot/alternatives/lindy)
+- [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
 - [**poke ai alternatives when you want an app for your bots** choose where the conversation belongs.](https://dusk.bot/alternatives/poke)
-- [**ai agent vs chatbot: answers, actions and responsibility** decide what you want to hand over.](https://dusk.bot/vs/ai-agent-vs-chatbot)
-- [**chatgpt agent is gone: chatgpt work vs dusk bot** compare work, not retired agent mode.](https://dusk.bot/vs/chatgpt-agent)
+- [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

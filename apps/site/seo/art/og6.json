@@ -5,7 +5,7 @@
    "404"
   ],
   "alt": "you found the bots' secret room: pixel bots asleep on a hill at night under the moon, one ghost bot wide awake",
-  "hash": "7598f93d9dff9cc0"
+  "hash": "a641e74cfddf66d7"
  },
  {
   "id": "home",
@@ -14,7 +14,7 @@
    "waitlist"
   ],
   "alt": "meet dusk bot, with the purple cat bot standing in the title between the words, and five pixel bots on a hill under a blue pixel sky",
-  "hash": "919b5ff696f90427"
+  "hash": "6c3283e02f360d56"
  },
  {
   "id": "pricing",
@@ -22,7 +22,7 @@
    "pricing"
   ],
   "alt": "a whole ai team, free on your laptop: six pixel bots on a hill around a sign saying \"free. really.\"",
-  "hash": "c74765fb21e896fe"
+  "hash": "c6c20eb8283841bd"
  },
  {
   "id": "download",
@@ -30,7 +30,7 @@
    "download"
   ],
   "alt": "your new coworkers are ready: five pixel bots popping up from the bottom of a blue pixel sky",
-  "hash": "11c7b72ead49521b"
+  "hash": "46d194a50ee1f87e"
  },
  {
   "id": "docs",
@@ -38,7 +38,7 @@
    "docs"
   ],
   "alt": "everything your bots can do: a blue pixel bot reading over a big open notebook, a yellow bot sitting on a stack of books, a magnifying glass",
-  "hash": "74baf17e2a67b1aa"
+  "hash": "cac09b455868d697"
  },
  {
   "id": "about",
@@ -46,7 +46,7 @@
    "about"
   ],
   "alt": "who's behind the bots: four pixel bots sitting on a cloud, chatting \"who made this?\" \"we did most of it.\"",
-  "hash": "335e2508a02311e8"
+  "hash": "2989238e9863fa34"
  },
  {
   "id": "changelog",
@@ -54,7 +54,7 @@
    "changelog"
   ],
   "alt": "the bots learned new tricks: three pixel bots balanced on each other's heads while the others cheer",
-  "hash": "d85b59b52090fd6a"
+  "hash": "ec132cedc5b917a0"
  },
  {
   "id": "contact",
@@ -63,1693 +63,1705 @@
    "support"
   ],
   "alt": "a human reads every message: a blue pixel bot beside a pink desk phone, chatting \"hello? anyone there?\" \"yes. a real person.\"",
-  "hash": "e7a237394280cb4b"
+  "hash": "e631436dd00d8378"
  },
  {
   "id": "integrations",
   "seo": "/integrations",
   "alt": "your bots already know your apps: the gmail, slack, notion, github, calendar and linear marks floating around a pink pixel bot with heart eyes",
-  "hash": "74c4e27349e6b72f"
+  "hash": "ecec83d1113daf2e"
  },
  {
   "id": "alternatives",
   "seo": "/alternatives",
   "alt": "before you pick an ai agent: two pixel bots back to back at a signpost, looking different ways",
-  "hash": "fba020251cbbd4cf"
+  "hash": "f5dcbe172904d4b6"
  },
  {
   "id": "openclaw",
   "seo": "/alternatives/openclaw",
   "alt": "tried openclaw? read this first: a yellow star bot scouting with binoculars, two small bots behind it",
-  "hash": "7ac1f01f4f58d3d3"
+  "hash": "f558e23b8c474327"
  },
  {
   "id": "guides",
   "seo": "/guides",
   "alt": "ai agents, explained like a friend would: a blue pixel bot leading a line of bots towards a map",
-  "hash": "18d16b7b71fa1d94"
+  "hash": "ddeac1b2aa3f4d57"
  },
  {
   "id": "use-cases",
   "seo": "/use-cases",
   "alt": "what would you hand off first? four pixel bots, each beside its job: a mailbox, a chart, a briefcase and a clock",
-  "hash": "9312ac0467a50047"
+  "hash": "64aa67f0746d6b43"
  },
  {
   "id": "claude-code",
   "seo": "/run-claude-code-24-7",
   "alt": "claude code, even while you sleep: a closed laptop under the moon at sunset, one pixel bot still working beside it, one asleep",
-  "hash": "8da8b2ef462337d5"
+  "hash": "b16b88ba036535d5"
  },
  {
   "id": "gmail",
   "seo": "/integrations/gmail",
   "alt": "your inbox, sorted before you wake up: a purple cat bot standing on a big gmail tile, chatting \"anything urgent?\" \"two. drafts are ready.\"",
-  "hash": "55c1aaedf3dd4a7e"
+  "hash": "7e19b4d3c2f3e72c"
  },
  {
   "id": "agents-when-laptop-closed",
   "seo": "/agents-when-laptop-closed",
   "alt": "your laptop's shut. your bots aren't.: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
-  "hash": "8ee2fa8b8e7464be"
+  "hash": "7d3e1eeceb649ad8"
  },
  {
   "id": "ai-agent-that-controls-your-computer",
   "seo": "/ai-agent-that-controls-your-computer",
   "alt": "give your bot its own computer: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
-  "hash": "65a5ccf97f055b0d"
+  "hash": "f89bcb16b840df84"
  },
  {
   "id": "ai-chief-of-staff",
   "seo": "/ai-chief-of-staff",
   "alt": "an ai chief of staff: three pixel bots in a line, heading for a map, on a hill under a blue pixel sky",
-  "hash": "7f74adcee47f02f2"
+  "hash": "b9441b9fdd817169"
  },
  {
   "id": "ai-employees",
   "seo": "/ai-employees",
   "alt": "ai employees, minus the hype: three pixel bots in a line, heading for a briefcase, on a hill under a blue pixel sky",
-  "hash": "83b47ff03d06a53a"
+  "hash": "375e386d102181d5"
  },
  {
   "id": "ai-executive-assistant",
   "seo": "/ai-executive-assistant",
   "alt": "an assistant that preps your day: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
-  "hash": "4ad024210e5b6af3"
+  "hash": "68afd82f03eb4abf"
  },
  {
   "id": "ai-group-chat",
   "seo": "/ai-group-chat",
   "alt": "a group chat with your bots: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
-  "hash": "5f0e6880b8d8ca75"
+  "hash": "02db69cdbdf2f718"
  },
  {
   "id": "ai-teammates",
   "seo": "/ai-teammates",
   "alt": "ai teammates with clear jobs: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
-  "hash": "02a0b02f45ec0c7f"
+  "hash": "ca7af067e900906d"
  },
  {
   "id": "alternatives--ai-assistant-you-text",
   "seo": "/alternatives/ai-assistant-you-text",
   "alt": "ai assistants you text: a mint pixel bot at a signpost, looking at a tile saying AI you text, on a hill under a blue pixel sky",
-  "hash": "b1f53a3518b58f2b"
+  "hash": "bf8fca009d6a8c33"
  },
  {
   "id": "alternatives--chatgpt-agent",
   "seo": "/alternatives/chatgpt-agent",
   "alt": "chatgpt agent is gone: an orange pixel bot at a signpost, looking at a tile saying ChatGPT Work, on a hill under a blue pixel sky",
-  "hash": "e6cf8424a1a6817f"
+  "hash": "88f17b27368590cf"
  },
  {
   "id": "alternatives--claude-cowork",
   "seo": "/alternatives/claude-cowork",
   "alt": "tried claude cowork? read this first: a coral pixel bot at a signpost, looking at a tile saying Claude Cowork, on a hill under a blue pixel sky",
-  "hash": "7a49d2db521f618d"
+  "hash": "1bef3b8cddb6d708"
  },
  {
   "id": "alternatives--genspark",
   "seo": "/alternatives/genspark",
   "alt": "tried genspark? read this first: an orange pixel bot at a signpost, looking at a tile saying Genspark, on a hill under a blue pixel sky",
-  "hash": "e91f39307f2eee13"
+  "hash": "c81edcbd704b22b4"
  },
  {
   "id": "alternatives--grok-bot",
   "seo": "/alternatives/grok-bot",
   "alt": "tried grok bot? read this first: a mint pixel bot at a signpost, looking at a tile saying Grok Bot, on a hill under a blue pixel sky",
-  "hash": "4e83d0da69b9d71d"
+  "hash": "ed9da1c49b6d2026"
  },
  {
   "id": "alternatives--gumloop",
   "seo": "/alternatives/gumloop",
   "alt": "tried gumloop? read this first: a blue pixel bot at a signpost, looking at a tile saying Gumloop, on a hill under a blue pixel sky",
-  "hash": "0985ccd7a6f4e7f2"
+  "hash": "cb51a34da87e444b"
  },
  {
   "id": "alternatives--hermes-agent",
   "seo": "/alternatives/hermes-agent",
   "alt": "tried hermes agent? read this first: a green pixel bot at a signpost, looking at a tile saying Hermes Agent, on a hill under a blue pixel sky",
-  "hash": "dd967f1aff60cea9"
+  "hash": "47ad8b0b0b49e42b"
  },
  {
   "id": "alternatives--lindy",
   "seo": "/alternatives/lindy",
   "alt": "tried lindy? read this first: a purple pixel bot at a signpost, looking at a tile saying Lindy, on a hill under a blue pixel sky",
-  "hash": "142a02097cc6442d"
+  "hash": "db785acd3bca53e8"
  },
  {
   "id": "alternatives--manus",
   "seo": "/alternatives/manus",
   "alt": "tried manus? read this first: a blue pixel bot at a signpost, looking at a tile saying Manus, on a hill under a blue pixel sky",
-  "hash": "e31e4197e83a8b92"
+  "hash": "06cf9496160e9d3d"
  },
  {
   "id": "alternatives--n8n",
   "seo": "/alternatives/n8n",
   "alt": "tried n8n? read this first: a green pixel bot at a signpost, looking at a tile saying n8n, on a hill under a blue pixel sky",
-  "hash": "3002df4f82262dd3"
+  "hash": "995380b7df36fec2"
  },
  {
   "id": "alternatives--openclaw-hosting",
   "seo": "/alternatives/openclaw-hosting",
   "alt": "hosting openclaw? read this first: an indigo pixel bot at a signpost, looking at a tile saying OpenClaw hosting, on a hill under a blue pixel sky",
-  "hash": "e78cc13bc477cacb"
+  "hash": "4aecf63489ed2c9e"
  },
  {
   "id": "alternatives--openclaw-no-setup",
   "seo": "/alternatives/openclaw-no-setup",
   "alt": "openclaw setup without the terminal: an indigo pixel bot at a signpost, looking at a tile saying OpenClaw, on a hill under a blue pixel sky",
-  "hash": "4d95d50d8cdad1e4"
+  "hash": "e8653ecb1777bc3f"
  },
  {
   "id": "alternatives--perplexity-comet",
   "seo": "/alternatives/perplexity-comet",
   "alt": "tried perplexity comet? read this first: a green pixel bot at a signpost, looking at a tile saying Perplexity Comet, on a hill under a blue pixel sky",
-  "hash": "361b8dde78c92361"
+  "hash": "3cce4feff1a02db6"
  },
  {
   "id": "alternatives--poke",
   "seo": "/alternatives/poke",
   "alt": "tried poke? read this first: a blue pixel bot at a signpost, looking at a tile saying Poke, on a hill under a blue pixel sky",
-  "hash": "792cdf52fcf705e7"
+  "hash": "f149c6d9b0a9aa8d"
  },
  {
   "id": "alternatives--relevance-ai",
   "seo": "/alternatives/relevance-ai",
   "alt": "tried relevance ai? read this first: a yellow pixel bot at a signpost, looking at a tile saying Relevance AI, on a hill under a blue pixel sky",
-  "hash": "50c30b6a88d4c41e"
+  "hash": "364ae9fa3f164166"
  },
  {
   "id": "alternatives--sintra",
   "seo": "/alternatives/sintra",
   "alt": "tried sintra? read this first: a blue pixel bot at a signpost, looking at a tile saying Sintra, on a hill under a blue pixel sky",
-  "hash": "921dd03d90848f76"
+  "hash": "06188645d9ee41d2"
  },
  {
   "id": "alternatives--zapier-agents",
   "seo": "/alternatives/zapier-agents",
   "alt": "tried zapier agents? read this first: a yellow pixel bot at a signpost, looking at a tile saying Zapier Agents, on a hill under a blue pixel sky",
-  "hash": "f4363e29da76fdec"
+  "hash": "5a1ff8cbb3c82372"
  },
  {
   "id": "claude-code-from-your-phone",
   "seo": "/claude-code-from-your-phone",
   "alt": "claude code, from your phone: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
-  "hash": "bb7ecb1e81fcfe91"
+  "hash": "29f706cbdd715a3b"
  },
  {
   "id": "for--ecommerce",
   "seo": "/for/ecommerce",
   "alt": "an ai team for ecommerce: two pixel bots either side of a parcel, on a hill under a blue pixel sky",
-  "hash": "b6ef0ef8a7bd466c"
+  "hash": "d10314ea8f54f4eb"
  },
  {
   "id": "for--founders",
   "seo": "/for/founders",
   "alt": "an ai team for founders: two pixel bots either side of a briefcase, on a hill under a blue pixel sky",
-  "hash": "4d796afa96e3b95d"
+  "hash": "4656f179fc0be2d1"
  },
  {
   "id": "for--product-managers",
   "seo": "/for/product-managers",
   "alt": "an ai team for product managers: two pixel bots either side of a chart, on a hill under a blue pixel sky",
-  "hash": "2b4cdee88bf02967"
+  "hash": "fd94dcfd5740b036"
  },
  {
   "id": "for--real-estate-agents",
   "seo": "/for/real-estate-agents",
   "alt": "an ai team for realtors: two pixel bots either side of a little house, on a hill under a blue pixel sky",
-  "hash": "5cf70ab80d9062ee"
+  "hash": "5090a676cc2aa106"
  },
  {
   "id": "for--recruiters",
   "seo": "/for/recruiters",
   "alt": "an ai team for recruiters: two pixel bots either side of a magnifying glass, on a hill under a blue pixel sky",
-  "hash": "b741523ddf0cd39b"
+  "hash": "339b7515e862e739"
  },
  {
   "id": "for--small-business-owners",
   "seo": "/for/small-business-owners",
   "alt": "an ai team for small businesses: two pixel bots either side of a briefcase, on a hill under a blue pixel sky",
-  "hash": "23281f49eb555529"
+  "hash": "8474034b710a1ec2"
  },
  {
   "id": "for--students",
   "seo": "/for/students",
   "alt": "an ai team for students: two pixel bots either side of a graduation cap, on a hill under a blue pixel sky",
-  "hash": "66db1535ccf20d34"
+  "hash": "997c4ae15acf4eed"
  },
  {
   "id": "glossary--agent-memory",
   "seo": "/glossary/agent-memory",
   "alt": "what is agent memory?: a coral pixel bot reading over an open notebook beside a stack of books, on a hill under a blue pixel sky",
-  "hash": "511128adf0cca2f9"
+  "hash": "05ea1725e02e2289"
  },
  {
   "id": "glossary--ai-agent-sandbox",
   "seo": "/glossary/ai-agent-sandbox",
   "alt": "what is an ai agent sandbox?: a green pixel bot reading over an open notebook beside a stack of books, on a hill under a blue pixel sky",
-  "hash": "637fffed1e94d42f"
+  "hash": "f655d4b324f654ee"
  },
  {
   "id": "glossary--ai-routine",
   "seo": "/glossary/ai-routine",
   "alt": "what is an ai routine?: a blue pixel bot reading over an open notebook beside a stack of books, on a hill under a blue pixel sky",
-  "hash": "c15197658df5dcaf"
+  "hash": "6fc46892e7d6ad4a"
  },
  {
   "id": "glossary--always-on-ai-agent",
   "seo": "/glossary/always-on-ai-agent",
   "alt": "always-on ai agent: a mint pixel bot reading over an open notebook beside a stack of books, on a hill under a blue pixel sky",
-  "hash": "95a580bb9d172b58"
+  "hash": "7df133d6f11284d2"
  },
  {
   "id": "glossary--background-agent",
   "seo": "/glossary/background-agent",
   "alt": "what is a background agent?: a mint pixel bot reading over an open notebook beside a stack of books, on a hill under a blue pixel sky",
-  "hash": "0dc48c8d7e39b159"
+  "hash": "669c73120240fa49"
  },
  {
   "id": "glossary--browser-agent",
   "seo": "/glossary/browser-agent",
   "alt": "what is a browser agent?: an orange pixel bot reading over an open notebook beside a stack of books, on a hill under a blue pixel sky",
-  "hash": "4c10c872e02b65b4"
+  "hash": "7deaf98469bad04c"
  },
  {
   "id": "glossary--computer-use-agent",
   "seo": "/glossary/computer-use-agent",
   "alt": "what is a computer-use agent?: a coral pixel bot reading over an open notebook beside a stack of books, on a hill under a blue pixel sky",
-  "hash": "121cdc56f8fb62af"
+  "hash": "90cf8e5e54aa6428"
  },
  {
   "id": "glossary--human-in-the-loop",
   "seo": "/glossary/human-in-the-loop",
   "alt": "human in the loop: a coral pixel bot reading over an open notebook beside a stack of books, on a hill under a blue pixel sky",
-  "hash": "b5f657d92cc35456"
+  "hash": "71bb048001cbed0e"
  },
  {
   "id": "glossary--prompt-injection",
   "seo": "/glossary/prompt-injection",
   "alt": "what is prompt injection?: an indigo pixel bot reading over an open notebook beside a stack of books, on a hill under a blue pixel sky",
-  "hash": "f2d3a159eea9929f"
+  "hash": "7b2c956d8db4d009"
  },
  {
   "id": "guides--apps-that-use-your-ai-subscription",
   "seo": "/guides/apps-that-use-your-ai-subscription",
   "alt": "who can use your ai plan?: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
-  "hash": "dfb8bde19e1c266e"
+  "hash": "1ee509a395c418d8"
+ },
+ {
+  "id": "guides--best-model-for-openclaw",
+  "seo": "/guides/best-model-for-openclaw",
+  "alt": "best model for openclaw: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
+  "hash": "5fe440bad49287dd"
  },
  {
   "id": "guides--chatgpt-scheduled-tasks",
   "seo": "/guides/chatgpt-scheduled-tasks",
   "alt": "chatgpt scheduled tasks: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
-  "hash": "a8c960fee8c6cdb2"
+  "hash": "a06e76977d00c706"
  },
  {
   "id": "guides--claude-code-for-email",
   "seo": "/guides/claude-code-for-email",
   "alt": "claude code for email: three pixel bots in a line, heading for a mailbox, on a hill under a blue pixel sky",
-  "hash": "8447a0a8e28f1975"
+  "hash": "5c49001416a9e654"
  },
  {
   "id": "guides--claude-code-for-marketing",
   "seo": "/guides/claude-code-for-marketing",
   "alt": "claude code for marketing: three pixel bots in a line, heading for a megaphone, on a hill under a blue pixel sky",
-  "hash": "8bf00eaa6d555a89"
+  "hash": "ce78d1b20ba1e755"
  },
  {
   "id": "guides--claude-code-for-non-developers",
   "seo": "/guides/claude-code-for-non-developers",
   "alt": "claude code for non-developers: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
-  "hash": "8bdc0dcf61aa38e1"
+  "hash": "36db7685cad52e4b"
  },
  {
   "id": "guides--claude-code-routines",
   "seo": "/guides/claude-code-routines",
   "alt": "claude code scheduled tasks: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
-  "hash": "32e3ff2213c29c0d"
+  "hash": "7860667560b6a5b3"
  },
  {
   "id": "guides--claude-code-telegram-discord-slack",
   "seo": "/guides/claude-code-telegram-discord-slack",
   "alt": "claude code in chat apps: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
-  "hash": "d42f8692c0621a8d"
+  "hash": "55e55e39535683b2"
  },
  {
   "id": "guides--claude-connectors",
   "seo": "/guides/claude-connectors",
   "alt": "claude connectors: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
-  "hash": "018d5aa11c8ec4e2"
+  "hash": "2cbeeec9bc905d3c"
  },
  {
   "id": "guides--claude-cowork-pricing",
   "seo": "/guides/claude-cowork-pricing",
   "alt": "what claude cowork really costs: three pixel bots in a line, heading for a coin purse, on a hill under a blue pixel sky",
-  "hash": "dfe65eb35b3f23f8"
+  "hash": "eac258c3dcf69b5a"
  },
  {
   "id": "guides--claude-cowork-windows",
   "seo": "/guides/claude-cowork-windows",
   "alt": "cowork on windows and linux: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
-  "hash": "2d276fef3005c8cb"
+  "hash": "81714734a96c9904"
  },
  {
   "id": "guides--claude-scheduled-tasks",
   "seo": "/guides/claude-scheduled-tasks",
   "alt": "claude scheduled tasks: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
-  "hash": "2db932f053d7c6c0"
+  "hash": "9766d7b4c900a494"
  },
  {
   "id": "guides--claude-skills",
   "seo": "/guides/claude-skills",
   "alt": "claude skills: three pixel bots in a line, heading for a stack of books, on a hill under a blue pixel sky",
-  "hash": "f93d0ac3937a719f"
+  "hash": "af026efa17a3f610"
  },
  {
   "id": "guides--claude-subscription-vs-api",
   "seo": "/guides/claude-subscription-vs-api",
   "alt": "claude plan vs api: three pixel bots in a line, heading for a coin purse, on a hill under a blue pixel sky",
-  "hash": "f2615bdc7cb4dc62"
+  "hash": "5c17154d52bb35dd"
  },
  {
   "id": "guides--gemini-scheduled-actions",
   "seo": "/guides/gemini-scheduled-actions",
   "alt": "gemini scheduled actions: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
-  "hash": "48e665ebcbcc960f"
+  "hash": "8e92c415c591acb9"
  },
  {
   "id": "guides--grok-bot-pricing",
   "seo": "/guides/grok-bot-pricing",
   "alt": "how much does grok bot cost?: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
-  "hash": "b48706d1003a2d24"
+  "hash": "4022440df738122e"
  },
  {
   "id": "guides--grok-tasks",
   "seo": "/guides/grok-tasks",
-  "alt": "grok tasks and automations: three pixel bots in a line, heading for a cloud, on a hill under a blue pixel sky",
-  "hash": "750a7e220521b3a4"
+  "alt": "grok bot routines: three pixel bots in a line, heading for a cloud, on a hill under a blue pixel sky",
+  "hash": "03f1943e0bbbdc67"
  },
  {
   "id": "guides--how-much-does-an-ai-agent-cost",
   "seo": "/guides/how-much-does-an-ai-agent-cost",
   "alt": "how much an ai agent costs: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
-  "hash": "b001476f0f59c7e9"
+  "hash": "2af28a1093094b6e"
  },
  {
   "id": "guides--is-it-safe-to-let-ai-control-your-computer",
   "seo": "/guides/is-it-safe-to-let-ai-control-your-computer",
   "alt": "is it safe to let ai use your computer: three pixel bots in a line, heading for a shield, on a hill under a blue pixel sky",
-  "hash": "24559cb383e26ea8"
+  "hash": "874959c0063d9984"
  },
  {
   "id": "guides--is-openclaw-safe",
   "seo": "/guides/is-openclaw-safe",
-  "alt": "openclaw safety: three pixel bots in a line, heading for a shield, on a hill under a blue pixel sky",
-  "hash": "524c7a35d8fb7512"
+  "alt": "is openclaw safe to use?: three pixel bots in a line, heading for a shield, on a hill under a blue pixel sky",
+  "hash": "2fece3457f157aba"
  },
  {
   "id": "guides--move-from-grok-bot",
   "seo": "/guides/move-from-grok-bot",
   "alt": "move from grok bot: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
-  "hash": "260899d70e73bb64"
+  "hash": "8572cfa8eb2db3ac"
  },
  {
   "id": "guides--openclaw-clawdbot-moltbot-explained",
   "seo": "/guides/openclaw-clawdbot-moltbot-explained",
   "alt": "openclaw, clawdbot and moltbot: three pixel bots in a line, heading for a signpost, on a hill under a blue pixel sky",
-  "hash": "3b17ba07e726a8d9"
+  "hash": "186a6050e94f0803"
+ },
+ {
+  "id": "guides--self-hosted-ai-agent",
+  "seo": "/guides/self-hosted-ai-agent",
+  "alt": "self-hosted ai agents: three pixel bots in a line, heading for a server box, on a hill under a blue pixel sky",
+  "hash": "4f219a9915b21283"
  },
  {
   "id": "guides--what-is-an-ai-agent",
   "seo": "/guides/what-is-an-ai-agent",
   "alt": "what is an ai agent: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
-  "hash": "1457a7977f931a0b"
+  "hash": "22c1c4fbe55e741c"
  },
  {
   "id": "guides--what-is-mcp",
   "seo": "/guides/what-is-mcp",
   "alt": "what is mcp: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
-  "hash": "9ff09562dd991b74"
+  "hash": "8644dfbec301dd82"
  },
  {
   "id": "integrations--airtable",
   "seo": "/integrations/airtable",
   "alt": "airtable, handled by your bots: a coral pixel bot standing beside the Airtable mark on a hill under a blue pixel sky",
-  "hash": "b6acc1adc581b1e6"
+  "hash": "29f916eb563378b8"
  },
  {
   "id": "integrations--airtable--create-records",
   "seo": "/integrations/airtable/create-records",
   "alt": "create records in airtable: a coral pixel bot standing beside the Airtable mark on a hill under a blue pixel sky",
-  "hash": "66c967e3da30d2c3"
+  "hash": "41bfebd85ecf1195"
  },
  {
   "id": "integrations--asana",
   "seo": "/integrations/asana",
   "alt": "asana, handled by your bots: a blue pixel bot standing beside the Asana mark on a hill under a blue pixel sky",
-  "hash": "0608d9733f8c94b0"
+  "hash": "7dd1276f01cfcdfc"
  },
  {
   "id": "integrations--asana--create-task-comment",
   "seo": "/integrations/asana/create-task-comment",
   "alt": "add task comment in asana: a blue pixel bot standing beside the Asana mark on a hill under a blue pixel sky",
-  "hash": "ef82713bcf4bf21d"
+  "hash": "cfde049f9e7e66ba"
  },
  {
   "id": "integrations--asana--get-a-task",
   "seo": "/integrations/asana/get-a-task",
   "alt": "read a task in asana: a blue pixel bot standing beside the Asana mark on a hill under a blue pixel sky",
-  "hash": "4d1fb36b900d2019"
+  "hash": "57220bfb3f07be3b"
  },
  {
   "id": "integrations--calendly",
   "seo": "/integrations/calendly",
   "alt": "calendly, handled by your bots: a coral pixel bot standing beside the Calendly mark on a hill under a blue pixel sky",
-  "hash": "eb0f52ca421701de"
+  "hash": "d269800c6a688854"
  },
  {
   "id": "integrations--canva",
   "seo": "/integrations/canva",
   "alt": "canva, handled by your bots: a pink pixel bot standing beside the Canva mark on a hill under a blue pixel sky",
-  "hash": "8bcd93ede76d1f38"
+  "hash": "7b248c429fffba1c"
  },
  {
   "id": "integrations--canva--list-user-designs",
   "seo": "/integrations/canva/list-user-designs",
   "alt": "find designs in canva: a pink pixel bot standing beside the Canva mark on a hill under a blue pixel sky",
-  "hash": "ba71cfbc0531a5f6"
+  "hash": "67a3cd7161ed84a1"
  },
  {
   "id": "integrations--clickup",
   "seo": "/integrations/clickup",
   "alt": "clickup, handled by your bots: a coral pixel bot standing beside the ClickUp mark on a hill under a blue pixel sky",
-  "hash": "f29c5556e7edd701"
+  "hash": "64f024241b0ad681"
  },
  {
   "id": "integrations--confluence",
   "seo": "/integrations/confluence",
   "alt": "confluence, handled by your bots: an orange pixel bot standing beside the Confluence mark on a hill under a blue pixel sky",
-  "hash": "50bbdd7215ea058b"
+  "hash": "fc9eeb34073b0496"
  },
  {
   "id": "integrations--discord",
   "seo": "/integrations/discord",
   "alt": "discord, handled by your bots: a blue pixel bot standing beside the Discord mark on a hill under a blue pixel sky",
-  "hash": "5125041a4b7ed782"
+  "hash": "cd12f2fda4528aa7"
  },
  {
   "id": "integrations--dropbox",
   "seo": "/integrations/dropbox",
   "alt": "dropbox, handled by your bots: a pink pixel bot standing beside the Dropbox mark on a hill under a blue pixel sky",
-  "hash": "1f0a3834c9a684fb"
+  "hash": "390e29736e5f9e84"
  },
  {
   "id": "integrations--excel",
   "seo": "/integrations/excel",
   "alt": "excel, handled by your bots: an indigo pixel bot standing beside the Excel mark on a hill under a blue pixel sky",
-  "hash": "22ff7547bd66304a"
+  "hash": "01934d2321586e9b"
  },
  {
   "id": "integrations--excel--add-table",
   "seo": "/integrations/excel/add-table",
   "alt": "add table in excel: an indigo pixel bot standing beside the Excel mark on a hill under a blue pixel sky",
-  "hash": "96852a985d3aecd5"
+  "hash": "1da1e37dfa7657db"
  },
  {
   "id": "integrations--excel--search-drive-files",
   "seo": "/integrations/excel/search-drive-files",
   "alt": "search workbook files in excel: an indigo pixel bot standing beside the Excel mark on a hill under a blue pixel sky",
-  "hash": "01cbcb62eb932774"
+  "hash": "a6e8a7054cbf07ef"
  },
  {
   "id": "integrations--figma",
   "seo": "/integrations/figma",
   "alt": "figma, handled by your bots: a coral pixel bot standing beside the Figma mark on a hill under a blue pixel sky",
-  "hash": "4f2d96e15dc61855"
+  "hash": "dcdee9604cd2a65f"
  },
  {
   "id": "integrations--github",
   "seo": "/integrations/github",
   "alt": "github, handled by your bots: a coral pixel bot standing beside the GitHub mark on a hill under a blue pixel sky",
-  "hash": "2e7459ab2682cf57"
+  "hash": "eda73e0a4d7db9bd"
  },
  {
   "id": "integrations--github--add-labels-to-an-issue",
   "seo": "/integrations/github/add-labels-to-an-issue",
   "alt": "add labels to an issue: a coral pixel bot standing beside the GitHub mark on a hill under a blue pixel sky",
-  "hash": "231dabf4becc1c83"
+  "hash": "7bc04b743bf623e4"
  },
  {
   "id": "integrations--github--close-an-issue",
   "seo": "/integrations/github/close-an-issue",
   "alt": "close an issue in github: a coral pixel bot standing beside the GitHub mark on a hill under a blue pixel sky",
-  "hash": "54eac7186aa54e1c"
+  "hash": "b23ff1a1db51eaba"
  },
  {
   "id": "integrations--github--create-an-issue",
   "seo": "/integrations/github/create-an-issue",
   "alt": "create an issue in github: a coral pixel bot standing beside the GitHub mark on a hill under a blue pixel sky",
-  "hash": "84fba35d747df0db"
+  "hash": "6e22c2e8c81404b6"
  },
  {
   "id": "integrations--github--create-an-issue-comment",
   "seo": "/integrations/github/create-an-issue-comment",
   "alt": "add an issue comment in github: a coral pixel bot standing beside the GitHub mark on a hill under a blue pixel sky",
-  "hash": "4a779e8ab7e4d7e2"
+  "hash": "7f6a64ba704c1ef3"
  },
  {
   "id": "integrations--github--get-a-pull-request",
   "seo": "/integrations/github/get-a-pull-request",
   "alt": "get a pull request in github: a coral pixel bot standing beside the GitHub mark on a hill under a blue pixel sky",
-  "hash": "9ad5e5084cfe53a6"
+  "hash": "fda8b6c2a97c9c47"
  },
  {
   "id": "integrations--github--list-repository-issues",
   "seo": "/integrations/github/list-repository-issues",
   "alt": "list repository issues in github: a coral pixel bot standing beside the GitHub mark on a hill under a blue pixel sky",
-  "hash": "d3cf64d51c5a041f"
+  "hash": "df53980442598d1c"
  },
  {
   "id": "integrations--github--search-issues-and-pull-requests",
   "seo": "/integrations/github/search-issues-and-pull-requests",
   "alt": "search issues and pull requests: a coral pixel bot standing beside the GitHub mark on a hill under a blue pixel sky",
-  "hash": "628791c35e86a41a"
+  "hash": "dac19a50b71a514d"
  },
  {
   "id": "integrations--gitlab",
   "seo": "/integrations/gitlab",
   "alt": "gitlab, handled by your bots: a mint pixel bot standing beside the GitLab mark on a hill under a blue pixel sky",
-  "hash": "9609880f0c35daff"
+  "hash": "c77352063547a456"
  },
  {
   "id": "integrations--gmail--batch-modify-gmail-messages",
   "seo": "/integrations/gmail/batch-modify-gmail-messages",
   "alt": "change message labels in bulk: an orange pixel bot standing beside the Gmail mark on a hill under a blue pixel sky",
-  "hash": "2acea49e5e6f57e1"
+  "hash": "2de4d14e569bed1d"
  },
  {
   "id": "integrations--gmail--create-email-draft",
   "seo": "/integrations/gmail/create-email-draft",
   "alt": "create email draft in gmail: an orange pixel bot standing beside the Gmail mark on a hill under a blue pixel sky",
-  "hash": "c291fb26054151e1"
+  "hash": "5ed6b9388583bd64"
  },
  {
   "id": "integrations--gmail--delete-draft",
   "seo": "/integrations/gmail/delete-draft",
   "alt": "discard a draft in gmail: an orange pixel bot standing beside the Gmail mark on a hill under a blue pixel sky",
-  "hash": "14706dc1403edb40"
+  "hash": "437b9fc708c76616"
  },
  {
   "id": "integrations--gmail--delete-thread",
   "seo": "/integrations/gmail/delete-thread",
   "alt": "delete thread in gmail: an orange pixel bot standing beside the Gmail mark on a hill under a blue pixel sky",
-  "hash": "134f07b49506fcf6"
+  "hash": "597302e1dfc55d35"
  },
  {
   "id": "integrations--gmail--fetch-emails",
   "seo": "/integrations/gmail/fetch-emails",
   "alt": "fetch emails in gmail: an orange pixel bot standing beside the Gmail mark on a hill under a blue pixel sky",
-  "hash": "8d880144b5a31531"
+  "hash": "0693161144897edd"
  },
  {
   "id": "integrations--gmail--get-draft",
   "seo": "/integrations/gmail/get-draft",
   "alt": "read a saved draft in gmail: an orange pixel bot standing beside the Gmail mark on a hill under a blue pixel sky",
-  "hash": "571280119d5cf455"
+  "hash": "bf6de00757a05e48"
  },
  {
   "id": "integrations--gmail--get-gmail-attachment",
   "seo": "/integrations/gmail/get-gmail-attachment",
   "alt": "get an attachment in gmail: an orange pixel bot standing beside the Gmail mark on a hill under a blue pixel sky",
-  "hash": "7e7ad5c3d48d4fd7"
+  "hash": "c535bb6277b0d53d"
  },
  {
   "id": "integrations--gmail--list-drafts",
   "seo": "/integrations/gmail/list-drafts",
   "alt": "list drafts in gmail: an orange pixel bot standing beside the Gmail mark on a hill under a blue pixel sky",
-  "hash": "afd427dc7ae14cfe"
+  "hash": "85d7a295c4223398"
  },
  {
   "id": "integrations--gmail--move-to-trash",
   "seo": "/integrations/gmail/move-to-trash",
   "alt": "move to trash in gmail: an orange pixel bot standing beside the Gmail mark on a hill under a blue pixel sky",
-  "hash": "456a8417ec8f3b3c"
+  "hash": "c424d2f3b717ccc3"
  },
  {
   "id": "integrations--gmail--reply-to-email-thread",
   "seo": "/integrations/gmail/reply-to-email-thread",
   "alt": "reply to email thread in gmail: an orange pixel bot standing beside the Gmail mark on a hill under a blue pixel sky",
-  "hash": "64f2bcfd0826402b"
+  "hash": "6cffae0e75f6b5b9"
  },
  {
   "id": "integrations--gmail--search-people",
   "seo": "/integrations/gmail/search-people",
   "alt": "search people in gmail: an orange pixel bot standing beside the Gmail mark on a hill under a blue pixel sky",
-  "hash": "b1cf544f13450b55"
+  "hash": "94a7e07c1dcf17d4"
  },
  {
   "id": "integrations--gmail--send-draft",
   "seo": "/integrations/gmail/send-draft",
   "alt": "send draft in gmail: an orange pixel bot standing beside the Gmail mark on a hill under a blue pixel sky",
-  "hash": "25cca862d185aac2"
+  "hash": "7a443c814dd8f2e0"
  },
  {
   "id": "integrations--gmail--send-email",
   "seo": "/integrations/gmail/send-email",
   "alt": "send email in gmail: an orange pixel bot standing beside the Gmail mark on a hill under a blue pixel sky",
-  "hash": "e0258f5589273912"
+  "hash": "e454d7cf8b22a688"
  },
  {
   "id": "integrations--gmail--trash-thread",
   "seo": "/integrations/gmail/trash-thread",
   "alt": "trash a conversation in gmail: an orange pixel bot standing beside the Gmail mark on a hill under a blue pixel sky",
-  "hash": "86ac94e18b0f11fc"
+  "hash": "a6d7dceba6665a1e"
  },
  {
   "id": "integrations--gmail--untrash-message",
   "seo": "/integrations/gmail/untrash-message",
   "alt": "restore trashed message in gmail: an orange pixel bot standing beside the Gmail mark on a hill under a blue pixel sky",
-  "hash": "0e2b247c7d753dc4"
+  "hash": "7e8e99a1d99837dd"
  },
  {
   "id": "integrations--gmail--untrash-thread",
   "seo": "/integrations/gmail/untrash-thread",
   "alt": "restore a conversation in gmail: an orange pixel bot standing beside the Gmail mark on a hill under a blue pixel sky",
-  "hash": "d6d4d8659be724fe"
+  "hash": "5101afcf77a4c4c9"
  },
  {
   "id": "integrations--gmail--update-draft",
   "seo": "/integrations/gmail/update-draft",
   "alt": "update a draft in gmail: an orange pixel bot standing beside the Gmail mark on a hill under a blue pixel sky",
-  "hash": "2fea9167aeab00df"
+  "hash": "ee1fb2036f3aef4c"
  },
  {
   "id": "integrations--gmail--update-google-contact",
   "seo": "/integrations/gmail/update-google-contact",
   "alt": "update a saved contact in gmail: an orange pixel bot standing beside the Gmail mark on a hill under a blue pixel sky",
-  "hash": "56d766c99f464ca0"
+  "hash": "eeac172bdf8978b3"
  },
  {
   "id": "integrations--google-calendar",
   "seo": "/integrations/google-calendar",
   "alt": "google calendar, handled by your bots: a mint pixel bot standing beside the Google Calendar mark on a hill under a blue pixel sky",
-  "hash": "f4bf7547d378eac6"
+  "hash": "bd683299f801a8d1"
  },
  {
   "id": "integrations--google-calendar--create-a-new-calendar",
   "seo": "/integrations/google-calendar/create-a-new-calendar",
   "alt": "create a calendar in google calendar: a mint pixel bot standing beside the Google Calendar mark on a hill under a blue pixel sky",
-  "hash": "151eb572196bffda"
+  "hash": "bbcbeda9bb8b409b"
  },
  {
   "id": "integrations--google-calendar--create-event",
   "seo": "/integrations/google-calendar/create-event",
   "alt": "create event in google calendar: a mint pixel bot standing beside the Google Calendar mark on a hill under a blue pixel sky",
-  "hash": "244cc610824129c7"
+  "hash": "2ae6782f571e64e7"
  },
  {
   "id": "integrations--google-calendar--delete-event",
   "seo": "/integrations/google-calendar/delete-event",
   "alt": "delete event in google calendar: a mint pixel bot standing beside the Google Calendar mark on a hill under a blue pixel sky",
-  "hash": "f09e23392a0e0447"
+  "hash": "79e7a99a123b76bb"
  },
  {
   "id": "integrations--google-calendar--find-event",
   "seo": "/integrations/google-calendar/find-event",
   "alt": "find event in google calendar: a mint pixel bot standing beside the Google Calendar mark on a hill under a blue pixel sky",
-  "hash": "bbc58c1b73a7fd61"
+  "hash": "8c9e3d294dac015d"
  },
  {
   "id": "integrations--google-calendar--get-event-instances",
   "seo": "/integrations/google-calendar/get-event-instances",
   "alt": "get event instances in google calendar: a mint pixel bot standing beside the Google Calendar mark on a hill under a blue pixel sky",
-  "hash": "ffe31d891aa234f6"
+  "hash": "b366d816ff6e4745"
  },
  {
   "id": "integrations--google-calendar--list-events-from-all-calendars",
   "seo": "/integrations/google-calendar/list-events-from-all-calendars",
   "alt": "list events across calendars: a mint pixel bot standing beside the Google Calendar mark on a hill under a blue pixel sky",
-  "hash": "c74650b873c08e6f"
+  "hash": "2fe34c0ec57c98de"
  },
  {
   "id": "integrations--google-calendar--patch-event",
   "seo": "/integrations/google-calendar/patch-event",
   "alt": "patch event details in google calendar: a mint pixel bot standing beside the Google Calendar mark on a hill under a blue pixel sky",
-  "hash": "19755220d567476c"
+  "hash": "a24d906f763d4d0d"
  },
  {
   "id": "integrations--google-calendar--query-calendar-availability",
   "seo": "/integrations/google-calendar/query-calendar-availability",
   "alt": "query calendar availability in google calendar: a mint pixel bot standing beside the Google Calendar mark on a hill under a blue pixel sky",
-  "hash": "f71a8869f07852a0"
+  "hash": "af6891daa4659876"
  },
  {
   "id": "integrations--google-docs",
   "seo": "/integrations/google-docs",
   "alt": "google docs, handled by your bots: a green pixel bot standing beside the Google Docs mark on a hill under a blue pixel sky",
-  "hash": "6b2bb11d27efb076"
+  "hash": "88b559dc3c692f72"
  },
  {
   "id": "integrations--google-drive",
   "seo": "/integrations/google-drive",
   "alt": "google drive, handled by your bots: a pink pixel bot standing beside the Google Drive mark on a hill under a blue pixel sky",
-  "hash": "d01f8bb57002e4d6"
+  "hash": "8ceb2496af486642"
  },
  {
   "id": "integrations--google-drive--create-a-folder",
   "seo": "/integrations/google-drive/create-a-folder",
   "alt": "create a folder in google drive: a pink pixel bot standing beside the Google Drive mark on a hill under a blue pixel sky",
-  "hash": "8f5d27ddc53e8228"
+  "hash": "bdb605a04a79dc29"
  },
  {
   "id": "integrations--google-drive--create-permission",
   "seo": "/integrations/google-drive/create-permission",
   "alt": "create permission in google drive: a pink pixel bot standing beside the Google Drive mark on a hill under a blue pixel sky",
-  "hash": "e91bb2307319691b"
+  "hash": "5037641d159f5b47"
  },
  {
   "id": "integrations--google-drive--export-google-workspace-file",
   "seo": "/integrations/google-drive/export-google-workspace-file",
   "alt": "export workspace file in google drive: a pink pixel bot standing beside the Google Drive mark on a hill under a blue pixel sky",
-  "hash": "fe3d6f8408417a43"
+  "hash": "74d21a90bd0e9cca"
  },
  {
   "id": "integrations--google-drive--find-file",
   "seo": "/integrations/google-drive/find-file",
   "alt": "find file in google drive: a pink pixel bot standing beside the Google Drive mark on a hill under a blue pixel sky",
-  "hash": "5eac80df0ec98319"
+  "hash": "a6390f204c4652b3"
  },
  {
   "id": "integrations--google-drive--move-file",
   "seo": "/integrations/google-drive/move-file",
   "alt": "move a file in google drive: a pink pixel bot standing beside the Google Drive mark on a hill under a blue pixel sky",
-  "hash": "4ef3fb5c69047434"
+  "hash": "fae66f266672ffe8"
  },
  {
   "id": "integrations--google-drive--upload-file",
   "seo": "/integrations/google-drive/upload-file",
   "alt": "upload file in google drive: a pink pixel bot standing beside the Google Drive mark on a hill under a blue pixel sky",
-  "hash": "86af2ad95758dda1"
+  "hash": "7423f57cd46a2485"
  },
  {
   "id": "integrations--google-sheets",
   "seo": "/integrations/google-sheets",
   "alt": "google sheets, handled by your bots: an orange pixel bot standing beside the Google Sheets mark on a hill under a blue pixel sky",
-  "hash": "3b171049782b1dd4"
+  "hash": "f37300cc7450d0ec"
  },
  {
   "id": "integrations--google-sheets--add-sheet-to-existing-spreadsheet",
   "seo": "/integrations/google-sheets/add-sheet-to-existing-spreadsheet",
   "alt": "add a blank tab: an orange pixel bot standing beside the Google Sheets mark on a hill under a blue pixel sky",
-  "hash": "196939304646e2e4"
+  "hash": "ef2b17f25499a89a"
  },
  {
   "id": "integrations--google-sheets--append-values-to-spreadsheet",
   "seo": "/integrations/google-sheets/append-values-to-spreadsheet",
   "alt": "append values to spreadsheet: an orange pixel bot standing beside the Google Sheets mark on a hill under a blue pixel sky",
-  "hash": "e65bd5a6dd5c2b05"
+  "hash": "2b75d420a19d9459"
  },
  {
   "id": "integrations--google-sheets--copy-sheet-to-another-spreadsheet",
   "seo": "/integrations/google-sheets/copy-sheet-to-another-spreadsheet",
   "alt": "copy a tab to another spreadsheet: an orange pixel bot standing beside the Google Sheets mark on a hill under a blue pixel sky",
-  "hash": "3dbd33600db1524b"
+  "hash": "e62c4bcc08d9876b"
  },
  {
   "id": "integrations--google-sheets--create-a-google-sheet",
   "seo": "/integrations/google-sheets/create-a-google-sheet",
   "alt": "create a spreadsheet in google sheets: an orange pixel bot standing beside the Google Sheets mark on a hill under a blue pixel sky",
-  "hash": "eaa0eb621e551c36"
+  "hash": "b2ff2825953473e1"
  },
  {
   "id": "integrations--google-sheets--export-sheet-as-pdf",
   "seo": "/integrations/google-sheets/export-sheet-as-pdf",
   "alt": "export sheet as pdf: an orange pixel bot standing beside the Google Sheets mark on a hill under a blue pixel sky",
-  "hash": "89852e40595c57a7"
+  "hash": "91661b2433ce1cbd"
  },
  {
   "id": "integrations--google-sheets--get-spreadsheet-info",
   "seo": "/integrations/google-sheets/get-spreadsheet-info",
   "alt": "inspect a workbook in google sheets: an orange pixel bot standing beside the Google Sheets mark on a hill under a blue pixel sky",
-  "hash": "3d7df95f161a81b5"
+  "hash": "c2bc5044452a8524"
  },
  {
   "id": "integrations--google-sheets--get-spreadsheet-values",
   "seo": "/integrations/google-sheets/get-spreadsheet-values",
   "alt": "get spreadsheet values in google sheets: an orange pixel bot standing beside the Google Sheets mark on a hill under a blue pixel sky",
-  "hash": "da93898774167132"
+  "hash": "47d3cf6fb4544976"
  },
  {
   "id": "integrations--google-sheets--search-spreadsheets",
   "seo": "/integrations/google-sheets/search-spreadsheets",
   "alt": "search spreadsheets in google sheets: an orange pixel bot standing beside the Google Sheets mark on a hill under a blue pixel sky",
-  "hash": "b77b009d3b413081"
+  "hash": "bcb813cc7a5fa8e9"
  },
  {
   "id": "integrations--google-sheets--set-basic-filter",
   "seo": "/integrations/google-sheets/set-basic-filter",
   "alt": "set a basic filter: an orange pixel bot standing beside the Google Sheets mark on a hill under a blue pixel sky",
-  "hash": "7da938a08565ee9e"
+  "hash": "f483dd531080e8d7"
  },
  {
   "id": "integrations--google-sheets--set-data-validation-rule",
   "seo": "/integrations/google-sheets/set-data-validation-rule",
   "alt": "set data validation in google sheets: an orange pixel bot standing beside the Google Sheets mark on a hill under a blue pixel sky",
-  "hash": "a3e4121671792390"
+  "hash": "8fdf2adafe4c33c6"
  },
  {
   "id": "integrations--google-sheets--sort-range",
   "seo": "/integrations/google-sheets/sort-range",
   "alt": "sort a range in google sheets: an orange pixel bot standing beside the Google Sheets mark on a hill under a blue pixel sky",
-  "hash": "80ec9838a56d8b72"
+  "hash": "398d25b70845f228"
  },
  {
   "id": "integrations--google-sheets--update-spreadsheet-values",
   "seo": "/integrations/google-sheets/update-spreadsheet-values",
   "alt": "update spreadsheet values in google sheets: an orange pixel bot standing beside the Google Sheets mark on a hill under a blue pixel sky",
-  "hash": "43db81cfc9741380"
+  "hash": "8496a9065be52bc1"
  },
  {
   "id": "integrations--google-sheets--upsert-rows",
   "seo": "/integrations/google-sheets/upsert-rows",
   "alt": "upsert rows in google sheets: an orange pixel bot standing beside the Google Sheets mark on a hill under a blue pixel sky",
-  "hash": "75c9413809d2b881"
+  "hash": "a5e1ab64696144a7"
  },
  {
   "id": "integrations--google-tasks",
   "seo": "/integrations/google-tasks",
   "alt": "google tasks, handled by your bots: a yellow pixel bot standing beside the Google Tasks mark on a hill under a blue pixel sky",
-  "hash": "51aafe73e099496b"
+  "hash": "f8ad4c1d456a63b7"
  },
  {
   "id": "integrations--hubspot",
   "seo": "/integrations/hubspot",
   "alt": "hubspot, handled by your bots: a coral pixel bot standing beside the HubSpot mark on a hill under a blue pixel sky",
-  "hash": "ad981613eecfc347"
+  "hash": "4357e4fe76b30a6a"
  },
  {
   "id": "integrations--intercom",
   "seo": "/integrations/intercom",
   "alt": "intercom, handled by your bots: a blue pixel bot standing beside the Intercom mark on a hill under a blue pixel sky",
-  "hash": "9c67dca6c493fb5b"
+  "hash": "3cdcec3fbb546295"
  },
  {
   "id": "integrations--jira",
   "seo": "/integrations/jira",
   "alt": "jira, handled by your bots: a mint pixel bot standing beside the Jira mark on a hill under a blue pixel sky",
-  "hash": "7f07e99836737e7a"
+  "hash": "8358d990a1c877b2"
  },
  {
   "id": "integrations--jira--add-comment",
   "seo": "/integrations/jira/add-comment",
   "alt": "add issue comment in jira: a mint pixel bot standing beside the Jira mark on a hill under a blue pixel sky",
-  "hash": "6a886694409d34ad"
+  "hash": "49222529beb8c0bf"
  },
  {
   "id": "integrations--jira--assign-issue",
   "seo": "/integrations/jira/assign-issue",
   "alt": "assign an issue in jira: a mint pixel bot standing beside the Jira mark on a hill under a blue pixel sky",
-  "hash": "34fbe4b28ed46461"
+  "hash": "654999bf8aa34f09"
  },
  {
   "id": "integrations--linear",
   "seo": "/integrations/linear",
   "alt": "linear, handled by your bots: a mint pixel bot standing beside the Linear mark on a hill under a blue pixel sky",
-  "hash": "c2afa75a969f3940"
+  "hash": "3a7f2b86cdd49628"
  },
  {
   "id": "integrations--linear--search-linear-issues",
   "seo": "/integrations/linear/search-linear-issues",
   "alt": "search issues in linear: a mint pixel bot standing beside the Linear mark on a hill under a blue pixel sky",
-  "hash": "0ac0b2e0b05f0c11"
+  "hash": "4551a285fb594697"
  },
  {
   "id": "integrations--linear--update-issue",
   "seo": "/integrations/linear/update-issue",
   "alt": "update issue in linear: a mint pixel bot standing beside the Linear mark on a hill under a blue pixel sky",
-  "hash": "1bc6a6cdc5af2663"
+  "hash": "cab8c1597f0e4835"
  },
  {
   "id": "integrations--linkedin",
   "seo": "/integrations/linkedin",
   "alt": "linkedin, handled by your bots: an orange pixel bot standing beside the LinkedIn mark on a hill under a blue pixel sky",
-  "hash": "22e7270dae36e844"
+  "hash": "89e4f0bec104e560"
  },
  {
   "id": "integrations--mailchimp",
   "seo": "/integrations/mailchimp",
   "alt": "mailchimp, handled by your bots: a blue pixel bot standing beside the Mailchimp mark on a hill under a blue pixel sky",
-  "hash": "415612849570da90"
+  "hash": "823fac4bb1c28463"
  },
  {
   "id": "integrations--microsoft-teams",
   "seo": "/integrations/microsoft-teams",
   "alt": "microsoft teams, handled by your bots: a green pixel bot standing beside the Microsoft Teams mark on a hill under a blue pixel sky",
-  "hash": "32391590c5d55676"
+  "hash": "4e3c5588776a3b5d"
  },
  {
   "id": "integrations--miro",
   "seo": "/integrations/miro",
   "alt": "miro, handled by your bots: a yellow pixel bot standing beside the Miro mark on a hill under a blue pixel sky",
-  "hash": "eae964fdfe9bb1d8"
+  "hash": "e698f0f3dbcd3526"
  },
  {
   "id": "integrations--monday",
   "seo": "/integrations/monday",
   "alt": "monday.com, handled by your bots: an orange pixel bot standing beside the monday.com mark on a hill under a blue pixel sky",
-  "hash": "28ab0b9afd247f5a"
+  "hash": "dd067dc910e20e88"
  },
  {
   "id": "integrations--notion",
   "seo": "/integrations/notion",
   "alt": "notion, handled by your bots: a yellow pixel bot standing beside the Notion mark on a hill under a blue pixel sky",
-  "hash": "e453597f891de562"
+  "hash": "c91ab5ab99e96a6b"
  },
  {
   "id": "integrations--notion--add-multiple-content-blocks",
   "seo": "/integrations/notion/add-multiple-content-blocks",
   "alt": "add content blocks in notion: a yellow pixel bot standing beside the Notion mark on a hill under a blue pixel sky",
-  "hash": "d87b811589dc281f"
+  "hash": "b39259a67eff22b6"
  },
  {
   "id": "integrations--notion--create-comment",
   "seo": "/integrations/notion/create-comment",
   "alt": "create comment in notion: a yellow pixel bot standing beside the Notion mark on a hill under a blue pixel sky",
-  "hash": "3c7ff9625082ca7e"
+  "hash": "0d87275d75ad267c"
  },
  {
   "id": "integrations--notion--create-notion-database",
   "seo": "/integrations/notion/create-notion-database",
   "alt": "create a database in notion: a yellow pixel bot standing beside the Notion mark on a hill under a blue pixel sky",
-  "hash": "242ce575768aca07"
+  "hash": "2f6eeb78d2ba7083"
  },
  {
   "id": "integrations--notion--create-notion-page",
   "seo": "/integrations/notion/create-notion-page",
   "alt": "create a page in notion: a yellow pixel bot standing beside the Notion mark on a hill under a blue pixel sky",
-  "hash": "cb61281759c10bcd"
+  "hash": "dd35de43d8daf3b7"
  },
  {
   "id": "integrations--notion--fetch-all-notion-block-contents",
   "seo": "/integrations/notion/fetch-all-notion-block-contents",
   "alt": "read nested blocks in notion: a yellow pixel bot standing beside the Notion mark on a hill under a blue pixel sky",
-  "hash": "7e93bca3e2cb6772"
+  "hash": "e588b715859437d3"
  },
  {
   "id": "integrations--notion--fetch-comments",
   "seo": "/integrations/notion/fetch-comments",
   "alt": "fetch comments in notion: a yellow pixel bot standing beside the Notion mark on a hill under a blue pixel sky",
-  "hash": "0c90b1d4b7610772"
+  "hash": "81f44a7e6db4dab3"
  },
  {
   "id": "integrations--notion--fetch-database",
   "seo": "/integrations/notion/fetch-database",
   "alt": "inspect database fields in notion: a yellow pixel bot standing beside the Notion mark on a hill under a blue pixel sky",
-  "hash": "2edfe63005bb7e71"
+  "hash": "08268ad90cecd939"
  },
  {
   "id": "integrations--notion--fetch-database-row",
   "seo": "/integrations/notion/fetch-database-row",
   "alt": "read one database row in notion: a yellow pixel bot standing beside the Notion mark on a hill under a blue pixel sky",
-  "hash": "03f50c1603c6ca24"
+  "hash": "d59e649e2daf427e"
  },
  {
   "id": "integrations--notion--get-page-markdown",
   "seo": "/integrations/notion/get-page-markdown",
   "alt": "get page markdown in notion: a yellow pixel bot standing beside the Notion mark on a hill under a blue pixel sky",
-  "hash": "31e38b9b8b85eea1"
+  "hash": "d4c5f4ebb1e9bdcb"
  },
  {
   "id": "integrations--notion--insert-row-database",
   "seo": "/integrations/notion/insert-row-database",
   "alt": "add database row in notion: a yellow pixel bot standing beside the Notion mark on a hill under a blue pixel sky",
-  "hash": "6bec0cf1de521d56"
+  "hash": "2a8f7b8cd4a6bb27"
  },
  {
   "id": "integrations--notion--move-page",
   "seo": "/integrations/notion/move-page",
   "alt": "move page in notion: a yellow pixel bot standing beside the Notion mark on a hill under a blue pixel sky",
-  "hash": "7a6648840bd7dbe0"
+  "hash": "938d36be1b21bf1f"
  },
  {
   "id": "integrations--notion--query-database-with-filter",
   "seo": "/integrations/notion/query-database-with-filter",
   "alt": "query database with filter in notion: a yellow pixel bot standing beside the Notion mark on a hill under a blue pixel sky",
-  "hash": "6bef70796b696442"
+  "hash": "59cb1b891d8f095b"
  },
  {
   "id": "integrations--notion--replace-page-content",
   "seo": "/integrations/notion/replace-page-content",
   "alt": "replace page content in notion: a yellow pixel bot standing beside the Notion mark on a hill under a blue pixel sky",
-  "hash": "f7e50fc5e6445e8e"
+  "hash": "9666f1808d652fec"
  },
  {
   "id": "integrations--notion--retrieve-comment",
   "seo": "/integrations/notion/retrieve-comment",
   "alt": "read one comment in notion: a yellow pixel bot standing beside the Notion mark on a hill under a blue pixel sky",
-  "hash": "2f2d876e396a0ec0"
+  "hash": "30ca52f620a60480"
  },
  {
   "id": "integrations--notion--search-notion-pages-and-databases",
   "seo": "/integrations/notion/search-notion-pages-and-databases",
   "alt": "search pages and databases in notion: a yellow pixel bot standing beside the Notion mark on a hill under a blue pixel sky",
-  "hash": "f01b1cbbf60e1da8"
+  "hash": "31984b0b2127afbb"
  },
  {
   "id": "integrations--notion--update-page",
   "seo": "/integrations/notion/update-page",
   "alt": "update page properties in notion: a yellow pixel bot standing beside the Notion mark on a hill under a blue pixel sky",
-  "hash": "36e9fa957af59fe7"
+  "hash": "6f6bd2e7969dd68e"
  },
  {
   "id": "integrations--notion--upsert-database-rows",
   "seo": "/integrations/notion/upsert-database-rows",
   "alt": "add or update database rows: a yellow pixel bot standing beside the Notion mark on a hill under a blue pixel sky",
-  "hash": "ab31e3e912e5d44a"
+  "hash": "872277cbbf557e57"
  },
  {
   "id": "integrations--obsidian",
   "seo": "/integrations/obsidian",
   "alt": "obsidian, handled by your bots: an orange pixel bot standing beside the Obsidian mark on a hill under a blue pixel sky",
-  "hash": "9c67ee4cca686a3e"
+  "hash": "5590c6fba1533a0a"
  },
  {
   "id": "integrations--outlook",
   "seo": "/integrations/outlook",
   "alt": "outlook, handled by your bots: a yellow pixel bot standing beside the Outlook mark on a hill under a blue pixel sky",
-  "hash": "a8a63707f04ec21c"
+  "hash": "159bd310378eb775"
  },
  {
   "id": "integrations--outlook--create-calendar-event",
   "seo": "/integrations/outlook/create-calendar-event",
   "alt": "create calendar event in outlook: a yellow pixel bot standing beside the Outlook mark on a hill under a blue pixel sky",
-  "hash": "f0feb7271323e8d2"
+  "hash": "6b8b9b5e5a3e845c"
  },
  {
   "id": "integrations--outlook--create-email-draft",
   "seo": "/integrations/outlook/create-email-draft",
   "alt": "create an email draft in outlook: a yellow pixel bot standing beside the Outlook mark on a hill under a blue pixel sky",
-  "hash": "a429937c4598df64"
+  "hash": "43b8eba3270a12e1"
  },
  {
   "id": "integrations--outlook--create-to-do-task",
   "seo": "/integrations/outlook/create-to-do-task",
   "alt": "create to do task in outlook: a yellow pixel bot standing beside the Outlook mark on a hill under a blue pixel sky",
-  "hash": "fe674d32530b0c75"
+  "hash": "603d6107848fc84e"
  },
  {
   "id": "integrations--outlook--decline-calendar-event",
   "seo": "/integrations/outlook/decline-calendar-event",
   "alt": "decline a calendar invitation in outlook: a yellow pixel bot standing beside the Outlook mark on a hill under a blue pixel sky",
-  "hash": "fd8060a7457dbc63"
+  "hash": "466eda61daa52e14"
  },
  {
   "id": "integrations--outlook--download-outlook-attachment",
   "seo": "/integrations/outlook/download-outlook-attachment",
   "alt": "download an attachment in outlook: a yellow pixel bot standing beside the Outlook mark on a hill under a blue pixel sky",
-  "hash": "ea6cf05ebbd19f68"
+  "hash": "1ca663a91599c2b4"
  },
  {
   "id": "integrations--outlook--find-meeting-times",
   "seo": "/integrations/outlook/find-meeting-times",
   "alt": "find meeting times in outlook: a yellow pixel bot standing beside the Outlook mark on a hill under a blue pixel sky",
-  "hash": "e7c80308e45f11bf"
+  "hash": "5b7eb95faff755c5"
  },
  {
   "id": "integrations--outlook--list-tasks-from-a-to-do-list",
   "seo": "/integrations/outlook/list-tasks-from-a-to-do-list",
   "alt": "list tasks from a to do list: a yellow pixel bot standing beside the Outlook mark on a hill under a blue pixel sky",
-  "hash": "24e7403ef26b1f80"
+  "hash": "ae85b1186099b614"
  },
  {
   "id": "integrations--outlook--move-message-to-folder",
   "seo": "/integrations/outlook/move-message-to-folder",
   "alt": "move message to folder in outlook: a yellow pixel bot standing beside the Outlook mark on a hill under a blue pixel sky",
-  "hash": "aec2672acf4973f2"
+  "hash": "8a9a5fdba8a99eff"
  },
  {
   "id": "integrations--outlook--query-emails",
   "seo": "/integrations/outlook/query-emails",
   "alt": "query emails in a folder: a yellow pixel bot standing beside the Outlook mark on a hill under a blue pixel sky",
-  "hash": "edfddfab00c5e57f"
+  "hash": "b1c68b07762b37b5"
  },
  {
   "id": "integrations--outlook--reply-to-email",
   "seo": "/integrations/outlook/reply-to-email",
   "alt": "reply to email in outlook: a yellow pixel bot standing beside the Outlook mark on a hill under a blue pixel sky",
-  "hash": "49fa01662596cda4"
+  "hash": "626380813549019c"
  },
  {
   "id": "integrations--outlook--search-calendar-events",
   "seo": "/integrations/outlook/search-calendar-events",
   "alt": "search calendar events in outlook: a yellow pixel bot standing beside the Outlook mark on a hill under a blue pixel sky",
-  "hash": "cbc6d9f5644190dd"
+  "hash": "1f5ecc6be7eb1661"
  },
  {
   "id": "integrations--outlook--send-email",
   "seo": "/integrations/outlook/send-email",
   "alt": "send email in outlook: a yellow pixel bot standing beside the Outlook mark on a hill under a blue pixel sky",
-  "hash": "cdf6c3cb5fd6310b"
+  "hash": "18400048e6fe8cc0"
  },
  {
   "id": "integrations--reddit",
   "seo": "/integrations/reddit",
   "alt": "reddit, handled by your bots: a coral pixel bot standing beside the Reddit mark on a hill under a blue pixel sky",
-  "hash": "1c0ce9cfa97cfd01"
+  "hash": "908a4c456dbacca2"
  },
  {
   "id": "integrations--salesforce",
   "seo": "/integrations/salesforce",
   "alt": "salesforce, handled by your bots: an indigo pixel bot standing beside the Salesforce mark on a hill under a blue pixel sky",
-  "hash": "375456183a33f090"
+  "hash": "419ad8b3ce195119"
  },
  {
   "id": "integrations--sentry",
   "seo": "/integrations/sentry",
   "alt": "sentry, handled by your bots: a mint pixel bot standing beside the Sentry mark on a hill under a blue pixel sky",
-  "hash": "83a34f39c2fdf518"
+  "hash": "7eb92d8efbbb112a"
  },
  {
   "id": "integrations--shopify",
   "seo": "/integrations/shopify",
   "alt": "shopify, handled by your bots: a yellow pixel bot standing beside the Shopify mark on a hill under a blue pixel sky",
-  "hash": "f131e46467ec67f1"
+  "hash": "9201a336d9073909"
  },
  {
   "id": "integrations--slack",
   "seo": "/integrations/slack",
   "alt": "slack, handled by your bots: a purple pixel bot standing beside the Slack mark on a hill under a blue pixel sky",
-  "hash": "2b046573ad754d07"
+  "hash": "a4208fdc59f1e62b"
  },
  {
   "id": "integrations--slack--add-reaction-to-message",
   "seo": "/integrations/slack/add-reaction-to-message",
   "alt": "add reaction to message in slack: a purple pixel bot standing beside the Slack mark on a hill under a blue pixel sky",
-  "hash": "847637af4febd3fc"
+  "hash": "a3e3373eb1816418"
  },
  {
   "id": "integrations--slack--create-a-reminder",
   "seo": "/integrations/slack/create-a-reminder",
   "alt": "create a reminder in slack: a purple pixel bot standing beside the Slack mark on a hill under a blue pixel sky",
-  "hash": "956e1f32868d3768"
+  "hash": "ffa13eac746c7b25"
  },
  {
   "id": "integrations--slack--create-slack-canvas",
   "seo": "/integrations/slack/create-slack-canvas",
   "alt": "create slack canvas in slack: a purple pixel bot standing beside the Slack mark on a hill under a blue pixel sky",
-  "hash": "738bb9dc6403a428"
+  "hash": "9ceb2a789b3b111b"
  },
  {
   "id": "integrations--slack--create-slack-list-item",
   "seo": "/integrations/slack/create-slack-list-item",
   "alt": "add list item in slack: a purple pixel bot standing beside the Slack mark on a hill under a blue pixel sky",
-  "hash": "878775a224d170a1"
+  "hash": "4490dbd717fc28c2"
  },
  {
   "id": "integrations--slack--fetch-conversation-history",
   "seo": "/integrations/slack/fetch-conversation-history",
   "alt": "read conversation history in slack: a purple pixel bot standing beside the Slack mark on a hill under a blue pixel sky",
-  "hash": "d3f06c8b3d013a94"
+  "hash": "e252a7f2436df57d"
  },
  {
   "id": "integrations--slack--find-channels",
   "seo": "/integrations/slack/find-channels",
   "alt": "find channels by purpose in slack: a purple pixel bot standing beside the Slack mark on a hill under a blue pixel sky",
-  "hash": "e7be4de30e42dc05"
+  "hash": "5442f30499a89b6e"
  },
  {
   "id": "integrations--slack--get-slack-list-item",
   "seo": "/integrations/slack/get-slack-list-item",
   "alt": "read a list item in slack: a purple pixel bot standing beside the Slack mark on a hill under a blue pixel sky",
-  "hash": "b90b8851cd348d79"
+  "hash": "498162f7837a63db"
  },
  {
   "id": "integrations--slack--get-unread-messages-from-user",
   "seo": "/integrations/slack/get-unread-messages-from-user",
   "alt": "read one person's unread dms: a purple pixel bot standing beside the Slack mark on a hill under a blue pixel sky",
-  "hash": "ee5e9247675f022c"
+  "hash": "40b4ea028401a270"
  },
  {
   "id": "integrations--slack--list-unread-channel-messages",
   "seo": "/integrations/slack/list-unread-channel-messages",
   "alt": "list unread channel messages in slack: a purple pixel bot standing beside the Slack mark on a hill under a blue pixel sky",
-  "hash": "1428b82a3186514c"
+  "hash": "d631548e44654757"
  },
  {
   "id": "integrations--slack--schedule-message",
   "seo": "/integrations/slack/schedule-message",
   "alt": "schedule message in slack: a purple pixel bot standing beside the Slack mark on a hill under a blue pixel sky",
-  "hash": "82fd83f1f2916521"
+  "hash": "de2ac4fa1b43bb46"
  },
  {
   "id": "integrations--slack--search-messages",
   "seo": "/integrations/slack/search-messages",
   "alt": "search messages in slack: a purple pixel bot standing beside the Slack mark on a hill under a blue pixel sky",
-  "hash": "d3f291ebd70e1f66"
+  "hash": "f234d9c58f0abf67"
  },
  {
   "id": "integrations--slack--send-message",
   "seo": "/integrations/slack/send-message",
   "alt": "send message in slack: a purple pixel bot standing beside the Slack mark on a hill under a blue pixel sky",
-  "hash": "fea9d564541c6905"
+  "hash": "94faffb6cd2ca602"
  },
  {
   "id": "integrations--slack--update-a-slack-message",
   "seo": "/integrations/slack/update-a-slack-message",
   "alt": "update a message in slack: a purple pixel bot standing beside the Slack mark on a hill under a blue pixel sky",
-  "hash": "ed2dbade4d4b9520"
+  "hash": "2ff903128823882a"
  },
  {
   "id": "integrations--stripe",
   "seo": "/integrations/stripe",
   "alt": "stripe, handled by your bots: a purple pixel bot standing beside the Stripe mark on a hill under a blue pixel sky",
-  "hash": "1db0f913a05f85a4"
+  "hash": "15b956f74c2a34b4"
  },
  {
   "id": "integrations--stripe--retrieve-invoice",
   "seo": "/integrations/stripe/retrieve-invoice",
   "alt": "read an invoice in stripe: a purple pixel bot standing beside the Stripe mark on a hill under a blue pixel sky",
-  "hash": "5cb4741a12876331"
+  "hash": "d7d77eca5bfdbcfc"
  },
  {
   "id": "integrations--supabase",
   "seo": "/integrations/supabase",
   "alt": "supabase, handled by your bots: a blue pixel bot standing beside the Supabase mark on a hill under a blue pixel sky",
-  "hash": "adcdc43d60e5a5ec"
+  "hash": "15e569f5b7bcc285"
  },
  {
   "id": "integrations--todoist",
   "seo": "/integrations/todoist",
   "alt": "todoist, handled by your bots: a pink pixel bot standing beside the Todoist mark on a hill under a blue pixel sky",
-  "hash": "58fbd0e2b771dd61"
+  "hash": "8f331ed51017af3f"
  },
  {
   "id": "integrations--trello",
   "seo": "/integrations/trello",
   "alt": "trello, handled by your bots: a mint pixel bot standing beside the Trello mark on a hill under a blue pixel sky",
-  "hash": "b6a7589e69d83a98"
+  "hash": "3d67408adddd5dbf"
  },
  {
   "id": "integrations--twitter",
   "seo": "/integrations/twitter",
   "alt": "x, handled by your bots: an orange pixel bot standing beside the X mark on a hill under a blue pixel sky",
-  "hash": "f46cf29e5edba248"
+  "hash": "17d10196bec7a9e9"
  },
  {
   "id": "integrations--typeform",
   "seo": "/integrations/typeform",
   "alt": "typeform, handled by your bots: an indigo pixel bot standing beside the Typeform mark on a hill under a blue pixel sky",
-  "hash": "b1ddae4ed44ada67"
+  "hash": "ce2f3b0d73641a70"
  },
  {
   "id": "integrations--whatsapp",
   "seo": "/integrations/whatsapp",
   "alt": "whatsapp, handled by your bots: a coral pixel bot standing beside the WhatsApp mark on a hill under a blue pixel sky",
-  "hash": "ab9a94b666bb664b"
+  "hash": "6cb4b0597a1298ae"
  },
  {
   "id": "integrations--youtube",
   "seo": "/integrations/youtube",
   "alt": "youtube, handled by your bots: a pink pixel bot standing beside the YouTube mark on a hill under a blue pixel sky",
-  "hash": "1b96d581bfada49f"
+  "hash": "0e9e842e9f96448d"
  },
  {
   "id": "integrations--zendesk",
   "seo": "/integrations/zendesk",
   "alt": "zendesk, handled by your bots: a pink pixel bot standing beside the Zendesk mark on a hill under a blue pixel sky",
-  "hash": "216bd8f1ee031bd7"
+  "hash": "530d8bea014843d4"
  },
  {
   "id": "integrations--zoom",
   "seo": "/integrations/zoom",
   "alt": "zoom, handled by your bots: an indigo pixel bot standing beside the Zoom mark on a hill under a blue pixel sky",
-  "hash": "6a0f45a574661c23"
+  "hash": "0f94019ecd84e24a"
  },
  {
   "id": "personal-ai-agent",
   "seo": "/personal-ai-agent",
   "alt": "a personal ai agent, done right: three pixel bots in a line, heading for a little house, on a hill under a blue pixel sky",
-  "hash": "a89a89bea85d5bbe"
+  "hash": "0210bf69f5a73e1b"
  },
  {
   "id": "routines--calendly-booking-prep",
   "seo": "/routines/calendly-booking-prep",
   "alt": "calendly booking prep, on repeat: a purple pixel bot at work beside an open notebook, another bot asleep, on a hill under a blue pixel sky",
-  "hash": "b315c84248d21600"
+  "hash": "068f7e049fcec69e"
  },
  {
   "id": "routines--competitor-pricing-page-check",
   "seo": "/routines/competitor-pricing-page-check",
   "alt": "competitor pricing changes, on repeat: a green pixel bot at work beside a computer, another bot asleep, on a hill under a blue pixel sky",
-  "hash": "ef204f41abd78f9b"
+  "hash": "2f0dd95214002dfd"
  },
  {
   "id": "routines--dropbox-inbox-folder-sort",
   "seo": "/routines/dropbox-inbox-folder-sort",
   "alt": "dropbox inbox folder sort, on repeat: a mint pixel bot at work beside a folder, another bot asleep, on a hill under a blue pixel sky",
-  "hash": "3f6e786aaf17815a"
+  "hash": "00e568d67a6b7e29"
  },
  {
   "id": "routines--friday-wins-summary",
   "seo": "/routines/friday-wins-summary",
   "alt": "friday wins summary, on repeat: an orange pixel bot at work beside a newspaper, another bot asleep, on a hill under a blue pixel sky",
-  "hash": "33b1a66ddda2ce6e"
+  "hash": "7d8a878b79155da0"
  },
  {
   "id": "routines--github-issue-triage",
   "seo": "/routines/github-issue-triage",
   "alt": "github issue triage, on repeat: an orange pixel bot at work beside a magnifying glass, another bot asleep, on a hill under a blue pixel sky",
-  "hash": "2603fd6f80c3d7c1"
+  "hash": "9c87f9379ab90800"
  },
  {
   "id": "routines--github-pr-review-reminder",
   "seo": "/routines/github-pr-review-reminder",
   "alt": "github review reminder, on repeat: a green pixel bot at work beside an alarm clock, another bot asleep, on a hill under a blue pixel sky",
-  "hash": "ffbebee10538cbe2"
+  "hash": "e4087f5dfda79ae4"
  },
  {
   "id": "routines--gitlab-merge-request-digest",
   "seo": "/routines/gitlab-merge-request-digest",
   "alt": "gitlab merge request digest, on repeat: a blue pixel bot at work beside a magnifying glass, another bot asleep, on a hill under a blue pixel sky",
-  "hash": "f0b52ea2c0c94e14"
+  "hash": "fb7720ec9c59e31c"
  },
  {
   "id": "routines--google-docs-weekly-report-draft",
   "seo": "/routines/google-docs-weekly-report-draft",
   "alt": "weekly google docs report, on repeat: a pink pixel bot at work beside a newspaper, another bot asleep, on a hill under a blue pixel sky",
-  "hash": "95cd68fdfa8d6d70"
+  "hash": "9ca23321e6a3a246"
  },
  {
   "id": "routines--hubspot-stale-deals",
   "seo": "/routines/hubspot-stale-deals",
   "alt": "hubspot stale deals, on repeat: an indigo pixel bot at work beside a briefcase, another bot asleep, on a hill under a blue pixel sky",
-  "hash": "e8d75ec728f79980"
+  "hash": "5d7474bfe42169ee"
  },
  {
   "id": "routines--intercom-unanswered-conversations",
   "seo": "/routines/intercom-unanswered-conversations",
   "alt": "unanswered intercom conversations, on repeat: a coral pixel bot at work beside an alarm clock, another bot asleep, on a hill under a blue pixel sky",
-  "hash": "35d28f9ae1208cda"
+  "hash": "c7054de23f4b8f38"
  },
  {
   "id": "routines--linear-sprint-recap",
   "seo": "/routines/linear-sprint-recap",
   "alt": "linear sprint recap, on repeat: a green pixel bot at work beside a signpost, another bot asleep, on a hill under a blue pixel sky",
-  "hash": "5777448cb93454f1"
+  "hash": "35852b4efa1e31c1"
  },
  {
   "id": "routines--mailchimp-campaign-report",
   "seo": "/routines/mailchimp-campaign-report",
   "alt": "mailchimp campaign report, on repeat: a coral pixel bot at work beside a chart, another bot asleep, on a hill under a blue pixel sky",
-  "hash": "2991362bf9f2f2f7"
+  "hash": "c8be4e0aaa78664c"
  },
  {
   "id": "routines--meeting-prep-brief",
   "seo": "/routines/meeting-prep-brief",
   "alt": "meeting prep brief, on repeat: a mint pixel bot at work beside an open notebook, another bot asleep, on a hill under a blue pixel sky",
-  "hash": "fb81804535f0d51a"
+  "hash": "e2f1c217e33a3d4b"
  },
  {
   "id": "routines--notion-meeting-notes-to-tasks",
   "seo": "/routines/notion-meeting-notes-to-tasks",
   "alt": "meeting notes to notion tasks, on repeat: a blue pixel bot at work beside an open notebook, another bot asleep, on a hill under a blue pixel sky",
-  "hash": "0d57ad3c12b8ff17"
+  "hash": "fc7cd43296a2b593"
  },
  {
   "id": "routines--reddit-mentions-watch",
   "seo": "/routines/reddit-mentions-watch",
   "alt": "reddit mentions watch, on repeat: an orange pixel bot at work beside binoculars, another bot asleep, on a hill under a blue pixel sky",
-  "hash": "59a9385d13a2f40c"
+  "hash": "3783bfae13a394dc"
  },
  {
   "id": "routines--sentry-error-digest",
   "seo": "/routines/sentry-error-digest",
   "alt": "sentry error digest, on repeat: a pink pixel bot at work beside a newspaper, another bot asleep, on a hill under a blue pixel sky",
-  "hash": "8783526ee02fe80e"
+  "hash": "06d0aabdaf75fce8"
  },
  {
   "id": "routines--shopify-low-stock-alert",
   "seo": "/routines/shopify-low-stock-alert",
   "alt": "shopify low-stock alert, on repeat: an orange pixel bot at work beside a parcel, another bot asleep, on a hill under a blue pixel sky",
-  "hash": "f9c9b3dd862b9736"
+  "hash": "1dfd289880c858da"
  },
  {
   "id": "routines--slack-channel-digest",
   "seo": "/routines/slack-channel-digest",
   "alt": "slack channel digest, on repeat: a coral pixel bot at work beside chat bubbles, another bot asleep, on a hill under a blue pixel sky",
-  "hash": "9e4f5e6156dc742f"
+  "hash": "05b69c33cbcb069c"
  },
  {
   "id": "routines--stripe-failed-payments-check",
   "seo": "/routines/stripe-failed-payments-check",
   "alt": "stripe failed payments, on repeat: a mint pixel bot at work beside a receipt, another bot asleep, on a hill under a blue pixel sky",
-  "hash": "75c3fab8ec07fa8f"
+  "hash": "6d7f61cfbe4f843a"
  },
  {
   "id": "routines--todoist-evening-plan",
   "seo": "/routines/todoist-evening-plan",
   "alt": "pick tomorrow’s first todoist task tonight: an indigo pixel bot at work beside an open notebook, another bot asleep, on a hill under a blue pixel sky",
-  "hash": "2d293cdb0318373d"
+  "hash": "cdea598a82d88052"
  },
  {
   "id": "routines--trello-overdue-cards",
   "seo": "/routines/trello-overdue-cards",
   "alt": "trello overdue cards, on repeat: a purple pixel bot at work beside an alarm clock, another bot asleep, on a hill under a blue pixel sky",
-  "hash": "06c26c39de04ce57"
+  "hash": "8c2e7e58ca7d8703"
  },
  {
   "id": "routines--typeform-new-responses-summary",
   "seo": "/routines/typeform-new-responses-summary",
   "alt": "new typeform responses, on repeat: a mint pixel bot at work beside an open notebook, another bot asleep, on a hill under a blue pixel sky",
-  "hash": "399b0b5252393d7b"
+  "hash": "f3e3a781fe25d3ab"
  },
  {
   "id": "routines--weekly-calendar-preview",
   "seo": "/routines/weekly-calendar-preview",
   "alt": "weekly calendar preview, on repeat: a green pixel bot at work beside an alarm clock, another bot asleep, on a hill under a blue pixel sky",
-  "hash": "d15c761be8fe28c8"
+  "hash": "43036b38e7b31233"
  },
  {
   "id": "routines--weekly-receipts-sweep",
   "seo": "/routines/weekly-receipts-sweep",
   "alt": "weekly receipts sweep, on repeat: a mint pixel bot at work beside a receipt, another bot asleep, on a hill under a blue pixel sky",
-  "hash": "fae6b4b781deeed0"
+  "hash": "84148405ff75e141"
  },
  {
   "id": "routines--zendesk-urgent-tickets",
   "seo": "/routines/zendesk-urgent-tickets",
   "alt": "zendesk urgent tickets, on repeat: an indigo pixel bot at work beside a briefcase, another bot asleep, on a hill under a blue pixel sky",
-  "hash": "9d7a6542c7f38df3"
+  "hash": "af0b8b23bf1701c9"
  },
  {
   "id": "scheduled-ai-tasks",
   "seo": "/scheduled-ai-tasks",
   "alt": "ai tasks that run themselves: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
-  "hash": "e0cc296980ce553e"
+  "hash": "f0702b935b2b4059"
  },
  {
   "id": "tools--always-on-cost",
   "seo": "/tools/always-on-cost",
   "alt": "what does always-on really cost?: a purple pixel bot working something out beside a chart, on a hill under a blue pixel sky",
-  "hash": "256b8427be40a54e"
+  "hash": "40b539c88b7dff38"
  },
  {
   "id": "use-cases--bug-triage",
   "seo": "/use-cases/bug-triage",
   "alt": "bug triage, handed to a bot: a mint pixel bot with a magnifying glass, another bot looking on, on a hill under a blue pixel sky",
-  "hash": "f51f7d0b142115d2"
+  "hash": "62a00d1439dddf01"
  },
  {
   "id": "use-cases--client-onboarding",
   "seo": "/use-cases/client-onboarding",
   "alt": "client onboarding, handed to a bot: a purple pixel bot with a briefcase, another bot looking on, on a hill under a blue pixel sky",
-  "hash": "111da496d8d3c3bc"
+  "hash": "b37add800ec59c37"
  },
  {
   "id": "use-cases--competitor-monitoring",
   "seo": "/use-cases/competitor-monitoring",
   "alt": "competitor monitoring, handed to a bot: a pink pixel bot with binoculars, another bot looking on, on a hill under a blue pixel sky",
-  "hash": "cd45a2a10b10accf"
+  "hash": "c887de12edf1109b"
  },
  {
   "id": "use-cases--content-repurposing",
   "seo": "/use-cases/content-repurposing",
   "alt": "content repurposing, handed to a bot: an orange pixel bot with a newspaper, another bot looking on, on a hill under a blue pixel sky",
-  "hash": "081d6ff325728d1e"
+  "hash": "49509acbfc79bf41"
  },
  {
   "id": "use-cases--crm-updates",
   "seo": "/use-cases/crm-updates",
   "alt": "crm updates, handed to a bot: a green pixel bot with a briefcase, another bot looking on, on a hill under a blue pixel sky",
-  "hash": "3856de2f432c840c"
+  "hash": "fe050cad7c4e24ce"
  },
  {
   "id": "use-cases--customer-support-inbox",
   "seo": "/use-cases/customer-support-inbox",
   "alt": "customer support inbox, handed to a bot: an orange pixel bot with a mailbox, another bot looking on, on a hill under a blue pixel sky",
-  "hash": "2b536b36e8f86647"
+  "hash": "7c9893c717a9e8a3"
  },
  {
   "id": "use-cases--daily-briefing",
   "seo": "/use-cases/daily-briefing",
   "alt": "your morning brief: a pink pixel bot with an alarm clock, another bot looking on, on a hill under a blue pixel sky",
-  "hash": "e50f56567820d087"
+  "hash": "f8a99ed17e81d11d"
  },
  {
   "id": "use-cases--email-triage",
   "seo": "/use-cases/email-triage",
   "alt": "ai email triage: an indigo pixel bot with a mailbox, another bot looking on, on a hill under a blue pixel sky",
-  "hash": "06f402ac9c033313"
+  "hash": "3d924a5809a5da9e"
  },
  {
   "id": "use-cases--expense-reports",
   "seo": "/use-cases/expense-reports",
   "alt": "expense reports, handed to a bot: a pink pixel bot with a receipt, another bot looking on, on a hill under a blue pixel sky",
-  "hash": "d256c53ef6c92621"
+  "hash": "54806bb73d2c4a61"
  },
  {
   "id": "use-cases--file-organizer",
   "seo": "/use-cases/file-organizer",
   "alt": "file organizer, handed to a bot: an indigo pixel bot with a folder, another bot looking on, on a hill under a blue pixel sky",
-  "hash": "f73427defb5cd95e"
+  "hash": "9625f2df53ba0610"
  },
  {
   "id": "use-cases--form-filling",
   "seo": "/use-cases/form-filling",
   "alt": "form filling, handed to a bot: an orange pixel bot with a computer, another bot looking on, on a hill under a blue pixel sky",
-  "hash": "a190f93f7b883095"
+  "hash": "a8fb88bd887e4188"
  },
  {
   "id": "use-cases--invoice-follow-up",
   "seo": "/use-cases/invoice-follow-up",
   "alt": "invoice follow-up, handed to a bot: a yellow pixel bot with a receipt, another bot looking on, on a hill under a blue pixel sky",
-  "hash": "8479f368d12e3811"
+  "hash": "190cc959009f2455"
  },
  {
   "id": "use-cases--job-applications",
   "seo": "/use-cases/job-applications",
   "alt": "job applications, handed to a bot: a pink pixel bot with a briefcase, another bot looking on, on a hill under a blue pixel sky",
-  "hash": "d71e4e2135cf8d82"
+  "hash": "8220f9f341373411"
  },
  {
   "id": "use-cases--lead-research",
   "seo": "/use-cases/lead-research",
   "alt": "lead research, handed to a bot: an orange pixel bot with a briefcase, another bot looking on, on a hill under a blue pixel sky",
-  "hash": "80253acfbe139259"
+  "hash": "9f2f30cf471bfe68"
  },
  {
   "id": "use-cases--market-research",
   "seo": "/use-cases/market-research",
   "alt": "market research, handed to a bot: an orange pixel bot with a stack of books, another bot looking on, on a hill under a blue pixel sky",
-  "hash": "8e76a830cdedf62f"
+  "hash": "d0b3a624b1c129de"
  },
  {
   "id": "use-cases--meeting-notes",
   "seo": "/use-cases/meeting-notes",
   "alt": "meeting notes, handed to a bot: a blue pixel bot with an open notebook, another bot looking on, on a hill under a blue pixel sky",
-  "hash": "3c2229f471eda8c8"
+  "hash": "9dacda67723fa9de"
  },
  {
   "id": "use-cases--newsletter",
   "seo": "/use-cases/newsletter",
   "alt": "newsletter, handed to a bot: a yellow pixel bot with a newspaper, another bot looking on, on a hill under a blue pixel sky",
-  "hash": "0bcab8c1e1b4fe75"
+  "hash": "a96a7e90e83f2976"
  },
  {
   "id": "use-cases--price-monitoring",
   "seo": "/use-cases/price-monitoring",
   "alt": "price monitoring, handed to a bot: a coral pixel bot with binoculars, another bot looking on, on a hill under a blue pixel sky",
-  "hash": "543331ada8e2f2c1"
+  "hash": "c49c5fe29134e7af"
  },
  {
   "id": "use-cases--social-media-posting",
   "seo": "/use-cases/social-media-posting",
   "alt": "social media posting, handed to a bot: a green pixel bot with a megaphone, another bot looking on, on a hill under a blue pixel sky",
-  "hash": "28c86a0d01ee2acc"
+  "hash": "9db85f8273477c25"
  },
  {
   "id": "use-cases--web-scraping",
   "seo": "/use-cases/web-scraping",
   "alt": "web scraping, handed to a bot: a mint pixel bot with a computer, another bot looking on, on a hill under a blue pixel sky",
-  "hash": "8a073659d2ebac97"
+  "hash": "e5bdd2b83659f0b8"
  },
  {
   "id": "use-your-ai-subscription",
   "seo": "/use-your-ai-subscription",
   "alt": "put your ai plan to work: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
-  "hash": "cabac16df8ac13f9"
+  "hash": "6755b41a895436db"
  },
  {
   "id": "vs--ai-agent-vs-chatbot",
   "seo": "/vs/ai-agent-vs-chatbot",
-  "alt": "ai agent vs chatbot: an orange pixel bot facing a tile saying Chatbot / agent, with a vs badge between them, on a hill under a blue pixel sky",
-  "hash": "5fd2651b0beecb7c"
+  "alt": "ai agent vs chatbot: an orange pixel bot beside tiles saying Chatbot and agent, on a hill under a blue pixel sky",
+  "hash": "7569de95a2cb9d04"
  },
  {
   "id": "vs--chatgpt-agent",
   "seo": "/vs/chatgpt-agent",
   "alt": "chatgpt work vs dusk bot: an orange pixel bot facing a tile saying ChatGPT Work, with a vs badge between them, on a hill under a blue pixel sky",
-  "hash": "afec2e7a2fee4306"
+  "hash": "4b3d339b717c0b21"
  },
  {
   "id": "vs--claude-cowork",
   "seo": "/vs/claude-cowork",
   "alt": "claude cowork vs dusk bot: a coral pixel bot facing a tile saying Claude Cowork, with a vs badge between them, on a hill under a blue pixel sky",
-  "hash": "1f1fc42e701df39e"
+  "hash": "cc03cb9670f80a3a"
  },
  {
   "id": "vs--grok-bot",
   "seo": "/vs/grok-bot",
   "alt": "grok bot vs dusk bot: a purple pixel bot facing a tile saying Grok Bot, with a vs badge between them, on a hill under a blue pixel sky",
-  "hash": "3fa20c7b072a80d8"
+  "hash": "5cf366b4496942d3"
  },
  {
   "id": "vs--lindy",
   "seo": "/vs/lindy",
   "alt": "lindy vs dusk bot: a green pixel bot facing a tile saying Lindy, with a vs badge between them, on a hill under a blue pixel sky",
-  "hash": "9c9f4710249f2b23"
+  "hash": "1b6516133fd48128"
  },
  {
   "id": "vs--manus",
   "seo": "/vs/manus",
   "alt": "manus vs dusk bot: a coral pixel bot facing a tile saying Manus, with a vs badge between them, on a hill under a blue pixel sky",
-  "hash": "a417d38a108e2d33"
+  "hash": "2c5318af6f24d889"
  },
  {
   "id": "vs--openclaw",
   "seo": "/vs/openclaw",
   "alt": "openclaw vs dusk bot: a blue pixel bot facing a tile saying OpenClaw, with a vs badge between them, on a hill under a blue pixel sky",
-  "hash": "f685746090ad4d92"
+  "hash": "d0463f5e7e7a0bc1"
  },
  {
   "id": "vs--openclaw-vs-hermes-agent",
   "seo": "/vs/openclaw-vs-hermes-agent",
-  "alt": "openclaw vs hermes agent: an orange pixel bot facing a tile saying OpenClaw / Hermes Agent, with a vs badge between them, on a hill under a blue pixel sky",
-  "hash": "16c67dc912bc90ac"
+  "alt": "openclaw vs hermes agent: an orange pixel bot beside tiles saying OpenClaw and Hermes Agent, on a hill under a blue pixel sky",
+  "hash": "66de0bb5c32c142c"
  },
  {
   "id": "vs--poke",
   "seo": "/vs/poke",
   "alt": "poke vs dusk bot: a mint pixel bot facing a tile saying Poke, with a vs badge between them, on a hill under a blue pixel sky",
-  "hash": "0ca697eb2856ee02"
+  "hash": "3763cad3493af508"
  },
  {
   "id": "routines",
   "seo": "/routines",
   "alt": "jobs your bots do on repeat: a pink pixel bot at work beside an alarm clock, another bot asleep, on a hill under a blue pixel sky",
-  "hash": "1980a4e7e82a45da"
+  "hash": "489fbdca0a846887"
  },
  {
   "id": "glossary",
   "seo": "/glossary",
   "alt": "ai agent words, minus the jargon: a green pixel bot reading over an open notebook beside a stack of books, on a hill under a blue pixel sky",
-  "hash": "1d92957f2e17495e"
+  "hash": "4ea47ee73f69e295"
  },
  {
   "id": "tools",
   "seo": "/tools",
   "alt": "free tools for planning bots: a pink pixel bot working something out beside a chart, on a hill under a blue pixel sky",
-  "hash": "f4b2b534be372503"
+  "hash": "6c56555106c7192b"
  },
  {
   "id": "docs--account-and-billing",
@@ -1757,7 +1769,7 @@
    "docs--account-and-billing"
   ],
   "alt": "docs: account and billing: a pink pixel bot beside a key, a friend next to it, on a hill under a blue pixel sky",
-  "hash": "2853bf4931ad1da9"
+  "hash": "b236c5170fb7d186"
  },
  {
   "id": "docs--bots",
@@ -1765,7 +1777,7 @@
    "docs--bots"
   ],
   "alt": "docs: bots and chats: a coral pixel bot beside chat bubbles, a friend next to it, on a hill under a blue pixel sky",
-  "hash": "4c13816c47d3f446"
+  "hash": "c574c4df9903d823"
  },
  {
   "id": "docs--computer",
@@ -1773,7 +1785,7 @@
    "docs--computer"
   ],
   "alt": "docs: a bot's computer: a green pixel bot beside a computer, a friend next to it, on a hill under a blue pixel sky",
-  "hash": "76a0a802024b9e22"
+  "hash": "24cca20a6dba3d86"
  },
  {
   "id": "docs--dusk-cloud",
@@ -1781,7 +1793,7 @@
    "docs--dusk-cloud"
   ],
   "alt": "docs: dusk cloud: two pixel bots sitting on a cloud, on a hill under a blue pixel sky",
-  "hash": "009add2db5acea73"
+  "hash": "0458e298a811149b"
  },
  {
   "id": "docs--faq",
@@ -1789,7 +1801,7 @@
    "docs--faq"
   ],
   "alt": "docs: questions: an orange pixel bot beside a magnifying glass, a friend next to it, on a hill under a blue pixel sky",
-  "hash": "d31518b3e5f85650"
+  "hash": "2ef958f19d878e37"
  },
  {
   "id": "docs--files-and-apps",
@@ -1797,7 +1809,7 @@
    "docs--files-and-apps"
   ],
   "alt": "docs: files and apps: a coral pixel bot beside a folder, a friend next to it, on a hill under a blue pixel sky",
-  "hash": "84377fbc31590dd5"
+  "hash": "38c580253db0e709"
  },
  {
   "id": "docs--getting-started",
@@ -1805,7 +1817,7 @@
    "docs--getting-started"
   ],
   "alt": "docs: getting started: a pink pixel bot beside a signpost, a friend next to it, on a hill under a blue pixel sky",
-  "hash": "db725709057b2179"
+  "hash": "4740f0342339af97"
  },
  {
   "id": "docs--group-chats",
@@ -1813,7 +1825,7 @@
    "docs--group-chats"
   ],
   "alt": "docs: group chats: a blue pixel bot beside chat bubbles, a friend next to it, on a hill under a blue pixel sky",
-  "hash": "1e351d410a9734af"
+  "hash": "75bd35c957065c71"
  },
  {
   "id": "docs--memory",
@@ -1821,7 +1833,7 @@
    "docs--memory"
   ],
   "alt": "docs: memory: a coral pixel bot beside an open notebook, a friend next to it, on a hill under a blue pixel sky",
-  "hash": "9d7c7796f4918c0d"
+  "hash": "319cbe3f4e4a2d58"
  },
  {
   "id": "docs--phone",
@@ -1829,7 +1841,7 @@
    "docs--phone"
   ],
   "alt": "docs: the phone app: a purple pixel bot beside a phone, a friend next to it, on a hill under a blue pixel sky",
-  "hash": "5b9781e7d7516f62"
+  "hash": "cb17530fba4b8396"
  },
  {
   "id": "docs--privacy-and-data",
@@ -1837,7 +1849,7 @@
    "docs--privacy-and-data"
   ],
   "alt": "docs: privacy and your data: an indigo pixel bot beside a shield, a friend next to it, on a hill under a blue pixel sky",
-  "hash": "da2787f1783ceeed"
+  "hash": "de99912ce5c635f9"
  },
  {
   "id": "docs--routines",
@@ -1845,7 +1857,7 @@
    "docs--routines"
   ],
   "alt": "docs: routines: an indigo pixel bot beside an alarm clock, a friend next to it, on a hill under a blue pixel sky",
-  "hash": "4e9db14f014981b6"
+  "hash": "babd422df183a863"
  },
  {
   "id": "docs--tips",
@@ -1853,7 +1865,7 @@
    "docs--tips"
   ],
   "alt": "docs: tips for using bots: a blue pixel bot beside a mug, a friend next to it, on a hill under a blue pixel sky",
-  "hash": "dade0fed2969ee7d"
+  "hash": "f3015660f287da33"
  },
  {
   "id": "docs--troubleshooting",
@@ -1861,7 +1873,7 @@
    "docs--troubleshooting"
   ],
   "alt": "docs: troubleshooting: a purple pixel bot beside a magnifying glass, a friend next to it, on a hill under a blue pixel sky",
-  "hash": "ebfc008f432dd87a"
+  "hash": "1a120b77ac86b04c"
  },
  {
   "id": "docs--your-own-server",
@@ -1869,7 +1881,7 @@
    "docs--your-own-server"
   ],
   "alt": "docs: your own server: a purple pixel bot beside a server box, a friend next to it, on a hill under a blue pixel sky",
-  "hash": "b65b8bd8b25c5ab4"
+  "hash": "47bced628dfa8012"
  },
  {
   "id": "brand",
@@ -1877,7 +1889,7 @@
    "brand"
   ],
   "alt": "the bots, the mark, the colours: the dusk bot mark, a purple cat bot winking and five colour swatches, on a hill under a blue pixel sky",
-  "hash": "324fd46bc66f145e"
+  "hash": "2af0fd3972e5d1bc"
  },
  {
   "id": "legal",
@@ -1890,6 +1902,6 @@
    "delete-account"
   ],
   "alt": "the fine print, in plain words: a green pixel bot beside a shield, a friend next to it, on a hill under a blue pixel sky",
-  "hash": "aab20c8a4cd3502f"
+  "hash": "99d8138e13ca48fd"
  }
 ]

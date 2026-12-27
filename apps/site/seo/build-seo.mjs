@@ -33,6 +33,7 @@ export function buildScenes(records, kitDir) {
   return out;
 }
 
+// a scene's hash leaves out where this checkout lives, so the same picture has the same hash on every machine.
 // the scene for every page and hub, laid out for render.py in seo/art/scenes.json; sets each page's alt text
 export function writeScenes(site, records) {
   const kitDir = path.join(site, 'art');
@@ -42,7 +43,7 @@ export function writeScenes(site, records) {
   for (const h of Object.values(HUBS)) h.alt = byScene.get(h.at).alt;
   const fileUrl = (f) => 'file://' + f;
   const art = { base: fileUrl(kitDir) + '/', font: fileUrl(path.join(site, 'fonts', 'general-sans.woff2')), mark: fileUrl(path.join(kitDir, 'mark-320.webp')) };
-  const out = scenes.map((s) => { const hero = sceneHtml(s, 'hero', art); return { id: s.id, path: s.path, alt: s.alt, hash: hash(hero), hero }; });
+  const out = scenes.map((s) => { const hero = sceneHtml(s, 'hero', art); return { id: s.id, path: s.path, alt: s.alt, hash: hash(hero.replaceAll(fileUrl(site), '')), hero }; });
   fs.writeFileSync(path.join(seoDir, 'art', 'scenes.json'), JSON.stringify(out));
   return scenes;
 }

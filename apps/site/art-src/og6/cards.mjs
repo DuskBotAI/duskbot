@@ -196,6 +196,10 @@ const FAM = {
   // a one-on-one: a bot, a vs badge, the other side's name on a tile
   vs: (p) => { const [b] = crewOf(p.seed, 1), ts = 140; return { body: bot(b[0], b[1], 'big', 140, 450, f0(450)) + `<div class="vs" style="left:562px;top:${f0(600) - 110}px">vs</div>` + appTile(null, p.label || 'them', ts, 680, f0(750) - ts - 6, 3),
     alt: `${said(b)} facing a tile saying ${p.label}, with a vs badge between them, on a hill under a blue pixel sky` }; },
+  // two or three rivals side by side: their names on tiles, a vs badge between, a bot reading along
+  duel: (p) => { const [b] = crewOf(p.seed, 1), names = p.label.split(' / '), ts = names.length > 2 ? 116 : 140, step = names.length > 2 ? 170 : 250, x0 = 640 - (step * (names.length - 1)) / 2;
+    return { body: bot(b[0], b[1], 'look', 112, x0 - ts / 2 - 90, f0(x0 - ts / 2 - 90), { flip: true }) + names.map((n, i) => appTile(null, n, ts, x0 + i * step - ts / 2, f0(x0 + i * step) - ts - 6, i % 2 ? 3 : -3)).join('') + (names.length === 2 ? `<div class="vs" style="left:602px;top:${f0(640) - 105}px">vs</div>` : ''),
+      alt: `${said(b)} beside tiles saying ${names.slice(0, -1).join(', ')} and ${names.at(-1)}, on a hill under a blue pixel sky` }; },
   // a use case: a bot with the job's object, a helper looking on
   usecase: (p) => { const [b, c] = crewOf(p.seed, 2); return { body: bot(c[0], c[1], 'look', 96, 400, f0(400)) + bot(b[0], b[1], 'happy', 140, 560, f0(560)) + prop(p.props[0], 128, 740, f0(740)),
     alt: `${said(b)} with ${PROP_WORDS[p.props[0]]}, another bot looking on, on a hill under a blue pixel sky` }; },
@@ -206,7 +210,7 @@ const FAM = {
   routine: (p) => { const [b, c] = crewOf(p.seed, 2); return { body: prop(p.props[0], 124, 440, f0(440)) + bot(b[0], b[1], 'focus', 132, 620, f0(620)) + bot(c[0], c[1], 'sleepy', 86, 790, f0(790)),
     alt: `${said(b)} at work beside ${PROP_WORDS[p.props[0]]}, another bot asleep, on a hill under a blue pixel sky` }; },
   // a guide: follow the leader to the page's object
-  guide: (p) => { const cr = crewOf(p.seed, 3); return { body: prop(p.props[0], 116, 820, f0(820)) + bot(cr[0][0], cr[0][1], 'happy', 136, 660, f0(660), { flip: true }) + bot(cr[1][0], cr[1][1], 'look', 104, 500, f0(500), { flip: true }) + bot(cr[2][0], cr[2][1], 'look', 88, 380, f0(380), { flip: true }),
+  guide: (p) => { const cr = crewOf(p.seed, 3); const [w0, h0] = PROPS[p.props[0]]; return { body: prop(p.props[0], Math.round(Math.min(116, 176 * h0 / w0)), 820, f0(820)) + bot(cr[0][0], cr[0][1], 'happy', 136, 660, f0(660), { flip: true }) + bot(cr[1][0], cr[1][1], 'look', 104, 500, f0(500), { flip: true }) + bot(cr[2][0], cr[2][1], 'look', 88, 380, f0(380), { flip: true }),
     alt: `three pixel bots in a line, heading for ${PROP_WORDS[p.props[0]]}, on a hill under a blue pixel sky` }; },
   // a glossary word: an open notebook, a bot reading over it
   word: (p) => { const [b] = crewOf(p.seed, 1), nb = f0(600) + 4; return { body: bot(b[0], b[1], 'focus', 132, 600, nb - 98) + prop('s-notebook', 126, 600, nb) + prop('s-books', 64, 420, f0(420) + 4),
@@ -234,7 +238,8 @@ const TITLES = {
   '/guides/apps-that-use-your-ai-subscription': 'who can use your ai plan?', '/guides/is-it-safe-to-let-ai-use-your-computer': 'should ai use your computer?',
   '/guides/claude-plan-vs-api': 'your claude plan, or the api?', '/guides/claude-cowork-pricing': 'what claude cowork really costs',
   '/tools/always-on-cost': 'what does always-on really cost?', '/for/real-estate-agents': 'an ai team for realtors', '/for/small-business-owners': 'an ai team for small businesses',
-  '/alternatives/openclaw-hosting': 'hosting openclaw? read this first',
+  '/alternatives/openclaw-hosting': 'hosting openclaw? read this first', '/vs/grok-bot-vs-muse': 'grok bot vs muse vs dots', '/vs/openclaw-vs-claude': 'openclaw vs claude', '/vs/openbot': 'openbot vs dusk bot',
+  '/guides/uninstall-openclaw': 'uninstall openclaw, all of it',
 };
 const words = (t) => t.trim().split(/\s+/).length, pre = (h) => h.split(/[:?]/)[0].trim() + (h.includes('?') && !h.split('?')[0].includes(':') ? '?' : '');
 function shortTitle(r) {
@@ -260,7 +265,7 @@ for (const r of records) {
   const app = r.type === 'integration' ? r.app?.toolkit : r.type === 'action' ? r.action?.toolkit : null;
   const appRec = app && records.find((o) => o.type === 'integration' && o.app?.toolkit === app);
   const appName = appRec?.app?.name || r.art?.label || app;
-  const c = familyCard(KIND[r.type], { seed: r.path, app: app || r.path, logo: (appRec || r).art?.logo, appName, label: r.art?.label, props: r.art?.props?.length ? r.art.props : ['s-notebook'], title: shortTitle(r), line: r.og_line });
+  const c = familyCard(r.type === 'comparison' && / vs /.test(r.nav || '') && r.art?.label?.includes(' / ') ? 'duel' : KIND[r.type], { seed: r.path, app: app || r.path, logo: (appRec || r).art?.logo, appName, label: r.art?.label, props: r.art?.props?.length ? r.art.props : ['s-notebook'], title: shortTitle(r), line: r.og_line });
   const id = sceneId(r.path); S[id] = c.html; META[id] = { seo: r.path, alt: c.alt };
 }
 // the hubs without a hand-set card
@@ -304,5 +309,5 @@ for (const f of fs.readdirSync(path.join(D, 'pages', 'docs')).filter((x) => x.en
 fs.mkdirSync(OUT, { recursive: true });
 for (const [k, v] of Object.entries(S)) fs.writeFileSync(`${OUT}/${k}.html`, v);
 const hash = (t) => createHash('sha256').update(t).digest('hex').slice(0, 16);
-fs.writeFileSync(path.join(D, 'seo', 'art', 'og6.json'), JSON.stringify(Object.keys(S).map((id) => ({ id, ...META[id], hash: hash(S[id]) })), null, 1) + '\n');
+fs.writeFileSync(path.join(D, 'seo', 'art', 'og6.json'), JSON.stringify(Object.keys(S).map((id) => ({ id, ...META[id], hash: hash(S[id].replaceAll('file://' + D, '')) })), null, 1) + '\n');
 console.log(`${Object.keys(S).length} cards`);

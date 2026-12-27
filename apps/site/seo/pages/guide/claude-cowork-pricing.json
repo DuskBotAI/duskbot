@@ -1,29 +1,22 @@
 {
   "path": "/guides/claude-cowork-pricing",
   "type": "guide",
-  "title": "Claude pricing plans for Cowork: Pro, Max, Ultra and Team",
+  "title": "Claude Cowork pricing and limits, from $20 a month on Pro",
   "nav": "claude cowork pricing",
-  "h1": "which claude pricing plans include cowork, and what do they cost?",
-  "description": "Cowork starts with Claude Pro at $20 a month before tax. Compare monthly and annual pricing, Team seat costs and what the higher plans buy.",
+  "h1": "how much does claude cowork cost?",
+  "description": "Claude Pro includes Cowork for $20 a month or $200 a year in the US. The free plan doesn't. Compare usage limits and learn how to cap extra charges.",
   "keyword": "claude cowork pricing",
   "keywords": [
-    "claude cowork use cases",
-    "what can claude cowork do",
-    "claude pricing",
-    "claude pricing plans",
     "claude cowork pricing",
     "is claude cowork free",
     "claude cowork pro plan",
-    "how much is claude",
-    "claude subscription pricing",
-    "claude business pricing"
+    "claude cowork cost",
+    "claude cowork team plan"
   ],
-  "answer": "**cowork comes with every paid claude plan, starting with pro at $20 a month before tax.** the free plan leaves cowork out. as of 12 november 2026, max costs $100 and ultra costs $200 on monthly billing. team and enterprise also include cowork. if you already pay for one of those plans, there's no separate cowork charge.[^1][^2]",
-  "updated": "2026-11-20",
+  "answer": "claude cowork comes with every paid claude plan, starting with pro at $20 a month in the us. the free plan doesn't include it.[^1][^2] there's no separate cowork fee.[^3] a year of pro costs $200 up front. that's $40 less than paying monthly for a full year.[^1]",
+  "updated": "2026-12-28",
   "review": {
-    "status": "approved",
-    "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
-    "at": "2026-11-12"
+    "status": "needs_review"
   },
   "tags": [
     "claude",
@@ -34,8 +27,9 @@
   "connectors": [],
   "related": [
     "/guides/claude-cowork-windows",
-    "/guides/claude-code-routines",
-    "/alternatives/claude-cowork"
+    "/guides/claude-scheduled-tasks",
+    "/vs/claude-cowork",
+    "/guides/claude-subscription-vs-api"
   ],
   "art": {
     "label": "Claude",
@@ -45,23 +39,23 @@
     ],
     "bubble": "check the whole bill"
   },
-  "og_line": "the plan price, the limits, the name.",
+  "og_line": "pro includes cowork for $20 a month.",
   "table": {
-    "h": "claude consumer plans as of 12 november 2026",
-    "intro": "**cowork has no separate add-on bill.** these are usd prices before tax, checked 12 november 2026. paid claude plans include it.[^1][^2]",
+    "h": "which claude plans include cowork?",
+    "intro": "**pro, max, ultra, team and enterprise all include cowork.**[^2] us prices before tax, checked 28 december 2026.",
     "cols": [
-      "",
+      "plan",
       "monthly billing",
-      "annual option in the source",
-      "cowork included"
+      "annual billing",
+      "cowork usage"
     ],
     "rows": [
       {
         "label": "free",
         "cells": [
           "$0",
-          "not listed here",
-          "no"
+          "$0",
+          "no cowork, limited chat"
         ],
         "src": [
           1,
@@ -69,11 +63,11 @@
         ]
       },
       {
-        "label": "pro",
+        "label": "**pro**",
         "cells": [
           "$20",
-          "$200 up front, listed as $17/month",
-          "yes"
+          "$200 up front",
+          "five-hour and weekly limits"
         ],
         "src": [
           1,
@@ -84,8 +78,8 @@
         "label": "max",
         "cells": [
           "$100",
-          "not listed here",
-          "yes"
+          "monthly only",
+          "5 times pro's allowance in each five-hour period and each week"
         ],
         "src": [
           1,
@@ -96,8 +90,44 @@
         "label": "ultra",
         "cells": [
           "$200",
-          "not listed here",
-          "yes"
+          "monthly only",
+          "10 times pro's weekly allowance. verified accounts have no five-hour limit"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "team, standard seat",
+        "cells": [
+          "$25 per seat",
+          "$20 per seat per month",
+          "more than pro"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "team, premium seat",
+        "cells": [
+          "$125 per seat",
+          "$100 per seat per month",
+          "5 times a standard seat's allowance"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "enterprise",
+        "cells": [
+          "annual only",
+          "$20 per seat per month, 20 seats minimum",
+          "anthropic bills usage separately at api rates"
         ],
         "src": [
           1,
@@ -108,123 +138,102 @@
   },
   "sections": [
     {
-      "h": "cowork is part of the claude plan",
-      "md": "**start with the smallest paid plan that covers your work.** anthropic includes cowork on pro, max, ultra, team and enterprise. prices here are usd before tax, checked 12 november 2026.[^1][^2]\n\n- pro: $20 with monthly billing\n- pro annual: $200 up front, shown as $17/month\n- max and ultra: monthly prices only\n- team: $20 per seat/month annually, or $25 monthly\n- enterprise: ask anthropic[^1][^2]\n\nthe annual pro price is a commitment, not a $17 monthly checkout. check the final checkout and current terms before paying."
+      "h": "is claude cowork free?",
+      "md": "**no.** anthropic doesn't list a cowork trial for individuals either.[^1][^2]\n\nif you need a spreadsheet, try the free plan first. claude can run code and create files in chat.[^1] paste in your expenses and ask for totals by category.\n\nyou'll need a paid plan if you want claude to open a folder of receipts and update the spreadsheet every friday.[^2][^4]"
     },
     {
-      "h": "the rename does not create a second product bill",
-      "md": "**keep using the access your paid plan already includes.** anthropic now describes cowork and chat as one claude. file work brings cowork in automatically.[^3]\n\nolder tutorials may show a separate tab or mac-only setup. compare their dates with your account before buying anything. the [platform guide](/guides/claude-cowork-windows) covers windows and linux too."
+      "h": "why does claude pro say $17 a month?",
+      "md": "**$17 is the rounded monthly cost of an annual subscription.** you pay the full $200 up front.[^1]\n\n```text\n10 months at $20 = $200\n12 months at $20 = $240\n$240 - $200 = $40 saved over a year\n```\n\nstart with a month if you're trying cowork on one project. paying for the year only saves money from month 11."
     },
     {
-      "h": "the larger plan is about more than the sticker price",
-      "md": "**buy more allowance only when allowance is the problem.** the current $200 tier is ultra, not the older max 20x name. max costs $100.[^2]\n\n- max: 5x pro usage\n- ultra: 10x pro weekly usage; no five-hour limit for verified accounts[^2]\n\nthose allowances don't promise unlimited work. first write down the task the smaller plan cannot finish. missing files or an unsuitable connection won't improve just because the plan costs more."
+      "h": "how many cowork tasks can i run on pro?",
+      "md": "**anthropic doesn't give a fixed number of tasks for pro.**[^1][^3] every step counts. turning a folder of receipts into a spreadsheet uses more of your allowance than a quick chat.[^2] the model and file sizes matter too.[^1]\n\nyour first message starts the five-hour window. open **settings** > **usage** and look under **current session** to see how much you've used. your weekly limit resets at a fixed time, also shown there.[^7]\n\nclaude code draws on the same allowance.[^6] a morning of coding can leave less for that report."
     },
     {
-      "h": "scheduled work still consumes usage",
-      "md": "**your scheduled job can run while the laptop sleeps.** cowork includes remote scheduled tasks on all paid plans, using your allowance.[^6]\n\nclaude code has separate cloud scheduled tasks, formerly routines. they use plan allowance on pro, max, ultra, team and enterprise, with a minimum cloud interval of one hour. anthropic hosts them.[^4]\n\nread the [claude code scheduling guide](/guides/claude-code-routines) for code work. choose the task type you need before paying."
+      "h": "can cowork cost more than $20 a month on pro?",
+      "md": "**yes, if you turn on usage credits.** once you reach a limit, claude can spend those credits at standard api rates.[^8]\n\n- for a fixed bill, leave **usage credits** off under **settings** > **usage**. when you reach a limit, wait for the reset.[^7][^8]\n- to keep working, turn on **usage credits**. choose **adjust limit** to cap monthly spending, then buy credits. leave **auto-reload** off to avoid automatic purchases.[^8]\n\nmax includes $100 a month in api credits and ultra includes $200.[^1] those credits are for building apps on the claude platform. they won't pay for extra cowork tasks.[^8]"
     },
     {
-      "h": "compare the costs of the workflow you want",
-      "md": "**add the bills before comparing the price.** list the ai plan, extra services and where the work runs. in dusk, your ai provider bills usage separately from dusk.[^5]\n\ndusk's desktop app is free for personal use. company work needs a work license, and dusk cloud has its own price.[^5]\n\nthe [cowork alternative guide](/alternatives/claude-cowork) compares that setup. put every part you need in the budget."
+      "h": "should i upgrade from pro to max or ultra?",
+      "md": "**start with pro for quick jobs like sorting a folder or writing a short report.**[^3] if a report misses receipts, make sure claude can see the whole folder before paying for more usage.\n\nif you keep hitting limits, compare what you spend on extra credits each month with the cost of upgrading.[^1][^8]\n\n```text\n$100 for max - $20 for pro = $80\n```\n\nif you spend less than $80 a month on credits, monthly pro still costs less. above that, consider max. you get five times pro's allowance, though you can still run out.[^1]\n\nif the five-hour limit keeps interrupting long jobs, ultra removes it once you verify your account. the weekly limit still applies.[^1]"
+    },
+    {
+      "h": "does it cost extra to schedule a cowork task?",
+      "md": "**there's no scheduling fee.** each run of a [scheduled task](/guides/claude-scheduled-tasks) counts toward usage like a task you start yourself.[^2][^4]\n\non pro, max and ultra, schedules you made on your computer move to the cloud automatically. they can run while your laptop is closed.[^4]\n\nchoosing a local folder turns on **require this computer**. for that friday report to run, leave your computer awake with claude desktop open.[^4]"
+    },
+    {
+      "h": "do i need another app if i already pay for claude?",
+      "md": "**stick with cowork for one-off documents and scheduled reports.** your paid claude plan already covers both.[^3][^4]\n\nwe make [dusk bot](/vs/claude-cowork) for people who want to text separate bots, each with its own job, memory and routines. the app is free for personal use on your own computer and comes with free models.[^5] [routines](/docs/routines) pause when your computer sleeps. for work, you need a [$12 monthly license](/docs/account-and-billing).\n\nto use your claude plan with dusk bot, sign in to anthropic's own claude code app. your provider bills you directly.[^5] check anthropic's current terms before using your subscription this way.[^10]"
     }
   ],
   "faq": [
     {
-      "q": "is claude cowork free or paid?",
-      "a": "**paid, with no separate cowork price.** anthropic includes it on pro, max, ultra, team and enterprise. free does not include it.[^1]"
+      "q": "is claude cowork included in claude pro?",
+      "a": "yes. claude pro includes cowork for $20 a month or $200 a year in the us.[^1][^2] that includes scheduling a weekly report.[^4]"
     },
     {
-      "q": "is the $200 claude plan still max?",
-      "a": "**it is ultra on the current pricing page.** checked 12 november 2026: max costs $100 monthly and ultra costs $200, before tax.[^2]"
+      "q": "why can't i see cowork on my paid plan?",
+      "a": "claude now combines chat and cowork on some accounts. if you no longer see a choice between them, ask for the task in any conversation.[^2] for web and mobile access at work, ask an owner to check **run cowork in the cloud**. it's on by default for team and off for enterprise.[^9]"
     },
     {
-      "q": "do i pay extra because cowork is becoming claude?",
-      "a": "**the new name adds no separate cowork charge.** anthropic describes cowork and chat as one claude; access remains through paid plans.[^1][^3]"
+      "q": "do i need a premium team seat for cowork?",
+      "a": "no. standard includes cowork for $25 per seat a month, or $20 per month with annual billing.[^1][^2] teams of 2 to 150 people can mix seat types and reserve premium for those who need more usage.[^1]"
     },
     {
-      "q": "does a standard claude team seat include cowork?",
-      "a": "**yes. both standard and premium team seats include cowork.** as of 12 november 2026, team pricing starts at $25 per seat on monthly billing, or $20 per seat per month billed annually.[^1][^2]"
+      "q": "is the $200 claude plan max or ultra?",
+      "a": "$200 a month buys ultra. max costs $100 a month. if you're looking at a $200 annual charge, that's a full year of pro.[^1]"
     }
   ],
   "sources": [
     {
-      "label": "anthropic: get started with cowork",
-      "url": "https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork",
-      "checked": "2026-11-12"
-    },
-    {
       "label": "claude pricing",
       "url": "https://claude.com/pricing",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "anthropic: cowork product page",
+      "label": "claude help: get started with cowork",
+      "url": "https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude cowork product page",
       "url": "https://claude.com/product/cowork",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "claude code: cloud scheduled tasks",
-      "url": "https://code.claude.com/docs/en/routines",
-      "checked": "2026-11-12"
-    },
-    {
-      "label": "dusk bot docs: billing",
-      "url": "/docs/account-and-billing"
-    },
-    {
-      "label": "anthropic: cowork scheduled tasks",
+      "label": "claude help: scheduled tasks in cowork",
       "url": "https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork",
-      "checked": "2026-11-12"
-    }
-  ],
-  "quick": {
-    "steps": [
-      "open your account and find your current claude plan",
-      "identify the task that hits its limit",
-      "compare monthly billing with the annual commitment",
-      "read the current checkout total before upgrading"
-    ]
-  },
-  "decide": {
-    "cols": [
-      "your situation",
-      "look at"
-    ],
-    "rows": [
-      [
-        "you only need cowork access",
-        "pro includes it; start there"
-      ],
-      [
-        "you run out of usage",
-        "max and ultra allowances, not just their names"
-      ],
-      [
-        "you want scheduled file work",
-        "cowork scheduled tasks"
-      ],
-      [
-        "you want scheduled code work",
-        "claude code cloud task limits"
-      ]
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "looking for a separate cowork add-on",
-      "fix": "paid claude plans include it. open your existing plan before buying."
+      "checked": "2026-12-28"
     },
     {
-      "mistake": "reading $17 as a monthly checkout",
-      "fix": "that is the listed annual equivalent. pro takes $200 up front on that option."
+      "label": "dusk bot docs: questions",
+      "url": "/docs/faq"
     },
     {
-      "mistake": "upgrading to fix a missing source file",
-      "fix": "give the task its inputs first. extra usage cannot replace missing evidence."
+      "label": "claude code docs: usage counts with the rest of your plan",
+      "url": "https://code.claude.com/docs/en/claude-code-on-the-web",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude help on session and weekly limits",
+      "url": "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude help on usage credits and spending limits",
+      "url": "https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's cowork settings for team and enterprise",
+      "url": "https://support.claude.com/en/articles/13455879-use-claude-cowork-on-team-and-enterprise-plans",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's rules for signing in to claude code",
+      "url": "https://code.claude.com/docs/en/legal-and-compliance",
+      "checked": "2026-12-28"
     }
   ],
-  "tip": {
-    "text": "write down what stopped your last task. upgrade for that constraint, not the biggest plan name."
-  },
   "voice": 2
 }

@@ -54,11 +54,11 @@
     },
     {
       "h": "a shared room doesn't mean shared access",
-      "md": "**each bot keeps its own ai and permissions.** a reviewer may only need attached files. a preparer might need one connected app. make that choice separately for each bot.\n\n- apps can be off, read only, or read and write\n- an exact action list narrows access further\n- dusk blocks forbidden changes before they reach the app[^3]\n\nsends ask first unless you set a daily amount. careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.[^8]\n\nfor app edits, keep read only access or add 'ask me before changing anything'. those changes don't automatically ask.[^3] group learning stays off until you enable it for that bot. agree what should carry forward, then review notes in **memory** when jobs change.[^4]"
+      "md": "**each bot keeps its own ai and permissions.** a reviewer may only need attached files. a preparer might need one connected app. make that choice separately for each bot.\n\n- apps can be off, read only, or read and write\n- an exact action list narrows access further\n- dusk blocks forbidden changes before they reach the app[^3]\n\na new bot starts on **Full access**. emails still wait for your yes there, but messages and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.[^8]\n\nfor app edits, keep read only access or add 'ask me before changing anything'. those changes don't automatically ask.[^3] group learning stays off until you enable it for that bot. agree what should carry forward, then review notes in **memory** when jobs change.[^4]"
     },
     {
       "h": "work use has a license and an ai bill",
-      "md": "**budget for the work license and the ai your team will use.** dusk is source-available under polyform noncommercial. personal use on your own computer is free; work needs a work license.[^5][^6]\n\nas of 12 november 2026:\n\n- cloud pro costs $50 monthly or $500 yearly, including one person's work license\n- team plans start at $100 monthly, with a dedicated machine and shared bots\n- write to hello@dusk.bot about team plans and who needs access[^7]\n\nyour provider bills ai usage separately. ongoing work spends that allowance too. compare the [buying options](/ai-employees) with both costs in mind. ask about seats, roles, approvals and activity history before buying if your team needs them."
+      "md": "**budget for the work license and the ai your team will use.** dusk is source-available under polyform noncommercial. personal use on your own computer is free; work needs a work license.[^5][^6]\n\nas of 12 november 2026:\n\n- cloud pro costs $50 monthly or $500 yearly, including one person's work license\n- a team license is $30 monthly with 2 seats, and $20 for each extra member\n- with a dedicated cloud machine it's $119 monthly; write to hello@dusk.bot to set that machine up[^7]\n\nyour provider bills ai usage separately. ongoing work spends that allowance too. compare the [buying options](/ai-employees) with both costs in mind. ask about seats, roles, approvals and activity history before buying if your team needs them."
     },
     {
       "h": "keep it only if the handoff gets easier",
@@ -72,7 +72,7 @@
     },
     {
       "q": "can a small team share bots?",
-      "a": "**yes, on team plans.** they start at $100 monthly with shared bots and a dedicated machine. ask hello@dusk.bot about the arrangement, seats and roles you need."
+      "a": "**yes, on team plans.** a team license is $30 monthly with 2 seats. with a dedicated cloud machine it's $119. write to hello@dusk.bot about how sharing would work for you."
     },
     {
       "q": "do i need a work license if i run it on my own laptop?",

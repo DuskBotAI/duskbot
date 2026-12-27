@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { trackingLink } from './check-index.mjs';
+import { strayBold } from './seo/quality.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, 'public', 'landing');
@@ -127,6 +128,12 @@ for (const file of pages.filter((f) => f.endsWith('.html'))) {
   }
 }
 console.log(`structured data: ${blocks} blocks checked`);
+
+// markdown bold that reached a page as asterisks
+for (const file of pages.filter((f) => f.endsWith('.html') && !servedElsewhere(addressOf(f)))) {
+  const bold = strayBold(fs.readFileSync(file, 'utf8'));
+  if (bold) problems.push(`${addressOf(file) || '/'}: shows raw ** marks: "${bold}"`);
+}
 
 // share cards: every page names a card that is on disk, at the size it says, under 150 kb, with alt text and an x card
 let cards = 0;

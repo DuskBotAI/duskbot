@@ -42,7 +42,7 @@
     "them_title": "grok bot",
     "them": [
       "**you already use the x bundle.** try its included computer before you buy hosting elsewhere.[^1][^5]",
-      "**you rely on a native android app.** grok bot has one and can finish cloud work after your phone goes away.[^2]"
+      "**your phone is your main screen.** grok bot has iphone and android apps, and cloud work finishes after you put the phone away.[^2]"
     ],
     "dusk": [
       "**you want your notes on your own disk.** choose the desktop and decide which ai handles each bot.[^6][^7]",
@@ -106,7 +106,7 @@
       {
         "label": "what works on your phone",
         "cells": [
-          "iphone app. android uses a paired browser until the store app arrives. that browser has no notifications",
+          "iphone app, and an android app you download from our site. both send notifications",
           "iphone, ipad and android apps. no general web chat"
         ],
         "src": [

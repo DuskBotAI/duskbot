@@ -1,0 +1,345 @@
+{
+  "path": "/alternatives/claude-duet",
+  "type": "alternative",
+  "title": "Claude Duet alternatives, including for the UK and EU",
+  "nav": "claude duet alternatives",
+  "h1": "claude duet alternatives, including if you are in the uk or eu",
+  "description": "Claude Duet skips the UK, Switzerland and the EEA. What works there instead, plus picks for Windows, instant triggers and running several agents on your plan.",
+  "keyword": "claude duet alternative",
+  "keywords": [
+    "claude duet alternatives",
+    "claude duet uk",
+    "claude duet eu",
+    "open source claude duet alternative"
+  ],
+  "tags": [
+    "claude duet",
+    "claude",
+    "alternatives",
+    "europe"
+  ],
+  "related": [
+    "/alternatives/openai-dots",
+    "/vs/grok-bot-vs-claude",
+    "/guides/claude-scheduled-tasks",
+    "/vs/claude-cowork"
+  ],
+  "competitor": {
+    "key": "claude-duet",
+    "name": "Claude Duet",
+    "url": "https://claude.com/product/claude-duet"
+  },
+  "art": {
+    "label": "Claude Duet",
+    "props": [
+      "s-map",
+      "s-mailbox"
+    ],
+    "bubble": "not in your country?"
+  },
+  "og_line": "what to use where duet is not sold.",
+  "answer": "if claude duet isn't sold where you live, the nearest replacement is a dot from openai, which works in the uk, switzerland and the eea with chatgpt plus at $20 a month. want to stay on claude? its scheduled tasks already run in the cloud on the pro plan. for several agents running on your claude plan, look at rakazo or dusk bot. for errands at $0, try meta's muse.[^1][^2][^3][^4][^5][^6][^7][^8]",
+  "verdict": {
+    "them_title": "claude duet",
+    "them": [
+      "your claude plan is billed in one of its 153 countries. there is no waitlist now and no extra charge.[^1]",
+      "you want a brief each morning and someone chasing quiet threads, with very little to set up.[^1]",
+      "your projects, memory and connectors already live in claude.[^1]"
+    ],
+    "dusk_title": "an alternative",
+    "dusk": [
+      "you're billed in the uk, switzerland or the eea.[^1]",
+      "something must happen the minute an email or alert lands. duet looks every few hours.[^1]",
+      "you want several agents, or models besides claude."
+    ]
+  },
+  "compare": {
+    "h": "what each one fixes",
+    "intro": "one row for each option, with the reason you would pick it over duet.",
+    "cols": [
+      "the reason to pick it",
+      "price",
+      "uk and eu",
+      "the catch"
+    ],
+    "rows": [
+      {
+        "label": "OpenAI dots",
+        "cells": [
+          "the same idea, sold in more of europe",
+          "chatgpt plus, $20 a month",
+          "yes, both",
+          "openai's models only"
+        ],
+        "src": [
+          9,
+          2,
+          3
+        ]
+      },
+      {
+        "label": "Claude itself, with scheduled tasks",
+        "cells": [
+          "you stay on claude, and jobs run in the cloud",
+          "claude pro, $20 a month",
+          "claude's price page puts a country limit on duet, not on this",
+          "it does what you schedule. no morning brief of its own"
+        ],
+        "src": [
+          4,
+          5
+        ]
+      },
+      {
+        "label": "Muse",
+        "cells": [
+          "bookings, shopping and whatsapp",
+          "$0 with a limit",
+          "yes, both",
+          "meta's models, on meta's computers"
+        ],
+        "src": [
+          8,
+          10,
+          11
+        ]
+      },
+      {
+        "label": "Grok Bot",
+        "cells": [
+          "starts when a slack message, email or webhook arrives",
+          "$30 a month",
+          "no country list in the docs we read",
+          "you never see which model answered"
+        ],
+        "src": [
+          12,
+          13,
+          14
+        ]
+      },
+      {
+        "label": "Hermes Agent",
+        "cells": [
+          "open source, with a hosted version",
+          "$0 at home, $20 hosted with ai",
+          "no country list that we found",
+          "a claude pro plan will not work with it"
+        ],
+        "src": [
+          15,
+          16
+        ]
+      },
+      {
+        "label": "Rakazo",
+        "cells": [
+          "several bots, open source, in your chat apps",
+          "$0 at home, $20 hosted with ai",
+          "no country list that we found",
+          "docker on most computers if you host it"
+        ],
+        "src": [
+          17,
+          18,
+          19
+        ]
+      },
+      {
+        "label": "dusk bot",
+        "cells": [
+          "several bots on your claude plan, on your own computer",
+          "$0 for personal use, $20 hosted",
+          "we publish no country list either",
+          "not open source, and it stops when your computer sleeps unless hosted"
+        ],
+        "src": [
+          7,
+          20,
+          21
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "is claude duet available in the uk or europe?",
+      "md": "no, not on 28 december 2026. anthropic lists 153 countries and leaves out the uk, switzerland and the eea. what counts is the country your paid plan is billed in. those regions have a waitlist, and the company says it's working on them.[^1]\n\nmuch of what's written about duet is older than that, from when it was a preview with a waitlist. it's out of preview now and covers pro, max, ultra and team plans.[^22][^1]"
+    },
+    {
+      "h": "can claude do this without duet?",
+      "md": "partly, and you may already pay for it. on a paid plan claude runs scheduled tasks in the cloud with every device off.[^4] try this one:\n\n```text\nevery weekday at 7, read my calendar and unread email.\nlist what needs me today and draft the replies.\nsend nothing.\n```\n\nthat's most of a morning brief. what you don't get is duet's habit of looking around by itself between runs and starting work you never asked for.\n\nthe setup is in [claude scheduled tasks](/guides/claude-scheduled-tasks)."
+    },
+    {
+      "h": "which alternative reacts straight away?",
+      "md": "grok bot. a routine there can start from a slack message, a github or linear event, an email or a webhook.[^12] duet looks at your accounts at set intervals, and anthropic warns it might not see something urgent right away.[^1]\n\nfor code, you don't need to leave claude. claude code's cloud tasks can start from a github event or an api call.[^23]"
+    },
+    {
+      "h": "which alternatives run on your claude plan?",
+      "md": "rakazo and dusk bot both can. rakazo has a claude sign-in for pro and max plans.[^6] dusk bot runs anthropic's own claude code program on your computer, and you sign in to that.[^7] openclaw can reuse a claude login too, with a warning that anthropic may bill it as extra usage.[^24]\n\nread anthropic's rule before you choose. your sign-in is meant for claude code and its other apps, and developers may not offer a claude login inside theirs.[^25] an api key avoids that question, and you pay for what you use.\n\nhermes agent refuses claude pro. it takes max only with extra credits on top.[^16]"
+    },
+    {
+      "h": "what does duet do better than all of these?",
+      "md": "it starts with your claude context. memory, skills and connectors you set up in claude are there from the first message.[^1] the others have to be told, or fed an import.\n\nit also asks well: a card with its recommendation, and standing rules you can set by telling it once.[^1] and it costs nothing on top of a plan you may already have.\n\nin dusk bot you set that up yourself. a new bot starts on **Full access**. emails wait for your yes, but messages, comments and posts can go out, up to 25 a day, until you choose **Ask every time**.[^26]"
+    }
+  ],
+  "method": "duet's facts are from anthropic's help article and price page on 28 december 2026, including the country rule. the other rows come from each product's own site the same day. where a site gives no country list we say so and don't guess. we make dusk bot.",
+  "faq": [
+    {
+      "q": "is there an open source claude duet alternative?",
+      "a": "yes. hermes agent and openclaw are mit-licensed, and rakazo is apache 2.0. all three run scheduled work on a computer or server you control.[^15][^27][^18]"
+    },
+    {
+      "q": "does claude duet work on windows?",
+      "a": "in a browser, at claude.ai/duet. there are apps for iphone, android and mac, and anthropic's help page doesn't list a windows one.[^1] rakazo and dusk bot both have windows apps.[^28][^7]"
+    },
+    {
+      "q": "is claude duet free?",
+      "a": "it adds nothing to a paid claude plan, which starts at $20 a month, or $200 for a year. the $0 plan doesn't include it. duet's work also uses up the same limits as your other claude use.[^1][^5]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2,
+  "connectors": [],
+  "sources": [
+    {
+      "label": "claude help: claude duet",
+      "url": "https://support.claude.com/en/articles/17631495-get-started-with-claude-duet",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai brings dots to plus",
+      "url": "https://openai.com/index/bringing-dots-to-more-people-in-chatgpt/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai help: chatgpt plus",
+      "url": "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude help: cowork",
+      "url": "https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude plans and prices",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo model subscriptions",
+      "url": "https://rakazo.com/docs/model-subscriptions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot: getting started",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "muse plans, meta help centre",
+      "url": "https://www.meta.com/help/subscriptions/1021145227643680/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai help: your dot",
+      "url": "https://help.openai.com/en/articles/20001530-getting-started-with-your-dot",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "muse in the uk",
+      "url": "https://about.fb.com/news/2026/11/introducing-muse-in-the-uk-a-personal-ai-agent-you-control/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "muse in the eu",
+      "url": "https://about.fb.com/news/2026/12/meet-muse-your-personal-ai-agent-now-in-the-eu/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok bot routines",
+      "url": "https://docs.x.ai/grok-bot/skills-routines-and-automations.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "x subscription prices",
+      "url": "https://docs.x.ai/x-subscription/pricing.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok bot faq",
+      "url": "https://docs.x.ai/grok-bot/faq.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes agent and nous portal plans",
+      "url": "https://hermesagent.com/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes model providers",
+      "url": "https://hermesagent.com/docs/integrations/providers",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo pricing",
+      "url": "https://rakazo.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo repository",
+      "url": "https://github.com/elie222/rakazo",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo chat apps",
+      "url": "https://rakazo.com/docs/messaging-apps",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot: dusk cloud",
+      "url": "/docs/dusk-cloud"
+    },
+    {
+      "label": "dusk bot: faq",
+      "url": "/docs/faq"
+    },
+    {
+      "label": "claude duet leaves preview",
+      "url": "https://claude.com/changelog/claude-duet-out-of-research-preview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code scheduled tasks",
+      "url": "https://code.claude.com/docs/en/routines",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on claude billing",
+      "url": "https://docs.openclaw.ai/providers/anthropic",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code legal and compliance",
+      "url": "https://code.claude.com/docs/en/legal-and-compliance",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot: computer and permissions",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "openclaw faq: what it is and who funds it",
+      "url": "https://docs.openclaw.ai/help/faq/what-is-openclaw",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo desktop app",
+      "url": "https://rakazo.com/docs/desktop-app",
+      "checked": "2026-12-28"
+    }
+  ]
+}

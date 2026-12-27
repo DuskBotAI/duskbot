@@ -1,0 +1,138 @@
+---
+title: "AI group chat: three useful rooms to set up"
+description: "Set up three practical AI group chats in dusk bot. Choose who answers, hand work over with mentions, and keep each bot's memory and permissions clear."
+url: https://dusk.bot/ai-group-chat
+---
+
+# ai group chat with a job for everyone
+
+**get a draft and a second pair of eyes in the same thread.** dusk puts several bots in one group, each with its own job, ai and permissions.
+
+by [the dusk bot team](https://dusk.bot/about) · edited 12 nov 2026 · [how we made this](https://dusk.bot/ai-group-chat#how-made)
+
+they hand work over with @mentions. choose everyone, mentioned bots only, or a leader. give the room a clear finish: a draft, a decision list or a reviewed handoff.
+
+## choose who answers before the first brief
+
+**choose who answers before the room gets noisy.** use the setting that fits the work. every bot commenting on everything rarely makes the brief clearer.
+
+| setting | how it works | when to try it |
+| --- | --- | --- |
+| **everyone responds** [1] | the bots all respond | separate first reactions to a short question |
+| **only when mentioned** [1] | bots answer when mentioned | you choose the order of a review |
+| **leader** [1] | one lead bot hands out tasks | a shared brief needs several contributions |
+
+![A group chat in dusk bot called Shop standup, where four bots, Nova, Quill, Rivet and Echo, each post one short update.](https://dusk.bot/art/shots/room.webp?v=8235bd3c)
+
+one question, and each bot in the group answers for its own job. demo data.
+
+## give the room an ending
+
+**give the room something to finish.** ask for a revised paragraph, open questions or a plan you can decide on.
+
+make each distinct job through **new bot**, then add the bots to a group. each keeps its own ai and permissions. mentions hand work between them. [1]
+
+**a few focused bots beat a crowd.** if one has nothing distinct to add, leave it out.
+
+## room one: a writing desk
+
+**keep the writer and editor from talking over each other.** choose **only when mentioned**. this room shapes text you bring, without publishing it.
+
+group instructions: "the writer proposes wording. the editor checks clarity and support. use my brief. flag claims that need sources. don't publish or change files."
+
+start with: "@writer, shorten this introduction for a new reader. keep the claims. @editor, wait for my review request." then ask the editor to compare it with the original.
+
+pin the agreed brief. the room can pin one thing, so make it the constraints rather than another draft.
+
+## room two: a decision workshop
+
+**ask for different questions, not matching confidence.** make a planner and a questioner. choose **everyone responds** for separate first reactions to one bounded choice. give them the same attachment.
+
+group instructions: "the planner compares options in the attachment. the questioner identifies missing facts and assumptions. don't decide for me. stay with your own job."
+
+try: "compare these workshop outlines. planner: what does each ask of the audience? questioner: what must we learn before choosing? don't invent attendance or costs."
+
+read both against the attachment. if they repeat each other, switch to **only when mentioned** and call on the contribution you need.
+
+## room three: a project handoff
+
+**put someone in charge of the handoff.** choose **leader** and let the coordinator hand out narrow tasks with mentions. a drafter prepares the handoff; a reviewer compares it with your files.
+
+group instructions: "the coordinator assigns tasks. the drafter names the current draft, supporting files and open questions. the reviewer compares those with the originals. bring missing owners to me; don't invent them. ask before changing anything."
+
+the lead keeps its own permissions. the [chief of staff setup](https://dusk.bot/ai-chief-of-staff) covers ongoing coordination with scheduled briefs.
+
+## shared instructions are different from memory
+
+**a room rule applies now. memory is a separate thing.** group instructions apply to every participant. bots don't learn from group chats; what they remember comes from your own messages to them. [2]
+
+for a decision worth keeping, tell the bot directly or put it in the group instructions. a correction in the group doesn't become anyone's lasting note.
+
+put preferences such as your time zone and writing style in settings, **about me**. keep the room instructions focused on this job.
+
+## give each participant only the access it needs
+
+**give the reviewer just the files it needs.** attached files can be enough. choose app access per bot: off, read only, read and write, or an exact action list.
+
+ordinary app changes, such as labels or page edits, don't ask first. keep access read only or write "ask me before you change anything".
+
+you still decide whether the result is usable. the [ai teammates guide](https://dusk.bot/ai-teammates) covers fitting the room into a team's work.
+
+## try it in 2 minutes
+
+1. bring a writer and an editor into a group
+2. choose only when mentioned
+3. pin one short brief
+4. ask the writer for a draft, then mention the editor
+
+## mistakes people make
+
+**making every bot answer every message**
+
+use mentions for a review sequence. the next useful reply should have a clear job.
+
+**assuming a group correction becomes shared memory**
+
+tell the bot that should keep it directly, or add it to the group instructions.
+
+**treating the lead as a permission shortcut**
+
+each bot keeps its own limits. give access only where the job needs it.
+
+see also: [agent vs chatbot](https://dusk.bot/vs/ai-agent-vs-chatbot), [openclaw vs hermes agent](https://dusk.bot/vs/openclaw-vs-hermes-agent)
+
+## questions
+
+### did anyone create a group chat of agents?
+
+**yes, that's what this is.** put a few bots in one thread and they pass work with @mentions.
+
+### how do i stop every bot answering every message?
+
+**choose only when mentioned.** then address the bot you need. choose leader when you want a lead bot to hand out tasks.
+
+### can bots with different ai models share a room?
+
+**yes, each keeps its own ai.** permissions stay separate too. joining the room does not give everyone the same access.
+
+### will all the bots remember what we decided?
+
+**not from the group chat itself.** group instructions carry the rules everyone should follow now. for lasting memory, tell each bot directly.
+
+## sources
+
+1. [dusk bot docs: groups, answer settings and mentions](https://dusk.bot/docs/group-chats)
+2. [dusk bot docs: learning from groups and about me](https://dusk.bot/docs/memory)
+3. [dusk bot docs: per-bot app access](https://dusk.bot/docs/files-and-apps)
+4. [dusk bot docs: creating bots](https://dusk.bot/docs/bots)
+
+## read next
+
+- [**what is agent memory?** give temporary facts an end date.](https://dusk.bot/glossary/agent-memory)
+- [**an obsidian helper that works with your note files** a local vault, with a clear file boundary.](https://dusk.bot/integrations/obsidian)
+- [**an x assistant that brings the conversation to you** read the conversation before you post.](https://dusk.bot/integrations/twitter)
+- [**find a product mention buried in a reddit comment** find the words that made a thread worth opening.](https://dusk.bot/routines/reddit-mentions-watch)
+- [**which apps can use your chatgpt, claude, gemini or grok subscription?** what each plan allows, with the date.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
+- [**chatgpt scheduled tasks: how many you can have, and how to set one up** limits by plan, setup, and 25 to copy.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
+
+drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

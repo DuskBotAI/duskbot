@@ -3,7 +3,8 @@
   "notes": [
     "All facts read on 2026-11-12 from the cited URL unless the source_url is a web.archive.org copy, in which case the archive timestamp is the source date.",
     "Live pricing pages were viewed from India and some render INR; USD figures are from vendor help pages, docs, or 1-day-old US archive copies as noted.",
-    "Quotes are verbatim except where quote_note says punctuation was changed (em dashes in originals are not reproduced)."
+    "Quotes are verbatim except where quote_note says punctuation was changed (em dashes in originals are not reproduced).",
+    "The updates list (read 2026-12-28) wins over any older fact on the same topic."
   ],
   "features": {
     "claude-scheduled-tasks": {
@@ -966,5 +967,115 @@
       "status_today": "No restriction found on running the official Grok Build CLI with your own subscription; docs describe scripted and in-app (ACP) use. Absence of a clause is not a permission; no xAI statement addressing third-party desktop apps was found.",
       "confidence": "medium"
     }
-  }
+  },
+  "updates": [
+    {
+      "topic": "x subscription",
+      "text": "Plus $8 or $80 a year (no Grok Bot), Premium $30 or $300, Super $100 or $1,000, Ultra $200 or $2,000. Grok Bot is on Premium and up. Weekly usage 4x, 15x, 50x Plus. Team seats $30, $100, $200, monthly only.",
+      "source_url": "https://docs.x.ai/x-subscription/pricing.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "topic": "grok bot limits",
+      "text": "50 routines per bot, 5 minutes between scheduled runs, 8 triggers per routine, 200 runs an hour per routine, 300 for all, 20 run records kept.",
+      "source_url": "https://docs.x.ai/grok-bot/routine-triggers.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "topic": "grok bot overage",
+      "text": "Work past the weekly pool uses prepaid credit. Auto top-up is off until the person turns it on. A monthly additional usage limit can be set; unset means no cap.",
+      "source_url": "https://docs.x.ai/x-subscription/prepaid-balance.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "topic": "grok bot trial",
+      "text": "Some accounts: a one-time credit with a 7-day window that never becomes a paid plan. A trial started in the iOS app becomes a paid Apple subscription unless cancelled.",
+      "source_url": "https://docs.x.ai/grok-bot/faq.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "topic": "grok build",
+      "text": "xAI's docs now call the Cursor coding app and account Grok Build; cursor.com/pricing goes to grok.com/pricing.",
+      "source_url": "https://docs.x.ai/grok-bot/faq.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "topic": "chatgpt scheduled tasks",
+      "text": "Active tasks: 3 Free and Go, 5 Plus, 10 Business and Edu, 15 Pro and Enterprise. Free: once a day at most, flexible window. Eligible paid plans: hourly at most, exact time, start up to 5 minutes either side. Event triggers (Gmail, Slack, GitHub) from Plus up.",
+      "source_url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "topic": "sign in with chatgpt",
+      "text": "Apps that can use an eligible Go, Plus, Pro or Business plan: Amp Code, Conductor, Dactyl, Devin, Hermes Agent, Hyperagent, Kilo Code, Notion, Vercel, Vorflux, Warp (Lovable coming), and open source OpenClaw, OpenCode, Pi, T3. Dusk Bot is not on the list. Usage counts toward the plan; each app can be capped.",
+      "source_url": "https://learn.chatgpt.com/docs/sign-in-with-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "topic": "gemini schedules",
+      "text": "10 active schedules; daily, weekly, monthly; prepared within the hour before delivery; History must be on (the page no longer says Keep Activity); gradual rollout to personal accounts; turned off after inactivity.",
+      "source_url": "https://support.google.com/gemini/answer/16316416?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "topic": "google ai ultra in other apps",
+      "text": "Pilot to 9 January 2027 for personal Ultra subscribers: Amp, fx, Hermes Agent, omp, OpenClaw, OpenCode, Pi. Separate monthly allowance. Reconnect every 7 days. Pro and Plus not included.",
+      "source_url": "https://aistudio.google.com/docs/google-ai-plan-in-other-apps",
+      "checked": "2026-12-28"
+    },
+    {
+      "topic": "antigravity cli",
+      "text": "CHANGED since 12 November: running the unmodified CLI headless, behind a third-party UI or as a tool of another harness is permitted. Using its credentials directly in other software, or as a raw model proxy, is not.",
+      "source_url": "https://antigravity.google/docs/faq",
+      "checked": "2026-12-28"
+    },
+    {
+      "topic": "claude plans",
+      "text": "Pro $20 or $200 a year, Max $100, Ultra $200, Team standard $25 ($20 yearly), Team premium $125 ($100 yearly), Enterprise $20 a seat yearly plus usage at API rates, 20 seats minimum. Cowork on every paid plan.",
+      "source_url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "topic": "claude code legal",
+      "text": "End users may sign in to the unmodified Claude Code app with their own plan, including where a platform hosts it. Third-party developers may not offer Claude.ai login or route requests through plan credentials.",
+      "source_url": "https://code.claude.com/docs/en/legal-and-compliance",
+      "checked": "2026-12-28"
+    },
+    {
+      "topic": "claude third-party tools",
+      "text": "API keys are the preferred way for third-party tools. Anthropic may allow some for paid subscribers with usage credits on, and may charge the credits.",
+      "source_url": "https://support.claude.com/en/articles/13189465-log-in-to-your-claude-account",
+      "checked": "2026-12-28"
+    },
+    {
+      "topic": "claude code remote control",
+      "text": "Pro, Max, Ultra, Team, Enterprise; no API keys; the computer must stay on; sessions can be brought back for about four hours after the server stops.",
+      "source_url": "https://code.claude.com/docs/en/remote-control",
+      "checked": "2026-12-28"
+    },
+    {
+      "topic": "lindy",
+      "text": "From $49.99 a month per active user for 5,000 credits (was $29.99 for 3,000); top-ups $10 per 1,000; monthly credits don't roll over.",
+      "source_url": "https://www.lindy.ai/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "topic": "sintra",
+      "text": "$48.50 monthly, $23.60 a month quarterly, $15.60 a month yearly; 250 credits a month.",
+      "source_url": "https://sintra.ai/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "topic": "poke",
+      "text": "Free, Pro $19, Ultra $199 a month.",
+      "source_url": "https://poke.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "topic": "openclaw advisories",
+      "text": "723 published (14 critical, 250 high, 390 medium, 69 low), all with a patched version; the highest is 2026.11.4.",
+      "source_url": "https://github.com/openclaw/openclaw/security/advisories",
+      "checked": "2026-12-28"
+    }
+  ]
 }

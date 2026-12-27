@@ -89,7 +89,7 @@
         "label": "platforms",
         "cells": [
           "mac, windows, ios and android",
-          "macos 12+, windows 10/11, ubuntu 24.04 beta; iphone app and paired android browser"
+          "macos 12+, windows 10/11, ubuntu 24.04 beta; iphone app, android app as an .apk"
         ],
         "src": [
           2,

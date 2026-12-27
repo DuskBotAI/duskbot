@@ -3,11 +3,12 @@
 // does not count); a 40 to 80 word answer first; title, description and h1 lengths, each unique; one h1; alt text, width and
 // height on every picture; its own picture files; no placeholder text, no em dash, no subscription claim we cannot stand
 // behind (see SUBSCRIPTION below); no app place that is gone (GONE); dated sources; internal links that lead somewhere;
-// and no page too close to another (word 5-gram jaccard over each page's own text).
+// enough links from other pages' text; no raw ** marks; and no page too close to another (word 5-gram jaccard over each page's own text).
 import fs from 'node:fs';
 import path from 'node:path';
 import { sceneId } from './art/scene.mjs';
 import { HUBS } from './records.mjs';
+import { bodyLinks, MIN_BODY_LINKS } from './links.mjs';
 
 // claims no page may make, whatever else it says: that an ai vendor endorses, approves or partners with dusk bot, or that
 // its ai is free or unlimited. (the owner cleared plain wording about using the ai subscription you already have on
@@ -22,6 +23,35 @@ export const GONE = [
   [/\bautomations(?:\*\*)? in the sidebar\b|\bopen (?:\*\*)?automations\b|\bunder automations\b/i, 'the automations page is gone: a routine and its recent runs are in the bot\'s side panel'],
   [/\bimport(?:\*\*)?\s*(?:→|,|, then)\s*(?:\*\*)?move from grok bot\b/i, 'settings has no move from grok bot: the move is settings, general, start import'],
 ];
+// product facts that changed, and claims about people nobody measured. 'warn' while the records are being corrected; set it
+// to 'fail' once the build prints no "stale:" or "unsourced:" warning
+export const STALE_FACTS = 'warn';
+export const STALE = [
+  [/\b(?:in|at|use|open|inspect|under) automations\b(?! (?:by|under)\b)|\bautomations (?:shows?|lists?|holds?|keeps?|has)\b/i, 'the automations page is gone: a routine and its recent runs are in the bot\'s side panel'],
+  [/\bandroid\b[^.;|\n]{0,60}\bbrowser\b|\bbrowser\b[^.;|\n]{0,40}\bandroid\b|\buntil (?:dusk arrives on|the) google play\b|\bwait(?:ing)? for the google play\b/i, 'android has an app: an .apk from /download, with notifications'],
+  [/\bteam(?:s|: from|,? plans?)?\b[^\n]{0,30}\$100\b/i, 'team is a $30 a month license, or $119 a month with its own machine (/pricing)'],
+  [/\b(?:not |un)shared\b|\byour (?:own )?dedicated (?:hosted |cloud )?(?:computer|machine)\b|\b(?:plus|pro)\b[^.;|\n]{0,50}\bdedicated\b/i, 'plus and pro each run in their own sandbox; only team gets a dedicated machine'],
+  [/\bown[- ]screen control is mac[- ]only\b|\bonly (?:a )?macs? (?:offers?|can|has|have|lets?)\b|\bown screen, on purpose \(mac\)/i, 'own-screen control works on mac and windows, and on ubuntu in beta'],
+];
+const strings = (value) => (typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(strings) : []);
+const NOT_COPY = new Set(['keyword', 'keywords', 'tags', 'sources', 'review', 'related', 'art', 'path']);
+export function staleFacts(record) {
+  const copy = strings(Object.fromEntries(Object.entries(record).filter(([k]) => !NOT_COPY.has(k)))).map((s) => s.replaceAll('**', ''));
+  return copy.flatMap((text) => STALE.flatMap(([re, why]) => { const hit = re.exec(text); return hit ? [`stale: "${hit[0]}": ${why}`] : []; }));
+}
+// "most people ..." is a measurement, so it needs a source mark in the same sentence
+export function unsourcedClaims(record) {
+  const copy = strings(Object.fromEntries(Object.entries(record).filter(([k]) => !NOT_COPY.has(k)))).map((s) => s.replaceAll('**', ''));
+  return copy.flatMap((text) => text.split(/(?<=[.?!](?:\[\^\d+\])*)\s+|\n+/))
+    .filter((s) => /\bmost (?:people|users|teams|founders|customers|owners|folks|of us)\b/i.test(s) && !/\[\^\d+\]/.test(s))
+    .map((s) => `unsourced: "${s.trim().slice(0, 90)}": nobody measured this; cut it or cite who did`);
+}
+// markdown bold that reached the page as asterisks. code samples may hold real ones
+export function strayBold(html) {
+  const shown = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<code[\s\S]*?<\/code>/g, ' ');
+  const at = shown.indexOf('**');
+  return at < 0 ? null : shown.slice(Math.max(0, at - 20), at + 50).replace(/\s+/g, ' ');
+}
 // the voice lint (owner, 12 november 2026: "be more human and genuine, hit hard"). filler phrases and hype are refused;
 // sentences stay short, paragraphs stay small, and most sentences are active. strict on rewritten pages ("voice": 2)
 export const FILLER = /\b(?:it'?s worth noting|it is worth noting|it'?s important to note|it is important to|please note|in today'?s|whether you'?re|in conclusion|furthermore|moreover|additionally,|in order to|unlock|supercharge|seamless(?:ly)?|game[- ]changer|revolutionary|effortless(?:ly)?|leverage|delve|robust|cutting[- ]edge|harness the power|elevate|empower|streamline|a wide range of|plethora|myriad|navigate the|the world of|look no further|at the end of the day|needless to say|this page|this guide (?:does|will)|documented|establish(?:es|ed)?|supplie[ds]|specif(?:y|ied|ies)|explicitly)\b/i;
@@ -29,7 +59,7 @@ const PASSIVE = /\b(?:is|are|was|were|be|been|being|gets?|got)\s+(?:\w+ly\s+)?\w
 export function voice(html) {
   const article = (/<article class="doc prose seo-page">([\s\S]*?)<\/article>/.exec(html) || [null, html])[1]
     .replace(/<pre[\s\S]*?<\/pre>/g, ' ').replace(/<table[\s\S]*?<\/table>/g, ' ').replace(/<(\w+)[^>]*class="[^"]*\bseo-boiler\b[^"]*"[^>]*>[\s\S]*?<\/\1>/g, ' ').replace(/<section class="seo-sources"[\s\S]*?<\/section>/, ' ').replace(/<p class="[^"]*\bseo-answer\b[^"]*">[\s\S]*?<\/p>/g, ' ');
-  const paras = [...article.matchAll(/<(?:p|li)[^>]*>([\s\S]*?)<\/(?:p|li)>/g)].map((m) => plain(m[1])).filter((t) => t.split(/\s+/).length > 3);
+  const paras = [...article.matchAll(/<(?:p|li)\b[^>]*>([\s\S]*?)<\/(?:p|li)>/g)].map((m) => plain(m[1])).filter((t) => t.split(/\s+/).length > 3);
   const sentences = paras.flatMap((t) => t.split(/(?<=[.!?:])\s+(?=[a-z0-9"“(])/)).map((x) => x.trim()).filter((x) => x.split(/\s+/).length > 2);
   const n = (x) => x.split(/\s+/).length;
   return {
@@ -95,11 +125,16 @@ export function checkPages({ rendered, records, site, TYPES, hubPages, check = f
       if (!/\swidth="\d+"/.test(img) || !/\sheight="\d+"/.test(img)) say(r, `a picture without width and height: ${img.slice(0, 80)}`);
     }
     if (!/<figure class="seo-hero"><img [^>]*alt="[^"]{20,}"/.test(html)) say(r, 'the hero picture needs real alt text');
+    const shot = /<figure class="shot seo-shot[^"]*">([\s\S]*?)<\/figure>/.exec(html)?.[1];
+    if (shot && (!/alt="[^"]{40,}"/.test(shot) || !/<figcaption>[^<]{20,}/.test(shot))) say(r, 'its screenshot needs alt text that says what is on the screen (40 characters) and a caption (20)');
     const id = sceneId(r.path);
     if (!check) for (const f of [`art/seo/${id}.webp`, `art/seo/${id}-660.webp`]) if (!fs.existsSync(path.join(site, f))) say(r, `no ${f} (run: node seo/art/scenes.mjs && python3 seo/art/render.py)`);
     const text = plain(html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, ''));
     const json = (html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g) || []).map((s) => s.replace(/<\/?script[^>]*>/g, ''));
     for (const j of json) { try { JSON.parse(j); } catch { say(r, 'structured data that does not parse'); } }
+    const bold = strayBold(html); if (bold) say(r, `shows raw ** marks: "${bold}"`);
+    for (const msg of [...staleFacts(r), ...unsourcedClaims(r)]) (STALE_FACTS === 'fail' ? say(r, msg) : warnings.push(`${r.path}: ${msg}`));
+    if (r.saves) warnings.push(`${r.path}: carries "saves", which no page shows any more; delete the field`);
     if (/—/.test(html) || /—/.test(JSON.stringify(r))) say(r, 'has an em dash');
     const m = PLACEHOLDER.exec(text); if (m) say(r, `placeholder text: "${m[0]}"`);
     for (const [re, why] of SUBSCRIPTION) { const hit = re.exec(text) || re.exec(r.title || ''); if (hit) say(r, `${why}: "${hit[0]}" (see SUBSCRIPTION in seo/quality.mjs)`); }
@@ -111,7 +146,7 @@ export function checkPages({ rendered, records, site, TYPES, hubPages, check = f
     }
     const v = voice(html), strict = r.voice === 2, vsay = (msg) => (strict ? say(r, msg) : warnings.push(`${r.path}: voice: ${msg}`));
     if (v.filler.length) vsay(`filler or hype words: ${v.filler.join(', ')}`);
-    const counted = /\b(?:two|three|four|five|six|seven|eight|nine|ten|twelve)\s+(?:focused\s+|small\s+|ai\s+|pixel\s+|overlapping\s+)?(?:bots?|bot computers?|helpers?|desktops?|participants?|agents?|members?)\b|\b\d+\s+(?:focused\s+|small\s+)?(?:bots?|bot computers?)\b|\b\d+\s+awake\b|awake at once|plus \d+, pro \d+|group of (?:two|three|four|five|six|eight|\d+)/i.exec(ownText(html.replace(/<pre[\s\S]*?<\/pre>/g, ' ')));
+    const counted = /\b(?:two|three|four|five|six|seven|eight|nine|ten|twelve)\s+(?:focused\s+|small\s+|ai\s+|pixel\s+|overlapping\s+)?(?:bots?|bot computers?|helpers?|desktops?|participants?|agents?|members?)\b|\b\d+\s+(?:focused\s+|small\s+)?(?:bots?|bot computers?)\b|\b\d+\s+awake\b|awake at once|plus \d+, pro \d+|group of (?:two|three|four|five|six|eight|\d+)/i.exec(ownText(html.replace(/<(pre|sup)[\s\S]*?<\/\1>/g, ' ')));
     if (counted) vsay(`counts bots ("${counted[0]}"); say a good amount, heavy workloads or a few instead`);
     const checks = (ownText(html).match(/\bcheck(?:s)?\b(?! out)/gi) || []).length;
     if (checks > 6) vsay(`says "check" ${checks} times; say what to look for instead`);
@@ -122,6 +157,10 @@ export function checkPages({ rendered, records, site, TYPES, hubPages, check = f
     if (n < type.words) say(r, `${n} words of its own (needs ${type.words})`);
     if (r.state.status !== 'draft') own.set(r, shingles(mine));
   }
+  // every page search engines may index is linked from the text of enough other pages (seo/links.mjs adds what is missing)
+  const out = rendered.filter(({ r }) => r.indexable), inbound = new Map(out.map(({ r }) => [r.path, 0]));
+  for (const { r, html } of out) for (const at of bodyLinks(html)) if (at !== r.path && inbound.has(at)) inbound.set(at, inbound.get(at) + 1);
+  for (const [at, n] of inbound) if (n < Math.min(MIN_BODY_LINKS, out.length - 1)) problems.push(`${at}: ${n} other pages link to it in their text (needs ${MIN_BODY_LINKS})`);
   // titles, descriptions and h1s are each one page's own
   for (const field of ['title', 'description', 'h1']) {
     const seen = new Map();
@@ -144,6 +183,7 @@ export function checkPages({ rendered, records, site, TYPES, hubPages, check = f
   for (const { h, html } of hubPages) {
     if ((html.match(/<h1[\s>]/g) || []).length !== 1) problems.push(`${h.at}: not exactly one h1`);
     if (/—/.test(html)) problems.push(`${h.at}: has an em dash`);
+    if (strayBold(html)) problems.push(`${h.at}: shows raw ** marks: "${strayBold(html)}"`);
     for (const f of [`art/seo/${sceneId(h.at)}.webp`]) if (!fs.existsSync(path.join(site, f))) problems.push(`${h.at}: no ${f} (run python3 seo/art/render.py)`);
   }
   return { problems, warnings };

@@ -12,7 +12,7 @@
     "ai chief of staff for founders",
     "solo founder ai tools"
   ],
-  "answer": "start small, one job per bot: an inbox helper that tells you what needs you, a researcher that reads so you don't, and a writer that turns what you shipped into updates. text them from your laptop or phone. they think with the ai you already use, and nothing goes out in your name without your yes.",
+  "answer": "start small, one job per bot: an inbox helper that tells you what needs you, a researcher that reads so you don't, and a writer that turns what you shipped into updates. text them from your laptop or phone. they think with the ai you already use, and you decide what goes out in your name: set each bot to ask every time before it sends.",
   "updated": "2026-11-12",
   "review": {
     "status": "approved",
@@ -85,7 +85,7 @@
     {
       "name": "the weekly update",
       "message": "every friday at 4, draft my weekly investor update: what shipped, numbers (ask me for any you can't find), what's next, and one ask. keep it under 250 words, plain, no hype. put it in a google doc and send me the link. don't email anyone.",
-      "note": "needs google docs or drive connected; it asks before sending anything"
+      "note": "needs google docs or drive connected; it only writes the draft"
     }
   ],
   "sections": [

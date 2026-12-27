@@ -53,7 +53,7 @@
         "label": "conversation surface",
         "cells": [
           "apple messages, telegram, whatsapp and rcs",
-          "own desktop and iphone apps; android pairs through a browser"
+          "own desktop, iphone and android apps; the android one is an .apk"
         ],
         "src": [
           2,
@@ -133,11 +133,11 @@
   "sections": [
     {
       "h": "use the conversation you will come back to",
-      "md": "**if you want a familiar contact, poke fits that habit.** it directly supports existing messaging apps.[^2] a separate bot workspace adds little if you only want a quick question or reminder. [assistants you text](/alternatives/ai-assistant-you-text) compares that choice.\n\ndusk's iphone app is in the app store. it alerts you when a bot replies, asks a question or needs approval. on android, open the paired browser to see replies. it sends no notifications while you wait for the google play app.[^6]"
+      "md": "**if you want a familiar contact, poke fits that habit.** it directly supports existing messaging apps.[^2] a separate bot workspace adds little if you only want a quick question or reminder. [assistants you text](/alternatives/ai-assistant-you-text) compares that choice.\n\ndusk's iphone app is in the app store, and android gets an .apk from [our download page](/download). either one alerts you when a bot replies, asks a question or needs approval.[^6]"
     },
     {
       "h": "a paired phone does not move the bot",
-      "md": "**get the phone reply even after you've shut the laptop.** poke already runs as a cloud agent.[^3] a dusk bot on your computer needs it on with the app running.[^6]\n\ndusk cloud hosts your bots on your own unshared machine. pair your phone there and it works with the laptop off. ai usage still goes on the provider's bill.[^7][^9]\n\nchoose the home before adding more work. the [personal agent guide](/personal-ai-agent) walks through that decision."
+      "md": "**get the phone reply even after you've shut the laptop.** poke already runs as a cloud agent.[^3] a dusk bot on your computer needs it on with the app running.[^6]\n\ndusk cloud hosts your bots on a machine we look after. pair your phone there and it works with the laptop off. ai usage still goes on the provider's bill.[^7][^9]\n\nchoose the home before adding more work. the [personal agent guide](/personal-ai-agent) walks through that decision."
     },
     {
       "h": "add roles only when they earn their keep",
@@ -255,7 +255,7 @@
       ],
       [
         "a notification when your dusk bot replies",
-        "use the iphone app; on android, open the paired browser to see the reply"
+        "use the iphone app, or the android .apk from our download page"
       ]
     ]
   },

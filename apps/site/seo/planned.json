@@ -4006,6 +4006,18 @@
   "/glossary/agent-memory",
   "/glossary/browser-agent",
   "/glossary/ai-agent-sandbox",
-  "/glossary/background-agent"
+  "/glossary/background-agent",
+  "/guides/self-hosted-ai-agent",
+  "/guides/best-model-for-openclaw",
+  "/vs/grok-bot-vs-muse",
+  "/vs/grok-bot-vs-claude",
+  "/vs/openclaw-vs-claude",
+  "/vs/rakazo",
+  "/vs/openmausbot",
+  "/vs/openbot",
+  "/alternatives/muse",
+  "/guides/uninstall-openclaw",
+  "/alternatives/openai-dots",
+  "/alternatives/claude-duet"
  ]
 }

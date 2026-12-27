@@ -33,6 +33,7 @@ export function buildScenes(records, kitDir) {
   return out;
 }
 
+// a scene's hash leaves out where this checkout lives, so the same picture has the same hash on every machine.
 // the scene for every page and hub, laid out for render.py in seo/art/scenes.json; sets each page's alt text
 export function writeScenes(site, records) {
   const kitDir = path.join(site, 'art');
@@ -42,17 +43,18 @@ export function writeScenes(site, records) {
   for (const h of Object.values(HUBS)) h.alt = byScene.get(h.at).alt;
   const fileUrl = (f) => 'file://' + f;
   const art = { base: fileUrl(kitDir) + '/', font: fileUrl(path.join(site, 'fonts', 'general-sans.woff2')), mark: fileUrl(path.join(kitDir, 'mark-320.webp')) };
-  const out = scenes.map((s) => { const hero = sceneHtml(s, 'hero', art); return { id: s.id, path: s.path, alt: s.alt, hash: hash(hero), hero }; });
+  const out = scenes.map((s) => { const hero = sceneHtml(s, 'hero', art); return { id: s.id, path: s.path, alt: s.alt, hash: hash(hero.replaceAll(fileUrl(site), '')), hero }; });
   fs.writeFileSync(path.join(seoDir, 'art', 'scenes.json'), JSON.stringify(out));
   return scenes;
 }
 
 // the og6 cards (art-src/og6) that take over a seo page or hub, by address
-// every seo page's and hub's share card (art-src/og6), by address; a page without a drawn one stops the build
+// every seo page's and hub's share card (art-src/og6), by address; a page without a drawn one stops the build.
+// DUSK_SEO_DRAFT=1 lends an undrawn page the brand card, so its words can be checked first; deploys refuse it
 function og6Cards(site) {
   const list = JSON.parse(fs.readFileSync(path.join(seoDir, 'art', 'og6.json'), 'utf8'));
   const cards = new Map(list.filter((c) => c.seo).map((c) => [c.seo, { image: `/art/og6/${c.id}.jpg`, alt: c.alt, file: path.join(site, 'art', 'og6', `${c.id}.jpg`) }]));
-  return (at) => { const c = cards.get(at); if (!c) throw new Error(`${at}: no share card (art-src/og6/cards.mjs)`); if (!fs.existsSync(c.file)) throw new Error(`${at}: share card not drawn (python3 art-src/og6/render.py)`); return c; };
+  return (at) => { const c = cards.get(at); if (process.env.DUSK_SEO_DRAFT === '1' && !(c && fs.existsSync(c.file))) return [...cards.values()].find((x) => fs.existsSync(x.file)); if (!c) throw new Error(`${at}: no share card (art-src/og6/cards.mjs)`); if (!fs.existsSync(c.file)) throw new Error(`${at}: share card not drawn (python3 art-src/og6/render.py)`); return c; };
 }
 
 export function buildSeo(ctx) {
@@ -78,7 +80,7 @@ export function buildSeo(ctx) {
   // each kit object's size, for the spot pictures
   const kitSizes = Object.fromEntries(Object.keys(PROPS).map((k) => { const f = path.join(site, 'art', k.startsWith('p-') ? `kit/${k}.webp` : `${k}.webp`); return [k, fs.existsSync(f) ? webpDims(f) : [420, 420]]; }));
   const plannedPaths = new Set(JSON.parse(fs.readFileSync(path.join(seoDir, 'planned.json'), 'utf8')).paths);
-  const t = templates({ ...ctx, records, byPath, config, cta, preview, hubs, kitSizes, plannedPaths });
+  const t = templates({ ...ctx, records, byPath, config, cta, preview, hubs, kitSizes, plannedPaths, imageSize: (at) => webpDims(path.join(site, at)) });
   const crumb = (list) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: list.map(([name, at], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE_URL}${at}` })) });
   // the same organisation as the home page's (build-pages.mjs orgLd), by @id
   const org = { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: 'dusk bot', url: `${SITE_URL}/`, logo: `${SITE_URL}/art/icon-512.png`, ...(ctx.sameAs ? { sameAs: ctx.sameAs } : {}) };

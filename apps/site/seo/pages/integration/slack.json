@@ -93,8 +93,8 @@
     },
     {
       "name": "questions that still need a reply",
-      "message": "when a new message arrives in #cresselwick-help, see whether it asks a product question. read the thread before deciding whether it still needs a reply. if it does, show the question and suggested wording here. never post or react.",
-      "when": "when a new message arrives in the named help channel",
+      "message": "every 30 minutes on weekdays, read new messages in #cresselwick-help and find the ones asking a product question. read each thread before deciding whether it still needs a reply. if one does, show the question and suggested wording here. if none do, stay quiet. never post or react.",
+      "when": "weekdays, every 30 minutes",
       "output": "a suggested reply in dusk chat, after reading the thread"
     },
     {
@@ -104,11 +104,11 @@
       "output": "a handover draft with unfinished work and named owners"
     }
   ],
-  "asks": "**a private catch-up only needs reading access.** the bot can draft in dusk chat while posting, reactions and channel changes stay blocked.\n\nwant it to post? allow the send action and choose **Ask every time** for an **Allow** or **Deny** card. you can grant a daily amount instead.\n\ncareful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.\n\nscheduling a message and editing a posted one count as writes, not sends. exclude them, or put \"ask me before you change anything\" in the routine. channel settings and other writes need that review rule too.",
+  "asks": "**a private catch-up only needs reading access.** the bot can draft in dusk chat while posting, reactions and channel changes stay blocked.\n\nwant it to post? allow the send action and choose **Ask every time** for an **Allow** or **Deny** card. you can grant a daily amount instead.\n\na new bot starts on **Full access**, where posts and replies can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.\n\nscheduling a message and editing a posted one count as writes, not sends. exclude them, or put \"ask me before you change anything\" in the routine. channel settings and other writes need that review rule too.",
   "cannot": [
     "**find conversations the account cannot access.** a workspace search does not reveal every company discussion.",
     "**post with reading access alone.** it can propose text in dusk chat. posting needs the allowed action and follows sending rules.",
-    "**work overnight on a sleeping desktop.** slack events arrive at once, but the bot needs a running machine. dusk cloud keeps routines running."
+    "**work overnight on a sleeping desktop.** routines need a running machine. dusk cloud keeps routines running."
   ],
   "sections": [
     {

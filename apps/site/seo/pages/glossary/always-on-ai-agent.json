@@ -1,20 +1,20 @@
 {
   "path": "/glossary/always-on-ai-agent",
   "type": "glossary",
-  "title": "Always-on AI agents: what runs when your laptop sleeps?",
+  "title": "Always-on AI agent: what it is and 5 ways to run one",
   "nav": "always-on ai agent",
-  "h1": "how do always-on ai agents work when your laptop sleeps?",
-  "description": "Always-on AI agents can run a routine while your laptop sleeps. See where the work happens and what becomes of a missed run on your own computer.",
+  "h1": "what is an always-on ai agent, and how do you keep one running?",
+  "description": "An always-on AI agent keeps working with your laptop closed because it lives on a computer that stays on. Five ways to run one, with cost and upkeep.",
   "keyword": "always on ai agent",
   "keywords": [
-    "what is an always on ai agent",
-    "24/7 ai agent",
-    "background ai agent",
+    "always on ai agent",
     "always on ai agents",
-    "always on ai agent"
+    "24/7 ai agent",
+    "always on ai assistant",
+    "background ai agent"
   ],
-  "answer": "**always-on ai agents run scheduled jobs or respond to events on a computer that stays available.** if that computer is your laptop, closing the lid can cost you the morning brief. a bot on a server or hosted computer can do the work while your laptop sleeps.",
-  "updated": "2026-11-20",
+  "answer": "an always-on ai agent is an ai that does its jobs on schedule whether or not your laptop is open. it isn't a special kind of ai. it's an ordinary agent living on a computer that stays on: a spare machine, a server you rent, or one a company hosts for you. if your agent stops when you close the lid, moving it is the whole fix.",
+  "updated": "2026-12-28",
   "review": {
     "status": "approved",
     "by": "lead agent, against dusk bot docs",
@@ -29,6 +29,7 @@
   "connectors": [],
   "related": [
     "/agents-when-laptop-closed",
+    "/guides/self-hosted-ai-agent",
     "/scheduled-ai-tasks",
     "/tools/always-on-cost"
   ],
@@ -38,24 +39,57 @@
       "p-laptop"
     ]
   },
-  "og_line": "what it means, with an example.",
-  "definition": "an ai that keeps working on its own schedule, on a computer that stays on, so it doesn't stop when you close your laptop.",
-  "example": "a bot has the routine \"every weekday at 7, summarise what came into #support overnight\".\n\n- **on a sleeping laptop:** nothing at 7. a run missed by less than 12 hours runs once when you open it.\n- **on [dusk cloud](/docs/dusk-cloud):** it runs at 7 sharp, and the summary is on your phone when you wake.\n\nsame ai, same bot. only the computer changed.",
+  "og_line": "five ways to keep one running.",
+  "definition": "an ai agent that runs on a computer that stays on, so its scheduled jobs happen without you.",
+  "example": "you want a trend report at 7 every morning.\n\n- **agent on your laptop, lid shut:** nothing happens at 7.\n- **agent on a computer that stays on:** the report is waiting when you wake up.\n\nsame ai, same instructions. only the computer changed.",
   "sections": [
     {
-      "h": "what it isn't",
-      "md": "**not an ai that thinks all day.** it mostly waits, and uses your ai plan when it has work to do. a bot with lots of routines uses more.\n\nnot a special model either. claude, chatgpt, gemini and the rest can all power one. \"always on\" is about the computer underneath: a spare machine, a rented server, or a hosted one like dusk cloud."
+      "h": "five ways to run one",
+      "md": "| where it lives | what you pay | who fixes it | good for |\n| --- | --- | --- | --- |\n| a spare computer at home | its electricity | you | trying it out, home projects |\n| your own server, with dusk bot, openclaw or hermes agent | the server | you | people who already run servers |\n| dusk cloud | from $20 a month | dusk | your own bots, with no server to look after |\n| grok bot | from $30 a month, ai included | x | cloud bots with no setup |\n| scheduled tasks in chatgpt, claude or gemini | your existing plan | them | one report at a time |\n\nprices read on 28 december 2026.[^1][^2] on the first three, the ai is a separate cost: a plan you already have, an api key or a free model."
     },
     {
-      "h": "words nearby",
-      "md": "- **routine:** a job a bot does on a schedule or when something happens. see [scheduled ai tasks](/scheduled-ai-tasks).\n- **background agent:** often the same idea, sometimes just an agent in a tab you aren't watching. that one still stops when the computer sleeps.\n- **cloud computer:** a computer someone hosts for you. the usual home for an always-on agent."
+      "h": "which one can run a job while i sleep?",
+      "md": "all five, as long as the computer stays on. the difference is what else you need.\n\n- **a daily or weekly report from the web:** use the scheduler in the ai app you have. chatgpt's free plan allows 3 tasks and gemini allows 10.[^3][^4]\n- **self-hosted and open source:** openclaw and hermes agent are both mit licensed and can run on a small server.[^5][^6] see [self-hosted ai agents](/guides/self-hosted-ai-agent).\n- **something a team can still reach by phone after one person shuts their laptop:** it has to live on a server or a hosted computer, never on that person's laptop.\n- **a coding agent:** [claude code has cloud sessions](/run-claude-code-24-7) that keep going with the lid shut."
     },
     {
-      "h": "does an always-on agent need access to change my accounts?",
-      "md": "**a bot can bring back a report with read-only access.** in dusk, choose which apps the bot can read. it can then use those connections for a routine while you're away. leave unrelated accounts disconnected.[^3]"
+      "h": "what always-on doesn't mean",
+      "md": "it doesn't think all day. it waits, does a job, and waits again. you pay for ai use when it works, so ten small routines cost more than one.\n\nit doesn't mean unsupervised either. an agent that needs your yes at 3am will sit there until you wake. for night jobs, ask for reading, research and drafts."
+    },
+    {
+      "h": "how dusk bot handles it",
+      "md": "on your own computer, routines stop while it sleeps. one missed by less than 12 hours runs once when you're back, and older ones are skipped.[^7]\n\non [dusk cloud](/docs/dusk-cloud) or your own server they run on time. the cloud computer sleeps when there's nothing to do and wakes up in seconds for a job or a message.[^8] [here are the options side by side](/agents-when-laptop-closed)."
     }
   ],
   "sources": [
+    {
+      "label": "dusk bot pricing",
+      "url": "/pricing"
+    },
+    {
+      "label": "x subscription prices",
+      "url": "https://docs.x.ai/x-subscription/pricing.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai help: scheduled tasks",
+      "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google help: schedules in gemini apps",
+      "url": "https://support.google.com/gemini/answer/16316416?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on github",
+      "url": "https://github.com/openclaw/openclaw",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes agent on github",
+      "url": "https://github.com/NousResearch/hermes-agent",
+      "checked": "2026-12-28"
+    },
     {
       "label": "dusk bot docs: routines",
       "url": "/docs/routines"
@@ -63,10 +97,6 @@
     {
       "label": "dusk bot docs: dusk cloud",
       "url": "/docs/dusk-cloud"
-    },
-    {
-      "label": "dusk bot docs: connected apps",
-      "url": "/docs/files-and-apps"
     }
   ],
   "voice": 2

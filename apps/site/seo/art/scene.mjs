@@ -2,13 +2,14 @@
 // (art/strip-*.webp), a pixel ground drawn here, one or two objects (art/s-*.webp and the kit's art/kit/p-*.webp), two or
 // three of the pixel bots, an app tile (the official mark from art/logos, or a plain tile with the name) and a short chat
 // bubble. which pieces and where comes from the page's address, so a page keeps its picture from build to build and no two
-// pages share one. a record can name its own pieces under "art". sceneHtml() lays a scene out as a page that
+// pages share one. a record can name its own pieces under "art", and a key page has a scene set by hand (own-scenes.mjs). sceneHtml() lays a scene out as a page that
 // seo/art/render.py photographs: the hero (1320 by 528, and 660 wide for phones). the share card is art-src/og6's.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import DuskPixel from '../../mascot-src/pixel/engine.js';
 import { CROWD, COLOURS } from '../../mascot-src/pixel/crowd.js';
+import { ownScene, ownHtml, ownAlt } from './own-scenes.mjs';
 
 // each sky in words, for alt text, and how far down (0 top, 1 bottom) the hero shows it
 export const SKIES = {
@@ -67,6 +68,7 @@ function botSvg(shape, colour, size) {
 
 // the scene for one page. kitDir is public/landing/art, to know each object's size and which marks exist
 export function scene(record, kitDir, salt = '') {
+  if (ownScene(record.path)) return { id: sceneId(record.path), path: record.path, own: true, bubble: record.art?.bubble || '' };
   const r = rng(record.path + salt);
   const art = record.art || {};
   const pool = POOLS[record.kind] || POOLS.guide;
@@ -92,10 +94,11 @@ export function scene(record, kitDir, salt = '') {
     title: record.og_title || record.h1, line: record.og_line || '',
   };
 }
-export const signature = (s) => [s.sky, s.flip, s.ground, ...s.props.map((p) => p.name), ...s.bots.map((b) => b.shape), s.tile?.logo || s.tile?.label || ''].join('|');
+export const signature = (s) => s.own ? s.path : [s.sky, s.flip, s.ground, ...s.props.map((p) => p.name), ...s.bots.map((b) => b.shape), s.tile?.logo || s.tile?.label || ''].join('|');
 
 // alt text from what is in the picture
 export function altText(s) {
+  if (s.own) return ownAlt(s.path, s.bubble);
   const things = [...(s.tile ? [s.tile.logo ? `the ${s.tile.name} mark on a white tile` : `a tile saying ${s.tile.label}`] : []), ...s.props.map((p) => PROPS[p.name])];
   const bots = s.bots.map((b) => { const word = BOT_WORDS[b.colour] || b.colour; return `${/^[aeiou]/.test(word) ? 'an' : 'a'} ${word} ${b.shape === 'kit' ? 'cat bot' : 'pixel bot'}`; });
   const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}` : xs[0]);
@@ -127,6 +130,7 @@ function groundSvg(s, w, h) {
 
 // the page render.py photographs: the page picture
 export function sceneHtml(s, mode, { base, font }) {
+  if (s.own) return ownHtml(s.path, s.bubble, { base, font });
   const W = 1320, H = 528, groundH = 132;
   // the stage is where the bots and objects stand: the whole width
   const stage = [40, W - 40];

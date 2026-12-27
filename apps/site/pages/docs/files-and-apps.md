@@ -34,7 +34,7 @@ then just ask:
 
 each app has its own page in [integrations](/integrations): what a bot can do there, what it asks first, and routines to copy. the ones people open most: [gmail](/integrations/gmail), [google calendar](/integrations/google-calendar), [outlook](/integrations/outlook), [slack](/integrations/slack), [notion](/integrations/notion), [github](/integrations/github), [google sheets](/integrations/google-sheets), [excel](/integrations/excel), [linear](/integrations/linear), [salesforce](/integrations/salesforce) and [whatsapp](/integrations/whatsapp).
 
-reading and drafting happen freely. sending (emails, messages, posts, payments) asks you first, unless you set a daily amount it may send on its own.
+reading and drafting happen freely. an email through a connected app waits for your yes, and so does any payment. a new bot can send other messages, comments and posts without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.
 
 ## something not on the list?
 

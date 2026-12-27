@@ -1,18 +1,22 @@
 {
   "path": "/guides/grok-bot-pricing",
   "type": "guide",
-  "title": "Grok Bot pricing, weekly limits and overage charges",
+  "title": "Grok Bot pricing from $30 a month and what costs extra",
   "nav": "grok bot pricing",
   "h1": "how much does grok bot cost?",
-  "description": "Grok Bot starts at $30 a month on The X Subscription. See eligible X and legacy Cursor plans, how the trials end and what happens when the weekly pool runs out.",
+  "description": "Grok Bot starts at $30 a month or $300 a year. See who still pays $20, when to upgrade from Premium to Super and how to stop automatic top-ups.",
   "keyword": "grok bot pricing",
   "keywords": [
-    "grok bot price",
+    "grok bot pricing",
+    "grok bot cost",
     "is grok bot free",
+    "how much is grok bot",
     "grok bot subscription",
-    "grok bot usage limits"
+    "grok bot usage limits",
+    "is grok bot worth it",
+    "grok bot cost per month"
   ],
-  "answer": "**grok bot starts at $30 a month on The X Subscription.** as of 20 november 2026, x premium, super and ultra include it. free and the $8 plus plan leave it out. some legacy subscribers already have access. your subscription buys a weekly allowance, and work beyond it can cost extra.[^1][^2][^3]",
+  "answer": "grok bot comes with the x subscription's premium plan for $30 a month or $300 a year before tax.[^1] super ($100 a month) and ultra ($200 a month) include it too. free and plus ($8 a month) don't.[^1] you can't buy grok bot separately. when your weekly allowance runs out, grok bot uses prepaid credit or stops.[^2]",
   "tags": [
     "grok bot",
     "pricing",
@@ -33,23 +37,25 @@
     ],
     "bubble": "what counts as usage"
   },
-  "og_line": "find the plan and the cost after the pool.",
+  "og_line": "$30 a month, or $300 for the year.",
   "table": {
-    "h": "x subscription plans on 20 november 2026",
-    "intro": "**premium is the first tier with grok bot.** the usage multiples use plus as the baseline. plus itself does not include the bot.[^1][^3]",
+    "h": "what's the cheapest plan that includes grok bot?",
+    "intro": "premium is the cheapest option for new subscribers. to get the $25 monthly rate, you pay $300 up front.[^1]\n\nus list prices before tax as of 28 december 2026. x rounds up the monthly figures in brackets.",
     "cols": [
       "plan",
-      "monthly price",
-      "grok bot access",
-      "weekly pool"
+      "grok bot",
+      "per month",
+      "per year",
+      "weekly allowance"
     ],
     "rows": [
       {
         "label": "free",
         "cells": [
-          "$0",
           "no",
-          "not applicable"
+          "$0",
+          "$0",
+          "limited"
         ],
         "src": [
           1
@@ -58,143 +64,190 @@
       {
         "label": "plus",
         "cells": [
-          "$8",
           "no",
-          "baseline for plan comparisons"
+          "$8",
+          "$80 ($7 a month)",
+          "base"
         ],
         "src": [
-          1,
-          3
+          1
         ]
       },
       {
-        "label": "premium",
+        "label": "**premium**",
         "cells": [
-          "$30, or $300 per year",
-          "yes",
-          "4 times the plus base"
+          "**yes**",
+          "$30",
+          "$300 ($25 a month)",
+          "4 times plus"
         ],
         "src": [
-          1,
-          3
+          1
         ]
       },
       {
         "label": "super",
         "cells": [
-          "$100",
           "yes",
-          "15 times the plus base"
+          "$100",
+          "$1,000 ($84 a month)",
+          "15 times plus"
         ],
         "src": [
-          1,
-          3
+          1
         ]
       },
       {
         "label": "ultra",
         "cells": [
-          "$200",
           "yes",
-          "50 times the plus base"
+          "$200",
+          "$2,000 ($167 a month)",
+          "50 times plus"
         ],
         "src": [
-          1,
-          3
-        ]
-      },
-      {
-        "label": "team seats",
-        "cells": [
-          "$30, $100 or $200 per seat",
-          "on the corresponding paid tier",
-          "no separate team allowance in the cited pricing"
-        ],
-        "src": [
-          1,
-          3
+          1
         ]
       }
     ]
   },
   "sections": [
     {
-      "h": "look at your current bill before buying premium",
-      "md": "**your old subscription may already cover the bot.** legacy cursor pro, pro+ and ultra include it, as do self-serve cursor teams. you can also use a seat on a self-serve grok business plan.[^2]\n\nlegacy individual supergrok, supergrok plus, supergrok heavy and x premium+ can link to cursor. supergrok lite and grok enterprise cannot. linking is permanent. if you pay for both eligible plans, their allowances do not add together.[^2]"
+      "h": "is it cheaper to pay monthly or yearly?",
+      "md": "**pay monthly if you need grok bot for fewer than ten months.** on premium, super and ultra, ten monthly payments equal the annual price. paying yearly saves you money from month eleven.[^1]\n\n```text\n10 months of premium = 10 × $30 = $300\n12 months of premium = 12 × $30 = $360\nannual premium       = $300\nfull-year saving     = $360 − $300 = $60\n```"
     },
     {
-      "h": "which trial can turn into a bill?",
-      "md": "**look at who offers the trial before you accept it.** some cursor accounts show **start trial**, a one-time credit. it expires after seven days even if you have credit left. using it up ends the trial credit sooner. this offer never turns into a paid plan.[^2]\n\nthe ios app store trial does convert to a paid apple subscription. if you want only the trial, read the renewal date on the apple offer. the seven-day credit and the apple subscription are different offers.[^2]"
+      "h": "should i upgrade to super or buy extra credit?",
+      "md": "**stick with premium if going over your weekly limit costs you less than $70 a month.** on monthly billing, you'd pay more for super even if it covered every job.[^1]\n\n```text\n$100 for super − $30 for premium = $70 a month\n```\n\nlook at the credit you used last month. leave out anything you spent on third-party models you chose in grok build. those cost extra on both plans.[^3][^7]"
     },
     {
-      "h": "why a short conversation can cost more than you expect",
-      "md": "**the meter counts steps and tokens, not messages.** grok bot, grok and cursor draw from the same weekly pool on the x subscription. the published multiples describe the size of that pool. they do not tell you how many browser tasks it will finish.[^3]\n\nonce the pool runs out, the x subscription draws on prepaid credits. legacy cursor uses on-demand billing. on 27 august 2026, a cursor user reported crossing into paid usage without warning. staff said the behavior was intentional at the time and logged a request for a warning.[^3][^4]"
+      "h": "why do some people pay $20 for grok bot?",
+      "md": "**$20 a month is the old cursor pro price.** existing subscribers can keep that plan, now called grok build pro.[^10][^11]\n\ngrok build pro, pro+, ultra and self-serve teams already include grok bot.[^2] to see your plan in grok bot, open **settings** → **usage & billing** → **my plan**.[^8]"
     },
     {
-      "h": "what changed in november",
-      "md": "**usage limits fell in early november 2026.** on 1 november, elon musk said grok bot cost too much to serve relative to its revenue. the post explains the reason for the cut. it gives no new allowance in steps or tokens.[^5]\n\ncomplaints predate the cut. on 10 september, an ultra subscriber reported using 99% of a weekly pool in three days. cursor staff pointed to browser actions, tools, subagents and the cost of rereading long threads. they suggested starting a fresh conversation.[^6]\n\nthat report describes one account before the change. use your own usage history to decide whether a bigger tier would help."
+      "h": "can i use my existing supergrok or x premium+ subscription?",
+      "md": "**yes, if you have a legacy grok build account.** you can link an individual supergrok, supergrok plus, supergrok heavy or x premium+ plan. supergrok lite and grok enterprise can't link.[^2]\n\nmake sure you've signed in to the right account before choosing **link grok account**. the link is permanent. if you pay for both plans, both bills continue. grok bot uses only the larger weekly allowance.[^2]"
     },
     {
-      "h": "when a lower monthly price makes sense",
-      "md": "**if personal work can wait until your computer is awake, dusk bot costs $0 there.** it uses the ai you already pay for. dusk cloud plus costs $20 monthly. pro costs $50 and includes a work license. your provider still bills for ai.[^7][^8]\n\nif you already need x premium and stay inside its allowance, grok bot adds no separate subscription. compare the [monthly bills](/vs/grok-bot) before paying for another hosted machine.[^1]"
+      "h": "is grok bot free?",
+      "md": "**there's no free plan with grok bot.** if you see **start trial**, you can try it with a one-time credit. it expires after seven days, though one big task can use it all. this trial never turns into a paid plan.[^2]\n\nan app store trial on iphone renews as a paid apple subscription unless you cancel first.[^2]"
+    },
+    {
+      "h": "how many tasks can grok bot do in a week?",
+      "md": "**grok doesn't publish a weekly task count.** on the x subscription, grok bot shares your allowance with grok and grok build.[^3] the meter counts steps and tokens. one browser job can use more than several quick questions.[^2][^4]\n\nin september 2026, one cursor ultra subscriber reported using 65% of the week's allowance on day one and 99% by day three. cursor staff pointed to tool calls, browser use and the cost of rereading long chats with each reply.[^4]"
+    },
+    {
+      "h": "how much of my weekly limit will a routine use?",
+      "md": "**you can estimate it from one run.** open **settings** → **usage & billing** → **usage limits**. note the percentage before and after running the job by itself. the **test** button does real work and uses your allowance.[^5][^8]\n\n```text\nusage after − usage before = share per run\nshare per run × runs per week = weekly estimate\n```\n\navoid measuring the first run after a reset. the meter shows at least 1% after any activity, however small.[^3]\n\nto see where your allowance went, view the chart **by bot** or **by source**. you can also ask your bot privately how much you've used and when it resets.[^8]\n\nto make your allowance last longer, try these changes.\n\n- start a fresh chat for each job.[^4]\n- schedule [grok bot routines](/guides/grok-tasks) a few times a day instead of every few minutes.[^4]\n- limit slack triggers to a quiet channel. a busy one can use a week's allowance in a day.[^5]"
+    },
+    {
+      "h": "what happens when i hit the weekly limit?",
+      "md": "**grok bot uses prepaid credit if you have it.** otherwise it stops and tells you why. you can wait for the weekly reset or buy credit to continue.[^3][^6]\n\nbefore paying, open **settings** → **usage & billing** → **resets**. if you have a reset available, choose **use reset**, then **confirm**. your weekly usage drops to 0% immediately.[^8]"
+    },
+    {
+      "h": "how do i stop grok bot from charging me extra?",
+      "md": "**leave auto top-up off to prevent automatic credit purchases.** it's off by default on the x subscription. grok bot can still spend credit you've already bought.[^7]\n\nopen [billing & invoices](https://grok.com/dashboard/billing) → **additional usage credits** to find the switch. to cap the credit you use, choose **edit** beside **monthly additional usage limit**. a blank field means no cap.[^7]\n\non a legacy grok build plan, open **settings** → **usage & billing**. turn off **on-demand usage** or set the **on-demand monthly limit**. a job in progress can finish a little over that limit.[^2]"
+    },
+    {
+      "h": "is grok bot worth $30 a month?",
+      "md": "**yes, if you need routines to run with your laptop closed.** grok bot includes a cloud computer. if you already pay for premium, there's no extra charge within your weekly allowance.[^1][^2]\n\ngrok bot picks the model for each job.[^2] if you already pay for claude or chatgpt, consider [alternatives that use your plan](/alternatives/grok-bot) before adding another subscription.\n\nwe make [dusk bot](/vs/grok-bot), where you choose the model for each bot.[^13][^15] personal use on your computer is free, but routines stop when it sleeps.[^9][^14] dusk cloud plus costs $20 a month. your provider bills you separately for paid ai use.[^9]"
     }
   ],
   "faq": [
     {
-      "q": "can i buy just a grok bot subscription?",
-      "a": "**there is no standalone bot plan.** new customers get it through the x subscription. x premium costs $30 on monthly billing or $300 up front for a year.[^1]"
+      "q": "does the $8 plus subscription include grok bot?",
+      "a": "no. upgrading from plus to premium raises the monthly price from $8 to $30 before tax. that includes grok bot.[^1]"
     },
     {
-      "q": "does ultra remove the grok bot usage limit?",
-      "a": "**ultra still has a weekly pool.** it gives you 50 times the plus baseline. x publishes no absolute step or token allowance, and usage past the pool can draw on paid credits.[^3]"
+      "q": "how much does grok bot cost for a team?",
+      "a": "each seat costs $30 a month for premium, $100 for super or $200 for ultra. teams can mix plans and pay monthly only.[^1] each seat has its own weekly allowance, equal to the individual plan's. the team shares prepaid credit.[^1][^3]"
+    },
+    {
+      "q": "does grok bot ultra have a weekly limit?",
+      "a": "yes. ultra gives you 50 times the weekly allowance of plus. after that, further grok bot work uses prepaid credit.[^1][^3]"
+    },
+    {
+      "q": "why did grok bot stop when i still have prepaid credit?",
+      "a": "you may have hit your monthly additional usage limit. adding credit won't raise it. to resume paid usage, raise the limit or wait for the next calendar month.[^7][^12]"
     }
   ],
-  "updated": "2026-11-20",
+  "updated": "2026-12-28",
   "review": {
-    "status": "approved",
-    "by": "lead agent, after four independent reviewers read every page against seo/facts (2026-11-20); every finding applied",
-    "at": "2026-11-20"
+    "status": "needs_review"
   },
   "voice": 2,
   "connectors": [],
   "sources": [
     {
-      "label": "x subscription pricing",
+      "label": "x subscription prices and plans",
       "url": "https://docs.x.ai/x-subscription/pricing.md",
-      "checked": "2026-11-20"
+      "checked": "2026-12-28"
     },
     {
-      "label": "grok bot faq on plans, linking and trials",
+      "label": "grok bot faq: plans, linking, trials and the model",
       "url": "https://docs.x.ai/grok-bot/faq.md",
-      "checked": "2026-11-20"
+      "checked": "2026-12-28"
     },
     {
-      "label": "x weekly allowances and overage",
+      "label": "x subscription usage limits",
       "url": "https://docs.x.ai/x-subscription/usage-limits.md",
-      "checked": "2026-11-20"
+      "checked": "2026-12-28"
     },
     {
-      "label": "cursor forum on on-demand billing, 27 august 2026",
-      "url": "https://forum.cursor.com/t/grok-bot-gives-no-warning-before-weekly-usage-spills-into-paid-on-demand/169679",
-      "checked": "2026-11-20"
-    },
-    {
-      "label": "elon musk on grok bot serving costs, 1 november 2026",
-      "url": "https://x.com/elonmusk/status/2116992258520064397",
-      "checked": "2026-11-20"
-    },
-    {
-      "label": "cursor forum on ultra usage, 10 september 2026",
+      "label": "cursor forum: an ultra customer at 99% in three days, september 2026",
       "url": "https://forum.cursor.com/t/grok-bot-ultra-users-how-do-you-make-the-weekly-allowance-last-mine-reached-99-in-three-days/171221",
-      "checked": "2026-11-20"
+      "checked": "2026-12-28"
     },
     {
-      "label": "dusk personal and work billing",
+      "label": "grok bot routines and usage",
+      "url": "https://docs.x.ai/grok-bot/skills-routines-and-automations.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok bot troubleshooting: usage limit reached",
+      "url": "https://docs.x.ai/grok-bot/troubleshooting.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "prepaid balance and auto top-up",
+      "url": "https://docs.x.ai/x-subscription/prepaid-balance.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok bot settings: usage and billing",
+      "url": "https://docs.x.ai/grok-bot/settings-and-notifications.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot docs: account and billing",
       "url": "/docs/account-and-billing"
     },
     {
-      "label": "dusk cloud plans",
-      "url": "/docs/dusk-cloud"
+      "label": "grok build legacy plans and prices",
+      "url": "https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok bot at launch for cursor subscribers",
+      "url": "https://x.ai/news/introducing-grok-bot",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "x subscription spending caps and alerts",
+      "url": "https://docs.x.ai/x-subscription/spending-caps.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot docs: choosing a model",
+      "url": "/docs/bots"
+    },
+    {
+      "label": "dusk bot docs: routines",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "dusk bot docs: using your existing ai plan",
+      "url": "/docs/getting-started"
     }
   ]
 }

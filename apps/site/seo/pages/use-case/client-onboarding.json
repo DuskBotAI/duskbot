@@ -66,21 +66,12 @@
   "safeguards": [
     "keep the apps read only. changes to the agreement belong with the account owner.",
     "use a separate brief for each engagement. leave access credentials out of both the form and the brief.",
-    "a connected-app send asks first by default, including a client invitation.[^5]"
+    "set **Sending on your behalf** to **Ask every time**, so a client invitation waits for you.[^5]"
   ],
   "worked": {
     "intro": "an invented menu design kickoff",
     "before": "darlene asks for a menu and a matching poster in the intake form. the agreed scope covers the menu. neither source gives final dimensions.",
     "after": "the designer can start on the menu copy. the owner brings a poster pricing question to kickoff and asks for the printer's dimensions before laying out the page."
-  },
-  "saves": {
-    "estimate": "around 9 minutes per kickoff if these times match yours",
-    "formula": "16 minutes comparing intake and scope by hand\n- 7 minutes pairing sources and correcting the brief\n= 9 minutes per kickoff",
-    "assumptions": [
-      "time briefs of similar size and complexity",
-      "include opening the agreed version and resolving a bad source match",
-      "exclude the kickoff call itself from both timings"
-    ]
   },
   "mistakes": [
     {

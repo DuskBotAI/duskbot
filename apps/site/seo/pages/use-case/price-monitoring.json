@@ -70,15 +70,6 @@
     "before": "eileen pays £18 for 100 eyelets. the same link now shows £15 on the tile. opening the listing reveals a pack of 75.",
     "after": "the new pack costs £0.20 per eyelet. the bot flags the pack change. eileen keeps the £0.19 reorder target and skips the apparent deal."
   },
-  "saves": {
-    "estimate": "a possible 9 minutes per purchasing round",
-    "formula": "4 listings × 3 minutes comparing by hand = 12 minutes\n12 minutes - 3 minutes verifying the buying note = 9 minutes",
-    "assumptions": [
-      "time four repeat purchases with known part numbers",
-      "include your sign-in and verification time",
-      "adjust the review time when suppliers change packaging"
-    ]
-  },
   "mistakes": [
     {
       "mistake": "rounding down to trigger the target",

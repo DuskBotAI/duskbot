@@ -1,39 +1,29 @@
 {
   "path": "/alternatives/openclaw",
   "type": "alternative",
-  "title": "OpenClaw alternatives for non-technical people (November 2026)",
-  "nav": "openclaw",
-  "h1": "openclaw alternatives for people who'd rather not run a server",
-  "description": "Hermes Agent, Genspark Claw, Poke and dusk bot next to OpenClaw: setup, where it runs, which AI it uses, price and security, each with a dated source.",
+  "title": "7 OpenClaw alternatives compared by price, setup and imports",
+  "nav": "openclaw alternatives",
+  "h1": "which openclaw alternative should i use?",
+  "description": "Compare 7 OpenClaw alternatives by cost, hosting and chat apps. See which ones import your memory and which make you rebuild scheduled jobs.",
   "keyword": "openclaw alternatives",
   "keywords": [
-    "openclaw alternative for non technical",
-    "openclaw better alternative",
+    "openclaw alternative",
     "clawdbot alternative",
-    "moltbot alternative",
-    "openclaw safe alternative"
+    "openclaw safe alternative",
+    "openclaw alternative for non technical"
   ],
-  "answer": "love the idea of openclaw but not the upkeep? you have three ways out. run another open-source agent yourself (hermes agent). text a hosted assistant and install nothing (poke, genspark claw). or use an app with a small team of bots that can move to a hosted computer later (dusk bot). the right one depends on how much you want to own and look after.",
-  "updated": "2026-11-20",
-  "review": {
-    "status": "approved",
-    "by": "lead agent, against omb-ref/seo-research/facts-competitors.json (checked 2026-11-12) and dusk bot docs",
-    "at": "2026-11-12"
-  },
   "tags": [
     "openclaw",
     "alternatives",
     "hosted",
-    "non-technical",
-    "security"
+    "non-technical"
   ],
-  "connectors": [],
   "related": [
-    "/vs/openclaw",
-    "/alternatives/openclaw-no-setup",
+    "/vs/openclaw-vs-hermes-agent",
+    "/vs/openclaw-vs-claude",
+    "/guides/uninstall-openclaw",
     "/alternatives/openclaw-hosting",
-    "/guides/is-openclaw-safe",
-    "/alternatives/hermes-agent"
+    "/vs/openclaw"
   ],
   "competitor": {
     "key": "openclaw",
@@ -41,332 +31,338 @@
     "url": "https://openclaw.ai/"
   },
   "art": {
+    "label": "OpenClaw",
     "props": [
       "s-signpost",
       "p-binoculars"
     ],
-    "label": "OpenClaw",
-    "bubble": "which way?"
+    "bubble": "who fixes it?"
   },
-  "og_line": "four alternatives, dated and sourced.",
+  "og_line": "what moves over and what you have to rebuild.",
+  "answer": "we make dusk bot for people who want separate bots on their existing chatgpt or claude plan.[^11] personal use on your computer costs $0.[^26] routines stop when it sleeps.[^27] for whatsapp, hermes agent is the closest open-source match.[^1] rakazo imports schedules you’d have to recreate in hermes.[^5][^2] both offer hosting with ai from $20 a month.[^1][^3]",
   "verdict": {
-    "them_title": "openclaw itself",
+    "them_title": "openclaw",
     "them": [
-      "you're comfortable with a terminal, or happy with its desktop installers, and like owning every piece",
-      "you want it in whatsapp, telegram, imessage or one of its other chat channels (it lists 29)",
-      "you want mit-licensed open source you can read and change"
+      "you rely on several chat apps. openclaw lists the widest range here, from signal to wechat.[^7]",
+      "the terminal put you off. the windows, mac and linux apps now guide you through your first chat without it.[^8]"
     ],
+    "dusk_title": "a hosted alternative",
     "dusk": [
-      "you'd rather have an app than a gateway, and a few bots with separate jobs than one assistant",
-      "you want each bot to think with the ai you already sign in to, and to switch it per bot",
-      "you want it to ask before it sends anything, with a per-bot setting for how much it does alone",
-      "you want a hosted computer for later, so it keeps working with your laptop shut, without running a server"
+      "you already pay for claude pro and want a weekly report. cowork comes with your plan.[^14][^15]",
+      "you want to use whatsapp without looking after a computer. meta’s muse has a $0 plan with a usage limit.[^4][^18]"
     ]
   },
   "compare": {
-    "h": "five options side by side",
-    "intro": "**every cell comes from the product's own pages, checked 12 november 2026.** prices change, so check before you pay.",
+    "h": "which openclaw alternative fits my setup?",
+    "intro": "if you want to stop managing a server, compare the hosted prices. switching to another self-hosted app still leaves you in charge of updates.",
     "cols": [
-      "OpenClaw",
-      "Hermes Agent",
-      "Genspark Claw",
-      "Poke",
-      "dusk bot"
+      "choose it for",
+      "monthly cost",
+      "openclaw import"
     ],
     "rows": [
       {
-        "label": "what it is",
+        "label": "Hermes Agent",
         "cells": [
-          "open-source assistant you text from chat apps",
-          "open-source agent from nous research with memory and its own skills",
-          "a personal ai employee inside genspark, texted from chat apps",
-          "an assistant you text like a contact; it messages you first",
-          "an app with a small team of bots you text like teammates"
+          "the same mit licence as openclaw, plus telegram and whatsapp",
+          "$0 self-hosted. nous portal plus starts at $20 with hosting and ai",
+          "preview the import, then rebuild schedules"
         ],
         "src": [
           1,
-          5,
-          7,
-          9,
-          11
+          2
         ]
       },
       {
-        "label": "where it runs",
+        "label": "dusk bot",
         "cells": [
-          "your computer or your own server; no hosted tier",
-          "your computer or server; optional cloud agent on paid nous plans",
-          "their cloud computer, or a local mode in their desktop app",
-          "their cloud",
-          "your computer, your own server, or dusk cloud"
+          "separate jobs and memories in a desktop app, with telegram and discord",
+          "$0 for personal use on your computer. dusk cloud starts at $20, with ai usage separate",
+          "from the same computer. routines arrive paused"
         ],
         "src": [
-          1,
-          5,
-          7,
-          10,
-          12
+          11,
+          12,
+          13
         ]
       },
       {
-        "label": "getting started",
+        "label": "Rakazo",
         "cells": [
-          "terminal install, or desktop apps that install everything; about 5 minutes per its docs",
-          "desktop app or a terminal one-liner; you connect a model provider",
-          "pick a plan, check out, connect chat apps; no terminal",
-          "sign up and text it; nothing to install",
-          "download the app and sign in to your ai; no account needed"
-        ],
-        "src": [
-          2,
-          5,
-          7,
-          10,
-          11
-        ]
-      },
-      {
-        "label": "which ai, and who pays for it",
-        "cells": [
-          "bring your own: api keys, some vendor sign-ins, or local models; you pay the provider",
-          "any provider: api keys, nous portal, some vendor sign-ins, local models",
-          "70+ models through genspark credits",
-          "models included in the plan; not named",
-          "the ai you sign in to (claude, chatgpt, gemini, grok and others), an api key, or a local model; billed by your provider"
+          "a team of bots in telegram or whatsapp",
+          "$0 self-hosted. $20 for rakazo standard with hosting and ai",
+          "folder or backup. routines arrive paused"
         ],
         "src": [
           3,
-          6,
-          8,
-          9,
-          11
-        ]
-      },
-      {
-        "label": "price",
-        "cells": [
-          "free (mit); you pay for the ai",
-          "free (mit); nous portal plans $0, $20, $100, $200 a month",
-          "free tier; plus from $24.99 a month; cloud computer from $9.99 a month (promotional)",
-          "free; pro $19 a month; ultra $199 a month",
-          "free for personal use; dusk cloud $20 or $50 a month"
-        ],
-        "src": [
-          1,
-          5,
-          8,
-          9,
-          12
-        ]
-      },
-      {
-        "label": "scheduled jobs",
-        "cells": [
-          "yes, built-in scheduler and triggers",
-          "yes, built-in scheduler in plain words",
-          "yes, scheduled tasks, each run uses credits",
-          "yes, reminders and background automations on pro",
-          "yes, routines you set up by asking; on time when on dusk cloud"
-        ],
-        "src": [
-          1,
-          5,
-          7,
-          9,
-          12
-        ]
-      },
-      {
-        "label": "where you talk to it",
-        "cells": [
-          "whatsapp, telegram, discord, slack, signal, imessage and more",
-          "desktop app, terminal, telegram, discord, slack, whatsapp, signal, email",
-          "whatsapp, slack, teams, telegram and more, plus its own email address",
-          "imessage, telegram, whatsapp, rcs",
-          "its own desktop and iphone apps; android uses a paired browser until the google play release"
-        ],
-        "src": [
-          1,
-          5,
-          7,
           10,
+          5
+        ]
+      },
+      {
+        "label": "NanoClaw",
+        "cells": [
+          "a linux container per agent, with telegram and whatsapp",
+          "$0 to host yourself",
+          "none listed in the readme"
+        ],
+        "src": [
+          9
+        ]
+      },
+      {
+        "label": "Claude Cowork",
+        "cells": [
+          "reports and spreadsheets on a paid claude plan",
+          "$20 for claude pro. anthropic hosts it and includes ai",
+          "none listed"
+        ],
+        "src": [
+          14,
+          15
+        ]
+      },
+      {
+        "label": "Grok Bot",
+        "cells": [
+          "cloud routines where grok bot chooses the model",
+          "$30 for premium on the x subscription, including ai and hosting",
+          "none listed"
+        ],
+        "src": [
+          16,
           17
         ]
       },
       {
-        "label": "open source",
+        "label": "Muse",
         "cells": [
-          "yes, mit; 394,365 github stars",
-          "yes, mit; 262,734 github stars",
-          "no",
-          "no",
-          "no: source-available, free for personal use"
+          "a personal assistant in whatsapp, where available",
+          "meta hosts it. $0 up to a limit, then wait for a reset or pay $20 or $100",
+          "none listed"
         ],
         "src": [
           4,
-          5,
-          7,
-          9,
-          14
-        ]
-      },
-      {
-        "label": "security record",
-        "cells": [
-          "722 published github security advisories (14 critical) since january 2026; 341 malicious skills found in its skill store in february",
-          "no published github advisories as of 12 november 2026 (which isn't the same as none existing)",
-          "warns that local mode can reach your files",
-          "not checked",
-          "asks before sending; per-bot approval levels; bots can work on their own computer"
-        ],
-        "src": [
-          4,
-          15,
-          7,
-          13
+          18
         ]
       }
     ]
   },
-  "method": "**we read each product's own site, docs and pricing on 12 november 2026 and wrote down only what they say.** for openclaw's security record we counted its published advisories through github's api the same day; the malicious-skills finding is from a security firm's audit, reported by the hacker news.\n\nwe didn't run the same tasks through every product. this compares what each offers, not how well each does a job. and yes, we make dusk bot. read our column with that in mind, and tell us at hello@dusk.bot if a cell is wrong.",
   "sections": [
     {
-      "h": "why people leave openclaw",
-      "md": "**it's free, it's famous, and it's work.** three reasons come up again and again.\n\n- **upkeep.** the main installs use a terminal and node.js, and it runs as a gateway you look after. the desktop apps help at the start; updates and the server are still yours. openclaw itself apologised for a run of broken releases in late april 2026.[^16]\n- **security.** an agent that reads your mail and runs commands is only as safe as its add-ons. its github lists 722 published security advisories since january 2026, 14 critical,[^4] and an audit found 341 malicious skills in its store in february.[^15] the project has since added skill scanning and an outside audit.\n- **the ai sign-in.** openclaw can reuse some vendor sign-ins, and its own docs recommend api keys for anthropic in production.[^3] vendor rules shifted during 2026. check your provider's terms whatever you pick."
+      "h": "can i keep openclaw and stop looking after the server?",
+      "md": "**yes. hostinger charges $119.76 up front to run openclaw for 24 months.** the advertised $4.99 monthly rate rises to $9.99 at renewal.[^28]\n\nopenclaw itself is free under the mit licence and has no paid tier.[^6] if you like your setup, compare [openclaw hosting prices](/alternatives/openclaw-hosting) before moving your agent.\n\nthe $20 monthly alternatives cover different costs.\n\n- **hermes cloud** comes with nous portal plus, including ai usage.[^1]\n- **rakazo standard** includes ai and $7.50 of computer time. idle time doesn’t count.[^3]\n- **dusk cloud plus** covers the computer and daily backups. you pay your ai provider separately.[^12][^26]"
     },
     {
-      "h": "the three kinds of alternative",
-      "md": "**pick by how much you want to own.**\n\n- **run it yourself:** [hermes agent](/alternatives/hermes-agent) is the closest swap. open source, texted from chat apps, yours to install and maintain. there's a desktop app for mac and windows.\n- **text a hosted assistant:** poke and genspark claw need nothing installed. the ai comes inside their plan, paid in their credits or tiers, not an ai account you already have.\n- **an app with a team of bots:** dusk bot. a few bots, one job each, own memory, the ai you picked. free on your computer; move to [dusk cloud](/docs/dusk-cloud) when you want them working with the lid shut."
+      "h": "can i use my chatgpt or claude plan instead of an api key?",
+      "md": "**yes. you can sign in to openclaw with chatgpt instead of using an api key.** the work counts against your existing plan limits.[^20][^29]\n\nopenclaw also accepts a claude login, though anthropic may charge extra for those requests.[^21][^30]\n\nif you pay for claude pro, you can use cowork, but you can’t sign in to hermes agent with that plan.[^14][^31] hermes requires claude max and purchased credits for claude sign-in. it spends those credits even if you haven’t touched your max allowance.[^31]\n\nrakazo and dusk bot both work with an existing chatgpt or claude plan.[^22][^11] check your provider’s current terms before scheduling recurring work."
     },
     {
-      "h": "moving over from openclaw",
-      "md": "**there's no importer. you won't need much of one.**\n\n- write each job you gave openclaw as one bot's job, in plain words\n- connect the same apps once in **Connected apps**\n- ask each bot for the routines you had: \"every weekday at 8, summarise my inbox\"\n\npaste your \"how i like things done\" notes into a bot's first message. it keeps them in memory."
+      "h": "how do i move my openclaw agent without losing its routines?",
+      "md": "**rakazo and dusk bot import scheduled jobs and leave them paused.** both also copy your agent’s instructions, memory and skills, as hermes agent does.[^5][^2]\n\n- **rakazo.** open settings, then general, then **import an agent**. choose openclaw and select the `~/.openclaw` folder or a backup of it in `.zip` or `.tar.gz` format.[^5]\n- **dusk bot.** on the computer running openclaw, go to settings, general, **start import**. the importer leaves your openclaw folder alone. it skips logins, keys, sessions and chat transcripts.\n- **hermes agent.** install the importer once, then preview what will move without changing your setup.[^2]\n\n```sh\nhermes plugins install agent-importers\nhermes import-agent openclaw --dry-run\n```\n\nrun `hermes import-agent openclaw` to review and confirm the move. hermes archives schedules in `archive/cron-config.json`. recreate each job with `hermes cron create`.[^2]\n\nif you use whatsapp, run `hermes whatsapp` to pair it again after the move.[^2]\n\nfor a monday report, turn off the old schedule before you enable its replacement. keep openclaw for a week. once the report arrives in the right chat, you can [uninstall openclaw](/guides/uninstall-openclaw)."
+    },
+    {
+      "h": "is nanoclaw safer than openclaw?",
+      "md": "**nanoclaw gives you more isolation by default.** it runs each agent in a separate linux container. its author kept the codebase small enough to inspect. you’ll want to be comfortable with git and docker.[^9]\n\nopenclaw can also isolate tools, but sandboxing is off by default.[^32] as of 28 december 2026, github listed 723 openclaw security advisories, including 14 critical ones. each advisory named a patched version.[^19]\n\na container can limit which files an agent sees. an agent you connect to your inbox can still read your mail. that applies to dusk bot too. see [how to limit openclaw’s access](/guides/is-openclaw-safe) before giving it access to files and shell commands."
+    },
+    {
+      "h": "what can an imported dusk bot send without asking?",
+      "md": "**by default, a bot can send up to 25 messages, comments and posts a day through connected apps without asking.** new and imported bots start on **Full access**. with no sending rule, emails through those apps still wait for your yes.[^23]\n\nbefore you restart a routine, set **Sending on your behalf** to **Ask every time**. that setting covers sends through connected apps. it won’t stop a bot that clicks send or post on a web page."
     }
   ],
+  "method": "we compared prices, setup guides and import instructions on 28 december 2026. the dusk bot import details come from our app and its code. “none listed” means we found no openclaw importer in the linked material.\n\nprices are in us dollars. the $0 prices for self-hosting cover the software. server and model costs depend on your setup.",
   "faq": [
     {
-      "q": "is there a hosted openclaw?",
-      "a": "not from the openclaw project, whose site says it has no hosted tier. some hosting companies sell managed openclaw; see [openclaw hosting](/alternatives/openclaw-hosting)."
+      "q": "what’s the easiest openclaw alternative for a non-technical person?",
+      "a": "try muse in whatsapp if you want a hosted assistant with a $0 plan.[^4][^18] if you already pay for claude, open cowork on the web. for work on local files, keep claude desktop open.[^15]\n\nfor a desktop app without a terminal, try dusk bot or rakazo.[^11][^24] running rakazo locally usually requires docker. some builds can skip it on apple silicon macs running macos 26 or later.[^33]"
     },
     {
-      "q": "what's the easiest openclaw alternative for a non-technical person?",
-      "a": "the hosted ones you just text (poke, genspark claw) have the least setup. dusk bot is an app you download and sign in to, with no terminal, and it keeps using the ai you already sign in to."
+      "q": "which openclaw alternatives are free and open source?",
+      "a": "hermes agent and nanoclaw use the mit licence.[^1][^9] rakazo uses apache 2.0.[^33] all three cost $0 to host yourself. dusk bot is source-available under polyform noncommercial. personal use on your computer costs $0, and a work licence costs $12 a month.[^25][^26]"
     },
     {
-      "q": "did openai buy openclaw?",
-      "a": "no. its creator joined openai in february 2026 and the project moved to the openclaw foundation, an independent non-profit announced in july 2026."
+      "q": "can i keep my telegram bot if i switch from openclaw?",
+      "a": "yes. you can keep the same telegram or discord bot when you move to dusk bot.[^34] the people you’ve already allowed can still talk to it. dusk bot doesn’t support whatsapp.\n\nif you need whatsapp groups, keep openclaw.[^7] rakazo supports direct messages only on whatsapp.[^10] neither the cowork guide nor the grok bot faq lists telegram or whatsapp.[^15][^17]"
+    },
+    {
+      "q": "can i use dusk bot from my phone when my laptop is closed?",
+      "a": "yes, if you pair your phone with dusk cloud. if you pair it with your laptop, the laptop must stay awake with dusk bot open.[^12][^13]\n\non your laptop, a missed routine runs once if it’s less than 12 hours late. reopen the app at 10 am and your 8 am report runs late. reopen it at 9 pm and the app skips it.[^27]\n\nget the iphone app from the app store or the android `.apk` from [our download page](/download). both send notifications.[^13]"
     }
   ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2,
+  "connectors": [],
+  "shot": {
+    "id": "permissions",
+    "at": "last",
+    "caption": "a dusk bot set to ask before each send through a connected app. you choose this setting after import.",
+    "alt": "A bot’s Permissions screen in dusk bot with Ask for approval and Ask every time selected for sends through connected apps."
+  },
   "sources": [
     {
-      "label": "openclaw.ai, homepage",
+      "label": "hermes agent and nous portal plans",
+      "url": "https://hermesagent.com/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes: migrate from openclaw",
+      "url": "https://hermesagent.com/docs/guides/migrate-from-openclaw",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo pricing",
+      "url": "https://rakazo.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "muse plans, meta help centre",
+      "url": "https://www.meta.com/help/subscriptions/1021145227643680/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo import",
+      "url": "https://rakazo.com/docs/import-an-agent",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw faq: what it is and who funds it",
+      "url": "https://docs.openclaw.ai/help/faq/what-is-openclaw",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw chat channels",
+      "url": "https://docs.openclaw.ai/channels",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw",
       "url": "https://openclaw.ai/",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "openclaw docs: getting started",
-      "url": "https://docs.openclaw.ai/start/getting-started",
-      "checked": "2026-11-12"
+      "label": "nanoclaw repository",
+      "url": "https://github.com/nanocoai/nanoclaw",
+      "checked": "2026-12-28"
     },
     {
-      "label": "openclaw docs: oauth and subscription sign-in",
-      "url": "https://docs.openclaw.ai/concepts/oauth",
-      "checked": "2026-11-12"
+      "label": "rakazo chat apps",
+      "url": "https://rakazo.com/docs/messaging-apps",
+      "checked": "2026-12-28"
     },
     {
-      "label": "github: openclaw security advisories",
-      "url": "https://github.com/openclaw/openclaw/security/advisories",
-      "checked": "2026-11-12"
-    },
-    {
-      "label": "hermes agent, homepage",
-      "url": "https://hermes-agent.nousresearch.com/",
-      "checked": "2026-11-12"
-    },
-    {
-      "label": "hermes agent docs: providers",
-      "url": "https://hermes-agent.nousresearch.com/docs/integrations/providers",
-      "checked": "2026-11-12"
-    },
-    {
-      "label": "genspark help center: genspark claw",
-      "url": "https://www.genspark.ai/helpcenter/genspark-claw",
-      "checked": "2026-11-12"
-    },
-    {
-      "label": "genspark pricing",
-      "url": "https://www.genspark.ai/business/pricing",
-      "checked": "2026-11-12"
-    },
-    {
-      "label": "poke pricing",
-      "url": "https://poke.com/pricing",
-      "checked": "2026-11-12"
-    },
-    {
-      "label": "poke docs",
-      "url": "https://poke.com/docs",
-      "checked": "2026-11-12"
-    },
-    {
-      "label": "dusk bot docs: getting started",
+      "label": "dusk bot: getting started",
       "url": "/docs/getting-started"
     },
     {
-      "label": "dusk bot docs: dusk cloud",
+      "label": "dusk bot: dusk cloud",
       "url": "/docs/dusk-cloud"
     },
     {
-      "label": "dusk bot docs: a bot's computer",
+      "label": "dusk bot: phone",
+      "url": "/docs/phone"
+    },
+    {
+      "label": "claude plans and prices",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude help: cowork",
+      "url": "https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "x subscription prices",
+      "url": "https://docs.x.ai/x-subscription/pricing.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok bot faq from xai",
+      "url": "https://docs.x.ai/grok-bot/faq.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "muse in the uk",
+      "url": "https://about.fb.com/news/2026/11/introducing-muse-in-the-uk-a-personal-ai-agent-you-control/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw security advisories",
+      "url": "https://github.com/openclaw/openclaw/security/advisories",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw model sign-in",
+      "url": "https://docs.openclaw.ai/concepts/oauth",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on claude billing",
+      "url": "https://docs.openclaw.ai/providers/anthropic",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo model subscriptions",
+      "url": "https://rakazo.com/docs/model-subscriptions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot: computer and permissions",
       "url": "/docs/computer"
     },
     {
-      "label": "dusk bot license",
-      "url": "/license"
+      "label": "rakazo desktop app",
+      "url": "https://rakazo.com/docs/desktop-app",
+      "checked": "2026-12-28"
     },
     {
-      "label": "the hacker news: 341 malicious clawhub skills (2 february 2026)",
-      "url": "https://thehackernews.com/2026/02/researchers-find-341-malicious-clawhub.html",
-      "checked": "2026-11-12"
+      "label": "dusk bot: faq",
+      "url": "/docs/faq"
     },
     {
-      "label": "openclaw blog: a rough week (5 may 2026)",
-      "url": "https://openclaw.ai/blog/openclaw-rough-week",
-      "checked": "2026-11-12"
+      "label": "dusk bot account and billing",
+      "url": "/docs/account-and-billing"
     },
     {
-      "label": "dusk bot docs: the phone app",
-      "url": "/docs/phone"
+      "label": "dusk bot routines",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "hostinger managed openclaw pricing and renewals",
+      "url": "https://www.hostinger.com/managed-openclaw",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on using your chatgpt plan in other apps",
+      "url": "https://learn.chatgpt.com/docs/sign-in-with-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on third-party tools and usage credits",
+      "url": "https://support.claude.com/en/articles/13189465-log-in-to-your-claude-account",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes agent model providers and subscription limits",
+      "url": "https://hermesagent.com/docs/integrations/providers",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw sandboxing defaults",
+      "url": "https://docs.openclaw.ai/gateway/sandboxing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo desktop requirements and licence",
+      "url": "https://github.com/elie222/rakazo",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot changelog for telegram and discord",
+      "url": "/changelog"
     }
-  ],
-  "voice": 2,
-  "decide": {
-    "h": "which one fits you",
-    "cols": [
-      "if you want",
-      "pick"
-    ],
-    "rows": [
-      [
-        "to read and change every line of code",
-        "openclaw or hermes agent"
-      ],
-      [
-        "to text from imessage and install nothing",
-        "poke"
-      ],
-      [
-        "several bots with separate jobs, on the ai you already use",
-        "dusk bot"
-      ],
-      [
-        "a hosted computer without running a server",
-        "genspark claw or dusk cloud"
-      ]
-    ]
-  },
-  "tip": {
-    "text": "whatever you pick, check its add-ons before you install them. that's where most agent trouble starts.",
-    "careful": true
-  }
+  ]
 }

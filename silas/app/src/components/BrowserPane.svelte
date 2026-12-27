@@ -98,7 +98,7 @@
 
   const attentionText: Record<string, string> = {
     captcha: "This page shows a captcha. Take over, complete it, then hand the browser back.",
-    sign_in: "This page asks you to sign in. Take over and sign in once: Silas remembers it for every bot.",
+    sign_in: "This page asks you to sign in. Take over and sign in once, or use the sign-in card in the chat. Every bot stays signed in.",
   };
 </script>
 

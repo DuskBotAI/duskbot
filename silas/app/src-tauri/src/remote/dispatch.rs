@@ -75,7 +75,7 @@ pub async fn run(app: &AppHandle, command: &str, a: &Value) -> Res<Value> {
         ),
         "approval_resolve" => {
             let (request_id, approve): (String, bool) = (arg(a, "requestId")?, arg(a, "approve")?);
-            // Security invariant: a paired phone can't give a bot an app on this computer.
+            // Security invariant: a paired phone can't give a bot an app on this computer or a sign-in.
             if approve && s().get()?.approvals.pc_only(&request_id) {
                 return Err(ON_COMPUTER.into());
             }

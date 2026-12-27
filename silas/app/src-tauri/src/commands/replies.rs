@@ -23,6 +23,7 @@ use crate::documents::FileTools;
 use crate::host::{AppToolHost, ApplicationBrowser};
 use crate::routines::Proposal;
 use crate::running::ChatInbox;
+use crate::sign_in::SignIns;
 use crate::prompt::{system_prompt, SkillAccess};
 use crate::tool_lessons::with_note;
 use crate::state::{find_chat, lock, new_id, new_message, text, AppState, Pending, PendingAction, Res, Shared};
@@ -306,11 +307,13 @@ pub(crate) async fn run_turn(app: &AppHandle, state: &Arc<AppState>, turn: Turn)
         let _ = app.emit("reply:delta", ReplyDelta { chat_id: &chat_id, bot_id: &bot.id, text: "" });
     }
     let apps = if asked { None } else { crate::apps::for_turn(app, state, &bot) };
+    let browser = state.embedded.get(app, &state.data_dir, &state.store, &bot.id);
     let approver = AppApprover {
         approvals: state.approvals.clone(),
         chat_id: chat_id.clone(),
         bot_id: bot.id.clone(),
         apps: apps.clone(),
+        sign_ins: Some(SignIns::new(state, browser.clone(), &bot.id)),
         notify: {
             let app = app.clone();
             Box::new(move |request| {
@@ -320,7 +323,6 @@ pub(crate) async fn run_turn(app: &AppHandle, state: &Arc<AppState>, turn: Turn)
     };
     let emitter = app.clone();
     let (id, bot_id) = (chat_id.clone(), bot.id.clone());
-    let browser = Some(state.embedded.get(app, &state.data_dir, &state.store, &bot.id));
     let application = if lock(&state.local).external_browser { ApplicationBrowser::External } else { ApplicationBrowser::Embedded };
     let job_folder = state.ws().job_folder.clone();
     let connectors = match state.connections.hub_for(&state.store, &job_folder, &bot.id).await {
@@ -335,7 +337,7 @@ pub(crate) async fn run_turn(app: &AppHandle, state: &Arc<AppState>, turn: Turn)
     request.instructions = crate::apps::with_note(crate::sandbox::with_note(request.instructions, commands.as_ref()), apps.as_deref());
     let inbox: Box<dyn Inbox> = if own_chat && !asked { Box::new(ChatInbox { state: state.clone(), chat_id: chat_id.clone() }) } else { Box::new(NoInbox) };
     let worker = state.clone();
-    let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id, bot, own_chat, browser, application, connectors, files, commands, apps: apps.clone(), can_ask_bots: !asked };
+    let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id, bot, own_chat, browser: Some(browser), application, connectors, files, commands, apps: apps.clone(), can_ask_bots: !asked };
     let outcome = agent::run(request, &host, &approver, inbox.as_ref(), move |event| {
         crate::apps::notice_event(apps.as_deref(), &event);
         if !asked {

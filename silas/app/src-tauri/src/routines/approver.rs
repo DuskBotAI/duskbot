@@ -6,6 +6,7 @@ use tauri::{AppHandle, Emitter};
 
 use crate::apps::AppTools;
 use crate::approval::{AppApprover, ApprovalRequest};
+use crate::sign_in::SignIns;
 use crate::state::{lock, AppState};
 
 /// Asks the person in the routine's chat, as a normal turn does, and also tells them through
@@ -16,7 +17,8 @@ pub struct RoutineApprover {
 }
 
 impl RoutineApprover {
-    pub fn new(app: &AppHandle, state: &Arc<AppState>, chat_id: &str, bot_id: &str, apps: Option<Arc<AppTools>>, on_wait: impl Fn(&ApprovalRequest) + Send + Sync + 'static) -> Self {
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(app: &AppHandle, state: &Arc<AppState>, chat_id: &str, bot_id: &str, apps: Option<Arc<AppTools>>, sign_ins: SignIns, on_wait: impl Fn(&ApprovalRequest) + Send + Sync + 'static) -> Self {
         let notify = {
             let (app, state) = (app.clone(), state.clone());
             Box::new(move |request: ApprovalRequest| {
@@ -25,7 +27,7 @@ impl RoutineApprover {
                 let _ = app.emit("approval:request", request);
             })
         };
-        let inner = AppApprover { approvals: state.approvals.clone(), chat_id: chat_id.to_owned(), bot_id: bot_id.to_owned(), apps, notify };
+        let inner = AppApprover { approvals: state.approvals.clone(), chat_id: chat_id.to_owned(), bot_id: bot_id.to_owned(), apps, sign_ins: Some(sign_ins), notify };
         Self { inner, state: state.clone() }
     }
 }

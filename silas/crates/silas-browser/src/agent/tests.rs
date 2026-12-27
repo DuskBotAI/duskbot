@@ -148,7 +148,7 @@ async fn the_saved_password_never_appears_in_results() {
     });
     let (tools, _) = tools(driver.clone());
     let filled = tools.call(&call("browser_sign_in", json!({}))).await.unwrap();
-    assert_eq!(filled, "Filled the saved user name and password for shop.example. To continue, press [e9] button \"Sign in\" with browser_click.");
+    assert_eq!(filled, "Filled the user name and password for shop.example. To continue, press [e9] button \"Sign in\" with browser_click.");
     for (name, args) in [("browser_read", json!({})), ("browser_snapshot", json!({}))] {
         let output = tools.call(&call(name, args)).await.unwrap();
         assert!(!output.contains("hunter2") && output.contains(HIDDEN), "{output}");
@@ -159,6 +159,41 @@ async fn the_saved_password_never_appears_in_results() {
     *driver.url.lock().unwrap() = "https://elsewhere.example/login".into();
     let none = tools.call(&call("browser_sign_in", json!({}))).await.unwrap();
     assert!(none.starts_with("No login is saved for elsewhere.example."));
+}
+
+#[tokio::test]
+async fn a_login_used_once_fills_only_its_site_and_is_then_forgotten() {
+    let driver = FakeDriver::new(|name, args| match name {
+        "sign_in" => json!({"user": true, "password": args["user"] == "once@example.test", "submit": null}),
+        "read" => json!({"text": "typed-once-secret"}),
+        _ => json!({}),
+    });
+    let (tools, _) = tools(driver.clone());
+    let login = || Login { site: "elsewhere.example".into(), user: "once@example.test".into(), password: "typed-once-secret".into() };
+    tools.use_login_once(login());
+    assert!(tools.has_login_once("www.elsewhere.example") && !tools.has_login_once("shop.example"));
+
+    tools.call(&call("browser_sign_in", json!({}))).await.unwrap();
+    assert!(driver.log().last().unwrap().contains("me@example.test"), "another site gets its own login");
+    assert!(tools.has_login_once("elsewhere.example"));
+
+    *driver.url.lock().unwrap() = "https://elsewhere.example/login".into();
+    let filled = tools.call(&call("browser_sign_in", json!({}))).await.unwrap();
+    assert!(filled.starts_with("Filled the user name and password for elsewhere.example."), "{filled}");
+    assert!(!tools.has_login_once("elsewhere.example"));
+    assert!(tools.call(&call("browser_read", json!({}))).await.unwrap().contains(HIDDEN));
+}
+
+#[tokio::test]
+async fn a_login_used_once_waits_for_a_password_field_on_the_next_page() {
+    let driver = FakeDriver::new(|name, _| match name {
+        "sign_in" => json!({"user": true, "password": false, "submit": null}),
+        _ => json!({}),
+    });
+    let (tools, _) = tools(driver);
+    tools.use_login_once(Login { site: "shop.example".into(), user: "once@example.test".into(), password: "typed-once-secret".into() });
+    tools.call(&call("browser_sign_in", json!({}))).await.unwrap();
+    assert!(tools.has_login_once("shop.example"));
 }
 
 #[tokio::test]
@@ -250,7 +285,7 @@ async fn a_code_field_beside_the_login_is_filled_in_the_same_step() {
     let filled = tools.call(&call("browser_sign_in", json!({}))).await.unwrap();
     assert_eq!(
         filled,
-        "Filled the saved user name and password for shop.example. Filled a one-time code. To continue, press [e3] button \"Verify\" with browser_click."
+        "Filled the user name and password for shop.example. Filled a one-time code. To continue, press [e3] button \"Verify\" with browser_click."
     );
 }
 

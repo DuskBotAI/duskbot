@@ -9,6 +9,7 @@
   import type { ToolRow } from "../lib/state.svelte";
   import type { ProposedAction } from "../lib/types";
   import ApprovalCard from "./ApprovalCard.svelte";
+  import SignInCard from "./SignInCard.svelte";
   import RoutineApprovalCard from "./routines/RoutineApprovalCard.svelte";
   import BotAvatar from "./BotAvatar.svelte";
   import Icon from "./Icon.svelte";
@@ -174,6 +175,8 @@
   {#each approvals as request (request.requestId)}
     {#if request.tool === "save_routine"}
       <RoutineApprovalCard {request} />
+    {:else if request.signIn}
+      <SignInCard {request} signIn={request.signIn} botName={app.bot(request.botId)?.name ?? "The bot"} />
     {:else}
     {@const botName = app.bot(request.botId)?.name ?? null}
     {@const copy = request.about ? appApproval(request.tool, request.arguments, request.about, botName ?? "this bot") : null}

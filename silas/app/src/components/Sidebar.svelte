@@ -76,6 +76,17 @@
     return latest ? timeLabel(chatActivity(latest)) : "";
   }
 
+  function botUnread(bot: Bot): boolean {
+    return app.botChats(bot.id).some((c) => app.unread[c.id]);
+  }
+
+  let menuFor = $state<string | null>(null);
+  let showHidden = $state(false);
+  const shelved = $derived({
+    listed: [...app.workspace.bots.filter((b) => b.shelf === "pinned"), ...app.workspace.bots.filter((b) => b.shelf === "listed")],
+    hidden: app.workspace.bots.filter((b) => b.shelf === "hidden"),
+  });
+
   function ownerLabel(chat: Chat): string {
     if (chat.isGroup) {
       const names = chat.memberIds.map((id) => app.bot(id)?.name).filter(Boolean);
@@ -100,6 +111,7 @@
     if (!chat) return;
     app.scope = hit.isGroup ? "groups" : chat.botId ? "bots" : "all";
     app.openChat(chat);
+    if (hit.messageId) app.jump = { chatId: chat.id, messageId: hit.messageId };
   }
 
   function newChat() {
@@ -125,7 +137,38 @@
   onMount(() => void routines.load());
 </script>
 
-<svelte:window onkeydown={onKey} />
+{#snippet botRow(bot: Bot)}
+        {@const selected = app.view === "chats" && app.scope === "bots" && app.selectedBotId === bot.id}
+        {@const working = botWorking(bot)}
+        <div class="slot" role="presentation" oncontextmenu={(e) => { e.preventDefault(); menuFor = bot.id; }}>
+          <button class="row lift" class:selected onclick={() => app.selectBot(bot.id)}>
+            <BotAvatar index={app.avatars.get(bot.id) ?? 0} size={40} motion={app.botMotion(bot.id)} />
+            <span class="text">
+              <span class="title">{#if bot.shelf === "pinned"}<span class="pin"><Icon name="pin" size={11} /></span>{/if}{botDisplayName(bot)}</span>
+              <span class="sub" class:live={working}>{botSubtitle(bot)}</span>
+            </span>
+            <span class="time">{botTime(bot)}{#if botUnread(bot)}<span class="unread" aria-label="New reply"></span>{/if}</span>
+          </button>
+          <button class="kebab" aria-label="Options for {bot.name}" aria-haspopup="menu" aria-expanded={menuFor === bot.id} onclick={(e) => { e.stopPropagation(); menuFor = menuFor === bot.id ? null : bot.id; }}>
+            <Icon name="more" size={16} stroke={3} />
+          </button>
+          {#if menuFor === bot.id}
+            <div class="menu" role="menu">
+              {#if bot.shelf === "hidden"}
+                <button role="menuitem" onclick={() => app.setShelf(bot, "listed")}><Icon name="eye" size={14} /> Show in sidebar</button>
+              {:else}
+                <button role="menuitem" onclick={() => app.setShelf(bot, bot.shelf === "pinned" ? "listed" : "pinned")}>
+                  <Icon name="pin" size={14} /> {bot.shelf === "pinned" ? "Unpin" : "Pin to top"}
+                </button>
+                <button role="menuitem" onclick={() => app.setShelf(bot, "hidden")}><Icon name="eye-off" size={14} /> Hide</button>
+              {/if}
+            </div>
+          {/if}
+        </div>
+{/snippet}
+
+
+<svelte:window onkeydown={onKey} onclick={() => (menuFor = null)} />
 
 <nav class="sidebar" aria-label="Bots and chats">
   <header class="top">
@@ -218,18 +261,16 @@
           <button class="btn small primary" onclick={() => (app.newBotOpen = true)}>Create your first bot</button>
         </div>
       {/if}
-      {#each app.workspace.bots as bot (bot.id)}
-        {@const selected = app.view === "chats" && app.scope === "bots" && app.selectedBotId === bot.id}
-        {@const working = botWorking(bot)}
-        <button class="row lift" class:selected onclick={() => app.selectBot(bot.id)}>
-          <BotAvatar index={app.avatars.get(bot.id) ?? 0} size={40} motion={app.botMotion(bot.id)} />
-          <span class="text">
-            <span class="title">{botDisplayName(bot)}</span>
-            <span class="sub" class:live={working}>{botSubtitle(bot)}</span>
-          </span>
-          <span class="time">{botTime(bot)}{#if app.botChats(bot.id).some((c) => app.unread[c.id])}<span class="unread" aria-label="New reply"></span>{/if}</span>
+      {#each shelved.listed as bot (bot.id)}{@render botRow(bot)}{/each}
+      {#if shelved.hidden.length}
+        <button class="hidden-toggle" aria-expanded={showHidden} onclick={() => (showHidden = !showHidden)}>
+          <Icon name={showHidden ? "chevron-down" : "chevron-right"} size={13} /> Hidden bots · {shelved.hidden.length}
+          {#if !showHidden && shelved.hidden.some(botUnread)}<span class="unread" aria-label="New reply"></span>{/if}
         </button>
-      {/each}
+        {#if showHidden}
+          {#each shelved.hidden as bot (bot.id)}{@render botRow(bot)}{/each}
+        {/if}
+      {/if}
     {:else}
       {#if chatRows.length === 0}
         <div class="empty">
@@ -479,6 +520,88 @@
     width: 2px;
     border-radius: 3px;
     background: var(--accent);
+  }
+
+  .slot {
+    position: relative;
+  }
+
+  .pin {
+    display: inline-block;
+    margin-right: 5px;
+    color: var(--muted);
+  }
+
+  .kebab {
+    position: absolute;
+    right: 6px;
+    bottom: 8px;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 22px;
+    border-radius: 8px;
+    background: var(--raised);
+    color: var(--soft);
+    opacity: 0;
+  }
+
+  .slot:hover .kebab,
+  .kebab:focus-visible,
+  .kebab[aria-expanded="true"] {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    .kebab {
+      background: none;
+      opacity: 0.6;
+    }
+  }
+
+  .menu {
+    position: absolute;
+    top: calc(100% - 6px);
+    right: 6px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    min-width: 160px;
+    padding: 6px;
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    background: var(--glass);
+    box-shadow: var(--shadow);
+  }
+
+  .menu button {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    font-size: 13px;
+    color: var(--soft);
+  }
+
+  .menu button:hover {
+    background: var(--raised);
+    color: var(--text);
+  }
+
+  .hidden-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .hidden-toggle:hover {
+    color: var(--text);
   }
 
   .text {

@@ -8,7 +8,8 @@ use serde::Serialize;
 use serde_json::json;
 use silas_ai::agent::{self, AgentEvent, AgentRequest};
 use silas_ai::{subscription, Action, ConnectedTask, Inbox, NoInbox, ToolCall};
-use silas_core::model::{Attachment, Bot, Chat, Message, Provider, Routine};
+use silas_core::model::{Attachment, Bot, Chat, Message, Provider, Quote, Routine};
+use silas_core::rules::SavedRule;
 use silas_core::skills::{self, Skill};
 use silas_connectors::builtin::JobsConnector;
 use silas_connectors::framework::Connector;
@@ -29,6 +30,7 @@ use crate::tool_lessons::with_note;
 use crate::state::{find_chat, lock, new_id, new_message, text, AppState, Pending, PendingAction, Res, Shared};
 
 const HISTORY: usize = 40;
+const QUOTE_CHARS: usize = 400;
 
 fn conversation(message: &Message) -> bool {
     matches!(message.role.as_str(), "user" | "assistant" | "bot")
@@ -68,14 +70,26 @@ pub(crate) fn take_staged(state: &AppState, ids: &[String]) -> Result<Vec<Attach
     Ok(ids.iter().filter_map(|id| staged.remove(id)).collect())
 }
 
+/// The start of the message a send replies to; `None` when that message is gone.
+pub(crate) fn quoted(state: &AppState, chat_id: &str, message_id: Option<&str>) -> Option<Quote> {
+    let ws = state.ws();
+    let chat = ws.chats.iter().find(|c| c.id == chat_id)?;
+    let message = chat.messages.iter().find(|m| Some(m.id.as_str()) == message_id && conversation(m))?;
+    let members: Vec<&Bot> = if chat.is_group { ws.bots.iter().collect() } else { Vec::new() };
+    let view = message_view(message, &members);
+    let bot_id = if message.role == "user" { None } else { view.speaker_bot_id.or(chat.bot_id.clone()).or(Some(String::new())) };
+    let author = ws.bots.iter().find(|b| Some(&b.id) == bot_id.as_ref()).map(|b| b.name.clone()).unwrap_or_default();
+    Some(Quote { message_id: message.id.clone(), bot_id, author, text: crate::routines::run::clip(&view.text, QUOTE_CHARS) })
+}
+
 /// Saves the person's message, or returns their last one to answer again when they send nothing.
 /// With `queue`, a message sent while a reply runs is left for that reply, and the second value is true.
-pub(crate) fn save_or_resend(state: &AppState, chat_id: &str, body: &str, attachments: Vec<Attachment>, queue: bool) -> Result<(Message, bool)> {
+pub(crate) fn save_or_resend(state: &AppState, chat_id: &str, body: &str, attachments: Vec<Attachment>, reply_to: Option<Quote>, queue: bool) -> Result<(Message, bool)> {
     if body.is_empty() && attachments.is_empty() {
         return Ok((last_user_message(state, chat_id)?, false));
     }
     let title = if body.is_empty() { attachments.first().map(|a| a.name.clone()).unwrap_or_default() } else { body.to_owned() };
-    let message = Message { attachments, ..new_message("user", body.to_owned()) };
+    let message = Message { attachments, reply_to, ..new_message("user", body.to_owned()) };
     state.apps.person_wrote();
     let mut ws = state.ws();
     let chat = find_chat(&mut ws, chat_id)?;
@@ -314,6 +328,7 @@ pub(crate) async fn run_turn(app: &AppHandle, state: &Arc<AppState>, turn: Turn)
         bot_id: bot.id.clone(),
         apps: apps.clone(),
         sign_ins: Some(SignIns::new(state, browser.clone(), &bot.id)),
+        rules: Some(state.store.clone()),
         notify: {
             let app = app.clone();
             Box::new(move |request| {
@@ -376,13 +391,15 @@ pub async fn message_send(
     chat_id: String,
     text: String,
     attachments: Option<Vec<String>>,
+    reply_to: Option<String>,
 ) -> Res<MessageView> {
     let state = shared.get()?;
     let body = text.trim().to_owned();
     check_tools(&state, &chat_id).await;
     let files = take_staged(&state, &attachments.unwrap_or_default()).map_err(crate::state::text)?;
+    let quote = quoted(&state, &chat_id, reply_to.as_deref());
     let entry = lock(&state.browsers).get(&chat_id).cloned().filter(|e| e.session.accepts_reply(&chat_id, &body));
-    let (saved, waiting) = save_or_resend(&state, &chat_id, &body, files, entry.is_none()).map_err(crate::state::text)?;
+    let (saved, waiting) = save_or_resend(&state, &chat_id, &body, files, quote, entry.is_none()).map_err(crate::state::text)?;
     let reply_view = MessageView { waiting, ..view(&state, &chat_id, &saved) };
     if waiting {
         state.approvals.cancel_chat(&chat_id);
@@ -449,8 +466,9 @@ pub async fn group_send(
     chat_id: String,
     text: String,
     attachments: Option<Vec<String>>,
+    reply_to: Option<String>,
 ) -> Res<MessageView> {
-    crate::commands::rooms::send(app, shared.get()?, chat_id, text, attachments.unwrap_or_default()).await
+    crate::commands::rooms::send(app, shared.get()?, chat_id, text, attachments.unwrap_or_default(), reply_to).await
 }
 
 #[tauri::command]
@@ -470,8 +488,24 @@ pub async fn reply_notify(app: AppHandle, title: String, body: String) -> Res<()
 }
 
 #[tauri::command]
-pub async fn approval_resolve(shared: State<'_, Shared>, request_id: String, approve: bool) -> Res<()> {
-    shared.get()?.approvals.resolve(&request_id, approve).map_err(text)
+pub async fn approval_resolve(shared: State<'_, Shared>, request_id: String, approve: bool, always: Option<bool>) -> Res<()> {
+    let state = shared.get()?;
+    let offered = state.approvals.resolve(&request_id, approve).map_err(text)?;
+    match offered.filter(|_| approve && always.unwrap_or(false)) {
+        Some((bot_id, rule)) => state.store.rule_add(&bot_id, &rule).map_err(|error| format!("The step runs, but “Always allow” could not be saved: {error:#}")),
+        None => Ok(()),
+    }
+}
+
+/// What the person always allows this bot to do.
+#[tauri::command]
+pub async fn rules_list(shared: State<'_, Shared>, bot_id: String) -> Res<Vec<SavedRule>> {
+    shared.get()?.store.rule_list(&bot_id).map_err(text)
+}
+
+#[tauri::command]
+pub async fn rule_remove(shared: State<'_, Shared>, id: i64) -> Res<()> {
+    shared.get()?.store.rule_remove(id).map(|_| ()).map_err(text)
 }
 
 #[derive(Serialize)]

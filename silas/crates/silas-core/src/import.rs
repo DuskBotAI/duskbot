@@ -151,6 +151,7 @@ pub fn import(source: &Path) -> Result<Workspace> {
             library: Vec::new(),
             connection: Default::default(),
             autonomy: Default::default(),
+            shelf: Default::default(),
         });
     }
     for group in groups.into_iter().filter(|group| !group.hidden) {
@@ -320,6 +321,7 @@ fn visible_message(row: &StoredMessage) -> Option<Message> {
         text: text.clone(),
         at: row.at,
         attachments: Vec::new(),
+        reply_to: None,
     })
 }
 

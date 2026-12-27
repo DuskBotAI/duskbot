@@ -70,8 +70,8 @@ pub async fn run(app: &AppHandle, command: &str, a: &Value) -> Res<Value> {
         "chat_set_members" => out(chats::chat_set_members(s(), arg(a, "chatId")?, arg(a, "memberIds")?).await),
         "chat_delete" => out(chats::chat_delete(s(), arg(a, "chatId")?).await),
 
-        "message_send" => out(replies::message_send(app, s(), arg(a, "chatId")?, arg(a, "text")?, arg(a, "attachments")?).await),
-        "group_send" => out(replies::group_send(app, s(), arg(a, "chatId")?, arg(a, "text")?, arg(a, "attachments")?).await),
+        "message_send" => out(replies::message_send(app, s(), arg(a, "chatId")?, arg(a, "text")?, arg(a, "attachments")?, arg(a, "replyTo")?).await),
+        "group_send" => out(replies::group_send(app, s(), arg(a, "chatId")?, arg(a, "text")?, arg(a, "attachments")?, arg(a, "replyTo")?).await),
         "reply_stop" => out(replies::reply_stop(s(), arg(a, "chatId")?).await),
         "actions_resolve" => out(
             replies::actions_resolve(app, s(), arg(a, "chatId")?, arg(a, "actionId")?, arg(a, "approve")?).await,
@@ -82,8 +82,10 @@ pub async fn run(app: &AppHandle, command: &str, a: &Value) -> Res<Value> {
             if approve && s().get()?.approvals.pc_only(&request_id) {
                 return Err(ON_COMPUTER.into());
             }
-            out(replies::approval_resolve(s(), request_id, approve).await)
+            out(replies::approval_resolve(s(), request_id, approve, arg(a, "always")?).await)
         }
+        "rules_list" => out(replies::rules_list(s(), arg(a, "botId")?).await),
+        "rule_remove" => out(replies::rule_remove(s(), arg(a, "id")?).await),
         "attachment_paste" => out(replies::attachment_paste(s(), arg(a, "name")?, arg(a, "data")?).await),
         "attachment_remove" => out(replies::attachment_remove(s(), arg(a, "id")?).await),
         "attachment_image" => out(replies::attachment_image(s(), arg(a, "path")?).await),

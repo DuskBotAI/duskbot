@@ -10,6 +10,7 @@
       title: "Anywhere",
       items: [
         { keys: [mod, "K"], label: "Search all chats" },
+        { keys: [mod, "F"], label: "Find in this chat" },
         { keys: [mod, "N"], label: "New chat with this bot" },
         { keys: [mod, "."], label: "Show or hide the bot panel" },
         { keys: [mod, ","], label: "Open settings" },

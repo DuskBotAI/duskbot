@@ -104,6 +104,9 @@
       </span>
     </div>
     <span class="grow"></span>
+    {#if !empty}
+      <button class="icon-btn" title="Find in chat" aria-label="Find in chat" onclick={() => (app.finding = true)}><Icon name="search" size={16} /></button>
+    {/if}
     <div class="members-wrap">
       <button
         class="btn small"

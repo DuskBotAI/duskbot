@@ -66,6 +66,18 @@ pub struct Bot {
     pub connection: BotConnection,
     #[serde(default)]
     pub autonomy: Autonomy,
+    #[serde(default)]
+    pub shelf: Shelf,
+}
+
+/// Where the sidebar lists a bot.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Shelf {
+    #[default]
+    Listed,
+    Pinned,
+    Hidden,
 }
 
 /// How far a bot may go with tool calls before asking the user.
@@ -161,6 +173,22 @@ pub struct Message {
     pub at: i64,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub attachments: Vec<Attachment>,
+    /// The earlier message this one answers.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reply_to: Option<Quote>,
+}
+
+/// The start of an earlier message, kept with the reply so it survives that message.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Quote {
+    pub message_id: String,
+    /// The bot that wrote it; `None` for the person's own message.
+    #[serde(default)]
+    pub bot_id: Option<String>,
+    /// That bot's name when it was quoted, or empty.
+    #[serde(default)]
+    pub author: String,
+    pub text: String,
 }
 
 /// A file sent with a message. The app keeps its own copy at `path`.

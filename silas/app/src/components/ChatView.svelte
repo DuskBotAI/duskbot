@@ -229,6 +229,9 @@
         </button>
         {#if moreOpen}
           <div class="menu right" role="menu">
+            <button role="menuitem" onclick={() => { moreOpen = false; app.finding = true; }}>
+              <Icon name="search" size={14} /> Find in chat
+            </button>
             <button role="menuitem" onclick={() => { moreOpen = false; renaming = chat!.title; }}>
               <Icon name="edit" size={14} /> Rename chat
             </button>

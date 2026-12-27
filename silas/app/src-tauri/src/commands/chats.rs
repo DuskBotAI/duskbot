@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 use silas_ai::provider::validate_base_url;
-use silas_core::model::{Autonomy, Bot, BotConnection, Chat, Provider};
+use silas_core::model::{Autonomy, Bot, BotConnection, Chat, Provider, Shelf};
 use tauri::State;
 
 use crate::dto::{chat_view, BotView, ChatView, ConnectionView};
@@ -64,6 +64,7 @@ pub struct BotPatch {
     connection: Option<ConnectionView>,
     library: Option<Vec<String>>,
     autonomy: Option<Autonomy>,
+    shelf: Option<Shelf>,
 }
 
 fn checked_connection(view: ConnectionView) -> Res<BotConnection> {
@@ -102,6 +103,9 @@ pub async fn bot_update(shared: State<'_, Shared>, patch: BotPatch) -> Res<BotVi
     }
     if let Some(autonomy) = patch.autonomy {
         next.autonomy = autonomy;
+    }
+    if let Some(shelf) = patch.shelf {
+        next.shelf = shelf;
     }
     if let Some(library) = patch.library {
         let mut paths: Vec<PathBuf> = Vec::new();

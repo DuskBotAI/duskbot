@@ -86,7 +86,7 @@ fn submit(app: &AppHandle, state: &AppState, request_id: &str, user: &str, passw
     } else {
         browser.tools.use_login_once(Login { site: asked.site, user: user.to_owned(), password });
     }
-    state.approvals.resolve(request_id, true)
+    state.approvals.resolve(request_id, true).map(drop)
 }
 
 #[cfg(test)]

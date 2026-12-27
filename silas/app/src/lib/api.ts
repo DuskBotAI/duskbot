@@ -61,6 +61,7 @@ import type {
   Page,
   PageChanged,
   PageSummary,
+  SavedRule,
   UpdateInfo,
   UpdateOverview,
   VaultSaved,
@@ -93,15 +94,20 @@ export const api = {
    * Saves the person's message and starts the reply; the reply arrives as `reply:*` events.
    * Empty text asks again for the last message without saving a new one.
    */
-  messageSend: (chatId: string, text: string, attachments: string[] = []) => invoke<Message>("message_send", { chatId, text, attachments }),
-  groupSend: (chatId: string, text: string, attachments: string[] = []) => invoke<Message>("group_send", { chatId, text, attachments }),
+  messageSend: (chatId: string, text: string, attachments: string[] = [], replyTo: string | null = null) =>
+    invoke<Message>("message_send", { chatId, text, attachments, replyTo }),
+  groupSend: (chatId: string, text: string, attachments: string[] = [], replyTo: string | null = null) =>
+    invoke<Message>("group_send", { chatId, text, attachments, replyTo }),
   replyStop: (chatId: string) => invoke<void>("reply_stop", { chatId }),
   actionsResolve: (chatId: string, actionId: string, approve: boolean) =>
     invoke<ActionOutcome>("actions_resolve", { chatId, actionId, approve }),
   /** Shows an OS notification that a reply arrived. */
   replyNotify: (title: string, body: string) => invoke<void>("reply_notify", { title, body }),
   /** Answers an `approval:request`; the waiting tool call then runs or is declined. */
-  approvalResolve: (requestId: string, approve: boolean) => invoke<void>("approval_resolve", { requestId, approve }),
+  /** `always` also saves the request's rule, so the same step runs without asking next time. */
+  approvalResolve: (requestId: string, approve: boolean, always = false) => invoke<void>("approval_resolve", { requestId, approve, always }),
+  rulesList: (botId: string) => invoke<SavedRule[]>("rules_list", { botId }),
+  ruleRemove: (id: number) => invoke<void>("rule_remove", { id }),
   /** Gives a waiting sign-in its login, saved to the vault for that bot or used once. */
   signInSubmit: (requestId: string, username: string, password: string, save: boolean) =>
     invoke<void>("sign_in_submit", { requestId, username, password, save }),

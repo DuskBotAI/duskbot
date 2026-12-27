@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
 use anyhow::{Context, Result};
@@ -6,6 +6,8 @@ use async_trait::async_trait;
 use serde::Serialize;
 use serde_json::Value;
 use silas_ai::{Approver, Risk, ToolCall, ToolSpec};
+use silas_core::rules::Rule;
+use silas_core::store::Store;
 use tokio::sync::oneshot;
 
 use crate::apps::AppTools;
@@ -18,6 +20,7 @@ struct Waiting {
     call_id: String,
     pc_only: bool,
     sign_in: Option<SignIn>,
+    rule: Option<Rule>,
     answer: oneshot::Sender<bool>,
 }
 
@@ -30,17 +33,19 @@ pub struct Approvals {
 }
 
 impl Approvals {
-    fn ask(&self, chat_id: &str, bot_id: &str, call_id: &str, pc_only: bool, sign_in: Option<SignIn>) -> (String, oneshot::Receiver<bool>) {
+    fn ask(&self, chat_id: &str, bot_id: &str, call_id: &str, pc_only: bool, sign_in: Option<SignIn>, rule: Option<Rule>) -> (String, oneshot::Receiver<bool>) {
         let (answer, receiver) = oneshot::channel();
         let request_id = new_id();
-        let waiting = Waiting { chat_id: chat_id.to_owned(), bot_id: bot_id.to_owned(), call_id: call_id.to_owned(), pc_only, sign_in, answer };
+        let waiting = Waiting { chat_id: chat_id.to_owned(), bot_id: bot_id.to_owned(), call_id: call_id.to_owned(), pc_only, sign_in, rule, answer };
         lock(&self.waiting).insert(request_id.clone(), waiting);
         (request_id, receiver)
     }
 
-    pub fn resolve(&self, request_id: &str, approve: bool) -> Result<()> {
+    /// Answers a request. Returns the bot and the rule that “Always allow” would save for it.
+    pub fn resolve(&self, request_id: &str, approve: bool) -> Result<Option<(String, Rule)>> {
         let waiting = lock(&self.waiting).remove(request_id).context("This step was already answered or the reply stopped.")?;
-        waiting.answer.send(approve).ok().context("This reply stopped before the step could run.")
+        waiting.answer.send(approve).ok().context("This reply stopped before the step could run.")?;
+        Ok(waiting.rule.map(|rule| (waiting.bot_id, rule)))
     }
 
     /// Whether this request can be approved only at the computer.
@@ -91,6 +96,8 @@ pub struct ApprovalRequest {
     pub about: Option<AboutApp>,
     /// The login the step needs; answered with `sign_in_submit`, or by signing in on the page.
     pub sign_in: Option<SignIn>,
+    /// What “Always allow” would cover; absent when this step must always ask.
+    pub rule: Option<Rule>,
 }
 
 /// Security invariant: read from the window by Silas, never taken from the bot's arguments.
@@ -105,22 +112,52 @@ pub struct AboutApp {
     pub element: Option<String>,
 }
 
+/// What “Always allow” covers for this call. Emails are narrowed to their recipients and sheet edits to
+/// the sheet.
+/// Security invariant: `None` for steps that must ask each time: commands with internet, the person's
+/// own apps, and routines, whose card shows when they will run.
+fn rule_for(call: &ToolCall) -> Option<Rule> {
+    if crate::sandbox::always_asks(call) || crate::apps::TOOLS.contains(&call.name.as_str()) || call.name == "save_routine" {
+        return None;
+    }
+    let field = |name: &str| call.arguments.get(name).and_then(Value::as_str).unwrap_or_default();
+    let scope = if call.name.ends_with("gmail_send") {
+        let recipients: BTreeSet<String> = ["to", "cc", "bcc"].iter().flat_map(|name| field(name).split(',')).map(|to| to.trim().to_lowercase()).filter(|to| !to.is_empty()).collect();
+        recipients.into_iter().collect::<Vec<_>>().join(", ")
+    } else if call.name.ends_with("sheets_write") {
+        field("link").trim().to_owned()
+    } else {
+        return Some(Rule { tool: call.name.clone(), scope: String::new() });
+    };
+    (!scope.is_empty()).then(|| Rule { tool: call.name.clone(), scope })
+}
+
 pub struct AppApprover {
     pub approvals: Arc<Approvals>,
     pub chat_id: String,
     pub bot_id: String,
     pub apps: Option<Arc<AppTools>>,
     pub sign_ins: Option<SignIns>,
+    /// Where the person's “Always allow” rules are.
+    /// Security invariant: `None` for turns that outside text can reach, so rules never apply there.
+    pub rules: Option<Arc<Store>>,
     pub notify: Box<dyn Fn(ApprovalRequest) + Send + Sync>,
 }
 
 #[async_trait]
 impl Approver for AppApprover {
     async fn approve(&self, call: &ToolCall, spec: &ToolSpec) -> bool {
-        let about = self.apps.as_ref().and_then(|apps| apps.about(call));
         let sign_in = self.sign_ins.as_ref().and_then(|sign_ins| sign_ins.wanted(call));
+        let rule = self.rules.as_ref().filter(|_| sign_in.is_none()).and_then(|store| Some((store, rule_for(call)?)));
+        if let Some((store, rule)) = &rule {
+            if store.rule_allows(&self.bot_id, rule).unwrap_or(false) {
+                return true;
+            }
+        }
+        let rule = rule.map(|(_, rule)| rule);
+        let about = self.apps.as_ref().and_then(|apps| apps.about(call));
         let pc_only = sign_in.is_some() || about.as_ref().is_some_and(|about| about.allow);
-        let (request_id, answer) = self.approvals.ask(&self.chat_id, &self.bot_id, &call.id, pc_only, sign_in.clone());
+        let (request_id, answer) = self.approvals.ask(&self.chat_id, &self.bot_id, &call.id, pc_only, sign_in.clone(), rule.clone());
         (self.notify)(ApprovalRequest {
             request_id,
             call_id: call.id.clone(),
@@ -131,6 +168,7 @@ impl Approver for AppApprover {
             risk: spec.risk,
             about,
             sign_in,
+            rule,
         });
         answer.await.unwrap_or(false)
     }
@@ -149,6 +187,7 @@ mod tests {
             bot_id: "bot".into(),
             apps: None,
             sign_ins: None,
+            rules: None,
             notify: Box::new(move |request| {
                 let _ = sender.send(request);
             }),
@@ -197,10 +236,51 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn always_allow_skips_the_question_only_for_the_same_step() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = Arc::new(Store::open(&dir.path().join("silas.db")).unwrap());
+        let approvals = Arc::new(Approvals::default());
+        let (asking, mut requests) = approver(&approvals, "chat");
+        let asking = Arc::new(AppApprover { rules: Some(store.clone()), ..asking });
+        let mail = |to: &str| ToolCall { id: "c".into(), name: "google__gmail_send".into(), arguments: json!({ "to": to, "subject": "Hi", "body": "Hello" }) };
+        let (_, spec) = call();
+        let first = {
+            let (asking, call, spec) = (asking.clone(), mail("Sam@example.com, bo@example.com"), spec.clone());
+            tokio::spawn(async move { asking.approve(&call, &spec).await })
+        };
+        let request = requests.recv().await.unwrap();
+        let (bot, rule) = approvals.resolve(&request.request_id, true).unwrap().unwrap();
+        assert_eq!((bot.as_str(), rule.scope.as_str()), ("bot", "bo@example.com, sam@example.com"));
+        assert!(first.await.unwrap());
+        store.rule_add(&bot, &rule).unwrap();
+        assert!(asking.approve(&mail("bo@example.com,sam@example.com"), &spec).await);
+
+        let mut hidden = mail("bo@example.com, sam@example.com");
+        hidden.arguments["bcc"] = json!("eve@example.com");
+        for other in [mail("eve@example.com"), hidden] {
+            let (asking, spec) = (asking.clone(), spec.clone());
+            let waiting = tokio::spawn(async move { asking.approve(&other, &spec).await });
+            approvals.resolve(&requests.recv().await.unwrap().request_id, false).unwrap();
+            assert!(!waiting.await.unwrap());
+        }
+    }
+
+    #[test]
+    fn steps_that_must_ask_each_time_offer_no_rule() {
+        let offered = |name: &str, arguments: Value| rule_for(&ToolCall { id: "c".into(), name: name.into(), arguments });
+        assert!(offered("run_command", json!({ "command": "ls", "internet": true })).is_none());
+        assert!(offered("app_click", json!({})).is_none());
+        assert!(offered("save_routine", json!({})).is_none());
+        assert!(offered("google__gmail_send", json!({ "to": " " })).is_none());
+        assert_eq!(offered("run_command", json!({ "command": "ls" })).unwrap().scope, "");
+        assert_eq!(offered("google__sheets_write", json!({ "link": "abc" })).unwrap().scope, "abc");
+    }
+
+    #[tokio::test]
     async fn only_an_app_permission_must_be_approved_at_the_computer() {
         let approvals = Approvals::default();
-        let (permission, _answer) = approvals.ask("chat", "bot", "call-1", true, None);
-        let (step, _other) = approvals.ask("chat", "bot", "call-2", false, None);
+        let (permission, _answer) = approvals.ask("chat", "bot", "call-1", true, None, None);
+        let (step, _other) = approvals.ask("chat", "bot", "call-2", false, None, None);
         assert!(approvals.pc_only(&permission) && !approvals.pc_only(&step) && !approvals.pc_only("gone"));
     }
 
@@ -208,9 +288,9 @@ mod tests {
     async fn handing_the_browser_back_finishes_that_bots_sign_ins_only() {
         let approvals = Approvals::default();
         let sign_in = SignIn { site: "jobs.example.org".into(), user: String::new(), rejected: false };
-        let (first, first_answer) = approvals.ask("chat", "nova", "call-1", true, Some(sign_in.clone()));
-        let (other, _other_answer) = approvals.ask("chat", "rivet", "call-2", true, Some(sign_in.clone()));
-        let (step, _step_answer) = approvals.ask("chat", "nova", "call-3", false, None);
+        let (first, first_answer) = approvals.ask("chat", "nova", "call-1", true, Some(sign_in.clone()), None);
+        let (other, _other_answer) = approvals.ask("chat", "rivet", "call-2", true, Some(sign_in.clone()), None);
+        let (step, _step_answer) = approvals.ask("chat", "nova", "call-3", false, None, None);
         assert_eq!(approvals.sign_in(&first).unwrap(), ("nova".to_owned(), sign_in));
         assert!(approvals.sign_in(&step).is_err());
 

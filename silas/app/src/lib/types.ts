@@ -46,6 +46,19 @@ export interface Bot {
   library: string[];
   connection: Connection;
   autonomy: Autonomy;
+  shelf: Shelf;
+}
+
+/** Where the sidebar lists a bot. */
+export type Shelf = "listed" | "pinned" | "hidden";
+
+/** The start of the earlier message that a message answers. */
+export interface Quote {
+  messageId: string;
+  /** The bot that wrote it; null for the person's own message. */
+  botId: string | null;
+  author: string;
+  text: string;
 }
 
 export interface Message {
@@ -57,6 +70,7 @@ export interface Message {
   /** In a group chat, the member that wrote this reply. */
   speakerBotId: string | null;
   attachments: AttachmentView[];
+  replyTo?: Quote;
   /** Sent while a reply was running, which has not read it yet. */
   waiting?: boolean;
 }
@@ -179,6 +193,7 @@ export interface BotPatch {
   connection?: Connection;
   library?: string[];
   autonomy?: Autonomy;
+  shelf?: Shelf;
 }
 
 export interface CreatedBot {
@@ -215,6 +230,8 @@ export interface ApprovalRequest {
   risk: Risk;
   /** The app on the computer that the step uses, as Silas sees it and not as the bot describes it. */
   about?: AboutApp | null;
+  /** What “Always allow” would cover; absent when this step must ask every time. */
+  rule?: Rule | null;
   /** The login the step needs, typed on a sign-in card instead of an approval. */
   signIn?: SignInRequest | null;
 }
@@ -226,6 +243,16 @@ export interface SignInRequest {
   user: string;
   /** The website refused the login the bot had. */
   rejected: boolean;
+}
+
+/** One tool, narrowed to `scope` when that is not empty, such as the people an email goes to. */
+export interface Rule {
+  tool: string;
+  scope: string;
+}
+
+export interface SavedRule extends Rule {
+  id: number;
 }
 
 export interface AboutApp {

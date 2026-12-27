@@ -59,6 +59,8 @@ fn main() {
         replies::actions_resolve,
         replies::approval_resolve,
         sign_in::sign_in_submit,
+        replies::rules_list,
+        replies::rule_remove,
         replies::reply_notify,
         knowledge::memory_list,
         knowledge::memory_save,

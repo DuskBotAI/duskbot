@@ -1,5 +1,5 @@
 import { fileName } from "./format";
-import type { AboutApp, ProposedAction } from "./types";
+import type { AboutApp, ProposedAction, Rule } from "./types";
 import type { IconName } from "../components/Icon.svelte";
 
 export interface ToolCopy {
@@ -273,6 +273,25 @@ export function toolCopy(name: string, args: Args): ToolCopy {
       return { icon: "sliders", ask: `Use ${plain}`, running: `Using ${plain}`, done: `Used ${plain}` };
     }
   }
+}
+
+const ALWAYS: Record<string, string> = {
+  run_command: "Run commands without internet",
+  create_chat: "Start new chats",
+  rename_chat: "Rename chats",
+  memory_save: "Save memory notes",
+  page_save: "Make pages",
+  room_handoff: "Hand work to other bots",
+  room_ask: "Ask other bots",
+  browser_type: "Type in its browser",
+  browser_open: "Open pages in its browser",
+};
+
+/** What “Always allow” covers, in words. */
+export function ruleText({ tool, scope }: Rule): string {
+  if (tool.endsWith("gmail_send")) return `Send email to ${scope}`;
+  if (tool.endsWith("sheets_write")) return `Edit the Google Sheet ${scope}`;
+  return ALWAYS[tool] ?? toolCopy(tool, {}).ask;
 }
 
 /** The approval card of a step in an app on the computer, worded from what Silas itself knows about it. */

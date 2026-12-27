@@ -94,13 +94,16 @@ pub fn mentions(text: &str, members: &[Member]) -> Vec<String> {
     found
 }
 
-/// Who answers the person's message: the members it mentions, else the lead, else the first member.
-pub fn addressed(text: &str, members: &[Member], lead: Option<&str>) -> Vec<String> {
+/// Who answers the person's message: the members it mentions, else the one it replies to, else the lead, else the first member.
+pub fn addressed(text: &str, replied_to: Option<&str>, members: &[Member], lead: Option<&str>) -> Vec<String> {
     let named = mentions(text, members);
     if !named.is_empty() {
         return named;
     }
-    lead.filter(|id| members.iter().any(|m| m.id == *id))
+    let member = |id: &&str| members.iter().any(|m| m.id == *id);
+    replied_to
+        .filter(member)
+        .or(lead.filter(member))
         .or(members.first().map(|m| m.id.as_str()))
         .map(|id| vec![id.to_owned()])
         .unwrap_or_default()
@@ -498,11 +501,13 @@ mod tests {
     #[test]
     fn unaddressed_messages_go_to_the_lead_then_the_first_member() {
         let members = room();
-        assert_eq!(addressed("hello", &members, Some("e")), ["e"]);
-        assert_eq!(addressed("hello", &members, Some("gone")), ["n"]);
-        assert_eq!(addressed("hello", &members, None), ["n"]);
-        assert_eq!(addressed("@Quill hi", &members, Some("e")), ["q"]);
-        assert!(addressed("hi", &[], None).is_empty());
+        assert_eq!(addressed("hello", None, &members, Some("e")), ["e"]);
+        assert_eq!(addressed("hello", None, &members, Some("gone")), ["n"]);
+        assert_eq!(addressed("hello", None, &members, None), ["n"]);
+        assert_eq!(addressed("@Quill hi", None, &members, Some("e")), ["q"]);
+        assert_eq!(addressed("hello", Some("q"), &members, Some("e")), ["q"]);
+        assert_eq!(addressed("hello", Some("gone"), &members, Some("e")), ["e"]);
+        assert!(addressed("hi", None, &[], None).is_empty());
     }
 
     #[test]

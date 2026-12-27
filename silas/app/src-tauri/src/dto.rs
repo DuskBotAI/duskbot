@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use silas_ai::ConnectedTask;
 use silas_core::memory::MemoryNote;
-use silas_core::model::{Attachment, Autonomy, Bot, BotConnection, Chat, Message, MigrationRecord, Provider, Routine, Workspace};
+use silas_core::model::{Attachment, Autonomy, Bot, BotConnection, Chat, Message, MigrationRecord, Provider, Quote, Routine, Shelf, Workspace};
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -40,6 +40,7 @@ pub struct BotView {
     pub library: Vec<String>,
     pub connection: ConnectionView,
     pub autonomy: Autonomy,
+    pub shelf: Shelf,
 }
 
 impl From<&Bot> for BotView {
@@ -55,6 +56,7 @@ impl From<&Bot> for BotView {
             library: b.library.iter().map(|p| p.to_string_lossy().into_owned()).collect(),
             connection: (&b.connection).into(),
             autonomy: b.autonomy,
+            shelf: b.shelf,
         }
     }
 }
@@ -69,9 +71,28 @@ pub struct MessageView {
     pub at: i64,
     pub speaker_bot_id: Option<String>,
     pub attachments: Vec<AttachmentView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reply_to: Option<QuoteView>,
     /// Sent while a reply was running, which has not read it yet.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub waiting: bool,
+}
+
+/// The message this one answers.
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct QuoteView {
+    pub message_id: String,
+    /// The bot that wrote it; absent for the person's own message.
+    pub bot_id: Option<String>,
+    pub author: String,
+    pub text: String,
+}
+
+impl From<&Quote> for QuoteView {
+    fn from(q: &Quote) -> Self {
+        Self { message_id: q.message_id.clone(), bot_id: q.bot_id.clone(), author: q.author.clone(), text: q.text.clone() }
+    }
 }
 
 /// A file sent with a message, without the text read from it.
@@ -103,6 +124,7 @@ pub fn message_view(message: &Message, group_members: &[&Bot]) -> MessageView {
         at: message.at,
         speaker_bot_id: None,
         attachments: message.attachments.iter().map(AttachmentView::from).collect(),
+        reply_to: message.reply_to.as_ref().map(QuoteView::from),
         waiting: false,
     };
     if matches!(message.role.as_str(), "assistant" | "bot") {

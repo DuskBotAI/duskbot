@@ -1,0 +1,435 @@
+{
+  "path": "/guides/ai-assistant-for-mac",
+  "type": "guide",
+  "title": "Best AI assistant for Mac by chip, macOS version and price",
+  "nav": "ai assistant for mac",
+  "h1": "what's the best ai assistant for my mac?",
+  "description": "Find out which AI assistants run on your Mac, what they cost and which can click and type while you work. Compare Intel and Apple silicon options.",
+  "keyword": "ai assistant for mac",
+  "keywords": [
+    "ai assistant for mac",
+    "best ai assistant for mac",
+    "best ai for mac",
+    "mac ai assistant",
+    "ai agent for mac"
+  ],
+  "answer": "on apple silicon with macos 27, start with the built-in siri ai beta. on intel, try claude for $0. claude pro works across apps for $20 a month. gemini can click and type for $0 in the us, india, japan and korea. chatgpt has the widest choice of tools, from $0. pick raycast for shortcuts ($10 a month) or alter for voice ($0 with your api keys). lm studio and jan work offline on apple silicon for $0.",
+  "updated": "2026-12-28",
+  "voice": 2,
+  "review": {
+    "status": "needs_review"
+  },
+  "tags": [
+    "mac",
+    "buying-guide",
+    "computer-use",
+    "local-models",
+    "pricing"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/best-ai-assistant",
+    "/guides/best-computer-use-agent",
+    "/guides/best-private-ai",
+    "/guides/best-ai-app-for-iphone",
+    "/agents-when-laptop-closed"
+  ],
+  "art": {
+    "props": [
+      "p-laptop",
+      "p-magnifier"
+    ],
+    "bubble": "which mac?"
+  },
+  "og_line": "match your chip and macos version first.",
+  "shot": {
+    "id": "routines",
+    "at": "which ai agent still runs on macos 12?",
+    "caption": "in dusk bot, the switch beside each routine turns its schedule on or off. demo data."
+  },
+  "table": {
+    "h": "which ai assistants will run on my mac?",
+    "intro": "choose **about this mac** from the apple menu. look for **chip** (apple silicon) or **processor** (intel) and the macos version.[^1] skip any row that needs a newer version, then match your chip.\n\nwe read each maker's pricing, help and licence pages on 28 december 2026. we picked by what the apps can and can't do on paper, without running them side by side. we make dusk bot.",
+    "cols": [
+      "assistant",
+      "minimum macos",
+      "chip",
+      "monthly price",
+      "pick it for"
+    ],
+    "rows": [
+      {
+        "label": "siri ai (beta)",
+        "cells": [
+          "27 golden gate",
+          "apple silicon",
+          "built in",
+          "questions about what's on screen"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      },
+      {
+        "label": "raycast ai",
+        "cells": [
+          "26 tahoe",
+          "apple silicon",
+          "$10 for pro",
+          "running a saved prompt with a shortcut"
+        ],
+        "src": [
+          2,
+          5,
+          6
+        ]
+      },
+      {
+        "label": "gemini computer use",
+        "cells": [
+          "15 sequoia",
+          "apple silicon",
+          "$0 for personal accounts, ages 18+",
+          "using apps in english in the us, india, japan and korea"
+        ],
+        "src": [
+          7,
+          8,
+          9
+        ]
+      },
+      {
+        "label": "claude computer use",
+        "cells": [
+          "14 sonoma",
+          "apple silicon or intel",
+          "$20 for pro",
+          "working across apps, with background windows on macos 15 or later"
+        ],
+        "src": [
+          11,
+          12,
+          13
+        ]
+      },
+      {
+        "label": "chatgpt",
+        "cells": [
+          "14 sonoma",
+          "apple silicon or intel (intel support ends 15 january 2027)",
+          "$0 for chat, pro from $100",
+          "using mac apps or a separate browser on eligible plans"
+        ],
+        "src": [
+          14,
+          15,
+          16,
+          28,
+          29
+        ]
+      },
+      {
+        "label": "alter",
+        "cells": [
+          "14 sonoma (faq says 13)",
+          "apple silicon or intel",
+          "$0 with your own api keys",
+          "voice commands that refer to your screen"
+        ],
+        "src": [
+          17,
+          18
+        ]
+      },
+      {
+        "label": "lm studio",
+        "cells": [
+          "14 sonoma",
+          "apple silicon",
+          "$0 locally",
+          "asking questions about documents offline"
+        ],
+        "src": [
+          19,
+          20,
+          21
+        ]
+      },
+      {
+        "label": "jan",
+        "cells": [
+          "13.6 ventura",
+          "apple silicon",
+          "$0",
+          "offline chat on ventura"
+        ],
+        "src": [
+          22,
+          23,
+          24
+        ]
+      },
+      {
+        "label": "claude desktop",
+        "cells": [
+          "13 ventura",
+          "apple silicon or intel",
+          "$0 for chat",
+          "a quick question from any app"
+        ],
+        "src": [
+          10,
+          11,
+          13,
+          33
+        ]
+      },
+      {
+        "label": "dusk bot",
+        "cells": [
+          "12 monterey",
+          "unconfirmed",
+          "$0 personal, $12 for work",
+          "separate bots with schedules while your mac stays awake"
+        ],
+        "src": [
+          25,
+          26,
+          27
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what's the best ai assistant for an intel mac?",
+      "md": "pick claude desktop for chat on an intel mac running macos 13 or later.[^10][^11] double-tap option in any app to ask a question.[^33] the $0 plan has five-hour and weekly usage limits.[^13]\n\non macos 13, paying for pro won't get claude to click or type for you. computer use needs macos 14 or later.[^12]\n\n**chatgpt** also runs on intel from macos 14.[^14] official intel support for the new app ends on **15 january 2027**. openai plans to retire the older chatgpt classic on 30 january 2027.[^15]\n\nfor voice commands, try **alter**. you can refer to what's on screen as you speak.[^17] alter charges $0 with your own api keys or a local model.[^18] the download lists macos 14 as the minimum. alter's faq says 13, so we'd count on 14.[^17]"
+    },
+    {
+      "h": "can i use siri ai on an m1 mac?",
+      "md": "yes, if it runs macos 27 golden gate or later. set your mac and siri to the same supported language.[^3]\n\nsiri ai is still in beta. it can draw on personal details and what's on screen.[^4] with a concert poster open, try asking “what time do the doors open?”\n\nexpressive voices need an m3 or later and at least 12 gb of memory.[^4]"
+    },
+    {
+      "h": "which ai can click and type on my mac?",
+      "md": "claude, gemini and chatgpt can all [click and type in mac apps](/guides/best-computer-use-agent).\n\nto copy concert dates from a poster into a desktop spreadsheet, pick **claude pro**. it asks before using each app. on macos 15 or later, it works in background windows by default. you keep your pointer and keyboard.[^12]\n\nwith screen control, claude can read browser tabs but can't click or type in them. it can't type in terminals or code editors either. claude has a separate tool for browser tasks.[^12]\n\nfor a spreadsheet in a browser tab, pick **gemini**. it works on websites and in apps on a separate virtual screen. you can watch the preview and keep using your cursor.[^9] it pauses for logins and payments.[^8]\n\ngoogle is rolling out computer use at $0 in the us, india, japan and korea. it's available in english to people aged 18 or over with personal google accounts.[^8] the mac app requires apple silicon and macos 15 or later.[^7]"
+    },
+    {
+      "h": "what can chatgpt do on a mac?",
+      "md": "chatgpt can work in mac apps or use a separate computer for web tasks.[^28][^29]\n\n- **computer use** works in supported regions and asks before using each app. it can't control terminal apps or approve security prompts.[^28]\n- **skydive** takes voice or text instructions while you watch. move the mouse to take over. for personal use, you'll need pro, from $100 a month. at launch, openai excluded pro users in the eea, uk and switzerland.[^30][^16]\n- **cloud browser** handles websites only. it can't open a spreadsheet stored only on your mac. the $0 and go plans leave it out.[^29]"
+    },
+    {
+      "h": "is raycast ai worth paying for?",
+      "md": "yes, if you keep typing the same instruction. raycast can put “shorten this email” on a keyboard shortcut.[^5] pro includes 500 ai credits for $10 a month. the $0 launcher leaves out ai.[^6] the current download requires apple silicon and macos tahoe or later.[^31]\n\nif all you want is a shortcut to open a chat, save the $10. double-tap option for claude or press option and space for gemini.[^33][^7]"
+    },
+    {
+      "h": "which ai agent still runs on macos 12?",
+      "md": "dusk bot runs on macos 12 monterey or later. bots on your mac stop when it sleeps or you quit the app.[^25][^27] macos 12 is too old for siri ai and gemini.[^3][^7]\n\nskip dusk bot if you want a menu bar helper. it suits a few bots working on their own, each with a separate job and memory.[^36] a bot can use your mac's screen if you allow **Accessibility** and **Screen Recording**.[^35] if it clicks send there, the message can go out immediately.\n\nwhen you [wake your mac](/agents-when-laptop-closed), a routine less than 12 hours late runs once. the bot skips older runs.[^27] a search for new concert dates can wait until lunch. a reminder about a morning ticket sale can't."
+    },
+    {
+      "h": "which ai assistants work offline on a mac?",
+      "md": "lm studio and jan can both answer offline with a model on your mac.[^21][^24] both require apple silicon.[^19][^22]\n\non macos 14 or later, pick **lm studio** for [private document chats](/guides/best-private-ai). download a model before you travel. you can then drop in a tour schedule and ask which dates fall on weekends, even without wi-fi.[^21] lm studio recommends at least 16 gb of memory.[^19]\n\nstill on ventura? **jan** works from macos 13.6.[^22] it doesn't yet remember details across chats.[^34] keep follow-up questions in the same conversation."
+    }
+  ],
+  "faq": [
+    {
+      "q": "does siri ai work on a mac in the eu?",
+      "a": "yes. apple offers siri ai in the eu on macos 27 golden gate. you need apple silicon and matching supported languages for siri and your mac.[^3]"
+    },
+    {
+      "q": "why does option and space open the wrong ai assistant?",
+      "a": "gemini and raycast both use option and space.[^7][^32] in raycast settings, open general and choose a different raycast hotkey. you can leave option and space for gemini.[^32]"
+    },
+    {
+      "q": "what happened to sky for mac?",
+      "a": "sky joined openai, which acquired the company behind it.[^38] sky's site shows only the announcement from 23 october 2025. there's no app to download.[^37]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "apple on finding your chip and macos version",
+      "url": "https://support.apple.com/en-us/102767",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "apple's list of macos versions and names",
+      "url": "https://support.apple.com/en-us/109033",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "apple on siri ai hardware, languages and regions",
+      "url": "https://support.apple.com/en-us/148218",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "apple's mac guide to siri ai and expressive voices",
+      "url": "https://support.apple.com/guide/mac-help/get-started-with-siri-ai-mac88e1mkh19/mac",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "raycast ai requirements and keyboard commands",
+      "url": "https://www.raycast.com/core-features/ai",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "raycast plans and ai credits",
+      "url": "https://manual.raycast.com/billing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on the gemini mac app and its shortcut",
+      "url": "https://gemini.google/desktop/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on the rollout of computer use in gemini for mac",
+      "url": "https://gemini.google/release-notes/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on gemini's virtual screen",
+      "url": "https://support.google.com/gemini/answer/18956635",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on installing claude desktop",
+      "url": "https://support.claude.com/en/articles/10065433-installing-claude-desktop",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on the universal mac installer",
+      "url": "https://support.claude.com/en/articles/12611117-deploy-claude-desktop-for-macos",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on computer use, macos versions and app restrictions",
+      "url": "https://support.claude.com/en/articles/14128542-let-claude-use-your-computer-in-cowork",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude plans and usage limits",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on chatgpt system requirements for mac",
+      "url": "https://help.openai.com/en/articles/9395554-what-are-the-system-requirements-for-the-chatgpt-macos-app",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on intel support and the retirement of chatgpt classic",
+      "url": "https://help.openai.com/en/articles/20001276-moving-to-the-new-chatgpt-desktop-app",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "chatgpt plans and prices",
+      "url": "https://chatgpt.com/pricing/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "alter for mac requirements and voice commands",
+      "url": "https://alterhq.com/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "alter pricing with your own providers",
+      "url": "https://alterhq.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "lm studio hardware and memory requirements",
+      "url": "https://lmstudio.ai/docs/app/system-requirements",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "lm studio pricing for local and cloud use",
+      "url": "https://lmstudio.ai/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "lm studio on offline chat and documents",
+      "url": "https://lmstudio.ai/docs/app/offline",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "jan's mac installation requirements",
+      "url": "https://jan.ai/docs/desktop/mac",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "jan desktop licence",
+      "url": "https://raw.githubusercontent.com/janhq/jan/main/LICENSE",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "jan on offline support in the desktop app",
+      "url": "https://docs.jan.ai/desktop",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot desktop requirements",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot personal and work licences",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "dusk bot routines and sleep",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "openai on computer use in the chatgpt app",
+      "url": "https://learn.chatgpt.com/docs/computer-use",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on the cloud browser and eligible plans",
+      "url": "https://help.openai.com/articles/20001280",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on skydive controls and regional availability",
+      "url": "https://openai.com/index/meet-skydive/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "raycast's current mac download",
+      "url": "https://www.raycast.com/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "raycast on changing the default hotkey",
+      "url": "https://www.raycast.com/faq",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on quick entry for mac",
+      "url": "https://support.claude.com/en/articles/12626668-use-quick-entry-with-claude-desktop-on-mac",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "jan on memory across conversations",
+      "url": "https://jan.ai/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot screen controls",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "dusk bot jobs and memory",
+      "url": "/docs/bots"
+    },
+    {
+      "label": "sky's announcement",
+      "url": "https://sky.app/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on acquiring the maker of sky",
+      "url": "https://openai.com/index/openai-acquires-software-applications-incorporated/",
+      "checked": "2026-12-28"
+    }
+  ]
+}

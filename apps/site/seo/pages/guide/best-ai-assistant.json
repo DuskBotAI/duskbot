@@ -1,0 +1,356 @@
+{
+  "path": "/guides/best-ai-assistant",
+  "type": "guide",
+  "title": "Best AI assistants by job and what each one won't do",
+  "nav": "best ai assistant",
+  "h1": "which ai assistant is best for you?",
+  "description": "Compare eight AI assistants by what they do for $0, what they won't do and how they use your chats. Give your top picks the same job tonight.",
+  "keyword": "best ai assistant",
+  "keywords": [
+    "best ai assistant",
+    "best ai assistants",
+    "best ai personal assistant",
+    "best personal ai assistant",
+    "best ai assistant app"
+  ],
+  "answer": "chatgpt is our pick for most people because $0 covers text, voice, image creation and three scheduled tasks.[^1][^2] for writing and long documents, pick claude. choose gemini for google apps and copilot for windows and office. all start at $0, as do muse for errands and poke for texting. alexa+ runs your smart home for $19.99 a month or with prime. dusk bot runs separate bots on your ai plan ($0 for personal desktop use).",
+  "updated": "2026-12-28",
+  "voice": 2,
+  "review": {
+    "status": "needs_review"
+  },
+  "tags": [
+    "personal",
+    "buying-guide",
+    "pricing",
+    "privacy",
+    "scheduling"
+  ],
+  "connectors": [],
+  "related": [
+    "/personal-ai-agent",
+    "/guides/best-private-ai",
+    "/guides/best-free-ai-agent",
+    "/guides/ai-agent-you-can-text"
+  ],
+  "art": {
+    "props": [
+      "p-bubbles",
+      "p-receipt"
+    ],
+    "bubble": "what costs extra?"
+  },
+  "og_line": "what each does for $0 and where it stops.",
+  "table": {
+    "h": "what do ai assistants cost and what won't they do?",
+    "intro": "all eight offer a $0 option. choose a chat for answers, an agent for errands or separate bots for jobs you want to keep apart.\n\non 28 december 2026 we read each maker's own pricing, help and licence pages. we picked by what each app can and can't do on paper, without running them side by side. we make dusk bot.",
+    "cols": [
+      "assistant",
+      "what you get for $0",
+      "paid options per month",
+      "what it will not do"
+    ],
+    "rows": [
+      {
+        "label": "chatgpt",
+        "cells": [
+          "text chats, limited voice and images, 3 active scheduled tasks",
+          "go $8 or plus $20",
+          "use its cloud browser on the $0 or go plan"
+        ],
+        "src": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "label": "claude",
+        "cells": [
+          "chat, files and web search, with five-hour and weekly limits",
+          "pro $20",
+          "generate photos or illustrations"
+        ],
+        "src": [
+          4,
+          5
+        ]
+      },
+      {
+        "label": "gemini",
+        "cells": [
+          "limited image creation and editing, plus an agent in four countries",
+          "google ai plus $4.99 in the us",
+          "run scheduled tasks in the eea, nigeria, switzerland or the uk"
+        ],
+        "src": [
+          6,
+          7,
+          8
+        ]
+      },
+      {
+        "label": "copilot",
+        "cells": [
+          "chat, images and file uploads, subject to capacity and limits",
+          "microsoft 365 personal $9.99",
+          "include copilot in office for everyone on a microsoft 365 family plan"
+        ],
+        "src": [
+          9,
+          10
+        ]
+      },
+      {
+        "label": "muse",
+        "cells": [
+          "browser errands where available, up to an unpublished limit",
+          "power $20",
+          "send or buy without asking you first"
+        ],
+        "src": [
+          11,
+          12
+        ]
+      },
+      {
+        "label": "poke",
+        "cells": [
+          "email and calendar access in messages, whatsapp or telegram",
+          "pro $19",
+          "run real-time background automations on the $0 plan"
+        ],
+        "src": [
+          13,
+          14
+        ]
+      },
+      {
+        "label": "alexa+",
+        "cells": [
+          "limited use in the alexa app and online",
+          "$19.99 or included with prime",
+          "run on echo with the limited $0 option"
+        ],
+        "src": [
+          15,
+          16
+        ]
+      },
+      {
+        "label": "dusk bot",
+        "cells": [
+          "personal use on your computer, with ai models included",
+          "work licence $12",
+          "run desktop routines while your computer sleeps"
+        ],
+        "src": [
+          18,
+          19,
+          20
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "do i need a chatbot, an agent or separate bots?",
+      "md": "a chatbot is enough if you're looking for the pickup time in a long school email. paste in the notice and ask when to be there.\n\nto put pickup on your calendar, use a [personal ai agent](/personal-ai-agent). forward the email to alexa+ and it can add the event. alexa+ can also control smart home devices and order groceries.[^15]\n\nseparate bots make sense when your family organiser needs calendar access and your writing coach doesn't. in dusk bot, each has its own memory and you choose which apps it can use.[^17][^21] their work counts towards the limits of the ai plan you already pay for.[^20][^17]"
+    },
+    {
+      "h": "which ai assistant app is best for everyday work?",
+      "md": "chatgpt suits a mix of jobs. you can talk through an invitation, draft the wording and make the illustration in one app. voice and image creation have limits at $0.[^1]\n\nfor a long report, we'd pick **claude**. bring in the file and search the web to verify a claim. claude can draw a chart for the report, though it can't make a cover photo.[^4][^5]\n\n**gemini** works with gmail, calendar and drive. google is rolling out its $0 agent in the us, canada, australia and south korea. you need a personal account and must be at least 18.[^7] keep confidential material out of the chat. human reviewers read some conversations.[^26]\n\n**copilot** suits windows and office. on windows, copilot vision can guide you through a problem on a screen you share.[^22] on microsoft 365 family, only the plan owner gets copilot inside office apps.[^10]"
+    },
+    {
+      "h": "which ai assistants can repeat a task without being asked again?",
+      "md": "chatgpt allows 3 active scheduled tasks on both the $0 plan and go. plus raises the cap to 5 and pro to 15.[^2] starting a task when an email arrives in gmail requires a paid plan.[^2]\n\n- **claude cowork** runs scheduled tasks on paid plans, even with your computer off.[^23]\n- **gemini** supports scheduled and browser tasks in eligible regions.[^8]\n- **copilot** is moving scheduled jobs from copilot tasks to the cowork preview for personal accounts.[^9]\n- **poke** lists real-time background jobs as a pro feature.[^13]\n- **dusk bot** runs desktop routines while your computer is awake and the app is open.[^19]\n\na reminder to buy something still leaves you with the shopping. for help on websites, compare [ai agents that run errands for $0](/guides/best-free-ai-agent)."
+    },
+    {
+      "h": "what happens to my chats?",
+      "md": "if a human reviews your gemini chat, google can keep it for up to three years.[^26]\n\n- **chatgpt** can use personal chats for training. in settings, open data controls and turn off **improve the model for everyone** to opt out.[^24]\n- **claude** gives you a choice about training. anthropic may still use chats it flags for safety.[^25]\n- the personal **copilot** app saves chats and may use them to personalise ads.[^27] in microsoft 365 home apps, microsoft doesn't train its base models on your prompts, replies or files.[^28]\n- meta says it keeps **muse** chats out of its ad systems. you choose whether meta can train its ai on them.[^12]\n- **poke** collects messages to handle requests and improve the service. it says it won't train models on your data if you choose **maximum privacy**.[^29]\n- the **alexa+** privacy dashboard lets you replay voice recordings. you choose how long amazon keeps them.[^30]\n- **dusk bot** stores chats on the machine running your bots. messages go directly to your ai provider if you use one.[^31]\n\nif the text has to stay on your computer, compare [private ai options](/guides/best-private-ai)."
+    },
+    {
+      "h": "when am i paying twice for the same thing?",
+      "md": "if you already pay for prime, skip the separate alexa+ subscription.[^15] have claude pro? try scheduling that weekly report in cowork before paying for another assistant.[^23]\n\npaying $8 for chatgpt go won't get you a fourth scheduled task.[^1][^2] and claude already connects to google drive on the $0 plan.[^32]"
+    },
+    {
+      "h": "how can i choose an ai assistant in one evening?",
+      "md": "give your top picks the same change of plans. start a fresh chat in each.\n\n\"dinner moved from friday to saturday at 6 pm. my train arrives at 5:50 pm. the walk takes 20 minutes. can i make it? draft a text with the day and my earliest arrival time. don't send it.\"\n\nthen add \"the train is running 15 minutes late. update the text.\"\n\nlook for saturday at 6:10 in the first draft and 6:25 in the second. rule out any assistant that sends the text. if both get the times right, keep the one whose draft needs less editing.\n\nif reminders matter, ask each to remind you later tonight. close the chat. count only a reminder that arrives."
+    }
+  ],
+  "faq": [
+    {
+      "q": "what's the best personal ai assistant for errands at $0?",
+      "a": "try muse where it's available. it can connect to email and calendar, and it has its own browser. it asks before sending or buying.[^12] meta doesn't offer muse in every country or publish the $0 limit. once you reach it, wait for a reset or upgrade.[^11]"
+    },
+    {
+      "q": "which ai assistant can i text without opening a separate app?",
+      "a": "text poke in messages, whatsapp or telegram. you can connect email and calendar for $0 without a credit card.[^13][^14] prefer another channel? compare [ai agents you can text](/guides/ai-agent-you-can-text)."
+    },
+    {
+      "q": "where did chatgpt agent mode go?",
+      "a": "openai retired the separate mode. on plus, pro and business, describe the job in the usual message box. the $0 and go plans don't include the cloud browser that acts on websites.[^33][^3]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "chatgpt plans and prices",
+      "url": "https://chatgpt.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on scheduled tasks and active limits",
+      "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on cloud browser access by plan",
+      "url": "https://help.openai.com/articles/20001280",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude plans and usage limits",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on the visuals claude can create",
+      "url": "https://support.claude.com/en/articles/9002504-can-claude-produce-images",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google ai subscriptions in the us",
+      "url": "https://gemini.google/subscriptions/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on gemini agent eligibility and connected apps",
+      "url": "https://gemini.google/overview/agent/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on regional limits for tasks in gemini",
+      "url": "https://support.google.com/gemini/answer/17094507",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft on the copilot app and the move to cowork",
+      "url": "https://support.microsoft.com/en-us/microsoft-365-copilot/learning/changes-microsoft-copilot-app",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft 365 prices and family plan limits",
+      "url": "https://www.microsoft.com/en-us/copilot/pricing/individuals",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "meta on muse pricing, usage and availability",
+      "url": "https://www.meta.com/help/subscriptions/1021145227643680/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "meta on muse errands, approvals and privacy",
+      "url": "https://about.fb.com/news/2026/12/meet-muse-your-personal-ai-agent-now-in-the-eu/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "poke plans and background automations",
+      "url": "https://poke.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "poke messaging apps",
+      "url": "https://poke.com/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "amazon on alexa+ features, pricing and prime",
+      "url": "https://www.aboutamazon.com/news/devices/new-alexa-generative-artificial-intelligence",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "amazon on the limited alexa+ experience and echo",
+      "url": "https://www.amazon.com/gp/help/customer/display.html?nodeId=T1UrsVvRAUeAWWiHAc",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot jobs, memory and ai plans",
+      "url": "/docs/bots"
+    },
+    {
+      "label": "dusk bot personal use and work licences",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "dusk bot routines on your computer",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "dusk bot and your existing ai plan",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot access to connected apps",
+      "url": "/docs/files-and-apps"
+    },
+    {
+      "label": "microsoft on copilot vision in windows",
+      "url": "https://www.microsoft.com/en-us/windows/windows-11",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on scheduled tasks in claude cowork",
+      "url": "https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on chatgpt training controls",
+      "url": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on model training and safety exceptions",
+      "url": "https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on human review of gemini chats",
+      "url": "https://support.google.com/gemini/answer/13594961?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft on personal copilot chat history and ads",
+      "url": "https://support.microsoft.com/en-us/privacy/microsoft-copilot/privacy-controls",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft on copilot data in microsoft 365 apps for home",
+      "url": "https://support.microsoft.com/en-us/privacy/copilot-in-microsoft-365-apps-for-home-your-data-and-privacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "poke privacy policy and maximum privacy",
+      "url": "https://poke.com/privacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "amazon on the alexa+ privacy dashboard",
+      "url": "https://www.aboutamazon.com/news/devices/alexa-plus-international-launch",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot chat storage and ai providers",
+      "url": "/docs/privacy-and-data"
+    },
+    {
+      "label": "anthropic on google workspace connections for claude",
+      "url": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on what replaced chatgpt agent mode",
+      "url": "https://help.openai.com/en/articles/11752874-chatgpt-agent",
+      "checked": "2026-12-28"
+    }
+  ]
+}

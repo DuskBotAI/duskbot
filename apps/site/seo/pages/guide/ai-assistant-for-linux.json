@@ -1,0 +1,378 @@
+{
+  "path": "/guides/ai-assistant-for-linux",
+  "type": "guide",
+  "title": "Choosing an AI assistant for Linux by package and session",
+  "nav": "ai assistant for linux",
+  "h1": "what's the best ai assistant for linux?",
+  "description": "Compare Linux AI assistants by package and processor. See which have a .deb, .rpm or Flatpak, which can control a Wayland desktop and when you need root.",
+  "keyword": "ai assistant for linux",
+  "keywords": [
+    "ai assistant for linux",
+    "linux ai assistant",
+    "ai agent for linux",
+    "linux ai agent",
+    "best ai for linux"
+  ],
+  "answer": "try goose first on linux. it costs $0 and runs local models without ollama. turn on manual approval for file edits. use claude code or codex in your terminal, chatgpt or claude in a window. pick hermes agent for desktop control on wayland or x11 and openclaw for chat apps. both cost $0 before model or hosting fees. choose newelle for gnome. rhel subscribers can use red hat's assistant. warp's $0 terminal plan includes no ai usage.",
+  "updated": "2026-12-28",
+  "voice": 2,
+  "review": {
+    "status": "needs_review"
+  },
+  "tags": [
+    "linux",
+    "buying-guide",
+    "computer-use",
+    "local-models",
+    "self-hosted"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/open-source-ai-assistant",
+    "/guides/best-computer-use-agent",
+    "/guides/self-hosted-ai-agent",
+    "/guides/best-private-ai",
+    "/guides/is-it-safe-to-let-ai-control-your-computer"
+  ],
+  "art": {
+    "props": [
+      "s-parcel",
+      "s-computer"
+    ],
+    "bubble": "which package fits?"
+  },
+  "og_line": "match the package to your linux desktop.",
+  "shot": {
+    "id": "computer",
+    "at": "can i run an ai agent on an ubuntu server?",
+    "caption": "in dusk bot's computer menu, the tick shows where the bot runs. the second option adds a server."
+  },
+  "table": {
+    "h": "which linux ai assistants come as a .deb, .rpm or flatpak?",
+    "intro": "goose offers all three for both x86_64 and arm64.[^1] use your regular account to run the assistant. the sudo entries below refer to installation. “unconfirmed” means we couldn't verify support.\n\nwe read each maker's pricing, help and licence pages on 28 december 2026. we compared packages, desktop features and limits on paper, without running the apps side by side. we make dusk bot.",
+    "cols": [
+      "assistant",
+      "linux install",
+      "arm64?",
+      "desktop session",
+      "root and other requirements"
+    ],
+    "rows": [
+      {
+        "label": "goose",
+        "cells": [
+          ".deb, .rpm, flatpak",
+          "yes",
+          "terminal or desktop. wayland unconfirmed",
+          "sudo for .deb and .rpm"
+        ],
+        "src": [1, 2, 3]
+      },
+      {
+        "label": "claude code",
+        "cells": [
+          "apt, dnf, apk or shell installer",
+          "yes",
+          "terminal",
+          "at least 4 gb of memory"
+        ],
+        "src": [6]
+      },
+      {
+        "label": "codex cli",
+        "cells": [
+          ".tar.gz",
+          "yes",
+          "terminal",
+          "the sandbox needs bubblewrap"
+        ],
+        "src": [7, 8]
+      },
+      {
+        "label": "chatgpt desktop (preview)",
+        "cells": [
+          "ubuntu or debian .deb, fedora .rpm, arch script",
+          "yes",
+          "uses XWayland when available. native wayland is experimental",
+          "sudo to install"
+        ],
+        "src": [9]
+      },
+      {
+        "label": "claude desktop (beta)",
+        "cells": [
+          ".deb via apt on ubuntu 22.04+ or debian 12+",
+          "yes",
+          "the quick entry shortcut needs the GlobalShortcuts portal on wayland",
+          "launch as a regular user"
+        ],
+        "src": [10]
+      },
+      {
+        "label": "hermes agent",
+        "cells": [
+          "install.sh",
+          "yes",
+          "x11 or wayland. opt in for native wayland",
+          "screen capture on wayland needs XWayland"
+        ],
+        "src": [11, 12, 13]
+      },
+      {
+        "label": "newelle",
+        "cells": [
+          "flatpak from flathub",
+          "unconfirmed",
+          "wayland unconfirmed",
+          "needs permission to reach beyond its own folder"
+        ],
+        "src": [16, 17]
+      },
+      {
+        "label": "openclaw desktop companion",
+        "cells": [
+          ".deb, AppImage",
+          "no, amd64 only",
+          "global shortcuts on x11. use the tray on wayland",
+          "sudo for .deb. AppImage won't run on rhel 9 or rocky 9"
+        ],
+        "src": [18]
+      },
+      {
+        "label": "red hat command line assistant",
+        "cells": [
+          ".rpm via dnf",
+          "unconfirmed",
+          "terminal",
+          "register rhel 9 or 10 first. sudo to install"
+        ],
+        "src": [22]
+      },
+      {
+        "label": "warp",
+        "cells": [
+          ".deb, .rpm, arch .pkg.tar.zst, AppImage",
+          "yes",
+          "no global hotkey on native wayland",
+          "glibc 2.31+ and either OpenGL ES 3.0 or Vulkan"
+        ],
+        "src": [23, 24]
+      },
+      {
+        "label": "dusk bot",
+        "cells": [
+          ".deb or AppImage for ubuntu 24.04 (beta)",
+          "unconfirmed",
+          "control of your own screen needs xorg (beta)",
+          "root or sudo for server setup"
+        ],
+        "src": [26, 27, 28]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i check my processor and desktop session?",
+      "md": "run these commands in a terminal on the linux desktop you want to use.[^9][^29]\n\n```sh\nuname -m\necho $XDG_SESSION_TYPE\n```\n\nthe first line identifies your **processor**. for `x86_64`, pick the x64 or amd64 download. for `aarch64` or `arm64`, choose arm64.[^9]\n\nthe second line shows your **desktop session**. look for `x11` (xorg) or `wayland`. XWayland lets x11 apps open in a wayland session.[^29]\n\nsay you're on ubuntu 24.04 and get `aarch64` and `wayland`. for a chat window, download chatgpt's arm64 .deb. it can open there, but it can't click through your settings.[^9] for that, choose hermes agent with XWayland.[^13]"
+    },
+    {
+      "h": "how do i make goose ask before changing files?",
+      "md": "in goose desktop, open **Settings**, then **Chat**. under **Default Mode**, choose **Manual Approval**. start a new session so the change takes effect.[^4]\n\nby default, goose can edit or delete files without asking. even with approval on, goose has to judge which tools can write.[^4] try it on a copy of the folder first."
+    },
+    {
+      "h": "is there a chatgpt or claude app for linux?",
+      "md": "yes. chatgpt for linux is in preview and claude desktop is in beta. neither can control your linux screen yet.[^9][^10]\n\non **debian 12 or ubuntu 22.04**, pick claude desktop. its apt package supports those versions and later ones. fedora and rhel users can use claude code in the terminal instead.[^10][^6]\n\nchatgpt's .deb supports debian 13 and ubuntu 24.04 or 26.04. on fedora 43 or 44, use the .rpm. on arch, the installer asks you to approve a full system upgrade.[^9]\n\nopenai is rolling out some codex use in the desktop app on chatgpt's $0 plan.[^30]"
+    },
+    {
+      "h": "which ai agent can control my desktop on wayland?",
+      "md": "hermes agent can [click and type](/guides/best-computer-use-agent) on both wayland and x11. native wayland support is optional. even with it on, hermes needs XWayland to capture the screen.[^13]\n\nif hermes gets a blank image, run its diagnostic in the same session.[^13]\n\n```sh\nhermes computer-use doctor\n```\n\nhermes agent is free software. the $0 nous portal plan limits you to free models.[^15] leave command approvals on. the yolo setting skips prompts for dangerous commands.[^14]"
+    },
+    {
+      "h": "what's the best ai assistant for the linux terminal?",
+      "md": "pick claude code if you want to install through apt, dnf or apk. on alpine you'll need version 3.19 or later. the $0 plan on claude.ai leaves out claude code.[^6]\n\nfor an open source command-line tool, choose **codex cli**. it uses the apache 2.0 licence.[^7] its sandbox needs bubblewrap. ubuntu 24.04 may also need an apparmor profile.[^8]\n\nfor help fixing a registered **rhel 9 or 10** system, use red hat's command line assistant. it answers questions about configuring and troubleshooting rhel. you need a subscription for red hat's hosted service.[^22]\n\nchoose **warp** if you want the terminal itself to include ai. on the $0 plan, buy usage or bring your own key.[^25]"
+    },
+    {
+      "h": "can i run an ai agent on an ubuntu server?",
+      "md": "yes. dusk bot can use a private desktop on your own ubuntu 22.04 or 24.04 server.[^27][^28] setup takes one line you paste from the app. you need root or sudo and at least 2 gb of memory.[^28]\n\ndusk bot is source-available. personal use costs $0 and work requires a licence.[^31] you [look after the server](/guides/self-hosted-ai-agent) and bring your own ai.[^31][^32]\n\nthe desktop app for ubuntu 24.04 is in beta. control of your own screen is also in beta and needs xorg.[^26][^27] on fedora or arch, skip dusk bot. choose hermes agent for screen control or chatgpt for a window.[^13][^9]"
+    },
+    {
+      "h": "which linux ai assistant works offline?",
+      "md": "use goose with a local model for offline work. it loads the model inside the app, so you can skip ollama.[^3] goose is [open source](/guides/open-source-ai-assistant) under apache 2.0.[^5]\n\nfor a flatpak on gnome, choose **newelle**. it can download a model and run it with llama.cpp or ollama.[^16][^17] the flathub version starts with access to its own folder. granting wider permissions can expose your files and terminal.[^17]\n\ntry a job with the network off. paste a saved error log and ask which service failed first. looking up a fix in an online issue tracker will have to wait."
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i run an ai assistant on a raspberry pi?",
+      "a": "we couldn't confirm support for a specific raspberry pi model. if your system reports `aarch64`, goose has a matching arm64 build.[^1][^9] claude code supports arm64 and needs at least 4 gb of memory.[^6] the processor alone won't tell you how well a local model will run."
+    },
+    {
+      "q": "should i run a linux ai agent as root?",
+      "a": "no. use your regular account. the goose instructions use sudo to install a .deb or .rpm.[^2] that's a separate step from running the app. if claude desktop refuses to launch as root, sign in as a regular user and keep the sandbox on.[^10]"
+    },
+    {
+      "q": "why did my ai assistant's keyboard shortcut stop working on wayland?",
+      "a": "warp disables its global hotkey on native wayland.[^24] openclaw's global shortcuts need x11. on wayland, open quick chat from the tray.[^18]"
+    },
+    {
+      "q": "can i message a linux ai agent from whatsapp?",
+      "a": "yes. choose openclaw for whatsapp, slack or telegram.[^19] the software costs $0. you pay for the model and any server.[^20] if you also want openclaw to control your linux desktop, that takes an experimental plugin.[^21]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "goose release files for linux",
+      "url": "https://api.github.com/repos/aaif-goose/goose/releases/latest",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "goose desktop and command-line installation",
+      "url": "https://raw.githubusercontent.com/aaif-goose/goose/main/documentation/docs/getting-started/installation.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "running local models inside goose",
+      "url": "https://raw.githubusercontent.com/aaif-goose/goose/main/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "goose permission modes and session defaults",
+      "url": "https://goose-docs.ai/docs/guides/managing-tools/goose-permissions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "goose licence",
+      "url": "https://raw.githubusercontent.com/aaif-goose/goose/main/LICENSE",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code installation, memory and account requirements",
+      "url": "https://code.claude.com/docs/en/setup",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "codex cli downloads and licence",
+      "url": "https://raw.githubusercontent.com/openai/codex/main/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on the codex sandbox in linux",
+      "url": "https://learn.chatgpt.com/docs/sandboxing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "chatgpt for linux, processor names and wayland support",
+      "url": "https://learn.chatgpt.com/codex/linux/linux-app",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude desktop on linux and its current limits",
+      "url": "https://code.claude.com/docs/en/desktop-linux",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes agent installation on linux",
+      "url": "https://hermes-agent.nousresearch.com/docs/getting-started/installation",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes agent supported platforms",
+      "url": "https://hermes-agent.nousresearch.com/docs/getting-started/platform-support",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes agent desktop control and screen capture",
+      "url": "https://hermes-agent.nousresearch.com/docs/user-guide/features/computer-use",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes agent command approvals",
+      "url": "https://hermes-agent.nousresearch.com/docs/user-guide/security",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes agent and nous portal prices",
+      "url": "https://hermesagent.com/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "newelle flatpak installation",
+      "url": "https://newelle.qsk.me/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "newelle local models and flatpak permissions",
+      "url": "https://raw.githubusercontent.com/qwersyk/Newelle/master/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw linux companion packages and shortcuts",
+      "url": "https://docs.openclaw.ai/platforms/linux",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "chat apps that work with openclaw",
+      "url": "https://raw.githubusercontent.com/openclaw/openclaw/main/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw model and server costs",
+      "url": "https://docs.openclaw.ai/help/faq/what-is-openclaw",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw's experimental desktop control plugin",
+      "url": "https://docs.openclaw.ai/nodes/computer-use",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "red hat command line assistant for registered rhel systems",
+      "url": "https://raw.githubusercontent.com/rhel-lightspeed/command-line-assistant/main/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "warp packages and linux system requirements",
+      "url": "https://docs.warp.dev/getting-started/quickstart/installation-and-setup",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "warp on native wayland",
+      "url": "https://docs.warp.dev/terminal/more-features/linux/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "warp plans and model usage",
+      "url": "https://docs.warp.dev/support-and-community/plans-and-billing/plans-pricing-refunds",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot desktop requirements and packages",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot on your screen or a separate desktop",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "dusk bot server setup and requirements",
+      "url": "/docs/your-own-server"
+    },
+    {
+      "label": "red hat on identifying an xorg or wayland session",
+      "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/8/html/using_the_desktop_environment_in_rhel_8/transitioning-from-xorg-to-wayland-in-rhel_using-the-desktop-environment-in-rhel-8",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on codex access by chatgpt plan",
+      "url": "https://developers.openai.com/codex/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot licence and model options on your own server",
+      "url": "/docs/faq"
+    },
+    {
+      "label": "who looks after the computer running dusk bot",
+      "url": "/docs/dusk-cloud"
+    }
+  ]
+}

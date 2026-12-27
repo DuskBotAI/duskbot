@@ -1,0 +1,329 @@
+{
+  "path": "/guides/ai-agent-you-can-text",
+  "type": "guide",
+  "title": "An AI agent you can text by SMS without a data plan",
+  "nav": "ai agent you can text",
+  "h1": "which ai agent can i text by sms?",
+  "description": "Text Voxie at 505-578-0813 in the US without an account. Find local numbers for Canada and Puerto Rico, compare assistants and price your own SMS number.",
+  "keyword": "ai agent you can text",
+  "keywords": [
+    "ai agent you can text",
+    "sms ai agent",
+    "ai sms agent",
+    "text chatgpt",
+    "chatgpt sms",
+    "ai you can text",
+    "ai assistant sms"
+  ],
+  "answer": "in the us, text mei's voxie at 505-578-0813 for answers by sms. no app, account or data plan needed. voxie has a limited free allowance. your carrier may charge. for household reminders, ohai has a $0 version and paid plans from $9.99 a month. martin takes texts and calls for $35 a month. for scheduling, ask if carly's $35 plan includes sms. for your own number, connect openclaw to twilio. our example costs $7.87 a month plus setup.",
+  "updated": "2026-12-28",
+  "voice": 2,
+  "review": {
+    "status": "needs_review"
+  },
+  "tags": [
+    "sms",
+    "texting",
+    "phone",
+    "personal",
+    "cost"
+  ],
+  "connectors": [],
+  "related": [
+    "/alternatives/ai-assistant-you-text",
+    "/guides/telegram-ai-agent",
+    "/guides/self-hosted-ai-agent",
+    "/guides/how-much-does-an-ai-agent-cost",
+    "/guides/ai-agents-for-small-business"
+  ],
+  "art": {
+    "props": [
+      "s-mobile",
+      "p-receipt"
+    ],
+    "bubble": "one short reply?"
+  },
+  "og_line": "plain sms, even on a flip phone.",
+  "shot": {
+    "id": "permissions",
+    "at": "why can't i approve a task by sms?",
+    "caption": "the permissions screen in dusk bot. in this example, sends through connected apps wait for approval every time."
+  },
+  "table": {
+    "h": "how do sms assistants compare?",
+    "intro": "voxie gives you a number to text. openclaw, hermes agent and dusk bot use your own twilio number.\n\nwe read each maker's own pricing, help and licence pages on 28 december 2026. we matched each job to the features and limits on paper, without running the services side by side. we make dusk bot.",
+    "cols": [
+      "assistant",
+      "use it for",
+      "price",
+      "limit"
+    ],
+    "rows": [
+      {
+        "label": "mei's voxie",
+        "cells": [
+          "questions and web searches without signing up",
+          "$0 within the allowance, then optional top-ups",
+          "your carrier can still charge for texts"
+        ],
+        "src": [1, 2, 3]
+      },
+      {
+        "label": "ohai",
+        "cells": [
+          "family schedules and reminders",
+          "$0 for basics, individual premium $9.99 a month",
+          "people added as connections can receive tasks but can't manage them"
+        ],
+        "src": [4, 5, 6]
+      },
+      {
+        "label": "martin",
+        "cells": [
+          "a personal assistant you can text or call",
+          "basic $35 a month, or $21 a month billed yearly",
+          "basic handles two tasks at a time"
+        ],
+        "src": [7, 8]
+      },
+      {
+        "label": "carly",
+        "cells": [
+          "finding a meeting time for a group",
+          "personal $35 a month",
+          "its price pages disagree about sms on personal"
+        ],
+        "src": [9, 10]
+      },
+      {
+        "label": "openclaw",
+        "cells": [
+          "sending tasks to your own computer",
+          "$0 for the software, plus twilio",
+          "direct texts only"
+        ],
+        "src": [11, 12, 13]
+      },
+      {
+        "label": "hermes agent",
+        "cells": [
+          "scheduled jobs with a model you choose",
+          "$0 for the software, plus twilio",
+          "twilio needs to reach your server over the internet"
+        ],
+        "src": [14, 15, 16]
+      },
+      {
+        "label": "dusk bot",
+        "cells": [
+          "using a desktop assistant with its own memory",
+          "$0 for personal use on your computer, plus twilio",
+          "640 characters per reply, up to 30 replies an hour"
+        ],
+        "src": [17, 18, 19]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which ai can i text without an app?",
+      "md": "mei's numbers work on any phone with sms service, even a flip phone without a data plan.[^1] each line only answers texts from local mobile numbers.[^2][^3]\n\n- **us** (voxie) 505-578-0813\n- **canada** (soarie) 365-648-5011\n- **puerto rico** (mia) 939-938-0044\n\nvoxie can search the web and remembers your calls and texts.[^3] if you need a pharmacy's sunday hours, include the street and town. ask for the hours in the reply. a link is little use without data."
+    },
+    {
+      "h": "can i text chatgpt?",
+      "md": "openai doesn't list plain sms for 1-800-chatgpt. in the us and canada, you can call **1-800-242-8478** without an account. you get 30 minutes a month at $0.[^20]\n\nyou can message chatgpt on whatsapp in some countries. it's available again in the european economic area and türkiye. access depends on your number's country code.[^20]\n\npoke lists apple messages, telegram, whatsapp and rcs. plain sms is missing from that list.[^21] if you meant imessage or whatsapp, compare [assistants you can text in those apps](/alternatives/ai-assistant-you-text)."
+    },
+    {
+      "h": "which ai can i text about a change of plans?",
+      "md": "text **ohai** to update the family calendar. if swim practice moves to thursday, send the new time and ask for a pickup reminder. ohai turns texts into events, reminders and tasks.[^4]\n\nif a grandparent handles pickup, add them as a connection. they can get the reminder by sms without installing the app. they can't change the assignment themselves.[^6]\n\nif the change is easier to explain by phone, **martin** takes calls as well as texts.[^7] basic handles two tasks at once. there's a seven-day trial.[^8]\n\n**carly** can poll a group to find a meeting time. its pricing page lists sms on personal.[^9] its rates page reserves texts and a phone number for organization. each ai text costs half a credit.[^10]\n\nbefore paying, ask “can i text my agent on the $35 personal plan, or do i need organization?”"
+    },
+    {
+      "h": "how do i get my own ai phone number?",
+      "md": "get a local number from twilio and connect it to the agent you run.[^22] for replies to us phones, register for a2p 10dlc in the twilio console. the **brand** identifies who's sending the texts. the **campaign** describes what the texts are for and how people opt in or out.[^23]\n\n**openclaw** has an sms plugin. give it your twilio number or messaging service. it handles direct messages only.[^12]\n\n**hermes agent** needs a public server address. that's where twilio sends each incoming text. hermes splits replies longer than 1,600 characters.[^15]\n\nin **dusk bot**, ask your bot to set up sms on your twilio number.[^17] enter your twilio account sid and auth token in the app. use the pairing link or code to claim the bot.\n\ntwilio bills you for the texts. dusk bot cuts replies at 640 characters and sends at most 30 replies an hour."
+    },
+    {
+      "h": "how much does it cost to text your own ai?",
+      "md": "a month of 200 questions and 200 replies costs **$7.87** in this us example. that's the twilio bill before one-time registration fees. any ai or hosting costs are separate.[^22][^24]\n\ntwilio charges $0.0083 to send or receive a standard 160-character sms segment. carriers add their own fees. an outgoing segment costs an extra $0.0035 on at&t or $0.0045 on t-mobile.[^22]\n\nsay you text a local twilio number from a t-mobile phone. your question is inbound. the agent's reply is outbound. each fits in one segment.\n\nthis example uses a sole proprietor campaign.[^24] the subtotal is $7.37 before t-mobile's fee for incoming texts.[^22]\n\n```text\nlocal number                 $1.15\nsole proprietor campaign   + $2.00\nfixed monthly cost         = $3.15\n\n400 segments  x $0.0083    = $3.32\n200 outbound  x $0.0045    = $0.90\n$3.32 + $0.90 + $3.15      = $7.37\n\n200 inbound   x $0.0025    = $0.50\n$7.37 + $0.50              = $7.87\n```\n\nbrand registration costs $4.50 once. twilio also charges $15 to review the campaign.[^24]\n\n```text\none-time fees\n$4.50 + $15.00   = $19.50\n\nfirst month\n$19.50 + $7.87   = $27.37\n```\n\na long reply can span several billable segments, even if it looks like one message.[^22] to keep the cost down, ask for the answer in one sentence."
+    },
+    {
+      "h": "why can't i approve a task by sms?",
+      "md": "dusk bot never accepts an approval by sms because someone can fake the sender's number. a text that says “yes” doesn't prove you sent it. use the approval card in the app.[^25]\n\nthe fcc's guidance on fake caller id covers phone calls.[^26] dusk bot sets its own rule for texts.\n\na new bot starts on **Full access**. by default, emails through connected apps wait for your yes. messages, comments and posts through those apps can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to review each send first."
+    }
+  ],
+  "faq": [
+    {
+      "q": "do i need to register for 10dlc if i'm only texting myself?",
+      "a": "yes. twilio requires registration when an app sends texts to the us from a local ten-digit number. that includes hobby projects. even when you're the only recipient, your agent's reply counts as a message from an app.[^23]"
+    },
+    {
+      "q": "can i run an sms agent on a twilio trial?",
+      "a": "the trial only lets you send preset messages. your agent can't send its own answers. trial accounts also can't register for a2p 10dlc.[^27][^28]"
+    },
+    {
+      "q": "does rakazo work in group texts?",
+      "a": "rakazo only supports direct sms, as does openclaw.[^29][^12] a rakazo bot answers in one chat app at a time.[^29] rakazo's hosted standard plan costs $20 a month, or $16 a month billed yearly.[^30]"
+    },
+    {
+      "q": "which sms ai agents answer customers?",
+      "a": "regal handles sales and support texts and books appointments.[^31] jotform answers customers using your own business information and frequently asked questions.[^32] both are for [businesses texting customers](/guides/ai-agents-for-small-business)."
+    }
+  ],
+  "sources": [
+    {
+      "label": "mei on texting an ai without a data plan",
+      "url": "https://www.textmei.com/offline-ai",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "mei's local numbers for voxie, soarie and mia",
+      "url": "https://www.textmei.com/products/voxie",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "voxie phone directory, features and usage allowances",
+      "url": "https://voxie.network/ai-directory",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how ohai works and what premium costs",
+      "url": "https://www.ohai.ai/how-it-works/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "ohai's free household features",
+      "url": "https://www.ohai.ai",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "ohai on who can receive and manage tasks by text",
+      "url": "https://www.ohai.ai/blog/summer-camp-prep-ai-household-manager/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "martin on phone calls and sms",
+      "url": "https://docs.trymartin.com",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "martin plans and task limits",
+      "url": "https://www.trymartin.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "carly personal pricing and scheduling features",
+      "url": "https://www.usecarly.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "carly rates for phone numbers and texts",
+      "url": "https://carlyassistant.com/rates",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on sending tasks to your computer",
+      "url": "https://openclaw.ai",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw sms plugin and twilio setup",
+      "url": "https://docs.openclaw.ai/channels/sms",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw mit licence",
+      "url": "https://raw.githubusercontent.com/openclaw/openclaw/main/LICENSE",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes agent models and scheduled jobs",
+      "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/main/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes agent sms setup and reply limits",
+      "url": "https://hermesagent.com/docs/user-guide/messaging/sms",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes agent mit licence",
+      "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/main/LICENSE",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot release notes on twilio numbers",
+      "url": "/changelog"
+    },
+    {
+      "label": "dusk bot pricing for personal use",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "dusk bot chats and memory",
+      "url": "/docs/bots"
+    },
+    {
+      "label": "openai help on 1-800-chatgpt and whatsapp",
+      "url": "https://help.openai.com/en/articles/10193193",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "poke's list of messaging services",
+      "url": "https://poke.com/docs",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "twilio us sms prices, local numbers and carrier fees",
+      "url": "https://www.twilio.com/en-us/sms/pricing/us",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "twilio on who must register for a2p 10dlc",
+      "url": "https://www.twilio.com/docs/messaging/compliance/a2p-10dlc",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "twilio sole proprietor registration, vetting and monthly fees",
+      "url": "https://support.twilio.com/hc/en-us/articles/1260803965530",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot approval cards and permissions",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "fcc guidance on caller id spoofing in phone calls",
+      "url": "https://www.fcc.gov/spoofing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "twilio registration requirements for trial accounts",
+      "url": "https://www.twilio.com/docs/messaging/compliance/a2p-10dlc/quickstart",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "twilio trial restrictions on message text",
+      "url": "https://www.twilio.com/docs/usage/trials",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo messaging services and group support",
+      "url": "https://rakazo.com/docs/messaging-apps/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo hosting prices",
+      "url": "https://rakazo.com/pricing/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "regal sms agents for sales and support",
+      "url": "https://www.regal.ai/sms-ai-agents",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "jotform sms agents for customer questions",
+      "url": "https://www.jotform.com/ai/agents/channels/sms/",
+      "checked": "2026-12-28"
+    }
+  ]
+}

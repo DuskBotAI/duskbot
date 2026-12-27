@@ -1,0 +1,415 @@
+{
+  "path": "/alternatives/chatgpt",
+  "type": "alternative",
+  "title": "10 ChatGPT alternatives for writing, privacy and ad-free chat",
+  "nav": "chatgpt alternatives",
+  "h1": "which chatgpt alternatives are worth switching to?",
+  "description": "Compare 10 ChatGPT alternatives by price and limits. See which one has no ads, which can import your old chats and what you can do for $0.",
+  "keyword": "chatgpt alternatives",
+  "keywords": [
+    "chatgpt alternative",
+    "best chatgpt alternative",
+    "best chatgpt alternatives",
+    "alternatives to chatgpt",
+    "free chatgpt alternatives",
+    "chat gpt alternatives"
+  ],
+  "tags": [
+    "chatgpt",
+    "alternatives",
+    "privacy",
+    "pricing",
+    "memory"
+  ],
+  "related": [
+    "/guides/best-private-ai",
+    "/alternatives/claude",
+    "/guides/best-ai-assistant",
+    "/guides/chatgpt-scheduled-tasks",
+    "/guides/apps-that-use-your-ai-subscription"
+  ],
+  "competitor": {
+    "key": "chatgpt",
+    "name": "ChatGPT",
+    "url": "https://chatgpt.com"
+  },
+  "art": {
+    "label": "ChatGPT",
+    "props": [
+      "s-notebook",
+      "p-receipt"
+    ],
+    "bubble": "can i keep my chats?"
+  },
+  "og_line": "what you can take with you when you switch.",
+  "shot": {
+    "id": "import",
+    "at": "can i take my chatgpt chats and memory with me?",
+    "caption": "dusk bot uses a prompt to bring over a bot from chatgpt. download your chat history separately."
+  },
+  "answer": "proton's lumo has no ads, even at $0.[^1] for a better first draft, try claude. its $0 plan can import your writing preferences from chatgpt.[^2] for privacy, run a local model in lm studio. your documents stay on your computer.[^3] local use costs nothing, even at work.[^4] microsoft copilot comes closest to chatgpt for everyday chat, file uploads and image creation at $0.[^5]",
+  "verdict": {
+    "them_title": "chatgpt",
+    "them": [
+      "you mainly type questions. the $0 plan has no fixed limit on text chats with gpt-6, subject to abuse limits.[^6]",
+      "you already pay for plus or pro and want to avoid ads. neither plan shows them.[^7]",
+      "you rely on reminders. chatgpt lets you keep 3 scheduled tasks active at $0.[^8]"
+    ],
+    "dusk_title": "an alternative",
+    "dusk": [
+      "you want to avoid ads without paying for plus. try lumo at $0.[^1]",
+      "you'd like another editor's opinion without explaining your writing preferences again. claude can import them.[^2]",
+      "a draft has to stay on your computer. lm studio can read it locally.[^3]"
+    ]
+  },
+  "compare": {
+    "h": "what do the alternatives to chatgpt cost?",
+    "intro": "we read each maker's pricing, help and licence pages on 28 december 2026. we matched each app to a job on paper, using its features and limits. we make dusk bot and didn't run the apps side by side.",
+    "cols": [
+      "why pick it?",
+      "monthly cost",
+      "where it falls short"
+    ],
+    "rows": [
+      {
+        "label": "Lumo by Proton",
+        "cells": [
+          "ad-free chat. proton doesn't train on chats without your permission",
+          "$0 with message limits. try it without an account",
+          "proton encrypts saved chats, but its servers read prompts to answer them"
+        ],
+        "src": [
+          1,
+          9,
+          10
+        ]
+      },
+      {
+        "label": "Claude",
+        "cells": [
+          "writing and code",
+          "$0 including memory import, or $20 for pro",
+          "draws charts but can't generate photos or illustrations"
+        ],
+        "src": [
+          2,
+          11,
+          12
+        ]
+      },
+      {
+        "label": "LM Studio",
+        "cells": [
+          "keeping chats and documents on your computer",
+          "$0 for local use, even at work",
+          "doesn't run on intel macs"
+        ],
+        "src": [
+          3,
+          4,
+          13
+        ]
+      },
+      {
+        "label": "Microsoft Copilot",
+        "cells": [
+          "help on windows and in office apps",
+          "$0 for chat, uploads and image creation, with limits",
+          "on microsoft 365 family, only the owner gets copilot in office"
+        ],
+        "src": [
+          5,
+          14,
+          15
+        ]
+      },
+      {
+        "label": "Google Gemini",
+        "cells": [
+          "bringing your chat history to your personal google account",
+          "paid plans start at $4.99 in the us",
+          "no imports in the eea, switzerland or the uk"
+        ],
+        "src": [
+          16,
+          17
+        ]
+      },
+      {
+        "label": "Perplexity",
+        "cells": [
+          "answers with links to the original sources",
+          "$0 includes 3 pro searches a day",
+          "the $0 plan can't create images"
+        ],
+        "src": [
+          18,
+          19
+        ]
+      },
+      {
+        "label": "Grok",
+        "cells": [
+          "following news and public posts on x",
+          "$0 for limited chat, paid plans from $8",
+          "grok bot, the agent, starts at $30"
+        ],
+        "src": [
+          20,
+          21,
+          22,
+          23
+        ]
+      },
+      {
+        "label": "Vibe by Mistral",
+        "cells": [
+          "hosting in the european union by default",
+          "$0 or $14.99 for pro before tax",
+          "some features can send data outside the eu temporarily"
+        ],
+        "src": [
+          24,
+          25
+        ]
+      },
+      {
+        "label": "Duck.ai",
+        "cells": [
+          "using claude haiku or gpt-6 luna without giving your name",
+          "$0 with a daily limit",
+          "providers may keep prompts up to 30 days, with safety and legal exceptions"
+        ],
+        "src": [
+          26,
+          27,
+          28
+        ]
+      },
+      {
+        "label": "dusk bot",
+        "cells": [
+          "several bots, each with its own job, memory and choice of ai",
+          "keep your chatgpt plan. personal desktop use costs $0",
+          "no model of its own. your ai plan's limits still apply"
+        ],
+        "src": [
+          29,
+          30,
+          31
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which ai is closest to chatgpt?",
+      "md": "microsoft copilot comes closest if you want to upload files and make pictures in one app.[^5]\n\nsay you're putting on a play. upload the script and ask for a short synopsis that gives away nothing past the first act. then ask for a poster illustration. copilot covers both jobs at $0, subject to capacity and usage limits.[^5]\n\non windows, copilot vision can also guide you through a task on a screen you share.[^14] if you can't find the setting to print the poster in colour, ask where to click."
+    },
+    {
+      "h": "which chatgpt alternative has no ads?",
+      "md": "lumo by proton has no ads on its $0 plan.[^1] you can ask a question as a guest. proton erases the conversation when your session ends.[^9]\n\nchatgpt may show ads on both free and go.[^7] if ads are your only reason to upgrade, skip the $8 go plan. **chatgpt plus** costs $20 a month. plus and pro have no ads.[^6][^7]"
+    },
+    {
+      "h": "what's the best alternative to chatgpt for $0?",
+      "md": "copilot is our $0 pick for everyday use.[^5] if you mainly look things up, choose perplexity. it links to the sources behind its answer.[^18]\n\ncan you take a bike on the last train home? ask perplexity for the operator's bicycle policy. open the link and look for restrictions on that particular train.\n\nperplexity allows 3 pro searches a day at $0. you can still run basic searches after that.[^19]"
+    },
+    {
+      "h": "which chatgpt alternative is the most private?",
+      "md": "lm studio with a local model keeps your chats and documents on your own computer. if you choose a cloud model, your request goes to a server.[^3]\n\nlumo's servers read your question to answer it. proton can't decrypt your saved history.[^10] proton rules out training on chats unless you give permission through feedback on the apertus model.[^9]\n\ncompare [who can read your chats in other private ai apps](/guides/best-private-ai)."
+    },
+    {
+      "h": "can i take my chatgpt chats and memory with me?",
+      "md": "yes. claude can import your memory. gemini can bring over your conversations too.[^2][^17]\n\n“use grams in my recipes” is a memory. the conversation where you finally got the loaf right is part of your chat history.\n\n**for claude**, paste the prompt from [claude's import tool](https://claude.com/import-memory) into chatgpt. read the reply and cut anything you don't want to share. paste the rest into claude's memory settings. this works on the $0 plan.[^2]\n\n**for gemini**, you need personal accounts and must be at least 18. imports aren't available in the eea, switzerland or the uk.[^17]\n\ngoogle uses imported chats to train its models.[^17] if you only want the bread recipe, copy the recipe.\n\n1. for memory, open **import memory to gemini** in gemini's settings. paste the prompt into chatgpt. copy the reply back into gemini and choose **add memory**.[^17]\n2. for chat history, open **settings** in chatgpt on the web, then **data controls**. choose **export data** and confirm. the download link expires 24 hours after it arrives.[^33]\n3. return to **import memory to gemini**. under **import chats**, choose **add** and upload the zip file.[^17]"
+    },
+    {
+      "h": "what do i lose if i switch from chatgpt?",
+      "md": "if you switch to claude or perplexity at $0, you lose the ability to generate illustrations.[^12][^19] chatgpt includes limited image creation at $0.[^6]\n\nclaude also charges for scheduling.[^11] you could leave a weekly reminder to book the rehearsal room in chatgpt. its $0 plan allows 3 active [scheduled tasks](/guides/chatgpt-scheduled-tasks). starting a task when a booking confirmation arrives in gmail requires a paid plan.[^8]"
+    }
+  ],
+  "method": "for everyday use, we looked for chat, file uploads and image creation in the same $0 plan. for privacy, we asked who can read a question while the app answers it. we also looked at who can read the copy you save.",
+  "faq": [
+    {
+      "q": "what's the best chatgpt alternative for writing?",
+      "a": "we'd start with claude. you can bring your writing preferences over at $0.[^2] ask claude and chatgpt to soften the same sentence. try “we can ship on friday if you approve the proof today.” keep the version that preserves the condition. shipping on friday and delivery on friday are different promises."
+    },
+    {
+      "q": "can i change apps and keep my chatgpt subscription?",
+      "a": "yes. dusk bot runs several bots on your existing chatgpt plan. each has its own job and memory. you can also choose claude, gemini or grok.[^29][^30] dusk bot has no model of its own. your [ai provider's rules and limits](/guides/apps-that-use-your-ai-subscription) still apply.[^30] work use needs a separate licence.[^31]"
+    },
+    {
+      "q": "do i have to leave chatgpt to stop it training on my chats?",
+      "a": "no. for a personal account, open settings, then data controls. turn off **improve the model for everyone**.[^32] if you also want your documents to stay on your computer, use a local model in lm studio.[^3]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "needs_review"
+  },
+  "voice": 2,
+  "connectors": [],
+  "sources": [
+    {
+      "label": "proton on lumo's ad-free service and $0 plan",
+      "url": "https://proton.me/lumo",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on importing memory into claude",
+      "url": "https://claude.com/import-memory",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "lm studio on local documents and cloud requests",
+      "url": "https://lmstudio.ai/app-privacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "lm studio at home and at work",
+      "url": "https://lmstudio.ai/blog/free-for-work",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft on copilot chat, uploads and images",
+      "url": "https://support.microsoft.com/en-us/microsoft-365-copilot/learning/changes-microsoft-copilot-app",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on chatgpt plans, prices and limits",
+      "url": "https://chatgpt.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on which chatgpt plans may show ads",
+      "url": "https://help.openai.com/en/articles/20001047",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on scheduled tasks and gmail triggers",
+      "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "proton on guest chats, training and feedback",
+      "url": "https://proton.me/support/lumo-privacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "lumo privacy policy on processing prompts and encrypting saved chats",
+      "url": "https://lumo.proton.me/legal/privacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on claude plans, pricing and scheduling",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on the kinds of images claude can make",
+      "url": "https://support.claude.com/en/articles/9002504-can-claude-produce-images",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "lm studio system requirements",
+      "url": "https://lmstudio.ai/docs/app/system-requirements",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft on copilot vision in windows",
+      "url": "https://www.microsoft.com/en-us/windows/windows-11",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft 365 family and copilot in office apps",
+      "url": "https://www.microsoft.com/en-us/copilot/pricing/individuals",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google ai plans and us prices",
+      "url": "https://gemini.google/subscriptions/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on importing memory and chat history into gemini",
+      "url": "https://support.google.com/gemini/answer/16868299?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity on citations and links to sources",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10352155-what-is-perplexity",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity on pro search limits and image generation",
+      "url": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "x on how grok searches public posts",
+      "url": "https://help.x.com/en/using-x/about-grok",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok and x subscription prices",
+      "url": "https://grok.com/help/account-and-billing/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "xai on plans that include grok bot",
+      "url": "https://docs.x.ai/grok-bot/faq.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok chat limits on the $0 plan",
+      "url": "https://grok.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "mistral on eu hosting and temporary transfers",
+      "url": "https://help.mistral.ai/en/articles/347629-where-do-you-store-my-data-or-my-organization-s-data",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "mistral vibe plans and prices",
+      "url": "https://mistral.ai/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "duckduckgo on using duck.ai without an account",
+      "url": "https://duckduckgo.com/duckduckgo-help-pages/duckai/approach-to-ai",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "duck.ai models and daily usage limits",
+      "url": "https://duckduckgo.com/duckduckgo-help-pages/duckai/usage-limits",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "duck.ai privacy terms for model providers",
+      "url": "https://duckduckgo.com/duckai/privacy-terms",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot and existing ai accounts",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot jobs, memory and model limits",
+      "url": "/docs/bots"
+    },
+    {
+      "label": "dusk bot personal use and billing",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "openai on personal chats and model training",
+      "url": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on exporting your chatgpt history",
+      "url": "https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data",
+      "checked": "2026-12-28"
+    }
+  ]
+}

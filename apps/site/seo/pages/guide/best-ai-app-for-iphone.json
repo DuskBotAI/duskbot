@@ -1,0 +1,390 @@
+{
+  "path": "/guides/best-ai-app-for-iphone",
+  "type": "guide",
+  "title": "Best AI app for iPhone by model and iOS version",
+  "nav": "best ai app for iphone",
+  "h1": "what's the best ai app for iphone?",
+  "description": "Find an AI app that runs on your iPhone. Compare minimum iOS versions, offline chat and which assistants can send a text or set an alarm.",
+  "keyword": "best ai app for iphone",
+  "keywords": [
+    "best ai app for iphone",
+    "best ai assistant for iphone",
+    "ai assistant for iphone",
+    "best ai for iphone",
+    "iphone ai assistant",
+    "ai agent app"
+  ],
+  "answer": "if your iphone supports siri ai, use it for alarms and texts. it needs ios 27 and isn't available on iphone in the eu. pick chatgpt for everyday use ($0, ios 18+). for writing, choose claude. its $20 monthly pro plan includes duet's morning brief. use gemini for google apps, perplexity for answers with sources and poke inside apple messages. offline chat costs $0 with locally ai or pocketpal. private llm costs $4.99 once.",
+  "updated": "2026-12-28",
+  "voice": 2,
+  "review": {
+    "status": "needs_review"
+  },
+  "tags": [
+    "phone",
+    "iphone",
+    "buying-guide",
+    "personal",
+    "local"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/best-ai-assistant",
+    "/guides/best-private-ai",
+    "/guides/ai-agent-you-can-text",
+    "/guides/ai-assistant-for-mac"
+  ],
+  "art": {
+    "props": [
+      "s-mobile",
+      "s-clock"
+    ],
+    "bubble": "set my alarm?"
+  },
+  "og_line": "which apps work on the iphone you have.",
+  "table": {
+    "h": "which ai apps work on an older iphone?",
+    "intro": "on ios 15.0, try deepseek.[^2] from ios 15.1, you can also use pocketpal.[^4] to find your ios version and model name, open settings, then general, then about.[^1] a **yes** means the maker says you can get a new reply offline.\n\non 28 december 2026 we read each maker's own pricing, help and licence pages. we chose by what each app can and can't do on paper, without running them side by side. we make dusk bot.",
+    "cols": [
+      "app",
+      "lowest ios",
+      "best for",
+      "works offline?",
+      "what it can't do on iphone"
+    ],
+    "rows": [
+      {
+        "label": "deepseek",
+        "cells": [
+          "15.0",
+          "$0 chat on older phones",
+          "unconfirmed",
+          "keep your personal data out of china"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      },
+      {
+        "label": "pocketpal ai",
+        "cells": [
+          "15.1",
+          "offline chat on older phones",
+          "yes",
+          "run a model that exceeds your phone's memory or storage"
+        ],
+        "src": [
+          4,
+          5
+        ]
+      },
+      {
+        "label": "private llm (local ai chat)",
+        "cells": [
+          "17.0",
+          "offline chat for $4.99 once",
+          "yes",
+          "run on a chip older than the a12 bionic"
+        ],
+        "src": [
+          6
+        ]
+      },
+      {
+        "label": "chatgpt",
+        "cells": [
+          "18.0",
+          "everyday questions, voice and images",
+          "unconfirmed",
+          "accept a spoken yes when an action needs approval"
+        ],
+        "src": [
+          7,
+          8,
+          22
+        ]
+      },
+      {
+        "label": "claude",
+        "cells": [
+          "18.0",
+          "writing and a morning brief on pro",
+          "unconfirmed",
+          "schedule work on the $0 plan"
+        ],
+        "src": [
+          9,
+          10,
+          23
+        ]
+      },
+      {
+        "label": "perplexity",
+        "cells": [
+          "18.0",
+          "answers with sources",
+          "no live searches",
+          "run more than 3 pro searches a day at $0"
+        ],
+        "src": [
+          11,
+          12
+        ]
+      },
+      {
+        "label": "locally ai",
+        "cells": [
+          "18.1",
+          "offline chat without a login",
+          "yes",
+          "look up a gate change while you're offline"
+        ],
+        "src": [
+          13
+        ]
+      },
+      {
+        "label": "google gemini",
+        "cells": [
+          "18.2",
+          "gmail, calendar and drive where gemini agent is available",
+          "no live gmail lookup",
+          "set an alarm or send an sms directly"
+        ],
+        "src": [
+          14,
+          15
+        ]
+      },
+      {
+        "label": "siri ai",
+        "cells": [
+          "27",
+          "alarms, messages and actions in apps",
+          "not for web searches",
+          "work on a standard iphone 15 or on iphones in the eu"
+        ],
+        "src": [
+          16,
+          17,
+          18
+        ]
+      },
+      {
+        "label": "private llm (offline ai chat)",
+        "cells": [
+          "27",
+          "family sharing for $4.99 once",
+          "yes",
+          "run its largest models, which need a mac"
+        ],
+        "src": [
+          19
+        ]
+      },
+      {
+        "label": "poke",
+        "cells": [
+          "no separate app",
+          "asking by text in apple messages",
+          "no new messages",
+          "run real-time background automations on the $0 plan"
+        ],
+        "src": [
+          20,
+          21
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which iphones get siri ai?",
+      "md": "siri ai runs on iphone 15 pro models and the iphone 16 or later. apple also lists iphone air and iphone duo. all need ios 27.[^16] if your model name says **iphone 15** without **pro**, a software update won't be enough.\n\napple doesn't offer siri ai on iphone in the eu or with a mainland china apple account. your phone and siri must use the same supported language.[^17]\n\non an eligible iphone, open settings, then siri. look for **try siri ai (beta)**. apple sometimes has a waiting list.[^17]\n\nif all you need is an alarm, ordinary siri can already set one.[^18]"
+    },
+    {
+      "h": "can an ai assistant send a text for me?",
+      "md": "yes. siri ai can send a message to someone else. it can also find details in your mail and create calendar events.[^17]\n\nask claude to soften “you've gone to the wrong airport” and you get a draft. ask siri ai to text your brother that you're at gatwick and it can send the message.\n\nwith **poke**, you're texting the assistant itself. ask what's on your calendar while you're in apple messages. there's no separate app to open. the $0 plan includes email and calendar access.[^20][^21]"
+    },
+    {
+      "h": "which ai app should i download if i only want one?",
+      "md": "pick **chatgpt** on ios 18 or later. you can talk through a problem, type a follow-up and make an image in the same app. the $0 plan limits voice, uploads and image creation.[^7][^8]\n\nwhen chatgpt asks for approval in voice mode, saying yes won't do it. use the controls on screen.[^22]\n\nfor writing, we'd pick **claude**. in voice mode, say what you need to put in an email. ask for a shorter version that keeps the exact dates and drops the apologies. claude pro costs $20 a month and includes a morning brief from duet.[^10][^23]\n\nchoose **perplexity** when you want to read the source yourself.[^11] ask whether your airline counts a suit bag as hand luggage. open the airline's rule and look for your fare before you pack."
+    },
+    {
+      "h": "can gemini set an alarm on my iphone?",
+      "md": "no. google says gemini on iphone can't set alarms or send sms messages directly.[^14]\n\nchoose gemini if your travel plans are in gmail, google calendar and drive. google is rolling out its agent at $0 in the us, canada, australia and south korea. you need a personal account and must be at least 18.[^15]\n\nif gemini agent hasn't reached your country, claude also connects to all three google apps on its $0 plan.[^24]"
+    },
+    {
+      "h": "what can i use instead of siri ai in the eu?",
+      "md": "start with chatgpt for questions and drafts. for alarms, use the clock app on your iphone.[^18]\n\nif you're 18 or older in the european economic area, chatgpt plus includes dots. a dot is an [ai agent](/personal-ai-agent) with its own cloud computer.[^25] plus costs $20 a month.[^8]"
+    },
+    {
+      "h": "does an ai agent app need my computer to stay on?",
+      "md": "only if that's where the agent runs. the dusk bot iphone app is a remote for your bots. you can text them and get a notification when they reply.[^27]\n\nrunning them on your computer costs $0 for personal use. the computer has to stay awake with dusk bot open. on dusk cloud, your bots can reply with your computer off. dusk cloud plus costs $20 a month.[^27][^28]"
+    },
+    {
+      "h": "which ai app works on a plane without wi-fi?",
+      "md": "use **locally ai** from ios 18.1 or **pocketpal** from ios 15.1. both offer offline chat for $0 without an account.[^13][^5]\n\nbefore you leave home, download a model. in pocketpal, choose one that fits your phone's memory and storage.[^5]\n\nturn on airplane mode, switch off wi-fi and start a fresh chat. paste your flight and hotel dates. ask which nights still need a room. wait for a new reply before you count on the app for the flight.\n\n**private llm** costs $4.99 once. the [local ai chat edition](https://apps.apple.com/us/app/private-llm-local-ai-chat/id6448106860) starts at ios 17. for ios 27, the maker recommends [offline ai chat](https://apps.apple.com/us/app/private-llm-offline-ai-chat/id6815791955).[^6][^19]\n\nprivate llm turns on web search in new chats. switch it off if you don't want queries going to a search service when you land.[^26]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "is there a free ai app for iphone?",
+      "a": "yes. chatgpt's $0 plan includes text chat and up to 3 active scheduled tasks.[^8][^29] for research, perplexity includes 3 pro searches a day and one research query a month at $0.[^12]"
+    },
+    {
+      "q": "what if my iphone is too old for chatgpt?",
+      "a": "if you're still on ios 15.0, deepseek offers chat for $0.[^2] its privacy policy says it stores personal data in china.[^3] from ios 15.1, pocketpal can run a model on the phone itself.[^4][^5]"
+    },
+    {
+      "q": "does poke work over regular sms?",
+      "a": "poke doesn't list plain sms. it lists apple messages, rcs, whatsapp and telegram.[^20] if you need a particular messaging service, compare [ai agents you can text](/guides/ai-agent-you-can-text)."
+    }
+  ],
+  "sources": [
+    {
+      "label": "apple on finding your iphone model and ios version",
+      "url": "https://support.apple.com/en-us/guide/iphone/iph3dd5fc7e/ios",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "deepseek on the us app store",
+      "url": "https://apps.apple.com/us/app/deepseek-ai-assistant/id6737597349",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "deepseek privacy policy",
+      "url": "https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "pocketpal ai on the us app store",
+      "url": "https://apps.apple.com/us/app/pocketpal-ai/id6502579498",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "pocketpal on model size, offline use and optional purchases",
+      "url": "https://raw.githubusercontent.com/a-ghorbani/PocketPal-ai/main/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "private llm local ai chat on the us app store",
+      "url": "https://apps.apple.com/us/app/private-llm-local-ai-chat/id6448106860",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "chatgpt on the us app store",
+      "url": "https://apps.apple.com/us/app/chatgpt/id6448311069",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "chatgpt plans and prices",
+      "url": "https://chatgpt.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude on the us app store",
+      "url": "https://apps.apple.com/us/app/claude-by-anthropic/id6473753684",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude prices, voice and scheduling limits",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity ai agent and search on the us app store",
+      "url": "https://apps.apple.com/us/app/perplexity-ai-agent-search/id1668000334",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity search and research allowances by plan",
+      "url": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "locally ai by lm studio on the us app store",
+      "url": "https://apps.apple.com/us/app/locally-ai-by-lm-studio/id6741426692",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on gemini's iphone requirements and device limits",
+      "url": "https://apps.apple.com/us/app/google-gemini/id6477489729",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on gemini agent availability and connected apps",
+      "url": "https://gemini.google/overview/agent/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "apple's list of iphones that support siri ai",
+      "url": "https://support.apple.com/en-us/148218",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "apple on siri ai availability, app actions and beta access",
+      "url": "https://support.apple.com/en-us/127893",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "apple on setting an iphone alarm with siri or clock",
+      "url": "https://support.apple.com/en-us/118444",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "private llm offline ai chat on the us app store",
+      "url": "https://apps.apple.com/us/app/private-llm-offline-ai-chat/id6815791955",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "poke's supported messaging services",
+      "url": "https://poke.com/docs",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "poke pricing and background automations",
+      "url": "https://poke.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on chatgpt voice and on-screen approvals",
+      "url": "https://help.openai.com/en/articles/20001274-chatgpt-voice",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on the claude duet morning brief",
+      "url": "https://claude.com/product/claude-duet",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on connecting gmail, calendar and drive to claude",
+      "url": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on where and who can use a dot",
+      "url": "https://help.openai.com/en/articles/20001530-getting-started-with-your-dot",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "private llm on web search in new chats",
+      "url": "https://privatellm.app/en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot iphone app and pairing",
+      "url": "/docs/phone"
+    },
+    {
+      "label": "dusk cloud plans and prices",
+      "url": "/docs/dusk-cloud"
+    },
+    {
+      "label": "openai on active scheduled tasks by plan",
+      "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
+      "checked": "2026-12-28"
+    }
+  ]
+}

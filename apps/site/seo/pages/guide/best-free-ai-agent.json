@@ -1,0 +1,360 @@
+{
+  "path": "/guides/best-free-ai-agent",
+  "type": "guide",
+  "title": "Best free AI agents and the limits you'll hit first",
+  "nav": "best free ai agent",
+  "h1": "what's the best free ai agent?",
+  "description": "Compare free AI agents for web tasks, messages and code. See which need no card and why you can spend a month's worth of Manus credits in five days.",
+  "keyword": "best free ai agent",
+  "keywords": [
+    "best free ai agent",
+    "free ai agent",
+    "free ai agents",
+    "best free ai agents",
+    "ai agent free"
+  ],
+  "answer": "gemini's agent costs $0 for browser errands in the us, canada, australia and south korea. you need a personal google account and must be 18 or older. pick poke for messages, no card needed. use manus for bigger one-off jobs. run goose with a local model to avoid ai bills. for self-hosting, choose openclaw for chat or hermes agent for schedules. antigravity handles code. dusk bot is free for personal use and stops when your computer sleeps.",
+  "updated": "2026-12-28",
+  "voice": 2,
+  "review": {
+    "status": "needs_review"
+  },
+  "tags": [
+    "pricing",
+    "buying-guide",
+    "personal",
+    "self-hosted",
+    "local-models"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/ai-agent-you-can-text",
+    "/guides/self-hosted-ai-agent",
+    "/guides/how-much-does-an-ai-agent-cost",
+    "/guides/chatgpt-scheduled-tasks",
+    "/agents-when-laptop-closed"
+  ],
+  "art": {
+    "props": [
+      "s-coins",
+      "s-clock"
+    ],
+    "bubble": "free for how long?"
+  },
+  "og_line": "what $0 buys and what runs out first.",
+  "shot": {
+    "id": "computer",
+    "at": "can a free ai agent run on a schedule?",
+    "caption": "dusk bot shows which computer runs your routines. here they stop when the laptop sleeps."
+  },
+  "table": {
+    "h": "what do you get for $0?",
+    "intro": "a free service limits how much you can do. free software can leave you with a bill for the ai. a trial ends even if you have credit left.\n\nwe read each maker's own pricing, help and licence pages on 28 december 2026. we picked by what each agent can and can't do on paper, without running them side by side. we make dusk bot.",
+    "cols": [
+      "agent",
+      "deal",
+      "what $0 gets you",
+      "what stops you first"
+    ],
+    "rows": [
+      {
+        "label": "gemini's agent",
+        "cells": [
+          "capped service",
+          "browser errands using gmail, calendar and drive",
+          "18+, personal accounts only in the us, canada, australia and south korea"
+        ],
+        "src": [1, 2, 32]
+      },
+      {
+        "label": "poke",
+        "cells": [
+          "capped service",
+          "email and calendar in your messaging app, no credit card needed",
+          "real-time background jobs need the $19 monthly pro plan"
+        ],
+        "src": [4, 5]
+      },
+      {
+        "label": "manus",
+        "cells": [
+          "capped service",
+          "300 credits each day you log in, for manus 2.0 lite",
+          "unused daily credits expire. the monthly cap is 1,500 credits"
+        ],
+        "src": [6]
+      },
+      {
+        "label": "goose",
+        "cells": [
+          "free software",
+          "a desktop agent that runs a local model without a separate server",
+          "your computer needs enough memory for the model"
+        ],
+        "src": [8, 9]
+      },
+      {
+        "label": "openclaw",
+        "cells": [
+          "free software",
+          "an agent you host for whatsapp, telegram or discord",
+          "you cover the ai and any server rental"
+        ],
+        "src": [11, 12]
+      },
+      {
+        "label": "hermes agent",
+        "cells": [
+          "free software",
+          "one-off or recurring jobs you schedule in plain language",
+          "the $0 nous portal plan only includes free models"
+        ],
+        "src": [14, 15]
+      },
+      {
+        "label": "antigravity",
+        "cells": [
+          "capped service",
+          "coding help in your editor or terminal",
+          "a weekly limit, with no way to buy extra credits"
+        ],
+        "src": [16, 17]
+      },
+      {
+        "label": "dusk bot",
+        "cells": [
+          "free software",
+          "personal bots on your computer, free models included. no card needed",
+          "stops when your computer sleeps. work requires a $12 monthly licence"
+        ],
+        "src": [18, 19, 20]
+      },
+      {
+        "label": "lindy",
+        "cells": [
+          "trial",
+          "$50 in credits you can use for scheduled routines",
+          "credits last 7 days or until you spend them"
+        ],
+        "src": [21]
+      },
+      {
+        "label": "gumloop",
+        "cells": [
+          "trial",
+          "a 14-day trial according to the credits guide",
+          "scheduled jobs pause if you run out of credits"
+        ],
+        "src": [22, 23]
+      },
+      {
+        "label": "zapier agents",
+        "cells": [
+          "capped service",
+          "400 activities a month, including tests",
+          "10 activities per run. agents stop at the monthly cap"
+        ],
+        "src": [25]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how long do the free credits in manus last?",
+      "md": "spend the full 300 credits a day in manus and you'll hit the monthly cap in five days.[^6]\n\n```text\n5 x 300 = 1,500 credits\n```\n\nyou have to log in each day to claim the credits. they work only in manus 2.0 lite. unused daily credits expire.[^6]\n\nsay you log in all week and save the big job for friday. even if you spent nothing, friday's allowance is still 300 credits. spending less stretches the allowance over more days. the monthly cap resets on the first of the month.[^6]\n\nbonus credits are separate and never expire. once your total available balance hits zero, you can't start a new task.[^7]"
+    },
+    {
+      "h": "is there a truly free ai agent?",
+      "md": "yes. goose can run a local model inside the app.[^8] your computer does the work, so there's no subscription or charge per request. you still pay for electricity.\n\nrunning the agent yourself only covers part of the cost. openclaw, for example, costs nothing to install. if you connect it to a paid model, the model provider still bills you.[^11]\n\nif you'd prefer an [assistant you can text](/guides/ai-agent-you-can-text), poke's $0 plan has no end date.[^5] you can ask “am i free for lunch?” in messages, whatsapp or telegram.[^4][^5] for an alert the moment a meeting moves, you'd need pro's real-time background automation.[^5]"
+    },
+    {
+      "h": "what does my computer need to run a local model?",
+      "md": "you need disk space to store the model and enough memory to run it.\n\ntake the small version of qwen3.5 4b in openclaw's setup. the model download is about 2.7 gb. openclaw lists 8 gib of memory as the minimum for that version.[^13] on the main processor alone, the first reply can take minutes.[^13]\n\ntry a short job on the machine you have before buying hardware. start with a copy of a folder. goose can edit or delete files without asking unless you change its permissions.[^10]"
+    },
+    {
+      "h": "can a free ai agent run on a schedule?",
+      "md": "yes. chatgpt allows 3 active scheduled tasks on its $0 plan.[^27]\n\n- “remind me every friday to look for the invoice” runs on a clock.\n- “tell me when the invoice arrives in gmail” needs gmail to start the job. that requires a paid chatgpt plan.[^27]\n\nif you [host the agent yourself](/guides/self-hosted-ai-agent), hermes agent takes schedules in plain language.[^15] goose calls its saved instructions recipes and can run them on a schedule too.[^28]\n\non your own computer, dusk bot stops when the app closes or the computer sleeps. a routine less than 12 hours late runs once when you return. dusk bot skips older runs.[^20] a reading list can wait. a reminder to put the bins out needs to arrive before the truck does."
+    },
+    {
+      "h": "which free plans expire?",
+      "md": "lindy's credits expire after a week. if you went through paid checkout, cancel before the trial ends to avoid a charge.[^21]\n\ngumloop mentions a trial in the description of its credits guide. its pricing page lists only custom enterprise pricing. we couldn't confirm an ongoing $0 plan.[^22][^24]\n\nzapier agents has a monthly allowance. once you use it up, agents stop receiving triggers.[^25] zapier is moving agents into ai by zapier in the zap editor. it hasn't set a shutdown date.[^26]"
+    },
+    {
+      "h": "what's the cheapest step up from $0?",
+      "md": "google ai plus is the cheapest monthly upgrade here at $4.99 in the us. it gives you more access to gemini.[^29]\n\nfor coding in antigravity, both the $0 plan and google ai plus have weekly limits. neither lets you buy extra credits.[^17] if the job can wait, the $0 allowance refreshes each week.[^16]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "which free ai agents can i use without a credit card?",
+      "a": "poke needs no card for its $0 plan.[^5] for personal use on your computer, dusk bot comes with free models and needs no card.[^18][^19] the app is source-available. work use needs a licence.[^19]"
+    },
+    {
+      "q": "does chatgpt's $0 plan include a cloud browser?",
+      "a": "no. chatgpt's $0 and go plans both leave out the browser that acts on websites.[^30] gemini's agent costs $0 for adults with personal accounts in the us, canada, australia and south korea.[^1] you can take over its browser.[^2] work, school and supervised google accounts don't qualify.[^3]"
+    },
+    {
+      "q": "can i still use gemini cli for free?",
+      "a": "google moved individual access at $0 to antigravity cli on 18 june 2026.[^31] the individual plan has a weekly limit and offers only gemini helium and gemini hydrogen.[^17]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "google's eligibility rules and connected apps for gemini's agent",
+      "url": "https://gemini.google/overview/agent/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on taking over the agent's browser",
+      "url": "https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google accounts that can't use the agent",
+      "url": "https://support.google.com/gemini/answer/19051148",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "messaging apps that work with poke",
+      "url": "https://poke.com/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "poke plans and background automation",
+      "url": "https://poke.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "manus daily credits, monthly cap and lite mode",
+      "url": "https://help.manus.im/en/articles/11985189-what-should-i-do-if-my-daily-refresh-credits-have-not-refreshed",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "manus bonus credits and starting a task",
+      "url": "https://help.manus.im/en/articles/11711097-what-are-credits",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "goose desktop app and built-in support for local models",
+      "url": "https://raw.githubusercontent.com/aaif-goose/goose/main/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "goose software licence",
+      "url": "https://raw.githubusercontent.com/aaif-goose/goose/main/LICENSE",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "default permissions in goose",
+      "url": "https://goose-docs.ai/docs/guides/managing-tools/goose-permissions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on model and hosting costs",
+      "url": "https://docs.openclaw.ai/help/faq/what-is-openclaw",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "chat apps that work with openclaw",
+      "url": "https://raw.githubusercontent.com/openclaw/openclaw/main/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw local model downloads and minimum memory",
+      "url": "https://docs.openclaw.ai/plugins/llama-cpp",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes agent and nous portal plans",
+      "url": "https://hermesagent.com/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "scheduling jobs in hermes agent",
+      "url": "https://hermes-agent.nousresearch.com/docs/user-guide/features/cron",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "antigravity individual plan and weekly allowance",
+      "url": "https://antigravity.google/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "antigravity models and credit limits by plan",
+      "url": "https://antigravity.google/docs/plans",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot personal use and billing",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "dusk bot models and licence",
+      "url": "/docs/faq"
+    },
+    {
+      "label": "dusk bot routines and missed runs",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "lindy credits and trial billing",
+      "url": "https://www.lindy.ai/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "gumloop trial in the credits guide description",
+      "url": "https://docs.gumloop.com/getting-started/credits.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "gumloop scheduled triggers and credit limits",
+      "url": "https://docs.gumloop.com/core-concepts/agent_triggers",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "gumloop pricing",
+      "url": "https://www.gumloop.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "zapier agents activity limits and tests",
+      "url": "https://help.zapier.com/hc/en-us/articles/26559132765325",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "zapier's move to ai by zapier",
+      "url": "https://help.zapier.com/hc/en-us/articles/47402591569805",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on active schedules and app triggers in chatgpt",
+      "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "scheduling recipes in goose",
+      "url": "https://goose-docs.ai/docs/guides/recipes/session-recipes",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google ai subscription prices in the us",
+      "url": "https://gemini.google/subscriptions/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on which chatgpt plans include the cloud browser",
+      "url": "https://help.openai.com/articles/20001280",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google's move from gemini cli to antigravity cli",
+      "url": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google's usage limits for gemini",
+      "url": "https://support.google.com/gemini/answer/16275805?hl=en",
+      "checked": "2026-12-28"
+    }
+  ]
+}
